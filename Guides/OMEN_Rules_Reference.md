@@ -257,18 +257,20 @@ The codebase contains registered keyword/combat ability concepts including Blitz
 
 **Graft is retired from intended design.** Existing Graft cards and legacy runtime support remain pending migration; see [design ideas](design_ideas.md).
 
-### Metamorphose — The Primordial Strain
+### Transform — all factions
 
-Metamorphose N is a primary Strain mechanic. When a unit's non-temporary Attack reaches or exceeds N, transform it into its designated evolved form. Temporary Attack does not count; lasting growth from Adapt, Harvest and other effects counts. Proposed implementation details: trigger once per unit instance, use the evolved form's printed statistics without carrying over previous stat bonuses, and do not emit a play event. Confirm damage, shield, depletion, entry events, attachments and transform timing before implementation. The destination must be explicitly specified in card design data; schema remains to be settled. This is intended design, not verified runtime support.
+Transform is a universal, presence-based unit mechanic available to every faction. Each card specifies a condition coherent with its faction identity (or combined hybrid identities) and a designated stronger transformed unit. Transformation occurs automatically and mandatorily when the condition is satisfied; it is not playing a card. The transformed form must offer improved stats, keywords or abilities. Conditions are card-specific, not a universal Attack threshold. Use `Transform: [Condition].` in text and `"Transform": 1` in keywords; this is an explicit exception to keyword deduplication. The destination reference is required; its schema is pending. Proposed: one transformation per source instance unless explicitly designed otherwise. Confirm modifier persistence, damage, shields, depletion, attachments, entry events, condition evaluation and transform event timing before implementation. This is intended design, not verified runtime support.
 
 ## 12. Card design standards for Omen
+
+Transform is available to all factions, not exclusive to Strain.
 
 ### 12.1 Faction identities
 
 | Faction | Core gameplay identity | Typical advantage |
 |---|---|---|
 | Blue / Parallax | Direct knowledge acquisition, knowledge scaling, Insight and Forecast | Threshold upgrades, precise interaction, cards and essence explicitly earned through effects |
-| Green / The Primordial Strain (The Strain) | Survival, adaptation, biological growth, combat, Metamorphose (primary) | Permanent unit development, healing, evolution |
+| Green / The Primordial Strain (The Strain) | Survival, adaptation, biological growth, combat, Transform | Permanent unit development, healing, evolution |
 | Purple / Covenant | Death, sacrifice, drain, recursion, Forecast, Debt (primary) | Convert life and units into removal, cards, or tokens |
 | Red / Ash | Aggression, Blitz, direct damage, expendable troops, Debt (secondary) | Tempo, damage, pressure, short-lived resource access |
 | Yellow / Aegis | Shield, vigilance, protection, control | Durable battlefield, cancellation, containment |
@@ -284,7 +286,7 @@ For a Debt card, immediate essence cost plus Debt should equal the estimated cos
 {B}{B} - [Extra effect].
 ```
 
-Knowledge threshold symbols are not payments. `{1}` or `{2}` in an activated cost refers to essence; `{Use}` denotes an activation. Use numeric essence icons, stat icons (`2{S}`, `2{A}`, `2{H}`, `+1{A}/+1{H}`), permanent duration by default, alphabetical grouped knowledge icons, and a new line before each threshold. Printed keywords belong in structured data except required `Harvest:` and legacy `Graft:` text prefixes. State targets, destinations and temporary durations explicitly.
+Knowledge threshold symbols are not payments. `{1}` or `{2}` in an activated cost refers to essence; `{Use}` denotes an activation. Use numeric essence icons, stat icons (`2{S}`, `2{A}`, `2{H}`, `+1{A}/+1{H}`), permanent duration by default, alphabetical grouped knowledge icons, and a new line before each threshold. Printed keywords belong in structured data except required `Harvest:`, `Transform:` and legacy `Graft:` text prefixes. State targets, destinations and temporary durations explicitly.
 
 For detailed prose conventions see [OMEN_Card_Text_Conventions.md](OMEN_Card_Text_Conventions.md).
 

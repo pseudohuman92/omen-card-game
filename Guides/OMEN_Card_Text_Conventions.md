@@ -220,7 +220,7 @@ The legacy server defines **18 keywords** in `Server/src/main/java/com/visitor/c
 | **Numbered (3)** | Adapt, Regenerate, Research (legacy) | Store the numeric value in `keywords`, e.g. `"Adapt": 2` |
 | **Presence-based (15)** | Blitz, Deadly, Decay, Defender, Drain, Evasive, FirstStrike, Graft, Harvest, Killer, Lifelink, Reach, Trample, Unblockable, Vigilance | Store `1` in `keywords`, e.g. `"Graft": 1` |
 
-**Printed keywords are normally represented only in `keywords` and are not repeated in `text`. The exceptions are `Graft` and `Harvest`, whose literal prefixes must remain in card text for compatibility with the current Java server.** Other printed keywords, including Adapt, Insight, Forecast, Regenerate, Killer, and Blitz, remain exclusively in `keywords`.
+**Printed keywords are normally represented only in `keywords` and are not repeated in `text`. The exceptions are legacy `Graft` and `Harvest`, whose literal prefixes must remain for server compatibility, and intended `Transform`, whose card-specific condition must remain in text.** Other printed keywords, including Adapt, Insight, Forecast, Regenerate, Killer, and Blitz, remain exclusively in `keywords`.
 
 **Graft and Harvest are server-detected text prefixes.** Keep `Graft:` or `Harvest:` at the start of the corresponding card-specific ability, while also retaining the structured `"Graft": 1` or `"Harvest": 1` entry.
 
@@ -259,17 +259,17 @@ Examples:
 
 Graft is retired from active design. Do not add it to new cards. Legacy Graft entries and their required text prefixes remain valid only until existing cards are redesigned. The legacy server catalogue below/above is not the intended catalogue.
 
-Remove Research from new design data. Insight, Forecast and Debt are numbered keywords; printed instances belong in `keywords`, while conditional or activated Forecast and Debt remain in `text`. Insight is Blue; Forecast is Blue and Purple; Debt is primary in Purple and secondary in Red. These are intended additions, not verified server support. The target catalog including Metamorphose has 20 keywords (six numbered and fourteen presence-based). Printed Debt uses a numeric value, e.g. `"Debt": 3`; conditional text uses `incur Debt {3}`. Debt pricing: immediate cost plus repayment equals equivalent non-Debt cost plus one; combined cost must exceed essence gained.
+Remove Research from new design data. Insight, Forecast and Debt are numbered keywords; printed instances belong in `keywords`, while conditional or activated Forecast and Debt remain in `text`. Insight is Blue; Forecast is Blue and Purple; Debt is primary in Purple and secondary in Red. These are intended additions, not verified server support. The target catalog including Transform has 20 keywords (five numbered and fifteen presence-based). Printed Debt uses a numeric value, e.g. `"Debt": 3`; conditional text uses `incur Debt {3}`. Debt pricing: immediate cost plus repayment equals equivalent non-Debt cost plus one; combined cost must exceed essence gained.
 
-### Metamorphose (intended mechanic)
+### Transform (intended mechanic)
 
-Metamorphose N is a primary Strain mechanic. When a unit's non-temporary Attack reaches or exceeds N, transform it into its designated evolved form. Temporary Attack does not count; lasting growth from Adapt, Harvest and other effects counts. Proposed implementation details: trigger once per unit instance, use the evolved form's printed statistics without carrying over previous stat bonuses, and do not emit a play event. Confirm damage, shield, depletion, entry events, attachments and transform timing before implementation. The destination must be explicitly specified in card design data; schema remains to be settled. This is intended design, not verified runtime support.
+Transform is a universal, presence-based unit mechanic available to every faction. Each card specifies a condition coherent with its faction identity (or combined hybrid identities) and a designated stronger transformed unit. Transformation occurs automatically and mandatorily when the condition is satisfied; it is not playing a card. The transformed form must offer improved stats, keywords or abilities. Conditions are card-specific, not a universal Attack threshold. Use `Transform: [Condition].` in text and `"Transform": 1` in keywords; this is an explicit exception to keyword deduplication. The destination reference is required; its schema is pending. Proposed: one transformation per source instance unless explicitly designed otherwise. Confirm modifier persistence, damage, shields, depletion, attachments, entry events, condition evaluation and transform event timing before implementation. This is intended design, not verified runtime support.
 
-Use a numbered structured keyword, e.g. `"Metamorphose": 5`, without repeating it in rules text. The evolved-form reference is required; its representation is pending. The intended keyword catalog now has 20 keywords (six numbered and fourteen presence-based).
+Use a presence-based structured keyword, `"Transform": 1`, and retain the `Transform:` condition in text. The transformed-form reference is required; its representation is pending. The intended keyword catalog now has 20 keywords (five numbered and fifteen presence-based).
 
 ### Structured keyword deduplication (mandatory)
 
-If a card's ability is already represented in its structured `keywords` field, **do not repeat that keyword in its `text` field**, **except for the required `Graft:` and `Harvest:` prefixes**. The `keywords` field is the authoritative representation of printed keywords and their values or parameters; `text` contains only additional abilities not already encoded there.
+If a card's ability is already represented in its structured `keywords` field, **do not repeat that keyword in its `text` field**, **except for the required legacy `Graft:`, `Harvest:` and `Transform:` prefixes**. The `keywords` field is the authoritative representation of printed keywords and their values or parameters; `text` contains only additional abilities not already encoded there.
 
 **Incorrect:**
 
@@ -289,7 +289,7 @@ If a card's ability is already represented in its structured `keywords` field, *
 }
 ```
 
-- Store printed keyword values and parameters in `keywords`; keep `Graft:` and `Harvest:` in `text` as explicit server-compatibility exceptions.
+- Store printed keyword values and parameters in `keywords`; keep legacy `Graft:` and `Harvest:` in `text` for server compatibility, and `Transform:` for its card-specific condition.
 - A keyword **granted conditionally or temporarily by an ability** may still be mentioned in `text` (for example, `Give target allied unit Blitz until end of turn.`), because that effect is not a printed keyword on the source card.
 - A card with only structured keywords may legitimately have an empty `text` field.
 - Avoid removing keyword mentions from triggered or activated effects merely because the same keyword also appears in `keywords`; distinguish an actual grant from redundant printed-keyword text.

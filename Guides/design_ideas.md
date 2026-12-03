@@ -96,15 +96,15 @@ Knowledge budget: two fixed knowledge; or one knowledge plus a card in hand; or 
 
 **Normal attacks target the opposing player only.** Units may block attacks, but cannot be declared as attack targets under ordinary combat rules. Killer is an explicit exception allowing its special unit-versus-unit attack; do not generalize this exception to normal attacks or design effects assuming ordinary attacks can target units. Direct damage, destruction and other targeted effects are unaffected.
 
-## Metamorphose — adopted primary Strain mechanic
+## Transform — universal unit mechanic
 
-Metamorphose N is a primary Strain mechanic. When a unit's non-temporary Attack reaches or exceeds N, transform it into its designated evolved form. Temporary Attack does not count; lasting growth from Adapt, Harvest and other effects counts. Proposed implementation details: trigger once per unit instance, use the evolved form's printed statistics without carrying over previous stat bonuses, and do not emit a play event. Confirm damage, shield, depletion, entry events, attachments and transform timing before implementation. The destination must be explicitly specified in card design data; schema remains to be settled. This is intended design, not verified runtime support.
+Transform is a universal, presence-based unit mechanic available to every faction. Each card specifies a condition coherent with its faction identity (or combined hybrid identities) and a designated stronger transformed unit. Transformation occurs automatically and mandatorily when the condition is satisfied; it is not playing a card. The transformed form must offer improved stats, keywords or abilities. Conditions are card-specific, not a universal Attack threshold. Use `Transform: [Condition].` in text and `"Transform": 1` in keywords; this is an explicit exception to keyword deduplication. The destination reference is required; its schema is pending. Proposed: one transformation per source instance unless explicitly designed otherwise. Confirm modifier persistence, damage, shields, depletion, attachments, entry events, condition evaluation and transform event timing before implementation. This is intended design, not verified runtime support.
 
 ## Graft — biological inheritance (retired)
 
 **Status:** Retired from active design; retained for potential future reconsideration. Former faction: The Primordial Strain.
 
-Graft is a presence-based keyword with a card-specific death effect: `Graft: When this unit dies, give another allied unit [stat bonus].` It transfers lasting growth to another allied unit. The legacy server recognizes the literal `Graft:` prefix and separately registers the effect. Do not introduce new Graft cards without approval. Existing Discarded Specimen and The Prime Organism retain their definitions pending redesign. Retirement focuses Strain on survival, growth and Metamorphose rather than inheritance.
+Graft is a presence-based keyword with a card-specific death effect: `Graft: When this unit dies, give another allied unit [stat bonus].` It transfers lasting growth to another allied unit. The legacy server recognizes the literal `Graft:` prefix and separately registers the effect. Do not introduce new Graft cards without approval. Existing Discarded Specimen and The Prime Organism retain their definitions pending redesign. Retirement focuses Strain on survival, growth and Transform rather than inheritance.
 
 ## Backlog
 
