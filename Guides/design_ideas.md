@@ -98,7 +98,13 @@ Knowledge budget: two fixed knowledge; or one knowledge plus a card in hand; or 
 
 ## Metamorphose — adopted primary Strain mechanic
 
-Metamorphose N is a primary Strain mechanic. When a unit's non-temporary Attack reaches or exceeds N, transform it into its designated evolved form. Temporary Attack does not count; lasting growth from Adapt, Harvest, Graft and other effects counts. Proposed implementation details: trigger once per unit instance, use the evolved form's printed statistics without carrying over previous stat bonuses, and do not emit a play event. Confirm damage, shield, depletion, entry events, attachments and transform timing before implementation. The destination must be explicitly specified in card design data; schema remains to be settled. This is intended design, not verified runtime support.
+Metamorphose N is a primary Strain mechanic. When a unit's non-temporary Attack reaches or exceeds N, transform it into its designated evolved form. Temporary Attack does not count; lasting growth from Adapt, Harvest and other effects counts. Proposed implementation details: trigger once per unit instance, use the evolved form's printed statistics without carrying over previous stat bonuses, and do not emit a play event. Confirm damage, shield, depletion, entry events, attachments and transform timing before implementation. The destination must be explicitly specified in card design data; schema remains to be settled. This is intended design, not verified runtime support.
+
+## Graft — biological inheritance (retired)
+
+**Status:** Retired from active design; retained for potential future reconsideration. Former faction: The Primordial Strain.
+
+Graft is a presence-based keyword with a card-specific death effect: `Graft: When this unit dies, give another allied unit [stat bonus].` It transfers lasting growth to another allied unit. The legacy server recognizes the literal `Graft:` prefix and separately registers the effect. Do not introduce new Graft cards without approval. Existing Discarded Specimen and The Prime Organism retain their definitions pending redesign. Retirement focuses Strain on survival, growth and Metamorphose rather than inheritance.
 
 ## Backlog
 

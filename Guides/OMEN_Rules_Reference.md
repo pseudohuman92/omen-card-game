@@ -253,11 +253,13 @@ The codebase contains registered keyword/combat ability concepts including Blitz
 - **Debt:** mandatory next-own-turn essence repayment or game loss; intended mechanic, not yet implemented by this update.
 - **Insight / Forecast:** approved replacement mechanics; not yet implemented by this documentation update.
 
-**Adapt, Harvest, Graft:** The Strain mechanics are present in the card database; confirm their Java implementations, event semantics, per-turn limits, and exact timing before creating additional cards that depend on them. Their presence in card text alone is not proof of a rules-engine keyword.
+**Adapt, Harvest:** The Strain mechanics are present in the card database; confirm their Java implementations, event semantics, per-turn limits, and exact timing before creating additional cards that depend on them. Their presence in card text alone is not proof of a rules-engine keyword.
+
+**Graft is retired from intended design.** Existing Graft cards and legacy runtime support remain pending migration; see [design ideas](design_ideas.md).
 
 ### Metamorphose — The Primordial Strain
 
-Metamorphose N is a primary Strain mechanic. When a unit's non-temporary Attack reaches or exceeds N, transform it into its designated evolved form. Temporary Attack does not count; lasting growth from Adapt, Harvest, Graft and other effects counts. Proposed implementation details: trigger once per unit instance, use the evolved form's printed statistics without carrying over previous stat bonuses, and do not emit a play event. Confirm damage, shield, depletion, entry events, attachments and transform timing before implementation. The destination must be explicitly specified in card design data; schema remains to be settled. This is intended design, not verified runtime support.
+Metamorphose N is a primary Strain mechanic. When a unit's non-temporary Attack reaches or exceeds N, transform it into its designated evolved form. Temporary Attack does not count; lasting growth from Adapt, Harvest and other effects counts. Proposed implementation details: trigger once per unit instance, use the evolved form's printed statistics without carrying over previous stat bonuses, and do not emit a play event. Confirm damage, shield, depletion, entry events, attachments and transform timing before implementation. The destination must be explicitly specified in card design data; schema remains to be settled. This is intended design, not verified runtime support.
 
 ## 12. Card design standards for Omen
 
@@ -266,7 +268,7 @@ Metamorphose N is a primary Strain mechanic. When a unit's non-temporary Attack 
 | Faction | Core gameplay identity | Typical advantage |
 |---|---|---|
 | Blue / Parallax | Direct knowledge acquisition, knowledge scaling, Insight and Forecast | Threshold upgrades, precise interaction, cards and essence explicitly earned through effects |
-| Green / The Primordial Strain (The Strain) | Survival, adaptation, biological growth, combat, Metamorphose (primary) | Permanent unit development, healing, inheritance |
+| Green / The Primordial Strain (The Strain) | Survival, adaptation, biological growth, combat, Metamorphose (primary) | Permanent unit development, healing, evolution |
 | Purple / Covenant | Death, sacrifice, drain, recursion, Forecast, Debt (primary) | Convert life and units into removal, cards, or tokens |
 | Red / Ash | Aggression, Blitz, direct damage, expendable troops, Debt (secondary) | Tempo, damage, pressure, short-lived resource access |
 | Yellow / Aegis | Shield, vigilance, protection, control | Durable battlefield, cancellation, containment |
@@ -282,7 +284,7 @@ For a Debt card, immediate essence cost plus Debt should equal the estimated cos
 {B}{B} - [Extra effect].
 ```
 
-Knowledge threshold symbols are not payments. `{1}` or `{2}` in an activated cost refers to essence; `{Use}` denotes an activation. Use numeric essence icons, stat icons (`2{S}`, `2{A}`, `2{H}`, `+1{A}/+1{H}`), permanent duration by default, alphabetical grouped knowledge icons, and a new line before each threshold. Printed keywords belong in structured data except required `Graft:` and `Harvest:` text prefixes. State targets, destinations and temporary durations explicitly.
+Knowledge threshold symbols are not payments. `{1}` or `{2}` in an activated cost refers to essence; `{Use}` denotes an activation. Use numeric essence icons, stat icons (`2{S}`, `2{A}`, `2{H}`, `+1{A}/+1{H}`), permanent duration by default, alphabetical grouped knowledge icons, and a new line before each threshold. Printed keywords belong in structured data except required `Harvest:` and legacy `Graft:` text prefixes. State targets, destinations and temporary durations explicitly.
 
 For detailed prose conventions see [OMEN_Card_Text_Conventions.md](OMEN_Card_Text_Conventions.md).
 
