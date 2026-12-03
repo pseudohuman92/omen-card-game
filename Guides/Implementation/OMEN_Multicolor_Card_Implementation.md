@@ -1,10 +1,10 @@
-# OMEN — Multicolor Card Implementation Guide
+# Omen — Multicolor Card Implementation Guide
 
 > Type migration: use Action instead of Spell, Fast supertype instead of Cantrip, and no Ritual subtype. Historical timing references describe equivalent legacy behavior. See [migration guide](Omen_Action_Fast_Implementation.md).
 
 **Scope:** 45 new two-faction cards (five for each of nine combinations), comprising 18 original designs and 27 additional designs. The existing ten Purple/Red hybrids are preserved. The database now contains **170 cards**. **No Java implementation code was modified.**
 
-**Source of truth:** [omen_cards.json](../omen_cards.json) on the `work` branch. See [rules reference](../OMEN_Rules_Reference.md), [text conventions](../OMEN_Card_Text_Conventions.md), and [hybrid ideas](../multicolor_design_ideas.md).
+**Source of truth:** [omen_cards.json](../omen_cards.json) on the `main` branch. See [rules reference](../OMEN_Rules_Reference.md), [text conventions](../OMEN_Card_Text_Conventions.md), and [hybrid ideas](../multicolor_design_ideas.md).
 
 ## Design constraints
 

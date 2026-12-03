@@ -1,9 +1,9 @@
-# Omen / Visitor — Engine-Grounded Rules Reference for Card Design
+# Omen — Engine-Grounded Rules Reference for Card Design
 
 > **Status:** Implementation-grounded reference, not a replacement for a formally approved comprehensive rulebook.  
-> **Repository:** `pseudohuman92/visitor-rules-engine`, branch `work`.  
+> **Repository:** `pseudohuman92/omen-card-game`, branch `main`.  
 > **Audience:** Card designers, implementation agents, balance reviewers.  
-> **Sources:** Direct inspection of `src/main/java/com/visitor/game/parts/{Base,Turns,ClientActions,Combat,Stack,Events}.java`, `src/main/java/com/visitor/game/{Player,Event}.java`, `src/main/java/com/visitor/card/{Card}.java`, `src/main/java/com/visitor/card/properties/{Damagable,Studiable,Playable}.java`, and the repository's existing [engine guide](../docs/RULES_ENGINE_GUIDE.md). Some deeper details are summarized from that guide; inspect linked code and tests before treating a subtle edge case as guaranteed. This document records code behavior where verified and labels uncertainties rather than inventing rules.
+> **Sources:** Direct inspection of `Server/src/main/java/com/visitor/game/parts/{Base,Turns,ClientActions,Combat,Stack,Events}.java`, `Server/src/main/java/com/visitor/game/{Player,Event}.java`, `Server/src/main/java/com/visitor/card/{Card}.java`, `Server/src/main/java/com/visitor/card/properties/{Damagable,Studiable,Playable}.java`, and the repository's existing [engine guide](../Server/docs/RULES_ENGINE_GUIDE.md). Some deeper details are summarized from that guide; inspect linked code and tests before treating a subtle edge case as guaranteed. This document records code behavior where verified and labels uncertainties rather than inventing rules.
 
 > **Migration status:** Insight, Forecast and Debt are intended rules; Research is retired in design data. The Java runtime has not been changed by this revision.
 
@@ -21,7 +21,7 @@ Omen/Visitor is a two-player, turn-based card game. Each player has a deck, hand
 - **Turnly card draw:** The first turn has no automatic draw. At the start of every subsequent turn, the incoming turn player draws exactly one card, before their turn resources refresh and beginning-of-turn events process. This is the current behavior of `Turns.newTurn`.
 - **Other win/loss conditions:** deck exhaustion and clock expiration are implemented in specific code paths; confirm exact behavior in `Actions.draw`, `Player.draw`, and `Game.gameEnd` before writing cards that exploit them.
 
-Source: [Player.java](../src/main/java/com/visitor/game/Player.java), [Turns.java](../src/main/java/com/visitor/game/parts/Turns.java), [engine guide](../docs/RULES_ENGINE_GUIDE.md).
+Source: [Player.java](../Server/src/main/java/com/visitor/game/Player.java), [Turns.java](../Server/src/main/java/com/visitor/game/parts/Turns.java), [engine guide](../Server/docs/RULES_ENGINE_GUIDE.md).
 
 ## 2. Essence and knowledge — critical distinction
 
@@ -36,7 +36,7 @@ The Java engine names essence `energy` and maintains:
 
 **Important nuance:** A **normal study** does increase both maximum essence and current ordinary essence by one **and** adds one chosen knowledge. This is a *study action producing both resources*, not an automatic conversion between knowledge and essence. An explicit effect saying `Gain 1 Blue knowledge` only adds knowledge; it does not itself increase essence.
 
-Source: [Player.java](../src/main/java/com/visitor/game/Player.java), [Studiable.java](../src/main/java/com/visitor/card/properties/Studiable.java), [Playable.java](../src/main/java/com/visitor/card/properties/Playable.java).
+Source: [Player.java](../Server/src/main/java/com/visitor/game/Player.java), [Studiable.java](../Server/src/main/java/com/visitor/card/properties/Studiable.java), [Playable.java](../Server/src/main/java/com/visitor/card/properties/Playable.java).
 
 ### 2.1 Knowledge colors
 
@@ -124,7 +124,7 @@ ATTACK_PLAY -> BLOCK -> BLOCK_PLAY -> MAIN_AFTER
 
 **Do not infer that any action is usable at any time merely because it has a low cost.** Use the card type's timing implementation and `canPlaySlow` / `canPlayFast`.
 
-Source: [Turns.java](../src/main/java/com/visitor/game/parts/Turns.java), [ClientActions.java](../src/main/java/com/visitor/game/parts/ClientActions.java), [Playable.java](../src/main/java/com/visitor/card/properties/Playable.java).
+Source: [Turns.java](../Server/src/main/java/com/visitor/game/parts/Turns.java), [ClientActions.java](../Server/src/main/java/com/visitor/game/parts/ClientActions.java), [Playable.java](../Server/src/main/java/com/visitor/card/properties/Playable.java).
 
 ## 5. Playing cards, the stack, and targets
 
@@ -147,7 +147,7 @@ Targeting can distinguish cards, units, players, allies/enemies, zones, and coun
 
 **Resolution nuance:** `Stack.resolveStack` may continue through multiple entries after two passes based on a stack-size heuristic. Do not assume a response window is guaranteed between every object.
 
-Source: [Playable.java](../src/main/java/com/visitor/card/properties/Playable.java), [Stack.java](../src/main/java/com/visitor/game/parts/Stack.java), [ClientActions.java](../src/main/java/com/visitor/game/parts/ClientActions.java).
+Source: [Playable.java](../Server/src/main/java/com/visitor/card/properties/Playable.java), [Stack.java](../Server/src/main/java/com/visitor/game/parts/Stack.java), [ClientActions.java](../Server/src/main/java/com/visitor/game/parts/ClientActions.java).
 
 ## 6. Card types and zones
 
@@ -169,7 +169,7 @@ The engine's primary zones are `Deck`, `Hand`, `Play`, `Discard_Pile`, `Stack`, 
 
 **Zone-sensitive effects** (copy, return to hand, purge, discard, revive) need explicit source/destination and must use the proper lifecycle functions. A card can have a distinct UUID and controller; do not assume the engine tracks a separate original owner in every path.
 
-Source: [Base.java](../src/main/java/com/visitor/game/parts/Base.java), [Card.java](../src/main/java/com/visitor/card/Card.java), [engine guide](../docs/RULES_ENGINE_GUIDE.md).
+Source: [Base.java](../Server/src/main/java/com/visitor/game/parts/Base.java), [Card.java](../Server/src/main/java/com/visitor/card/Card.java), [engine guide](../Server/docs/RULES_ENGINE_GUIDE.md).
 
 ## 7. Combat: attacking and blocking
 
@@ -191,7 +191,7 @@ The engine processes a first-strike stage and a normal stage, with death checks 
 - **Deadly** is tracked for combat damage and can make a unit lethal even if damage would not ordinarily reduce its health to zero.
 - **Killer** is implemented as a limited activated action allowing a unit to attack an enemy unit directly in a main phase. It is not identical to an ordinary player attack.
 
-Source: [Combat.java](../src/main/java/com/visitor/game/parts/Combat.java), [Damagable.java](../src/main/java/com/visitor/card/properties/Damagable.java), [ClientActions.java](../src/main/java/com/visitor/game/parts/ClientActions.java).
+Source: [Combat.java](../Server/src/main/java/com/visitor/game/parts/Combat.java), [Damagable.java](../Server/src/main/java/com/visitor/card/properties/Damagable.java), [ClientActions.java](../Server/src/main/java/com/visitor/game/parts/ClientActions.java).
 
 ## 8. Health, damage, shields, healing, and growth
 
@@ -207,7 +207,7 @@ Source: [Combat.java](../src/main/java/com/visitor/game/parts/Combat.java), [Dam
 
 **Design consequence:** a +0/+2 permanent health buff, a temporary +0/+2, a heal 2, and Shield 2 are mechanically different. Do not price them as interchangeable.
 
-Source: [Damagable.java](../src/main/java/com/visitor/card/properties/Damagable.java), [Player.java](../src/main/java/com/visitor/game/Player.java).
+Source: [Damagable.java](../Server/src/main/java/com/visitor/card/properties/Damagable.java), [Player.java](../Server/src/main/java/com/visitor/game/Player.java).
 
 ## 9. Destruction, sacrifice, and death events
 
@@ -219,7 +219,7 @@ Death-trigger abilities can fire even after a unit has left play because deregis
 
 **Design consequence:** wording such as `Whenever another allied unit dies`, `Whenever you sacrifice an allied unit`, and `When this unit dies` denotes materially different trigger conditions.
 
-Source: [Base.java](../src/main/java/com/visitor/game/parts/Base.java), [Event.java](../src/main/java/com/visitor/game/Event.java), [Events.java](../src/main/java/com/visitor/game/parts/Events.java).
+Source: [Base.java](../Server/src/main/java/com/visitor/game/parts/Base.java), [Event.java](../Server/src/main/java/com/visitor/game/Event.java), [Events.java](../Server/src/main/java/com/visitor/game/parts/Events.java).
 
 ## 10. Triggered and activated abilities
 
@@ -229,7 +229,7 @@ Triggered processing is FIFO by event batch; for each event, the turn player's r
 
 Activated abilities use registered ability objects, activation costs (including essence and depletion), conditions, and target selection. `{Use}` in card text is a presentation convention for an activated ability; inspect the card implementation for its actual cost and timing.
 
-Source: [Event.java](../src/main/java/com/visitor/game/Event.java), [Events.java](../src/main/java/com/visitor/game/parts/Events.java), [Activatable.java](../src/main/java/com/visitor/card/properties/Activatable.java).
+Source: [Event.java](../Server/src/main/java/com/visitor/game/Event.java), [Events.java](../Server/src/main/java/com/visitor/game/parts/Events.java), [Activatable.java](../Server/src/main/java/com/visitor/card/properties/Activatable.java).
 
 ## 11. Keywords and mechanics: design checklist
 
@@ -265,7 +265,7 @@ The codebase contains registered keyword/combat ability concepts including Blitz
 | Red / Ash | Aggression, Blitz, direct damage, expendable troops, Debt (secondary) | Tempo, damage, pressure, short-lived resource access |
 | Yellow / Aegis | Shield, vigilance, protection, control | Durable battlefield, cancellation, containment |
 
-These are **card-design policy**, not hard-coded engine restrictions. The engine is authoritative for mechanics; the card database and approved design decisions are authoritative for faction flavor.
+These are **card-design policy**, not hard-coded engine restrictions. The engine is authoritative for actual runtime behavior; the card database and approved design decisions are authoritative for intended card definitions and faction identity.
 
 ### 12.2 Debt pricing and card text template
 
@@ -282,7 +282,7 @@ For detailed prose conventions see [OMEN_Card_Text_Conventions.md](OMEN_Card_Tex
 
 ### 12.3 JSON source of truth
 
-**Card database:** [`Card Design/omen_cards.json`](omen_cards.json), branch `work`. Always read the latest repository version before modifying it. Omen has **no rarities**. Units use two subtypes in **species, job/role** order. Preserve stable IDs and unrelated card fields. The JSON describes cards; Java engine classes/callbacks implement their actual behavior.
+**Card database:** [`Guides/omen_cards.json`](omen_cards.json), branch `main`. Always read the latest repository version before modifying it. Omen has **no rarities**. Units use two subtypes in **species, job/role** order. Preserve stable IDs and unrelated card fields. The JSON describes cards; Java engine classes/callbacks implement their actual behavior.
 
 ## 13. Specific design hazards and open rules questions
 
@@ -304,7 +304,7 @@ For detailed prose conventions see [OMEN_Card_Text_Conventions.md](OMEN_Card_Tex
 
 ## 14. Implementation and testing checklist for new cards
 
-1. Fetch current `work` branch card database and relevant Java card/type/keyword classes.
+1. Fetch current `main` branch card database and relevant Java card/type/keyword classes.
 2. Confirm the effect is expressible with existing engine callbacks, events, targeting, and zone helpers.
 3. Specify card name, ID, types, species/job subtypes for units, essence cost, knowledge requirements, printed stats, keywords, and exact card text.
 4. Write conditional upgrades with `{B}{B} -`-style syntax; explicitly implement knowledge checks.
@@ -313,24 +313,24 @@ For detailed prose conventions see [OMEN_Card_Text_Conventions.md](OMEN_Card_Tex
 7. Test damage vs shields, permanent vs temporary stats, and end-of-turn cleanup.
 8. Test triggered abilities for own/other deaths, sacrifice vs destruction, simultaneous deaths, and event loops.
 9. Test repeatable activations, cost payment, free-play interactions, and once-per-turn reset.
-10. Validate JSON and ensure no rarity field; keep the branch `work` authoritative.
+10. Validate JSON and ensure no rarity field; keep the branch `main` authoritative.
 11. Flag any ambiguity instead of inventing a rule; update this reference when the engine's behavior changes.
 
 ## 15. Source index
 
-- [Existing detailed engine guide](../docs/RULES_ENGINE_GUIDE.md) — architectural explanation and older baseline caveats.
-- [Base.java](../src/main/java/com/visitor/game/parts/Base.java) — game state, zones, death counts, match execution.
-- [Turns.java](../src/main/java/com/visitor/game/parts/Turns.java) — phases, turn draws, cleanup.
-- [ClientActions.java](../src/main/java/com/visitor/game/parts/ClientActions.java) — legal player commands, studies, attacks, blockers.
-- [Player.java](../src/main/java/com/visitor/game/Player.java) — resources, health, hand, study allowances.
-- [Studiable.java](../src/main/java/com/visitor/card/properties/Studiable.java) — ordinary study vs Research.
-- [Playable.java](../src/main/java/com/visitor/card/properties/Playable.java) — play costs, eligibility, targets, resolution.
-- [Combat.java](../src/main/java/com/visitor/game/parts/Combat.java) — combat and Killer.
-- [Damagable.java](../src/main/java/com/visitor/card/properties/Damagable.java) — shields, damage, stat modifications.
-- [Stack.java](../src/main/java/com/visitor/game/parts/Stack.java) — stack order and resolution.
-- [Events.java](../src/main/java/com/visitor/game/parts/Events.java) — event batching and trigger dispatch.
-- [Event.java](../src/main/java/com/visitor/game/Event.java) — event types and payloads.
-- [Card.java](../src/main/java/com/visitor/card/Card.java) — card identity, keywords, zones, capabilities.
+- [Existing detailed engine guide](../Server/docs/RULES_ENGINE_GUIDE.md) — architectural explanation and older baseline caveats.
+- [Base.java](../Server/src/main/java/com/visitor/game/parts/Base.java) — game state, zones, death counts, match execution.
+- [Turns.java](../Server/src/main/java/com/visitor/game/parts/Turns.java) — phases, turn draws, cleanup.
+- [ClientActions.java](../Server/src/main/java/com/visitor/game/parts/ClientActions.java) — legal player commands, studies, attacks, blockers.
+- [Player.java](../Server/src/main/java/com/visitor/game/Player.java) — resources, health, hand, study allowances.
+- [Studiable.java](../Server/src/main/java/com/visitor/card/properties/Studiable.java) — ordinary study vs Research.
+- [Playable.java](../Server/src/main/java/com/visitor/card/properties/Playable.java) — play costs, eligibility, targets, resolution.
+- [Combat.java](../Server/src/main/java/com/visitor/game/parts/Combat.java) — combat and Killer.
+- [Damagable.java](../Server/src/main/java/com/visitor/card/properties/Damagable.java) — shields, damage, stat modifications.
+- [Stack.java](../Server/src/main/java/com/visitor/game/parts/Stack.java) — stack order and resolution.
+- [Events.java](../Server/src/main/java/com/visitor/game/parts/Events.java) — event batching and trigger dispatch.
+- [Event.java](../Server/src/main/java/com/visitor/game/Event.java) — event types and payloads.
+- [Card.java](../Server/src/main/java/com/visitor/card/Card.java) — card identity, keywords, zones, capabilities.
 - [Card-text conventions](OMEN_Card_Text_Conventions.md) — prose and symbol templates.
 
 ---

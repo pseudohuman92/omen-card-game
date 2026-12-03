@@ -1,7 +1,7 @@
 # Omen — Design Ideas
 
 **Status:** Design backlog and adopted mechanic history. Individual sections indicate approval and implementation status.  
-**Authoritative card database:** [omen_cards.json](omen_cards.json) on the `work` branch.  
+**Authoritative card database:** [omen_cards.json](omen_cards.json) on the `main` branch.  
 **Rules reference:** [OMEN_Rules_Reference.md](OMEN_Rules_Reference.md).
 
 ## 1. Debt — Borrowing from the future

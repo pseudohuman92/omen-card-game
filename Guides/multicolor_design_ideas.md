@@ -1,17 +1,17 @@
-# OMEN — Multicolor Design Ideas
+# Omen — Multicolor Design Ideas
 
 **Status:** Design proposals only. No cards in this document have been added to the database.
 
 ## Design principles
 
-OMEN has five factions and ten two-faction combinations. Hybrid mechanics should combine two identities into one gameplay loop, not just place unrelated effects together. Favor reusable engine capabilities, meaningful enablers and payoffs, and interesting decisions. Not every pair requires a new keyword.
+Omen has five factions and ten two-faction combinations. Hybrid mechanics should combine two identities into one gameplay loop, not just place unrelated effects together. Favor reusable engine capabilities, meaningful enablers and payoffs, and interesting decisions. Not every pair requires a new keyword.
 
 | Faction | Identity |
 |---|---|
-| Blue — Parallax | Direct knowledge acquisition, knowledge scaling, Research |
+| Blue — Parallax | Direct knowledge acquisition, knowledge scaling, Insight, Forecast |
 | Green — The Primordial Strain (The Strain) | Adaptation, survival, permanent growth |
-| Purple — Covenant | Sacrifice, death triggers, recursion |
-| Red — Ash | Aggression, direct damage, Blitz |
+| Purple — Covenant | Sacrifice, death triggers, recursion, Forecast, primary Debt |
+| Red — Ash | Aggression, direct damage, Blitz, secondary Debt |
 | Yellow — Aegis | Shields, protection, defensive control |
 
 ## Inspirations from Magic and Eternal
@@ -202,7 +202,7 @@ Unit — Human Commander · Cost `{3}` · Knowledge `{R}{Y}` · 3/3
 ## Engine and templating considerations
 
 1. **Shields:** Permanent shields replenish at end of turn; temporary shields expire. Fortify needs a shield-loss trigger and once-per-turn limit.
-2. **Research:** Research studies remove Research requirements without granting knowledge or essence. Trigger knowledge mechanics only on actual knowledge gain.
+2. **Knowledge:** Research is retired from intended design; legacy server behavior may remain. Trigger knowledge mechanics only on actual knowledge gain.
 3. **Sacrifice vs. death:** Martyrdom rewards sacrifice specifically; Memorial rewards any death.
 4. **Knowledge thresholds:** Use repeated symbols, e.g. `{B}{B}{G}`; these represent thresholds, not costs paid.
 5. **Essence:** Use numeric icons such as `{2}` and `{3}` for fixed essence amounts.
@@ -211,13 +211,13 @@ Unit — Human Commander · Cost `{3}` · Knowledge `{R}{Y}` · 3/3
 
 ## Suggested first expansion: 30 hybrid cards
 
-Build **three cards per faction pair**: a low-cost enabler, a mid-cost payoff, and a high-impact expression of the hybrid identity. Suggested overall allocation: **20 Units, 8 Spells, 2 Assets**. Playtest costs, stats, and caps before adding designs to the master database.
+Build **three cards per faction pair**: a low-cost enabler, a mid-cost payoff, and a high-impact expression of the hybrid identity. Suggested overall allocation: **20 Units, 8 Actions, 2 Assets**. Playtest costs, stats, and caps before adding designs to the master database.
 
 ## Additional future inspirations
 
 - **Eternal's Warp:** Blue/Red or Blue/Yellow top-of-deck access, requiring visibility and special play permissions.
-- **Magic's Proliferate:** Blue/Green counter manipulation; OMEN's permanent stat changes may not be counters, so avoid importing unchanged.
+- **Magic's Proliferate:** Blue/Green counter manipulation; Omen's permanent stat changes may not be counters, so avoid importing unchanged.
 
 ---
 
-**Repository policy:** The authoritative card database is `Card Design/omen_cards.json` on branch `work`. This document contains proposals only. Do not commit or push further changes without explicit user authorization.
+**Repository policy:** The authoritative card database is `Guides/omen_cards.json` on branch `main`. This document contains proposals only. Do not commit or push further changes without explicit user authorization.

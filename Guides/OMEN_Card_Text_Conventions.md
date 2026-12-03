@@ -1,7 +1,7 @@
 # Omen — Card Text Conventions and Templating Guide
 
-**Reference:** `Card Design/omen_cards.json` (99 cards, base set).  
-**Purpose:** Standardize card text for designers and coding agents. The rules engine remains authoritative wherever syntax or timing is ambiguous.
+**Reference:** `Guides/omen_cards.json` (207 records at this revision).  
+**Purpose:** Standardize card text for designers and coding agents. The JSON is authoritative for intended card definitions; the server is authoritative for actual runtime behavior. Flag discrepancies.
 
 ## 1. Data and resource conventions
 
@@ -211,7 +211,7 @@ For variable effects, state the reference value and cap: `for every 2 Blue knowl
 
 ## 7. Named mechanics and structured keywords
 
-The legacy server defines **18 keywords** in `src/main/java/com/visitor/card/Card.java` (the `Card.Keyword` enum).
+The legacy server defines **18 keywords** in `Server/src/main/java/com/visitor/card/Card.java` (the `Card.Keyword` enum).
 
 | Category | Keywords | Representation |
 |---|---|---|

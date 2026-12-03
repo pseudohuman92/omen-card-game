@@ -1,10 +1,10 @@
-# OMEN — Blue & Green Removal Spells: Implementation Specification
+# Omen — Blue & Green Removal Spells: Implementation Specification
 
 > Type migration: use Action instead of Spell, Fast supertype instead of Cantrip, and no Ritual subtype. Historical timing references describe equivalent legacy behavior. See [migration guide](Omen_Action_Fast_Implementation.md).
 
 **Status:** Design specifications for 26 cards. Java implementations are **not** included; do not change implementation code without explicit authorization.
 **Source of truth:** [omen_cards.json](../omen_cards.json). This document specifies eight newly added card records. The database now has 125 cards (8 earlier removal cards plus 18 faction-improvement cards).
-**References:** [OMEN Rules Reference](../OMEN_Rules_Reference.md), [Card Text Conventions](../OMEN_Card_Text_Conventions.md).
+**References:** [Omen Rules Reference](../OMEN_Rules_Reference.md), [Card Text Conventions](../OMEN_Card_Text_Conventions.md).
 
 ## 1. Card definitions
 
@@ -114,7 +114,7 @@ Heal all damage from the allied unit.
 
 ## 2. Integration instructions for the coding agent
 
-1. **Inspect the actual Java engine first.** Read `src/main/java/com/visitor/card/properties/{Playable,Damagable}.java`, `src/main/java/com/visitor/game/parts/{ClientActions,Actions,Combat,Turns,Stack,Events}.java`, and the existing `com.visitor.sets.base` spell implementations.
+1. **Inspect the actual Java engine first.** Read `Server/src/main/java/com/visitor/card/properties/{Playable,Damagable}.java`, `Server/src/main/java/com/visitor/game/parts/{ClientActions,Actions,Combat,Turns,Stack,Events}.java`, and the existing `com.visitor.sets.base` spell implementations.
 2. **Implement all eight spell classes**, matching existing constructors (normally `(Game, UUID)`), card types, costs, knowledge thresholds, timing, target predicates, and ephemeral resolution. The JSON and display text do not execute rules automatically.
 3. **Use the right speed:** Cantrip is fast; Ritual is slow. Cantrip does not inherently draw a card.
 4. **Do not spend knowledge** for upgrades. Knowledge checks are thresholds. The base cost is numeric essence; `{B}` and `{G}` denote persistent knowledge.
@@ -199,7 +199,7 @@ Before implementing uncertain behaviors, resolve:
 
 # Part II — Faction Improvement Expansion (18 Additional Cards)
 
-These 18 cards address faction gaps: Blue knowledge payoffs (2), Green card advantage and Assets (4), Purple recursion and sacrifice (3), Red aggressive card draw (2), and Yellow defensive infrastructure (7). They are now included in `Card Design/omen_cards.json` on `work`, bringing the database to 125 cards. The instructions below are for a coding agent; **do not modify implementation code without separate authorization**.
+These 18 cards address faction gaps: Blue knowledge payoffs (2), Green card advantage and Assets (4), Purple recursion and sacrifice (3), Red aggressive card draw (2), and Yellow defensive infrastructure (7). They are now included in `Guides/omen_cards.json` on `main`, bringing the database to 125 cards. The instructions below are for a coding agent; **do not modify implementation code without separate authorization**.
 
 ## Card specifications and implementation notes
 

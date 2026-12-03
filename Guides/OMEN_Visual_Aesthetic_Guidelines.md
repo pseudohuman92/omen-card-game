@@ -1,8 +1,8 @@
-# OMEN — Visual Aesthetic Guidelines
+# Omen — Visual Aesthetic Guidelines
 
 ## Core visual identity
 
-OMEN takes place in a recognisably contemporary world of cities, corporations, laboratories, security forces, underground movements, and ordinary people. Its shared visual language is **contemporary realism filtered through dark fantasy, occult horror, industrial decay, and restrained science fiction**.
+Omen takes place in a recognisably contemporary world of cities, corporations, laboratories, security forces, underground movements, and ordinary people. Its shared visual language is **contemporary realism filtered through dark fantasy, occult horror, industrial decay, and restrained science fiction**.
 
 - Dark, gritty, grunge, grounded, cinematic, and painterly.
 - Realistic human anatomy, credible architecture, practical clothing, and physically believable objects.
@@ -24,7 +24,7 @@ OMEN takes place in a recognisably contemporary world of cities, corporations, l
 - **Anomalies:** Blue-white neural activity, electromagnetic distortion, impossible reflections, anomalous projections.
 - **Mood:** Clinical, intelligent, unsettling, emotionally distant. Researchers are observers rather than conventional heroes.
 
-### Strain — The Strain (Green)
+### Strain — The Primordial Strain (Green)
 **Theme:** Survival, adaptation, biological inheritance, urban body horror.
 
 - **Locations:** Abandoned factories reclaimed by vegetation, illegal surgical theatres, contaminated waterways, overgrown concrete, underground fighting arenas.
@@ -98,9 +98,9 @@ Follow this process **before every card-art generation batch** to avoid generic,
 
 1. **Fetch the current sources:** Use the merged repository `pseudohuman92/omen-card-game` on its `main` branch. Read `Guides/omen_cards.json` and `Guides/OMEN_Visual_Aesthetic_Guidelines.md`. **`Guides/omen_cards.json` is the authoritative card database.** Server-side implementations may lag behind the database; if they disagree, the JSON takes precedence, and cards not yet implemented remain valid. Do not use the obsolete client repository or its removed card database. Compare the JSON database with existing artwork in `Client/assets/card-images/base/` (and the appropriate token artwork directory when applicable) to identify missing artwork at the start of a generation project. Reuse the resulting missing-art list across batches unless a refresh is requested or needed for final reconciliation.
 2. **Analyze each selected card before generating:** Record its exact name, card type and subtypes, faction or knowledge requirements, essence cost, printed statistics when applicable, and complete rules text and abilities. Use `Guides/omen_cards.json` as the source of truth for all card metadata and rules, regardless of server implementation status.
-3. **Interpret the mechanics visually:** Translate each card's abilities into a concrete, recognisable scene. Distinguish ongoing assets, active spells or rituals, and character units. Do not treat generic faction colour or a broadly related character as sufficient.
-4. **Write an individual art direction for every card:** Define the focal subject, action, setting, visual storytelling, faction-specific palette, materials, and restrained effects. Ensure the concept fits OMEN's modern, dark, grounded universe.
-5. **Differentiate similar cards:** Explicitly compare cards with overlapping factions or mechanics and choose different compositions and subjects. For example, a regeneration asset should show recovery, while an evolution asset should show permanent transformation; a retrieval ritual should show an active act, while an archivist unit should show a character's ongoing role.
+3. **Interpret the mechanics visually:** Translate each card's abilities into a concrete, recognisable scene. Distinguish ongoing assets, active Actions, and character units. Do not treat generic faction colour or a broadly related character as sufficient.
+4. **Write an individual art direction for every card:** Define the focal subject, action, setting, visual storytelling, faction-specific palette, materials, and restrained effects. Ensure the concept fits Omen's modern, dark, grounded universe.
+5. **Differentiate similar cards:** Explicitly compare cards with overlapping factions or mechanics and choose different compositions and subjects. For example, a regeneration asset should show recovery, while an evolution asset should show permanent transformation; a retrieval Action should show an active act, while an archivist unit should show a character's ongoing role.
 6. **Generate only after analysis:** Map each approved concept to one clearly identified panel in the composite. Follow the 16 px transparent separator, crop, aspect-ratio, and export requirements above.
 7. **Validate each extracted image:** Check that the image depicts its assigned card, fits its faction, retains the full artwork without neighboring content, has no transparent margins, and satisfies the 5:7 aspect ratio. Reject and regenerate inaccurate or repetitive art rather than counting it as complete.
    - **Border inspection:** Validate each cropped card image individually to ensure it has **no white, black, or transparent borders** on any edge. Inspect all four edges at full resolution, and correct the crop or regenerate the asset if any border remains.
@@ -112,7 +112,7 @@ Before approving an artwork asset, check:
 - For each cropped card image, have all four edges been checked individually for white, black, or transparent borders?
 - For card artwork, was the latest card database fetched and each card's name, type, faction, and abilities analyzed before generation?
 - Does the illustration visibly express that card's mechanics and differ from other cards with similar themes?
-- Does the subject clearly belong to OMEN's modern world?
+- Does the subject clearly belong to Omen's modern world?
 - Does its faction identity emerge from design, setting, materials, and accents rather than colour alone?
 - Is the focal subject readable at card scale?
 - Are anatomy, equipment, lighting, and architecture coherent?
@@ -128,4 +128,4 @@ Before approving an artwork asset, check:
 
 ## Status of this document
 
-This is a practical visual-aesthetic guideline assembled from the OMEN five-faction lore and shared art direction. It is **not a verbatim copy** of the previously described 551-line *OMEN Visual Art Direction & Asset Generation Specification*, whose full Markdown source was not available in this session. It does not assert unverified technical export dimensions or implementation standards.
+This is a practical visual-aesthetic guideline assembled from the Omen five-faction lore and shared art direction. It is **not a verbatim copy** of the previously described 551-line *Omen Visual Art Direction & Asset Generation Specification*, whose full Markdown source was not available in this session. It does not assert unverified technical export dimensions or implementation standards.
