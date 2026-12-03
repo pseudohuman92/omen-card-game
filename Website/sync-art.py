@@ -1,10 +1,9 @@
 """Run from the website directory with network access to the public Drive folder."""
-import urllib.request, urllib.parse, re, html, pathlib, json
+import urllib.request, urllib.parse, re, html, pathlib, json, os
 root=pathlib.Path(__file__).resolve().parent
-repo='https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work'
 def get(url):
     with urllib.request.urlopen(url,timeout=45) as r:return r.read()
-cards=json.loads(get(repo+'/assets/card-data/omen_cards.json'))['cards']
+cards=json.loads(pathlib.Path(os.environ.get('OMEN_CARD_DATABASE', root/'assets/omen_cards.json')).read_text(encoding='utf-8'))['cards']
 expected={(c['id'].split('.')[0]+'/'+c['name']+'.png').casefold():c for c in cards}
 expected={k:c for k,c in expected.items() if not (root/'assets/card-images'/c['id'].split('.')[0]/(c['name']+'.png')).is_file()}
 if not expected:

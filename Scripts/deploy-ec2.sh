@@ -3,15 +3,15 @@ set -euo pipefail
 
 usage() {
     cat <<'USAGE'
-Deploy the Visitor rules engine to an EC2 Linux instance over SSH.
+Deploy the Omen rules engine to an EC2 Linux instance over SSH.
 
 Usage:
-  scripts/deploy-ec2.sh --host HOST --user USER [options]
+  Scripts/deploy-ec2.sh --host HOST --user USER [options]
 
 Options:
   --key PATH          SSH private key (omit to use your SSH agent)
-  --branch NAME       Git branch to deploy (default: work)
-  --remote-dir PATH   Absolute deployment directory (default: ~/visitor-rules-engine-deploy)
+  --branch NAME       Git branch to deploy (default: main)
+  --remote-dir PATH   Absolute deployment directory (default: ~/omen-card-game-deploy)
   --ssh-port PORT     SSH port (default: 22)
   --http-port PORT    Jetty HTTP port (default: 8080)
   --server-only, -so  Deploy only the rules engine
@@ -32,8 +32,8 @@ fail() {
 
 deploy_host='ec2-13-61-34-38.eu-north-1.compute.amazonaws.com'
 deploy_user='ubuntu'
-deploy_key='Omen Game Server Key.pem'
-deploy_branch='work'
+deploy_key=''
+deploy_branch='main'
 deploy_remote_dir='-'
 deploy_ssh_port='22'
 deploy_http_port='8080'
@@ -100,10 +100,10 @@ remote_base=$2
 remote_http_port=$3
 remote_mode=$4
 case "$remote_mode" in both|server|website) ;; *) exit 2 ;; esac
-remote_repo_url='https://github.com/pseudohuman92/visitor-rules-engine.git'
+remote_repo_url='https://github.com/pseudohuman92/omen-card-game.git'
 remote_service='visitor-rules-engine.service'
 if [[ "$remote_base" == '-' ]]; then
-    remote_base="$HOME/visitor-rules-engine-deploy"
+    remote_base="$HOME/omen-card-game-deploy"
 fi
 
 remote_fail() {
@@ -134,7 +134,7 @@ if [[ ! -e "$remote_source" ]]; then
 fi
 [[ -d "$remote_source/.git" ]] || remote_fail "not a Git checkout: $remote_source"
 case "$(git -C "$remote_source" remote get-url origin)" in
-    "$remote_repo_url"|git@github.com:pseudohuman92/visitor-rules-engine.git) ;;
+    "$remote_repo_url"|git@github.com:pseudohuman92/omen-card-game.git) ;;
     *) remote_fail "unexpected origin URL in $remote_source" ;;
 esac
 [[ -z "$(git -C "$remote_source" status --porcelain)" ]] || remote_fail "source checkout has local changes: $remote_source"
@@ -146,7 +146,9 @@ else
 fi
 git -C "$remote_source" pull --ff-only origin "$remote_branch"
 if [[ "$remote_mode" != website ]]; then
-    git -C "$remote_source" submodule update --init --recursive
+    if [[ -f "$remote_source/.gitmodules" ]]; then
+        git -C "$remote_source" submodule update --init --recursive
+    fi
 fi
 remote_commit=$(git -C "$remote_source" rev-parse HEAD)
 [[ "$remote_commit" == "$(git -C "$remote_source" rev-parse "origin/$remote_branch")" ]] || remote_fail 'local branch has unpublished commits'
@@ -172,9 +174,20 @@ if [[ ! -f "$remote_release/.built" ]]; then
     [[ ! -e "$remote_release" ]] || remote_fail "incomplete release already exists: $remote_release"
     remote_staging=$(mktemp -d "$remote_base/releases/.build.XXXXXXXX")
     git -C "$remote_source" archive "$remote_commit" | tar -x -C "$remote_staging"
-    mkdir -p "$remote_staging/src/main/proto"
-    git -C "$remote_source/src/main/proto" archive HEAD | tar -x -C "$remote_staging/src/main/proto"
-    (cd "$remote_staging" && mvn -B -ntp -DskipTests clean package)
+    [[ -f "$remote_staging/Server/pom.xml" ]] || remote_fail 'missing Server/pom.xml'
+    # Archive omits gitlinks. Only use the exact pinned submodule revision.
+    proto_entry=$(git -C "$remote_source" ls-tree "$remote_commit" Server/src/main/proto)
+    if [[ "$proto_entry" == 160000* ]]; then
+        proto_commit=$(awk '{print $3}' <<<"$proto_entry")
+        proto_url=$(git config -f "$remote_source/Server/.gitmodules" --get submodule.src/main/proto.url)
+        [[ "$proto_url" == https://github.com/pseudohuman92/visitor-proto.git ]] || remote_fail 'unexpected protocol repository'
+        mkdir -p "$remote_staging/Server/src/main/proto"
+        git clone --no-checkout "$proto_url" "$remote_staging/Server/src/main/proto"
+        git -C "$remote_staging/Server/src/main/proto" checkout --detach "$proto_commit"
+        rm -rf -- "$remote_staging/Server/src/main/proto/.git"
+    fi
+    [[ -n "$(find "$remote_staging/Server/src/main/proto" -type f -name '*.proto' -print -quit 2>/dev/null)" ]] || remote_fail 'missing protocol sources in merged revision'
+    (cd "$remote_staging/Server" && mvn -B -ntp -DskipTests clean package)
     touch "$remote_staging/.built"
     mv -- "$remote_staging" "$remote_release"
     remote_staging=''
@@ -187,21 +200,21 @@ if [[ -L "$remote_current" ]]; then
     remote_previous=$(readlink "$remote_current")
 fi
 remote_unit='/etc/systemd/system/visitor-rules-engine.service'
-if sudo -n test -e "$remote_unit" && ! sudo -n grep -q '^# Managed by scripts/deploy-ec2.sh$' "$remote_unit"; then
+if sudo -n test -e "$remote_unit" && ! sudo -n grep -Eq '^# Managed by [Ss]cripts/deploy-ec2.sh "$remote_unit"; then
     remote_fail "existing $remote_unit is not managed by this script"
 fi
 remote_unit_tmp=$(mktemp)
 cat >"$remote_unit_tmp" <<UNIT
-# Managed by scripts/deploy-ec2.sh
+# Managed by Scripts/deploy-ec2.sh
 [Unit]
-Description=Visitor rules engine
+Description=Omen rules engine
 Wants=network-online.target
 After=network-online.target
 
 [Service]
 Type=simple
 User=$remote_user
-WorkingDirectory=$remote_current
+WorkingDirectory=$remote_current/Server
 ExecStart=$remote_mvn -B -ntp -DskipTests -Djetty.http.port=$remote_http_port jetty:run
 Restart=on-failure
 RestartSec=5
@@ -250,12 +263,107 @@ fi
 # Publish independently of the running server in website-only mode.
 if [[ "$remote_mode" != server ]]; then
 remote_website_staging=$(mktemp -d "$remote_base/.website.XXXXXXXX")
-if git -C "$remote_source" cat-file -e "$remote_commit:website/index.html" 2>/dev/null; then
-    git -C "$remote_source" archive "$remote_commit" website | tar -x -C "$remote_website_staging"
+if git -C "$remote_source" cat-file -e "$remote_commit:Website/index.html" 2>/dev/null; then
+    git -C "$remote_source" archive "$remote_commit" Website | tar -x -C "$remote_website_staging"
 else
     remote_fail 'selected revision has no website/index.html'
 fi
-remote_website="$remote_website_staging/website"
+remote_website="$remote_website_staging/Website"
+if [[ -d "$remote_website" ]]; then
+    remote_art_cache="$remote_base/card-art-cache"
+    mkdir -p "$remote_art_cache" "$remote_website/assets/card-images"
+    # Prefer artwork bundled in the release over cached copies.
+    git -C "$remote_source" archive "$remote_commit" Client/assets/card-images | tar -x -C "$remote_website_staging"
+    cp -R -- "$remote_website_staging/Client/assets/card-images/." "$remote_website/assets/card-images/"
+    git -C "$remote_source" show "$remote_commit:Guides/omen_cards.json" > "$remote_website/assets/omen_cards.json"
+    cp -Rn -- "$remote_art_cache/." "$remote_website/assets/card-images/"
+    if command -v python3 >/dev/null && [[ -f "$remote_website/sync-art.py" ]]; then
+        if ! (cd "$remote_website" && OMEN_CARD_DATABASE="$remote_website/assets/omen_cards.json" python3 sync-art.py); then
+            printf 'Warning: artwork sync incomplete; publishing available artwork.\n' >&2
+        fi
+    else
+        printf 'Warning: Python 3 or sync-art.py unavailable.\n' >&2
+    fi
+    cp -R -- "$remote_website/assets/card-images/." "$remote_art_cache/"
+    sudo -n mkdir -p /var/www/html
+    sudo -n cp -R -- "$remote_website/." /var/www/html/
+    printf 'Website deployed to /var/www/html/\n'
+else
+    printf 'Warning: release has no Website directory; skipping website deployment.\n' >&2
+fi
+
+fi
+printf 'Deployment complete: %s (%s), mode=%s\n' "$remote_commit" "$remote_branch" "$remote_mode"
+REMOTE_SCRIPT
+ "$remote_unit"; then
+    remote_fail "existing $remote_unit is not managed by this script"
+fi
+remote_unit_tmp=$(mktemp)
+cat >"$remote_unit_tmp" <<UNIT
+# Managed by Scripts/deploy-ec2.sh
+[Unit]
+Description=Omen rules engine
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=simple
+User=$remote_user
+WorkingDirectory=$remote_current/Server
+ExecStart=$remote_mvn -B -ntp -DskipTests -Djetty.http.port=$remote_http_port jetty:run
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+UNIT
+sudo -n install -m 0644 "$remote_unit_tmp" "$remote_unit"
+rm -f "$remote_unit_tmp"
+sudo -n systemctl daemon-reload
+sudo -n systemctl enable "$remote_service" >/dev/null
+
+ln -s "$remote_release" "$remote_next_link"
+mv -Tf "$remote_next_link" "$remote_current"
+
+remote_ready() {
+    for ((remote_attempt = 0; remote_attempt < 30; remote_attempt++)); do
+        if sudo -n systemctl is-active --quiet "$remote_service" && curl -fsS --max-time 3 "http://127.0.0.1:$remote_http_port/" >/dev/null; then
+            return 0
+        fi
+        sleep 2
+    done
+    return 1
+}
+
+if ! sudo -n systemctl restart "$remote_service" || ! remote_ready; then
+    printf 'New release did not become healthy; restoring previous release.\n' >&2
+    if [[ -n "$remote_previous" && "$remote_previous" != "$remote_release" ]]; then
+        ln -s "$remote_previous" "$remote_next_link"
+        mv -Tf "$remote_next_link" "$remote_current"
+        sudo -n systemctl restart "$remote_service" || true
+    else
+        sudo -n systemctl stop "$remote_service" || true
+        if [[ -z "$remote_previous" ]]; then
+            rm -f -- "$remote_current"
+        fi
+    fi
+    sudo -n journalctl -u "$remote_service" -n 60 --no-pager >&2 || true
+    remote_fail "server did not respond on port $remote_http_port"
+fi
+
+printf 'Deployed server %s (%s) to %s\n' "$remote_commit" "$remote_branch" "$remote_current"
+printf 'Server ready at http://127.0.0.1:%s/ on the instance\n' "$remote_http_port"
+fi
+
+# Publish independently of the running server in website-only mode.
+if [[ "$remote_mode" != server ]]; then
+remote_website_staging=$(mktemp -d "$remote_base/.website.XXXXXXXX")
+if git -C "$remote_source" cat-file -e "$remote_commit:Website/index.html" 2>/dev/null; then
+    git -C "$remote_source" archive "$remote_commit" Website | tar -x -C "$remote_website_staging"
+else
+    remote_fail 'selected revision has no website/index.html'
+fi
+remote_website="$remote_website_staging/Website"
 if [[ -d "$remote_website" ]]; then
     remote_art_cache="$remote_base/card-art-cache"
     mkdir -p "$remote_art_cache" "$remote_website/assets/card-images"
@@ -273,7 +381,7 @@ if [[ -d "$remote_website" ]]; then
     sudo -n cp -R -- "$remote_website/." /var/www/html/
     printf 'Website deployed to /var/www/html/\n'
 else
-    printf 'Warning: release has no website directory; skipping website deployment.\n' >&2
+    printf 'Warning: release has no Website directory; skipping website deployment.\n' >&2
 fi
 
 fi
