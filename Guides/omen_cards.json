@@ -4259,8 +4259,8 @@
         "GREEN": 1
       },
       "printedStats": {
-        "attack": 5,
-        "health": 5,
+        "attack": 3,
+        "health": 3,
         "shield": 0
       },
       "keywords": {
@@ -4287,8 +4287,8 @@
         "GREEN": 4
       },
       "printedStats": {
-        "attack": 11,
-        "health": 11,
+        "attack": 7,
+        "health": 7,
         "shield": 0
       },
       "keywords": {
