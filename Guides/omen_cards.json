@@ -968,7 +968,7 @@
       "keywords": {
         "Transform": 1
       },
-      "text": "Whenever this unit attacks, deal 1 damage to your opponent.\nTransform: This unit deals attack damage to your opponent on three different turns. Transform into Veteran Hit Team.",
+      "text": "Whenever this unit attacks, deal 1 damage to your opponent.\nTransform: This unit deals attack damage to your opponent on two different turns. Transform into Veteran Hit Team.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.VeteranHitTeam"
@@ -2469,7 +2469,7 @@
         "Vigilance": 1,
         "Transform": 1
       },
-      "text": "Transform: This unit survives combat as a blocker on three different turns. Transform into Aegis Marshal.",
+      "text": "Transform: This unit survives combat as a blocker on two different turns. Transform into Aegis Marshal.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.AegisMarshal"
@@ -3668,7 +3668,7 @@
       "keywords": {
         "Transform": 1
       },
-      "text": "The first time each turn you incur Debt, Forecast 1. Gain 2{H}.\nTransform: You repay a total of at least {5} in Debt while this unit is in play. Transform into Pact Ascendant.",
+      "text": "The first time each turn you incur Debt, Forecast 1. Gain 2{H}.\nTransform: You repay a total of at least {6} in Debt while this unit is in play. Transform into Pact Ascendant.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.PactAscendant"
