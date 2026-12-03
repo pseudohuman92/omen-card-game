@@ -255,11 +255,11 @@ The codebase contains registered keyword/combat ability concepts including Blitz
 
 **Adapt, Harvest:** The Strain mechanics are present in the card database; confirm their Java implementations, event semantics, per-turn limits, and exact timing before creating additional cards that depend on them. Their presence in card text alone is not proof of a rules-engine keyword.
 
-**Graft is retired from intended design.** Existing Graft cards and legacy runtime support remain pending migration; see [design ideas](design_ideas.md).
+**Graft is retired from intended design.** Existing Graft cards have been redesigned; legacy runtime support remains pending migration; see [design ideas](design_ideas.md).
 
 ### Transform — all factions
 
-Transform is a universal, presence-based unit mechanic available to every faction. Each card specifies a condition coherent with its faction identity (or combined hybrid identities) and a designated stronger transformed unit. Transformation occurs automatically and mandatorily when the condition is satisfied; it is not playing a card. The transformed form must offer improved stats, keywords or abilities. Conditions are card-specific, not a universal Attack threshold. Use `Transform: [Condition].` in text and `"Transform": 1` in keywords; this is an explicit exception to keyword deduplication. The destination reference is required; its schema is pending. Proposed: one transformation per source instance unless explicitly designed otherwise. Confirm modifier persistence, damage, shields, depletion, attachments, entry events, condition evaluation and transform event timing before implementation. This is intended design, not verified runtime support.
+Transform is a universal presence-based unit mechanic. A unit automatically transforms into its designated stronger form when its card-specific condition is satisfied. Use `Transform: [Condition]. Transform into [Name].` and `"Transform": 1`, with `transformInto` containing the destination stable ID. The destination is generated-only and not independently deck-buildable. Transform once per continuous stay in Play, after the current effect and lethal checks; no play, entry, death or sacrifice event, only one transform event. Preserve instance identity, controller, owner, zone, depletion, deployment history, combat assignment and legal attachments. Replace printed characteristics and intrinsic abilities; clear source-local stat/keyword modifiers, recalculate external continuous effects, preserve marked damage and spent shield amount, and recheck lethal state. Leaving Play reverts to original form and resets progress. See [Transform implementation guide](Implementation/Omen_Transform_Implementation.md) for precise conditions, copy policy and tests. Intended design, not verified runtime behavior.
 
 ## 12. Card design standards for Omen
 
@@ -286,7 +286,7 @@ For a Debt card, immediate essence cost plus Debt should equal the estimated cos
 {B}{B} - [Extra effect].
 ```
 
-Knowledge threshold symbols are not payments. `{1}` or `{2}` in an activated cost refers to essence; `{Use}` denotes an activation. Use numeric essence icons, stat icons (`2{S}`, `2{A}`, `2{H}`, `+1{A}/+1{H}`), permanent duration by default, alphabetical grouped knowledge icons, and a new line before each threshold. Printed keywords belong in structured data except required `Harvest:`, `Transform:` and legacy `Graft:` text prefixes. State targets, destinations and temporary durations explicitly.
+Knowledge threshold symbols are not payments. `{1}` or `{2}` in an activated cost refers to essence; `{Use}` denotes an activation. Use numeric essence icons, stat icons (`2{S}`, `2{A}`, `2{H}`, `+1{A}/+1{H}`), permanent duration by default, alphabetical grouped knowledge icons, and a new line before each threshold. Printed keywords belong in structured data except required `Harvest:` and `Transform:` text prefixes. State targets, destinations and temporary durations explicitly.
 
 For detailed prose conventions see [OMEN_Card_Text_Conventions.md](OMEN_Card_Text_Conventions.md).
 

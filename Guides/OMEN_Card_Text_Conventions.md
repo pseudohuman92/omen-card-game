@@ -257,19 +257,19 @@ Examples:
 
 ### Intended keyword migration
 
-Graft is retired from active design. Do not add it to new cards. Legacy Graft entries and their required text prefixes remain valid only until existing cards are redesigned. The legacy server catalogue below/above is not the intended catalogue.
+Graft is retired from active design. Do not add it to new cards. Existing Graft cards have been redesigned; the legacy Graft prefix is documented only for runtime migration. The legacy server catalogue below/above is not the intended catalogue.
 
 Remove Research from new design data. Insight, Forecast and Debt are numbered keywords; printed instances belong in `keywords`, while conditional or activated Forecast and Debt remain in `text`. Insight is Blue; Forecast is Blue and Purple; Debt is primary in Purple and secondary in Red. These are intended additions, not verified server support. The target catalog including Transform has 20 keywords (five numbered and fifteen presence-based). Printed Debt uses a numeric value, e.g. `"Debt": 3`; conditional text uses `incur Debt {3}`. Debt pricing: immediate cost plus repayment equals equivalent non-Debt cost plus one; combined cost must exceed essence gained.
 
 ### Transform (intended mechanic)
 
-Transform is a universal, presence-based unit mechanic available to every faction. Each card specifies a condition coherent with its faction identity (or combined hybrid identities) and a designated stronger transformed unit. Transformation occurs automatically and mandatorily when the condition is satisfied; it is not playing a card. The transformed form must offer improved stats, keywords or abilities. Conditions are card-specific, not a universal Attack threshold. Use `Transform: [Condition].` in text and `"Transform": 1` in keywords; this is an explicit exception to keyword deduplication. The destination reference is required; its schema is pending. Proposed: one transformation per source instance unless explicitly designed otherwise. Confirm modifier persistence, damage, shields, depletion, attachments, entry events, condition evaluation and transform event timing before implementation. This is intended design, not verified runtime support.
+Transform is a universal presence-based unit mechanic. A unit automatically transforms into its designated stronger form when its card-specific condition is satisfied. Use `Transform: [Condition]. Transform into [Name].` and `"Transform": 1`, with `transformInto` containing the destination stable ID. The destination is generated-only and not independently deck-buildable. Transform once per continuous stay in Play, after the current effect and lethal checks; no play, entry, death or sacrifice event, only one transform event. Preserve instance identity, controller, owner, zone, depletion, deployment history, combat assignment and legal attachments. Replace printed characteristics and intrinsic abilities; clear source-local stat/keyword modifiers, recalculate external continuous effects, preserve marked damage and spent shield amount, and recheck lethal state. Leaving Play reverts to original form and resets progress. See [Transform implementation guide](Implementation/Omen_Transform_Implementation.md) for precise conditions, copy policy and tests. Intended design, not verified runtime behavior.
 
-Use a presence-based structured keyword, `"Transform": 1`, and retain the `Transform:` condition in text. The transformed-form reference is required; its representation is pending. The intended keyword catalog now has 20 keywords (five numbered and fifteen presence-based).
+Use a presence-based structured keyword, `"Transform": 1`, and retain the `Transform:` condition in text. The transformed-form reference is required in `transformInto`; destination records use `generatedOnly: true`. The intended keyword catalog now has 20 keywords (five numbered and fifteen presence-based).
 
 ### Structured keyword deduplication (mandatory)
 
-If a card's ability is already represented in its structured `keywords` field, **do not repeat that keyword in its `text` field**, **except for the required legacy `Graft:`, `Harvest:` and `Transform:` prefixes**. The `keywords` field is the authoritative representation of printed keywords and their values or parameters; `text` contains only additional abilities not already encoded there.
+If a card's ability is already represented in its structured `keywords` field, **do not repeat that keyword in its `text` field**, **except for the required `Harvest:` and `Transform:` prefixes**. The `keywords` field is the authoritative representation of printed keywords and their values or parameters; `text` contains only additional abilities not already encoded there.
 
 **Incorrect:**
 
