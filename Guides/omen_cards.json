@@ -2190,7 +2190,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Target allied unit deals damage equal to its Attack to target enemy unit.\n{G}{G}{G} - Give the allied unit +1{A}/+1{H} if the enemy unit dies this turn.",
+      "text": "Target allied unit deals damage equal to its Attack to target enemy unit.\n{G}{G}{G} - If that damage kills the enemy unit, give the allied unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -2209,7 +2209,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Destroy target enemy unit with less Attack than target allied unit.\n{G}{G}{G}{G} - Give the allied unit +1{A}/+1{H}.",
+      "text": "Destroy target enemy unit with less Attack than target allied unit.\n{G}{G}{G}{G} - If the enemy unit is destroyed this way, give the allied unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": []
     },
@@ -2721,7 +2721,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Deal 2 damage to target enemy unit.\n{B}{B}{R}{R} - Deal 4 damage instead. If that unit dies this turn, draw a card.",
+      "text": "Deal 2 damage to target enemy unit.\n{B}{B}{R}{R} - Deal 4 damage instead. If that damage kills the unit, draw a card.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -3908,7 +3908,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "{Use}: Sacrifice an allied unit. Forecast 1.",
+      "text": "{Use}, Sacrifice an allied unit: Forecast 1.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true

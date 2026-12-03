@@ -8,17 +8,17 @@ Migrate Research to Insight and Forecast. This document is a specification only;
 
 ### Insight N — Parallax (Blue)
 
-Numbered keyword. Reduce the essence cost by one for each Blue knowledge above the printed Blue requirement, capped at N and floored at zero. Knowledge is not spent. Use the playing player's knowledge at announcement; lock payment on acceptance (proposed implementation timing). Preserve other play gates and additional costs.
+Numbered keyword. Reduce the essence cost by one for each Blue knowledge above the printed Blue requirement, capped at N and floored at zero. Knowledge is not spent. Use the playing player's knowledge at announcement; lock payment on acceptance. Preserve other play gates and additional costs.
 
 ### Forecast N — Parallax (Blue) and Covenant (Purple)
 
-Numbered keyword. Privately inspect up to N cards from the top of your deck. Put any number on the bottom and the rest on top in any order. Printed Forecast resolves once on successful card resolution before ordinary effects; conditional and activated Forecast occurs at its instruction. No implicit draw, discard, shuffle or knowledge gain. Empty decks require no action. Cancelled cards do not Forecast. Direct creation in Play does not trigger printed Forecast (proposed interpretation).
+Numbered keyword. Privately inspect up to N cards from the top of your deck. Put any number on the bottom and the rest on top in any order. Printed Forecast resolves once on successful card resolution before ordinary effects; conditional and activated Forecast occurs at its instruction. No implicit draw, discard, shuffle or knowledge gain. Empty decks require no action. Cancelled cards do not Forecast. Direct creation in Play does not trigger printed Forecast.
 
 Research is retired from intended gameplay; legacy server paths remain until the coding agent implements the migration.
 
 ## Server migration
 
-Inspect Card.Keyword, Studiable, Playable, ClientActions, card constructors, protocol/client consumers, saved decks and tests. Remove Research counters, study branch, play gate, same-turn exception and obsolete effects. Do not remove unrelated names/subtypes. Register Insight and Forecast as numbered. Use a single effective-cost calculation for legality, payment and display; never mutate printed cost. Test temporary essence, free play, other modifiers and knowledge changes after announcement. Forecast must use private selection and validate a complete partition of inspected IDs, preserve uninspected order, suspend/resume resolution exactly once, and never expose card identities to opponents. Verify deck ordering and no draw events. Proposed timing: check upgraded effects after preceding knowledge gain; no automatic Forecast on direct creation. Flag missing APIs and unresolved interactions rather than silently changing rules.
+Inspect Card.Keyword, Studiable, Playable, ClientActions, card constructors, protocol/client consumers, saved decks and tests. Remove Research counters, study branch, play gate, same-turn exception and obsolete effects. Do not remove unrelated names/subtypes. Register Insight and Forecast as numbered. Use a single effective-cost calculation for legality, payment and display; never mutate printed cost. Test temporary essence, free play, other modifiers and knowledge changes after announcement. Forecast must use private selection and validate a complete partition of inspected IDs, preserve uninspected order, suspend/resume resolution exactly once, and never expose card identities to opponents. Verify deck ordering and no draw events. Snapshot knowledge before resolution; no automatic Forecast on direct creation. Flag missing APIs and unresolved interactions rather than silently changing rules.
 
 ## Card specifications
 
@@ -128,4 +128,27 @@ When this unit dies, Forecast 1. Create a copy of it in your hand.
 
 ## Card-specific timing and tests
 
-Experimental Drone: Forecast before entry draw; attack reduced to 1. Experimental Breakthrough and Absolute Understanding: Forecast before draw; threshold after gain (proposed). Reality Architect: conditional Forecast after entry gain. Parallax Entity: draw min(3, floor(Blue knowledge/2)). Prediction Laboratory: pay use and one essence; Forecast once. Quantum Reactor: first Insight play each turn, not resolution; preserve start-turn essence. Blood Price: Forecast before its extra draw, not the normal turn draw; lose health based on drawn card cost, clarify Tomes/no-cost cards. Grave Retrieval: Forecast before recursion, health loss once. Soul Archivist: Forecast and optional recursion share one death trigger and cap. Greater Sacrifice: pay sacrifice before Forecast, snapshot printed cost, then draw and heal based on actual cards drawn. Eternal Spawn: Forecast before creating copy in hand; no extra death trigger. Test empty/short decks, all top/bottom partitions, cancellation, private visibility, cost floor, knowledge gates, threshold crossings, turn reset, sacrifice, recursion, and no Research gameplay dependencies in design data. Run existing regression suite after authorized implementation.
+Experimental Drone: Forecast before entry draw; attack reduced to 1. Experimental Breakthrough and Absolute Understanding: Forecast before draw; threshold from pre-resolution snapshot. Reality Architect: conditional Forecast using pre-resolution snapshot. Parallax Entity: draw min(3, floor(Blue knowledge/2)). Prediction Laboratory: pay use and one essence; Forecast once. Quantum Reactor: first Insight play each turn, not resolution; preserve start-turn essence. Blood Price: Forecast before its extra draw, not the normal turn draw; lose health based on drawn card cost, Tomes/no-cost cards cause zero Health loss. Grave Retrieval: Forecast before recursion, health loss once. Soul Archivist: Forecast and optional recursion share one death trigger and cap. Greater Sacrifice: pay sacrifice before Forecast, snapshot printed cost, then draw and heal based on actual cards drawn. Eternal Spawn: Forecast before creating copy in hand; no extra death trigger. Test empty/short decks, all top/bottom partitions, cancellation, private visibility, cost floor, knowledge gates, threshold crossings, turn reset, sacrifice, recursion, and no Research gameplay dependencies in design data. Run existing regression suite after authorized implementation.
+
+
+## Approved design clarifications applicable to this guide
+
+### Damage, shields and statistics
+- Damage triggers require actual Health damage; fully shield-absorbed damage does not qualify. Shield conditions mean positive current Shield. Temporary shields increase current Shield only and expire at end of turn; unspecified duration remains permanent.
+- Effective Attack is floored at zero. Evolutionary Crucible compares current Attack with printed Attack, including temporary bonuses. Singularity Manifestation continuously recalculates its knowledge-dependent bonus and Trample.
+
+### Removal and targeting
+- Cognitive Suppression clears on leaving Play. Savage Pounce and Combustion Formula reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
+- Units with targeted entry abilities may be played without legal entry targets; skip the targeted effect. Mandatory triggers without legal targets are skipped. Purge is not death. For partially invalid targets resolve remaining legal targets and independent effects.
+
+### Insight, Forecast and knowledge
+- Lock Insight cost when play is accepted and paid. Snapshot knowledge before the card begins resolving; use that snapshot for its conditional upgrades, including entry effects of that play. Continuous knowledge effects remain continuously recalculated. Synaptic Symbiote counts its own entry knowledge gain.
+- Printed Forecast requires successful play resolution, not direct creation. Blood Price loses zero Health for a costless Tome. Failed deck searches continue independent effects and shuffle if instructed.
+
+### Debt
+- Incur printed Debt on successful resolution, before Forecast and ordinary effects. Cancelled or fully target-invalidated cards incur no Debt. Direct creation incurs no Debt; free play still incurs Debt. Any available essence, including temporary essence, may repay.
+- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Greater Sacrifice uses the created unit's printed cost.
+
+### Tomes and Assets
+- Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.
+- Study: consume allowance and purge Tome, grant essence and knowledge, create card, finish study event. Generated-only infrastructure Assets are excluded from random generation; explicit creation is allowed.

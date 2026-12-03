@@ -6,13 +6,13 @@
 Companion to Omen_Insight_Forecast_Implementation.md. Debt is primary in Covenant and secondary in Ash. Eleven designs below are now included in the card database (181 total). No implementation changes are authorized.
 
 ## Rules and representation
-Debt {N}: pay N essence at the beginning of your next own turn, after resource refresh and before beginning-of-turn triggers or discretionary actions. Failure to pay the full total loses the game. Multiple obligations sum; debt belongs to the player and survives source removal. No forgiveness, transfer or postponement. Debt does not grant essence or knowledge. Printed Debt is a numbered keyword; conditional Debt remains in text. Proposed: incur printed Debt once on successful resolution before ordinary effects; cancelled cards incur none. Direct creation in Play does not incur printed Debt (confirm). Free plays still incur Debt. Emit one incurrence event with player, amount and due turn; repayment is not incurrence.
+Debt {N}: pay N essence at the beginning of your next own turn, after resource refresh and before beginning-of-turn triggers or discretionary actions. Failure to pay the full total loses the game. Multiple obligations sum; debt belongs to the player and survives source removal. No forgiveness, transfer or postponement. Debt does not grant essence or knowledge. Printed Debt is a numbered keyword; conditional Debt remains in text. Approved: incur printed Debt once on successful resolution before ordinary effects; cancelled cards incur none. Direct creation in Play does not incur printed Debt. Free plays still incur Debt. Emit one incurrence event with player, amount and due turn; repayment is not incurrence.
 
 ## Pricing
 Immediate printed cost + Debt = estimated equivalent non-Debt cost + 1. For essence-generating cards also require cost + Debt > essence gained, and gain > immediate cost. These are design checks, not runtime restrictions. Benchmarks are estimates. Warn about unaffordable debt rather than prohibiting it. Repayment precedes regular study.
 
 ## Server integration
-Inspect Card.Keyword, Playable, Player, Turns, Actions, Events, Event, ClientActions, protocol/client state and existing card classes. Add numbered Debt without reusing retired Research wire identifiers. Store obligations by player and next own turn identifier, not source UUID. Preserve normal draw (none on first turn, one thereafter), refresh essence, then check total due. If insufficient, invoke existing game-end path and stop turn processing; otherwise spend through standard essence payment (temporary essence first if available), clear obligations exactly once, then process beginning-of-turn events. No partial payment. Preserve later obligations for the next own turn. Expose pending amount and due turn; show immediate cost separately. Ensure copies, cancellation, re-entry, control changes and reconnect cannot duplicate or erase obligations. Proposed ordering: Debt first, then Forecast, then ordinary effects. Pact Keeper observes incurrence, not payment; set its once-per-global-turn guard before effects.
+Inspect Card.Keyword, Playable, Player, Turns, Actions, Events, Event, ClientActions, protocol/client state and existing card classes. Add numbered Debt without reusing retired Research wire identifiers. Store obligations by player and next own turn identifier, not source UUID. Refresh essence, then check total due; after successful repayment draw (none on first turn, one thereafter). If insufficient, invoke existing game-end path and stop turn processing; otherwise spend through standard essence payment (temporary essence first if available), clear obligations exactly once, then draw as specified and process beginning-of-turn events. No partial payment. Preserve later obligations for the next own turn. Expose pending amount and due turn; show immediate cost separately. Ensure copies, cancellation, re-entry, control changes and reconnect cannot duplicate or erase obligations. Approved ordering: Debt first, then Forecast, then ordinary effects. Pact Keeper observes incurrence, not payment; set its once-per-global-turn guard before effects.
 
 ## Card specifications
 Proposed stable IDs; units have species/job subtypes and printed shield 0; spells have null printedStats. No rarity. Printed keywords excluded from text. The 11 records are now integrated; preserve the existing 170 records and stable IDs.
@@ -47,7 +47,7 @@ ID: `base.DeathWarrant`; type: Fast Action; cost: {1}; knowledge: {P}{P}; stats:
 Destroy target enemy unit.
 ```
 
-Validate enemy target; confirm debt on resolution with invalidated target.
+Validate enemy target; fully invalidated resolution incurs no Debt.
 Normal cost benchmark: 4; combined cost: 5.
 
 ### Forbidden Resurrection
@@ -147,5 +147,29 @@ Normal cost benchmark: 5; combined cost: 6.
 - Each card's targeting, knowledge thresholds, optional choices, recursion, health loss, damage and temporary buffs; no unintended death or play events.
 - Database: 181 after integration, unique IDs/names, existing 170 unchanged, canonical symbols, no rarity; run regression suite after authorized code changes.
 
-## Open decisions
-Confirm direct creation, cancelled or fully invalidated resolution, printed Debt/Forecast ordering, repayment with temporary essence, and whether a game-ending draw precedes repayment. Confirm new subtype enum support and ordinary-cost benchmarks. These are proposed implementation details, not verified server behavior. Do not modify Java or push without explicit authorization.
+## Resolved decisions
+
+See approved clarifications below. Technical verification of subtype support and balance testing remains required.
+
+
+## Approved design clarifications applicable to this guide
+
+### Damage, shields and statistics
+- Damage triggers require actual Health damage; fully shield-absorbed damage does not qualify. Shield conditions mean positive current Shield. Temporary shields increase current Shield only and expire at end of turn; unspecified duration remains permanent.
+- Effective Attack is floored at zero. Evolutionary Crucible compares current Attack with printed Attack, including temporary bonuses. Singularity Manifestation continuously recalculates its knowledge-dependent bonus and Trample.
+
+### Removal and targeting
+- Cognitive Suppression clears on leaving Play. Savage Pounce and Combustion Formula reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
+- Units with targeted entry abilities may be played without legal entry targets; skip the targeted effect. Mandatory triggers without legal targets are skipped. Purge is not death. For partially invalid targets resolve remaining legal targets and independent effects.
+
+### Insight, Forecast and knowledge
+- Lock Insight cost when play is accepted and paid. Snapshot knowledge before the card begins resolving; use that snapshot for its conditional upgrades, including entry effects of that play. Continuous knowledge effects remain continuously recalculated. Synaptic Symbiote counts its own entry knowledge gain.
+- Printed Forecast requires successful play resolution, not direct creation. Blood Price loses zero Health for a costless Tome. Failed deck searches continue independent effects and shuffle if instructed.
+
+### Debt
+- Incur printed Debt on successful resolution, before Forecast and ordinary effects. Cancelled or fully target-invalidated cards incur no Debt. Direct creation incurs no Debt; free play still incurs Debt. Any available essence, including temporary essence, may repay.
+- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Greater Sacrifice uses the created unit's printed cost.
+
+### Tomes and Assets
+- Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.
+- Study: consume allowance and purge Tome, grant essence and knowledge, create card, finish study event. Generated-only infrastructure Assets are excluded from random generation; explicit creation is allowed.

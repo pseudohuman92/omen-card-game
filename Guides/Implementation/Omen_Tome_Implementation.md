@@ -15,11 +15,11 @@ Tomes have null cost/stats, empty knowledgeRequirements, keywords, subtypes and 
 |---|---|---|---|
 | Principles of Prediction | Study: Gain {B}. Create a Prediction Terminal in play. | base.PredictionTerminal | {Use}, {1}: Forecast 1. |
 | Applied Regeneration | Study: Gain {G}. Create an Incubation Pod in play. | base.IncubationPod | {Use}, {1}: Heal 1 damage from target allied unit. |
-| Scripture of the Departed | Study: Gain {P}. Create a Bone Altar in play. | base.BoneAltar | {Use}: Sacrifice an allied unit. Forecast 1. |
+| Scripture of the Departed | Study: Gain {P}. Create a Bone Altar in play. | base.BoneAltar | {Use}, Sacrifice an allied unit: Forecast 1. |
 | Urban Warfare Manual | Study: Gain {R}. Create an Ammunition Cache in play. | base.AmmunitionCache | {Use}, {1}: Give target allied unit +1{A} until end of turn. |
 | Civil Defense Protocol | Study: Gain {Y}. Create a Shield Station in play. | base.ShieldStation | {Use}, {1}: Give target allied unit 1{S} until end of turn. |
 
-Create a fresh controlled instance directly in Play using normal zone lifecycle; bypass play costs and knowledge gates; no play event or printed Debt/Forecast. Entry events still occur. Register abilities once. Use normal activation timing and depletion. Bone Altar sacrifice is an effect as written, not an additional cost; confirm before implementation. Validate targets and expiration. No free recurring draw, essence, tokens or permanent growth.
+Create a fresh controlled instance directly in Play using normal zone lifecycle; bypass play costs and knowledge gates; no play event or printed Debt/Forecast. Entry events still occur. Register abilities once. Use normal activation timing and depletion. Bone Altar sacrifice is an activation cost. Validate targets and expiration. No free recurring draw, essence, tokens or permanent growth.
 
 ## Acquisition Tomes
 Create a fresh instance in the studying player's hand, without draw/play events or automatic Debt/Forecast. Preserve all normal play restrictions on subsequent play. Do not copy modified state.
@@ -53,5 +53,29 @@ Neutral Tome, ID base.UniversalCompendium. Text: Study: Gain one of {B}, {G}, {P
 - Forecast privacy and empty deck; hand-limit cleanup; reconnect and choice validation; no stale selections or duplicate creation.
 - Compare against ordinary study and two-knowledge Tomes; test Bone Altar sacrifice loops and stacking free Assets.
 
-## Open decisions
-Confirm generated-only schema, choice UI/protocol, activation speed and same-turn readiness, study event ordering, and Bone Altar sacrifice semantics. Verify concrete Tome resource grants before changing behavior. No Java changes without separate authorization.
+## Resolved decisions
+
+See approved clarifications below. Verify schema and concrete resource grants; choice UI/protocol implementation remains technical work.
+
+
+## Approved design clarifications applicable to this guide
+
+### Damage, shields and statistics
+- Damage triggers require actual Health damage; fully shield-absorbed damage does not qualify. Shield conditions mean positive current Shield. Temporary shields increase current Shield only and expire at end of turn; unspecified duration remains permanent.
+- Effective Attack is floored at zero. Evolutionary Crucible compares current Attack with printed Attack, including temporary bonuses. Singularity Manifestation continuously recalculates its knowledge-dependent bonus and Trample.
+
+### Removal and targeting
+- Cognitive Suppression clears on leaving Play. Savage Pounce and Combustion Formula reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
+- Units with targeted entry abilities may be played without legal entry targets; skip the targeted effect. Mandatory triggers without legal targets are skipped. Purge is not death. For partially invalid targets resolve remaining legal targets and independent effects.
+
+### Insight, Forecast and knowledge
+- Lock Insight cost when play is accepted and paid. Snapshot knowledge before the card begins resolving; use that snapshot for its conditional upgrades, including entry effects of that play. Continuous knowledge effects remain continuously recalculated. Synaptic Symbiote counts its own entry knowledge gain.
+- Printed Forecast requires successful play resolution, not direct creation. Blood Price loses zero Health for a costless Tome. Failed deck searches continue independent effects and shuffle if instructed.
+
+### Debt
+- Incur printed Debt on successful resolution, before Forecast and ordinary effects. Cancelled or fully target-invalidated cards incur no Debt. Direct creation incurs no Debt; free play still incurs Debt. Any available essence, including temporary essence, may repay.
+- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Greater Sacrifice uses the created unit's printed cost.
+
+### Tomes and Assets
+- Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.
+- Study: consume allowance and purge Tome, grant essence and knowledge, create card, finish study event. Generated-only infrastructure Assets are excluded from random generation; explicit creation is allowed.

@@ -101,7 +101,7 @@ When this unit attacks, if you have at least {B}{B}, it gains +2/+0 until end of
 
 ```text
 Deal 2 damage to target enemy unit.
-{B}{B}{R}{R} - Deal 4 damage instead. If that unit dies this turn, draw a card.
+{B}{B}{R}{R} - Deal 4 damage instead. If that damage kills the unit, draw a card.
 ```
 
 **Interaction and implementation intent:** Red removal scales through Blue knowledge and card advantage.
@@ -298,14 +298,14 @@ Create a Java card implementation only after separate permission. Use the establ
 
 - **Forbidden Autopsy:** Sacrifice is an additional cost and must produce a sacrifice event. Gain `{B}` only on resolution. Check the upgraded draw threshold at the normal resolution timing; do not use the newly gained knowledge to bypass the card's initial play requirements.
 - **Recycled Biomass:** Purge a unit card from the caster's discard pile as an effect, then grant a permanent +2/+2 to an allied unit. Verify the purge does not count as a death. If either target disappears, apply engine-consistent partial resolution.
-- **Combustion Formula / Covering Fire:** Use spell damage rather than combat damage; shields absorb damage first. For Combustion Formula, the death-this-turn reward may need a delayed watcher; clarify whether it must be caused by this spell.
+- **Combustion Formula / Covering Fire:** Use spell damage rather than combat damage; shields absorb damage first. Combustion Formula rewards only a kill caused by its damage.
 - **Directed Evolution:** Upgrade replaces the +1/+1 with +2/+2; draw one card regardless of threshold.
 - **Defensive Calculation:** Upgrade replaces Shield 2 with Shield 3, but draw remains.
 - **Adaptive Bulwark:** Shield 1 is temporary. The knowledge upgrade **adds** healing, not a replacement.
 
 ### 4. Shields and continuous state
 
-- **Armored Survivor:** Shield-only absorption may not emit a damage event in the current engine. The growth trigger should fire only when the unit actually survives a qualifying damage event; clarify whether fully absorbed damage qualifies.
+- **Armored Survivor:** Shield-only absorption may not emit a damage event in the current engine. The growth trigger should fire only when the unit actually survives a qualifying damage event; fully absorbed damage does not qualify.
 - **Fallen Guardian / Memorial Ward / Vanguard Captain:** Shields granted are temporary, expire at turn end, and should not raise printed or replenishing shield maximum.
 - **Vanguard Captain:** Vigilance is a structured keyword and should not be duplicated in card text.
 
@@ -321,13 +321,9 @@ Create a Java card implementation only after separate permission. Use the establ
 8. Upgrades: base and upgraded branches at exact knowledge threshold, replacement vs additive effects.
 9. No Java implementation changes included in this design-data commit.
 
-## Open questions for the coding agent
+## Resolved design questions
 
-- Should a knowledge-gain trigger on Synaptic Symbiote count its own entry knowledge gain? Text currently implies yes.
-- Should shield-only absorbed damage trigger Armored Survivor? Existing engine damage events may not report it.
-- Does Combustion Formula reward any later death of its target this turn or only a death from its damage?
-- If no valid ally exists, should Vanguard Captain and Predictive Shielding triggers be skipped without selecting a target?
-- Do temporary shield buffs affect current shield only, and do they expire correctly at turn end?
+See approved clarifications below.
 
 Do not silently invent missing engine rules. Document discrepancies and request a design decision before implementation.
 
@@ -743,7 +739,7 @@ The first time each turn an allied unit attacks, give another attacking allied u
 - **Grave Scholar:** Purging from the caster's discard pile is optional. Gain `{B}` only if a unit card is actually purged. Purge is not death.
 - **Necrotic Inquiry:** Return one unit from discard and draw one card. At `{B}{B}{P}{P}`, also gain `{B}`. Return-to-hand zone handling must clean up state appropriately.
 - **Tactical Data Runner:** Gain `{B}` only for attack damage to a player, not damage to units or spell damage. Check damage event source and attack-damage flag.
-- **Accelerated Warhead:** Deal 2 damage on entry, upgraded to 4 at `{B}{B}{B}{R}{R}`. The upgrade replaces the base damage. If no enemy unit exists, clarify whether entry is allowed without a target.
+- **Accelerated Warhead:** Deal 2 damage on entry, upgraded to 4 at `{B}{B}{B}{R}{R}`. The upgrade replaces the base damage. If no enemy unit exists, allow entry and skip the targeted effect.
 
 ### Draw, damage, and removal (Blue/Green, Blue/Red, Blue/Yellow, Green/Red)
 
@@ -789,3 +785,26 @@ The first time each turn an allied unit attacks, give another attacking allied u
 - How does the engine track first-time-per-turn attack damage when multiple attacks connect simultaneously?
 
 **Implementation boundary:** This commit contains only card data and implementation guidance. No Java source files were changed.
+
+
+## Approved design clarifications applicable to this guide
+
+### Damage, shields and statistics
+- Damage triggers require actual Health damage; fully shield-absorbed damage does not qualify. Shield conditions mean positive current Shield. Temporary shields increase current Shield only and expire at end of turn; unspecified duration remains permanent.
+- Effective Attack is floored at zero. Evolutionary Crucible compares current Attack with printed Attack, including temporary bonuses. Singularity Manifestation continuously recalculates its knowledge-dependent bonus and Trample.
+
+### Removal and targeting
+- Cognitive Suppression clears on leaving Play. Savage Pounce and Combustion Formula reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
+- Units with targeted entry abilities may be played without legal entry targets; skip the targeted effect. Mandatory triggers without legal targets are skipped. Purge is not death. For partially invalid targets resolve remaining legal targets and independent effects.
+
+### Insight, Forecast and knowledge
+- Lock Insight cost when play is accepted and paid. Snapshot knowledge before the card begins resolving; use that snapshot for its conditional upgrades, including entry effects of that play. Continuous knowledge effects remain continuously recalculated. Synaptic Symbiote counts its own entry knowledge gain.
+- Printed Forecast requires successful play resolution, not direct creation. Blood Price loses zero Health for a costless Tome. Failed deck searches continue independent effects and shuffle if instructed.
+
+### Debt
+- Incur printed Debt on successful resolution, before Forecast and ordinary effects. Cancelled or fully target-invalidated cards incur no Debt. Direct creation incurs no Debt; free play still incurs Debt. Any available essence, including temporary essence, may repay.
+- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Greater Sacrifice uses the created unit's printed cost.
+
+### Tomes and Assets
+- Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.
+- Study: consume allowance and purge Tome, grant essence and knowledge, create card, finish study event. Generated-only infrastructure Assets are excluded from random generation; explicit creation is allowed.

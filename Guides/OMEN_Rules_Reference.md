@@ -82,7 +82,7 @@ Research is retired from intended gameplay; legacy server paths remain until the
 
 Debt is a numbered keyword representing a player obligation. At the beginning of the indebted player's next own turn, after essence refresh and before beginning-of-turn abilities or discretionary actions, pay the full sum of debts due. If insufficient essence is available, that player loses the game. No partial repayment. Repayment spends actual essence; regular study cannot rescue an already due debt. Obligations survive source removal and accumulate; no forgiveness, transfer or postponement is currently designed. Debt does not grant essence or knowledge.
 
-Printed Debt is stored as a numeric keyword (for example `"Debt": 3`); conditional Debt is written `incur Debt {3}`. Proposed implementation: incur printed Debt once on successful resolution, before Forecast and ordinary effects; cancelled cards incur none, free plays still incur Debt. Direct creation in Play and fully invalidated resolution require confirmation. Repayment is not an incurrence event. Temporary essence may pay if available at the checkpoint (proposed). Preserve the normal turn draw; confirm game-ending draw precedence.
+Printed Debt is stored as a numeric keyword (for example `"Debt": 3`); conditional Debt is written `incur Debt {3}`. Approved: incur printed Debt once on successful resolution, before Forecast and ordinary effects; cancelled cards incur none, free plays still incur Debt. Direct creation and fully invalidated resolution incur no Debt. Repayment is not an incurrence event. Temporary essence may pay if available at the checkpoint. Refresh, repay Debt, draw, then other start-of-turn abilities; failed repayment ends the game before draw.
 
 See [Debt implementation guide](Implementation/Omen_Debt_Implementation.md) for card-specific requirements and open decisions. This is approved design, not verified runtime support.
 
@@ -345,3 +345,26 @@ For detailed prose conventions see [OMEN_Card_Text_Conventions.md](OMEN_Card_Tex
 
 ---
 **Maintenance rule:** When source code and this document disagree, the source code wins for implementation facts. When engine behavior and intended game design disagree, record the discrepancy and ask for a rule decision before modifying gameplay. This document should be updated with any approved rules changes.
+
+
+## Approved design clarifications
+
+### Damage, shields and statistics
+- Damage triggers require actual Health damage; fully shield-absorbed damage does not qualify. Shield conditions mean positive current Shield. Temporary shields increase current Shield only and expire at end of turn; unspecified duration remains permanent.
+- Effective Attack is floored at zero. Evolutionary Crucible compares current Attack with printed Attack, including temporary bonuses. Singularity Manifestation continuously recalculates its knowledge-dependent bonus and Trample.
+
+### Removal and targeting
+- Cognitive Suppression clears on leaving Play. Savage Pounce and Combustion Formula reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
+- Units with targeted entry abilities may be played without legal entry targets; skip the targeted effect. Mandatory triggers without legal targets are skipped. Purge is not death. For partially invalid targets resolve remaining legal targets and independent effects.
+
+### Insight, Forecast and knowledge
+- Lock Insight cost when play is accepted and paid. Snapshot knowledge before the card begins resolving; use that snapshot for its conditional upgrades, including entry effects of that play. Continuous knowledge effects remain continuously recalculated. Synaptic Symbiote counts its own entry knowledge gain.
+- Printed Forecast requires successful play resolution, not direct creation. Blood Price loses zero Health for a costless Tome. Failed deck searches continue independent effects and shuffle if instructed.
+
+### Debt
+- Incur printed Debt on successful resolution, before Forecast and ordinary effects. Cancelled or fully target-invalidated cards incur no Debt. Direct creation incurs no Debt; free play still incurs Debt. Any available essence, including temporary essence, may repay.
+- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Greater Sacrifice uses the created unit's printed cost.
+
+### Tomes and Assets
+- Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.
+- Study: consume allowance and purge Tome, grant essence and knowledge, create card, finish study event. Generated-only infrastructure Assets are excluded from random generation; explicit creation is allowed.

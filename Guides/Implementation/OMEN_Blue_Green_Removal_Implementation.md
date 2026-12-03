@@ -83,7 +83,7 @@ If your unit survives, heal 2 damage from it.
 
 ```text
 Target allied unit deals damage equal to its Attack to target enemy unit.
-{G}{G}{G} - Give the allied unit +1/+1 permanently if the enemy unit dies this turn.
+{G}{G}{G} - If that damage kills the enemy unit, give the allied unit +1{A}/+1{H}.
 ```
 
 ### 7. Natural Selection
@@ -131,7 +131,7 @@ Base: deplete/exhaust target enemy unit. At three Blue knowledge, **replace** ex
 
 ### Cognitive Suppression
 
-Base: apply -3 Attack until end of turn. At four Blue knowledge, **add** a restriction preventing the unit from attacking or blocking during its controller's next turn. This is not equivalent to ordinary depletion: the restriction must survive normal readying and expire at the right boundary. Check whether the engine supports negative temporary Attack modifiers; if not, add a safe modifier API. Clarify whether a unit entering a new zone loses the restriction.
+Base: apply -3 Attack until end of turn. At four Blue knowledge, **add** a restriction preventing the unit from attacking or blocking during its controller's next turn. This is not equivalent to ordinary depletion: the restriction must survive normal readying and expire at the right boundary. Check whether the engine supports negative temporary Attack modifiers; if not, add a safe modifier API. Clear restriction on leaving Play. Effective Attack is floored at zero.
 
 ### Calculated Erasure
 
@@ -139,7 +139,7 @@ Base: return the enemy unit to its controller's hand. At five Blue knowledge, re
 
 ### Reality Rejection
 
-Base: return the enemy unit to hand. At six Blue knowledge, **purge instead**. Confirm whether purging a unit from Play fires death events; follow engine semantics and do not fabricate a death trigger.
+Base: return the enemy unit to hand. At six Blue knowledge, **purge instead**. Purge does not emit death events.
 
 ## 4. Green-specific implementation details
 
@@ -149,15 +149,15 @@ At resolution snapshot both units' current Attack. Each deals that much damage t
 
 ### Savage Pounce
 
-Allied unit deals damage equal to its current Attack to target enemy unit. At three Green knowledge, if the enemy unit dies **this turn**, give the allied unit +1/+1 permanently. The phrase "dies this turn" can imply a delayed watch rather than an immediate kill check. Ask for a design decision before silently narrowing it to "dies from this damage." Handle the enemy changing zones or the allied unit leaving play.
+Allied unit deals damage equal to current Attack; at three Green knowledge grant +1{A}/+1{H} only if that damage kills the enemy.
 
 ### Natural Selection
 
-At resolution compare current Attack values. The allied unit must have **strictly greater** Attack than the enemy for destruction. At four Green knowledge, give the allied unit +1/+1 permanently. The upgrade is written as a separate sentence; confirm whether it applies even if the destruction condition fails. Preserve the permanent modifier through end-of-turn cleanup.
+Compare current Attack values; destroy only if allied Attack is strictly greater. At four Green knowledge grant +1{A}/+1{H} only if destruction succeeds.
 
 ### Apex Predation
 
-Choose one allied unit and up to two **distinct** enemy units. Snapshot allied Attack and deal that amount of spell damage to each chosen enemy. Then heal all damage from the allied unit. Clarify whether choosing zero enemy units is legal; the card text says "up to two" but should probably require at least one for meaningful removal. Test partial target invalidation and shielded enemies.
+Choose one allied unit and up to two **distinct** enemy units. Snapshot allied Attack and deal that amount of spell damage to each chosen enemy. Then heal all damage from the allied unit. Zero enemy targets are legal; heal the allied unit even with zero enemies. Test partial target invalidation and shielded enemies.
 
 ## 5. Engine integration risks
 
@@ -183,14 +183,9 @@ Choose one allied unit and up to two **distinct** enemy units. Snapshot allied A
 - Multiple targets: one/two enemies, duplicates, target leaving play, zero-target legality as resolved by the designer.
 - Regression: JSON parses, all 107 IDs/names are unique, no rarity fields, old cards unchanged.
 
-## 7. Open design decisions
+## 7. Resolved design decisions
 
-Before implementing uncertain behaviors, resolve:
-1. Whether Cognitive Suppression's next-turn restriction survives zone changes.
-2. Whether Savage Pounce rewards a death later in the same turn or only a death caused by its damage.
-3. Whether Natural Selection's bonus applies when destruction does not occur.
-4. Whether Apex Predation may legally select zero enemies.
-5. Whether a temporary attack reduction can produce negative Attack, and how that is displayed.
+See approved clarifications below.
 
 **Repository publication policy:** The user explicitly authorized publishing this design document and JSON addition. Further implementation changes, commits, or pushes require fresh explicit authorization.
 
@@ -270,7 +265,7 @@ The first time each turn an allied unit survives damage, heal 2 damage from it.
 {G}{G}{G} - Give that unit +1/+1 permanently.
 ```
 
-**Implementation:** Trigger once per turn when an allied unit survives damage, heal 2, and at three Green knowledge permanently give +1/+1. Clarify whether fully shield-absorbed damage qualifies, since the damage event may not fire.
+**Implementation:** Trigger once per turn when an allied unit survives damage, heal 2, and at three Green knowledge permanently give +1/+1. Fully shield-absorbed damage does not qualify.
 
 ### Evolutionary Crucible
 
@@ -283,7 +278,7 @@ The first time each turn an allied unit survives damage, heal 2 damage from it.
 At the end of your turn, if you control a unit with greater Attack than its printed Attack, draw a card.
 ```
 
-**Implementation:** At your end step draw once if any allied unit has current Attack above its printed Attack. Current wording also counts temporary Attack buffs; confirm this is intended.
+**Implementation:** At your end step draw once if any allied unit has current Attack above its printed Attack. Temporary Attack buffs count.
 
 ### Grave Retrieval
 
@@ -325,7 +320,7 @@ Draw cards equal to half the sacrificed unit's printed cost, rounded up, up to 3
 {P}{P}{P}{P} - Gain 2 health for each card drawn this way.
 ```
 
-**Implementation:** Sacrifice as an additional cost, snapshot the sacrificed unit's PRINTED cost, draw min(3, ceil(cost/2)) cards. At four Purple knowledge gain 2 health per card actually drawn. Confirm token cost behavior and sacrifice event.
+**Implementation:** Sacrifice as an additional cost, snapshot the sacrificed unit's PRINTED cost, draw min(3, ceil(cost/2)) cards. At four Purple knowledge gain 2 health per card actually drawn. Use created unit printed cost; verify sacrifice event.
 
 ### Combat Supplies
 
@@ -379,7 +374,7 @@ If your opponent lost health this turn, draw 2 cards.
 When this unit enters play, give another allied unit Shield 1.
 ```
 
-**Implementation:** On entry give Shield 1 to ANOTHER allied unit. Verify targeting if no other unit exists. Specify whether granted shield is permanent or temporary before implementation.
+**Implementation:** On entry give Shield 1 to ANOTHER allied unit. Verify targeting if no other unit exists. Granted Shield is permanent.
 
 ### Aegis Commander
 
@@ -392,7 +387,7 @@ When this unit enters play, give another allied unit Shield 1.
 Other allied units with Shield gain +1/+1.
 ```
 
-**Implementation:** Other allied units currently with Shield gain +1/+1 continuously. Recalculate as shields appear/disappear; never stack permanent buffs. Clarify current shield versus maximum shield.
+**Implementation:** Other allied units currently with Shield gain +1/+1 continuously. Recalculate as shields appear/disappear; never stack permanent buffs. Require positive current Shield.
 
 ### Defense Network
 
@@ -432,7 +427,7 @@ Draw a card.
 If you control a unit with Shield, draw an additional card.
 ```
 
-**Implementation:** Fast spell draw one, plus one if you control a unit with Shield on resolution. Clarify whether this means current positive shield.
+**Implementation:** Fast spell draw one, plus one if you control a unit with Shield on resolution. Require positive current Shield.
 
 ### Strategic Reinforcements
 
@@ -446,7 +441,7 @@ Search your deck for a unit card with cost {3} or less, reveal it, and put it in
 Give up to two allied units Shield 1.
 ```
 
-**Implementation:** Search deck for unit cost at most {3}, reveal, put into hand, shuffle; then give up to two distinct allied units Shield 1. Handle no match and clarify shield duration.
+**Implementation:** Search deck for unit cost at most {3}, reveal, put into hand, shuffle; then give up to two distinct allied units Shield 1. On no match continue independent effects and shuffle; granted Shield is permanent.
 
 ## Implementation requirements
 
@@ -456,15 +451,33 @@ Give up to two allied units Shield 1.
 4. Test both sides of each knowledge threshold, end-of-turn resets, target disappearance, shield absorption, temporary/permanent stats, discard/deck/hand zone moves, and once-per-turn trigger ordering.
 5. Verify no unexpected infinite draw, shield, sacrifice, or recursion loops. Run regression tests before implementing the cards in Java.
 
-## Design decisions requiring clarification
+## Resolved design decisions
 
-- Is Shield 1 granted by Yellow cards permanent or temporary when not specified?
-- Does fully absorbed damage count as being dealt damage for Command Center and Regenerative Chamber?
-- Does Aegis Commander require positive current shield or printed/maximum shield?
-- Does Evolutionary Crucible count temporary Attack buffs? (Current wording does.)
-- Is Singularity Manifestation's knowledge bonus continuously recalculated? (Recommended: yes.)
-- How should empty deck searches, optional zero targets, and costs of created tokens work?
+See approved clarifications below. Unspecified Shield duration is permanent.
 
 ## Scope boundary
 
 This document provides **implementation instructions only**. No Java or other implementation code was modified as part of this update. Future changes and pushes require explicit user approval.
+
+
+## Approved design clarifications applicable to this guide
+
+### Damage, shields and statistics
+- Damage triggers require actual Health damage; fully shield-absorbed damage does not qualify. Shield conditions mean positive current Shield. Temporary shields increase current Shield only and expire at end of turn; unspecified duration remains permanent.
+- Effective Attack is floored at zero. Evolutionary Crucible compares current Attack with printed Attack, including temporary bonuses. Singularity Manifestation continuously recalculates its knowledge-dependent bonus and Trample.
+
+### Removal and targeting
+- Cognitive Suppression clears on leaving Play. Savage Pounce and Combustion Formula reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
+- Units with targeted entry abilities may be played without legal entry targets; skip the targeted effect. Mandatory triggers without legal targets are skipped. Purge is not death. For partially invalid targets resolve remaining legal targets and independent effects.
+
+### Insight, Forecast and knowledge
+- Lock Insight cost when play is accepted and paid. Snapshot knowledge before the card begins resolving; use that snapshot for its conditional upgrades, including entry effects of that play. Continuous knowledge effects remain continuously recalculated. Synaptic Symbiote counts its own entry knowledge gain.
+- Printed Forecast requires successful play resolution, not direct creation. Blood Price loses zero Health for a costless Tome. Failed deck searches continue independent effects and shuffle if instructed.
+
+### Debt
+- Incur printed Debt on successful resolution, before Forecast and ordinary effects. Cancelled or fully target-invalidated cards incur no Debt. Direct creation incurs no Debt; free play still incurs Debt. Any available essence, including temporary essence, may repay.
+- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Greater Sacrifice uses the created unit's printed cost.
+
+### Tomes and Assets
+- Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.
+- Study: consume allowance and purge Tome, grant essence and knowledge, create card, finish study event. Generated-only infrastructure Assets are excluded from random generation; explicit creation is allowed.
