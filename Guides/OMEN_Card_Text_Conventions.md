@@ -257,7 +257,13 @@ Examples:
 
 ### Intended keyword migration
 
-Remove Research from new design data. Insight, Forecast and Debt are numbered keywords; printed instances belong in `keywords`, while conditional or activated Forecast and Debt remain in `text`. Insight is Blue; Forecast is Blue and Purple; Debt is primary in Purple and secondary in Red. These are intended additions, not verified server support. The target catalog has 20 keywords (five numbered and fifteen presence-based). Printed Debt uses a numeric value, e.g. `"Debt": 3`; conditional text uses `incur Debt {3}`. Debt pricing: immediate cost plus repayment equals equivalent non-Debt cost plus one; combined cost must exceed essence gained.
+Remove Research from new design data. Insight, Forecast and Debt are numbered keywords; printed instances belong in `keywords`, while conditional or activated Forecast and Debt remain in `text`. Insight is Blue; Forecast is Blue and Purple; Debt is primary in Purple and secondary in Red. These are intended additions, not verified server support. The target catalog including Metamorphose has 21 keywords (six numbered and fifteen presence-based). Printed Debt uses a numeric value, e.g. `"Debt": 3`; conditional text uses `incur Debt {3}`. Debt pricing: immediate cost plus repayment equals equivalent non-Debt cost plus one; combined cost must exceed essence gained.
+
+### Metamorphose (intended mechanic)
+
+Metamorphose N is a primary Strain mechanic. When a unit's non-temporary Attack reaches or exceeds N, transform it into its designated evolved form. Temporary Attack does not count; lasting growth from Adapt, Harvest, Graft and other effects counts. Proposed implementation details: trigger once per unit instance, use the evolved form's printed statistics without carrying over previous stat bonuses, and do not emit a play event. Confirm damage, shield, depletion, entry events, attachments and transform timing before implementation. The destination must be explicitly specified in card design data; schema remains to be settled. This is intended design, not verified runtime support.
+
+Use a numbered structured keyword, e.g. `"Metamorphose": 5`, without repeating it in rules text. The evolved-form reference is required; its representation is pending. The intended keyword catalog now has 21 keywords (six numbered and fifteen presence-based).
 
 ### Structured keyword deduplication (mandatory)
 

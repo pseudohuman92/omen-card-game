@@ -255,6 +255,10 @@ The codebase contains registered keyword/combat ability concepts including Blitz
 
 **Adapt, Harvest, Graft:** The Strain mechanics are present in the card database; confirm their Java implementations, event semantics, per-turn limits, and exact timing before creating additional cards that depend on them. Their presence in card text alone is not proof of a rules-engine keyword.
 
+### Metamorphose — The Primordial Strain
+
+Metamorphose N is a primary Strain mechanic. When a unit's non-temporary Attack reaches or exceeds N, transform it into its designated evolved form. Temporary Attack does not count; lasting growth from Adapt, Harvest, Graft and other effects counts. Proposed implementation details: trigger once per unit instance, use the evolved form's printed statistics without carrying over previous stat bonuses, and do not emit a play event. Confirm damage, shield, depletion, entry events, attachments and transform timing before implementation. The destination must be explicitly specified in card design data; schema remains to be settled. This is intended design, not verified runtime support.
+
 ## 12. Card design standards for Omen
 
 ### 12.1 Faction identities
@@ -262,7 +266,7 @@ The codebase contains registered keyword/combat ability concepts including Blitz
 | Faction | Core gameplay identity | Typical advantage |
 |---|---|---|
 | Blue / Parallax | Direct knowledge acquisition, knowledge scaling, Insight and Forecast | Threshold upgrades, precise interaction, cards and essence explicitly earned through effects |
-| Green / The Primordial Strain (The Strain) | Survival, adaptation, biological growth, combat | Permanent unit development, healing, inheritance |
+| Green / The Primordial Strain (The Strain) | Survival, adaptation, biological growth, combat, Metamorphose (primary) | Permanent unit development, healing, inheritance |
 | Purple / Covenant | Death, sacrifice, drain, recursion, Forecast, Debt (primary) | Convert life and units into removal, cards, or tokens |
 | Red / Ash | Aggression, Blitz, direct damage, expendable troops, Debt (secondary) | Tempo, damage, pressure, short-lived resource access |
 | Yellow / Aegis | Shield, vigilance, protection, control | Durable battlefield, cancellation, containment |

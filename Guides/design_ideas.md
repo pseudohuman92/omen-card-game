@@ -96,6 +96,10 @@ Knowledge budget: two fixed knowledge; or one knowledge plus a card in hand; or 
 
 **Normal attacks target the opposing player only.** Units may block attacks, but cannot be declared as attack targets under ordinary combat rules. Killer is an explicit exception allowing its special unit-versus-unit attack; do not generalize this exception to normal attacks or design effects assuming ordinary attacks can target units. Direct damage, destruction and other targeted effects are unaffected.
 
+## Metamorphose — adopted primary Strain mechanic
+
+Metamorphose N is a primary Strain mechanic. When a unit's non-temporary Attack reaches or exceeds N, transform it into its designated evolved form. Temporary Attack does not count; lasting growth from Adapt, Harvest, Graft and other effects counts. Proposed implementation details: trigger once per unit instance, use the evolved form's printed statistics without carrying over previous stat bonuses, and do not emit a play event. Confirm damage, shield, depletion, entry events, attachments and transform timing before implementation. The destination must be explicitly specified in card design data; schema remains to be settled. This is intended design, not verified runtime support.
+
 ## Backlog
 
 Further ideas can be added to this document as separate numbered sections. Only move a proposal into [omen_cards.json](omen_cards.json) after its wording and intended rules are approved.
