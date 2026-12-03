@@ -118,7 +118,303 @@ The first time each turn another allied unit blocks, give it 1{S} until end of t
 Neural Analyst: count distinct knowledge-gain events outside study containing Blue, not individual symbols; multi-symbol gain counts once. Discarded Specimen and Prime Organism: check non-temporary effective Attack, including lasting buffs and continuous effects not marked temporary; check after Adapt/Harvest and entry bonuses. Pact Keeper: count actual successfully repaid essence, not debt incurred; sum repayment events while in Play, including multiple obligations paid together. Hit Team: positive attack damage to opposing player, once per global turn; no direct damage or Killer damage to units. Security Officer: completed combat as a blocker, alive after all damage stages and death checks, once per global turn; fully shielded survival counts. Track progress per instance and expose to controller/client. Conditions use current controller's events; preserve event-count progress on control change and across all zones (stat conditions recalculate). Only count qualifying events while in Play as specified; preserve distinct-turn history across zone changes.
 
 ## Migration and tests
-Inspect existing transform event, zone lifecycle, combat references, Card/Damagable/Playable, event registration, serialization and client rendering. Remove Graft helper and enum only after migrating both cards and verifying no other runtime users; preserve legacy wire compatibility. Add Transform keyword and destination metadata; display condition and evolved preview, update art references and card archive; enforce generated-only restrictions. Test entry threshold, lethal damage, temporary vs lasting stats, multi-symbol gain, debt repayment, multiple combats, same-turn cap, source departure, control change, bounce/replay with persistent transformed form, copies of transformed form, preserved permanent and temporary bonuses and their expiration, granted keyword persistence and expiry, progress across hand/discard/deck and re-entry, unchanged transformed costs and requirements, attachments, damage/shields, depletion, event deduplication, no entry/play/death triggers, combat continuity and reconnect. Verify all 213 records, unique IDs, no active Graft, six source/destination links, unchanged unrelated cards. Run regression suite after separate implementation authorization.
+Inspect existing transform event, zone lifecycle, combat references, Card/Damagable/Playable, event registration, serialization and client rendering. Remove Graft helper and enum only after migrating both cards and verifying no other runtime users; preserve legacy wire compatibility. Add Transform keyword and destination metadata; display condition and evolved preview, update art references and card archive; enforce generated-only restrictions. Test entry threshold, lethal damage, temporary vs lasting stats, multi-symbol gain, debt repayment, multiple combats, same-turn cap, source departure, control change, bounce/replay with persistent transformed form, copies of transformed form, preserved permanent and temporary bonuses and their expiration, granted keyword persistence and expiry, progress across hand/discard/deck and re-entry, unchanged transformed costs and requirements, attachments, damage/shields, depletion, event deduplication, no entry/play/death triggers, combat continuity and reconnect. Verify all 228 records, unique IDs, no active Graft, 21 source/destination links, unchanged unrelated cards. Run regression suite after separate implementation authorization.
 
 ## Approved decisions and thresholds
 All stat bonuses persist through transformation; damage and spent shields persist; depletion and deployment history persist; transformed form persists in all zones; progress survives controller changes; legal attachments persist; transform event only; lethal checks precede transformation; combat continues with transformed characteristics; copies use transformed form. Neural Analyst: 3 qualifying events; Discarded Specimen: 4 non-temporary Attack; The Prime Organism: 10 non-temporary Attack; Pact Keeper: 6 essence repaid; Hit Team: 2 distinct turns; Security Officer: 2 distinct turns. Preserve ordinary zone-change modifier cleanup rules independently of form persistence. Untransformed progress persists across all zones. Independently granted keywords persist through transformation with original durations. Transformed forms retain source printed essence cost and knowledge requirements. Recovered Aberration has printed 3/3 and The Perfect Organism printed 7/7; preserved bonuses are added normally.
+
+
+## Additional Transform expansion — 15 approved retrofits
+
+Preserve original source costs, stats, abilities, subtypes and supertypes. Each new destination is generated-only and retains source cost and knowledge. All existing approved Transform state rules apply. The database now contains 228 records and 21 source/destination pairs.
+
+### Experimental Drone → Predictive Drone
+
+Source: `base.ExperimentalDrone`; destination: `base.PredictiveDrone`. Cost: 2; knowledge: `{"BLUE":1}`; subtypes: `["Machine","Researcher"]`; supertypes: `[]`.
+
+Source stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{"Forecast":1,"Transform":1}`.
+
+```text
+When this unit enters play, if you have less than {B}{B}{B}{B}, gain {B}. Otherwise, draw a card.
+Transform: You Forecast on three different turns while this unit is in play. Transform into Predictive Drone.
+```
+
+Destination stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Evasive":1,"Forecast":2}`.
+
+```text
+At the start of your turn, Forecast 1.
+```
+
+Implementation and test: Count completed Forecast operations once per global turn; include its own printed Forecast on successful play even if that operation precedes entry. Credit only the entering instance.
+
+### Quantum Technician → Quantum Engineer
+
+Source: `base.QuantumTechnician`; destination: `base.QuantumEngineer`. Cost: 3; knowledge: `{"BLUE":3}`; subtypes: `["Human","Technician"]`; supertypes: `[]`.
+
+Source stats: `{"attack":2,"health":4,"shield":0}`; keywords: `{"Transform":1}`.
+
+```text
+{Use}: Gain {1} this turn.
+{B}{B}{B}{B}{B} - Gain {2} instead.
+Transform: You activate this unit's ability three times. Transform into Quantum Engineer.
+```
+
+Destination stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{}`.
+
+```text
+{Use}: Gain {2} this turn.
+{B}{B}{B}{B}{B} - Gain {3} instead.
+```
+
+Implementation and test: Count accepted activations after costs are paid, even if later cancelled. Pending ability retains original effect.
+
+### Reality Architect → Reality Shaper
+
+Source: `base.RealityArchitect`; destination: `base.RealityShaper`. Cost: 4; knowledge: `{"BLUE":2}`; subtypes: `["Human","Architect"]`; supertypes: `[]`.
+
+Source stats: `{"attack":3,"health":4,"shield":0}`; keywords: `{"Insight":2,"Transform":1}`.
+
+```text
+When this unit enters play, gain {B}.
+{B}{B}{B}{B}{B} - Forecast 1.
+Transform: You play three other cards with Insight while this unit is in play. Transform into Reality Shaper.
+```
+
+Destination stats: `{"attack":4,"health":5,"shield":0}`; keywords: `{"Insight":2,"Evasive":1}`.
+
+```text
+When this unit enters play, gain {B}. Forecast 1.
+The first time each turn you play another card with Insight, draw a card.
+```
+
+Implementation and test: Count accepted plays, not successful resolutions; exclude self.
+
+### Patient Zero → Patient Omega
+
+Source: `base.PatientZero`; destination: `base.PatientOmega`. Cost: 1; knowledge: `{"GREEN":1}`; subtypes: `["Mutant","Survivor"]`; supertypes: `[]`.
+
+Source stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{"Adapt":1,"Transform":1}`.
+
+```text
+Transform: This unit survives actual Health damage on three different turns. Transform into Patient Omega.
+```
+
+Destination stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Adapt":1,"Regenerate":1}`.
+
+```text
+
+```
+
+Implementation and test: Count positive Health damage survived once per global turn; finish Adapt and lethal checks first.
+
+### Alpha Predator → Apex Predator
+
+Source: `base.AlphaPredator`; destination: `base.ApexPredator`. Cost: 4; knowledge: `{"GREEN":3}`; subtypes: `["Beast","Predator"]`; supertypes: `[]`.
+
+Source stats: `{"attack":4,"health":4,"shield":0}`; keywords: `{"Killer":1,"Transform":1}`.
+
+```text
+Whenever this unit kills another unit in combat, heal all damage from it.
+Transform: This unit kills two enemy units in combat. Transform into Apex Predator.
+```
+
+Destination stats: `{"attack":6,"health":6,"shield":0}`; keywords: `{"Killer":1,"Trample":1,"Regenerate":2}`.
+
+```text
+Whenever this unit kills another unit in combat, heal all damage from it.
+```
+
+Implementation and test: Count distinct enemy deaths attributable to its combat damage, including Killer; source must survive.
+
+### Rapid Regenerator → Immortal Mutant
+
+Source: `base.RapidRegenerator`; destination: `base.ImmortalMutant`. Cost: 3; knowledge: `{"GREEN":2}`; subtypes: `["Mutant","Regenerator"]`; supertypes: `[]`.
+
+Source stats: `{"attack":2,"health":4,"shield":0}`; keywords: `{"Regenerate":2,"Adapt":1,"Transform":1}`.
+
+```text
+Transform: This unit has healed a total of at least 6 damage while in play. Transform into Immortal Mutant.
+```
+
+Destination stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{"Regenerate":3,"Adapt":1,"Trample":1}`.
+
+```text
+
+```
+
+Implementation and test: Count actual marked damage removed by any healing source including Regenerate; exclude overheal.
+
+### Assassin → Deathbringer
+
+Source: `base.Assassin`; destination: `base.Deathbringer`. Cost: 1; knowledge: `{"PURPLE":1}`; subtypes: `["Human","Assassin"]`; supertypes: `[]`.
+
+Source stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Deadly":1,"Transform":1}`.
+
+```text
+Transform: This unit kills an enemy unit in combat and survives. Transform into Deathbringer.
+```
+
+Destination stats: `{"attack":2,"health":2,"shield":0}`; keywords: `{"Deadly":1,"Evasive":1}`.
+
+```text
+
+```
+
+Implementation and test: Count enemy combat death attributable to this unit, including Deadly; source must survive.
+
+### Necropainter → Soul Painter
+
+Source: `base.Necropainter`; destination: `base.SoulPainter`. Cost: 1; knowledge: `{"PURPLE":1}`; subtypes: `["Human","Necromancer"]`; supertypes: `[]`.
+
+Source stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Transform":1}`.
+
+```text
+Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
+Transform: You sacrifice three allied units while this unit is in play. Transform into Soul Painter.
+```
+
+Destination stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
+
+```text
+Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
+The first time each turn you sacrifice an allied unit, Forecast 1.
+```
+
+Implementation and test: Count actual sacrificed units, not ordinary deaths; no retroactive evolved trigger.
+
+### Soul Archivist → Keeper of the Dead
+
+Source: `base.SoulArchivist`; destination: `base.KeeperoftheDead`. Cost: 4; knowledge: `{"PURPLE":2}`; subtypes: `["Human","Necromancer"]`; supertypes: `[]`.
+
+Source stats: `{"attack":2,"health":4,"shield":0}`; keywords: `{"Transform":1}`.
+
+```text
+The first time each turn another allied unit dies, Forecast 1. You may return a unit card with cost {2} or less from your discard pile to your hand.
+Transform: You return three unit cards from your discard pile to your hand while this unit is in play. Transform into Keeper of the Dead.
+```
+
+Destination stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{"Deadly":1}`.
+
+```text
+The first time each turn another allied unit dies, Forecast 1. You may return a unit card with cost {3} or less from your discard pile to your hand.
+```
+
+Implementation and test: Count successful individual zone moves; preserve shared once-per-turn guard.
+
+### Blitz Robbers → Notorious Raiders
+
+Source: `base.BlitzRobbers`; destination: `base.NotoriousRaiders`. Cost: 1; knowledge: `{"RED":2}`; subtypes: `["Human","Robber"]`; supertypes: `["Fast"]`.
+
+Source stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Blitz":1,"Transform":1}`.
+
+```text
+When this unit deals attack damage to a player, draw a card.
+Transform: This unit has dealt a total of at least 3 attack damage to your opponent. Transform into Notorious Raiders.
+```
+
+Destination stats: `{"attack":3,"health":2,"shield":0}`; keywords: `{"Blitz":1,"Trample":1}`.
+
+```text
+When this unit deals attack damage to a player, draw a card.
+```
+
+Implementation and test: Count actual attack damage to opposing player; preserve Fast supertype and do not duplicate draw.
+
+### Tactical Genius → War Strategist
+
+Source: `base.TacticalGenius`; destination: `base.WarStrategist`. Cost: 2; knowledge: `{"RED":1}`; subtypes: `["Human","Strategist"]`; supertypes: `[]`.
+
+Source stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Transform":1}`.
+
+```text
+When this unit enters play, each allied unit gains +1{A}/+0{H} and Blitz until end of turn.
+Transform: You declare an attack with at least three allied units on two different turns while this unit is in play. Transform into War Strategist.
+```
+
+Destination stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
+
+```text
+When this unit enters play, each allied unit gains +1{A}/+0{H} and Blitz until end of turn.
+Whenever you declare an attack with at least three allied units, each attacking allied unit gains +1{A} until end of turn.
+```
+
+Implementation and test: Require three units in a single declaration; count once per global turn, never aggregate separate declarations.
+
+### Reckless Mercenary → Infamous Mercenary
+
+Source: `base.RecklessMercenary`; destination: `base.InfamousMercenary`. Cost: 2; knowledge: `{"RED":1}`; subtypes: `["Human","Mercenary"]`; supertypes: `[]`.
+
+Source stats: `{"attack":4,"health":3,"shield":0}`; keywords: `{"Debt":3,"Blitz":1,"Trample":1,"Transform":1}`.
+
+```text
+Transform: This unit has dealt a total of at least 8 attack damage to your opponent. Transform into Infamous Mercenary.
+```
+
+Destination stats: `{"attack":5,"health":4,"shield":0}`; keywords: `{"Debt":3,"Blitz":1,"Trample":1,"FirstStrike":1}`.
+
+```text
+
+```
+
+Implementation and test: Count actual attack damage to opposing player; no Debt on transform, normal Debt on later play.
+
+### Shield Technician → Barrier Engineer
+
+Source: `base.ShieldTechnician`; destination: `base.BarrierEngineer`. Cost: 3; knowledge: `{"YELLOW":2}`; subtypes: `["Human","Engineer"]`; supertypes: `[]`.
+
+Source stats: `{"attack":2,"health":3,"shield":1}`; keywords: `{"Transform":1}`.
+
+```text
+When this unit enters play, give another allied unit 1{S}.
+Transform: You grant a total of at least 5{S} to other allied units while this unit is in play. Transform into Barrier Engineer.
+```
+
+Destination stats: `{"attack":3,"health":4,"shield":2}`; keywords: `{}`.
+
+```text
+When this unit enters play, give another allied unit 1{S}.
+{Use}, {1}: Give another allied unit 1{S}.
+```
+
+Implementation and test: Count actual permanent and temporary shield grants to other allied units, including own entry grant; exclude natural replenishment.
+
+### Fortress → Citadel
+
+Source: `base.Fortress`; destination: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; subtypes: `["Machine","Defender"]`; supertypes: `[]`.
+
+Source stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
+
+```text
+{Use}: Target allied unit gains 2{S}.
+Transform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Citadel.
+```
+
+Destination stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
+
+```text
+{Use}: Target allied unit gains 3{S}.
+```
+
+Implementation and test: Count actual shield absorption including temporary shields, independently of Health damage events.
+
+### Aegis Commander → Aegis High Commander
+
+Source: `base.AegisCommander`; destination: `base.AegisHighCommander`. Cost: 5; knowledge: `{"YELLOW":3}`; subtypes: `["Human","Commander"]`; supertypes: `[]`.
+
+Source stats: `{"attack":3,"health":5,"shield":2}`; keywords: `{"Vigilance":1,"Transform":1}`.
+
+```text
+Other allied units with Shield gain +1{A}/+1{H}.
+Transform: At the end of your turn, you control at least four other units with Shield. Transform into Aegis High Commander.
+```
+
+Destination stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Vigilance":1}`.
+
+```text
+Other allied units with Shield gain +2{A}/+2{H} and Vigilance.
+```
+
+Implementation and test: Check positive current Shield on four distinct other allied units at end-of-turn condition; continuous aura recalculates without stacking.
+
+## Expansion acceptance tests
+Validate 228 unique records, 21 valid Transform links, no new independently deck-buildable cards, original costs and requirements preserved, no Graft. Test each condition at below/exact/above threshold, repeated events, zone and controller changes, lethal checks, cancellation of accepted activation, own printed Forecast credit, shield grants versus refresh, temporary shield absorption without Health damage, and no duplicated evolved triggers. Preserve all prior approved rules and tests. No runtime changes in this design commit.

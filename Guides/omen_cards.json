@@ -120,11 +120,13 @@
         "shield": 0
       },
       "keywords": {
-        "Killer": 1
+        "Killer": 1,
+        "Transform": 1
       },
-      "text": "Whenever this unit kills another unit in combat, heal all damage from it.",
+      "text": "Whenever this unit kills another unit in combat, heal all damage from it.\nTransform: This unit kills two enemy units in combat. Transform into Apex Predator.",
       "designId": "STRAIN-011",
-      "supertypes": []
+      "supertypes": [],
+      "transformInto": "base.ApexPredator"
     },
     {
       "id": "base.AmmoFactory",
@@ -203,11 +205,13 @@
         "shield": 0
       },
       "keywords": {
-        "Deadly": 1
+        "Deadly": 1,
+        "Transform": 1
       },
-      "text": "",
+      "text": "Transform: This unit kills an enemy unit in combat and survives. Transform into Deathbringer.",
       "designId": null,
-      "supertypes": []
+      "supertypes": [],
+      "transformInto": "base.Deathbringer"
     },
     {
       "id": "base.Banish",
@@ -265,13 +269,15 @@
         "shield": 0
       },
       "keywords": {
-        "Blitz": 1
+        "Blitz": 1,
+        "Transform": 1
       },
-      "text": "When this unit deals attack damage to a player, draw a card.",
+      "text": "When this unit deals attack damage to a player, draw a card.\nTransform: This unit has dealt a total of at least 3 attack damage to your opponent. Transform into Notorious Raiders.",
       "designId": null,
       "supertypes": [
         "Fast"
-      ]
+      ],
+      "transformInto": "base.NotoriousRaiders"
     },
     {
       "id": "base.BloodAmmunition",
@@ -750,11 +756,13 @@
         "shield": 0
       },
       "keywords": {
-        "Forecast": 1
+        "Forecast": 1,
+        "Transform": 1
       },
-      "text": "When this unit enters play, if you have less than {B}{B}{B}{B}, gain {B}. Otherwise, draw a card.",
+      "text": "When this unit enters play, if you have less than {B}{B}{B}{B}, gain {B}. Otherwise, draw a card.\nTransform: You Forecast on three different turns while this unit is in play. Transform into Predictive Drone.",
       "designId": null,
-      "supertypes": []
+      "supertypes": [],
+      "transformInto": "base.PredictiveDrone"
     },
     {
       "id": "base.ExperimentalSerum",
@@ -915,11 +923,13 @@
         "shield": 5
       },
       "keywords": {
-        "Defender": 1
+        "Defender": 1,
+        "Transform": 1
       },
-      "text": "{Use}: Target allied unit gains 2{S}.",
+      "text": "{Use}: Target allied unit gains 2{S}.\nTransform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Citadel.",
       "designId": null,
-      "supertypes": []
+      "supertypes": [],
+      "transformInto": "base.Citadel"
     },
     {
       "id": "base.GravefrontRecruiter",
@@ -1215,10 +1225,13 @@
         "health": 1,
         "shield": 0
       },
-      "keywords": {},
-      "text": "Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.",
+      "keywords": {
+        "Transform": 1
+      },
+      "text": "Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.\nTransform: You sacrifice three allied units while this unit is in play. Transform into Soul Painter.",
       "designId": null,
-      "supertypes": []
+      "supertypes": [],
+      "transformInto": "base.SoulPainter"
     },
     {
       "id": "base.NeuralAnalyst",
@@ -1404,11 +1417,13 @@
         "shield": 0
       },
       "keywords": {
-        "Adapt": 1
+        "Adapt": 1,
+        "Transform": 1
       },
-      "text": "",
+      "text": "Transform: This unit survives actual Health damage on three different turns. Transform into Patient Omega.",
       "designId": "STRAIN-001",
-      "supertypes": []
+      "supertypes": [],
+      "transformInto": "base.PatientOmega"
     },
     {
       "id": "base.PersonalRelations",
@@ -1576,10 +1591,13 @@
         "health": 4,
         "shield": 0
       },
-      "keywords": {},
-      "text": "{Use}: Gain {1} this turn.\n{B}{B}{B}{B}{B} - Gain {2} instead.",
+      "keywords": {
+        "Transform": 1
+      },
+      "text": "{Use}: Gain {1} this turn.\n{B}{B}{B}{B}{B} - Gain {2} instead.\nTransform: You activate this unit's ability three times. Transform into Quantum Engineer.",
       "designId": null,
-      "supertypes": []
+      "supertypes": [],
+      "transformInto": "base.QuantumEngineer"
     },
     {
       "id": "base.RapidRegenerator",
@@ -1602,11 +1620,13 @@
       },
       "keywords": {
         "Regenerate": 2,
-        "Adapt": 1
+        "Adapt": 1,
+        "Transform": 1
       },
-      "text": "",
+      "text": "Transform: This unit has healed a total of at least 6 damage while in play. Transform into Immortal Mutant.",
       "designId": "STRAIN-008",
-      "supertypes": []
+      "supertypes": [],
+      "transformInto": "base.ImmortalMutant"
     },
     {
       "id": "base.RavenousVampire",
@@ -1655,11 +1675,13 @@
         "shield": 0
       },
       "keywords": {
-        "Insight": 2
+        "Insight": 2,
+        "Transform": 1
       },
-      "text": "When this unit enters play, gain {B}.\n{B}{B}{B}{B}{B} - Forecast 1.",
+      "text": "When this unit enters play, gain {B}.\n{B}{B}{B}{B}{B} - Forecast 1.\nTransform: You play three other cards with Insight while this unit is in play. Transform into Reality Shaper.",
       "designId": null,
-      "supertypes": []
+      "supertypes": [],
+      "transformInto": "base.RealityShaper"
     },
     {
       "id": "base.Reanimator",
@@ -1890,10 +1912,13 @@
         "health": 1,
         "shield": 0
       },
-      "keywords": {},
-      "text": "When this unit enters play, each allied unit gains +1{A}/+0{H} and Blitz until end of turn.",
+      "keywords": {
+        "Transform": 1
+      },
+      "text": "When this unit enters play, each allied unit gains +1{A}/+0{H} and Blitz until end of turn.\nTransform: You declare an attack with at least three allied units on two different turns while this unit is in play. Transform into War Strategist.",
       "designId": null,
-      "supertypes": []
+      "supertypes": [],
+      "transformInto": "base.WarStrategist"
     },
     {
       "id": "base.TheBloodworks",
@@ -2386,10 +2411,13 @@
         "health": 4,
         "shield": 0
       },
-      "keywords": {},
-      "text": "The first time each turn another allied unit dies, Forecast 1. You may return a unit card with cost {2} or less from your discard pile to your hand.",
+      "keywords": {
+        "Transform": 1
+      },
+      "text": "The first time each turn another allied unit dies, Forecast 1. You may return a unit card with cost {2} or less from your discard pile to your hand.\nTransform: You return three unit cards from your discard pile to your hand while this unit is in play. Transform into Keeper of the Dead.",
       "designId": null,
-      "supertypes": []
+      "supertypes": [],
+      "transformInto": "base.KeeperoftheDead"
     },
     {
       "id": "base.GreaterSacrifice",
@@ -2493,10 +2521,13 @@
         "health": 3,
         "shield": 1
       },
-      "keywords": {},
-      "text": "When this unit enters play, give another allied unit 1{S}.",
+      "keywords": {
+        "Transform": 1
+      },
+      "text": "When this unit enters play, give another allied unit 1{S}.\nTransform: You grant a total of at least 5{S} to other allied units while this unit is in play. Transform into Barrier Engineer.",
       "designId": null,
-      "supertypes": []
+      "supertypes": [],
+      "transformInto": "base.BarrierEngineer"
     },
     {
       "id": "base.AegisCommander",
@@ -2518,11 +2549,13 @@
         "shield": 2
       },
       "keywords": {
-        "Vigilance": 1
+        "Vigilance": 1,
+        "Transform": 1
       },
-      "text": "Other allied units with Shield gain +1{A}/+1{H}.",
+      "text": "Other allied units with Shield gain +1{A}/+1{H}.\nTransform: At the end of your turn, you control at least four other units with Shield. Transform into Aegis High Commander.",
       "designId": null,
-      "supertypes": []
+      "supertypes": [],
+      "transformInto": "base.AegisHighCommander"
     },
     {
       "id": "base.DefenseNetwork",
@@ -3742,11 +3775,13 @@
       "keywords": {
         "Debt": 3,
         "Blitz": 1,
-        "Trample": 1
+        "Trample": 1,
+        "Transform": 1
       },
-      "text": "",
+      "text": "Transform: This unit has dealt a total of at least 8 attack damage to your opponent. Transform into Infamous Mercenary.",
       "designId": null,
-      "supertypes": []
+      "supertypes": [],
+      "transformInto": "base.InfamousMercenary"
     },
     {
       "id": "base.BorrowedVictory",
@@ -4378,6 +4413,418 @@
         "Reach": 1
       },
       "text": "The first time each turn another allied unit blocks, give it 1{S} until end of turn.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.PredictiveDrone",
+      "name": "Predictive Drone",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Machine",
+        "Researcher"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {
+        "Evasive": 1,
+        "Forecast": 2
+      },
+      "text": "At the start of your turn, Forecast 1.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.QuantumEngineer",
+      "name": "Quantum Engineer",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Technician"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 3
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 5,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "{Use}: Gain {2} this turn.\n{B}{B}{B}{B}{B} - Gain {3} instead.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.RealityShaper",
+      "name": "Reality Shaper",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Architect"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "BLUE": 2
+      },
+      "printedStats": {
+        "attack": 4,
+        "health": 5,
+        "shield": 0
+      },
+      "keywords": {
+        "Insight": 2,
+        "Evasive": 1
+      },
+      "text": "When this unit enters play, gain {B}. Forecast 1.\nThe first time each turn you play another card with Insight, draw a card.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.PatientOmega",
+      "name": "Patient Omega",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Survivor"
+      ],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "GREEN": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {
+        "Adapt": 1,
+        "Regenerate": 1
+      },
+      "text": "",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.ApexPredator",
+      "name": "Apex Predator",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Beast",
+        "Predator"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "GREEN": 3
+      },
+      "printedStats": {
+        "attack": 6,
+        "health": 6,
+        "shield": 0
+      },
+      "keywords": {
+        "Killer": 1,
+        "Trample": 1,
+        "Regenerate": 2
+      },
+      "text": "Whenever this unit kills another unit in combat, heal all damage from it.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.ImmortalMutant",
+      "name": "Immortal Mutant",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Regenerator"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 5,
+        "shield": 0
+      },
+      "keywords": {
+        "Regenerate": 3,
+        "Adapt": 1,
+        "Trample": 1
+      },
+      "text": "",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.Deathbringer",
+      "name": "Deathbringer",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Assassin"
+      ],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {
+        "Deadly": 1,
+        "Evasive": 1
+      },
+      "text": "",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.SoulPainter",
+      "name": "Soul Painter",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Necromancer"
+      ],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.\nThe first time each turn you sacrifice an allied unit, Forecast 1.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.KeeperoftheDead",
+      "name": "Keeper of the Dead",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Necromancer"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 5,
+        "shield": 0
+      },
+      "keywords": {
+        "Deadly": 1
+      },
+      "text": "The first time each turn another allied unit dies, Forecast 1. You may return a unit card with cost {3} or less from your discard pile to your hand.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.NotoriousRaiders",
+      "name": "Notorious Raiders",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Robber"
+      ],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "RED": 2
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {
+        "Blitz": 1,
+        "Trample": 1
+      },
+      "text": "When this unit deals attack damage to a player, draw a card.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.WarStrategist",
+      "name": "War Strategist",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Strategist"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "When this unit enters play, each allied unit gains +1{A}/+0{H} and Blitz until end of turn.\nWhenever you declare an attack with at least three allied units, each attacking allied unit gains +1{A} until end of turn.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.InfamousMercenary",
+      "name": "Infamous Mercenary",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Mercenary"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": {
+        "attack": 5,
+        "health": 4,
+        "shield": 0
+      },
+      "keywords": {
+        "Debt": 3,
+        "Blitz": 1,
+        "Trample": 1,
+        "FirstStrike": 1
+      },
+      "text": "",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.BarrierEngineer",
+      "name": "Barrier Engineer",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Engineer"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "YELLOW": 2
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 4,
+        "shield": 2
+      },
+      "keywords": {},
+      "text": "When this unit enters play, give another allied unit 1{S}.\n{Use}, {1}: Give another allied unit 1{S}.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.Citadel",
+      "name": "Citadel",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Machine",
+        "Defender"
+      ],
+      "essenceCost": 5,
+      "knowledgeRequirements": {
+        "YELLOW": 3
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 6,
+        "shield": 6
+      },
+      "keywords": {
+        "Defender": 1,
+        "Reach": 1
+      },
+      "text": "{Use}: Target allied unit gains 3{S}.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.AegisHighCommander",
+      "name": "Aegis High Commander",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Commander"
+      ],
+      "essenceCost": 5,
+      "knowledgeRequirements": {
+        "YELLOW": 3
+      },
+      "printedStats": {
+        "attack": 4,
+        "health": 6,
+        "shield": 3
+      },
+      "keywords": {
+        "Vigilance": 1
+      },
+      "text": "Other allied units with Shield gain +2{A}/+2{H} and Vigilance.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true
