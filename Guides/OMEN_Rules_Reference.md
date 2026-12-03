@@ -175,7 +175,9 @@ Source: [Base.java](../Server/src/main/java/com/visitor/game/parts/Base.java), [
 
 ### 7.1 Attacking
 
-Attacks are declared in the `ATTACK` phase against an enemy player or eligible enemy unit. A normal attacker depletes. It must be in play, ready, and allowed to attack. Units normally cannot attack during their deployment turn; **Blitz** bypasses that restriction. **Defender** prevents attacking. **Vigilance** allows an attack without normal depletion.
+**Normal attacks target the opposing player only.** Units may block attacks, but cannot be declared as attack targets under ordinary combat rules. Killer is an explicit exception allowing its special unit-versus-unit attack; do not generalize this exception to normal attacks or design effects assuming ordinary attacks can target units. Direct damage, destruction and other targeted effects are unaffected.
+
+Attacks are declared in the `ATTACK` phase against the opposing player only. A normal attacker depletes. It must be in play, ready, and allowed to attack. Units normally cannot attack during their deployment turn; **Blitz** bypasses that restriction. **Defender** prevents attacking. **Vigilance** allows an attack without normal depletion.
 
 ### 7.2 Blocking
 
@@ -185,7 +187,7 @@ The defending player declares blockers in `BLOCK`. A blocker must be in play, no
 
 The engine processes a first-strike stage and a normal stage, with death checks and events between stages. FirstStrike-capable attackers and blockers act in the first stage; other units act in the normal stage. Combat damage is marked separately from ordinary spell damage.
 
-- Unblocked attacks deal attack damage to the declared target.
+- Unblocked ordinary attacks deal attack damage to the opposing player; Killer uses its separate unit-targeting rules.
 - Blocked attacks normally damage the blocker; the blocker damages the attacker.
 - **Trample** can pass excess damage to the defending controller, subject to the engine's damage implementation.
 - **Deadly** is tracked for combat damage and can make a unit lethal even if damage would not ordinarily reduce its health to zero.

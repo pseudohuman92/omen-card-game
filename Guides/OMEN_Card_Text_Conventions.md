@@ -180,6 +180,8 @@ Existing cards use both hyphen and em dash for `Additional Cost`. Prefer the em 
 
 ## 5. Targeting and zones
 
+**Normal attacks target the opposing player only.** Units may block attacks, but cannot be declared as attack targets under ordinary combat rules. Killer is an explicit exception allowing its special unit-versus-unit attack; do not generalize this exception to normal attacks or design effects assuming ordinary attacks can target units. Direct damage, destruction and other targeted effects are unaffected.
+
 Observed target vocabulary includes `target enemy unit`, `target ally unit`, `target friendly unit`, `target card`, `any enemy`, `each unit`, and `all units`. These are not necessarily equivalent. `Any enemy` may include a player; `enemy unit` does not.
 
 Use explicit destinations for unusual creation or movement:

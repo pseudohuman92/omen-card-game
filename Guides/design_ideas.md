@@ -92,6 +92,10 @@ A card with Research N must be studied N times before it can be played. Each Res
 
 Knowledge budget: two fixed knowledge; or one knowledge plus a card in hand; or one knowledge plus a weak Asset in Play. Hybrid acquisition chooses one of two colors. Universal choice grants one of five colors without a created card. Directly created Assets should be significantly weaker than ordinary Assets and generally require essence, sacrifice or another meaningful resource for repeatable effects. Avoid free recurring draw, essence, unit creation, permanent stat growth and shield accumulation. Prefer temporary bonuses, specialized effects and generated-only Assets. Hand-created cards retain ordinary play restrictions and may have ordinary power levels. Evaluate sacrifice loops, stacking, resource loops and faction synergies. Creation Tomes must not obsolete two-knowledge Tomes; exceptions require explicit balance justification and testing.
 
+## 4. Combat design constraint
+
+**Normal attacks target the opposing player only.** Units may block attacks, but cannot be declared as attack targets under ordinary combat rules. Killer is an explicit exception allowing its special unit-versus-unit attack; do not generalize this exception to normal attacks or design effects assuming ordinary attacks can target units. Direct damage, destruction and other targeted effects are unaffected.
+
 ## Backlog
 
 Further ideas can be added to this document as separate numbered sections. Only move a proposal into [omen_cards.json](omen_cards.json) after its wording and intended rules are approved.
