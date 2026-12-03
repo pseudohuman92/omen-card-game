@@ -1,5 +1,9 @@
 # Omen — Design Ideas
 
+## Mandatory design approval
+
+Whenever there are pending design choices, ask the user before finalizing the designs. Identify unresolved rules, balance choices, timing, interactions and data-model decisions; present concrete options and recommendations where useful. Do not silently resolve them or treat provisional assumptions as approved. Incorporate the user's answers into the card database, rules and implementation guides before marking designs final. This applies to new cards, redesigns and mechanics.
+
 **Status:** Design backlog and adopted mechanic history. Individual sections indicate approval and implementation status.  
 **Authoritative card database:** [omen_cards.json](omen_cards.json) on the `main` branch.  
 **Rules reference:** [OMEN_Rules_Reference.md](OMEN_Rules_Reference.md).
