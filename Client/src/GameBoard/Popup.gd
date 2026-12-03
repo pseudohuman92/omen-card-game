@@ -1,0 +1,103 @@
+extends PanelContainer
+
+const POPUP_BANNER = preload("res://assets/ui/library/banners/dark_transparent.png")
+
+var popup_setup = false
+var displayed_cards = []
+var displayed_message = ""
+var _dialog: PanelContainer
+
+func _ready():
+	var backdrop := StyleBoxFlat.new()
+	backdrop.bg_color = Color(0.02, 0.025, 0.03, 0.88)
+	backdrop.content_margin_left = 12.0
+	backdrop.content_margin_right = 12.0
+	backdrop.content_margin_top = 12.0
+	backdrop.content_margin_bottom = 12.0
+	add_theme_stylebox_override("panel", backdrop)
+	var card_area := find_child("CardArea", true, false) as Control
+	var overlay := Control.new()
+	overlay.name = "PopupOverlay"
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card_area.get_parent().remove_child(card_area)
+	add_child(overlay)
+	_dialog = PanelContainer.new()
+	_dialog.name = "DiscardDialog"
+	_dialog.mouse_filter = Control.MOUSE_FILTER_STOP
+	var dialog_style := StyleBoxFlat.new()
+	dialog_style.bg_color = Color("#171b1f")
+	dialog_style.border_color = Color("#9b8271")
+	dialog_style.set_border_width_all(3)
+	dialog_style.set_corner_radius_all(6)
+	dialog_style.set_content_margin_all(18)
+	_dialog.add_theme_stylebox_override("panel", dialog_style)
+	overlay.add_child(_dialog)
+	_dialog.add_child(card_area)
+	_layout_dialog()
+	get_viewport().size_changed.connect(_layout_dialog)
+	var title := find_child("PopupText", true, false) as Label
+	if title:
+		if title.label_settings:
+			var title_settings := title.label_settings.duplicate() as LabelSettings
+			title_settings.font_size = 22
+			title.label_settings = title_settings
+		var banner := StyleBoxTexture.new()
+		banner.texture = POPUP_BANNER
+		banner.texture_margin_left = 30.0
+		banner.texture_margin_right = 30.0
+		banner.texture_margin_top = 12.0
+		banner.texture_margin_bottom = 12.0
+		banner.content_margin_left = 26.0
+		banner.content_margin_right = 26.0
+		banner.content_margin_top = 12.0
+		banner.content_margin_bottom = 12.0
+		title.add_theme_stylebox_override("normal", banner)
+		title.custom_minimum_size = Vector2(800.0, 72.0)
+		title.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+		title.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	set_size(get_viewport_rect().size)
+	hide()
+
+func _layout_dialog():
+	if not is_instance_valid(_dialog):
+		return
+	var viewport_size := get_viewport_rect().size
+	_dialog.size = viewport_size - Vector2(32.0, 32.0)
+	_dialog.position = (viewport_size - _dialog.size) * 0.5
+
+func _process(_delta):
+	var cards = find_child("Cards", true, false)
+	if GS.popup_cards.is_empty():
+		if popup_setup:
+			cards.clear()
+		popup_setup = false
+		displayed_cards.clear()
+		displayed_message = ""
+		GS.popup_discard_pile = false
+		cards.set_discard_layout(false)
+		hide()
+	elif not popup_setup or displayed_cards != GS.popup_cards or displayed_message != GS.popup_message:
+		cards.clear()
+		cards.set_discard_layout(GS.popup_discard_pile)
+		find_child("PopupText", true, false).text = GS.popup_message
+		if GS.ability_selection_popup:
+			for entry in GS.popup_cards:
+				cards.add_child(entry)
+		else:
+			cards.populate(GS.popup_cards)
+		displayed_cards = GS.popup_cards.duplicate()
+		displayed_message = GS.popup_message
+		popup_setup = true
+		show()
+	if popup_setup:
+		find_child("PopupText", true, false).text = GS.popup_message
+
+func _on_gui_input(event):
+	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+		if GS.popup_discard_pile:
+			if SS.select_from_type == null:
+				if not SS.selection_id.is_empty():
+					SS.clear_selection_data()
+				GS.clear_popup()
+		elif not SS.is_selecting():
+			GS.clear_popup()

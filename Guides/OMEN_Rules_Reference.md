@@ -1,0 +1,337 @@
+# Omen / Visitor — Engine-Grounded Rules Reference for Card Design
+
+> **Status:** Implementation-grounded reference, not a replacement for a formally approved comprehensive rulebook.  
+> **Repository:** `pseudohuman92/visitor-rules-engine`, branch `work`.  
+> **Audience:** Card designers, implementation agents, balance reviewers.  
+> **Sources:** Direct inspection of `src/main/java/com/visitor/game/parts/{Base,Turns,ClientActions,Combat,Stack,Events}.java`, `src/main/java/com/visitor/game/{Player,Event}.java`, `src/main/java/com/visitor/card/{Card}.java`, `src/main/java/com/visitor/card/properties/{Damagable,Studiable,Playable}.java`, and the repository's existing [engine guide](../docs/RULES_ENGINE_GUIDE.md). Some deeper details are summarized from that guide; inspect linked code and tests before treating a subtle edge case as guaranteed. This document records code behavior where verified and labels uncertainties rather than inventing rules.
+
+> **Migration status:** Insight, Forecast and Debt are intended rules; Research is retired in design data. The Java runtime has not been changed by this revision.
+
+## 1. Game structure and victory
+
+Omen/Visitor is a two-player, turn-based card game. Each player has a deck, hand, battlefield (`Play`), discard pile, health, knowledge, spendable essence (called `energy` in Java), maximum essence, temporary essence, and a number of regular studies remaining.
+
+- **Starting health:** 30, according to `Player`.
+- **Starting essence / maximum essence:** 0 / 0.
+- **Starting knowledge:** none.
+- **Regular studies:** 1 available per turn.
+- **Opening hand:** 5 cards, with an opening `REDRAW` decision.
+- **Health loss:** player health reaching 0 ends the game.
+- **End-of-turn hand limit:** 7; the turn player discards excess cards.
+- **Turnly card draw:** The first turn has no automatic draw. At the start of every subsequent turn, the incoming turn player draws exactly one card, before their turn resources refresh and beginning-of-turn events process. This is the current behavior of `Turns.newTurn`.
+- **Other win/loss conditions:** deck exhaustion and clock expiration are implemented in specific code paths; confirm exact behavior in `Actions.draw`, `Player.draw`, and `Game.gameEnd` before writing cards that exploit them.
+
+Source: [Player.java](../src/main/java/com/visitor/game/Player.java), [Turns.java](../src/main/java/com/visitor/game/parts/Turns.java), [engine guide](../docs/RULES_ENGINE_GUIDE.md).
+
+## 2. Essence and knowledge — critical distinction
+
+**Essence and knowledge are separate.** Essence pays for playing cards and activated abilities. Knowledge is a persistent threshold that determines play eligibility and upgrades effects. **Knowledge is not spent when a card is played.** Gaining knowledge does not by itself generate essence.
+
+The Java engine names essence `energy` and maintains:
+- `energy`: ordinary spendable essence;
+- `maxEnergy`: ordinary essence refreshed at the start of that player's turn;
+- `turnlyEnergy`: temporary essence, consumed before ordinary essence and cleared at end of turn.
+
+`Player.removeEnergy` spends temporary essence first. `Player.newTurn` sets ordinary essence to maximum essence and resets studies to one. Card play checks both sufficient essence (or a valid free-play credit) and all color-specific knowledge requirements.
+
+**Important nuance:** A **normal study** does increase both maximum essence and current ordinary essence by one **and** adds one chosen knowledge. This is a *study action producing both resources*, not an automatic conversion between knowledge and essence. An explicit effect saying `Gain 1 Blue knowledge` only adds knowledge; it does not itself increase essence.
+
+Source: [Player.java](../src/main/java/com/visitor/game/Player.java), [Studiable.java](../src/main/java/com/visitor/card/properties/Studiable.java), [Playable.java](../src/main/java/com/visitor/card/properties/Playable.java).
+
+### 2.1 Knowledge colors
+
+- `{B}`: Blue (Parallax)
+- `{G}`: Green (The Primordial Strain; short name: The Strain)
+- `{P}`: Purple (Covenant)
+- `{R}`: Red (Ash)
+- `{Y}`: Yellow (Aegis)
+
+A card with `knowledgeRequirements: {"BLUE": 3}` requires at least three Blue knowledge, independently of its essence cost. Mixed requirements must all be satisfied. The `knowledgeRequirements` JSON object is a play gate, **not** a payment.
+
+### 2.2 Knowledge-conditional text
+
+Preferred card design notation: `{B}{B} - [extra ability]`. Two Blue symbols mean **at least two Blue knowledge**; they are not consumed. Use `instead` when replacing a base effect, and a separate clause when adding a bonus. Multiple faction symbols represent a conjunction of thresholds.
+
+**Caution:** The symbol-dash format is a **card-text authoring convention**. It is not evidence that the Java rules engine automatically parses prose. The card's Java implementation must check the threshold.
+
+## 3. Studying, Tomes, Insight, Forecast and Debt
+
+### 3.1 Normal study
+
+A player normally studies a card in their hand while eligible to take a slow action. The action:
+1. uses one regular study allowance;
+2. marks the card as studied, normally preventing play that turn;
+3. grants +1 current ordinary essence and +1 maximum essence;
+4. adds the chosen one knowledge symbol offered by that card.
+
+The server validates that the chosen knowledge belongs to the card's offered knowledge and that the card is in the player's hand. Studied marks are cleared on turn cleanup. Non-regular studies are reserved for trusted effects rather than arbitrary client commands.
+
+### 3.2 Intended replacement mechanics
+
+### Insight N — Parallax (Blue)
+
+Numbered keyword. Reduce the essence cost by one for each Blue knowledge above the printed Blue requirement, capped at N and floored at zero. Knowledge is not spent. Use the playing player's knowledge at announcement; lock payment on acceptance (proposed implementation timing). Preserve other play gates and additional costs.
+
+### Forecast N — Parallax (Blue) and Covenant (Purple)
+
+Numbered keyword. Privately inspect up to N cards from the top of your deck. Put any number on the bottom and the rest on top in any order. Printed Forecast resolves once on successful card resolution before ordinary effects; conditional and activated Forecast occurs at its instruction. No implicit draw, discard, shuffle or knowledge gain. Empty decks require no action. Cancelled cards do not Forecast. Direct creation in Play does not trigger printed Forecast (proposed interpretation).
+
+Research is retired from intended gameplay; legacy server paths remain until the coding agent implements the migration.
+
+### Debt N — Covenant (primary), Ash (secondary)
+
+Debt is a numbered keyword representing a player obligation. At the beginning of the indebted player's next own turn, after essence refresh and before beginning-of-turn abilities or discretionary actions, pay the full sum of debts due. If insufficient essence is available, that player loses the game. No partial repayment. Repayment spends actual essence; regular study cannot rescue an already due debt. Obligations survive source removal and accumulate; no forgiveness, transfer or postponement is currently designed. Debt does not grant essence or knowledge.
+
+Printed Debt is stored as a numeric keyword (for example `"Debt": 3`); conditional Debt is written `incur Debt {3}`. Proposed implementation: incur printed Debt once on successful resolution, before Forecast and ordinary effects; cancelled cards incur none, free plays still incur Debt. Direct creation in Play and fully invalidated resolution require confirmation. Repayment is not an incurrence event. Temporary essence may pay if available at the checkpoint (proposed). Preserve the normal turn draw; confirm game-ending draw precedence.
+
+See [Debt implementation guide](Implementation/Omen_Debt_Implementation.md) for card-specific requirements and open decisions. This is approved design, not verified runtime support.
+
+### 3.3 Tomes
+
+Tomes are study-only cards, not Actions. Studying a Tome consumes the normal study allowance, purges it from hand, and applies its specified study effects. Normal study grants one current and maximum essence; verify concrete Tome implementations to ensure this happens exactly once. Knowledge is granted according to the Tome text, not in addition to an unspecified default knowledge grant.
+
+- Knowledge Tomes grant two specified knowledge symbols.
+- Acquisition Tomes grant one specified knowledge and create a named card in hand.
+- Infrastructure Tomes grant one specified knowledge and create a weak Asset directly in Play.
+- Hybrid Acquisition Tomes offer a choice of exactly one of two specified colors and create a named card in hand.
+- Universal Compendium offers exactly one of all five colors, with no created card.
+
+Creation in hand is not drawing or playing. Created cards retain all normal costs, knowledge gates, Debt and additional costs when played. Creation directly in Play bypasses play costs and requirements and does not count as playing; normal entering-play events still occur. Printed Forecast and Debt do not trigger on direct creation under the proposed migration rules. The five infrastructure Assets are intended to be generated-only; schema and enforcement require implementation confirmation.
+
+These are intended design rules. See [Tome implementation guide](Implementation/Omen_Tome_Implementation.md) for migration and tests; do not treat new effects as verified runtime support.
+
+## 4. Turn phases, initiative, and speed
+
+The turn state machine is:
+
+```text
+REDRAW -> BEGIN -> MAIN_BEFORE -> ATTACK -> ATTACK_PLAY
+                                      | (no attackers)
+                                      v
+                                   MAIN_AFTER -> END -> next BEGIN
+ATTACK_PLAY -> BLOCK -> BLOCK_PLAY -> MAIN_AFTER
+```
+
+`turnPlayer` is the owner of the turn; `activePlayer` has initiative for the next action. These are not always the same person.
+
+- The engine distinguishes **slow** and **fast** play conditions.
+- Actions, Units and Assets are ordinarily slow unless they have the Fast supertype.
+- Fast is a supertype independent of card type. Fast Actions retain former Cantrip timing and do not automatically draw a card. Fast Units retain ordinary deployment restrictions unless they have Blitz.
+- Playing a card or activating an ability hands initiative to the opponent.
+- Passing once hands initiative to the opponent; two consecutive passes resolve the stack or advance phase if the stack is empty.
+- Attacker and blocker declarations are special actions that advance phases.
+- `BEGIN` and `END` are primarily automatic.
+
+**Do not infer that any action is usable at any time merely because it has a low cost.** Use the card type's timing implementation and `canPlaySlow` / `canPlayFast`.
+
+Source: [Turns.java](../src/main/java/com/visitor/game/parts/Turns.java), [ClientActions.java](../src/main/java/com/visitor/game/parts/ClientActions.java), [Playable.java](../src/main/java/com/visitor/card/properties/Playable.java).
+
+## 5. Playing cards, the stack, and targets
+
+Cards are played from hand, subject to controller, initiative, zone, timing, essence, knowledge, and target legality. `ClientActions.playCard` validates before mutating state.
+
+A typical card play:
+1. validates play and targets;
+2. stores selected targets;
+3. extracts the card from hand;
+4. pays essence (unless a valid free-play effect applies);
+5. pays additional costs;
+6. puts the card on the shared stack;
+7. emits a play event and gives initiative to the opponent.
+
+The stack is last-in, first-out (new entries at index 0, resolved from index 0). `Playable.resolve` executes registered resolution effects, places the card in its destination zone, then runs after-resolution effects. Actions ordinarily move to discard; persistent units/assets enter Play.
+
+**Free play is not free of all constraints:** a valid free-play credit can bypass essence payment, but knowledge, timing, targets, and additional costs still require checking as applicable.
+
+Targeting can distinguish cards, units, players, allies/enemies, zones, and counts. `Effect` records target zones; resolution checks some target state, but not every original predicate. Write unambiguous targets and test whether they remain legal if the board changes.
+
+**Resolution nuance:** `Stack.resolveStack` may continue through multiple entries after two passes based on a stack-size heuristic. Do not assume a response window is guaranteed between every object.
+
+Source: [Playable.java](../src/main/java/com/visitor/card/properties/Playable.java), [Stack.java](../src/main/java/com/visitor/game/parts/Stack.java), [ClientActions.java](../src/main/java/com/visitor/game/parts/ClientActions.java).
+
+## 6. Card types and zones
+
+**Intended type migration:** Spell is renamed Action; Cantrip and Ritual are removed as subtypes. Every card has a `supertypes` array; Fast is stored there. The Java runtime still requires migration; see [implementation guide](Implementation/Omen_Action_Fast_Implementation.md).
+
+The Java rules engine composes cards from capabilities rather than parsing the JSON's prose automatically. Relevant categories:
+
+| Category | Typical implementation |
+|---|---|
+| Unit | Slow persistent card; attack, health, shield, combat abilities, deployment |
+| Asset | Slow persistent card with ongoing or activated abilities |
+| Action | One-shot card that resolves to discard; slow unless Fast |
+| Fast (supertype) | Fast play timing, independent of card type; no automatic draw |
+| Tome | Study-oriented card with special purging behavior |
+| Attachment | Persistent attached card with attachment rules |
+| AbilityCard | Internal stack object representing an ability |
+
+The engine's primary zones are `Deck`, `Hand`, `Play`, `Discard_Pile`, `Stack`, and `None`. Composite zone constants such as `Both_Play`, `Players`, and `Both_Play_With_Players` are query selectors, not extra storage zones.
+
+**Zone-sensitive effects** (copy, return to hand, purge, discard, revive) need explicit source/destination and must use the proper lifecycle functions. A card can have a distinct UUID and controller; do not assume the engine tracks a separate original owner in every path.
+
+Source: [Base.java](../src/main/java/com/visitor/game/parts/Base.java), [Card.java](../src/main/java/com/visitor/card/Card.java), [engine guide](../docs/RULES_ENGINE_GUIDE.md).
+
+## 7. Combat: attacking and blocking
+
+### 7.1 Attacking
+
+Attacks are declared in the `ATTACK` phase against an enemy player or eligible enemy unit. A normal attacker depletes. It must be in play, ready, and allowed to attack. Units normally cannot attack during their deployment turn; **Blitz** bypasses that restriction. **Defender** prevents attacking. **Vigilance** allows an attack without normal depletion.
+
+### 7.2 Blocking
+
+The defending player declares blockers in `BLOCK`. A blocker must be in play, not depleted, and legally able to block the chosen attacker. **Unblockable** prevents blocking. **Evasive** requires the blocker to have Evasive or Reach. The present implementation records at most one blocker per attacker.
+
+### 7.3 Combat damage
+
+The engine processes a first-strike stage and a normal stage, with death checks and events between stages. FirstStrike-capable attackers and blockers act in the first stage; other units act in the normal stage. Combat damage is marked separately from ordinary spell damage.
+
+- Unblocked attacks deal attack damage to the declared target.
+- Blocked attacks normally damage the blocker; the blocker damages the attacker.
+- **Trample** can pass excess damage to the defending controller, subject to the engine's damage implementation.
+- **Deadly** is tracked for combat damage and can make a unit lethal even if damage would not ordinarily reduce its health to zero.
+- **Killer** is implemented as a limited activated action allowing a unit to attack an enemy unit directly in a main phase. It is not identical to an ordinary player attack.
+
+Source: [Combat.java](../src/main/java/com/visitor/game/parts/Combat.java), [Damagable.java](../src/main/java/com/visitor/card/properties/Damagable.java), [ClientActions.java](../src/main/java/com/visitor/game/parts/ClientActions.java).
+
+## 8. Health, damage, shields, healing, and growth
+
+- Damage is absorbed by shields first, then temporary health, then ordinary health.
+- Shields may be printed/permanent or temporary. Temporary shields are consumed first; temporary shields expire at end of turn.
+- **Permanent shield refreshes to maximum at turn end** for units still in Play and for players. This makes shielded units much more resilient than equal-health unshielded units.
+- Lost ordinary health does **not** automatically refill at turn end.
+- **Healing** restores ordinary health up to current maximum health.
+- **Regenerate** is implemented through a unit's turn behavior, not necessarily as a generic end-of-every-turn shield effect; verify its exact amount/timing in the keyword handler.
+- **Decay** on the unit's new turn reduces maximum health, current health, and attack by one.
+- **Lifelink** heals the damage source's controller; **Drain** heals the source card.
+- `addAttackAndHealth(..., turnly)` distinguishes temporary bonuses from persistent bonuses; permanent bonuses may raise maximum health, while temporary health is tracked separately.
+
+**Design consequence:** a +0/+2 permanent health buff, a temporary +0/+2, a heal 2, and Shield 2 are mechanically different. Do not price them as interchangeable.
+
+Source: [Damagable.java](../src/main/java/com/visitor/card/properties/Damagable.java), [Player.java](../src/main/java/com/visitor/game/Player.java).
+
+## 9. Destruction, sacrifice, and death events
+
+`Death` and `Sacrifice` are distinct event concepts in `Event.java`. The engine also tracks the number of friendly unit deaths per controller during the current turn. Death history is cleared on a new turn.
+
+A card that requires an allied unit to die as an **additional cost** should be implemented as a cost effect, not as a post-resolution effect. Sacrifice-related payoffs must check the actual sacrifice event; destruction is not automatically equivalent to sacrifice unless the relevant action emits the corresponding event.
+
+Death-trigger abilities can fire even after a unit has left play because deregistration of event listeners is deferred until the event batch completes. Newly created events may wait for another event-processing call unless nested processing is invoked.
+
+**Design consequence:** wording such as `Whenever another allied unit dies`, `Whenever you sacrifice an allied unit`, and `When this unit dies` denotes materially different trigger conditions.
+
+Source: [Base.java](../src/main/java/com/visitor/game/parts/Base.java), [Event.java](../src/main/java/com/visitor/game/Event.java), [Events.java](../src/main/java/com/visitor/game/parts/Events.java).
+
+## 10. Triggered and activated abilities
+
+The event system includes turn start/end, draw, discard, study, knowledge gained, sacrifice, transform, play, enter play, damage, death, and attack. Cards register event checkers; matching effects normally run directly when the event is processed. They do **not** automatically become separate respondable objects on the stack.
+
+Triggered processing is FIFO by event batch; for each event, the turn player's registered cards are processed before the opponent's, then registration order. Nested event processing is possible.
+
+Activated abilities use registered ability objects, activation costs (including essence and depletion), conditions, and target selection. `{Use}` in card text is a presentation convention for an activated ability; inspect the card implementation for its actual cost and timing.
+
+Source: [Event.java](../src/main/java/com/visitor/game/Event.java), [Events.java](../src/main/java/com/visitor/game/parts/Events.java), [Activatable.java](../src/main/java/com/visitor/card/properties/Activatable.java).
+
+## 11. Keywords and mechanics: design checklist
+
+The codebase contains registered keyword/combat ability concepts including Blitz, Defender, Vigilance, Evasive, Reach, Unblockable, FirstStrike, Deadly, Trample, Lifelink, Drain, Decay, Regenerate, Killer, and Research. **Do not assume every named mechanic in the JSON is automatically executable.**
+
+- **Blitz:** attacks despite deployment restriction.
+- **Vigilance:** attacks without normal depletion.
+- **Defender:** cannot attack.
+- **Evasive / Reach / Unblockable:** change block eligibility.
+- **FirstStrike:** earlier combat damage step.
+- **Deadly:** lethal combat-damage condition.
+- **Trample:** excess combat damage can spill over.
+- **Lifelink:** source's controller gains health from damage.
+- **Drain:** source heals itself from damage.
+- **Decay:** recurring attack/health deterioration.
+- **Regenerate:** healing mechanic; check the registered handler.
+- **Killer:** once-limited activated unit-to-unit combat action.
+- **Research:** retired in the intended design; still present in legacy server code until migration.
+- **Debt:** mandatory next-own-turn essence repayment or game loss; intended mechanic, not yet implemented by this update.
+- **Insight / Forecast:** approved replacement mechanics; not yet implemented by this documentation update.
+
+**Adapt, Harvest, Graft:** The Strain mechanics are present in the card database; confirm their Java implementations, event semantics, per-turn limits, and exact timing before creating additional cards that depend on them. Their presence in card text alone is not proof of a rules-engine keyword.
+
+## 12. Card design standards for Omen
+
+### 12.1 Faction identities
+
+| Faction | Core gameplay identity | Typical advantage |
+|---|---|---|
+| Blue / Parallax | Direct knowledge acquisition, knowledge scaling, Insight and Forecast | Threshold upgrades, precise interaction, cards and essence explicitly earned through effects |
+| Green / The Primordial Strain (The Strain) | Survival, adaptation, biological growth, combat | Permanent unit development, healing, inheritance |
+| Purple / Covenant | Death, sacrifice, drain, recursion, Forecast, Debt (primary) | Convert life and units into removal, cards, or tokens |
+| Red / Ash | Aggression, Blitz, direct damage, expendable troops, Debt (secondary) | Tempo, damage, pressure, short-lived resource access |
+| Yellow / Aegis | Shield, vigilance, protection, control | Durable battlefield, cancellation, containment |
+
+These are **card-design policy**, not hard-coded engine restrictions. The engine is authoritative for mechanics; the card database and approved design decisions are authoritative for faction flavor.
+
+### 12.2 Debt pricing and card text template
+
+For a Debt card, immediate essence cost plus Debt should equal the estimated cost of an equivalent non-Debt card plus one essence. For essence generation also require combined cost greater than essence gained. These are design benchmarks, not runtime restrictions; test repayment capacity and tempo.
+
+```text
+[Base effect].
+{B}{B} - [Extra effect].
+```
+
+Knowledge threshold symbols are not payments. `{1}` or `{2}` in an activated cost refers to essence; `{Use}` denotes an activation. Use numeric essence icons, stat icons (`2{S}`, `2{A}`, `2{H}`, `+1{A}/+1{H}`), permanent duration by default, alphabetical grouped knowledge icons, and a new line before each threshold. Printed keywords belong in structured data except required `Graft:` and `Harvest:` text prefixes. State targets, destinations and temporary durations explicitly.
+
+For detailed prose conventions see [OMEN_Card_Text_Conventions.md](OMEN_Card_Text_Conventions.md).
+
+### 12.3 JSON source of truth
+
+**Card database:** [`Card Design/omen_cards.json`](omen_cards.json), branch `work`. Always read the latest repository version before modifying it. Omen has **no rarities**. Units use two subtypes in **species, job/role** order. Preserve stable IDs and unrelated card fields. The JSON describes cards; Java engine classes/callbacks implement their actual behavior.
+
+## 13. Specific design hazards and open rules questions
+
+1. **Study vs knowledge:** Normal study grants essence/max essence plus knowledge. Research-specific study behavior is retired in the intended design.
+2. **Essence refresh:** Temporary essence expires at turn end and is spent first; permanent max essence is distinct.
+3. **Shields:** Permanent shields replenish at end of turn; this greatly affects removal efficiency.
+4. **Event loops:** Purple sacrifice and death engines can trigger multiple follow-up events. Confirm cost-vs-effect and trigger ordering.
+5. **Adapt and self-damage:** Check survival timing and per-turn trigger limits before adding repeatable self-damage.
+6. **Free play:** Essence bypass does not imply bypassing knowledge, additional costs, or target legality.
+7. **Target legality:** Some checks are performed at announcement; resolution does not necessarily re-evaluate all predicates.
+8. **Stack priority:** The stack resolver may continue through several entries without reopening a response window between each.
+9. **Copies and recursion:** Specify destination (hand vs battlefield), fresh instance identity, printed vs modified stats, and whether death abilities can loop.
+10. **Knowledge thresholds:** Symbol-dash formatting is a convention, not an automatic interpreter.
+11. **Turn draw count:** The first turn has no automatic draw; each subsequent turn draws one card. Balance card-advantage effects against this baseline.
+12. **Blocking:** Engine currently supports one blocker per attacker; avoid designing effects assuming multi-block unless engine changes.
+13. **Keyword implementation:** Card text may describe mechanics not yet implemented in Java. Verify before declaring support.
+14. **Damage:** Shields prevent health loss and may prevent some damage-trigger interactions; test damage events with fully shielded targets.
+15. **Fast:** The intended supertype replaces Cantrip/Ritual speed categories; it does not grant draw or Blitz. Legacy server implementation remains pending.
+
+## 14. Implementation and testing checklist for new cards
+
+1. Fetch current `work` branch card database and relevant Java card/type/keyword classes.
+2. Confirm the effect is expressible with existing engine callbacks, events, targeting, and zone helpers.
+3. Specify card name, ID, types, species/job subtypes for units, essence cost, knowledge requirements, printed stats, keywords, and exact card text.
+4. Write conditional upgrades with `{B}{B} -`-style syntax; explicitly implement knowledge checks.
+5. Test insufficient essence, insufficient knowledge, wrong timing, studied state, invalid targets, and opponent initiative.
+6. Test effect resolution when a target changes zones, is destroyed, or loses legality.
+7. Test damage vs shields, permanent vs temporary stats, and end-of-turn cleanup.
+8. Test triggered abilities for own/other deaths, sacrifice vs destruction, simultaneous deaths, and event loops.
+9. Test repeatable activations, cost payment, free-play interactions, and once-per-turn reset.
+10. Validate JSON and ensure no rarity field; keep the branch `work` authoritative.
+11. Flag any ambiguity instead of inventing a rule; update this reference when the engine's behavior changes.
+
+## 15. Source index
+
+- [Existing detailed engine guide](../docs/RULES_ENGINE_GUIDE.md) — architectural explanation and older baseline caveats.
+- [Base.java](../src/main/java/com/visitor/game/parts/Base.java) — game state, zones, death counts, match execution.
+- [Turns.java](../src/main/java/com/visitor/game/parts/Turns.java) — phases, turn draws, cleanup.
+- [ClientActions.java](../src/main/java/com/visitor/game/parts/ClientActions.java) — legal player commands, studies, attacks, blockers.
+- [Player.java](../src/main/java/com/visitor/game/Player.java) — resources, health, hand, study allowances.
+- [Studiable.java](../src/main/java/com/visitor/card/properties/Studiable.java) — ordinary study vs Research.
+- [Playable.java](../src/main/java/com/visitor/card/properties/Playable.java) — play costs, eligibility, targets, resolution.
+- [Combat.java](../src/main/java/com/visitor/game/parts/Combat.java) — combat and Killer.
+- [Damagable.java](../src/main/java/com/visitor/card/properties/Damagable.java) — shields, damage, stat modifications.
+- [Stack.java](../src/main/java/com/visitor/game/parts/Stack.java) — stack order and resolution.
+- [Events.java](../src/main/java/com/visitor/game/parts/Events.java) — event batching and trigger dispatch.
+- [Event.java](../src/main/java/com/visitor/game/Event.java) — event types and payloads.
+- [Card.java](../src/main/java/com/visitor/card/Card.java) — card identity, keywords, zones, capabilities.
+- [Card-text conventions](OMEN_Card_Text_Conventions.md) — prose and symbol templates.
+
+---
+**Maintenance rule:** When source code and this document disagree, the source code wins for implementation facts. When engine behavior and intended game design disagree, record the discrepancy and ask for a rule decision before modifying gameplay. This document should be updated with any approved rules changes.

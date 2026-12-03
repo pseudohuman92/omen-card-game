@@ -1,0 +1,8 @@
+[gd_resource type="LabelSettings" load_steps=2 format=3 uid="uid://bt7rrrgqyvj0e"]
+
+[ext_resource type="FontFile" path="res://assets/fonts/Barlow-Regular.ttf" id="1_message"]
+
+[resource]
+font = ExtResource("1_message")
+font_size = 16
+font_color = Color(0.909804, 0.901961, 0.878431, 1)

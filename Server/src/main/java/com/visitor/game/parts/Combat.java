@@ -1,0 +1,160 @@
+package com.visitor.game.parts;
+
+import com.visitor.card.Card;
+import com.visitor.helpers.Arraylist;
+import com.visitor.card.containers.Damage;
+import com.visitor.card.containers.ActivatedAbility;
+import com.visitor.helpers.Predicates;
+import com.visitor.protocol.Types;
+
+import java.util.ArrayList;
+import java.util.UUID;
+import java.util.HashSet;
+import java.util.function.Predicate;
+
+import static com.visitor.card.Card.Keyword.FirstStrike;
+import static com.visitor.game.parts.Base.Zone.Play;
+import static java.lang.System.out;
+import static java.util.UUID.fromString;
+
+/** Combat damage and the Killer unit-to-unit action share the same damage/death rules. */
+public class Combat extends Stack {
+    private final HashSet<UUID> killerUsed = new HashSet<>();
+
+    public void resetKiller(UUID cardId) {
+        // A card may use Killer once per battlefield entry, so leaving play restores its keyword.
+        if (killerUsed.remove(cardId)) {
+            Card card = getCard(cardId);
+            if (card != null) card.addKeyword(Card.Keyword.Killer, false);
+        }
+    }
+
+    public void enableKiller(Card card) {
+        // The once-per-entry marker is paid as an activation cost, before the target resolves.
+        ActivatedAbility ability = new ActivatedAbility((Game) this, card, 0, "Killer: Attack an enemy unit.")
+                .setSlow().setDepleting()
+                .addCanActivateAdditional(() -> !killerUsed.contains(card.getId())
+                        && card.hasKeyword(Card.Keyword.Killer) && card.zone == Play)
+                .addAbility("Killer used", () -> {
+                    killerUsed.add(card.getId());
+                    card.removeKeyword(Card.Keyword.Killer);
+                }, true)
+                .addTargeting(Zone.Both_Play, Predicates.isEnemyUnit(card.controller), 1, 1,
+                        "Choose an enemy unit to attack.", target -> killerAttack(card.getId(), target), false);
+        card.addActivatedAbility(ability);
+    }
+
+    /** Resolve Killer as two combat-damage waves, respecting First Strike and lethal cleanup. */
+    public void killerAttack(UUID attackerId, UUID defenderId) {
+        Card attacker = getCard(attackerId);
+        Card defender = getCard(defenderId);
+        if (attacker == null || defender == null || attacker.zone != Play || defender.zone != Play
+                || attacker.controller.equals(defender.controller)) return;
+        boolean attackerFirst = attacker.hasCombatAbility(Card.Keyword.FirstStrike);
+        boolean defenderFirst = defender.hasCombatAbility(Card.Keyword.FirstStrike);
+        if (attackerFirst) dealDamage(attackerId, defenderId, new Damage(attacker.getAttack(), false, true));
+        if (defenderFirst) dealDamage(defenderId, attackerId, new Damage(defender.getAttack(), false, true));
+        defender.maybeDieFromAttack();
+        attacker.maybeDieFromBlock();
+        processEvents();
+        if (attacker.zone == Play && defender.zone == Play) {
+            if (!attackerFirst) dealDamage(attackerId, defenderId, new Damage(attacker.getAttack(), false, true));
+            if (!defenderFirst) dealDamage(defenderId, attackerId, new Damage(defender.getAttack(), false, true));
+            defender.maybeDieFromAttack();
+            attacker.maybeDieFromBlock();
+            processEvents();
+        }
+        attacker.damagable.clearCombatTargetData();
+        defender.damagable.clearCombatTargetData();
+    }
+
+    // Does nothing if called with non-positive amount of damage
+    public void dealDamage(UUID sourceId, UUID targetId, Damage damage) {
+        if (damage.amount > 0) {
+            Card source = getCard(sourceId);
+            if (isPlayer(targetId)) {
+                getPlayer(targetId).receiveDamage(damage, source);
+            } else {
+                Card c = getCard(targetId);
+                if (c != null) {
+                    c.receiveDamage(damage, source);
+                }
+            }
+        }
+    }
+
+    public void dealDamage(UUID sourceId, UUID targetId, int damage) {
+        dealDamage(sourceId, targetId, new Damage(damage));
+    }
+
+    public void dealDamageToAll(UUID playerId, UUID sourceId, Damage damage) {
+        players.values().forEach(p -> dealDamage(sourceId, p.getId(), damage));
+        getBothZones(Play).forEach(c -> dealDamage(sourceId, c.getId(), damage));
+    }
+
+    /**
+     * Damagable Helper Methods
+    */
+
+
+
+    /** First Strike damage and deaths settle before ordinary attackers/blockers deal damage. */
+    void dealCombatDamage() {
+        ArrayList<Card> allAttackers = new Arraylist<>(getAllCardsById(attackers));
+        ArrayList<Card> allBlockers = new Arraylist<>(getAllCardsById(blockers));
+        ArrayList<Card> firstStrikeAttackers = new Arraylist<>(allAttackers);
+        firstStrikeAttackers.removeIf(a -> !a.hasCombatAbility(FirstStrike));
+        ArrayList<Card> firstStrikeBlockers = new Arraylist<>(allBlockers);
+        firstStrikeBlockers.removeIf(c -> !c.hasCombatAbility(FirstStrike));
+        firstStrikeAttackers.forEach(Card::dealAttackDamage);
+        firstStrikeBlockers.forEach(Card::dealBlockDamage);
+        allAttackers.forEach(Card::maybeDieFromBlock);
+        allBlockers.forEach(Card::maybeDieFromAttack);
+
+        processEvents();
+
+        ArrayList<Card> normalAttackers = new Arraylist<>(getAllCardsById(attackers));
+        normalAttackers.removeIf(a -> a.hasCombatAbility(FirstStrike));
+        ArrayList<Card> normalBlockers = new Arraylist<>(getAllCardsById(blockers));
+        normalBlockers.removeIf(c -> c.hasCombatAbility(FirstStrike));
+
+        normalAttackers.forEach(Card::dealAttackDamage);
+        normalBlockers.forEach(Card::dealBlockDamage);
+        allAttackers.forEach(Card::maybeDieFromBlock);
+        allBlockers.forEach(Card::maybeDieFromAttack);
+
+        processEvents();
+    }
+
+    void unsetAttackers() {
+        attackers.forEach(u -> getCard(u).unsetAttacking());
+        attackers.clear();
+    }
+
+    void unsetBlockers() {
+        blockers.forEach(u -> getCard(u).unsetBlocking());
+        blockers.clear();
+    }
+
+
+    public void assignDamage(UUID id, Arraylist<UUID> possibleTargets, Damage damage, boolean trample) {
+        out.println("Updating players from assignDamage. AP: " + activePlayer);
+        updatePlayers();
+        Arraylist<Types.DamageAssignment> assignedDamages = assignDamage(turnPlayer, id, possibleTargets, damage.amount, trample);
+        out.println("Damage distribution: " + assignedDamages);
+        assignedDamages.forEach(c -> {
+            UUID targetId = fromString(c.getTargetId());
+            int assignedDamage = c.getDamage();
+            dealDamage(id, targetId, new Damage(assignedDamage, damage.mayKill, damage.combat));
+        });
+    }
+
+    public Arraylist<Card> getPossibleBlockTargets(Predicate<Card> pred) {
+        Arraylist<Card> targets = new Arraylist<>();
+        attackers.forEach(i -> {
+            Card attacker = getCard(i);
+            if (attacker != null && attacker.zone == Play && pred.test(attacker)) targets.add(attacker);
+        });
+        return targets;
+    }
+}

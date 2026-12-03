@@ -1,0 +1,708 @@
+[gd_scene format=3 uid="uid://bp45jp7mbjext"]
+
+[ext_resource type="Script" uid="uid://bf2h3q2e8kfc7" path="res://src/GameBoard/GameBoard.gd" id="1_vx3oc"]
+[ext_resource type="Script" uid="uid://cd5ac2npxbq7u" path="res://src/GameBoard/MainContainer.gd" id="3_5ol85"]
+[ext_resource type="StyleBox" uid="uid://cjylp6j4h6fb3" path="res://src/Themes/PlayerDisplay.tres" id="4_oeguh"]
+[ext_resource type="Script" uid="uid://b0pmtb5fwbngg" path="res://src/GameBoard/DiscardPile.gd" id="5_ccn7t"]
+[ext_resource type="Script" uid="uid://2bvk4qh46ojp" path="res://src/GameBoard/CardContainer.gd" id="6_b5knn"]
+[ext_resource type="Texture2D" uid="uid://wy2v3a4ku5g0" path="res://assets/card-backs/Visitor_All_Factions_Card_Back(2).png" id="7_k5ecn"]
+[ext_resource type="Script" uid="uid://1xnqrdexuvl0" path="res://src/GameBoard/DropArea.gd" id="8_82ntk"]
+[ext_resource type="PackedScene" uid="uid://dpjjtpkohrwke" path="res://src/GameBoard/KnowledgeDisplay.tscn" id="9_i3v6k"]
+[ext_resource type="Script" uid="uid://cg4oib2lkfbyb" path="res://src/GameBoard/KnowledgeDisplay.gd" id="10_wn45f"]
+[ext_resource type="PackedScene" uid="uid://cjpwowr0mt3cg" path="res://src/GameBoard/EnergyDisplay.tscn" id="11_lfiyj"]
+[ext_resource type="StyleBox" uid="uid://nrrp32xv522l" path="res://src/Themes/Border.tres" id="12_5d55m"]
+[ext_resource type="LabelSettings" uid="uid://bx7tppt0u01gu" path="res://src/Themes/KnowledgeDisplayNumbers.tres" id="12_tjvsi"]
+[ext_resource type="LabelSettings" uid="uid://bt7rrrgqyvj0e" path="res://src/Themes/MessageLabelSettings.tres" id="13_a3uto"]
+[ext_resource type="Script" uid="uid://dvceqtmj1vs3j" path="res://src/GameBoard/SelectionText.gd" id="14_er1e3"]
+[ext_resource type="PackedScene" uid="uid://cyf4auv3kwlej" path="res://src/GameBoard/Stack.tscn" id="15_twdm7"]
+[ext_resource type="Script" uid="uid://crxyl86a5fcgf" path="res://src/GameBoard/Popup.gd" id="16_q5ptu"]
+[ext_resource type="Theme" uid="uid://y7aot7vogdr6" path="res://src/Themes/MainTheme.tres" id="17_dgrnn"]
+[ext_resource type="Script" uid="uid://d0t8rca8teq2" path="res://src/GameBoard/Buttons.gd" id="18_14m7r"]
+[ext_resource type="FontVariation" path="res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres" id="19_n4jhl"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_default.tres" id="20_secondary"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_hover.tres" id="21_secondary_hover"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_pressed.tres" id="22_secondary_pressed"]
+[ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_disabled.tres" id="23_secondary_disabled"]
+[ext_resource type="Texture2D" uid="uid://bij2elpga8pt3" path="res://assets/backgrounds/omen_board_background.png" id="24_board_background"]
+[ext_resource type="Script" path="res://src/GameBoard/HandFan.gd" id="25_hand_fan"]
+[ext_resource type="Script" path="res://src/GameBoard/OptionsMenu.gd" id="26_options_menu"]
+[ext_resource type="Script" path="res://src/GameBoard/PopupCards.gd" id="27_popup_cards"]
+[ext_resource type="Texture2D" path="res://assets/ui/library/panels/red_panel_transparent.png" id="28_red_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/library/banners/dark_transparent.png" id="29_dark_banner"]
+[ext_resource type="Texture2D" path="res://assets/ui/library/geometry/diamond_transparent.png" id="30_separator_mark"]
+[ext_resource type="Texture2D" path="res://assets/card-backs/Discard Pile.png" id="31_discard_pile_asset"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oqqf3"]
+bg_color = Color(0.043137, 0.05098, 0.054902, 0)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_xdiac"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_kh7s4"]
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_discard_pile"]
+texture = ExtResource("31_discard_pile_asset")
+texture_margin_left = 8.0
+texture_margin_top = 8.0
+texture_margin_right = 8.0
+texture_margin_bottom = 8.0
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_0shin"]
+texture = ExtResource("7_k5ecn")
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_3tse0"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_y2w01"]
+
+[sub_resource type="Theme" id="Theme_vsp2n"]
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_bsd8o"]
+texture = ExtResource("7_k5ecn")
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_r4m8d"]
+bg_color = Color(0, 0, 0, 1)
+
+[sub_resource type="LabelSettings" id="LabelSettings_4evpq"]
+font = ExtResource("19_n4jhl")
+font_size = 28
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ai_result"]
+texture = ExtResource("28_red_panel")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+content_margin_left = 28.0
+content_margin_top = 20.0
+content_margin_right = 28.0
+content_margin_bottom = 20.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_options_panel"]
+texture = ExtResource("28_red_panel")
+texture_margin_left = 24.0
+texture_margin_top = 24.0
+texture_margin_right = 24.0
+texture_margin_bottom = 24.0
+content_margin_left = 34.0
+content_margin_top = 30.0
+content_margin_right = 34.0
+content_margin_bottom = 30.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_options_title"]
+texture = ExtResource("29_dark_banner")
+texture_margin_left = 36.0
+texture_margin_top = 18.0
+texture_margin_right = 36.0
+texture_margin_bottom = 18.0
+content_margin_left = 16.0
+content_margin_top = 8.0
+content_margin_right = 16.0
+content_margin_bottom = 8.0
+
+[node name="GameBoard" type="Node2D"]
+script = ExtResource("1_vx3oc")
+
+[node name="BoardBackground" type="TextureRect" parent="."]
+show_behind_parent = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("24_board_background")
+expand_mode = 1
+stretch_mode = 6
+
+[node name="MainContainer" type="PanelContainer" parent="."]
+clip_contents = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_right = 1920.0
+offset_bottom = 1080.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxFlat_oqqf3")
+script = ExtResource("3_5ol85")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="MainContainer"]
+layout_mode = 2
+
+[node name="DisplayArea" type="VBoxContainer" parent="MainContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 2.0
+
+[node name="OpponentDisplay" type="PanelContainer" parent="MainContainer/HBoxContainer/DisplayArea"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 5.0
+mouse_filter = 1
+theme_override_styles/panel = ExtResource("4_oeguh")
+
+[node name="OpponentDisplayArea" type="VBoxContainer" parent="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay"]
+layout_mode = 2
+alignment = 1
+
+[node name="OpponentDeckArea" type="HBoxContainer" parent="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay/OpponentDisplayArea"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+alignment = 1
+
+[node name="OpponentDiscardClick" type="PanelContainer" parent="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay/OpponentDisplayArea/OpponentDeckArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxTexture_discard_pile")
+script = ExtResource("5_ccn7t")
+
+[node name="OpponentDiscard" type="PanelContainer" parent="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay/OpponentDisplayArea/OpponentDeckArea/OpponentDiscardClick"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxTexture_kh7s4")
+script = ExtResource("6_b5knn")
+
+[node name="OpponentDeck" type="PanelContainer" parent="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay/OpponentDisplayArea/OpponentDeckArea"]
+custom_minimum_size = Vector2(200, 280)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxTexture_0shin")
+
+[node name="OpponentDeckSize" type="Label" parent="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay/OpponentDisplayArea/OpponentDeckArea/OpponentDeck"]
+visible = false
+layout_mode = 2
+text = "123"
+label_settings = ExtResource("12_tjvsi")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OpponentDisplayFront" type="PanelContainer" parent="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay/OpponentDisplayArea"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 1
+theme_override_styles/panel = ExtResource("12_5d55m")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay/OpponentDisplayArea/OpponentDisplayFront"]
+layout_mode = 2
+
+[node name="OpponentKnowledgeDisplay" parent="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay/OpponentDisplayArea/OpponentDisplayFront/VBoxContainer" instance=ExtResource("9_i3v6k")]
+layout_mode = 2
+size_flags_stretch_ratio = 0.3
+script = ExtResource("10_wn45f")
+
+[node name="OpponentEnergyDisplay" parent="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay/OpponentDisplayArea/OpponentDisplayFront/VBoxContainer" instance=ExtResource("11_lfiyj")]
+layout_mode = 2
+size_flags_stretch_ratio = 0.3
+
+[node name="OpponentClock" type="Label" parent="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay/OpponentDisplayArea/OpponentDisplayFront/VBoxContainer"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("19_n4jhl")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.82, 0.79, 0.74, 1)
+text = "⌚ 20:00"
+horizontal_alignment = 1
+
+[node name="ArrowArea" type="VBoxContainer" parent="MainContainer/HBoxContainer/DisplayArea"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+
+[node name="PlayerDisplay" type="PanelContainer" parent="MainContainer/HBoxContainer/DisplayArea"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 5.0
+mouse_filter = 1
+theme_override_styles/panel = ExtResource("4_oeguh")
+
+[node name="PlayerDisplayArea" type="VBoxContainer" parent="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay"]
+layout_mode = 2
+alignment = 1
+
+[node name="PlayerDisplayFront" type="PanelContainer" parent="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay/PlayerDisplayArea"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 1
+theme_override_styles/panel = ExtResource("12_5d55m")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay/PlayerDisplayArea/PlayerDisplayFront"]
+layout_mode = 2
+
+[node name="PlayerEnergyDisplay" parent="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay/PlayerDisplayArea/PlayerDisplayFront/VBoxContainer" instance=ExtResource("11_lfiyj")]
+layout_mode = 2
+
+[node name="PlayerClock" type="Label" parent="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay/PlayerDisplayArea/PlayerDisplayFront/VBoxContainer"]
+custom_minimum_size = Vector2(0, 22)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("19_n4jhl")
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.82, 0.79, 0.74, 1)
+text = "⌚ 20:00"
+horizontal_alignment = 1
+
+[node name="PlayerKnowledgeDisplay" parent="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay/PlayerDisplayArea/PlayerDisplayFront/VBoxContainer" instance=ExtResource("9_i3v6k")]
+layout_mode = 2
+script = ExtResource("10_wn45f")
+
+[node name="PlayerDeckArea" type="HBoxContainer" parent="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay/PlayerDisplayArea"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 2.0
+alignment = 1
+
+[node name="PlayerDiscardClick" type="PanelContainer" parent="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay/PlayerDisplayArea/PlayerDeckArea"]
+custom_minimum_size = Vector2(200, 280)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxTexture_discard_pile")
+script = ExtResource("5_ccn7t")
+
+[node name="PlayerDiscard" type="PanelContainer" parent="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay/PlayerDisplayArea/PlayerDeckArea/PlayerDiscardClick"]
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxEmpty_y2w01")
+script = ExtResource("6_b5knn")
+
+[node name="PlayerDeckContainer" type="VBoxContainer" parent="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay/PlayerDisplayArea/PlayerDeckArea"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="PlayerDeckBorder" type="PanelContainer" parent="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay/PlayerDisplayArea/PlayerDeckArea/PlayerDeckContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 100.0
+theme = SubResource("Theme_vsp2n")
+theme_override_styles/panel = ExtResource("12_5d55m")
+script = ExtResource("8_82ntk")
+
+[node name="PlayerDeck" type="PanelContainer" parent="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay/PlayerDisplayArea/PlayerDeckArea/PlayerDeckContainer/PlayerDeckBorder"]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxTexture_bsd8o")
+
+[node name="PlayerDeckSize" type="Label" parent="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay/PlayerDisplayArea/PlayerDeckArea/PlayerDeckContainer/PlayerDeckBorder/PlayerDeck"]
+visible = false
+layout_mode = 2
+size_flags_vertical = 1
+theme_override_font_sizes/font_size = 14
+text = "123"
+label_settings = ExtResource("12_tjvsi")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PlayArea" type="VBoxContainer" parent="MainContainer/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 6.0
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MainContainer/HBoxContainer/PlayArea"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 3.5
+vertical_scroll_mode = 0
+
+[node name="OpponentHand" type="Container" parent="MainContainer/HBoxContainer/PlayArea/ScrollContainer"]
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("25_hand_fan")
+fan_direction = -1.0
+card_rotation_offset_degrees = 180.0
+
+[node name="PlayContainer" type="PanelContainer" parent="MainContainer/HBoxContainer/PlayArea"]
+show_behind_parent = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 10.0
+mouse_filter = 1
+theme_override_styles/panel = ExtResource("12_5d55m")
+script = ExtResource("8_82ntk")
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainContainer/HBoxContainer/PlayArea/PlayContainer"]
+layout_mode = 2
+
+[node name="ScrollContainer" type="ScrollContainer" parent="MainContainer/HBoxContainer/PlayArea/PlayContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+vertical_scroll_mode = 0
+
+[node name="OpponentAssetArea" type="HBoxContainer" parent="MainContainer/HBoxContainer/PlayArea/PlayContainer/VBoxContainer/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+script = ExtResource("6_b5knn")
+
+[node name="ScrollContainer2" type="ScrollContainer" parent="MainContainer/HBoxContainer/PlayArea/PlayContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+vertical_scroll_mode = 0
+
+[node name="OpponentUnitArea" type="HBoxContainer" parent="MainContainer/HBoxContainer/PlayArea/PlayContainer/VBoxContainer/ScrollContainer2"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+alignment = 1
+script = ExtResource("6_b5knn")
+
+[node name="SelectionText" type="Label" parent="MainContainer/HBoxContainer/PlayArea/PlayContainer/VBoxContainer"]
+z_index = 2
+layout_mode = 2
+size_flags_vertical = 1
+text = "Example Selection Text Here"
+label_settings = ExtResource("13_a3uto")
+horizontal_alignment = 1
+vertical_alignment = 1
+script = ExtResource("14_er1e3")
+
+[node name="PlayAreaSeparator" type="ColorRect" parent="MainContainer/HBoxContainer/PlayArea/PlayContainer/VBoxContainer"]
+visible = false
+custom_minimum_size = Vector2(0, 4)
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+color = Color(0.68, 0.18, 0.15, 0.95)
+
+[node name="SeparatorMark" type="TextureRect" parent="MainContainer/HBoxContainer/PlayArea/PlayContainer/VBoxContainer/PlayAreaSeparator"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -10.0
+offset_top = -10.0
+offset_right = 10.0
+offset_bottom = 10.0
+mouse_filter = 2
+texture = ExtResource("30_separator_mark")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ScrollContainer3" type="ScrollContainer" parent="MainContainer/HBoxContainer/PlayArea/PlayContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+vertical_scroll_mode = 0
+
+[node name="PlayerUnitArea" type="HBoxContainer" parent="MainContainer/HBoxContainer/PlayArea/PlayContainer/VBoxContainer/ScrollContainer3"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+alignment = 1
+script = ExtResource("6_b5knn")
+
+[node name="ScrollContainer5" type="ScrollContainer" parent="MainContainer/HBoxContainer/PlayArea/PlayContainer/VBoxContainer"]
+layout_mode = 2
+size_flags_vertical = 3
+vertical_scroll_mode = 0
+
+[node name="PlayerAssetArea" type="HBoxContainer" parent="MainContainer/HBoxContainer/PlayArea/PlayContainer/VBoxContainer/ScrollContainer5"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+script = ExtResource("6_b5knn")
+
+[node name="ScrollContainer4" type="ScrollContainer" parent="MainContainer/HBoxContainer/PlayArea"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 3.5
+vertical_scroll_mode = 0
+
+[node name="PlayerHand" type="Container" parent="MainContainer/HBoxContainer/PlayArea/ScrollContainer4"]
+clip_contents = true
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("25_hand_fan")
+fan_direction = 1.0
+
+[node name="StackContainer" parent="MainContainer/HBoxContainer" instance=ExtResource("15_twdm7")]
+layout_mode = 2
+
+[node name="PopupLayer" type="CanvasLayer" parent="."]
+layer = 100
+
+[node name="Popup" type="PanelContainer" parent="PopupLayer"]
+clip_contents = true
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("16_q5ptu")
+
+[node name="CardArea" type="VBoxContainer" parent="PopupLayer/Popup"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_stretch_ratio = 9.0
+
+[node name="Control" type="Control" parent="PopupLayer/Popup/CardArea"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 1
+
+[node name="PopupText" type="Label" parent="PopupLayer/Popup/CardArea"]
+layout_mode = 2
+theme = ExtResource("17_dgrnn")
+text = "Popup Test"
+label_settings = ExtResource("13_a3uto")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="ScrollContainer" type="ScrollContainer" parent="PopupLayer/Popup/CardArea"]
+layout_mode = 2
+size_flags_vertical = 3
+horizontal_scroll_mode = 1
+vertical_scroll_mode = 1
+
+[node name="Cards" type="Container" parent="PopupLayer/Popup/CardArea/ScrollContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme = ExtResource("17_dgrnn")
+script = ExtResource("27_popup_cards")
+
+[node name="HBoxContainer" type="HBoxContainer" parent="PopupLayer/Popup/CardArea"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="Control2" type="Control" parent="PopupLayer/Popup/CardArea/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+size_flags_stretch_ratio = 8.0
+mouse_filter = 1
+
+[node name="PopupButtons" type="VBoxContainer" parent="PopupLayer/Popup/CardArea/HBoxContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+
+[node name="Control" type="Control" parent="PopupLayer/Popup/CardArea/HBoxContainer/PopupButtons"]
+layout_mode = 2
+size_flags_vertical = 3
+size_flags_stretch_ratio = 10.0
+mouse_filter = 1
+
+[node name="Submit" type="Button" parent="PopupLayer/Popup/CardArea/HBoxContainer/PopupButtons"]
+layout_mode = 2
+theme = ExtResource("17_dgrnn")
+text = "Submit"
+script = ExtResource("18_14m7r")
+
+[node name="Cancel" type="Button" parent="PopupLayer/Popup/CardArea/HBoxContainer/PopupButtons"]
+layout_mode = 2
+theme = ExtResource("17_dgrnn")
+theme_override_styles/normal = ExtResource("20_secondary")
+theme_override_styles/hover = ExtResource("21_secondary_hover")
+theme_override_styles/pressed = ExtResource("22_secondary_pressed")
+theme_override_styles/disabled = ExtResource("23_secondary_disabled")
+text = "Cancel"
+script = ExtResource("18_14m7r")
+
+[node name="Control2" type="Control" parent="PopupLayer/Popup/CardArea/HBoxContainer/PopupButtons"]
+layout_mode = 2
+size_flags_vertical = 3
+mouse_filter = 1
+
+[node name="LoadingPanel" type="Panel" parent="."]
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_styles/panel = SubResource("StyleBoxFlat_r4m8d")
+script = ExtResource("3_5ol85")
+
+[node name="LoadingText" type="Label" parent="LoadingPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "LOADING..."
+label_settings = SubResource("LabelSettings_4evpq")
+
+[node name="AiVsAiResultLayer" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="AiVsAiResult" type="PanelContainer" parent="AiVsAiResultLayer"]
+visible = false
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -420.0
+offset_top = -112.0
+offset_right = 420.0
+offset_bottom = 112.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_ai_result")
+
+[node name="AiVsAiResultText" type="Label" parent="AiVsAiResultLayer/AiVsAiResult"]
+custom_minimum_size = Vector2(780, 170)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("19_n4jhl")
+theme_override_font_sizes/font_size = 34
+theme_override_colors/font_color = Color(0.9, 0.88, 0.84, 1)
+text = "AI VS AI MATCH COMPLETE"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="OptionsLayer" type="CanvasLayer" parent="."]
+layer = 110
+
+[node name="OptionsOverlay" type="Control" parent="OptionsLayer"]
+visible = false
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+script = ExtResource("26_options_menu")
+
+[node name="Dimmer" type="ColorRect" parent="OptionsLayer/OptionsOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 0
+color = Color(0.01, 0.012, 0.014, 0.84)
+
+[node name="CenterContainer" type="CenterContainer" parent="OptionsLayer/OptionsOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="OptionsPanel" type="PanelContainer" parent="OptionsLayer/OptionsOverlay/CenterContainer"]
+custom_minimum_size = Vector2(560, 0)
+layout_mode = 2
+theme_override_styles/panel = SubResource("StyleBoxTexture_options_panel")
+
+[node name="Content" type="VBoxContainer" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel"]
+layout_mode = 2
+theme = ExtResource("17_dgrnn")
+theme_override_constants/separation = 18
+
+[node name="Title" type="Label" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content"]
+custom_minimum_size = Vector2(0, 64)
+layout_mode = 2
+theme_override_styles/normal = SubResource("StyleBoxTexture_options_title")
+theme_override_fonts/font = ExtResource("19_n4jhl")
+theme_override_font_sizes/font_size = 42
+theme_override_colors/font_color = Color(0.9, 0.88, 0.84, 1)
+text = "OPTIONS"
+horizontal_alignment = 1
+
+[node name="MatchNote" type="Label" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("19_n4jhl")
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.72, 0.7, 0.67, 1)
+text = "The match continues while options are open."
+horizontal_alignment = 1
+
+[node name="SfxRow" type="HBoxContainer" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+[node name="SfxLabel" type="Label" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("19_n4jhl")
+theme_override_font_sizes/font_size = 24
+text = "SOUND EFFECTS"
+vertical_alignment = 1
+
+[node name="SfxVolume" type="HSlider" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content/SfxRow"]
+custom_minimum_size = Vector2(210, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.1
+value = 40.0
+allow_greater = false
+
+[node name="SfxValue" type="Label" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content/SfxRow"]
+custom_minimum_size = Vector2(54, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("19_n4jhl")
+theme_override_font_sizes/font_size = 22
+horizontal_alignment = 2
+vertical_alignment = 1
+text = "40%"
+
+[node name="Spacer" type="Control" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+
+[node name="Resume" type="Button" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme = ExtResource("17_dgrnn")
+theme_override_styles/normal = ExtResource("20_secondary")
+theme_override_styles/hover = ExtResource("21_secondary_hover")
+theme_override_styles/pressed = ExtResource("22_secondary_pressed")
+theme_override_styles/disabled = ExtResource("23_secondary_disabled")
+theme_override_fonts/font = ExtResource("19_n4jhl")
+theme_override_font_sizes/font_size = 24
+text = "RESUME MATCH"
+
+[node name="MainMenu" type="Button" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content"]
+custom_minimum_size = Vector2(0, 56)
+layout_mode = 2
+theme = ExtResource("17_dgrnn")
+theme_override_styles/normal = ExtResource("20_secondary")
+theme_override_styles/hover = ExtResource("21_secondary_hover")
+theme_override_styles/pressed = ExtResource("22_secondary_pressed")
+theme_override_styles/disabled = ExtResource("23_secondary_disabled")
+theme_override_fonts/font = ExtResource("19_n4jhl")
+theme_override_font_sizes/font_size = 24
+text = "RETURN TO MAIN MENU"
+
+[connection signal="gui_input" from="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay/OpponentDisplayArea/OpponentDeckArea/OpponentDiscardClick" to="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay/OpponentDisplayArea/OpponentDeckArea/OpponentDiscardClick" method="_on_gui_input"]
+[connection signal="gui_input" from="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay/PlayerDisplayArea/PlayerDeckArea/PlayerDiscardClick" to="MainContainer/HBoxContainer/DisplayArea/PlayerDisplay/PlayerDisplayArea/PlayerDeckArea/PlayerDiscardClick" method="_on_gui_input"]
+[connection signal="gui_input" from="PopupLayer/Popup" to="PopupLayer/Popup" method="_on_gui_input"]
+[connection signal="pressed" from="PopupLayer/Popup/CardArea/HBoxContainer/PopupButtons/Submit" to="PopupLayer/Popup/CardArea/HBoxContainer/PopupButtons/Submit" method="_on_pressed"]
+[connection signal="pressed" from="PopupLayer/Popup/CardArea/HBoxContainer/PopupButtons/Cancel" to="PopupLayer/Popup/CardArea/HBoxContainer/PopupButtons/Cancel" method="_on_pressed"]
+[connection signal="value_changed" from="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content/SfxRow/SfxVolume" to="OptionsLayer/OptionsOverlay" method="_on_sfx_volume_changed"]
+[connection signal="pressed" from="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content/Resume" to="OptionsLayer/OptionsOverlay" method="_on_resume_pressed"]
+[connection signal="pressed" from="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content/MainMenu" to="OptionsLayer/OptionsOverlay" method="_on_main_menu_pressed"]

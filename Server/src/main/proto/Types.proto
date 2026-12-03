@@ -1,0 +1,234 @@
+syntax = "proto3";
+option java_package = "com.visitor.protocol";
+
+
+/**
+ * Custom type messages. Should not be sent directly.
+ */
+enum Phase {
+    NOPHASE = 0;
+    REDRAW = 1;
+    BEGIN = 2;
+    MAIN_BEFORE = 3;
+    ATTACK = 4;
+    ATTACK_PLAY = 5;
+    BLOCK = 6;
+    BLOCK_PLAY = 7;
+    MAIN_AFTER = 8;
+    END = 9;
+}
+
+enum SelectFromType {
+    NOTYPE = 0;
+    LIST = 1;
+    HAND = 3;
+    PLAY = 4;
+    DISCARD_PILE = 5;
+    STACK = 6;
+}
+
+enum GameType {
+    NOGAME = 0;
+    BO1_CONSTRUCTED = 1;
+    P2_DRAFT = 2;
+    P2_DRAFT_GAME = 3;
+    AI_BO1_CONSTRUCTED = 4;
+    AI_VS_AI = 5;
+    AI_DRAFT = 6;
+    AI_DRAFT_GAME = 7;
+}
+ 
+message Table
+{
+    string id = 1;
+    string creator = 2;
+    string opponent = 3;
+}
+
+enum Knowledge {
+    NONE = 0;
+    PURPLE = 1;
+    GREEN = 2;
+    RED = 3;
+    BLUE = 4;
+    YELLOW = 5;
+}
+
+message KnowledgeGroup {
+    Knowledge knowledge = 1;
+    int32 count = 2;
+}
+
+enum Counter {
+    NOCOUNTER = 0;
+    CHARGE = 1;
+}
+
+message CounterGroup {
+    Counter counter = 1;
+    int32 count = 2;
+}
+
+message KeywordP {
+    string name = 1;
+    int32 value = 2;
+}
+
+message Blocker {
+    string blockerId = 1;
+    repeated string possibleBlockTargets = 2;
+}
+
+message Attacker {
+    string attackerId = 1;
+    repeated string possibleAttackTargets = 2;
+}
+
+message AttackerAssignment {
+    string attackerId = 1;
+    string attacksTo = 2;
+}
+
+message BlockerAssignment {
+    string blockerId = 1;
+    string blockedBy = 2;
+}
+
+message DamageAssignment {
+    string targetId = 1;
+    int32 damage = 2;
+}
+
+message TargetSelection {
+    string id = 1;
+    repeated string targets = 2;
+}
+
+message Combat {
+    int32 health = 1;
+    int32 shield = 2;
+    int32 attack = 3;
+    bool deploying = 4;
+    string blockedAttacker = 5;
+    string attackTarget = 6;
+    repeated string combatAbilities = 7;
+    repeated string possibleBlockTargets = 8;
+}
+
+message PlayableP {
+    string cost = 1;
+    repeated KnowledgeGroup knowledgeCost = 2;
+    bool canPlay = 3;
+    repeated Targeting playTargets = 4;
+    reserved 5, 6;
+    reserved "researchProgress", "researchRequirement";
+}
+
+message StudiableP {
+    bool canStudy = 1;
+    bool studied = 2;
+}
+
+message ActivatableP {
+    bool canActivate = 1;
+    repeated TargetingAbility activateTargets = 2;
+}
+
+message DamagableP {
+    bool canAttack = 1;
+    bool canBlock = 2;
+    Combat combat = 3;
+}
+
+message TriggeringP {}
+message AttachableP {}
+
+message Targeting {
+    string id = 1;
+    repeated string possibleTargets = 2;
+    int32 minTargets = 3;
+    int32 maxTargets = 4;
+    string targetMessage = 5;
+    SelectFromType targetingZone = 6;
+}
+
+message TargetingAbility {
+    string id = 1;
+    repeated Targeting targets = 2;
+    string text = 3;
+}
+
+message CardP {
+    string id = 1;
+    string name = 2;
+    repeated CounterGroup counters = 3;
+    bool depleted = 4;
+    bool marked = 5;
+    repeated string targets = 6;
+    reserved 7 to 9;
+    reserved "canAttack", "cost", "knowledgeCost";
+    repeated string types = 10;
+    reserved 11;
+    reserved "canBlock";
+    repeated string subtypes = 12;
+    reserved 13 to 16;
+    reserved "delay", "loyalty", "canActivate", "combat";
+    string set = 17;
+    repeated string attachments = 18;
+    string description = 19;
+    reserved 20 to 23;
+    reserved "canPlay", "canStudy", "playTargets", "activateTargets";
+    string Zone = 24;
+    string controller = 25;
+    reserved 26, 27;
+    reserved "researchProgress", "researchRequirement";
+    PlayableP playable = 28;
+    StudiableP studiable = 29;
+    ActivatableP activatable = 30;
+    DamagableP damagable = 31;
+    TriggeringP triggering = 32;
+    AttachableP attachable = 33;
+    reserved 34;
+    reserved "keywords";
+    repeated string abilityKeywords = 35;
+    repeated KeywordP numberedKeywords = 36;
+}
+
+message Player {
+    string id = 1;
+    string username = 2;
+    int32 deckSize = 3;
+    int32 energy = 4;
+    int32 maxEnergy = 5;
+    repeated CardP hand = 6;
+    repeated CardP play = 7;
+    repeated CardP discardPile = 8;
+    repeated KnowledgeGroup knowledgePool = 9;
+    int32 shield = 10;
+    int32 handSize = 11;
+    int32 health = 12;
+    int32 time = 13;
+    repeated KnowledgeGroup deckColors = 14;
+    int32 freePlayCredits = 15;
+    int32 studiesLeft = 16;
+}
+
+message GameStateP {
+    string id = 1;
+    Phase phase = 2;
+    string turnPlayer =  3;
+    string activePlayer = 4;
+    repeated string attackers = 5;
+    repeated string blockers = 6;
+    repeated CardP stack = 7;
+    Player player = 8;
+    Player opponent = 9;
+}
+
+message DraftState {
+    string id = 1;
+    repeated string decklist = 2;
+    bool completed = 3;
+    string playerId = 4;
+}
+

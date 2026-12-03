@@ -1,0 +1,97 @@
+# Omen — Design Ideas
+
+**Status:** Design backlog and adopted mechanic history. Individual sections indicate approval and implementation status.  
+**Authoritative card database:** [omen_cards.json](omen_cards.json) on the `work` branch.  
+**Rules reference:** [OMEN_Rules_Reference.md](OMEN_Rules_Reference.md).
+
+## 1. Debt — Borrowing from the future
+
+**Concept:** Debt grants immediate power at the risk of losing the game if the player cannot repay a specified amount of essence on their next turn. This mechanic represents borrowing resources from the future with a binding obligation.
+
+**Status:** Approved active design; eleven cards are included in the database. Runtime implementation remains pending.
+
+**Factions:** Purple (Covenant), primary; Red (Ash), secondary; also Purple/Red hybrids.
+
+- **Purple:** Forbidden bargains, life-or-death obligations, sacrifice, and desperate recursion. Debt creates a meaningful price for powerful short-term effects.
+- **Red:** Explosive tempo, direct damage, and all-in attacks. Debt supports aggressive plays that must win quickly or leave enough resources to survive the next turn.
+- **Purple/Red:** A natural home for risky finishers and sacrifice-driven bursts that convert future survival into present pressure.
+
+### Proposed rules text
+
+```text
+Debt {3}.
+```
+
+**Proposed meaning:** When a player incurs `Debt {N}`, they must pay `{N}` essence on **their next turn**. If they cannot pay the full amount when the debt comes due, they **lose the game**. This is a mandatory payment, not an optional choice.
+
+`{N}` is the existing numeric essence notation. Debt does not spend knowledge, increase maximum essence, or automatically grant essence. Any immediate benefit must be written separately on the card.
+
+### Historical illustrative concepts (superseded by the approved card specifications)
+
+See [Debt implementation guide](Implementation/Omen_Debt_Implementation.md) for current values.
+
+**Last Credit** — Purple/Red Action, cost `{2}`, knowledge `{P}{R}`
+
+```text
+Gain {5} this turn.
+Debt {4}.
+```
+
+An aggressive essence burst that lets the player act now but demands repayment on their next turn.
+
+**Borrowed Victory** — Red Action, cost `{4}`, knowledge `{R}{R}`
+
+```text
+Give allied units +3/+0 and Blitz until end of turn.
+Debt {5}.
+```
+
+An all-in attack that threatens immediate victory but leaves a dangerous future obligation.
+
+**Infernal Contract** — Purple Action, cost `{3}`, knowledge `{P}{P}`
+
+```text
+Draw 3 cards.
+Debt {3}.
+```
+
+A forbidden bargain that trades future survival for present card advantage.
+
+### Timing and engine decisions to settle before implementation
+
+1. **When does the debt come due?** Recommended: at the beginning of the debtor's next turn, **after** the normal turn-resource refresh but **before** other beginning-of-turn triggers or discretionary actions. This is a proposal, not current engine behavior.
+2. **Can temporary essence pay debt?** Recommended: yes, if already available at the exact payment checkpoint; temporary essence from effects triggered later in that turn cannot retroactively pay it.
+3. **How do multiple debts stack?** Recommended: combine all debts due at the same checkpoint into one mandatory payment. If the total cannot be paid, the player loses.
+4. **Does repayment reduce available essence for that turn?** Yes. The payment must be spent from the player's actual essence pool, not merely checked as an affordability condition.
+5. **Can debt be prevented, reduced, or transferred?** No such effects are proposed initially. Add them only after debt itself has been tested.
+6. **Can a player incur debt on an opponent's turn?** If so, define “next turn” as the next turn controlled by the indebted player, not the next turn in the global sequence.
+7. **How does debt interact with free plays, cancellation, and copies?** Define when the obligation is incurred (recommended: on resolution of the Debt-bearing effect). Cancelled effects should not incur debt unless debt is explicitly an additional cost.
+8. **What if the player already has a pending debt?** Track the due turn and total owed, display it clearly, and never silently discard obligations.
+
+### Balance considerations
+
+**Canonical pricing:** Immediate essence cost + Debt = estimated equivalent non-Debt cost + 1. For essence-generating cards, combined cost must also strictly exceed essence gained; immediate gain should exceed immediate cost for acceleration. Exceptions require explicit balance justification. Benchmarks are estimates, not runtime restrictions.
+
+Debt is an unusually severe downside: failure means an immediate loss, not merely lost health or a skipped turn. Costs should therefore be calibrated against the engine's actual essence refresh and study economy. Avoid cards that create unavoidable losses without a plausible repayment path, and avoid giving low-cost aggressive decks effectively free wins before debt becomes due.
+
+Initial playtesting should compare debt cards against ordinary temporary-essence generation, burst damage, and card draw. Pay particular attention to how debt interacts with the first turn (no automatic draw), the one-card-per-turn baseline thereafter, and any effects that increase maximum essence.
+
+### Implementation guidance for a future coding agent
+
+**Do not change implementation code without explicit authorization.** If approved later, implement debt as a tracked player obligation with: amount, controller, due turn, a mandatory payment checkpoint, and a loss-on-nonpayment condition. Add UI/state visibility for pending debt. Test the turn refresh ordering, insufficient payment, exact payment, multiple obligations, temporary essence, turn transitions, cancellation, copies, and game-end precedence. The rules reference now describes intended Debt rules; this does not establish runtime support.
+
+---
+
+## 2. Research N — Preparation (retired)
+
+**Status:** Retired from active design; retained for future reconsideration. Candidate faction: Blue (Parallax).
+
+A card with Research N must be studied N times before it can be played. Each Research study removes one point without granting essence or knowledge. It consumes the ordinary study allowance when performed regularly. This mechanic was removed because it competes with ordinary resource progression and Parallax's knowledge acceleration. Potential future uses include delayed rituals, experimental technology and unusually powerful entities. Do not reintroduce without approval.
+
+## 3. Tome design and balance guidelines
+
+Knowledge budget: two fixed knowledge; or one knowledge plus a card in hand; or one knowledge plus a weak Asset in Play. Hybrid acquisition chooses one of two colors. Universal choice grants one of five colors without a created card. Directly created Assets should be significantly weaker than ordinary Assets and generally require essence, sacrifice or another meaningful resource for repeatable effects. Avoid free recurring draw, essence, unit creation, permanent stat growth and shield accumulation. Prefer temporary bonuses, specialized effects and generated-only Assets. Hand-created cards retain ordinary play restrictions and may have ordinary power levels. Evaluate sacrifice loops, stacking, resource loops and faction synergies. Creation Tomes must not obsolete two-knowledge Tomes; exceptions require explicit balance justification and testing.
+
+## Backlog
+
+Further ideas can be added to this document as separate numbered sections. Only move a proposal into [omen_cards.json](omen_cards.json) after its wording and intended rules are approved.

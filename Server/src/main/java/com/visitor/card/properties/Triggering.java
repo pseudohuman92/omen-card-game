@@ -1,0 +1,73 @@
+/*
+ * To change this license header, choose License Headers in Project Properties.
+ * To change this template file, choose Tools | Templates
+ * and open the template in the editor.
+ */
+package com.visitor.card.properties;
+
+import com.visitor.card.containers.EventChecker;
+import com.visitor.card.Card;
+import com.visitor.game.Event;
+import com.visitor.game.parts.Game;
+import com.visitor.helpers.Arraylist;
+
+/**
+ * Event subscriptions owned by a card. Permanent checkers register while the
+ * card is in play. Temporary checkers are removed at turn end or on departure.
+ */
+public class Triggering {
+
+    private final Card card;
+    private final Game game;
+
+    private final Arraylist<EventChecker> eventCheckerList;
+    private final Arraylist<EventChecker> untilTurnEndCheckers;
+
+    public Triggering(Game game, Card card) {
+        this.card = card;
+        this.game = game;
+        eventCheckerList = new Arraylist<>();
+        untilTurnEndCheckers = new Arraylist<>();
+    }
+
+    public Triggering(Game game, Card card, EventChecker eventChecker) {
+        this(game, card);
+        eventCheckerList.add(eventChecker);
+    }
+
+    public final void checkEvent(Event event) {
+        // Copy the temporary list because a checker may register another checker.
+        eventCheckerList.forEach(ec -> ec.accept(event));
+        new Arraylist<>(untilTurnEndCheckers).forEach(ec -> ec.accept(event));
+        if (event.type == Event.EventType.Turn_End) untilTurnEndCheckers.clear();
+    }
+
+
+
+    public final Triggering register() {
+        game.addTriggeringCard(card.controller, card);
+        return this;
+    }
+
+    public final Triggering deregister() {
+        untilTurnEndCheckers.clear();
+        game.removeTriggeringCard(card);
+        return this;
+    }
+
+    //Adders
+    public final Triggering addEventChecker(EventChecker eventChecker) {
+        eventCheckerList.add(eventChecker);
+        return this;
+    }
+
+    /** Watch events on a battlefield card until turn end or until it leaves play. */
+    public final void addEventCheckerUntilTurnEnd(EventChecker eventChecker) {
+        untilTurnEndCheckers.add(eventChecker);
+    }
+
+    // Resetters
+    public final void resetEventCheckerList() {
+        eventCheckerList.clear();
+    }
+}

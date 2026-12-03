@@ -1,0 +1,57 @@
+# Omen — Creation and flexible-knowledge Tome implementation guide
+
+## Scope
+The database now includes 21 new Tomes and five generated-only Assets, preserving all 181 previous records (207 total, 36 Tomes). This is design data only; no implementation code is authorized.
+
+## Study lifecycle
+Use the existing Tome study lifecycle, not Action play. Validate controller, hand zone, initiative and available regular study; consume one allowance, purge the Tome, grant normal +1 current and maximum essence exactly once, and grant only specified knowledge. Inspect concrete Tome constructors and ClientActions: Studiable currently executes constructor-supplied additional effect before default resource/purge effect. Ensure knowledge precedes creation without double grants or duplicate study events. Coordinate with Research retirement. Validate exactly one allowed color before mutation; cancellation must not consume resources. Legacy two-knowledge Tomes remain unchanged.
+
+## Data representation
+Tomes have null cost/stats, empty knowledgeRequirements, keywords, subtypes and supertypes. Assets have cost 1, matching single-color requirement, null stats and empty keywords/subtypes/supertypes. The proposed `generatedOnly: true` field marks five Assets; enforce exclusion from deck construction and ordinary imports, not runtime creation. Confirm schema support. Resolve references by stable ID, not display name. No rarities.
+
+## Infrastructure Tomes and generated Assets
+
+| Tome | Study text | Generated Asset ID | Asset text |
+|---|---|---|---|
+| Principles of Prediction | Study: Gain {B}. Create a Prediction Terminal in play. | base.PredictionTerminal | {Use}, {1}: Forecast 1. |
+| Applied Regeneration | Study: Gain {G}. Create an Incubation Pod in play. | base.IncubationPod | {Use}, {1}: Heal 1 damage from target allied unit. |
+| Scripture of the Departed | Study: Gain {P}. Create a Bone Altar in play. | base.BoneAltar | {Use}: Sacrifice an allied unit. Forecast 1. |
+| Urban Warfare Manual | Study: Gain {R}. Create an Ammunition Cache in play. | base.AmmunitionCache | {Use}, {1}: Give target allied unit +1{A} until end of turn. |
+| Civil Defense Protocol | Study: Gain {Y}. Create a Shield Station in play. | base.ShieldStation | {Use}, {1}: Give target allied unit 1{S} until end of turn. |
+
+Create a fresh controlled instance directly in Play using normal zone lifecycle; bypass play costs and knowledge gates; no play event or printed Debt/Forecast. Entry events still occur. Register abilities once. Use normal activation timing and depletion. Bone Altar sacrifice is an effect as written, not an additional cost; confirm before implementation. Validate targets and expiration. No free recurring draw, essence, tokens or permanent growth.
+
+## Acquisition Tomes
+Create a fresh instance in the studying player's hand, without draw/play events or automatic Debt/Forecast. Preserve all normal play restrictions on subsequent play. Do not copy modified state.
+
+| Tome | Exact study text | Existing target ID |
+|---|---|---|
+| Advanced Cognitive Theory | Study: Gain {B}. Create an Experimental Breakthrough in your hand. | base.ExperimentalBreakthrough |
+| Encyclopedia of Mutations | Study: Gain {G}. Create an Experimental Serum in your hand. | base.ExperimentalSerum |
+| The Forbidden Testament | Study: Gain {P}. Create an Infernal Contract in your hand. | base.InfernalContract |
+| Improvised Demolitions | Study: Gain {R}. Create an Explosive Shot in your hand. | base.ExplosiveShot |
+| Protective Engineering | Study: Gain {Y}. Create a Shield Technician in your hand. | base.ShieldTechnician |
+| Bioinformatics | Study: Gain {B} or {G}. Create a Directed Evolution in your hand. | base.DirectedEvolution |
+| Occult Sciences | Study: Gain {B} or {P}. Create a Forbidden Autopsy in your hand. | base.ForbiddenAutopsy |
+| Ballistic Theory | Study: Gain {B} or {R}. Create a Combustion Formula in your hand. | base.CombustionFormula |
+| Predictive Defense | Study: Gain {B} or {Y}. Create a Defensive Calculation in your hand. | base.DefensiveCalculation |
+| Necrobiology | Study: Gain {G} or {P}. Create a Recycled Biomass in your hand. | base.RecycledBiomass |
+| Combat Evolution | Study: Gain {G} or {R}. Create a Frenzied Mutation in your hand. | base.FrenziedMutation |
+| Biological Fortification | Study: Gain {G} or {Y}. Create a Reinforced Tissue in your hand. | base.ReinforcedTissue |
+| Rites of Ruin | Study: Gain {P} or {R}. Create a Last Credit in your hand. | base.LastCredit |
+| Funeral Rites | Study: Gain {P} or {Y}. Create a Fallen Guardian in your hand. | base.FallenGuardian |
+| Combined Arms | Study: Gain {R} or {Y}. Create a Covering Fire in your hand. | base.CoveringFire |
+
+## Universal Compendium
+Neutral Tome, ID base.UniversalCompendium. Text: Study: Gain one of {B}, {G}, {P}, {R}, or {Y}. Offer all five colors; grant exactly one. No created card or extra knowledge. Normal Tome study lifecycle applies.
+
+## Acceptance tests
+- 207 records, 36 Tomes, five generated-only Assets, unique IDs/names; all 15 existing creation targets resolve.
+- Fixed and choice knowledge: all legal choices, invalid/multiple choices, cancellation, wrong controller/zone, no allowance; exactly one resource increment and study consumption.
+- Legacy Tomes unchanged; creation is not draw or play; entry triggers work; no duplicate effects, Debt or printed Forecast on creation. Hand-created Debt cards incur Debt only on subsequent successful play.
+- Activation costs, depletion, targets, temporary shield/Attack expiration, sacrifice/death events, repeated copies, generated-only deck restrictions and zone transitions.
+- Forecast privacy and empty deck; hand-limit cleanup; reconnect and choice validation; no stale selections or duplicate creation.
+- Compare against ordinary study and two-knowledge Tomes; test Bone Altar sacrifice loops and stacking free Assets.
+
+## Open decisions
+Confirm generated-only schema, choice UI/protocol, activation speed and same-turn readiness, study event ordering, and Bone Altar sacrifice semantics. Verify concrete Tome resource grants before changing behavior. No Java changes without separate authorization.

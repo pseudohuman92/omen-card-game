@@ -1,0 +1,151 @@
+# Omen — Debt implementation guide
+
+> Type migration: use Action instead of Spell, Fast supertype instead of Cantrip, and no Ritual subtype. Historical timing references describe equivalent legacy behavior. See [migration guide](Omen_Action_Fast_Implementation.md).
+
+## Scope
+Companion to Omen_Insight_Forecast_Implementation.md. Debt is primary in Covenant and secondary in Ash. Eleven designs below are now included in the card database (181 total). No implementation changes are authorized.
+
+## Rules and representation
+Debt {N}: pay N essence at the beginning of your next own turn, after resource refresh and before beginning-of-turn triggers or discretionary actions. Failure to pay the full total loses the game. Multiple obligations sum; debt belongs to the player and survives source removal. No forgiveness, transfer or postponement. Debt does not grant essence or knowledge. Printed Debt is a numbered keyword; conditional Debt remains in text. Proposed: incur printed Debt once on successful resolution before ordinary effects; cancelled cards incur none. Direct creation in Play does not incur printed Debt (confirm). Free plays still incur Debt. Emit one incurrence event with player, amount and due turn; repayment is not incurrence.
+
+## Pricing
+Immediate printed cost + Debt = estimated equivalent non-Debt cost + 1. For essence-generating cards also require cost + Debt > essence gained, and gain > immediate cost. These are design checks, not runtime restrictions. Benchmarks are estimates. Warn about unaffordable debt rather than prohibiting it. Repayment precedes regular study.
+
+## Server integration
+Inspect Card.Keyword, Playable, Player, Turns, Actions, Events, Event, ClientActions, protocol/client state and existing card classes. Add numbered Debt without reusing retired Research wire identifiers. Store obligations by player and next own turn identifier, not source UUID. Preserve normal draw (none on first turn, one thereafter), refresh essence, then check total due. If insufficient, invoke existing game-end path and stop turn processing; otherwise spend through standard essence payment (temporary essence first if available), clear obligations exactly once, then process beginning-of-turn events. No partial payment. Preserve later obligations for the next own turn. Expose pending amount and due turn; show immediate cost separately. Ensure copies, cancellation, re-entry, control changes and reconnect cannot duplicate or erase obligations. Proposed ordering: Debt first, then Forecast, then ordinary effects. Pact Keeper observes incurrence, not payment; set its once-per-global-turn guard before effects.
+
+## Card specifications
+Proposed stable IDs; units have species/job subtypes and printed shield 0; spells have null printedStats. No rarity. Printed keywords excluded from text. The 11 records are now integrated; preserve the existing 170 records and stable IDs.
+
+### Infernal Contract
+
+ID: `base.InfernalContract`; type: Action; cost: {1}; knowledge: {P}; stats: null; keywords: `{"Debt":3,"Forecast":1}`.
+
+```text
+Draw 2 cards.
+```
+
+Incur Debt and Forecast before drawing.
+Normal cost benchmark: 3; combined cost: 4.
+
+### Soul Broker
+
+ID: `base.SoulBroker`; type: Unit — Human Occultist; cost: {2}; knowledge: {P}; stats: 3/3; keywords: `{"Debt":3}`.
+
+```text
+When this unit enters play, draw a card and lose 2{H}.
+```
+
+Entry draws then loses health; direct creation follows general rules.
+Normal cost benchmark: 4; combined cost: 5.
+
+### Death Warrant
+
+ID: `base.DeathWarrant`; type: Fast Action; cost: {1}; knowledge: {P}{P}; stats: null; keywords: `{"Debt":4}`.
+
+```text
+Destroy target enemy unit.
+```
+
+Validate enemy target; confirm debt on resolution with invalidated target.
+Normal cost benchmark: 4; combined cost: 5.
+
+### Forbidden Resurrection
+
+ID: `base.ForbiddenResurrection`; type: Action; cost: {3}; knowledge: {P}{P}; stats: null; keywords: `{"Debt":3}`.
+
+```text
+Return target unit card with cost {5} or less from your discard pile to play.
+{P}{P}{P}{P} - Return a unit card with cost {7} or less instead.
+```
+
+Upgrade replaces cost cap; select legal discard target and use zone lifecycle; revival is not play.
+Normal cost benchmark: 5; combined cost: 6.
+
+### Pact Keeper
+
+ID: `base.PactKeeper`; type: Unit — Demon Occultist; cost: {3}; knowledge: {P}{P}; stats: 2/4; keywords: `{}`.
+
+```text
+The first time each turn you incur Debt, Forecast 1. Gain 2{H}.
+```
+
+One trigger per turn per source; Forecast then heal controller.
+
+### Creditor of Souls
+
+ID: `base.CreditorofSouls`; type: Unit — Demon Collector; cost: {4}; knowledge: {P}{P}{P}; stats: 6/6; keywords: `{"Debt":4,"Drain":1,"Trample":1}`.
+
+```text
+When this unit enters play, your opponent loses 3{H} and you gain 3{H}.
+```
+
+Health loss is not damage; do not trigger Drain from this effect.
+Normal cost benchmark: 7; combined cost: 8.
+
+### Emergency Overdrive
+
+ID: `base.EmergencyOverdrive`; type: Action; cost: {1}; knowledge: {R}; stats: null; keywords: `{"Debt":3}`.
+
+```text
+Gain {3} this turn.
+```
+
+Temporary essence only; net loss 1 across turns.
+Normal cost benchmark: 3; combined cost: 4.
+
+### Reckless Mercenary
+
+ID: `base.RecklessMercenary`; type: Unit — Human Mercenary; cost: {2}; knowledge: {R}; stats: 4/3; keywords: `{"Debt":3,"Blitz":1,"Trample":1}`.
+
+```text
+
+```
+
+Printed keywords only.
+Normal cost benchmark: 4; combined cost: 5.
+
+### Borrowed Victory
+
+ID: `base.BorrowedVictory`; type: Action; cost: {3}; knowledge: {R}{R}{R}; stats: null; keywords: `{"Debt":4}`.
+
+```text
+Each allied unit gains +3{A}/+0{H} and Blitz until end of turn.
+```
+
+Apply temporary modifiers to current allies; expire normally.
+Normal cost benchmark: 6; combined cost: 7.
+
+### Last Credit
+
+ID: `base.LastCredit`; type: Action; cost: {2}; knowledge: {P}{R}; stats: null; keywords: `{"Debt":4}`.
+
+```text
+Gain {4} this turn. Draw a card.
+```
+
+Temporary essence only; net loss 2 across turns.
+Normal cost benchmark: 5; combined cost: 6.
+
+### Doomsday Cultist
+
+ID: `base.DoomsdayCultist`; type: Unit — Human Cultist; cost: {3}; knowledge: {P}{R}; stats: 3/2; keywords: `{"Blitz":1}`.
+
+```text
+When this unit dies, deal 3 damage to your opponent.
+{P}{P}{R}{R} - When this unit enters play, you may incur Debt {3}. If you do, give it +2{A}/+2{H}.
+```
+
+Optional entry obligation; decline means no buff or debt; benchmark applies only to upgraded branch.
+Normal cost benchmark: 5; combined cost: 6.
+
+## Acceptance tests
+- Exact, surplus and insufficient repayment; multiple debts; no partial payment; game ends before start-turn effects; first turn and opponent-turn incurrence; regular study cannot rescue due debt.
+- Source death, control change, cancellation, free play, copies, direct creation, reconnect, duplicate resolution and game already ended.
+- Pact Keeper cap, multiple sources, event ordering and no trigger on repayment; Forecast privacy and ordering.
+- Temporary essence gain and expiry; printed costs unchanged; both pricing checks for resource spells.
+- Each card's targeting, knowledge thresholds, optional choices, recursion, health loss, damage and temporary buffs; no unintended death or play events.
+- Database: 181 after integration, unique IDs/names, existing 170 unchanged, canonical symbols, no rarity; run regression suite after authorized code changes.
+
+## Open decisions
+Confirm direct creation, cancelled or fully invalidated resolution, printed Debt/Forecast ordering, repayment with temporary essence, and whether a game-ending draw precedes repayment. Confirm new subtype enum support and ordinary-cost benchmarks. These are proposed implementation details, not verified server behavior. Do not modify Java or push without explicit authorization.

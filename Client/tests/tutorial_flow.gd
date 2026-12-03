@@ -1,0 +1,64 @@
+extends Node
+## Run on a virtual X display: godot --path . res://tests/tutorial_flow.tscn
+
+func _ready() -> void:
+	call_deferred("_run")
+
+func _run() -> void:
+	var tutorial = load("res://src/Tutorial/Tutorial.tscn").instantiate()
+	get_tree().root.add_child(tutorial)
+	await get_tree().process_frame
+	var completed := 0
+	while not tutorial.get("_lesson_complete") and completed < 100:
+		var step: Dictionary = tutorial.call("_current_step")
+		var target: String = str(step.get("target", ""))
+		var controls: Dictionary = tutorial.get("_target_controls")
+		if target.is_empty() or not controls.has(target) or not is_instance_valid(controls[target]):
+			_fail("Step %d has no usable target: %s" % [completed + 1, target])
+			return
+		var chapter: int = tutorial.get("_lesson_index")
+		var index: int = tutorial.get("_step_index")
+		if target.begins_with("card:"):
+			tutorial.call("_on_game_board_action", "card_click",
+				{"card_id": target.trim_prefix("card:"), "zone": "PlayerHand"})
+		elif target.begins_with("unit:"):
+			var card_id: String = target.trim_prefix("unit:")
+			var zone := "PlayerUnitArea"
+			for opponent_card in tutorial.get("_opponent_units"):
+				if opponent_card.get("card_id", "") == card_id:
+					zone = "OpponentUnitArea"
+			tutorial.call("_on_game_board_action", "card_click", {"card_id": card_id, "zone": zone})
+		elif target == "player_hand_area":
+			tutorial.call("_on_game_board_action", "card_click",
+				{"card_id": tutorial.get("_player_hand")[0].card_id, "zone": "PlayerHand"})
+		elif target == "opponent_hand":
+			tutorial.call("_on_game_board_action", "card_click", {"zone": "OpponentHand"})
+		elif target == "stack_item":
+			tutorial.call("_on_game_board_action", "card_click", {"zone": "Stack"})
+		elif target == "play_zone":
+			tutorial.call("_on_game_board_action", "card_drop",
+				{"card_id": tutorial.get("_selected_card_id"), "target": "play_zone"})
+		elif target == "player_info" and step.get("effect") == "study_card":
+			tutorial.call("_on_game_board_action", "study_card",
+				{"card_id": tutorial.get("_selected_card_id")})
+		elif target == "submit_button":
+			tutorial.call("_on_game_board_action", "select_attackers", null)
+		elif target in ["resolve_button", "resolve_combat_button"]:
+			tutorial.call("_on_action_button_pressed")
+		else:
+			tutorial.call("_on_game_board_action", "target_click", target)
+		await get_tree().process_frame
+		if chapter == tutorial.get("_lesson_index") and index == tutorial.get("_step_index") \
+				and not tutorial.get("_lesson_complete"):
+			_fail("Step %d did not advance: %s" % [completed + 1, target])
+			return
+		completed += 1
+	if not tutorial.get("_lesson_complete") or not tutorial.get("_game_won"):
+		_fail("Tutorial stopped before victory after %d steps" % completed)
+		return
+	print("Tutorial completed %d steps across %d chapters" % [completed, tutorial.LESSONS.size()])
+	get_tree().quit(0)
+
+func _fail(message: String) -> void:
+	push_error(message)
+	get_tree().quit(1)

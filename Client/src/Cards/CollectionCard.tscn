@@ -1,0 +1,12 @@
+[gd_scene load_steps=3 format=3 uid="uid://bwhbrnnc5ep6u"]
+
+[ext_resource type="PackedScene" uid="uid://cbmvwwf7robuh" path="res://src/Cards/Card.tscn" id="1_card"]
+[ext_resource type="Script" path="res://src/Cards/CollectionCard.gd" id="2_collection"]
+
+[node name="Card" instance=ExtResource("1_card")]
+custom_minimum_size = Vector2(100, 140)
+size_flags_horizontal = 3
+size_flags_vertical = 3
+script = ExtResource("2_collection")
+
+[connection signal="gui_input" from="InternalContainer" to="." method="_on_gui_input"]

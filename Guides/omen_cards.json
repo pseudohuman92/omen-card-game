@@ -1,0 +1,4208 @@
+{
+  "set": "base",
+  "cards": [
+    {
+      "id": "base.ASoulforASoul",
+      "name": "A Soul for A Soul",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Additional Cost — Destroy target allied unit.\nDestroy target enemy unit.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.AbsoluteUnderstanding",
+      "name": "Absolute Understanding",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 7,
+      "knowledgeRequirements": {
+        "BLUE": 4
+      },
+      "printedStats": null,
+      "keywords": {
+        "Insight": 3,
+        "Forecast": 2
+      },
+      "text": "Gain {B}. Draw 3 cards.\n{B}{B}{B}{B}{B}{B} - Draw an additional card.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.AcceleratedLearning",
+      "name": "Accelerated Learning",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "BLUE": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Gain {B}. Draw a card.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.AcceleratedMutation",
+      "name": "Accelerated Mutation",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "GREEN": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Give a friendly unit +1{A}/+2{H}. Heal 2 damage from it.",
+      "designId": "STRAIN-005",
+      "supertypes": []
+    },
+    {
+      "id": "base.AirBlaster",
+      "name": "Air Blaster",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Machine",
+        "Artillerist"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "YELLOW": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 2
+      },
+      "keywords": {
+        "Vigilance": 1
+      },
+      "text": "When this unit enters play, return up to one target unit to its controller's hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.AlphaPredator",
+      "name": "Alpha Predator",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Beast",
+        "Predator"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "GREEN": 3
+      },
+      "printedStats": {
+        "attack": 4,
+        "health": 4,
+        "shield": 0
+      },
+      "keywords": {
+        "Killer": 1
+      },
+      "text": "Whenever this unit kills another unit in combat, heal all damage from it.",
+      "designId": "STRAIN-011",
+      "supertypes": []
+    },
+    {
+      "id": "base.AmmoFactory",
+      "name": "Ammo Factory",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 5,
+      "knowledgeRequirements": {
+        "RED": 3
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "At the start of each turn, create and draw an Explosive Shot.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ArtofWar",
+      "name": "Art of War",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {B}{R}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.AshenReclaimer",
+      "name": "Ashen Reclaimer",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Reclaimer"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "PURPLE": 1,
+        "RED": 2
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 4,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "Whenever another allied unit dies, this unit gains +1{A}/+0{H} until end of turn.\nWhenever this unit attacks, it gains Trample until end of turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Assassin",
+      "name": "Assassin",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Assassin"
+      ],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 1,
+        "shield": 0
+      },
+      "keywords": {
+        "Deadly": 1
+      },
+      "text": "",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Banish",
+      "name": "Banish",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "YELLOW": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Cancel target enemy card.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.Barracks",
+      "name": "Barracks",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "{Use}: Create a Stormtrooper.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.BlitzRobbers",
+      "name": "Blitz Robbers",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Robber"
+      ],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "RED": 2
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 1,
+        "shield": 0
+      },
+      "keywords": {
+        "Blitz": 1
+      },
+      "text": "When this unit deals attack damage to a player, draw a card.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.BloodAmmunition",
+      "name": "Blood Ammunition",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "PURPLE": 1,
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Additional Cost — Destroy an allied unit.\nDeal damage to any enemy equal to the destroyed unit's Attack.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.BloodPrice",
+      "name": "Blood Price",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "At the start of your turn, Forecast 1. Draw a card and lose life equal to its cost.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.BloodfireDemolitionist",
+      "name": "Bloodfire Demolitionist",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Demolitionist"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "PURPLE": 1,
+        "RED": 2
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "{1}, Destroy another allied unit: Deal 2 damage to any enemy.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Bloodrunner",
+      "name": "Bloodrunner",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Raider"
+      ],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "PURPLE": 1,
+        "RED": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 1,
+        "shield": 0
+      },
+      "keywords": {
+        "Blitz": 1
+      },
+      "text": "When this unit dies, deal 1 damage to your opponent.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Bonebreaker",
+      "name": "Bonebreaker",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Enforcer"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {
+        "Killer": 1
+      },
+      "text": "When this unit kills another unit in combat, give it +1{A}/+1{H}.",
+      "designId": "STRAIN-007",
+      "supertypes": []
+    },
+    {
+      "id": "base.CarrionFeeder",
+      "name": "Carrion Feeder",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Beast",
+        "Scavenger"
+      ],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "GREEN": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 1,
+        "shield": 0
+      },
+      "keywords": {
+        "Harvest": 1
+      },
+      "text": "Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.",
+      "designId": "STRAIN-002",
+      "supertypes": []
+    },
+    {
+      "id": "base.CognitiveOverseer",
+      "name": "Cognitive Overseer",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Overseer"
+      ],
+      "essenceCost": 5,
+      "knowledgeRequirements": {
+        "BLUE": 4
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 5,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "The first time each turn you gain {B}, draw a card.\n{B}{B}{B}{B}{B}{B} - Draw 2 cards instead.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Contagion",
+      "name": "Contagion",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Destroy all units. Lose 1{H} for each enemy destroyed unit.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.CrimsonWarmonger",
+      "name": "Crimson Warmonger",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Warmonger"
+      ],
+      "essenceCost": 6,
+      "knowledgeRequirements": {
+        "PURPLE": 2,
+        "RED": 3
+      },
+      "printedStats": {
+        "attack": 5,
+        "health": 5,
+        "shield": 0
+      },
+      "keywords": {
+        "Blitz": 1,
+        "Trample": 1
+      },
+      "text": "Whenever another allied unit dies, deal 1 damage to your opponent.\nWhen this unit dies, create 3 Stormtroopers.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.DarkPhonebook",
+      "name": "Dark Phonebook",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {G}{P}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.DeploymentTruck",
+      "name": "Deployment Truck",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Machine",
+        "Transport"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "RED": 2
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {
+        "Blitz": 1
+      },
+      "text": "When this unit dies, create 3 Stormtroopers.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.DestructiveLeadership",
+      "name": "Destructive Leadership",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {G}{R}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Disassemble",
+      "name": "Disassemble",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Return target card to its controller's hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.DiscardedSpecimen",
+      "name": "Discarded Specimen",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Experiment"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "GREEN": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {
+        "Graft": 1
+      },
+      "text": "Graft: When this unit dies, give another allied unit +1{A}/+1{H}.",
+      "designId": "STRAIN-004",
+      "supertypes": []
+    },
+    {
+      "id": "base.Drone",
+      "name": "Drone",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Machine",
+        "Scout"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "YELLOW": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 1,
+        "shield": 1
+      },
+      "keywords": {
+        "Evasive": 1
+      },
+      "text": "",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Dropship",
+      "name": "Dropship",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Machine",
+        "Transport"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "YELLOW": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 4,
+        "shield": 2
+      },
+      "keywords": {
+        "Evasive": 1
+      },
+      "text": "{Y}{Y}{Y} - {2}: Create a Sentry.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.EndlessSkies",
+      "name": "Endless Skies",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {B}{Y}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.EnergyConversion",
+      "name": "Essence Conversion",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Gain {1} this turn for each {B} you have, up to {4}.\n{B}{B}{B}{B}{B}{B} - Draw a card.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.EternalLaw",
+      "name": "Eternal Law",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {P}{Y}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.EternalSpawn",
+      "name": "Eternal Spawn",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Undead",
+        "Spawn"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {
+        "Decay": 1
+      },
+      "text": "When this unit dies, Forecast 1. Create a copy of it in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ExperimentalBreakthrough",
+      "name": "Experimental Breakthrough",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 2
+      },
+      "printedStats": null,
+      "keywords": {
+        "Forecast": 2
+      },
+      "text": "Gain {B}. Draw a card.\n{B}{B}{B}{B}{B} - Draw an additional card.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ExperimentalDrone",
+      "name": "Experimental Drone",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Machine",
+        "Researcher"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 1
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {
+        "Forecast": 1
+      },
+      "text": "When this unit enters play, if you have less than {B}{B}{B}{B}, gain {B}. Otherwise, draw a card.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ExperimentalSerum",
+      "name": "Experimental Serum",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Deal 1 damage to a friendly unit. If it survives, give it +2{A}/+2{H}.",
+      "designId": "STRAIN-006",
+      "supertypes": []
+    },
+    {
+      "id": "base.ExplosiveShot",
+      "name": "Explosive Shot",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Deal 2 damage to any enemy.\n{R}{R}{R} - Deal 3 damage instead.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.FireAtWill",
+      "name": "Fire At Will",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Deal 1 damage to your opponent for each unit you control.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.FlameStrike",
+      "name": "Flame Strike",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Deal X damage to any enemy, where X is equal to {R} you have.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.FlameSweep",
+      "name": "Flame Sweep",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "RED": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Deal 3 damage to each unit.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.FleshHarvester",
+      "name": "Flesh Harvester",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Scavenger"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {
+        "Harvest": 1
+      },
+      "text": "Harvest: Whenever another allied unit dies, heal 2 damage from another allied unit. Give that unit +1{A}.",
+      "designId": "STRAIN-009",
+      "supertypes": []
+    },
+    {
+      "id": "base.FleshboundColossus",
+      "name": "Fleshbound Colossus",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Aberration",
+        "Colossus"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 5,
+        "shield": 0
+      },
+      "keywords": {
+        "Harvest": 1
+      },
+      "text": "Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}. This ability triggers at most twice each turn.",
+      "designId": "STRAIN-012",
+      "supertypes": []
+    },
+    {
+      "id": "base.Fortress",
+      "name": "Fortress",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Machine",
+        "Defender"
+      ],
+      "essenceCost": 5,
+      "knowledgeRequirements": {
+        "YELLOW": 3
+      },
+      "printedStats": {
+        "attack": 0,
+        "health": 5,
+        "shield": 5
+      },
+      "keywords": {
+        "Defender": 1
+      },
+      "text": "{Use}: Target allied unit gains 2{S}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.GravefrontRecruiter",
+      "name": "Gravefront Recruiter",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Recruiter"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 2,
+        "RED": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "Whenever an allied unit with Blitz dies, create a Bat.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.HitTeam",
+      "name": "Hit Team",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Operative"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "Whenever this unit attacks, deal 1 damage to your opponent.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.HorrorsinBattle",
+      "name": "Horrors in Battle",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {P}{R}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.InfuseLife",
+      "name": "Infuse Life",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Additional Cost — Destroy an allied unit.\nAll allied units gain +X/+X, where X is the destroyed unit's Health.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.JuniorResearcher",
+      "name": "Junior Researcher",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Researcher"
+      ],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "BLUE": 1
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "When this unit enters play, gain {B}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.JustWar",
+      "name": "Just War",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {R}{Y}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.KnowledgeHarvester",
+      "name": "Knowledge Harvester",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Scholar"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 2
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "The first time each turn you gain {B} outside of studying, gain {1} this turn.\n{B}{B}{B}{B}{B} - Gain {2} instead.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.KnowledgeOverload",
+      "name": "Knowledge Overload",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "BLUE": 3
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Deal damage to target enemy unit equal to your total knowledge.\n{B}{B}{B}{B}{B} - You may target a player instead.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.LastStand",
+      "name": "Last Stand",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "PURPLE": 1,
+        "RED": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Each allied unit gains +2{A}/+0{H} and Blitz until end of turn.\nAt the end of your turn, destroy each allied unit that attacked this turn.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.MassExecution",
+      "name": "Mass Execution",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "PURPLE": 2,
+        "RED": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Destroy any number of allied units. Deal 2 damage to your opponent for each unit destroyed this way.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.MassUpgrade",
+      "name": "Mass Upgrade",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Each ally unit gains +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.MutationCatalyst",
+      "name": "Mutation Catalyst",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Scientist"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "GREEN": 3
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 4,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "The first time each turn another allied unit survives damage, give it +1{A}/+1{H}.",
+      "designId": "STRAIN-013",
+      "supertypes": []
+    },
+    {
+      "id": "base.MysticalMixology",
+      "name": "Mystical Mixology",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {P}{P}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Naturality",
+      "name": "Naturality",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {G}{Y}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Necropainter",
+      "name": "Necropainter",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Necromancer"
+      ],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 1,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.NeuralAnalyst",
+      "name": "Neural Analyst",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Analyst"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "Whenever you gain knowledge, this unit gains +1{A}/+1{H} until end of turn.\n{B}{B}{B}{B}{B} - It gains +2{A}/+2{H} instead.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.NeuromancyVolI",
+      "name": "Neuromancy Vol. I",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {B}{P}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.NuclearBlast",
+      "name": "Nuclear Blast",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 6,
+      "knowledgeRequirements": {
+        "RED": 4
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Deal 10 damage to everything.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.OptimalPrimo",
+      "name": "Optimal Primo",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Machine",
+        "Champion"
+      ],
+      "essenceCost": 6,
+      "knowledgeRequirements": {
+        "YELLOW": 4
+      },
+      "printedStats": {
+        "attack": 8,
+        "health": 8,
+        "shield": 8
+      },
+      "keywords": {
+        "Trample": 1,
+        "Vigilance": 1
+      },
+      "text": "",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.OrbitalStrike",
+      "name": "Orbital Strike",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "YELLOW": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Destroy all units without shields. Remove all shields from units with shields.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.OutofCommision",
+      "name": "Out of Commision",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Destroy target enemy unit with cost 4 or less.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.ParallaxEntity",
+      "name": "Parallax Entity",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Alien",
+        "Entity"
+      ],
+      "essenceCost": 7,
+      "knowledgeRequirements": {
+        "BLUE": 4
+      },
+      "printedStats": {
+        "attack": 6,
+        "health": 6,
+        "shield": 0
+      },
+      "keywords": {
+        "Evasive": 1,
+        "Insight": 3
+      },
+      "text": "When this unit enters play, draw a card for each {B}{B} you have, up to 3 cards.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.PathofEnlightenment",
+      "name": "Path of Enlightenment",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {Y}{Y}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.PatientZero",
+      "name": "Patient Zero",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Survivor"
+      ],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "GREEN": 1
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {
+        "Adapt": 1
+      },
+      "text": "",
+      "designId": "STRAIN-001",
+      "supertypes": []
+    },
+    {
+      "id": "base.PersonalRelations",
+      "name": "Personal Relations",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {G}{G}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.PitbornBruiser",
+      "name": "Pitborn Bruiser",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Brawler"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "GREEN": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "When this unit survives combat damage, it gets +1{A}.",
+      "designId": "STRAIN-003",
+      "supertypes": []
+    },
+    {
+      "id": "base.Prefire",
+      "name": "Prefire",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Whenever you play a card requiring Red knowledge, deal 1 damage to your opponent.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Prick",
+      "name": "Prick",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 0,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Deal 1 damage to any enemy.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.Prohibit",
+      "name": "Prohibit",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "YELLOW": 3
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Cancel target enemy card.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.ProtectiveField",
+      "name": "Protective Field",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Target ally unit gains 1{S} until end of turn.\n{Y}{Y} - Gains 1{S} instead.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.PuncturingRounds",
+      "name": "Puncturing Rounds",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Target ally unit you control gains +3{A}/+0{H} and Trample until end of turn.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.QuantumReactor",
+      "name": "Quantum Reactor",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "BLUE": 4
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "At the start of your turn, gain {1} this turn for each {B}{B} you have, up to {3}.\nThe first time each turn you play a card with Insight, draw a card.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.QuantumTechnician",
+      "name": "Quantum Technician",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Technician"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 3
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 4,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "{Use}: Gain {1} this turn.\n{B}{B}{B}{B}{B} - Gain {2} instead.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.RapidRegenerator",
+      "name": "Rapid Regenerator",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Regenerator"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 4,
+        "shield": 0
+      },
+      "keywords": {
+        "Regenerate": 2,
+        "Adapt": 1
+      },
+      "text": "",
+      "designId": "STRAIN-008",
+      "supertypes": []
+    },
+    {
+      "id": "base.RavenousVampire",
+      "name": "Ravenous Vampire",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Vampire",
+        "Predator"
+      ],
+      "essenceCost": 6,
+      "knowledgeRequirements": {
+        "PURPLE": 3
+      },
+      "printedStats": {
+        "attack": 6,
+        "health": 6,
+        "shield": 0
+      },
+      "keywords": {
+        "Drain": 1,
+        "Evasive": 1
+      },
+      "text": "When this unit deals damage to a player, create that many Bats.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.RealityArchitect",
+      "name": "Reality Architect",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Architect"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "BLUE": 2
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 4,
+        "shield": 0
+      },
+      "keywords": {
+        "Insight": 2
+      },
+      "text": "When this unit enters play, gain {B}.\n{B}{B}{B}{B}{B} - Forecast 1.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Reanimator",
+      "name": "Reanimator",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Whenever an allied unit dies, create a Bat and lose 1 life.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ResearchLaboratory",
+      "name": "Prediction Laboratory",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn you gain {B}, gain {1} this turn.\n{Use}, {1}: Forecast 1.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Ressurrector",
+      "name": "Ressurrector",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Necromancer"
+      ],
+      "essenceCost": 5,
+      "knowledgeRequirements": {
+        "PURPLE": 3
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 8,
+        "shield": 0
+      },
+      "keywords": {
+        "Deadly": 1
+      },
+      "text": "Whenever a unit dies, if it has more than 0{H}, create a Zombie.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Sentry",
+      "name": "Sentry",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Machine",
+        "Sentry"
+      ],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "YELLOW": 1
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 1,
+        "shield": 1
+      },
+      "keywords": {
+        "Vigilance": 1
+      },
+      "text": "",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ShieldBarrage",
+      "name": "Shield Barrage",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Remove all shields from target allied unit. Deal damage to any enemy equal to the number of shields removed this way.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.ShieldDome",
+      "name": "Shield Dome",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "YELLOW": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Each allied unit gains 2{S} until end of turn.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.SiphonLife",
+      "name": "Siphon Life",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Drain 2 from target enemy unit.\n{P}{P}{P} - Drain 3 instead.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.SkyMarcher",
+      "name": "Sky Marcher",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Soldier"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "RED": 3
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 5,
+        "shield": 0
+      },
+      "keywords": {
+        "Evasive": 1
+      },
+      "text": "Whenever this unit deals attack damage to a player, gain that much essence this turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Stormtrooper",
+      "name": "Stormtrooper",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Soldier"
+      ],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 1,
+        "shield": 0
+      },
+      "keywords": {
+        "Blitz": 1
+      },
+      "text": "When this unit dies, deal 1 damage to your opponent.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.TacticalBriefing",
+      "name": "Tactical Briefing",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {R}{R}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.TacticalGenius",
+      "name": "Tactical Genius",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Strategist"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 1,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "When this unit enters play, each allied unit gains +1{A}/+0{H} and Blitz until end of turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.TheBloodworks",
+      "name": "The Bloodworks",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "PURPLE": 2,
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn an allied unit dies, create a Bloodrunner.\nWhenever you sacrifice an allied unit, deal 1 damage to your opponent.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ThePrimeOrganism",
+      "name": "The Prime Organism",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Aberration",
+        "Chimera"
+      ],
+      "essenceCost": 6,
+      "knowledgeRequirements": {
+        "GREEN": 4
+      },
+      "printedStats": {
+        "attack": 6,
+        "health": 6,
+        "shield": 0
+      },
+      "keywords": {
+        "Graft": 1
+      },
+      "text": "When this unit enters play, give it +1{A}/+1{H} for each other friendly unit that died this turn, up to +3{A}/+3{H}.\nGraft: When this unit dies, give another allied unit +3{A}/+3{H}.",
+      "designId": "STRAIN-015",
+      "supertypes": []
+    },
+    {
+      "id": "base.TissueTransplant",
+      "name": "Tissue Transplant",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Sacrifice an allied unit. Give another allied unit +Attack/+Health equal to the sacrificed unit's printed Attack and Health.",
+      "designId": "STRAIN-010",
+      "supertypes": []
+    },
+    {
+      "id": "base.TransformYourself",
+      "name": "Transform Yourself",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {B}{G}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.UnstableChimera",
+      "name": "Unstable Chimera",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Aberration",
+        "Chimera"
+      ],
+      "essenceCost": 5,
+      "knowledgeRequirements": {
+        "GREEN": 3
+      },
+      "printedStats": {
+        "attack": 5,
+        "health": 5,
+        "shield": 0
+      },
+      "keywords": {
+        "Adapt": 2
+      },
+      "text": "At the end of your turn, deal 1 damage to this unit.",
+      "designId": "STRAIN-014",
+      "supertypes": []
+    },
+    {
+      "id": "base.Vampireling",
+      "name": "Vampireling",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Vampire",
+        "Spawn"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {
+        "Drain": 1,
+        "Evasive": 1
+      },
+      "text": "When this unit dies, create a Bat.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ViolentResurrection",
+      "name": "Violent Resurrection",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 2,
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Purge target unit from your discard pile. Create a copy of that unit. It gains Blitz and Decay.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Xenoengineering",
+      "name": "Xenoengineering",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {B}{B}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ZombieAmalgam",
+      "name": "Zombie Amalgam",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Undead",
+        "Amalgam"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": {
+        "attack": 5,
+        "health": 5,
+        "shield": 0
+      },
+      "keywords": {
+        "Decay": 1,
+        "Trample": 1
+      },
+      "text": "When this unit dies, create 2 Zombies with Decay.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.NeuralShutdown",
+      "name": "Neural Shutdown",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Exhaust target enemy unit.\n{B}{B}{B} - Return it to its controller's hand instead.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.CognitiveSuppression",
+      "name": "Cognitive Suppression",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Target enemy unit gets -3{A} until end of turn.\n{B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.CalculatedErasure",
+      "name": "Calculated Erasure",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "BLUE": 3
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Return target enemy unit to its controller's hand.\n{B}{B}{B}{B}{B} - Put it on top of its controller's deck instead.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.RealityRejection",
+      "name": "Reality Rejection",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 5,
+      "knowledgeRequirements": {
+        "BLUE": 4
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Return target enemy unit to its controller's hand.\n{B}{B}{B}{B}{B}{B} - Purge that unit instead.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.PredatoryInstinct",
+      "name": "Predatory Instinct",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "GREEN": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Target allied unit and target enemy unit deal damage equal to their Attack to each other.\nIf your unit survives, heal 2 damage from it.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.SavagePounce",
+      "name": "Savage Pounce",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Target allied unit deals damage equal to its Attack to target enemy unit.\n{G}{G}{G} - Give the allied unit +1{A}/+1{H} if the enemy unit dies this turn.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.NaturalSelection",
+      "name": "Natural Selection",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Destroy target enemy unit with less Attack than target allied unit.\n{G}{G}{G}{G} - Give the allied unit +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ApexPredation",
+      "name": "Apex Predation",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 5,
+      "knowledgeRequirements": {
+        "GREEN": 3
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Target allied unit deals damage equal to its Attack to up to two target enemy units.\nHeal all damage from the allied unit.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.PhaseInterceptor",
+      "name": "Phase Interceptor",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Machine",
+        "Sentinel"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "When this unit enters play, exhaust target enemy unit.\n{B}{B}{B}{B} - Return that unit to its controller's hand instead.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.SingularityManifestation",
+      "name": "Singularity Manifestation",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Alien",
+        "Anomaly"
+      ],
+      "essenceCost": 6,
+      "knowledgeRequirements": {
+        "BLUE": 4
+      },
+      "printedStats": {
+        "attack": 5,
+        "health": 5,
+        "shield": 0
+      },
+      "keywords": {
+        "Evasive": 1
+      },
+      "text": "{B}{B}{B}{B}{B}{B} - This unit gains +3{A}/+3{H} and Trample.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.GeneticMemory",
+      "name": "Genetic Memory",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Return target unit card from your discard pile to your hand.\n{G}{G}{G} - Give that card +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.SurvivaloftheFittest",
+      "name": "Survival of the Fittest",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Reveal the top 4 cards of your deck. Put a unit card among them into your hand and the rest on the bottom of your deck in any order.\n{G}{G}{G}{G} - Put up to two unit cards into your hand instead.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.RegenerativeChamber",
+      "name": "Regenerative Chamber",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn an allied unit survives damage, heal 2 damage from it.\n{G}{G}{G} - Give that unit +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.EvolutionaryCrucible",
+      "name": "Evolutionary Crucible",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "GREEN": 3
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "At the end of your turn, if you control a unit with greater Attack than its printed Attack, draw a card.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.GraveRetrieval",
+      "name": "Grave Retrieval",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": null,
+      "keywords": {
+        "Forecast": 1
+      },
+      "text": "Return target unit card from your discard pile to your hand. Lose 2{H}.\n{P}{P}{P} - Return up to two unit cards instead.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.SoulArchivist",
+      "name": "Soul Archivist",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Necromancer"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 4,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "The first time each turn another allied unit dies, Forecast 1. You may return a unit card with cost {2} or less from your discard pile to your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.GreaterSacrifice",
+      "name": "Greater Sacrifice",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": null,
+      "keywords": {
+        "Forecast": 2
+      },
+      "text": "Additional Cost — Sacrifice an allied unit.\nDraw cards equal to half the sacrificed unit's printed cost, rounded up, up to 3 cards.\n{P}{P}{P}{P} - Gain 2{H} for each card drawn this way.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.CombatSupplies",
+      "name": "Combat Supplies",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Draw a card.\nIf you attacked with a unit this turn, draw an additional card.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.SpoilsofWar",
+      "name": "Spoils of War",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "RED": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "If your opponent lost health this turn, draw 2 cards.\n{R}{R}{R} - Draw 3 cards instead.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.SecurityOfficer",
+      "name": "Security Officer",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Guardian"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "YELLOW": 1
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 3,
+        "shield": 1
+      },
+      "keywords": {
+        "Vigilance": 1
+      },
+      "text": "",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ShieldTechnician",
+      "name": "Shield Technician",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Engineer"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "YELLOW": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 1
+      },
+      "keywords": {},
+      "text": "When this unit enters play, give another allied unit 1{S}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.AegisCommander",
+      "name": "Aegis Commander",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Commander"
+      ],
+      "essenceCost": 5,
+      "knowledgeRequirements": {
+        "YELLOW": 3
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 5,
+        "shield": 2
+      },
+      "keywords": {
+        "Vigilance": 1
+      },
+      "text": "Other allied units with Shield gain +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.DefenseNetwork",
+      "name": "Defense Network",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "YELLOW": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "At the start of your turn, give an allied unit 1{S}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.CommandCenter",
+      "name": "Command Center",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "YELLOW": 3
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn an allied unit with Shield is dealt damage, draw a card.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.EmergencyResupply",
+      "name": "Emergency Resupply",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Draw a card.\nIf you control a unit with Shield, draw an additional card.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.StrategicReinforcements",
+      "name": "Strategic Reinforcements",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "YELLOW": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Search your deck for a unit card with cost {3} or less, reveal it, and put it into your hand. Then shuffle your deck.\nGive up to two allied units 1{S}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.SynapticSymbiote",
+      "name": "Synaptic Symbiote",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Researcher"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 1,
+        "GREEN": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "When this unit enters play, gain {B}.\nThe first time each turn you gain knowledge, give this unit +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.DirectedEvolution",
+      "name": "Directed Evolution",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 2,
+        "GREEN": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Give target allied unit +1{A}/+1{H}. Draw a card.\n{B}{B}{G}{G} - Give it +2{A}/+2{H} instead.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.MnemonicReclaimer",
+      "name": "Mnemonic Reclaimer",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Necromancer"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 1,
+        "PURPLE": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "The first time each turn another allied unit dies, gain {B}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ForbiddenAutopsy",
+      "name": "Forbidden Autopsy",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 1,
+        "PURPLE": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Additional Cost — Sacrifice an allied unit.\nGain {B}. Draw a card.\n{B}{B}{P}{P} - Draw an additional card.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.OverclockedRaider",
+      "name": "Overclocked Raider",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Raider"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 1,
+        "RED": 1
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {
+        "Blitz": 1
+      },
+      "text": "When this unit attacks, if you have at least {B}{B}, it gains +2{A}/+0{H} until end of turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.CombustionFormula",
+      "name": "Combustion Formula",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 1,
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Deal 2 damage to target enemy unit.\n{B}{B}{R}{R} - Deal 4 damage instead. If that unit dies this turn, draw a card.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.PredictiveShielding",
+      "name": "Predictive Shielding",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 1,
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn you gain knowledge, give target allied unit 1{S} until end of turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.DefensiveCalculation",
+      "name": "Defensive Calculation",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 1,
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Give target allied unit 2{S} until end of turn. Draw a card.\n{B}{B}{Y}{Y} - Give it 3{S} instead.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.CorpseGrafter",
+      "name": "Corpse Grafter",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Scavenger"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 1,
+        "PURPLE": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "The first time each turn another allied unit dies, give this unit +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.RecycledBiomass",
+      "name": "Recycled Biomass",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "GREEN": 1,
+        "PURPLE": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Purge target unit card from your discard pile. Give target allied unit +2{A}/+2{H}.\n{G}{G}{P}{P} - Draw a card.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.FrenziedMutation",
+      "name": "Frenzied Mutation",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "GREEN": 1,
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Give target allied unit +2{A}/+0{H} and Blitz until end of turn.\nIf that unit deals attack damage to a player this turn, give it +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.RiotbornPredator",
+      "name": "Riotborn Predator",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Berserker"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 1,
+        "RED": 2
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {
+        "Blitz": 1
+      },
+      "text": "When this unit enters play, if you attacked with a unit this turn, give it +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ArmoredSurvivor",
+      "name": "Armored Survivor",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Guardian"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 1,
+        "YELLOW": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 1
+      },
+      "keywords": {},
+      "text": "The first time each turn this unit survives damage, give it +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.AdaptiveBulwark",
+      "name": "Adaptive Bulwark",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 1,
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "At the start of your turn, give target allied unit 1{S} until end of turn.\n{G}{G}{Y}{Y} - Heal 2 damage from that unit.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.FallenGuardian",
+      "name": "Fallen Guardian",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Guardian"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 1,
+        "YELLOW": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 1
+      },
+      "keywords": {},
+      "text": "When this unit dies, give another allied unit 2{S} until end of turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.MemorialWard",
+      "name": "Memorial Ward",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "PURPLE": 1,
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn another allied unit dies, give target allied unit 2{S} until end of turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.VanguardCaptain",
+      "name": "Vanguard Captain",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Commander"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "RED": 1,
+        "YELLOW": 1
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {
+        "Vigilance": 1
+      },
+      "text": "Whenever this unit attacks, give another attacking allied unit 1{S} until end of turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.CoveringFire",
+      "name": "Covering Fire",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 1,
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Deal 2 damage to target enemy unit. Give target allied unit 1{S} until end of turn.\n{R}{R}{Y}{Y} - Deal 3 damage instead.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.NeurogeneticCultivator",
+      "name": "Neurogenetic Cultivator",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Scientist"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 1,
+        "GREEN": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "When this unit enters play, gain {B}.\n{B}{B}{G}{G} - Give another allied unit +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.EvolutionaryInsight",
+      "name": "Evolutionary Insight",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 1,
+        "GREEN": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Draw a card. Give target allied unit +1{A}/+1{H}.\n{B}{B}{G}{G} - Draw an additional card.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.GenomeArchive",
+      "name": "Genome Archive",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "BLUE": 2,
+        "GREEN": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn you gain knowledge, give target allied unit +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.GraveScholar",
+      "name": "Grave Scholar",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Scholar"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 1,
+        "PURPLE": 1
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "When this unit enters play, you may purge a unit card from your discard pile. If you do, gain {B}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.NecroticInquiry",
+      "name": "Necrotic Inquiry",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 1,
+        "PURPLE": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Return target unit card from your discard pile to your hand. Draw a card.\n{B}{B}{P}{P} - Gain {B}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.SoulResearchFacility",
+      "name": "Soul Research Facility",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "BLUE": 2,
+        "PURPLE": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn another allied unit dies, draw a card.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.TacticalDataRunner",
+      "name": "Tactical Data Runner",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Scout"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 1,
+        "RED": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {
+        "Blitz": 1
+      },
+      "text": "Whenever this unit deals attack damage to a player, gain {B}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.CalculatedAssault",
+      "name": "Calculated Assault",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 1,
+        "RED": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Deal 2 damage to target enemy unit. Draw a card.\n{B}{B}{R}{R} - Deal 4 damage instead.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.AcceleratedWarhead",
+      "name": "Accelerated Warhead",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Machine",
+        "Artillerist"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "BLUE": 2,
+        "RED": 2
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "When this unit enters play, deal 2 damage to target enemy unit.\n{B}{B}{B}{R}{R} - Deal 4 damage instead.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ShieldSystemsAnalyst",
+      "name": "Shield Systems Analyst",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Engineer"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 1,
+        "YELLOW": 1
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 3,
+        "shield": 1
+      },
+      "keywords": {},
+      "text": "When this unit enters play, gain {B}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ContingencyMatrix",
+      "name": "Contingency Matrix",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 2,
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Give target allied unit 2{S} until end of turn. Draw a card.\n{B}{B}{Y}{Y} - Draw an additional card.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.KnowledgeBastion",
+      "name": "Knowledge Bastion",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "BLUE": 2,
+        "YELLOW": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn you gain knowledge, give target allied unit 2{S} until end of turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.CarrionMutator",
+      "name": "Carrion Mutator",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Scavenger"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "GREEN": 1,
+        "PURPLE": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "When this unit enters play, you may purge a unit card from your discard pile. If you do, give this unit +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.AncestralTissue",
+      "name": "Ancestral Tissue",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 2,
+        "PURPLE": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Return target unit card from your discard pile to your hand. Give target allied unit +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.DeathfedGrowth",
+      "name": "Deathfed Growth",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "GREEN": 2,
+        "PURPLE": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn another allied unit dies, give target allied unit +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.RiotMutant",
+      "name": "Riot Mutant",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Raider"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "GREEN": 1,
+        "RED": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {
+        "Blitz": 1
+      },
+      "text": "When this unit enters play, if you attacked with a unit this turn, give it +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.FeralAssault",
+      "name": "Feral Assault",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 2,
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Target allied unit deals damage equal to its Attack to target enemy unit.\n{G}{G}{R}{R} - Give the allied unit +1{A}/+1{H} if the enemy unit dies from this damage.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.WarbornEvolution",
+      "name": "Warborn Evolution",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "GREEN": 2,
+        "RED": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn an allied unit deals attack damage to a player, give that unit +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.LivingRampart",
+      "name": "Living Rampart",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Guardian"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "GREEN": 1,
+        "YELLOW": 1
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 3,
+        "shield": 1
+      },
+      "keywords": {},
+      "text": "When this unit survives damage, heal 1 damage from it. This ability triggers at most once each turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ReinforcedTissue",
+      "name": "Reinforced Tissue",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 2,
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Give target allied unit 2{S} until end of turn. Give it +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.BastionEvolution",
+      "name": "Bastion Evolution",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "GREEN": 2,
+        "YELLOW": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn an allied unit survives damage, give it +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.FuneralSentinel",
+      "name": "Funeral Sentinel",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Sentinel"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 1,
+        "YELLOW": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 1
+      },
+      "keywords": {},
+      "text": "When this unit dies, give another allied unit 2{S} until end of turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.LastingTribute",
+      "name": "Lasting Tribute",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "PURPLE": 2,
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Additional Cost — Sacrifice an allied unit.\nGive up to two other allied units 2{S} until end of turn. Draw a card.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.SanctuaryofRemains",
+      "name": "Sanctuary of Remains",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "PURPLE": 2,
+        "YELLOW": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn another allied unit dies, give target allied unit 2{S} until end of turn. Gain 1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ShieldedSkirmisher",
+      "name": "Shielded Skirmisher",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Soldier"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 1,
+        "YELLOW": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 1
+      },
+      "keywords": {
+        "Blitz": 1
+      },
+      "text": "When this unit attacks, give another attacking allied unit 1{S} until end of turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.CoordinatedBarrage",
+      "name": "Coordinated Barrage",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "RED": 2,
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Deal 3 damage to target enemy unit. Give target allied unit 1{S} until end of turn.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.ForwardCommand",
+      "name": "Forward Command",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "RED": 2,
+        "YELLOW": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn an allied unit attacks, give another attacking allied unit 2{S} until end of turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.InfernalContract",
+      "name": "Infernal Contract",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": null,
+      "keywords": {
+        "Debt": 3,
+        "Forecast": 1
+      },
+      "text": "Draw 2 cards.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.SoulBroker",
+      "name": "Soul Broker",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Occultist"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {
+        "Debt": 3
+      },
+      "text": "When this unit enters play, draw a card and lose 2{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.DeathWarrant",
+      "name": "Death Warrant",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": null,
+      "keywords": {
+        "Debt": 4
+      },
+      "text": "Destroy target enemy unit.",
+      "designId": null,
+      "supertypes": [
+        "Fast"
+      ]
+    },
+    {
+      "id": "base.ForbiddenResurrection",
+      "name": "Forbidden Resurrection",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": null,
+      "keywords": {
+        "Debt": 3
+      },
+      "text": "Return target unit card with cost {5} or less from your discard pile to play.\n{P}{P}{P}{P} - Return a unit card with cost {7} or less instead.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.PactKeeper",
+      "name": "Pact Keeper",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Demon",
+        "Occultist"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 4,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "The first time each turn you incur Debt, Forecast 1. Gain 2{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.CreditorofSouls",
+      "name": "Creditor of Souls",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Demon",
+        "Collector"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "PURPLE": 3
+      },
+      "printedStats": {
+        "attack": 6,
+        "health": 6,
+        "shield": 0
+      },
+      "keywords": {
+        "Debt": 4,
+        "Drain": 1,
+        "Trample": 1
+      },
+      "text": "When this unit enters play, your opponent loses 3{H} and you gain 3{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.EmergencyOverdrive",
+      "name": "Emergency Overdrive",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {
+        "Debt": 3
+      },
+      "text": "Gain {3} this turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.RecklessMercenary",
+      "name": "Reckless Mercenary",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Mercenary"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": {
+        "attack": 4,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {
+        "Debt": 3,
+        "Blitz": 1,
+        "Trample": 1
+      },
+      "text": "",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.BorrowedVictory",
+      "name": "Borrowed Victory",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "RED": 3
+      },
+      "printedStats": null,
+      "keywords": {
+        "Debt": 4
+      },
+      "text": "Each allied unit gains +3{A}/+0{H} and Blitz until end of turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.LastCredit",
+      "name": "Last Credit",
+      "types": [
+        "Action"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 1,
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {
+        "Debt": 4
+      },
+      "text": "Gain {4} this turn. Draw a card.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.DoomsdayCultist",
+      "name": "Doomsday Cultist",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Cultist"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "PURPLE": 1,
+        "RED": 1
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {
+        "Blitz": 1
+      },
+      "text": "When this unit dies, deal 3 damage to your opponent.\n{P}{P}{R}{R} - When this unit enters play, you may incur Debt {3}. If you do, give it +2{A}/+2{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.PrinciplesofPrediction",
+      "name": "Principles of Prediction",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {B}. Create a Prediction Terminal in play.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.PredictionTerminal",
+      "name": "Prediction Terminal",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "BLUE": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "{Use}, {1}: Forecast 1.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.AppliedRegeneration",
+      "name": "Applied Regeneration",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {G}. Create an Incubation Pod in play.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.IncubationPod",
+      "name": "Incubation Pod",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "GREEN": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "{Use}, {1}: Heal 1 damage from target allied unit.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.ScriptureoftheDeparted",
+      "name": "Scripture of the Departed",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {P}. Create a Bone Altar in play.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.BoneAltar",
+      "name": "Bone Altar",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "{Use}: Sacrifice an allied unit. Forecast 1.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.UrbanWarfareManual",
+      "name": "Urban Warfare Manual",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {R}. Create an Ammunition Cache in play.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.AmmunitionCache",
+      "name": "Ammunition Cache",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "{Use}, {1}: Give target allied unit +1{A} until end of turn.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.CivilDefenseProtocol",
+      "name": "Civil Defense Protocol",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {Y}. Create a Shield Station in play.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ShieldStation",
+      "name": "Shield Station",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "{Use}, {1}: Give target allied unit 1{S} until end of turn.",
+      "designId": null,
+      "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.AdvancedCognitiveTheory",
+      "name": "Advanced Cognitive Theory",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {B}. Create an Experimental Breakthrough in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.EncyclopediaofMutations",
+      "name": "Encyclopedia of Mutations",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {G}. Create an Experimental Serum in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.TheForbiddenTestament",
+      "name": "The Forbidden Testament",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {P}. Create an Infernal Contract in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ImprovisedDemolitions",
+      "name": "Improvised Demolitions",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {R}. Create an Explosive Shot in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ProtectiveEngineering",
+      "name": "Protective Engineering",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {Y}. Create a Shield Technician in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Bioinformatics",
+      "name": "Bioinformatics",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {B} or {G}. Create a Directed Evolution in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.OccultSciences",
+      "name": "Occult Sciences",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {B} or {P}. Create a Forbidden Autopsy in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.BallisticTheory",
+      "name": "Ballistic Theory",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {B} or {R}. Create a Combustion Formula in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.PredictiveDefense",
+      "name": "Predictive Defense",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {B} or {Y}. Create a Defensive Calculation in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.Necrobiology",
+      "name": "Necrobiology",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {G} or {P}. Create a Recycled Biomass in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.CombatEvolution",
+      "name": "Combat Evolution",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {G} or {R}. Create a Frenzied Mutation in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.BiologicalFortification",
+      "name": "Biological Fortification",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {G} or {Y}. Create a Reinforced Tissue in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.RitesofRuin",
+      "name": "Rites of Ruin",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {P} or {R}. Create a Last Credit in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.FuneralRites",
+      "name": "Funeral Rites",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {P} or {Y}. Create a Fallen Guardian in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.CombinedArms",
+      "name": "Combined Arms",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain {R} or {Y}. Create a Covering Fire in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.UniversalCompendium",
+      "name": "Universal Compendium",
+      "types": [
+        "Tome"
+      ],
+      "subtypes": [],
+      "essenceCost": null,
+      "knowledgeRequirements": {},
+      "printedStats": null,
+      "keywords": {},
+      "text": "Study: Gain one of {B}, {G}, {P}, {R}, or {Y}.",
+      "designId": null,
+      "supertypes": []
+    }
+  ]
+}

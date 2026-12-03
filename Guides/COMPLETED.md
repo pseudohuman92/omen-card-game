@@ -1,0 +1,100 @@
+# COMPLETED
+
+- [x] Fix units shifting forward when they attack, but not returning to their places afterwards.
+- [x] Switch the button label "Submit" to "Skip Attack" if no attackers are selected.
+- [x] Make cards bigger in the draft screen and add a right-click enlarged preview, just like cards in the collection, to them.
+- [x] Remove `Pick <cardname>` text under the cards in the draft screen.
+- [x] Unify different card scenes while preserving their functionality.
+- [x] Make the highlighting card borders in-game more visible.
+- [x] Remove the dimming of unplayable cards in the hand.
+- [x] Add a delay to auto-pass to make parsing the game state easier.
+- [x] Add a delay before AI actions to make parsing the game flow easier.
+- [x] Remove highlighting of the game area for the play drop target.
+- [x] Remove the highlighting of the player information display as the study drop target.
+- [x] Fix right-click preview for square cards.
+- [x] Make in-game submit, pass, etc. buttons fill the entire row.
+- [x] Trim transparent margins from the assets.
+- [x] Make button and text box styles consistent in the client.
+- [x] Add a deck builder after the draft is completed.
+- [x] Use single line cards, sorted by color, to show your picks in draft.
+- [x] Rename base2 to base for cards across the server and the client.
+- [x] Remove test queue functionality.
+- [x] Add deck selection for AIs in Solitaire and AI vs AI modes.
+- [x] Declutter top left "Learn to play" panel in learn to play screen.
+- [x] Add damage animation for combat.
+- [x] Make Research a keyword.
+- [x] Generate an icon for `{Use}` and the Research keyword.
+- [x] Make icons in the text smaller.
+- [x] Diagnose and fix the interaction between evasive attackers, potential blockers, and auto-pass.
+- [x] Move Research ability-related code from `Card.java` to `Playable.java` on the server.
+- [x] Move `attackedThisTurn` and related code from `Card.java` to `Damagable.java` on the server.
+- [x] Create separate message types for each card property, such as Activatable, Studiable, and Playable. Refactor the Card message type in the proto files to use those, and verify serialization and deserialization on the client and server.
+- [x] Rename "Energy" to "Essence" in the game.
+- [x] Add more space between cards in the deck builder screen.
+- [x] Add a border and a text label identifying each game board area/component; capture and share a screenshot.
+- [x] Use real cards for the tutorial.
+- [x] Remove Begin and End from the phase display.
+- [x] Make Ability cards use their originating card art.
+- [x] Show attack, health, and shield values to the left of their icons.
+- [x] Expand the play area vertically to touch the hand areas and shrink it horizontally so it does not touch information panels.
+- [x] Add player portraits to the left of discard piles.
+- [x] Show the research value to the left of the Research icon on cards.
+- [x] Remove hover text from draft cards.
+- [x] Remove Research and Research progress from card text; show them next to the icon.
+- [x] Add right-click preview to selected cards in draft.
+- [x] Disable the Pass button during the auto-pass delay.
+- [x] Make AI study as much as it can when able.
+- [x] Track each card studied in `Studyable.java` and allow each card to be studied only once per game.
+- [x] Add a green border to player information panels when they are valid targets.
+- [x] Add a studied icon to cards in hand.
+- [x] Animate combat damage: attackers and blockers hit each other, and attackers hit the information panel when damaging a player.
+- [x] Add right-click preview to cards in the discard-pile modal and make those cards bigger.
+- [x] Allow a card to be studied repeatedly while it has Research, without making it unplayable for the turn.
+- [x] Rename `CombatAbility` to `Keyword`, move its definition and stored variables from `Damagable.java` to `Card.java`, and use appropriate getters and setters.
+- [x] Replace Research counters and required-value fields with a Research keyword value that decreases on study; update `Playable.java` and `Studiable.java` and remove the old fields.
+- [x] Make cost and type icons use the same type.
+- [x] Deduplicate `CardP` fields already represented by `PlayableP`, `StudiableP`, `ActivatableP`, `DamagableP`, `TriggeringP`, or `AttachableP`; verify serialization/deserialization by observing an AI-vs-AI game.
+- [x] Remove loyalty and delay fields from `CardP`.
+- [x] Add and populate a keywords field in `CardP`.
+- [x] Fix the right-click preview panel for cards.
+- [x] Remove Brute, Strengthen, Baiter, and Reassembler cards.
+- [x] Fix the last page of the deck builder.
+- [x] Make in-game units half their current size and prevent overlap; verify with a screenshot.
+- [x] Debug Killer and verify that it works.
+- [x] Show the text box above game actions only when it contains a message.
+- [x] Fix the game screen damage animation.
+- [x] Restore a unit's health to its maximum when it enters the discard pile.
+- [x] Make the discard pile modal panel bigger.
+- [x] Close the discard pile modal with Esc or by clicking its background.
+- [x] Make Adapt a keyword.
+- [x] Remove test cards from the server.
+- [x] Eliminate `StrainUnit`; move Killer logic to `Combat` and the remaining shared logic to `Card`.
+- [x] Remove the combat icon and fields at the bottom of non-Unit cards in the client.
+- [x] Make each player draw one card per turn instead of two; the first player does not draw on the game's first turn.
+- [x] Fix the tutorial getting stuck and verify that it finishes successfully.
+- [x] Remove the `StrainCatalog` class from the rules server.
+- [x] Repair the failing tests in the rules server.
+- [x] Remove running tests from the EC2 deployment script.
+- [x] Remove Killer from a card when its Killer ability is used.
+- [x] Remove the can't-play icon from cards in hand.
+- [x] Add a sound effect to the damage animation.
+- [x] Show a studied icon on top of cards in hand.
+- [x] Enlarge the discard pile modal to fill the available area.
+- [x] Fix right-click previews for square cards so they show the card image, name, and text without the extra panel; verify with a screenshot.
+- [x] Animate combat damage from each card one by one.
+- [x] Make Killer usable immediately after a card enters play.
+- [x] Add icons and right-click reminder text for Graft and Harvest.
+- [x] Use the correct type icons for Ritual and Cantrip.
+- [x] Enlarge right-click keyword tooltip boxes to fit their text.
+- [x] Place card stat numbers adjacent to the left of their icons; verify with a screenshot.
+- [x] Remove the rectangle around the play area.
+- [x] Color card attack, health, and shield values green above printed values, white at printed values, and red below printed values.
+- [x] Move the Research icon above the top-left card border for cards in hand.
+- [x] Identify numbered keywords from card text in the rules engine; store numbered and non-numbered keywords separately in `CardP` and update the client to read both fields.
+- [x] Remove player portraits from the game board.
+- [x] Make square Units the same size as square Assets.
+- [x] Log each match to a new text file with both starting decks and enough detail to replay it in the client without hidden information.
+- [x] Size the main menu container to wrap its buttons.
+- [x] Make card text appear at its final scaled size without visible scrolling or shrinking.
+- [x] Scale card icon sizes with the card size.
+- [x] Rotate depleted cards 15 degrees clockwise around their centers, restore them upright when ready, and remove depleted-card dimming.

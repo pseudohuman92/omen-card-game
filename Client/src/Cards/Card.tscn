@@ -1,0 +1,378 @@
+[gd_scene format=3 uid="uid://cbmvwwf7robuh"]
+
+[ext_resource type="StyleBox" uid="uid://nrrp32xv522l" path="res://src/Themes/Border.tres" id="2_jaxwc"]
+[ext_resource type="Script" uid="uid://bcnc36x2thlhf" path="res://src/Cards/Setup.gd" id="2_kw154"]
+[ext_resource type="Script" uid="uid://dbmsmpx772wjv" path="res://src/Cards/Card.gd" id="2_sfrtf"]
+[ext_resource type="Script" uid="uid://chjlgj7p0qrwk" path="res://src/GameBoard/CardCostArea.gd" id="4_4yl3l"]
+[ext_resource type="Texture2D" path="res://assets/card-components/Icons/EssenceCost/0.png" id="6_0c6qo"]
+[ext_resource type="Theme" uid="uid://y7aot7vogdr6" path="res://src/Themes/MainTheme.tres" id="6_fuui8"]
+[ext_resource type="Texture2D" uid="uid://dcfh3awf60bjk" path="res://assets/card-components/Icons/Factions/Blue.png" id="7_jv7mb"]
+[ext_resource type="LabelSettings" uid="uid://di7m64aqradk6" path="res://src/Themes/CardKnoweldgeSettings.tres" id="8_7cq2g"]
+[ext_resource type="Texture2D" uid="uid://lbx14w350wg7" path="res://assets/card-components/Icons/Factions/Green.png" id="9_ld0mi"]
+[ext_resource type="Texture2D" uid="uid://0okhd46g74cw" path="res://assets/card-components/Icons/Factions/Purple.png" id="10_1xyjx"]
+[ext_resource type="Texture2D" uid="uid://d2wiwbbsrdylr" path="res://assets/card-components/Icons/Factions/Red.png" id="11_6fkoy"]
+[ext_resource type="Texture2D" uid="uid://dk4mcbav8185j" path="res://assets/card-components/Icons/Factions/Yellow.png" id="12_vpjyd"]
+[ext_resource type="Texture2D" path="res://assets/card-components/Nameplates/Unit/Colorless.png" id="13_nameplate"]
+[ext_resource type="StyleBox" uid="uid://dd7h5lyq1hbff" path="res://src/Themes/AbilityBox.tres" id="15_1npho"]
+[ext_resource type="Script" uid="uid://cfqmtvptt1ime" path="res://src/Cards/Ability.gd" id="17_q2idj"]
+[ext_resource type="Texture2D" uid="uid://coy7qctyf7yml" path="res://assets/card-components/Icons/Combat/Attack.png" id="18_b4kw8"]
+[ext_resource type="LabelSettings" uid="uid://b11lvhq8dg0ny" path="res://src/Themes/StatNumbers.tres" id="19_62uj3"]
+[ext_resource type="Texture2D" uid="uid://nlt2wfqgcx01" path="res://assets/card-components/Icons/Combat/Health.png" id="20_w1qc0"]
+[ext_resource type="Texture2D" uid="uid://ewfvvgqtl5um" path="res://assets/card-components/Icons/Combat/Shield.png" id="21_2ss1a"]
+[ext_resource type="FontVariation" path="res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres" id="22_card_name"]
+[ext_resource type="Script" uid="uid://bssp0x4n7pq05" path="res://src/Cards/CardTextScale.gd" id="card_text_scale"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxTexture_efo68"]
+bg_color = Color(0.078431, 0.090196, 0.098039, 1)
+border_width_left = 1
+border_width_top = 1
+border_width_right = 1
+border_width_bottom = 1
+border_color = Color(0.254902, 0.278431, 0.290196, 1)
+corner_radius_top_left = 3
+corner_radius_top_right = 3
+corner_radius_bottom_right = 3
+corner_radius_bottom_left = 3
+
+[sub_resource type="LabelSettings" id="LabelSettings_owu82"]
+font = ExtResource("22_card_name")
+font_size = 18
+font_color = Color(0.909804, 0.901961, 0.878431, 1)
+outline_size = 2
+
+[sub_resource type="LabelSettings" id="LabelSettings_6m5r1"]
+font = ExtResource("22_card_name")
+font_size = 18
+font_color = Color(0.960784, 0.941176, 0.901961, 1)
+outline_size = 1
+font_outline_color = Color(0.019608, 0.023529, 0.027451, 1)
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wk3wl"]
+
+[sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_owgq7"]
+content_margin_left = 3.0
+content_margin_bottom = 2.0
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_15ktu"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+texture = ExtResource("18_b4kw8")
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_vgp2x"]
+content_margin_left = 12.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+texture = ExtResource("20_w1qc0")
+axis_stretch_horizontal = 2
+axis_stretch_vertical = 2
+
+[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_g3t48"]
+content_margin_left = 15.0
+content_margin_top = 3.0
+content_margin_bottom = 3.0
+texture = ExtResource("21_2ss1a")
+
+[node name="Card" type="AspectRatioContainer" unique_id=1110020621]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -50.0
+offset_top = -110.5
+offset_right = 150.0
+offset_bottom = 189.5
+grow_horizontal = 2
+grow_vertical = 2
+ratio = 0.7143
+stretch_mode = 1
+script = ExtResource("2_kw154")
+
+[node name="InternalContainer" type="PanelContainer" parent="." unique_id=1608533869]
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = ExtResource("2_jaxwc")
+script = ExtResource("2_sfrtf")
+
+[node name="CardImage" type="Panel" parent="InternalContainer" unique_id=1010899135]
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxTexture_efo68")
+script = ExtResource("card_text_scale")
+
+[node name="Artwork" type="TextureRect" parent="InternalContainer/CardImage" unique_id=1882435279]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="Contents" type="VBoxContainer" parent="InternalContainer/CardImage" unique_id=350737467]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 1
+
+[node name="Control2" type="Control" parent="InternalContainer/CardImage/Contents" unique_id=104136018]
+layout_mode = 2
+
+[node name="HBoxContainer" type="HBoxContainer" parent="InternalContainer/CardImage/Contents" unique_id=10271368]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CostArea" type="VBoxContainer" parent="InternalContainer/CardImage/Contents/HBoxContainer" unique_id=1625276485]
+layout_mode = 2
+size_flags_horizontal = 0
+script = ExtResource("4_4yl3l")
+
+[node name="CostSlot" type="MarginContainer" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea" unique_id=800295812]
+layout_mode = 2
+size_flags_horizontal = 3
+mouse_filter = 2
+theme_override_constants/margin_left = 0
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_right = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="CostBG" type="TextureRect" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea/CostSlot" unique_id=513410003]
+custom_minimum_size = Vector2(29, 29)
+layout_mode = 2
+size_flags_horizontal = 0
+texture = ExtResource("6_0c6qo")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="BBG" type="TextureRect" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea" unique_id=471310586]
+visible = false
+show_behind_parent = true
+layout_mode = 2
+texture = ExtResource("7_jv7mb")
+expand_mode = 5
+
+[node name="BLabel" type="Label" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea/BBG" unique_id=191570767]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("6_fuui8")
+label_settings = ExtResource("8_7cq2g")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="GBG" type="TextureRect" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea" unique_id=430977726]
+visible = false
+layout_mode = 2
+texture = ExtResource("9_ld0mi")
+expand_mode = 5
+
+[node name="GLabel" type="Label" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea/GBG" unique_id=1943513250]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+label_settings = SubResource("LabelSettings_owu82")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PBG" type="TextureRect" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea" unique_id=102968187]
+visible = false
+show_behind_parent = true
+layout_mode = 2
+texture = ExtResource("10_1xyjx")
+expand_mode = 5
+
+[node name="PLabel" type="Label" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea/PBG" unique_id=1746727574]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+label_settings = ExtResource("8_7cq2g")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="RBG" type="TextureRect" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea" unique_id=823483649]
+visible = false
+show_behind_parent = true
+layout_mode = 2
+texture = ExtResource("11_6fkoy")
+expand_mode = 5
+
+[node name="RLabel" type="Label" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea/RBG" unique_id=55339847]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+label_settings = ExtResource("8_7cq2g")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="YBG" type="TextureRect" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea" unique_id=166415499]
+visible = false
+show_behind_parent = true
+layout_mode = 2
+texture = ExtResource("12_vpjyd")
+expand_mode = 5
+
+[node name="YLabel" type="Label" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea/YBG" unique_id=1959455584]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+label_settings = ExtResource("8_7cq2g")
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="VBoxContainer2" type="MarginContainer" parent="InternalContainer/CardImage/Contents/HBoxContainer" unique_id=2038950855]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/margin_top = 0
+theme_override_constants/margin_bottom = 0
+
+[node name="HBoxContainer" type="HBoxContainer" parent="InternalContainer/CardImage/Contents/HBoxContainer/VBoxContainer2" unique_id=609537877]
+layout_mode = 2
+
+[node name="NameSlot" type="Control" parent="InternalContainer/CardImage/Contents/HBoxContainer/VBoxContainer2/HBoxContainer" unique_id=1620674865]
+custom_minimum_size = Vector2(0, 29)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 0
+mouse_filter = 2
+
+[node name="Nameplate" type="TextureRect" parent="InternalContainer/CardImage/Contents/HBoxContainer/VBoxContainer2/HBoxContainer/NameSlot"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+texture = ExtResource("13_nameplate")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="Name" type="Label" parent="InternalContainer/CardImage/Contents/HBoxContainer/VBoxContainer2/HBoxContainer/NameSlot" unique_id=1145397904]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_top = 5.0
+offset_bottom = -5.0
+grow_horizontal = 2
+grow_vertical = 2
+theme = ExtResource("6_fuui8")
+theme_override_styles/normal = SubResource("StyleBoxEmpty_wk3wl")
+text = "CardName"
+label_settings = SubResource("LabelSettings_6m5r1")
+horizontal_alignment = 1
+vertical_alignment = 1
+clip_text = true
+text_overrun_behavior = 0
+
+[node name="AbilityPanel" type="PanelContainer" parent="InternalContainer/CardImage/Contents" unique_id=852062910]
+layout_mode = 2
+size_flags_vertical = 0
+mouse_filter = 1
+theme_override_styles/panel = ExtResource("15_1npho")
+
+[node name="Ability" type="RichTextLabel" parent="InternalContainer/CardImage/Contents/AbilityPanel" unique_id=1005668676]
+layout_mode = 2
+mouse_filter = 1
+theme = ExtResource("6_fuui8")
+bbcode_enabled = true
+text = "Decay"
+fit_content = false
+script = ExtResource("17_q2idj")
+
+[node name="StatsPanel" type="PanelContainer" parent="InternalContainer/CardImage/Contents" unique_id=1215180627]
+layout_mode = 2
+mouse_filter = 1
+theme_override_styles/panel = SubResource("StyleBoxEmpty_owgq7")
+
+[node name="Stats" type="HBoxContainer" parent="InternalContainer/CardImage/Contents/StatsPanel" unique_id=883856559]
+layout_mode = 2
+
+[node name="AttackContainer" type="HBoxContainer" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats" unique_id=939146526]
+layout_mode = 2
+
+[node name="Attack" type="Label" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/AttackContainer" unique_id=585183141]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+text = "x"
+label_settings = ExtResource("19_62uj3")
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="AttackIcon" type="TextureRect" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/AttackContainer"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+texture = ExtResource("18_b4kw8")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="HealthContainer" type="HBoxContainer" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats" unique_id=2004272002]
+layout_mode = 2
+
+[node name="Health" type="Label" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/HealthContainer" unique_id=1594732983]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+text = "x"
+label_settings = ExtResource("19_62uj3")
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="HealthIcon" type="TextureRect" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/HealthContainer"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+texture = ExtResource("20_w1qc0")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="ShieldContainer" type="HBoxContainer" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats" unique_id=60931519]
+layout_mode = 2
+
+[node name="Shield" type="Label" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/ShieldContainer" unique_id=1103164242]
+custom_minimum_size = Vector2(24, 0)
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 1
+text = "x"
+label_settings = ExtResource("19_62uj3")
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="ShieldIcon" type="TextureRect" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/ShieldContainer"]
+custom_minimum_size = Vector2(30, 30)
+layout_mode = 2
+texture = ExtResource("21_2ss1a")
+expand_mode = 1
+stretch_mode = 5
+
+[node name="DepletePanel" type="Panel" parent="InternalContainer" unique_id=1699888069]
+visible = false
+layout_mode = 2
+mouse_filter = 2
+
+[connection signal="gui_input" from="InternalContainer" to="InternalContainer" method="_on_gui_input"]
+[connection signal="mouse_entered" from="InternalContainer" to="InternalContainer" method="_on_mouse_entered"]
+[connection signal="mouse_exited" from="InternalContainer" to="InternalContainer" method="_on_mouse_exited"]
