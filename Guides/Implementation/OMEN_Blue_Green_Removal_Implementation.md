@@ -34,7 +34,7 @@ Target enemy unit gets -3 Attack until end of turn.
 {B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.
 ```
 
-### 3. Calculated Erasure
+### 3. Spatial Displacement
 
 - **ID:** `base.CalculatedErasure`
 - **Type:** Action
@@ -133,7 +133,7 @@ Base: deplete/exhaust target enemy unit. At three Blue knowledge, **replace** ex
 
 Base: apply -3 Attack until end of turn. At four Blue knowledge, **add** a restriction preventing the unit from attacking or blocking during its controller's next turn. This is not equivalent to ordinary depletion: the restriction must survive normal readying and expire at the right boundary. Check whether the engine supports negative temporary Attack modifiers; if not, add a safe modifier API. Clear restriction on leaving Play. Effective Attack is floored at zero.
 
-### Calculated Erasure
+### Spatial Displacement
 
 Base: return the enemy unit to its controller's hand. At five Blue knowledge, replace the destination with the **top of its controller's deck**. Verify `Deck.putToTop` ordering and use correct lifecycle cleanup. Do not return to hand before moving to deck.
 
@@ -198,7 +198,7 @@ These 18 cards address faction gaps: Blue knowledge payoffs (2), Green card adva
 
 ## Card specifications and implementation notes
 
-### Phase Interceptor
+### Phase Disruptor
 
 - ID: `base.PhaseInterceptor`
 - Type: Unit — Machine Sentinel
@@ -225,7 +225,7 @@ When this unit enters play, exhaust target enemy unit.
 
 **Implementation:** Apply a CONTINUOUS +3/+3 and Trample at six Blue knowledge; do not permanently add modifiers repeatedly. Recalculate when controller or knowledge changes. Ensure Evasive is structured.
 
-### Genetic Memory
+### Genetic Reconstruction
 
 - ID: `base.GeneticMemory`
 - Type: Action
@@ -307,7 +307,7 @@ The first time each turn another allied unit dies, you may return a unit card wi
 
 **Implementation:** Once per turn when ANOTHER allied unit dies, optionally return a unit card costing at most {2} from discard. Do not allow own death to count; handle simultaneous deaths and zone timing.
 
-### Greater Sacrifice
+### Rite of Revelation
 
 - ID: `base.GreaterSacrifice`
 - Type: Action
@@ -402,7 +402,7 @@ At the start of your turn, give an allied unit Shield 1.
 
 **Implementation:** At start of your turn give an allied unit Shield 1. Handle empty board and specify whether the shield is permanent or temporary.
 
-### Command Center
+### Combat Intelligence Center
 
 - ID: `base.CommandCenter`
 - Type: Asset
@@ -467,7 +467,7 @@ This document provides **implementation instructions only**. No Java or other im
 - Effective Attack is floored at zero. Evolutionary Crucible compares current Attack with printed Attack, including temporary bonuses. Singularity Manifestation continuously recalculates its knowledge-dependent bonus and Trample.
 
 ### Removal and targeting
-- Cognitive Suppression clears on leaving Play. Savage Pounce and Combustion Formula reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
+- Cognitive Suppression clears on leaving Play. Savage Pounce and Precision Detonation reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
 - Units with targeted entry abilities may be played without legal entry targets; skip the targeted effect. Mandatory triggers without legal targets are skipped. Purge is not death. For partially invalid targets resolve remaining legal targets and independent effects.
 
 ### Insight, Forecast and knowledge
@@ -476,7 +476,7 @@ This document provides **implementation instructions only**. No Java or other im
 
 ### Debt
 - Incur printed Debt on successful resolution, before Forecast and ordinary effects. Cancelled or fully target-invalidated cards incur no Debt. Direct creation incurs no Debt; free play still incurs Debt. Any available essence, including temporary essence, may repay.
-- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Greater Sacrifice uses the created unit's printed cost.
+- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Rite of Revelation uses the created unit's printed cost.
 
 ### Tomes and Assets
 - Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.

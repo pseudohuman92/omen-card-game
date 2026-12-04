@@ -91,7 +91,7 @@ When this unit attacks, if you have at least {B}{B}, it gains +2/+0 until end of
 
 **Interaction and implementation intent:** Knowledge turns Blitz into a stronger aggressive attack.
 
-### 6. Combustion Formula
+### 6. Precision Detonation
 
 - **ID:** `base.CombustionFormula`
 - **Type:** Fast Action
@@ -135,7 +135,7 @@ Give target allied unit Shield 2 until end of turn. Draw a card.
 
 **Interaction and implementation intent:** Yellow protection plus Blue card advantage; upgraded shield replaces base.
 
-### 9. Corpse Grafter
+### 9. Corpse Assimilator
 
 - **ID:** `base.CorpseGrafter`
 - **Type:** Unit — Mutant Scavenger
@@ -288,7 +288,7 @@ Create a Java card implementation only after separate permission. Use the establ
 ### 2. Event timing and triggers
 
 - **Synaptic Symbiote:** Entry gains `{B}`; its knowledge-gained trigger may observe its own entry gain. Decide whether that is intended (current text permits it). Limit permanent growth to once per turn.
-- **Mnemonic Reclaimer / Corpse Grafter / Memorial Ward:** Count **another** allied unit dying, not the source itself. First-time triggers must reset each turn. Death event ordering and deferred deregistration require testing.
+- **Mnemonic Reclaimer / Corpse Assimilator / Memorial Ward:** Count **another** allied unit dying, not the source itself. First-time triggers must reset each turn. Death event ordering and deferred deregistration require testing.
 - **Riotborn Predator:** Query the current turn's attack history at battlefield entry, not whether an attacker is still in Play.
 - **Frenzied Mutation:** Track the specifically buffed unit until turn end. Apply permanent growth only if it deals attack damage to a player, not merely attacks. A copied or zone-changed unit should not inherit a stale watcher.
 - **Overclocked Raider / Vanguard Captain:** Check attack timing and attacking-target legality. The latter's other attacking allied unit may not exist; specify whether its trigger simply does nothing.
@@ -298,7 +298,7 @@ Create a Java card implementation only after separate permission. Use the establ
 
 - **Forbidden Autopsy:** Sacrifice is an additional cost and must produce a sacrifice event. Gain `{B}` only on resolution. Check the upgraded draw threshold at the normal resolution timing; do not use the newly gained knowledge to bypass the card's initial play requirements.
 - **Recycled Biomass:** Purge a unit card from the caster's discard pile as an effect, then grant a permanent +2/+2 to an allied unit. Verify the purge does not count as a death. If either target disappears, apply engine-consistent partial resolution.
-- **Combustion Formula / Covering Fire:** Use spell damage rather than combat damage; shields absorb damage first. Combustion Formula rewards only a kill caused by its damage.
+- **Precision Detonation / Covering Fire:** Use spell damage rather than combat damage; shields absorb damage first. Precision Detonation rewards only a kill caused by its damage.
 - **Directed Evolution:** Upgrade replaces the +1/+1 with +2/+2; draw one card regardless of threshold.
 - **Defensive Calculation:** Upgrade replaces Shield 2 with Shield 3, but draw remains.
 - **Adaptive Bulwark:** Shield 1 is temporary. The knowledge upgrade **adds** healing, not a replacement.
@@ -394,7 +394,7 @@ When this unit enters play, you may purge a unit card from your discard pile. If
 
 **Design / implementation intent:** Purple discard-pile use produces Blue knowledge.
 
-### 5. Necrotic Inquiry
+### 5. Postmortem Analysis
 
 - **ID:** `base.NecroticInquiry`
 - **Type:** Action
@@ -409,7 +409,7 @@ Return target unit card from your discard pile to your hand. Draw a card.
 
 **Design / implementation intent:** Purple recursion plus Blue draw and optional knowledge progression.
 
-### 6. Soul Research Facility
+### 6. Thanatology Laboratory
 
 - **ID:** `base.SoulResearchFacility`
 - **Type:** Asset
@@ -437,7 +437,7 @@ Whenever this unit deals attack damage to a player, gain {B}.
 
 **Design / implementation intent:** Red's attack connects to Blue's permanent knowledge gain.
 
-### 8. Calculated Assault
+### 8. Ballistic Analysis
 
 - **ID:** `base.CalculatedAssault`
 - **Type:** Fast Action
@@ -452,7 +452,7 @@ Deal 2 damage to target enemy unit. Draw a card.
 
 **Design / implementation intent:** Blue card advantage combined with Red removal; upgraded damage replaces base.
 
-### 9. Accelerated Warhead
+### 9. Warhead Drone
 
 - **ID:** `base.AcceleratedWarhead`
 - **Type:** Unit — Machine Artillerist
@@ -496,7 +496,7 @@ Give target allied unit Shield 2 until end of turn. Draw a card.
 
 **Design / implementation intent:** Defense plus knowledge-scaling draw.
 
-### 12. Knowledge Bastion
+### 12. Predictive Defense Grid
 
 - **ID:** `base.KnowledgeBastion`
 - **Type:** Asset
@@ -538,7 +538,7 @@ Return target unit card from your discard pile to your hand. Give target allied 
 
 **Design / implementation intent:** Recursion and growth in one spell.
 
-### 15. Deathfed Growth
+### 15. Necrobiotic Reactor
 
 - **ID:** `base.DeathfedGrowth`
 - **Type:** Asset
@@ -552,7 +552,7 @@ The first time each turn another allied unit dies, give target allied unit +1/+1
 
 **Design / implementation intent:** Death-to-growth engine; cap and targeting.
 
-### 16. Riot Mutant
+### 16. Rageborn Mutant
 
 - **ID:** `base.RiotMutant`
 - **Type:** Unit — Mutant Raider
@@ -581,7 +581,7 @@ Target allied unit deals damage equal to its Attack to target enemy unit.
 
 **Design / implementation intent:** Unit-based removal with upgraded growth from combat-style predation.
 
-### 18. Warborn Evolution
+### 18. Combat Adaptation
 
 - **ID:** `base.WarbornEvolution`
 - **Type:** Asset
@@ -623,7 +623,7 @@ Give target allied unit Shield 2 until end of turn. Give it +1/+1 permanently.
 
 **Design / implementation intent:** Yellow temporary protection plus Green growth.
 
-### 21. Bastion Evolution
+### 21. Reactive Bioarmor
 
 - **ID:** `base.BastionEvolution`
 - **Type:** Asset
@@ -651,7 +651,7 @@ When this unit dies, give another allied unit Shield 2 until end of turn.
 
 **Design / implementation intent:** Death protects the remaining team.
 
-### 23. Lasting Tribute
+### 23. Final Tribute
 
 - **ID:** `base.LastingTribute`
 - **Type:** Action
@@ -666,7 +666,7 @@ Give up to two other allied units Shield 2 until end of turn. Draw a card.
 
 **Design / implementation intent:** Sacrifice for Yellow protection and modest Purple value.
 
-### 24. Sanctuary of Remains
+### 24. Reliquary of the Fallen
 
 - **ID:** `base.SanctuaryofRemains`
 - **Type:** Asset
@@ -735,16 +735,16 @@ The first time each turn an allied unit attacks, give another attacking allied u
 ### Knowledge-gain triggers (Blue/Green, Blue/Purple, Blue/Red, Blue/Yellow)
 
 - **Neurogenetic Cultivator / Shield Systems Analyst:** Entering play grants `{B}`. Cultivator's upgraded growth is part of the entering-play ability and should use a knowledge check at resolution. Test whether knowledge gained by its own entry can satisfy the threshold.
-- **Genome Archive / Knowledge Bastion:** Listen to knowledge-gained events. Limit to the first trigger each turn per Asset. Select a legal allied unit at resolution; handle no eligible unit without a crash. Archive gives a permanent +1/+1; Bastion grants temporary Shield 2.
+- **Genome Archive / Predictive Defense Grid:** Listen to knowledge-gained events. Limit to the first trigger each turn per Asset. Select a legal allied unit at resolution; handle no eligible unit without a crash. Archive gives a permanent +1/+1; Bastion grants temporary Shield 2.
 - **Grave Scholar:** Purging from the caster's discard pile is optional. Gain `{B}` only if a unit card is actually purged. Purge is not death.
-- **Necrotic Inquiry:** Return one unit from discard and draw one card. At `{B}{B}{P}{P}`, also gain `{B}`. Return-to-hand zone handling must clean up state appropriately.
+- **Postmortem Analysis:** Return one unit from discard and draw one card. At `{B}{B}{P}{P}`, also gain `{B}`. Return-to-hand zone handling must clean up state appropriately.
 - **Tactical Data Runner:** Gain `{B}` only for attack damage to a player, not damage to units or spell damage. Check damage event source and attack-damage flag.
-- **Accelerated Warhead:** Deal 2 damage on entry, upgraded to 4 at `{B}{B}{B}{R}{R}`. The upgrade replaces the base damage. If no enemy unit exists, allow entry and skip the targeted effect.
+- **Warhead Drone:** Deal 2 damage on entry, upgraded to 4 at `{B}{B}{B}{R}{R}`. The upgrade replaces the base damage. If no enemy unit exists, allow entry and skip the targeted effect.
 
 ### Draw, damage, and removal (Blue/Green, Blue/Red, Blue/Yellow, Green/Red)
 
 - **Evolutionary Insight:** Draw one and permanently buff a target ally; upgraded threshold adds another draw. Handle ally target disappearing before resolution.
-- **Calculated Assault:** Damage target enemy unit for 2, upgraded to 4, and draw a card in either branch. Use spell-damage API and account for shield absorption.
+- **Ballistic Analysis:** Damage target enemy unit for 2, upgraded to 4, and draw a card in either branch. Use spell-damage API and account for shield absorption.
 - **Contingency Matrix:** Grant temporary Shield 2 and draw a card, upgraded to an additional draw. Ensure shield expires at end of turn.
 - **Feral Assault:** Allied unit deals its current Attack as spell damage to enemy unit. At `{G}{G}{R}{R}`, if that damage kills the enemy, permanently buff the allied unit. Unlike Savage Pounce, the condition explicitly says 'dies from this damage'; check death processing and shield mitigation.
 - **Coordinated Barrage:** Deal 3 spell damage to an enemy unit and give an allied unit temporary Shield 1. Both targets are required unless engine allows partial target resolution.
@@ -753,15 +753,15 @@ The first time each turn an allied unit attacks, give another attacking allied u
 
 - **Carrion Mutator:** Optional purge of a unit card from discard on entry; permanent growth only when purge succeeds.
 - **Ancestral Tissue:** Return a unit from discard and permanently buff a currently allied unit. Requires two legal targets in different zones.
-- **Deathfed Growth / Sanctuary of Remains:** First time each turn another allied unit dies, select a living ally. Deathfed Growth grants permanent +1/+1; Sanctuary grants temporary Shield 2 and 1 health to controller. Once-per-turn cap resets on turn change.
+- **Necrobiotic Reactor / Reliquary of the Fallen:** First time each turn another allied unit dies, select a living ally. Necrobiotic Reactor grants permanent +1/+1; Sanctuary grants temporary Shield 2 and 1 health to controller. Once-per-turn cap resets on turn change.
 - **Funeral Sentinel:** On own death, shield another ally. Trigger source may already be in discard; select among survivors.
-- **Lasting Tribute:** Sacrifice an allied unit as an additional cost, then grant up to two **other** allied units temporary Shield 2 and draw a card. Distinguish sacrifice from generic destruction. The sacrificed unit must not be a valid shield target.
+- **Final Tribute:** Sacrifice an allied unit as an additional cost, then grant up to two **other** allied units temporary Shield 2 and draw a card. Distinguish sacrifice from generic destruction. The sacrificed unit must not be a valid shield target.
 
 ### Attacks, shield survival, and growth (Green/Red, Green/Yellow, Red/Yellow)
 
-- **Riot Mutant:** Entry checks whether any allied unit attacked this turn, even if no longer in Play; grant permanent +1/+1.
-- **Warborn Evolution:** The first time each turn an allied unit deals attack damage to a player, grant it permanent +1/+1. If it leaves Play before the trigger resolves, do not buff a stale object.
-- **Living Rampart / Bastion Evolution:** 'Survives damage' requires unit alive in Play after damage/death processing. Fully shield-absorbed damage may not emit the expected event; flag this for the rules designer rather than changing engine behavior silently.
+- **Rageborn Mutant:** Entry checks whether any allied unit attacked this turn, even if no longer in Play; grant permanent +1/+1.
+- **Combat Adaptation:** The first time each turn an allied unit deals attack damage to a player, grant it permanent +1/+1. If it leaves Play before the trigger resolves, do not buff a stale object.
+- **Living Rampart / Reactive Bioarmor:** 'Survives damage' requires unit alive in Play after damage/death processing. Fully shield-absorbed damage may not emit the expected event; flag this for the rules designer rather than changing engine behavior silently.
 - **Reinforced Tissue:** Grant temporary Shield 2 and permanent +1/+1 to the same target ally. Test order and expiration.
 - **Shielded Skirmisher / Forward Command:** On attack, give **another attacking allied unit** temporary Shield 1 or 2. If there is no other attacker, do nothing; do not allow self-targeting. Attack events must occur early enough for shields to matter in combat.
 
@@ -778,7 +778,7 @@ The first time each turn an allied unit attacks, give another attacking allied u
 
 ## Outstanding design questions
 
-- Should shield-only absorbed damage count as 'surviving damage' for Living Rampart and Bastion Evolution?
+- Should shield-only absorbed damage count as 'surviving damage' for Living Rampart and Reactive Bioarmor?
 - Do cards that say 'when this unit enters play, deal damage to target' require an enemy to enter, or may the ability fail harmlessly?
 - Can death-triggered cards target surviving allies when the battlefield is empty?
 - Should temporary Shield and +1/+1 be applied before or after drawing cards where effects are combined?
@@ -794,7 +794,7 @@ The first time each turn an allied unit attacks, give another attacking allied u
 - Effective Attack is floored at zero. Evolutionary Crucible compares current Attack with printed Attack, including temporary bonuses. Singularity Manifestation continuously recalculates its knowledge-dependent bonus and Trample.
 
 ### Removal and targeting
-- Cognitive Suppression clears on leaving Play. Savage Pounce and Combustion Formula reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
+- Cognitive Suppression clears on leaving Play. Savage Pounce and Precision Detonation reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
 - Units with targeted entry abilities may be played without legal entry targets; skip the targeted effect. Mandatory triggers without legal targets are skipped. Purge is not death. For partially invalid targets resolve remaining legal targets and independent effects.
 
 ### Insight, Forecast and knowledge
@@ -803,7 +803,7 @@ The first time each turn an allied unit attacks, give another attacking allied u
 
 ### Debt
 - Incur printed Debt on successful resolution, before Forecast and ordinary effects. Cancelled or fully target-invalidated cards incur no Debt. Direct creation incurs no Debt; free play still incurs Debt. Any available essence, including temporary essence, may repay.
-- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Greater Sacrifice uses the created unit's printed cost.
+- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Rite of Revelation uses the created unit's printed cost.
 
 ### Tomes and Assets
 - Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.

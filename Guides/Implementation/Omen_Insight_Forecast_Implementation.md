@@ -4,7 +4,7 @@
 
 ## Scope
 
-Migrate Research to Insight and Forecast. This document is a specification only; no implementation code is changed by this commit. Obtain separate authorization before implementing or publishing code. Preserve ordinary studying, Tomes, knowledge, essence, and unrelated cards. Stable ID base.ResearchLaboratory remains for Prediction Laboratory.
+Migrate Research to Insight and Forecast. This document is a specification only; no implementation code is changed by this commit. Obtain separate authorization before implementing or publishing code. Preserve ordinary studying, Tomes, knowledge, essence, and unrelated cards. Stable ID base.ResearchLaboratory remains for Predictive Research Lab.
 
 ### Insight N — Parallax (Blue)
 
@@ -65,7 +65,7 @@ Gain {B}. Draw 3 cards.
 {B}{B}{B}{B}{B}{B} - Draw an additional card.
 ```
 
-### Prediction Laboratory
+### Predictive Research Lab
 
 ID: `base.ResearchLaboratory`; cost: 2; knowledge: {"BLUE":2}; stats: null; keywords: {}.
 
@@ -108,7 +108,7 @@ ID: `base.SoulArchivist`; cost: 4; knowledge: {"PURPLE":2}; stats: {"attack":2,"
 The first time each turn another allied unit dies, Forecast 1. You may return a unit card with cost {2} or less from your discard pile to your hand.
 ```
 
-### Greater Sacrifice
+### Rite of Revelation
 
 ID: `base.GreaterSacrifice`; cost: 3; knowledge: {"PURPLE":2}; stats: null; keywords: {"Forecast":2}.
 
@@ -118,7 +118,7 @@ Draw cards equal to half the sacrificed unit's printed cost, rounded up, up to 3
 {P}{P}{P}{P} - Gain 2{H} for each card drawn this way.
 ```
 
-### Eternal Spawn
+### Deathless Spawn
 
 ID: `base.EternalSpawn`; cost: 2; knowledge: {"PURPLE":2}; stats: {"attack":2,"health":2,"shield":0}; keywords: {"Decay":1}.
 
@@ -128,7 +128,7 @@ When this unit dies, Forecast 1. Create a copy of it in your hand.
 
 ## Card-specific timing and tests
 
-Experimental Drone: Forecast before entry draw; attack reduced to 1. Experimental Breakthrough and Absolute Understanding: Forecast before draw; threshold from pre-resolution snapshot. Reality Architect: conditional Forecast using pre-resolution snapshot. Parallax Entity: draw min(3, floor(Blue knowledge/2)). Prediction Laboratory: pay use and one essence; Forecast once. Quantum Reactor: first Insight play each turn, not resolution; preserve start-turn essence. Blood Price: Forecast before its extra draw, not the normal turn draw; lose health based on drawn card cost, Tomes/no-cost cards cause zero Health loss. Grave Retrieval: Forecast before recursion, health loss once. Soul Archivist: Forecast and optional recursion share one death trigger and cap. Greater Sacrifice: pay sacrifice before Forecast, snapshot printed cost, then draw and heal based on actual cards drawn. Eternal Spawn: Forecast before creating copy in hand; no extra death trigger. Test empty/short decks, all top/bottom partitions, cancellation, private visibility, cost floor, knowledge gates, threshold crossings, turn reset, sacrifice, recursion, and no Research gameplay dependencies in design data. Run existing regression suite after authorized implementation.
+Experimental Drone: Forecast before entry draw; attack reduced to 1. Experimental Breakthrough and Absolute Understanding: Forecast before draw; threshold from pre-resolution snapshot. Reality Architect: conditional Forecast using pre-resolution snapshot. Parallax Entity: draw min(3, floor(Blue knowledge/2)). Predictive Research Lab: pay use and one essence; Forecast once. Quantum Reactor: first Insight play each turn, not resolution; preserve start-turn essence. Blood Price: Forecast before its extra draw, not the normal turn draw; lose health based on drawn card cost, Tomes/no-cost cards cause zero Health loss. Grave Retrieval: Forecast before recursion, health loss once. Soul Archivist: Forecast and optional recursion share one death trigger and cap. Rite of Revelation: pay sacrifice before Forecast, snapshot printed cost, then draw and heal based on actual cards drawn. Deathless Spawn: Forecast before creating copy in hand; no extra death trigger. Test empty/short decks, all top/bottom partitions, cancellation, private visibility, cost floor, knowledge gates, threshold crossings, turn reset, sacrifice, recursion, and no Research gameplay dependencies in design data. Run existing regression suite after authorized implementation.
 
 
 ## Approved design clarifications applicable to this guide
@@ -138,7 +138,7 @@ Experimental Drone: Forecast before entry draw; attack reduced to 1. Experimenta
 - Effective Attack is floored at zero. Evolutionary Crucible compares current Attack with printed Attack, including temporary bonuses. Singularity Manifestation continuously recalculates its knowledge-dependent bonus and Trample.
 
 ### Removal and targeting
-- Cognitive Suppression clears on leaving Play. Savage Pounce and Combustion Formula reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
+- Cognitive Suppression clears on leaving Play. Savage Pounce and Precision Detonation reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
 - Units with targeted entry abilities may be played without legal entry targets; skip the targeted effect. Mandatory triggers without legal targets are skipped. Purge is not death. For partially invalid targets resolve remaining legal targets and independent effects.
 
 ### Insight, Forecast and knowledge
@@ -147,7 +147,7 @@ Experimental Drone: Forecast before entry draw; attack reduced to 1. Experimenta
 
 ### Debt
 - Incur printed Debt on successful resolution, before Forecast and ordinary effects. Cancelled or fully target-invalidated cards incur no Debt. Direct creation incurs no Debt; free play still incurs Debt. Any available essence, including temporary essence, may repay.
-- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Greater Sacrifice uses the created unit's printed cost.
+- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Rite of Revelation uses the created unit's printed cost.
 
 ### Tomes and Assets
 - Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.

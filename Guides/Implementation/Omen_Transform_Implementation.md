@@ -30,14 +30,14 @@ The first time each turn you gain {B}, draw a card.
 Whenever you gain knowledge, give this unit +2{A}/+2{H} until end of turn.
 ```
 
-### Discarded Specimen → Recovered Aberration
+### Discarded Specimen → Reconstituted Specimen
 
 Source ID: `base.DiscardedSpecimen`; destination: `base.RecoveredAberration`.
 
 Source keywords: `{"Adapt":1,"Transform":1}`; stats: `{"attack":2,"health":2,"shield":0}`.
 
 ```text
-Transform: This unit has at least 4{A}, excluding temporary bonuses. Transform into Recovered Aberration.
+Transform: This unit has at least 4{A}, excluding temporary bonuses. Transform into Reconstituted Specimen.
 ```
 
 Destination keywords: `{"Adapt":1,"Trample":1}`; stats: `{"attack":3,"health":3,"shield":0}`.
@@ -64,7 +64,7 @@ Destination keywords: `{"Trample":1,"Regenerate":2}`; stats: `{"attack":7,"healt
 The first time each turn another allied unit dies, give this unit +1{A}/+1{H}.
 ```
 
-### Pact Keeper → Pact Ascendant
+### Pact Keeper → Exalted Pactkeeper
 
 Source ID: `base.PactKeeper`; destination: `base.PactAscendant`.
 
@@ -72,7 +72,7 @@ Source keywords: `{"Transform":1}`; stats: `{"attack":2,"health":4,"shield":0}`.
 
 ```text
 The first time each turn you incur Debt, Forecast 1. Gain 2{H}.
-Transform: You repay a total of at least {6} in Debt while this unit is in play. Transform into Pact Ascendant.
+Transform: You repay a total of at least {6} in Debt while this unit is in play. Transform into Exalted Pactkeeper.
 ```
 
 Destination keywords: `{"Drain":1}`; stats: `{"attack":4,"health":5,"shield":0}`.
@@ -121,7 +121,7 @@ Neural Analyst: count distinct knowledge-gain events outside study containing Bl
 Inspect existing transform event, zone lifecycle, combat references, Card/Damagable/Playable, event registration, serialization and client rendering. Remove Graft helper and enum only after migrating both cards and verifying no other runtime users; preserve legacy wire compatibility. Add Transform keyword and destination metadata; display condition and evolved preview, update art references and card archive; enforce generated-only restrictions. Test entry threshold, lethal damage, temporary vs lasting stats, multi-symbol gain, debt repayment, multiple combats, same-turn cap, source departure, control change, bounce/replay with persistent transformed form, copies of transformed form, preserved permanent and temporary bonuses and their expiration, granted keyword persistence and expiry, progress across hand/discard/deck and re-entry, unchanged transformed costs and requirements, attachments, damage/shields, depletion, event deduplication, no entry/play/death triggers, combat continuity and reconnect. Verify all 228 records, unique IDs, no active Graft, 21 source/destination links, unchanged unrelated cards. Run regression suite after separate implementation authorization.
 
 ## Approved decisions and thresholds
-All stat bonuses persist through transformation; damage and spent shields persist; depletion and deployment history persist; transformed form persists in all zones; progress survives controller changes; legal attachments persist; transform event only; lethal checks precede transformation; combat continues with transformed characteristics; copies use transformed form. Neural Analyst: 3 qualifying events; Discarded Specimen: 4 non-temporary Attack; The Prime Organism: 10 non-temporary Attack; Pact Keeper: 6 essence repaid; Hit Team: 2 distinct turns; Security Officer: 2 distinct turns. Preserve ordinary zone-change modifier cleanup rules independently of form persistence. Untransformed progress persists across all zones. Independently granted keywords persist through transformation with original durations. Transformed forms retain source printed essence cost and knowledge requirements. Recovered Aberration has printed 3/3 and The Perfect Organism printed 7/7; preserved bonuses are added normally.
+All stat bonuses persist through transformation; damage and spent shields persist; depletion and deployment history persist; transformed form persists in all zones; progress survives controller changes; legal attachments persist; transform event only; lethal checks precede transformation; combat continues with transformed characteristics; copies use transformed form. Neural Analyst: 3 qualifying events; Discarded Specimen: 4 non-temporary Attack; The Prime Organism: 10 non-temporary Attack; Pact Keeper: 6 essence repaid; Hit Team: 2 distinct turns; Security Officer: 2 distinct turns. Preserve ordinary zone-change modifier cleanup rules independently of form persistence. Untransformed progress persists across all zones. Independently granted keywords persist through transformation with original durations. Transformed forms retain source printed essence cost and knowledge requirements. Reconstituted Specimen has printed 3/3 and The Perfect Organism printed 7/7; preserved bonuses are added normally.
 
 
 ## Additional Transform expansion — 15 approved retrofits
@@ -226,14 +226,14 @@ Whenever this unit kills another unit in combat, heal all damage from it.
 
 Implementation and test: Count distinct enemy deaths attributable to its combat damage, including Killer; source must survive.
 
-### Rapid Regenerator → Immortal Mutant
+### Regenerative Mutant → Undying Mutant
 
 Source: `base.RapidRegenerator`; destination: `base.ImmortalMutant`. Cost: 3; knowledge: `{"GREEN":2}`; subtypes: `["Mutant","Regenerator"]`; supertypes: `[]`.
 
 Source stats: `{"attack":2,"health":4,"shield":0}`; keywords: `{"Regenerate":2,"Adapt":1,"Transform":1}`.
 
 ```text
-Transform: This unit has healed a total of at least 6 damage while in play. Transform into Immortal Mutant.
+Transform: This unit has healed a total of at least 6 damage while in play. Transform into Undying Mutant.
 ```
 
 Destination stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{"Regenerate":3,"Adapt":1,"Trample":1}`.
@@ -262,15 +262,15 @@ Destination stats: `{"attack":2,"health":2,"shield":0}`; keywords: `{"Deadly":1,
 
 Implementation and test: Count enemy combat death attributable to this unit, including Deadly; source must survive.
 
-### Necropainter → Soul Painter
+### Mortuary Artist → Soul Sculptor
 
-Source: `base.Necropainter`; destination: `base.SoulPainter`. Cost: 1; knowledge: `{"PURPLE":1}`; subtypes: `["Human","Necromancer"]`; supertypes: `[]`.
+Source: `base.Mortuary Artist`; destination: `base.SoulPainter`. Cost: 1; knowledge: `{"PURPLE":1}`; subtypes: `["Human","Necromancer"]`; supertypes: `[]`.
 
 Source stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Transform":1}`.
 
 ```text
 Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
-Transform: You sacrifice three allied units while this unit is in play. Transform into Soul Painter.
+Transform: You sacrifice three allied units while this unit is in play. Transform into Soul Sculptor.
 ```
 
 Destination stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
@@ -301,7 +301,7 @@ The first time each turn another allied unit dies, Forecast 1. You may return a 
 
 Implementation and test: Count successful individual zone moves; preserve shared once-per-turn guard.
 
-### Blitz Robbers → Notorious Raiders
+### Shock Raiders → Notorious Raiders
 
 Source: `base.BlitzRobbers`; destination: `base.NotoriousRaiders`. Cost: 1; knowledge: `{"RED":2}`; subtypes: `["Human","Robber"]`; supertypes: `["Fast"]`.
 
@@ -320,7 +320,7 @@ When this unit deals attack damage to a player, draw a card.
 
 Implementation and test: Count actual attack damage to opposing player; preserve Fast supertype and do not duplicate draw.
 
-### Tactical Genius → War Strategist
+### Field Tactician → War Strategist
 
 Source: `base.TacticalGenius`; destination: `base.WarStrategist`. Cost: 2; knowledge: `{"RED":1}`; subtypes: `["Human","Strategist"]`; supertypes: `[]`.
 
@@ -378,15 +378,15 @@ When this unit enters play, give another allied unit 1{S}.
 
 Implementation and test: Count actual permanent and temporary shield grants to other allied units, including own entry grant; exclude natural replenishment.
 
-### Fortress → Citadel
+### Mobile Fortress → Mobile Citadel
 
-Source: `base.Fortress`; destination: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; subtypes: `["Machine","Defender"]`; supertypes: `[]`.
+Source: `base.Mobile Fortress`; destination: `base.Mobile Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; subtypes: `["Machine","Defender"]`; supertypes: `[]`.
 
 Source stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
 
 ```text
 {Use}: Target allied unit gains 2{S}.
-Transform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Citadel.
+Transform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Mobile Citadel.
 ```
 
 Destination stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.

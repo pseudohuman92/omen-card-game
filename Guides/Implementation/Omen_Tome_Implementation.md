@@ -27,18 +27,18 @@ Create a fresh instance in the studying player's hand, without draw/play events 
 | Tome | Exact study text | Existing target ID |
 |---|---|---|
 | Advanced Cognitive Theory | Study: Gain {B}. Create an Experimental Breakthrough in your hand. | base.ExperimentalBreakthrough |
-| Encyclopedia of Mutations | Study: Gain {G}. Create an Experimental Serum in your hand. | base.ExperimentalSerum |
+| Encyclopedia of Mutations | Study: Gain {G}. Create an Mutagenic Serum in your hand. | base.ExperimentalSerum |
 | The Forbidden Testament | Study: Gain {P}. Create an Infernal Contract in your hand. | base.InfernalContract |
 | Improvised Demolitions | Study: Gain {R}. Create an Explosive Shot in your hand. | base.ExplosiveShot |
 | Protective Engineering | Study: Gain {Y}. Create a Shield Technician in your hand. | base.ShieldTechnician |
 | Bioinformatics | Study: Gain {B} or {G}. Create a Directed Evolution in your hand. | base.DirectedEvolution |
 | Occult Sciences | Study: Gain {B} or {P}. Create a Forbidden Autopsy in your hand. | base.ForbiddenAutopsy |
-| Ballistic Theory | Study: Gain {B} or {R}. Create a Combustion Formula in your hand. | base.CombustionFormula |
+| Ballistic Theory | Study: Gain {B} or {R}. Create a Precision Detonation in your hand. | base.CombustionFormula |
 | Predictive Defense | Study: Gain {B} or {Y}. Create a Defensive Calculation in your hand. | base.DefensiveCalculation |
 | Necrobiology | Study: Gain {G} or {P}. Create a Recycled Biomass in your hand. | base.RecycledBiomass |
 | Combat Evolution | Study: Gain {G} or {R}. Create a Frenzied Mutation in your hand. | base.FrenziedMutation |
 | Biological Fortification | Study: Gain {G} or {Y}. Create a Reinforced Tissue in your hand. | base.ReinforcedTissue |
-| Rites of Ruin | Study: Gain {P} or {R}. Create a Last Credit in your hand. | base.LastCredit |
+| Rites of Ruin | Study: Gain {P} or {R}. Create a Desperate Bargain in your hand. | base.LastCredit |
 | Funeral Rites | Study: Gain {P} or {Y}. Create a Fallen Guardian in your hand. | base.FallenGuardian |
 | Combined Arms | Study: Gain {R} or {Y}. Create a Covering Fire in your hand. | base.CoveringFire |
 
@@ -65,7 +65,7 @@ See approved clarifications below. Verify schema and concrete resource grants; c
 - Effective Attack is floored at zero. Evolutionary Crucible compares current Attack with printed Attack, including temporary bonuses. Singularity Manifestation continuously recalculates its knowledge-dependent bonus and Trample.
 
 ### Removal and targeting
-- Cognitive Suppression clears on leaving Play. Savage Pounce and Combustion Formula reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
+- Cognitive Suppression clears on leaving Play. Savage Pounce and Precision Detonation reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
 - Units with targeted entry abilities may be played without legal entry targets; skip the targeted effect. Mandatory triggers without legal targets are skipped. Purge is not death. For partially invalid targets resolve remaining legal targets and independent effects.
 
 ### Insight, Forecast and knowledge
@@ -74,7 +74,7 @@ See approved clarifications below. Verify schema and concrete resource grants; c
 
 ### Debt
 - Incur printed Debt on successful resolution, before Forecast and ordinary effects. Cancelled or fully target-invalidated cards incur no Debt. Direct creation incurs no Debt; free play still incurs Debt. Any available essence, including temporary essence, may repay.
-- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Greater Sacrifice uses the created unit's printed cost.
+- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Rite of Revelation uses the created unit's printed cost.
 
 ### Tomes and Assets
 - Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.

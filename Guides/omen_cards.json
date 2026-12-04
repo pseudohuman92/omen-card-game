@@ -76,7 +76,7 @@
     },
     {
       "id": "base.AirBlaster",
-      "name": "Air Blaster",
+      "name": "Repulsion Drone",
       "types": [
         "Unit"
       ],
@@ -215,7 +215,7 @@
     },
     {
       "id": "base.Banish",
-      "name": "Banish",
+      "name": "Interdiction",
       "types": [
         "Action"
       ],
@@ -251,7 +251,7 @@
     },
     {
       "id": "base.BlitzRobbers",
-      "name": "Blitz Robbers",
+      "name": "Shock Raiders",
       "types": [
         "Unit"
       ],
@@ -422,7 +422,7 @@
     },
     {
       "id": "base.CognitiveOverseer",
-      "name": "Cognitive Overseer",
+      "name": "Cognitive Director",
       "types": [
         "Unit"
       ],
@@ -446,7 +446,7 @@
     },
     {
       "id": "base.Contagion",
-      "name": "Contagion",
+      "name": "Mass Extinction",
       "types": [
         "Action"
       ],
@@ -491,7 +491,7 @@
     },
     {
       "id": "base.DarkPhonebook",
-      "name": "Dark Phonebook",
+      "name": "Anatomy of the Dead",
       "types": [
         "Tome"
       ],
@@ -506,7 +506,7 @@
     },
     {
       "id": "base.DeploymentTruck",
-      "name": "Deployment Truck",
+      "name": "Troop Carrier",
       "types": [
         "Unit"
       ],
@@ -532,7 +532,7 @@
     },
     {
       "id": "base.DestructiveLeadership",
-      "name": "Destructive Leadership",
+      "name": "Biology of Warfare",
       "types": [
         "Tome"
       ],
@@ -547,7 +547,7 @@
     },
     {
       "id": "base.Disassemble",
-      "name": "Disassemble",
+      "name": "Forced Withdrawal",
       "types": [
         "Action"
       ],
@@ -585,14 +585,14 @@
         "Adapt": 1,
         "Transform": 1
       },
-      "text": "Transform: This unit has at least 4{A}, excluding temporary bonuses. Transform into Recovered Aberration.",
+      "text": "Transform: This unit has at least 4{A}, excluding temporary bonuses. Transform into Reconstituted Specimen.",
       "designId": "STRAIN-004",
       "supertypes": [],
       "transformInto": "base.RecoveredAberration"
     },
     {
       "id": "base.Drone",
-      "name": "Drone",
+      "name": "Recon Drone",
       "types": [
         "Unit"
       ],
@@ -644,7 +644,7 @@
     },
     {
       "id": "base.EndlessSkies",
-      "name": "Endless Skies",
+      "name": "Systems Engineering",
       "types": [
         "Tome"
       ],
@@ -659,7 +659,7 @@
     },
     {
       "id": "base.EnergyConversion",
-      "name": "Essence Conversion",
+      "name": "Cognitive Transduction",
       "types": [
         "Action"
       ],
@@ -693,7 +693,7 @@
     },
     {
       "id": "base.EternalSpawn",
-      "name": "Eternal Spawn",
+      "name": "Deathless Spawn",
       "types": [
         "Unit"
       ],
@@ -766,7 +766,7 @@
     },
     {
       "id": "base.ExperimentalSerum",
-      "name": "Experimental Serum",
+      "name": "Mutagenic Serum",
       "types": [
         "Action"
       ],
@@ -802,7 +802,7 @@
     },
     {
       "id": "base.FireAtWill",
-      "name": "Fire At Will",
+      "name": "Firing Line",
       "types": [
         "Action"
       ],
@@ -819,7 +819,7 @@
     },
     {
       "id": "base.FlameStrike",
-      "name": "Flame Strike",
+      "name": "Incendiary Strike",
       "types": [
         "Action"
       ],
@@ -836,7 +836,7 @@
     },
     {
       "id": "base.FlameSweep",
-      "name": "Flame Sweep",
+      "name": "Scorched Earth",
       "types": [
         "Action"
       ],
@@ -905,7 +905,7 @@
     },
     {
       "id": "base.Fortress",
-      "name": "Fortress",
+      "name": "Mobile Fortress",
       "types": [
         "Unit"
       ],
@@ -926,14 +926,14 @@
         "Defender": 1,
         "Transform": 1
       },
-      "text": "{Use}: Target allied unit gains 2{S}.\nTransform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Citadel.",
+      "text": "{Use}: Target allied unit gains 2{S}.\nTransform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Mobile Citadel.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.Citadel"
     },
     {
       "id": "base.GravefrontRecruiter",
-      "name": "Gravefront Recruiter",
+      "name": "Gravefront Summoner",
       "types": [
         "Unit"
       ],
@@ -1000,7 +1000,7 @@
     },
     {
       "id": "base.InfuseLife",
-      "name": "Infuse Life",
+      "name": "Blood Communion",
       "types": [
         "Action"
       ],
@@ -1058,7 +1058,7 @@
     },
     {
       "id": "base.KnowledgeHarvester",
-      "name": "Knowledge Harvester",
+      "name": "Cognitive Converter",
       "types": [
         "Unit"
       ],
@@ -1082,7 +1082,7 @@
     },
     {
       "id": "base.KnowledgeOverload",
-      "name": "Knowledge Overload",
+      "name": "Neural Overload",
       "types": [
         "Action"
       ],
@@ -1137,7 +1137,7 @@
     },
     {
       "id": "base.MassUpgrade",
-      "name": "Mass Upgrade",
+      "name": "Combat Retrofit",
       "types": [
         "Action"
       ],
@@ -1154,7 +1154,7 @@
     },
     {
       "id": "base.MutationCatalyst",
-      "name": "Mutation Catalyst",
+      "name": "Mutation Inducer",
       "types": [
         "Unit"
       ],
@@ -1178,7 +1178,7 @@
     },
     {
       "id": "base.MysticalMixology",
-      "name": "Mystical Mixology",
+      "name": "The Book of Blood",
       "types": [
         "Tome"
       ],
@@ -1193,7 +1193,7 @@
     },
     {
       "id": "base.Naturality",
-      "name": "Naturality",
+      "name": "Biological Engineering",
       "types": [
         "Tome"
       ],
@@ -1208,7 +1208,7 @@
     },
     {
       "id": "base.Necropainter",
-      "name": "Necropainter",
+      "name": "Mortuary Artist",
       "types": [
         "Unit"
       ],
@@ -1228,7 +1228,7 @@
       "keywords": {
         "Transform": 1
       },
-      "text": "Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.\nTransform: You sacrifice three allied units while this unit is in play. Transform into Soul Painter.",
+      "text": "Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.\nTransform: You sacrifice three allied units while this unit is in play. Transform into Soul Sculptor.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.SoulPainter"
@@ -1294,7 +1294,7 @@
     },
     {
       "id": "base.OptimalPrimo",
-      "name": "Optimal Primo",
+      "name": "Aegis Prime",
       "types": [
         "Unit"
       ],
@@ -1338,7 +1338,7 @@
     },
     {
       "id": "base.OutofCommision",
-      "name": "Out of Commision",
+      "name": "Marked for Death",
       "types": [
         "Action"
       ],
@@ -1384,7 +1384,7 @@
     },
     {
       "id": "base.PathofEnlightenment",
-      "name": "Path of Enlightenment",
+      "name": "Doctrine of Order",
       "types": [
         "Tome"
       ],
@@ -1427,7 +1427,7 @@
     },
     {
       "id": "base.PersonalRelations",
-      "name": "Personal Relations",
+      "name": "Principles of Adaptation",
       "types": [
         "Tome"
       ],
@@ -1466,7 +1466,7 @@
     },
     {
       "id": "base.Prefire",
-      "name": "Prefire",
+      "name": "Incendiary Doctrine",
       "types": [
         "Asset"
       ],
@@ -1483,7 +1483,7 @@
     },
     {
       "id": "base.Prick",
-      "name": "Prick",
+      "name": "Cheap Shot",
       "types": [
         "Action"
       ],
@@ -1601,7 +1601,7 @@
     },
     {
       "id": "base.RapidRegenerator",
-      "name": "Rapid Regenerator",
+      "name": "Regenerative Mutant",
       "types": [
         "Unit"
       ],
@@ -1623,7 +1623,7 @@
         "Adapt": 1,
         "Transform": 1
       },
-      "text": "Transform: This unit has healed a total of at least 6 damage while in play. Transform into Immortal Mutant.",
+      "text": "Transform: This unit has healed a total of at least 6 damage while in play. Transform into Undying Mutant.",
       "designId": "STRAIN-008",
       "supertypes": [],
       "transformInto": "base.ImmortalMutant"
@@ -1685,7 +1685,7 @@
     },
     {
       "id": "base.Reanimator",
-      "name": "Reanimator",
+      "name": "Reanimation Chamber",
       "types": [
         "Asset"
       ],
@@ -1702,7 +1702,7 @@
     },
     {
       "id": "base.ResearchLaboratory",
-      "name": "Prediction Laboratory",
+      "name": "Predictive Research Lab",
       "types": [
         "Asset"
       ],
@@ -1719,7 +1719,7 @@
     },
     {
       "id": "base.Ressurrector",
-      "name": "Ressurrector",
+      "name": "Mortuary Reanimator",
       "types": [
         "Unit"
       ],
@@ -1771,7 +1771,7 @@
     },
     {
       "id": "base.ShieldBarrage",
-      "name": "Shield Barrage",
+      "name": "Barrier Discharge",
       "types": [
         "Action"
       ],
@@ -1828,7 +1828,7 @@
     },
     {
       "id": "base.SkyMarcher",
-      "name": "Sky Marcher",
+      "name": "Aerial Raider",
       "types": [
         "Unit"
       ],
@@ -1895,7 +1895,7 @@
     },
     {
       "id": "base.TacticalGenius",
-      "name": "Tactical Genius",
+      "name": "Field Tactician",
       "types": [
         "Unit"
       ],
@@ -1985,7 +1985,7 @@
     },
     {
       "id": "base.TransformYourself",
-      "name": "Transform Yourself",
+      "name": "Theories of Mutation",
       "types": [
         "Tome"
       ],
@@ -2151,7 +2151,7 @@
     },
     {
       "id": "base.CalculatedErasure",
-      "name": "Calculated Erasure",
+      "name": "Spatial Displacement",
       "types": [
         "Action"
       ],
@@ -2257,7 +2257,7 @@
     },
     {
       "id": "base.PhaseInterceptor",
-      "name": "Phase Interceptor",
+      "name": "Phase Disruptor",
       "types": [
         "Unit"
       ],
@@ -2307,7 +2307,7 @@
     },
     {
       "id": "base.GeneticMemory",
-      "name": "Genetic Memory",
+      "name": "Genetic Reconstruction",
       "types": [
         "Action"
       ],
@@ -2421,7 +2421,7 @@
     },
     {
       "id": "base.GreaterSacrifice",
-      "name": "Greater Sacrifice",
+      "name": "Rite of Revelation",
       "types": [
         "Action"
       ],
@@ -2576,7 +2576,7 @@
     },
     {
       "id": "base.CommandCenter",
-      "name": "Command Center",
+      "name": "Combat Intelligence Center",
       "types": [
         "Asset"
       ],
@@ -2742,7 +2742,7 @@
     },
     {
       "id": "base.CombustionFormula",
-      "name": "Combustion Formula",
+      "name": "Precision Detonation",
       "types": [
         "Action"
       ],
@@ -2800,7 +2800,7 @@
     },
     {
       "id": "base.CorpseGrafter",
-      "name": "Corpse Grafter",
+      "name": "Corpse Assimilator",
       "types": [
         "Unit"
       ],
@@ -3109,7 +3109,7 @@
     },
     {
       "id": "base.NecroticInquiry",
-      "name": "Necrotic Inquiry",
+      "name": "Postmortem Analysis",
       "types": [
         "Action"
       ],
@@ -3127,7 +3127,7 @@
     },
     {
       "id": "base.SoulResearchFacility",
-      "name": "Soul Research Facility",
+      "name": "Thanatology Laboratory",
       "types": [
         "Asset"
       ],
@@ -3172,7 +3172,7 @@
     },
     {
       "id": "base.CalculatedAssault",
-      "name": "Calculated Assault",
+      "name": "Ballistic Analysis",
       "types": [
         "Action"
       ],
@@ -3192,7 +3192,7 @@
     },
     {
       "id": "base.AcceleratedWarhead",
-      "name": "Accelerated Warhead",
+      "name": "Warhead Drone",
       "types": [
         "Unit"
       ],
@@ -3262,7 +3262,7 @@
     },
     {
       "id": "base.KnowledgeBastion",
-      "name": "Knowledge Bastion",
+      "name": "Predictive Defense Grid",
       "types": [
         "Asset"
       ],
@@ -3323,7 +3323,7 @@
     },
     {
       "id": "base.DeathfedGrowth",
-      "name": "Deathfed Growth",
+      "name": "Necrobiotic Reactor",
       "types": [
         "Asset"
       ],
@@ -3341,7 +3341,7 @@
     },
     {
       "id": "base.RiotMutant",
-      "name": "Riot Mutant",
+      "name": "Rageborn Mutant",
       "types": [
         "Unit"
       ],
@@ -3388,7 +3388,7 @@
     },
     {
       "id": "base.WarbornEvolution",
-      "name": "Warborn Evolution",
+      "name": "Combat Adaptation",
       "types": [
         "Asset"
       ],
@@ -3451,7 +3451,7 @@
     },
     {
       "id": "base.BastionEvolution",
-      "name": "Bastion Evolution",
+      "name": "Reactive Bioarmor",
       "types": [
         "Asset"
       ],
@@ -3494,7 +3494,7 @@
     },
     {
       "id": "base.LastingTribute",
-      "name": "Lasting Tribute",
+      "name": "Final Tribute",
       "types": [
         "Action"
       ],
@@ -3512,7 +3512,7 @@
     },
     {
       "id": "base.SanctuaryofRemains",
-      "name": "Sanctuary of Remains",
+      "name": "Reliquary of the Fallen",
       "types": [
         "Asset"
       ],
@@ -3701,7 +3701,7 @@
       "keywords": {
         "Transform": 1
       },
-      "text": "The first time each turn you incur Debt, Forecast 1. Gain 2{H}.\nTransform: You repay a total of at least {6} in Debt while this unit is in play. Transform into Pact Ascendant.",
+      "text": "The first time each turn you incur Debt, Forecast 1. Gain 2{H}.\nTransform: You repay a total of at least {6} in Debt while this unit is in play. Transform into Exalted Pactkeeper.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.PactAscendant"
@@ -3736,7 +3736,7 @@
     },
     {
       "id": "base.EmergencyOverdrive",
-      "name": "Emergency Overdrive",
+      "name": "Emergency Reserve",
       "types": [
         "Action"
       ],
@@ -3785,7 +3785,7 @@
     },
     {
       "id": "base.BorrowedVictory",
-      "name": "Borrowed Victory",
+      "name": "All or Nothing",
       "types": [
         "Action"
       ],
@@ -3804,7 +3804,7 @@
     },
     {
       "id": "base.LastCredit",
-      "name": "Last Credit",
+      "name": "Desperate Bargain",
       "types": [
         "Action"
       ],
@@ -4040,7 +4040,7 @@
       "knowledgeRequirements": {},
       "printedStats": null,
       "keywords": {},
-      "text": "Study: Gain {G}. Create an Experimental Serum in your hand.",
+      "text": "Study: Gain {G}. Create an Mutagenic Serum in your hand.",
       "designId": null,
       "supertypes": []
     },
@@ -4130,7 +4130,7 @@
       "knowledgeRequirements": {},
       "printedStats": null,
       "keywords": {},
-      "text": "Study: Gain {B} or {R}. Create a Combustion Formula in your hand.",
+      "text": "Study: Gain {B} or {R}. Create a Precision Detonation in your hand.",
       "designId": null,
       "supertypes": []
     },
@@ -4205,7 +4205,7 @@
       "knowledgeRequirements": {},
       "printedStats": null,
       "keywords": {},
-      "text": "Study: Gain {P} or {R}. Create a Last Credit in your hand.",
+      "text": "Study: Gain {P} or {R}. Create a Desperate Bargain in your hand.",
       "designId": null,
       "supertypes": []
     },
@@ -4281,7 +4281,7 @@
     },
     {
       "id": "base.RecoveredAberration",
-      "name": "Recovered Aberration",
+      "name": "Reconstituted Specimen",
       "types": [
         "Unit"
       ],
@@ -4337,7 +4337,7 @@
     },
     {
       "id": "base.PactAscendant",
-      "name": "Pact Ascendant",
+      "name": "Exalted Pactkeeper",
       "types": [
         "Unit"
       ],
@@ -4557,7 +4557,7 @@
     },
     {
       "id": "base.ImmortalMutant",
-      "name": "Immortal Mutant",
+      "name": "Undying Mutant",
       "types": [
         "Unit"
       ],
@@ -4614,7 +4614,7 @@
     },
     {
       "id": "base.SoulPainter",
-      "name": "Soul Painter",
+      "name": "Soul Sculptor",
       "types": [
         "Unit"
       ],
@@ -4776,7 +4776,7 @@
     },
     {
       "id": "base.Citadel",
-      "name": "Citadel",
+      "name": "Mobile Citadel",
       "types": [
         "Unit"
       ],

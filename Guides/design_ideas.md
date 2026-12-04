@@ -34,7 +34,7 @@ Debt {3}.
 
 See [Debt implementation guide](Implementation/Omen_Debt_Implementation.md) for current values.
 
-**Last Credit** — Purple/Red Action, cost `{2}`, knowledge `{P}{R}`
+**Desperate Bargain** — Purple/Red Action, cost `{2}`, knowledge `{P}{R}`
 
 ```text
 Gain {5} this turn.
@@ -43,7 +43,7 @@ Debt {4}.
 
 An aggressive essence burst that lets the player act now but demands repayment on their next turn.
 
-**Borrowed Victory** — Red Action, cost `{4}`, knowledge `{R}{R}`
+**All or Nothing** — Red Action, cost `{4}`, knowledge `{R}{R}`
 
 ```text
 Give allied units +3/+0 and Blitz until end of turn.
@@ -122,7 +122,7 @@ Further ideas can be added to this document as separate numbered sections. Only 
 - Effective Attack is floored at zero. Evolutionary Crucible compares current Attack with printed Attack, including temporary bonuses. Singularity Manifestation continuously recalculates its knowledge-dependent bonus and Trample.
 
 ### Removal and targeting
-- Cognitive Suppression clears on leaving Play. Savage Pounce and Combustion Formula reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
+- Cognitive Suppression clears on leaving Play. Savage Pounce and Precision Detonation reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
 - Units with targeted entry abilities may be played without legal entry targets; skip the targeted effect. Mandatory triggers without legal targets are skipped. Purge is not death. For partially invalid targets resolve remaining legal targets and independent effects.
 
 ### Insight, Forecast and knowledge
@@ -131,7 +131,7 @@ Further ideas can be added to this document as separate numbered sections. Only 
 
 ### Debt
 - Incur printed Debt on successful resolution, before Forecast and ordinary effects. Cancelled or fully target-invalidated cards incur no Debt. Direct creation incurs no Debt; free play still incurs Debt. Any available essence, including temporary essence, may repay.
-- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Greater Sacrifice uses the created unit's printed cost.
+- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Rite of Revelation uses the created unit's printed cost.
 
 ### Tomes and Assets
 - Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.

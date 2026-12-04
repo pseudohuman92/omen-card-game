@@ -189,7 +189,7 @@ Use explicit destinations for unusual creation or movement:
 - `Return target unit to its controller's hand.`
 - `Purge target unit from your discard pile.`
 - `Create a Bat.` (default destination defined by the engine)
-- `Create a copy of it in your hand.` (Eternal Spawn)
+- `Create a copy of it in your hand.` (Deathless Spawn)
 - `Create a copy of that unit. It gains Blitz and Decay.`
 
 Distinguish `create`, `create and draw`, and `create ... in your hand`.
@@ -320,13 +320,13 @@ Cards may explicitly convert knowledge into temporary essence, but knowledge its
 ## 10. Known ambiguities to verify with the engine
 
 1. `Protective Field` has identical base and upgraded Shield amounts.
-2. `Mass Upgrade` and `Strengthen` omit explicit durations.
+2. `Combat Retrofit` and `Strengthen` omit explicit durations.
 3. `Reassembler` permits purging multiple units with no explicit maximum or buff duration.
-4. `Infuse Life` has ambiguous grammar and scope.
+4. `Blood Communion` has ambiguous grammar and scope.
 5. `Additional Cost -` and `Additional Cost —` both appear.
 6. `{Y}{Y}{Y} - {2}:` mixes knowledge threshold and essence activation syntax.
 7. Some keywords are in text but not the structured `keywords` field.
-8. `Out of Commision` and `Ressurrector` have spelling inconsistencies.
+8. `Marked for Death` and `Mortuary Reanimator` have spelling inconsistencies.
 9. `life` and `health`, and `ally` and `friendly`, need engine-grounded terminology.
 10. Copies, discard pile movement, created-unit destinations, and token death triggers must follow the engine.
 
@@ -345,7 +345,7 @@ Before implementing or editing a card: inspect the current schema and rules engi
 - Effective Attack is floored at zero. Evolutionary Crucible compares current Attack with printed Attack, including temporary bonuses. Singularity Manifestation continuously recalculates its knowledge-dependent bonus and Trample.
 
 ### Removal and targeting
-- Cognitive Suppression clears on leaving Play. Savage Pounce and Combustion Formula reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
+- Cognitive Suppression clears on leaving Play. Savage Pounce and Precision Detonation reward only kills caused by their own damage. Natural Selection grants its upgraded bonus only if destruction succeeds. Apex Predation may select zero enemy units and heal its allied target.
 - Units with targeted entry abilities may be played without legal entry targets; skip the targeted effect. Mandatory triggers without legal targets are skipped. Purge is not death. For partially invalid targets resolve remaining legal targets and independent effects.
 
 ### Insight, Forecast and knowledge
@@ -354,7 +354,7 @@ Before implementing or editing a card: inspect the current schema and rules engi
 
 ### Debt
 - Incur printed Debt on successful resolution, before Forecast and ordinary effects. Cancelled or fully target-invalidated cards incur no Debt. Direct creation incurs no Debt; free play still incurs Debt. Any available essence, including temporary essence, may repay.
-- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Greater Sacrifice uses the created unit's printed cost.
+- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Rite of Revelation uses the created unit's printed cost.
 
 ### Tomes and Assets
 - Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.

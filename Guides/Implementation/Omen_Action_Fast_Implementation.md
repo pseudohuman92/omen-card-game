@@ -4,7 +4,7 @@
 Rename Spell to Action. Remove Cantrip and Ritual subtypes. Fast is a supertype independent of card type. An Action is slow unless Fast; Fast Action retains former Cantrip timing and does not inherently draw. Fast Unit retains fast timing but normal deployment restrictions; Blitz is independent. Assets and Tomes retain existing behavior unless explicitly Fast and supported by their capabilities. No balance changes.
 
 ## Design data
-The database now has a supertypes array on every record. Former Cantrips are Fast Actions, former Rituals are Actions, and Blitz Robbers has Fast in supertypes instead of its standalone text declaration. All IDs, costs, knowledge, stats, other subtypes, keywords and effects are preserved. Baseline: 181 cards, 70 Actions, 31 Fast Actions, 39 ordinary Actions, one Fast Unit. Render Fast before Action or Unit. Example: `{"types":["Action"],"supertypes":["Fast"],"subtypes":[]}`.
+The database now has a supertypes array on every record. Former Cantrips are Fast Actions, former Rituals are Actions, and Shock Raiders has Fast in supertypes instead of its standalone text declaration. All IDs, costs, knowledge, stats, other subtypes, keywords and effects are preserved. Baseline: 181 cards, 70 Actions, 31 Fast Actions, 39 ordinary Actions, one Fast Unit. Render Fast before Action or Unit. Example: `{"types":["Action"],"supertypes":["Fast"],"subtypes":[]}`.
 
 ## Coding agent implementation
 1. Inspect Card.java (CardType, CardSubtype, constructors, queries and serialization), Playable.java (setFast/setSlow and eligibility), ClientActions.java, card type classes, concrete cards, protocol schemas, client rendering, filters, deck import/export, persistence and tests. Search source references to Spell, Cantrip, Ritual, Fast and speed helpers. Do not blindly rename generic spell-damage terminology or unrelated identifiers.
@@ -17,5 +17,5 @@ The database now has a supertypes array on every record. Former Cantrips are Fas
 ## Acceptance tests
 - All 181 records preserved; 70 Actions, 31 Fast Actions, 39 slow Actions, one Fast Unit; no Spell type or Cantrip/Ritual subtype; valid supertypes arrays.
 - Former Cantrip legal in same response windows; former Ritual rejected in those windows; both obey initiative, targets, essence and knowledge. Fast does not grant draw or Blitz.
-- Blitz Robbers retains Fast and Blitz; Fast alone does not bypass deployment. Units/assets remain persistent; Actions resolve to discard. Test cancel, copy, free play, additional costs and Debt/Forecast/Insight interactions.
+- Shock Raiders retains Fast and Blitz; Fast alone does not bypass deployment. Units/assets remain persistent; Actions resolve to discard. Test cancel, copy, free play, additional costs and Debt/Forecast/Insight interactions.
 - Legacy deck imports and serialization round trips preserve identity and speed; client display and filters agree with legality. Run regression tests after separate implementation authorization.
