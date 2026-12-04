@@ -962,6 +962,18 @@ func _draft_smoke():
 		_expect(picks_ok, "All remaining draft picks grow the pool by one copy", "draft_all_picks")
 		_expect(progress["completed"] == 1 and progress["state"] != null and progress["state"].get_completed(), "Draft completes exactly once", "draft_completed")
 		_expect(pool_count.call(progress["state"]) == 40, "Completed draft contains forty card copies", "draft_pool_40")
+		# An empty deck is below the permitted minimum; the valid submission below
+		# must still succeed against the same completed draft.
+		var invalid_deck := GS.ClientMessages.ClientMessage.new()
+		var invalid_queue = invalid_deck.new_joinQueue()
+		invalid_queue.set_gameType(GS.Types.GameType.AI_DRAFT_GAME)
+		invalid_queue.set_draftId(initial.get_id())
+		_expect(profile.send(invalid_deck.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY) == OK, "Undersized draft deck transmitted", "draft_invalid_deck_send")
+		var rejected = await _wait_until(func():
+			poll_profile.call()
+			return draft["match"] != null or draft["error"]
+			, 0.5)
+		_expect(not rejected and draft["match"] == null and not draft["error"] and profile.get_ready_state() == WebSocketPeer.STATE_OPEN, "Undersized draft deck does not initialize a match", "draft_invalid_deck_rejected")
 		var submitted := false
 		if progress["completed"] == 1 and pool_count.call(progress["state"]) == 40:
 			var deck_request := GS.ClientMessages.ClientMessage.new()
