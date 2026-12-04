@@ -200,7 +200,7 @@ if [[ -L "$remote_current" ]]; then
     remote_previous=$(readlink "$remote_current")
 fi
 remote_unit='/etc/systemd/system/visitor-rules-engine.service'
-if sudo -n test -e "$remote_unit" && ! sudo -n grep -Eq '^# Managed by [Ss]cripts/deploy-ec2.sh "$remote_unit"; then
+if sudo -n test -e "$remote_unit" && ! sudo -n grep -Eq '^# Managed by [Ss]cripts/deploy-ec2.sh; then
     remote_fail "existing $remote_unit is not managed by this script"
 fi
 remote_unit_tmp=$(mktemp)
@@ -273,8 +273,19 @@ if [[ -d "$remote_website" ]]; then
     remote_art_cache="$remote_base/card-art-cache"
     mkdir -p "$remote_art_cache" "$remote_website/assets/card-images"
     # Prefer artwork bundled in the release over cached copies.
-    git -C "$remote_source" archive "$remote_commit" Client/assets/card-images | tar -x -C "$remote_website_staging"
-    cp -R -- "$remote_website_staging/Client/assets/card-images/." "$remote_website/assets/card-images/"
+    if git -C "$remote_source" cat-file -e "$remote_commit:Client/assets/card-images" 2>/dev/null; then
+        git -C "$remote_source" archive "$remote_commit" Client/assets/card-images | tar -x -C "$remote_website_staging"
+        cp -R -- "$remote_website_staging/Client/assets/card-images/." "$remote_website/assets/card-images/"
+    fi
+    mkdir -p "$remote_website/assets/client"
+    for asset_dir in ui/omen_components/logo card-backs card-components/Icons/Factions backgrounds fonts icons ui/kit; do
+        if git -C "$remote_source" cat-file -e "$remote_commit:Client/assets/$asset_dir" 2>/dev/null; then
+            git -C "$remote_source" archive "$remote_commit" "Client/assets/$asset_dir" | tar -x -C "$remote_website_staging"
+        fi
+    done
+    if [[ -d "$remote_website_staging/Client/assets" ]]; then
+        cp -R -- "$remote_website_staging/Client/assets/." "$remote_website/assets/client/"
+    fi
     git -C "$remote_source" show "$remote_commit:Guides/omen_cards.json" > "$remote_website/assets/omen_cards.json"
     cp -Rn -- "$remote_art_cache/." "$remote_website/assets/card-images/"
     if command -v python3 >/dev/null && [[ -f "$remote_website/sync-art.py" ]]; then
@@ -368,9 +379,12 @@ if [[ -d "$remote_website" ]]; then
     remote_art_cache="$remote_base/card-art-cache"
     mkdir -p "$remote_art_cache" "$remote_website/assets/card-images"
     # Prefer artwork bundled in the release over cached copies.
+    git -C "$remote_source" archive "$remote_commit" Client/assets/card-images | tar -x -C "$remote_website_staging"
+    cp -R -- "$remote_website_staging/Client/assets/card-images/." "$remote_website/assets/card-images/"
+    git -C "$remote_source" show "$remote_commit:Guides/omen_cards.json" > "$remote_website/assets/omen_cards.json"
     cp -Rn -- "$remote_art_cache/." "$remote_website/assets/card-images/"
     if command -v python3 >/dev/null && [[ -f "$remote_website/sync-art.py" ]]; then
-        if ! (cd "$remote_website" && python3 sync-art.py); then
+        if ! (cd "$remote_website" && OMEN_CARD_DATABASE="$remote_website/assets/omen_cards.json" python3 sync-art.py); then
             printf 'Warning: artwork sync incomplete; publishing available artwork.\n' >&2
         fi
     else
