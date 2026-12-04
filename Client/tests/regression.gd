@@ -11,8 +11,8 @@ class TestBoard:
 		match_initialized = true
 
 class TestDraft:
-	extends "res://src/Draft/Draft.gd"
-	func _ready():
+	extends "res://src/Draft/DraftDeckBuilder.gd"
+	func _load_missing_card_data() -> void:
 		pass
 
 class CaptureSocket:
@@ -1092,21 +1092,20 @@ func check_card_ui_controls():
 	_ui_checks_completed = true
 
 func check_draft_builder():
-	var screen = load("res://src/Draft/Draft.tscn").instantiate()
+	GS.draft_id = "draft-test"
+	GS.draft_pool_decklist.clear()
+	GS.draft_pool_cards.clear()
+	for i in range(20):
+		GS.draft_pool_decklist.append("2;base.Card%d" % i)
+	var screen = load("res://src/Draft/DraftDeckBuilder.tscn").instantiate()
 	screen.set_script(TestDraft)
 	root.add_child(screen)
-	var draft_state = GS.ServerGameMessages.DraftState.new()
-	draft_state.set_id("draft-test")
-	draft_state.set_completed(true)
-	for i in range(20):
-		draft_state.add_decklist("2;base.Card%d" % i)
-	screen._on_draft_completed(draft_state)
-	expect(screen._count_selected_cards() == 40 and not screen.play_match_button.disabled, "Completed draft starts with a playable 40-card deck")
+	expect(screen._deck_size() == 40 and not screen.submit_button.disabled, "Completed draft starts with a playable 40-card deck")
 	for i in range(12):
-		screen._change_deck_quantity("base.Card%d" % i, -1)
-	expect(screen._count_selected_cards() == 28 and screen.play_match_button.disabled, "Draft builder disables play below 30 cards")
-	screen._change_deck_quantity("base.Card0", 1)
-	screen._change_deck_quantity("base.Card1", 1)
-	expect(screen._count_selected_cards() == 30 and not screen.play_match_button.disabled, "Draft builder enables play at 30 cards")
+		screen._change_quantity("base.Card%d" % i, -1)
+	expect(screen._deck_size() == 28 and screen.submit_button.disabled, "Draft builder disables play below 30 cards")
+	screen._change_quantity("base.Card0", 1)
+	screen._change_quantity("base.Card1", 1)
+	expect(screen._deck_size() == 30 and not screen.submit_button.disabled, "Draft builder enables play at 30 cards")
 	screen.queue_free()
 	await get_tree().process_frame
