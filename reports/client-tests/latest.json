@@ -1,6 +1,6 @@
 {
-  "run_id": "47265496042",
-  "revision": "314f7d4cb55d9dc8967d656ed12bcb5b398bf599e03b92aa62b82aeda978109b",
+  "run_id": "47266392689",
+  "revision": "aa6d5e26c6fc7e46e02b785212b092f3fd96ba5d70bdf5b1255f274701f863e9",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39390,
+  "swap_free_mib": 39391,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704634,
+  "free_disk_mib": 704638,
   "tools": {
     "git": {
       "available": true,
@@ -61,20 +61,19 @@
   },
   "result": {
     "status": "failed",
-    "renderer": "gl_compatibility",
+    "renderer": "headless",
+    "cache": "miss",
     "scenes": {
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 14,
+        "duration_seconds": 11,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
         "tutorial_steps": null,
         "exit_code": 0,
-        "diagnostics": [
-          "missing_resource"
-        ],
+        "diagnostics": [],
         "locations": []
       },
       "regression": {
@@ -175,7 +174,7 @@
       "sound_effects": {
         "status": "failed",
         "error_category": "other",
-        "duration_seconds": 6,
+        "duration_seconds": 5,
         "assertion_failures": 2,
         "checks": 32,
         "summary_failures": 2,
@@ -194,7 +193,7 @@
       "tutorial_flow": {
         "status": "failed",
         "error_category": "assertion_or_incomplete",
-        "duration_seconds": 5,
+        "duration_seconds": 3,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
