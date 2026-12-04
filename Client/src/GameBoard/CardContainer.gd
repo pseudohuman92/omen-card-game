@@ -89,3 +89,17 @@ func clear():
 	_views.clear()
 	_card_bytes.clear()
 	_mode = ""
+
+# Shared measurement for custom card layouts; each caller supplies its own fallback.
+func _first_card_dimensions(fallback: Vector2) -> Vector2:
+	for card in get_children():
+		if card is Control:
+			var dimensions = card.get_combined_minimum_size()
+			if dimensions.x <= 0.0:
+				dimensions.x = card.size.x
+			if dimensions.y <= 0.0:
+				dimensions.y = card.size.y
+			if dimensions.x > 0.0 and dimensions.y > 0.0:
+				return dimensions
+	return fallback
+

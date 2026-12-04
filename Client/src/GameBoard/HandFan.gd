@@ -31,16 +31,7 @@ func _get_minimum_size() -> Vector2:
 	return Vector2(card_size.x + spacing * (count - 1), card_size.y + arc_height)
 
 func _card_dimensions() -> Vector2:
-	for card in get_children():
-		if card is Control:
-			var dimensions = card.get_combined_minimum_size()
-			if dimensions.x <= 0.0:
-				dimensions.x = card.size.x
-			if dimensions.y <= 0.0:
-				dimensions.y = card.size.y
-			if dimensions.x > 0.0 and dimensions.y > 0.0:
-				return dimensions
-	return Vector2(150.0, 210.0)
+	return _first_card_dimensions(Vector2(150.0, 210.0))
 
 func _layout_fan():
 	# Compress spacing to the available width; rotate about the lower edge for

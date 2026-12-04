@@ -28,3 +28,14 @@ Completed; no further continuation required for this goal.
 
 Keep active goals, acceptance criteria, evidence, remaining actions, expected revision and blockers current. Mark completion only when all criteria have verified evidence. Preserve completed goals as history. Goal records do not grant additional authorization beyond AGENTS.md and the user's approved scope.
 
+
+## Goal OMEN-CLIENT-002 — Behavior-preserving client cleanup
+
+Status: active. Scope: client maintainability, duplicated layout and display logic, no gameplay, visual or protocol changes.
+
+- [ ] Review handwritten client subsystems and identify safe cleanup candidates.
+- [ ] Consolidate duplicated card dimension measurement and player identity lookup; remove redundant label searches.
+- [ ] Preserve at least 233 assertions and 45 tutorial steps; all eight headless stages pass without script errors or timeouts.
+- [ ] Record remaining risks and review findings; avoid speculative deletion of scene-linked code.
+
+First batch: shared card measurement helper, local label lookup reuse and avatar identity helper. Existing fallback dimensions, scaling, and selection semantics preserved. Runtime verification pending. Baseline run 47275523252 at 393acc3; adaptive delay 107 seconds (2 minutes rounded).

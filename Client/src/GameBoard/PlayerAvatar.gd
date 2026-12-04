@@ -15,11 +15,7 @@ func _on_gui_input(event):
 				board.call("notify_tutorial_action", "avatar_click", name)
 				accept_event()
 			if SS.is_selecting():
-				var id
-				if get_parent().name.contains("Player"):
-					id = GS.gameState.get_player().get_id()
-				else:
-					id = GS.gameState.get_opponent().get_id()
+				var id = _displayed_player_id()
 				if SS.selection_targets.has(id):
 					if SS.selected_single.has(id):
 						SS.selected_single.erase(id)
@@ -29,11 +25,7 @@ func _on_gui_input(event):
 
 func _process(_delta):
 	if GS.gameState:
-		var id
-		if get_parent().name.contains("Player"):
-			id = GS.gameState.get_player().get_id()
-		else:
-			id = GS.gameState.get_opponent().get_id()
+		var id = _displayed_player_id()
 
 		var visual_state = 0
 		if SS.is_selecting() and SS.selection_targets.has(id):
@@ -65,3 +57,6 @@ func _on_mouse_entered():
 
 func _on_mouse_exited():
 	hover = false
+
+func _displayed_player_id():
+	return GS.gameState.get_player().get_id() if get_parent().name.contains("Player") else GS.gameState.get_opponent().get_id()

@@ -43,16 +43,7 @@ func _get_minimum_size() -> Vector2:
 	return Vector2(count * card_size.x + (count - 1) * NORMAL_CARD_GAP, card_size.y)
 
 func _card_dimensions() -> Vector2:
-	for card in get_children():
-		if card is Control:
-			var dimensions = card.get_combined_minimum_size()
-			if dimensions.x <= 0.0:
-				dimensions.x = card.size.x
-			if dimensions.y <= 0.0:
-				dimensions.y = card.size.y
-			if dimensions.x > 0.0 and dimensions.y > 0.0:
-				return dimensions * (DISCARD_CARD_SCALE if discard_layout else 1.0)
-	return Vector2(200.0, 300.0) * (DISCARD_CARD_SCALE if discard_layout else 1.0)
+	return _first_card_dimensions(Vector2(200.0, 300.0)) * (DISCARD_CARD_SCALE if discard_layout else 1.0)
 
 func _discard_column_count(count: int, card_size: Vector2) -> int:
 	var available_width = maxf(1.0, get_viewport_rect().size.x - VIEWPORT_SIDE_MARGIN * 2.0)
