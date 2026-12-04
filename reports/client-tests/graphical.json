@@ -1,6 +1,6 @@
 {
-  "run_id": "47298004540",
-  "revision": "fae36f26011db3e930a9b52d1931b5c355917ec515c86d4712cf9fa04deea6de",
+  "run_id": "47299005137",
+  "revision": "51bfaaf289450480ba7c0d9c7b17686f3e5a57dc6d9c33d58ee0515a40fb6a68",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39768,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704343,
+  "free_disk_mib": 704341,
   "tools": {
     "git": {
       "available": true,
@@ -218,7 +218,7 @@
           "Vulkan 1.4.318 - Forward+ - Using Device #2: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)",
           "",
           "Tutorial completed 45 steps across 9 chapters",
-          "WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
           "   at: cleanup (core/object/object.cpp:2536)",
           "ERROR: 2 resources still in use at exit (run with --verbose for details).",
           "   at: clear (core/io/resource.cpp:822)"
@@ -384,54 +384,54 @@
   },
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/fae36f26011db3e930a9b52d1931b5c355917ec515c86d4712cf9fa04deea6de/board_hand.png",
+      "path": "reports/client-tests/evidence/51bfaaf289450480ba7c0d9c7b17686f3e5a57dc6d9c33d58ee0515a40fb6a68/board_hand.png",
       "checkpoint": "board_hand",
       "bytes": 804515
     },
     {
-      "path": "reports/client-tests/evidence/fae36f26011db3e930a9b52d1931b5c355917ec515c86d4712cf9fa04deea6de/card_drag.png",
+      "path": "reports/client-tests/evidence/51bfaaf289450480ba7c0d9c7b17686f3e5a57dc6d9c33d58ee0515a40fb6a68/card_drag.png",
       "checkpoint": "card_drag",
       "bytes": 803944
     },
     {
-      "path": "reports/client-tests/evidence/fae36f26011db3e930a9b52d1931b5c355917ec515c86d4712cf9fa04deea6de/card_hover.png",
+      "path": "reports/client-tests/evidence/51bfaaf289450480ba7c0d9c7b17686f3e5a57dc6d9c33d58ee0515a40fb6a68/card_hover.png",
       "checkpoint": "card_hover",
       "bytes": 803220
     },
     {
-      "path": "reports/client-tests/evidence/fae36f26011db3e930a9b52d1931b5c355917ec515c86d4712cf9fa04deea6de/draft.png",
+      "path": "reports/client-tests/evidence/51bfaaf289450480ba7c0d9c7b17686f3e5a57dc6d9c33d58ee0515a40fb6a68/draft.png",
       "checkpoint": "draft",
       "bytes": 412949
     },
     {
-      "path": "reports/client-tests/evidence/fae36f26011db3e930a9b52d1931b5c355917ec515c86d4712cf9fa04deea6de/menu.png",
+      "path": "reports/client-tests/evidence/51bfaaf289450480ba7c0d9c7b17686f3e5a57dc6d9c33d58ee0515a40fb6a68/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/fae36f26011db3e930a9b52d1931b5c355917ec515c86d4712cf9fa04deea6de/tutorial_start.png",
+      "path": "reports/client-tests/evidence/51bfaaf289450480ba7c0d9c7b17686f3e5a57dc6d9c33d58ee0515a40fb6a68/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817336
     },
     {
-      "path": "reports/client-tests/evidence/fae36f26011db3e930a9b52d1931b5c355917ec515c86d4712cf9fa04deea6de/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/51bfaaf289450480ba7c0d9c7b17686f3e5a57dc6d9c33d58ee0515a40fb6a68/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 836741
     },
     {
-      "path": "reports/client-tests/evidence/fae36f26011db3e930a9b52d1931b5c355917ec515c86d4712cf9fa04deea6de/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/51bfaaf289450480ba7c0d9c7b17686f3e5a57dc6d9c33d58ee0515a40fb6a68/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 830633
     },
     {
-      "path": "reports/client-tests/evidence/fae36f26011db3e930a9b52d1931b5c355917ec515c86d4712cf9fa04deea6de/tutorial_step_17.png",
+      "path": "reports/client-tests/evidence/51bfaaf289450480ba7c0d9c7b17686f3e5a57dc6d9c33d58ee0515a40fb6a68/tutorial_step_17.png",
       "checkpoint": "tutorial_step_17",
       "bytes": 839306
     },
     {
-      "path": "reports/client-tests/evidence/fae36f26011db3e930a9b52d1931b5c355917ec515c86d4712cf9fa04deea6de/tutorial_transition.gif",
+      "path": "reports/client-tests/evidence/51bfaaf289450480ba7c0d9c7b17686f3e5a57dc6d9c33d58ee0515a40fb6a68/tutorial_transition.gif",
       "checkpoint": "tutorial_transition",
-      "bytes": 785575
+      "bytes": 785241
     }
   ]
 }
