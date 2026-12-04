@@ -95,6 +95,8 @@ Client diagnostics: regression uses a self-contained loopback WebSocket peer, no
 
 Headless run 47266392689 at aa6d5e2: import 11s (cache miss), regression 156 checks/2 failures and 300s timeout despite completion summary, audio 32 checks/2 damage failures in 5s, tutorial 45 steps in 3s but script errors. Client artwork is ignored by Git; verification must stage the approved database and base/placeholder art from Guides and Card Art before import. Cache key includes all three source inputs and engine binary. Replace stale Essence Conversion asset assertion with approved Assassin art; restore damage cues on Health decreases and explicitly clean up test sockets before quitting. Shutdown correction is provisional until rerun; do not mask timeouts or assertion failures. No production services required.
 
+Stabilization iteration 1: preserve all regression assertions, cap headless FPS at 60, add a 120-second failing watchdog, report named phase and failed assertion ordinal, restrict source locations to error blocks, and remove duplicate explicit socket free and frame waits during teardown. Audio baseline 32/32 passed at b508cd7; tutorial and regression remain failing. Do not claim isolated suites or cache reuse until verified.
+
 For every verification retrieve the latest report from runner-reports, check its revision and run ID against the intended run, distinguish checkout/build/test failures and not-run phases, and report exact results and limitations. If a report is missing or stale, ask for the workflow status or relevant sanitized diagnostics; do not infer success. Reports overwrite latest.json, so use Git history if historical comparison is needed.
 
 ## Completion report

@@ -29,13 +29,19 @@ var _ui_checks_completed = false
 var failures = []
 
 func _ready():
+	get_tree().create_timer(120.0, true, false, true).timeout.connect(_watchdog)
 	call_deferred("run")
+
+func _watchdog():
+	printerr("OMEN_WATCHDOG")
+	get_tree().quit(1)
 
 func expect(condition, description):
 	checks += 1
 	if not condition:
 		failures.append(description)
 		printerr("FAIL: ", description)
+		printerr("OMEN_ASSERT_LINE: ", checks)
 
 func sample_card(protocol = null, cost = "2"):
 	if protocol == null:
@@ -455,6 +461,7 @@ func run():
 	expect(completions == [two.get_id()], "Unbounded selection completes after submission")
 	SS.clear_selection_data()
 
+	print("OMEN_PHASE: socket_transport")
 	await check_socket_transport()
 
 	# No connected backend is needed to safely close either WebSocket wrapper.
@@ -469,18 +476,20 @@ func run():
 	board.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
+	print("OMEN_PHASE: incremental_updates")
 	await check_incremental_updates()
+	print("OMEN_PHASE: zone_movement")
 	await check_zone_movement()
+	print("OMEN_PHASE: card_ui_controls")
 	await check_card_ui_controls()
+	print("OMEN_PHASE: draft_builder")
 	await check_draft_builder()
 	expect(_ui_checks_completed, "Card UI regression sequence completed")
+	print("OMEN_PHASE: teardown")
 	GS.close_connections()
-	if is_instance_valid(socket) and not socket.is_inside_tree():
-		socket.free()
 	SFX.reset_match()
-	await get_tree().process_frame
-	await get_tree().process_frame
 	print("Regression checks: ", checks, "; failures: ", failures.size())
+	print("OMEN_PHASE: shutdown_requested")
 	get_tree().quit(0 if failures.is_empty() else 1)
 
 func check_socket_transport():
