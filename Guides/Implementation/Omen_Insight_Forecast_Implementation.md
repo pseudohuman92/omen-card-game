@@ -79,7 +79,7 @@ The first time each turn you gain {B}, gain {1} this turn.
 ID: `base.QuantumReactor`; cost: 4; knowledge: {"BLUE":4}; stats: null; keywords: {}.
 
 ```text
-At the start of your turn, gain {1} this turn for each {B}{B} you have, up to {3}.
+At the start of your turn, gain {1} this turn for each {B}{B}{B} you have, up to {2}.
 The first time each turn you play a card with Insight, draw a card.
 ```
 
@@ -202,7 +202,7 @@ When this unit enters play, draw a card for each {B}{B} you have, up to 3 cards.
 ID: `base.QuantumReactor`. Cost: 5; knowledge: `{"BLUE":4}`; stats: `null`; keywords: `{}`.
 
 ```text
-At the start of your turn, gain {1} this turn for each {B}{B} you have, up to {3}.
+At the start of your turn, gain {1} this turn for each {B}{B}{B} you have, up to {2}.
 The first time each turn you play a card with Insight, draw a card.
 ```
 
@@ -223,3 +223,8 @@ ID: `base.SynapticSymbiote`. Cost: 2; knowledge: `{"BLUE":1,"GREEN":1}`; stats: 
 When this unit enters play, gain {B}.
 Whenever you gain knowledge, give this unit +1{A}/+1{H}.
 ```
+
+
+### Quantum Reactor — latest approved balance adjustment
+
+Cost 5; gain temporary essence equal to min(2, floor(Blue knowledge / 3)) at the start of your turn. Preserve the existing once-per-turn Insight draw ability. This supersedes earlier resource-generation specifications.

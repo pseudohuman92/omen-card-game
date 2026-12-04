@@ -59,7 +59,7 @@ When this unit enters play, draw a card for each {B}{B} you have, up to 3 cards.
 ID: `base.QuantumReactor`. Cost: 5; knowledge: `{"BLUE":4}`; stats: `null`; keywords: `{}`.
 
 ```text
-At the start of your turn, gain {1} this turn for each {B}{B} you have, up to {3}.
+At the start of your turn, gain {1} this turn for each {B}{B}{B} you have, up to {2}.
 The first time each turn you play a card with Insight, draw a card.
 ```
 
@@ -276,3 +276,8 @@ Remove Aerial Raider (`base.SkyMarcher`) from active card registries, deck const
 ## Implementation details and tests
 
 Mortuary Reanimator triggers only for allied non-Zombie unit deaths with more than 0 Health at the death checkpoint, including created non-Zombies that qualify. Preserve the original positive Health predicate; enemy deaths and deaths at zero or negative Health do not qualify. Exclude Zombie units; verify the runtime representation of Zombie identity (name, ID, subtype) before implementation and request clarification if these disagree. Do not assume the exclusion prevents all sacrifice loops: test other token replacement chains and simultaneous deaths, including source death under ordinary event rules. Ravenous Vampire creates exactly two Bats per qualifying positive attack damage event to opponent. Mutation Inducer requires actual Health damage from combat and survival. Quantum Engineer grants two temporary essence without threshold upgrade. Fortress/Citadel pay one essence plus depletion. Defense Network grants current temporary shield only. Preserve transformed costs, progress and modifiers; no new frequency caps. Test all changed stats, cost gates, Insight discounts, shield expiry, token counts, death attribution, and 21 valid Transform pairs. Aerial Raider removal supersedes the proposed essence cap. Run regression and matchup tests after implementation authorization.
+
+
+### Quantum Reactor — latest approved balance adjustment
+
+Cost 5; gain temporary essence equal to min(2, floor(Blue knowledge / 3)) at the start of your turn. Preserve the existing once-per-turn Insight draw ability. This supersedes earlier resource-generation specifications.

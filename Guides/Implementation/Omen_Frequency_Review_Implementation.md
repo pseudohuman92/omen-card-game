@@ -275,7 +275,7 @@ The first time each turn you play another card with Insight, draw a card.
 ID: `base.QuantumReactor`. Cost: 5; knowledge: `{"BLUE":4}`; stats: `null`; keywords: `{}`.
 
 ```text
-At the start of your turn, gain {1} this turn for each {B}{B} you have, up to {3}.
+At the start of your turn, gain {1} this turn for each {B}{B}{B} you have, up to {2}.
 The first time each turn you play a card with Insight, draw a card.
 ```
 
@@ -320,3 +320,8 @@ ID: `base.DeathfedGrowth`. Cost: 5; knowledge: `{"GREEN":2,"PURPLE":2}`; stats: 
 ```text
 Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
 ```
+
+
+### Quantum Reactor — latest approved balance adjustment
+
+Cost 5; gain temporary essence equal to min(2, floor(Blue knowledge / 3)) at the start of your turn. Preserve the existing once-per-turn Insight draw ability. This supersedes earlier resource-generation specifications.

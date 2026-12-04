@@ -1568,7 +1568,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "At the start of your turn, gain {1} this turn for each {B}{B} you have, up to {3}.\nThe first time each turn you play a card with Insight, draw a card.",
+      "text": "At the start of your turn, gain {1} this turn for each {B}{B}{B} you have, up to {2}.\nThe first time each turn you play a card with Insight, draw a card.",
       "designId": null,
       "supertypes": []
     },
