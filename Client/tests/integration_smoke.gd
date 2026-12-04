@@ -592,7 +592,7 @@ func _run() -> void:
 			await get_tree().process_frame
 			var settled = await _wait_until(func():
 				var movement = evidence_board.get("_card_movement")
-				return not is_instance_valid(movement) or movement.motions.is_empty()
+				return not is_instance_valid(movement) or movement.is_settled()
 				, 3.0)
 			_expect(settled, "Live turn card movements settle before capture", "live_turn_settled")
 			await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_board_turn")

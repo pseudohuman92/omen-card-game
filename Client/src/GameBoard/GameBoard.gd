@@ -939,16 +939,9 @@ func _sync_player(player, prefix):
 		_sync_zone("OpponentHand", hand, false, false)
 	else:
 		_sync_zone("PlayerHand", player.get_hand() if player else [])
-	var units = []
-	var assets = []
-	if player:
-		for card in player.get_play():
-			if card.get_types().has("Unit"):
-				units.append(card)
-			else:
-				assets.append(card)
-	_sync_zone(prefix + "UnitArea", units, true)
-	_sync_zone(prefix + "AssetArea", assets, true)
+	var zones = preload("res://src/GameBoard/BoardZones.gd").partition_play(player.get_play() if player else [])
+	_sync_zone(prefix + "UnitArea", zones.units, true)
+	_sync_zone(prefix + "AssetArea", zones.assets, true)
 	var discarded = player.get_discardPile() if player else []
 	_sync_zone(prefix + "Discard", [discarded.back()] if discarded else [])
 

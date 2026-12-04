@@ -4,6 +4,10 @@ extends CanvasLayer
 
 var duration := 0.28
 var motions = {}
+
+func is_settled() -> bool:
+	return motions.is_empty() and is_instance_valid(_overlay) and _overlay.get_child_count() == 0
+
 var _overlay: Control
 
 func _ready():
