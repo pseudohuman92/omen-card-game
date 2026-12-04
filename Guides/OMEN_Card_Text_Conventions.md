@@ -359,3 +359,13 @@ Before implementing or editing a card: inspect the current schema and rules engi
 ### Tomes and Assets
 - Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.
 - Study: consume allowance and purge Tome, grant essence and knowledge, create card, finish study event. Generated-only infrastructure Assets are excluded from random generation; explicit creation is allowed.
+
+
+## Activated ability cost ordering (mandatory)
+
+When an activated ability has both an essence cost and a use cost, always place the essence cost before `{Use}`.
+
+- Correct: `{1}, {Use}: [Ability]`
+- Incorrect: `{Use}, {1}: [Ability]`
+
+This is a text templating rule and does not change activation payment semantics.
