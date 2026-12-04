@@ -1,6 +1,6 @@
 {
-  "run_id": "47375353319",
-  "revision": "55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f",
+  "run_id": "47379976395",
+  "revision": "c254c6d90e08830080022fe9bf12f9e6426072752d2ca7b30557eed19f145127",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 40955,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 702406,
+  "free_disk_mib": 702380,
   "tools": {
     "git": {
       "available": true,
@@ -70,8 +70,8 @@
     "cache_saved": false,
     "scenes": {
       "import": {
-        "status": "passed",
-        "error_category": "none",
+        "status": "failed",
+        "error_category": "assertion_or_incomplete",
         "log": [
           "Godot Engine v4.7.2.stable.official.ed1daf0bf - [REDACTED URL]",
           "WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.",
@@ -85,109 +85,71 @@
           "ERROR: Cannot get class 'GitPlugin'.",
           "   at: _instantiate_internal (core/object/class_db.cpp:587)",
           "ERROR: Received a nullptr VCS extension instance during construction.",
-          "   at: _load_plugin (editor/version_control/version_control_editor_plugin.cpp:188)"
+          "   at: _load_plugin (editor/version_control/version_control_editor_plugin.cpp:188)",
+          "SCRIPT ERROR: Parse Error: Identifier \"phase_after\" not declared in the current scope.",
+          "          at: GDScript::reload (res://tests/integration_smoke.gd:326)",
+          "SCRIPT ERROR: Parse Error: Identifier \"phase_after\" not declared in the current scope.",
+          "          at: GDScript::reload (res://tests/integration_smoke.gd:353)",
+          "SCRIPT ERROR: Parse Error: Identifier \"phase_after\" not declared in the current scope.",
+          "          at: GDScript::reload (res://tests/integration_smoke.gd:353)",
+          "SCRIPT ERROR: Parse Error: Identifier \"phase_after\" not declared in the current scope.",
+          "          at: GDScript::reload (res://tests/integration_smoke.gd:353)",
+          "SCRIPT ERROR: Parse Error: Identifier \"phase_after\" not declared in the current scope.",
+          "          at: GDScript::reload (res://tests/integration_smoke.gd:353)",
+          "SCRIPT ERROR: Parse Error: Identifier \"phase_after\" not declared in the current scope.",
+          "          at: GDScript::reload (res://tests/integration_smoke.gd:353)",
+          "SCRIPT ERROR: Parse Error: Identifier \"phase_after\" not declared in the current scope.",
+          "          at: GDScript::reload (res://tests/integration_smoke.gd:353)",
+          "SCRIPT ERROR: Parse Error: Identifier \"phase_after\" not declared in the current scope.",
+          "          at: GDScript::reload (res://tests/integration_smoke.gd:353)",
+          "ERROR: Failed to load script \"res://tests/integration_smoke.gd\" with error \"Parse error\".",
+          "   at: load (modules/gdscript/gdscript_resource_format.cpp:46)"
         ],
-        "duration_seconds": 84,
+        "duration_seconds": 79,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
         "tutorial_steps": null,
-        "error_kinds": [],
+        "error_kinds": [
+          "parse_error"
+        ],
         "last_phase": null,
         "assertion_ids": [],
         "exit_code": 0,
-        "diagnostics": [],
-        "locations": [],
-        "parser_locations": [],
-        "parser_reasons": [],
+        "diagnostics": [
+          "script_error"
+        ],
+        "locations": [
+          {
+            "file": "tests/integration_smoke.gd",
+            "line": 326
+          },
+          {
+            "file": "tests/integration_smoke.gd",
+            "line": 353
+          }
+        ],
+        "parser_locations": [
+          {
+            "file": "tests/integration_smoke.gd",
+            "line": 326
+          },
+          {
+            "file": "tests/integration_smoke.gd",
+            "line": 353
+          }
+        ],
+        "parser_reasons": [
+          "unknown_identifier",
+          "dependency"
+        ],
         "parser_scenes": []
       },
       "backend": {
-        "status": "passed",
+        "status": "not_run",
         "error_category": null,
-        "log": [
-          "            targetMessage: \"Choose a unit card to return to hand.\"",
-          "            targetingZone: DISCARD_PILE",
-          "          }",
-          "          playTargets {",
-          "            id: \"[REDACTED ID]\"",
-          "            targetingZone: PLAY",
-          "          }",
-          "        }",
-          "        studiable {",
-          "        }",
-          "      }",
-          "      handSize: 5",
-          "      health: 30",
-          "      time: 1200000",
-          "      deckColors {",
-          "        knowledge: BLUE",
-          "        count: 20",
-          "      }",
-          "      deckColors {",
-          "        knowledge: RED",
-          "        count: 11",
-          "      }",
-          "      deckColors {",
-          "        knowledge: YELLOW",
-          "        count: 13",
-          "      }",
-          "      deckColors {",
-          "        knowledge: GREEN",
-          "        count: 17",
-          "      }",
-          "      deckColors {",
-          "        knowledge: PURPLE",
-          "        count: 11",
-          "      }",
-          "      studiesLeft: 1",
-          "    }",
-          "    opponent {",
-          "      id: \"[REDACTED ID]\"",
-          "      username: [REDACTED] AI\"",
-          "      deckSize: 35",
-          "      handSize: 5",
-          "      health: 30",
-          "      time: 1200000",
-          "      deckColors {",
-          "        knowledge: BLUE",
-          "        count: 6",
-          "      }",
-          "      deckColors {",
-          "        knowledge: RED",
-          "        count: 13",
-          "      }",
-          "      deckColors {",
-          "        knowledge: YELLOW",
-          "        count: 17",
-          "      }",
-          "      deckColors {",
-          "        knowledge: GREEN",
-          "        count: 29",
-          "      }",
-          "      deckColors {",
-          "        knowledge: PURPLE",
-          "        count: 6",
-          "      }",
-          "      studiesLeft: 1",
-          "    }",
-          "  }",
-          "}",
-          "with buffer size 1048576",
-          "omen-integration-draft-75584871 disconnected!",
-          "[REDACTED USER] disconnected!",
-          "[INFO] Stopped ServerConnector@4dfdf56b{HTTP/1.1, (http/1.1)}{[REDACTED IP]:45153}",
-          "[INFO] node0 Stopped scavenging",
-          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@681c5e26{[REDACTED PATH] FILE URI]",
-          "[INFO] Jetty server exiting.",
-          "[INFO] ------------------------------------------------------------------------",
-          "[INFO] BUILD SUCCESS",
-          "[INFO] ------------------------------------------------------------------------",
-          "[INFO] Total time:  02:59 min",
-          "[INFO] Finished at: 2026-12-04T16:28:31Z",
-          "[INFO] ------------------------------------------------------------------------"
-        ],
-        "duration_seconds": 18,
+        "log": [],
+        "duration_seconds": null,
         "assertion_failures": null,
         "checks": null,
         "summary_failures": null,
@@ -203,58 +165,12 @@
         "parser_scenes": []
       },
       "live_integration": {
-        "status": "failed",
+        "status": "not_run",
         "error_category": null,
-        "log": [
-          "Godot Engine v4.7.2.stable.official.ed1daf0bf - [REDACTED URL]",
-          "WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.",
-          "     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6347)",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "Vulkan 1.4.318 - Forward+ - Using Device #2: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)",
-          "",
-          "Login Response: ",
-          "\tGameID: ",
-          "\tPlayerId: ",
-          "Getting Collection",
-          "Got Collection: ",
-          "New Game: ",
-          "OMEN_REPLAY_DIFF phase_equal=true active_equal=true turn_equal=true player_equal=false opponent_equal=true player_time_equal=false opponent_time_equal=true",
-          "OMEN_INTEGRATION_ASSERTION: rejected_replay_equal",
-          "FAIL: Replayed visible snapshot equals pre-command snapshot",
-          "New Game: ",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Natural driver answers selection: count=1",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Sending SelectFrom: ",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Natural driver answers selection: count=1",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Sending SelectFrom: ",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Natural driver answers selection: count=1",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Sending SelectFrom: ",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Natural driver answers selection: count=1",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Sending SelectFrom: ",
-          "OMEN_INTEGRATION_CHECKS=126;FAILURES=1",
-          "OMEN_INTEGRATION_FAILED_CHECKS=rejected_replay_equal"
-        ],
-        "duration_seconds": 81,
-        "assertion_failures": 1,
-        "checks": 126,
+        "log": [],
+        "duration_seconds": null,
+        "assertion_failures": null,
+        "checks": null,
         "summary_failures": null,
         "tutorial_steps": null,
         "error_kinds": [],
@@ -268,99 +184,37 @@
         "parser_scenes": []
       },
       "regression": {
-        "status": "passed",
-        "error_category": "none",
-        "log": [
-          "Godot Engine v4.7.2.stable.official.ed1daf0bf - [REDACTED URL]",
-          "WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.",
-          "     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6347)",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "Vulkan 1.4.318 - Forward+ - Using Device #2: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)",
-          "",
-          "Process selections 2",
-          "   At: res://src/GlobalScripts/SelectionState.gd:90:process_selections()",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Sending Activate Card: sample",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Sending SelectFrom: ",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Sending SelectFrom: ",
-          "Sending Pass",
-          "Process selections 1",
-          "   At: res://src/GlobalScripts/SelectionState.gd:90:process_selections()",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "Process selection",
-          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
-          "OMEN_PHASE: socket_transport",
-          "Sending Keep",
-          "Login Response: ",
-          "\tGameID: fixture-game",
-          "\tPlayerId: fixture-player",
-          "OMEN_PHASE: teardown",
-          "Regression checks: 103; failures: 0",
-          "OMEN_PHASE: shutdown_requested"
-        ],
-        "duration_seconds": 12,
-        "assertion_failures": 0,
-        "checks": 103,
-        "summary_failures": 0,
+        "status": "not_run",
+        "error_category": null,
+        "log": [],
+        "duration_seconds": null,
+        "assertion_failures": null,
+        "checks": null,
+        "summary_failures": null,
         "tutorial_steps": null,
         "error_kinds": [],
-        "last_phase": "shutdown_requested",
+        "last_phase": null,
         "assertion_ids": [],
-        "exit_code": 0,
+        "exit_code": null,
         "diagnostics": [],
-        "locations": [
-          {
-            "file": "src/GlobalScripts/SelectionState.gd",
-            "line": 90
-          },
-          {
-            "file": "src/GlobalScripts/SelectionState.gd",
-            "line": 100
-          }
-        ],
+        "locations": [],
         "parser_locations": [],
         "parser_reasons": [],
         "parser_scenes": []
       },
       "sound_effects": {
-        "status": "passed",
-        "error_category": "none",
-        "log": [
-          "Godot Engine v4.7.2.stable.official.ed1daf0bf - [REDACTED URL]",
-          "WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.",
-          "     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6347)",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "Vulkan 1.4.318 - Forward+ - Using Device #2: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)",
-          "",
-          "Sound checks: 35; failures: 0"
-        ],
-        "duration_seconds": 10,
-        "assertion_failures": 0,
-        "checks": 35,
-        "summary_failures": 0,
+        "status": "not_run",
+        "error_category": null,
+        "log": [],
+        "duration_seconds": null,
+        "assertion_failures": null,
+        "checks": null,
+        "summary_failures": null,
         "tutorial_steps": null,
         "error_kinds": [],
         "last_phase": null,
         "assertion_ids": [],
-        "exit_code": 0,
+        "exit_code": null,
         "diagnostics": [],
         "locations": [],
         "parser_locations": [],
@@ -368,33 +222,18 @@
         "parser_scenes": []
       },
       "tutorial_flow": {
-        "status": "passed",
-        "error_category": "none",
-        "log": [
-          "Godot Engine v4.7.2.stable.official.ed1daf0bf - [REDACTED URL]",
-          "WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.",
-          "     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6347)",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "Vulkan 1.4.318 - Forward+ - Using Device #2: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)",
-          "",
-          "Tutorial completed 45 steps across 9 chapters",
-          "WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
-          "   at: cleanup (core/object/object.cpp:2536)",
-          "ERROR: 2 resources still in use at exit (run with --verbose for details).",
-          "   at: clear (core/io/resource.cpp:822)"
-        ],
-        "duration_seconds": 18,
-        "assertion_failures": 0,
+        "status": "not_run",
+        "error_category": null,
+        "log": [],
+        "duration_seconds": null,
+        "assertion_failures": null,
         "checks": null,
         "summary_failures": null,
-        "tutorial_steps": 45,
+        "tutorial_steps": null,
         "error_kinds": [],
         "last_phase": null,
         "assertion_ids": [],
-        "exit_code": 0,
+        "exit_code": null,
         "diagnostics": [],
         "locations": [],
         "parser_locations": [],
@@ -402,35 +241,18 @@
         "parser_scenes": []
       },
       "incremental_updates": {
-        "status": "passed",
-        "error_category": "none",
-        "log": [
-          "Godot Engine v4.7.2.stable.official.ed1daf0bf - [REDACTED URL]",
-          "WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.",
-          "     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6347)",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "Vulkan 1.4.318 - Forward+ - Using Device #2: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)",
-          "",
-          "OMEN_PHASE: teardown",
-          "Regression checks: 32; failures: 0",
-          "OMEN_PHASE: shutdown_requested",
-          "WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
-          "   at: cleanup (core/object/object.cpp:2536)",
-          "ERROR: 3 resources still in use at exit (run with --verbose for details).",
-          "   at: clear (core/io/resource.cpp:822)"
-        ],
-        "duration_seconds": 8,
-        "assertion_failures": 0,
-        "checks": 32,
-        "summary_failures": 0,
+        "status": "not_run",
+        "error_category": null,
+        "log": [],
+        "duration_seconds": null,
+        "assertion_failures": null,
+        "checks": null,
+        "summary_failures": null,
         "tutorial_steps": null,
         "error_kinds": [],
-        "last_phase": "shutdown_requested",
+        "last_phase": null,
         "assertion_ids": [],
-        "exit_code": 0,
+        "exit_code": null,
         "diagnostics": [],
         "locations": [],
         "parser_locations": [],
@@ -438,35 +260,18 @@
         "parser_scenes": []
       },
       "zone_movement": {
-        "status": "passed",
-        "error_category": "none",
-        "log": [
-          "Godot Engine v4.7.2.stable.official.ed1daf0bf - [REDACTED URL]",
-          "WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.",
-          "     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6347)",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "Vulkan 1.4.318 - Forward+ - Using Device #2: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)",
-          "",
-          "OMEN_PHASE: teardown",
-          "Regression checks: 37; failures: 0",
-          "OMEN_PHASE: shutdown_requested",
-          "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
-          "   at: cleanup (core/object/object.cpp:2536)",
-          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
-          "   at: clear (core/io/resource.cpp:822)"
-        ],
-        "duration_seconds": 9,
-        "assertion_failures": 0,
-        "checks": 37,
-        "summary_failures": 0,
+        "status": "not_run",
+        "error_category": null,
+        "log": [],
+        "duration_seconds": null,
+        "assertion_failures": null,
+        "checks": null,
+        "summary_failures": null,
         "tutorial_steps": null,
         "error_kinds": [],
-        "last_phase": "shutdown_requested",
+        "last_phase": null,
         "assertion_ids": [],
-        "exit_code": 0,
+        "exit_code": null,
         "diagnostics": [],
         "locations": [],
         "parser_locations": [],
@@ -474,37 +279,18 @@
         "parser_scenes": []
       },
       "card_ui_controls": {
-        "status": "passed",
-        "error_category": "none",
-        "log": [
-          "Godot Engine v4.7.2.stable.official.ed1daf0bf - [REDACTED URL]",
-          "WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.",
-          "     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6347)",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "Vulkan 1.4.318 - Forward+ - Using Device #2: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)",
-          "",
-          "OMEN_PHASE: card_ui_icons",
-          "OMEN_PHASE: card_ui_hover",
-          "OMEN_PHASE: card_ui_drag",
-          "OMEN_PHASE: card_ui_collection",
-          "OMEN_PHASE: card_ui_badges",
-          "OMEN_PHASE: card_ui_text",
-          "OMEN_PHASE: teardown",
-          "Regression checks: 48; failures: 0",
-          "OMEN_PHASE: shutdown_requested"
-        ],
-        "duration_seconds": 16,
-        "assertion_failures": 0,
-        "checks": 48,
-        "summary_failures": 0,
+        "status": "not_run",
+        "error_category": null,
+        "log": [],
+        "duration_seconds": null,
+        "assertion_failures": null,
+        "checks": null,
+        "summary_failures": null,
         "tutorial_steps": null,
         "error_kinds": [],
-        "last_phase": "shutdown_requested",
+        "last_phase": null,
         "assertion_ids": [],
-        "exit_code": 0,
+        "exit_code": null,
         "diagnostics": [],
         "locations": [],
         "parser_locations": [],
@@ -512,31 +298,18 @@
         "parser_scenes": []
       },
       "draft_builder": {
-        "status": "passed",
-        "error_category": "none",
-        "log": [
-          "Godot Engine v4.7.2.stable.official.ed1daf0bf - [REDACTED URL]",
-          "WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.",
-          "     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6347)",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "vulkan: No DRI3 support detected - required for presentation",
-          "Note: you can probably enable DRI3 in your Xorg config",
-          "Vulkan 1.4.318 - Forward+ - Using Device #2: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)",
-          "",
-          "OMEN_PHASE: teardown",
-          "Regression checks: 6; failures: 0",
-          "OMEN_PHASE: shutdown_requested"
-        ],
-        "duration_seconds": 8,
-        "assertion_failures": 0,
-        "checks": 6,
-        "summary_failures": 0,
+        "status": "not_run",
+        "error_category": null,
+        "log": [],
+        "duration_seconds": null,
+        "assertion_failures": null,
+        "checks": null,
+        "summary_failures": null,
         "tutorial_steps": null,
         "error_kinds": [],
-        "last_phase": "shutdown_requested",
+        "last_phase": null,
         "assertion_ids": [],
-        "exit_code": 0,
+        "exit_code": null,
         "diagnostics": [],
         "locations": [],
         "parser_locations": [],
@@ -554,186 +327,5 @@
     "card_ui_controls",
     "draft_builder"
   ],
-  "evidence": [
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/board_hand.png",
-      "checkpoint": "board_hand",
-      "bytes": 804515
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/card_drag.png",
-      "checkpoint": "card_drag",
-      "bytes": 799382
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/card_hover.png",
-      "checkpoint": "card_hover",
-      "bytes": 803220
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/draft.png",
-      "checkpoint": "draft",
-      "bytes": 412949
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_board_hand.png",
-      "checkpoint": "live_board_hand",
-      "bytes": 822351
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_board_turn.png",
-      "checkpoint": "live_board_turn",
-      "bytes": 839731
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_card_drag.png",
-      "checkpoint": "live_card_drag",
-      "bytes": 830124
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_card_hover.png",
-      "checkpoint": "live_card_hover",
-      "bytes": 820970
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_card_play.png",
-      "checkpoint": "live_card_play",
-      "bytes": 829172
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_card_restore.png",
-      "checkpoint": "live_card_restore",
-      "bytes": 822351
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_combat.png",
-      "checkpoint": "live_combat",
-      "bytes": 828948
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_draft.png",
-      "checkpoint": "live_draft",
-      "bytes": 387565
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_hover_transition.gif",
-      "checkpoint": "live_hover_transition",
-      "bytes": 769929
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_hover_transition_decoded_00.png",
-      "checkpoint": "live_hover_transition_decoded_00",
-      "bytes": 124301
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_hover_transition_decoded_01.png",
-      "checkpoint": "live_hover_transition_decoded_01",
-      "bytes": 124340
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_hover_transition_decoded_02.png",
-      "checkpoint": "live_hover_transition_decoded_02",
-      "bytes": 124352
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_hover_transition_decoded_03.png",
-      "checkpoint": "live_hover_transition_decoded_03",
-      "bytes": 124632
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_hover_transition_decoded_04.png",
-      "checkpoint": "live_hover_transition_decoded_04",
-      "bytes": 124309
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_hover_transition_decoded_05.png",
-      "checkpoint": "live_hover_transition_decoded_05",
-      "bytes": 124329
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_hover_transition_decoded_06.png",
-      "checkpoint": "live_hover_transition_decoded_06",
-      "bytes": 124319
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_hover_transition_decoded_07.png",
-      "checkpoint": "live_hover_transition_decoded_07",
-      "bytes": 124295
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/live_terminal.png",
-      "checkpoint": "live_terminal",
-      "bytes": 845787
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/menu.png",
-      "checkpoint": "menu",
-      "bytes": 484310
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/tutorial_start.png",
-      "checkpoint": "tutorial_start",
-      "bytes": 817336
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/tutorial_step_11.png",
-      "checkpoint": "tutorial_step_11",
-      "bytes": 836741
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/tutorial_step_14.png",
-      "checkpoint": "tutorial_step_14",
-      "bytes": 830633
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/tutorial_step_17.png",
-      "checkpoint": "tutorial_step_17",
-      "bytes": 839306
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/tutorial_transition.gif",
-      "checkpoint": "tutorial_transition",
-      "bytes": 785019
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/tutorial_transition_decoded_00.png",
-      "checkpoint": "tutorial_transition_decoded_00",
-      "bytes": 126641
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/tutorial_transition_decoded_01.png",
-      "checkpoint": "tutorial_transition_decoded_01",
-      "bytes": 126411
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/tutorial_transition_decoded_02.png",
-      "checkpoint": "tutorial_transition_decoded_02",
-      "bytes": 126739
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/tutorial_transition_decoded_03.png",
-      "checkpoint": "tutorial_transition_decoded_03",
-      "bytes": 126410
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/tutorial_transition_decoded_04.png",
-      "checkpoint": "tutorial_transition_decoded_04",
-      "bytes": 126291
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/tutorial_transition_decoded_05.png",
-      "checkpoint": "tutorial_transition_decoded_05",
-      "bytes": 126587
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/tutorial_transition_decoded_06.png",
-      "checkpoint": "tutorial_transition_decoded_06",
-      "bytes": 126299
-    },
-    {
-      "path": "reports/client-tests/evidence/55384f106117a2ebe2be12e14656e32b0a1101ef43995b52f7a330fc49f1b78f/tutorial_transition_decoded_07.png",
-      "checkpoint": "tutorial_transition_decoded_07",
-      "bytes": 126414
-    }
-  ]
+  "evidence": []
 }
