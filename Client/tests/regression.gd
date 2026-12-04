@@ -93,6 +93,7 @@ func run():
 	var menu_buttons = menu.get_node("VBoxContainer")
 	expect(menu_buttons.size.distance_to(menu_buttons.get_combined_minimum_size()) <= 1.0,
 		"Main-menu container wraps its buttons")
+	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "menu")
 	menu.queue_free()
 	expect(load("res://assets/card-components/Icons/research.png") is Texture2D, "Research keyword icon imports as a texture")
 	expect(load("res://assets/card-components/Icons/use.png") is Texture2D, "Use action icon imports as a texture")
@@ -1115,5 +1116,6 @@ func check_draft_builder():
 	screen._change_quantity("base.Card0", 1)
 	screen._change_quantity("base.Card1", 1)
 	expect(screen._deck_size() == 30 and not screen.submit_button.disabled, "Draft builder enables play at 30 cards")
+	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "draft")
 	screen.queue_free()
 	await get_tree().process_frame

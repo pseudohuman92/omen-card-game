@@ -60,3 +60,5 @@ Status: active. Preserve gameplay, visuals and protocol. No production connectio
 - [ ] Verify all original 233 assertions, added assertions, 45 tutorial steps and both renderer reports against final revision.
 
 First batch: automatically run existing graphical suite separately on relevant pushes, retain headless reports and manual trigger, add three draft quantity boundary assertions. Expected minimum 236 assertions. Baseline verification pending; no architectural refactor yet. Graphical execution is not pixel-equivalence testing. Capture and publication implementation and actual evidence review remain pending. Backend integration still to implement. Last measured headless stages 46s; graphical runtime unknown, use five-minute fallback until measured.
+
+Run 47277473933 at b81b8e4 passed both modes, 236 assertions and 45 tutorial steps; headless 47s, graphical 59s. Initial viewport capture implementation pending verification: menu, draft, tutorial checkpoints and short tutorial frame sequence encoded by ffmpeg, bounded hosted publication with manifest. Actual motion quality and connector image access unverified. Backend coverage and refactors remain pending.

@@ -138,3 +138,5 @@ Run 47273762234 verifies warm cache hit, import 11s versus 16s cold, all 231 exe
 OMEN-CLIENT-001 completed: run 47275523252 at 393acc3fa58015324c805c6ad738df41f078636a6da3b71cb2b3ee3b39213d9b passed all eight headless stages, 233/233 assertions, 45 tutorial steps, no script errors or timeouts. Removing missing icon.svg from hidden EnergyDisplay avatar resolved all five parse failures. Warm cache previously verified; final changed client tree cold cache saved. No graphical or live backend verification claimed.
 
 OMEN-CLIENT-002 completed scoped cleanup: four verified batches, final run 47276906614 at 7e9e226d0b0662fa993cda13809962c85806adc58608606b4aeafdad8afcee83, all eight stages passed, 233 assertions and 45 tutorial steps. Deferred architectural changes documented in GOALS.md; no graphical or live backend verification claimed.
+
+OMEN-CLIENT-003 initial dual-mode baseline run 47277473933 at b81b8e4: headless 47s, graphical 59s summed stages, both passed. Serialized estimate 166s including 60s buffer, rounded to 3 minutes; excludes checkout and publication.

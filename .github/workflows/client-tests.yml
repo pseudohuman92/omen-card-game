@@ -249,8 +249,10 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           GRAPHICAL: 'true'
+          OMEN_EVIDENCE_DIR: ${{ runner.temp }}/omen-evidence-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -eu
+          mkdir -p "$OMEN_EVIDENCE_DIR"
           python3 - <<'PY'
           import os, json, platform, shutil, subprocess, tempfile, re, base64, signal, pathlib, time, hashlib, fcntl
           def run(args, cwd=None, timeout=60, env=None):
@@ -451,6 +453,26 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
               f.write("report="+data+"\n")
           PY
+      - name: Encode bounded GIF and upload viewport evidence
+        if: always()
+        shell: bash
+        env:
+          EVIDENCE: ${{ runner.temp }}/omen-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+        run: |
+          set -eu
+          ffmpeg -v error -y -framerate 8 -i "$EVIDENCE/tutorial_transition_%02d.png" -vf "scale=640:-1" -loop 0 "$EVIDENCE/tutorial_transition.gif"
+          rm "$EVIDENCE"/tutorial_transition_??.png
+          test -s "$EVIDENCE/menu.png"
+          test -s "$EVIDENCE/draft.png"
+          test -s "$EVIDENCE/tutorial_start.png"
+          test -s "$EVIDENCE/tutorial_transition.gif"
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: omen-visual-${{ github.run_id }}-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/omen-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          retention-days: 7
+          if-no-files-found: error
   publish:
     needs: verify
     if: ${{ always() && needs.verify.outputs.report != '' && github.ref == 'refs/heads/main' }}
@@ -524,6 +546,11 @@ jobs:
       contents: write
     timeout-minutes: 5
     steps:
+      - uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: omen-visual-${{ github.run_id }}-${{ github.run_attempt }}
+          path: evidence
       - name: Publish selected diagnostics to runner-reports
         shell: bash
         env:
@@ -573,6 +600,23 @@ jobs:
               req=urllib.request.Request(root+path,data=None if body is None else json.dumps(body).encode(),method=method,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
               with urllib.request.urlopen(req,timeout=30) as r: return json.load(r)
           path="reports/client-tests/graphical.json" if raw.get("mode") == "graphical" else "reports/client-tests/latest.json"
+          import pathlib
+          evidence = []
+          for file in sorted(pathlib.Path("evidence").glob("*")):
+              if not file.is_file() or file.is_symlink() or not re.fullmatch(r"(?:menu|draft|tutorial_start|tutorial_step_[0-9]{2})\.png|tutorial_transition\.gif",file.name): continue
+              data = file.read_bytes()
+              if not 0 < len(data) <= 2000000: continue
+              if not (data.startswith(b"\x89PNG\r\n\x1a\n") if file.suffix == ".png" else data.startswith((b"GIF87a",b"GIF89a"))): continue
+              dest = "reports/client-tests/evidence/"+report["revision"]+"/"+file.name
+              payload = {"message":"Publish graphical test evidence","branch":"runner-reports","content":base64.b64encode(data).decode()}
+              try: payload["sha"]=request(dest+"?ref=runner-reports")["sha"]
+              except urllib.error.HTTPError as e:
+                  if e.code != 404: raise
+              request(dest,"PUT",payload)
+              evidence.append({"path":dest,"checkpoint":file.stem,"bytes":len(data)})
+          report["evidence"] = evidence
+          if not {"menu","draft","tutorial_start","tutorial_transition"}.issubset({v["checkpoint"] for v in evidence}):
+              report["result"]["status"]="failed"
           body={"message":"Publish sanitized OMEN client-tests report","branch":"runner-reports","content":base64.b64encode((json.dumps(report,indent=2)+"\n").encode()).decode()}
           try: body["sha"]=request(path+"?ref=runner-reports")["sha"]
           except urllib.error.HTTPError as e:

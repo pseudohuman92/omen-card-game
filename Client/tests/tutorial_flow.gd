@@ -8,6 +8,7 @@ func _run() -> void:
 	var tutorial = load("res://src/Tutorial/Tutorial.tscn").instantiate()
 	get_tree().root.add_child(tutorial)
 	await get_tree().process_frame
+	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "tutorial_start")
 	var completed := 0
 	while not tutorial.get("_lesson_complete") and completed < 100:
 		var step: Dictionary = tutorial.call("_current_step")
@@ -18,6 +19,8 @@ func _run() -> void:
 			return
 		var chapter: int = tutorial.get("_lesson_index")
 		var index: int = tutorial.get("_step_index")
+		if completed in [11, 14, 17]:
+			await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "tutorial_step_%02d" % completed)
 		if target.begins_with("card:"):
 			tutorial.call("_on_game_board_action", "card_click",
 				{"card_id": target.trim_prefix("card:"), "zone": "PlayerHand"})
@@ -48,6 +51,8 @@ func _run() -> void:
 		else:
 			tutorial.call("_on_game_board_action", "target_click", target)
 		await get_tree().process_frame
+		if completed == 14:
+			await preload("res://tests/VisualEvidence.gd").frames(get_tree(), "tutorial_transition")
 		if chapter == tutorial.get("_lesson_index") and index == tutorial.get("_step_index") \
 				and not tutorial.get("_lesson_complete"):
 			_fail("Step %d did not advance: %s" % [completed + 1, target])
