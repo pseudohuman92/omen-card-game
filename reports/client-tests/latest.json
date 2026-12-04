@@ -1,6 +1,6 @@
 {
-  "run_id": "47266392689",
-  "revision": "aa6d5e26c6fc7e46e02b785212b092f3fd96ba5d70bdf5b1255f274701f863e9",
+  "run_id": "47267700013",
+  "revision": "b508cd701ae5ea04d1d4dfdffe723fc3fdffb9e20cc89fda156a88d204b52403",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39391,
+  "swap_free_mib": 39395,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704638,
+  "free_disk_mib": 704526,
   "tools": {
     "git": {
       "available": true,
@@ -56,7 +56,9 @@
     "mode": "sparse",
     "error_category": "none",
     "directories": {
-      "Client": true
+      "Client": true,
+      "Guides": true,
+      "Card Art": true
     }
   },
   "result": {
@@ -67,7 +69,7 @@
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 11,
+        "duration_seconds": 15,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -80,9 +82,9 @@
         "status": "failed",
         "error_category": "timeout",
         "duration_seconds": 300,
-        "assertion_failures": 2,
-        "checks": 156,
-        "summary_failures": 2,
+        "assertion_failures": 1,
+        "checks": null,
+        "summary_failures": null,
         "tutorial_steps": null,
         "exit_code": 124,
         "diagnostics": [
@@ -90,110 +92,83 @@
         ],
         "locations": [
           {
-            "file": "src/GlobalScripts/CardScript.gd",
-            "line": 84
-          },
-          {
-            "file": "tests/regression.gd",
-            "line": 82
-          },
-          {
             "file": "tests/regression.gd",
             "line": 122
           },
           {
-            "file": "src/GlobalScripts/CardScript.gd",
-            "line": 188
+            "file": "src/GlobalScripts/SelectionState.gd",
+            "line": 90
           },
           {
-            "file": "src/GlobalScripts/CardScript.gd",
-            "line": 310
-          },
-          {
-            "file": "src/GlobalScripts/CardScript.gd",
-            "line": 513
-          },
-          {
-            "file": "src/Cards/Card.gd",
-            "line": 74
-          },
-          {
-            "file": "src/Cards/Setup.gd",
-            "line": 14
-          },
-          {
-            "file": "src/GameBoard/CardContainer.gd",
-            "line": 43
-          },
-          {
-            "file": "src/GameBoard/HandFan.gd",
-            "line": 17
-          },
-          {
-            "file": "src/GameBoard/GameBoard.gd",
-            "line": 1052
-          },
-          {
-            "file": "src/GameBoard/GameBoard.gd",
-            "line": 1014
-          },
-          {
-            "file": "src/GameBoard/GameBoard.gd",
-            "line": 760
-          },
-          {
-            "file": "src/GameBoard/GameBoard.gd",
-            "line": 719
+            "file": "src/GlobalScripts/SelectionState.gd",
+            "line": 100
           },
           {
             "file": "tests/regression.gd",
-            "line": 125
-          },
-          {
-            "file": "src/GameBoard/StackPile.gd",
-            "line": 10
-          },
-          {
-            "file": "src/GameBoard/CardContainer.gd",
-            "line": 14
+            "line": 560
           },
           {
             "file": "tests/regression.gd",
-            "line": 146
+            "line": 472
           },
           {
-            "file": "src/Cards/CollectionCard.gd",
-            "line": 28
+            "file": "tests/regression.gd",
+            "line": 706
           },
           {
-            "file": "src/DeckBuilder/Collection.gd",
-            "line": 52
+            "file": "tests/regression.gd",
+            "line": 473
+          },
+          {
+            "file": "tests/regression.gd",
+            "line": 695
+          },
+          {
+            "file": "tests/regression.gd",
+            "line": 869
+          },
+          {
+            "file": "tests/regression.gd",
+            "line": 474
+          },
+          {
+            "file": "tests/regression.gd",
+            "line": 849
+          },
+          {
+            "file": "tests/regression.gd",
+            "line": 886
+          },
+          {
+            "file": "tests/regression.gd",
+            "line": 1081
+          },
+          {
+            "file": "tests/regression.gd",
+            "line": 475
+          },
+          {
+            "file": "tests/regression.gd",
+            "line": 481
           }
         ]
       },
       "sound_effects": {
-        "status": "failed",
-        "error_category": "other",
+        "status": "passed",
+        "error_category": "none",
         "duration_seconds": 5,
-        "assertion_failures": 2,
+        "assertion_failures": 0,
         "checks": 32,
-        "summary_failures": 2,
+        "summary_failures": 0,
         "tutorial_steps": null,
-        "exit_code": 1,
-        "diagnostics": [
-          "damage_assertion"
-        ],
-        "locations": [
-          {
-            "file": "src/GlobalScripts/CardScript.gd",
-            "line": 84
-          }
-        ]
+        "exit_code": 0,
+        "diagnostics": [],
+        "locations": []
       },
       "tutorial_flow": {
         "status": "failed",
         "error_category": "assertion_or_incomplete",
-        "duration_seconds": 3,
+        "duration_seconds": 4,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -204,84 +179,8 @@
         ],
         "locations": [
           {
-            "file": "src/GlobalScripts/CardScript.gd",
-            "line": 84
-          },
-          {
             "file": "tests/tutorial_flow.gd",
             "line": 8
-          },
-          {
-            "file": "src/GlobalScripts/CardScript.gd",
-            "line": 188
-          },
-          {
-            "file": "src/GlobalScripts/CardScript.gd",
-            "line": 310
-          },
-          {
-            "file": "src/GlobalScripts/CardScript.gd",
-            "line": 513
-          },
-          {
-            "file": "src/Cards/Card.gd",
-            "line": 74
-          },
-          {
-            "file": "src/Cards/Setup.gd",
-            "line": 14
-          },
-          {
-            "file": "src/GameBoard/CardContainer.gd",
-            "line": 43
-          },
-          {
-            "file": "src/GameBoard/HandFan.gd",
-            "line": 17
-          },
-          {
-            "file": "src/GameBoard/GameBoard.gd",
-            "line": 1052
-          },
-          {
-            "file": "src/GameBoard/GameBoard.gd",
-            "line": 1014
-          },
-          {
-            "file": "src/GameBoard/GameBoard.gd",
-            "line": 760
-          },
-          {
-            "file": "src/GameBoard/GameBoard.gd",
-            "line": 719
-          },
-          {
-            "file": "src/Tutorial/Tutorial.gd",
-            "line": 737
-          },
-          {
-            "file": "src/Tutorial/Tutorial.gd",
-            "line": 687
-          },
-          {
-            "file": "src/Tutorial/Tutorial.gd",
-            "line": 594
-          },
-          {
-            "file": "src/Tutorial/Tutorial.gd",
-            "line": 277
-          },
-          {
-            "file": "tests/tutorial_flow.gd",
-            "line": 9
-          },
-          {
-            "file": "src/Tutorial/Tutorial.gd",
-            "line": 740
-          },
-          {
-            "file": "src/Tutorial/Tutorial.gd",
-            "line": 1110
           }
         ]
       }
