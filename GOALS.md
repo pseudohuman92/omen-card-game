@@ -255,3 +255,5 @@ Verified 0e41bb8: server 47343091301 144/144, graphical 47343091119 all seven su
 0e22a47 gate execution and thirteen selector prerequisites verified; integration failed with null playable property in ClientActions.playCard. Added early legality guard and rejection regression; verification pending. No-op and narrow reuse remain pending.
 
 Client impact gate sequencing correction: graphical verification explicitly depends on impact_gate and skips only on reuse=true; failed gate falls back to verification, cancellation does not start tests. Manual headless remains independent; manual graphical bypasses skipped push-only gate. Verification pending.
+
+Verified b97d895 gate sequencing from job timestamps: server 47346908027 gate ended 13:45:41, verify started 13:45:44; graphical 47346907994 gate ended 13:46:34, verify started 13:46:37; integration 47346907974 gate ended 13:45:41, verify started 13:45:44 UTC. All verification and publication jobs succeeded; headless skipped; three labels confirmed. Documentation-only evidence update exercises corrected no-op gate. Narrow reuse remains pending.
