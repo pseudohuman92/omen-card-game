@@ -893,6 +893,14 @@ func check_zone_movement():
 	expect(not is_instance_valid(animation) and not is_instance_valid(exit_ghost), "Scene exit releases the animation layer and moving cards")
 
 func check_card_ui_controls():
+	for shape in CursorTheme.CURSORS:
+		var entry: Array = CursorTheme.CURSORS[shape]
+		var dimensions: Vector2 = entry[0].get_size()
+		var hotspot: Vector2 = entry[1]
+		expect(dimensions.x <= 48 and dimensions.y <= 48 and Rect2(Vector2.ZERO, dimensions).has_point(hotspot), "Cursor texture dimensions and hotspot are valid")
+	expect(CursorTheme.card_shape(true, false, false, true, true, false, false) == Control.CURSOR_CROSS and CursorTheme.card_shape(true, false, false, true, false, false, false) == Control.CURSOR_FORBIDDEN, "Target cursor distinguishes legal and illegal targets")
+	expect(CursorTheme.card_shape(true, false, false, false, false, true, false) == Control.CURSOR_CAN_DROP and CursorTheme.card_shape(true, false, false, false, false, false, true) == Control.CURSOR_POINTING_HAND, "Card cursor distinguishes draggable and activatable cards")
+	expect(CursorTheme.card_shape(true, true, false, false, false, true, true) == Control.CURSOR_ARROW and CursorTheme.card_shape(true, false, true, false, false, true, true) == Control.CURSOR_ARROW, "Display-only and waiting cards retain default cursor")
 	O.smart_pass = false
 	GS.playerId = "player"
 	GS.is_waiting = false

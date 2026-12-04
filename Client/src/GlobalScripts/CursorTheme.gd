@@ -1,0 +1,34 @@
+extends Node
+## Native cursor textures; Godot retains ownership of drag/drop cursor transitions.
+const CURSORS = {
+	Input.CURSOR_ARROW: [preload("res://assets/ui/cursors/arrow.png"), Vector2(2, 2)],
+	Input.CURSOR_POINTING_HAND: [preload("res://assets/ui/cursors/point.png"), Vector2(4, 2)],
+	Input.CURSOR_CAN_DROP: [preload("res://assets/ui/cursors/grab.png"), Vector2(20, 24)],
+	Input.CURSOR_DRAG: [preload("res://assets/ui/cursors/drag.png"), Vector2(22, 24)],
+	Input.CURSOR_CROSS: [preload("res://assets/ui/cursors/target.png"), Vector2(24, 24)],
+	Input.CURSOR_FORBIDDEN: [preload("res://assets/ui/cursors/forbidden.png"), Vector2(23, 24)],
+}
+
+func _ready() -> void:
+	if DisplayServer.get_name() != "headless":
+		for shape in CURSORS:
+			var entry: Array = CURSORS[shape]
+			Input.set_custom_mouse_cursor(entry[0], shape, entry[1])
+	get_tree().node_added.connect(_on_node_added)
+
+func _on_node_added(node: Node) -> void:
+	if node is BaseButton and node.mouse_default_cursor_shape == Control.CURSOR_ARROW:
+		node.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+
+static func card_shape(has_card: bool, display_only: bool, waiting: bool, targeting: bool, eligible: bool, draggable: bool, activatable: bool) -> int:
+	if not has_card or display_only:
+		return Control.CURSOR_ARROW
+	if targeting:
+		return Control.CURSOR_CROSS if eligible else Control.CURSOR_FORBIDDEN
+	if waiting:
+		return Control.CURSOR_ARROW
+	if draggable:
+		return Control.CURSOR_CAN_DROP
+	if activatable:
+		return Control.CURSOR_POINTING_HAND
+	return Control.CURSOR_ARROW

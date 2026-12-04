@@ -176,6 +176,13 @@ func _on_mouse_exited():
 		hover = false
 
 func _process(delta):
+	var targeting: bool = SS.is_targeting_board_object()
+	var shape: int = CursorTheme.card_shape(card != null, display, GS.is_waiting, targeting,
+		card != null and SS.selection_targets.has(card.get_id()),
+		card != null and not SS.is_selecting() and (card.get_canPlay() or card.get_canStudy()),
+		card != null and not SS.is_selecting() and card.get_canActivate())
+	if mouse_default_cursor_shape != shape:
+		mouse_default_cursor_shape = shape
 	if card and SS.is_targeting_board_object():
 		modulate = Color.WHITE if SS.selection_targets.has(card.get_id()) else SS.INVALID_TARGET_MODULATE
 	elif modulate != Color.WHITE:

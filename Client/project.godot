@@ -27,6 +27,7 @@ SS="*res://src/GlobalScripts/SelectionState.gd"
 CS="*res://src/GlobalScripts/CardScript.gd"
 O="*res://src/GlobalScripts/Options.gd"
 SFX="*res://src/GlobalScripts/SoundEffects.gd"
+CursorTheme="*res://src/GlobalScripts/CursorTheme.gd"
 
 [display]
 
