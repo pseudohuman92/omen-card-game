@@ -338,3 +338,5 @@ Verified 11351d06d920391e0453b309290c17aa7bd4cc3e9a930681330c8fa8682dd01b: graph
 ## Goal OMEN-CLIENT-CURSORS-001 — Custom cursor integration
 
 Status: active. User supplied six PNGs in Client/assets/ui/cursors. Register native cursor shapes and hotspots globally, use existing card targeting and drag eligibility for presentation, and preserve gameplay and protocol. Added nine regression assertions covering texture bounds, hotspots and cursor state selection. Verify graphical and integration reports; native OS cursor appearance requires visual/manual inspection. No artwork edits or deployment configuration changes. Tutorial fixes remain deferred.
+
+Cursor verification at 9ccb4fa3: integration run 47419754949 passed 118/118 (64s); graphical run 47419755009 failed import (27s), six cursor PNG preload errors prevented autoload compilation. No cursor assertions executed. Replace compile-time PNG preloads with runtime texture loading; preserve all nine assertions and report missing textures. Verification pending.

@@ -895,7 +895,8 @@ func check_zone_movement():
 func check_card_ui_controls():
 	for shape in CursorTheme.CURSORS:
 		var entry: Array = CursorTheme.CURSORS[shape]
-		var dimensions: Vector2 = entry[0].get_size()
+		var texture := load(entry[0]) as Texture2D
+		var dimensions: Vector2 = texture.get_size() if texture != null else Vector2.ZERO
 		var hotspot: Vector2 = entry[1]
 		expect(dimensions.x <= 48 and dimensions.y <= 48 and Rect2(Vector2.ZERO, dimensions).has_point(hotspot), "Cursor texture dimensions and hotspot are valid")
 	expect(CursorTheme.card_shape(true, false, false, true, true, false, false) == Control.CURSOR_CROSS and CursorTheme.card_shape(true, false, false, true, false, false, false) == Control.CURSOR_FORBIDDEN, "Target cursor distinguishes legal and illegal targets")

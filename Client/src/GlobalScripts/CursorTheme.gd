@@ -1,19 +1,23 @@
 extends Node
 ## Native cursor textures; Godot retains ownership of drag/drop cursor transitions.
 const CURSORS = {
-	Input.CURSOR_ARROW: [preload("res://assets/ui/cursors/arrow.png"), Vector2(2, 2)],
-	Input.CURSOR_POINTING_HAND: [preload("res://assets/ui/cursors/point.png"), Vector2(4, 2)],
-	Input.CURSOR_CAN_DROP: [preload("res://assets/ui/cursors/grab.png"), Vector2(20, 24)],
-	Input.CURSOR_DRAG: [preload("res://assets/ui/cursors/drag.png"), Vector2(22, 24)],
-	Input.CURSOR_CROSS: [preload("res://assets/ui/cursors/target.png"), Vector2(24, 24)],
-	Input.CURSOR_FORBIDDEN: [preload("res://assets/ui/cursors/forbidden.png"), Vector2(23, 24)],
+	Input.CURSOR_ARROW: ["res://assets/ui/cursors/arrow.png", Vector2(2, 2)],
+	Input.CURSOR_POINTING_HAND: ["res://assets/ui/cursors/point.png", Vector2(4, 2)],
+	Input.CURSOR_CAN_DROP: ["res://assets/ui/cursors/grab.png", Vector2(20, 24)],
+	Input.CURSOR_DRAG: ["res://assets/ui/cursors/drag.png", Vector2(22, 24)],
+	Input.CURSOR_CROSS: ["res://assets/ui/cursors/target.png", Vector2(24, 24)],
+	Input.CURSOR_FORBIDDEN: ["res://assets/ui/cursors/forbidden.png", Vector2(23, 24)],
 }
 
 func _ready() -> void:
-	if DisplayServer.get_name() != "headless":
-		for shape in CURSORS:
-			var entry: Array = CURSORS[shape]
-			Input.set_custom_mouse_cursor(entry[0], shape, entry[1])
+	for shape in CURSORS:
+		var entry: Array = CURSORS[shape]
+		var texture := load(entry[0]) as Texture2D
+		if texture == null:
+			push_error("Missing cursor texture: " + str(entry[0]))
+			continue
+		if DisplayServer.get_name() != "headless":
+			Input.set_custom_mouse_cursor(texture, shape, entry[1])
 	get_tree().node_added.connect(_on_node_added)
 
 func _on_node_added(node: Node) -> void:
