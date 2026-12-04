@@ -185,6 +185,9 @@ jobs:
                       for match in re.finditer(r"(?m)^\\s*(?:at:.*?\\()?res://((?:src|tests)/[A-Za-z0-9_./-]+\\.gd):(\\d+)\\)?", output):
                           item = {"file":match.group(1),"line":int(match.group(2))}
                           if item not in locations and len(locations)<20: locations.append(item)
+                      for match in re.finditer(r"(?m)^\\s*(?:at:.*?\\()?((?:res://)?(?:src|tests)/[A-Za-z0-9_./-]+\\.gd):(\\d+)", output):
+                          item = {"file":match.group(1).removeprefix("res://"),"line":int(match.group(2))}
+                          if item not in locations and len(locations)<20: locations.append(item)
                       error_blocks = re.findall(r"(?m)^(?:SCRIPT ERROR|ERROR):[^\n]*(?:\n[ \t]+[^\n]*)*", output)
                       for match in re.finditer(r"res://((?:src|tests)/[A-Za-z0-9_./-]+\.gd):(\d+)", "\n".join(error_blocks)):
                           item = {"file":match.group(1),"line":int(match.group(2))}

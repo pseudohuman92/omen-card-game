@@ -901,8 +901,8 @@ func check_card_ui_controls():
 	expect(view.find_child("Cost") == null, "Full card has no overlay cost label")
 	print("OMEN_PHASE: card_ui_icons")
 	var icon_scale = clampf(view.find_child("CardImage").size.x / 200.0, 0.55, 1.5)
-	expect(absf(view.find_child("TypeIcon").size.x - roundf(36.0 * icon_scale)) <= 1.0,
-		"Type icon follows card size")
+	expect(view.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Unit/") and view.find_child("NameSlot").size.y > 0,
+		"Unit nameplate identifies type and occupies the scaled header")
 	var cost_area = view.find_child("CostArea")
 	expect(cost_area.children.size() == 4, "Knowledge counts expand into individual icons")
 	for i in range(4):
@@ -967,9 +967,8 @@ func check_card_ui_controls():
 	add_child(collection)
 	collection.size = Vector2(180, 250)
 	await get_tree().process_frame
-	expect(absf(collection.find_child("TypeIcon").size.x - roundf(36.0 *
-		clampf(collection.find_child("CardImage").size.x / 200.0, 0.55, 1.5))) <= 1.0,
-		"Collection type icons scale with the card")
+	expect(collection.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Unit/") and collection.find_child("NameSlot").size.y > 0,
+		"Collection nameplate identifies type in the scaled header")
 	GS.decklist.clear()
 	var collection_click = InputEventMouseButton.new()
 	collection_click.button_index = MOUSE_BUTTON_LEFT
@@ -1048,13 +1047,13 @@ func check_card_ui_controls():
 	spell_card.add_subtypes("Ritual")
 	var spell_view = GS.CardScene.instantiate()
 	spell_view.setup(spell_card)
-	expect(spell_view.find_child("TypeIcon").texture.resource_path.ends_with("/Ritual.png"),
-		"Ritual spells use the Ritual icon")
+	expect(spell_view.find_child("Artwork").texture.resource_path.ends_with("/Ritual.png") and spell_view.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Spell/"),
+		"Ritual spells use subtype placeholder and Spell nameplate")
 	spell_card.get_subtypes().clear()
 	spell_card.add_subtypes("Cantrip")
 	spell_view.setup(spell_card)
-	expect(spell_view.find_child("TypeIcon").texture.resource_path.ends_with("/Cantrip.png"),
-		"Cantrips use the Cantrip icon")
+	expect(spell_view.find_child("Artwork").texture.resource_path.ends_with("/Cantrip.png") and spell_view.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Spell/"),
+		"Cantrips use subtype placeholder and Spell nameplate")
 	add_child(spell_view)
 	expect(not spell_view.find_child("Stats", true, false).visible,
 		"Non-Unit cards hide their combat icon and stat fields")
