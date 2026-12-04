@@ -15,7 +15,7 @@ Latest executed component results. Older revisions are historical, not current p
 | graphical:tutorial_flow | passed | e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f | 47371447547 | 9 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | graphical:zone_movement | passed | e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f | 47371447547 | 5 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | integration:draft | passed | 16e8db1de337f0a676f08946f55f3b4f734329049df129ce888259f8324918e5 | 47338625634 | 40 | None |
-| integration:full | passed | 24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a | 47370280060 | 61 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
+| integration:full | failed | 121e8e38bd0e26201cf3b0b754134618a6d1fba0d313c89275b30f8a79cc9852 | 47372882909 | 61 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | server:com.visitor.game.DraftAiTest | passed | 2cdbadb6ddc50fff0a77f740fcb798c222b698c917b3d8ecb31353a0a4295777 | 47353302880 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | server:com.visitor.server.GameServerDraftQueueTest | passed | 2cdbadb6ddc50fff0a77f740fcb798c222b698c917b3d8ecb31353a0a4295777 | 47353302880 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | server:full | passed | e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f | 47371447493 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
