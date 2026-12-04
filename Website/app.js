@@ -1,5 +1,4 @@
-const REPO = 'https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work';
-const CARD_DATA_URL = `${REPO}/assets/card-data/omen_cards.json`;
+const CARD_DATA_URL = 'assets/omen_cards.json';
 const FACTIONS = {
   BLUE: { id:'parallax', name:'Parallax', full:'The Parallax Institute', colour:'#4e9bb8', theme:'Knowledge, perception and clandestine science', description:'The Parallax Institute peers behind the surface of reality. Its researchers pursue knowledge through clandestine laboratories, neural interfaces and experiments that unsettle the boundary between observer and observed. Their discoveries may illuminate the human condition — or leave humanity as little more than a subject under glass.', mood:'Clinical · Intelligent · Unsettling', approach:'Observe' },
   GREEN: { id:'strain', name:'Strain', full:'The Strain', colour:'#82914a', theme:'Survival, adaptation and biological inheritance', description:'The Strain treats survival as an unfinished process. In abandoned factories, illegal clinics and reclaimed industrial wastelands, bodies adapt through grafts, scars and accelerated regeneration. Nature does not return peacefully: it invades, consumes and rewrites the world that tried to contain it.', mood:'Visceral · Physical · Intensely alive', approach:'Adapt' },
@@ -23,7 +22,7 @@ function factionCode(card){
   return req.length===1?req[0]:(req.length?req.join('+'):'neutral');
 }
 function normalise(value){return String(value??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
-function cardSearchText(card){return [card.name,...(card.types||[]),...(card.subtypes||[]),card.text,Object.keys(card.keywords||{}).join(' '),Object.keys(card.knowledgeRequirements||{}).join(' ')].join(' ');}
+function cardSearchText(card){return [card.name,...(card.supertypes||[]),...(card.types||[]),...(card.subtypes||[]),card.text,Object.keys(card.keywords||{}).join(' '),Object.keys(card.knowledgeRequirements||{}).join(' ')].join(' ');}
 function renderCards(){
   const q=normalise($('#card-search').value.trim());
   const type=$('#type-filter').value;
@@ -31,7 +30,7 @@ function renderCards(){
   const cost=$('#cost-filter').value;
   state.filtered=state.all.filter(c=>{
     if(q&&!normalise(cardSearchText(c)).includes(q))return false;
-    if(type!=='all'&&!(c.types||[]).includes(type))return false;
+    if(type!=='all'&&![...(c.types||[]),...(c.supertypes||[])].includes(type))return false;
     const code=factionCode(c);
     if(faction==='neutral'&&code!=='neutral')return false;
     if(faction!=='all'&&faction!=='neutral'&&!code.split('+').includes(faction))return false;
@@ -52,7 +51,7 @@ function renderCards(){
 }
 function cardArt(card, large=false){
   const set=card.id.split('.')[0], path=`${encodeURIComponent(set)}/${encodeURIComponent(card.name)}.png`;
-  return `<figure class="card-art ${large?'card-art-large':''}"><img loading="${large?'eager':'lazy'}" src="assets/card-images/${esc(path)}" alt="${esc(card.name)} artwork" data-remote="${esc(REPO+'/assets/card-images/'+path)}"><figcaption>ARTWORK UNAVAILABLE</figcaption></figure>`;
+  return `<figure class="card-art ${large?'card-art-large':''}"><img loading="${large?'eager':'lazy'}" src="assets/card-images/${esc(path)}" alt="${esc(card.name)} artwork"><figcaption>ARTWORK UNAVAILABLE</figcaption></figure>`;
 }
 document.addEventListener('error',event=>{
   const img=event.target;
@@ -64,15 +63,15 @@ function cardMarkup(card){
   const f=factionFor(card), cost=card.essenceCost==null?'—':card.essenceCost;
   const stats=card.printedStats;
   const statMarkup=stats?`<div class="card-stats"><span><b>ATK</b> ${esc(stats.attack)}</span><span><b>HP</b> ${esc(stats.health)}</span>${stats.shield?`<span><b>SH</b> ${esc(stats.shield)}</span>`:''}</div>`:'';
-  const description=(card.text||Object.entries(card.keywords||{}).map(([k,v])=>`${k}${v>1?' '+v:''}`).join(' · ')||'No additional rules text.');
-  return `<article class="catalog-card" data-card-id="${esc(card.id)}" style="--accent:${f.colour}"><div class="catalog-card-top"><span class="cost-badge">${esc(cost)}</span><span class="faction-label">${esc(f.name)}</span></div>${cardArt(card)}<h3>${esc(card.name)}</h3><div class="catalog-card-type">${esc([...(card.types||[]),...(card.subtypes||[])].join(' / '))}</div><p class="catalog-card-text">${esc(description)}</p><div class="card-footer"><span>${esc(card.rarity||'BASE SET')}</span>${statMarkup}</div></article>`;
+  const description=(card.text||Object.entries(card.keywords||{}).map(([k,v])=>`${k}${(v>1||['Insight','Forecast','Debt'].includes(k))?' '+v:''}`).join(' · ')||'No additional rules text.');
+  return `<article class="catalog-card" data-card-id="${esc(card.id)}" style="--accent:${f.colour}"><div class="catalog-card-top"><span class="cost-badge">${esc(cost)}</span><span class="faction-label">${esc(f.name)}</span></div>${cardArt(card)}<h3>${esc(card.name)}</h3><div class="catalog-card-type">${esc([...(card.supertypes||[]),...(card.types||[]),...(card.subtypes||[])].join(' / '))}</div><p class="catalog-card-text">${esc(description)}</p><div class="card-footer"><span>${esc(card.generatedOnly?'GENERATED ONLY':'BASE SET')}</span>${statMarkup}</div></article>`;
 }
 function openCard(card){
   if(!card)return;
-  const f=factionFor(card), keys=Object.entries(card.keywords||{}).map(([k,v])=>`${k}${v>1?' '+v:''}`);
+  const f=factionFor(card), keys=Object.entries(card.keywords||{}).map(([k,v])=>`${k}${(v>1||['Insight','Forecast','Debt'].includes(k))?' '+v:''}`);
   const req=Object.entries(card.knowledgeRequirements||{}).map(([k,v])=>`${k} ${v}`);
   const stats=card.printedStats;
-  $('#modal-body').innerHTML=`<div class="modal-kicker" style="--accent:${f.colour}">${esc(f.name)} / ${esc(card.rarity||'BASE SET')}</div><h2 class="modal-title" id="modal-title">${esc(card.name)}</h2><div class="modal-sub">${esc([...(card.types||[]),...(card.subtypes||[])].join(' / '))}</div>${cardArt(card,true)}<div class="modal-rule"></div><div class="modal-facts"><div><b>${card.essenceCost==null?'—':esc(card.essenceCost)}</b><span>ESSENCE COST</span></div><div><b>${req.length?esc(req.map(x=>x.split(' ')[1]).join(' / ')):'—'}</b><span>KNOWLEDGE</span></div><div><b>${esc(card.rarity||'—')}</b><span>RARITY</span></div></div>${stats?`<div class="modal-stats"><span><b>ATTACK</b> ${esc(stats.attack)}</span><span><b>HEALTH</b> ${esc(stats.health)}</span><span><b>SHIELD</b> ${esc(stats.shield)}</span></div>`:''}${keys.length?`<div class="modal-tags">${keys.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`:''}<div class="modal-rule"></div><p class="modal-rules">${esc(card.text||'No additional rules text.')}</p>`;
+  $('#modal-body').innerHTML=`<div class="modal-kicker" style="--accent:${f.colour}">${esc(f.name)} / ${esc(card.generatedOnly?'GENERATED ONLY':'BASE SET')}</div><h2 class="modal-title" id="modal-title">${esc(card.name)}</h2><div class="modal-sub">${esc([...(card.supertypes||[]),...(card.types||[]),...(card.subtypes||[])].join(' / '))}</div>${cardArt(card,true)}<div class="modal-rule"></div><div class="modal-facts"><div><b>${card.essenceCost==null?'—':esc(card.essenceCost)}</b><span>ESSENCE COST</span></div><div><b>${req.length?esc(req.join(' / ')):'—'}</b><span>KNOWLEDGE</span></div><div><b>${card.generatedOnly?'Generated only':'Deck card'}</b><span>AVAILABILITY</span></div></div>${stats?`<div class="modal-stats"><span><b>ATTACK</b> ${esc(stats.attack)}</span><span><b>HEALTH</b> ${esc(stats.health)}</span><span><b>SHIELD</b> ${esc(stats.shield)}</span></div>`:''}${keys.length?`<div class="modal-tags">${keys.map(k=>`<span>${esc(k)}</span>`).join('')}</div>`:''}<div class="modal-rule"></div><p class="modal-rules">${esc(card.text||'No additional rules text.')}</p>${card.transformInto?`<p>Transforms into: ${esc(state.all.find(c=>c.id===card.transformInto)?.name||card.transformInto)}</p>`:''}`;
   showModal();
 }
 function openFaction(id){
@@ -93,13 +92,13 @@ async function loadCards(){
     state.all=payload.cards;
     if($('#stat-cards')) $('#stat-cards').textContent=state.all.length.toLocaleString();
     if(!$('#card-grid')) return;
-    const types=[...new Set(state.all.flatMap(c=>c.types||[]))].sort();
+    const types=[...new Set(state.all.flatMap(c=>[...(c.types||[]),...(c.supertypes||[])]))].sort();
     $('#type-filter').insertAdjacentHTML('beforeend',types.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join(''));
     renderCards();
   }catch(error){
     if(!$('#card-grid')) return;
     $('#results-count').textContent='ARCHIVE UNAVAILABLE';
-    $('#card-grid').innerHTML=`<div class="empty-state">COULD NOT LOAD THE LIVE CARD ARCHIVE.<br><br>Serve this folder over HTTP and check access to the public client repository.<br><small>${esc(error.message)}</small></div>`;
+    $('#card-grid').innerHTML=`<div class="empty-state">COULD NOT LOAD THE LIVE CARD ARCHIVE.<br><br>Serve this folder over HTTP and ensure assets/omen_cards.json is deployed.<br><small>${esc(error.message)}</small></div>`;
   }
 }
 if($('#card-grid')) {
