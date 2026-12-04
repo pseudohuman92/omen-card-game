@@ -244,7 +244,23 @@ jobs:
                   # Publish only fixed diagnostic labels and repository source locations, never log text.
                   def execute(name, args, timeout):
                       started = time.monotonic()
+                      if name == "tutorial_flow":
+                          args = args[:args.index("--path")] + ["--verbose"] + args[args.index("--path"):]
                       code, output = run(args, project, timeout, test_env)
+                      if name == "tutorial_flow":
+                          # Keep only bounded shutdown identities, never verbose startup output.
+                          leak_lines = []
+                          for line in output.splitlines():
+                              match = re.fullmatch(r"Leaked instance: ([A-Za-z][A-Za-z0-9_]{0,79}):[0-9]+(?: - .*)?", line.strip())
+                              if match:
+                                  leak_lines.append("Leaked instance class: " + match.group(1))
+                              match = re.match(r"Resource still in use: (res://(?:src|tests)/[A-Za-z0-9_./-]+\\.gd)(?: |$)", line.strip())
+                              if match and ".." not in match.group(1).split("/"):
+                                  leak_lines.append("Retained script: " + match.group(1))
+                          # Preserve existing sanitized tail and append bounded identity evidence.
+                          shutdown_log = sanitize_client_log(output)[-40:] + leak_lines[:40]
+                      else:
+                          shutdown_log = sanitize_client_log(output)
                       labels = []
                       for label, pattern in (
                           ("script_error", r"SCRIPT ERROR|Parse Error"),
@@ -284,8 +300,8 @@ jobs:
                       failures = len(re.findall(r"(?m)^FAIL:",output))
                       passed = code == 0 and not failures and "script_error" not in labels
                       if name in ("regression","sound_effects","incremental_updates","zone_movement","card_ui_controls","draft_builder"): passed = passed and summary is not None and int(summary.group(2)) == 0
-                      if name == "tutorial_flow": passed = passed and tutorial is not None
-                      return {"log":sanitize_client_log(output),"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"error_kinds":error_kinds,"last_phase":phases[-1] if phases else None,"assertion_ids":assertion_ids,"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"parser_locations":parser_locations,"parser_reasons":parser_reasons,"parser_scenes":parser_scenes,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
+                      if name == "tutorial_flow": passed = passed and tutorial is not None and not re.search(r"ObjectDB instances were leaked|resources? still in use at exit", output, re.I)
+                      return {"log":shutdown_log,"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"error_kinds":error_kinds,"last_phase":phases[-1] if phases else None,"assertion_ids":assertion_ids,"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"parser_locations":parser_locations,"parser_reasons":parser_reasons,"parser_scenes":parser_scenes,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
                   results["import"] = execute("import",prefix+["--editor","--import","--quit"],900)
                   if results["import"]["status"] == "passed":
                       if cache is not None and imported.is_dir() and not cache.exists() and not any(x.is_symlink() for x in imported.rglob("*")):
@@ -545,7 +561,23 @@ jobs:
                   # Publish only fixed diagnostic labels and repository source locations, never log text.
                   def execute(name, args, timeout):
                       started = time.monotonic()
+                      if name == "tutorial_flow":
+                          args = args[:args.index("--path")] + ["--verbose"] + args[args.index("--path"):]
                       code, output = run(args, project, timeout, test_env)
+                      if name == "tutorial_flow":
+                          # Keep only bounded shutdown identities, never verbose startup output.
+                          leak_lines = []
+                          for line in output.splitlines():
+                              match = re.fullmatch(r"Leaked instance: ([A-Za-z][A-Za-z0-9_]{0,79}):[0-9]+(?: - .*)?", line.strip())
+                              if match:
+                                  leak_lines.append("Leaked instance class: " + match.group(1))
+                              match = re.match(r"Resource still in use: (res://(?:src|tests)/[A-Za-z0-9_./-]+\\.gd)(?: |$)", line.strip())
+                              if match and ".." not in match.group(1).split("/"):
+                                  leak_lines.append("Retained script: " + match.group(1))
+                          # Preserve existing sanitized tail and append bounded identity evidence.
+                          shutdown_log = sanitize_client_log(output)[-40:] + leak_lines[:40]
+                      else:
+                          shutdown_log = sanitize_client_log(output)
                       labels = []
                       for label, pattern in (
                           ("script_error", r"SCRIPT ERROR|Parse Error"),
@@ -585,8 +617,8 @@ jobs:
                       failures = len(re.findall(r"(?m)^FAIL:",output))
                       passed = code == 0 and not failures and "script_error" not in labels
                       if name in ("regression","sound_effects","incremental_updates","zone_movement","card_ui_controls","draft_builder"): passed = passed and summary is not None and int(summary.group(2)) == 0
-                      if name == "tutorial_flow": passed = passed and tutorial is not None
-                      return {"log":sanitize_client_log(output),"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"error_kinds":error_kinds,"last_phase":phases[-1] if phases else None,"assertion_ids":assertion_ids,"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"parser_locations":parser_locations,"parser_reasons":parser_reasons,"parser_scenes":parser_scenes,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
+                      if name == "tutorial_flow": passed = passed and tutorial is not None and not re.search(r"ObjectDB instances were leaked|resources? still in use at exit", output, re.I)
+                      return {"log":shutdown_log,"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"error_kinds":error_kinds,"last_phase":phases[-1] if phases else None,"assertion_ids":assertion_ids,"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"parser_locations":parser_locations,"parser_reasons":parser_reasons,"parser_scenes":parser_scenes,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
                   results["import"] = execute("import",prefix+["--editor","--import","--quit"],900)
                   if results["import"]["status"] == "passed":
                       if cache is not None and imported.is_dir() and not cache.exists() and not any(x.is_symlink() for x in imported.rglob("*")):
