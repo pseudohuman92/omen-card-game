@@ -953,12 +953,7 @@ func _set_text_if_changed(node_name, value):
 func _sync_zone(node_name, cards, square=false, setup=true):
 	# Avoid rebuilding a zone when its serialized cards have not changed; that
 	# preserves hover state, drag state, and in-flight movement references.
-	var values = []
-	if setup:
-		for card in cards:
-			values.append(card.to_bytes())
-	else:
-		values.append(cards.size())
+	var values = preload("res://src/GameBoard/BoardZones.gd").signature(cards, setup)
 	if _zone_bytes.get(node_name) == values and _find_board_node(node_name).get_child_count() == cards.size():
 		# Refresh data references without touching the scene tree or presentation.
 		if setup:

@@ -595,6 +595,16 @@ func _run() -> void:
 				return not is_instance_valid(movement) or movement.is_settled()
 				, 3.0)
 			_expect(settled, "Live turn card movements settle before capture", "live_turn_settled")
+			var stack_ids: Array[String] = []
+			for card in GS.gameState.get_stack():
+				stack_ids.append(card.get_id())
+			stack_ids.reverse()
+			var rendered_ids: Array[String] = []
+			for view in evidence_board.find_child("Stack", true, false).get_children():
+				var data = view.find_child("InternalContainer", true, false).card
+				if data != null:
+					rendered_ids.append(data.get_id())
+			_expect(rendered_ids == stack_ids, "Sidebar stack matches authoritative card identities and order", "live_turn_stack_identity")
 			await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_board_turn")
 		_match_socket.game_ended.connect(evidence_board.show_game_result)
 	# Drive legal empty combat selections and passes until the next turn changes again.

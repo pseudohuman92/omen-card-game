@@ -10,3 +10,13 @@ static func partition_play(cards: Array) -> Dictionary:
 		else:
 			assets.append(card)
 	return {"units": units, "assets": assets}
+
+## Serialization keys preserve order and avoid rebuilding unchanged views.
+static func signature(cards: Array, setup: bool) -> Array:
+	var values = []
+	if setup:
+		for card in cards:
+			values.append(card.to_bytes())
+	else:
+		values.append(cards.size())
+	return values
