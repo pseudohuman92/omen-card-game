@@ -181,15 +181,8 @@ jobs:
                       error_kinds = []
                       for label, pattern in (("invalid_property", r"Invalid (?:access|assignment).*property"), ("invalid_call", r"Invalid call|Nonexistent function"), ("null_instance", r"null instance|Nil"), ("freed_instance", r"previously freed|freed instance"), ("invalid_signal", r"signal.*(?:already connected|not connected)"), ("invalid_index", r"Invalid (?:get )?index|out of bounds"), ("headless_display", r"DisplayServer|headless|window.*not supported"), ("parse_error", r"Parse Error"), ("resource_error", r"Failed loading resource|Cannot open")):
                           if re.search(pattern, "\n".join(re.findall(r"(?m)^(?:SCRIPT ERROR|ERROR):[^\n]*",output)), re.I): error_kinds.append(label)
-                      # Extract parser locations in Godot native format as well as res:// stack frames.
-                      for match in re.finditer(r"(?m)^\\s*(?:at:.*?\\()?res://((?:src|tests)/[A-Za-z0-9_./-]+\\.gd):(\\d+)\\)?", output):
-                          item = {"file":match.group(1),"line":int(match.group(2))}
-                          if item not in locations and len(locations)<20: locations.append(item)
-                      for match in re.finditer(r"(?m)^\\s*(?:at:.*?\\()?((?:res://)?(?:src|tests)/[A-Za-z0-9_./-]+\\.gd):(\\d+)", output):
-                          item = {"file":match.group(1).removeprefix("res://"),"line":int(match.group(2))}
-                          if item not in locations and len(locations)<20: locations.append(item)
                       error_blocks = re.findall(r"(?m)^(?:SCRIPT ERROR|ERROR):[^\n]*(?:\n[ \t]+[^\n]*)*", output)
-                      for match in re.finditer(r"res://((?:src|tests)/[A-Za-z0-9_./-]+\.gd):(\d+)", "\n".join(error_blocks)):
+                      for match in re.finditer(r"(?:res://)?((?:src|tests)/[A-Za-z0-9_./-]+\.gd):(\d+)", "\n".join(error_blocks)):
                           item = {"file":match.group(1),"line":int(match.group(2))}
                           if item not in locations and len(locations)<20: locations.append(item)
                       phases = re.findall(r"(?m)^OMEN_PHASE: ([a-z_]+)$", output)
