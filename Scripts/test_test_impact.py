@@ -107,5 +107,15 @@ class ImpactTests(unittest.TestCase):
         rows["server:other"] = ("failed","old")
         self.assertFalse(workflow_reusable("server",rows,lambda rev: []))
 
+    def test_documentation_between_baseline_and_narrow_push(self):
+        from test_impact import result_aware_client, result_aware_server, result_aware_integration
+        rows = {"graphical:"+s: ("passed","old") for s in CLIENT}
+        self.assertEqual(result_aware_client(("sound_effects",), rows,
+            lambda rev: ["GOALS.md","Client/tests/sound_effects.gd"]), ("sound_effects",))
+        self.assertEqual(result_aware_server(["example.Test"], {"server:full": ("passed","old")},
+            lambda rev: ["AGENTS.md"], "."), ["example.Test"])
+        self.assertEqual(result_aware_integration("draft", {"integration:full": ("passed","old")},
+            lambda rev: ["GOALS.md","Client/src/Draft/DraftSocket.gd"]), "draft")
+
 if __name__ == "__main__":
     unittest.main()

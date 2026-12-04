@@ -99,12 +99,20 @@ def revision_changes(root, env):
         return cache[revision]
     return changes
 
+DOC_ONLY = frozenset(('AGENTS.md', 'GOALS.md', 'README.md'))
+
+def relevant_paths(paths):
+    return [p for p in paths if p not in DOC_ONLY]
+
 def reusable(rows, key, changes, unaffected):
     status, revision = rows.get(key, ("missing", ""))
     if status != "passed":
         return False
     paths = changes(revision)
-    return paths is not None and (not paths or unaffected(paths))
+    if paths is None:
+        return False
+    paths = relevant_paths(paths)
+    return not paths or unaffected(paths)
 
 def result_aware_client(selected, rows, changes):
     return tuple(s for s in CLIENT if s in selected or not reusable(
@@ -120,6 +128,7 @@ def result_aware_server(selected, rows, changes, root):
     paths = changes(revision)
     if paths is None:
         return []
+    paths = relevant_paths(paths)
     if not paths:
         return selected
     impacted = server_selection(paths, root)
