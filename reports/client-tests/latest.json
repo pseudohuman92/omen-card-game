@@ -1,6 +1,6 @@
 {
-  "run_id": "47274100439",
-  "revision": "7bbb9ccc534f7d4780587b188cec705161b0ca60dd0718a37c199a8154f674c5",
+  "run_id": "47274499377",
+  "revision": "c4fa0bb98c7fd03d506d1081cd947076c711c01c2d044f87d9ef2fed01a364b6",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39412,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704373,
+  "free_disk_mib": 704372,
   "tools": {
     "git": {
       "available": true,
@@ -81,7 +81,8 @@
         "exit_code": 0,
         "diagnostics": [],
         "locations": [],
-        "parser_locations": []
+        "parser_locations": [],
+        "parser_reasons": []
       },
       "regression": {
         "status": "failed",
@@ -119,7 +120,8 @@
             "file": "tests/regression.gd",
             "line": 142
           }
-        ]
+        ],
+        "parser_reasons": []
       },
       "sound_effects": {
         "status": "passed",
@@ -135,7 +137,8 @@
         "exit_code": 0,
         "diagnostics": [],
         "locations": [],
-        "parser_locations": []
+        "parser_locations": [],
+        "parser_reasons": []
       },
       "tutorial_flow": {
         "status": "failed",
@@ -165,7 +168,8 @@
             "file": "tests/tutorial_flow.gd",
             "line": 8
           }
-        ]
+        ],
+        "parser_reasons": []
       },
       "incremental_updates": {
         "status": "failed",
@@ -203,7 +207,8 @@
             "file": "tests/regression.gd",
             "line": 77
           }
-        ]
+        ],
+        "parser_reasons": []
       },
       "zone_movement": {
         "status": "failed",
@@ -241,7 +246,8 @@
             "file": "tests/regression.gd",
             "line": 78
           }
-        ]
+        ],
+        "parser_reasons": []
       },
       "card_ui_controls": {
         "status": "failed",
@@ -279,7 +285,8 @@
             "file": "tests/regression.gd",
             "line": 80
           }
-        ]
+        ],
+        "parser_reasons": []
       },
       "draft_builder": {
         "status": "passed",
@@ -295,7 +302,8 @@
         "exit_code": 0,
         "diagnostics": [],
         "locations": [],
-        "parser_locations": []
+        "parser_locations": [],
+        "parser_reasons": []
       }
     }
   }
