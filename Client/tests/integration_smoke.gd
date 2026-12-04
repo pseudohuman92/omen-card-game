@@ -497,4 +497,55 @@ func _run() -> void:
 	_expect(natural_closed, "Natural terminal result is followed by transport closure", "ai_natural_closed")
 	_expect(natural["ended"] == 1 and not natural["failed"], "Natural terminal notification remains exactly once through closure", "ai_natural_once")
 	_expect(_profile._client.get_ready_state() == WebSocketPeer.STATE_OPEN and not login["failed"], "Profile transport remains usable after natural match termination", "ai_natural_profile_alive")
+	# Use independent raw profile peers to avoid sharing the GS identity between players.
+	var peers = [WebSocketPeer.new(), WebSocketPeer.new()]
+	var pvp = {"login": [false, false], "states": [null, null], "error": false}
+	var connected := true
+	for j in range(2):
+		var uid = "omen-integration-" + str(Time.get_ticks_usec()) + "-" + str(j)
+		if peers[j].connect_to_url(GS.get_server_base() + "/profiles/" + uid.uri_encode()) != OK:
+			connected = false
+	_expect(connected, "Two independent PVP profile connections start", "pvp_profiles_connect")
+	var poll_profiles = func():
+		for j in range(2):
+			peers[j].poll()
+			if peers[j].get_ready_state() == WebSocketPeer.STATE_CLOSED:
+				pvp["error"] = true
+			while peers[j].get_available_packet_count() > 0:
+				var response := GS.ServerMessages.ServerMessage.new()
+				if response.from_bytes(peers[j].get_packet()) != GS.ServerMessages.PB_ERR.NO_ERRORS:
+					pvp["error"] = true
+					continue
+				if response.has_loginResponse():
+					pvp["login"][j] = true
+				elif response.has_newGame():
+					pvp["states"][j] = response.get_newGame().get_game()
+	var logged = await _wait_until(func():
+		poll_profiles.call()
+		return pvp["error"] or (pvp["login"][0] and pvp["login"][1])
+		, 10.0)
+	_expect(logged and not pvp["error"] and pvp["login"][0] and pvp["login"][1], "Both independent profiles receive login responses", "pvp_profiles_login")
+	var sent := true
+	if logged and not pvp["error"]:
+		for peer in peers:
+			var request := GS.ClientMessages.ClientMessage.new()
+			var queue = request.new_joinQueue()
+			queue.set_gameType(GS.Types.GameType.BO1_CONSTRUCTED)
+			for entry in GS.game_decklist:
+				queue.add_decklist(entry)
+			if peer.send(request.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY) != OK:
+				sent = false
+	else:
+		sent = false
+	_expect(sent, "Both profiles submit constructed queue requests", "pvp_queue_send")
+	var paired = await _wait_until(func():
+		poll_profiles.call()
+		return pvp["error"] or (pvp["states"][0] != null and pvp["states"][1] != null)
+		, 15.0)
+	_expect(paired and not pvp["error"] and pvp["states"][0] != null and pvp["states"][1] != null, "Both profiles receive PVP match snapshots", "pvp_pair")
+	var left = pvp["states"][0]
+	var right = pvp["states"][1]
+	_expect(left != null and right != null and left.get_id() == right.get_id() and left.get_player().get_id() != right.get_player().get_id() and left.get_player().get_id() == right.get_opponent().get_id() and right.get_player().get_id() == left.get_opponent().get_id(), "PVP snapshots agree on match and reciprocal player identities", "pvp_identity")
+	for peer in peers:
+		peer.close()
 	_finish()
