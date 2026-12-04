@@ -176,7 +176,9 @@ def main():
     server = root / "Server"
     guides = root / "Guides"
     art = root / "Card Art"
+    from test_impact import environment_fingerprint
     report = {
+        "environment_fingerprint": environment_fingerprint(),
         "run_id": os.environ.get("GITHUB_RUN_ID", "local"),
         "revision": os.environ.get("GITHUB_SHA", "local"),
         "status": "failed",

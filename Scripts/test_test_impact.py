@@ -92,5 +92,11 @@ class ImpactTests(unittest.TestCase):
         rows["server:other"] = ("failed","old")
         self.assertEqual(result_aware_server(selected,rows,lambda rev: [],"."),[])
 
+    def test_environment_invalidation(self):
+        from test_impact import compatible_rows
+        rows = {"a": ("passed","old","same"), "b": ("passed","old","different"), "c": ("passed","old")}
+        self.assertEqual(compatible_rows(rows,"same"), {"a": ("passed","old")})
+        self.assertEqual(compatible_rows(rows,None), {})
+
 if __name__ == "__main__":
     unittest.main()

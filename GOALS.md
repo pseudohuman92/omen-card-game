@@ -244,3 +244,5 @@ Status: cancelled by user request. Agent source and template removed from main; 
 Status: cancelled by user request. Agent source and configuration template removed from main. Do not resume agent development without explicit approval.
 
 Result-aware incremental CI implemented for triggered client, server and integration workflows; three new selector tests. Ledger status and revision comparisons prevent reuse of missing, failed or invalidated baselines. Server full-baseline approach is conservative; workflow-level retry triggers and environment fingerprints remain open. Verification pending.
+
+Result-aware CI: ac6be04 verified server 144/144, graphical all seven suites, integration 106/106, eleven selector prerequisites. Environment fingerprint column added to all three publishers; old or incompatible hashes invalidate reuse. Twelfth selector test added. Workflow-level gating remains pending; no runner or headless policy changes. Verification pending.

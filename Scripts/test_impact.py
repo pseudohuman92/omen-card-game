@@ -75,10 +75,10 @@ def read_ledger(root, env):
         rows = {}
         for line in data.splitlines():
             cells = [v.strip() for v in line.strip("|").split("|")]
-            if len(cells) == 5 and re.fullmatch(r"[0-9a-f]{64}", cells[2]) and cells[3].isdigit():
+            if len(cells) in (5, 6) and re.fullmatch(r"[0-9a-f]{64}", cells[2]) and cells[3].isdigit():
                 if cells[0] in rows:
                     return {}
-                rows[cells[0]] = (cells[1], cells[2])
+                rows[cells[0]] = (cells[1], cells[2], cells[5] if len(cells)==6 else None)
         return rows
     except (OSError, subprocess.SubprocessError, UnicodeError):
         return {}
@@ -132,3 +132,38 @@ def result_aware_integration(scenario, rows, changes):
         return "full"
     return "draft" if reusable(rows,"integration:full",changes,
         lambda paths: integration_selection(paths) == "draft") else "full"
+
+
+def environment_fingerprint():
+    """Fingerprint executable contents and platform; return None on inspection failure."""
+    import hashlib
+    import os
+    import platform
+    import shutil
+    import subprocess
+    digest = hashlib.sha256()
+    digest.update(repr((platform.system(), platform.release(), platform.machine())).encode())
+    try:
+        for name, flag in (("java","-version"),("mvn","--version"),("godot","--version"),("python3","--version"),("protoc","--version")):
+            path = shutil.which(name)
+            digest.update(name.encode())
+            if not path:
+                digest.update(b"missing")
+                continue
+            with open(path,"rb") as stream:
+                for chunk in iter(lambda: stream.read(1048576),b""):
+                    digest.update(chunk)
+            output = subprocess.check_output([path,flag],stderr=subprocess.STDOUT,timeout=15)
+            digest.update(output)
+        for path in ("/etc/os-release","/usr/lib/jvm/java-21-openjdk-amd64/release"):
+            if os.path.isfile(path):
+                digest.update(Path(path).read_bytes())
+        return digest.hexdigest()
+    except (OSError,subprocess.SubprocessError):
+        return None
+
+def compatible_rows(rows, fingerprint):
+    if not fingerprint:
+        return {}
+    return {k:(v[0],v[1]) for k,v in rows.items()
+            if len(v)==3 and v[2]==fingerprint}
