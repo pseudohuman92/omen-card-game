@@ -47,3 +47,7 @@ For clean verification checkouts, copy Guides/omen_cards.json into assets/card-d
 - Follow the root autonomous implementation policy for scoped commits and pushes; otherwise require explicit approval.
 - Add and run relevant tests during approved implementation or when requested. If verification is requested, report the exact command and outcome.
 - Treat `TODO.md` as the planned backlog; mark items complete only after implementing them.
+
+## Approved hand presentation
+
+The player's resting hand intentionally occupies half the card height. Partial card visibility below the viewport at rest is approved design, not a visual defect. Preserve this allocation; assess hover/preview and drag behavior separately. Do not expand the resting hand to full card height without explicit user approval.
