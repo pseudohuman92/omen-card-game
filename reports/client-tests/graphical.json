@@ -1,6 +1,6 @@
 {
-  "run_id": "47294768098",
-  "revision": "5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf",
+  "run_id": "47295680088",
+  "revision": "9d75d97f6d327fbc2942f580783a3e7eb72c8e2c2d5e30bc4df72d28f5bc898c",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39767,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704342,
+  "free_disk_mib": 704339,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,12 @@
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 24,
+        "log": [
+          "WARNING: [message omitted]",
+          "ERROR: [message omitted]",
+          "ERROR: [message omitted]"
+        ],
+        "duration_seconds": 22,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -88,6 +93,25 @@
       "regression": {
         "status": "passed",
         "error_category": "none",
+        "log": [
+          "WARNING: [message omitted]",
+          "res://src/GlobalScripts/SelectionState.gd:90",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "res://src/GlobalScripts/SelectionState.gd:90",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "OMEN_PHASE: socket_transport",
+          "OMEN_PHASE: teardown",
+          "Regression checks: 103; failures: 0",
+          "OMEN_PHASE: shutdown_requested",
+          "WARNING: [message omitted]",
+          "ERROR: [message omitted]"
+        ],
         "duration_seconds": 7,
         "assertion_failures": 0,
         "checks": 103,
@@ -115,6 +139,10 @@
       "sound_effects": {
         "status": "passed",
         "error_category": "none",
+        "log": [
+          "WARNING: [message omitted]",
+          "Sound checks: 32; failures: 0"
+        ],
         "duration_seconds": 6,
         "assertion_failures": 0,
         "checks": 32,
@@ -133,7 +161,13 @@
       "tutorial_flow": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 9,
+        "log": [
+          "WARNING: [message omitted]",
+          "Tutorial completed 45 steps across 9 chapters",
+          "WARNING: [message omitted]",
+          "ERROR: [message omitted]"
+        ],
+        "duration_seconds": 8,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -151,6 +185,12 @@
       "incremental_updates": {
         "status": "passed",
         "error_category": "none",
+        "log": [
+          "WARNING: [message omitted]",
+          "OMEN_PHASE: teardown",
+          "Regression checks: 32; failures: 0",
+          "OMEN_PHASE: shutdown_requested"
+        ],
         "duration_seconds": 4,
         "assertion_failures": 0,
         "checks": 32,
@@ -169,6 +209,14 @@
       "zone_movement": {
         "status": "passed",
         "error_category": "none",
+        "log": [
+          "WARNING: [message omitted]",
+          "OMEN_PHASE: teardown",
+          "Regression checks: 37; failures: 0",
+          "OMEN_PHASE: shutdown_requested",
+          "WARNING: [message omitted]",
+          "ERROR: [message omitted]"
+        ],
         "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": 37,
@@ -187,6 +235,18 @@
       "card_ui_controls": {
         "status": "passed",
         "error_category": "none",
+        "log": [
+          "WARNING: [message omitted]",
+          "OMEN_PHASE: card_ui_icons",
+          "OMEN_PHASE: card_ui_hover",
+          "OMEN_PHASE: card_ui_drag",
+          "OMEN_PHASE: card_ui_collection",
+          "OMEN_PHASE: card_ui_badges",
+          "OMEN_PHASE: card_ui_text",
+          "OMEN_PHASE: teardown",
+          "Regression checks: 47; failures: 0",
+          "OMEN_PHASE: shutdown_requested"
+        ],
         "duration_seconds": 6,
         "assertion_failures": 0,
         "checks": 47,
@@ -205,6 +265,12 @@
       "draft_builder": {
         "status": "passed",
         "error_category": "none",
+        "log": [
+          "WARNING: [message omitted]",
+          "OMEN_PHASE: teardown",
+          "Regression checks: 6; failures: 0",
+          "OMEN_PHASE: shutdown_requested"
+        ],
         "duration_seconds": 4,
         "assertion_failures": 0,
         "checks": 6,
@@ -224,54 +290,54 @@
   },
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/board_hand.png",
+      "path": "reports/client-tests/evidence/9d75d97f6d327fbc2942f580783a3e7eb72c8e2c2d5e30bc4df72d28f5bc898c/board_hand.png",
       "checkpoint": "board_hand",
       "bytes": 804515
     },
     {
-      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/card_drag.png",
+      "path": "reports/client-tests/evidence/9d75d97f6d327fbc2942f580783a3e7eb72c8e2c2d5e30bc4df72d28f5bc898c/card_drag.png",
       "checkpoint": "card_drag",
       "bytes": 803944
     },
     {
-      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/card_hover.png",
+      "path": "reports/client-tests/evidence/9d75d97f6d327fbc2942f580783a3e7eb72c8e2c2d5e30bc4df72d28f5bc898c/card_hover.png",
       "checkpoint": "card_hover",
       "bytes": 803220
     },
     {
-      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/draft.png",
+      "path": "reports/client-tests/evidence/9d75d97f6d327fbc2942f580783a3e7eb72c8e2c2d5e30bc4df72d28f5bc898c/draft.png",
       "checkpoint": "draft",
       "bytes": 412949
     },
     {
-      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/menu.png",
+      "path": "reports/client-tests/evidence/9d75d97f6d327fbc2942f580783a3e7eb72c8e2c2d5e30bc4df72d28f5bc898c/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/tutorial_start.png",
+      "path": "reports/client-tests/evidence/9d75d97f6d327fbc2942f580783a3e7eb72c8e2c2d5e30bc4df72d28f5bc898c/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817336
     },
     {
-      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/9d75d97f6d327fbc2942f580783a3e7eb72c8e2c2d5e30bc4df72d28f5bc898c/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 836741
     },
     {
-      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/9d75d97f6d327fbc2942f580783a3e7eb72c8e2c2d5e30bc4df72d28f5bc898c/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 830633
     },
     {
-      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/tutorial_step_17.png",
+      "path": "reports/client-tests/evidence/9d75d97f6d327fbc2942f580783a3e7eb72c8e2c2d5e30bc4df72d28f5bc898c/tutorial_step_17.png",
       "checkpoint": "tutorial_step_17",
       "bytes": 839306
     },
     {
-      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/tutorial_transition.gif",
+      "path": "reports/client-tests/evidence/9d75d97f6d327fbc2942f580783a3e7eb72c8e2c2d5e30bc4df72d28f5bc898c/tutorial_transition.gif",
       "checkpoint": "tutorial_transition",
-      "bytes": 785632
+      "bytes": 784825
     }
   ]
 }
