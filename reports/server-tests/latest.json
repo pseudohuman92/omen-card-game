@@ -1,6 +1,6 @@
 {
-  "run_id": "47450365300",
-  "revision": "87379cb980e51059244582d6f0d756d6798d162b5948e4816edfce9d40cc0d1c",
+  "run_id": "47450709799",
+  "revision": "60ee15c9b1424cd12092ab860efcb93f2fbcad32ae01918f2faa1f8186a74e9a",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,7 +8,7 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 33595,
+  "swap_free_mib": 33596,
   "cpu_count": 16,
   "ram_mib": 15661,
   "free_disk_mib": 701053,
@@ -68,7 +68,7 @@
     "status": "passed",
     "error_category": "none",
     "counts": {
-      "tests": 153,
+      "tests": 154,
       "failures": 0,
       "errors": 0,
       "skipped": 0
