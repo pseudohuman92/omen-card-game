@@ -1011,6 +1011,17 @@ func _draft_smoke():
 		var draft_closed = await _wait_until(func(): return socket._client.get_ready_state() == WebSocketPeer.STATE_CLOSED and not socket._polling, 6.0)
 		_expect(draft_closed and not progress["failed"] and progress["completed"] == 1, "Draft transport closes without failure or duplicate completion", "draft_transport_closed")
 		socket.queue_free()
+		# Reconnect to the completed draft and destroy its owning node while open.
+		var departing = preload("res://src/Draft/DraftSocket.gd").new()
+		add_child(departing)
+		var departing_peer = departing._client
+		var departing_open = departing.connect_to_server() == OK
+		if departing_open:
+			departing_open = await _wait_until(func(): return departing_peer.get_ready_state() == WebSocketPeer.STATE_OPEN, 5.0)
+		_expect(departing_open, "Completed draft reconnects before scene destruction", "draft_scene_reconnect")
+		departing.queue_free()
+		var detached_closed = await _wait_until(func(): return not is_instance_valid(departing) and departing_peer.get_ready_state() == WebSocketPeer.STATE_CLOSED, 6.0)
+		_expect(detached_closed and departing_peer.get_close_code() >= 0, "Destroyed draft node completes detached closing handshake", "draft_scene_close")
 		if draft["match"] != null:
 			var initial_match = draft["match"]
 			var peer = WebSocketPeer.new()

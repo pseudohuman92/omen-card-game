@@ -186,6 +186,19 @@ func close_bigger_popup():
 		bigger_popup.queue_free()
 	bigger_popup = null
 
+# Own only the transport, not the departing scene or its signal callbacks.
+func finish_detached_draft_close(peer: WebSocketPeer, deadline: int) -> void:
+	while peer.get_ready_state() != WebSocketPeer.STATE_CLOSED:
+		if Time.get_ticks_msec() >= deadline:
+			peer.close(-1)
+			push_warning("Detached draft close handshake timed out.")
+			return
+		peer.poll()
+		while peer.get_available_packet_count() > 0:
+			peer.get_packet()
+		if peer.get_ready_state() != WebSocketPeer.STATE_CLOSED:
+			await get_tree().process_frame
+
 func close_connections():
 	for peer in [socket, gameSocket]:
 		if is_instance_valid(peer):

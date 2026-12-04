@@ -102,6 +102,10 @@ func close() -> void:
 
 func _exit_tree() -> void:
 	close()
+	# The scene may disappear before the closing handshake finishes.
+	if _client.get_ready_state() != WebSocketPeer.STATE_CLOSED and is_instance_valid(GS) and GS.is_inside_tree():
+		GS.finish_detached_draft_close(_client, _close_deadline)
+	_polling = false
 
 func _fail(reason: String) -> void:
 	connection_failed.emit(reason)
