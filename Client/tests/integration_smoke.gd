@@ -364,6 +364,40 @@ func _run() -> void:
 			break
 	_expect(drive_ok, "Turn driver sends legal phase commands", "ai_turn_commands")
 	_expect(turn_changed, "Authoritative turn ownership changes", "ai_turn_change")
+	# Drive legal empty combat selections and passes until the next turn changes again.
+	var second_turn_start = resumed["state"].get_turnPlayer()
+	var second_turn_changed := false
+	var second_drive_ok := true
+	for step in range(24):
+		var ready = await _wait_until(func():
+			var state = resumed["state"]
+			return ended["received"] or reconnect_error["failed"] or (state != null and (state.get_turnPlayer() != second_turn_start or state.get_activePlayer() == GS.playerId))
+			, 2.0)
+		if not ready or ended["received"] or reconnect_error["failed"]:
+			break
+		var current = resumed["state"]
+		if current.get_turnPlayer() != second_turn_start:
+			second_turn_changed = true
+			break
+		var command := GS.ClientGameMessages.ClientGameMessage.new()
+		match current.get_phase():
+			GS.Types.Phase.ATTACK:
+				command.new_selectAttackers()
+			GS.Types.Phase.BLOCK:
+				command.new_selectBlockers()
+			GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER, GS.Types.Phase.ATTACK_PLAY, GS.Types.Phase.BLOCK_PLAY:
+				command.new_pass()
+			_:
+				second_drive_ok = false
+				break
+		if _match_socket.send_message(command) != OK:
+			second_drive_ok = false
+			break
+		if not await _wait_until(func(): return resumed["state"] != current or reconnect_error["failed"], 2.0):
+			second_drive_ok = false
+			break
+	_expect(second_drive_ok, "Turn driver sends legal phase commands", "ai_second_turn_commands")
+	_expect(second_turn_changed, "Authoritative turn ownership changes a second time", "ai_second_turn_change")
 	var concede := GS.ClientGameMessages.ClientGameMessage.new()
 	concede.new_concede()
 	_expect(_match_socket.send_message(concede) == OK, "Match endpoint accepts a concede command", "concede_send")
