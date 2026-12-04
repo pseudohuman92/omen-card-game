@@ -1,6 +1,6 @@
 {
-  "run_id": "47370280382",
-  "revision": "24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a",
+  "run_id": "47371447547",
+  "revision": "e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 40955,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 702407,
+  "free_disk_mib": 702416,
   "tools": {
     "git": {
       "available": true,
@@ -87,7 +87,7 @@
           "ERROR: Received a nullptr VCS extension instance during construction.",
           "   at: _load_plugin (editor/version_control/version_control_editor_plugin.cpp:188)"
         ],
-        "duration_seconds": 28,
+        "duration_seconds": 22,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -106,39 +106,39 @@
         "status": "passed",
         "error_category": null,
         "log": [
-          "        damagable {",
           "          combat {",
           "            health: 3",
-          "            attack: 3",
-          "            combatAbilities: \"Blitz\"",
+          "            shield: 1",
+          "            attack: 1",
+          "            combatAbilities: \"Vigilance\"",
           "          }",
           "        }",
           "        triggering {",
           "        }",
-          "        abilityKeywords: \"Blitz\"",
+          "        abilityKeywords: \"Vigilance\"",
           "      }",
           "      handSize: 5",
           "      health: 30",
           "      time: 1200000",
           "      deckColors {",
           "        knowledge: BLUE",
-          "        count: 23",
-          "      }",
-          "      deckColors {",
-          "        knowledge: PURPLE",
-          "        count: 15",
+          "        count: 18",
           "      }",
           "      deckColors {",
           "        knowledge: GREEN",
-          "        count: 9",
-          "      }",
-          "      deckColors {",
-          "        knowledge: RED",
-          "        count: 19",
+          "        count: 18",
           "      }",
           "      deckColors {",
           "        knowledge: YELLOW",
-          "        count: 9",
+          "        count: 13",
+          "      }",
+          "      deckColors {",
+          "        knowledge: PURPLE",
+          "        count: 8",
+          "      }",
+          "      deckColors {",
+          "        knowledge: RED",
+          "        count: 10",
           "      }",
           "      studiesLeft: 1",
           "    }",
@@ -151,40 +151,40 @@
           "      time: 1200000",
           "      deckColors {",
           "        knowledge: BLUE",
-          "        count: 3",
-          "      }",
-          "      deckColors {",
-          "        knowledge: PURPLE",
-          "        count: 7",
+          "        count: 15",
           "      }",
           "      deckColors {",
           "        knowledge: GREEN",
-          "        count: 23",
+          "        count: 7",
           "      }",
           "      deckColors {",
           "        knowledge: YELLOW",
-          "        count: 24",
+          "        count: 2",
+          "      }",
+          "      deckColors {",
+          "        knowledge: PURPLE",
+          "        count: 16",
           "      }",
           "      deckColors {",
           "        knowledge: RED",
-          "        count: 8",
+          "        count: 31",
           "      }",
           "      studiesLeft: 1",
           "    }",
           "  }",
           "}",
           "with buffer size 1048576",
-          "omen-integration-draft-35742477 disconnected!",
+          "omen-integration-draft-35323490 disconnected!",
           "[REDACTED USER] disconnected!",
-          "[INFO] Stopped ServerConnector@67c9ef2a{HTTP/1.1, (http/1.1)}{[REDACTED IP]:41557}",
+          "[INFO] Stopped ServerConnector@30c162e5{HTTP/1.1, (http/1.1)}{[REDACTED IP]:36461}",
           "[INFO] node0 Stopped scavenging",
-          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@72e63991{[REDACTED PATH] FILE URI]",
+          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@5b9961e0{[REDACTED PATH] FILE URI]",
           "[INFO] Jetty server exiting.",
           "[INFO] ------------------------------------------------------------------------",
           "[INFO] BUILD SUCCESS",
           "[INFO] ------------------------------------------------------------------------",
-          "[INFO] Total time:  01:23 min",
-          "[INFO] Finished at: 2026-12-04T15:59:05Z",
+          "[INFO] Total time:  01:25 min",
+          "[INFO] Finished at: 2026-12-04T16:04:38Z",
           "[INFO] ------------------------------------------------------------------------"
         ],
         "duration_seconds": 6,
@@ -308,13 +308,9 @@
           "\tPlayerId: fixture-player",
           "OMEN_PHASE: teardown",
           "Regression checks: 103; failures: 0",
-          "OMEN_PHASE: shutdown_requested",
-          "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
-          "   at: cleanup (core/object/object.cpp:2536)",
-          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
-          "   at: clear (core/io/resource.cpp:822)"
+          "OMEN_PHASE: shutdown_requested"
         ],
-        "duration_seconds": 6,
+        "duration_seconds": 7,
         "assertion_failures": 0,
         "checks": 103,
         "summary_failures": 0,
@@ -387,7 +383,7 @@
           "ERROR: 2 resources still in use at exit (run with --verbose for details).",
           "   at: clear (core/io/resource.cpp:822)"
         ],
-        "duration_seconds": 8,
+        "duration_seconds": 9,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -497,7 +493,7 @@
           "Regression checks: 48; failures: 0",
           "OMEN_PHASE: shutdown_requested"
         ],
-        "duration_seconds": 6,
+        "duration_seconds": 7,
         "assertion_failures": 0,
         "checks": 48,
         "summary_failures": 0,
@@ -557,99 +553,99 @@
   ],
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/board_hand.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/board_hand.png",
       "checkpoint": "board_hand",
       "bytes": 804515
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/card_drag.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/card_drag.png",
       "checkpoint": "card_drag",
       "bytes": 798985
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/card_hover.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/card_hover.png",
       "checkpoint": "card_hover",
       "bytes": 803220
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/draft.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/draft.png",
       "checkpoint": "draft",
       "bytes": 412949
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/live_board_hand.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/live_board_hand.png",
       "checkpoint": "live_board_hand",
-      "bytes": 822428
+      "bytes": 823809
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/live_board_turn.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/live_board_turn.png",
       "checkpoint": "live_board_turn",
-      "bytes": 836961
+      "bytes": 830707
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/live_card_drag.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/live_card_drag.png",
       "checkpoint": "live_card_drag",
-      "bytes": 821078
+      "bytes": 822836
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/live_card_hover.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/live_card_hover.png",
       "checkpoint": "live_card_hover",
-      "bytes": 821048
+      "bytes": 822402
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/live_card_play.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/live_card_play.png",
       "checkpoint": "live_card_play",
-      "bytes": 833931
+      "bytes": 831551
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/live_card_restore.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/live_card_restore.png",
       "checkpoint": "live_card_restore",
-      "bytes": 822428
+      "bytes": 823809
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/live_combat.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/live_combat.png",
       "checkpoint": "live_combat",
-      "bytes": 829024
+      "bytes": 830128
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/live_draft.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/live_draft.png",
       "checkpoint": "live_draft",
-      "bytes": 409950
+      "bytes": 348516
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/live_hover_transition.gif",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/live_hover_transition.gif",
       "checkpoint": "live_hover_transition",
-      "bytes": 769861
+      "bytes": 769887
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/menu.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/tutorial_start.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817336
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 836741
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 830633
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/tutorial_step_17.png",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/tutorial_step_17.png",
       "checkpoint": "tutorial_step_17",
       "bytes": 839306
     },
     {
-      "path": "reports/client-tests/evidence/24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a/tutorial_transition.gif",
+      "path": "reports/client-tests/evidence/e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f/tutorial_transition.gif",
       "checkpoint": "tutorial_transition",
-      "bytes": 784872
+      "bytes": 784686
     }
   ]
 }
