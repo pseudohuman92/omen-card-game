@@ -61,13 +61,7 @@ const NAMEPLATE_FACTIONS = {
 const NAMEPLATE_COLOR_ORDER = ["B", "G", "P", "R", "Y"]
 const SHOW_CARD_BORDERS := true
 const SHOW_CARD_IMAGE_BORDERS := false
-const CARD_FRAME_BY_COLOR = {
-	"B": "Parallax",
-	"G": "Strain",
-	"P": "Covenant",
-	"R": "Ash",
-	"Y": "Aegis",
-}
+const CARD_FRAME_BY_COLOR = NAMEPLATE_FACTIONS
 const CARD_FRAME_OPENING_BY_NAME = {
 	"Aegis": Rect2(0.061, 0.072, 0.879, 0.873),
 	"Ash": Rect2(0.064, 0.096, 0.873, 0.843),
@@ -106,9 +100,11 @@ func set_stat_label(label: Label, value: int, card, stat: String) -> void:
 	label.label_settings.font_color = stat_color(card, stat, value)
 
 func set_card_frame(card_view, card):
-	if card_view == null or card_view.find_child("CardImage") == null:
+	if card_view == null:
 		return
 	var card_image = card_view.find_child("CardImage") as Control
+	if card_image == null:
+		return
 	var internal = card_view.find_child("InternalContainer") as Control
 	if card_view.name == "InternalContainer":
 		internal = card_view as Control

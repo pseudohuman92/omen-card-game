@@ -35,7 +35,7 @@ Read GOALS.md at the start of each implementation task and scheduled continuatio
 
 For each relevant GitHub Actions workflow, remember the most recent completed run's measured elapsed runtime (prefer end-to-end elapsed time through report publication, including checkout and runner queue delay where available). Record the workflow, run ID, revision, duration in seconds and measurement scope in AGENTS.md; refresh this record after retrieving each newer matching report. Schedule the next report retrieval for that runtime plus 60 seconds, rounding up if the scheduler requires whole minutes. For multiple relevant workflows use the longest applicable delay, accounting for serialized runner workloads. If only summed stage durations are available, label them as a lower-bound estimate rather than full workflow runtime. If no timing is available, use a five-minute fallback. If the report is pending, schedule another check using the same adaptive delay; respect platform scheduling limits and use the next supported continuation rather than abandoning work. Do not invent timings or treat pending reports as failures.
 
-Latest timing record: client-tests.yml, run 47275960253, revision 2254546f8e2b4a1daad4d563bc2a5372e23fe5d5390b1bc8bc940cd11def95fa, 46 seconds summed import/test stages (excludes checkout, queue and publication). Provisional next delay: 106 seconds, rounded up to 2 minutes if necessary.
+Latest timing record: client-tests.yml, run 47276260418, revision c64046f36a9b2d4568697342c5a1ff756b1864acd30b1511e84fa5d97c299da6, 48 seconds summed import/test stages (excludes checkout, queue and publication). Provisional next delay: 108 seconds, rounded up to 2 minutes if necessary.
 
 ### Mandatory pre-test review
 

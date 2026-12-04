@@ -125,19 +125,13 @@ func get_game_URL():
 	# Each queue mode has its own server WebSocket route.
 	var base = get_server_base()
 	match gameType:
-		Types.GameType.AI_BO1_CONSTRUCTED:
+		Types.GameType.AI_BO1_CONSTRUCTED, Types.GameType.AI_DRAFT_GAME:
 			return base+"/ai/"+playerId+"/"+gameId+"/"+aiId
 		Types.GameType.AI_VS_AI:
 			return base+"/ai-vs-ai/"+playerId+"/"+gameId+"/"+aiId
-		Types.GameType.BO1_CONSTRUCTED:
+		Types.GameType.BO1_CONSTRUCTED, Types.GameType.P2_DRAFT_GAME:
 			return base+"/games/"+playerId+"/"+gameId
-		Types.GameType.P2_DRAFT_GAME:
-			return base+"/games/"+playerId+"/"+gameId
-		Types.GameType.AI_DRAFT_GAME:
-			return base+"/ai/"+playerId+"/"+gameId+"/"+aiId
-		Types.GameType.P2_DRAFT:
-			return base+"/drafts/"+playerId+"/"+gameId
-		Types.GameType.AI_DRAFT:
+		Types.GameType.P2_DRAFT, Types.GameType.AI_DRAFT:
 			return base+"/drafts/"+playerId+"/"+gameId
 
 func get_phase_name():
