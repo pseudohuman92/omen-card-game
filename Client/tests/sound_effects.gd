@@ -46,6 +46,8 @@ func run():
 	player.set_maxEnergy(1)
 	SFX.observe(state)
 	expect_sound(&"study", "Studying is audible")
+	SFX.observe(state)
+	expect(heard.is_empty(), "Repeated study snapshot does not replay its cue")
 	state.get_stack().append(player.get_hand().pop_front())
 	SFX.observe(state)
 	expect_sound(&"card_play", "Playing to stack is audible")
