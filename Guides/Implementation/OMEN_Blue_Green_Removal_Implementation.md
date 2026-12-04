@@ -57,7 +57,7 @@ Return target enemy unit to its controller's hand.
 
 ```text
 Return target enemy unit to its controller's hand.
-{B}{B}{B}{B}{B}{B} - Purge that unit instead.
+6{B} - Purge that unit instead.
 ```
 
 ### 5. Predatory Instinct
@@ -220,7 +220,7 @@ When this unit enters play, deplete target enemy unit.
 - Printed stats: 5/5, Shield 0; keywords: {"Evasive":1}
 
 ```text
-{B}{B}{B}{B}{B}{B} - This unit gains +3/+3 and Trample.
+6{B} - This unit gains +3/+3 and Trample.
 ```
 
 **Implementation:** Apply a CONTINUOUS +3/+3 and Trample at six Blue knowledge; do not permanently add modifiers repeatedly. Recalculate when controller or knowledge changes. Ensure Evasive is structured.

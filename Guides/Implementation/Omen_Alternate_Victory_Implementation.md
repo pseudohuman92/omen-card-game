@@ -17,7 +17,7 @@ ID: `base.TheTheoryofEverything`; cost: 5; knowledge: `{"BLUE":4}`; keywords: `{
 
 ```text
 At the start of your turn, Forecast 2.
-At the end of your turn, if you have at least {B}{B}{B}{B}{B}{B}{B}{B}{B}{B}{B}{B}{B}{B}{B}, you win the game.
+At the end of your turn, if you have at least 15{B}, you win the game.
 ```
 
 Check current persistent Blue knowledge at end-turn trigger and resolution; Forecast does not itself grant knowledge. Test 14/15/16 and source removal.
