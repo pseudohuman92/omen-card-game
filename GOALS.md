@@ -109,7 +109,9 @@ Draft row reuse implementation: retain one row per immutable drafted pool key, r
 
 Knowledge polling first slice: disable per-frame processing for snapshot-driven normal pools and avoid copying selection targets on unchanged frames; retain selection polling to preserve in-place array mutation semantics. Added regression assertion for normal pool processing. Verified at 92e49601: graphical run 47414605877 passed 264 non-tutorial assertions (33 incremental), 128 live checks; integration run 47414605870 passed 118/118. Tutorial failure remains deferred; graphical image inspection pending.
 
-Board animation extraction: move collision, impact and flash implementations into existing BoardDamagePresentation while preserving board callbacks and timings. Two added regression assertions cover missing collision views and impact travel factor. Verification pending.
+Board animation extraction: move collision, impact and flash implementations into existing BoardDamagePresentation while preserving board callbacks and timings. Two added regression assertions cover missing collision views and impact travel factor. Verified at 9f06a72f: graphical 47416408229 passed 266 non-tutorial assertions (39 zone movement), 128 live checks; integration 47416408287 passed 118/118. Inspected live_combat and draft PNGs: attacking card rotated, phase and information panels visible, draft quantities and controls visible without apparent duplicate rows. Draft fixture uses placeholders. Tutorial step-15 failure and exit leak diagnostics remain deferred.
+
+Board arrow reconciliation extraction: move existing relationship deduplication and node reuse logic into BoardArrowPresentation, preserving board callbacks, colours and ownership. Added one regression assertion for duplicate relationships and identity. Verification pending.
 
 ## Engineering roadmap — approved goal register
 

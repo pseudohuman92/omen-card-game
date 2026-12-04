@@ -279,6 +279,8 @@ func run():
 	board.add_child(target)
 	board.draw_arrow("source", "target", Color.WHITE, board.arrows)
 	var arrow = board.arrows.back()
+	board._sync_arrows([["source", "target"], ["source", "target"]], false)
+	expect(board.arrows.size() == 1 and board.arrows[0] == arrow, "Arrow reconciliation deduplicates relationships and retains the existing node")
 	var original_endpoint = arrow.get_node("Line").points[-1]
 	target.position += Vector2(50, 20)
 	board.update_arrow(arrow)

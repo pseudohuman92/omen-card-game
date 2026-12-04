@@ -818,23 +818,7 @@ func _refresh_hover_arrows():
 	_sync_arrows(targets, false)
 
 func _sync_arrows(targets, block):
-	var store = block_arrows if block else arrows
-	var desired = {}
-	for pair in targets:
-		desired[JSON.stringify(pair)] = pair
-	var existing = {}
-	for arrow in store.duplicate():
-		var key = JSON.stringify([arrow.get_meta("start_id"), arrow.get_meta("end_id")])
-		if desired.has(key) and not existing.has(key):
-			existing[key] = arrow
-		else:
-			store.erase(arrow)
-			remove_child(arrow)
-			arrow.queue_free()
-	for key in desired:
-		if not existing.has(key):
-			var pair = desired[key]
-			draw_arrow(pair[0], pair[1], Color("80bddb") if block else Color("e5c180"), store)
+	preload("res://src/GameBoard/BoardArrowPresentation.gd").reconcile(self, targets, block, block_arrows if block else arrows, draw_arrow)
 
 func check_smart_pass_deferred(new_state, revision):
 	auto_pass_pending = true
