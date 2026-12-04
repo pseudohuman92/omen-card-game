@@ -111,7 +111,9 @@ Knowledge polling first slice: disable per-frame processing for snapshot-driven 
 
 Board animation extraction: move collision, impact and flash implementations into existing BoardDamagePresentation while preserving board callbacks and timings. Two added regression assertions cover missing collision views and impact travel factor. Verified at 9f06a72f: graphical 47416408229 passed 266 non-tutorial assertions (39 zone movement), 128 live checks; integration 47416408287 passed 118/118. Inspected live_combat and draft PNGs: attacking card rotated, phase and information panels visible, draft quantities and controls visible without apparent duplicate rows. Draft fixture uses placeholders. Tutorial step-15 failure and exit leak diagnostics remain deferred.
 
-Board arrow reconciliation extraction: move existing relationship deduplication and node reuse logic into BoardArrowPresentation, preserving board callbacks, colours and ownership. Added one regression assertion for duplicate relationships and identity. Verification pending.
+Board arrow reconciliation extraction: move existing relationship deduplication and node reuse logic into BoardArrowPresentation, preserving board callbacks, colours and ownership. Added one regression assertion for duplicate relationships and identity. Verified at 63f595ed: graphical run 47417580562 passed 267 non-tutorial assertions (104 core), 128 live checks; integration 47417580534 passed 118/118. Inspected live_card_drag and live_draft PNGs: visible drag preview and three draft choices, one placeholder Tome. Deferred tutorial step-15 failure persists; four ObjectDB instances and two resources reported at exit, cause unverified.
+
+Clock presentation extraction: move active-player elapsed-time deduction and zero clamp into BoardPlayerPresentation, retaining board snapshot and formatting interfaces. Two regression assertions cover active/inactive countdown and expiry. Verification pending.
 
 ## Engineering roadmap — approved goal register
 

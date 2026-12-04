@@ -934,10 +934,9 @@ func _update_game_clocks():
 	var opponent = GS.gameState.get_opponent()
 	var player_time = _player_time_ms
 	var opponent_time = _opponent_time_ms
-	if player and _clock_active_player_id == player.get_id():
-		player_time = maxi(0, player_time - elapsed_msec)
-	if opponent and _clock_active_player_id == opponent.get_id():
-		opponent_time = maxi(0, opponent_time - elapsed_msec)
+	var presentation = preload("res://src/GameBoard/BoardPlayerPresentation.gd")
+	player_time = presentation.remaining_clock(player_time, elapsed_msec, player != null and _clock_active_player_id == player.get_id())
+	opponent_time = presentation.remaining_clock(opponent_time, elapsed_msec, opponent != null and _clock_active_player_id == opponent.get_id())
 	_set_text_if_changed("PlayerClock", _format_clock(player_time))
 	_set_text_if_changed("OpponentClock", _format_clock(opponent_time))
 

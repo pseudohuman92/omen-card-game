@@ -25,3 +25,6 @@ static func format_clock(time_msec: int) -> String:
 	var total_seconds = ceili(float(maxi(0, time_msec)) / 1000.0)
 	return "%02d:%02d" % [floori(float(total_seconds) / 60.0), total_seconds % 60]
 
+
+static func remaining_clock(snapshot_msec: int, elapsed_msec: int, active: bool) -> int:
+	return maxi(0, snapshot_msec - elapsed_msec) if active else snapshot_msec

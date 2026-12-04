@@ -634,6 +634,9 @@ func check_incremental_updates():
 	expect(board.find_child("PlayerDeckSize").text == "31", "Deck-size label updates independently")
 	expect(board.find_child("PlayerKnowledgeDisplay").find_child("BLabel").text == "2", "Knowledge pool updates independently")
 	expect(not board.find_child("PlayerKnowledgeDisplay").is_processing(), "Snapshot-driven knowledge pool does not poll each frame")
+	var clock_presentation = preload("res://src/GameBoard/BoardPlayerPresentation.gd")
+	expect(clock_presentation.remaining_clock(5000, 1200, true) == 3800 and clock_presentation.remaining_clock(5000, 1200, false) == 5000, "Clock presentation deducts elapsed time only from the active player")
+	expect(clock_presentation.remaining_clock(500, 1200, true) == 0, "Clock presentation clamps expired time to zero")
 
 	# Mutating the exact same protobuf instance still compares against cached bytes.
 	var current_first = equal_state.get_player().get_hand()[0]
