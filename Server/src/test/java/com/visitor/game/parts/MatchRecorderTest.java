@@ -27,7 +27,13 @@ public class MatchRecorderTest {
                 game.addToHistory("test action");
                 game.updatePlayers();
             }).join();
-            game.close();
+            game.executeAction(() -> {
+                game.close();
+                assertNull(game.matchRecorder);
+                // An in-flight action can unwind after terminal cleanup.
+                game.updatePlayers();
+                game.addToHistory("late action");
+            }).join();
             List<Path> files;
             try (java.util.stream.Stream<Path> entries = Files.list(directory)) {
                 files = entries.collect(Collectors.toList());
@@ -35,6 +41,7 @@ public class MatchRecorderTest {
             assertEquals(1, files.size());
             List<String> lines = Files.readAllLines(files.get(0));
             assertTrue(lines.size() >= 4);
+            assertFalse(String.join("\n", lines).contains("late action"));
             JsonObject start = JsonParser.parseString(lines.get(0)).getAsJsonObject();
             assertEquals("start", start.get("type").getAsString());
             assertEquals(20, start.getAsJsonArray("players").get(0).getAsJsonObject()

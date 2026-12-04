@@ -207,6 +207,7 @@ public class Messaging extends Connections {
     }
 
     public final void updatePlayers() {
+        if (ended) return;
         // Record complete information once, then send each player their own filtered perspective.
         if (matchRecorder != null) matchRecorder.snapshot((Game) this);
         players.keySet().forEach(this::updatePlayer);

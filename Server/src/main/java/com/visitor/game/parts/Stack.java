@@ -22,11 +22,15 @@ public class Stack extends Events {
         activePlayer = UUID.randomUUID();
         out.println("Updating players from resolveStack beginning. AP: " + activePlayer);
         updatePlayers();
-        while (!stack.isEmpty() && passCount == 2) {
+        while (!ended && !stack.isEmpty() && passCount == 2) {
             currentlyResolving = stack.remove(0);
             int prevSize = stack.size();
             currentlyResolving.resolve();
-            processEvents();
+            if (!ended) processEvents();
+            if (ended) {
+                currentlyResolving = null;
+                return;
+            }
             if (stack.isEmpty() || prevSize != stack.size()) {
                 passCount = 0;
                 activePlayer = turnPlayer;

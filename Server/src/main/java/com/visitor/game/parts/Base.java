@@ -147,7 +147,11 @@ public class Base implements AutoCloseable {
             ended = true;
             if (pendingDecision != null) pendingDecision.answer.cancel(false);
             players.values().forEach(player -> player.clock.interrupt());
-            if (matchRecorder != null) matchRecorder.close();
+            if (matchRecorder != null) {
+                MatchRecorder recorder = matchRecorder;
+                matchRecorder = null;
+                recorder.close();
+            }
             executor.close();
         });
         if (!isMatchThread()) {
