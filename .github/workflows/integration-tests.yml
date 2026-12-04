@@ -62,7 +62,7 @@ jobs:
             BEFORE="$(python3 -c 'import json,os; print(json.load(open(os.environ["GITHUB_EVENT_PATH"])).get("before",""))')"
             if [[ "$BEFORE" =~ ^[0-9a-f]{64}$ ]] && git -C "$WORK" fetch --no-tags --depth=1 origin "$BEFORE"; then
               if git -C "$WORK" diff --name-only --no-renames "$BEFORE" HEAD > "$WORK/impact-paths.txt"; then
-                SCENARIO="$(PYTHONPATH="$WORK/Scripts" python3 -c 'import sys; from test_impact import integration_selection; print(integration_selection(sys.stdin.read().splitlines()))' < "$WORK/impact-paths.txt")"
+                SCENARIO="$(PYTHONPATH="$WORK/Scripts" python3 -c 'import sys; import os; from test_impact import integration_selection, read_ledger, revision_changes, result_aware_integration; root=sys.argv[1]; print(result_aware_integration(integration_selection(sys.stdin.read().splitlines()),read_ledger(root,os.environ),revision_changes(root,os.environ)))' "$WORK" < "$WORK/impact-paths.txt")"
               fi
             fi
           fi

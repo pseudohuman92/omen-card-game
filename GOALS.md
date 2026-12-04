@@ -242,3 +242,5 @@ Status: cancelled by user request. Agent source and template removed from main; 
 ## Goal OMEN-AGENT-002 — SSO-based development orchestrator
 
 Status: cancelled by user request. Agent source and configuration template removed from main. Do not resume agent development without explicit approval.
+
+Result-aware incremental CI implemented for triggered client, server and integration workflows; three new selector tests. Ledger status and revision comparisons prevent reuse of missing, failed or invalidated baselines. Server full-baseline approach is conservative; workflow-level retry triggers and environment fingerprints remain open. Verification pending.

@@ -62,3 +62,73 @@ def server_selection(paths, root):
 def integration_selection(paths):
     # Draft transport is isolated from constructed matchmaking; shared code is not.
     return "draft" if paths and all(p == "Client/src/Draft/DraftSocket.gd" for p in paths) else "full"
+
+
+def read_ledger(root, env):
+    """Read the published ledger without checking out the reports branch."""
+    import subprocess
+    try:
+        subprocess.run(["git","fetch","--no-tags","--depth=1","origin","runner-reports"],
+                       cwd=root, env=env, check=True, timeout=120, capture_output=True)
+        data = subprocess.check_output(["git","show","FETCH_HEAD:Test Results.md"],
+                                       cwd=root, env=env, timeout=30, stderr=subprocess.DEVNULL).decode()
+        rows = {}
+        for line in data.splitlines():
+            cells = [v.strip() for v in line.strip("|").split("|")]
+            if len(cells) == 5 and re.fullmatch(r"[0-9a-f]{64}", cells[2]) and cells[3].isdigit():
+                if cells[0] in rows:
+                    return {}
+                rows[cells[0]] = (cells[1], cells[2])
+        return rows
+    except (OSError, subprocess.SubprocessError, UnicodeError):
+        return {}
+
+def revision_changes(root, env):
+    import subprocess
+    cache = {}
+    def changes(revision):
+        if revision not in cache:
+            try:
+                subprocess.run(["git","fetch","--no-tags","--depth=1","origin",revision],
+                               cwd=root, env=env, check=True, timeout=120, capture_output=True)
+                data = subprocess.check_output(["git","diff","--name-only","--no-renames","-z",revision,"HEAD"],
+                                               cwd=root, env=env, timeout=60, stderr=subprocess.DEVNULL)
+                cache[revision] = [p for p in data.decode().split("\0") if p]
+            except (OSError, subprocess.SubprocessError, UnicodeError):
+                cache[revision] = None
+        return cache[revision]
+    return changes
+
+def reusable(rows, key, changes, unaffected):
+    status, revision = rows.get(key, ("missing", ""))
+    if status != "passed":
+        return False
+    paths = changes(revision)
+    return paths is not None and (not paths or unaffected(paths))
+
+def result_aware_client(selected, rows, changes):
+    return tuple(s for s in CLIENT if s in selected or not reusable(
+        rows, "graphical:"+s, changes, lambda paths: s not in client_selection(paths)))
+
+def result_aware_server(selected, rows, changes, root):
+    if not selected:
+        return []
+    # A full baseline is needed to certify classes never individually published.
+    status, revision = rows.get("server:full", ("missing", ""))
+    if status != "passed" or any(v[0] != "passed" for k,v in rows.items() if k.startswith("server:")):
+        return []
+    paths = changes(revision)
+    if paths is None:
+        return []
+    if not paths:
+        return selected
+    impacted = server_selection(paths, root)
+    return sorted(set(selected) | set(impacted)) if impacted else []
+
+def result_aware_integration(scenario, rows, changes):
+    if scenario != "draft":
+        return "full"
+    if any(v[0] != "passed" for k,v in rows.items() if k.startswith("integration:")):
+        return "full"
+    return "draft" if reusable(rows,"integration:full",changes,
+        lambda paths: integration_selection(paths) == "draft") else "full"

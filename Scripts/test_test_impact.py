@@ -64,5 +64,33 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(server_selection([], "."), [])
         self.assertEqual(server_selection(["Server/src/test/java/com/visitor/game/ClockTestSupport.java"], "."), [])
 
+    def test_result_aware_client(self):
+        from test_impact import result_aware_client
+        rows = {"graphical:"+s: ("passed","old") for s in CLIENT}
+        changes = lambda rev: ["Client/tests/sound_effects.gd"]
+        self.assertEqual(result_aware_client(("sound_effects",),rows,changes),("sound_effects",))
+        rows["graphical:draft_builder"] = ("failed","old")
+        del rows["graphical:regression"]
+        self.assertEqual(result_aware_client(("sound_effects",),rows,changes),("regression","sound_effects","draft_builder"))
+        self.assertEqual(result_aware_client(("sound_effects",),rows,lambda rev: None),CLIENT)
+        self.assertEqual(result_aware_client(("sound_effects",),rows,lambda rev: ["Client/project.godot"]),CLIENT)
+
+    def test_result_aware_integration(self):
+        from test_impact import result_aware_integration
+        rows = {"integration:full": ("passed","old")}
+        self.assertEqual(result_aware_integration("draft",rows,lambda rev: ["Client/src/Draft/DraftSocket.gd"]),"draft")
+        self.assertEqual(result_aware_integration("draft",{},lambda rev: []),"full")
+        rows["integration:draft"] = ("failed","old")
+        self.assertEqual(result_aware_integration("draft",rows,lambda rev: []),"full")
+
+    def test_result_aware_server(self):
+        from test_impact import result_aware_server
+        rows = {"server:full": ("passed","old")}
+        selected = ["com.visitor.game.DraftAiTest"]
+        self.assertEqual(result_aware_server(selected,rows,lambda rev: [],"."),selected)
+        self.assertEqual(result_aware_server(selected,{},lambda rev: [],"."),[])
+        rows["server:other"] = ("failed","old")
+        self.assertEqual(result_aware_server(selected,rows,lambda rev: [],"."),[])
+
 if __name__ == "__main__":
     unittest.main()

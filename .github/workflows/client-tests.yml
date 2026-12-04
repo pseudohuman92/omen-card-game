@@ -179,6 +179,8 @@ jobs:
                                   sys.path.insert(0, os.path.join(work,"Scripts"))
                                   from test_impact import client_selection
                                   selected = client_selection(files)
+                                  from test_impact import read_ledger, revision_changes, result_aware_client
+                                  selected = result_aware_client(selected, read_ledger(work,env), revision_changes(work,env))
                   selector_code, _ = run(["python3",os.path.join(work,"Scripts","test_test_impact.py")],work,60,env)
                   if selector_code != 0: raise RuntimeError("Impact selector regression failed")
                   report["selected"] = list(selected)
@@ -473,6 +475,8 @@ jobs:
                                   sys.path.insert(0, os.path.join(work,"Scripts"))
                                   from test_impact import client_selection
                                   selected = client_selection(files)
+                                  from test_impact import read_ledger, revision_changes, result_aware_client
+                                  selected = result_aware_client(selected, read_ledger(work,env), revision_changes(work,env))
                   selector_code, _ = run(["python3",os.path.join(work,"Scripts","test_test_impact.py")],work,60,env)
                   if selector_code != 0: raise RuntimeError("Impact selector regression failed")
                   report["selected"] = list(selected)
