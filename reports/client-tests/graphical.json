@@ -1,6 +1,6 @@
 {
-  "run_id": "47420800339",
-  "revision": "5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d",
+  "run_id": "47421151542",
+  "revision": "142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 36360,
+  "swap_free_mib": 35720,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 701545,
+  "free_disk_mib": 701542,
   "tools": {
     "git": {
       "available": true,
@@ -87,7 +87,7 @@
           "ERROR: Received a nullptr VCS extension instance during construction.",
           "   at: _load_plugin (editor/version_control/version_control_editor_plugin.cpp:188)"
         ],
-        "duration_seconds": 40,
+        "duration_seconds": 23,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -106,38 +106,38 @@
         "status": "passed",
         "error_category": null,
         "log": [
-          "        activatable {",
-          "        }",
-          "        damagable {",
-          "          combat {",
-          "            health: 4",
-          "            attack: 2",
-          "          }",
-          "        }",
-          "        triggering {",
+          "      hand {",
+          "        id: \"[REDACTED ID]\"",
+          "        name: \"Xenoengineering\"",
+          "        types: \"Tome\"",
+          "        set: \"base\"",
+          "        description: \"Study: Gain {B}{B}.\"",
+          "        Zone: \"Hand\"",
+          "        controller: \"[REDACTED ID]\"",
+          "        studiable {",
           "        }",
           "      }",
           "      handSize: 5",
           "      health: 30",
           "      time: 1200000",
           "      deckColors {",
-          "        knowledge: GREEN",
-          "        count: 16",
-          "      }",
-          "      deckColors {",
-          "        knowledge: YELLOW",
-          "        count: 10",
-          "      }",
-          "      deckColors {",
-          "        knowledge: PURPLE",
-          "        count: 13",
-          "      }",
-          "      deckColors {",
           "        knowledge: BLUE",
-          "        count: 23",
+          "        count: 20",
           "      }",
           "      deckColors {",
           "        knowledge: RED",
+          "        count: 14",
+          "      }",
+          "      deckColors {",
+          "        knowledge: YELLOW",
+          "        count: 14",
+          "      }",
+          "      deckColors {",
+          "        knowledge: GREEN",
+          "        count: 20",
+          "      }",
+          "      deckColors {",
+          "        knowledge: PURPLE",
           "        count: 14",
           "      }",
           "      studiesLeft: 1",
@@ -150,44 +150,44 @@
           "      health: 30",
           "      time: 1200000",
           "      deckColors {",
-          "        knowledge: YELLOW",
-          "        count: 22",
-          "      }",
-          "      deckColors {",
-          "        knowledge: GREEN",
-          "        count: 19",
-          "      }",
-          "      deckColors {",
-          "        knowledge: PURPLE",
-          "        count: 2",
-          "      }",
-          "      deckColors {",
           "        knowledge: BLUE",
-          "        count: 2",
+          "        count: 22",
           "      }",
           "      deckColors {",
           "        knowledge: RED",
-          "        count: 22",
+          "        count: 21",
+          "      }",
+          "      deckColors {",
+          "        knowledge: YELLOW",
+          "        count: 2",
+          "      }",
+          "      deckColors {",
+          "        knowledge: PURPLE",
+          "        count: 18",
+          "      }",
+          "      deckColors {",
+          "        knowledge: GREEN",
+          "        count: 3",
           "      }",
           "      studiesLeft: 1",
           "    }",
           "  }",
           "}",
           "with buffer size 1048576",
-          "omen-integration-draft-42069367 disconnected!",
+          "omen-integration-draft-35097382 disconnected!",
           "[REDACTED USER] disconnected!",
-          "[INFO] Stopped ServerConnector@131ce85f{HTTP/1.1, (http/1.1)}{[REDACTED IP]:33761}",
+          "[INFO] Stopped ServerConnector@37e420ec{HTTP/1.1, (http/1.1)}{[REDACTED IP]:33835}",
           "[INFO] node0 Stopped scavenging",
-          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@6de3cd6e{[REDACTED PATH] FILE URI]",
+          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@40a525e1{[REDACTED PATH] FILE URI]",
           "[INFO] Jetty server exiting.",
           "[INFO] ------------------------------------------------------------------------",
           "[INFO] BUILD SUCCESS",
           "[INFO] ------------------------------------------------------------------------",
-          "[INFO] Total time:  01:32 min",
-          "[INFO] Finished at: 2026-12-04T20:42:34Z",
+          "[INFO] Total time:  01:23 min",
+          "[INFO] Finished at: 2026-12-04T20:46:09Z",
           "[INFO] ------------------------------------------------------------------------"
         ],
-        "duration_seconds": 8,
+        "duration_seconds": 6,
         "assertion_failures": null,
         "checks": null,
         "summary_failures": null,
@@ -258,7 +258,7 @@
           "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
           "ERROR: 6 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit."
         ],
-        "duration_seconds": 46,
+        "duration_seconds": 39,
         "assertion_failures": 0,
         "checks": 128,
         "summary_failures": null,
@@ -332,10 +332,6 @@
           "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
           "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
           "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
-          "   at: cleanup (core/object/object.cpp:2536)",
-          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
-          "   at: clear (core/io/resource.cpp:822)",
           "ERROR: 6 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit."
         ],
         "duration_seconds": 7,
@@ -446,7 +442,7 @@
           "   at: clear (core/io/resource.cpp:822)",
           "ERROR: 6 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit."
         ],
-        "duration_seconds": 6,
+        "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -555,10 +551,6 @@
           "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
           "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
           "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
-          "   at: cleanup (core/object/object.cpp:2536)",
-          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
-          "   at: clear (core/io/resource.cpp:822)",
           "ERROR: 6 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit."
         ],
         "duration_seconds": 5,
@@ -689,132 +681,132 @@
   ],
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/board_hand.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/board_hand.png",
       "checkpoint": "board_hand",
       "bytes": 804515
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/card_drag.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/card_drag.png",
       "checkpoint": "card_drag",
       "bytes": 799382
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/card_hover.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/card_hover.png",
       "checkpoint": "card_hover",
       "bytes": 803220
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/draft.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/draft.png",
       "checkpoint": "draft",
       "bytes": 412947
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_board_hand.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_board_hand.png",
       "checkpoint": "live_board_hand",
-      "bytes": 820872
+      "bytes": 830568
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_board_turn.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_board_turn.png",
       "checkpoint": "live_board_turn",
-      "bytes": 843073
+      "bytes": 849075
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_card_drag.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_card_drag.png",
       "checkpoint": "live_card_drag",
-      "bytes": 829823
+      "bytes": 838675
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_card_hover.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_card_hover.png",
       "checkpoint": "live_card_hover",
-      "bytes": 820074
+      "bytes": 829166
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_card_play.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_card_play.png",
       "checkpoint": "live_card_play",
-      "bytes": 827997
+      "bytes": 837051
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_card_restore.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_card_restore.png",
       "checkpoint": "live_card_restore",
-      "bytes": 821459
+      "bytes": 830568
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_combat.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_combat.png",
       "checkpoint": "live_combat",
-      "bytes": 827779
+      "bytes": 836915
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_draft.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_draft.png",
       "checkpoint": "live_draft",
-      "bytes": 352775
+      "bytes": 376556
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_hover_transition.gif",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition.gif",
       "checkpoint": "live_hover_transition",
-      "bytes": 768621
+      "bytes": 772246
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_hover_transition_decoded_00.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_00.png",
       "checkpoint": "live_hover_transition_decoded_00",
-      "bytes": 124345
+      "bytes": 125303
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_hover_transition_decoded_01.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_01.png",
       "checkpoint": "live_hover_transition_decoded_01",
-      "bytes": 124129
+      "bytes": 125119
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_hover_transition_decoded_02.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_02.png",
       "checkpoint": "live_hover_transition_decoded_02",
-      "bytes": 124017
+      "bytes": 125435
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_hover_transition_decoded_03.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_03.png",
       "checkpoint": "live_hover_transition_decoded_03",
-      "bytes": 124219
+      "bytes": 125436
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_hover_transition_decoded_04.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_04.png",
       "checkpoint": "live_hover_transition_decoded_04",
-      "bytes": 124163
+      "bytes": 125534
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_hover_transition_decoded_05.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_05.png",
       "checkpoint": "live_hover_transition_decoded_05",
-      "bytes": 124417
+      "bytes": 125425
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_hover_transition_decoded_06.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_06.png",
       "checkpoint": "live_hover_transition_decoded_06",
-      "bytes": 124144
+      "bytes": 125482
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_hover_transition_decoded_07.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_07.png",
       "checkpoint": "live_hover_transition_decoded_07",
-      "bytes": 124420
+      "bytes": 125632
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/live_terminal.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_terminal.png",
       "checkpoint": "live_terminal",
-      "bytes": 827206
+      "bytes": 836951
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/menu.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/tutorial_start.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817531
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 837901
     },
     {
-      "path": "reports/client-tests/evidence/5afdff70c715a59d6b97f7c9361333d3744b8fae2b6c514604a52be9e8e7e76d/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 831237
     }
