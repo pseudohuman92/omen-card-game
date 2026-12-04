@@ -181,6 +181,9 @@ func _run() -> void:
 	GS.gameSocket = _match_socket
 	var resumed := {"received": false, "state": null}
 	var reconnect_error := {"failed": false}
+	_match_socket.game_ended.connect(func(_won):
+		ended["received"] = true
+	)
 	_match_socket.update_game_state.connect(func(state):
 		resumed["state"] = state
 		resumed["received"] = true
