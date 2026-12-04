@@ -38,6 +38,46 @@ public class ZoneAndDeckRoutingTest {
         assertEquals(Arrays.asList(stack),f.game.getBothZones(Base.Zone.Stack));
     }
 
+    private void assertStableZones() {
+        HashSet<java.util.UUID> ids = new HashSet<>();
+        for (Player p : Arrays.asList(f.player, f.opponent)) {
+            for (Base.Zone zone : Arrays.asList(Base.Zone.Deck, Base.Zone.Hand, Base.Zone.Play, Base.Zone.Discard_Pile)) {
+                for (com.visitor.card.properties.Targetable target : f.game.getZone(p.getId(), zone)) {
+                    Card card = (Card) target;
+                    assertEquals(zone, card.zone);
+                    assertEquals(p.getId(), card.controller);
+                    assertTrue("Duplicate live card identity", ids.add(card.getId()));
+                    assertSame(card, f.game.getCard(card.getId()));
+                }
+            }
+        }
+        for (Card card : f.game.stack) {
+            assertEquals(Base.Zone.Stack, card.zone);
+            assertTrue(ids.add(card.getId()));
+        }
+    }
+
+    @Test public void repeatedRedrawPreservesZoneAndIdentityInvariants() {
+        int total = f.player.deck.size() + f.player.hand.size();
+        for (int i = 0; i < 3; i++) {
+            int handSize = f.player.hand.size();
+            f.player.redraw();
+            assertEquals(handSize - 1, f.player.hand.size());
+            assertEquals(total, f.player.deck.size() + f.player.hand.size());
+            assertStableZones();
+        }
+    }
+
+    @Test public void possessionPreservesIdentityAndDestinationMembership() {
+        Card card = f.player.hand.get(0);
+        java.util.UUID id = card.getId();
+        f.game.possessTo(f.opponent.getId(), id, Base.Zone.Hand);
+        assertFalse(f.player.hand.contains(card));
+        assertTrue(f.opponent.hand.contains(card));
+        assertEquals(id, card.getId());
+        assertStableZones();
+    }
+
     @Test public void globalDamageHitsBattlefieldOnceAndLeavesOtherZonesAlone() {
         Card source=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
         Card other=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);

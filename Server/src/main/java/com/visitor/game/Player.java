@@ -108,7 +108,7 @@ public class Player implements Targetable {
     public void redraw() {
         int size = hand.size();
         if (size > 0) {
-            deck.addAll(hand);
+            deck.putToBottom(hand.toArray(new Card[0]));
             hand.clear();
             deck.shuffle();
             draw(size - 1);

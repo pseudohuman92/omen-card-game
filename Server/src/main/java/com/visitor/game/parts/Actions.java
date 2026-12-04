@@ -182,6 +182,7 @@ public class Actions extends PlayerDelegators {
         Card c = extractCard(cardID);
         UUID oldController = c.controller;
         c.controller = newController;
+        c.zone = zone;
         ((Arraylist<Targetable>)getZone(newController, zone)).add(c);
     }
 
