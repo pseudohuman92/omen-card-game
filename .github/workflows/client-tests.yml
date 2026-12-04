@@ -15,7 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    # Keep exactly one eligible omen-local runner: its job queue serializes EC2 work.
+    # Keep exactly one eligible omen-local runner: its job queue serializes local work.
     runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 60
     outputs:
@@ -29,7 +29,7 @@ jobs:
         run: |
           set -eu
           python3 - <<'PY'
-          import os, json, platform, shutil, subprocess, tempfile, re, base64, signal, pathlib
+          import os, json, platform, shutil, subprocess, tempfile, re, base64, signal, pathlib, time
           def run(args, cwd=None, timeout=60, env=None):
               try:
                   with subprocess.Popen(args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env, start_new_session=True) as p:
@@ -37,8 +37,8 @@ jobs:
                           output, _ = p.communicate(timeout=timeout)
                       except subprocess.TimeoutExpired:
                           os.killpg(p.pid, signal.SIGKILL)
-                          p.communicate()
-                          return 124, "timeout"
+                          output, _ = p.communicate()
+                          return 124, output or ""
                       return p.returncode, output
               except subprocess.TimeoutExpired:
                   return 124, "timeout"
@@ -119,14 +119,35 @@ jobs:
                   test_env.update(LIBGL_ALWAYS_SOFTWARE="1", XDG_DATA_HOME=os.path.join(work,"data"), XDG_CONFIG_HOME=os.path.join(work,"config"), XDG_CACHE_HOME=os.path.join(work,"cache"))
                   results = {}
                   prefix = ["xvfb-run","-a","godot","--path",project,"--rendering-method","gl_compatibility"]
-                  def outcome(code, output):
-                      return {"status":"passed" if code == 0 else "failed","error_category":category(code,output)}
-                  code, output = run(prefix+["--editor","--import","--quit"],project,900,test_env)
-                  results["import"] = outcome(code,output)
-                  if code == 0:
+                  # Publish only fixed diagnostic labels and repository source locations, never log text.
+                  def execute(name, args, timeout):
+                      started = time.monotonic()
+                      code, output = run(args, project, timeout, test_env)
+                      labels = []
+                      for label, pattern in (
+                          ("script_error", r"SCRIPT ERROR|Parse Error"),
+                          ("missing_resource", r"Failed loading resource|Cannot open file|Resource not found"),
+                          ("audio_device", r"ALSA|PulseAudio|PipeWire|audio driver|audio device"),
+                          ("damage_assertion", r"FAIL: (?:Opponent|Player) damage is audible"),
+                          ("mixer_assertion", r"FAIL: Mixer produces nonzero samples"),
+                          ("loopback_assertion", r"FAIL: (?:Loopback server|Godot WebSocket|GameSocket)"),
+                      ):
+                          if re.search(pattern, output, re.I): labels.append(label)
+                      locations = []
+                      for match in re.finditer(r"res://((?:src|tests)/[A-Za-z0-9_./-]+\.gd):(\d+)", output):
+                          item = {"file":match.group(1),"line":int(match.group(2))}
+                          if item not in locations and len(locations)<20: locations.append(item)
+                      summary = re.search(r"(?:Regression|Sound) checks: (\d+); failures: (\d+)",output)
+                      tutorial = re.search(r"Tutorial completed (\d+) steps across (\d+) chapters",output)
+                      failures = len(re.findall(r"(?m)^FAIL:",output))
+                      passed = code == 0 and not failures and "script_error" not in labels
+                      if name in ("regression","sound_effects"): passed = passed and summary is not None and int(summary.group(2)) == 0
+                      if name == "tutorial_flow": passed = passed and tutorial is not None
+                      return {"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
+                  results["import"] = execute("import",prefix+["--editor","--import","--quit"],900)
+                  if results["import"]["status"] == "passed":
                       for name in ("regression","sound_effects","tutorial_flow"):
-                          code, output = run(prefix+["res://tests/"+name+".tscn"],project,300,test_env)
-                          results[name] = outcome(code,output)
+                          results[name] = execute(name,prefix+["--audio-driver","Dummy","res://tests/"+name+".tscn"],300)
                   report["result"] = {"status":"passed" if len(results)==4 and all(x["status"]=="passed" for x in results.values()) else "failed","scenes":results}
           data = json.dumps(report, separators=(",",":"))
           print(json.dumps(report, indent=2))
@@ -172,7 +193,13 @@ jobs:
           report["result"] = {"status":safe(raw_result.get("status"),r"(?:passed|failed|not_run)"),"renderer":"gl_compatibility","scenes":{}}
           for name in ("import","regression","sound_effects","tutorial_flow"):
               item = raw_result.get("scenes",{}).get(name,{})
-              report["result"]["scenes"][name] = {"status":safe(item.get("status"),r"(?:passed|failed)") or "not_run","error_category":safe(item.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|other)")}
+              report["result"]["scenes"][name] = {"status":safe(item.get("status"),r"(?:passed|failed)") or "not_run","error_category":safe(item.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|other|assertion_or_incomplete)")}
+              scene = report["result"]["scenes"][name]
+              for key in ("duration_seconds","assertion_failures","checks","summary_failures","tutorial_steps"):
+                  scene[key] = number(item.get(key))
+              scene["exit_code"] = item.get("exit_code") if type(item.get("exit_code")) is int and -255 <= item["exit_code"] <= 255 else None
+              scene["diagnostics"] = [v for v in item.get("diagnostics",[])[:10] if v in ("script_error","missing_resource","audio_device","damage_assertion","mixer_assertion","loopback_assertion")]
+              scene["locations"] = [{"file":v["file"],"line":number(v.get("line"))} for v in item.get("locations",[])[:20] if isinstance(v,dict) and safe(v.get("file"),r"(?:src|tests)/[A-Za-z0-9_./-]+\.gd") and ".." not in v["file"].split("/")]
           root="https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/"
           def request(path, method="GET", body=None):
               req=urllib.request.Request(root+path,data=None if body is None else json.dumps(body).encode(),method=method,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
