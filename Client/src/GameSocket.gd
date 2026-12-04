@@ -2,6 +2,8 @@ extends Node
 
 class_name GameSocket
 
+const Transport = preload("res://src/GlobalScripts/SocketTransport.gd")
+
 # Match endpoint adapter. UI actions become ClientGameMessage protobufs; incoming
 # ServerGameMessages update the snapshot or start a server-driven decision flow.
 
@@ -224,8 +226,7 @@ func connect_to_server():
 func _process(_delta):
 	if not _polling:
 		return
-	_client.poll()
-	var state = _client.get_ready_state()
+	var state = Transport.poll_state(_client)
 	if state == WebSocketPeer.STATE_OPEN or state == WebSocketPeer.STATE_CLOSING:
 		# Terminal frames may already be queued while the close handshake is pending.
 		_client_received()
@@ -236,7 +237,7 @@ func _process(_delta):
 		_client_received()
 		_polling = false
 		if not _game_ended:
-			_fail("Match connection closed (%d): %s" % [_client.get_close_code(), _client.get_close_reason()])
+			_fail(Transport.closed_reason(_client, "Match"))
 
 func close():
 	_polling = false
@@ -246,8 +247,7 @@ func _exit_tree():
 	close()
 
 func _client_received():
-	while _client.get_available_packet_count():
-		decode_proto_message(_client.get_packet())
+	Transport.drain(_client, decode_proto_message)
 
 func _fail(reason):
 	GS.is_waiting = true
@@ -260,7 +260,7 @@ func send_message(data):
 	if _client.get_ready_state() != WebSocketPeer.STATE_OPEN:
 		_fail("The match connection is not open.")
 		return ERR_UNAVAILABLE
-	var error = _client.send(data.to_bytes(), _write_mode)
+	var error = Transport.send_bytes(_client, data.to_bytes(), _write_mode)
 	if error != OK:
 		_fail("Could not send match action: %s" % error_string(error))
 		return error

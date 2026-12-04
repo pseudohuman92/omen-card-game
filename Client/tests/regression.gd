@@ -1176,6 +1176,12 @@ func check_draft_builder():
 	await get_tree().process_frame
 
 func check_profile_draft_transport():
+	var transport = preload("res://src/GlobalScripts/SocketTransport.gd")
+	var unopened := WebSocketPeer.new()
+	expect(transport.send_bytes(unopened, PackedByteArray([1])) == ERR_UNAVAILABLE, "Shared transport rejects sends on unopened peers")
+	var drained: Array = []
+	transport.drain(unopened, func(packet): drained.append(packet))
+	expect(drained.is_empty(), "Shared transport does not dispatch absent packets")
 	for kind in ["profile", "draft"]:
 		var listener = TCPServer.new()
 		var error = listener.listen(0, "127.0.0.1")

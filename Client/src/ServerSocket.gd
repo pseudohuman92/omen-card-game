@@ -2,6 +2,8 @@ extends Node
 
 class_name Websocket
 
+const Transport = preload("res://src/GlobalScripts/SocketTransport.gd")
+
 # Profile/lobby connection, separate from the per-match and per-draft sockets.
 # It handles login, collection requests, and queue responses that name a game.
 
@@ -86,13 +88,12 @@ func connect_to_server():
 func _process(_delta):
 	if not _polling:
 		return
-	_client.poll()
-	var state = _client.get_ready_state()
+	var state = Transport.poll_state(_client)
 	if state == WebSocketPeer.STATE_OPEN:
 		_client_received()
 	elif state == WebSocketPeer.STATE_CLOSED:
 		_polling = false
-		_fail("Profile connection closed (%d): %s" % [_client.get_close_code(), _client.get_close_reason()])
+		_fail(Transport.closed_reason(_client, "Profile"))
 
 func close():
 	_polling = false
@@ -102,8 +103,7 @@ func _exit_tree():
 	close()
 
 func _client_received():
-	while _client.get_available_packet_count():
-		decode_proto_message(_client.get_packet())
+	Transport.drain(_client, decode_proto_message)
 
 func _fail(reason):
 	GS.is_waiting = true
@@ -114,7 +114,7 @@ func send_message(data):
 	if _client.get_ready_state() != WebSocketPeer.STATE_OPEN:
 		_fail("The profile connection is not open.")
 		return ERR_UNAVAILABLE
-	var error = _client.send(data.to_bytes(), _write_mode)
+	var error = Transport.send_bytes(_client, data.to_bytes(), _write_mode)
 	if error != OK:
 		_fail("Could not send profile request: %s" % error_string(error))
 		return error

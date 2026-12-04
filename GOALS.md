@@ -113,7 +113,9 @@ Board animation extraction: move collision, impact and flash implementations int
 
 Board arrow reconciliation extraction: move existing relationship deduplication and node reuse logic into BoardArrowPresentation, preserving board callbacks, colours and ownership. Added one regression assertion for duplicate relationships and identity. Verified at 63f595ed: graphical run 47417580562 passed 267 non-tutorial assertions (104 core), 128 live checks; integration 47417580534 passed 118/118. Inspected live_card_drag and live_draft PNGs: visible drag preview and three draft choices, one placeholder Tome. Deferred tutorial step-15 failure persists; four ObjectDB instances and two resources reported at exit, cause unverified.
 
-Clock presentation extraction: move active-player elapsed-time deduction and zero clamp into BoardPlayerPresentation, retaining board snapshot and formatting interfaces. Two regression assertions cover active/inactive countdown and expiry. Verification pending.
+Clock presentation extraction: move active-player elapsed-time deduction and zero clamp into BoardPlayerPresentation, retaining board snapshot and formatting interfaces. Two regression assertions cover active/inactive countdown and expiry. Verified on subsequent revision 0cd18b94: graphical 47423848129 passed 281 non-tutorial assertions (35 incremental), 128 live checks; standalone integration 47422263220 at ab3a54c7 passed 118/118. Original clock revision report not retrieved.
+
+Socket transport consolidation batch: shared polling, packet draining, binary send and close-reason formatting across profile, match and draft adapters. Preserve endpoint-specific close and terminal semantics, draft offer deduplication and existing regression assertions. Two added assertions cover unopened sends and empty drains. Verification pending; tutorial fixes deferred.
 
 ## Engineering roadmap — approved goal register
 

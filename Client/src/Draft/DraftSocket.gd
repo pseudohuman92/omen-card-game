@@ -2,6 +2,8 @@ extends Node
 
 class_name DraftSocket
 
+const Transport = preload("res://src/GlobalScripts/SocketTransport.gd")
+
 # Dedicated draft endpoint. Candidate IDs are cached per offer so a click
 # cannot submit a stale card or send two picks for the same offer.
 
@@ -39,7 +41,7 @@ func pick_card(card_id: String) -> Error:
 		return ERR_UNAVAILABLE
 	var message = GS.ClientGameMessages.ClientGameMessage.new()
 	message.new_pickCardResponse().set_pickedCard(card_id)
-	var error := _client.send(message.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+	var error := Transport.send_bytes(_client, message.to_bytes())
 	if error != OK:
 		_fail("Could not send draft pick: %s" % error_string(error))
 		return error
@@ -49,8 +51,7 @@ func pick_card(card_id: String) -> Error:
 func _process(_delta: float) -> void:
 	if not _polling:
 		return
-	_client.poll()
-	var state := _client.get_ready_state()
+	var state = Transport.poll_state(_client)
 	if state != WebSocketPeer.STATE_CONNECTING:
 		_receive_packets()
 	if _closing and state != WebSocketPeer.STATE_CLOSED and Time.get_ticks_msec() >= _close_deadline:
@@ -61,38 +62,40 @@ func _process(_delta: float) -> void:
 	if state == WebSocketPeer.STATE_CLOSED:
 		_polling = false
 		if not _closing and not _completed:
-			_fail("Draft connection closed (%d): %s" % [_client.get_close_code(), _client.get_close_reason()])
+			_fail(Transport.closed_reason(_client, "Draft"))
 
 func _receive_packets() -> void:
-	while _client.get_available_packet_count() > 0:
-		var message = GS.ServerGameMessages.ServerGameMessage.new()
-		if message.from_bytes(_client.get_packet()) != GS.ServerGameMessages.PB_ERR.NO_ERRORS:
-			_fail("Could not read a draft message.")
-			continue
-		if not message.has_pickCard():
-			_fail("Received an unexpected draft message.")
-			continue
-		var offer = message.get_pickCard()
-		var draft_state = offer.get_draft()
-		if draft_state.get_completed():
-			# A replayed terminal offer must not emit completion twice.
-			if _completed:
-				continue
-			_completed = true
-			_awaiting_pick = false
-			_candidate_ids.clear()
-			draft_completed.emit(draft_state)
-			continue
-		var ids: Array[String] = []
-		for card in offer.get_candidates():
-			ids.append(card.get_id())
-		var signature := "%d:%s" % [draft_state.get_decklist().size(), ",".join(ids)]
-		if signature == _last_offer:
-			continue
-		_last_offer = signature
+	Transport.drain(_client, _receive_packet)
+
+func _receive_packet(packet: PackedByteArray) -> void:
+	var message = GS.ServerGameMessages.ServerGameMessage.new()
+	if message.from_bytes(packet) != GS.ServerGameMessages.PB_ERR.NO_ERRORS:
+		_fail("Could not read a draft message.")
+		return
+	if not message.has_pickCard():
+		_fail("Received an unexpected draft message.")
+		return
+	var offer = message.get_pickCard()
+	var draft_state = offer.get_draft()
+	if draft_state.get_completed():
+		# A replayed terminal offer must not emit completion twice.
+		if _completed:
+			return
+		_completed = true
 		_awaiting_pick = false
-		_candidate_ids = ids
-		pick_requested.emit(draft_state, offer.get_candidates(), offer.get_messageP())
+		_candidate_ids.clear()
+		draft_completed.emit(draft_state)
+		return
+	var ids: Array[String] = []
+	for card in offer.get_candidates():
+		ids.append(card.get_id())
+	var signature := "%d:%s" % [draft_state.get_decklist().size(), ",".join(ids)]
+	if signature == _last_offer:
+		return
+	_last_offer = signature
+	_awaiting_pick = false
+	_candidate_ids = ids
+	pick_requested.emit(draft_state, offer.get_candidates(), offer.get_messageP())
 
 func close() -> void:
 	if _closing:
