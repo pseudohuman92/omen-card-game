@@ -631,6 +631,7 @@ func check_incremental_updates():
 	expect(board.find_child("PlayerEnergyDisplay").find_child("HealthLabel").text == "17", "Health display updates on changed values")
 	expect(board.find_child("PlayerDeckSize").text == "31", "Deck-size label updates independently")
 	expect(board.find_child("PlayerKnowledgeDisplay").find_child("BLabel").text == "2", "Knowledge pool updates independently")
+	expect(not board.find_child("PlayerKnowledgeDisplay").is_processing(), "Snapshot-driven knowledge pool does not poll each frame")
 
 	# Mutating the exact same protobuf instance still compares against cached bytes.
 	var current_first = equal_state.get_player().get_hand()[0]

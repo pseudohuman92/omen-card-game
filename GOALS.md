@@ -105,7 +105,9 @@ Verified 3a73e0e: server 144/144, graphical 258/258 plus 107 live, integration 1
 
 Verified d1c1b2e: server 47345745338 145/145 (98s), graphical 47345745372 259/259 plus 107 live (182s), integration 47345745462 106/106 (156s), no unexpected diagnostics or exception frames. Durations are end-to-end. Previous d1383de test compilation failed because Card is abstract; anonymous subclass correction verified. This documentation-only commit exercises historical no-op gating; no new test passes should be published if all gates reuse. Narrow historical reuse remains pending.
 
-Draft row reuse implementation: retain one row per immutable drafted pool key, refresh labels and button states in place, preserve sorting after catalogue recovery. Added two regression assertions for identity, node count and controls. Verification pending; tutorial failures remain deferred.
+Draft row reuse implementation: retain one row per immutable drafted pool key, refresh labels and button states in place, preserve sorting after catalogue recovery. Added two regression assertions for identity, node count and controls. Verified graphical run 47411857283 at 8b7752c9: draft 8/8, other non-tutorial regression checks 255/255, live 128/128; integration run 47411857281 passed 118/118. Tutorial step-15 failure remains deferred. Draft screenshot published; visual inspection pending.
+
+Knowledge polling first slice: disable per-frame processing for snapshot-driven normal pools and avoid copying selection targets on unchanged frames; retain selection polling to preserve in-place array mutation semantics. Added regression assertion for normal pool processing. Verification pending.
 
 ## Engineering roadmap — approved goal register
 

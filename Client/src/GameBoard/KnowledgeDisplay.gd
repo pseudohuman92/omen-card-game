@@ -7,6 +7,10 @@ var _selection = []
 var _initialized = false
 var _selecting = false
 
+func _ready() -> void:
+	# Normal pools are updated by board snapshots, not frame polling.
+	set_process(name.contains("KnowledgeSelection"))
+
 func update_pool(knowledge):
 	var desired = {}
 	for group in knowledge:
@@ -26,7 +30,7 @@ func _process(_delta):
 	if not name.contains("KnowledgeSelection"):
 		return
 	var selecting = SS.selecting_for == SS.selection_type.KNOWLEDGE
-	var desired = SS.selection_targets.duplicate() if selecting else []
+	var desired = SS.selection_targets if selecting else []
 	if _initialized and selecting == _selecting and desired == _selection:
 		return
 	visible = selecting
@@ -38,7 +42,7 @@ func _process(_delta):
 		if container.visible:
 			find_child(code + "Label").text = ""
 			_set_chip_highlight(container, true)
-	_selection = desired
+	_selection = desired.duplicate()
 	_selecting = selecting
 	_initialized = true
 
