@@ -26,7 +26,7 @@ Completed; no further continuation required for this goal.
 
 ## Goal maintenance
 
-Keep active goals, acceptance criteria, evidence, remaining actions, expected revision and blockers current. Mark completion only when all criteria have verified evidence. Preserve completed goals as history. Goal records do not grant additional authorization beyond AGENTS.md and the user's approved scope.
+Keep active goals, acceptance criteria, evidence, remaining actions, expected revision and blockers current. Update GOALS.md immediately whenever a milestone is achieved, recording revision-matched evidence and the next actionable milestone before proceeding; do not defer updates until the entire goal is complete. Mark completion only when all criteria have verified evidence. Preserve completed goals as history. Goal records do not grant additional authorization beyond AGENTS.md and the user's approved scope.
 
 
 ## Goal OMEN-CLIENT-002 — Behavior-preserving client cleanup
@@ -76,6 +76,8 @@ Priorities: P0 verification, P1 correctness/security/completeness, P2 scalabilit
 ### OMEN-CLIENT-003 — current milestone update (P0)
 
 Run 47281171170 at 2e5f762d5dc80cfc4fc8f26f46f325ad1cd6f7e3aabcbbacb8ef02b6e68ee6c9 passed all eight headless stages (251 assertions, 45 tutorial steps). Graphical card_ui_controls failed with one assertion and a null-instance diagnostic at tests/regression.gd:904; board_hand, card_hover and card_drag evidence is absent. Root cause is not confirmed. Next: diagnose and fix the graphical fixture, restore meaningful evidence and verify both renderers with at least 251 assertions plus added coverage and 45 tutorial steps. Coordinate real backend integration with QA-001 before major client refactoring. No new implementation in this documentation update.
+
+Milestone verified: run 47283616852 at 1bda958449d5f844f1ac650e57436770dba72d03714ff6dba05bd8e527a5e0c7 passed all eight stages in both modes: 251 headless and 252 graphical assertions, 45 tutorial steps per mode, zero assertion failures. All ten evidence files published. Actual board_hand, card_hover and card_drag PNGs inspected: loading overlay absent, hover lift visible, drag source hidden with neighbour retained. Limitations: placeholder cards, partially clipped hand, empty drag preview; full visual acceptance remains open. Summed stage times: headless 50s, graphical 65s; lower-bound adaptive delay 175s (3 minutes rounded). Next milestone: isolated Java/Godot integration, followed by behavior-preserving refactors. No production deployment.
 
 ## Goal OMEN-QA-001 — Full-system integration testing
 
