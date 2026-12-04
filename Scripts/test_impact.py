@@ -42,8 +42,13 @@ SERVER_IMPACT = {
     "Server/src/main/java/com/visitor/server/DraftEndpoint.java": DRAFT_TESTS,
 }
 
+def server_relevant_paths(paths):
+    return [p for p in relevant_paths(paths) if not p.startswith(SERVER_UNRELATED)]
+
+SERVER_UNRELATED = ("Client/tests/", "Client/assets/", "Client/src/Tutorial/")
+
 def server_selection(paths, root):
-    paths = relevant_paths(paths)
+    paths = server_relevant_paths(paths)
     selected = set()
     for path in paths:
         if not (Path(root) / path).is_file():
@@ -131,7 +136,7 @@ def result_aware_server(selected, rows, changes, root):
     paths = changes(revision)
     if paths is None:
         return []
-    paths = relevant_paths(paths)
+    paths = server_relevant_paths(paths)
     if not paths:
         return selected
     impacted = server_selection(paths, root)
@@ -187,7 +192,7 @@ def workflow_reusable(kind, rows, changes):
         if path in ("AGENTS.md", "GOALS.md", "README.md"):
             return True
         if kind == "server":
-            return path.startswith(("Client/tests/", "Client/assets/", "Client/src/Tutorial/"))
+            return path.startswith(SERVER_UNRELATED)
         if kind == "integration":
             return path.startswith(("Client/tests/sound_effects.", "Client/tests/tutorial_flow.", "Server/src/test/"))
         return False

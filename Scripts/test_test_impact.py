@@ -127,5 +127,20 @@ class ImpactTests(unittest.TestCase):
             target.touch()
             self.assertEqual(server_selection([path,"GOALS.md"],root), ["com.visitor.game.DraftAiTest"])
 
+    def test_server_ignores_unrelated_client_history(self):
+        from test_impact import result_aware_server
+        with tempfile.TemporaryDirectory() as root:
+            production = "Server/src/main/java/com/visitor/game/DraftAi.java"
+            expected = ["com.visitor.game.DraftAiTest", "com.visitor.server.GameServerDraftQueueTest"]
+            for path in [production] + ["Server/src/test/java/"+name.replace(".", "/")+".java" for name in expected]:
+                target = Path(root) / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.touch()
+            paths = [production, "Client/tests/sound_effects.gd", "GOALS.md"]
+            self.assertEqual(server_selection(paths, root), expected)
+            rows = {"server:full": ("passed", "old")}
+            self.assertEqual(result_aware_server(expected, rows, lambda rev: paths, root), expected)
+            self.assertEqual(result_aware_server(expected, rows, lambda rev: paths+["Server/pom.xml"], root), [])
+
 if __name__ == "__main__":
     unittest.main()
