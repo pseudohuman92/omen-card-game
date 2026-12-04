@@ -10,6 +10,15 @@ class TestBoard:
 	func initialize_game_socket():
 		match_initialized = true
 
+class VisualTestBoard:
+	extends TestBoard
+	func _ready():
+		_apply_reference_board_composition()
+	func initialize_game_socket():
+		super.initialize_game_socket()
+		_find_board_node("LoadingPanel").hide()
+		_find_board_node("AiVsAiResult").hide()
+
 class TestDraft:
 	extends "res://src/Draft/DraftDeckBuilder.gd"
 	func _load_missing_card_data() -> void:
@@ -886,7 +895,7 @@ func check_card_ui_controls():
 	neighbour_data.set_id("neighbour")
 	state.get_player().get_hand().append(neighbour_data)
 	var board = load("res://src/GameBoard/GameBoard.tscn").instantiate()
-	board.set_script(TestBoard)
+	board.set_script(VisualTestBoard if not OS.get_environment("OMEN_EVIDENCE_DIR").is_empty() else TestBoard)
 	root.add_child(board)
 	board.initialize_game_state(state)
 	await get_tree().process_frame
@@ -920,6 +929,8 @@ func check_card_ui_controls():
 	expect(cost_area.alignment == BoxContainer.ALIGNMENT_BEGIN, "Knowledge stack is aligned at the top")
 
 	expect(view.is_visible_in_tree() and neighbour.is_visible_in_tree(), "Both hand cards are visible in the scene tree")
+	if not OS.get_environment("OMEN_EVIDENCE_DIR").is_empty():
+		expect(not board.find_child("LoadingPanel", true, false).visible, "Graphical board is not obscured by loading overlay")
 	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "board_hand")
 	print("OMEN_PHASE: card_ui_hover")
 	internal.mouse_exited.disconnect(internal._on_mouse_exited)
