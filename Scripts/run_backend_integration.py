@@ -265,7 +265,7 @@ def main():
                 "matchmaking_game_type", "match_connect", "match_snapshot",
                 "match_game_id", "match_player_id", "match_opponent_id",
                 "match_reconnect_connect", "match_reconnect_snapshot", "match_reconnect_identity",
-                "concede_send", "concede_game_end", "concede_connection_alive", "ai_opening_priority", "ai_keep_send", "ai_opening_progress", "ai_main_priority", "ai_pass_send", "ai_pass_progress", "ai_turn_commands", "ai_turn_change", "concede_loss", "terminal_transport_closed", "terminal_once", "malformed_send", "malformed_state", "illegal_play_send", "illegal_play_state", "illegal_phase_fixture", "illegal_phase_send", "illegal_phase_state"
+                "concede_send", "concede_game_end", "concede_connection_alive", "ai_opening_priority", "ai_keep_send", "ai_opening_progress", "ai_main_priority", "ai_pass_send", "ai_pass_progress", "ai_turn_commands", "ai_turn_change", "concede_loss", "terminal_transport_closed", "terminal_once", "malformed_send", "malformed_state", "illegal_play_send", "illegal_play_state", "illegal_phase_fixture", "illegal_phase_send", "illegal_phase_state", "rejected_reconnect", "rejected_replay", "rejected_replay_equal"
             }
             failed_match = re.search(r"OMEN_INTEGRATION_FAILED_CHECKS=([a-z_,]*)", output)
             failed_checks = [
@@ -284,7 +284,7 @@ def main():
             }.items() if marker in server_output]
             diagnostics.extend(name for name in ("protocol_decode", "socket_closed", "unsupported_payload", "other")
                                if "OMEN_TERMINAL_DIAGNOSTIC=" + name in output)
-            passed = code == 0 and match is not None and failures == 0 and checks >= 37
+            passed = code == 0 and match is not None and failures == 0 and checks >= 40
             report["integration"] = {
                 "status": "passed" if passed else "failed",
                 "duration_seconds": round(time.monotonic() - integration_started),

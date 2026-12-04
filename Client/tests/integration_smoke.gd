@@ -276,6 +276,36 @@ func _run() -> void:
 				and phase_after.get_player().get_energy() == phase_before.get_player().get_energy()
 				and after_ids == hand_ids,
 				"Illegal phase play preserves observed state and exact hand identities", "illegal_phase_state")
+		# Obtain a fresh server replay instead of relying solely on a cached snapshot.
+		var expected_state = phase_before.to_bytes()
+		_match_socket.close()
+		_match_socket.queue_free()
+		await get_tree().process_frame
+		await get_tree().create_timer(0.2).timeout
+		resumed["received"] = false
+		resumed["state"] = null
+		_match_socket = preload("res://src/GameSocket.gd").new()
+		add_child(_match_socket)
+		GS.gameSocket = _match_socket
+		_match_socket.update_game_state.connect(func(state):
+			resumed["state"] = state
+			resumed["received"] = true
+		)
+		_match_socket.game_ended.connect(func(won):
+			ended["count"] += 1
+			ended["won"] = won
+			ended["received"] = true
+		)
+		_match_socket.connection_failed.connect(func(_reason):
+			reconnect_error["failed"] = true
+		)
+		_expect(_match_socket.connect_to_server() == OK, "Reconnect after rejected commands", "rejected_reconnect")
+		var replayed = await _wait_until(func(): return resumed["received"] or reconnect_error["failed"], 20.0)
+		_expect(replayed and resumed["received"] and not reconnect_error["failed"], "Receive fresh authoritative replay", "rejected_replay")
+		_expect(resumed["state"] != null and resumed["state"].to_bytes() == expected_state, "Replayed visible snapshot equals pre-command snapshot", "rejected_replay_equal")
+		if resumed["state"] == null:
+			_finish()
+			return
 		var keep := GS.ClientGameMessages.ClientGameMessage.new()
 		keep.new_keep()
 		_expect(_match_socket.send_message(keep) == OK, "Opening hand keep is sent", "ai_keep_send")
