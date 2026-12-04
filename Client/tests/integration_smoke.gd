@@ -583,9 +583,7 @@ func _run() -> void:
 	if is_instance_valid(evidence_board):
 		if turn_changed:
 			await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_board_turn")
-		_match_socket.update_game_state.disconnect(evidence_board.update_game_state)
-		evidence_board.queue_free()
-		await get_tree().process_frame
+		_match_socket.game_ended.connect(evidence_board.show_game_result)
 	# Drive legal empty combat selections and passes until the next turn changes again.
 	var second_turn_start = resumed["state"].get_turnPlayer()
 	var second_turn_changed := false
@@ -632,6 +630,15 @@ func _run() -> void:
 	var closed = await _wait_until(func(): return _match_socket._client.get_ready_state() == WebSocketPeer.STATE_CLOSED, 5.0)
 	_expect(closed, "Server closes match transport after terminal result", "terminal_transport_closed")
 	_expect(ended["count"] == 1 and not reconnect_error["failed"], "Exactly one terminal result and no spurious connection failure", "terminal_once")
+	if is_instance_valid(evidence_board):
+		var result_panel = evidence_board.find_child("AiVsAiResult", true, false)
+		var result_text = evidence_board.find_child("AiVsAiResultText", true, false)
+		_expect(result_panel != null and result_panel.visible and result_text != null and result_text.text.begins_with("DEFEAT"), "Authoritative concession displays defeat", "live_terminal_presentation")
+		await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_terminal")
+		_match_socket.update_game_state.disconnect(evidence_board.update_game_state)
+		_match_socket.game_ended.disconnect(evidence_board.show_game_result)
+		evidence_board.queue_free()
+		await get_tree().process_frame
 	# Start a separate match so the verified concession path remains intact.
 	var previous_id = GS.gameId
 	_match_socket.queue_free()

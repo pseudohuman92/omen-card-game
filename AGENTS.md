@@ -217,3 +217,5 @@ Latest workflow elapsed timings at e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70
 
 GIF acceptance clarification: independently decode every GIF into composited individual frames respecting disposal and timing; inspect every frame chronologically, record frame counts and defect indices. Rendering the GIF alone is insufficient. If decoding or inspection is unavailable, leave acceptance pending.
 Latest workflow timings at 121e8e38bd0e26201cf3b0b754134618a6d1fba0d313c89275b30f8a79cc9852: [{"id":47372883277,"seconds":226},{"id":47372882909,"seconds":109},{"id":47372882915,"seconds":9}] seconds from creation to final update. Suggested delay 286s.
+
+Latest workflow timings at 284c7a5ef4e2dcf2c831d1a78a28145c6a7836063fb415a3d63b74ae53725fc4: [{"id":47374066743,"seconds":218},{"id":47374066850,"seconds":129},{"id":47374066713,"seconds":9}] seconds creation to final update. Runner must publish decoded GIF frames for independent inspection, not merely source frames.

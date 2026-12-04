@@ -733,13 +733,10 @@ func initialize_game_socket():
 func show_game_result(won):
 	_clock_running = false
 	_update_game_clocks()
-	if not GS.is_spectating_ai_match:
-		return
 	var state = GS.gameState
 	if state == null:
 		return
-	var winner = state.get_player().get_username() if won else state.get_opponent().get_username()
-	_find_board_node("AiVsAiResultText").text = "AI VS AI MATCH COMPLETE\n%s WINS\nPress Escape for options." % winner.to_upper()
+	_find_board_node("AiVsAiResultText").text = preload("res://src/GameBoard/BoardResultText.gd").format_result(state, won, GS.is_spectating_ai_match)
 	_find_board_node("AiVsAiResult").set_visible(true)
 
 func update_game_state(new_state):
