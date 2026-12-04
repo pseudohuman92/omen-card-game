@@ -4,7 +4,8 @@ on:
     branches: [main]
     paths:
       - 'Client/**'
-      - 'Server/src/main/proto/**'
+      - 'Server/**'
+      - 'Scripts/run_backend_integration.py'
       - 'Card Art/**'
       - 'Guides/omen_cards.json'
       - '.github/workflows/client-tests.yml'
@@ -137,7 +138,7 @@ jobs:
                   ("remote", ["git","remote","add","origin","https://github.com/"+os.environ["GITHUB_REPOSITORY"]+".git"], 60),
                   ("promisor", ["git","config","remote.origin.promisor","true"], 60),
                   ("filter", ["git","config","remote.origin.partialclonefilter","blob:none"], 60),
-                  ("sparse", ["git","sparse-checkout","set","--cone","Client","Guides","Card Art"], 120),
+                  ("sparse", ["git","sparse-checkout","set","--cone","Client","Guides","Card Art","Server","Scripts"], 120),
                   ("fetch", ["git","fetch","--no-tags","--depth=1","--filter=blob:none","origin",os.environ["GITHUB_SHA"]], 480),
                   ("checkout", ["git","checkout","--detach","FETCH_HEAD"], 600),
               ]
@@ -147,7 +148,7 @@ jobs:
                   report["checkout"]["error_category"] = category(code, output)
                   if code: break
               else:
-                  dirs = {d: os.path.isdir(os.path.join(work,d)) for d in ("Client","Guides","Card Art")}
+                  dirs = {d: os.path.isdir(os.path.join(work,d)) for d in ("Client","Guides","Card Art","Server","Scripts")}
                   report["checkout"].update(success=all(dirs.values()), directories=dirs, stage="complete",
                                             error_category="none" if all(dirs.values()) else "missing_directory")
               if report["checkout"]["success"]:
@@ -254,12 +255,39 @@ jobs:
                                       shutil.rmtree(entry)
                           except OSError:
                               report["cache"] = "unavailable"
-                      for name in ("regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
-                          isolated = name in ("incremental_updates","zone_movement","card_ui_controls","draft_builder")
-                          scene = "regression" if isolated else name
-                          results[name] = execute(name,prefix+["--audio-driver","Dummy","res://tests/"+scene+".tscn"]+(["--",name] if isolated else []),150)
+                      import sys
+                      sys.path.insert(0, os.path.join(work,"Scripts"))
+                      from run_backend_integration import reserve_loopback_port, port_ready, terminate_group, server_diagnostics, unexpected_server_failure
+                      port = reserve_loopback_port()
+                      test_env["OMEN_TEST_PORT"] = str(port)
+                      server_process = None
+                      with tempfile.TemporaryFile(mode="w+b") as server_log:
+                          started = time.monotonic()
+                          try:
+                              server_process = subprocess.Popen(["mvn","jetty:run","-Djetty.http.host=127.0.0.1","-Djetty.http.port="+str(port),"-Dvisitor.ai.actionDelayMillis=0"],cwd=os.path.join(work,"Server"),env=test_env,stdout=server_log,stderr=subprocess.STDOUT,start_new_session=True)
+                              ready = port_ready(port,server_process,120)
+                              results["backend"] = {"status":"passed" if ready else "failed","duration_seconds":round(time.monotonic()-started)}
+                              if ready:
+                                  live_started = time.monotonic()
+                                  code, output = run(prefix+["--audio-driver","Dummy","res://tests/integration_smoke.tscn"],project,150,test_env)
+                                  summary = re.search(r"OMEN_INTEGRATION_CHECKS=([0-9]+);FAILURES=([0-9]+)",output)
+                                  passed = code == 0 and summary is not None and int(summary.group(1)) >= 106 and int(summary.group(2)) == 0 and not re.search(r"SCRIPT ERROR|Parse Error",output)
+                                  results["live_integration"] = {"status":"passed" if passed else "failed","checks":int(summary.group(1)) if summary else 0,"assertion_failures":int(summary.group(2)) if summary else 0,"duration_seconds":round(time.monotonic()-live_started),"log":sanitize_client_log(output)}
+                                  for name in ("regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
+                                      isolated = name in ("incremental_updates","zone_movement","card_ui_controls","draft_builder")
+                                      scene = "regression" if isolated else name
+                                      results[name] = execute(name,prefix+["--audio-driver","Dummy","res://tests/"+scene+".tscn"]+(["--",name] if isolated else []),150)
+                          except OSError:
+                              results["backend"] = {"status":"failed","error_category":"execution_error"}
+                          finally:
+                              if server_process is not None and server_process.poll() is not None:
+                                  results["backend"]["status"] = "failed"
+                              terminate_group(server_process)
+                              server_log.seek(0)
+                              if unexpected_server_failure(server_diagnostics(server_log.read().decode("utf-8",errors="replace"))):
+                                  results["backend"]["status"] = "failed"
                   if cache_lock is not None: cache_lock.close()
-                  report["result"] = {"status":"passed" if len(results)==8 and all(x["status"]=="passed" for x in results.values()) else "failed","scenes":results}
+                  report["result"] = {"status":"passed" if len(results)==10 and all(x["status"]=="passed" for x in results.values()) else "failed","scenes":results}
           data = json.dumps(report, separators=(",",":"))
           print(json.dumps(report, indent=2))
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
@@ -385,7 +413,7 @@ jobs:
                   ("remote", ["git","remote","add","origin","https://github.com/"+os.environ["GITHUB_REPOSITORY"]+".git"], 60),
                   ("promisor", ["git","config","remote.origin.promisor","true"], 60),
                   ("filter", ["git","config","remote.origin.partialclonefilter","blob:none"], 60),
-                  ("sparse", ["git","sparse-checkout","set","--cone","Client","Guides","Card Art"], 120),
+                  ("sparse", ["git","sparse-checkout","set","--cone","Client","Guides","Card Art","Server","Scripts"], 120),
                   ("fetch", ["git","fetch","--no-tags","--depth=1","--filter=blob:none","origin",os.environ["GITHUB_SHA"]], 480),
                   ("checkout", ["git","checkout","--detach","FETCH_HEAD"], 600),
               ]
@@ -395,7 +423,7 @@ jobs:
                   report["checkout"]["error_category"] = category(code, output)
                   if code: break
               else:
-                  dirs = {d: os.path.isdir(os.path.join(work,d)) for d in ("Client","Guides","Card Art")}
+                  dirs = {d: os.path.isdir(os.path.join(work,d)) for d in ("Client","Guides","Card Art","Server","Scripts")}
                   report["checkout"].update(success=all(dirs.values()), directories=dirs, stage="complete",
                                             error_category="none" if all(dirs.values()) else "missing_directory")
               if report["checkout"]["success"]:
@@ -502,12 +530,39 @@ jobs:
                                       shutil.rmtree(entry)
                           except OSError:
                               report["cache"] = "unavailable"
-                      for name in ("regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
-                          isolated = name in ("incremental_updates","zone_movement","card_ui_controls","draft_builder")
-                          scene = "regression" if isolated else name
-                          results[name] = execute(name,prefix+["--audio-driver","Dummy","res://tests/"+scene+".tscn"]+(["--",name] if isolated else []),150)
+                      import sys
+                      sys.path.insert(0, os.path.join(work,"Scripts"))
+                      from run_backend_integration import reserve_loopback_port, port_ready, terminate_group, server_diagnostics, unexpected_server_failure
+                      port = reserve_loopback_port()
+                      test_env["OMEN_TEST_PORT"] = str(port)
+                      server_process = None
+                      with tempfile.TemporaryFile(mode="w+b") as server_log:
+                          started = time.monotonic()
+                          try:
+                              server_process = subprocess.Popen(["mvn","jetty:run","-Djetty.http.host=127.0.0.1","-Djetty.http.port="+str(port),"-Dvisitor.ai.actionDelayMillis=0"],cwd=os.path.join(work,"Server"),env=test_env,stdout=server_log,stderr=subprocess.STDOUT,start_new_session=True)
+                              ready = port_ready(port,server_process,120)
+                              results["backend"] = {"status":"passed" if ready else "failed","duration_seconds":round(time.monotonic()-started)}
+                              if ready:
+                                  live_started = time.monotonic()
+                                  code, output = run(prefix+["--audio-driver","Dummy","res://tests/integration_smoke.tscn"],project,150,test_env)
+                                  summary = re.search(r"OMEN_INTEGRATION_CHECKS=([0-9]+);FAILURES=([0-9]+)",output)
+                                  passed = code == 0 and summary is not None and int(summary.group(1)) >= 106 and int(summary.group(2)) == 0 and not re.search(r"SCRIPT ERROR|Parse Error",output)
+                                  results["live_integration"] = {"status":"passed" if passed else "failed","checks":int(summary.group(1)) if summary else 0,"assertion_failures":int(summary.group(2)) if summary else 0,"duration_seconds":round(time.monotonic()-live_started),"log":sanitize_client_log(output)}
+                                  for name in ("regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
+                                      isolated = name in ("incremental_updates","zone_movement","card_ui_controls","draft_builder")
+                                      scene = "regression" if isolated else name
+                                      results[name] = execute(name,prefix+["--audio-driver","Dummy","res://tests/"+scene+".tscn"]+(["--",name] if isolated else []),150)
+                          except OSError:
+                              results["backend"] = {"status":"failed","error_category":"execution_error"}
+                          finally:
+                              if server_process is not None and server_process.poll() is not None:
+                                  results["backend"]["status"] = "failed"
+                              terminate_group(server_process)
+                              server_log.seek(0)
+                              if unexpected_server_failure(server_diagnostics(server_log.read().decode("utf-8",errors="replace"))):
+                                  results["backend"]["status"] = "failed"
                   if cache_lock is not None: cache_lock.close()
-                  report["result"] = {"status":"passed" if len(results)==8 and all(x["status"]=="passed" for x in results.values()) else "failed","scenes":results}
+                  report["result"] = {"status":"passed" if len(results)==10 and all(x["status"]=="passed" for x in results.values()) else "failed","scenes":results}
           data = json.dumps(report, separators=(",",":"))
           print(json.dumps(report, indent=2))
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
@@ -597,10 +652,10 @@ jobs:
                     "os":{"ID":safe(raw.get("os",{}).get("ID"),r"(?:ubuntu|debian|amzn|linux)"),"VERSION_ID":safe(raw.get("os",{}).get("VERSION_ID"),r"[0-9.]{1,16}")},
                     "java21_selected":raw.get("java21_selected") is True,"swap_total_mib":number(raw.get("swap_total_mib")),"swap_free_mib":number(raw.get("swap_free_mib")),
                     "cpu_count":number(raw.get("cpu_count")),"ram_mib":number(raw.get("ram_mib")),"free_disk_mib":number(raw.get("free_disk_mib")),
-                    "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Client","Guides","Card Art")}}}
+                    "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Client","Guides","Card Art","Server","Scripts")}}}
           raw_result = raw.get("result",{})
           report["result"] = {"status":safe(raw_result.get("status"),r"(?:passed|failed|not_run)"),"renderer":"forward_plus" if raw.get("mode") == "graphical" else "headless","cache":safe(raw.get("cache"),r"(?:disabled|hit|miss|unavailable)"),"cache_saved":raw.get("cache_saved") is True,"scenes":{}}
-          for name in ("import","regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
+          for name in ("import","backend","live_integration","regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
               item = raw_result.get("scenes",{}).get(name,{})
               report["result"]["scenes"][name] = {"status":safe(item.get("status"),r"(?:passed|failed)") or "not_run","error_category":safe(item.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|other|assertion_or_incomplete)")}
               scene = report["result"]["scenes"][name]
@@ -698,10 +753,10 @@ jobs:
                     "os":{"ID":safe(raw.get("os",{}).get("ID"),r"(?:ubuntu|debian|amzn|linux)"),"VERSION_ID":safe(raw.get("os",{}).get("VERSION_ID"),r"[0-9.]{1,16}")},
                     "java21_selected":raw.get("java21_selected") is True,"swap_total_mib":number(raw.get("swap_total_mib")),"swap_free_mib":number(raw.get("swap_free_mib")),
                     "cpu_count":number(raw.get("cpu_count")),"ram_mib":number(raw.get("ram_mib")),"free_disk_mib":number(raw.get("free_disk_mib")),
-                    "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Client","Guides","Card Art")}}}
+                    "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Client","Guides","Card Art","Server","Scripts")}}}
           raw_result = raw.get("result",{})
           report["result"] = {"status":safe(raw_result.get("status"),r"(?:passed|failed|not_run)"),"renderer":"forward_plus" if raw.get("mode") == "graphical" else "headless","cache":safe(raw.get("cache"),r"(?:disabled|hit|miss|unavailable)"),"cache_saved":raw.get("cache_saved") is True,"scenes":{}}
-          for name in ("import","regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
+          for name in ("import","backend","live_integration","regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
               item = raw_result.get("scenes",{}).get(name,{})
               report["result"]["scenes"][name] = {"status":safe(item.get("status"),r"(?:passed|failed)") or "not_run","error_category":safe(item.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|other|assertion_or_incomplete)")}
               scene = report["result"]["scenes"][name]
