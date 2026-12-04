@@ -167,6 +167,41 @@ func _run() -> void:
 		_expect(live_state.get_opponent().get_id() == GS.aiId,
 			"Match snapshot identifies the server-controlled opponent", "match_opponent_id")
 
+	# Reconnect with the same player identity and verify the server replays the
+	# latest authoritative snapshot rather than requiring a fresh match.
+	_match_socket.close()
+	_match_socket.queue_free()
+	_match_socket = null
+	GS.gameSocket = null
+	await get_tree().process_frame
+	await get_tree().create_timer(0.2).timeout
+
+	_match_socket = preload("res://src/GameSocket.gd").new()
+	add_child(_match_socket)
+	GS.gameSocket = _match_socket
+	var resumed := {"received": false, "state": null}
+	var reconnect_error := {"failed": false}
+	_match_socket.update_game_state.connect(func(state):
+		resumed["state"] = state
+		resumed["received"] = true
+	)
+	_match_socket.connection_failed.connect(func(_reason):
+		reconnect_error["failed"] = true
+	)
+	_expect(_match_socket.connect_to_server() == OK,
+		"Match socket reconnects with the same player identity", "match_reconnect_connect")
+	if not await _wait_until(func(): return resumed["received"] or reconnect_error["failed"], 20.0):
+		_expect(false, "Server replays the latest match snapshot after reconnect", "match_reconnect_snapshot")
+		_finish()
+		return
+	_expect(resumed["received"] and not reconnect_error["failed"],
+		"Server replays the latest match snapshot after reconnect", "match_reconnect_snapshot")
+	var resumed_state = resumed["state"]
+	_expect(resumed_state != null and resumed_state.get_id() == GS.gameId
+		and resumed_state.get_player().get_id() == GS.playerId
+		and resumed_state.get_opponent().get_id() == GS.aiId,
+		"Reconnected snapshot retains match and player identities", "match_reconnect_identity")
+
 	var concede := GS.ClientGameMessages.ClientGameMessage.new()
 	concede.new_concede()
 	_expect(_match_socket.send_message(concede) == OK, "Match endpoint accepts a concede command", "concede_send")

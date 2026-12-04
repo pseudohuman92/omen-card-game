@@ -231,6 +231,7 @@ def main():
                 "collection_timeout", "matchmaking_timeout", "matchmaking_snapshot", "matchmaking_identifiers",
                 "matchmaking_game_type", "match_connect", "match_snapshot",
                 "match_game_id", "match_player_id", "match_opponent_id",
+                "match_reconnect_connect", "match_reconnect_snapshot", "match_reconnect_identity",
                 "concede_send", "concede_game_end"
             }
             failed_match = re.search(r"OMEN_INTEGRATION_FAILED_CHECKS=([a-z_,]*)", output)
