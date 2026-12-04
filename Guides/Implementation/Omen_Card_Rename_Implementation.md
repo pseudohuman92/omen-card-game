@@ -80,3 +80,101 @@ Apply the 67 approved display-name changes below. Stable IDs, transformInto link
 - Inventory existing artwork before moving files. Migrate name-based PNG paths and references to the new display names where assets exist; preserve artwork content and avoid overwriting collisions. Update external artwork sync mappings and caches as needed. Missing art must be reported, not invented. Prefer ID-based lookup where supported. Maintain legacy name aliases for imports if needed; never change saved stable IDs.
 - Update all runtime card descriptions to match the authoritative JSON, including Tome creation and Transform destination names. Check grammar around renamed cards and preserve mechanics. Do not implement the separate balance or wording issues from the review without approval.
 - Test all 228 records, 67 renamed cards, 21 Transform links, all Tome creation targets, old deck imports, artwork lookup, server/client serialization and website display. Verify no gameplay fields changed. No runtime or artwork changes are included in this design commit.
+
+
+## Approved balance patch overrides
+
+The following specifications supersede all earlier conflicting card values and effects in this guide. See [balance patch](Omen_Balance_Patch_Implementation.md).
+
+### Regenerative Mutant
+
+ID: `base.RapidRegenerator`. Cost: 3; knowledge: `{"GREEN":2}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Regenerate":2,"Adapt":1,"Transform":1}`.
+
+```text
+Transform: This unit has healed a total of at least 6 damage while in play. Transform into Undying Mutant.
+```
+
+### Mutation Inducer
+
+ID: `base.MutationCatalyst`. Cost: 4; knowledge: `{"GREEN":3}`; stats: `{"attack":2,"health":4,"shield":0}`; keywords: `{}`.
+
+```text
+Whenever another allied unit survives combat damage, give it +1{A}/+1{H}.
+```
+
+### Mortuary Artist
+
+ID: `base.Necropainter`. Cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Transform":1}`.
+
+```text
+Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
+Transform: You sacrifice three allied units while this unit is in play. Transform into Soul Sculptor.
+```
+
+### Soul Sculptor
+
+ID: `base.SoulPainter`. Cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
+
+```text
+Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
+Whenever you sacrifice an allied unit, Forecast 1.
+```
+
+### Mortuary Reanimator
+
+ID: `base.Ressurrector`. Cost: 5; knowledge: `{"PURPLE":3}`; stats: `{"attack":1,"health":8,"shield":0}`; keywords: `{"Deadly":1}`.
+
+```text
+Whenever a non-Zombie unit dies, create a Zombie.
+```
+
+### Troop Carrier
+
+ID: `base.DeploymentTruck`. Cost: 3; knowledge: `{"RED":2}`; stats: `{"attack":3,"health":3,"shield":0}`; keywords: `{"Blitz":1}`.
+
+```text
+When this unit dies, create 2 Stormtroopers.
+```
+
+### All or Nothing
+
+ID: `base.BorrowedVictory`. Cost: 3; knowledge: `{"RED":3}`; stats: `null`; keywords: `{"Debt":4}`.
+
+```text
+Each allied unit gains +2{A}/+0{H} and Blitz until end of turn.
+```
+
+### Aegis Prime
+
+ID: `base.OptimalPrimo`. Cost: 6; knowledge: `{"YELLOW":4}`; stats: `{"attack":6,"health":6,"shield":4}`; keywords: `{"Trample":1,"Vigilance":1}`.
+
+```text
+
+```
+
+### Mobile Fortress
+
+ID: `base.Fortress`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
+
+```text
+{Use}, {1}: Target allied unit gains 2{S}.
+Transform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Mobile Citadel.
+```
+
+### Mobile Citadel
+
+ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
+
+```text
+{Use}, {1}: Target allied unit gains 3{S}.
+```
+
+### Necrobiotic Reactor
+
+ID: `base.DeathfedGrowth`. Cost: 5; knowledge: `{"GREEN":2,"PURPLE":2}`; stats: `null`; keywords: `{}`.
+
+```text
+Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
+```
+
+Aerial Raider (`base.SkyMarcher`) is retired from the active database; historical references are migration-only.

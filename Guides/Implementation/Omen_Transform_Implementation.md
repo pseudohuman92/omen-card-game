@@ -163,7 +163,6 @@ Destination stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{}`.
 
 ```text
 {Use}: Gain {2} this turn.
-{B}{B}{B}{B}{B} - Gain {3} instead.
 ```
 
 Implementation and test: Count accepted activations after costs are paid, even if later cancelled. Pending ability retains original effect.
@@ -385,14 +384,14 @@ Source: `base.Mobile Fortress`; destination: `base.Mobile Citadel`. Cost: 5; kno
 Source stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
 
 ```text
-{Use}: Target allied unit gains 2{S}.
+{Use}, {1}: Target allied unit gains 2{S}.
 Transform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Mobile Citadel.
 ```
 
 Destination stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
 
 ```text
-{Use}: Target allied unit gains 3{S}.
+{Use}, {1}: Target allied unit gains 3{S}.
 ```
 
 Implementation and test: Count actual shield absorption including temporary shields, independently of Health damage events.
@@ -411,7 +410,7 @@ Transform: At the end of your turn, you control at least four other units with S
 Destination stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Vigilance":1}`.
 
 ```text
-Other allied units with Shield gain +2{A}/+2{H} and Vigilance.
+Other allied units with Shield gain +1{A}/+1{H} and Vigilance.
 ```
 
 Implementation and test: Check positive current Shield on four distinct other allied units at end-of-turn condition; continuous aura recalculates without stacking.
@@ -462,4 +461,120 @@ Transform: You repay a total of at least {6} in Debt while this unit is in play.
 
 ```text
 Whenever you incur Debt, Forecast 2. Gain 2{H}.
+```
+
+
+## Approved balance patch overrides
+
+The following specifications supersede all earlier conflicting card values and effects in this guide. See [balance patch](Omen_Balance_Patch_Implementation.md).
+
+### Experimental Drone
+
+ID: `base.ExperimentalDrone`. Cost: 3; knowledge: `{"BLUE":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{"Forecast":1,"Transform":1}`.
+
+```text
+When this unit enters play, if you have less than {B}{B}{B}{B}, gain {B}. Otherwise, draw a card.
+Transform: You Forecast on three different turns while this unit is in play. Transform into Predictive Drone.
+```
+
+### Predictive Drone
+
+ID: `base.PredictiveDrone`. Cost: 3; knowledge: `{"BLUE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Evasive":1,"Forecast":2}`.
+
+```text
+At the start of your turn, Forecast 1.
+```
+
+### Reality Architect
+
+ID: `base.RealityArchitect`. Cost: 4; knowledge: `{"BLUE":2}`; stats: `{"attack":3,"health":4,"shield":0}`; keywords: `{"Insight":1,"Transform":1}`.
+
+```text
+When this unit enters play, gain {B}.
+{B}{B}{B}{B}{B} - Forecast 1.
+Transform: You play three other cards with Insight while this unit is in play. Transform into Reality Shaper.
+```
+
+### Reality Shaper
+
+ID: `base.RealityShaper`. Cost: 4; knowledge: `{"BLUE":2}`; stats: `{"attack":4,"health":5,"shield":0}`; keywords: `{"Insight":1,"Evasive":1}`.
+
+```text
+When this unit enters play, gain {B}. Forecast 1.
+The first time each turn you play another card with Insight, draw a card.
+```
+
+### Quantum Engineer
+
+ID: `base.QuantumEngineer`. Cost: 3; knowledge: `{"BLUE":3}`; stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{}`.
+
+```text
+{Use}: Gain {2} this turn.
+```
+
+### Regenerative Mutant
+
+ID: `base.RapidRegenerator`. Cost: 3; knowledge: `{"GREEN":2}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Regenerate":2,"Adapt":1,"Transform":1}`.
+
+```text
+Transform: This unit has healed a total of at least 6 damage while in play. Transform into Undying Mutant.
+```
+
+### Mortuary Artist
+
+ID: `base.Necropainter`. Cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Transform":1}`.
+
+```text
+Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
+Transform: You sacrifice three allied units while this unit is in play. Transform into Soul Sculptor.
+```
+
+### Soul Sculptor
+
+ID: `base.SoulPainter`. Cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
+
+```text
+Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
+Whenever you sacrifice an allied unit, Forecast 1.
+```
+
+### Notorious Raiders
+
+ID: `base.NotoriousRaiders`. Cost: 1; knowledge: `{"RED":2}`; stats: `{"attack":2,"health":2,"shield":0}`; keywords: `{"Blitz":1,"Trample":1}`.
+
+```text
+When this unit deals attack damage to a player, draw a card.
+```
+
+### Veteran Hit Team
+
+ID: `base.VeteranHitTeam`. Cost: 2; knowledge: `{"RED":1}`; stats: `{"attack":3,"health":3,"shield":0}`; keywords: `{"FirstStrike":1}`.
+
+```text
+Whenever this unit attacks, deal 2 damage to your opponent.
+```
+
+### Mobile Fortress
+
+ID: `base.Fortress`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
+
+```text
+{Use}, {1}: Target allied unit gains 2{S}.
+Transform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Mobile Citadel.
+```
+
+### Mobile Citadel
+
+ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
+
+```text
+{Use}, {1}: Target allied unit gains 3{S}.
+```
+
+### Aegis High Commander
+
+ID: `base.AegisHighCommander`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Vigilance":1}`.
+
+```text
+Other allied units with Shield gain +1{A}/+1{H} and Vigilance.
 ```

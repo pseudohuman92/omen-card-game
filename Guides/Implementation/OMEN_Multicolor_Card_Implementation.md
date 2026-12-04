@@ -898,3 +898,42 @@ Whenever this unit survives combat damage, heal 1 damage from it.
 ```text
 Whenever an allied unit survives damage, give it +1{H}.
 ```
+
+
+## Approved balance patch overrides
+
+The following specifications supersede all earlier conflicting card values and effects in this guide. See [balance patch](Omen_Balance_Patch_Implementation.md).
+
+### Apex Predation
+
+ID: `base.ApexPredation`. Cost: 6; knowledge: `{"GREEN":3}`; stats: `null`; keywords: `{}`.
+
+```text
+Target allied unit deals damage equal to its Attack to up to two target enemy units.
+Heal all damage from the allied unit.
+```
+
+### Synaptic Symbiote
+
+ID: `base.SynapticSymbiote`. Cost: 2; knowledge: `{"BLUE":1,"GREEN":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{}`.
+
+```text
+When this unit enters play, gain {B}.
+Whenever you gain knowledge, give this unit +1{A}/+1{H}.
+```
+
+### Genome Archive
+
+ID: `base.GenomeArchive`. Cost: 5; knowledge: `{"BLUE":2,"GREEN":2}`; stats: `null`; keywords: `{}`.
+
+```text
+Whenever you gain knowledge, give target allied unit +1{A}/+1{H}.
+```
+
+### Necrobiotic Reactor
+
+ID: `base.DeathfedGrowth`. Cost: 5; knowledge: `{"GREEN":2,"PURPLE":2}`; stats: `null`; keywords: `{}`.
+
+```text
+Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
+```

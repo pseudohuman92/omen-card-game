@@ -17,7 +17,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.MutationCatalyst`.
 
 ```text
-Whenever another allied unit survives damage, give it +1{A}/+1{H}.
+Whenever another allied unit survives combat damage, give it +1{A}/+1{H}.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -255,3 +255,68 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 
 ## Acceptance tests
 Test repeated qualifying events in the same turn, actual Health damage rather than shield-only absorption, combat-only healing for Living Rampart, knowledge snapshots, temporary shield expiration, sacrifice and death interactions, attack damage attribution, and Debt incurrence (not repayment). Pact Keeper and Exalted Pactkeeper trigger on each incurrence with reduced Health gains. Preserve Transform progress and its distinct-turn conditions. Test loops and resource interactions; report balance concerns rather than silently restoring caps. No runtime changes authorized.
+
+
+## Approved balance patch overrides
+
+The following specifications supersede all earlier conflicting card values and effects in this guide. See [balance patch](Omen_Balance_Patch_Implementation.md).
+
+### Reality Shaper
+
+ID: `base.RealityShaper`. Cost: 4; knowledge: `{"BLUE":2}`; stats: `{"attack":4,"health":5,"shield":0}`; keywords: `{"Insight":1,"Evasive":1}`.
+
+```text
+When this unit enters play, gain {B}. Forecast 1.
+The first time each turn you play another card with Insight, draw a card.
+```
+
+### Quantum Reactor
+
+ID: `base.QuantumReactor`. Cost: 5; knowledge: `{"BLUE":4}`; stats: `null`; keywords: `{}`.
+
+```text
+At the start of your turn, gain {1} this turn for each {B}{B} you have, up to {3}.
+The first time each turn you play a card with Insight, draw a card.
+```
+
+### Mutation Inducer
+
+ID: `base.MutationCatalyst`. Cost: 4; knowledge: `{"GREEN":3}`; stats: `{"attack":2,"health":4,"shield":0}`; keywords: `{}`.
+
+```text
+Whenever another allied unit survives combat damage, give it +1{A}/+1{H}.
+```
+
+### Soul Sculptor
+
+ID: `base.SoulPainter`. Cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
+
+```text
+Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
+Whenever you sacrifice an allied unit, Forecast 1.
+```
+
+### Synaptic Symbiote
+
+ID: `base.SynapticSymbiote`. Cost: 2; knowledge: `{"BLUE":1,"GREEN":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{}`.
+
+```text
+When this unit enters play, gain {B}.
+Whenever you gain knowledge, give this unit +1{A}/+1{H}.
+```
+
+### Genome Archive
+
+ID: `base.GenomeArchive`. Cost: 5; knowledge: `{"BLUE":2,"GREEN":2}`; stats: `null`; keywords: `{}`.
+
+```text
+Whenever you gain knowledge, give target allied unit +1{A}/+1{H}.
+```
+
+### Necrobiotic Reactor
+
+ID: `base.DeathfedGrowth`. Cost: 5; knowledge: `{"GREEN":2,"PURPLE":2}`; stats: `null`; keywords: `{}`.
+
+```text
+Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
+```

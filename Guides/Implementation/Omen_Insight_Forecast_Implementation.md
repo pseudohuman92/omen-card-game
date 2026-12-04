@@ -164,3 +164,62 @@ The following current card texts supersede any earlier conflicting specification
 When this unit enters play, gain {B}.
 Whenever you gain knowledge, give this unit +1{A}/+1{H}.
 ```
+
+
+## Approved balance patch overrides
+
+The following specifications supersede all earlier conflicting card values and effects in this guide. See [balance patch](Omen_Balance_Patch_Implementation.md).
+
+### Experimental Drone
+
+ID: `base.ExperimentalDrone`. Cost: 3; knowledge: `{"BLUE":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{"Forecast":1,"Transform":1}`.
+
+```text
+When this unit enters play, if you have less than {B}{B}{B}{B}, gain {B}. Otherwise, draw a card.
+Transform: You Forecast on three different turns while this unit is in play. Transform into Predictive Drone.
+```
+
+### Reality Architect
+
+ID: `base.RealityArchitect`. Cost: 4; knowledge: `{"BLUE":2}`; stats: `{"attack":3,"health":4,"shield":0}`; keywords: `{"Insight":1,"Transform":1}`.
+
+```text
+When this unit enters play, gain {B}.
+{B}{B}{B}{B}{B} - Forecast 1.
+Transform: You play three other cards with Insight while this unit is in play. Transform into Reality Shaper.
+```
+
+### Parallax Entity
+
+ID: `base.ParallaxEntity`. Cost: 7; knowledge: `{"BLUE":4}`; stats: `{"attack":6,"health":6,"shield":0}`; keywords: `{"Evasive":1,"Insight":2}`.
+
+```text
+When this unit enters play, draw a card for each {B}{B} you have, up to 3 cards.
+```
+
+### Quantum Reactor
+
+ID: `base.QuantumReactor`. Cost: 5; knowledge: `{"BLUE":4}`; stats: `null`; keywords: `{}`.
+
+```text
+At the start of your turn, gain {1} this turn for each {B}{B} you have, up to {3}.
+The first time each turn you play a card with Insight, draw a card.
+```
+
+### Apex Predation
+
+ID: `base.ApexPredation`. Cost: 6; knowledge: `{"GREEN":3}`; stats: `null`; keywords: `{}`.
+
+```text
+Target allied unit deals damage equal to its Attack to up to two target enemy units.
+Heal all damage from the allied unit.
+```
+
+### Synaptic Symbiote
+
+ID: `base.SynapticSymbiote`. Cost: 2; knowledge: `{"BLUE":1,"GREEN":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{}`.
+
+```text
+When this unit enters play, gain {B}.
+Whenever you gain knowledge, give this unit +1{A}/+1{H}.
+```

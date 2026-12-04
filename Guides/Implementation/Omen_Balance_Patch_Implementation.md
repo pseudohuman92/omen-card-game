@@ -1,0 +1,278 @@
+# Omen — Approved balance patch implementation
+
+32 existing records revised and Aerial Raider removed (227 records remain). Latest JSON supersedes all earlier conflicting specifications. Preserve stable IDs, unrelated fields and all approved mechanics. No implementation code changes in this commit.
+
+### Junior Researcher
+
+ID: `base.JuniorResearcher`. Cost: 1; knowledge: `{"BLUE":1}`; stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{}`.
+
+```text
+When this unit enters play, gain {B}.
+```
+
+### Experimental Drone
+
+ID: `base.ExperimentalDrone`. Cost: 3; knowledge: `{"BLUE":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{"Forecast":1,"Transform":1}`.
+
+```text
+When this unit enters play, if you have less than {B}{B}{B}{B}, gain {B}. Otherwise, draw a card.
+Transform: You Forecast on three different turns while this unit is in play. Transform into Predictive Drone.
+```
+
+### Predictive Drone
+
+ID: `base.PredictiveDrone`. Cost: 3; knowledge: `{"BLUE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Evasive":1,"Forecast":2}`.
+
+```text
+At the start of your turn, Forecast 1.
+```
+
+### Reality Architect
+
+ID: `base.RealityArchitect`. Cost: 4; knowledge: `{"BLUE":2}`; stats: `{"attack":3,"health":4,"shield":0}`; keywords: `{"Insight":1,"Transform":1}`.
+
+```text
+When this unit enters play, gain {B}.
+{B}{B}{B}{B}{B} - Forecast 1.
+Transform: You play three other cards with Insight while this unit is in play. Transform into Reality Shaper.
+```
+
+### Reality Shaper
+
+ID: `base.RealityShaper`. Cost: 4; knowledge: `{"BLUE":2}`; stats: `{"attack":4,"health":5,"shield":0}`; keywords: `{"Insight":1,"Evasive":1}`.
+
+```text
+When this unit enters play, gain {B}. Forecast 1.
+The first time each turn you play another card with Insight, draw a card.
+```
+
+### Parallax Entity
+
+ID: `base.ParallaxEntity`. Cost: 7; knowledge: `{"BLUE":4}`; stats: `{"attack":6,"health":6,"shield":0}`; keywords: `{"Evasive":1,"Insight":2}`.
+
+```text
+When this unit enters play, draw a card for each {B}{B} you have, up to 3 cards.
+```
+
+### Quantum Reactor
+
+ID: `base.QuantumReactor`. Cost: 5; knowledge: `{"BLUE":4}`; stats: `null`; keywords: `{}`.
+
+```text
+At the start of your turn, gain {1} this turn for each {B}{B} you have, up to {3}.
+The first time each turn you play a card with Insight, draw a card.
+```
+
+### Quantum Engineer
+
+ID: `base.QuantumEngineer`. Cost: 3; knowledge: `{"BLUE":3}`; stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{}`.
+
+```text
+{Use}: Gain {2} this turn.
+```
+
+### Carrion Feeder
+
+ID: `base.CarrionFeeder`. Cost: 1; knowledge: `{"GREEN":1}`; stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Harvest":1}`.
+
+```text
+Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+```
+
+### Regenerative Mutant
+
+ID: `base.RapidRegenerator`. Cost: 3; knowledge: `{"GREEN":2}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Regenerate":2,"Adapt":1,"Transform":1}`.
+
+```text
+Transform: This unit has healed a total of at least 6 damage while in play. Transform into Undying Mutant.
+```
+
+### Flesh Harvester
+
+ID: `base.FleshHarvester`. Cost: 3; knowledge: `{"GREEN":2}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Harvest":1}`.
+
+```text
+Harvest: Whenever another allied unit dies, heal 1 damage from another allied unit. Give that unit +1{A}.
+```
+
+### Mutation Inducer
+
+ID: `base.MutationCatalyst`. Cost: 4; knowledge: `{"GREEN":3}`; stats: `{"attack":2,"health":4,"shield":0}`; keywords: `{}`.
+
+```text
+Whenever another allied unit survives combat damage, give it +1{A}/+1{H}.
+```
+
+### Apex Predation
+
+ID: `base.ApexPredation`. Cost: 6; knowledge: `{"GREEN":3}`; stats: `null`; keywords: `{}`.
+
+```text
+Target allied unit deals damage equal to its Attack to up to two target enemy units.
+Heal all damage from the allied unit.
+```
+
+### Mortuary Artist
+
+ID: `base.Necropainter`. Cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Transform":1}`.
+
+```text
+Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
+Transform: You sacrifice three allied units while this unit is in play. Transform into Soul Sculptor.
+```
+
+### Soul Sculptor
+
+ID: `base.SoulPainter`. Cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
+
+```text
+Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
+Whenever you sacrifice an allied unit, Forecast 1.
+```
+
+### Mortuary Reanimator
+
+ID: `base.Ressurrector`. Cost: 5; knowledge: `{"PURPLE":3}`; stats: `{"attack":1,"health":8,"shield":0}`; keywords: `{"Deadly":1}`.
+
+```text
+Whenever a non-Zombie unit dies, create a Zombie.
+```
+
+### Ravenous Vampire
+
+ID: `base.RavenousVampire`. Cost: 6; knowledge: `{"PURPLE":3}`; stats: `{"attack":6,"health":6,"shield":0}`; keywords: `{"Drain":1,"Evasive":1}`.
+
+```text
+Whenever this unit deals attack damage to your opponent, create 2 Bats.
+```
+
+### Zombie Amalgam
+
+ID: `base.ZombieAmalgam`. Cost: 3; knowledge: `{"PURPLE":2}`; stats: `{"attack":4,"health":4,"shield":0}`; keywords: `{"Decay":1,"Trample":1}`.
+
+```text
+When this unit dies, create 2 Zombies with Decay.
+```
+
+### Creditor of Souls
+
+ID: `base.CreditorofSouls`. Cost: 4; knowledge: `{"PURPLE":3}`; stats: `{"attack":5,"health":5,"shield":0}`; keywords: `{"Debt":4,"Drain":1,"Trample":1}`.
+
+```text
+When this unit enters play, your opponent loses 3{H} and you gain 3{H}.
+```
+
+### Troop Carrier
+
+ID: `base.DeploymentTruck`. Cost: 3; knowledge: `{"RED":2}`; stats: `{"attack":3,"health":3,"shield":0}`; keywords: `{"Blitz":1}`.
+
+```text
+When this unit dies, create 2 Stormtroopers.
+```
+
+### Notorious Raiders
+
+ID: `base.NotoriousRaiders`. Cost: 1; knowledge: `{"RED":2}`; stats: `{"attack":2,"health":2,"shield":0}`; keywords: `{"Blitz":1,"Trample":1}`.
+
+```text
+When this unit deals attack damage to a player, draw a card.
+```
+
+### Veteran Hit Team
+
+ID: `base.VeteranHitTeam`. Cost: 2; knowledge: `{"RED":1}`; stats: `{"attack":3,"health":3,"shield":0}`; keywords: `{"FirstStrike":1}`.
+
+```text
+Whenever this unit attacks, deal 2 damage to your opponent.
+```
+
+### All or Nothing
+
+ID: `base.BorrowedVictory`. Cost: 3; knowledge: `{"RED":3}`; stats: `null`; keywords: `{"Debt":4}`.
+
+```text
+Each allied unit gains +2{A}/+0{H} and Blitz until end of turn.
+```
+
+### Aegis Prime
+
+ID: `base.OptimalPrimo`. Cost: 6; knowledge: `{"YELLOW":4}`; stats: `{"attack":6,"health":6,"shield":4}`; keywords: `{"Trample":1,"Vigilance":1}`.
+
+```text
+
+```
+
+### Mobile Fortress
+
+ID: `base.Fortress`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
+
+```text
+{Use}, {1}: Target allied unit gains 2{S}.
+Transform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Mobile Citadel.
+```
+
+### Mobile Citadel
+
+ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
+
+```text
+{Use}, {1}: Target allied unit gains 3{S}.
+```
+
+### Defense Network
+
+ID: `base.DefenseNetwork`. Cost: 3; knowledge: `{"YELLOW":2}`; stats: `null`; keywords: `{}`.
+
+```text
+At the start of your turn, give an allied unit 1{S} until end of turn.
+```
+
+### Aegis High Commander
+
+ID: `base.AegisHighCommander`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Vigilance":1}`.
+
+```text
+Other allied units with Shield gain +1{A}/+1{H} and Vigilance.
+```
+
+### Synaptic Symbiote
+
+ID: `base.SynapticSymbiote`. Cost: 2; knowledge: `{"BLUE":1,"GREEN":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{}`.
+
+```text
+When this unit enters play, gain {B}.
+Whenever you gain knowledge, give this unit +1{A}/+1{H}.
+```
+
+### Genome Archive
+
+ID: `base.GenomeArchive`. Cost: 5; knowledge: `{"BLUE":2,"GREEN":2}`; stats: `null`; keywords: `{}`.
+
+```text
+Whenever you gain knowledge, give target allied unit +1{A}/+1{H}.
+```
+
+### Necrobiotic Reactor
+
+ID: `base.DeathfedGrowth`. Cost: 5; knowledge: `{"GREEN":2,"PURPLE":2}`; stats: `null`; keywords: `{}`.
+
+```text
+Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
+```
+
+### Crimson Warmonger
+
+ID: `base.CrimsonWarmonger`. Cost: 6; knowledge: `{"PURPLE":2,"RED":3}`; stats: `{"attack":5,"health":5,"shield":0}`; keywords: `{"Blitz":1,"Trample":1}`.
+
+```text
+Whenever another allied unit dies, deal 1 damage to your opponent.
+When this unit dies, create 2 Stormtroopers.
+```
+
+## Removed card
+
+Remove Aerial Raider (`base.SkyMarcher`) from active card registries, deck construction and generation pools; update client/archive and report existing saved decks containing it rather than silently replacing it. Do not reuse its ID. Historical rename mappings may retain the ID for migration only.
+
+## Implementation details and tests
+
+Mortuary Reanimator triggers for non-Zombie unit deaths on either side, including created non-Zombies; remove the former positive Health predicate. Exclude Zombie units; verify the runtime representation of Zombie identity (name, ID, subtype) before implementation and request clarification if these disagree. Do not assume the exclusion prevents all sacrifice loops: test other token replacement chains and simultaneous deaths, including source death under ordinary event rules. Ravenous Vampire creates exactly two Bats per qualifying positive attack damage event to opponent. Mutation Inducer requires actual Health damage from combat and survival. Quantum Engineer grants two temporary essence without threshold upgrade. Fortress/Citadel pay one essence plus depletion. Defense Network grants current temporary shield only. Preserve transformed costs, progress and modifiers; no new frequency caps. Test all changed stats, cost gates, Insight discounts, shield expiry, token counts, death attribution, and 21 valid Transform pairs. Aerial Raider removal supersedes the proposed essence cap. Run regression and matchup tests after implementation authorization.

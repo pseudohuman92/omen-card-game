@@ -110,7 +110,7 @@ Normal cost benchmark: 4; combined cost: 5.
 ID: `base.BorrowedVictory`; type: Action; cost: {3}; knowledge: {R}{R}{R}; stats: null; keywords: `{"Debt":4}`.
 
 ```text
-Each allied unit gains +3{A}/+0{H} and Blitz until end of turn.
+Each allied unit gains +2{A}/+0{H} and Blitz until end of turn.
 ```
 
 Apply temporary modifiers to current allies; expire normally.
@@ -191,4 +191,43 @@ Whenever you gain knowledge, give this unit +1{A}/+1{H}.
 ```text
 Whenever you incur Debt, Forecast 1. Gain 1{H}.
 Transform: You repay a total of at least {6} in Debt while this unit is in play. Transform into Exalted Pactkeeper.
+```
+
+
+## Approved balance patch overrides
+
+The following specifications supersede all earlier conflicting card values and effects in this guide. See [balance patch](Omen_Balance_Patch_Implementation.md).
+
+### Apex Predation
+
+ID: `base.ApexPredation`. Cost: 6; knowledge: `{"GREEN":3}`; stats: `null`; keywords: `{}`.
+
+```text
+Target allied unit deals damage equal to its Attack to up to two target enemy units.
+Heal all damage from the allied unit.
+```
+
+### Creditor of Souls
+
+ID: `base.CreditorofSouls`. Cost: 4; knowledge: `{"PURPLE":3}`; stats: `{"attack":5,"health":5,"shield":0}`; keywords: `{"Debt":4,"Drain":1,"Trample":1}`.
+
+```text
+When this unit enters play, your opponent loses 3{H} and you gain 3{H}.
+```
+
+### All or Nothing
+
+ID: `base.BorrowedVictory`. Cost: 3; knowledge: `{"RED":3}`; stats: `null`; keywords: `{"Debt":4}`.
+
+```text
+Each allied unit gains +2{A}/+0{H} and Blitz until end of turn.
+```
+
+### Synaptic Symbiote
+
+ID: `base.SynapticSymbiote`. Cost: 2; knowledge: `{"BLUE":1,"GREEN":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{}`.
+
+```text
+When this unit enters play, gain {B}.
+Whenever you gain knowledge, give this unit +1{A}/+1{H}.
 ```

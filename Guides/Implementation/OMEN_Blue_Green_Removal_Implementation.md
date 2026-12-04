@@ -500,3 +500,34 @@ Whenever you gain knowledge, give this unit +1{A}/+1{H}.
 Whenever an allied unit survives damage, heal 1 damage from it.
 {G}{G}{G} - Give that unit +1{A}.
 ```
+
+
+## Approved balance patch overrides
+
+The following specifications supersede all earlier conflicting card values and effects in this guide. See [balance patch](Omen_Balance_Patch_Implementation.md).
+
+### Apex Predation
+
+ID: `base.ApexPredation`. Cost: 6; knowledge: `{"GREEN":3}`; stats: `null`; keywords: `{}`.
+
+```text
+Target allied unit deals damage equal to its Attack to up to two target enemy units.
+Heal all damage from the allied unit.
+```
+
+### Defense Network
+
+ID: `base.DefenseNetwork`. Cost: 3; knowledge: `{"YELLOW":2}`; stats: `null`; keywords: `{}`.
+
+```text
+At the start of your turn, give an allied unit 1{S} until end of turn.
+```
+
+### Synaptic Symbiote
+
+ID: `base.SynapticSymbiote`. Cost: 2; knowledge: `{"BLUE":1,"GREEN":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{}`.
+
+```text
+When this unit enters play, gain {B}.
+Whenever you gain knowledge, give this unit +1{A}/+1{H}.
+```
