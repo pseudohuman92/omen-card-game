@@ -589,8 +589,11 @@ func _run() -> void:
 	if is_instance_valid(evidence_board):
 		if turn_changed:
 			# Capture settled placement rather than a ghost travelling from the stack.
-			var movement = evidence_board.get("_card_movement")
-			var settled = await _wait_until(func(): return not is_instance_valid(movement) or movement.motions.is_empty(), 3.0)
+			await get_tree().process_frame
+			var settled = await _wait_until(func():
+				var movement = evidence_board.get("_card_movement")
+				return not is_instance_valid(movement) or movement.motions.is_empty()
+				, 3.0)
 			_expect(settled, "Live turn card movements settle before capture", "live_turn_settled")
 			await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_board_turn")
 		_match_socket.game_ended.connect(evidence_board.show_game_result)
