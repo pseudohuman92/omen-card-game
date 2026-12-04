@@ -57,6 +57,8 @@ Latest cursor verification: graphical 47419755009 at 9ccb4fa3 failed import afte
 
 Latest cursor evidence: graphical 47421151542 at 142b795b, 106s summed stages (lower bound); integration 47420800239 at 5afdff70, 79s reported duration. Suggested wait at least 166s plus publication overhead.
 
+Latest cursor verification: graphical 47422263439 at ab3a54c7, 127s summed stages (lower bound); integration 47422263220, 74s reported duration. Suggested wait at least 187s plus publication overhead for a comparable future batch.
+
 ### Graphical regression evidence
 
 Graphical regression tests must capture screenshots at meaningful stable checkpoints and short GIFs for meaningful interactions, animations and transitions. Gameplay acceptance checkpoints must render actual authoritative snapshots from the isolated local server through production scenes and exercise legal server-backed interactions. Synthetic fixtures may supplement regression coverage but cannot satisfy gameplay visual acceptance. Tutorial simulation remains separate. Use bounded capture duration, resolution and file size. Upload the evidence with the revision-matched graphical report using the existing runner-reports publication boundary; include a manifest of repository-relative evidence paths, checkpoint names and revision. Capture only the isolated game viewport, never the desktop, credentials, personal data or raw logs. Review the actual images and GIF frames when accessible before accepting graphical changes; report inaccessible evidence or capture failures explicitly. Do not substitute generated illustrations for actual captures. Headless tests remain capture-free. This policy explicitly authorizes graphical test evidence capture and publication, not deployment or production access.
