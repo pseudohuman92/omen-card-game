@@ -62,9 +62,9 @@ Report exact commands, results, failures and tests not run. For design-only chan
 
 ## EC2 runner and automated verification
 
-The repository has an online Ubuntu x86_64 self-hosted GitHub Actions runner labeled `omen` (target: `[self-hosted, linux, omen]`). ChatGPT can edit repository content and read reports through the GitHub connector, but cannot directly SSH into EC2 or access Actions run logs/dispatch endpoints through that connector. Ask the user to manually dispatch workflows from main when necessary; do not claim execution before retrieving a matching report.
+The repository has an online Ubuntu x86_64 self-hosted GitHub Actions runner labeled `omen` (target: `[self-hosted, linux, omen]`). ChatGPT can edit repository content and read reports through the GitHub connector, but cannot directly SSH into EC2 or access Actions run logs/dispatch endpoints through that connector. Relevant approved pushes to main automatically trigger verification; ask the user to manually dispatch workflows from main when necessary; do not claim execution before retrieving a matching report.
 
-Manual workflows and their report paths on the dedicated `runner-reports` branch:
+Verification workflows (all retain manual dispatch) and their report paths on the dedicated `runner-reports` branch:
 
 | Workflow under .github/workflows/ | Report path | Scope |
 | --- | --- | --- |
@@ -72,6 +72,8 @@ Manual workflows and their report paths on the dedicated `runner-reports` branch
 | server-tests.yml | reports/server-tests/latest.json | Maven compilation and existing regression suite |
 | client-tests.yml | reports/client-tests/latest.json | Godot import, regression.tscn, sound_effects.tscn and tutorial_flow.tscn |
 | catalogue-validation.yml | reports/catalogue-validation/latest.json | Card integrity, faction restrictions, Java class and artwork filename coverage |
+
+Automatic verification policy: server tests trigger on Server/**, Client/src/proto/** and their own workflow file; client tests trigger on Client/**, Server/src/main/proto/**, Card Art/** and their own workflow file; catalogue validation triggers on Guides/**, Server/src/main/java/com/visitor/sets/**, Card Art/** and its own workflow file. Environment verification remains manual. Only main pushes trigger automatic verification, so runner-reports publication cannot recursively trigger these jobs. Documentation-only AGENTS.md changes do not trigger tests. Keep exactly one online runner eligible for the self-hosted, linux, omen labels: GitHub assigns only one job at a time to that runner, serializing all EC2 workloads including manual environment checks. Do not add a second eligible runner without revisiting scheduling. Keep separate workflow concurrency groups with cancel-in-progress false; a shared concurrency group can discard pending jobs across workflows. GitHub may still replace an older pending run within the same workflow group when newer pushes arrive; verify report revision and manually rerun if necessary. Hosted publication jobs may overlap because they do not consume EC2 resources. Automatic verification does not authorize source pushes or deployment, and does not automatically resume a ChatGPT conversation.
 
 The user has explicitly authorized automatic publication of sanitized reports for these four workflows to runner-reports only. This is a narrow exception to the remote publication approval rule above; it does not authorize pushing source changes, publishing raw logs, adding other report publishers, deploying or modifying infrastructure. Preserve read-only contents permissions on EC2 and separate GitHub-hosted report publication with contents: write. The latter permission is repository-wide; publication code must target only runner-reports. Keep reports allowlisted, excluding credentials, raw logs, hostnames, IP addresses, absolute paths and environment dumps. Do not pass checkout credentials to builds or tests. Use temporary workspaces, timeouts and cleanup; never use the production checkout or start production services.
 

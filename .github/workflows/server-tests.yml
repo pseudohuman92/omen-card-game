@@ -1,6 +1,12 @@
 name: OMEN server compilation and regression tests
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Server/**'
+      - 'Client/src/proto/**'
+      - '.github/workflows/server-tests.yml'
 permissions:
   contents: read
 concurrency:
@@ -8,6 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
+    # Keep exactly one eligible omen runner: its job queue serializes EC2 work.
     runs-on: [self-hosted, linux, omen]
     timeout-minutes: 65
     outputs:

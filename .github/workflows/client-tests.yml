@@ -1,6 +1,13 @@
 name: OMEN client regression tests
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Client/**'
+      - 'Server/src/main/proto/**'
+      - 'Card Art/**'
+      - '.github/workflows/client-tests.yml'
 permissions:
   contents: read
 concurrency:
@@ -8,6 +15,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
+    # Keep exactly one eligible omen runner: its job queue serializes EC2 work.
     runs-on: [self-hosted, linux, omen]
     timeout-minutes: 60
     outputs:
