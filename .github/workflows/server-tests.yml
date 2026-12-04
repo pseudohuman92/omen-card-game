@@ -14,8 +14,8 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    # Keep exactly one eligible omen runner: its job queue serializes EC2 work.
-    runs-on: [self-hosted, linux, omen]
+    # Keep exactly one eligible omen-local runner: its job queue serializes EC2 work.
+    runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 65
     outputs:
       report: ${{ steps.inspect.outputs.report }}
