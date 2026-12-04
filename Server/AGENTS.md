@@ -53,5 +53,5 @@ Useful test areas include `DeckTest`, `CardCatalogTest`, `DraftAiTest`, `NewCard
 - Inspect `git status` and the submodule status before editing; preserve work already present.
 - This project commonly uses the `work` branch for development. Follow the current branch and user direction; do not silently switch branches or merge.
 - Keep rules changes focused and include server-side legality and serialization implications in review.
-- Do not commit or push unless explicitly requested.
-- Do not add or run tests unless requested or implementing new cards; report commands and results.
+- Follow the root autonomous implementation policy for scoped commits and pushes; otherwise require explicit approval.
+- Add and run relevant tests during approved implementation or when requested; report commands and results.

@@ -36,7 +36,7 @@ For clean verification checkouts, copy Guides/omen_cards.json into assets/card-d
 
 - Open the project: `godot --path .`
 - Import assets/headless editor scan: `godot --headless --editor --path . --import --quit`
-- The repository has regression scenes under `tests/`; run them only when the user asks for tests or verification.
+- The repository has regression scenes under `tests/`; run them when requested or during approved implementation under the root autonomous policy.
 - Run routine functional regression scenes headless. Use a virtual X display (for example, with `xvfb-run`) for separate graphical verification and screenshots. Do not capture a screenshot unless the user explicitly requests one.
 - When a client inspection needs server-backed state, start the rules engine first (`mvn jetty:run` from its repository) and leave it running during inspection.
 
@@ -44,6 +44,6 @@ For clean verification checkouts, copy Guides/omen_cards.json into assets/card-d
 
 - Inspect `git status` before editing and preserve any existing user changes.
 - Keep diffs scoped to the requested behavior; avoid unrelated scene reformatting or asset cleanup.
-- Do not commit or push unless the user explicitly asks.
-- Do not add or run tests unless requested. If verification is requested, report the exact command and outcome.
+- Follow the root autonomous implementation policy for scoped commits and pushes; otherwise require explicit approval.
+- Add and run relevant tests during approved implementation or when requested. If verification is requested, report the exact command and outcome.
 - Treat `TODO.md` as the planned backlog; mark items complete only after implementing them.
