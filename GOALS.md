@@ -19,7 +19,7 @@ Scope: client regression, shared script errors, tutorial, test infrastructure an
 ### Latest verified evidence
 
 Report: reports/client-tests/latest.json on runner-reports.
-Run: 47274100439. Revision: 7bbb9ccc534f7d4780587b188cec705161b0ca60dd0718a37c199a8154f674c5. Overall: failed.
+Run: 47274499377. Revision: c4fa0bb98c7fd03d506d1081cd947076c711c01c2d044f87d9ef2fed01a364b6. Overall: failed.
 Headless cache: hit. Measured import/test stages: 41 seconds (excludes checkout, queue and publication).
 
 | Stage | Checks | Seconds | Result |
@@ -39,7 +39,7 @@ Identify the actual failing script and parser message; current parser-specific l
 
 ### Continuation state
 
-Last tested implementation: 7bbb9ccc534f7d4780587b188cec705161b0ca60dd0718a37c199a8154f674c5. Next verification pending for the commit introducing allowlisted parser reason categories. Root cause still unconfirmed. Next estimated delay after an implementation push: 101 seconds (2 minutes rounded); full workflow runtime unavailable. No continuation is created by this document alone.
+Last tested implementation: c4fa0bb98c7fd03d506d1081cd947076c711c01c2d044f87d9ef2fed01a364b6. Parser reason categories were empty; next verification pending for scene path extraction and two additional header alignment assertions. Root cause still unconfirmed. Next estimated delay after an implementation push: 101 seconds (2 minutes rounded); full workflow runtime unavailable. No continuation is created by this document alone.
 
 ## Goal maintenance
 

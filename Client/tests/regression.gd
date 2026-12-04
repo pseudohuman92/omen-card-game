@@ -903,6 +903,7 @@ func check_card_ui_controls():
 	var icon_scale = clampf(view.find_child("CardImage").size.x / 200.0, 0.55, 1.5)
 	expect(view.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Unit/") and view.find_child("NameSlot").size.y > 0,
 		"Unit nameplate identifies type and occupies the scaled header")
+	expect(absf(view.find_child("NameSlot").custom_minimum_size.y - cost.custom_minimum_size.y) <= 1.0 and cost.custom_minimum_size.y > 0, "Essence and nameplate reserve the same header height")
 	var cost_area = view.find_child("CostArea")
 	expect(cost_area.children.size() == 4, "Knowledge counts expand into individual icons")
 	for i in range(4):
@@ -969,6 +970,8 @@ func check_card_ui_controls():
 	await get_tree().process_frame
 	expect(collection.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Unit/") and collection.find_child("NameSlot").size.y > 0,
 		"Collection nameplate identifies type in the scaled header")
+	var collection_cost = collection.find_child("CostBG")
+	expect(absf(collection.find_child("NameSlot").custom_minimum_size.y - collection_cost.custom_minimum_size.y) <= 1.0 and collection_cost.custom_minimum_size.y > 0, "Collection essence and nameplate reserve the same header height")
 	GS.decklist.clear()
 	var collection_click = InputEventMouseButton.new()
 	collection_click.button_index = MOUSE_BUTTON_LEFT
