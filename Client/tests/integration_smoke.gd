@@ -674,6 +674,7 @@ func _run() -> void:
 	for peer in peers:
 		peer.close()
 	await _natural_pvp()
+	await _draft_smoke()
 	_finish()
 
 func _natural_pvp():
@@ -861,3 +862,66 @@ func _natural_pvp():
 			peer.close()
 	for peer in peers:
 		peer.close()
+
+func _draft_smoke():
+	var profile = WebSocketPeer.new()
+	var uid = "omen-integration-draft-" + str(Time.get_ticks_usec())
+	_expect(profile.connect_to_url(GS.get_server_base() + "/profiles/" + uid.uri_encode()) == OK, "Draft profile connects", "draft_profile_connect")
+	var draft = {"login": false, "state": null, "error": false}
+	var poll_profile = func():
+		profile.poll()
+		if profile.get_ready_state() == WebSocketPeer.STATE_CLOSED:
+			draft["error"] = true
+		while profile.get_available_packet_count() > 0:
+			var response := GS.ServerMessages.ServerMessage.new()
+			if response.from_bytes(profile.get_packet()) != GS.ServerMessages.PB_ERR.NO_ERRORS:
+				draft["error"] = true
+			elif response.has_loginResponse():
+				draft["login"] = true
+			elif response.has_newDraft():
+				draft["state"] = response.get_newDraft().get_draft()
+	var logged = await _wait_until(func():
+		poll_profile.call()
+		return draft["login"] or draft["error"]
+		, 10.0)
+	_expect(logged and draft["login"] and not draft["error"], "Draft profile receives login", "draft_profile_login")
+	var request := GS.ClientMessages.ClientMessage.new()
+	request.new_joinQueue().set_gameType(GS.Types.GameType.AI_DRAFT)
+	_expect(profile.send(request.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY) == OK, "AI draft queue request sent", "draft_queue")
+	var started = await _wait_until(func():
+		poll_profile.call()
+		return draft["state"] != null or draft["error"]
+		, 15.0)
+	_expect(started and draft["state"] != null and not draft["error"], "Draft initialization received", "draft_started")
+	if draft["state"] != null:
+		var initial = draft["state"]
+		GS.draft_id = initial.get_id()
+		GS.gameId = initial.get_id()
+		GS.playerId = initial.get_playerId()
+		GS.gameType = GS.Types.GameType.AI_DRAFT
+		var socket = preload("res://src/Draft/DraftSocket.gd").new()
+		add_child(socket)
+		var progress = {"state": null, "cards": [], "failed": false, "offers": 0}
+		socket.pick_requested.connect(func(state, cards, _message):
+			progress["state"] = state
+			progress["cards"] = cards
+			progress["offers"] += 1
+		)
+		socket.connection_failed.connect(func(_reason): progress["failed"] = true)
+		_expect(socket.connect_to_server() == OK, "Draft transport connects", "draft_transport")
+		var offered = await _wait_until(func():
+			poll_profile.call()
+			return progress["offers"] > 0 or progress["failed"]
+			, 10.0)
+		_expect(offered and not progress["failed"] and not progress["cards"].is_empty(), "First draft offer contains candidates", "draft_offer")
+		if not progress["cards"].is_empty():
+			var before = progress["state"].get_decklist().size()
+			_expect(socket.pick_card(progress["cards"][0].get_id()) == OK, "Legal draft pick transmitted", "draft_pick")
+			var advanced = await _wait_until(func():
+				poll_profile.call()
+				return progress["offers"] > 1 or progress["failed"]
+				, 10.0)
+			_expect(advanced and not progress["failed"] and progress["state"].get_decklist().size() > before, "Authoritative draft pool grows after pick", "draft_pick_progress")
+		socket.close()
+		socket.queue_free()
+	profile.close()
