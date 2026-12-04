@@ -15,5 +15,5 @@ Latest executed component results. Older revisions are historical, not current p
 | graphical:tutorial_flow | not_run | d1383dee9949e02a21f4a4d04bd9346eb9af8437a6dc3c7d9aa3cde17f229bcd | 47345226932 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | graphical:zone_movement | not_run | d1383dee9949e02a21f4a4d04bd9346eb9af8437a6dc3c7d9aa3cde17f229bcd | 47345226932 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | integration:draft | passed | 16e8db1de337f0a676f08946f55f3b4f734329049df129ce888259f8324918e5 | 47338625634 | 40 | None |
-| integration:full | failed | 0e22a474b2173a7f3129018c4c4a0a45be023526f8ad909fae0c73063a063671 | 47343816075 | 53 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
+| integration:full | passed | d1c1b2ebab157429708bceee2e817ed5682627fbc3ea795bf36294711609c9e5 | 47345745462 | 70 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | server:full | passed | d1c1b2ebab157429708bceee2e817ed5682627fbc3ea795bf36294711609c9e5 | 47345745338 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
