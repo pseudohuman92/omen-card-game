@@ -85,6 +85,8 @@ Server/integration impact selection first slice: existing JUnit test-class-only 
 
 Verified full fallback at 8134cf3: server run 47329399048 144/144; integration 47329399071 106/106. Graphical run 47329200306 at ffc42cf passed 258 regression and 107 live checks, but publication job failed and Test Results.md absent. Correct unescaped space in ledger API URL and merge server/integration/graphical results with optimistic conflict retries and run-ID ordering. Narrow selection still unverified; production dependency and scenario mapping pending.
 
+User authorized three self-hosted runner queues: server/catalogue/environment on omen-local, client renderers on omen-local-2, integration on omen-local-3. Hosted report publication unchanged. Parallel execution and runner readiness pending verification; headless remains manual-only.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.

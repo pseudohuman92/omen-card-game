@@ -14,7 +14,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    # Keep exactly one eligible omen-local runner: its job queue serializes EC2 work.
+    # Dedicated server runner; catalogue validation shares this queue.
     runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 65
     outputs:

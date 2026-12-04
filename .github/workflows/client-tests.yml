@@ -23,8 +23,8 @@ concurrency:
 jobs:
   verify:
     if: ${{ github.event_name == 'workflow_dispatch' }}
-    # Keep exactly one eligible omen-local runner: its job queue serializes local work.
-    runs-on: [self-hosted, linux, omen-local]
+    # Dedicated client runner; renderer jobs share this queue.
+    runs-on: [self-hosted, linux, omen-local-2]
     timeout-minutes: 60
     outputs:
       report: ${{ steps.inspect.outputs.report }}
@@ -311,8 +311,8 @@ jobs:
               f.write("report="+data+"\n")
           PY
   verify_graphical:
-    # Keep exactly one eligible omen-local runner: its job queue serializes local work.
-    runs-on: [self-hosted, linux, omen-local]
+    # Dedicated client runner; renderer jobs share this queue.
+    runs-on: [self-hosted, linux, omen-local-2]
     if: ${{ github.event_name == 'push' || inputs.graphical }}
     timeout-minutes: 60
     outputs:

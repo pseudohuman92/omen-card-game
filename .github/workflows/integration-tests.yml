@@ -29,8 +29,8 @@ concurrency:
 
 jobs:
   verify:
-    # Share the single local runner with the other OMEN verification workflows.
-    runs-on: [self-hosted, linux, omen-local]
+    # Dedicated integration runner; may execute concurrently with server and client jobs.
+    runs-on: [self-hosted, linux, omen-local-3]
     timeout-minutes: 60
     steps:
       - name: Sparse SHA-256 checkout
