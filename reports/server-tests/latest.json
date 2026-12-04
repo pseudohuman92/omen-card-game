@@ -1,6 +1,6 @@
 {
-  "run_id": "47358997629",
-  "revision": "3f068aa8f13477f1b777a7f2286e219003d1dbf2db51d0f0ba8aed9c6bb90347",
+  "run_id": "47369516792",
+  "revision": "c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 40959,
+  "swap_free_mib": 40955,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 702450,
+  "free_disk_mib": 702434,
   "tools": {
     "git": {
       "available": true,
@@ -65,15 +65,17 @@
     "error_category": "none"
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 145,
-      "failures": 0,
+      "tests": 146,
+      "failures": 1,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": []
+    "failed_classes": [
+      "com.visitor.game.parts.NewCardsIntegrationTest"
+    ]
   },
   "selected_tests": [],
   "coverage": "full"
