@@ -63,7 +63,7 @@ public class ClientActionLegalityTest {
 
     @Test public void nonPlayableHandCardIsRejectedWithoutMutation() {
         fund(a,5);
-        Card card=f.hand(new Card(g,"Non-playable",null,Card.CardType.Unit,"",a.getId()),a);
+        Card card=f.hand(new Card(g,"Non-playable",null,Card.CardType.Unit,"",a.getId()) {},a);
         assertFalse(card.isPlayable());
         reject(() -> g.playCard(a.getId(),card.getId(),none()));
         reject(() -> g.playCardWithoutCost(a.getId(),card.getId(),none()));
