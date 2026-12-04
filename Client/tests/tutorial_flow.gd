@@ -1,11 +1,14 @@
 extends Node
 ## Run on a virtual X display: godot --path . res://tests/tutorial_flow.tscn
 
+var _tutorial: Node
+
 func _ready() -> void:
 	call_deferred("_run")
 
 func _run() -> void:
 	var tutorial = load("res://src/Tutorial/Tutorial.tscn").instantiate()
+	_tutorial = tutorial
 	get_tree().root.add_child(tutorial)
 	await get_tree().process_frame
 	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "tutorial_start")
@@ -78,8 +81,21 @@ func _run() -> void:
 		_fail("Tutorial stopped before victory after %d steps" % completed)
 		return
 	print("Tutorial completed %d steps across %d chapters" % [completed, tutorial.LESSONS.size()])
-	get_tree().quit(0)
+	await _finish(0)
 
 func _fail(message: String) -> void:
 	push_error(message)
-	get_tree().quit(1)
+	await _finish(1)
+
+func _finish(exit_code: int) -> void:
+	# Exercise scene teardown before engine shutdown, including deferred frees.
+	GS.close_connections()
+	if is_instance_valid(_tutorial):
+		_tutorial.queue_free()
+	_tutorial = null
+	await get_tree().process_frame
+	await get_tree().process_frame
+	if is_instance_valid(GS.gameSocket) or GS.gameState != null:
+		push_error("Tutorial teardown retained match state")
+		exit_code = 1
+	get_tree().quit(exit_code)
