@@ -27,8 +27,9 @@ func _ready() -> void:
 		var parts := str(line).split(";", false, 1)
 		if parts.size() != 2 or int(parts[0]) <= 0:
 			continue
-		_pool[parts[1]] = int(parts[0])
-		_selected[parts[1]] = int(parts[0])
+		var quantity := int(parts[0])
+		_pool[parts[1]] = quantity
+		_selected[parts[1]] = quantity
 	for card in GS.draft_pool_cards:
 		var key := _card_key(card)
 		if _pool.has(key) and not _cards_by_key.has(key):
@@ -153,8 +154,9 @@ func _render_deck() -> void:
 		row.add_theme_constant_override("separation", 6)
 		deck_list.add_child(row)
 		var name_label := Label.new()
-		name_label.text = "%d/%d × %s" % [int(_selected[key]), int(_pool[key]), _display_name(key)]
-		name_label.tooltip_text = _display_name(key)
+		var display_name := _display_name(key)
+		name_label.text = "%d/%d × %s" % [int(_selected[key]), int(_pool[key]), display_name]
+		name_label.tooltip_text = display_name
 		name_label.clip_text = true
 		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		name_label.add_theme_font_size_override("font_size", 17)

@@ -996,15 +996,15 @@ func _sync_player(player, prefix):
 		_display_values[prefix + "Energy"] = energy
 	if is_instance_valid(panel):
 		panel.update_player(player)
+	var knowledge_pool = player.get_knowledgePool() if player else []
 	var knowledge = []
-	if player:
-		for group in player.get_knowledgePool():
-			knowledge.append([group.get_knowledge(), group.get_count()])
+	for group in knowledge_pool:
+		knowledge.append([group.get_knowledge(), group.get_count()])
 	if _display_values.get(prefix + "Knowledge") != knowledge:
-		_find_board_node(prefix + "KnowledgeDisplay").update_pool(player.get_knowledgePool() if player else [])
+		_find_board_node(prefix + "KnowledgeDisplay").update_pool(knowledge_pool)
 		_display_values[prefix + "Knowledge"] = knowledge
 		if is_instance_valid(panel):
-			panel.update_pool(player.get_knowledgePool() if player else [])
+			panel.update_pool(knowledge_pool)
 
 	if prefix == "Opponent":
 		var hand = []
