@@ -188,7 +188,15 @@ func _run() -> void:
 		resumed["state"] = state
 		resumed["received"] = true
 	)
-	_match_socket.connection_failed.connect(func(_reason):
+	_match_socket.connection_failed.connect(func(reason):
+		var category := "other"
+		if reason.begins_with("Could not read match update"):
+			category = "protocol_decode"
+		elif reason.begins_with("Match connection closed"):
+			category = "socket_closed"
+		elif reason.begins_with("Received a match message"):
+			category = "unsupported_payload"
+		print("OMEN_TERMINAL_DIAGNOSTIC=" + category)
 		reconnect_error["failed"] = true
 	)
 	_expect(_match_socket.connect_to_server() == OK,

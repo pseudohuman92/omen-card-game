@@ -239,6 +239,18 @@ def main():
                 item for item in (failed_match.group(1).split(",") if failed_match else [])
                 if item in known_checks
             ]
+            server_log.seek(0)
+            server_output = server_log.read().decode("utf-8", errors="replace")
+            diagnostics = [name for name, marker in {
+                "server_match_task_failed": "Match task failed",
+                "server_ai_socket_failed": "AI game socket failed",
+                "server_io_exception": "IOException",
+                "server_null_pointer": "NullPointerException",
+                "server_illegal_state": "IllegalStateException",
+                "server_cancelled": "CancellationException",
+            }.items() if marker in server_output]
+            diagnostics.extend(name for name in ("protocol_decode", "socket_closed", "unsupported_payload", "other")
+                               if "OMEN_TERMINAL_DIAGNOSTIC=" + name in output)
             passed = code == 0 and match is not None and failures == 0 and checks >= 10
             report["integration"] = {
                 "status": "passed" if passed else "failed",
@@ -246,6 +258,7 @@ def main():
                 "checks": checks,
                 "failures": failures,
                 "failed_checks": failed_checks,
+                "diagnostics": diagnostics,
             }
             if not passed:
                 report["error_category"] = (
