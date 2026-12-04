@@ -226,7 +226,8 @@ func _process(_delta):
 		return
 	_client.poll()
 	var state = _client.get_ready_state()
-	if state == WebSocketPeer.STATE_OPEN:
+	if state == WebSocketPeer.STATE_OPEN or state == WebSocketPeer.STATE_CLOSING:
+		# Terminal frames may already be queued while the close handshake is pending.
 		_client_received()
 	elif state == WebSocketPeer.STATE_CLOSED:
 		# The server closes the match socket right after sending GameEnd. Godot

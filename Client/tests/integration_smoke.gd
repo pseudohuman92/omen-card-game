@@ -208,8 +208,9 @@ func _run() -> void:
 	var concede := GS.ClientGameMessages.ClientGameMessage.new()
 	concede.new_concede()
 	_expect(_match_socket.send_message(concede) == OK, "Match endpoint accepts a concede command", "concede_send")
-	if not await _wait_until(func(): return ended["received"], 20.0):
+	if not await _wait_until(func(): return ended["received"] or reconnect_error["failed"], 20.0) or not ended["received"]:
 		_expect(false, "Server processes concede and sends the terminal result", "concede_game_end")
+		_expect(not reconnect_error["failed"], "Socket did not fail before terminal notification", "concede_connection_alive")
 	else:
 		_expect(true, "Server processes concede and sends the terminal result", "concede_game_end")
 	_finish()
