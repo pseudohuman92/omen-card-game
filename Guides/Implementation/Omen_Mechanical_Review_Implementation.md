@@ -1,11 +1,14 @@
 # Omen — Approved mechanical review corrections
 
+> **Current implementation baseline:** 257 card records, 26 Transform pairs. Earlier expansion counts in this guide describe historical patch sizes, not current catalogue acceptance targets. Use the current [card database](../omen_cards.json) for complete metadata and exact card text, and the [rules reference](../OMEN_Rules_Reference.md) for current mechanics. Later approved changes take precedence over historical patch descriptions. Do not restore superseded effects or frequency caps. Turn start: evaluate Aegis Asset Transform, refresh essence and permanent Shield, repay Debt, draw, then resolve other start-of-turn abilities. No runtime changes authorized by this documentation audit.
+
+
 ## Riotborn Predator
 ID base.RiotbornPredator. Preserve cost {3}, knowledge {G}{R}{R}, stats 3/2, shield 0 and subtypes. Keywords Blitz and Trample. Replace entry effect with:
 ```text
 Whenever this unit deals attack damage to your opponent, give it +1{A}/+1{H}.
 ```
-Count positive attack damage to the opposing player, including Trample spillover, not direct damage or Killer damage to units. Once per global turn per instance; apply lasting bonus after lethal checks if still in Play. Preserve Rageborn Mutant unchanged.
+Count positive attack damage to the opposing player, including Trample spillover, not direct damage or Killer damage to units. No per-turn cap; apply lasting bonus after lethal checks if still in Play. Preserve Rageborn Mutant unchanged.
 
 ## Protective Field
 ID base.ProtectiveField. Preserve Fast, cost and requirements.
@@ -35,7 +38,7 @@ On death return a legal unit card with printed cost at most 1 from your discard 
 Interdiction and Prohibit intentionally remain distinct cost/knowledge variants.
 
 ## Tests
-Verify first qualifying damage each turn, no entry bonus, no growth on lethal damage or non-attack damage; temporary versus lasting shield and replacement rather than addition; Ammo Factory only on own turn, exactly one creation per trigger and no draw event. Preserve all 228 records and unrelated cards. No implementation code changes authorized.
+Verify every qualifying damage event, no entry bonus, no growth on lethal damage or non-attack damage; temporary versus lasting shield and replacement rather than addition; Ammo Factory only on own turn, exactly one creation per trigger and no draw event. Preserve all 228 records and unrelated cards. No implementation code changes authorized.
 
 
 ## Approved frequency review overrides

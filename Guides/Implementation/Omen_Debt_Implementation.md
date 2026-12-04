@@ -1,5 +1,8 @@
 # Omen — Debt implementation guide
 
+> **Current implementation baseline:** 257 card records, 26 Transform pairs. Earlier expansion counts in this guide describe historical patch sizes, not current catalogue acceptance targets. Use the current [card database](../omen_cards.json) for complete metadata and exact card text, and the [rules reference](../OMEN_Rules_Reference.md) for current mechanics. Later approved changes take precedence over historical patch descriptions. Do not restore superseded effects or frequency caps. Turn start: evaluate Aegis Asset Transform, refresh essence and permanent Shield, repay Debt, draw, then resolve other start-of-turn abilities. No runtime changes authorized by this documentation audit.
+
+
 > Type migration: use Action instead of Spell, Fast supertype instead of Cantrip, and no Ritual subtype. Historical timing references describe equivalent legacy behavior. See [migration guide](Omen_Action_Fast_Implementation.md).
 
 ## Scope
@@ -12,7 +15,7 @@ Debt {N}: pay N essence at the beginning of your next own turn, after resource r
 Immediate printed cost + Debt = estimated equivalent non-Debt cost + 1. For essence-generating cards also require cost + Debt > essence gained, and gain > immediate cost. These are design checks, not runtime restrictions. Benchmarks are estimates. Warn about unaffordable debt rather than prohibiting it. Repayment precedes regular study.
 
 ## Server integration
-Inspect Card.Keyword, Playable, Player, Turns, Actions, Events, Event, ClientActions, protocol/client state and existing card classes. Add numbered Debt without reusing retired Research wire identifiers. Store obligations by player and next own turn identifier, not source UUID. Refresh essence, then check total due; after successful repayment draw (none on first turn, one thereafter). If insufficient, invoke existing game-end path and stop turn processing; otherwise spend through standard essence payment (temporary essence first if available), clear obligations exactly once, then draw as specified and process beginning-of-turn events. No partial payment. Preserve later obligations for the next own turn. Expose pending amount and due turn; show immediate cost separately. Ensure copies, cancellation, re-entry, control changes and reconnect cannot duplicate or erase obligations. Approved ordering: Debt first, then Forecast, then ordinary effects. Pact Keeper observes incurrence, not payment; set its once-per-global-turn guard before effects.
+Inspect Card.Keyword, Playable, Player, Turns, Actions, Events, Event, ClientActions, protocol/client state and existing card classes. Add numbered Debt without reusing retired Research wire identifiers. Store obligations by player and next own turn identifier, not source UUID. Evaluate Aegis Asset Transform, refresh essence and permanent Shield, then check total due; after successful repayment draw (none on first turn, one thereafter). If insufficient, invoke existing game-end path and stop turn processing; otherwise spend through standard essence payment (temporary essence first if available), clear obligations exactly once, then draw as specified and process beginning-of-turn events. No partial payment. Preserve later obligations for the next own turn. Expose pending amount and due turn; show immediate cost separately. Ensure copies, cancellation, re-entry, control changes and reconnect cannot duplicate or erase obligations. Approved ordering: Debt first, then Forecast, then ordinary effects. Pact Keeper's ordinary payoff observes incurrence without a frequency cap; its Transform condition separately observes successful repayment.
 
 ## Card specifications
 Proposed stable IDs; units have species/job subtypes and printed shield 0; spells have null printedStats. No rarity. Printed keywords excluded from text. The 11 records are now integrated; preserve the existing 170 records and stable IDs.
@@ -68,6 +71,7 @@ ID: `base.PactKeeper`; type: Unit — Demon Occultist; cost: {3}; knowledge: {P}
 
 ```text
 Whenever you incur Debt, Forecast 1. Gain 1{H}.
+Transform: You repay a total of at least {6} in Debt while this unit is in play. Transform into Exalted Pactkeeper.
 ```
 
 One trigger per turn per source; Forecast then heal controller.
@@ -99,7 +103,7 @@ Normal cost benchmark: 3; combined cost: 4.
 ID: `base.RecklessMercenary`; type: Unit — Human Mercenary; cost: {2}; knowledge: {R}; stats: 4/3; keywords: `{"Debt":3,"Blitz":1,"Trample":1}`.
 
 ```text
-
+Transform: This unit has dealt a total of at least 8 attack damage to your opponent. Transform into Infamous Mercenary.
 ```
 
 Printed keywords only.
@@ -253,7 +257,7 @@ Give target enemy unit -3{A}/-0{H} until end of turn.
 
 ## Final approved shield refresh ordering
 
-At turn start, refresh essence and replenish the active player's permanent Shield and that of their units in Play, then repay Debt, then perform the normal draw (subject to the first-turn exception), then resolve other start-of-turn abilities. Shield replenishment is part of the refresh phase and occurs before Debt repayment.
+At turn start, first evaluate the completed Aegis Asset Transform interval, then refresh essence and replenish the active player's permanent Shield and that of their units in Play, then repay Debt, then perform the normal draw (subject to the first-turn exception), then resolve other start-of-turn abilities. Shield replenishment is part of the refresh phase and occurs before Debt repayment.
 
 
 ## Approved Ash Trample removal

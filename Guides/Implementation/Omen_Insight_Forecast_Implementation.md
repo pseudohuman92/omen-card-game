@@ -1,5 +1,8 @@
 # Omen — Insight and Forecast implementation guide
 
+> **Current implementation baseline:** 257 card records, 26 Transform pairs. Earlier expansion counts in this guide describe historical patch sizes, not current catalogue acceptance targets. Use the current [card database](../omen_cards.json) for complete metadata and exact card text, and the [rules reference](../OMEN_Rules_Reference.md) for current mechanics. Later approved changes take precedence over historical patch descriptions. Do not restore superseded effects or frequency caps. Turn start: evaluate Aegis Asset Transform, refresh essence and permanent Shield, repay Debt, draw, then resolve other start-of-turn abilities. No runtime changes authorized by this documentation audit.
+
+
 > Type migration: use Action instead of Spell, Fast supertype instead of Cantrip, and no Ritual subtype. Historical timing references describe equivalent legacy behavior. See [migration guide](Omen_Action_Fast_Implementation.md).
 
 ## Scope
@@ -28,6 +31,7 @@ ID: `base.ExperimentalDrone`; cost: 2; knowledge: {"BLUE":1}; stats: {"attack":1
 
 ```text
 When this unit enters play, if you have less than {B}{B}{B}{B}, gain {B}. Otherwise, draw a card.
+Transform: You Forecast on three different turns while this unit is in play. Transform into Predictive Drone.
 ```
 
 ### Experimental Breakthrough
@@ -46,6 +50,7 @@ ID: `base.RealityArchitect`; cost: 4; knowledge: {"BLUE":2}; stats: {"attack":3,
 ```text
 When this unit enters play, gain {B}.
 {B}{B}{B}{B}{B} - Forecast 1.
+Transform: You play three other cards with Insight while this unit is in play. Transform into Reality Shaper.
 ```
 
 ### Parallax Entity
@@ -106,6 +111,7 @@ ID: `base.SoulArchivist`; cost: 4; knowledge: {"PURPLE":2}; stats: {"attack":2,"
 
 ```text
 The first time each turn another allied unit dies, Forecast 1. You may return a unit card with cost {2} or less from your discard pile to your hand.
+Transform: You return three unit cards from your discard pile to your hand while this unit is in play. Transform into Keeper of the Dead.
 ```
 
 ### Rite of Revelation

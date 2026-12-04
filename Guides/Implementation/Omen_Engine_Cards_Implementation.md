@@ -1,5 +1,8 @@
 # Omen — Build-around engine card implementation
 
+> **Current implementation baseline:** 257 card records, 26 Transform pairs. Earlier expansion counts in this guide describe historical patch sizes, not current catalogue acceptance targets. Use the current [card database](../omen_cards.json) for complete metadata and exact card text, and the [rules reference](../OMEN_Rules_Reference.md) for current mechanics. Later approved changes take precedence over historical patch descriptions. Do not restore superseded effects or frequency caps. Turn start: evaluate Aegis Asset Transform, refresh essence and permanent Shield, repay Debt, draw, then resolve other start-of-turn abilities. No runtime changes authorized by this documentation audit.
+
+
 ## Scope
 
 15 approved mono-faction designs, three per faction; 252 total records, 26 Transform pairs. Design data only. No runtime implementation or balance changes to existing cards authorized. Use the authoritative JSON for exact text and stable IDs. No new named keyword; ritual counters are named state, not a keyword. All five new Units use ordinary deployment and all ten Assets use ordinary persistent lifecycle.

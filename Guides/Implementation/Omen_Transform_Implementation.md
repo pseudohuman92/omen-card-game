@@ -1,5 +1,8 @@
 # Omen — Transform and Graft retirement implementation guide
 
+> **Current implementation baseline:** 257 card records, 26 Transform pairs. Earlier expansion counts in this guide describe historical patch sizes, not current catalogue acceptance targets. Use the current [card database](../omen_cards.json) for complete metadata and exact card text, and the [rules reference](../OMEN_Rules_Reference.md) for current mechanics. Later approved changes take precedence over historical patch descriptions. Do not restore superseded effects or frequency caps. Turn start: evaluate Aegis Asset Transform, refresh essence and permanent Shield, repay Debt, draw, then resolve other start-of-turn abilities. No runtime changes authorized by this documentation audit.
+
+
 ## Scope
 Retrofit six existing units across all five factions. No new independently deck-buildable units. Six generated-only transformed forms are added to the database. Remove Graft from the two existing cards and retire its runtime support in the authorized implementation migration. Preserve unrelated mechanics and IDs.
 
@@ -145,7 +148,7 @@ Destination stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Evasive":1
 At the start of your turn, Forecast 1.
 ```
 
-Implementation and test: Count completed Forecast operations once per global turn; include its own printed Forecast on successful play even if that operation precedes entry. Credit only the entering instance.
+Implementation and test: Count completed Forecast operations once per global turn; Apply the current database condition and latest approved Transform observation rules; do not infer pre-entry credit from printed Forecast alone.
 
 ### Quantum Technician → Quantum Engineer
 
@@ -426,6 +429,7 @@ The following current card texts supersede any earlier conflicting specification
 ### Aegis Marshal
 
 ```text
+Retaliate: Whenever this unit survives combat as a blocker, Mobilize 2.
 Whenever another allied unit blocks, give it 1{S} until end of turn.
 ```
 
@@ -569,6 +573,7 @@ ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"hea
 
 ```text
 {1}, {Use}: Target allied unit gains 3{S}.
+{2}, {Use}: Suppress target enemy unit.
 ```
 
 ### Aegis High Commander
@@ -576,7 +581,8 @@ ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"hea
 ID: `base.AegisHighCommander`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Vigilance":1}`.
 
 ```text
-Other allied units with Shield gain +1{A}/+1{H} and Vigilance.
+Command 2: Other allied units gain +1{A}/+1{H}.
+Command 3: Other allied units gain +1{A}/+1{H}.
 ```
 
 
@@ -599,6 +605,7 @@ Count distinct enemy deaths attributable to allied Deadly combat sources, includ
 ID: `base.SecurityOfficer`; type: Unit Human Guardian; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":3,"shield":1}`; keywords: `{"Vigilance":1,"Transform":1}`.
 
 ```text
+Retaliate: Whenever this unit survives combat as a blocker, Mobilize 1.
 Transform: This unit survives combat as a blocker on two different turns or its shields have absorbed a total of at least 3 damage. Transform into Aegis Marshal.
 ```
 
@@ -750,7 +757,7 @@ Command 3: Other allied units gain +1{A}/+1{H}.
 
 ## Approved shield replenishment timing
 
-Permanent Shield replenishes to its current maximum at the start of its controller's turn (for players, their own turn), not at either player's turn end. Only the active controller's units in Play and that player replenish. Temporary Shield still expires at end of turn and is not replenished. Replenishment is not a shield grant, damage, healing, readying or Mobilize event; suppression does not prevent it. Transform does not replenish Shield. At turn start, refresh essence and replenish the active player's permanent Shield and that of their units in Play, then repay Debt, then perform the normal draw (subject to the first-turn exception), then resolve other start-of-turn abilities. Shield replenishment is part of the refresh phase and occurs before Debt repayment.
+Permanent Shield replenishes to its current maximum at the start of its controller's turn (for players, their own turn), not at either player's turn end. Only the active controller's units in Play and that player replenish. Temporary Shield still expires at end of turn and is not replenished. Replenishment is not a shield grant, damage, healing, readying or Mobilize event; suppression does not prevent it. Transform does not replenish Shield. At turn start, first evaluate the completed Aegis Asset Transform interval, then refresh essence and replenish the active player's permanent Shield and that of their units in Play, then repay Debt, then perform the normal draw (subject to the first-turn exception), then resolve other start-of-turn abilities. Shield replenishment is part of the refresh phase and occurs before Debt repayment.
 
 
 ## Approved Ash Trample removal

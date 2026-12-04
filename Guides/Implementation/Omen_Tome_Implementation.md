@@ -1,5 +1,8 @@
 # Omen — Creation and flexible-knowledge Tome implementation guide
 
+> **Current implementation baseline:** 257 card records, 26 Transform pairs. Earlier expansion counts in this guide describe historical patch sizes, not current catalogue acceptance targets. Use the current [card database](../omen_cards.json) for complete metadata and exact card text, and the [rules reference](../OMEN_Rules_Reference.md) for current mechanics. Later approved changes take precedence over historical patch descriptions. Do not restore superseded effects or frequency caps. Turn start: evaluate Aegis Asset Transform, refresh essence and permanent Shield, repay Debt, draw, then resolve other start-of-turn abilities. No runtime changes authorized by this documentation audit.
+
+
 ## Scope
 The database now includes 21 new Tomes and five generated-only Assets, preserving all 181 previous records (207 total, 36 Tomes). This is design data only; no implementation code is authorized.
 
@@ -7,7 +10,7 @@ The database now includes 21 new Tomes and five generated-only Assets, preservin
 Use the existing Tome study lifecycle, not Action play. Validate controller, hand zone, initiative and available regular study; consume one allowance, purge the Tome, grant normal +1 current and maximum essence exactly once, and grant only specified knowledge. Inspect concrete Tome constructors and ClientActions: Studiable currently executes constructor-supplied additional effect before default resource/purge effect. Ensure knowledge precedes creation without double grants or duplicate study events. Coordinate with Research retirement. Validate exactly one allowed color before mutation; cancellation must not consume resources. Legacy two-knowledge Tomes remain unchanged.
 
 ## Data representation
-Tomes have null cost/stats, empty knowledgeRequirements, keywords, subtypes and supertypes. Assets have cost 1, matching single-color requirement, null stats and empty keywords/subtypes/supertypes. The proposed `generatedOnly: true` field marks five Assets; enforce exclusion from deck construction and ordinary imports, not runtime creation. Confirm schema support. Resolve references by stable ID, not display name. No rarities.
+Tomes have null cost/stats, empty knowledgeRequirements, keywords, subtypes and supertypes. Assets have cost 1, matching single-color requirement, null stats and empty keywords/subtypes/supertypes. The approved `generatedOnly: true` field marks five Assets; enforce exclusion from deck construction and ordinary imports, not runtime creation. Confirm schema support. Resolve references by stable ID, not display name. No rarities.
 
 ## Infrastructure Tomes and generated Assets
 

@@ -1,5 +1,8 @@
 # Omen — Frequency restriction review implementation
 
+> **Current implementation baseline:** 257 card records, 26 Transform pairs. Earlier expansion counts in this guide describe historical patch sizes, not current catalogue acceptance targets. Use the current [card database](../omen_cards.json) for complete metadata and exact card text, and the [rules reference](../OMEN_Rules_Reference.md) for current mechanics. Later approved changes take precedence over historical patch descriptions. Do not restore superseded effects or frequency caps. Turn start: evaluate Aegis Asset Transform, refresh essence and permanent Shield, repay Debt, draw, then resolve other start-of-turn abilities. No runtime changes authorized by this documentation audit.
+
+
 Approved design changes supersede earlier card specifications and frequency guards. The authoritative JSON is the source of truth. Preserve all other card fields, Transform progression conditions, effect magnitude limits and ordinary timing rules.
 
 ## Fleshbound Colossus
@@ -7,7 +10,7 @@ Approved design changes supersede earlier card specifications and frequency guar
 Stable ID: `base.FleshboundColossus`.
 
 ```text
-Harvest: {1}, {Use}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
+Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -107,7 +110,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.SanctuaryofRemains`.
 
 ```text
-Whenever an allied unit dies, heal 1{H} from target allied unit. Gain 1{H}.
+Whenever another allied unit dies, give target allied unit 2{S} until end of turn. Gain 1{H}.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -127,6 +130,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.AegisMarshal`.
 
 ```text
+Retaliate: Whenever this unit survives combat as a blocker, Mobilize 2.
 Whenever another allied unit blocks, give it 1{S} until end of turn.
 ```
 
@@ -169,8 +173,8 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.ThePrimeOrganism`.
 
 ```text
-When this unit enters play, give it +1{A}/+1{H} for each other friendly unit that died this turn, up to +3{A}/+3{H}.
-Harvest: {1}, {Use}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
+When this unit enters play, give it +1{A}/+1{H} for each other allied unit that died this turn, up to +3{A}/+3{H}.
+Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
 Transform: This unit has at least 10{A}, excluding temporary bonuses. Transform into The Perfect Organism.
 ```
 
@@ -181,7 +185,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.ThePerfectOrganism`.
 
 ```text
-{1}, {Use}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
+Whenever another allied unit dies, give this unit +1{A}/+1{H}.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -336,7 +340,8 @@ These specifications supersede earlier conflicting values, conditions and effect
 ID: `base.CommandCenter`; type: Asset; cost: 4; knowledge: `{"YELLOW":3}`; stats: `null`; keywords: `{}`.
 
 ```text
-The first time each turn an allied unit's shields are fully depleted by damage, draw a card.
+The first time each turn an allied unit survives combat as a blocker, draw a card.
+Command 3: Whenever an allied unit survives combat as a blocker, give it 1{S} until end of turn.
 ```
 
 Positive current shield transitions to zero due to damage; qualifies even if unit dies; no trigger for expiry or voluntary removal.
