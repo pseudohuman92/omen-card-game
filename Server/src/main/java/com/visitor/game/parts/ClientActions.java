@@ -51,6 +51,7 @@ public class ClientActions extends Turns {
             requireActivePlayer(playerId);
         }
         Card card = requireOwnedCard(playerId, cardId, Zone.Hand);
+        require(card.isPlayable(), "Card has no playable property");
         if (useFreePlay) {
             require(withCost && getPlayer(playerId).hasFreePlayCredit(),
                     "No free play is available");

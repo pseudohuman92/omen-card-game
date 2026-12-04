@@ -61,6 +61,13 @@ public class ClientActionLegalityTest {
         return Types.BlockerAssignment.newBuilder().setBlockerId(card.getId().toString()).setBlockedBy(attacker.getId().toString()).build();
     }
 
+    @Test public void nonPlayableHandCardIsRejectedWithoutMutation() {
+        fund(a,5);
+        Card card=f.hand(new Card(g,"Non-playable",null,Card.CardType.Unit,"",a.getId()),a);
+        assertFalse(card.isPlayable());
+        reject(() -> g.playCard(a.getId(),card.getId(),none()));
+        reject(() -> g.playCardWithoutCost(a.getId(),card.getId(),none()));
+    }
     @Test public void zeroEnergyCannotPlayEvenThoughCardIdIsValid() {
         a.addKnowledge(new CounterMap<>(RED,1));
         Card card=a.hand.get(0);
