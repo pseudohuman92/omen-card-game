@@ -213,12 +213,27 @@ func _run() -> void:
 		and resumed_state.get_opponent().get_id() == GS.aiId,
 		"Reconnected snapshot retains match and player identities", "match_reconnect_identity")
 
+	# Exercise a real opening-hand decision before terminating the match.
+	var opening_ready = await _wait_until(func():
+		var state = resumed["state"]
+		return state != null and state.get_phase() == GS.Types.Phase.REDRAW and state.get_activePlayer() == GS.playerId
+		, 20.0)
+	_expect(opening_ready, "Human receives opening-hand priority", "ai_opening_priority")
+	if opening_ready:
+		var keep := GS.ClientGameMessages.ClientGameMessage.new()
+		keep.new_keep()
+		_expect(_match_socket.send_message(keep) == OK, "Opening hand keep is sent", "ai_keep_send")
+		var progressed = await _wait_until(func():
+			var state = resumed["state"]
+			return state != null and state.get_phase() != GS.Types.Phase.REDRAW
+			, 20.0)
+		_expect(progressed, "AI and human opening decisions advance the match", "ai_opening_progress")
 	var concede := GS.ClientGameMessages.ClientGameMessage.new()
 	concede.new_concede()
 	_expect(_match_socket.send_message(concede) == OK, "Match endpoint accepts a concede command", "concede_send")
 	if not await _wait_until(func(): return ended["received"] or reconnect_error["failed"], 20.0) or not ended["received"]:
 		_expect(false, "Server processes concede and sends the terminal result", "concede_game_end")
-		_expect(not reconnect_error["failed"], "Socket did not fail before terminal notification", "concede_connection_alive")
 	else:
 		_expect(true, "Server processes concede and sends the terminal result", "concede_game_end")
+	_expect(not reconnect_error["failed"], "Socket did not fail before terminal notification", "concede_connection_alive")
 	_finish()
