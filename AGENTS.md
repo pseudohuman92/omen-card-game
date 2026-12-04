@@ -243,3 +243,5 @@ Latest workflow timings at 121e8e38bd0e26201cf3b0b754134618a6d1fba0d313c89275b30
 Latest workflow timings at 284c7a5ef4e2dcf2c831d1a78a28145c6a7836063fb415a3d63b74ae53725fc4: [{"id":47374066743,"seconds":218},{"id":47374066850,"seconds":129},{"id":47374066713,"seconds":9}] seconds creation to final update. Runner must publish decoded GIF frames for independent inspection, not merely source frames.
 
 Latest tutorial graphical timing: run 47439077696 at cf484ade, tutorial stage 10s; total workflow duration not established here. Use five-minute fallback for verification.
+
+Latest tutorial diagnostic timing: graphical run 47441281557 at 4741e5f0, tutorial stage 10s (lower bound); attempt 2 reused verification and repeated publication. Use five-minute fallback for next verification.

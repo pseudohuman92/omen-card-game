@@ -98,4 +98,11 @@ func _finish(exit_code: int) -> void:
 	if is_instance_valid(GS.gameSocket) or GS.gameState != null:
 		push_error("Tutorial teardown retained match state")
 		exit_code = 1
+	# Stop all cues while the audio mixer is still processing frames.
+	SFX.release_playback()
+	for player in SFX._players.values():
+		if player.playing or player.stream != null:
+			push_error("Tutorial teardown retained audio playback")
+			exit_code = 1
+	await get_tree().create_timer(0.15).timeout
 	get_tree().quit(exit_code)

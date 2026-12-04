@@ -111,6 +111,15 @@ func run():
 		capture.clear_buffer()
 	AudioServer.remove_bus_effect(0, AudioServer.get_bus_effect_count(0) - 1)
 	capture = null
+	# Release even the menu cue, which reset_match deliberately preserves.
+	SFX.play(&"ui_confirm")
+	heard.clear()
+	SFX.release_playback()
+	for player in SFX._players.values():
+		expect(not player.playing and player.stream == null, "Shutdown releases player and stream")
+	SFX.release_playback()
+	SFX.play(&"ui_confirm")
+	expect(heard.is_empty(), "Released audio cannot restart")
 	await get_tree().create_timer(0.15).timeout
 	print("Sound checks: ", checks, "; failures: ", failures)
 	get_tree().quit(0 if failures == 0 else 1)

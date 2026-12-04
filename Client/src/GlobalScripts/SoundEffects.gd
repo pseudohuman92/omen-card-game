@@ -32,9 +32,21 @@ func _ready():
 		_players[effect] = player
 
 func play(effect: StringName):
-	if _players.has(effect):
+	if _players.has(effect) and _players[effect].stream != null:
 		_players[effect].play()
 		effect_played.emit(effect)
+
+# Application/test shutdown only; match reset intentionally keeps menu audio alive.
+func release_playback() -> void:
+	for player in _players.values():
+		player.stop()
+		player.stream = null
+	_previous.clear()
+	_finished_game = ""
+
+func _exit_tree() -> void:
+	release_playback()
+	_players.clear()
 
 func reset_match():
 	_previous.clear()
