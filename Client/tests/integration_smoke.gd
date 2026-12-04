@@ -493,4 +493,8 @@ func _run() -> void:
 			break
 	_expect(actions_ok and not natural["failed"], "Second match driver remains operational", "ai_natural_commands")
 	_expect(natural["ended"] == 1, "Second match reaches terminal result without concession", "ai_natural_terminal")
+	var natural_closed = await _wait_until(func(): return _match_socket._client.get_ready_state() == WebSocketPeer.STATE_CLOSED, 5.0)
+	_expect(natural_closed, "Natural terminal result is followed by transport closure", "ai_natural_closed")
+	_expect(natural["ended"] == 1 and not natural["failed"], "Natural terminal notification remains exactly once through closure", "ai_natural_once")
+	_expect(_profile._client.get_ready_state() == WebSocketPeer.STATE_OPEN and not login["failed"], "Profile transport remains usable after natural match termination", "ai_natural_profile_alive")
 	_finish()
