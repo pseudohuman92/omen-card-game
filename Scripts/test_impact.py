@@ -19,7 +19,7 @@ CLIENT_IMPACT = (
     ("Client/tests/tutorial_flow.", ("tutorial_flow",)),
 )
 CLIENT_EXACT = {
-    "Client/src/GlobalScripts/SoundEffects.gd": ("sound_effects", "regression", "tutorial_flow"),
+    "Client/src/GlobalScripts/SoundEffects.gd": ("sound_effects", "regression", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls"),
 }
 
 def client_selection(paths):

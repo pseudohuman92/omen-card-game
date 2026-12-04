@@ -13,7 +13,7 @@ class ImpactTests(unittest.TestCase):
             "Client/src/Draft/DraftSocket.gd": ("regression", "draft_builder"),
             "Client/src/DeckBuilder/Collection.gd": ("regression", "draft_builder"),
             "Client/src/MainMenu/MainMenu.tscn": ("regression",),
-            "Client/src/GlobalScripts/SoundEffects.gd": ("regression", "sound_effects", "tutorial_flow"),
+            "Client/src/GlobalScripts/SoundEffects.gd": ("regression", "sound_effects", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls"),
             "Client/tests/tutorial_flow.gd": ("tutorial_flow",),
             "Client/tests/sound_effects.tscn": ("sound_effects",),
         }

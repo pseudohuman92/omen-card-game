@@ -95,6 +95,8 @@ Verified shared selector prerequisites at a8d6b7b: server 47333127496 144/144, g
 
 Expanded client subsystem impact mapping and added two selector regression methods covering dependencies, unions and shared fallback. Board, draft, deck builder, menu, audio helper and isolated test scenes now have explicit coverage sets; shared card rendering remains full. Verification pending. Previous 2a86744 full reports passed server 144, graphical 258 plus 107 live, integration 106; narrow draft revision 16e8db1 still requires report retrieval.
 
+Verified 56ff60f graphical 258/258 plus 107 live, integration 106/106; seven selector prerequisites passed. Server verify succeeded but publication failed, exact counts unavailable. Historical 16e8db1 draft 29/29, scenario=draft, 7s execution, ledger retained. Add server report publication conflict retry (possible cause, not confirmed) and broaden shared sound controller dependency coverage. Narrow client execution still pending.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.

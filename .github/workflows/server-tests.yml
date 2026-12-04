@@ -223,10 +223,18 @@ jobs:
               with urllib.request.urlopen(req,timeout=30) as r: return json.load(r)
           path="reports/server-tests/latest.json"
           body={"message":"Publish sanitized OMEN server test report","branch":"runner-reports","content":base64.b64encode((json.dumps(report,indent=2)+"\n").encode()).decode()}
-          try: body["sha"]=request(path+"?ref=runner-reports")["sha"]
-          except urllib.error.HTTPError as e:
-              if e.code != 404: raise
-          request(path,"PUT",body)
+          import time
+          for attempt in range(6):
+              body.pop("sha",None)
+              try: body["sha"]=request(path+"?ref=runner-reports")["sha"]
+              except urllib.error.HTTPError as e:
+                  if e.code != 404: raise
+              try:
+                  request(path,"PUT",body)
+                  break
+              except urllib.error.HTTPError as e:
+                  if e.code not in (409,422) or attempt == 5: raise
+                  time.sleep(attempt+1)
           # Merge allowlisted results using optimistic concurrency on runner-reports.
           import time
           ledger_url = root + "Test%20Results.md"
