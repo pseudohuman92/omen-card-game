@@ -214,3 +214,6 @@ Latest completed timing: graphical 47367264958 at 6340075701e4fbfd20c56e7a832cbb
 Latest completed workflow timings at 24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a, end-to-end including queue and publication: [{"id":47370280382,"seconds":229,"conclusion":"success"},{"id":47370280060,"seconds":141,"conclusion":"success"},{"id":47370280105,"seconds":97,"conclusion":"failure"}]. Suggested delay 289s.
 
 Latest workflow elapsed timings at e82c1429cbcb13aa8033d92a7621630dd9d54114d7d70a15bb060c32ed55d30f: [{"id":47371447547,"seconds":193},{"id":47371447598,"seconds":9},{"id":47371447493,"seconds":93}] (creation to final update). Suggested delay 253s.
+
+GIF acceptance clarification: independently decode every GIF into composited individual frames respecting disposal and timing; inspect every frame chronologically, record frame counts and defect indices. Rendering the GIF alone is insufficient. If decoding or inspection is unavailable, leave acceptance pending.
+Latest workflow timings at 121e8e38bd0e26201cf3b0b754134618a6d1fba0d313c89275b30f8a79cc9852: [{"id":47372883277,"seconds":226},{"id":47372882909,"seconds":109},{"id":47372882915,"seconds":9}] seconds from creation to final update. Suggested delay 286s.

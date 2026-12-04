@@ -346,6 +346,9 @@ func _run() -> void:
 		_expect(_match_socket.connect_to_server() == OK, "Reconnect after rejected commands", "rejected_reconnect")
 		var replayed = await _wait_until(func(): return resumed["received"] or reconnect_error["failed"], 20.0)
 		_expect(replayed and resumed["received"] and not reconnect_error["failed"], "Receive fresh authoritative replay", "rejected_replay")
+		if resumed["state"] != null and resumed["state"].to_bytes() != expected_state:
+			var actual = resumed["state"]
+			print("OMEN_REPLAY_DIFF phase_equal=", actual.get_phase() == phase_before.get_phase(), " active_equal=", actual.get_activePlayer() == phase_before.get_activePlayer(), " turn_equal=", actual.get_turnPlayer() == phase_before.get_turnPlayer(), " player_equal=", actual.get_player().to_bytes() == phase_before.get_player().to_bytes(), " opponent_equal=", actual.get_opponent().to_bytes() == phase_before.get_opponent().to_bytes(), " player_time_equal=", actual.get_player().get_time() == phase_before.get_player().get_time(), " opponent_time_equal=", actual.get_opponent().get_time() == phase_before.get_opponent().get_time())
 		_expect(resumed["state"] != null and resumed["state"].to_bytes() == expected_state, "Replayed visible snapshot equals pre-command snapshot", "rejected_replay_equal")
 		if resumed["state"] == null:
 			_finish()
