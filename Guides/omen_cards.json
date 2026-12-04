@@ -1739,7 +1739,7 @@
       "keywords": {
         "Deadly": 1
       },
-      "text": "Whenever a non-Zombie unit dies, create a Zombie.",
+      "text": "Whenever an allied non-Zombie unit dies, if it has more than 0{H}, create a Zombie.",
       "designId": null,
       "supertypes": []
     },

@@ -135,7 +135,7 @@ Whenever you sacrifice an allied unit, Forecast 1.
 ID: `base.Ressurrector`. Cost: 5; knowledge: `{"PURPLE":3}`; stats: `{"attack":1,"health":8,"shield":0}`; keywords: `{"Deadly":1}`.
 
 ```text
-Whenever a non-Zombie unit dies, create a Zombie.
+Whenever an allied non-Zombie unit dies, if it has more than 0{H}, create a Zombie.
 ```
 
 ### Ravenous Vampire
@@ -275,4 +275,4 @@ Remove Aerial Raider (`base.SkyMarcher`) from active card registries, deck const
 
 ## Implementation details and tests
 
-Mortuary Reanimator triggers for non-Zombie unit deaths on either side, including created non-Zombies; remove the former positive Health predicate. Exclude Zombie units; verify the runtime representation of Zombie identity (name, ID, subtype) before implementation and request clarification if these disagree. Do not assume the exclusion prevents all sacrifice loops: test other token replacement chains and simultaneous deaths, including source death under ordinary event rules. Ravenous Vampire creates exactly two Bats per qualifying positive attack damage event to opponent. Mutation Inducer requires actual Health damage from combat and survival. Quantum Engineer grants two temporary essence without threshold upgrade. Fortress/Citadel pay one essence plus depletion. Defense Network grants current temporary shield only. Preserve transformed costs, progress and modifiers; no new frequency caps. Test all changed stats, cost gates, Insight discounts, shield expiry, token counts, death attribution, and 21 valid Transform pairs. Aerial Raider removal supersedes the proposed essence cap. Run regression and matchup tests after implementation authorization.
+Mortuary Reanimator triggers only for allied non-Zombie unit deaths with more than 0 Health at the death checkpoint, including created non-Zombies that qualify. Preserve the original positive Health predicate; enemy deaths and deaths at zero or negative Health do not qualify. Exclude Zombie units; verify the runtime representation of Zombie identity (name, ID, subtype) before implementation and request clarification if these disagree. Do not assume the exclusion prevents all sacrifice loops: test other token replacement chains and simultaneous deaths, including source death under ordinary event rules. Ravenous Vampire creates exactly two Bats per qualifying positive attack damage event to opponent. Mutation Inducer requires actual Health damage from combat and survival. Quantum Engineer grants two temporary essence without threshold upgrade. Fortress/Citadel pay one essence plus depletion. Defense Network grants current temporary shield only. Preserve transformed costs, progress and modifiers; no new frequency caps. Test all changed stats, cost gates, Insight discounts, shield expiry, token counts, death attribution, and 21 valid Transform pairs. Aerial Raider removal supersedes the proposed essence cap. Run regression and matchup tests after implementation authorization.

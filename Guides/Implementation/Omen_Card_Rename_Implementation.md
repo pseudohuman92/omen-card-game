@@ -125,7 +125,7 @@ Whenever you sacrifice an allied unit, Forecast 1.
 ID: `base.Ressurrector`. Cost: 5; knowledge: `{"PURPLE":3}`; stats: `{"attack":1,"health":8,"shield":0}`; keywords: `{"Deadly":1}`.
 
 ```text
-Whenever a non-Zombie unit dies, create a Zombie.
+Whenever an allied non-Zombie unit dies, if it has more than 0{H}, create a Zombie.
 ```
 
 ### Troop Carrier
