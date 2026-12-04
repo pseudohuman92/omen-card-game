@@ -4,12 +4,12 @@ Latest executed component results. Older revisions are historical, not current p
 
 | Component | Result | Tested revision | Run ID | Seconds | Environment |
 |---|---|---|---|---|---|
-| graphical:backend | passed | 25589a786fbaef0c8ac6f0a9eb638e920f3879e6fd0d536c10b1a5e39bce3e47 | 47447437032 | 7 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
+| graphical:backend | passed | 8894d45cb7d633cd2db402df9beec8aa58fc1b97936bc128f395a6794ea284df | 47448024834 | 7 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | graphical:card_ui_controls | passed | 25589a786fbaef0c8ac6f0a9eb638e920f3879e6fd0d536c10b1a5e39bce3e47 | 47447437032 | 7 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | graphical:draft_builder | passed | 4741e5f0ef1b37acd7bb827958a29cedf24f9f720dfc8371d844a5fa833c1d1b | 47441281557 | 4 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
-| graphical:import | passed | 25589a786fbaef0c8ac6f0a9eb638e920f3879e6fd0d536c10b1a5e39bce3e47 | 47447437032 | 25 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
+| graphical:import | passed | 8894d45cb7d633cd2db402df9beec8aa58fc1b97936bc128f395a6794ea284df | 47448024834 | 24 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | graphical:incremental_updates | passed | 25589a786fbaef0c8ac6f0a9eb638e920f3879e6fd0d536c10b1a5e39bce3e47 | 47447437032 | 4 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
-| graphical:live_integration | passed | 25589a786fbaef0c8ac6f0a9eb638e920f3879e6fd0d536c10b1a5e39bce3e47 | 47447437032 | 40 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
+| graphical:live_integration | passed | 8894d45cb7d633cd2db402df9beec8aa58fc1b97936bc128f395a6794ea284df | 47448024834 | 41 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | graphical:regression | passed | 25589a786fbaef0c8ac6f0a9eb638e920f3879e6fd0d536c10b1a5e39bce3e47 | 47447437032 | 7 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | graphical:sound_effects | passed | 25589a786fbaef0c8ac6f0a9eb638e920f3879e6fd0d536c10b1a5e39bce3e47 | 47447437032 | 7 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | graphical:tutorial_flow | passed | 25589a786fbaef0c8ac6f0a9eb638e920f3879e6fd0d536c10b1a5e39bce3e47 | 47447437032 | 10 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
