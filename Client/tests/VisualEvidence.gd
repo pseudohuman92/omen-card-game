@@ -11,9 +11,9 @@ static func capture(tree: SceneTree, checkpoint: String) -> void:
 	if image.save_png(directory.path_join(checkpoint + ".png")) != OK:
 		printerr("FAIL: Visual evidence capture")
 
-static func frames(tree: SceneTree, checkpoint: String) -> void:
+static func frames(tree: SceneTree, checkpoint: String, first_index: int = 0) -> void:
 	if OS.get_environment("OMEN_EVIDENCE_DIR").is_empty():
 		return
-	for index in range(8):
+	for index in range(first_index, 8):
 		await capture(tree, "%s_%02d" % [checkpoint, index])
 		await tree.create_timer(0.12).timeout

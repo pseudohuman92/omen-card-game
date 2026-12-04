@@ -927,10 +927,12 @@ func _capture_live_card_interaction(hand) -> void:
 	var neighbour_slot = neighbour.global_position
 	var rest = internal.global_position
 	internal.mouse_exited.disconnect(internal._on_mouse_exited)
+	# Capture the resting frame before triggering the production hover animation.
+	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_hover_transition_00")
 	internal._on_mouse_entered()
-	await preload("res://tests/VisualEvidence.gd").frames(get_tree(), "live_hover_transition")
+	await preload("res://tests/VisualEvidence.gd").frames(get_tree(), "live_hover_transition", 1)
 	await get_tree().create_timer(0.4).timeout
-	_expect(internal.is_set_as_top_level() and internal.global_position.y < rest.y and view.global_position == slot, "Live hover raises card without moving slot", "live_card_hover")
+	_expect(internal.is_set_as_top_level() and is_equal_approx(internal._hover_lift.amount, 16.0) and internal.global_position.y < rest.y and view.global_position == slot and neighbour.global_position == neighbour_slot, "Live hover settles at approved lift without moving hand slots", "live_card_hover")
 	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_card_hover")
 	internal.hover = false
 	await get_tree().create_timer(0.4).timeout
