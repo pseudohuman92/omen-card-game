@@ -410,7 +410,7 @@ At the start of your turn, give an allied unit Shield 1.
 - Printed stats: N/A; keywords: none
 
 ```text
-The first time each turn an allied unit with Shield is dealt damage, draw a card.
+The first time each turn an allied unit's shields are fully depleted by damage, draw a card.
 ```
 
 **Implementation:** First time each turn a shielded allied unit is dealt damage, draw. Determine whether shield-absorbed hits count, and whether shield condition is checked before or after damage.
@@ -531,3 +531,39 @@ ID: `base.SynapticSymbiote`. Cost: 2; knowledge: `{"BLUE":1,"GREEN":1}`; stats: 
 When this unit enters play, gain {B}.
 Whenever you gain knowledge, give this unit +1{A}/+1{H}.
 ```
+
+
+## Approved mechanical coherence overrides
+
+These specifications supersede earlier conflicting values, conditions and effects. See [mechanical coherence implementation](Omen_Mechanical_Coherence_Implementation.md).
+
+### Genetic Reconstruction
+
+ID: `base.GeneticMemory`; type: Action; cost: 2; knowledge: `{"GREEN":2}`; stats: `null`; keywords: `{}`.
+
+```text
+Reveal the top 3 cards of your deck. Put a unit card among them into your hand and the rest on the bottom of your deck in any order.
+{G}{G}{G} - Give that unit card +1{A}/+1{H}.
+```
+
+Mandatory selection if any unit revealed; no selection if none. Apply lasting modifier to selected instance in hand.
+
+### Combat Intelligence Center
+
+ID: `base.CommandCenter`; type: Asset; cost: 4; knowledge: `{"YELLOW":3}`; stats: `null`; keywords: `{}`.
+
+```text
+The first time each turn an allied unit's shields are fully depleted by damage, draw a card.
+```
+
+Positive current shield transitions to zero due to damage; qualifies even if unit dies; no trigger for expiry or voluntary removal.
+
+### Security Officer
+
+ID: `base.SecurityOfficer`; type: Unit Human Guardian; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":3,"shield":1}`; keywords: `{"Vigilance":1,"Transform":1}`.
+
+```text
+Transform: This unit survives combat as a blocker on two different turns or its shields have absorbed a total of at least 3 damage. Transform into Aegis Marshal.
+```
+
+Track both routes independently; count all actual shield absorption including temporary shields; lethal checks first.

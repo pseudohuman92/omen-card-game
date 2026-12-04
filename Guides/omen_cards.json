@@ -76,7 +76,7 @@
     },
     {
       "id": "base.AirBlaster",
-      "name": "Repulsion Drone",
+      "name": "Guardian Drone",
       "types": [
         "Unit"
       ],
@@ -96,7 +96,7 @@
       "keywords": {
         "Vigilance": 1
       },
-      "text": "When this unit enters play, return up to one target unit to its controller's hand.",
+      "text": "When this unit enters play, give another target allied unit 2{S} until end of turn.",
       "designId": null,
       "supertypes": []
     },
@@ -208,7 +208,7 @@
         "Deadly": 1,
         "Transform": 1
       },
-      "text": "Transform: This unit kills an enemy unit in combat and survives. Transform into Deathbringer.",
+      "text": "Transform: Two enemy units are killed in combat by allied units with Deadly while this unit is in play. Transform into Deathbringer.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.Deathbringer"
@@ -245,7 +245,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "{Use}: Create a Stormtrooper.",
+      "text": "At the end of your turn, if you declared an attack with at least two allied units this turn, create a Stormtrooper in play.",
       "designId": null,
       "supertypes": []
     },
@@ -552,15 +552,17 @@
         "Action"
       ],
       "subtypes": [],
-      "essenceCost": 1,
+      "essenceCost": 2,
       "knowledgeRequirements": {
         "YELLOW": 1
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Return target card to its controller's hand.",
+      "text": "Return target allied unit to your hand. Draw a card.",
       "designId": null,
-      "supertypes": []
+      "supertypes": [
+        "Fast"
+      ]
     },
     {
       "id": "base.DiscardedSpecimen",
@@ -926,7 +928,7 @@
         "Defender": 1,
         "Transform": 1
       },
-      "text": "{Use}, {1}: Target allied unit gains 2{S}.\nTransform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Mobile Citadel.",
+      "text": "{Use}, {1}: Target allied unit gains 2{S}.\nTransform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.Citadel"
@@ -1011,7 +1013,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Additional Cost — Destroy an allied unit.\nAll allied units gain +X/+X, where X is the destroyed unit's Health.",
+      "text": "Additional Cost — Sacrifice an allied unit.\nGain {H} equal to the sacrificed unit's remaining Health. Draw 2 cards.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -1092,8 +1094,10 @@
         "BLUE": 3
       },
       "printedStats": null,
-      "keywords": {},
-      "text": "Deal damage to target enemy unit equal to your total knowledge.\n{B}{B}{B}{B}{B} - You may target a player instead.",
+      "keywords": {
+        "Forecast": 1
+      },
+      "text": "Return target enemy unit to its controller's hand.\n{B}{B}{B}{B}{B} - Put that unit on top of its controller's deck instead.",
       "designId": null,
       "supertypes": []
     },
@@ -1142,13 +1146,13 @@
         "Action"
       ],
       "subtypes": [],
-      "essenceCost": 2,
+      "essenceCost": 3,
       "knowledgeRequirements": {
         "YELLOW": 1
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Each ally unit gains +1{A}/+1{H}.",
+      "text": "Each allied unit gains 1{S}.",
       "designId": null,
       "supertypes": []
     },
@@ -1471,13 +1475,13 @@
         "Asset"
       ],
       "subtypes": [],
-      "essenceCost": 2,
+      "essenceCost": 3,
       "knowledgeRequirements": {
         "RED": 1
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Whenever you play a card requiring Red knowledge, deal 1 damage to your opponent.",
+      "text": "Whenever an allied unit attacks, deal 1 damage to your opponent.",
       "designId": null,
       "supertypes": []
     },
@@ -1696,7 +1700,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Whenever an allied unit dies, create a Bat and lose 1 life.",
+      "text": "Whenever an allied unit without the Bat subtype dies, create a Bat and lose 1{H}.",
       "designId": null,
       "supertypes": []
     },
@@ -1782,7 +1786,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Remove all shields from target allied unit. Deal damage to any enemy equal to the number of shields removed this way.",
+      "text": "Remove all current shields from target allied unit. Deal damage to target enemy unit equal to the number of shields removed this way.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -1953,7 +1957,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Sacrifice an allied unit. Give another allied unit +Attack/+Health equal to the sacrificed unit's printed Attack and Health.",
+      "text": "Give target allied unit +2{A}/+2{H}. Heal all damage from it.\n{G}{G}{G}{G} - Give it Regenerate 1.",
       "designId": "STRAIN-010",
       "supertypes": []
     },
@@ -2292,7 +2296,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Return target unit card from your discard pile to your hand.\n{G}{G}{G} - Give that card +1{A}/+1{H}.",
+      "text": "Reveal the top 3 cards of your deck. Put a unit card among them into your hand and the rest on the bottom of your deck in any order.\n{G}{G}{G} - Give that unit card +1{A}/+1{H}.",
       "designId": null,
       "supertypes": []
     },
@@ -2471,7 +2475,7 @@
         "Vigilance": 1,
         "Transform": 1
       },
-      "text": "Transform: This unit survives combat as a blocker on two different turns. Transform into Aegis Marshal.",
+      "text": "Transform: This unit survives combat as a blocker on two different turns or its shields have absorbed a total of at least 3 damage. Transform into Aegis Marshal.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.AegisMarshal"
@@ -2561,7 +2565,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "The first time each turn an allied unit with Shield is dealt damage, draw a card.",
+      "text": "The first time each turn an allied unit's shields are fully depleted by damage, draw a card.",
       "designId": null,
       "supertypes": []
     },
@@ -2793,7 +2797,7 @@
         "shield": 0
       },
       "keywords": {},
-      "text": "Whenever another allied unit dies, give this unit +1{A}/+1{H}.",
+      "text": "{Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": []
     },
@@ -2945,7 +2949,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Whenever another allied unit dies, give target allied unit 2{S} until end of turn.",
+      "text": "Whenever an allied unit dies, heal 1 damage from target allied unit.",
       "designId": null,
       "supertypes": []
     },
@@ -2972,7 +2976,7 @@
       "keywords": {
         "Vigilance": 1
       },
-      "text": "Whenever this unit attacks, give another attacking allied unit 1{S} until end of turn.",
+      "text": "Whenever this unit attacks, give each other attacking allied unit +1{A} until end of turn.",
       "designId": null,
       "supertypes": []
     },
@@ -3249,7 +3253,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Whenever you gain knowledge, give target allied unit 2{S} until end of turn.",
+      "text": "Whenever you Forecast, give target allied unit 2{S} until end of turn.",
       "designId": null,
       "supertypes": []
     },
@@ -3544,7 +3548,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Deal 3 damage to target enemy unit. Give target allied unit 1{S} until end of turn.",
+      "text": "Deal damage to target enemy unit equal to the number of allied units in play that attacked this turn.\nEach attacking allied unit gains 1{S} until end of turn.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -4225,7 +4229,7 @@
       "knowledgeRequirements": {},
       "printedStats": null,
       "keywords": {},
-      "text": "Study: Gain one of {B}, {G}, {P}, {R}, or {Y}.",
+      "text": "Study: Gain one of {B}, {G}, {P}, {R}, or {Y}. Forecast 1.",
       "designId": null,
       "supertypes": []
     },
@@ -4440,7 +4444,7 @@
         "shield": 0
       },
       "keywords": {},
-      "text": "{Use}: Gain {2} this turn.",
+      "text": "{Use}: Gain {2} this turn. Forecast 1.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true

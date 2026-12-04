@@ -158,7 +158,7 @@ ID: `base.Fortress`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"he
 
 ```text
 {Use}, {1}: Target allied unit gains 2{S}.
-Transform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Mobile Citadel.
+Transform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.
 ```
 
 ### Mobile Citadel
@@ -178,3 +178,142 @@ Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
 ```
 
 Aerial Raider (`base.SkyMarcher`) is retired from the active database; historical references are migration-only.
+
+
+## Approved mechanical coherence overrides
+
+These specifications supersede earlier conflicting values, conditions and effects. See [mechanical coherence implementation](Omen_Mechanical_Coherence_Implementation.md).
+
+### Neural Overload
+
+ID: `base.KnowledgeOverload`; type: Action; cost: 4; knowledge: `{"BLUE":3}`; stats: `null`; keywords: `{"Forecast":1}`.
+
+```text
+Return target enemy unit to its controller's hand.
+{B}{B}{B}{B}{B} - Put that unit on top of its controller's deck instead.
+```
+
+Printed Forecast resolves before ordinary effects; knowledge snapshot determines replacement.
+
+### Genetic Reconstruction
+
+ID: `base.GeneticMemory`; type: Action; cost: 2; knowledge: `{"GREEN":2}`; stats: `null`; keywords: `{}`.
+
+```text
+Reveal the top 3 cards of your deck. Put a unit card among them into your hand and the rest on the bottom of your deck in any order.
+{G}{G}{G} - Give that unit card +1{A}/+1{H}.
+```
+
+Mandatory selection if any unit revealed; no selection if none. Apply lasting modifier to selected instance in hand.
+
+### Blood Communion
+
+ID: `base.InfuseLife`; type: Fast Action; cost: 2; knowledge: `{"PURPLE":1}`; stats: `null`; keywords: `{}`.
+
+```text
+Additional Cost — Sacrifice an allied unit.
+Gain {H} equal to the sacrificed unit's remaining Health. Draw 2 cards.
+```
+
+Capture remaining Health immediately before sacrifice; preserve Fast and cost 2.
+
+### Reanimation Chamber
+
+ID: `base.Reanimator`; type: Asset; cost: 2; knowledge: `{"PURPLE":2}`; stats: `null`; keywords: `{}`.
+
+```text
+Whenever an allied unit without the Bat subtype dies, create a Bat and lose 1{H}.
+```
+
+Check subtype at death, not name or ID.
+
+### Incendiary Doctrine
+
+ID: `base.Prefire`; type: Asset; cost: 3; knowledge: `{"RED":1}`; stats: `null`; keywords: `{}`.
+
+```text
+Whenever an allied unit attacks, deal 1 damage to your opponent.
+```
+
+One trigger per attacking unit; no frequency cap.
+
+### Guardian Drone
+
+ID: `base.AirBlaster`; type: Unit Machine Artillerist; cost: 3; knowledge: `{"YELLOW":1}`; stats: `{"attack":2,"health":2,"shield":2}`; keywords: `{"Vigilance":1}`.
+
+```text
+When this unit enters play, give another target allied unit 2{S} until end of turn.
+```
+
+No damage immunity or bounce; preserve stable ID and stats.
+
+### Forced Withdrawal
+
+ID: `base.Disassemble`; type: Fast Action; cost: 2; knowledge: `{"YELLOW":1}`; stats: `null`; keywords: `{}`.
+
+```text
+Return target allied unit to your hand. Draw a card.
+```
+
+Use approved target invalidation and independent-effect rules.
+
+### Combat Retrofit
+
+ID: `base.MassUpgrade`; type: Action; cost: 3; knowledge: `{"YELLOW":1}`; stats: `null`; keywords: `{}`.
+
+```text
+Each allied unit gains 1{S}.
+```
+
+Permanent shield grant; ordinary replenishment.
+
+### Barrier Discharge
+
+ID: `base.ShieldBarrage`; type: Fast Action; cost: 1; knowledge: `{"YELLOW":1}`; stats: `null`; keywords: `{}`.
+
+```text
+Remove all current shields from target allied unit. Deal damage to target enemy unit equal to the number of shields removed this way.
+```
+
+Consume current shields only, preserve permanent maximum; count actual removed shields.
+
+### Combat Intelligence Center
+
+ID: `base.CommandCenter`; type: Asset; cost: 4; knowledge: `{"YELLOW":3}`; stats: `null`; keywords: `{}`.
+
+```text
+The first time each turn an allied unit's shields are fully depleted by damage, draw a card.
+```
+
+Positive current shield transitions to zero due to damage; qualifies even if unit dies; no trigger for expiry or voluntary removal.
+
+### Mobile Fortress
+
+ID: `base.Fortress`; type: Unit Machine Defender; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
+
+```text
+{Use}, {1}: Target allied unit gains 2{S}.
+Transform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.
+```
+
+Count actual shield grants from its own resolved ability to other allied units only.
+
+### Predictive Defense Grid
+
+ID: `base.KnowledgeBastion`; type: Asset; cost: 4; knowledge: `{"BLUE":2,"YELLOW":2}`; stats: `null`; keywords: `{}`.
+
+```text
+Whenever you Forecast, give target allied unit 2{S} until end of turn.
+```
+
+One trigger per completed Forecast inspecting at least one card, not per inspected card.
+
+### Corpse Assimilator
+
+ID: `base.CorpseGrafter`; type: Unit Mutant Scavenger; cost: 3; knowledge: `{"GREEN":1,"PURPLE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
+
+```text
+{Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
+```
+
+All three activation costs paid on acceptance; purge is not death.

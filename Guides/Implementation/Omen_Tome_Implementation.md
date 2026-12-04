@@ -43,7 +43,7 @@ Create a fresh instance in the studying player's hand, without draw/play events 
 | Combined Arms | Study: Gain {R} or {Y}. Create a Covering Fire in your hand. | base.CoveringFire |
 
 ## Universal Compendium
-Neutral Tome, ID base.UniversalCompendium. Text: Study: Gain one of {B}, {G}, {P}, {R}, or {Y}. Offer all five colors; grant exactly one. No created card or extra knowledge. Normal Tome study lifecycle applies.
+Neutral Tome, ID base.UniversalCompendium. Text: Study: Gain one of {B}, {G}, {P}, {R}, or {Y}. Forecast 1. Offer all five colors; grant exactly one. No created card or extra knowledge. Normal Tome study lifecycle applies.
 
 ## Acceptance tests
 - 207 records, 36 Tomes, five generated-only Assets, unique IDs/names; all 15 existing creation targets resolve.
@@ -102,3 +102,18 @@ ID: `base.SynapticSymbiote`. Cost: 2; knowledge: `{"BLUE":1,"GREEN":1}`; stats: 
 When this unit enters play, gain {B}.
 Whenever you gain knowledge, give this unit +1{A}/+1{H}.
 ```
+
+
+## Approved mechanical coherence overrides
+
+These specifications supersede earlier conflicting values, conditions and effects. See [mechanical coherence implementation](Omen_Mechanical_Coherence_Implementation.md).
+
+### Universal Compendium
+
+ID: `base.UniversalCompendium`; type: Tome; cost: null; knowledge: `{}`; stats: `null`; keywords: `{}`.
+
+```text
+Study: Gain one of {B}, {G}, {P}, {R}, or {Y}. Forecast 1.
+```
+
+Explicit neutral Tome exception; Forecast after knowledge grant before study completion.

@@ -105,7 +105,7 @@ Source ID: `base.SecurityOfficer`; destination: `base.AegisMarshal`.
 Source keywords: `{"Vigilance":1,"Transform":1}`; stats: `{"attack":1,"health":3,"shield":1}`.
 
 ```text
-Transform: This unit survives combat as a blocker on two different turns. Transform into Aegis Marshal.
+Transform: This unit survives combat as a blocker on two different turns or its shields have absorbed a total of at least 3 damage. Transform into Aegis Marshal.
 ```
 
 Destination keywords: `{"Vigilance":1,"Reach":1}`; stats: `{"attack":3,"health":4,"shield":2}`.
@@ -162,7 +162,7 @@ Transform: You activate this unit's ability three times. Transform into Quantum 
 Destination stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{}`.
 
 ```text
-{Use}: Gain {2} this turn.
+{Use}: Gain {2} this turn. Forecast 1.
 ```
 
 Implementation and test: Count accepted activations after costs are paid, even if later cancelled. Pending ability retains original effect.
@@ -250,7 +250,7 @@ Source: `base.Assassin`; destination: `base.Deathbringer`. Cost: 1; knowledge: `
 Source stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Deadly":1,"Transform":1}`.
 
 ```text
-Transform: This unit kills an enemy unit in combat and survives. Transform into Deathbringer.
+Transform: Two enemy units are killed in combat by allied units with Deadly while this unit is in play. Transform into Deathbringer.
 ```
 
 Destination stats: `{"attack":2,"health":2,"shield":0}`; keywords: `{"Deadly":1,"Evasive":1}`.
@@ -385,7 +385,7 @@ Source stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Tr
 
 ```text
 {Use}, {1}: Target allied unit gains 2{S}.
-Transform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Mobile Citadel.
+Transform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.
 ```
 
 Destination stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
@@ -509,7 +509,7 @@ The first time each turn you play another card with Insight, draw a card.
 ID: `base.QuantumEngineer`. Cost: 3; knowledge: `{"BLUE":3}`; stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{}`.
 
 ```text
-{Use}: Gain {2} this turn.
+{Use}: Gain {2} this turn. Forecast 1.
 ```
 
 ### Regenerative Mutant
@@ -560,7 +560,7 @@ ID: `base.Fortress`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"he
 
 ```text
 {Use}, {1}: Target allied unit gains 2{S}.
-Transform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Mobile Citadel.
+Transform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.
 ```
 
 ### Mobile Citadel
@@ -578,3 +578,49 @@ ID: `base.AegisHighCommander`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"att
 ```text
 Other allied units with Shield gain +1{A}/+1{H} and Vigilance.
 ```
+
+
+## Approved mechanical coherence overrides
+
+These specifications supersede earlier conflicting values, conditions and effects. See [mechanical coherence implementation](Omen_Mechanical_Coherence_Implementation.md).
+
+### Assassin
+
+ID: `base.Assassin`; type: Unit Human Assassin; cost: 1; knowledge: `{"PURPLE":1}`; stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Deadly":1,"Transform":1}`.
+
+```text
+Transform: Two enemy units are killed in combat by allied units with Deadly while this unit is in play. Transform into Deathbringer.
+```
+
+Count distinct enemy deaths attributable to allied Deadly combat sources, including Assassin; preserve progress across zones and control changes; lethal checks first.
+
+### Security Officer
+
+ID: `base.SecurityOfficer`; type: Unit Human Guardian; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":3,"shield":1}`; keywords: `{"Vigilance":1,"Transform":1}`.
+
+```text
+Transform: This unit survives combat as a blocker on two different turns or its shields have absorbed a total of at least 3 damage. Transform into Aegis Marshal.
+```
+
+Track both routes independently; count all actual shield absorption including temporary shields; lethal checks first.
+
+### Mobile Fortress
+
+ID: `base.Fortress`; type: Unit Machine Defender; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
+
+```text
+{Use}, {1}: Target allied unit gains 2{S}.
+Transform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.
+```
+
+Count actual shield grants from its own resolved ability to other allied units only.
+
+### Quantum Engineer
+
+ID: `base.QuantumEngineer`; type: Unit Human Technician; cost: 3; knowledge: `{"BLUE":3}`; stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{}`.
+
+```text
+{Use}: Gain {2} this turn. Forecast 1.
+```
+
+Forecast after essence gain; preserve existing activation rules.

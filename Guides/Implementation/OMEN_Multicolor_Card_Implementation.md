@@ -817,7 +817,7 @@ The following current card texts supersede any earlier conflicting specification
 ### Corpse Assimilator
 
 ```text
-Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+{Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
 ```
 
 ### Riotborn Predator
@@ -841,13 +841,13 @@ Whenever you gain knowledge, give target allied unit 1{S} until end of turn.
 ### Predictive Defense Grid
 
 ```text
-Whenever you gain knowledge, give target allied unit 2{S} until end of turn.
+Whenever you Forecast, give target allied unit 2{S} until end of turn.
 ```
 
 ### Memorial Ward
 
 ```text
-Whenever another allied unit dies, give target allied unit 2{S} until end of turn.
+Whenever an allied unit dies, heal 1 damage from target allied unit.
 ```
 
 ### Combat Adaptation
@@ -865,7 +865,7 @@ Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
 ### Reliquary of the Fallen
 
 ```text
-Whenever another allied unit dies, give target allied unit 2{S} until end of turn. Gain 1{H}.
+Whenever an allied unit dies, heal 1 damage from target allied unit. Gain 1{H}.
 ```
 
 ### Forward Command
@@ -937,3 +937,59 @@ ID: `base.DeathfedGrowth`. Cost: 5; knowledge: `{"GREEN":2,"PURPLE":2}`; stats: 
 ```text
 Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
 ```
+
+
+## Approved mechanical coherence overrides
+
+These specifications supersede earlier conflicting values, conditions and effects. See [mechanical coherence implementation](Omen_Mechanical_Coherence_Implementation.md).
+
+### Predictive Defense Grid
+
+ID: `base.KnowledgeBastion`; type: Asset; cost: 4; knowledge: `{"BLUE":2,"YELLOW":2}`; stats: `null`; keywords: `{}`.
+
+```text
+Whenever you Forecast, give target allied unit 2{S} until end of turn.
+```
+
+One trigger per completed Forecast inspecting at least one card, not per inspected card.
+
+### Corpse Assimilator
+
+ID: `base.CorpseGrafter`; type: Unit Mutant Scavenger; cost: 3; knowledge: `{"GREEN":1,"PURPLE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
+
+```text
+{Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
+```
+
+All three activation costs paid on acceptance; purge is not death.
+
+### Memorial Ward
+
+ID: `base.MemorialWard`; type: Asset; cost: 3; knowledge: `{"PURPLE":1,"YELLOW":1}`; stats: `null`; keywords: `{}`.
+
+```text
+Whenever an allied unit dies, heal 1 damage from target allied unit.
+```
+
+Skip if no legal target; no frequency cap.
+
+### Coordinated Barrage
+
+ID: `base.CoordinatedBarrage`; type: Fast Action; cost: 3; knowledge: `{"RED":2,"YELLOW":1}`; stats: `null`; keywords: `{}`.
+
+```text
+Deal damage to target enemy unit equal to the number of allied units in play that attacked this turn.
+Each attacking allied unit gains 1{S} until end of turn.
+```
+
+Count distinct surviving allied units that attacked this turn at resolution; shields only to currently attacking allied units.
+
+### Vanguard Captain
+
+ID: `base.VanguardCaptain`; type: Unit Human Commander; cost: 3; knowledge: `{"RED":1,"YELLOW":1}`; stats: `{"attack":3,"health":3,"shield":0}`; keywords: `{"Vigilance":1}`.
+
+```text
+Whenever this unit attacks, give each other attacking allied unit +1{A} until end of turn.
+```
+
+Retain Vigilance; no shield grant.

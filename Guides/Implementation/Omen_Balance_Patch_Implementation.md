@@ -68,7 +68,7 @@ The first time each turn you play a card with Insight, draw a card.
 ID: `base.QuantumEngineer`. Cost: 3; knowledge: `{"BLUE":3}`; stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{}`.
 
 ```text
-{Use}: Gain {2} this turn.
+{Use}: Gain {2} this turn. Forecast 1.
 ```
 
 ### Carrion Feeder
@@ -208,7 +208,7 @@ ID: `base.Fortress`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"he
 
 ```text
 {Use}, {1}: Target allied unit gains 2{S}.
-Transform: This unit's shields have absorbed a total of at least 8 damage while in play. Transform into Mobile Citadel.
+Transform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.
 ```
 
 ### Mobile Citadel
@@ -281,3 +281,29 @@ Mortuary Reanimator triggers only for allied non-Zombie unit deaths with more th
 ### Quantum Reactor — latest approved balance adjustment
 
 Cost 5; gain temporary essence equal to min(2, floor(Blue knowledge / 3)) at the start of your turn. Preserve the existing once-per-turn Insight draw ability. This supersedes earlier resource-generation specifications.
+
+
+## Approved mechanical coherence overrides
+
+These specifications supersede earlier conflicting values, conditions and effects. See [mechanical coherence implementation](Omen_Mechanical_Coherence_Implementation.md).
+
+### Mobile Fortress
+
+ID: `base.Fortress`; type: Unit Machine Defender; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
+
+```text
+{Use}, {1}: Target allied unit gains 2{S}.
+Transform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.
+```
+
+Count actual shield grants from its own resolved ability to other allied units only.
+
+### Quantum Engineer
+
+ID: `base.QuantumEngineer`; type: Unit Human Technician; cost: 3; knowledge: `{"BLUE":3}`; stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{}`.
+
+```text
+{Use}: Gain {2} this turn. Forecast 1.
+```
+
+Forecast after essence gain; preserve existing activation rules.

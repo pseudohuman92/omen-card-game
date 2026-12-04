@@ -7,7 +7,7 @@ Approved design changes supersede earlier card specifications and frequency guar
 Stable ID: `base.FleshboundColossus`.
 
 ```text
-Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+Harvest: {Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -27,7 +27,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.CorpseGrafter`.
 
 ```text
-Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+{Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -67,7 +67,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.KnowledgeBastion`.
 
 ```text
-Whenever you gain knowledge, give target allied unit 2{S} until end of turn.
+Whenever you Forecast, give target allied unit 2{S} until end of turn.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -77,7 +77,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.MemorialWard`.
 
 ```text
-Whenever another allied unit dies, give target allied unit 2{S} until end of turn.
+Whenever an allied unit dies, heal 1 damage from target allied unit.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -107,7 +107,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.SanctuaryofRemains`.
 
 ```text
-Whenever another allied unit dies, give target allied unit 2{S} until end of turn. Gain 1{H}.
+Whenever an allied unit dies, heal 1 damage from target allied unit. Gain 1{H}.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -170,7 +170,7 @@ Stable ID: `base.ThePrimeOrganism`.
 
 ```text
 When this unit enters play, give it +1{A}/+1{H} for each other friendly unit that died this turn, up to +3{A}/+3{H}.
-Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+Harvest: {Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
 Transform: This unit has at least 10{A}, excluding temporary bonuses. Transform into The Perfect Organism.
 ```
 
@@ -181,7 +181,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.ThePerfectOrganism`.
 
 ```text
-Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+{Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -325,3 +325,48 @@ Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
 ### Quantum Reactor — latest approved balance adjustment
 
 Cost 5; gain temporary essence equal to min(2, floor(Blue knowledge / 3)) at the start of your turn. Preserve the existing once-per-turn Insight draw ability. This supersedes earlier resource-generation specifications.
+
+
+## Approved mechanical coherence overrides
+
+These specifications supersede earlier conflicting values, conditions and effects. See [mechanical coherence implementation](Omen_Mechanical_Coherence_Implementation.md).
+
+### Combat Intelligence Center
+
+ID: `base.CommandCenter`; type: Asset; cost: 4; knowledge: `{"YELLOW":3}`; stats: `null`; keywords: `{}`.
+
+```text
+The first time each turn an allied unit's shields are fully depleted by damage, draw a card.
+```
+
+Positive current shield transitions to zero due to damage; qualifies even if unit dies; no trigger for expiry or voluntary removal.
+
+### Predictive Defense Grid
+
+ID: `base.KnowledgeBastion`; type: Asset; cost: 4; knowledge: `{"BLUE":2,"YELLOW":2}`; stats: `null`; keywords: `{}`.
+
+```text
+Whenever you Forecast, give target allied unit 2{S} until end of turn.
+```
+
+One trigger per completed Forecast inspecting at least one card, not per inspected card.
+
+### Corpse Assimilator
+
+ID: `base.CorpseGrafter`; type: Unit Mutant Scavenger; cost: 3; knowledge: `{"GREEN":1,"PURPLE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
+
+```text
+{Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
+```
+
+All three activation costs paid on acceptance; purge is not death.
+
+### Memorial Ward
+
+ID: `base.MemorialWard`; type: Asset; cost: 3; knowledge: `{"PURPLE":1,"YELLOW":1}`; stats: `null`; keywords: `{}`.
+
+```text
+Whenever an allied unit dies, heal 1 damage from target allied unit.
+```
+
+Skip if no legal target; no frequency cap.
