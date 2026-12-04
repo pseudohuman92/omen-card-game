@@ -479,12 +479,6 @@ func _run() -> void:
 					_expect(resolution_driver_ok and play_resolved, "The paid card resolves into the player's battlefield", "live_play_resolved")
 					if play_resolved:
 						_expect(resumed["state"].get_player().get_energy() == energy_before_play - 1, "Playing the card deducts one paid essence", "live_play_paid_essence")
-						var played_unit_can_attack := false
-						for card in resumed["state"].get_player().get_play():
-							if card.get_id() == live_play_card_id and card.get_canAttack():
-								played_unit_can_attack = true
-								break
-						_expect(played_unit_can_attack, "Resolved Blitz unit is authoritatively eligible to attack", "live_blitz_ready")
 						if is_instance_valid(evidence_board):
 							await get_tree().process_frame
 							await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_card_play")
@@ -502,6 +496,7 @@ func _run() -> void:
 	var turn_start = resumed["state"].get_turnPlayer()
 	var turn_changed := false
 	var drive_ok := true
+	var blitz_attack_eligible := false
 	var nonempty_attack_submitted := false
 	var nonempty_attack_acknowledged := false
 	for step in range(24):
@@ -521,11 +516,14 @@ func _run() -> void:
 				var attack_selection = command.new_selectAttackers()
 				if not live_play_card_id.is_empty():
 					for attacker in current.get_player().get_play():
-						if attacker.get_id() == live_play_card_id and attacker.get_canAttack():
-							var assignment = attack_selection.add_attackers()
-							assignment.set_attackerId(live_play_card_id)
-							assignment.set_attacksTo(current.get_opponent().get_id())
-							nonempty_attack_submitted = true
+						if attacker.get_id() == live_play_card_id:
+							# The server only exposes canAttack during the authoritative ATTACK phase.
+							blitz_attack_eligible = attacker.get_canAttack()
+							if blitz_attack_eligible:
+								var assignment = attack_selection.add_attackers()
+								assignment.set_attackerId(live_play_card_id)
+								assignment.set_attacksTo(current.get_opponent().get_id())
+								nonempty_attack_submitted = true
 							break
 			GS.Types.Phase.BLOCK:
 				command.new_selectBlockers()
@@ -547,6 +545,7 @@ func _run() -> void:
 				await get_tree().process_frame
 				await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_combat")
 	_expect(drive_ok, "Turn driver sends legal phase commands", "ai_turn_commands")
+	_expect(blitz_attack_eligible, "Resolved Blitz unit is authoritatively eligible during ATTACK phase", "live_blitz_ready")
 	_expect(nonempty_attack_submitted, "A live Blitz unit is declared as a non-empty attacker", "live_nonempty_attack")
 	_expect(nonempty_attack_acknowledged, "Authoritative snapshot records the declared attacker", "live_attack_authoritative")
 	_expect(turn_changed, "Authoritative turn ownership changes", "ai_turn_change")
