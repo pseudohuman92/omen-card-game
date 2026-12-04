@@ -336,9 +336,11 @@ func _run() -> void:
 		return state != null and state.get_activePlayer() == GS.playerId and state.get_phase() in [GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER]
 		, 20.0)
 	_expect(main_ready, "Human receives main-phase priority", "ai_main_priority")
+	var evidence_board = null
 	if main_ready:
 		if not OS.get_environment("OMEN_EVIDENCE_DIR").is_empty():
 			var board = load("res://src/GameBoard/GameBoard.tscn").instantiate()
+			evidence_board = board
 			board.set_script(LiveEvidenceBoard)
 			O.smart_pass = false
 			get_tree().root.add_child(board)
@@ -348,9 +350,7 @@ func _run() -> void:
 			var hand = board.find_child("PlayerHand", true, false)
 			_expect(hand != null and hand.get_child_count() > 0, "Production board renders authoritative hand", "live_board_hand")
 			await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_board_hand")
-			_match_socket.update_game_state.disconnect(board.update_game_state)
-			board.queue_free()
-			await get_tree().process_frame
+
 		var before = resumed["state"]
 		var action := GS.ClientGameMessages.ClientGameMessage.new()
 		action.new_pass()
@@ -394,6 +394,12 @@ func _run() -> void:
 			break
 	_expect(drive_ok, "Turn driver sends legal phase commands", "ai_turn_commands")
 	_expect(turn_changed, "Authoritative turn ownership changes", "ai_turn_change")
+	if is_instance_valid(evidence_board):
+		if turn_changed:
+			await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_board_turn")
+		_match_socket.update_game_state.disconnect(evidence_board.update_game_state)
+		evidence_board.queue_free()
+		await get_tree().process_frame
 	# Drive legal empty combat selections and passes until the next turn changes again.
 	var second_turn_start = resumed["state"].get_turnPlayer()
 	var second_turn_changed := false
