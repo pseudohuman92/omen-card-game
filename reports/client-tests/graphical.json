@@ -1,6 +1,6 @@
 {
-  "run_id": "47439077696",
-  "revision": "cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8",
+  "run_id": "47440193801",
+  "revision": "2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 33542,
+  "swap_free_mib": 33551,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 701260,
+  "free_disk_mib": 701268,
   "tools": {
     "git": {
       "available": true,
@@ -87,7 +87,7 @@
           "ERROR: Received a nullptr VCS extension instance during construction.",
           "   at: _load_plugin (editor/version_control/version_control_editor_plugin.cpp:188)"
         ],
-        "duration_seconds": 25,
+        "duration_seconds": 37,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -106,7 +106,11 @@
         "status": "passed",
         "error_category": null,
         "log": [
-          "            knowledge: RED",
+          "            knowledge: YELLOW",
+          "            count: 1",
+          "          }",
+          "          knowledgeCost {",
+          "            knowledge: BLUE",
           "            count: 1",
           "          }",
           "        }",
@@ -121,24 +125,24 @@
           "      health: 30",
           "      time: 1200000",
           "      deckColors {",
-          "        knowledge: BLUE",
-          "        count: 20",
+          "        knowledge: YELLOW",
+          "        count: 13",
           "      }",
           "      deckColors {",
           "        knowledge: GREEN",
-          "        count: 15",
+          "        count: 10",
           "      }",
           "      deckColors {",
-          "        knowledge: YELLOW",
-          "        count: 11",
+          "        knowledge: BLUE",
+          "        count: 9",
           "      }",
           "      deckColors {",
           "        knowledge: PURPLE",
-          "        count: 15",
+          "        count: 22",
           "      }",
           "      deckColors {",
           "        knowledge: RED",
-          "        count: 12",
+          "        count: 10",
           "      }",
           "      studiesLeft: 1",
           "    }",
@@ -150,41 +154,37 @@
           "      health: 30",
           "      time: 1200000",
           "      deckColors {",
-          "        knowledge: BLUE",
-          "        count: 3",
+          "        knowledge: YELLOW",
+          "        count: 14",
           "      }",
           "      deckColors {",
           "        knowledge: GREEN",
-          "        count: 6",
-          "      }",
-          "      deckColors {",
-          "        knowledge: YELLOW",
-          "        count: 17",
+          "        count: 27",
           "      }",
           "      deckColors {",
           "        knowledge: PURPLE",
-          "        count: 16",
+          "        count: 14",
           "      }",
           "      deckColors {",
           "        knowledge: RED",
-          "        count: 21",
+          "        count: 17",
           "      }",
           "      studiesLeft: 1",
           "    }",
           "  }",
           "}",
           "with buffer size 1048576",
-          "omen-integration-draft-38319122 disconnected!",
+          "omen-integration-draft-36361817 disconnected!",
           "[REDACTED USER] disconnected!",
-          "[INFO] Stopped ServerConnector@5e7f2f6f{HTTP/1.1, (http/1.1)}{[REDACTED IP]:46229}",
+          "[INFO] Stopped ServerConnector@1fd29ed3{HTTP/1.1, (http/1.1)}{[REDACTED IP]:46161}",
           "[INFO] node0 Stopped scavenging",
-          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@bd806a2{[REDACTED PATH] FILE URI]",
+          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@5a91340c{[REDACTED PATH] FILE URI]",
           "[INFO] Jetty server exiting.",
           "[INFO] ------------------------------------------------------------------------",
           "[INFO] BUILD SUCCESS",
           "[INFO] ------------------------------------------------------------------------",
-          "[INFO] Total time:  58.338 s",
-          "[INFO] Finished at: 2026-12-04T22:37:12Z",
+          "[INFO] Total time:  56.292 s",
+          "[INFO] Finished at: 2026-12-04T22:42:44Z",
           "[INFO] ------------------------------------------------------------------------"
         ],
         "duration_seconds": 7,
@@ -243,7 +243,7 @@
           "OMEN_INTEGRATION_CHECKS=128;FAILURES=0",
           "OMEN_INTEGRATION_FAILED_CHECKS="
         ],
-        "duration_seconds": 42,
+        "duration_seconds": 40,
         "assertion_failures": 0,
         "checks": 128,
         "summary_failures": null,
@@ -299,159 +299,159 @@
   ],
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_board_hand.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_board_hand.png",
       "checkpoint": "live_board_hand",
-      "bytes": 830564
+      "bytes": 823792
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_board_turn.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_board_turn.png",
       "checkpoint": "live_board_turn",
-      "bytes": 848876
+      "bytes": 839055
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_card_drag.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_card_drag.png",
       "checkpoint": "live_card_drag",
-      "bytes": 838663
+      "bytes": 831940
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_card_hover.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_card_hover.png",
       "checkpoint": "live_card_hover",
-      "bytes": 829149
+      "bytes": 822387
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_card_play.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_card_play.png",
       "checkpoint": "live_card_play",
-      "bytes": 837026
+      "bytes": 830316
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_card_restore.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_card_restore.png",
       "checkpoint": "live_card_restore",
-      "bytes": 830562
+      "bytes": 823792
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_combat.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_combat.png",
       "checkpoint": "live_combat",
-      "bytes": 836900
+      "bytes": 830110
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_draft.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_draft.png",
       "checkpoint": "live_draft",
-      "bytes": 308188
+      "bytes": 373802
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_hover_transition.gif",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_hover_transition.gif",
       "checkpoint": "live_hover_transition",
-      "bytes": 773137
+      "bytes": 770040
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_hover_transition_decoded_00.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_hover_transition_decoded_00.png",
       "checkpoint": "live_hover_transition_decoded_00",
-      "bytes": 125232
+      "bytes": 124800
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_hover_transition_decoded_01.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_hover_transition_decoded_01.png",
       "checkpoint": "live_hover_transition_decoded_01",
-      "bytes": 125276
+      "bytes": 124545
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_hover_transition_decoded_02.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_hover_transition_decoded_02.png",
       "checkpoint": "live_hover_transition_decoded_02",
-      "bytes": 125436
+      "bytes": 124499
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_hover_transition_decoded_03.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_hover_transition_decoded_03.png",
       "checkpoint": "live_hover_transition_decoded_03",
-      "bytes": 125414
+      "bytes": 124456
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_hover_transition_decoded_04.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_hover_transition_decoded_04.png",
       "checkpoint": "live_hover_transition_decoded_04",
-      "bytes": 125517
+      "bytes": 124642
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_hover_transition_decoded_05.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_hover_transition_decoded_05.png",
       "checkpoint": "live_hover_transition_decoded_05",
-      "bytes": 125542
+      "bytes": 124368
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_hover_transition_decoded_06.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_hover_transition_decoded_06.png",
       "checkpoint": "live_hover_transition_decoded_06",
-      "bytes": 125349
+      "bytes": 124336
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_hover_transition_decoded_07.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_hover_transition_decoded_07.png",
       "checkpoint": "live_hover_transition_decoded_07",
-      "bytes": 125395
+      "bytes": 124486
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/live_terminal.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/live_terminal.png",
       "checkpoint": "live_terminal",
-      "bytes": 845811
+      "bytes": 842497
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/tutorial_start.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817531
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 837901
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 832131
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/tutorial_step_17.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/tutorial_step_17.png",
       "checkpoint": "tutorial_step_17",
       "bytes": 840325
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/tutorial_transition.gif",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/tutorial_transition.gif",
       "checkpoint": "tutorial_transition",
-      "bytes": 784178
+      "bytes": 784383
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/tutorial_transition_decoded_00.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/tutorial_transition_decoded_00.png",
       "checkpoint": "tutorial_transition_decoded_00",
-      "bytes": 127123
+      "bytes": 127056
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/tutorial_transition_decoded_01.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/tutorial_transition_decoded_01.png",
       "checkpoint": "tutorial_transition_decoded_01",
-      "bytes": 126813
+      "bytes": 126635
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/tutorial_transition_decoded_02.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/tutorial_transition_decoded_02.png",
       "checkpoint": "tutorial_transition_decoded_02",
-      "bytes": 126480
+      "bytes": 126710
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/tutorial_transition_decoded_03.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/tutorial_transition_decoded_03.png",
       "checkpoint": "tutorial_transition_decoded_03",
-      "bytes": 126750
+      "bytes": 126597
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/tutorial_transition_decoded_04.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/tutorial_transition_decoded_04.png",
       "checkpoint": "tutorial_transition_decoded_04",
-      "bytes": 126604
+      "bytes": 126424
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/tutorial_transition_decoded_05.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/tutorial_transition_decoded_05.png",
       "checkpoint": "tutorial_transition_decoded_05",
-      "bytes": 126492
+      "bytes": 126690
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/tutorial_transition_decoded_06.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/tutorial_transition_decoded_06.png",
       "checkpoint": "tutorial_transition_decoded_06",
-      "bytes": 126757
+      "bytes": 126767
     },
     {
-      "path": "reports/client-tests/evidence/cf484adef3e35a50d42e3eacb8acd2799ad6fb1a0763f981a829fbe4442496c8/tutorial_transition_decoded_07.png",
+      "path": "reports/client-tests/evidence/2d5065344d3447ebef90380ed7605fdb35fcf0a8c1112023f07cac1a6123f57a/tutorial_transition_decoded_07.png",
       "checkpoint": "tutorial_transition_decoded_07",
-      "bytes": 126534
+      "bytes": 126610
     }
   ]
 }
