@@ -900,7 +900,12 @@ func check_card_ui_controls():
 	board.initialize_game_state(state)
 	await get_tree().process_frame
 	await get_tree().process_frame
-	var hand = board.find_child("PlayerHand")
+	# Composition reparents scene nodes, which may lose their scene owner.
+	var hand = board.find_child("PlayerHand", true, false)
+	if hand == null or hand.get_child_count() != 2:
+		expect(false, "Board contains the two fixture hand cards")
+		board.queue_free()
+		return
 	var view = hand.get_child(0)
 	var internal = view.find_child("InternalContainer")
 	var neighbour = hand.get_child(1)
