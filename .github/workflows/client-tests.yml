@@ -163,6 +163,20 @@ jobs:
                   test_env.pop("LIBGL_ALWAYS_SOFTWARE", None)
                   test_env.update( XDG_DATA_HOME=os.path.join(work,"data"), XDG_CONFIG_HOME=os.path.join(work,"config"), XDG_CACHE_HOME=os.path.join(work,"cache"))
                   results = {}
+                  selected = ("regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder")
+                  # Compare the complete push range; unavailable history or shared changes require full coverage.
+                  if os.environ.get("GITHUB_EVENT_NAME") == "push":
+                      before = json.loads(pathlib.Path(os.environ["GITHUB_EVENT_PATH"]).read_text()).get("before","")
+                      if re.fullmatch(r"[0-9a-f]{64}",before) and int(before,16):
+                          code, _ = run(["git","fetch","--no-tags","--depth=1","origin",before],work,480,env)
+                          if code == 0:
+                              code, changed = run(["git","diff","--name-only","--no-renames",before,"HEAD"],work,60,env)
+                              files = changed.splitlines()
+                              if code == 0 and files and all(p.startswith("Client/src/Tutorial/") for p in files):
+                                  selected = ("tutorial_flow",)
+                              elif code == 0 and files and all(p.startswith("Client/assets/sound/") for p in files):
+                                  selected = ("sound_effects",)
+                  report["selected"] = list(selected)
                   graphical = os.environ.get("GRAPHICAL") == "true"
                   prefix = (["xvfb-run","-a","godot","--rendering-method","forward_plus"] if graphical else ["godot","--headless","--max-fps","60"]) + ["--path",project]
                   report["mode"] = "graphical" if graphical else "headless"
@@ -274,7 +288,7 @@ jobs:
                                   summary = re.search(r"OMEN_INTEGRATION_CHECKS=([0-9]+);FAILURES=([0-9]+)",output)
                                   passed = code == 0 and summary is not None and int(summary.group(1)) >= 106 and int(summary.group(2)) == 0 and not re.search(r"SCRIPT ERROR|Parse Error",output)
                                   results["live_integration"] = {"status":"passed" if passed else "failed","checks":int(summary.group(1)) if summary else 0,"assertion_failures":int(summary.group(2)) if summary else 0,"duration_seconds":round(time.monotonic()-live_started),"log":sanitize_client_log(output)}
-                                  for name in ("regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
+                                  for name in selected:
                                       isolated = name in ("incremental_updates","zone_movement","card_ui_controls","draft_builder")
                                       scene = "regression" if isolated else name
                                       results[name] = execute(name,prefix+["--audio-driver","Dummy","res://tests/"+scene+".tscn"]+(["--",name] if isolated else []),150)
@@ -290,7 +304,7 @@ jobs:
                               if unexpected_server_failure(server_diagnostics(server_output)):
                                   results["backend"]["status"] = "failed"
                   if cache_lock is not None: cache_lock.close()
-                  report["result"] = {"status":"passed" if len(results)==10 and all(x["status"]=="passed" for x in results.values()) else "failed","scenes":results}
+                  report["result"] = {"status":"passed" if len(results)==3+len(selected) and all(x["status"]=="passed" for x in results.values()) else "failed","scenes":results}
           data = json.dumps(report, separators=(",",":"))
           print(json.dumps(report, indent=2))
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
@@ -440,6 +454,20 @@ jobs:
                   test_env.pop("LIBGL_ALWAYS_SOFTWARE", None)
                   test_env.update( XDG_DATA_HOME=os.path.join(work,"data"), XDG_CONFIG_HOME=os.path.join(work,"config"), XDG_CACHE_HOME=os.path.join(work,"cache"))
                   results = {}
+                  selected = ("regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder")
+                  # Compare the complete push range; unavailable history or shared changes require full coverage.
+                  if os.environ.get("GITHUB_EVENT_NAME") == "push":
+                      before = json.loads(pathlib.Path(os.environ["GITHUB_EVENT_PATH"]).read_text()).get("before","")
+                      if re.fullmatch(r"[0-9a-f]{64}",before) and int(before,16):
+                          code, _ = run(["git","fetch","--no-tags","--depth=1","origin",before],work,480,env)
+                          if code == 0:
+                              code, changed = run(["git","diff","--name-only","--no-renames",before,"HEAD"],work,60,env)
+                              files = changed.splitlines()
+                              if code == 0 and files and all(p.startswith("Client/src/Tutorial/") for p in files):
+                                  selected = ("tutorial_flow",)
+                              elif code == 0 and files and all(p.startswith("Client/assets/sound/") for p in files):
+                                  selected = ("sound_effects",)
+                  report["selected"] = list(selected)
                   graphical = os.environ.get("GRAPHICAL") == "true"
                   prefix = (["xvfb-run","-a","godot","--rendering-method","forward_plus"] if graphical else ["godot","--headless","--max-fps","60"]) + ["--path",project]
                   report["mode"] = "graphical" if graphical else "headless"
@@ -551,7 +579,7 @@ jobs:
                                   summary = re.search(r"OMEN_INTEGRATION_CHECKS=([0-9]+);FAILURES=([0-9]+)",output)
                                   passed = code == 0 and summary is not None and int(summary.group(1)) >= 106 and int(summary.group(2)) == 0 and not re.search(r"SCRIPT ERROR|Parse Error",output)
                                   results["live_integration"] = {"status":"passed" if passed else "failed","checks":int(summary.group(1)) if summary else 0,"assertion_failures":int(summary.group(2)) if summary else 0,"duration_seconds":round(time.monotonic()-live_started),"log":sanitize_client_log(output)}
-                                  for name in ("regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
+                                  for name in selected:
                                       isolated = name in ("incremental_updates","zone_movement","card_ui_controls","draft_builder")
                                       scene = "regression" if isolated else name
                                       results[name] = execute(name,prefix+["--audio-driver","Dummy","res://tests/"+scene+".tscn"]+(["--",name] if isolated else []),150)
@@ -567,7 +595,7 @@ jobs:
                               if unexpected_server_failure(server_diagnostics(server_output)):
                                   results["backend"]["status"] = "failed"
                   if cache_lock is not None: cache_lock.close()
-                  report["result"] = {"status":"passed" if len(results)==10 and all(x["status"]=="passed" for x in results.values()) else "failed","scenes":results}
+                  report["result"] = {"status":"passed" if len(results)==3+len(selected) and all(x["status"]=="passed" for x in results.values()) else "failed","scenes":results}
           data = json.dumps(report, separators=(",",":"))
           print(json.dumps(report, indent=2))
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
@@ -580,12 +608,10 @@ jobs:
           EVIDENCE: ${{ runner.temp }}/omen-evidence-${{ github.run_id }}-${{ github.run_attempt }}
         run: |
           set -eu
+          if test -s "$EVIDENCE/tutorial_transition_00.png"; then
           ffmpeg -v error -y -framerate 8 -i "$EVIDENCE/tutorial_transition_%02d.png" -vf "scale=640:-1" -loop 0 "$EVIDENCE/tutorial_transition.gif"
           rm "$EVIDENCE"/tutorial_transition_??.png
-          test -s "$EVIDENCE/menu.png"
-          test -s "$EVIDENCE/draft.png"
-          test -s "$EVIDENCE/tutorial_start.png"
-          test -s "$EVIDENCE/tutorial_transition.gif"
+          fi
       - uses: actions/upload-artifact@v4
         if: always()
         with:
@@ -660,7 +686,10 @@ jobs:
                     "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Client","Guides","Card Art","Server","Scripts")}}}
           raw_result = raw.get("result",{})
           report["result"] = {"status":safe(raw_result.get("status"),r"(?:passed|failed|not_run)"),"renderer":"forward_plus" if raw.get("mode") == "graphical" else "headless","cache":safe(raw.get("cache"),r"(?:disabled|hit|miss|unavailable)"),"cache_saved":raw.get("cache_saved") is True,"scenes":{}}
-          for name in ("import","backend","live_integration","regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
+          allowed = ("regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder")
+          selected = [name for name in allowed if name in raw.get("selected",allowed)]
+          report["selected"] = selected
+          for name in ("import","backend","live_integration")+tuple(selected):
               item = raw_result.get("scenes",{}).get(name,{})
               report["result"]["scenes"][name] = {"status":safe(item.get("status"),r"(?:passed|failed)") or "not_run","error_category":safe(item.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|other|assertion_or_incomplete)")}
               scene = report["result"]["scenes"][name]
@@ -761,7 +790,10 @@ jobs:
                     "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Client","Guides","Card Art","Server","Scripts")}}}
           raw_result = raw.get("result",{})
           report["result"] = {"status":safe(raw_result.get("status"),r"(?:passed|failed|not_run)"),"renderer":"forward_plus" if raw.get("mode") == "graphical" else "headless","cache":safe(raw.get("cache"),r"(?:disabled|hit|miss|unavailable)"),"cache_saved":raw.get("cache_saved") is True,"scenes":{}}
-          for name in ("import","backend","live_integration","regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
+          allowed = ("regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder")
+          selected = [name for name in allowed if name in raw.get("selected",allowed)]
+          report["selected"] = selected
+          for name in ("import","backend","live_integration")+tuple(selected):
               item = raw_result.get("scenes",{}).get(name,{})
               report["result"]["scenes"][name] = {"status":safe(item.get("status"),r"(?:passed|failed)") or "not_run","error_category":safe(item.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|other|assertion_or_incomplete)")}
               scene = report["result"]["scenes"][name]
@@ -785,7 +817,7 @@ jobs:
           import pathlib
           evidence = []
           for file in sorted(pathlib.Path("evidence").glob("*")):
-              if not file.is_file() or file.is_symlink() or not re.fullmatch(r"(?:menu|draft|board_hand|card_hover|card_drag|tutorial_start|tutorial_step_[0-9]{2})\.png|tutorial_transition\.gif",file.name): continue
+              if not file.is_file() or file.is_symlink() or not re.fullmatch(r"(?:menu|draft|board_hand|card_hover|card_drag|live_board_hand|tutorial_start|tutorial_step_[0-9]{2})\.png|tutorial_transition\.gif",file.name): continue
               data = file.read_bytes()
               if not 0 < len(data) <= 2000000: continue
               if not (data.startswith(b"\x89PNG\r\n\x1a\n") if file.suffix == ".png" else data.startswith((b"GIF87a",b"GIF89a"))): continue
@@ -797,13 +829,35 @@ jobs:
               request(dest,"PUT",payload)
               evidence.append({"path":dest,"checkpoint":file.stem,"bytes":len(data)})
           report["evidence"] = evidence
-          if not {"menu","draft","board_hand","card_hover","card_drag","tutorial_start","tutorial_transition","live_board_hand"}.issubset({v["checkpoint"] for v in evidence}):
+          required = {"live_board_hand"}
+          for suite, checkpoints in {"regression":{"menu"},"draft_builder":{"draft"},"card_ui_controls":{"board_hand","card_hover","card_drag"},"tutorial_flow":{"tutorial_start","tutorial_transition"}}.items():
+              if suite in selected: required.update(checkpoints)
+          if not required.issubset({v["checkpoint"] for v in evidence}):
               report["result"]["status"]="failed"
           body={"message":"Publish sanitized OMEN client-tests report","branch":"runner-reports","content":base64.b64encode((json.dumps(report,indent=2)+"\n").encode()).decode()}
           try: body["sha"]=request(path+"?ref=runner-reports")["sha"]
           except urllib.error.HTTPError as e:
               if e.code != 404: raise
           request(path,"PUT",body)
+          # Only graphical publisher owns this ledger; retain previous component results.
+          ledger_path = "Test Results.md"
+          rows = {}
+          try:
+              prior = request(ledger_path+"?ref=runner-reports")
+              for line in base64.b64decode(prior["content"]).decode().splitlines():
+                  cells = [v.strip() for v in line.strip("|").split("|")]
+                  if len(cells)==5 and cells[0] in ("import","backend","live_integration")+allowed:
+                      rows[cells[0]] = line
+          except urllib.error.HTTPError as e:
+              if e.code != 404: raise
+          for name,item in report["result"]["scenes"].items():
+              rows[name] = "| %s | %s | %s | %s | %s |" % (name,item["status"],report["revision"],report["run_id"],item.get("duration_seconds"))
+          ledger = "# Test Results\n\nLatest graphical component results; older revisions are historical, not current passes.\n\n| Component | Result | Tested revision | Run ID | Seconds |\n|---|---|---|---|---|\n"+"\n".join(rows[k] for k in sorted(rows))+"\n"
+          payload = {"message":"Update graphical test results ledger","branch":"runner-reports","content":base64.b64encode(ledger.encode()).decode()}
+          try: payload["sha"]=request(ledger_path+"?ref=runner-reports")["sha"]
+          except urllib.error.HTTPError as e:
+              if e.code != 404: raise
+          request(ledger_path,"PUT",payload)
           print("Published sanitized environment report to runner-reports")
           if not report["checkout"]["success"] or report["result"]["status"] != "passed": raise SystemExit("Verification failed; report published")
           PY

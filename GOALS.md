@@ -79,6 +79,8 @@ Verified server 144/144 (47326288800), integration 106/106 (47326278848), and gr
 
 User-approved graphical acceptance requires actual server-backed gameplay, not synthetic fixtures. First implementation slice renders the authoritative main-phase hand through production board composition using the existing live socket, asserts nonempty rendered hand and requires live_board_hand evidence in publication. Expected at least 107 live graphical checks. Remaining live hover, drag, legal play, combat, turn, draft and terminal captures are open; tutorial simulation remains separate. Verification pending.
 
+Change-impact CI first slice: tutorial-only and sound-asset-only pushes select their corresponding graphical suite, retain mandatory backend/live integration, use selection-aware evidence requirements, and publish a historical component ledger on runner-reports. Other changes conservatively run full regression. Manual headless unchanged. Server/integration selection and broader dependency mapping remain pending. Verification pending.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.

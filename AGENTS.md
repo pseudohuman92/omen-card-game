@@ -149,3 +149,7 @@ OMEN-CLIENT-001 completed: run 47275523252 at 393acc3fa58015324c805c6ad738df41f0
 OMEN-CLIENT-002 completed scoped cleanup: four verified batches, final run 47276906614 at 7e9e226d0b0662fa993cda13809962c85806adc58608606b4aeafdad8afcee83, all eight stages passed, 233 assertions and 45 tutorial steps. Deferred architectural changes documented in GOALS.md; no graphical or live backend verification claimed.
 
 OMEN-CLIENT-003 initial dual-mode baseline run 47277473933 at b81b8e4: headless 47s, graphical 59s summed stages, both passed. Serialized estimate 166s including 60s buffer, rounded to 3 minutes; excludes checkout and publication.
+
+### Change-impact verification
+
+Automatic graphical runs compare the entire push range. Initial narrow selection covers tutorial-only and sound-asset-only changes; shared or unknown changes and unavailable history fall back to full regression. Manual dispatch remains full. Backend startup and live integration remain mandatory. The graphical publisher maintains `Test Results.md` on runner-reports, retaining historical component revisions without treating skipped checks as current passes. Expand selection only after dependency and evidence verification.
