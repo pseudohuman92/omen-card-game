@@ -365,6 +365,7 @@ func _run() -> void:
 		, 20.0)
 	_expect(main_ready, "Human receives main-phase priority", "ai_main_priority")
 	var evidence_board = null
+	var live_play_card_id := ""
 	if main_ready:
 		if not OS.get_environment("OMEN_EVIDENCE_DIR").is_empty():
 			var board = load("res://src/GameBoard/GameBoard.tscn").instantiate()
@@ -392,7 +393,6 @@ func _run() -> void:
 			if study_card != null:
 				break
 		_expect(study_card != null, "Live hand contains a studyable red card", "live_study_candidate")
-		var live_play_card_id := ""
 		if study_card != null:
 			var state_before_study = resumed["state"]
 			var energy_before_study = state_before_study.get_player().get_energy()
