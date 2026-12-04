@@ -4,6 +4,27 @@ Current baseline: 257 card records and 26 Transform pairs. The [card database](.
 
 ## Implementation sections
 
+- [Omen — Action and Fast supertype migration](#omen--action-and-fast-supertype-migration)
+- [Omen — Insight and Forecast implementation guide](#omen--insight-and-forecast-implementation-guide)
+- [Omen — Debt implementation guide](#omen--debt-implementation-guide)
+- [Omen — Creation and flexible-knowledge Tome implementation guide](#omen--creation-and-flexible-knowledge-tome-implementation-guide)
+- [Omen — Transform and Graft retirement implementation guide](#omen--transform-and-graft-retirement-implementation-guide)
+- [Omen — Asset Transform implementation](#omen--asset-transform-implementation)
+- [Omen — Shield replenishment timing](#omen--shield-replenishment-timing)
+- [Omen — Aegis expansion implementation](#omen--aegis-expansion-implementation)
+- [Omen — Aegis Vigilance and Cancel removal](#omen--aegis-vigilance-and-cancel-removal)
+- [Omen — Ash Trample removal](#omen--ash-trample-removal)
+- [Omen — Blue & Green Removal Spells: Implementation Specification](#omen--blue--green-removal-spells-implementation-specification)
+- [Omen — Multicolor Card Implementation Guide](#omen--multicolor-card-implementation-guide)
+- [Omen — Approved mechanical review corrections](#omen--approved-mechanical-review-corrections)
+- [Omen — Frequency restriction review implementation](#omen--frequency-restriction-review-implementation)
+- [Omen — Approved balance patch implementation](#omen--approved-balance-patch-implementation)
+- [Omen — Card display-name migration](#omen--card-display-name-migration)
+- [Omen — Approved mechanical coherence implementation](#omen--approved-mechanical-coherence-implementation)
+- [Omen — Text normalization implementation](#omen--text-normalization-implementation)
+- [Omen — Build-around engine card implementation](#omen--build-around-engine-card-implementation)
+- [Omen — Alternate victory condition implementation](#omen--alternate-victory-condition-implementation)
+
 ## Omen — Action and Fast supertype migration
 
 

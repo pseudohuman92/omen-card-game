@@ -84,7 +84,7 @@ Debt is a numbered keyword representing a player obligation. At the beginning of
 
 Printed Debt is stored as a numeric keyword (for example `"Debt": 3`); conditional Debt is written `incur Debt {3}`. Approved: incur printed Debt once on successful resolution, before Forecast and ordinary effects; cancelled cards incur none, free plays still incur Debt. Direct creation and fully invalidated resolution incur no Debt. Repayment is not an incurrence event. Temporary essence may pay if available at the checkpoint. Refresh, repay Debt, draw, then other start-of-turn abilities; failed repayment ends the game before draw.
 
-See [Debt implementation guide](Implementation/Omen_Debt_Implementation.md) for card-specific requirements and open decisions. This is approved design, not verified runtime support.
+See [Debt implementation guide](Implementation/OMEN_Implementation_Guide.md) for card-specific requirements and open decisions. This is approved design, not verified runtime support.
 
 ### 3.3 Tomes
 
@@ -98,7 +98,7 @@ Tomes are study-only cards, not Actions. Studying a Tome consumes the normal stu
 
 Creation in hand is not drawing or playing. Created cards retain all normal costs, knowledge gates, Debt and additional costs when played. Creation directly in Play bypasses play costs and requirements and does not count as playing; normal entering-play events still occur. Printed Forecast and Debt do not trigger on direct creation under the proposed migration rules. The five infrastructure Assets are intended to be generated-only; schema and enforcement require implementation confirmation.
 
-These are intended design rules. See [Tome implementation guide](Implementation/Omen_Tome_Implementation.md) for migration and tests; do not treat new effects as verified runtime support.
+These are intended design rules. See [Tome implementation guide](Implementation/OMEN_Implementation_Guide.md) for migration and tests; do not treat new effects as verified runtime support.
 
 ## 4. Turn phases, initiative, and speed
 
@@ -151,7 +151,7 @@ Source: [Playable.java](../Server/src/main/java/com/visitor/card/properties/Play
 
 ## 6. Card types and zones
 
-**Intended type migration:** Spell is renamed Action; Cantrip and Ritual are removed as subtypes. Every card has a `supertypes` array; Fast is stored there. The Java runtime still requires migration; see [implementation guide](Implementation/Omen_Action_Fast_Implementation.md).
+**Intended type migration:** Spell is renamed Action; Cantrip and Ritual are removed as subtypes. Every card has a `supertypes` array; Fast is stored there. The Java runtime still requires migration; see [implementation guide](Implementation/OMEN_Implementation_Guide.md).
 
 The Java rules engine composes cards from capabilities rather than parsing the JSON's prose automatically. Relevant categories:
 
@@ -259,7 +259,7 @@ The codebase contains registered keyword/combat ability concepts including Blitz
 
 ### Transform — all factions
 
-Transform is a universal presence-based unit mechanic. A unit automatically transforms into its designated stronger form when its card-specific condition is satisfied. Use `Transform: [Condition]. Transform into [Name].` and `"Transform": 1`, with `transformInto` containing the destination stable ID. The destination is generated-only and not independently deck-buildable. Resolve after the current effect and lethal checks; emit only one transform event, not play, entry, death or sacrifice. Preserve instance identity, controller, owner, zone, all existing stat bonuses (permanent and temporary, with original expiration), marked damage, spent shield amount, depletion, deployment history, combat assignment and legal attachments. Replace printed characteristics and intrinsic abilities; recalculate external continuous effects without double-counting and recheck lethal state. Combat continues using transformed characteristics. All independently granted keywords persist through transformation with their original durations; intrinsic printed keywords are replaced. Transformation progress survives controller changes and all zone changes, but qualifying events count only as specified by the condition. The transformed form persists in all zones; copies use the transformed form. Transformed forms retain the original printed essence cost and knowledge requirements. See [Transform implementation guide](Implementation/Omen_Transform_Implementation.md) for precise conditions and tests. Intended design, not verified runtime behavior.
+Transform is a universal presence-based unit mechanic. A unit automatically transforms into its designated stronger form when its card-specific condition is satisfied. Use `Transform: [Condition]. Transform into [Name].` and `"Transform": 1`, with `transformInto` containing the destination stable ID. The destination is generated-only and not independently deck-buildable. Resolve after the current effect and lethal checks; emit only one transform event, not play, entry, death or sacrifice. Preserve instance identity, controller, owner, zone, all existing stat bonuses (permanent and temporary, with original expiration), marked damage, spent shield amount, depletion, deployment history, combat assignment and legal attachments. Replace printed characteristics and intrinsic abilities; recalculate external continuous effects without double-counting and recheck lethal state. Combat continues using transformed characteristics. All independently granted keywords persist through transformation with their original durations; intrinsic printed keywords are replaced. Transformation progress survives controller changes and all zone changes, but qualifying events count only as specified by the condition. The transformed form persists in all zones; copies use the transformed form. Transformed forms retain the original printed essence cost and knowledge requirements. See [Transform implementation guide](Implementation/OMEN_Implementation_Guide.md) for precise conditions and tests. Intended design, not verified runtime behavior.
 
 ## 12. Card design standards for Omen
 
@@ -450,7 +450,7 @@ Turn-start order: close Aegis observation interval and evaluate its Transform; r
 
 ## Approved build-around engine expansion
 
-The 15 new mono-faction cards (three per faction) are specified in the [engine card implementation guide](Implementation/Omen_Engine_Cards_Implementation.md). The authoritative catalogue contains 252 records and 26 Transform pairs. Preserve existing faction restrictions, costs, timing, event distinctions and stable IDs. Engine payoffs observe accepted plays, completed Forecast, actual Health damage survival, positive Shield absorption, sacrifice, Debt incurrence/repayment, actual Mobilize readying, and attributable Action damage/death as specified. These are distinct events; do not infer one from another. Continuous bonuses recalculate without duplicate application and recheck lethal state after Health loss. Frequency guards are per source per global turn where explicitly printed; do not introduce additional caps. The four engine-card design edge cases are finalized below.
+The 15 new mono-faction cards (three per faction) are specified in the [engine card implementation guide](Implementation/OMEN_Implementation_Guide.md). The authoritative catalogue contains 252 records and 26 Transform pairs. Preserve existing faction restrictions, costs, timing, event distinctions and stable IDs. Engine payoffs observe accepted plays, completed Forecast, actual Health damage survival, positive Shield absorption, sacrifice, Debt incurrence/repayment, actual Mobilize readying, and attributable Action damage/death as specified. These are distinct events; do not infer one from another. Continuous bonuses recalculate without duplicate application and recheck lethal state after Health loss. Frequency guards are per source per global turn where explicitly printed; do not introduce additional caps. The four engine-card design edge cases are finalized below.
 
 
 ## Final approved engine card clarifications
@@ -465,7 +465,7 @@ These decisions supersede earlier open questions in the engine card implementati
 
 ## Approved alternate victory conditions
 
-Five mono-faction Assets introduce alternate victory through 15 Blue knowledge, three transformed allied units each with at least 7 Attack and 7 Health, 20 soul counters, 25 assault counters, or 5 dominion counters respectively. See [implementation guide](Implementation/Omen_Alternate_Victory_Implementation.md). Victory conditions resolve as triggered abilities with ordinary response windows; revalidate the condition at resolution and require the same source Asset to remain in Play under the same controller. Named progress counters clear on leaving Play; copies accumulate independently. Ordinary defeat conditions including failed Debt repayment remain applicable. No new structured keyword. Absolute Dominion awards its qualifying counter before evaluating victory, so the fifth qualifying turn can win. The catalogue now contains 257 records and 26 Transform pairs.
+Five mono-faction Assets introduce alternate victory through 15 Blue knowledge, three transformed allied units each with at least 7 Attack and 7 Health, 20 soul counters, 25 assault counters, or 5 dominion counters respectively. See [implementation guide](Implementation/OMEN_Implementation_Guide.md). Victory conditions resolve as triggered abilities with ordinary response windows; revalidate the condition at resolution and require the same source Asset to remain in Play under the same controller. Named progress counters clear on leaving Play; copies accumulate independently. Ordinary defeat conditions including failed Debt repayment remain applicable. No new structured keyword. Absolute Dominion awards its qualifying counter before evaluating victory, so the fifth qualifying turn can win. The catalogue now contains 257 records and 26 Transform pairs.
 
 
 ## Final approved alternate victory clarifications
