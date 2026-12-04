@@ -32,7 +32,7 @@ fail() {
 
 deploy_host='ec2-13-61-34-38.eu-north-1.compute.amazonaws.com'
 deploy_user='ubuntu'
-deploy_key=''
+deploy_key='Omen Game Server Key.pem'
 deploy_branch='main'
 deploy_remote_dir='-'
 deploy_ssh_port='22'
