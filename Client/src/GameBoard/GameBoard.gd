@@ -712,30 +712,16 @@ func _find_card_view(card_id: String) -> Control:
 	return null
 
 func _animate_card_collision(attacker_id: String, blocker_id: String) -> void:
-	var attacker := _find_card_view(attacker_id)
-	var blocker := _find_card_view(blocker_id)
-	if not is_instance_valid(attacker) or not is_instance_valid(blocker):
-		return
-	_flash_damage(attacker)
-	_flash_damage(blocker)
-	_animate_card_impact_at(attacker, blocker.get_global_rect().get_center(), 0.5)
-	_animate_card_impact_at(blocker, attacker.get_global_rect().get_center(), 0.5)
+	preload("res://src/GameBoard/BoardDamagePresentation.gd").collision(attacker_id, blocker_id, _find_card_view, _flash_damage, _animate_card_impact_at)
 
 func _animate_card_impact(card_id: String, target: Control) -> void:
-	var view := _find_card_view(card_id)
-	if is_instance_valid(view) and is_instance_valid(target):
-		_animate_card_impact_at(view, target.get_global_rect().get_center(), 0.9)
+	preload("res://src/GameBoard/BoardDamagePresentation.gd").impact(card_id, target, _find_card_view, _animate_card_impact_at)
 
 func _animate_card_impact_at(view: Control, target: Vector2, travel: float) -> void:
-	if not is_instance_valid(view):
-		return
-	if is_instance_valid(_card_movement):
-		_card_movement.animate_impact(view, target, travel)
+	preload("res://src/GameBoard/BoardDamagePresentation.gd").impact_at(_card_movement, view, target, travel)
 
 func _flash_damage(target: CanvasItem) -> void:
-	target.self_modulate = Color("#ff5144")
-	var flash = create_tween()
-	flash.tween_property(target, "self_modulate", Color.WHITE, 0.42)
+	preload("res://src/GameBoard/BoardDamagePresentation.gd").flash(self, target)
 
 func _capture_card_origins():
 	return preload("res://src/GameBoard/BoardMotionPlan.gd").origins(CARD_ZONES, _find_board_node, _card_movement, _screen_card_rect)

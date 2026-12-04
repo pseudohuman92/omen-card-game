@@ -27,3 +27,27 @@ static func play(event: Dictionary, find_view: Callable, flash: Callable, impact
 		if is_instance_valid(source_view):
 			impact_at.call(source_view, target_view.get_global_rect().get_center(), 0.5)
 
+
+static func collision(attacker_id: String, blocker_id: String, find_view: Callable, flash_view: Callable, move_impact: Callable) -> void:
+	var attacker: Control = find_view.call(attacker_id)
+	var blocker: Control = find_view.call(blocker_id)
+	if not is_instance_valid(attacker) or not is_instance_valid(blocker):
+		return
+	flash_view.call(attacker)
+	flash_view.call(blocker)
+	move_impact.call(attacker, blocker.get_global_rect().get_center(), 0.5)
+	move_impact.call(blocker, attacker.get_global_rect().get_center(), 0.5)
+
+static func impact(card_id: String, target: Control, find_view: Callable, move_impact: Callable) -> void:
+	var view: Control = find_view.call(card_id)
+	if is_instance_valid(view) and is_instance_valid(target):
+		move_impact.call(view, target.get_global_rect().get_center(), 0.9)
+
+static func impact_at(movement, view: Control, target: Vector2, travel: float) -> void:
+	if is_instance_valid(view) and is_instance_valid(movement):
+		movement.animate_impact(view, target, travel)
+
+static func flash(board: Node, target: CanvasItem) -> void:
+	target.self_modulate = Color("#ff5144")
+	var tween := board.create_tween()
+	tween.tween_property(target, "self_modulate", Color.WHITE, 0.42)

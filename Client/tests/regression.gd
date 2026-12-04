@@ -813,6 +813,15 @@ func check_zone_movement():
 	moving.get_combat().set_attackTarget("")
 	board.update_game_state(state)
 	expect(square_destination.position.is_equal_approx(resting_position), "Unit remains in its slot after combat")
+	var impact_calls: Array = []
+	var flash_calls: Array = []
+	var presentation = preload("res://src/GameBoard/BoardDamagePresentation.gd")
+	presentation.collision("missing", "moving", func(id): return square_destination if id == "moving" else null,
+		func(view): flash_calls.append(view), func(view, target, travel): impact_calls.append([view, target, travel]))
+	expect(impact_calls.is_empty() and flash_calls.is_empty(), "Collision presentation ignores missing views")
+	presentation.impact("moving", square_destination, func(_id): return square_destination,
+		func(view, target, travel): impact_calls.append([view, target, travel]))
+	expect(impact_calls.size() == 1 and is_equal_approx(float(impact_calls[0][2]), 0.9), "Impact presentation preserves player travel factor")
 	var damage_sounds: Array[StringName] = []
 	SFX.effect_played.connect(func(effect: StringName):
 		if effect == &"damage":

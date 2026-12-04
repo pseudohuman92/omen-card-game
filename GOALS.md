@@ -107,7 +107,9 @@ Verified d1c1b2e: server 47345745338 145/145 (98s), graphical 47345745372 259/25
 
 Draft row reuse implementation: retain one row per immutable drafted pool key, refresh labels and button states in place, preserve sorting after catalogue recovery. Added two regression assertions for identity, node count and controls. Verified graphical run 47411857283 at 8b7752c9: draft 8/8, other non-tutorial regression checks 255/255, live 128/128; integration run 47411857281 passed 118/118. Tutorial step-15 failure remains deferred. Draft screenshot published; visual inspection pending.
 
-Knowledge polling first slice: disable per-frame processing for snapshot-driven normal pools and avoid copying selection targets on unchanged frames; retain selection polling to preserve in-place array mutation semantics. Added regression assertion for normal pool processing. Verification pending.
+Knowledge polling first slice: disable per-frame processing for snapshot-driven normal pools and avoid copying selection targets on unchanged frames; retain selection polling to preserve in-place array mutation semantics. Added regression assertion for normal pool processing. Verified at 92e49601: graphical run 47414605877 passed 264 non-tutorial assertions (33 incremental), 128 live checks; integration run 47414605870 passed 118/118. Tutorial failure remains deferred; graphical image inspection pending.
+
+Board animation extraction: move collision, impact and flash implementations into existing BoardDamagePresentation while preserving board callbacks and timings. Two added regression assertions cover missing collision views and impact travel factor. Verification pending.
 
 ## Engineering roadmap — approved goal register
 
