@@ -16,4 +16,6 @@ Latest executed component results. Older revisions are historical, not current p
 | graphical:zone_movement | passed | b16a0a05961f4f2eb5493e7d44e7e3b045dd982dc9be20d76560d11016620b8e | 47352502093 | 5 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | integration:draft | passed | 16e8db1de337f0a676f08946f55f3b4f734329049df129ce888259f8324918e5 | 47338625634 | 40 | None |
 | integration:full | passed | b16a0a05961f4f2eb5493e7d44e7e3b045dd982dc9be20d76560d11016620b8e | 47352502180 | 83 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
+| server:com.visitor.game.DraftAiTest | passed | 2cdbadb6ddc50fff0a77f740fcb798c222b698c917b3d8ecb31353a0a4295777 | 47353302880 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
+| server:com.visitor.server.GameServerDraftQueueTest | passed | 2cdbadb6ddc50fff0a77f740fcb798c222b698c917b3d8ecb31353a0a4295777 | 47353302880 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | server:full | passed | b16a0a05961f4f2eb5493e7d44e7e3b045dd982dc9be20d76560d11016620b8e | 47352502479 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
