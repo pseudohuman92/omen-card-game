@@ -1,11 +1,14 @@
 {
-  "run_id": "47259950462",
-  "revision": "ac4eba8719252cd0de1e1680df8e2f8f4d1539dadf4870d4e44c157af7dfa923",
+  "run_id": "47260336130",
+  "revision": "8640ed8ff2e33fadbcf37b1aaa0f4a35914f5229a1c986356cc887dea8679f20",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
     "VERSION_ID": "26.04"
   },
+  "java21_selected": true,
+  "swap_total_mib": 2047,
+  "swap_free_mib": 1683,
   "cpu_count": 2,
   "ram_mib": 908,
   "free_disk_mib": 9654,
@@ -16,7 +19,7 @@
     },
     "java": {
       "available": true,
-      "version": "25.0.5.1"
+      "version": "21.0.13.1"
     },
     "mvn": {
       "available": true,
@@ -48,14 +51,13 @@
     }
   },
   "checkout": {
-    "success": false,
-    "stage": "checkout",
+    "success": true,
+    "stage": "complete",
+    "mode": "sparse",
+    "error_category": "none",
     "directories": {
-      "Server": false,
-      "Client": false,
-      "Guides": false,
-      "Website": false,
-      "Card Art": false
+      "Server": true,
+      "Guides": true
     }
   }
 }
