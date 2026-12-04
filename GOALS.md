@@ -86,6 +86,8 @@ Scope/dependencies: Coordinate backend integration with CLIENT-003; isolated Jav
 Evidence: the loopback-only OMEN_TEST_PORT fence and its five regression assertions passed in client run 47285284646 at d198837034094aac10a54badd04bf23c02d8df1013436b40601c9cc304c48eb9. First end-to-end smoke implementation adds a Godot scene, a temporary-workspace Jetty runner bound to 127.0.0.1, and an isolated integration workflow with an allowlisted runner-reports publisher. Expected revision: next main commit; first integration report pending.
 The initial smoke scope covers profile login, collection retrieval, AI constructed matchmaking, authoritative match connection/snapshot, concede handling and socket cleanup. It does not yet complete a full match or cover PVP, draft, malformed/illegal commands, reconnect, or all teardown paths.
 
+First execution: run 47287668021 at 6102abc06bfc7cf9b0564048ead2450e3e1f35210c9e8efd4da2732f15105de3 confirmed sparse checkout, Godot import (16s) and loopback Jetty startup (7s); the live Godot test ran 24s, completed 15 checks and failed one assertion. The sanitized report intentionally did not identify the failed condition. Diagnostic iteration adds stable allowlisted assertion IDs to distinguish profile, collection, matchmaking, snapshot, identity and terminal-command checks; revision-matched rerun pending.
+
 - [ ] Verify automated local Jetty/Godot backend environment against a revision-matched report.
 - [ ] Test profile/session establishment, collection retrieval, matchmaking and game initialization.
 - [ ] Test player-versus-AI match progression and terminal result handling.

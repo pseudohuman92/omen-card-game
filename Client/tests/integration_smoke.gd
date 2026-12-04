@@ -6,6 +6,7 @@ var checks := 0
 var failures := 0
 var _profile = null
 var _match_socket = null
+var failed_checks: Array[String] = []
 
 func _ready() -> void:
 	get_tree().create_timer(120.0, true, false, true).timeout.connect(_watchdog)
@@ -16,10 +17,12 @@ func _watchdog() -> void:
 	failures += 1
 	_finish()
 
-func _expect(condition: bool, description: String) -> void:
+func _expect(condition: bool, description: String, failure_id: String) -> void:
 	checks += 1
 	if not condition:
 		failures += 1
+		failed_checks.append(failure_id)
+		printerr("OMEN_INTEGRATION_ASSERTION: ", failure_id)
 		printerr("FAIL: ", description)
 
 func _wait_until(predicate: Callable, timeout_seconds: float) -> bool:
@@ -45,17 +48,18 @@ func _cleanup() -> void:
 func _finish() -> void:
 	_cleanup()
 	print("OMEN_INTEGRATION_CHECKS=%d;FAILURES=%d" % [checks, failures])
+	print("OMEN_INTEGRATION_FAILED_CHECKS=" + ",".join(failed_checks))
 	get_tree().quit(1 if failures > 0 else 0)
 
 func _run() -> void:
 	var port := OS.get_environment("OMEN_TEST_PORT")
 	_expect(port.is_valid_int() and int(port) > 0 and int(port) <= 65535,
-		"Integration test has a valid loopback port")
+		"Integration test has a valid loopback port", "integration_port_valid")
 	if not port.is_valid_int() or int(port) <= 0 or int(port) > 65535:
 		_finish()
 		return
 	_expect(GS.get_server_base() == "ws://127.0.0.1:%d" % int(port),
-		"Integration mode selects only the loopback server")
+		"Integration mode selects only the loopback server", "integration_endpoint_loopback")
 
 	GS.userId = "omen-integration-" + str(Time.get_ticks_usec())
 	GS.gameId = ""
@@ -91,12 +95,12 @@ func _run() -> void:
 	_profile.connection_failed.connect(func(_reason):
 		login["failed"] = true
 	)
-	_expect(_profile.connect_to_server() == OK, "Profile WebSocket accepts a loopback connection")
+	_expect(_profile.connect_to_server() == OK, "Profile WebSocket accepts a loopback connection", "profile_connect")
 	if not await _wait_until(func(): return login["received"] or login["failed"], 20.0):
-		_expect(false, "Profile endpoint returns its login response")
+		_expect(false, "Profile endpoint returns its login response", "profile_login")
 		_finish()
 		return
-	_expect(login["received"] and not login["failed"], "Profile endpoint returns its login response")
+	_expect(login["received"] and not login["failed"], "Profile endpoint returns its login response", "profile_login")
 
 	var collection := {"received": false, "count": 0}
 	_profile.got_collection.connect(func(cards):
@@ -105,10 +109,10 @@ func _run() -> void:
 	)
 	_profile.get_collection()
 	if not await _wait_until(func(): return collection["received"], 20.0):
-		_expect(false, "Profile endpoint returns the card collection")
+		_expect(false, "Profile endpoint returns the card collection", "collection_timeout")
 		_finish()
 		return
-	_expect(collection["count"] > 0, "Profile collection contains catalogue cards")
+	_expect(collection["count"] > 0, "Profile collection contains catalogue cards", "collection_nonempty")
 
 	var new_game := {"received": false, "state": null}
 	_profile.initialize_game_state.connect(func(state):
@@ -117,19 +121,19 @@ func _run() -> void:
 	)
 	_profile.joinQueue(GS.Types.GameType.AI_BO1_CONSTRUCTED)
 	if not await _wait_until(func(): return new_game["received"], 30.0):
-		_expect(false, "Matchmaking creates an AI constructed match")
+		_expect(false, "Matchmaking creates an AI constructed match", "matchmaking_timeout")
 		_finish()
 		return
 	var initial_state = new_game["state"]
-	_expect(initial_state != null, "Matchmaking returns an initial game snapshot")
+	_expect(initial_state != null, "Matchmaking returns an initial game snapshot", "matchmaking_snapshot")
 	_expect(not GS.gameId.is_empty() and not GS.playerId.is_empty() and not GS.aiId.is_empty(),
-		"Matchmaking returns stable match, player and AI identifiers")
+		"Matchmaking returns stable match, player and AI identifiers", "matchmaking_identifiers")
 	if initial_state == null or GS.gameId.is_empty() or GS.playerId.is_empty() or GS.aiId.is_empty():
 		_finish()
 		return
 	GS.gameState = initial_state
 	_expect(GS.gameType == GS.Types.GameType.AI_BO1_CONSTRUCTED,
-		"Profile response selects the AI constructed match endpoint")
+		"Profile response selects the AI constructed match endpoint", "matchmaking_game_type")
 
 	_match_socket = preload("res://src/GameSocket.gd").new()
 	add_child(_match_socket)
@@ -147,27 +151,27 @@ func _run() -> void:
 	_match_socket.connection_failed.connect(func(_reason):
 		socket_error["failed"] = true
 	)
-	_expect(_match_socket.connect_to_server() == OK, "Match WebSocket accepts the assigned endpoint")
+	_expect(_match_socket.connect_to_server() == OK, "Match WebSocket accepts the assigned endpoint", "match_connect")
 	if not await _wait_until(func(): return snapshot["received"] or socket_error["failed"], 20.0):
-		_expect(false, "Match endpoint sends the initial authoritative snapshot")
+		_expect(false, "Match endpoint sends the initial authoritative snapshot", "match_snapshot")
 		_finish()
 		return
 	_expect(snapshot["received"] and not socket_error["failed"],
-		"Match endpoint sends the initial authoritative snapshot")
+		"Match endpoint sends the initial authoritative snapshot", "match_snapshot")
 	var live_state = snapshot["state"]
 	_expect(live_state != null and live_state.get_id() == GS.gameId,
-		"Match snapshot belongs to the assigned game")
+		"Match snapshot belongs to the assigned game", "match_game_id")
 	if live_state != null:
 		_expect(live_state.get_player().get_id() == GS.playerId,
-			"Match snapshot identifies the authenticated player")
+			"Match snapshot identifies the authenticated player", "match_player_id")
 		_expect(live_state.get_opponent().get_id() == GS.aiId,
-			"Match snapshot identifies the server-controlled opponent")
+			"Match snapshot identifies the server-controlled opponent", "match_opponent_id")
 
 	var concede := GS.ClientGameMessages.ClientGameMessage.new()
 	concede.new_concede()
-	_expect(_match_socket.send_message(concede) == OK, "Match endpoint accepts a concede command")
+	_expect(_match_socket.send_message(concede) == OK, "Match endpoint accepts a concede command", "concede_send")
 	if not await _wait_until(func(): return ended["received"], 20.0):
-		_expect(false, "Server processes concede and sends the terminal result")
+		_expect(false, "Server processes concede and sends the terminal result", "concede_game_end")
 	else:
-		_expect(true, "Server processes concede and sends the terminal result")
+		_expect(true, "Server processes concede and sends the terminal result", "concede_game_end")
 	_finish()

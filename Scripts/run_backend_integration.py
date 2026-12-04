@@ -120,6 +120,7 @@ def main():
             "duration_seconds": 0,
             "checks": 0,
             "failures": 0,
+            "failed_checks": [],
         },
     }
     started = time.monotonic()
@@ -224,12 +225,26 @@ def main():
             )
             checks = int(match.group(1)) if match else 0
             failures = int(match.group(2)) if match else 0
+            known_checks = {
+                "integration_port_valid", "integration_endpoint_loopback",
+                "profile_connect", "profile_login", "collection_nonempty",
+                "collection_timeout", "matchmaking_timeout", "matchmaking_snapshot", "matchmaking_identifiers",
+                "matchmaking_game_type", "match_connect", "match_snapshot",
+                "match_game_id", "match_player_id", "match_opponent_id",
+                "concede_send", "concede_game_end"
+            }
+            failed_match = re.search(r"OMEN_INTEGRATION_FAILED_CHECKS=([a-z_,]*)", output)
+            failed_checks = [
+                item for item in (failed_match.group(1).split(",") if failed_match else [])
+                if item in known_checks
+            ]
             passed = code == 0 and match is not None and failures == 0 and checks >= 10
             report["integration"] = {
                 "status": "passed" if passed else "failed",
                 "duration_seconds": round(time.monotonic() - integration_started),
                 "checks": checks,
                 "failures": failures,
+                "failed_checks": failed_checks,
             }
             if not passed:
                 report["error_category"] = (
