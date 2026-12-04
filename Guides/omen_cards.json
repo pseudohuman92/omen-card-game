@@ -94,7 +94,6 @@
         "shield": 2
       },
       "keywords": {
-        "Vigilance": 1,
         "Mobilize": 1
       },
       "text": "",
@@ -1319,7 +1318,6 @@
       },
       "keywords": {
         "Trample": 1,
-        "Vigilance": 1,
         "Command": 1
       },
       "text": "Command 3: This unit gains +2{A}/+2{H}.\nCommand 5: Other allied units gain +1{A}/+1{H}.",
@@ -1518,7 +1516,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Cancel target enemy card.",
+      "text": "Suppress target enemy unit twice.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -1770,7 +1768,6 @@
         "shield": 1
       },
       "keywords": {
-        "Vigilance": 1,
         "Command": 1
       },
       "text": "Command 2: This unit gains +1{A}/+1{H}.",
@@ -2476,7 +2473,6 @@
         "shield": 1
       },
       "keywords": {
-        "Vigilance": 1,
         "Transform": 1,
         "Retaliate": 1
       },
@@ -2532,7 +2528,6 @@
         "shield": 2
       },
       "keywords": {
-        "Vigilance": 1,
         "Transform": 1,
         "Command": 1
       },
@@ -2981,9 +2976,7 @@
         "health": 3,
         "shield": 0
       },
-      "keywords": {
-        "Vigilance": 1
-      },
+      "keywords": {},
       "text": "Whenever this unit attacks, give each other attacking allied unit +1{A}/+0{H} until end of turn.",
       "designId": null,
       "supertypes": []
@@ -4396,7 +4389,6 @@
         "shield": 2
       },
       "keywords": {
-        "Vigilance": 1,
         "Reach": 1,
         "Retaliate": 1
       },
@@ -4810,10 +4802,9 @@
         "shield": 3
       },
       "keywords": {
-        "Vigilance": 1,
         "Command": 1
       },
-      "text": "Command 2: Other allied units gain +1{A}/+1{H}.\nCommand 3: Other allied units have Vigilance.",
+      "text": "Command 2: Other allied units gain +1{A}/+1{H}.\nCommand 3: Other allied units gain +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true

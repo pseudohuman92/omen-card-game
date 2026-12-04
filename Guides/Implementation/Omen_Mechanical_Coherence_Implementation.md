@@ -306,3 +306,42 @@ ID: `base.CommandCenter`; cost: 4; knowledge: `{"YELLOW":3}`; stats: `null`; key
 The first time each turn an allied unit survives combat as a blocker, draw a card.
 Command 3: Whenever an allied unit survives combat as a blocker, give it 1{S} until end of turn.
 ```
+
+
+## Approved Aegis Vigilance and Cancel removal
+
+Aegis no longer has Vigilance or Cancel, including all Yellow hybrid cards. Both mechanics remain available outside Aegis; do not remove global rules or engine support. Remove printed Vigilance without compensation. Prohibit applies Suppress twice to the same legal target, adding two suppression counters. Aegis High Commander has independent Command 2 and Command 3 auras, each granting other allied units +1{A}/+1{H}; both apply cumulatively at Command 3 (+2{A}/+2{H}). Preserve all other approved mechanics and stats.
+
+### Guardian Drone
+
+ID: `base.AirBlaster`; keywords: `{"Mobilize":1}`.
+
+```text
+
+```
+
+### Security Officer
+
+ID: `base.SecurityOfficer`; keywords: `{"Transform":1,"Retaliate":1}`.
+
+```text
+Retaliate: Whenever this unit survives combat as a blocker, Mobilize 1.
+Transform: This unit survives combat as a blocker on two different turns or its shields have absorbed a total of at least 3 damage. Transform into Aegis Marshal.
+```
+
+### Vanguard Captain
+
+ID: `base.VanguardCaptain`; keywords: `{}`.
+
+```text
+Whenever this unit attacks, give each other attacking allied unit +1{A}/+0{H} until end of turn.
+```
+
+### Aegis Marshal
+
+ID: `base.AegisMarshal`; keywords: `{"Reach":1,"Retaliate":1}`.
+
+```text
+Retaliate: Whenever this unit survives combat as a blocker, Mobilize 2.
+Whenever another allied unit blocks, give it 1{S} until end of turn.
+```

@@ -425,3 +425,17 @@ ID: `base.CommandCenter`; cost: 4; knowledge: `{"YELLOW":3}`; stats: `null`; key
 The first time each turn an allied unit survives combat as a blocker, draw a card.
 Command 3: Whenever an allied unit survives combat as a blocker, give it 1{S} until end of turn.
 ```
+
+
+## Approved Aegis Vigilance and Cancel removal
+
+Aegis no longer has Vigilance or Cancel, including all Yellow hybrid cards. Both mechanics remain available outside Aegis; do not remove global rules or engine support. Remove printed Vigilance without compensation. Prohibit applies Suppress twice to the same legal target, adding two suppression counters. Aegis High Commander has independent Command 2 and Command 3 auras, each granting other allied units +1{A}/+1{H}; both apply cumulatively at Command 3 (+2{A}/+2{H}). Preserve all other approved mechanics and stats.
+
+### Aegis Marshal
+
+ID: `base.AegisMarshal`; keywords: `{"Reach":1,"Retaliate":1}`.
+
+```text
+Retaliate: Whenever this unit survives combat as a blocker, Mobilize 2.
+Whenever another allied unit blocks, give it 1{S} until end of turn.
+```

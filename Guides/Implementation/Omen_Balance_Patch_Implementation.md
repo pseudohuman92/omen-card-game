@@ -345,7 +345,7 @@ ID: `base.AegisHighCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"att
 
 ```text
 Command 2: Other allied units gain +1{A}/+1{H}.
-Command 3: Other allied units have Vigilance.
+Command 3: Other allied units gain +1{A}/+1{H}.
 ```
 
 ### Aegis Prime
@@ -364,4 +364,27 @@ ID: `base.Citadel`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"hea
 ```text
 {1}, {Use}: Target allied unit gains 3{S}.
 {2}, {Use}: Suppress target enemy unit.
+```
+
+
+## Approved Aegis Vigilance and Cancel removal
+
+Aegis no longer has Vigilance or Cancel, including all Yellow hybrid cards. Both mechanics remain available outside Aegis; do not remove global rules or engine support. Remove printed Vigilance without compensation. Prohibit applies Suppress twice to the same legal target, adding two suppression counters. Aegis High Commander has independent Command 2 and Command 3 auras, each granting other allied units +1{A}/+1{H}; both apply cumulatively at Command 3 (+2{A}/+2{H}). Preserve all other approved mechanics and stats.
+
+### Aegis Prime
+
+ID: `base.OptimalPrimo`; keywords: `{"Trample":1,"Command":1}`.
+
+```text
+Command 3: This unit gains +2{A}/+2{H}.
+Command 5: Other allied units gain +1{A}/+1{H}.
+```
+
+### Aegis High Commander
+
+ID: `base.AegisHighCommander`; keywords: `{"Command":1}`.
+
+```text
+Command 2: Other allied units gain +1{A}/+1{H}.
+Command 3: Other allied units gain +1{A}/+1{H}.
 ```

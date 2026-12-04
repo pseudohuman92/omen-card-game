@@ -363,7 +363,7 @@ All explicit signed Attack/Health modifiers must display both components, Attack
 
 ## Approved Aegis mechanical expansion
 
-Mobilize and Command are primary Yellow mechanics; Suppress and Retaliate are secondary Yellow mechanics. Preserve Shield, Vigilance and cancellation. No hybrid redesigns in this patch.
+Mobilize and Command are primary Yellow mechanics; Suppress and Retaliate are secondary Yellow mechanics. Preserve Shield; Vigilance and cancellation are removed from Aegis only. No hybrid redesigns in this patch.
 
 ### Mobilize N
 Select up to N distinct depleted allied units, including zero; exclude the source. For each selected unit, if its suppression counter is positive, decrement it by exactly one and leave it depleted, even if the counter becomes zero. Otherwise ready it. Do not restore shields, heal, reset deployment or attack history, or grant additional attack declarations. A readied unit may activate a legal use ability again. Printed Mobilize is a numbered structured keyword. On permanents it triggers whenever the card enters Play, including direct creation and return to Play, not Transform. Actions use Mobilize in ordinary card text, not as a printed keyword. Conditional and triggered Mobilize remain in text.
@@ -384,3 +384,25 @@ Printed Mobilize only in keywords; conditional Mobilize in text. Command and Ret
 ## Final approved Aegis clarifications
 
 Printed Mobilize is restricted to permanents and triggers on entry into Play. Actions express Mobilize in ordinary card text and resolve it in written effect order. Transform preserves all suppression counters. Evaluate Aegis Commander's end-of-turn Transform condition before end-of-turn abilities resolve; Defense Network's subsequent Mobilize cannot retroactively satisfy that check.
+
+
+## Approved Aegis Vigilance and Cancel removal
+
+Aegis no longer has Vigilance or Cancel, including all Yellow hybrid cards. Both mechanics remain available outside Aegis; do not remove global rules or engine support. Remove printed Vigilance without compensation. Prohibit applies Suppress twice to the same legal target, adding two suppression counters. Aegis High Commander has independent Command 2 and Command 3 auras, each granting other allied units +1{A}/+1{H}; both apply cumulatively at Command 3 (+2{A}/+2{H}). Preserve all other approved mechanics and stats.
+
+### Sentry
+
+ID: `base.Sentry`; keywords: `{"Command":1}`.
+
+```text
+Command 2: This unit gains +1{A}/+1{H}.
+```
+
+### Aegis Commander
+
+ID: `base.AegisCommander`; keywords: `{"Transform":1,"Command":1}`.
+
+```text
+Command 2: Other allied units gain +1{A}/+1{H}.
+Transform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis High Commander.
+```
