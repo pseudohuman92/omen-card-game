@@ -57,11 +57,7 @@ func play_card(id, use_free_play = null):
 	var jq = cm.new_playCard()
 	jq.set_cardId(id)
 	jq.set_useFreePlay(use_free_play)
-	for c in SS.selected.values():
-		var ts = jq.add_targets()
-		ts.set_id(c["selection_id"])
-		for t in c["selected"]:
-			ts.add_targets(t)
+	_append_selected_targets(jq)
 	SS.clear_selection_data()
 	send_message(cm)
 
@@ -71,11 +67,7 @@ func activate_card(id):
 	var jq = cm.new_activateCard()
 	jq.set_cardId(id)
 	jq.set_abilityId(SS.selection_ability_id)
-	for c in SS.selected.values():
-		var ts = jq.add_targets()
-		ts.set_id(c["selection_id"])
-		for t in c["selected"]:
-			ts.add_targets(t)
+	_append_selected_targets(jq)
 	SS.clear_selection_data()
 	send_message(cm)
 
@@ -274,3 +266,11 @@ func send_message(data):
 	GS.is_waiting = true
 	GS.connection_error = ""
 	return OK
+
+# Play and activation share the same target-group serialization.
+func _append_selected_targets(request):
+	for c in SS.selected.values():
+		var ts = request.add_targets()
+		ts.set_id(c["selection_id"])
+		for t in c["selected"]:
+			ts.add_targets(t)

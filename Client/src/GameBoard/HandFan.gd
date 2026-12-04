@@ -47,10 +47,10 @@ func _layout_fan():
 	var fan_width = card_size.x + spacing * (count - 1)
 	var start_x = maxf(0.0, (size.x - fan_width) * 0.5)
 	var spread = maxf(1.0, (count - 1) * 0.5)
+	var center_pivot = is_equal_approx(fposmod(card_rotation_offset_degrees, 360.0), 180.0)
 	for index in range(count):
 		var card = cards[index] as Control
 		card.size = card_size
-		var center_pivot = is_equal_approx(fposmod(card_rotation_offset_degrees, 360.0), 180.0)
 		card.pivot_offset = card_size * 0.5 if center_pivot else Vector2(card_size.x * 0.5, card_size.y)
 		var fan_position = (index - (count - 1) * 0.5) / spread
 		var edge = absf(fan_position)
