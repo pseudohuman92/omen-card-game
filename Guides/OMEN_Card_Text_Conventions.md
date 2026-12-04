@@ -457,3 +457,12 @@ These decisions supersede earlier open questions in the engine card implementati
 ## Approved alternate victory conditions
 
 Five mono-faction Assets introduce alternate victory through 15 Blue knowledge, three transformed allied units each with at least 7 Attack and 7 Health, 20 soul counters, 25 assault counters, or 5 dominion counters respectively. See [implementation guide](Implementation/Omen_Alternate_Victory_Implementation.md). Victory conditions resolve as triggered abilities with ordinary response windows; revalidate the condition at resolution and require the same source Asset to remain in Play under the same controller. Named progress counters clear on leaving Play; copies accumulate independently. Ordinary defeat conditions including failed Debt repayment remain applicable. No new structured keyword. Absolute Dominion awards its qualifying counter before evaluating victory, so the fifth qualifying turn can win. The catalogue now contains 257 records and 26 Transform pairs.
+
+
+## Final approved alternate victory clarifications
+
+- The Final Evolution checks current remaining Health (not maximum Health) and current Attack, each at least 7, for three distinct allied transformed units in Play. Copies of transformed forms qualify even if the copy itself never underwent Transform. Generated-only status alone does not establish eligibility.
+- Total War counts accepted Killer attacks as well as ordinary attacking unit declarations, once per attacking allied unit per accepted attack. Damage packets and rejected attacks do not count.
+- If both players simultaneously satisfy terminal victory conditions at the same rules checkpoint, the game ends in a draw. Sequentially resolved terminal outcomes are not simultaneous; stop processing after a terminal result. Preserve ordinary defeat conditions and existing response windows.
+
+These rulings supersede earlier open questions. No printed card text, costs, thresholds or other card definitions change.

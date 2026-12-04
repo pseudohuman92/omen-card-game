@@ -31,7 +31,7 @@ Whenever an allied unit Transforms, give it +1{A}/+1{H}.
 At the end of your turn, if you control at least three transformed units, each with at least 7{A} and 7{H}, you win the game.
 ```
 
-Use actual transformed instance state, not merely generated-only definition; count distinct allied units in Play with current Attack and Health at least seven. Test stat loss, damage, control change, death and Transform bonus. Confirm current versus maximum Health and copied transformed forms before runtime implementation.
+Use transformed form identity, including copies, not merely generated-only status; count distinct allied units in Play with current Attack and Health at least seven. Test stat loss, damage, control change, death and Transform bonus. Use current remaining Health; copies of transformed forms qualify.
 
 ### The Great Offering
 
@@ -55,7 +55,7 @@ Whenever an allied unit dies during your turn, deal 1 damage to your opponent.
 At the end of your turn, if this Asset has at least 25 assault counters, you win the game.
 ```
 
-Count each accepted allied attacking unit declaration once, not damage packets or blockers. Test multi-unit attacks, rejected declarations, death during controller turn and counter reset. Confirm Killer interaction before runtime implementation.
+Count each accepted allied attacking unit declaration once, not damage packets or blockers. Test multi-unit attacks, rejected declarations, death during controller turn and counter reset. Accepted Killer attacks qualify.
 
 ### Absolute Dominion
 
@@ -71,4 +71,17 @@ Command counts all ready allied units for Asset source. Snapshot Command 5 at en
 
 ## Engine integration and acceptance tests
 
-Use the existing authoritative game-end path, stop subsequent mutations after a terminal result, and preserve normal response and cancellation semantics. Track source instance and controller at trigger and revalidate at resolution; a departed and reentered source must not satisfy the old trigger. Test independent copies, counter reset on zone exit, ordinary lethal and Debt defeat, invalidated conditions, opponent responses and simultaneous victory claims. Clarify simultaneous terminal outcomes, transformed-copy eligibility, Health comparison and Killer attack counting before implementation; no new global tie rule or combat rule is authorized. Verify serialization and AI awareness of progress counters and victory triggers. Balance thresholds are approved but not playtested.
+Use the existing authoritative game-end path, stop subsequent mutations after a terminal result, and preserve normal response and cancellation semantics. Track source instance and controller at trigger and revalidate at resolution; a departed and reentered source must not satisfy the old trigger. Test independent copies, counter reset on zone exit, ordinary lethal and Debt defeat, invalidated conditions, opponent responses and simultaneous victory claims. Apply the finalized rulings below; simultaneous terminal victories are a draw. Verify serialization and AI awareness of progress counters and victory triggers. Balance thresholds are approved but not playtested.
+
+
+## Final approved alternate victory clarifications
+
+- The Final Evolution checks current remaining Health (not maximum Health) and current Attack, each at least 7, for three distinct allied transformed units in Play. Copies of transformed forms qualify even if the copy itself never underwent Transform. Generated-only status alone does not establish eligibility.
+- Total War counts accepted Killer attacks as well as ordinary attacking unit declarations, once per attacking allied unit per accepted attack. Damage packets and rejected attacks do not count.
+- If both players simultaneously satisfy terminal victory conditions at the same rules checkpoint, the game ends in a draw. Sequentially resolved terminal outcomes are not simultaneous; stop processing after a terminal result. Preserve ordinary defeat conditions and existing response windows.
+
+These rulings supersede earlier open questions. No printed card text, costs, thresholds or other card definitions change.
+
+### Additional acceptance tests
+
+Test current Health 6 versus 7 with maximum Health above 7; copied transformed forms versus unrelated generated-only units; accepted and rejected Killer attacks; simultaneous terminal victories versus sequential resolution, including ordinary defeat interactions.
