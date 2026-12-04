@@ -77,6 +77,22 @@ static func run(ctx):
 	var clock_presentation = preload("res://src/GameBoard/BoardPlayerPresentation.gd")
 	ctx.expect(clock_presentation.remaining_clock(5000, 1200, true) == 3800 and clock_presentation.remaining_clock(5000, 1200, false) == 5000, "Clock presentation deducts elapsed time only from the active player")
 	ctx.expect(clock_presentation.remaining_clock(500, 1200, true) == 0, "Clock presentation clamps expired time to zero")
+	var clock_labels: Dictionary = {}
+	clock_presentation.sync_clocks(state, 61000, 30000, "player", 1200, func(key, value): clock_labels[key] = value)
+	ctx.expect(clock_labels == {"PlayerClock": "01:00", "OpponentClock": "00:30"}, "Clock projection formats active and inactive countdowns")
+	clock_presentation.sync_clocks(state, 61000, 500, "opponent", 1200, func(key, value): clock_labels[key] = value)
+	ctx.expect(clock_labels == {"PlayerClock": "01:01", "OpponentClock": "00:00"}, "Clock projection handles opponent expiry")
+	var label := Label.new()
+	var cache: Dictionary = {}
+	var lookups: Array = []
+	var lookup := func(key):
+		lookups.append(key)
+		return label
+	clock_presentation.set_text_if_changed("Clock", "00:01", cache, lookup)
+	clock_presentation.set_text_if_changed("Clock", "00:01", cache, lookup)
+	ctx.expect(label.text == "00:01" and lookups.size() == 1, "Unchanged display values avoid repeated node lookups")
+	label.free()
+
 
 	# Mutating the exact same protobuf instance still compares against cached bytes.
 	var current_first = equal_state.get_player().get_hand()[0]

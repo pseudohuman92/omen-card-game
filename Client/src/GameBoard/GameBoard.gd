@@ -746,9 +746,7 @@ func _sync_player(player, prefix):
 	preload("res://src/GameBoard/BoardZones.gd").sync_player_zones(player, prefix, _sync_zone)
 
 func _set_text_if_changed(node_name, value):
-	if _display_values.get(node_name) != value:
-		_find_board_node(node_name).text = value
-		_display_values[node_name] = value
+	preload("res://src/GameBoard/BoardPlayerPresentation.gd").set_text_if_changed(node_name, value, _display_values, _find_board_node)
 
 func _sync_zone(node_name, cards, square=false, setup=true):
 	var created = preload("res://src/GameBoard/BoardZones.gd").reconcile(_find_board_node(node_name), node_name, cards, square, setup, _zone_bytes)
@@ -907,15 +905,7 @@ func _update_game_clocks():
 	if not _clock_initialized or not GS.gameState:
 		return
 	var elapsed_msec = maxi(0, Time.get_ticks_msec() - _clock_snapshot_msec) if _clock_running else 0
-	var player = GS.gameState.get_player()
-	var opponent = GS.gameState.get_opponent()
-	var player_time = _player_time_ms
-	var opponent_time = _opponent_time_ms
-	var presentation = preload("res://src/GameBoard/BoardPlayerPresentation.gd")
-	player_time = presentation.remaining_clock(player_time, elapsed_msec, player != null and _clock_active_player_id == player.get_id())
-	opponent_time = presentation.remaining_clock(opponent_time, elapsed_msec, opponent != null and _clock_active_player_id == opponent.get_id())
-	_set_text_if_changed("PlayerClock", _format_clock(player_time))
-	_set_text_if_changed("OpponentClock", _format_clock(opponent_time))
+	preload("res://src/GameBoard/BoardPlayerPresentation.gd").sync_clocks(GS.gameState, _player_time_ms, _opponent_time_ms, _clock_active_player_id, elapsed_msec, _set_text_if_changed)
 
 func _format_clock(time_msec: int) -> String:
 	return preload("res://src/GameBoard/BoardPlayerPresentation.gd").format_clock(time_msec)
