@@ -743,17 +743,7 @@ func _sync_player(player, prefix):
 	# hidden card backs. Battlefield cards are split into unit and asset zones.
 	preload("res://src/GameBoard/BoardPlayerPresentation.gd").sync_information(player, prefix, _information_panels, _display_values, _find_board_node, _set_text_if_changed)
 
-	if prefix == "Opponent":
-		var hand = []
-		hand.resize(player.get_handSize() if player else 0)
-		_sync_zone("OpponentHand", hand, false, false)
-	else:
-		_sync_zone("PlayerHand", player.get_hand() if player else [])
-	var zones = preload("res://src/GameBoard/BoardZones.gd").partition_play(player.get_play() if player else [])
-	_sync_zone(prefix + "UnitArea", zones.units, true)
-	_sync_zone(prefix + "AssetArea", zones.assets, true)
-	var discarded = player.get_discardPile() if player else []
-	_sync_zone(prefix + "Discard", [discarded.back()] if discarded else [])
+	preload("res://src/GameBoard/BoardZones.gd").sync_player_zones(player, prefix, _sync_zone)
 
 func _set_text_if_changed(node_name, value):
 	if _display_values.get(node_name) != value:

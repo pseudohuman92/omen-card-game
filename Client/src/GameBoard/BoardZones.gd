@@ -39,3 +39,17 @@ static func reconcile(zone, node_name, cards, square, setup, cache):
 	var created = zone.sync_cards(cards, square, setup)
 	cache[node_name] = values
 	return created
+
+## Project public and hidden player zones in the original reconciliation order.
+static func sync_player_zones(player, prefix, sync_zone: Callable) -> void:
+	if prefix == "Opponent":
+		var hand = []
+		hand.resize(player.get_handSize() if player else 0)
+		sync_zone.call("OpponentHand", hand, false, false)
+	else:
+		sync_zone.call("PlayerHand", player.get_hand() if player else [])
+	var zones = partition_play(player.get_play() if player else [])
+	sync_zone.call(prefix + "UnitArea", zones.units, true)
+	sync_zone.call(prefix + "AssetArea", zones.assets, true)
+	var discarded = player.get_discardPile() if player else []
+	sync_zone.call(prefix + "Discard", [discarded.back()] if discarded else [])
