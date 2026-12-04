@@ -1,6 +1,6 @@
 {
-  "run_id": "47296811727",
-  "revision": "d5ed337ab2c583938e4b0f4adf4aff4f87ece5f5dd3d3546ee33dedc3d35f990",
+  "run_id": "47298004540",
+  "revision": "fae36f26011db3e930a9b52d1931b5c355917ec515c86d4712cf9fa04deea6de",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39767,
+  "swap_free_mib": 39768,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704355,
+  "free_disk_mib": 704358,
   "tools": {
     "git": {
       "available": true,
@@ -151,7 +151,7 @@
           "[  16% ] loading_editor_layout | Loading docks...",
           "[ DONE ] loading_editor_layout"
         ],
-        "duration_seconds": 11,
+        "duration_seconds": 12,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -265,7 +265,7 @@
           "ERROR: Lambda capture at index 0 was freed. Passed \"null\" instead.",
           "   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)",
           "Tutorial completed 45 steps across 9 chapters",
-          "WARNING: 13 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "WARNING: 16 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
           "   at: cleanup (core/object/object.cpp:2536)",
           "ERROR: 4 resources still in use at exit (run with --verbose for details).",
           "   at: clear (core/io/resource.cpp:822)"
@@ -322,7 +322,11 @@
           "",
           "OMEN_PHASE: teardown",
           "Regression checks: 37; failures: 0",
-          "OMEN_PHASE: shutdown_requested"
+          "OMEN_PHASE: shutdown_requested",
+          "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
         ],
         "duration_seconds": 4,
         "assertion_failures": 0,
