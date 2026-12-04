@@ -19,8 +19,8 @@ Scope: client regression, shared script errors, tutorial, test infrastructure an
 ### Latest verified evidence
 
 Report: reports/client-tests/latest.json on runner-reports.
-Run: 47274499377. Revision: c4fa0bb98c7fd03d506d1081cd947076c711c01c2d044f87d9ef2fed01a364b6. Overall: failed.
-Headless cache: hit. Measured import/test stages: 41 seconds (excludes checkout, queue and publication).
+Run: 47275249640. Revision: e7774283089b56e4cf2c13dbf9c3a8b062bcd30cc2f83dde6db8c08b2bcd5f4b. Overall: failed.
+Headless cache: miss, saved; previous warm hit verified. Measured import/test stages: 47 seconds (excludes checkout, queue and publication).
 
 | Stage | Checks | Seconds | Result |
 | --- | --- | --- | --- |
@@ -28,7 +28,7 @@ Headless cache: hit. Measured import/test stages: 41 seconds (excludes checkout,
 | Core regression | 84/84 | 5 | Parse error |
 | Incremental updates | 32/32 | 3 | Parse error |
 | Zone movement | 37/37 | 4 | Parse error |
-| Card UI | 43/43 | 5 | Parse error |
+| Card UI | 45/45 | 5 | Parse error |
 | Draft builder | 3/3 | 3 | Passed |
 | Audio | 32/32 | 6 | Passed |
 | Tutorial | 45 steps | 4 | Parse error |
@@ -39,8 +39,10 @@ Identify the actual failing script and parser message; current parser-specific l
 
 ### Continuation state
 
-Last tested implementation: c4fa0bb98c7fd03d506d1081cd947076c711c01c2d044f87d9ef2fed01a364b6. Parser reason categories were empty; next verification pending for scene path extraction and two additional header alignment assertions. Root cause still unconfirmed. Next estimated delay after an implementation push: 101 seconds (2 minutes rounded); full workflow runtime unavailable. No continuation is created by this document alone.
+Last tested implementation: e7774283089b56e4cf2c13dbf9c3a8b062bcd30cc2f83dde6db8c08b2bcd5f4b. Parser reason categories were empty; next verification pending for scene path extraction and two additional header alignment assertions. Root cause still unconfirmed. Next estimated delay after an implementation push: 107 seconds (2 minutes rounded); full workflow runtime unavailable. No continuation is created by this document alone.
 
 ## Goal maintenance
 
 Keep active goals, acceptance criteria, evidence, remaining actions, expected revision and blockers current. Mark completion only when all criteria have verified evidence. Preserve completed goals as history. Goal records do not grant additional authorization beyond AGENTS.md and the user's approved scope.
+
+Latest iteration: all 233 assertions passed. All five parser failures identify EnergyDisplay.tscn, which references absent res://icon.svg in a hidden avatar texture. Removed that missing texture reference while retaining avatar node, signals and display logic. Awaiting runtime verification.
