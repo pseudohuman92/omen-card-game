@@ -1,0 +1,29 @@
+{
+  "run_id": "47287668021",
+  "revision": "6102abc06bfc7cf9b0564048ead2450e3e1f35210c9e8efd4da2732f15105de3",
+  "status": "failed",
+  "error_category": "integration_assertion",
+  "duration_seconds": 48,
+  "tools": {
+    "java": "21.0.13.1",
+    "maven": "3.8.7",
+    "godot": "4.7.2"
+  },
+  "checkout": {
+    "status": "passed"
+  },
+  "client_import": {
+    "status": "passed",
+    "duration_seconds": 16
+  },
+  "server": {
+    "status": "passed",
+    "duration_seconds": 7
+  },
+  "integration": {
+    "status": "failed",
+    "duration_seconds": 24,
+    "checks": 15,
+    "failures": 1
+  }
+}
