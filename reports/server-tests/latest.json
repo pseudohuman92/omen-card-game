@@ -1,21 +1,21 @@
 {
-  "run_id": "47260604661",
-  "revision": "6e3c75af17399ce838c0117b4b3929e55564026b5c3e70c9a96f733d53798760",
+  "run_id": "47263786412",
+  "revision": "9226770d71e6cfc4d44b34ea7213188ad4ec422654ccd330f5f0e396c492eafa",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
-    "VERSION_ID": "26.04"
+    "VERSION_ID": "24.04"
   },
   "java21_selected": true,
-  "swap_total_mib": 2047,
-  "swap_free_mib": 1684,
-  "cpu_count": 2,
-  "ram_mib": 908,
-  "free_disk_mib": 9653,
+  "swap_total_mib": 40959,
+  "swap_free_mib": 39389,
+  "cpu_count": 16,
+  "ram_mib": 15661,
+  "free_disk_mib": 704639,
   "tools": {
     "git": {
       "available": true,
-      "version": "2.53.0"
+      "version": "2.43.0"
     },
     "java": {
       "available": true,
@@ -23,7 +23,7 @@
     },
     "mvn": {
       "available": true,
-      "version": "3.9.12"
+      "version": "3.8.7"
     },
     "godot": {
       "available": true,
@@ -47,7 +47,7 @@
     },
     "python3": {
       "available": true,
-      "version": "3.14.4"
+      "version": "3.12.3"
     }
   },
   "checkout": {
