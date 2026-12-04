@@ -52,11 +52,11 @@ Status: active. Preserve gameplay, visuals and protocol. No production connectio
 
 - [ ] Establish expanded headless and real-renderer regression baseline before refactoring.
 - [ ] Add isolated backend integration and socket lifecycle coverage (profile, match, draft, disconnect and teardown).
-- [ ] Add graphical layout and interaction checks for board, cards, tutorial and draft; no screenshot capture unless explicitly requested.
+- [ ] Add graphical layout and interaction checks for board, cards, tutorial and draft; capture and publish bounded screenshots and short GIFs at appropriate checkpoints for review.
 - [ ] Separate board animation, rendering and synchronization responsibilities.
 - [ ] Separate tutorial lesson data, simulation and presentation.
 - [ ] Consolidate socket lifecycle while preserving endpoint-specific semantics.
 - [ ] Reuse draft rows and reduce knowledge selection polling.
 - [ ] Verify all original 233 assertions, added assertions, 45 tutorial steps and both renderer reports against final revision.
 
-First batch: automatically run existing graphical suite separately on relevant pushes, retain headless reports and manual trigger, add three draft quantity boundary assertions. Expected minimum 236 assertions. Baseline verification pending; no architectural refactor yet. Graphical execution is not pixel-equivalence testing. Backend integration still to implement. Last measured headless stages 46s; graphical runtime unknown, use five-minute fallback until measured.
+First batch: automatically run existing graphical suite separately on relevant pushes, retain headless reports and manual trigger, add three draft quantity boundary assertions. Expected minimum 236 assertions. Baseline verification pending; no architectural refactor yet. Graphical execution is not pixel-equivalence testing. Capture and publication implementation and actual evidence review remain pending. Backend integration still to implement. Last measured headless stages 46s; graphical runtime unknown, use five-minute fallback until measured.

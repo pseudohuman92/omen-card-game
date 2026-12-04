@@ -37,7 +37,7 @@ For clean verification checkouts, copy Guides/omen_cards.json into assets/card-d
 - Open the project: `godot --path .`
 - Import assets/headless editor scan: `godot --headless --editor --path . --import --quit`
 - The repository has regression scenes under `tests/`; run them when requested or during approved implementation under the root autonomous policy.
-- Run routine functional regression scenes headless. Use a virtual X display (for example, with `xvfb-run`) for separate graphical verification and screenshots. Do not capture a screenshot unless the user explicitly requests one.
+- Run routine functional regression scenes headless. Use a virtual X display (for example, with `xvfb-run`) for separate graphical verification and screenshots. Graphical regression must capture screenshots and short GIFs at appropriate checkpoints and publish them with the report under the root graphical evidence policy. Outside graphical regression, capture only when explicitly requested.
 - When a client inspection needs server-backed state, start the rules engine first (`mvn jetty:run` from its repository) and leave it running during inspection.
 
 ## Change discipline
