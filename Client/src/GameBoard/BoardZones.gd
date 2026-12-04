@@ -20,3 +20,11 @@ static func signature(cards: Array, setup: bool) -> Array:
 	else:
 		values.append(cards.size())
 	return values
+
+## Refresh references only; callers must establish matching signatures and counts.
+static func refresh_references(zone: Node, cards: Array, reverse_order: bool) -> void:
+	var ordered = cards.duplicate()
+	if reverse_order:
+		ordered.reverse()
+	for i in range(ordered.size()):
+		zone.get_child(i).find_child("InternalContainer", true, false).card = ordered[i]

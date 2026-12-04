@@ -958,11 +958,7 @@ func _sync_zone(node_name, cards, square=false, setup=true):
 		# Refresh data references without touching the scene tree or presentation.
 		if setup:
 			var zone = _find_board_node(node_name)
-			var ordered = cards.duplicate()
-			if node_name == "Stack":
-				ordered.reverse()
-			for i in range(ordered.size()):
-				zone.get_child(i).find_child("InternalContainer", true, false).card = ordered[i]
+			preload("res://src/GameBoard/BoardZones.gd").refresh_references(zone, cards, node_name == "Stack")
 		return
 	var created = _find_board_node(node_name).sync_cards(cards, square, setup)
 	_zone_bytes[node_name] = values
