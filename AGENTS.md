@@ -60,6 +60,29 @@ Server commands (from Server/): mvn test, mvn install, mvn jetty:run. Client com
 
 Report exact commands, results, failures and tests not run. For design-only changes validate JSON and documentation consistency without claiming runtime correctness. For implementation, cover legality, event ordering, zone transitions, cancellation, copies, reconnect, AI and regression behavior as relevant. Balance claims require actual playtesting or simulations; label estimates accordingly.
 
+## EC2 runner and automated verification
+
+The repository has an online Ubuntu x86_64 self-hosted GitHub Actions runner labeled `omen` (target: `[self-hosted, linux, omen]`). ChatGPT can edit repository content and read reports through the GitHub connector, but cannot directly SSH into EC2 or access Actions run logs/dispatch endpoints through that connector. Ask the user to manually dispatch workflows from main when necessary; do not claim execution before retrieving a matching report.
+
+Manual workflows and their report paths on the dedicated `runner-reports` branch:
+
+| Workflow under .github/workflows/ | Report path | Scope |
+| --- | --- | --- |
+| verify-environment.yml | reports/environment/latest.json | Tools, resources, Java 21, swap, sparse checkout and sanitized Git failure categories |
+| server-tests.yml | reports/server-tests/latest.json | Maven compilation and existing regression suite |
+| client-tests.yml | reports/client-tests/latest.json | Godot import, regression.tscn, sound_effects.tscn and tutorial_flow.tscn |
+| catalogue-validation.yml | reports/catalogue-validation/latest.json | Card integrity, faction restrictions, Java class and artwork filename coverage |
+
+The user has explicitly authorized automatic publication of sanitized reports for these four workflows to runner-reports only. This is a narrow exception to the remote publication approval rule above; it does not authorize pushing source changes, publishing raw logs, adding other report publishers, deploying or modifying infrastructure. Preserve read-only contents permissions on EC2 and separate GitHub-hosted report publication with contents: write. The latter permission is repository-wide; publication code must target only runner-reports. Keep reports allowlisted, excluding credentials, raw logs, hostnames, IP addresses, absolute paths and environment dumps. Do not pass checkout credentials to builds or tests. Use temporary workspaces, timeouts and cleanup; never use the production checkout or start production services.
+
+Verified environment snapshot (2026-12-04, environment run 47260336130): Ubuntu 26.04, 2 vCPU, 908 MiB RAM, 2047 MiB swap, 9654 MiB free disk, Git 2.53.0, Java 21.0.13.1 selected from /usr/lib/jvm/java-21-openjdk-amd64, Maven 3.9.12, Godot 4.7.2, protoc 3.21.12, Python 3.14.4, Xvfb and xvfb-run installed. These are observed values, not permanent requirements; retrieve fresh reports before relying on them. Full checkout previously failed; SHA-256 initialization, shallow blob-filtered fetch and cone sparse checkout of Server/ and Guides/ succeeded with authenticated lazy fetching and extended timeouts. Avoid fetching artwork blobs for server work.
+
+Server baseline (run 47260604661, revision 6e3c75af17399ce838c0117b4b3929e55564026b5c3e70c9a96f733d53798760): compilation passed and 140 tests passed, zero failures/errors/skips. Maven uses one build thread, 384 MiB heap, 192 MiB metaspace, Serial GC; test JVM uses one reused fork, 256 MiB heap, 160 MiB metaspace, Serial GC. These are JVM limits, not a total host memory cap. Preserve the POM's protobuf generation configuration. This baseline does not prove implementation of outstanding approved designs.
+
+Client and catalogue workflows were published at e0831b36dfaa320f796100806fe84b1c4c7d4657e233d97d81203d69622fd286; first execution results are not yet verified. Client uses Xvfb and software OpenGL Compatibility renderer with isolated Godot data/config/cache, no screenshots or live server. This is not Forward Plus or live integration coverage. Catalogue validation checks structural integrity, class filenames and artwork paths via Git tree without downloading illustrations; missing implementations/artwork are coverage gaps, not semantic validation or necessarily test failures. AI simulation workflow is not configured.
+
+For every verification retrieve the latest report from runner-reports, check its revision and run ID against the intended run, distinguish checkout/build/test failures and not-run phases, and report exact results and limitations. If a report is missing or stale, ask for the workflow status or relevant sanitized diagnostics; do not infer success. Reports overwrite latest.json, so use Git history if historical comparison is needed.
+
 ## Completion report
 
 Summarize changed files, behavior, validation, remaining risks, unresolved questions and git status. Clearly distinguish prepared changes from committed or pushed changes. Never claim a build, test, deployment or push succeeded without evidence.
