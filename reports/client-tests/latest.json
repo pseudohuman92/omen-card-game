@@ -1,6 +1,6 @@
 {
-  "run_id": "47299822864",
-  "revision": "7e6822fb8ce6cbdf8a0027f10b3dc8175e2fb9ba85db748e8a5b71b4dd028756",
+  "run_id": "47300714513",
+  "revision": "365dacff1733e6d7b08678adb98c884c5cd298b1a5098e14d039acfb67afd7c7",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39768,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704350,
+  "free_disk_mib": 704346,
   "tools": {
     "git": {
       "available": true,
@@ -151,7 +151,7 @@
           "[  16% ] loading_editor_layout | Loading docks...",
           "[ DONE ] loading_editor_layout"
         ],
-        "duration_seconds": 17,
+        "duration_seconds": 16,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -203,11 +203,7 @@
           "\tPlayerId: fixture-player",
           "OMEN_PHASE: teardown",
           "Regression checks: 103; failures: 0",
-          "OMEN_PHASE: shutdown_requested",
-          "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
-          "   at: cleanup (core/object/object.cpp:2536)",
-          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
-          "   at: clear (core/io/resource.cpp:822)"
+          "OMEN_PHASE: shutdown_requested"
         ],
         "duration_seconds": 5,
         "assertion_failures": 0,
