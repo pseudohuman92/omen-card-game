@@ -284,7 +284,9 @@ jobs:
                                   results["backend"]["status"] = "failed"
                               terminate_group(server_process)
                               server_log.seek(0)
-                              if unexpected_server_failure(server_diagnostics(server_log.read().decode("utf-8",errors="replace"))):
+                              server_output = server_log.read().decode("utf-8",errors="replace")
+                              results["backend"]["log"] = sanitize_server_log(server_output)[-80:]
+                              if unexpected_server_failure(server_diagnostics(server_output)):
                                   results["backend"]["status"] = "failed"
                   if cache_lock is not None: cache_lock.close()
                   report["result"] = {"status":"passed" if len(results)==10 and all(x["status"]=="passed" for x in results.values()) else "failed","scenes":results}
@@ -559,7 +561,9 @@ jobs:
                                   results["backend"]["status"] = "failed"
                               terminate_group(server_process)
                               server_log.seek(0)
-                              if unexpected_server_failure(server_diagnostics(server_log.read().decode("utf-8",errors="replace"))):
+                              server_output = server_log.read().decode("utf-8",errors="replace")
+                              results["backend"]["log"] = sanitize_server_log(server_output)[-80:]
+                              if unexpected_server_failure(server_diagnostics(server_output)):
                                   results["backend"]["status"] = "failed"
                   if cache_lock is not None: cache_lock.close()
                   report["result"] = {"status":"passed" if len(results)==10 and all(x["status"]=="passed" for x in results.values()) else "failed","scenes":results}

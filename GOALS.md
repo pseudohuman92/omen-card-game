@@ -71,6 +71,8 @@ Run 47280420789 at 5c51361c815eeac17cbf61ff6ec04962820dab05e9ca4da2df35a932cf58a
 
 OMEN-QA-001 supplies verified isolated backend coverage: integration run 47319028509 at 7ca7941ab9f2f0035fe1d9cfebda473cf7dd859ddf2417e41e807be623c28bb4 passed 106/106, including profile, match, draft, reconnect and teardown; server run 47317767561 passed 142/142 at its recorded revision. Automatic dual-renderer client regression restored by explicit user request. Next: establish fresh renderer baseline and inspect published graphical evidence before board extraction; preserve at least 251 headless and 252 graphical assertions and 45 tutorial steps per mode.
 
+Server-backed dual-renderer run 47325579093 at 31f9254f921e733343c9091c7b68eaaa587312b0911d69fa01b617fd87e215ff failed Jetty startup in both modes after 6s; imports passed (12s/23s), no client assertions executed. Existing draft regression has confirmed missing JUnit assertion imports, corrected as a backend prerequisite; whether this caused Jetty startup failure is unverified. Add bounded sanitized backend startup/shutdown log excerpts to both client reports. Preserve all existing assertions and require live integration in both modes. Verification pending.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.
