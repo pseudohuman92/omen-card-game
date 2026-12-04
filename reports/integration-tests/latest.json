@@ -1,9 +1,9 @@
 {
-  "run_id": "47293733789",
-  "revision": "9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e",
+  "run_id": "47294768211",
+  "revision": "5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf",
   "status": "failed",
   "error_category": "integration_assertion",
-  "duration_seconds": 28,
+  "duration_seconds": 29,
   "tools": {
     "java": "21.0.13.1",
     "maven": "3.8.7",
@@ -25,6 +25,9 @@
     "duration_seconds": 4,
     "checks": 19,
     "failures": 2,
+    "diagnostics": [
+      "socket_closed"
+    ],
     "failed_checks": [
       "concede_game_end",
       "concede_connection_alive"
