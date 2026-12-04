@@ -1,5 +1,8 @@
 # Omen — Multicolor Card Implementation Guide
 
+> **Current implementation baseline:** 257 card records, 26 Transform pairs. Earlier expansion counts in this guide describe historical patch sizes, not current catalogue acceptance targets. Use the current [card database](../omen_cards.json) for complete metadata and exact card text, and the [rules reference](../OMEN_Rules_Reference.md) for current mechanics. Later approved changes take precedence over historical patch descriptions. Do not restore superseded effects or frequency caps. Turn start: evaluate Aegis Asset Transform, refresh essence and permanent Shield, repay Debt, draw, then resolve other start-of-turn abilities. No runtime changes authorized by this documentation audit.
+
+
 > Type migration: use Action instead of Spell, Fast supertype instead of Cantrip, and no Ritual subtype. Historical timing references describe equivalent legacy behavior. See [migration guide](Omen_Action_Fast_Implementation.md).
 
 **Scope:** 45 new two-faction cards (five for each of nine combinations), comprising 18 original designs and 27 additional designs. The existing ten Purple/Red hybrids are preserved. The database now contains **170 cards**. **No Java implementation code was modified.**
@@ -11,7 +14,7 @@
 - These cards deliberately **reuse existing effects**: knowledge gained, permanent +Attack/+Health, temporary buffs, Blitz, Vigilance, shields, card draw, damage, sacrifice, death events, purge, healing, and attack history. No new named keyword mechanics are introduced.
 - Mixed knowledge requirements are **conjunctive** and are not paid. Essence costs are numeric in JSON; displayed costs use `{N}`. Knowledge thresholds use repeated symbols.
 - Cantrip means fast spell, Ritual slow spell, and Units/Assets are ordinarily slow. Cantrip does not automatically draw.
-- Permanent shields regenerate at turn end; granted temporary shields here explicitly expire at turn end. A card's printed shield is recorded in `printedStats`.
+- Permanent Shield replenishes at the start of its controller's turn; temporary Shield expires at turn end. A card's printed shield is recorded in `printedStats`.
 - The Java engine, not the JSON card text, implements gameplay. Coding agent should inspect actual APIs and existing cards before implementation.
 - **User constraint:** Do not modify any implementation code unless separately authorized. This guide describes intended implementation for another coding agent only.
 
@@ -27,7 +30,7 @@
 
 ```text
 When this unit enters play, gain {B}.
-The first time each turn you gain knowledge, give this unit +1/+1 permanently.
+Whenever you gain knowledge, give this unit +1{A}/+1{H}.
 ```
 
 **Interaction and implementation intent:** Knowledge gain becomes biological growth; once-per-turn cap.
@@ -41,8 +44,9 @@ The first time each turn you gain knowledge, give this unit +1/+1 permanently.
 - **Structured keywords:** none
 
 ```text
-Give target allied unit +1/+1 permanently. Draw a card.
-{B}{B}{G}{G} - Give it +2/+2 permanently instead.
+Give target allied unit +1{A}/+1{H}.
+{B}{B}{G}{G} - Give it +2{A}/+2{H} instead.
+Draw a card.
 ```
 
 **Interaction and implementation intent:** Blue card selection and Green permanent growth; upgraded buff replaces base.
@@ -86,7 +90,7 @@ Gain {B}. Draw a card.
 - **Structured keywords:** {"Blitz":1}
 
 ```text
-When this unit attacks, if you have at least {B}{B}, it gains +2/+0 until end of turn.
+Whenever this unit attacks, if you have at least {B}{B}, it gains +2{A}/+0{H} until end of turn.
 ```
 
 **Interaction and implementation intent:** Knowledge turns Blitz into a stronger aggressive attack.
@@ -115,7 +119,7 @@ Deal 2 damage to target enemy unit.
 - **Structured keywords:** none
 
 ```text
-The first time each turn you gain knowledge, give target allied unit Shield 1 until end of turn.
+Whenever you gain knowledge, give target allied unit 1{S} until end of turn.
 ```
 
 **Interaction and implementation intent:** Knowledge gain powers temporary Yellow protection; capped.
@@ -129,8 +133,8 @@ The first time each turn you gain knowledge, give target allied unit Shield 1 un
 - **Structured keywords:** none
 
 ```text
-Give target allied unit Shield 2 until end of turn. Draw a card.
-{B}{B}{Y}{Y} - Give it Shield 3 instead.
+Give target allied unit 2{S} until end of turn. Draw a card.
+{B}{B}{Y}{Y} - Give it 3{S} instead.
 ```
 
 **Interaction and implementation intent:** Yellow protection plus Blue card advantage; upgraded shield replaces base.
@@ -144,7 +148,7 @@ Give target allied unit Shield 2 until end of turn. Draw a card.
 - **Structured keywords:** none
 
 ```text
-The first time each turn another allied unit dies, give this unit +1/+1 permanently.
+{1}, {Use}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
 ```
 
 **Interaction and implementation intent:** Death becomes Green growth, no novel keyword.
@@ -158,7 +162,7 @@ The first time each turn another allied unit dies, give this unit +1/+1 permanen
 - **Structured keywords:** none
 
 ```text
-Purge target unit card from your discard pile. Give target allied unit +2/+2 permanently.
+Purge target unit card from your discard pile. Give target allied unit +2{A}/+2{H}.
 {G}{G}{P}{P} - Draw a card.
 ```
 
@@ -173,8 +177,8 @@ Purge target unit card from your discard pile. Give target allied unit +2/+2 per
 - **Structured keywords:** none
 
 ```text
-Give target allied unit +2/+0 and Blitz until end of turn.
-If that unit deals attack damage to a player this turn, give it +1/+1 permanently.
+Give target allied unit +2{A}/+0{H} and Blitz until end of turn.
+If that unit deals attack damage to a player this turn, give it +1{A}/+1{H}.
 ```
 
 **Interaction and implementation intent:** Red combat pressure turns into Green lasting growth.
@@ -191,7 +195,7 @@ If that unit deals attack damage to a player this turn, give it +1/+1 permanentl
 Whenever this unit deals attack damage to your opponent, give it +1{A}/+1{H}.
 ```
 
-**Interaction and implementation intent:** Successful attack damage to the opposing player grants lasting growth once per turn; Blitz and Trample support aggression. No entry bonus.
+**Interaction and implementation intent:** Each qualifying attack damage event to the opposing player grants lasting growth; Blitz supports aggression. No entry bonus.
 
 ### 13. Armored Survivor
 
@@ -202,7 +206,7 @@ Whenever this unit deals attack damage to your opponent, give it +1{A}/+1{H}.
 - **Structured keywords:** none
 
 ```text
-The first time each turn this unit survives damage, give it +1/+1 permanently.
+Whenever this unit survives damage, give it +1{A}/+1{H}.
 ```
 
 **Interaction and implementation intent:** Permanent Shield supports survival and adaptation.
@@ -216,8 +220,8 @@ The first time each turn this unit survives damage, give it +1/+1 permanently.
 - **Structured keywords:** none
 
 ```text
-At the start of your turn, give target allied unit Shield 1 until end of turn.
-{G}{G}{Y}{Y} - Heal 2 damage from that unit.
+At the start of your turn, give target allied unit 1{S} until end of turn.
+{G}{G}{Y}{Y} - Heal 2{H} from that unit.
 ```
 
 **Interaction and implementation intent:** Yellow protects, Green heals; temporary shield avoids excessive stacking.
@@ -231,7 +235,7 @@ At the start of your turn, give target allied unit Shield 1 until end of turn.
 - **Structured keywords:** none
 
 ```text
-When this unit dies, give another allied unit Shield 2 until end of turn.
+When this unit dies, give another allied unit 2{S} until end of turn.
 ```
 
 **Interaction and implementation intent:** Purple death triggers Yellow protection.
@@ -245,7 +249,7 @@ When this unit dies, give another allied unit Shield 2 until end of turn.
 - **Structured keywords:** none
 
 ```text
-The first time each turn another allied unit dies, give target allied unit Shield 2 until end of turn.
+Whenever an allied unit dies, heal 1{H} from target allied unit.
 ```
 
 **Interaction and implementation intent:** Death provides a temporary defensive shield, capped.
@@ -259,7 +263,7 @@ The first time each turn another allied unit dies, give target allied unit Shiel
 - **Structured keywords:** {"Vigilance":1}
 
 ```text
-Whenever this unit attacks, give another attacking allied unit Shield 1 until end of turn.
+Whenever this unit attacks, give each other attacking allied unit +1{A}/+0{H} until end of turn.
 ```
 
 **Interaction and implementation intent:** Red attacks with Yellow tactical protection.
@@ -273,7 +277,7 @@ Whenever this unit attacks, give another attacking allied unit Shield 1 until en
 - **Structured keywords:** none
 
 ```text
-Deal 2 damage to target enemy unit. Give target allied unit Shield 1 until end of turn.
+Deal 2 damage to target enemy unit. Give target allied unit 1{S} until end of turn.
 {R}{R}{Y}{Y} - Deal 3 damage instead.
 ```
 
@@ -287,12 +291,12 @@ Create a Java card implementation only after separate permission. Use the establ
 
 ### 2. Event timing and triggers
 
-- **Synaptic Symbiote:** Entry gains `{B}`; its knowledge-gained trigger may observe its own entry gain. Decide whether that is intended (current text permits it). Limit permanent growth to once per turn.
+- **Synaptic Symbiote:** Entry gains `{B}`; its knowledge-gained trigger may observe its own entry gain. Decide whether that is intended (current text permits it). Do not cap permanent growth per turn.
 - **Mnemonic Reclaimer / Corpse Assimilator / Memorial Ward:** Count **another** allied unit dying, not the source itself. First-time triggers must reset each turn. Death event ordering and deferred deregistration require testing.
 - **Riotborn Predator:** Query the current turn's attack history at battlefield entry, not whether an attacker is still in Play.
 - **Frenzied Mutation:** Track the specifically buffed unit until turn end. Apply permanent growth only if it deals attack damage to a player, not merely attacks. A copied or zone-changed unit should not inherit a stale watcher.
 - **Overclocked Raider / Vanguard Captain:** Check attack timing and attacking-target legality. The latter's other attacking allied unit may not exist; specify whether its trigger simply does nothing.
-- **Predictive Shielding:** Knowledge-gained events trigger once per turn. Confirm target selection timing and behavior if no allied units exist.
+- **Predictive Shielding:** Each knowledge-gained event qualifies. Confirm target selection timing and behavior if no allied units exist.
 
 ### 3. Zone movement, costs, and damage
 
@@ -346,7 +350,7 @@ These cards add three more designs to each of the nine two-faction combinations 
 
 ```text
 When this unit enters play, gain {B}.
-{B}{B}{G}{G} - Give another allied unit +1/+1 permanently.
+{B}{B}{G}{G} - Give another allied unit +1{A}/+1{H}.
 ```
 
 **Design / implementation intent:** Blue acquisition fuels Green growth; explicit threshold on entry.
@@ -360,7 +364,7 @@ When this unit enters play, gain {B}.
 - **Structured keywords:** none
 
 ```text
-Draw a card. Give target allied unit +1/+1 permanently.
+Draw a card. Give target allied unit +1{A}/+1{H}.
 {B}{B}{G}{G} - Draw an additional card.
 ```
 
@@ -375,7 +379,7 @@ Draw a card. Give target allied unit +1/+1 permanently.
 - **Structured keywords:** none
 
 ```text
-The first time each turn you gain knowledge, give target allied unit +1/+1 permanently.
+Whenever you gain knowledge, give target allied unit +1{A}/+1{H}.
 ```
 
 **Design / implementation intent:** Knowledge-to-growth engine with once-per-turn cap; requires an allied unit.
@@ -491,7 +495,7 @@ When this unit enters play, gain {B}.
 - **Structured keywords:** none
 
 ```text
-Give target allied unit Shield 2 until end of turn. Draw a card.
+Give target allied unit 2{S} until end of turn. Draw a card.
 {B}{B}{Y}{Y} - Draw an additional card.
 ```
 
@@ -506,7 +510,7 @@ Give target allied unit Shield 2 until end of turn. Draw a card.
 - **Structured keywords:** none
 
 ```text
-The first time each turn you gain knowledge, give target allied unit Shield 2 until end of turn.
+Whenever you Forecast, give target allied unit 2{S} until end of turn.
 ```
 
 **Design / implementation intent:** Knowledge triggers stronger temporary protection.
@@ -520,7 +524,7 @@ The first time each turn you gain knowledge, give target allied unit Shield 2 un
 - **Structured keywords:** none
 
 ```text
-When this unit enters play, you may purge a unit card from your discard pile. If you do, give this unit +1/+1 permanently.
+When this unit enters play, you may purge a unit card from your discard pile. If you do, give this unit +1{A}/+1{H}.
 ```
 
 **Design / implementation intent:** Uses Purple dead resources for Green growth.
@@ -534,7 +538,7 @@ When this unit enters play, you may purge a unit card from your discard pile. If
 - **Structured keywords:** none
 
 ```text
-Return target unit card from your discard pile to your hand. Give target allied unit +1/+1 permanently.
+Return target unit card from your discard pile to your hand. Give target allied unit +1{A}/+1{H}.
 ```
 
 **Design / implementation intent:** Recursion and growth in one spell.
@@ -548,7 +552,7 @@ Return target unit card from your discard pile to your hand. Give target allied 
 - **Structured keywords:** none
 
 ```text
-The first time each turn another allied unit dies, give target allied unit +1/+1 permanently.
+Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
 ```
 
 **Design / implementation intent:** Death-to-growth engine; cap and targeting.
@@ -562,7 +566,7 @@ The first time each turn another allied unit dies, give target allied unit +1/+1
 - **Structured keywords:** {"Blitz":1}
 
 ```text
-When this unit enters play, if you attacked with a unit this turn, give it +1/+1 permanently.
+When this unit enters play, if you attacked with a unit this turn, give it +1{A}/+1{H}.
 ```
 
 **Design / implementation intent:** Low-curve attacker rewards aggression with permanent growth.
@@ -577,7 +581,7 @@ When this unit enters play, if you attacked with a unit this turn, give it +1/+1
 
 ```text
 Target allied unit deals damage equal to its Attack to target enemy unit.
-{G}{G}{R}{R} - Give the allied unit +1/+1 permanently if the enemy unit dies from this damage.
+{G}{G}{R}{R} - Give the allied unit +1{A}/+1{H} if the enemy unit dies from this damage.
 ```
 
 **Design / implementation intent:** Unit-based removal with upgraded growth from combat-style predation.
@@ -591,7 +595,7 @@ Target allied unit deals damage equal to its Attack to target enemy unit.
 - **Structured keywords:** none
 
 ```text
-The first time each turn an allied unit deals attack damage to a player, give that unit +1/+1 permanently.
+Whenever an allied unit deals attack damage to a player, give that unit +1{A}/+1{H}.
 ```
 
 **Design / implementation intent:** Red attacks fuel Green growth; once per turn.
@@ -619,7 +623,7 @@ Whenever this unit survives combat damage, heal 1{H} from it.
 - **Structured keywords:** none
 
 ```text
-Give target allied unit Shield 2 until end of turn. Give it +1/+1 permanently.
+Give target allied unit 2{S} until end of turn. Give it +1{A}/+1{H}.
 ```
 
 **Design / implementation intent:** Yellow temporary protection plus Green growth.
@@ -633,7 +637,7 @@ Give target allied unit Shield 2 until end of turn. Give it +1/+1 permanently.
 - **Structured keywords:** none
 
 ```text
-The first time each turn an allied unit survives damage, give it +1/+1 permanently.
+Whenever an allied unit survives damage, give it +0{A}/+1{H}.
 ```
 
 **Design / implementation intent:** Damage survival drives growth; test shield-absorbed damage.
@@ -662,7 +666,7 @@ When this unit dies, return target unit card with cost {1} or less from your dis
 
 ```text
 Additional Cost — Sacrifice an allied unit.
-Give up to two other allied units Shield 2 until end of turn. Draw a card.
+Give up to two other allied units 2{S} until end of turn. Draw a card.
 ```
 
 **Design / implementation intent:** Sacrifice for Yellow protection and modest Purple value.
@@ -676,7 +680,7 @@ Give up to two other allied units Shield 2 until end of turn. Draw a card.
 - **Structured keywords:** none
 
 ```text
-The first time each turn another allied unit dies, give target allied unit Shield 2 until end of turn. Gain 1 health.
+Whenever another allied unit dies, give target allied unit 2{S} until end of turn. Gain 1{H}.
 ```
 
 **Design / implementation intent:** Death creates defense and sustain; capped.
@@ -690,7 +694,7 @@ The first time each turn another allied unit dies, give target allied unit Shiel
 - **Structured keywords:** {"Blitz":1}
 
 ```text
-When this unit attacks, give another attacking allied unit Shield 1 until end of turn.
+Whenever this unit attacks, give another attacking allied unit 1{S} until end of turn.
 ```
 
 **Design / implementation intent:** Aggression and protection, low-cost support.
@@ -704,7 +708,8 @@ When this unit attacks, give another attacking allied unit Shield 1 until end of
 - **Structured keywords:** none
 
 ```text
-Deal 3 damage to target enemy unit. Give target allied unit Shield 1 until end of turn.
+Deal damage to target enemy unit equal to the number of allied units in play that attacked this turn.
+Each attacking allied unit gains 1{S} until end of turn.
 ```
 
 **Design / implementation intent:** Red removal paired with Yellow tactical protection.
@@ -718,7 +723,7 @@ Deal 3 damage to target enemy unit. Give target allied unit Shield 1 until end o
 - **Structured keywords:** none
 
 ```text
-The first time each turn an allied unit attacks, give another attacking allied unit Shield 2 until end of turn.
+Whenever an allied unit attacks, give another attacking allied unit 2{S} until end of turn.
 ```
 
 **Design / implementation intent:** Attack-triggered defensive formation without a new keyword.
@@ -866,7 +871,7 @@ Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
 ### Reliquary of the Fallen
 
 ```text
-Whenever an allied unit dies, heal 1{H} from target allied unit. Gain 1{H}.
+Whenever another allied unit dies, give target allied unit 2{S} until end of turn. Gain 1{H}.
 ```
 
 ### Forward Command

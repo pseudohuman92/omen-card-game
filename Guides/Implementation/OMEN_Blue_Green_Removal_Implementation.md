@@ -1,5 +1,8 @@
 # Omen — Blue & Green Removal Spells: Implementation Specification
 
+> **Current implementation baseline:** 257 card records, 26 Transform pairs. Earlier expansion counts in this guide describe historical patch sizes, not current catalogue acceptance targets. Use the current [card database](../omen_cards.json) for complete metadata and exact card text, and the [rules reference](../OMEN_Rules_Reference.md) for current mechanics. Later approved changes take precedence over historical patch descriptions. Do not restore superseded effects or frequency caps. Turn start: evaluate Aegis Asset Transform, refresh essence and permanent Shield, repay Debt, draw, then resolve other start-of-turn abilities. No runtime changes authorized by this documentation audit.
+
+
 > Type migration: use Action instead of Spell, Fast supertype instead of Cantrip, and no Ritual subtype. Historical timing references describe equivalent legacy behavior. See [migration guide](Omen_Action_Fast_Implementation.md).
 
 **Status:** Design specifications for 26 cards. Java implementations are **not** included; do not change implementation code without explicit authorization.
@@ -30,7 +33,7 @@ Deplete target enemy unit.
 - **Card text:**
 
 ```text
-Target enemy unit gets -3 Attack until end of turn.
+Give target enemy unit -3{A}/-0{H} until end of turn.
 {B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.
 ```
 
@@ -96,7 +99,7 @@ Target allied unit deals damage equal to its Attack to target enemy unit.
 
 ```text
 Destroy target enemy unit with less Attack than target allied unit.
-{G}{G}{G}{G} - Give the allied unit +1/+1 permanently.
+{G}{G}{G}{G} - If the enemy unit is destroyed this way, give the allied unit +1{A}/+1{H}.
 ```
 
 ### 8. Apex Predation
@@ -220,7 +223,7 @@ When this unit enters play, deplete target enemy unit.
 - Printed stats: 5/5, Shield 0; keywords: {"Evasive":1}
 
 ```text
-6{B} - This unit gains +3/+3 and Trample.
+6{B} - This unit gains +3{A}/+3{H} and Trample.
 ```
 
 **Implementation:** Apply a CONTINUOUS +3/+3 and Trample at six Blue knowledge; do not permanently add modifiers repeatedly. Recalculate when controller or knowledge changes. Ensure Evasive is structured.
@@ -233,8 +236,8 @@ When this unit enters play, deplete target enemy unit.
 - Printed stats: N/A; keywords: none
 
 ```text
-Return target unit card from your discard pile to your hand.
-{G}{G}{G} - Give that card +1/+1 permanently.
+Reveal the top 3 cards of your deck. Put a unit card among them into your hand and the rest on the bottom of your deck in any order.
+{G}{G}{G} - Give that unit card +1{A}/+1{H}.
 ```
 
 **Implementation:** Return a unit card from discard to hand. At three Green knowledge apply a persistent +1/+1 modifier to that card in hand. Verify that off-battlefield modifiers survive the move and future play.
@@ -261,11 +264,11 @@ Reveal the top 4 cards of your deck. Put a unit card among them into your hand a
 - Printed stats: N/A; keywords: none
 
 ```text
-Whenever an allied unit survives damage, heal 1 damage from it.
-{G}{G}{G} - Give that unit +1/+1 permanently.
+Whenever an allied unit survives damage, heal 1{H} from it.
+{G}{G}{G} - Give that unit +1{A}/+0{H}.
 ```
 
-**Implementation:** Trigger once per turn when an allied unit survives damage, heal 2, and at three Green knowledge permanently give +1/+1. Fully shield-absorbed damage does not qualify.
+**Implementation:** Whenever an allied unit survives actual Health damage, heal 1{H} from it; at three Green knowledge give it +1{A}/+0{H}. Fully shield-absorbed damage does not qualify.
 
 ### Evolutionary Crucible
 
@@ -288,7 +291,7 @@ At the end of your turn, if you control a unit with greater Attack than its prin
 - Printed stats: N/A; keywords: none
 
 ```text
-Return target unit card from your discard pile to your hand. Lose 2 health.
+Return target unit card from your discard pile to your hand. Lose 2{H}.
 {P}{P}{P} - Return up to two unit cards instead.
 ```
 
@@ -302,7 +305,8 @@ Return target unit card from your discard pile to your hand. Lose 2 health.
 - Printed stats: 2/4, Shield 0; keywords: none
 
 ```text
-The first time each turn another allied unit dies, you may return a unit card with cost {2} or less from your discard pile to your hand.
+The first time each turn another allied unit dies, Forecast 1. You may return a unit card with cost {2} or less from your discard pile to your hand.
+Transform: You return three unit cards from your discard pile to your hand while this unit is in play. Transform into Keeper of the Dead.
 ```
 
 **Implementation:** Once per turn when ANOTHER allied unit dies, optionally return a unit card costing at most {2} from discard. Do not allow own death to count; handle simultaneous deaths and zone timing.
@@ -317,7 +321,7 @@ The first time each turn another allied unit dies, you may return a unit card wi
 ```text
 Additional Cost — Sacrifice an allied unit.
 Draw cards equal to half the sacrificed unit's printed cost, rounded up, up to 3 cards.
-{P}{P}{P}{P} - Gain 2 health for each card drawn this way.
+{P}{P}{P}{P} - Gain 2{H} for each card drawn this way.
 ```
 
 **Implementation:** Sacrifice as an additional cost, snapshot the sacrificed unit's PRINTED cost, draw min(3, ceil(cost/2)) cards. At four Purple knowledge gain 2 health per card actually drawn. Use created unit printed cost; verify sacrifice event.
@@ -358,7 +362,8 @@ If your opponent lost {H} this turn, draw 2 cards.
 - Printed stats: 1/3, Shield 1; keywords: {"Vigilance":1}
 
 ```text
-(No additional text; structured keywords only.)
+Retaliate: Whenever this unit survives combat as a blocker, Mobilize 1.
+Transform: This unit survives combat as a blocker on two different turns or its shields have absorbed a total of at least 3 damage. Transform into Aegis Marshal.
 ```
 
 **Implementation:** Printed 1/3 Shield 1, structured Vigilance. No additional text. Test that shield refresh and vigilance operate normally.
@@ -371,7 +376,8 @@ If your opponent lost {H} this turn, draw 2 cards.
 - Printed stats: 2/3, Shield 1; keywords: none
 
 ```text
-When this unit enters play, give another allied unit Shield 1.
+When this unit enters play, give another allied unit 1{S}.
+Transform: You grant a total of at least 5{S} to other allied units while this unit is in play. Transform into Barrier Engineer.
 ```
 
 **Implementation:** On entry give Shield 1 to ANOTHER allied unit. Verify targeting if no other unit exists. Granted Shield is permanent.
@@ -384,7 +390,8 @@ When this unit enters play, give another allied unit Shield 1.
 - Printed stats: 3/5, Shield 2; keywords: {"Vigilance":1}
 
 ```text
-Other allied units with Shield gain +1/+1.
+Command 2: Other allied units gain +1{A}/+1{H}.
+Transform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis High Commander.
 ```
 
 **Implementation:** Other allied units currently with Shield gain +1/+1 continuously. Recalculate as shields appear/disappear; never stack permanent buffs. Require positive current Shield.
@@ -397,7 +404,8 @@ Other allied units with Shield gain +1/+1.
 - Printed stats: N/A; keywords: none
 
 ```text
-At the start of your turn, give an allied unit Shield 1.
+At the end of your turn, Mobilize 1.
+{Y}{Y}{Y}{Y} - Mobilize 2 instead.
 ```
 
 **Implementation:** At start of your turn give an allied unit Shield 1. Handle empty board and specify whether the shield is permanent or temporary.
@@ -410,7 +418,8 @@ At the start of your turn, give an allied unit Shield 1.
 - Printed stats: N/A; keywords: none
 
 ```text
-The first time each turn an allied unit's shields are fully depleted by damage, draw a card.
+The first time each turn an allied unit survives combat as a blocker, draw a card.
+Command 3: Whenever an allied unit survives combat as a blocker, give it 1{S} until end of turn.
 ```
 
 **Implementation:** First time each turn a shielded allied unit is dealt damage, draw. Determine whether shield-absorbed hits count, and whether shield condition is checked before or after damage.
@@ -437,8 +446,8 @@ If you control a unit with Shield, draw an additional card.
 - Printed stats: N/A; keywords: none
 
 ```text
+Mobilize 2.
 Search your deck for a unit card with cost {3} or less, reveal it, and put it into your hand. Then shuffle your deck.
-Give up to two allied units Shield 1.
 ```
 
 **Implementation:** Search deck for unit cost at most {3}, reveal, put into hand, shuffle; then give up to two distinct allied units Shield 1. On no match continue independent effects and shuffle; granted Shield is permanent.
@@ -520,7 +529,8 @@ Heal all damage from the allied unit.
 ID: `base.DefenseNetwork`. Cost: 3; knowledge: `{"YELLOW":2}`; stats: `null`; keywords: `{}`.
 
 ```text
-At the start of your turn, give an allied unit 1{S} until end of turn.
+At the end of your turn, Mobilize 1.
+{Y}{Y}{Y}{Y} - Mobilize 2 instead.
 ```
 
 ### Synaptic Symbiote
@@ -553,7 +563,8 @@ Mandatory selection if any unit revealed; no selection if none. Apply lasting mo
 ID: `base.CommandCenter`; type: Asset; cost: 4; knowledge: `{"YELLOW":3}`; stats: `null`; keywords: `{}`.
 
 ```text
-The first time each turn an allied unit's shields are fully depleted by damage, draw a card.
+The first time each turn an allied unit survives combat as a blocker, draw a card.
+Command 3: Whenever an allied unit survives combat as a blocker, give it 1{S} until end of turn.
 ```
 
 Positive current shield transitions to zero due to damage; qualifies even if unit dies; no trigger for expiry or voluntary removal.
@@ -563,6 +574,7 @@ Positive current shield transitions to zero due to damage; qualifies even if uni
 ID: `base.SecurityOfficer`; type: Unit Human Guardian; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":3,"shield":1}`; keywords: `{"Vigilance":1,"Transform":1}`.
 
 ```text
+Retaliate: Whenever this unit survives combat as a blocker, Mobilize 1.
 Transform: This unit survives combat as a blocker on two different turns or its shields have absorbed a total of at least 3 damage. Transform into Aegis Marshal.
 ```
 

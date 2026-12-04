@@ -1,5 +1,8 @@
 # Omen — Card display-name migration
 
+> **Current implementation baseline:** 257 card records, 26 Transform pairs. Earlier expansion counts in this guide describe historical patch sizes, not current catalogue acceptance targets. Use the current [card database](../omen_cards.json) for complete metadata and exact card text, and the [rules reference](../OMEN_Rules_Reference.md) for current mechanics. Later approved changes take precedence over historical patch descriptions. Do not restore superseded effects or frequency caps. Turn start: evaluate Aegis Asset Transform, refresh essence and permanent Shield, repay Debt, draw, then resolve other start-of-turn abilities. No runtime changes authorized by this documentation audit.
+
+
 ## Scope
 Apply the 67 approved display-name changes below. Stable IDs, transformInto links, costs, stats, keywords, types and gameplay remain unchanged. The separate mechanical issues identified during the naming review are not approved mechanical changes and must not be fixed as part of this migration.
 
@@ -149,7 +152,8 @@ Each allied unit gains +2{A}/+0{H} and Blitz until end of turn.
 ID: `base.OptimalPrimo`. Cost: 6; knowledge: `{"YELLOW":4}`; stats: `{"attack":6,"health":6,"shield":4}`; keywords: `{"Trample":1,"Vigilance":1}`.
 
 ```text
-
+Command 3: This unit gains +2{A}/+2{H}.
+Command 5: Other allied units gain +1{A}/+1{H}.
 ```
 
 ### Mobile Fortress
@@ -167,6 +171,7 @@ ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"hea
 
 ```text
 {1}, {Use}: Target allied unit gains 3{S}.
+{2}, {Use}: Suppress target enemy unit.
 ```
 
 ### Necrobiotic Reactor
@@ -242,7 +247,7 @@ One trigger per attacking unit; no frequency cap.
 ID: `base.AirBlaster`; type: Unit Machine Artillerist; cost: 3; knowledge: `{"YELLOW":1}`; stats: `{"attack":2,"health":2,"shield":2}`; keywords: `{"Vigilance":1}`.
 
 ```text
-When this unit enters play, give another target allied unit 2{S} until end of turn.
+
 ```
 
 No damage immunity or bounce; preserve stable ID and stats.
@@ -253,6 +258,7 @@ ID: `base.Disassemble`; type: Fast Action; cost: 2; knowledge: `{"YELLOW":1}`; s
 
 ```text
 Return target allied unit to your hand. Draw a card.
+{Y}{Y}{Y} - Mobilize 1.
 ```
 
 Use approved target invalidation and independent-effect rules.
@@ -282,7 +288,8 @@ Consume current shields only, preserve permanent maximum; count actual removed s
 ID: `base.CommandCenter`; type: Asset; cost: 4; knowledge: `{"YELLOW":3}`; stats: `null`; keywords: `{}`.
 
 ```text
-The first time each turn an allied unit's shields are fully depleted by damage, draw a card.
+The first time each turn an allied unit survives combat as a blocker, draw a card.
+Command 3: Whenever an allied unit survives combat as a blocker, give it 1{S} until end of turn.
 ```
 
 Positive current shield transitions to zero due to damage; qualifies even if unit dies; no trigger for expiry or voluntary removal.

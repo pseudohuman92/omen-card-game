@@ -1,5 +1,8 @@
 # Omen — Approved balance patch implementation
 
+> **Current implementation baseline:** 257 card records, 26 Transform pairs. Earlier expansion counts in this guide describe historical patch sizes, not current catalogue acceptance targets. Use the current [card database](../omen_cards.json) for complete metadata and exact card text, and the [rules reference](../OMEN_Rules_Reference.md) for current mechanics. Later approved changes take precedence over historical patch descriptions. Do not restore superseded effects or frequency caps. Turn start: evaluate Aegis Asset Transform, refresh essence and permanent Shield, repay Debt, draw, then resolve other start-of-turn abilities. No runtime changes authorized by this documentation audit.
+
+
 32 existing records revised and Aerial Raider removed (227 records remain). Latest JSON supersedes all earlier conflicting specifications. Preserve stable IDs, unrelated fields and all approved mechanics. No implementation code changes in this commit.
 
 ### Junior Researcher
@@ -199,7 +202,8 @@ Each allied unit gains +2{A}/+0{H} and Blitz until end of turn.
 ID: `base.OptimalPrimo`. Cost: 6; knowledge: `{"YELLOW":4}`; stats: `{"attack":6,"health":6,"shield":4}`; keywords: `{"Trample":1,"Vigilance":1}`.
 
 ```text
-
+Command 3: This unit gains +2{A}/+2{H}.
+Command 5: Other allied units gain +1{A}/+1{H}.
 ```
 
 ### Mobile Fortress
@@ -217,6 +221,7 @@ ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"hea
 
 ```text
 {1}, {Use}: Target allied unit gains 3{S}.
+{2}, {Use}: Suppress target enemy unit.
 ```
 
 ### Defense Network
@@ -224,7 +229,8 @@ ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"hea
 ID: `base.DefenseNetwork`. Cost: 3; knowledge: `{"YELLOW":2}`; stats: `null`; keywords: `{}`.
 
 ```text
-At the start of your turn, give an allied unit 1{S} until end of turn.
+At the end of your turn, Mobilize 1.
+{Y}{Y}{Y}{Y} - Mobilize 2 instead.
 ```
 
 ### Aegis High Commander
@@ -232,7 +238,8 @@ At the start of your turn, give an allied unit 1{S} until end of turn.
 ID: `base.AegisHighCommander`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Vigilance":1}`.
 
 ```text
-Other allied units with Shield gain +1{A}/+1{H} and Vigilance.
+Command 2: Other allied units gain +1{A}/+1{H}.
+Command 3: Other allied units gain +1{A}/+1{H}.
 ```
 
 ### Synaptic Symbiote
@@ -275,7 +282,7 @@ Remove Aerial Raider (`base.SkyMarcher`) from active card registries, deck const
 
 ## Implementation details and tests
 
-Mortuary Reanimator triggers only for allied non-Zombie unit deaths with more than 0 Health at the death checkpoint, including created non-Zombies that qualify. Preserve the original positive Health predicate; enemy deaths and deaths at zero or negative Health do not qualify. Exclude Zombie units; verify the runtime representation of Zombie identity (name, ID, subtype) before implementation and request clarification if these disagree. Do not assume the exclusion prevents all sacrifice loops: test other token replacement chains and simultaneous deaths, including source death under ordinary event rules. Ravenous Vampire creates exactly two Bats per qualifying positive attack damage event to opponent. Mutation Inducer requires actual Health damage from combat and survival. Quantum Engineer grants two temporary essence without threshold upgrade. Fortress/Citadel pay one essence plus depletion. Defense Network grants current temporary shield only. Preserve transformed costs, progress and modifiers; no new frequency caps. Test all changed stats, cost gates, Insight discounts, shield expiry, token counts, death attribution, and 21 valid Transform pairs. Aerial Raider removal supersedes the proposed essence cap. Run regression and matchup tests after implementation authorization.
+Mortuary Reanimator triggers only for allied non-Zombie unit deaths with more than 0 Health at the death checkpoint, including created non-Zombies that qualify. Preserve the original positive Health predicate; enemy deaths and deaths at zero or negative Health do not qualify. Exclude Zombie units; verify the runtime representation of Zombie identity (name, ID, subtype) before implementation and request clarification if these disagree. Do not assume the exclusion prevents all sacrifice loops: test other token replacement chains and simultaneous deaths, including source death under ordinary event rules. Ravenous Vampire creates exactly two Bats per qualifying positive attack damage event to opponent. Mutation Inducer requires actual Health damage from combat and survival. Quantum Engineer grants two temporary essence without threshold upgrade. Fortress/Citadel pay one essence plus depletion. Defense Network uses Mobilize 1, or Mobilize 2 at four Yellow knowledge. Preserve transformed costs, progress and modifiers; no new frequency caps. Test all changed stats, cost gates, Insight discounts, shield expiry, token counts, death attribution, and 21 valid Transform pairs. Aerial Raider removal supersedes the proposed essence cap. Run regression and matchup tests after implementation authorization.
 
 
 ### Quantum Reactor — latest approved balance adjustment
@@ -392,7 +399,7 @@ Command 3: Other allied units gain +1{A}/+1{H}.
 
 ## Approved shield replenishment timing
 
-Permanent Shield replenishes to its current maximum at the start of its controller's turn (for players, their own turn), not at either player's turn end. Only the active controller's units in Play and that player replenish. Temporary Shield still expires at end of turn and is not replenished. Replenishment is not a shield grant, damage, healing, readying or Mobilize event; suppression does not prevent it. Transform does not replenish Shield. At turn start, refresh essence and replenish the active player's permanent Shield and that of their units in Play, then repay Debt, then perform the normal draw (subject to the first-turn exception), then resolve other start-of-turn abilities. Shield replenishment is part of the refresh phase and occurs before Debt repayment.
+Permanent Shield replenishes to its current maximum at the start of its controller's turn (for players, their own turn), not at either player's turn end. Only the active controller's units in Play and that player replenish. Temporary Shield still expires at end of turn and is not replenished. Replenishment is not a shield grant, damage, healing, readying or Mobilize event; suppression does not prevent it. Transform does not replenish Shield. At turn start, first evaluate the completed Aegis Asset Transform interval, then refresh essence and replenish the active player's permanent Shield and that of their units in Play, then repay Debt, then perform the normal draw (subject to the first-turn exception), then resolve other start-of-turn abilities. Shield replenishment is part of the refresh phase and occurs before Debt repayment.
 
 
 ## Approved Ash Trample removal

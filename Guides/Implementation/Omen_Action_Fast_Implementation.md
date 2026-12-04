@@ -1,5 +1,8 @@
 # Omen — Action and Fast supertype migration
 
+> **Current implementation baseline:** 257 card records, 26 Transform pairs. Earlier expansion counts in this guide describe historical patch sizes, not current catalogue acceptance targets. Use the current [card database](../omen_cards.json) for complete metadata and exact card text, and the [rules reference](../OMEN_Rules_Reference.md) for current mechanics. Later approved changes take precedence over historical patch descriptions. Do not restore superseded effects or frequency caps. Turn start: evaluate Aegis Asset Transform, refresh essence and permanent Shield, repay Debt, draw, then resolve other start-of-turn abilities. No runtime changes authorized by this documentation audit.
+
+
 ## Scope and intended rules
 Rename Spell to Action. Remove Cantrip and Ritual subtypes. Fast is a supertype independent of card type. An Action is slow unless Fast; Fast Action retains former Cantrip timing and does not inherently draw. Fast Unit retains fast timing but normal deployment restrictions; Blitz is independent. Assets and Tomes retain existing behavior unless explicitly Fast and supported by their capabilities. No balance changes.
 
