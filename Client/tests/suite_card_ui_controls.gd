@@ -1,0 +1,256 @@
+extends RefCounted
+## Isolated assertions; shared fixtures and reporting remain in regression.gd.
+
+static func run(ctx):
+	ctx.expect(CursorTheme.registered_shapes.size() == (0 if DisplayServer.get_name() == "headless" else 6), "Native cursor registration covers all six shapes on graphical displays")
+	for shape in CursorTheme.CURSORS:
+		var entry: Array = CursorTheme.CURSORS[shape]
+		var texture := load(entry[0]) as Texture2D
+		var dimensions: Vector2 = texture.get_size() if texture != null else Vector2.ZERO
+		var hotspot: Vector2 = entry[1]
+		ctx.expect(dimensions.x <= 48 and dimensions.y <= 48 and Rect2(Vector2.ZERO, dimensions).has_point(hotspot), "Cursor texture dimensions and hotspot are valid")
+	ctx.expect(CursorTheme.card_shape(true, false, false, true, true, false, false) == Control.CURSOR_CROSS and CursorTheme.card_shape(true, false, false, true, false, false, false) == Control.CURSOR_FORBIDDEN, "Target cursor distinguishes legal and illegal targets")
+	ctx.expect(CursorTheme.card_shape(true, false, false, false, false, true, false) == Control.CURSOR_CAN_DROP and CursorTheme.card_shape(true, false, false, false, false, false, true) == Control.CURSOR_POINTING_HAND, "Card cursor distinguishes draggable and activatable cards")
+	ctx.expect(CursorTheme.card_shape(true, true, false, false, false, true, true) == Control.CURSOR_ARROW and CursorTheme.card_shape(true, false, true, false, false, true, true) == Control.CURSOR_ARROW, "Display-only and waiting cards retain default cursor")
+	O.smart_pass = false
+	GS.playerId = "player"
+	GS.is_waiting = false
+	var state = ctx.populate_state(GS.ServerMessages.GameStateP.new())
+	var data = ctx.sample_card(GS.ServerMessages)
+	data.set_id("hover-drag")
+	data.get_playable().set_canPlay(true)
+	var blue = data.get_playable().add_knowledgeCost()
+	blue.set_knowledge(GS.Types.Knowledge.BLUE)
+	blue.set_count(3)
+	var red = data.get_playable().add_knowledgeCost()
+	red.set_knowledge(GS.Types.Knowledge.RED)
+	red.set_count(1)
+	state.get_player().get_hand().append(data)
+	var neighbour_data = ctx.sample_card(GS.ServerMessages)
+	neighbour_data.set_id("neighbour")
+	state.get_player().get_hand().append(neighbour_data)
+	var board = load("res://src/GameBoard/GameBoard.tscn").instantiate()
+	board.set_script(ctx.VisualTestBoard if not OS.get_environment("OMEN_EVIDENCE_DIR").is_empty() else ctx.TestBoard)
+	ctx.root.add_child(board)
+	board.initialize_game_state(state)
+	await ctx.get_tree().process_frame
+	await ctx.get_tree().process_frame
+	# Composition reparents scene nodes, which may lose their scene owner.
+	var hand = board.find_child("PlayerHand", true, false)
+	if hand == null or hand.get_child_count() != 2:
+		ctx.expect(false, "Board contains the two fixture hand cards")
+		board.queue_free()
+		return
+	var view = hand.get_child(0)
+	var internal = view.find_child("InternalContainer")
+	var neighbour = hand.get_child(1)
+	var slot_position = view.global_position
+	var neighbour_position = neighbour.global_position
+	var rest_position = internal.global_position
+	var cost = view.find_child("CostBG")
+	ctx.expect(cost.texture.resource_path == "res://assets/card-components/Icons/EssenceCost/2.png", "Numeric cost uses the matching texture")
+	ctx.expect(view.find_child("Cost") == null, "Full card has no overlay cost label")
+	print("OMEN_PHASE: card_ui_icons")
+	var icon_scale = clampf(view.find_child("CardImage").size.x / 200.0, 0.55, 1.5)
+	ctx.expect(view.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Unit/") and view.find_child("NameSlot").size.y > 0,
+		"Unit nameplate identifies type and occupies the scaled header")
+	ctx.expect(absf(view.find_child("NameSlot").custom_minimum_size.y - cost.custom_minimum_size.y) <= 1.0 and cost.custom_minimum_size.y > 0, "Essence and nameplate reserve the same header height")
+	var cost_area = view.find_child("CostArea")
+	ctx.expect(cost_area.children.size() == 4, "Knowledge counts expand into individual icons")
+	for i in range(4):
+		var icon = cost_area.children[i]
+		var knowledge_size = 28.0 * icon_scale
+		ctx.expect(icon.size.distance_to(Vector2.ONE * knowledge_size) <= 2.0
+			and icon.position.distance_to(Vector2(-icon_scale, i * knowledge_size * 0.5)) <= 2.0,
+			"Knowledge icons scale with the card and retain half overlap")
+	ctx.expect(cost_area.get_node("KnowledgeStack").custom_minimum_size.distance_to(
+		Vector2(28.0 * icon_scale, 70.0 * icon_scale)) <= 2.0,
+		"Knowledge stack reserves its scaled overlapped height")
+	ctx.expect(cost_area.alignment == BoxContainer.ALIGNMENT_BEGIN, "Knowledge stack is aligned at the top")
+
+	ctx.expect(view.is_visible_in_tree() and neighbour.is_visible_in_tree(), "Both hand cards are visible in the scene tree")
+	if not OS.get_environment("OMEN_EVIDENCE_DIR").is_empty():
+		ctx.expect(not board.find_child("LoadingPanel", true, false).visible, "Graphical board is not obscured by loading overlay")
+	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "board_hand")
+	print("OMEN_PHASE: card_ui_hover")
+	internal.mouse_exited.disconnect(internal._on_mouse_exited)
+	internal._on_mouse_entered()
+	await ctx.get_tree().create_timer(0.4).timeout
+	ctx.expect(is_equal_approx(internal._hover_lift.amount, 16.0), "Hovered card settles at a 16-pixel lift")
+	var hover_delta = internal.global_position - rest_position
+	ctx.expect(is_equal_approx(hover_delta.length(), 16.0) and hover_delta.y < 0, "Hover lifts the rotated visual card upwards")
+	ctx.expect(view.global_position == slot_position and neighbour.global_position == neighbour_position, "Hover preserves hand slots and neighbours")
+	ctx.expect(internal.is_set_as_top_level(), "Raised card can draw outside scroll clipping")
+	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "card_hover")
+	data.get_combat().set_health(8)
+	board.update_game_state(state)
+	ctx.expect(hand.get_child(0) == view and internal.hover, "Incremental updates preserve the hovered card")
+	internal.hover = false
+	await ctx.get_tree().create_timer(0.4).timeout
+	await ctx.get_tree().process_frame
+	ctx.expect(not internal.is_set_as_top_level() and internal.global_position.is_equal_approx(rest_position), "Hover exit restores the normal card layout")
+	internal.mouse_exited.connect(internal._on_mouse_exited)
+
+	# Exercise native drag-end notification, without calling _get_drag_data outside GUI input.
+	print("OMEN_PHASE: card_ui_drag")
+	var preview = internal._build_drag_preview()
+	ctx.expect(preview.get_child_count() == 1 and preview.get_child(0).find_child("InternalContainer").display, "Drag preview contains the production display card")
+	GS.is_dragging = true
+	GS.dragged_card = internal
+	internal._hide_drag_source()
+	# Place the synthetic drag pointer inside the viewport for meaningful evidence.
+	if not OS.get_environment("OMEN_EVIDENCE_DIR").is_empty():
+		ctx.get_viewport().warp_mouse(ctx.get_viewport().get_visible_rect().size * Vector2(0.4, 0.65))
+	internal.force_drag(internal, preview)
+	ctx.expect(ctx.get_viewport().gui_is_dragging(), "Native viewport enters drag state with custom cursor theme installed")
+	ctx.expect(view.modulate.a == 0 and view.visible, "Active hand drag hides drawing while retaining its slot")
+	ctx.expect(hand.get_child_count() == 2 and neighbour.global_position == neighbour_position, "Dragging leaves the original hand layout intact")
+	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "card_drag")
+	ctx.get_viewport().gui_cancel_drag()
+	await ctx.get_tree().process_frame
+	ctx.expect(not GS.is_dragging and GS.dragged_card == null and view.modulate.a == 1, "Native drag cancellation restores the original card")
+	ctx.expect(not ctx.get_viewport().gui_is_dragging() and internal.mouse_default_cursor_shape == Control.CURSOR_CAN_DROP, "Native drag cancellation restores draggable card cursor state")
+	GS.is_dragging = true
+	GS.dragged_card = internal
+	internal._hide_drag_source()
+	GS.clear_drag()
+	ctx.expect(view.modulate.a == 1 and not GS.is_dragging, "Completed-drop cleanup restores the source card")
+
+	for value in ["0", "X", ""]:
+		data.get_playable().set_cost(value)
+		board.update_game_state(state)
+		if value.is_empty():
+			ctx.expect(not cost.visible and cost.texture == null, "Empty cost clears the previous number image")
+		else:
+			ctx.expect(cost.visible and cost.texture.resource_path == "res://assets/card-components/Icons/EssenceCost/" + value + ".png", "Zero and symbolic costs use their matching images")
+
+	print("OMEN_PHASE: card_ui_collection")
+	var collection = GS.CollectionCardScene.instantiate()
+	collection.setup(data)
+	ctx.add_child(collection)
+	collection.size = Vector2(180, 250)
+	await ctx.get_tree().process_frame
+	ctx.expect(collection.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Unit/") and collection.find_child("NameSlot").size.y > 0,
+		"Collection nameplate identifies type in the scaled header")
+	var collection_cost = collection.find_child("CostBG")
+	ctx.expect(absf(collection.find_child("NameSlot").custom_minimum_size.y - collection_cost.custom_minimum_size.y) <= 1.0 and collection_cost.custom_minimum_size.y > 0, "Collection essence and nameplate reserve the same header height")
+	GS.decklist.clear()
+	var collection_click = InputEventMouseButton.new()
+	collection_click.button_index = MOUSE_BUTTON_LEFT
+	collection_click.pressed = true
+	collection.find_child("InternalContainer").gui_input.emit(collection_click)
+	ctx.expect(GS.decklist.size() == 1, "Clicking an inherited collection card adds it to the deck")
+	GS.decklist.clear()
+	collection.queue_free()
+	GS.show_card_preview(data, false, true)
+	var square_preview = GS.bigger_popup
+	ctx.expect(square_preview.layer > 100 and square_preview.find_child("AbilityPanel", true, false).visible,
+		"Square-card preview shows full card text above game modals")
+	GS.close_bigger_popup()
+	SS.clear_selection_data()
+	GS.popup_discard_pile = true
+	GS.popup_cards = [data]
+	await ctx.get_tree().process_frame
+	var popup = board.find_child("Popup", true, false)
+	ctx.expect(popup._dialog.size.x > ctx.get_viewport().get_visible_rect().size.x * 0.8,
+		"Discard dialog uses most of the available width")
+	var background_click = InputEventMouseButton.new()
+	background_click.button_index = MOUSE_BUTTON_LEFT
+	background_click.pressed = true
+	popup.gui_input.emit(background_click)
+	ctx.expect(GS.popup_cards.is_empty(), "Discard dialog closes on backdrop click")
+	GS.popup_discard_pile = true
+	GS.popup_cards = [data]
+	SS.selection_id = "discard-target"
+	await ctx.get_tree().process_frame
+	popup.gui_input.emit(background_click)
+	ctx.expect(GS.popup_cards.is_empty() and SS.selection_id.is_empty(),
+		"Backdrop click also cancels discard targeting")
+	GS.popup_discard_pile = true
+	GS.popup_cards = [data]
+	await ctx.get_tree().process_frame
+	var escape = InputEventKey.new()
+	escape.keycode = KEY_ESCAPE
+	escape.pressed = true
+	board.find_child("MainContainer", true, false)._input(escape)
+	ctx.expect(GS.popup_cards.is_empty(), "Discard dialog closes with Escape")
+	print("OMEN_PHASE: card_ui_badges")
+	var research_card = ctx.sample_card()
+	research_card.set_Zone("Hand")
+	var research_keyword = research_card.add_numberedKeywords()
+	research_keyword.set_name("Research")
+	research_keyword.set_value(2)
+	research_card.new_studiable().set_studied(true)
+	var research_view = GS.CardScene.instantiate()
+	research_view.setup(research_card)
+	ctx.add_child(research_view)
+	await ctx.get_tree().process_frame
+	var research_badge = research_view.find_child("ResearchHandBadge", true, false)
+	ctx.expect(research_badge != null and research_badge.position.y < 0
+		and research_badge.get_node_or_null("ResearchValue") != null,
+		"Research and its value sit above the hand-card border")
+	ctx.expect(research_view.find_child("StudiedHandBadge", true, false) != null,
+		"Studied cards have a badge above the hand-card border")
+	research_view.queue_free()
+	var printed_card = ctx.sample_card()
+	printed_card.set_name("Sentry")
+	ctx.expect(CS.stat_color(printed_card, "attack", 2).g > CS.stat_color(printed_card, "attack", 2).r
+		and CS.stat_color(printed_card, "health", 1) == Color.WHITE
+		and CS.stat_color(printed_card, "shield", 0).r > CS.stat_color(printed_card, "shield", 0).g,
+		"Stats use green above, white at, and red below printed values")
+	var empty_shield_view = GS.CardScene.instantiate()
+	empty_shield_view.setup(printed_card)
+	var empty_shield_label = empty_shield_view.find_child("Shield", true, false)
+	ctx.expect(empty_shield_view.find_child("ShieldContainer", true, false).visible
+		and empty_shield_label.text == "0"
+		and empty_shield_label.label_settings.font_color.r > empty_shield_label.label_settings.font_color.g,
+		"A depleted printed Shield remains visible as a red zero")
+	empty_shield_view.queue_free()
+	var spell_card = ctx.sample_card()
+	spell_card.get_types().clear()
+	spell_card.add_types("Spell")
+	spell_card.add_subtypes("Ritual")
+	var spell_view = GS.CardScene.instantiate()
+	spell_view.setup(spell_card)
+	ctx.expect(spell_view.find_child("Artwork").texture.resource_path.ends_with("/Ritual.png") and spell_view.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Spell/"),
+		"Ritual spells use subtype placeholder and Spell nameplate")
+	spell_card.get_subtypes().clear()
+	spell_card.add_subtypes("Cantrip")
+	spell_view.setup(spell_card)
+	ctx.expect(spell_view.find_child("Artwork").texture.resource_path.ends_with("/Cantrip.png") and spell_view.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Spell/"),
+		"Cantrips use subtype placeholder and Spell nameplate")
+	ctx.add_child(spell_view)
+	ctx.expect(not spell_view.find_child("Stats", true, false).visible,
+		"Non-Unit cards hide their combat icon and stat fields")
+	spell_view.queue_free()
+	print("OMEN_PHASE: card_ui_text")
+	var text_card = GS.CardScene.instantiate()
+	text_card.setup(ctx.sample_card())
+	ctx.add_child(text_card)
+	text_card.custom_minimum_size = Vector2(350, 490)
+	text_card.size = Vector2(350, 490)
+	var text_panel = text_card.find_child("AbilityPanel")
+	var text_label = text_card.find_child("Ability")
+	text_label.set_text_custom("Deal 2 damage.", "Sample")
+	for i in range(16):
+		await ctx.get_tree().process_frame
+	ctx.expect(text_panel.get_theme_stylebox("panel").texture.resource_path.ends_with("card_text_ivory.png"), "Brief card text uses the narrow parchment")
+	text_label.set_text_custom("When this enters play, choose a unit. Deal 2 damage to it. If it dies this turn, gain 1 energy and draw a card.", "Sample")
+	for i in range(20):
+		await ctx.get_tree().process_frame
+	ctx.expect(text_panel.get_theme_stylebox("panel").texture.resource_path.ends_with("card_text_antique.png"), "Long card text uses the tall parchment")
+	text_card.custom_minimum_size = Vector2(160, 224)
+	text_card.size = Vector2(160, 224)
+	for i in range(24):
+		await ctx.get_tree().process_frame
+	ctx.expect(text_label.get_content_height() <= text_label.size.y - 2.0, "Card text refits after the card shrinks")
+	ctx.expect(text_label.get_theme_color("default_color") == Color.BLACK, "Card text is black on parchment")
+	text_label.set_text_custom("Deal 2 damage.", "Sample")
+	for i in range(16):
+		await ctx.get_tree().process_frame
+	ctx.expect(text_panel.get_theme_stylebox("panel").texture.resource_path.ends_with("card_text_ivory.png"), "A shortened description restores the narrow parchment")
+	text_card.queue_free()
+	board.queue_free()
+	for i in range(6):
+		await ctx.get_tree().process_frame
+	ctx._ui_checks_completed = true

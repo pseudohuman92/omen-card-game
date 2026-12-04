@@ -1,0 +1,162 @@
+extends RefCounted
+## Isolated assertions; shared fixtures and reporting remain in regression.gd.
+
+static func run(ctx):
+	O.smart_pass = false
+	GS.is_waiting = false
+	GS.playerId = "player"
+	SS.clear_selection_data()
+	var state = ctx.populate_state(GS.ServerMessages.GameStateP.new())
+	var player = state.get_player()
+	var first = ctx.sample_card(GS.ServerMessages)
+	first.set_id("hand-first")
+	var first_knowledge = first.get_playable().add_knowledgeCost()
+	first_knowledge.set_knowledge(GS.Types.Knowledge.BLUE)
+	first_knowledge.set_count(1)
+	var second = ctx.sample_card(GS.ServerMessages)
+	second.set_id("hand-second")
+	player.get_hand().append_array([first, second])
+	var unit = ctx.sample_card(GS.ServerMessages)
+	unit.set_id("unit")
+	player.get_play().append(unit)
+	state.get_opponent().set_handSize(2)
+	var board = load("res://src/GameBoard/GameBoard.tscn").instantiate()
+	board.set_script(ctx.TestBoard)
+	ctx.root.add_child(board)
+	board.initialize_game_state(state)
+	var hand = board.find_child("PlayerHand")
+	var first_view = hand.get_child(0)
+	var second_view = hand.get_child(1)
+	var first_internal = first_view.find_child("InternalContainer")
+	var second_internal = second_view.find_child("InternalContainer")
+	var first_art = first_internal.find_child("CardImage").get_theme_stylebox("panel")
+	var second_art = second_internal.find_child("CardImage").get_theme_stylebox("panel")
+	var first_symbol = first_internal.find_child("CostArea").children[0]
+	var unit_view = board.find_child("PlayerUnitArea").get_child(0)
+	ctx.expect(absf(unit_view.custom_minimum_size.y - O.screen_size.y * O.square_card_height) < 2.0,
+		"Battlefield units use the square asset height")
+	var changes = []
+	hand.child_entered_tree.connect(func(_node): changes.append("added"))
+	hand.child_exiting_tree.connect(func(_node): changes.append("removed"))
+
+	# A freshly decoded but equal snapshot must not recreate or redraw any card.
+	var equal_state = GS.ServerGameMessages.GameStateP.new()
+	equal_state.from_bytes(state.to_bytes())
+	GS.gameState = equal_state # Decoder may already have replaced GS before the callback.
+	board.update_game_state(equal_state)
+	ctx.expect(changes.is_empty(), "Equal snapshot does not modify the hand scene tree")
+	ctx.expect(hand.get_child(0) == first_view and hand.get_child(1) == second_view, "Equal snapshots preserve card identities")
+	ctx.expect(first_internal.card == equal_state.get_player().get_hand()[0], "Equal snapshot refreshes the backing data reference")
+	ctx.expect(first_internal.find_child("CostArea").children[0] == first_symbol, "Equal snapshot preserves cost-symbol nodes")
+	ctx.expect(first_internal.find_child("CardImage").get_theme_stylebox("panel") == first_art, "Equal snapshot does not rerender unchanged cards")
+
+	# Changes outside card zones update their labels without touching card content.
+	equal_state.get_player().set_health(17)
+	equal_state.get_player().set_energy(4)
+	equal_state.get_player().set_maxEnergy(6)
+	equal_state.get_player().set_deckSize(31)
+	var pool = equal_state.get_player().add_knowledgePool()
+	pool.set_knowledge(GS.Types.Knowledge.BLUE)
+	pool.set_count(2)
+	board.update_game_state(equal_state)
+	ctx.expect(changes.is_empty() and hand.get_child(0) == first_view, "Player-stat changes do not rebuild the hand")
+	ctx.expect(first_internal.find_child("CostArea").children[0] == first_symbol, "Player-stat changes do not redraw card contents")
+	ctx.expect(board.find_child("PlayerEnergyDisplay").find_child("EnergyLabel").text == "4/6", "Energy display updates on changed values")
+	ctx.expect(board.find_child("PlayerEnergyDisplay").find_child("HealthLabel").text == "17", "Health display updates on changed values")
+	ctx.expect(board.find_child("PlayerDeckSize").text == "31", "Deck-size label updates independently")
+	ctx.expect(board.find_child("PlayerKnowledgeDisplay").find_child("BLabel").text == "2", "Knowledge pool updates independently")
+	ctx.expect(not board.find_child("PlayerKnowledgeDisplay").is_processing(), "Snapshot-driven knowledge pool does not poll each frame")
+	var clock_presentation = preload("res://src/GameBoard/BoardPlayerPresentation.gd")
+	ctx.expect(clock_presentation.remaining_clock(5000, 1200, true) == 3800 and clock_presentation.remaining_clock(5000, 1200, false) == 5000, "Clock presentation deducts elapsed time only from the active player")
+	ctx.expect(clock_presentation.remaining_clock(500, 1200, true) == 0, "Clock presentation clamps expired time to zero")
+
+	# Mutating the exact same protobuf instance still compares against cached bytes.
+	var current_first = equal_state.get_player().get_hand()[0]
+	current_first.get_combat().set_health(7)
+	current_first.get_combat().set_shield(2)
+	board.update_game_state(equal_state)
+	ctx.expect(hand.get_child(0) == first_view and changes.is_empty(), "Changed card updates in place")
+	ctx.expect(first_internal.find_child("Health").text == "7", "Changed card health is refreshed")
+	ctx.expect(first_internal.find_child("Shield").visible and first_internal.find_child("Shield").text == "2", "Reused card restores a previously hidden shield")
+	ctx.expect(second_internal.find_child("CardImage").get_theme_stylebox("panel") == second_art, "Changing one card does not rerender its neighbour")
+	ctx.expect(board.find_child("PlayerUnitArea").get_child(0) == unit_view, "Changing a hand card preserves other zones")
+
+	# Reordering keeps existing nodes and connects each signal exactly once.
+	equal_state.get_player().get_hand().reverse()
+	board.update_game_state(equal_state)
+	ctx.expect(hand.get_child(0) == second_view and hand.get_child(1) == first_view, "Hand reorder moves existing nodes")
+	ctx.expect(changes.is_empty(), "Reordering causes no card creation or removal")
+	ctx.expect(first_internal.draw_target_arrows.get_connections().size() == 1, "Reused cards have one arrow-signal connection")
+
+	# Hidden cards use stable positional identities as their count changes.
+	var opponent_hand = board.find_child("OpponentHand")
+	var hidden_first = opponent_hand.get_child(0)
+	var hidden_second = opponent_hand.get_child(1)
+	equal_state.get_opponent().set_handSize(3)
+	board.update_game_state(equal_state)
+	ctx.expect(opponent_hand.get_child_count() == 3 and opponent_hand.get_child(0) == hidden_first and opponent_hand.get_child(1) == hidden_second, "Growing a hidden hand preserves existing backs")
+	equal_state.get_opponent().set_handSize(1)
+	board.update_game_state(equal_state)
+	ctx.expect(opponent_hand.get_child_count() == 1 and opponent_hand.get_child(0) == hidden_first, "Shrinking a hidden hand removes only excess backs")
+
+	# Unchanged hover arrows persist through unrelated and equal snapshots.
+	var current_second = equal_state.get_player().get_hand()[0]
+	current_second.add_targets("opponent")
+	board.update_game_state(equal_state)
+	second_internal._on_mouse_entered()
+	var hover_arrow = board.arrows.back()
+	equal_state.get_player().set_health(16)
+	board.update_game_state(equal_state)
+	ctx.expect(second_internal.hover and board.arrows[0] == hover_arrow, "Unrelated updates preserve hover and its arrow")
+
+	# Removal affects only the missing card and safely cancels its active drag.
+	GS.dragged_card = first_internal
+	GS.is_dragging = true
+	equal_state.get_player().get_hand().pop_back()
+	board.update_game_state(equal_state)
+	ctx.expect(hand.get_child_count() == 1 and hand.get_child(0) == second_view, "Removal preserves the other hand cards")
+	ctx.expect(not GS.is_dragging and GS.dragged_card == null, "Removing a dragged card clears dragging")
+	await ctx.get_tree().process_frame
+	ctx.expect(not is_instance_valid(first_view), "Removed incremental view is freed")
+
+	# Card additions leave surviving nodes untouched.
+	var added = ctx.sample_card(GS.ServerGameMessages)
+	added.set_id("new-hand-card")
+	equal_state.get_player().get_hand().append(added)
+	board.update_game_state(equal_state)
+	ctx.expect(hand.get_child_count() == 2 and hand.get_child(0) == second_view, "Addition creates only the new card")
+
+	# Server-confirmed block arrows also keep identity until the relationship changes.
+	equal_state.set_phase(GS.Types.Phase.BLOCK_PLAY)
+	var attacker = ctx.sample_card(GS.ServerGameMessages)
+	attacker.set_id("attacker")
+	equal_state.get_opponent().get_play().append(attacker)
+	equal_state.get_player().get_play()[0].get_combat().set_blockedAttacker("attacker")
+	board.update_game_state(equal_state)
+	var block_arrow = board.block_arrows[0]
+	board.update_game_state(equal_state)
+	ctx.expect(board.block_arrows[0] == block_arrow, "Equal block assignments preserve their arrow")
+	equal_state.get_player().get_play()[0].get_combat().set_blockedAttacker("")
+	board.update_game_state(equal_state)
+	ctx.expect(board.block_arrows.is_empty() and board.arrows[0] == hover_arrow, "Removing a block leaves the hover arrow intact")
+
+	# Leaving a local selection cycle clears flags on nodes that are now reused.
+	var unit_internal = unit_view.find_child("InternalContainer")
+	var attacker_internal = board.find_child("OpponentUnitArea").get_child(0).find_child("InternalContainer")
+	equal_state.set_phase(GS.Types.Phase.BLOCK)
+	SS.selected["unit"] = [unit_internal, attacker_internal]
+	GS.block_arrow_targets["unit"] = ["unit", "attacker"]
+	board.update_game_state(equal_state)
+	ctx.expect(unit_internal.blocking and attacker_internal.blocked, "Incremental updates preserve pending local block selections")
+	SS.clear_selection_data()
+	equal_state.set_phase(GS.Types.Phase.MAIN_AFTER)
+	board.update_game_state(equal_state)
+	ctx.expect(not unit_internal.blocking and not attacker_internal.blocked, "Completed block selection clears stale flags")
+
+	# Clearing a pool hides only the removed knowledge indicators.
+	equal_state.get_player().get_knowledgePool().clear()
+	board.update_game_state(equal_state)
+	ctx.expect(not board.find_child("PlayerKnowledgeDisplay").find_child("BContainer").visible, "Removed knowledge groups are hidden")
+	board.queue_free()
+	await ctx.get_tree().process_frame
+	await ctx.get_tree().process_frame

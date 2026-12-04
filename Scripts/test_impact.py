@@ -18,7 +18,13 @@ CLIENT_IMPACT = (
     ("Client/tests/sound_effects.", ("sound_effects",)),
     ("Client/tests/tutorial_flow.", ("tutorial_flow",)),
 )
+# Exact suite files are isolated; unknown test helpers remain shared.
+ISOLATED_CLIENT_TESTS = {
+    "Client/tests/suite_"+name+".gd": (name,)
+    for name in ("incremental_updates", "zone_movement", "card_ui_controls", "draft_builder")
+}
 CLIENT_EXACT = {
+    **ISOLATED_CLIENT_TESTS,
     "Client/src/GlobalScripts/SoundEffects.gd": ("sound_effects", "regression", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls"),
 }
 
@@ -199,7 +205,7 @@ def workflow_reusable(kind, rows, changes):
         if kind == "server":
             return path.startswith(SERVER_UNRELATED)
         if kind == "integration":
-            return path in ("Client/tests/regression.gd", "Client/tests/regression.tscn",
+            return path in ISOLATED_CLIENT_TESTS or path in ("Client/tests/regression.gd", "Client/tests/regression.tscn",
                             "Client/tests/sound_effects.gd", "Client/tests/sound_effects.tscn",
                             "Client/tests/tutorial_flow.gd", "Client/tests/tutorial_flow.tscn") or path.startswith("Server/src/test/")
         return False

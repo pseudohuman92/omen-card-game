@@ -168,5 +168,19 @@ class ImpactTests(unittest.TestCase):
             self.assertFalse(workflow_reusable("integration", rows, lambda rev: [path]))
         self.assertFalse(workflow_reusable("integration", {}, lambda rev: ["Client/tests/regression.gd"]))
 
+    def test_isolated_client_suite_files(self):
+        from test_impact import result_aware_client, workflow_reusable
+        rows = {"graphical:"+s: ("passed", "old") for s in CLIENT}
+        for suite in ("incremental_updates", "zone_movement", "card_ui_controls", "draft_builder"):
+            path = "Client/tests/suite_"+suite+".gd"
+            self.assertEqual(client_selection([path]), (suite,))
+            self.assertEqual(result_aware_client((suite,), rows, lambda rev: [path]), (suite,))
+            self.assertTrue(workflow_reusable("integration", {"integration:full": ("passed", "old")}, lambda rev: [path]))
+        self.assertEqual(client_selection(["Client/tests/suite_unknown.gd"]), CLIENT)
+        self.assertEqual(client_selection(["Client/tests/suite_draft_builder.gd", "Client/tests/regression.gd"]), CLIENT)
+        self.assertEqual(client_selection(["Client/tests/suite_draft_builder.gd", "Client/tests/suite_zone_movement.gd"]), ("zone_movement", "draft_builder"))
+        rows["graphical:tutorial_flow"] = ("failed", "old")
+        self.assertEqual(result_aware_client(("draft_builder",), rows, lambda rev: ["Client/tests/suite_draft_builder.gd"]), ("tutorial_flow", "draft_builder"))
+
 if __name__ == "__main__":
     unittest.main()
