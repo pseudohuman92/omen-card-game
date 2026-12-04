@@ -22,6 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     # Keep exactly one eligible omen-local runner: its job queue serializes local work.
     runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 60
