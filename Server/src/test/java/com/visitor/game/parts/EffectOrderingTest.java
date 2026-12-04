@@ -172,6 +172,31 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void replacingStackItemDuringResolutionRestoresInitiative() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        Card replacement=new TraceSpell(game,owner,trace);
+        Card lower=new TraceSpell(game,owner,trace);
+        Card upper=new Cantrip(game,"Replace stack item",0,null,"",owner) {{
+            playable.addResolveEffect(() -> {
+                game.stack.remove(lower);
+                game.addToStack(replacement);
+            });
+        }};
+        game.addToStack(lower);
+        game.addToStack(upper);
+        game.activePlayer=f.opponent.getId();
+        resolve();
+        assertEquals(Arrays.asList(replacement),game.stack);
+        assertEquals(0,game.passCount);
+        assertEquals(owner,game.activePlayer);
+        assertTrue(trace.isEmpty());
+        game.pass(owner);
+        game.pass(f.opponent.getId());
+        assertEquals(Arrays.asList("spell"),trace);
+        assertTrue(game.stack.isEmpty());
+    }
+
     @Test public void immediateTriggersUseTurnPlayerThenCardAndCheckerRegistrationOrder() {
         asset(f.opponent.getId(),false,"opponent");
         asset(f.player.getId(),false,"first-a","first-b");

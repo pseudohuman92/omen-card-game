@@ -31,7 +31,7 @@ public class Stack extends Events {
                 currentlyResolving = null;
                 return;
             }
-            if (stack.isEmpty() || prevSize != stack.size()) {
+            if (passCount != 2 || stack.isEmpty() || prevSize != stack.size()) {
                 passCount = 0;
                 activePlayer = turnPlayer;
             } else {
