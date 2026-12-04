@@ -1,0 +1,173 @@
+extends Node
+## Runs only against an isolated local rules engine selected by OMEN_TEST_PORT.
+## Run: godot --headless --path . res://tests/integration_smoke.tscn
+
+var checks := 0
+var failures := 0
+var _profile = null
+var _match_socket = null
+
+func _ready() -> void:
+	get_tree().create_timer(120.0, true, false, true).timeout.connect(_watchdog)
+	call_deferred("_run")
+
+func _watchdog() -> void:
+	printerr("OMEN_INTEGRATION_WATCHDOG")
+	failures += 1
+	_finish()
+
+func _expect(condition: bool, description: String) -> void:
+	checks += 1
+	if not condition:
+		failures += 1
+		printerr("FAIL: ", description)
+
+func _wait_until(predicate: Callable, timeout_seconds: float) -> bool:
+	var deadline := Time.get_ticks_msec() + int(timeout_seconds * 1000.0)
+	while Time.get_ticks_msec() < deadline:
+		if bool(predicate.call()):
+			return true
+		await get_tree().process_frame
+	return bool(predicate.call())
+
+func _cleanup() -> void:
+	if is_instance_valid(_match_socket):
+		_match_socket.close()
+		_match_socket.queue_free()
+		_match_socket = null
+	if is_instance_valid(_profile):
+		_profile.close()
+		_profile.queue_free()
+		_profile = null
+	GS.gameSocket = null
+	GS.socket = null
+
+func _finish() -> void:
+	_cleanup()
+	print("OMEN_INTEGRATION_CHECKS=%d;FAILURES=%d" % [checks, failures])
+	get_tree().quit(1 if failures > 0 else 0)
+
+func _run() -> void:
+	var port := OS.get_environment("OMEN_TEST_PORT")
+	_expect(port.is_valid_int() and int(port) > 0 and int(port) <= 65535,
+		"Integration test has a valid loopback port")
+	if not port.is_valid_int() or int(port) <= 0 or int(port) > 65535:
+		_finish()
+		return
+	_expect(GS.get_server_base() == "ws://127.0.0.1:%d" % int(port),
+		"Integration mode selects only the loopback server")
+
+	GS.userId = "omen-integration-" + str(Time.get_ticks_usec())
+	GS.gameId = ""
+	GS.playerId = ""
+	GS.aiId = ""
+	GS.game_decklist = [
+		"3;base.TacticalBriefing",
+		"3;base.BlitzRobbers",
+		"3;base.ExplosiveShot",
+		"3;base.PuncturingRounds",
+		"3;base.Stormtrooper",
+		"3;base.FireAtWill",
+		"3;base.FlameStrike",
+		"3;base.HitTeam",
+		"3;base.Prefire",
+		"3;base.TacticalGenius",
+		"3;base.Barracks",
+		"3;base.DeploymentTruck",
+		"3;base.FlameSweep",
+		"3;base.SkyMarcher",
+		"3;base.AmmoFactory",
+		"3;base.NuclearBlast"
+	]
+	GS.ai_decklist = []
+
+	_profile = preload("res://src/ServerSocket.gd").new()
+	add_child(_profile)
+	GS.socket = _profile
+	var login := {"received": false, "failed": false}
+	_profile.got_login_response.connect(func():
+		login["received"] = true
+	)
+	_profile.connection_failed.connect(func(_reason):
+		login["failed"] = true
+	)
+	_expect(_profile.connect_to_server() == OK, "Profile WebSocket accepts a loopback connection")
+	if not await _wait_until(func(): return login["received"] or login["failed"], 20.0):
+		_expect(false, "Profile endpoint returns its login response")
+		_finish()
+		return
+	_expect(login["received"] and not login["failed"], "Profile endpoint returns its login response")
+
+	var collection := {"received": false, "count": 0}
+	_profile.got_collection.connect(func(cards):
+		collection["count"] = cards.size()
+		collection["received"] = true
+	)
+	_profile.get_collection()
+	if not await _wait_until(func(): return collection["received"], 20.0):
+		_expect(false, "Profile endpoint returns the card collection")
+		_finish()
+		return
+	_expect(collection["count"] > 0, "Profile collection contains catalogue cards")
+
+	var new_game := {"received": false, "state": null}
+	_profile.initialize_game_state.connect(func(state):
+		new_game["state"] = state
+		new_game["received"] = true
+	)
+	_profile.joinQueue(GS.Types.GameType.AI_BO1_CONSTRUCTED)
+	if not await _wait_until(func(): return new_game["received"], 30.0):
+		_expect(false, "Matchmaking creates an AI constructed match")
+		_finish()
+		return
+	var initial_state = new_game["state"]
+	_expect(initial_state != null, "Matchmaking returns an initial game snapshot")
+	_expect(not GS.gameId.is_empty() and not GS.playerId.is_empty() and not GS.aiId.is_empty(),
+		"Matchmaking returns stable match, player and AI identifiers")
+	if initial_state == null or GS.gameId.is_empty() or GS.playerId.is_empty() or GS.aiId.is_empty():
+		_finish()
+		return
+	GS.gameState = initial_state
+	_expect(GS.gameType == GS.Types.GameType.AI_BO1_CONSTRUCTED,
+		"Profile response selects the AI constructed match endpoint")
+
+	_match_socket = preload("res://src/GameSocket.gd").new()
+	add_child(_match_socket)
+	GS.gameSocket = _match_socket
+	var snapshot := {"received": false, "state": null}
+	var ended := {"received": false}
+	var socket_error := {"failed": false}
+	_match_socket.update_game_state.connect(func(state):
+		snapshot["state"] = state
+		snapshot["received"] = true
+	)
+	_match_socket.game_ended.connect(func(_won):
+		ended["received"] = true
+	)
+	_match_socket.connection_failed.connect(func(_reason):
+		socket_error["failed"] = true
+	)
+	_expect(_match_socket.connect_to_server() == OK, "Match WebSocket accepts the assigned endpoint")
+	if not await _wait_until(func(): return snapshot["received"] or socket_error["failed"], 20.0):
+		_expect(false, "Match endpoint sends the initial authoritative snapshot")
+		_finish()
+		return
+	_expect(snapshot["received"] and not socket_error["failed"],
+		"Match endpoint sends the initial authoritative snapshot")
+	var live_state = snapshot["state"]
+	_expect(live_state != null and live_state.get_id() == GS.gameId,
+		"Match snapshot belongs to the assigned game")
+	if live_state != null:
+		_expect(live_state.get_player().get_id() == GS.playerId,
+			"Match snapshot identifies the authenticated player")
+		_expect(live_state.get_opponent().get_id() == GS.aiId,
+			"Match snapshot identifies the server-controlled opponent")
+
+	var concede := GS.ClientGameMessages.ClientGameMessage.new()
+	concede.new_concede()
+	_expect(_match_socket.send_message(concede) == OK, "Match endpoint accepts a concede command")
+	if not await _wait_until(func(): return ended["received"], 20.0):
+		_expect(false, "Server processes concede and sends the terminal result")
+	else:
+		_expect(true, "Server processes concede and sends the terminal result")
+	_finish()

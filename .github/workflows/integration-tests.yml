@@ -1,0 +1,181 @@
+name: OMEN backend integration smoke tests
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Client/**'
+      - 'Server/**'
+      - 'Guides/omen_cards.json'
+      - 'Card Art/**'
+      - 'Scripts/run_backend_integration.py'
+      - '.github/workflows/integration-tests.yml'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: omen-integration-tests
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    # Share the single local runner with the other OMEN verification workflows.
+    runs-on: [self-hosted, linux, omen-local]
+    timeout-minutes: 60
+    steps:
+      - name: Sparse SHA-256 checkout
+        id: checkout
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          WORK="$RUNNER_TEMP/omen-integration-$GITHUB_RUN_ID"
+          mkdir -p "$WORK"
+          git -C "$WORK" init --object-format=sha256
+          git -C "$WORK" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git -C "$WORK" config remote.origin.promisor true
+          git -C "$WORK" config remote.origin.partialclonefilter blob:none
+          git -C "$WORK" sparse-checkout set --cone Client Server Guides "Card Art" Scripts
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          export GIT_CONFIG_COUNT=2
+          export GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH"
+          export GIT_CONFIG_KEY_1=protocol.version
+          export GIT_CONFIG_VALUE_1=2
+          git -C "$WORK" fetch --no-tags --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git -C "$WORK" checkout --detach FETCH_HEAD
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 GIT_CONFIG_KEY_1 GIT_CONFIG_VALUE_1
+          echo "work=$WORK" >> "$GITHUB_OUTPUT"
+      - name: Import assets, start isolated Jetty, and exercise Godot client
+        id: integration
+        if: ${{ always() && steps.checkout.outcome == 'success' }}
+        shell: bash
+        env:
+          WORK: ${{ steps.checkout.outputs.work }}
+          REPORT: ${{ runner.temp }}/omen-integration-report-${{ github.run_id }}.json
+        run: |
+          set -eu
+          python3 "$WORK/Scripts/run_backend_integration.py" --root "$WORK" --report "$REPORT"
+      - name: Record checkout failure without exposing logs
+        if: ${{ always() && steps.checkout.outcome != 'success' }}
+        shell: bash
+        env:
+          REPORT: ${{ runner.temp }}/omen-integration-report-${{ github.run_id }}.json
+        run: |
+          python3 - <<'PY'
+          import json, os, pathlib
+          report = {
+              "run_id": os.environ["GITHUB_RUN_ID"],
+              "revision": os.environ["GITHUB_SHA"],
+              "status": "failed",
+              "error_category": "checkout_failed",
+              "duration_seconds": 0,
+              "tools": {"java": None, "maven": None, "godot": None},
+              "checkout": {"status": "failed"},
+              "client_import": {"status": "not_run", "duration_seconds": 0},
+              "server": {"status": "not_run", "duration_seconds": 0},
+              "integration": {"status": "not_run", "duration_seconds": 0, "checks": 0, "failures": 0}
+          }
+          path = pathlib.Path(os.environ["REPORT"])
+          path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
+          PY
+      - name: Upload sanitized integration report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: omen-integration-report-${{ github.run_id }}
+          path: ${{ runner.temp }}/omen-integration-report-${{ github.run_id }}.json
+          retention-days: 7
+          if-no-files-found: error
+
+  publish:
+    needs: verify
+    if: ${{ always() && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - name: Download sanitized report
+        uses: actions/download-artifact@v4
+        continue-on-error: true
+        with:
+          name: omen-integration-report-${{ github.run_id }}
+          path: report
+      - name: Publish allowlisted report to runner-reports
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import base64, json, os, pathlib, re, urllib.error, urllib.request
+          files = list(pathlib.Path("report").glob("*.json"))
+          if not files:
+              raise SystemExit("No sanitized integration report was produced")
+          raw = json.loads(files[0].read_text(encoding="utf-8"))
+          def status(value):
+              return value if value in ("passed", "failed", "not_run") else "not_run"
+          def count(value):
+              return value if type(value) is int and 0 <= value <= 1000000 else 0
+          safe = {
+              "run_id": re.sub(r"[^0-9]", "", str(raw.get("run_id", "")))[:20],
+              "revision": raw.get("revision") if re.fullmatch(r"[0-9a-f]{64}", str(raw.get("revision", ""))) else None,
+              "status": status(raw.get("status")),
+              "error_category": raw.get("error_category") if raw.get("error_category") in (
+                  "none", "not_run", "tool_unavailable", "asset_stage", "client_import",
+                  "server_startup", "integration_assertion", "integration_incomplete",
+                  "timeout", "execution_error", "unexpected", "checkout_failed"
+              ) else "unexpected",
+              "duration_seconds": count(raw.get("duration_seconds")),
+              "tools": {name: (value if isinstance(value, str) and re.fullmatch(r"[0-9A-Za-z.+-]{1,40}", value) else None)
+                        for name, value in raw.get("tools", {}).items() if name in ("java", "maven", "godot")},
+              "checkout": {"status": status(raw.get("checkout", {}).get("status"))},
+              "client_import": {
+                  "status": status(raw.get("client_import", {}).get("status")),
+                  "duration_seconds": count(raw.get("client_import", {}).get("duration_seconds"))
+              },
+              "server": {
+                  "status": status(raw.get("server", {}).get("status")),
+                  "duration_seconds": count(raw.get("server", {}).get("duration_seconds"))
+              },
+              "integration": {
+                  "status": status(raw.get("integration", {}).get("status")),
+                  "duration_seconds": count(raw.get("integration", {}).get("duration_seconds")),
+                  "checks": count(raw.get("integration", {}).get("checks")),
+                  "failures": count(raw.get("integration", {}).get("failures"))
+              }
+          }
+          root = "https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"] + "/contents/"
+          path = "reports/integration-tests/latest.json"
+          headers = {
+              "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+              "Accept": "application/vnd.github+json",
+              "Content-Type": "application/json"
+          }
+          def request(method, body=None):
+              req = urllib.request.Request(
+                  root + path + "?ref=runner-reports" if method == "GET" else root + path,
+                  data=None if body is None else json.dumps(body).encode(),
+                  method=method, headers=headers
+              )
+              with urllib.request.urlopen(req, timeout=30) as response:
+                  return json.load(response)
+          body = {
+              "message": "Publish sanitized OMEN backend integration report",
+              "branch": "runner-reports",
+              "content": base64.b64encode((json.dumps(safe, indent=2) + "\n").encode()).decode()
+          }
+          try:
+              body["sha"] = request("GET")["sha"]
+          except urllib.error.HTTPError as error:
+              if error.code != 404:
+                  raise
+          request("PUT", body)
+          print("Published sanitized OMEN backend integration report")
+          if safe["status"] != "passed":
+              raise SystemExit("Backend integration verification failed; report published")
+          PY

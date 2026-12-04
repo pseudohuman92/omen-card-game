@@ -82,16 +82,18 @@ Milestone verified: run 47283616852 at 1bda958449d5f844f1ac650e57436770dba72d037
 ## Goal OMEN-QA-001 — Full-system integration testing
 
 Status: active. Priority: P0.
-Scope/dependencies: Coordinate backend integration with CLIENT-003; isolated Java/Godot environment only.
-Evidence: pending first implementation verification. First batch adds explicit loopback-only OMEN_TEST_PORT configuration and five regression assertions; invalid configuration cannot select production. Next: verify both renderers, then wire isolated Java backend startup and real profile/match tests.
+Scope/dependencies: Coordinate backend integration with CLIENT-003; isolated Java/Godot environment only. No production endpoint, services or deployment.
+Evidence: the loopback-only OMEN_TEST_PORT fence and its five regression assertions passed in client run 47285284646 at d198837034094aac10a54badd04bf23c02d8df1013436b40601c9cc304c48eb9. First end-to-end smoke implementation adds a Godot scene, a temporary-workspace Jetty runner bound to 127.0.0.1, and an isolated integration workflow with an allowlisted runner-reports publisher. Expected revision: next main commit; first integration report pending.
+The initial smoke scope covers profile login, collection retrieval, AI constructed matchmaking, authoritative match connection/snapshot, concede handling and socket cleanup. It does not yet complete a full match or cover PVP, draft, malformed/illegal commands, reconnect, or all teardown paths.
 
-- [ ] Establish automated local backend environment.
-- [ ] Test profile/session establishment, matchmaking and game initialization.
-- [ ] Test complete player-versus-AI and player-versus-player matches.
+- [ ] Verify automated local Jetty/Godot backend environment against a revision-matched report.
+- [ ] Test profile/session establishment, collection retrieval, matchmaking and game initialization.
+- [ ] Test player-versus-AI match progression and terminal result handling.
+- [ ] Test player-versus-player complete matches.
 - [ ] Test draft progression and deck submission.
-- [ ] Test malformed and illegal commands.
+- [ ] Test malformed and illegal commands without state mutation.
 - [ ] Test disconnect, reconnect, termination and resource cleanup.
-- [ ] Publish revision-matched integration results in CI.
+- [ ] Publish revision-matched, sanitized integration results in CI.
 
 ## Goal OMEN-SEC-001 — Authentication and session security
 
