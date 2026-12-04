@@ -867,7 +867,7 @@ func _draft_smoke():
 	var profile = WebSocketPeer.new()
 	var uid = "omen-integration-draft-" + str(Time.get_ticks_usec())
 	_expect(profile.connect_to_url(GS.get_server_base() + "/profiles/" + uid.uri_encode()) == OK, "Draft profile connects", "draft_profile_connect")
-	var draft = {"login": false, "state": null, "error": false, "match": null}
+	var draft = {"login": false, "state": null, "error": false, "match": null, "ai_id": ""}
 	var poll_profile = func():
 		profile.poll()
 		if profile.get_ready_state() == WebSocketPeer.STATE_CLOSED:
@@ -882,6 +882,7 @@ func _draft_smoke():
 				draft["state"] = response.get_newDraft().get_draft()
 			elif response.has_newGame():
 				draft["match"] = response.get_newGame().get_game()
+				draft["ai_id"] = response.get_newGame().get_aiId()
 	var logged = await _wait_until(func():
 		poll_profile.call()
 		return draft["login"] or draft["error"]
@@ -1007,5 +1008,44 @@ func _draft_smoke():
 			, 15.0)
 		_expect(match_started and not draft["error"] and draft["match"] != null, "Submitted draft deck initializes AI match", "draft_deck_accepted")
 		socket.close()
+		var draft_closed = await _wait_until(func(): return socket._client.get_ready_state() == WebSocketPeer.STATE_CLOSED and not socket._polling, 6.0)
+		_expect(draft_closed and not progress["failed"] and progress["completed"] == 1, "Draft transport closes without failure or duplicate completion", "draft_transport_closed")
 		socket.queue_free()
+		if draft["match"] != null:
+			var initial_match = draft["match"]
+			var peer = WebSocketPeer.new()
+			var url = GS.get_server_base() + "/ai/" + initial_match.get_player().get_id() + "/" + initial_match.get_id() + "/" + draft["ai_id"]
+			_expect(peer.connect_to_url(url) == OK, "Draft match transport connects", "draft_match_connect")
+			var terminal = {"snapshot": false, "count": 0, "win": null, "error": false}
+			var poll_match = func():
+				poll_profile.call()
+				peer.poll()
+				while peer.get_available_packet_count() > 0:
+					var response := GS.ServerGameMessages.ServerGameMessage.new()
+					if response.from_bytes(peer.get_packet()) != GS.ServerGameMessages.PB_ERR.NO_ERRORS:
+						terminal["error"] = true
+					elif response.has_updateGameStateP():
+						terminal["snapshot"] = response.get_updateGameStateP().get_game().get_id() == initial_match.get_id()
+					elif response.has_gameEnd():
+						terminal["count"] += 1
+						terminal["win"] = response.get_gameEnd().get_win()
+			var ready = await _wait_until(func():
+				poll_match.call()
+				return terminal["snapshot"] or terminal["error"]
+				, 10.0)
+			_expect(ready and terminal["snapshot"] and not terminal["error"], "Draft match receives authoritative snapshot", "draft_match_snapshot")
+			var concede := GS.ClientGameMessages.ClientGameMessage.new()
+			concede.new_concede()
+			_expect(peer.send(concede.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY) == OK, "Draft match concession transmitted", "draft_match_concede")
+			var closed = await _wait_until(func():
+				poll_match.call()
+				return peer.get_ready_state() == WebSocketPeer.STATE_CLOSED
+				, 10.0)
+			_expect(closed and terminal["count"] == 1 and terminal["win"] == false and not terminal["error"], "Draft match closes after exactly one loss notification", "draft_match_terminal")
+			peer.close()
 	profile.close()
+	var profile_closed = await _wait_until(func():
+		profile.poll()
+		return profile.get_ready_state() == WebSocketPeer.STATE_CLOSED
+		, 5.0)
+	_expect(profile_closed, "Draft profile completes transport closure", "draft_profile_closed")

@@ -12,6 +12,7 @@ signal connection_failed(reason)
 var _client := WebSocketPeer.new()
 var _polling := false
 var _closing := false
+var _close_deadline := 0
 var _completed := false
 var _awaiting_pick := false
 var _candidate_ids: Array[String] = []
@@ -31,7 +32,7 @@ func connect_to_server() -> Error:
 
 func pick_card(card_id: String) -> Error:
 	# The server sends the next offer after both players have committed a pick.
-	if _completed or _awaiting_pick or not _candidate_ids.has(card_id):
+	if _closing or _completed or _awaiting_pick or not _candidate_ids.has(card_id):
 		return ERR_INVALID_PARAMETER
 	if _client.get_ready_state() != WebSocketPeer.STATE_OPEN:
 		_fail("The draft connection is not open.")
@@ -50,8 +51,13 @@ func _process(_delta: float) -> void:
 		return
 	_client.poll()
 	var state := _client.get_ready_state()
-	if state == WebSocketPeer.STATE_OPEN or state == WebSocketPeer.STATE_CLOSED:
+	if state != WebSocketPeer.STATE_CONNECTING:
 		_receive_packets()
+	if _closing and state != WebSocketPeer.STATE_CLOSED and Time.get_ticks_msec() >= _close_deadline:
+		_client.close(-1)
+		_polling = false
+		_fail("Draft close handshake timed out.")
+		return
 	if state == WebSocketPeer.STATE_CLOSED:
 		_polling = false
 		if not _closing and not _completed:
@@ -86,9 +92,13 @@ func _receive_packets() -> void:
 		pick_requested.emit(draft_state, offer.get_candidates(), offer.get_messageP())
 
 func close() -> void:
+	if _closing:
+		return
 	_closing = true
-	_polling = false
-	_client.close(1001, "Leaving draft")
+	_close_deadline = Time.get_ticks_msec() + 5000
+	if _client.get_ready_state() != WebSocketPeer.STATE_CLOSED:
+		_client.close(1001, "Leaving draft")
+	_polling = _client.get_ready_state() != WebSocketPeer.STATE_CLOSED
 
 func _exit_tree() -> void:
 	close()
