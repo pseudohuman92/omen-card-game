@@ -115,8 +115,8 @@ func run():
 	SFX.play(&"ui_confirm")
 	heard.clear()
 	SFX.release_playback()
-	for player in SFX._players.values():
-		expect(not player.playing and player.stream == null, "Shutdown releases player and stream")
+	for audio_player in SFX._players.values():
+		expect(not audio_player.playing and audio_player.stream == null, "Shutdown releases player and stream")
 	SFX.release_playback()
 	SFX.play(&"ui_confirm")
 	expect(heard.is_empty(), "Released audio cannot restart")

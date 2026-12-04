@@ -245,3 +245,5 @@ Latest workflow timings at 284c7a5ef4e2dcf2c831d1a78a28145c6a7836063fb415a3d63b7
 Latest tutorial graphical timing: run 47439077696 at cf484ade, tutorial stage 10s; total workflow duration not established here. Use five-minute fallback for verification.
 
 Latest tutorial diagnostic timing: graphical run 47441281557 at 4741e5f0, tutorial stage 10s (lower bound); attempt 2 reused verification and repeated publication. Use five-minute fallback for next verification.
+
+Latest matching workflow timings at 4fb01b29: graphical 47446500832 failed import, 97s end-to-end; integration 47446500874 success, 118s; server 47446500854 success, 95s. Creation through final update; graphical incomplete and not representative. Use five-minute fallback.
