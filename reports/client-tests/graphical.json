@@ -1,6 +1,6 @@
 {
-  "run_id": "47300714513",
-  "revision": "365dacff1733e6d7b08678adb98c884c5cd298b1a5098e14d039acfb67afd7c7",
+  "run_id": "47320053121",
+  "revision": "e4da22736f6ddd7ec787f33fd4efb94d44c3d775766bd1feca139bfc7f1e32de",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39768,
+  "swap_free_mib": 39793,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704335,
+  "free_disk_mib": 704303,
   "tools": {
     "git": {
       "available": true,
@@ -85,7 +85,7 @@
           "ERROR: Received a nullptr VCS extension instance during construction.",
           "   at: _load_plugin (editor/version_control/version_control_editor_plugin.cpp:188)"
         ],
-        "duration_seconds": 23,
+        "duration_seconds": 27,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -218,12 +218,12 @@
           "Vulkan 1.4.318 - Forward+ - Using Device #2: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)",
           "",
           "Tutorial completed 45 steps across 9 chapters",
-          "WARNING: 10 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
           "   at: cleanup (core/object/object.cpp:2536)",
           "ERROR: 2 resources still in use at exit (run with --verbose for details).",
           "   at: clear (core/io/resource.cpp:822)"
         ],
-        "duration_seconds": 9,
+        "duration_seconds": 10,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -253,7 +253,11 @@
           "",
           "OMEN_PHASE: teardown",
           "Regression checks: 32; failures: 0",
-          "OMEN_PHASE: shutdown_requested"
+          "OMEN_PHASE: shutdown_requested",
+          "WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 4 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
         ],
         "duration_seconds": 4,
         "assertion_failures": 0,
@@ -285,9 +289,13 @@
           "",
           "OMEN_PHASE: teardown",
           "Regression checks: 37; failures: 0",
-          "OMEN_PHASE: shutdown_requested"
+          "OMEN_PHASE: shutdown_requested",
+          "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
         ],
-        "duration_seconds": 5,
+        "duration_seconds": 6,
         "assertion_failures": 0,
         "checks": 37,
         "summary_failures": 0,
@@ -325,7 +333,7 @@
           "Regression checks: 47; failures: 0",
           "OMEN_PHASE: shutdown_requested"
         ],
-        "duration_seconds": 6,
+        "duration_seconds": 7,
         "assertion_failures": 0,
         "checks": 47,
         "summary_failures": 0,
@@ -357,7 +365,7 @@
           "Regression checks: 6; failures: 0",
           "OMEN_PHASE: shutdown_requested"
         ],
-        "duration_seconds": 4,
+        "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": 6,
         "summary_failures": 0,
@@ -376,54 +384,54 @@
   },
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/365dacff1733e6d7b08678adb98c884c5cd298b1a5098e14d039acfb67afd7c7/board_hand.png",
+      "path": "reports/client-tests/evidence/e4da22736f6ddd7ec787f33fd4efb94d44c3d775766bd1feca139bfc7f1e32de/board_hand.png",
       "checkpoint": "board_hand",
       "bytes": 804515
     },
     {
-      "path": "reports/client-tests/evidence/365dacff1733e6d7b08678adb98c884c5cd298b1a5098e14d039acfb67afd7c7/card_drag.png",
+      "path": "reports/client-tests/evidence/e4da22736f6ddd7ec787f33fd4efb94d44c3d775766bd1feca139bfc7f1e32de/card_drag.png",
       "checkpoint": "card_drag",
       "bytes": 803944
     },
     {
-      "path": "reports/client-tests/evidence/365dacff1733e6d7b08678adb98c884c5cd298b1a5098e14d039acfb67afd7c7/card_hover.png",
+      "path": "reports/client-tests/evidence/e4da22736f6ddd7ec787f33fd4efb94d44c3d775766bd1feca139bfc7f1e32de/card_hover.png",
       "checkpoint": "card_hover",
       "bytes": 803220
     },
     {
-      "path": "reports/client-tests/evidence/365dacff1733e6d7b08678adb98c884c5cd298b1a5098e14d039acfb67afd7c7/draft.png",
+      "path": "reports/client-tests/evidence/e4da22736f6ddd7ec787f33fd4efb94d44c3d775766bd1feca139bfc7f1e32de/draft.png",
       "checkpoint": "draft",
       "bytes": 412949
     },
     {
-      "path": "reports/client-tests/evidence/365dacff1733e6d7b08678adb98c884c5cd298b1a5098e14d039acfb67afd7c7/menu.png",
+      "path": "reports/client-tests/evidence/e4da22736f6ddd7ec787f33fd4efb94d44c3d775766bd1feca139bfc7f1e32de/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/365dacff1733e6d7b08678adb98c884c5cd298b1a5098e14d039acfb67afd7c7/tutorial_start.png",
+      "path": "reports/client-tests/evidence/e4da22736f6ddd7ec787f33fd4efb94d44c3d775766bd1feca139bfc7f1e32de/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817336
     },
     {
-      "path": "reports/client-tests/evidence/365dacff1733e6d7b08678adb98c884c5cd298b1a5098e14d039acfb67afd7c7/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/e4da22736f6ddd7ec787f33fd4efb94d44c3d775766bd1feca139bfc7f1e32de/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 836741
     },
     {
-      "path": "reports/client-tests/evidence/365dacff1733e6d7b08678adb98c884c5cd298b1a5098e14d039acfb67afd7c7/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/e4da22736f6ddd7ec787f33fd4efb94d44c3d775766bd1feca139bfc7f1e32de/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 830633
     },
     {
-      "path": "reports/client-tests/evidence/365dacff1733e6d7b08678adb98c884c5cd298b1a5098e14d039acfb67afd7c7/tutorial_step_17.png",
+      "path": "reports/client-tests/evidence/e4da22736f6ddd7ec787f33fd4efb94d44c3d775766bd1feca139bfc7f1e32de/tutorial_step_17.png",
       "checkpoint": "tutorial_step_17",
       "bytes": 839306
     },
     {
-      "path": "reports/client-tests/evidence/365dacff1733e6d7b08678adb98c884c5cd298b1a5098e14d039acfb67afd7c7/tutorial_transition.gif",
+      "path": "reports/client-tests/evidence/e4da22736f6ddd7ec787f33fd4efb94d44c3d775766bd1feca139bfc7f1e32de/tutorial_transition.gif",
       "checkpoint": "tutorial_transition",
-      "bytes": 784172
+      "bytes": 784432
     }
   ]
 }
