@@ -893,6 +893,7 @@ func check_zone_movement():
 	expect(not is_instance_valid(animation) and not is_instance_valid(exit_ghost), "Scene exit releases the animation layer and moving cards")
 
 func check_card_ui_controls():
+	expect(CursorTheme.registered_shapes.size() == (0 if DisplayServer.get_name() == "headless" else 6), "Native cursor registration covers all six shapes on graphical displays")
 	for shape in CursorTheme.CURSORS:
 		var entry: Array = CursorTheme.CURSORS[shape]
 		var texture := load(entry[0]) as Texture2D
@@ -992,12 +993,14 @@ func check_card_ui_controls():
 	if not OS.get_environment("OMEN_EVIDENCE_DIR").is_empty():
 		get_viewport().warp_mouse(get_viewport().get_visible_rect().size * Vector2(0.4, 0.65))
 	internal.force_drag(internal, preview)
+	expect(get_viewport().gui_is_dragging(), "Native viewport enters drag state with custom cursor theme installed")
 	expect(view.modulate.a == 0 and view.visible, "Active hand drag hides drawing while retaining its slot")
 	expect(hand.get_child_count() == 2 and neighbour.global_position == neighbour_position, "Dragging leaves the original hand layout intact")
 	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "card_drag")
 	get_viewport().gui_cancel_drag()
 	await get_tree().process_frame
 	expect(not GS.is_dragging and GS.dragged_card == null and view.modulate.a == 1, "Native drag cancellation restores the original card")
+	expect(not get_viewport().gui_is_dragging() and internal.mouse_default_cursor_shape == Control.CURSOR_CAN_DROP, "Native drag cancellation restores draggable card cursor state")
 	GS.is_dragging = true
 	GS.dragged_card = internal
 	internal._hide_drag_source()

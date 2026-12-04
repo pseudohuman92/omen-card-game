@@ -9,6 +9,8 @@ const CURSORS = {
 	Input.CURSOR_FORBIDDEN: ["res://assets/ui/cursors/forbidden.png", Vector2(23, 24)],
 }
 
+var registered_shapes: Array[int] = []
+
 func _ready() -> void:
 	for shape in CURSORS:
 		var entry: Array = CURSORS[shape]
@@ -18,7 +20,13 @@ func _ready() -> void:
 			continue
 		if DisplayServer.get_name() != "headless":
 			Input.set_custom_mouse_cursor(texture, shape, entry[1])
+			registered_shapes.append(shape)
 	get_tree().node_added.connect(_on_node_added)
+
+func _exit_tree() -> void:
+	for shape in registered_shapes:
+		Input.set_custom_mouse_cursor(null, shape)
+	registered_shapes.clear()
 
 func _on_node_added(node: Node) -> void:
 	if node is BaseButton and node.mouse_default_cursor_shape == Control.CURSOR_ARROW:
