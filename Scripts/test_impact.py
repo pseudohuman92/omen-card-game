@@ -23,6 +23,7 @@ CLIENT_EXACT = {
 }
 
 def client_selection(paths):
+    paths = relevant_paths(paths)
     selected = set()
     for path in paths:
         suites = CLIENT_EXACT.get(path)
@@ -42,6 +43,7 @@ SERVER_IMPACT = {
 }
 
 def server_selection(paths, root):
+    paths = relevant_paths(paths)
     selected = set()
     for path in paths:
         if not (Path(root) / path).is_file():
@@ -60,6 +62,7 @@ def server_selection(paths, root):
 
 
 def integration_selection(paths):
+    paths = relevant_paths(paths)
     # Draft transport is isolated from constructed matchmaking; shared code is not.
     return "draft" if paths and all(p == "Client/src/Draft/DraftSocket.gd" for p in paths) else "full"
 

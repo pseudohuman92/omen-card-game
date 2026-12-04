@@ -117,5 +117,15 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(result_aware_integration("draft", {"integration:full": ("passed","old")},
             lambda rev: ["GOALS.md","Client/src/Draft/DraftSocket.gd"]), "draft")
 
+    def test_initial_selection_ignores_root_documentation(self):
+        self.assertEqual(client_selection(["GOALS.md","Client/tests/sound_effects.gd"]), ("sound_effects",))
+        self.assertEqual(integration_selection(["AGENTS.md","Client/src/Draft/DraftSocket.gd"]), "draft")
+        with tempfile.TemporaryDirectory() as root:
+            path = "Server/src/test/java/com/visitor/game/DraftAiTest.java"
+            target = Path(root) / path
+            target.parent.mkdir(parents=True)
+            target.touch()
+            self.assertEqual(server_selection([path,"GOALS.md"],root), ["com.visitor.game.DraftAiTest"])
+
 if __name__ == "__main__":
     unittest.main()
