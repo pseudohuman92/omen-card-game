@@ -126,9 +126,29 @@ def worker(path, goal, required):
             db.execute("UPDATE jobs SET state='blocked' WHERE revision=?", (revision,))
         raise
 
+CONFIG_KEYS = {"OPENAI_API_KEY", "OMEN_OPENAI_MODEL", "OMEN_GITHUB_TOKEN", "OMEN_WEBHOOK_SECRET"}
+
+def load_env_file(path):
+    # Literal KEY=value format, never evaluated as shell code.
+    import stat
+    with open(path, encoding="utf-8") as stream:
+        if stat.S_IMODE(os.fstat(stream.fileno()).st_mode) & 0o077:
+            raise ValueError("Agent configuration must be private (chmod 600)")
+        values = {}
+        for number, line in enumerate(stream, 1):
+            line = line.strip()
+            if not line or line.startswith("#"):
+                continue
+            key, separator, value = line.partition("=")
+            if not separator or key not in CONFIG_KEYS or key in values or not value.strip():
+                raise ValueError("Invalid agent configuration at line %d" % number)
+            values[key] = value.strip()
+    return values
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--db", required=True)
+    parser.add_argument("--env-file", default=str(Path(__file__).with_name(".env")))
     sub = parser.add_subparsers(dest="command", required=True)
     listener = sub.add_parser("serve")
     listener.add_argument("--port", type=int, default=8765)
@@ -137,6 +157,15 @@ def main():
     work.add_argument("--required", nargs="+", choices=REPORTS, required=True)
     sub.add_parser("status")
     args = parser.parse_args()
+    if args.command != "status":
+        try:
+            values = load_env_file(args.env_file)
+            required = {"OMEN_WEBHOOK_SECRET"} if args.command == "serve" else {"OPENAI_API_KEY", "OMEN_OPENAI_MODEL", "OMEN_GITHUB_TOKEN"}
+            if not required.issubset(values):
+                parser.error("Missing required configuration keys: " + ", ".join(sorted(required - values.keys())))
+            os.environ.update(values)
+        except (OSError, ValueError) as exc:
+            parser.error("Cannot load private agent configuration: " + (str(exc) if isinstance(exc, ValueError) else "file unavailable"))
     if args.command == "serve":
         serve(args.db, args.port)
     elif args.command == "once":

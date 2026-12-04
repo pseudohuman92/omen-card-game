@@ -37,3 +37,10 @@ nb-configuration.xml
 nbactions.xml
 /webclient/target/npmlist.json
 /login-to-server.sh
+
+# Private agent configuration and state
+.env
+.env.*
+!.env.example
+/Agent/*.sqlite*
+/.venv/

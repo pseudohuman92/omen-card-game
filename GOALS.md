@@ -237,3 +237,5 @@ Status: active. User-approved standalone Python agent; no deployment or host cha
 - [ ] Verify autonomous continuation end-to-end without production access.
 
 Initial read-only proposal service and four unit tests added under Agent/. No live API credentials or service installation; verification pending.
+
+Agent configuration now uses a private literal .env file, configurable via --env-file; tracked template and ignore rules added. Configuration unit test added; verification pending.

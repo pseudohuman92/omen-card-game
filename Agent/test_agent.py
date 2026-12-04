@@ -2,9 +2,25 @@ import hashlib
 import hmac
 import json
 import unittest
+import tempfile
+from pathlib import Path
+from agent import load_env_file
 from agent import authenticated, event_revision, database, enqueue, collect, REPO
 
 class AgentTests(unittest.TestCase):
+    def test_private_config(self):
+        with tempfile.TemporaryDirectory() as directory:
+            path = Path(directory) / ".env"
+            path.write_text("# comment\nOPENAI_API_KEY=literal=value\n")
+            path.chmod(0o600)
+            self.assertEqual(load_env_file(path), {"OPENAI_API_KEY": "literal=value"})
+            path.chmod(0o644)
+            with self.assertRaises(ValueError):
+                load_env_file(path)
+            path.chmod(0o600)
+            path.write_text("UNKNOWN=secret\n")
+            with self.assertRaises(ValueError):
+                load_env_file(path)
     def test_signature(self):
         body = b"{}"
         signature = "sha256=" + hmac.new(b"secret", body, hashlib.sha256).hexdigest()

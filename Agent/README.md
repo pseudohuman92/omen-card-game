@@ -8,7 +8,12 @@ Install in a dedicated unprivileged environment:
     .venv/bin/pip install -r Agent/requirements.txt
     .venv/bin/python -m unittest discover -s Agent -p 'test_*.py'
 
-Set OMEN_WEBHOOK_SECRET (random 32+ characters), OMEN_GITHUB_TOKEN (read-only repository contents), OPENAI_API_KEY and OMEN_OPENAI_MODEL in the service environment, never in Git. Use a private database path outside the checkout. Start the loopback receiver:
+Copy the configuration template and fill in literal values (no quotes, shell expansion or export statements):
+
+    cp Agent/.env.example Agent/.env
+    chmod 600 Agent/.env
+
+Set OMEN_WEBHOOK_SECRET (random 32+ characters), OMEN_GITHUB_TOKEN (read-only repository contents), OPENAI_API_KEY and OMEN_OPENAI_MODEL in that private file, never in Git. The agent loads Agent/.env by default, or accepts --env-file /private/path before the subcommand. File values override inherited values; status does not require credentials. Keep alternative secret files outside the checkout. Use a private database path outside the checkout. Start the loopback receiver:
 
     .venv/bin/python Agent/agent.py --db /private/omen-agent.sqlite serve
 
