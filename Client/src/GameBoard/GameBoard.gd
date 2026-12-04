@@ -768,23 +768,7 @@ func _card_center(id, view):
 func _sync_player(player, prefix):
 	# Player hand is public to this client, opponent hand is represented only by
 	# hidden card backs. Battlefield cards are split into unit and asset zones.
-	_set_text_if_changed(prefix + "DeckSize", str(player.get_deckSize()) if player else "0")
-	var panel = _information_panels.get(prefix)
-	var energy = [player.get_energy(), player.get_maxEnergy(), player.get_health()] if player else []
-	if _display_values.get(prefix + "Energy") != energy:
-		_find_board_node(prefix + "EnergyDisplay").update_player(player)
-		_display_values[prefix + "Energy"] = energy
-	if is_instance_valid(panel):
-		panel.update_player(player)
-	var knowledge_pool = player.get_knowledgePool() if player else []
-	var knowledge = []
-	for group in knowledge_pool:
-		knowledge.append([group.get_knowledge(), group.get_count()])
-	if _display_values.get(prefix + "Knowledge") != knowledge:
-		_find_board_node(prefix + "KnowledgeDisplay").update_pool(knowledge_pool)
-		_display_values[prefix + "Knowledge"] = knowledge
-		if is_instance_valid(panel):
-			panel.update_pool(knowledge_pool)
+	preload("res://src/GameBoard/BoardPlayerPresentation.gd").sync_information(player, prefix, _information_panels, _display_values, _find_board_node, _set_text_if_changed)
 
 	if prefix == "Opponent":
 		var hand = []
@@ -988,8 +972,7 @@ func _update_game_clocks():
 	_set_text_if_changed("OpponentClock", _format_clock(opponent_time))
 
 func _format_clock(time_msec: int) -> String:
-	var total_seconds = ceili(float(maxi(0, time_msec)) / 1000.0)
-	return "%02d:%02d" % [floori(float(total_seconds) / 60.0), total_seconds % 60]
+	return preload("res://src/GameBoard/BoardPlayerPresentation.gd").format_clock(time_msec)
 
 func _exit_tree():
 	_state_revision += 1
