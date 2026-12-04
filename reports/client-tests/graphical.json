@@ -1,6 +1,6 @@
 {
-  "run_id": "47292714524",
-  "revision": "f128ace146da0f46730bd81396e6be30d922610c3c6de691b25fba770b3fbfae",
+  "run_id": "47293733772",
+  "revision": "9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39766,
+  "swap_free_mib": 39767,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704347,
+  "free_disk_mib": 704343,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 23,
+        "duration_seconds": 24,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -88,7 +88,7 @@
       "regression": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 6,
+        "duration_seconds": 7,
         "assertion_failures": 0,
         "checks": 103,
         "summary_failures": 0,
@@ -224,54 +224,54 @@
   },
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/f128ace146da0f46730bd81396e6be30d922610c3c6de691b25fba770b3fbfae/board_hand.png",
+      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/board_hand.png",
       "checkpoint": "board_hand",
       "bytes": 804515
     },
     {
-      "path": "reports/client-tests/evidence/f128ace146da0f46730bd81396e6be30d922610c3c6de691b25fba770b3fbfae/card_drag.png",
+      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/card_drag.png",
       "checkpoint": "card_drag",
       "bytes": 803944
     },
     {
-      "path": "reports/client-tests/evidence/f128ace146da0f46730bd81396e6be30d922610c3c6de691b25fba770b3fbfae/card_hover.png",
+      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/card_hover.png",
       "checkpoint": "card_hover",
       "bytes": 803220
     },
     {
-      "path": "reports/client-tests/evidence/f128ace146da0f46730bd81396e6be30d922610c3c6de691b25fba770b3fbfae/draft.png",
+      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/draft.png",
       "checkpoint": "draft",
       "bytes": 412949
     },
     {
-      "path": "reports/client-tests/evidence/f128ace146da0f46730bd81396e6be30d922610c3c6de691b25fba770b3fbfae/menu.png",
+      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/f128ace146da0f46730bd81396e6be30d922610c3c6de691b25fba770b3fbfae/tutorial_start.png",
+      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817336
     },
     {
-      "path": "reports/client-tests/evidence/f128ace146da0f46730bd81396e6be30d922610c3c6de691b25fba770b3fbfae/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 836741
     },
     {
-      "path": "reports/client-tests/evidence/f128ace146da0f46730bd81396e6be30d922610c3c6de691b25fba770b3fbfae/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 830633
     },
     {
-      "path": "reports/client-tests/evidence/f128ace146da0f46730bd81396e6be30d922610c3c6de691b25fba770b3fbfae/tutorial_step_17.png",
+      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/tutorial_step_17.png",
       "checkpoint": "tutorial_step_17",
       "bytes": 839306
     },
     {
-      "path": "reports/client-tests/evidence/f128ace146da0f46730bd81396e6be30d922610c3c6de691b25fba770b3fbfae/tutorial_transition.gif",
+      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/tutorial_transition.gif",
       "checkpoint": "tutorial_transition",
-      "bytes": 785269
+      "bytes": 785622
     }
   ]
 }
