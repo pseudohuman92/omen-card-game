@@ -252,6 +252,30 @@ func _run() -> void:
 			and illegal_after.get_player().get_energy() == illegal_before.get_player().get_energy()
 			and illegal_after.get_player().get_hand().size() == illegal_before.get_player().get_hand().size(),
 			"Illegal play preserves observed opening state", "illegal_play_state")
+		# Separate phase legality from nonexistent-card rejection using a real hand card.
+		var phase_before = resumed["state"]
+		var hand_ids: Array[String] = []
+		for card in phase_before.get_player().get_hand():
+			hand_ids.append(card.get_id())
+		_expect(not hand_ids.is_empty(), "Opening hand contains a real card for phase legality test", "illegal_phase_fixture")
+		if not hand_ids.is_empty():
+			var phase_play := GS.ClientGameMessages.ClientGameMessage.new()
+			phase_play.new_playCard().set_cardId(hand_ids[0])
+			_expect(_match_socket.send_message(phase_play) == OK, "Real hand card play during redraw is transmitted", "illegal_phase_send")
+			await get_tree().create_timer(0.25).timeout
+			var phase_after = resumed["state"]
+			var after_ids: Array[String] = []
+			if phase_after != null:
+				for card in phase_after.get_player().get_hand():
+					after_ids.append(card.get_id())
+			_expect(not reconnect_error["failed"] and not ended["received"] and phase_after != null
+				and phase_after.get_phase() == phase_before.get_phase()
+				and phase_after.get_activePlayer() == phase_before.get_activePlayer()
+				and phase_after.get_turnPlayer() == phase_before.get_turnPlayer()
+				and phase_after.get_player().get_health() == phase_before.get_player().get_health()
+				and phase_after.get_player().get_energy() == phase_before.get_player().get_energy()
+				and after_ids == hand_ids,
+				"Illegal phase play preserves observed state and exact hand identities", "illegal_phase_state")
 		var keep := GS.ClientGameMessages.ClientGameMessage.new()
 		keep.new_keep()
 		_expect(_match_socket.send_message(keep) == OK, "Opening hand keep is sent", "ai_keep_send")
