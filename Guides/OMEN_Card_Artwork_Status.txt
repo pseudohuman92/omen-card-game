@@ -1,0 +1,45 @@
+OMEN - New card artwork status
+Scope: 37 cards identified as unimplemented in the latest audit.
+Source: OMEN_New_Card_Art.zip (Card_Art folder and README).
+Existing external artwork storage was not checked. Available images are candidates, not final aesthetic approvals. Alternatives excluded from counts.
+
+HAS IMAGE (21)
+Ammunition Cache
+Applied Regeneration
+Bone Altar
+Borrowed Victory
+Civil Defense Protocol
+Creditor of Souls
+Death Warrant
+Doomsday Cultist
+Emergency Overdrive
+Forbidden Resurrection
+Incubation Pod
+Infernal Contract
+Last Credit
+Pact Keeper
+Prediction Terminal
+Principles of Prediction
+Reckless Mercenary
+Scripture of the Departed
+Soul Broker
+Universal Compendium
+Urban Warfare Manual
+
+MISSING IMAGE (16)
+Advanced Cognitive Theory
+Ballistic Theory
+Bioinformatics
+Biological Fortification
+Combat Evolution
+Combined Arms
+Encyclopedia of Mutations
+Funeral Rites
+Improvised Demolitions
+Necrobiology
+Occult Sciences
+Predictive Defense
+Protective Engineering
+Rites of Ruin
+Shield Station
+The Forbidden Testament
