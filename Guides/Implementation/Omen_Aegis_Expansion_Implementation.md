@@ -26,7 +26,7 @@ Printed Mobilize only in keywords; conditional Mobilize in text. Command and Ret
 
 ### Guardian Drone
 
-ID: `base.AirBlaster`; cost: 3; knowledge: `{"YELLOW":1}`; stats: `{"attack":2,"health":2,"shield":2}`; keywords: `{"Vigilance":1,"Mobilize":1}`.
+ID: `base.AirBlaster`; cost: 3; knowledge: `{"YELLOW":1}`; stats: `{"attack":2,"health":2,"shield":2}`; keywords: `{"Mobilize":1}`.
 
 ```text
 
@@ -61,7 +61,7 @@ At the end of your turn, Mobilize 1.
 
 ### Sentry
 
-ID: `base.Sentry`; cost: 1; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":1,"shield":1}`; keywords: `{"Vigilance":1,"Command":1}`.
+ID: `base.Sentry`; cost: 1; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":1,"shield":1}`; keywords: `{"Command":1}`.
 
 ```text
 Command 2: This unit gains +1{A}/+1{H}.
@@ -78,7 +78,7 @@ Command 3: This unit gains +1{A}/+1{H}.
 
 ### Aegis Commander
 
-ID: `base.AegisCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":3,"health":5,"shield":2}`; keywords: `{"Vigilance":1,"Transform":1,"Command":1}`.
+ID: `base.AegisCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":3,"health":5,"shield":2}`; keywords: `{"Transform":1,"Command":1}`.
 
 ```text
 Command 2: Other allied units gain +1{A}/+1{H}.
@@ -87,7 +87,7 @@ Transform: At the end of your turn, you control at least four other ready allied
 
 ### Aegis High Commander
 
-ID: `base.AegisHighCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Vigilance":1,"Command":1}`.
+ID: `base.AegisHighCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Command":1}`.
 
 ```text
 Command 2: Other allied units gain +1{A}/+1{H}.
@@ -96,7 +96,7 @@ Command 3: Other allied units gain +1{A}/+1{H}.
 
 ### Aegis Prime
 
-ID: `base.OptimalPrimo`; cost: 6; knowledge: `{"YELLOW":4}`; stats: `{"attack":5,"health":5,"shield":4}`; keywords: `{"Trample":1,"Vigilance":1,"Command":1}`.
+ID: `base.OptimalPrimo`; cost: 6; knowledge: `{"YELLOW":4}`; stats: `{"attack":5,"health":5,"shield":4}`; keywords: `{"Trample":1,"Command":1}`.
 
 ```text
 Command 3: This unit gains +2{A}/+2{H}.
@@ -131,7 +131,7 @@ ID: `base.Citadel`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"hea
 
 ### Security Officer
 
-ID: `base.SecurityOfficer`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":3,"shield":1}`; keywords: `{"Vigilance":1,"Transform":1,"Retaliate":1}`.
+ID: `base.SecurityOfficer`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":3,"shield":1}`; keywords: `{"Transform":1,"Retaliate":1}`.
 
 ```text
 Retaliate: Whenever this unit survives combat as a blocker, Mobilize 1.
@@ -140,7 +140,7 @@ Transform: This unit survives combat as a blocker on two different turns or its 
 
 ### Aegis Marshal
 
-ID: `base.AegisMarshal`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":3,"health":4,"shield":2}`; keywords: `{"Vigilance":1,"Reach":1,"Retaliate":1}`.
+ID: `base.AegisMarshal`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":3,"health":4,"shield":2}`; keywords: `{"Reach":1,"Retaliate":1}`.
 
 ```text
 Retaliate: Whenever this unit survives combat as a blocker, Mobilize 2.

@@ -7,7 +7,7 @@
 
 ### Junior Researcher
 
-ID: `base.JuniorResearcher`. Cost: 1; knowledge: `{"BLUE":1}`; stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{}`.
+ID: `base.JuniorResearcher`. cost: 1; knowledge: `{"BLUE":1}`; stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{}`.
 
 ```text
 When this unit enters play, gain {B}.
@@ -15,7 +15,7 @@ When this unit enters play, gain {B}.
 
 ### Experimental Drone
 
-ID: `base.ExperimentalDrone`. Cost: 3; knowledge: `{"BLUE":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{"Forecast":1,"Transform":1}`.
+ID: `base.ExperimentalDrone`. cost: 3; knowledge: `{"BLUE":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{"Forecast":1,"Transform":1}`.
 
 ```text
 When this unit enters play, if you have less than {B}{B}{B}{B}, gain {B}. Otherwise, draw a card.
@@ -24,7 +24,7 @@ Transform: You Forecast on three different turns while this unit is in play. Tra
 
 ### Predictive Drone
 
-ID: `base.PredictiveDrone`. Cost: 3; knowledge: `{"BLUE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Evasive":1,"Forecast":2}`.
+ID: `base.PredictiveDrone`. cost: 3; knowledge: `{"BLUE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Evasive":1,"Forecast":2}`.
 
 ```text
 At the start of your turn, Forecast 1.
@@ -32,7 +32,7 @@ At the start of your turn, Forecast 1.
 
 ### Reality Architect
 
-ID: `base.RealityArchitect`. Cost: 4; knowledge: `{"BLUE":2}`; stats: `{"attack":3,"health":4,"shield":0}`; keywords: `{"Insight":1,"Transform":1}`.
+ID: `base.RealityArchitect`. cost: 4; knowledge: `{"BLUE":2}`; stats: `{"attack":3,"health":4,"shield":0}`; keywords: `{"Insight":1,"Transform":1}`.
 
 ```text
 When this unit enters play, gain {B}.
@@ -42,7 +42,7 @@ Transform: You play three other cards with Insight while this unit is in play. T
 
 ### Reality Shaper
 
-ID: `base.RealityShaper`. Cost: 4; knowledge: `{"BLUE":2}`; stats: `{"attack":4,"health":5,"shield":0}`; keywords: `{"Insight":1,"Evasive":1}`.
+ID: `base.RealityShaper`. cost: 4; knowledge: `{"BLUE":2}`; stats: `{"attack":4,"health":5,"shield":0}`; keywords: `{"Insight":1,"Evasive":1}`.
 
 ```text
 When this unit enters play, gain {B}. Forecast 1.
@@ -51,7 +51,7 @@ The first time each turn you play another card with Insight, draw a card.
 
 ### Parallax Entity
 
-ID: `base.ParallaxEntity`. Cost: 7; knowledge: `{"BLUE":4}`; stats: `{"attack":6,"health":6,"shield":0}`; keywords: `{"Evasive":1,"Insight":2}`.
+ID: `base.ParallaxEntity`. cost: 7; knowledge: `{"BLUE":4}`; stats: `{"attack":6,"health":6,"shield":0}`; keywords: `{"Evasive":1,"Insight":2}`.
 
 ```text
 When this unit enters play, draw a card for each {B}{B} you have, up to 3 cards.
@@ -59,7 +59,7 @@ When this unit enters play, draw a card for each {B}{B} you have, up to 3 cards.
 
 ### Quantum Reactor
 
-ID: `base.QuantumReactor`. Cost: 5; knowledge: `{"BLUE":4}`; stats: `null`; keywords: `{}`.
+ID: `base.QuantumReactor`. cost: 5; knowledge: `{"BLUE":4}`; stats: `null`; keywords: `{}`.
 
 ```text
 At the start of your turn, gain {1} this turn for each {B}{B}{B} you have, up to {2}.
@@ -68,7 +68,7 @@ The first time each turn you play a card with Insight, draw a card.
 
 ### Quantum Engineer
 
-ID: `base.QuantumEngineer`. Cost: 3; knowledge: `{"BLUE":3}`; stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{}`.
+ID: `base.QuantumEngineer`. cost: 3; knowledge: `{"BLUE":3}`; stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{}`.
 
 ```text
 {Use}: Gain {2} this turn. Forecast 1.
@@ -76,7 +76,7 @@ ID: `base.QuantumEngineer`. Cost: 3; knowledge: `{"BLUE":3}`; stats: `{"attack":
 
 ### Carrion Feeder
 
-ID: `base.CarrionFeeder`. Cost: 1; knowledge: `{"GREEN":1}`; stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Harvest":1}`.
+ID: `base.CarrionFeeder`. cost: 1; knowledge: `{"GREEN":1}`; stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Harvest":1}`.
 
 ```text
 Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
@@ -84,7 +84,7 @@ Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
 
 ### Regenerative Mutant
 
-ID: `base.RapidRegenerator`. Cost: 3; knowledge: `{"GREEN":2}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Regenerate":2,"Adapt":1,"Transform":1}`.
+ID: `base.RapidRegenerator`. cost: 3; knowledge: `{"GREEN":2}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Regenerate":2,"Adapt":1,"Transform":1}`.
 
 ```text
 Transform: This unit has healed a total of at least 6 damage while in play. Transform into Undying Mutant.
@@ -92,7 +92,7 @@ Transform: This unit has healed a total of at least 6 damage while in play. Tran
 
 ### Flesh Harvester
 
-ID: `base.FleshHarvester`. Cost: 3; knowledge: `{"GREEN":2}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Harvest":1}`.
+ID: `base.FleshHarvester`. cost: 3; knowledge: `{"GREEN":2}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Harvest":1}`.
 
 ```text
 Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. Give that unit +1{A}/+0{H}.
@@ -100,7 +100,7 @@ Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. 
 
 ### Mutation Inducer
 
-ID: `base.MutationCatalyst`. Cost: 4; knowledge: `{"GREEN":3}`; stats: `{"attack":2,"health":4,"shield":0}`; keywords: `{}`.
+ID: `base.MutationCatalyst`. cost: 4; knowledge: `{"GREEN":3}`; stats: `{"attack":2,"health":4,"shield":0}`; keywords: `{}`.
 
 ```text
 Whenever another allied unit survives combat damage, give it +1{A}/+1{H}.
@@ -108,7 +108,7 @@ Whenever another allied unit survives combat damage, give it +1{A}/+1{H}.
 
 ### Apex Predation
 
-ID: `base.ApexPredation`. Cost: 6; knowledge: `{"GREEN":3}`; stats: `null`; keywords: `{}`.
+ID: `base.ApexPredation`. cost: 6; knowledge: `{"GREEN":3}`; stats: `null`; keywords: `{}`.
 
 ```text
 Target allied unit deals damage equal to its Attack to up to two target enemy units.
@@ -117,7 +117,7 @@ Heal all damage from the allied unit.
 
 ### Mortuary Artist
 
-ID: `base.Necropainter`. Cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Transform":1}`.
+ID: `base.Necropainter`. cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Transform":1}`.
 
 ```text
 Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
@@ -126,7 +126,7 @@ Transform: You sacrifice three allied units while this unit is in play. Transfor
 
 ### Soul Sculptor
 
-ID: `base.SoulPainter`. Cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
+ID: `base.SoulPainter`. cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
 
 ```text
 Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
@@ -135,7 +135,7 @@ Whenever you sacrifice an allied unit, Forecast 1.
 
 ### Mortuary Reanimator
 
-ID: `base.Ressurrector`. Cost: 5; knowledge: `{"PURPLE":3}`; stats: `{"attack":1,"health":8,"shield":0}`; keywords: `{"Deadly":1}`.
+ID: `base.Ressurrector`. cost: 5; knowledge: `{"PURPLE":3}`; stats: `{"attack":1,"health":8,"shield":0}`; keywords: `{"Deadly":1}`.
 
 ```text
 Whenever an allied non-Zombie unit dies, if it has more than 0{H}, create a Zombie.
@@ -143,7 +143,7 @@ Whenever an allied non-Zombie unit dies, if it has more than 0{H}, create a Zomb
 
 ### Ravenous Vampire
 
-ID: `base.RavenousVampire`. Cost: 6; knowledge: `{"PURPLE":3}`; stats: `{"attack":6,"health":6,"shield":0}`; keywords: `{"Drain":1,"Evasive":1}`.
+ID: `base.RavenousVampire`. cost: 6; knowledge: `{"PURPLE":3}`; stats: `{"attack":6,"health":6,"shield":0}`; keywords: `{"Drain":1,"Evasive":1}`.
 
 ```text
 Whenever this unit deals attack damage to your opponent, create 2 Bats.
@@ -151,7 +151,7 @@ Whenever this unit deals attack damage to your opponent, create 2 Bats.
 
 ### Zombie Amalgam
 
-ID: `base.ZombieAmalgam`. Cost: 3; knowledge: `{"PURPLE":2}`; stats: `{"attack":4,"health":4,"shield":0}`; keywords: `{"Decay":1,"Trample":1}`.
+ID: `base.ZombieAmalgam`. cost: 3; knowledge: `{"PURPLE":2}`; stats: `{"attack":4,"health":4,"shield":0}`; keywords: `{"Decay":1,"Trample":1}`.
 
 ```text
 When this unit dies, create 2 Zombies with Decay.
@@ -159,7 +159,7 @@ When this unit dies, create 2 Zombies with Decay.
 
 ### Creditor of Souls
 
-ID: `base.CreditorofSouls`. Cost: 4; knowledge: `{"PURPLE":3}`; stats: `{"attack":5,"health":5,"shield":0}`; keywords: `{"Debt":4,"Drain":1,"Trample":1}`.
+ID: `base.CreditorofSouls`. cost: 4; knowledge: `{"PURPLE":3}`; stats: `{"attack":5,"health":5,"shield":0}`; keywords: `{"Debt":4,"Drain":1,"Trample":1}`.
 
 ```text
 When this unit enters play, your opponent loses 3{H} and you gain 3{H}.
@@ -167,7 +167,7 @@ When this unit enters play, your opponent loses 3{H} and you gain 3{H}.
 
 ### Troop Carrier
 
-ID: `base.DeploymentTruck`. Cost: 3; knowledge: `{"RED":2}`; stats: `{"attack":3,"health":3,"shield":0}`; keywords: `{"Blitz":1}`.
+ID: `base.DeploymentTruck`. cost: 3; knowledge: `{"RED":2}`; stats: `{"attack":3,"health":3,"shield":0}`; keywords: `{"Blitz":1}`.
 
 ```text
 When this unit dies, create 2 Stormtroopers.
@@ -175,7 +175,7 @@ When this unit dies, create 2 Stormtroopers.
 
 ### Notorious Raiders
 
-ID: `base.NotoriousRaiders`. Cost: 1; knowledge: `{"RED":2}`; stats: `{"attack":2,"health":2,"shield":0}`; keywords: `{"Blitz":1,"Trample":1}`.
+ID: `base.NotoriousRaiders`. cost: 1; knowledge: `{"RED":2}`; stats: `{"attack":2,"health":2,"shield":0}`; keywords: `{"Blitz":1}`.
 
 ```text
 Whenever this unit deals attack damage to a player, draw a card.
@@ -183,7 +183,7 @@ Whenever this unit deals attack damage to a player, draw a card.
 
 ### Veteran Hit Team
 
-ID: `base.VeteranHitTeam`. Cost: 2; knowledge: `{"RED":1}`; stats: `{"attack":3,"health":3,"shield":0}`; keywords: `{"FirstStrike":1}`.
+ID: `base.VeteranHitTeam`. cost: 2; knowledge: `{"RED":1}`; stats: `{"attack":3,"health":3,"shield":0}`; keywords: `{"FirstStrike":1}`.
 
 ```text
 Whenever this unit attacks, deal 2 damage to your opponent.
@@ -191,7 +191,7 @@ Whenever this unit attacks, deal 2 damage to your opponent.
 
 ### All or Nothing
 
-ID: `base.BorrowedVictory`. Cost: 3; knowledge: `{"RED":3}`; stats: `null`; keywords: `{"Debt":4}`.
+ID: `base.BorrowedVictory`. cost: 3; knowledge: `{"RED":3}`; stats: `null`; keywords: `{"Debt":4}`.
 
 ```text
 Each allied unit gains +2{A}/+0{H} and Blitz until end of turn.
@@ -199,7 +199,7 @@ Each allied unit gains +2{A}/+0{H} and Blitz until end of turn.
 
 ### Aegis Prime
 
-ID: `base.OptimalPrimo`. Cost: 6; knowledge: `{"YELLOW":4}`; stats: `{"attack":6,"health":6,"shield":4}`; keywords: `{"Trample":1,"Vigilance":1}`.
+ID: `base.OptimalPrimo`. cost: 6; knowledge: `{"YELLOW":4}`; stats: `{"attack":5,"health":5,"shield":4}`; keywords: `{"Trample":1,"Command":1}`.
 
 ```text
 Command 3: This unit gains +2{A}/+2{H}.
@@ -208,7 +208,7 @@ Command 5: Other allied units gain +1{A}/+1{H}.
 
 ### Mobile Fortress
 
-ID: `base.Fortress`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
+ID: `base.Fortress`. cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
 
 ```text
 {1}, {Use}: Target allied unit gains 2{S}.
@@ -217,7 +217,7 @@ Transform: This unit grants a total of at least 6{S} to other allied units. Tran
 
 ### Mobile Citadel
 
-ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
+ID: `base.Citadel`. cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
 
 ```text
 {1}, {Use}: Target allied unit gains 3{S}.
@@ -226,7 +226,7 @@ ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"hea
 
 ### Defense Network
 
-ID: `base.DefenseNetwork`. Cost: 3; knowledge: `{"YELLOW":2}`; stats: `null`; keywords: `{}`.
+ID: `base.DefenseNetwork`. cost: 3; knowledge: `{"YELLOW":2}`; stats: `null`; keywords: `{}`.
 
 ```text
 At the end of your turn, Mobilize 1.
@@ -235,7 +235,7 @@ At the end of your turn, Mobilize 1.
 
 ### Aegis High Commander
 
-ID: `base.AegisHighCommander`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Vigilance":1}`.
+ID: `base.AegisHighCommander`. cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Command":1}`.
 
 ```text
 Command 2: Other allied units gain +1{A}/+1{H}.
@@ -244,7 +244,7 @@ Command 3: Other allied units gain +1{A}/+1{H}.
 
 ### Synaptic Symbiote
 
-ID: `base.SynapticSymbiote`. Cost: 2; knowledge: `{"BLUE":1,"GREEN":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{}`.
+ID: `base.SynapticSymbiote`. cost: 2; knowledge: `{"BLUE":1,"GREEN":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{}`.
 
 ```text
 When this unit enters play, gain {B}.
@@ -253,7 +253,7 @@ Whenever you gain knowledge, give this unit +1{A}/+1{H}.
 
 ### Genome Archive
 
-ID: `base.GenomeArchive`. Cost: 5; knowledge: `{"BLUE":2,"GREEN":2}`; stats: `null`; keywords: `{}`.
+ID: `base.GenomeArchive`. cost: 5; knowledge: `{"BLUE":2,"GREEN":2}`; stats: `null`; keywords: `{}`.
 
 ```text
 Whenever you gain knowledge, give target allied unit +1{A}/+1{H}.
@@ -261,7 +261,7 @@ Whenever you gain knowledge, give target allied unit +1{A}/+1{H}.
 
 ### Necrobiotic Reactor
 
-ID: `base.DeathfedGrowth`. Cost: 5; knowledge: `{"GREEN":2,"PURPLE":2}`; stats: `null`; keywords: `{}`.
+ID: `base.DeathfedGrowth`. cost: 5; knowledge: `{"GREEN":2,"PURPLE":2}`; stats: `null`; keywords: `{}`.
 
 ```text
 Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
@@ -269,7 +269,7 @@ Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
 
 ### Crimson Warmonger
 
-ID: `base.CrimsonWarmonger`. Cost: 6; knowledge: `{"PURPLE":2,"RED":3}`; stats: `{"attack":5,"health":5,"shield":0}`; keywords: `{"Blitz":1,"Trample":1}`.
+ID: `base.CrimsonWarmonger`. cost: 6; knowledge: `{"PURPLE":2,"RED":3}`; stats: `{"attack":5,"health":5,"shield":0}`; keywords: `{"Blitz":1}`.
 
 ```text
 Whenever another allied unit dies, deal 1 damage to your opponent.
@@ -348,7 +348,7 @@ At the end of your turn, Mobilize 1.
 
 ### Aegis High Commander
 
-ID: `base.AegisHighCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Vigilance":1,"Command":1}`.
+ID: `base.AegisHighCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Command":1}`.
 
 ```text
 Command 2: Other allied units gain +1{A}/+1{H}.
@@ -357,7 +357,7 @@ Command 3: Other allied units gain +1{A}/+1{H}.
 
 ### Aegis Prime
 
-ID: `base.OptimalPrimo`; cost: 6; knowledge: `{"YELLOW":4}`; stats: `{"attack":5,"health":5,"shield":4}`; keywords: `{"Trample":1,"Vigilance":1,"Command":1}`.
+ID: `base.OptimalPrimo`; cost: 6; knowledge: `{"YELLOW":4}`; stats: `{"attack":5,"health":5,"shield":4}`; keywords: `{"Trample":1,"Command":1}`.
 
 ```text
 Command 3: This unit gains +2{A}/+2{H}.

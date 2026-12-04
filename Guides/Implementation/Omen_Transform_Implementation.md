@@ -7,7 +7,7 @@
 Retrofit six existing units across all five factions. No new independently deck-buildable units. Six generated-only transformed forms are added to the database. Remove Graft from the two existing cards and retire its runtime support in the authorized implementation migration. Preserve unrelated mechanics and IDs.
 
 ## Rules and data contract
-Transform is Boolean (`Transform: 1` in keywords); its text names the condition and destination. `transformInto` is the stable destination ID. Destination records use `generatedOnly: true`, retain source printed cost and knowledge for rules references, and cannot be independently deck-built or randomly generated; transformed instances may be replayed normally. No chains in this initial set. Transform automatically once per source instance (the transformed form persists across zones) when its condition is met. Evaluate on entry after entry effects, after relevant events and after lasting stat changes, at safe effect checkpoints; finish the current effect and resolve lethal/death checks first. Do not transform a dead or departed unit. No optional choice, payment, stack object, play, draw, death, sacrifice or enter-play event. Emit one transform event.
+Transform is Boolean (`Transform: 1` in keywords); its text names the condition and destination. `transformInto` is the stable destination ID. Destination records use `generatedOnly: true`, retain source printed cost and knowledge for rules references, and cannot be independently deck-built or randomly generated; transformed instances may be replayed normally. No chains in this initial set. Transform automatically once per source instance (the transformed form persists across zones) when its condition is met. Evaluate on entry after entry effects, after relevant events and after lasting stat changes, at safe effect checkpoints; finish the current effect and resolve lethal/death checks first. Do not transform a dead or departed permanent. Units and Assets may Transform into Units or Assets under the dedicated Asset Transform guide; Asset-to-Unit readies the result, an exception to depletion preservation. No optional choice, payment, stack object, play, draw, death, sacrifice or enter-play event. Emit one transform event.
 
 ## State transition
 Keep the same instance ID, controller, owner, zone, depletion, deployment/study history, combat assignment and legal attachments; revalidate illegal attachments and targets using ordinary rules. Replace printed characteristics and intrinsic abilities; unregister old handlers and register new handlers exactly once. Clear completed transformation progress; preserve all existing permanent and temporary stat bonuses with their original expiration. External continuous effects recalculate without double-counting. Intrinsic printed keywords are replaced; all independently granted keywords persist through transformation with their original durations. Preserve marked health damage and spent shield amount (clamp remaining shield at zero); do not heal or refresh on transform. Recheck lethal state immediately. Preserve per-turn ability usage where an evolved ability is a direct upgrade, including Pact Keeper and Hit Team attack timing. On leaving Play retain the transformed printed form in every zone, including discard, hand and deck, and on future play. Copies of transformed units use the transformed definition in every zone; ordinary copy rules govern whether modifiers are copied. Generated-only restrictions prohibit independent deck construction and random generation, not replay or explicit copying of an already transformed card. These state-transition rules are user-approved; test engine compatibility. No extra combat damage step or attack trigger on transformation.
@@ -148,7 +148,7 @@ Destination stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Evasive":1
 At the start of your turn, Forecast 1.
 ```
 
-Implementation and test: Count completed Forecast operations once per global turn; Apply the current database condition and latest approved Transform observation rules; do not infer pre-entry credit from printed Forecast alone.
+Implementation and test: Count completed Forecast operations once per global turn; Include its own printed Forecast on successful play even if that operation precedes entry, as explicitly specified for this card; credit only the entering instance.
 
 ### Quantum Technician → Quantum Engineer
 
@@ -474,7 +474,7 @@ The following specifications supersede all earlier conflicting card values and e
 
 ### Experimental Drone
 
-ID: `base.ExperimentalDrone`. Cost: 3; knowledge: `{"BLUE":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{"Forecast":1,"Transform":1}`.
+ID: `base.ExperimentalDrone`. cost: 3; knowledge: `{"BLUE":1}`; stats: `{"attack":1,"health":2,"shield":0}`; keywords: `{"Forecast":1,"Transform":1}`.
 
 ```text
 When this unit enters play, if you have less than {B}{B}{B}{B}, gain {B}. Otherwise, draw a card.
@@ -483,7 +483,7 @@ Transform: You Forecast on three different turns while this unit is in play. Tra
 
 ### Predictive Drone
 
-ID: `base.PredictiveDrone`. Cost: 3; knowledge: `{"BLUE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Evasive":1,"Forecast":2}`.
+ID: `base.PredictiveDrone`. cost: 3; knowledge: `{"BLUE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Evasive":1,"Forecast":2}`.
 
 ```text
 At the start of your turn, Forecast 1.
@@ -491,7 +491,7 @@ At the start of your turn, Forecast 1.
 
 ### Reality Architect
 
-ID: `base.RealityArchitect`. Cost: 4; knowledge: `{"BLUE":2}`; stats: `{"attack":3,"health":4,"shield":0}`; keywords: `{"Insight":1,"Transform":1}`.
+ID: `base.RealityArchitect`. cost: 4; knowledge: `{"BLUE":2}`; stats: `{"attack":3,"health":4,"shield":0}`; keywords: `{"Insight":1,"Transform":1}`.
 
 ```text
 When this unit enters play, gain {B}.
@@ -501,7 +501,7 @@ Transform: You play three other cards with Insight while this unit is in play. T
 
 ### Reality Shaper
 
-ID: `base.RealityShaper`. Cost: 4; knowledge: `{"BLUE":2}`; stats: `{"attack":4,"health":5,"shield":0}`; keywords: `{"Insight":1,"Evasive":1}`.
+ID: `base.RealityShaper`. cost: 4; knowledge: `{"BLUE":2}`; stats: `{"attack":4,"health":5,"shield":0}`; keywords: `{"Insight":1,"Evasive":1}`.
 
 ```text
 When this unit enters play, gain {B}. Forecast 1.
@@ -510,7 +510,7 @@ The first time each turn you play another card with Insight, draw a card.
 
 ### Quantum Engineer
 
-ID: `base.QuantumEngineer`. Cost: 3; knowledge: `{"BLUE":3}`; stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{}`.
+ID: `base.QuantumEngineer`. cost: 3; knowledge: `{"BLUE":3}`; stats: `{"attack":3,"health":5,"shield":0}`; keywords: `{}`.
 
 ```text
 {Use}: Gain {2} this turn. Forecast 1.
@@ -518,7 +518,7 @@ ID: `base.QuantumEngineer`. Cost: 3; knowledge: `{"BLUE":3}`; stats: `{"attack":
 
 ### Regenerative Mutant
 
-ID: `base.RapidRegenerator`. Cost: 3; knowledge: `{"GREEN":2}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Regenerate":2,"Adapt":1,"Transform":1}`.
+ID: `base.RapidRegenerator`. cost: 3; knowledge: `{"GREEN":2}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Regenerate":2,"Adapt":1,"Transform":1}`.
 
 ```text
 Transform: This unit has healed a total of at least 6 damage while in play. Transform into Undying Mutant.
@@ -526,7 +526,7 @@ Transform: This unit has healed a total of at least 6 damage while in play. Tran
 
 ### Mortuary Artist
 
-ID: `base.Necropainter`. Cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Transform":1}`.
+ID: `base.Necropainter`. cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Transform":1}`.
 
 ```text
 Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
@@ -535,7 +535,7 @@ Transform: You sacrifice three allied units while this unit is in play. Transfor
 
 ### Soul Sculptor
 
-ID: `base.SoulPainter`. Cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
+ID: `base.SoulPainter`. cost: 2; knowledge: `{"PURPLE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
 
 ```text
 Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
@@ -544,7 +544,7 @@ Whenever you sacrifice an allied unit, Forecast 1.
 
 ### Notorious Raiders
 
-ID: `base.NotoriousRaiders`. Cost: 1; knowledge: `{"RED":2}`; stats: `{"attack":2,"health":2,"shield":0}`; keywords: `{"Blitz":1,"Trample":1}`.
+ID: `base.NotoriousRaiders`. cost: 1; knowledge: `{"RED":2}`; stats: `{"attack":2,"health":2,"shield":0}`; keywords: `{"Blitz":1}`.
 
 ```text
 Whenever this unit deals attack damage to a player, draw a card.
@@ -552,7 +552,7 @@ Whenever this unit deals attack damage to a player, draw a card.
 
 ### Veteran Hit Team
 
-ID: `base.VeteranHitTeam`. Cost: 2; knowledge: `{"RED":1}`; stats: `{"attack":3,"health":3,"shield":0}`; keywords: `{"FirstStrike":1}`.
+ID: `base.VeteranHitTeam`. cost: 2; knowledge: `{"RED":1}`; stats: `{"attack":3,"health":3,"shield":0}`; keywords: `{"FirstStrike":1}`.
 
 ```text
 Whenever this unit attacks, deal 2 damage to your opponent.
@@ -560,7 +560,7 @@ Whenever this unit attacks, deal 2 damage to your opponent.
 
 ### Mobile Fortress
 
-ID: `base.Fortress`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
+ID: `base.Fortress`. cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
 
 ```text
 {1}, {Use}: Target allied unit gains 2{S}.
@@ -569,7 +569,7 @@ Transform: This unit grants a total of at least 6{S} to other allied units. Tran
 
 ### Mobile Citadel
 
-ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
+ID: `base.Citadel`. cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
 
 ```text
 {1}, {Use}: Target allied unit gains 3{S}.
@@ -578,7 +578,7 @@ ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"hea
 
 ### Aegis High Commander
 
-ID: `base.AegisHighCommander`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Vigilance":1}`.
+ID: `base.AegisHighCommander`. cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Command":1}`.
 
 ```text
 Command 2: Other allied units gain +1{A}/+1{H}.
@@ -602,7 +602,7 @@ Count distinct enemy deaths attributable to allied Deadly combat sources, includ
 
 ### Security Officer
 
-ID: `base.SecurityOfficer`; type: Unit Human Guardian; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":3,"shield":1}`; keywords: `{"Vigilance":1,"Transform":1}`.
+ID: `base.SecurityOfficer`; type: Unit Human Guardian; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":3,"shield":1}`; keywords: `{"Transform":1,"Retaliate":1}`.
 
 ```text
 Retaliate: Whenever this unit survives combat as a blocker, Mobilize 1.
@@ -665,7 +665,7 @@ Latest specifications supersede earlier conflicting card definitions and conditi
 
 ### Aegis Commander
 
-ID: `base.AegisCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":3,"health":5,"shield":2}`; keywords: `{"Vigilance":1,"Transform":1,"Command":1}`.
+ID: `base.AegisCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":3,"health":5,"shield":2}`; keywords: `{"Transform":1,"Command":1}`.
 
 ```text
 Command 2: Other allied units gain +1{A}/+1{H}.
@@ -674,7 +674,7 @@ Transform: At the end of your turn, you control at least four other ready allied
 
 ### Aegis High Commander
 
-ID: `base.AegisHighCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Vigilance":1,"Command":1}`.
+ID: `base.AegisHighCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Command":1}`.
 
 ```text
 Command 2: Other allied units gain +1{A}/+1{H}.
@@ -692,7 +692,7 @@ ID: `base.Citadel`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"hea
 
 ### Security Officer
 
-ID: `base.SecurityOfficer`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":3,"shield":1}`; keywords: `{"Vigilance":1,"Transform":1,"Retaliate":1}`.
+ID: `base.SecurityOfficer`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":3,"shield":1}`; keywords: `{"Transform":1,"Retaliate":1}`.
 
 ```text
 Retaliate: Whenever this unit survives combat as a blocker, Mobilize 1.
@@ -701,7 +701,7 @@ Transform: This unit survives combat as a blocker on two different turns or its 
 
 ### Aegis Marshal
 
-ID: `base.AegisMarshal`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":3,"health":4,"shield":2}`; keywords: `{"Vigilance":1,"Reach":1,"Retaliate":1}`.
+ID: `base.AegisMarshal`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":3,"health":4,"shield":2}`; keywords: `{"Reach":1,"Retaliate":1}`.
 
 ```text
 Retaliate: Whenever this unit survives combat as a blocker, Mobilize 2.
