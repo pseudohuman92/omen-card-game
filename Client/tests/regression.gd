@@ -1103,6 +1103,12 @@ func check_draft_builder():
 	screen.set_script(TestDraft)
 	root.add_child(screen)
 	expect(screen._deck_size() == 40 and not screen.submit_button.disabled, "Completed draft starts with a playable 40-card deck")
+	screen._change_quantity("base.Card0", 10)
+	expect(screen._deck_size() == 40, "Draft quantity cannot exceed drafted copies")
+	screen._change_quantity("base.Card0", -10)
+	expect(screen._deck_size() == 38, "Draft quantity cannot become negative")
+	screen._change_quantity("base.Card0", 2)
+	expect(screen._deck_size() == 40, "Draft quantity restores original total")
 	for i in range(12):
 		screen._change_quantity("base.Card%d" % i, -1)
 	expect(screen._deck_size() == 28 and screen.submit_button.disabled, "Draft builder disables play below 30 cards")

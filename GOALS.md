@@ -45,3 +45,18 @@ Second batch verified: run 47276260418 at c64046f36a9b2d4568697342c5a1ff756b1864
 Third batch verified: run 47276563941 at 7042d1f1f31cf9fdb2c3c81aa9dbb14f83a9afd60289694bcaac14b889547702, 233 assertions, 45 tutorial steps, all eight stages passed, 46 seconds. Reviewed deck coordinator, draft builder, tutorial lesson structure and board synchronization. Fourth batch reuses parsed draft quantities, display names and knowledge pool snapshot. No tutorial rule or lesson changes; large controller decomposition deferred because scene and live integration coverage is limited. Final verification passed.
 
 Final evidence: run 47276906614 at 7e9e226d0b0662fa993cda13809962c85806adc58608606b4aeafdad8afcee83, all eight stages passed, 233/233 assertions, 45 tutorial steps, zero script errors and timeouts, 46 seconds summed stages. Cache miss saved. Review covered selected handwritten board, rendering, session, socket, deck, draft and tutorial controllers, not an exhaustive dead-code audit. Deferred: board/tutorial decomposition, socket lifecycle abstraction, draft row reuse and knowledge selection polling changes; require stronger scene, graphical and live integration coverage. No generated protocol or asset changes. No further continuation required for scoped goal.
+
+## Goal OMEN-CLIENT-003 — Integration coverage and deferred architecture cleanup
+
+Status: active. Preserve gameplay, visuals and protocol. No production connections or deployment.
+
+- [ ] Establish expanded headless and real-renderer regression baseline before refactoring.
+- [ ] Add isolated backend integration and socket lifecycle coverage (profile, match, draft, disconnect and teardown).
+- [ ] Add graphical layout and interaction checks for board, cards, tutorial and draft; no screenshot capture unless explicitly requested.
+- [ ] Separate board animation, rendering and synchronization responsibilities.
+- [ ] Separate tutorial lesson data, simulation and presentation.
+- [ ] Consolidate socket lifecycle while preserving endpoint-specific semantics.
+- [ ] Reuse draft rows and reduce knowledge selection polling.
+- [ ] Verify all original 233 assertions, added assertions, 45 tutorial steps and both renderer reports against final revision.
+
+First batch: automatically run existing graphical suite separately on relevant pushes, retain headless reports and manual trigger, add three draft quantity boundary assertions. Expected minimum 236 assertions. Baseline verification pending; no architectural refactor yet. Graphical execution is not pixel-equivalence testing. Backend integration still to implement. Last measured headless stages 46s; graphical runtime unknown, use five-minute fallback until measured.
