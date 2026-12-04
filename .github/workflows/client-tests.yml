@@ -194,6 +194,10 @@ jobs:
                           for match in re.finditer(r"(?:res://)?((?:src|tests)/[A-Za-z0-9_./-]+\.gd):(\d+)", block):
                               item = {"file":match.group(1),"line":int(match.group(2))}
                               if item not in parser_locations and len(parser_locations)<20: parser_locations.append(item)
+                      # Classify parser messages without exporting arbitrary log text.
+                      parser_reasons = []
+                      for label, pattern in (("unknown_identifier", r"not declared|not found in the current scope"), ("type_inference", r"cannot infer|inferred from a Variant"), ("missing_member", r"cannot find member|not found in base"), ("signature_mismatch", r"signature|argument.*type"), ("syntax", r"unexpected token|expected.*after"), ("dependency", r"could not resolve|failed to load script|could not preload")):
+                          if re.search(pattern, "\n".join(error_blocks), re.I): parser_reasons.append(label)
                       phases = re.findall(r"(?m)^OMEN_PHASE: ([a-z_]+)$", output)
                       assertion_ids = [int(v) for v in re.findall(r"(?m)^OMEN_ASSERT_LINE: (\d+)$", output)][:100]
                       summary = re.search(r"(?:Regression|Sound) checks: (\d+); failures: (\d+)",output)
@@ -202,7 +206,7 @@ jobs:
                       passed = code == 0 and not failures and "script_error" not in labels
                       if name in ("regression","sound_effects","incremental_updates","zone_movement","card_ui_controls","draft_builder"): passed = passed and summary is not None and int(summary.group(2)) == 0
                       if name == "tutorial_flow": passed = passed and tutorial is not None
-                      return {"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"error_kinds":error_kinds,"last_phase":phases[-1] if phases else None,"assertion_ids":assertion_ids,"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"parser_locations":parser_locations,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
+                      return {"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"error_kinds":error_kinds,"last_phase":phases[-1] if phases else None,"assertion_ids":assertion_ids,"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"parser_locations":parser_locations,"parser_reasons":parser_reasons,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
                   results["import"] = execute("import",prefix+["--editor","--import","--quit"],900)
                   if results["import"]["status"] == "passed":
                       if cache is not None and imported.is_dir() and not cache.exists() and not any(x.is_symlink() for x in imported.rglob("*")):
@@ -279,6 +283,7 @@ jobs:
               scene["diagnostics"] = [v for v in item.get("diagnostics",[])[:10] if v in ("script_error","missing_resource","audio_device","damage_assertion","mixer_assertion","loopback_assertion")]
               scene["locations"] = [{"file":v["file"],"line":number(v.get("line"))} for v in item.get("locations",[])[:20] if isinstance(v,dict) and safe(v.get("file"),r"(?:src|tests)/[A-Za-z0-9_./-]+\.gd") and ".." not in v["file"].split("/")]
               scene["parser_locations"] = [{"file":v["file"],"line":number(v.get("line"))} for v in item.get("parser_locations",[])[:20] if isinstance(v,dict) and safe(v.get("file"),r"(?:src|tests)/[A-Za-z0-9_./-]+\.gd") and ".." not in v["file"].split("/")]
+              scene["parser_reasons"] = [v for v in item.get("parser_reasons",[]) if v in ("unknown_identifier","type_inference","missing_member","signature_mismatch","syntax","dependency")]
           root="https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/"
           def request(path, method="GET", body=None):
               req=urllib.request.Request(root+path,data=None if body is None else json.dumps(body).encode(),method=method,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})

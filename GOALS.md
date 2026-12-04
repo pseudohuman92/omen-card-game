@@ -39,7 +39,7 @@ Identify the actual failing script and parser message; current parser-specific l
 
 ### Continuation state
 
-Last tested implementation: 7bbb9ccc534f7d4780587b188cec705161b0ca60dd0718a37c199a8154f674c5. No newer implementation is pending at time of recording. Next estimated delay after an implementation push: 101 seconds (2 minutes rounded); full workflow runtime unavailable. No continuation is created by this document alone.
+Last tested implementation: 7bbb9ccc534f7d4780587b188cec705161b0ca60dd0718a37c199a8154f674c5. Next verification pending for the commit introducing allowlisted parser reason categories. Root cause still unconfirmed. Next estimated delay after an implementation push: 101 seconds (2 minutes rounded); full workflow runtime unavailable. No continuation is created by this document alone.
 
 ## Goal maintenance
 
