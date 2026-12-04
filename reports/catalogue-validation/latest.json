@@ -1,6 +1,6 @@
 {
-  "run_id": "47262723957",
-  "revision": "2855ffa96032e9311612cb051b93e8296c63c4a3ef6e5740ec9ad8048d1ff94b",
+  "run_id": "47332070358",
+  "revision": "d1ab2479e15c4f5c44714dbe30cea0fdd21d7fa58d8ea381368505d984c5bfef",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39387,
+  "swap_free_mib": 39736,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704641,
+  "free_disk_mib": 702524,
   "tools": {
     "git": {
       "available": true,
@@ -26,8 +26,8 @@
       "version": "3.8.7"
     },
     "godot": {
-      "available": false,
-      "version": null
+      "available": true,
+      "version": "4.7.2"
     },
     "godot4": {
       "available": false,
@@ -38,11 +38,11 @@
       "version": "3.21.12"
     },
     "Xvfb": {
-      "available": false,
+      "available": true,
       "version": null
     },
     "xvfb-run": {
-      "available": false,
+      "available": true,
       "version": null
     },
     "python3": {
