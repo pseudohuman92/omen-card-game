@@ -48,17 +48,18 @@ Final evidence: run 47276906614 at 7e9e226d0b0662fa993cda13809962c85806adc586086
 
 ## Goal OMEN-CLIENT-003 — Integration coverage and deferred architecture cleanup
 
-Status: active. Preserve gameplay, visuals and protocol. No production connections or deployment.
+Status: non-tutorial scope complete; tutorial acceptance deferred by user. Preserve gameplay, visuals and protocol. No production connections or deployment.
 
 - [x] Establish expanded headless and real-renderer regression baseline before refactoring.
 - [x] Add isolated backend integration and socket lifecycle coverage (profile, match, draft, disconnect and teardown).
 - [ ] Add graphical layout and interaction checks for board, cards, tutorial and draft; capture and publish bounded screenshots and short GIFs at appropriate checkpoints for review.
-- [ ] Separate board animation, rendering and synchronization responsibilities.
+- [x] Separate board animation, rendering and synchronization responsibilities.
 - [ ] Deferred by user: tutorial lesson data, simulation and presentation (future reimplementation).
 - [ ] Deferred by user: fixing tutorial errors, including the step-15 coach/phase-bar clearance failure reported by graphical run 47407797300 at e1e3b08a73e3. Preserve tutorial assertions and report failures accurately; do not block unrelated CLIENT-003 milestones on deferred tutorial failures. Full tutorial acceptance remains pending until explicitly resumed.
 - [x] Consolidate socket lifecycle while preserving endpoint-specific semantics.
 - [x] Reuse draft rows and reduce knowledge selection polling.
-- [ ] Verify all original 233 assertions, added assertions, 45 tutorial steps and both renderer reports against final revision.
+- [x] Verify non-tutorial original and added assertions in both renderer modes against final implementation revision.
+- [ ] Deferred: verify all 45 tutorial steps and full tutorial renderer acceptance.
 
 First batch: automatically run existing graphical suite separately on relevant pushes, retain headless reports and manual trigger, add three draft quantity boundary assertions. Expected minimum 236 assertions. Baseline verification pending; no architectural refactor yet. Graphical execution is not pixel-equivalence testing. Capture and publication implementation and actual evidence review remain pending. Backend integration still to implement. Last measured headless stages 46s; graphical runtime unknown, use five-minute fallback until measured.
 
@@ -364,3 +365,5 @@ Incremental selection verified at 12f68a69: graphical 47431340935 selected only 
 Verified at 0886cf38: graphical 47432220733 selected expected five suites, 245 current non-tutorial checks plus 47 compatible historical (292 total), incremental 38/38, live 128/128; integration 47432220703 passed 118/118; server 47432220697 verified and published. Inspected live_board_hand and live_card_play captures: hidden opponent backs, public hand and played square unit visible; no obvious zone projection defect. Tutorial failure deferred. Next presentation batch delegates clock label projection and cached text updates to BoardPlayerPresentation, preserves board snapshot ownership and callback order; three isolated incremental assertions. Expected five-suite selection, 41 incremental and 295 cumulative checks. Verification pending.
 
 Verified at c0609910: graphical 47433115558 selected expected five suites, 41 incremental, 248 current non-tutorial assertions plus 47 compatible historical (295 total), live 128/128; integration 47433115559 passed 118/118; server 47433115678 verified/published. All impact gates succeeded. Inspected live_board_turn and live_terminal PNGs: board and player panels visible, defeat overlay legible; clocks not independently visually established. Socket lifecycle and draft reuse/reduced polling criteria complete. Remaining acceptance: manual full headless and graphical run on final revision, remaining board architecture scope review and tutorial deferrals. Manual workflow dispatch not exposed by current connector; do not change automatic headless policy or claim full acceptance. No deployment.
+
+Final dual-renderer acceptance at ef6e4798b67751da287471e30b72a1086385b247ccfe3fe059de0226e21ce360, manual run 47434343980: all seven suites executed in each mode; graphical 295/295 non-tutorial assertions and 128/128 live checks; headless 294/294 non-tutorial assertions and 118/118 live checks. One-check difference confirmed in suite_card_ui_controls.gd: loading-overlay visibility assertion runs only with OMEN_EVIDENCE_DIR set. Both modes fail deferred tutorial step 15; headless exit reports five ObjectDB instances/two resources, graphical two instances/one resource, causes unverified. Non-tutorial architecture scope accepted; combined graphical evidence criterion remains open for deferred tutorial and any remaining capture review. No runtime changes in closure commit, no deployment.
