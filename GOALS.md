@@ -68,3 +68,130 @@ Run 47278227698 at e5266f316c59e0e4e5834b4e8ca9386d70bd9f68f918b50e2f1174996b3e9
 Run 47279476643 at cd5d656e4c46ddfb0f8f6c89516ce75ece1961d46458fcd903e0329a6f9e0835 verified 250 assertions in both modes, 45 tutorial steps and seven published captures. Added board hand, hover and active drag checkpoints plus visible hand-card assertion; expected 251 checks. Java backend integration still pending; no refactors yet.
 
 Run 47280420789 at 5c51361c815eeac17cbf61ff6ec04962820dab05e9ca4da2df35a932cf58ab18 passed 251 assertions in both modes and 45 tutorial steps; ten evidence files published. Visual inspection found board/hover/drag captures obscured by loading panel because TestBoard skips production composition and socket initialization. New graphical-only fixture applies composition and hides loading/result overlays without network; adds overlay assertion. Pending verification; not a production defect. Java backend integration remains pending.
+
+## Engineering roadmap — approved goal register
+
+Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.
+
+### OMEN-CLIENT-003 — current milestone update (P0)
+
+Run 47281171170 at 2e5f762d5dc80cfc4fc8f26f46f325ad1cd6f7e3aabcbbacb8ef02b6e68ee6c9 passed all eight headless stages (251 assertions, 45 tutorial steps). Graphical card_ui_controls failed with one assertion and a null-instance diagnostic at tests/regression.gd:904; board_hand, card_hover and card_drag evidence is absent. Root cause is not confirmed. Next: diagnose and fix the graphical fixture, restore meaningful evidence and verify both renderers with at least 251 assertions plus added coverage and 45 tutorial steps. Coordinate real backend integration with QA-001 before major client refactoring. No new implementation in this documentation update.
+
+## Goal OMEN-QA-001 — Full-system integration testing
+
+Status: planned. Priority: P0.
+Scope/dependencies: Coordinate backend integration with CLIENT-003; isolated Java/Godot environment only.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Establish automated local backend environment.
+- [ ] Test profile/session establishment, matchmaking and game initialization.
+- [ ] Test complete player-versus-AI and player-versus-player matches.
+- [ ] Test draft progression and deck submission.
+- [ ] Test malformed and illegal commands.
+- [ ] Test disconnect, reconnect, termination and resource cleanup.
+- [ ] Publish revision-matched integration results in CI.
+
+## Goal OMEN-SEC-001 — Authentication and session security
+
+Status: planned. Priority: P1.
+Scope/dependencies: Audit immediately; use QA-001 for integration verification.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Audit WebSocket endpoints and session establishment.
+- [ ] Verify independent player authentication and session ownership on reconnect.
+- [ ] Prevent unauthorized match/draft access and commands.
+- [ ] Test private-information isolation.
+- [ ] Review transport security requirements.
+- [ ] Resolve confirmed defects and add security regression tests.
+
+## Goal OMEN-ENGINE-001 — Rules-engine invariants
+
+Status: planned. Priority: P1.
+Scope/dependencies: Preserve approved rules.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Define explicit match-state invariants.
+- [ ] Verify unique card identities, zone consistency and ownership.
+- [ ] Verify resource and initiative legality, pending decisions and information hiding.
+- [ ] Verify Transform identity and match termination.
+- [ ] Introduce property-based or model-based testing.
+- [ ] Test consistency after rejected commands and unexpected exceptions.
+
+## Goal OMEN-ENGINE-002 — Deterministic match replay
+
+Status: planned. Priority: P1.
+Scope/dependencies: Depends on ENGINE-001 invariants.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Audit MatchRecorder and sources of nondeterminism.
+- [ ] Record initial configuration, random seeds, decisions and external inputs.
+- [ ] Implement deterministic replay and compare state at resolution checkpoints.
+- [ ] Reproduce failed automated matches.
+- [ ] Verify replay privacy and version compatibility.
+
+## Goal OMEN-CARDS-001 — Card implementation completeness
+
+Status: planned. Priority: P1.
+Scope/dependencies: Approved catalogue and rules only; no invented mechanics.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Recalculate current catalogue coverage and classify missing, obsolete and generated-only implementations.
+- [ ] Implement outstanding approved cards and verify against rules.
+- [ ] Add card-specific regression tests including Transform and alternate victories.
+- [ ] Synchronize server, client, catalogue and artwork references.
+- [ ] Enforce approved implementation completeness in CI; report artwork separately.
+
+## Goal OMEN-AI-001 — Automated gameplay simulations
+
+Status: planned. Priority: P2.
+Scope/dependencies: Depends on ENGINE-001 and ENGINE-002.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Establish unattended seeded AI-versus-AI simulations.
+- [ ] Exercise representative decks and factions.
+- [ ] Detect stalls and illegal actions; check invariants.
+- [ ] Preserve replay evidence for failures.
+- [ ] Collect win rates, duration and card usage; distinguish AI performance from balance.
+
+## Goal OMEN-NET-001 — Network resilience and scalability
+
+Status: planned. Priority: P2.
+Scope/dependencies: Depends on QA-001 and SEC-001; isolated load tests only.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Establish concurrent-match performance baseline and evaluate per-match threads.
+- [ ] Introduce appropriate bounded action/control queues.
+- [ ] Investigate synchronous transmission and preserve outbound ordering.
+- [ ] Establish message-size and rate limits.
+- [ ] Verify slow clients, disconnects, executor shutdown and resource reclamation.
+- [ ] Run controlled load and resilience tests.
+
+## Goal OMEN-ENGINE-003 — Rules-engine architecture cleanup
+
+Status: planned. Priority: P2.
+Scope/dependencies: Depends on QA-001, ENGINE-001 and adequate card coverage.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Map rules-layer dependencies and shared mutable state.
+- [ ] Establish behavior-preserving extraction boundaries.
+- [ ] Separate turn progression, combat, effects and event processing.
+- [ ] Separate serialization from gameplay mutation.
+- [ ] Preserve authoritative legality and serialized execution.
+- [ ] Verify each extraction independently and preserve existing rules and card behavior.
+
+## Goal OMEN-INFRA-001 — Build and dependency modernization
+
+Status: planned. Priority: P3.
+Scope/dependencies: Stage after verification foundations; no host or production changes.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Audit Java, Jetty, Maven and Protobuf dependencies and unsupported versions.
+- [ ] Establish supported Java target and evaluate Jetty/Jakarta migration.
+- [ ] Verify protocol compatibility.
+- [ ] Reduce duplicated CI implementation and improve reproducibility.
+- [ ] Update obsolete development documentation.
+- [ ] Verify all relevant regression suites.
+
+## Universal engineering completion criteria
+
+Preserve approved gameplay, card text, visuals and protocol semantics unless explicitly authorized otherwise. Review affected tests before implementation; never weaken assertions. Record commits, expected revisions, workflow IDs, exact results and remaining blockers. Resolve implementation-related failures before closing goals. No deployment or production infrastructure changes without explicit approval. Select the highest-priority authorized actionable milestone, verify it and update the goal record before proceeding.
