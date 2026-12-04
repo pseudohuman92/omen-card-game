@@ -48,18 +48,18 @@ Final evidence: run 47276906614 at 7e9e226d0b0662fa993cda13809962c85806adc586086
 
 ## Goal OMEN-CLIENT-003 — Integration coverage and deferred architecture cleanup
 
-Status: non-tutorial scope complete; tutorial error repair resumed by user. Preserve gameplay, visuals and protocol. No production connections or deployment.
+Status: complete — approved scope verified; final independent visual inspection explicitly waived by user for this instance only. Tutorial reimplementation remains deferred outside completed scope. Preserve gameplay, visuals and protocol. No production connections or deployment.
 
 - [x] Establish expanded headless and real-renderer regression baseline before refactoring.
 - [x] Add isolated backend integration and socket lifecycle coverage (profile, match, draft, disconnect and teardown).
-- [ ] Add graphical layout and interaction checks for board, cards, tutorial and draft; capture and publish bounded screenshots and short GIFs at appropriate checkpoints for review.
+- [x] Add graphical layout and interaction checks for board, cards, tutorial and draft; capture and publish bounded screenshots and short GIFs at appropriate checkpoints for review.
 - [x] Separate board animation, rendering and synchronization responsibilities.
 - [ ] Deferred by user: tutorial lesson data, simulation and presentation (future reimplementation).
-- [ ] Resumed by user: fixing tutorial errors, including the step-15 coach/phase-bar clearance failure reported by graphical run 47407797300 at e1e3b08a73e3. Preserve tutorial assertions and report failures accurately; do not block unrelated CLIENT-003 milestones on deferred tutorial failures. Full tutorial acceptance remains pending verification.
+- [x] Resumed by user: fixing tutorial errors, including the step-15 coach/phase-bar clearance failure reported by graphical run 47407797300 at e1e3b08a73e3. Preserve tutorial assertions and report failures accurately; do not block unrelated CLIENT-003 milestones on deferred tutorial failures. Full tutorial automated acceptance verified; final visual inspection waived for this instance.
 - [x] Consolidate socket lifecycle while preserving endpoint-specific semantics.
 - [x] Reuse draft rows and reduce knowledge selection polling.
 - [x] Verify non-tutorial original and added assertions in both renderer modes against final implementation revision.
-- [ ] Verify all 45 tutorial steps and full tutorial renderer acceptance.
+- [x] Verify all 45 tutorial steps and full tutorial renderer acceptance (independent visual inspection waived for this instance).
 
 First batch: automatically run existing graphical suite separately on relevant pushes, retain headless reports and manual trigger, add three draft quantity boundary assertions. Expected minimum 236 assertions. Baseline verification pending; no architectural refactor yet. Graphical execution is not pixel-equivalence testing. Capture and publication implementation and actual evidence review remain pending. Backend integration still to implement. Last measured headless stages 46s; graphical runtime unknown, use five-minute fallback until measured.
 
@@ -383,3 +383,5 @@ CLIENT-003 diagnostic verification at 4741e5f0: graphical run 47441281557 publis
 CLIENT-003 verification at 4fb01b29: graphical 47446500832 failed import (32s) due to duplicate local player declaration in sound_effects.gd:118; no runtime assertions or evidence. Integration 47446500874 and server 47446500854 workflows succeeded, matching reports retrieved. Rename loop variable to audio_player without changing assertions or production code. Failed graphical baseline forces conservative selection. Audio shutdown acceptance still pending; no deployment.
 
 CLIENT-003 audio shutdown verified at 25589a78: graphical 47447437032 passed import, six selected suites, 292 fresh non-tutorial assertions (44 audio including nine new), 45 tutorial steps with strict leak gate passed, 128 live checks. Draft not selected. Server and standalone integration gates succeeded in 9s each; latest published reports remain 4fb01b29 (151 server and 118 integration). 35 evidence entries published, including two GIFs and 16 decoded frames; actual visual review blocked by binary retrieval (contents HTTP 400 UTF-8 only; blob UnicodeDecodeError). Final manual full dual-renderer run and independent visual acceptance remain pending. No further speculative audio changes; no deployment.
+
+CLIENT-003 final closure: manual run 47448077285 at 8894d45cb7d633cd2db402df9beec8aa58fc1b97936bc128f395a6794ea284df passed all seven suites in both renderers: headless 303/303 non-tutorial assertions and 118/118 live checks; graphical 304/304 and 128/128 live checks; 45/45 tutorial steps and strict shutdown acceptance in each mode. 36 evidence files published, including two GIFs and 16 decoded frames. Independent visual retrieval failed with HTTP 400 UTF-8-only connector limitation. User explicitly waived visual inspection for this instance and directed goal closure; no claim of visual inspection. General visual policy unchanged. Tutorial reimplementation remains deferred. No runtime changes or deployment in closure commit.
