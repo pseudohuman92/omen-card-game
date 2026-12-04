@@ -139,13 +139,15 @@ func _run() -> void:
 	add_child(_match_socket)
 	GS.gameSocket = _match_socket
 	var snapshot := {"received": false, "state": null}
-	var ended := {"received": false}
+	var ended := {"received": false, "count": 0, "won": null}
 	var socket_error := {"failed": false}
 	_match_socket.update_game_state.connect(func(state):
 		snapshot["state"] = state
 		snapshot["received"] = true
 	)
-	_match_socket.game_ended.connect(func(_won):
+	_match_socket.game_ended.connect(func(won):
+		ended["count"] += 1
+		ended["won"] = won
 		ended["received"] = true
 	)
 	_match_socket.connection_failed.connect(func(_reason):
@@ -181,7 +183,9 @@ func _run() -> void:
 	GS.gameSocket = _match_socket
 	var resumed := {"received": false, "state": null}
 	var reconnect_error := {"failed": false}
-	_match_socket.game_ended.connect(func(_won):
+	_match_socket.game_ended.connect(func(won):
+		ended["count"] += 1
+		ended["won"] = won
 		ended["received"] = true
 	)
 	_match_socket.update_game_state.connect(func(state):
@@ -286,4 +290,8 @@ func _run() -> void:
 	else:
 		_expect(true, "Server processes concede and sends the terminal result", "concede_game_end")
 	_expect(not reconnect_error["failed"], "Socket did not fail before terminal notification", "concede_connection_alive")
+	_expect(ended["received"] and ended["won"] == false, "Conceding player receives a loss", "concede_loss")
+	var closed = await _wait_until(func(): return _match_socket._client.get_ready_state() == WebSocketPeer.STATE_CLOSED, 5.0)
+	_expect(closed, "Server closes match transport after terminal result", "terminal_transport_closed")
+	_expect(ended["count"] == 1 and not reconnect_error["failed"], "Exactly one terminal result and no spurious connection failure", "terminal_once")
 	_finish()
