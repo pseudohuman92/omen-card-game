@@ -1,6 +1,6 @@
 {
-  "run_id": "47273411209",
-  "revision": "060a42e66485c952aff302ce4e74c4cf3fae179d0dee47bf9f8041b7d3b45acd",
+  "run_id": "47273762234",
+  "revision": "94a845065f85a614fa6feca745e49ded48cf1489b3559345d5d8b1c0416b4f70",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39414,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704421,
+  "free_disk_mib": 704375,
   "tools": {
     "git": {
       "available": true,
@@ -64,12 +64,13 @@
   "result": {
     "status": "failed",
     "renderer": "headless",
-    "cache": "miss",
+    "cache": "hit",
+    "cache_saved": false,
     "scenes": {
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 16,
+        "duration_seconds": 11,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -102,6 +103,14 @@
           {
             "file": "tests/regression.gd",
             "line": 142
+          },
+          {
+            "file": "src/GlobalScripts/SelectionState.gd",
+            "line": 90
+          },
+          {
+            "file": "src/GlobalScripts/SelectionState.gd",
+            "line": 100
           }
         ]
       },
