@@ -6,13 +6,19 @@
     "OMEN_INTEGRATION_CHECKS=19;FAILURES=2"
   ],
   "server_log": [
-    "Starting a new AI constructed game"
+    "Starting a new AI constructed game",
+    "OMEN_AI_CLOSE_CALLBACK",
+    "OMEN_AI_CONCEDE_RECEIVED",
+    "OMEN_AI_TERMINAL_SEND_BEGIN",
+    "OMEN_AI_TERMINAL_SEND_COMPLETE",
+    "OMEN_AI_CLOSE_REQUESTED",
+    "OMEN_AI_CLOSE_CALLBACK"
   ],
-  "run_id": "47295680225",
-  "revision": "9d75d97f6d327fbc2942f580783a3e7eb72c8e2c2d5e30bc4df72d28f5bc898c",
+  "run_id": "47296545912",
+  "revision": "eb41b90d4585117a91d652df62be15755049c52390c40d7666e5d4fe8a1d52cd",
   "status": "failed",
   "error_category": "integration_assertion",
-  "duration_seconds": 25,
+  "duration_seconds": 26,
   "tools": {
     "java": "21.0.13.1",
     "maven": "3.8.7",
@@ -23,7 +29,7 @@
   },
   "client_import": {
     "status": "passed",
-    "duration_seconds": 15
+    "duration_seconds": 16
   },
   "server": {
     "status": "passed",
