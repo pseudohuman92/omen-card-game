@@ -261,7 +261,7 @@ Reveal the top 4 cards of your deck. Put a unit card among them into your hand a
 - Printed stats: N/A; keywords: none
 
 ```text
-The first time each turn an allied unit survives damage, heal 2 damage from it.
+Whenever an allied unit survives damage, heal 1 damage from it.
 {G}{G}{G} - Give that unit +1/+1 permanently.
 ```
 
@@ -481,3 +481,22 @@ This document provides **implementation instructions only**. No Java or other im
 ### Tomes and Assets
 - Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.
 - Study: consume allowance and purge Tome, grant essence and knowledge, create card, finish study event. Generated-only infrastructure Assets are excluded from random generation; explicit creation is allowed.
+
+
+## Approved frequency review overrides
+
+The following current card texts supersede any earlier conflicting specifications, frequency guards or effect magnitudes in this guide. Remove old caps for these abilities only; retain other timing and Transform progression rules. See [frequency review implementation](Omen_Frequency_Review_Implementation.md).
+
+### Synaptic Symbiote
+
+```text
+When this unit enters play, gain {B}.
+Whenever you gain knowledge, give this unit +1{A}/+1{H}.
+```
+
+### Regenerative Chamber
+
+```text
+Whenever an allied unit survives damage, heal 1 damage from it.
+{G}{G}{G} - Give that unit +1{A}.
+```

@@ -3,7 +3,7 @@
 ## Riotborn Predator
 ID base.RiotbornPredator. Preserve cost {3}, knowledge {G}{R}{R}, stats 3/2, shield 0 and subtypes. Keywords Blitz and Trample. Replace entry effect with:
 ```text
-The first time each turn this unit deals attack damage to your opponent, give it +1{A}/+1{H}.
+Whenever this unit deals attack damage to your opponent, give it +1{A}/+1{H}.
 ```
 Count positive attack damage to the opposing player, including Trample spillover, not direct damage or Killer damage to units. Once per global turn per instance; apply lasting bonus after lethal checks if still in Play. Preserve Rageborn Mutant unchanged.
 
@@ -36,3 +36,14 @@ Interdiction and Prohibit intentionally remain distinct cost/knowledge variants.
 
 ## Tests
 Verify first qualifying damage each turn, no entry bonus, no growth on lethal damage or non-attack damage; temporary versus lasting shield and replacement rather than addition; Ammo Factory only on own turn, exactly one creation per trigger and no draw event. Preserve all 228 records and unrelated cards. No implementation code changes authorized.
+
+
+## Approved frequency review overrides
+
+The following current card texts supersede any earlier conflicting specifications, frequency guards or effect magnitudes in this guide. Remove old caps for these abilities only; retain other timing and Transform progression rules. See [frequency review implementation](Omen_Frequency_Review_Implementation.md).
+
+### Riotborn Predator
+
+```text
+Whenever this unit deals attack damage to your opponent, give it +1{A}/+1{H}.
+```

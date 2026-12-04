@@ -67,7 +67,7 @@ Normal cost benchmark: 5; combined cost: 6.
 ID: `base.PactKeeper`; type: Unit — Demon Occultist; cost: {3}; knowledge: {P}{P}; stats: 2/4; keywords: `{}`.
 
 ```text
-The first time each turn you incur Debt, Forecast 1. Gain 2{H}.
+Whenever you incur Debt, Forecast 1. Gain 1{H}.
 ```
 
 One trigger per turn per source; Forecast then heal controller.
@@ -173,3 +173,22 @@ See approved clarifications below. Technical verification of subtype support and
 ### Tomes and Assets
 - Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.
 - Study: consume allowance and purge Tome, grant essence and knowledge, create card, finish study event. Generated-only infrastructure Assets are excluded from random generation; explicit creation is allowed.
+
+
+## Approved frequency review overrides
+
+The following current card texts supersede any earlier conflicting specifications, frequency guards or effect magnitudes in this guide. Remove old caps for these abilities only; retain other timing and Transform progression rules. See [frequency review implementation](Omen_Frequency_Review_Implementation.md).
+
+### Synaptic Symbiote
+
+```text
+When this unit enters play, gain {B}.
+Whenever you gain knowledge, give this unit +1{A}/+1{H}.
+```
+
+### Pact Keeper
+
+```text
+Whenever you incur Debt, Forecast 1. Gain 1{H}.
+Transform: You repay a total of at least {6} in Debt while this unit is in play. Transform into Exalted Pactkeeper.
+```

@@ -1,0 +1,257 @@
+# Omen — Frequency restriction review implementation
+
+Approved design changes supersede earlier card specifications and frequency guards. The authoritative JSON is the source of truth. Preserve all other card fields, Transform progression conditions, effect magnitude limits and ordinary timing rules.
+
+## Fleshbound Colossus
+
+Stable ID: `base.FleshboundColossus`.
+
+```text
+Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Mutation Inducer
+
+Stable ID: `base.MutationCatalyst`.
+
+```text
+Whenever another allied unit survives damage, give it +1{A}/+1{H}.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Corpse Assimilator
+
+Stable ID: `base.CorpseGrafter`.
+
+```text
+Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Riotborn Predator
+
+Stable ID: `base.RiotbornPredator`.
+
+```text
+Whenever this unit deals attack damage to your opponent, give it +1{A}/+1{H}.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Armored Survivor
+
+Stable ID: `base.ArmoredSurvivor`.
+
+```text
+Whenever this unit survives damage, give it +1{A}/+1{H}.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Predictive Shielding
+
+Stable ID: `base.PredictiveShielding`.
+
+```text
+Whenever you gain knowledge, give target allied unit 1{S} until end of turn.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Predictive Defense Grid
+
+Stable ID: `base.KnowledgeBastion`.
+
+```text
+Whenever you gain knowledge, give target allied unit 2{S} until end of turn.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Memorial Ward
+
+Stable ID: `base.MemorialWard`.
+
+```text
+Whenever another allied unit dies, give target allied unit 2{S} until end of turn.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Combat Adaptation
+
+Stable ID: `base.WarbornEvolution`.
+
+```text
+Whenever an allied unit deals attack damage to a player, give that unit +1{A}/+1{H}.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Necrobiotic Reactor
+
+Stable ID: `base.DeathfedGrowth`.
+
+```text
+Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Reliquary of the Fallen
+
+Stable ID: `base.SanctuaryofRemains`.
+
+```text
+Whenever another allied unit dies, give target allied unit 2{S} until end of turn. Gain 1{H}.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Forward Command
+
+Stable ID: `base.ForwardCommand`.
+
+```text
+Whenever an allied unit attacks, give another attacking allied unit 2{S} until end of turn.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Aegis Marshal
+
+Stable ID: `base.AegisMarshal`.
+
+```text
+Whenever another allied unit blocks, give it 1{S} until end of turn.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Soul Sculptor
+
+Stable ID: `base.SoulPainter`.
+
+```text
+Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
+Whenever you sacrifice an allied unit, Forecast 1.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Genome Archive
+
+Stable ID: `base.GenomeArchive`.
+
+```text
+Whenever you gain knowledge, give target allied unit +1{A}/+1{H}.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Synaptic Symbiote
+
+Stable ID: `base.SynapticSymbiote`.
+
+```text
+When this unit enters play, gain {B}.
+Whenever you gain knowledge, give this unit +1{A}/+1{H}.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## The Prime Organism
+
+Stable ID: `base.ThePrimeOrganism`.
+
+```text
+When this unit enters play, give it +1{A}/+1{H} for each other friendly unit that died this turn, up to +3{A}/+3{H}.
+Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+Transform: This unit has at least 10{A}, excluding temporary bonuses. Transform into The Perfect Organism.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## The Perfect Organism
+
+Stable ID: `base.ThePerfectOrganism`.
+
+```text
+Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Regenerative Chamber
+
+Stable ID: `base.RegenerativeChamber`.
+
+```text
+Whenever an allied unit survives damage, heal 1 damage from it.
+{G}{G}{G} - Give that unit +1{A}.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Living Rampart
+
+Stable ID: `base.LivingRampart`.
+
+```text
+Whenever this unit survives combat damage, heal 1 damage from it.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Reactive Bioarmor
+
+Stable ID: `base.BastionEvolution`.
+
+```text
+Whenever an allied unit survives damage, give it +1{H}.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Pact Keeper
+
+Stable ID: `base.PactKeeper`.
+
+```text
+Whenever you incur Debt, Forecast 1. Gain 1{H}.
+Transform: You repay a total of at least {6} in Debt while this unit is in play. Transform into Exalted Pactkeeper.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Exalted Pactkeeper
+
+Stable ID: `base.PactAscendant`.
+
+```text
+Whenever you incur Debt, Forecast 2. Gain 2{H}.
+```
+
+Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
+
+## Retained restrictions
+
+- Cognitive Director
+- Cognitive Converter
+- Quantum Reactor
+- Predictive Research Lab
+- The Bloodworks
+- Soul Archivist
+- Keeper of the Dead
+- Combat Intelligence Center
+- Mnemonic Reclaimer
+- Thanatology Laboratory
+- Neural Ascendant
+- Reality Shaper
+
+## Acceptance tests
+Test repeated qualifying events in the same turn, actual Health damage rather than shield-only absorption, combat-only healing for Living Rampart, knowledge snapshots, temporary shield expiration, sacrifice and death interactions, attack damage attribution, and Debt incurrence (not repayment). Pact Keeper and Exalted Pactkeeper trigger on each incurrence with reduced Health gains. Preserve Transform progress and its distinct-turn conditions. Test loops and resource interactions; report balance concerns rather than silently restoring caps. No runtime changes authorized.

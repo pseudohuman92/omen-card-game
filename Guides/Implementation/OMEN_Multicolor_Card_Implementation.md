@@ -188,7 +188,7 @@ If that unit deals attack damage to a player this turn, give it +1/+1 permanentl
 - **Structured keywords:** {"Blitz":1,"Trample":1}
 
 ```text
-The first time each turn this unit deals attack damage to your opponent, give it +1{A}/+1{H}.
+Whenever this unit deals attack damage to your opponent, give it +1{A}/+1{H}.
 ```
 
 **Interaction and implementation intent:** Successful attack damage to the opposing player grants lasting growth once per turn; Blitz and Trample support aggression. No entry bonus.
@@ -604,7 +604,7 @@ The first time each turn an allied unit deals attack damage to a player, give th
 - **Structured keywords:** none
 
 ```text
-When this unit survives damage, heal 1 damage from it. This ability triggers at most once each turn.
+Whenever this unit survives combat damage, heal 1 damage from it.
 ```
 
 **Design / implementation intent:** Shields enable survival; Green healing helps hold the board.
@@ -808,3 +808,93 @@ The first time each turn an allied unit attacks, give another attacking allied u
 ### Tomes and Assets
 - Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.
 - Study: consume allowance and purge Tome, grant essence and knowledge, create card, finish study event. Generated-only infrastructure Assets are excluded from random generation; explicit creation is allowed.
+
+
+## Approved frequency review overrides
+
+The following current card texts supersede any earlier conflicting specifications, frequency guards or effect magnitudes in this guide. Remove old caps for these abilities only; retain other timing and Transform progression rules. See [frequency review implementation](Omen_Frequency_Review_Implementation.md).
+
+### Corpse Assimilator
+
+```text
+Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+```
+
+### Riotborn Predator
+
+```text
+Whenever this unit deals attack damage to your opponent, give it +1{A}/+1{H}.
+```
+
+### Armored Survivor
+
+```text
+Whenever this unit survives damage, give it +1{A}/+1{H}.
+```
+
+### Predictive Shielding
+
+```text
+Whenever you gain knowledge, give target allied unit 1{S} until end of turn.
+```
+
+### Predictive Defense Grid
+
+```text
+Whenever you gain knowledge, give target allied unit 2{S} until end of turn.
+```
+
+### Memorial Ward
+
+```text
+Whenever another allied unit dies, give target allied unit 2{S} until end of turn.
+```
+
+### Combat Adaptation
+
+```text
+Whenever an allied unit deals attack damage to a player, give that unit +1{A}/+1{H}.
+```
+
+### Necrobiotic Reactor
+
+```text
+Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
+```
+
+### Reliquary of the Fallen
+
+```text
+Whenever another allied unit dies, give target allied unit 2{S} until end of turn. Gain 1{H}.
+```
+
+### Forward Command
+
+```text
+Whenever an allied unit attacks, give another attacking allied unit 2{S} until end of turn.
+```
+
+### Genome Archive
+
+```text
+Whenever you gain knowledge, give target allied unit +1{A}/+1{H}.
+```
+
+### Synaptic Symbiote
+
+```text
+When this unit enters play, gain {B}.
+Whenever you gain knowledge, give this unit +1{A}/+1{H}.
+```
+
+### Living Rampart
+
+```text
+Whenever this unit survives combat damage, heal 1 damage from it.
+```
+
+### Reactive Bioarmor
+
+```text
+Whenever an allied unit survives damage, give it +1{H}.
+```

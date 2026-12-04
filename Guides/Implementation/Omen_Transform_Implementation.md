@@ -54,14 +54,14 @@ Source keywords: `{"Harvest":1,"Transform":1}`; stats: `{"attack":6,"health":6,"
 
 ```text
 When this unit enters play, give it +1{A}/+1{H} for each other friendly unit that died this turn, up to +3{A}/+3{H}.
-Harvest: The first time each turn another allied unit dies, give this unit +1{A}/+1{H}.
+Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
 Transform: This unit has at least 10{A}, excluding temporary bonuses. Transform into The Perfect Organism.
 ```
 
 Destination keywords: `{"Trample":1,"Regenerate":2}`; stats: `{"attack":7,"health":7,"shield":0}`.
 
 ```text
-The first time each turn another allied unit dies, give this unit +1{A}/+1{H}.
+Whenever another allied unit dies, give this unit +1{A}/+1{H}.
 ```
 
 ### Pact Keeper → Exalted Pactkeeper
@@ -71,14 +71,14 @@ Source ID: `base.PactKeeper`; destination: `base.PactAscendant`.
 Source keywords: `{"Transform":1}`; stats: `{"attack":2,"health":4,"shield":0}`.
 
 ```text
-The first time each turn you incur Debt, Forecast 1. Gain 2{H}.
+Whenever you incur Debt, Forecast 1. Gain 1{H}.
 Transform: You repay a total of at least {6} in Debt while this unit is in play. Transform into Exalted Pactkeeper.
 ```
 
 Destination keywords: `{"Drain":1}`; stats: `{"attack":4,"health":5,"shield":0}`.
 
 ```text
-The first time each turn you incur Debt, Forecast 2. Gain 3{H}.
+Whenever you incur Debt, Forecast 2. Gain 2{H}.
 ```
 
 ### Hit Team → Veteran Hit Team
@@ -111,7 +111,7 @@ Transform: This unit survives combat as a blocker on two different turns. Transf
 Destination keywords: `{"Vigilance":1,"Reach":1}`; stats: `{"attack":3,"health":4,"shield":2}`.
 
 ```text
-The first time each turn another allied unit blocks, give it 1{S} until end of turn.
+Whenever another allied unit blocks, give it 1{S} until end of turn.
 ```
 
 ## Condition tracking
@@ -277,7 +277,7 @@ Destination stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
 
 ```text
 Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
-The first time each turn you sacrifice an allied unit, Forecast 1.
+Whenever you sacrifice an allied unit, Forecast 1.
 ```
 
 Implementation and test: Count actual sacrificed units, not ordinary deaths; no retroactive evolved trigger.
@@ -418,3 +418,48 @@ Implementation and test: Check positive current Shield on four distinct other al
 
 ## Expansion acceptance tests
 Validate 228 unique records, 21 valid Transform links, no new independently deck-buildable cards, original costs and requirements preserved, no Graft. Test each condition at below/exact/above threshold, repeated events, zone and controller changes, lethal checks, cancellation of accepted activation, own printed Forecast credit, shield grants versus refresh, temporary shield absorption without Health damage, and no duplicated evolved triggers. Preserve all prior approved rules and tests. No runtime changes in this design commit.
+
+
+## Approved frequency review overrides
+
+The following current card texts supersede any earlier conflicting specifications, frequency guards or effect magnitudes in this guide. Remove old caps for these abilities only; retain other timing and Transform progression rules. See [frequency review implementation](Omen_Frequency_Review_Implementation.md).
+
+### Aegis Marshal
+
+```text
+Whenever another allied unit blocks, give it 1{S} until end of turn.
+```
+
+### Soul Sculptor
+
+```text
+Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.
+Whenever you sacrifice an allied unit, Forecast 1.
+```
+
+### The Prime Organism
+
+```text
+When this unit enters play, give it +1{A}/+1{H} for each other friendly unit that died this turn, up to +3{A}/+3{H}.
+Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+Transform: This unit has at least 10{A}, excluding temporary bonuses. Transform into The Perfect Organism.
+```
+
+### The Perfect Organism
+
+```text
+Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+```
+
+### Pact Keeper
+
+```text
+Whenever you incur Debt, Forecast 1. Gain 1{H}.
+Transform: You repay a total of at least {6} in Debt while this unit is in play. Transform into Exalted Pactkeeper.
+```
+
+### Exalted Pactkeeper
+
+```text
+Whenever you incur Debt, Forecast 2. Gain 2{H}.
+```

@@ -152,3 +152,15 @@ Experimental Drone: Forecast before entry draw; attack reduced to 1. Experimenta
 ### Tomes and Assets
 - Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.
 - Study: consume allowance and purge Tome, grant essence and knowledge, create card, finish study event. Generated-only infrastructure Assets are excluded from random generation; explicit creation is allowed.
+
+
+## Approved frequency review overrides
+
+The following current card texts supersede any earlier conflicting specifications, frequency guards or effect magnitudes in this guide. Remove old caps for these abilities only; retain other timing and Transform progression rules. See [frequency review implementation](Omen_Frequency_Review_Implementation.md).
+
+### Synaptic Symbiote
+
+```text
+When this unit enters play, gain {B}.
+Whenever you gain knowledge, give this unit +1{A}/+1{H}.
+```
