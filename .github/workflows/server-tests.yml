@@ -117,11 +117,11 @@ jobs:
                   server = os.path.join(work, "Server")
                   # Do not pass checkout credentials into Maven or test code.
                   build_env = {k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN","GITHUB_OUTPUT","GITHUB_ENV","GITHUB_PATH","GITHUB_STEP_SUMMARY")}
-                  build_env.update(MAVEN_OPTS="-Xms64m -Xmx384m -XX:MaxMetaspaceSize=192m -XX:+UseSerialGC")
+                  build_env.update(MAVEN_OPTS="-Xms128m -Xmx2g -XX:MaxMetaspaceSize=512m -XX:+UseG1GC")
                   if not report["java21_selected"]:
                       report["build"] = {"status":"failed","error_category":"jdk_missing"}
                   else:
-                      args = ["mvn","-B","-ntp","-T","1","-DforkCount=1","-DreuseForks=true","-DargLine=-Xms32m -Xmx256m -XX:MaxMetaspaceSize=160m -XX:+UseSerialGC"]
+                      args = ["mvn","-B","-ntp","-T","1","-DforkCount=1","-DreuseForks=true","-DargLine=-Xms64m -Xmx1g -XX:MaxMetaspaceSize=512m -XX:+UseG1GC"]
                       def build_category(code, output):
                           if code == 0: return "none"
                           if code == 124: return "timeout"
