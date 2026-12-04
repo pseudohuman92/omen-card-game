@@ -1,6 +1,6 @@
 {
-  "run_id": "47293733772",
-  "revision": "9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e",
+  "run_id": "47294768098",
+  "revision": "5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39767,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704343,
+  "free_disk_mib": 704342,
   "tools": {
     "git": {
       "available": true,
@@ -224,54 +224,54 @@
   },
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/board_hand.png",
+      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/board_hand.png",
       "checkpoint": "board_hand",
       "bytes": 804515
     },
     {
-      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/card_drag.png",
+      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/card_drag.png",
       "checkpoint": "card_drag",
       "bytes": 803944
     },
     {
-      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/card_hover.png",
+      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/card_hover.png",
       "checkpoint": "card_hover",
       "bytes": 803220
     },
     {
-      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/draft.png",
+      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/draft.png",
       "checkpoint": "draft",
       "bytes": 412949
     },
     {
-      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/menu.png",
+      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/tutorial_start.png",
+      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817336
     },
     {
-      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 836741
     },
     {
-      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 830633
     },
     {
-      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/tutorial_step_17.png",
+      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/tutorial_step_17.png",
       "checkpoint": "tutorial_step_17",
       "bytes": 839306
     },
     {
-      "path": "reports/client-tests/evidence/9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e/tutorial_transition.gif",
+      "path": "reports/client-tests/evidence/5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf/tutorial_transition.gif",
       "checkpoint": "tutorial_transition",
-      "bytes": 785622
+      "bytes": 785632
     }
   ]
 }
