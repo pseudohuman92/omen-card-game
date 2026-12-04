@@ -136,3 +136,8 @@ Further ideas can be added to this document as separate numbered sections. Only 
 ### Tomes and Assets
 - Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.
 - Study: consume allowance and purge Tome, grant essence and knowledge, create card, finish study event. Generated-only infrastructure Assets are excluded from random generation; explicit creation is allowed.
+
+
+## Frequency restrictions — mandatory design guideline
+
+Use once-per-turn and similar frequency restrictions sparingly. Reserve them for extremely powerful effects whose unrestricted repetition would create excessive value, oppressive interactions or problematic loops. Ordinary triggered and activated abilities should generally remain unrestricted by artificial frequency caps; prefer appropriate costs, conditions and effect magnitudes. Evaluate existing restrictions individually rather than removing them indiscriminately. Obtain user approval before finalizing any card redesign or removing an existing restriction.
