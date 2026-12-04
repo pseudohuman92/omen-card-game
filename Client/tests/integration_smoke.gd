@@ -673,4 +673,191 @@ func _run() -> void:
 			peer.close()
 	for peer in peers:
 		peer.close()
+	await _natural_pvp()
 	_finish()
+
+func _natural_pvp():
+	# Use independent raw profile peers to avoid sharing the GS identity between players.
+	var peers = [WebSocketPeer.new(), WebSocketPeer.new()]
+	var pvp = {"login": [false, false], "states": [null, null], "error": false}
+	var connected := true
+	for j in range(2):
+		var uid = "omen-integration-" + str(Time.get_ticks_usec()) + "-" + str(j)
+		if peers[j].connect_to_url(GS.get_server_base() + "/profiles/" + uid.uri_encode()) != OK:
+			connected = false
+	_expect(connected, "Two independent PVP profile connections start", "pvp_natural_profiles_connect")
+	var poll_profiles = func():
+		for j in range(2):
+			peers[j].poll()
+			if peers[j].get_ready_state() == WebSocketPeer.STATE_CLOSED:
+				pvp["error"] = true
+			while peers[j].get_available_packet_count() > 0:
+				var response := GS.ServerMessages.ServerMessage.new()
+				if response.from_bytes(peers[j].get_packet()) != GS.ServerMessages.PB_ERR.NO_ERRORS:
+					pvp["error"] = true
+					continue
+				if response.has_loginResponse():
+					pvp["login"][j] = true
+				elif response.has_newGame():
+					pvp["states"][j] = response.get_newGame().get_game()
+	var logged = await _wait_until(func():
+		poll_profiles.call()
+		return pvp["error"] or (pvp["login"][0] and pvp["login"][1])
+		, 10.0)
+	_expect(logged and not pvp["error"] and pvp["login"][0] and pvp["login"][1], "Both independent profiles receive login responses", "pvp_natural_profiles_login")
+	var sent := true
+	if logged and not pvp["error"]:
+		for peer in peers:
+			var request := GS.ClientMessages.ClientMessage.new()
+			var queue = request.new_joinQueue()
+			queue.set_gameType(GS.Types.GameType.BO1_CONSTRUCTED)
+			for entry in GS.game_decklist:
+				queue.add_decklist(entry)
+			if peer.send(request.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY) != OK:
+				sent = false
+	else:
+		sent = false
+	_expect(sent, "Both profiles submit constructed queue requests", "pvp_natural_queue_send")
+	var paired = await _wait_until(func():
+		poll_profiles.call()
+		return pvp["error"] or (pvp["states"][0] != null and pvp["states"][1] != null)
+		, 15.0)
+	_expect(paired and not pvp["error"] and pvp["states"][0] != null and pvp["states"][1] != null, "Both profiles receive PVP match snapshots", "pvp_natural_pair")
+	var left = pvp["states"][0]
+	var right = pvp["states"][1]
+	_expect(left != null and right != null and left.get_id() == right.get_id() and left.get_player().get_id() != right.get_player().get_id() and left.get_player().get_id() == right.get_opponent().get_id() and right.get_player().get_id() == left.get_opponent().get_id(), "PVP snapshots agree on match and reciprocal player identities", "pvp_natural_identity")
+	if left != null and right != null:
+		var matches = [WebSocketPeer.new(), WebSocketPeer.new()]
+		var live = {"states": [null, null], "error": false, "ends": [0, 0], "wins": [null, null], "choices": [null, null]}
+		var match_connected := true
+		for j in range(2):
+			var initial = pvp["states"][j]
+			var url = GS.get_server_base() + "/games/" + initial.get_player().get_id().uri_encode() + "/" + initial.get_id().uri_encode()
+			if matches[j].connect_to_url(url) != OK:
+				match_connected = false
+		_expect(match_connected, "Both PVP match transports initiate connections", "pvp_natural_match_connect")
+		var poll_matches = func():
+			poll_profiles.call()
+			for j in range(2):
+				matches[j].poll()
+				while matches[j].get_available_packet_count() > 0:
+					var response := GS.ServerGameMessages.ServerGameMessage.new()
+					if response.from_bytes(matches[j].get_packet()) != GS.ServerGameMessages.PB_ERR.NO_ERRORS:
+						live["error"] = true
+						continue
+					if response.has_updateGameStateP():
+						live["states"][j] = response.get_updateGameStateP().get_game()
+					elif response.has_selectFrom():
+						live["choices"][j] = response.get_selectFrom()
+						live["states"][j] = response.get_selectFrom().get_game()
+					elif response.has_gameEnd():
+						live["ends"][j] += 1
+						live["wins"][j] = response.get_gameEnd().get_win()
+				if matches[j].get_ready_state() == WebSocketPeer.STATE_CLOSED and live["ends"][j] == 0:
+					live["error"] = true
+		var received = await _wait_until(func():
+			poll_matches.call()
+			return live["error"] or (live["states"][0] != null and live["states"][1] != null)
+			, 10.0)
+		_expect(received and not live["error"] and live["states"][0] != null and live["states"][1] != null, "Both PVP transports receive live snapshots", "pvp_natural_live_snapshots")
+		var l = live["states"][0]
+		var rr = live["states"][1]
+		_expect(l != null and rr != null and l.get_id() == left.get_id() and rr.get_id() == right.get_id() and l.get_player().get_id() == left.get_player().get_id() and rr.get_player().get_id() == right.get_player().get_id(), "Live snapshots preserve assigned match and player identities", "pvp_natural_live_identity")
+		var kept := true
+		for step in range(2):
+			var ready = await _wait_until(func():
+				poll_matches.call()
+				return live["error"] or (live["states"][0] != null and live["states"][1] != null and live["states"][0].get_phase() == GS.Types.Phase.REDRAW and live["states"][0].get_activePlayer() == live["states"][1].get_activePlayer())
+				, 5.0)
+			if not ready or live["error"]:
+				kept = false
+				break
+			var active = live["states"][0].get_activePlayer()
+			var index = 0 if active == left.get_player().get_id() else 1
+			var keep := GS.ClientGameMessages.ClientGameMessage.new()
+			keep.new_keep()
+			if matches[index].send(keep.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY) != OK:
+				kept = false
+				break
+			if not await _wait_until(func():
+				poll_matches.call()
+				return live["error"] or (live["states"][0].get_activePlayer() != active and live["states"][1].get_activePlayer() != active) or (live["states"][0].get_phase() != GS.Types.Phase.REDRAW and live["states"][1].get_phase() != GS.Types.Phase.REDRAW)
+				, 5.0):
+				kept = false
+				break
+		_expect(kept and not live["error"], "Both PVP opening decisions are transmitted and processed", "pvp_natural_keep")
+		_expect(live["states"][0] != null and live["states"][1] != null and live["states"][0].get_phase() != GS.Types.Phase.REDRAW and live["states"][0].get_phase() == live["states"][1].get_phase() and live["states"][0].get_activePlayer() == live["states"][1].get_activePlayer(), "Both PVP snapshots agree after opening progression", "pvp_natural_opening_sync")
+		var driver_ok := true
+		var deadline = Time.get_ticks_msec() + 60000
+		for step in range(1800):
+			if Time.get_ticks_msec() >= deadline or live["error"] or live["ends"][0] > 0 or live["ends"][1] > 0:
+				break
+			var ready = await _wait_until(func():
+				poll_matches.call()
+				var x = live["states"][0]
+				var y = live["states"][1]
+				return live["error"] or live["ends"][0] > 0 or live["ends"][1] > 0 or live["choices"][0] != null or live["choices"][1] != null or (x != null and y != null and x.get_phase() == y.get_phase() and x.get_activePlayer() == y.get_activePlayer() and x.get_turnPlayer() == y.get_turnPlayer() and x.get_phase() not in [GS.Types.Phase.BEGIN, GS.Types.Phase.END])
+				, 3.0)
+			if not ready:
+				print("Natural PVP priority timeout")
+				driver_ok = false
+				break
+			if live["error"] or live["ends"][0] > 0 or live["ends"][1] > 0:
+				break
+			var x = live["states"][0]
+			var y = live["states"][1]
+			var index = 0
+			var command := GS.ClientGameMessages.ClientGameMessage.new()
+			if live["choices"][0] != null or live["choices"][1] != null:
+				index = 0 if live["choices"][0] != null else 1
+				var choice = live["choices"][index]
+				var targets = choice.get_targets()
+				var candidates = targets.get_possibleTargets()
+				var minimum = targets.get_minTargets()
+				if minimum < 0 or minimum > candidates.size():
+					driver_ok = false
+					break
+				var reply = command.new_selectFromResponse()
+				reply.set_messageType(choice.get_messageType())
+				for k in range(minimum):
+					reply.add_selected(candidates[k])
+				live["choices"][index] = null
+			else:
+				var active = x.get_activePlayer()
+				if active != left.get_player().get_id() and active != right.get_player().get_id():
+					driver_ok = false
+					break
+				index = 0 if active == left.get_player().get_id() else 1
+				match x.get_phase():
+					GS.Types.Phase.ATTACK:
+						command.new_selectAttackers()
+					GS.Types.Phase.BLOCK:
+						command.new_selectBlockers()
+					GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER, GS.Types.Phase.ATTACK_PLAY, GS.Types.Phase.BLOCK_PLAY:
+						command.new_pass()
+					_:
+						print("Natural PVP unsupported phase: ", x.get_phase())
+						driver_ok = false
+						break
+			if matches[index].send(command.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY) != OK:
+				driver_ok = false
+				break
+			if not await _wait_until(func():
+				poll_matches.call()
+				return live["error"] or live["ends"][0] > 0 or live["ends"][1] > 0 or live["choices"][0] != null or live["choices"][1] != null or (live["states"][0] != x and live["states"][1] != y)
+				, 3.0):
+				print("Natural PVP response timeout")
+				driver_ok = false
+				break
+		_expect(driver_ok and not live["error"], "Natural PVP driver remains operational", "pvp_natural_commands")
+		var closed = await _wait_until(func():
+			poll_matches.call()
+			return matches[0].get_ready_state() == WebSocketPeer.STATE_CLOSED and matches[1].get_ready_state() == WebSocketPeer.STATE_CLOSED
+			, 5.0)
+		_expect(live["ends"] == [1, 1] and not live["error"], "Both PVP players receive natural terminal results", "pvp_natural_terminal")
+		_expect(live["wins"] == [true, false] or live["wins"] == [false, true], "Natural PVP outcomes are complementary", "pvp_natural_outcomes")
+		_expect(closed and live["ends"] == [1, 1], "Natural PVP transports close exactly once", "pvp_natural_close")
+		for peer in matches:
+			peer.close()
+	for peer in peers:
+		peer.close()
