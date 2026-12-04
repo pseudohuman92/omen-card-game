@@ -501,7 +501,11 @@ public class GameServer {
 
     synchronized public void addDraftConnection(UUID draftID, UUID playerId, DraftEndpoint connection) {
         Draft draft = drafts.get(draftID);
-        if (draft != null) draft.addConnection(playerId, connection);
+        if (draft == null || !draft.isPlayer(playerId)) {
+            connection.close();
+            return;
+        }
+        draft.addConnection(playerId, connection);
     }
 
     synchronized public void removeDraftConnection(UUID draftID, UUID playerId, DraftEndpoint connection) {

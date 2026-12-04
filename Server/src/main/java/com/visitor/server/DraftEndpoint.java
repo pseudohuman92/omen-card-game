@@ -72,7 +72,18 @@ public class DraftEndpoint {
     }
 
     public void close() {
+        Session current = session;
         session = null;
+        if (current == null) return;
+        try {
+            if (current.isOpen()) {
+                current.close(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY,
+                        "Draft participant is not a member of this draft"));
+            }
+        } catch (IOException ex) {
+            getLogger(DraftEndpoint.class.getName()).log(SEVERE,
+                    "Could not close rejected draft socket", ex);
+        }
     }
 
     public void resendLastMessage() throws IOException, EncodeException {

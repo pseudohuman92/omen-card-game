@@ -241,6 +241,11 @@ public class Draft {
         return id;
     }
 
+    /** True only for a participant whose seat was created with this draft. */
+    public boolean isPlayer(UUID playerId) {
+        return players.containsKey(playerId);
+    }
+
     public boolean isAiDraft() {
         return aiPlayerId != null;
     }
