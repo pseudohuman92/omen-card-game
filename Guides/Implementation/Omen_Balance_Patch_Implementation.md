@@ -324,3 +324,44 @@ Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. 
 ```text
 Whenever this unit deals attack damage to a player, draw a card.
 ```
+
+
+## Approved Aegis expansion overrides
+
+Latest specifications supersede earlier conflicting card definitions and conditions. See [Aegis expansion](Omen_Aegis_Expansion_Implementation.md).
+
+### Defense Network
+
+ID: `base.DefenseNetwork`; cost: 3; knowledge: `{"YELLOW":2}`; stats: `null`; keywords: `{}`.
+
+```text
+At the end of your turn, Mobilize 1.
+{Y}{Y}{Y}{Y} - Mobilize 2 instead.
+```
+
+### Aegis High Commander
+
+ID: `base.AegisHighCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Vigilance":1,"Command":1}`.
+
+```text
+Command 2: Other allied units gain +1{A}/+1{H}.
+Command 3: Other allied units have Vigilance.
+```
+
+### Aegis Prime
+
+ID: `base.OptimalPrimo`; cost: 6; knowledge: `{"YELLOW":4}`; stats: `{"attack":5,"health":5,"shield":4}`; keywords: `{"Trample":1,"Vigilance":1,"Command":1}`.
+
+```text
+Command 3: This unit gains +2{A}/+2{H}.
+Command 5: Other allied units gain +1{A}/+1{H}.
+```
+
+### Mobile Citadel
+
+ID: `base.Citadel`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
+
+```text
+{1}, {Use}: Target allied unit gains 3{S}.
+{2}, {Use}: Suppress target enemy unit.
+```

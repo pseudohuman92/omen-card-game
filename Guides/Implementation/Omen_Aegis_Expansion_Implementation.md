@@ -1,0 +1,157 @@
+# Omen — Aegis expansion implementation
+
+## Approved Aegis mechanical expansion
+
+Mobilize and Command are primary Yellow mechanics; Suppress and Retaliate are secondary Yellow mechanics. Preserve Shield, Vigilance and cancellation. No hybrid redesigns in this patch.
+
+### Mobilize N
+Select up to N distinct depleted allied units, including zero; exclude the source. For each selected unit, if its suppression counter is positive, decrement it by exactly one and leave it depleted, even if the counter becomes zero. Otherwise ready it. Do not restore shields, heal, reset deployment or attack history, or grant additional attack declarations. A readied unit may activate a legal use ability again. Printed Mobilize is a numbered structured keyword. On permanents it triggers whenever the card enters Play, including direct creation and return to Play, not Transform. For Actions (Strategic Reinforcements), resolve printed Mobilize on successful play before ordinary effects, since Actions do not enter Play; this is the proposed Action-specific interpretation of the approved entry timing and requires confirmation if the engine uses a different lifecycle. Conditional and triggered Mobilize remain in text.
+
+### Command N
+Presence-based structured Command:1 with each threshold in text. Count other ready allied units; for non-unit sources count all ready allied units. Include Defender and deployment-restricted units. Source need not be ready. Continuous effects recalculate immediately including during combat; recheck lethal state after Health bonus loss. Triggered conditions checked at triggering event; activated conditions at acceptance; one-shot Action conditions at resolution start. Do not retroactively deplete attackers if a Vigilance aura disappears. Multiple thresholds independent. Avoid double-counting continuous bonuses.
+
+### Suppress
+Named action in text, not structured keyword. Deplete target enemy unit and add one suppression counter, even if already depleted. Each normal ready step consumes one counter instead of readying the unit. Repeated applications stack. Independent readying cannot ready a suppressed unit; Mobilize specifically consumes one counter instead, without readying on that same application. Clear counters on leaving Play; do not remove combat assignments. Preserve suppression through in-place Transform as an existing instance status (implementation interpretation). 
+
+### Retaliate
+Presence-based structured Retaliate:1 with Retaliate: prefix in text. Trigger once per completed blocking combat after lethal checks, using the surviving source's form at that event. Shield-only and zero-damage combat qualify. Multiple damage packets do not multiply triggers. Killer attacks do not qualify unless ordinary blocking combat applies. No additional per-turn cap. Combat Intelligence Center observes the same completed-block survival event; retain its existing draw frequency guard, but not for its Command shield reward.
+
+### Templating
+Printed Mobilize only in keywords; conditional Mobilize in text. Command and Retaliate are exceptions to keyword text deduplication alongside Harvest and Transform. Suppress is a named action. Preserve essence-before-use and paired stat modifier conventions. Intended catalogue expands by three structured keywords to 23 (six numbered, seventeen presence-based).
+
+## Card specifications
+
+### Guardian Drone
+
+ID: `base.AirBlaster`; cost: 3; knowledge: `{"YELLOW":1}`; stats: `{"attack":2,"health":2,"shield":2}`; keywords: `{"Vigilance":1,"Mobilize":1}`.
+
+```text
+
+```
+
+### Forced Withdrawal
+
+ID: `base.Disassemble`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `null`; keywords: `{}`.
+
+```text
+Return target allied unit to your hand. Draw a card.
+{Y}{Y}{Y} - Mobilize 1.
+```
+
+### Strategic Reinforcements
+
+ID: `base.StrategicReinforcements`; cost: 4; knowledge: `{"YELLOW":2}`; stats: `null`; keywords: `{"Mobilize":2}`.
+
+```text
+Search your deck for a unit card with cost {3} or less, reveal it, and put it into your hand. Then shuffle your deck.
+```
+
+### Defense Network
+
+ID: `base.DefenseNetwork`; cost: 3; knowledge: `{"YELLOW":2}`; stats: `null`; keywords: `{}`.
+
+```text
+At the end of your turn, Mobilize 1.
+{Y}{Y}{Y}{Y} - Mobilize 2 instead.
+```
+
+### Sentry
+
+ID: `base.Sentry`; cost: 1; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":1,"shield":1}`; keywords: `{"Vigilance":1,"Command":1}`.
+
+```text
+Command 2: This unit gains +1{A}/+1{H}.
+```
+
+### Dropship
+
+ID: `base.Dropship`; cost: 4; knowledge: `{"YELLOW":1}`; stats: `{"attack":2,"health":4,"shield":2}`; keywords: `{"Evasive":1,"Command":1}`.
+
+```text
+{Y}{Y}{Y} - {2}: Create a Sentry.
+Command 3: This unit gains +1{A}/+1{H}.
+```
+
+### Aegis Commander
+
+ID: `base.AegisCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":3,"health":5,"shield":2}`; keywords: `{"Vigilance":1,"Transform":1,"Command":1}`.
+
+```text
+Command 2: Other allied units gain +1{A}/+1{H}.
+Transform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis High Commander.
+```
+
+### Aegis High Commander
+
+ID: `base.AegisHighCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Vigilance":1,"Command":1}`.
+
+```text
+Command 2: Other allied units gain +1{A}/+1{H}.
+Command 3: Other allied units have Vigilance.
+```
+
+### Aegis Prime
+
+ID: `base.OptimalPrimo`; cost: 6; knowledge: `{"YELLOW":4}`; stats: `{"attack":5,"health":5,"shield":4}`; keywords: `{"Trample":1,"Vigilance":1,"Command":1}`.
+
+```text
+Command 3: This unit gains +2{A}/+2{H}.
+Command 5: Other allied units gain +1{A}/+1{H}.
+```
+
+### Recon Drone
+
+ID: `base.Drone`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":2,"health":1,"shield":1}`; keywords: `{"Evasive":1}`.
+
+```text
+{Y}{Y}{Y} - When this unit enters play, Suppress target enemy unit.
+```
+
+### Interdiction
+
+ID: `base.Banish`; cost: 3; knowledge: `{"YELLOW":2}`; stats: `null`; keywords: `{}`.
+
+```text
+Suppress target enemy unit.
+{Y}{Y}{Y}{Y} - Suppress up to two target enemy units instead.
+```
+
+### Mobile Citadel
+
+ID: `base.Citadel`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
+
+```text
+{1}, {Use}: Target allied unit gains 3{S}.
+{2}, {Use}: Suppress target enemy unit.
+```
+
+### Security Officer
+
+ID: `base.SecurityOfficer`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":3,"shield":1}`; keywords: `{"Vigilance":1,"Transform":1,"Retaliate":1}`.
+
+```text
+Retaliate: Whenever this unit survives combat as a blocker, Mobilize 1.
+Transform: This unit survives combat as a blocker on two different turns or its shields have absorbed a total of at least 3 damage. Transform into Aegis Marshal.
+```
+
+### Aegis Marshal
+
+ID: `base.AegisMarshal`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":3,"health":4,"shield":2}`; keywords: `{"Vigilance":1,"Reach":1,"Retaliate":1}`.
+
+```text
+Retaliate: Whenever this unit survives combat as a blocker, Mobilize 2.
+Whenever another allied unit blocks, give it 1{S} until end of turn.
+```
+
+### Combat Intelligence Center
+
+ID: `base.CommandCenter`; cost: 4; knowledge: `{"YELLOW":3}`; stats: `null`; keywords: `{"Command":1}`.
+
+```text
+The first time each turn an allied unit survives combat as a blocker, draw a card.
+Command 3: Whenever an allied unit survives combat as a blocker, give it 1{S} until end of turn.
+```
+
+## Acceptance tests
+
+Test Mobilize zero/fewer/full distinct targets, self exclusion, direct creation and re-entry, cancellation, Transform not entry, Action lifecycle, legal repeated activations and no extra attacks. Test suppression counter 2 -> 1 -> 0 -> ready across three Mobilize applications, normal ready step decrement, stacked applications, other ready effects blocked, zone reset and ongoing combat. Test Command thresholds for units and Assets, deployment-restricted and Defender units, source depletion, simultaneous readiness changes, continuous lethal checks, trigger snapshot and activation acceptance, Vigilance aura loss without retroactive depletion. Test Retaliate shield-only, zero damage, lethal, multiple packets, Killer exclusion, transformed form at completed combat and no duplicate triggers. Test Defense Network replacement threshold, Interdiction target count, Dropship essence-only activation, Commander end-turn condition, and all 15 records. Verify event ordering between end-turn Mobilize and Commander checks against engine; request user clarification if unresolved. Preserve all 227 records, 21 Transform links and stable IDs. No runtime implementation or balance testing in this commit.

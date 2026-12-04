@@ -146,3 +146,23 @@ Use once-per-turn and similar frequency restrictions sparingly. Reserve them for
 ## After-Transform effects (design idea)
 
 Explore adding After-Transform effects to Transform cards: card-specific effects that occur after a unit transforms. Effects should reflect the faction identity and reward satisfying the transformation condition. This is a backlog idea, not an approved mechanic; timing, templating and balance require user approval before finalization.
+
+
+## Approved Aegis mechanical expansion
+
+Mobilize and Command are primary Yellow mechanics; Suppress and Retaliate are secondary Yellow mechanics. Preserve Shield, Vigilance and cancellation. No hybrid redesigns in this patch.
+
+### Mobilize N
+Select up to N distinct depleted allied units, including zero; exclude the source. For each selected unit, if its suppression counter is positive, decrement it by exactly one and leave it depleted, even if the counter becomes zero. Otherwise ready it. Do not restore shields, heal, reset deployment or attack history, or grant additional attack declarations. A readied unit may activate a legal use ability again. Printed Mobilize is a numbered structured keyword. On permanents it triggers whenever the card enters Play, including direct creation and return to Play, not Transform. For Actions (Strategic Reinforcements), resolve printed Mobilize on successful play before ordinary effects, since Actions do not enter Play; this is the proposed Action-specific interpretation of the approved entry timing and requires confirmation if the engine uses a different lifecycle. Conditional and triggered Mobilize remain in text.
+
+### Command N
+Presence-based structured Command:1 with each threshold in text. Count other ready allied units; for non-unit sources count all ready allied units. Include Defender and deployment-restricted units. Source need not be ready. Continuous effects recalculate immediately including during combat; recheck lethal state after Health bonus loss. Triggered conditions checked at triggering event; activated conditions at acceptance; one-shot Action conditions at resolution start. Do not retroactively deplete attackers if a Vigilance aura disappears. Multiple thresholds independent. Avoid double-counting continuous bonuses.
+
+### Suppress
+Named action in text, not structured keyword. Deplete target enemy unit and add one suppression counter, even if already depleted. Each normal ready step consumes one counter instead of readying the unit. Repeated applications stack. Independent readying cannot ready a suppressed unit; Mobilize specifically consumes one counter instead, without readying on that same application. Clear counters on leaving Play; do not remove combat assignments. Preserve suppression through in-place Transform as an existing instance status (implementation interpretation). 
+
+### Retaliate
+Presence-based structured Retaliate:1 with Retaliate: prefix in text. Trigger once per completed blocking combat after lethal checks, using the surviving source's form at that event. Shield-only and zero-damage combat qualify. Multiple damage packets do not multiply triggers. Killer attacks do not qualify unless ordinary blocking combat applies. No additional per-turn cap. Combat Intelligence Center observes the same completed-block survival event; retain its existing draw frequency guard, but not for its Command shield reward.
+
+### Templating
+Printed Mobilize only in keywords; conditional Mobilize in text. Command and Retaliate are exceptions to keyword text deduplication alongside Harvest and Transform. Suppress is a named action. Preserve essence-before-use and paired stat modifier conventions. Intended catalogue expands by three structured keywords to 23 (six numbered, seventeen presence-based).

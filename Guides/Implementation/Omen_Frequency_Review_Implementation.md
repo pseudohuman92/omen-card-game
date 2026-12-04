@@ -402,3 +402,26 @@ Whenever an allied unit dies, heal 1{H} from target allied unit.
 ```text
 Whenever this unit survives combat damage, heal 1{H} from it.
 ```
+
+
+## Approved Aegis expansion overrides
+
+Latest specifications supersede earlier conflicting card definitions and conditions. See [Aegis expansion](Omen_Aegis_Expansion_Implementation.md).
+
+### Aegis Marshal
+
+ID: `base.AegisMarshal`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":3,"health":4,"shield":2}`; keywords: `{"Vigilance":1,"Reach":1,"Retaliate":1}`.
+
+```text
+Retaliate: Whenever this unit survives combat as a blocker, Mobilize 2.
+Whenever another allied unit blocks, give it 1{S} until end of turn.
+```
+
+### Combat Intelligence Center
+
+ID: `base.CommandCenter`; cost: 4; knowledge: `{"YELLOW":3}`; stats: `null`; keywords: `{"Command":1}`.
+
+```text
+The first time each turn an allied unit survives combat as a blocker, draw a card.
+Command 3: Whenever an allied unit survives combat as a blocker, give it 1{S} until end of turn.
+```

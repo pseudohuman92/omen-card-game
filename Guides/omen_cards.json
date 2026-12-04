@@ -94,9 +94,10 @@
         "shield": 2
       },
       "keywords": {
-        "Vigilance": 1
+        "Vigilance": 1,
+        "Mobilize": 1
       },
-      "text": "When this unit enters play, give another target allied unit 2{S} until end of turn.",
+      "text": "",
       "designId": null,
       "supertypes": []
     },
@@ -226,7 +227,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Cancel target enemy card.",
+      "text": "Suppress target enemy unit.\n{Y}{Y}{Y}{Y} - Suppress up to two target enemy units instead.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -558,7 +559,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Return target allied unit to your hand. Draw a card.",
+      "text": "Return target allied unit to your hand. Draw a card.\n{Y}{Y}{Y} - Mobilize 1.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -614,7 +615,7 @@
       "keywords": {
         "Evasive": 1
       },
-      "text": "",
+      "text": "{Y}{Y}{Y} - When this unit enters play, Suppress target enemy unit.",
       "designId": null,
       "supertypes": []
     },
@@ -638,9 +639,10 @@
         "shield": 2
       },
       "keywords": {
-        "Evasive": 1
+        "Evasive": 1,
+        "Command": 1
       },
-      "text": "{Y}{Y}{Y} - {2}: Create a Sentry.",
+      "text": "{Y}{Y}{Y} - {2}: Create a Sentry.\nCommand 3: This unit gains +1{A}/+1{H}.",
       "designId": null,
       "supertypes": []
     },
@@ -1311,15 +1313,16 @@
         "YELLOW": 4
       },
       "printedStats": {
-        "attack": 6,
-        "health": 6,
+        "attack": 5,
+        "health": 5,
         "shield": 4
       },
       "keywords": {
         "Trample": 1,
-        "Vigilance": 1
+        "Vigilance": 1,
+        "Command": 1
       },
-      "text": "",
+      "text": "Command 3: This unit gains +2{A}/+2{H}.\nCommand 5: Other allied units gain +1{A}/+1{H}.",
       "designId": null,
       "supertypes": []
     },
@@ -1767,9 +1770,10 @@
         "shield": 1
       },
       "keywords": {
-        "Vigilance": 1
+        "Vigilance": 1,
+        "Command": 1
       },
-      "text": "",
+      "text": "Command 2: This unit gains +1{A}/+1{H}.",
       "designId": null,
       "supertypes": []
     },
@@ -2473,9 +2477,10 @@
       },
       "keywords": {
         "Vigilance": 1,
-        "Transform": 1
+        "Transform": 1,
+        "Retaliate": 1
       },
-      "text": "Transform: This unit survives combat as a blocker on two different turns or its shields have absorbed a total of at least 3 damage. Transform into Aegis Marshal.",
+      "text": "Retaliate: Whenever this unit survives combat as a blocker, Mobilize 1.\nTransform: This unit survives combat as a blocker on two different turns or its shields have absorbed a total of at least 3 damage. Transform into Aegis Marshal.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.AegisMarshal"
@@ -2528,9 +2533,10 @@
       },
       "keywords": {
         "Vigilance": 1,
-        "Transform": 1
+        "Transform": 1,
+        "Command": 1
       },
-      "text": "Other allied units with Shield gain +1{A}/+1{H}.\nTransform: At the end of your turn, you control at least four other units with Shield. Transform into Aegis High Commander.",
+      "text": "Command 2: Other allied units gain +1{A}/+1{H}.\nTransform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis High Commander.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.AegisHighCommander"
@@ -2548,7 +2554,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "At the start of your turn, give an allied unit 1{S} until end of turn.",
+      "text": "At the end of your turn, Mobilize 1.\n{Y}{Y}{Y}{Y} - Mobilize 2 instead.",
       "designId": null,
       "supertypes": []
     },
@@ -2564,8 +2570,10 @@
         "YELLOW": 3
       },
       "printedStats": null,
-      "keywords": {},
-      "text": "The first time each turn an allied unit's shields are fully depleted by damage, draw a card.",
+      "keywords": {
+        "Command": 1
+      },
+      "text": "The first time each turn an allied unit survives combat as a blocker, draw a card.\nCommand 3: Whenever an allied unit survives combat as a blocker, give it 1{S} until end of turn.",
       "designId": null,
       "supertypes": []
     },
@@ -2600,8 +2608,10 @@
         "YELLOW": 2
       },
       "printedStats": null,
-      "keywords": {},
-      "text": "Search your deck for a unit card with cost {3} or less, reveal it, and put it into your hand. Then shuffle your deck.\nGive up to two allied units 1{S}.",
+      "keywords": {
+        "Mobilize": 2
+      },
+      "text": "Search your deck for a unit card with cost {3} or less, reveal it, and put it into your hand. Then shuffle your deck.",
       "designId": null,
       "supertypes": []
     },
@@ -4389,9 +4399,10 @@
       },
       "keywords": {
         "Vigilance": 1,
-        "Reach": 1
+        "Reach": 1,
+        "Retaliate": 1
       },
-      "text": "Whenever another allied unit blocks, give it 1{S} until end of turn.",
+      "text": "Retaliate: Whenever this unit survives combat as a blocker, Mobilize 2.\nWhenever another allied unit blocks, give it 1{S} until end of turn.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true
@@ -4776,7 +4787,7 @@
         "Defender": 1,
         "Reach": 1
       },
-      "text": "{1}, {Use}: Target allied unit gains 3{S}.",
+      "text": "{1}, {Use}: Target allied unit gains 3{S}.\n{2}, {Use}: Suppress target enemy unit.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true
@@ -4801,9 +4812,10 @@
         "shield": 3
       },
       "keywords": {
-        "Vigilance": 1
+        "Vigilance": 1,
+        "Command": 1
       },
-      "text": "Other allied units with Shield gain +1{A}/+1{H} and Vigilance.",
+      "text": "Command 2: Other allied units gain +1{A}/+1{H}.\nCommand 3: Other allied units have Vigilance.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true

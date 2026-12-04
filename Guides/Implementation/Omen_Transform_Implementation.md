@@ -650,3 +650,53 @@ Transform: This unit has at least 10{A}, excluding temporary bonuses. Transform 
 ```text
 Whenever this unit deals attack damage to a player, draw a card.
 ```
+
+
+## Approved Aegis expansion overrides
+
+Latest specifications supersede earlier conflicting card definitions and conditions. See [Aegis expansion](Omen_Aegis_Expansion_Implementation.md).
+
+### Aegis Commander
+
+ID: `base.AegisCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":3,"health":5,"shield":2}`; keywords: `{"Vigilance":1,"Transform":1,"Command":1}`.
+
+```text
+Command 2: Other allied units gain +1{A}/+1{H}.
+Transform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis High Commander.
+```
+
+### Aegis High Commander
+
+ID: `base.AegisHighCommander`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":4,"health":6,"shield":3}`; keywords: `{"Vigilance":1,"Command":1}`.
+
+```text
+Command 2: Other allied units gain +1{A}/+1{H}.
+Command 3: Other allied units have Vigilance.
+```
+
+### Mobile Citadel
+
+ID: `base.Citadel`; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
+
+```text
+{1}, {Use}: Target allied unit gains 3{S}.
+{2}, {Use}: Suppress target enemy unit.
+```
+
+### Security Officer
+
+ID: `base.SecurityOfficer`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":1,"health":3,"shield":1}`; keywords: `{"Vigilance":1,"Transform":1,"Retaliate":1}`.
+
+```text
+Retaliate: Whenever this unit survives combat as a blocker, Mobilize 1.
+Transform: This unit survives combat as a blocker on two different turns or its shields have absorbed a total of at least 3 damage. Transform into Aegis Marshal.
+```
+
+### Aegis Marshal
+
+ID: `base.AegisMarshal`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":3,"health":4,"shield":2}`; keywords: `{"Vigilance":1,"Reach":1,"Retaliate":1}`.
+
+```text
+Retaliate: Whenever this unit survives combat as a blocker, Mobilize 2.
+Whenever another allied unit blocks, give it 1{S} until end of turn.
+```
