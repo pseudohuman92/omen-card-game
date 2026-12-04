@@ -5025,6 +5025,301 @@
       },
       "text": "At the start of your turn, gain 3{S} until end of turn. Mobilize 2.\nCommand 3: Other allied units gain +1{A}/+1{H}.\n{2}, {Use}: Suppress target enemy unit twice.",
       "generatedOnly": true
+    },
+    {
+      "id": "base.RecursivePrediction",
+      "name": "Recursive Prediction",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn you Forecast, gain {1} this turn for each card you put on the bottom of your deck that way.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.NeuralCollective",
+      "name": "Neural Collective",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Researcher"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "BLUE": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "Whenever you play a card with Insight, give this unit +1{A}/+0{H}.\n{B}{B}{B}{B}{B} - Other allied units with Insight gain +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.SingularityProtocol",
+      "name": "Singularity Protocol",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 5,
+      "knowledgeRequirements": {
+        "BLUE": 3
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn you gain {B}, Forecast 2.\nWhenever you play an Action with a printed cost greater than the essence paid to play it, deal 1 damage to target enemy unit.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.SymbioticColony",
+      "name": "Symbiotic Colony",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Whenever an allied unit survives damage, heal 1{H} from another target allied unit.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.EvolutionaryOverseer",
+      "name": "Evolutionary Overseer",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Scientist"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 4,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "Whenever another allied unit gains permanent Attack, heal 1{H} from it.\nThe first time each turn another allied unit Transforms, draw a card.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.LivingEcosystem",
+      "name": "Living Ecosystem",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "GREEN": 3
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Whenever an allied unit dies, give target allied unit +1{A}/+1{H}.\n{G}{G}{G}{G}{G} - Allied units with at least 6{A} have Trample.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.EconomyofSouls",
+      "name": "Economy of Souls",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Whenever you sacrifice an allied unit, gain {1} this turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.InfernalAccountant",
+      "name": "Infernal Accountant",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Demon",
+        "Collector"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "Whenever you incur Debt, create a Bat.\nWhenever you repay Debt, give each allied Bat +1{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.TheEndlessFuneral",
+      "name": "The Endless Funeral",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "PURPLE": 3
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Whenever you sacrifice an allied unit, give this Asset a ritual counter.\n{Use}, Remove three ritual counters from this Asset: Return target unit card with cost {4} or less from your discard pile to play.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.WarEconomy",
+      "name": "War Economy",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn an allied unit deals attack damage to your opponent, gain {2} this turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.InsurgentCommander",
+      "name": "Insurgent Commander",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Commander"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "RED": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {},
+      "text": "Whenever another allied unit with Blitz enters play, deal 1 damage to your opponent.\nOther allied units with Blitz gain +1{A}/+0{H} during your turn.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.ChainReaction",
+      "name": "Chain Reaction",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "RED": 3
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Whenever an Action you control deals damage to an enemy unit, deal 1 damage to your opponent.\nWhenever an Action you control kills an enemy unit, create an Explosive Shot in your hand.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.BarrierRecyclingSystem",
+      "name": "Barrier Recycling System",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "YELLOW": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "The first time each turn an allied unit's Shield absorbs damage, gain {1} this turn. Draw a card.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.LogisticsCoordinator",
+      "name": "Logistics Coordinator",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Human",
+        "Officer"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "YELLOW": 2
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 3,
+        "shield": 1
+      },
+      "keywords": {
+        "Mobilize": 1,
+        "Command": 1
+      },
+      "text": "Whenever another allied unit is readied by Mobilize, give it 1{S} until end of turn.\nCommand 3: Other allied units gain +0{A}/+1{H}.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.DirectorateHeadquarters",
+      "name": "Directorate Headquarters",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "YELLOW": 3
+      },
+      "printedStats": null,
+      "keywords": {
+        "Command": 1
+      },
+      "text": "Command 2: At the start of your turn, draw a card.\nCommand 4: At the end of your turn, Mobilize 2.\nCommand 6: Allied units gain +2{A}/+2{H}.",
+      "designId": null,
+      "supertypes": []
     }
   ]
 }
