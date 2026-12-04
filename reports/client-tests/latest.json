@@ -1,6 +1,6 @@
 {
-  "run_id": "47274499377",
-  "revision": "c4fa0bb98c7fd03d506d1081cd947076c711c01c2d044f87d9ef2fed01a364b6",
+  "run_id": "47275249640",
+  "revision": "e7774283089b56e4cf2c13dbf9c3a8b062bcd30cc2f83dde6db8c08b2bcd5f4b",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39412,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704372,
+  "free_disk_mib": 704388,
   "tools": {
     "git": {
       "available": true,
@@ -64,13 +64,13 @@
   "result": {
     "status": "failed",
     "renderer": "headless",
-    "cache": "hit",
-    "cache_saved": false,
+    "cache": "miss",
+    "cache_saved": true,
     "scenes": {
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 11,
+        "duration_seconds": 17,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -82,7 +82,8 @@
         "diagnostics": [],
         "locations": [],
         "parser_locations": [],
-        "parser_reasons": []
+        "parser_reasons": [],
+        "parser_scenes": []
       },
       "regression": {
         "status": "failed",
@@ -121,7 +122,10 @@
             "line": 142
           }
         ],
-        "parser_reasons": []
+        "parser_reasons": [],
+        "parser_scenes": [
+          "src/GameBoard/EnergyDisplay.tscn"
+        ]
       },
       "sound_effects": {
         "status": "passed",
@@ -138,7 +142,8 @@
         "diagnostics": [],
         "locations": [],
         "parser_locations": [],
-        "parser_reasons": []
+        "parser_reasons": [],
+        "parser_scenes": []
       },
       "tutorial_flow": {
         "status": "failed",
@@ -169,7 +174,10 @@
             "line": 8
           }
         ],
-        "parser_reasons": []
+        "parser_reasons": [],
+        "parser_scenes": [
+          "src/GameBoard/EnergyDisplay.tscn"
+        ]
       },
       "incremental_updates": {
         "status": "failed",
@@ -208,7 +216,10 @@
             "line": 77
           }
         ],
-        "parser_reasons": []
+        "parser_reasons": [],
+        "parser_scenes": [
+          "src/GameBoard/EnergyDisplay.tscn"
+        ]
       },
       "zone_movement": {
         "status": "failed",
@@ -247,14 +258,17 @@
             "line": 78
           }
         ],
-        "parser_reasons": []
+        "parser_reasons": [],
+        "parser_scenes": [
+          "src/GameBoard/EnergyDisplay.tscn"
+        ]
       },
       "card_ui_controls": {
         "status": "failed",
         "error_category": "assertion_or_incomplete",
         "duration_seconds": 5,
         "assertion_failures": 0,
-        "checks": 43,
+        "checks": 45,
         "summary_failures": 0,
         "tutorial_steps": null,
         "error_kinds": [
@@ -286,7 +300,10 @@
             "line": 80
           }
         ],
-        "parser_reasons": []
+        "parser_reasons": [],
+        "parser_scenes": [
+          "src/GameBoard/EnergyDisplay.tscn"
+        ]
       },
       "draft_builder": {
         "status": "passed",
@@ -303,7 +320,8 @@
         "diagnostics": [],
         "locations": [],
         "parser_locations": [],
-        "parser_reasons": []
+        "parser_reasons": [],
+        "parser_scenes": []
       }
     }
   }
