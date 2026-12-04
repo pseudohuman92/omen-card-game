@@ -410,4 +410,60 @@ func _run() -> void:
 	var closed = await _wait_until(func(): return _match_socket._client.get_ready_state() == WebSocketPeer.STATE_CLOSED, 5.0)
 	_expect(closed, "Server closes match transport after terminal result", "terminal_transport_closed")
 	_expect(ended["count"] == 1 and not reconnect_error["failed"], "Exactly one terminal result and no spurious connection failure", "terminal_once")
+	# Start a separate match so the verified concession path remains intact.
+	var previous_id = GS.gameId
+	_match_socket.queue_free()
+	_match_socket = null
+	GS.gameSocket = null
+	await get_tree().process_frame
+	new_game["received"] = false
+	new_game["state"] = null
+	_profile.joinQueue(GS.Types.GameType.AI_BO1_CONSTRUCTED)
+	var queued = await _wait_until(func(): return new_game["received"], 20.0)
+	_expect(queued and new_game["state"] != null and GS.gameId != previous_id, "Second AI match is independently initialized", "ai_rematch")
+	if not queued or new_game["state"] == null:
+		_finish()
+		return
+	GS.gameState = new_game["state"]
+	var natural := {"state": null, "ended": 0, "failed": false}
+	_match_socket = preload("res://src/GameSocket.gd").new()
+	add_child(_match_socket)
+	GS.gameSocket = _match_socket
+	_match_socket.update_game_state.connect(func(state): natural["state"] = state)
+	_match_socket.game_ended.connect(func(_won): natural["ended"] += 1)
+	_match_socket.connection_failed.connect(func(_reason): natural["failed"] = true)
+	_expect(_match_socket.connect_to_server() == OK, "Second match transport connects", "ai_rematch_connect")
+	var deadline = Time.get_ticks_msec() + 60000
+	var actions_ok := true
+	for step in range(600):
+		if Time.get_ticks_msec() >= deadline or natural["ended"] > 0 or natural["failed"]:
+			break
+		var ready = await _wait_until(func():
+			var state = natural["state"]
+			return natural["ended"] > 0 or natural["failed"] or (state != null and state.get_activePlayer() == GS.playerId)
+			, 2.0)
+		if not ready or natural["ended"] > 0 or natural["failed"]:
+			break
+		var current = natural["state"]
+		var command := GS.ClientGameMessages.ClientGameMessage.new()
+		match current.get_phase():
+			GS.Types.Phase.REDRAW:
+				command.new_keep()
+			GS.Types.Phase.ATTACK:
+				command.new_selectAttackers()
+			GS.Types.Phase.BLOCK:
+				command.new_selectBlockers()
+			GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER, GS.Types.Phase.ATTACK_PLAY, GS.Types.Phase.BLOCK_PLAY:
+				command.new_pass()
+			_:
+				actions_ok = false
+				break
+		if _match_socket.send_message(command) != OK:
+			actions_ok = false
+			break
+		if not await _wait_until(func(): return natural["state"] != current or natural["ended"] > 0 or natural["failed"], 2.0):
+			actions_ok = false
+			break
+	_expect(actions_ok and not natural["failed"], "Second match driver remains operational", "ai_natural_commands")
+	_expect(natural["ended"] == 1, "Second match reaches terminal result without concession", "ai_natural_terminal")
 	_finish()
