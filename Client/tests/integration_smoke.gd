@@ -14,6 +14,16 @@ class LiveEvidenceBoard:
 	func _exit_tree():
 		_state_revision += 1
 
+# Render an actual offer without starting another profile or draft transport.
+class LiveEvidenceDraft:
+	extends "res://src/Draft/Draft.gd"
+	func _ready():
+		_ai_draft = true
+	func _process(_delta):
+		pass
+	func _exit_tree():
+		pass
+
 var checks := 0
 var failures := 0
 var _profile = null
@@ -729,6 +739,7 @@ func _capture_live_card_interaction(hand) -> void:
 	var rest = internal.global_position
 	internal.mouse_exited.disconnect(internal._on_mouse_exited)
 	internal._on_mouse_entered()
+	await preload("res://tests/VisualEvidence.gd").frames(get_tree(), "live_hover_transition")
 	await get_tree().create_timer(0.4).timeout
 	_expect(internal.is_set_as_top_level() and internal.global_position.y < rest.y and view.global_position == slot, "Live hover raises card without moving slot", "live_card_hover")
 	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_card_hover")
@@ -975,10 +986,11 @@ func _draft_smoke():
 		GS.gameType = GS.Types.GameType.AI_DRAFT
 		var socket = preload("res://src/Draft/DraftSocket.gd").new()
 		add_child(socket)
-		var progress = {"state": null, "cards": [], "failed": false, "offers": 0, "completed": 0}
-		socket.pick_requested.connect(func(state, cards, _message):
+		var progress = {"state": null, "cards": [], "message": "", "failed": false, "offers": 0, "completed": 0}
+		socket.pick_requested.connect(func(state, cards, message):
 			progress["state"] = state
 			progress["cards"] = cards
+			progress["message"] = message
 			progress["offers"] += 1
 		)
 		socket.draft_completed.connect(func(state):
@@ -993,6 +1005,16 @@ func _draft_smoke():
 			, 10.0)
 		_expect(offered and not progress["failed"] and not progress["cards"].is_empty(), "First draft offer contains candidates", "draft_offer")
 		if not progress["cards"].is_empty():
+			if not OS.get_environment("OMEN_EVIDENCE_DIR").is_empty():
+				var screen = load("res://src/Draft/Draft.tscn").instantiate()
+				screen.set_script(LiveEvidenceDraft)
+				get_tree().root.add_child(screen)
+				screen._on_pick_requested(progress["state"], progress["cards"], progress["message"])
+				await get_tree().process_frame
+				_expect(screen.candidate_cards.get_child_count() == progress["cards"].size(), "Live draft renders every authoritative candidate", "live_draft_candidates")
+				await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_draft")
+				screen.queue_free()
+				await get_tree().process_frame
 			# Bypass client validation to exercise authoritative rejection of a non-offered UUID.
 			var original = progress["state"].to_bytes()
 			var offer_count = progress["offers"]
