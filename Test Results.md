@@ -15,3 +15,4 @@ Latest executed component results. Older revisions are historical, not current p
 | graphical:tutorial_flow | passed | fc375422f7c798c07894174dcbdb368e422e9d3a51d3bf553141759bec5a93a0 | 47330333905 | 9 |
 | graphical:zone_movement | passed | fc375422f7c798c07894174dcbdb368e422e9d3a51d3bf553141759bec5a93a0 | 47330333905 | 5 |
 | integration:full | passed | fc375422f7c798c07894174dcbdb368e422e9d3a51d3bf553141759bec5a93a0 | 47330333934 | 56 |
+| server:full | passed | fc375422f7c798c07894174dcbdb368e422e9d3a51d3bf553141759bec5a93a0 | 47330334196 | None |
