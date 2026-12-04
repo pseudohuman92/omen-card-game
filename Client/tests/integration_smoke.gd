@@ -350,6 +350,7 @@ func _run() -> void:
 			var hand = board.find_child("PlayerHand", true, false)
 			_expect(hand != null and hand.get_child_count() > 0, "Production board renders authoritative hand", "live_board_hand")
 			await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_board_hand")
+			await _capture_live_card_interaction(hand)
 
 		var before = resumed["state"]
 		var action := GS.ClientGameMessages.ClientGameMessage.new()
@@ -712,6 +713,40 @@ func _run() -> void:
 	await _natural_pvp()
 	await _draft_smoke()
 	_finish()
+
+func _capture_live_card_interaction(hand) -> void:
+	if hand == null or hand.get_child_count() < 2:
+		_expect(false, "Live hand has interaction candidates", "live_card_candidates")
+		return
+	var view = hand.get_child(0)
+	var neighbour = hand.get_child(1)
+	var internal = view.find_child("InternalContainer")
+	_expect(internal != null, "Authoritative card has production controls", "live_card_candidates")
+	if internal == null:
+		return
+	var slot = view.global_position
+	var neighbour_slot = neighbour.global_position
+	var rest = internal.global_position
+	internal.mouse_exited.disconnect(internal._on_mouse_exited)
+	internal._on_mouse_entered()
+	await get_tree().create_timer(0.4).timeout
+	_expect(internal.is_set_as_top_level() and internal.global_position.y < rest.y and view.global_position == slot, "Live hover raises card without moving slot", "live_card_hover")
+	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_card_hover")
+	internal.hover = false
+	await get_tree().create_timer(0.4).timeout
+	internal.mouse_exited.connect(internal._on_mouse_exited)
+	var preview = internal._build_drag_preview()
+	_expect(preview.get_child_count() == 1, "Live drag uses production card preview", "live_card_preview")
+	GS.is_dragging = true
+	GS.dragged_card = internal
+	internal._hide_drag_source()
+	internal.force_drag(internal, preview)
+	_expect(view.modulate.a == 0 and view.visible and neighbour.global_position == neighbour_slot, "Live drag retains hand slots", "live_card_drag")
+	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_card_drag")
+	get_viewport().gui_cancel_drag()
+	await get_tree().process_frame
+	_expect(not GS.is_dragging and GS.dragged_card == null and view.modulate.a == 1 and neighbour.global_position == neighbour_slot, "Live drag cancellation restores card", "live_card_restore")
+	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_card_restore")
 
 func _natural_pvp():
 	# Use independent raw profile peers to avoid sharing the GS identity between players.
