@@ -55,6 +55,21 @@ func _wait_until(predicate: Callable, timeout_seconds: float) -> bool:
 		await get_tree().process_frame
 	return bool(predicate.call())
 
+func _has_card_id(cards, card_id: String) -> bool:
+	if cards == null:
+		return false
+	for card in cards:
+		if card.get_id() == card_id:
+			return true
+	return false
+
+func _knowledge_count(player, knowledge: int) -> int:
+	var total := 0
+	for group in player.get_knowledgePool():
+		if group.get_knowledge() == knowledge:
+			total += group.get_count()
+	return total
+
 func _cleanup() -> void:
 	if is_instance_valid(_match_socket):
 		_match_socket.close()
@@ -87,7 +102,7 @@ func _run() -> void:
 	GS.gameId = ""
 	GS.playerId = ""
 	GS.aiId = ""
-	GS.game_decklist = [
+	var pvp_decklist := [
 		"3;base.TacticalBriefing",
 		"3;base.BlitzRobbers",
 		"3;base.ExplosiveShot",
@@ -105,6 +120,9 @@ func _run() -> void:
 		"3;base.AmmoFactory",
 		"3;base.NuclearBlast"
 	]
+	# This deterministic integration fixture is not a constructed-deck legality sample:
+	# it guarantees an affordable, studyable Blitz unit for the live play/combat path.
+	GS.game_decklist = ["48;base.Stormtrooper"]
 	GS.ai_decklist = []
 	if OS.get_environment("OMEN_INTEGRATION_SCENARIO") == "draft":
 		await _draft_smoke()
@@ -362,6 +380,115 @@ func _run() -> void:
 			await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_board_hand")
 			await _capture_live_card_interaction(hand)
 
+		# Study a real hand card, then pay for a different authoritative playable card.
+		var study_card = null
+		for candidate in resumed["state"].get_player().get_hand():
+			if not candidate.get_canStudy():
+				continue
+			for offered in candidate.get_knowledgeCost():
+				if offered.get_knowledge() == GS.Types.Knowledge.RED and offered.get_count() > 0:
+					study_card = candidate
+					break
+			if study_card != null:
+				break
+		_expect(study_card != null, "Live hand contains a studyable red card", "live_study_candidate")
+		var live_play_card_id := ""
+		if study_card != null:
+			var state_before_study = resumed["state"]
+			var energy_before_study = state_before_study.get_player().get_energy()
+			var max_energy_before_study = state_before_study.get_player().get_maxEnergy()
+			var red_before_study = _knowledge_count(state_before_study.get_player(), GS.Types.Knowledge.RED)
+			var study_command := GS.ClientGameMessages.ClientGameMessage.new()
+			var study_request = study_command.new_studyCard()
+			study_request.set_cardId(study_card.get_id())
+			study_request.set_selectedKnowledge(GS.Types.Knowledge.RED)
+			var study_sent = _match_socket.send_message(study_command) == OK
+			_expect(study_sent, "Regular study is sent through the production match socket", "live_study_send")
+			var study_changed := false
+			if study_sent:
+				study_changed = await _wait_until(func():
+					return resumed["state"] != state_before_study or reconnect_error["failed"]
+					, 5.0)
+			var studied_state = resumed["state"]
+			var study_applied = study_changed and not reconnect_error["failed"] and studied_state != null
+			if study_applied:
+				var studied_player = studied_state.get_player()
+				study_applied = (
+					studied_player.get_energy() == energy_before_study + 1
+					and studied_player.get_maxEnergy() == max_energy_before_study + 1
+					and _knowledge_count(studied_player, GS.Types.Knowledge.RED) == red_before_study + 1
+				)
+			_expect(study_applied, "Authoritative study grants one essence and the chosen red knowledge", "live_study_authoritative")
+
+			if study_applied:
+				var playable_card = null
+				for candidate in studied_state.get_player().get_hand():
+					if candidate.get_id() != study_card.get_id() and candidate.get_canPlay():
+						playable_card = candidate
+						break
+				_expect(playable_card != null, "A distinct hand card is payable after studying", "live_play_candidate")
+				if playable_card != null:
+					live_play_card_id = playable_card.get_id()
+					var energy_before_play = studied_state.get_player().get_energy()
+					var play_command := GS.ClientGameMessages.ClientGameMessage.new()
+					var play_request = play_command.new_playCard()
+					play_request.set_cardId(live_play_card_id)
+					play_request.set_useFreePlay(false)
+					var play_sent = _match_socket.send_message(play_command) == OK
+					_expect(play_sent, "Paid card play is sent through the production match socket", "live_play_send")
+					var play_observed := false
+					if play_sent:
+						play_observed = await _wait_until(func():
+							var state = resumed["state"]
+							return reconnect_error["failed"] or (state != null
+								and (_has_card_id(state.get_stack(), live_play_card_id)
+									or _has_card_id(state.get_player().get_play(), live_play_card_id)))
+							, 8.0)
+					_expect(play_observed and not reconnect_error["failed"], "Server publishes the played card on its stack or battlefield", "live_play_observed")
+
+					var play_resolved := false
+					var resolution_driver_ok := play_observed
+					for step in range(8):
+						var state = resumed["state"]
+						if state == null or reconnect_error["failed"] or ended["received"]:
+							resolution_driver_ok = false
+							break
+						if _has_card_id(state.get_player().get_play(), live_play_card_id):
+							play_resolved = true
+							break
+						if not _has_card_id(state.get_stack(), live_play_card_id):
+							if not await _wait_until(func():
+								return resumed["state"] != state or reconnect_error["failed"] or ended["received"]
+								, 5.0):
+								resolution_driver_ok = false
+								break
+							continue
+						if state.get_activePlayer() == GS.playerId:
+							var resolve_pass := GS.ClientGameMessages.ClientGameMessage.new()
+							resolve_pass.new_pass()
+							if _match_socket.send_message(resolve_pass) != OK:
+								resolution_driver_ok = false
+								break
+						if not await _wait_until(func():
+							return resumed["state"] != state or reconnect_error["failed"] or ended["received"]
+							, 5.0):
+							resolution_driver_ok = false
+							break
+					if not play_resolved and resolution_driver_ok:
+						play_resolved = _has_card_id(resumed["state"].get_player().get_play(), live_play_card_id)
+					_expect(resolution_driver_ok and play_resolved, "The paid card resolves into the player's battlefield", "live_play_resolved")
+					if play_resolved:
+						_expect(resumed["state"].get_player().get_energy() == energy_before_play - 1, "Playing the card deducts one paid essence", "live_play_paid_essence")
+						var played_unit_can_attack := false
+						for card in resumed["state"].get_player().get_play():
+							if card.get_id() == live_play_card_id and card.get_canAttack():
+								played_unit_can_attack = true
+								break
+						_expect(played_unit_can_attack, "Resolved Blitz unit is authoritatively eligible to attack", "live_blitz_ready")
+						if is_instance_valid(evidence_board):
+							await get_tree().process_frame
+							await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_card_play")
+
 		var before = resumed["state"]
 		var action := GS.ClientGameMessages.ClientGameMessage.new()
 		action.new_pass()
@@ -375,6 +502,8 @@ func _run() -> void:
 	var turn_start = resumed["state"].get_turnPlayer()
 	var turn_changed := false
 	var drive_ok := true
+	var nonempty_attack_submitted := false
+	var nonempty_attack_acknowledged := false
 	for step in range(24):
 		var ready = await _wait_until(func():
 			var state = resumed["state"]
@@ -389,7 +518,15 @@ func _run() -> void:
 		var command := GS.ClientGameMessages.ClientGameMessage.new()
 		match current.get_phase():
 			GS.Types.Phase.ATTACK:
-				command.new_selectAttackers()
+				var attack_selection = command.new_selectAttackers()
+				if not live_play_card_id.is_empty():
+					for attacker in current.get_player().get_play():
+						if attacker.get_id() == live_play_card_id and attacker.get_canAttack():
+							var assignment = attack_selection.add_attackers()
+							assignment.set_attackerId(live_play_card_id)
+							assignment.set_attacksTo(current.get_opponent().get_id())
+							nonempty_attack_submitted = true
+							break
 			GS.Types.Phase.BLOCK:
 				command.new_selectBlockers()
 			GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER, GS.Types.Phase.ATTACK_PLAY, GS.Types.Phase.BLOCK_PLAY:
@@ -403,7 +540,15 @@ func _run() -> void:
 		if not await _wait_until(func(): return resumed["state"] != current or reconnect_error["failed"], 2.0):
 			drive_ok = false
 			break
+		if nonempty_attack_submitted and not nonempty_attack_acknowledged:
+			var attack_state = resumed["state"]
+			nonempty_attack_acknowledged = attack_state != null and attack_state.get_attackers().has(live_play_card_id)
+			if nonempty_attack_acknowledged and is_instance_valid(evidence_board):
+				await get_tree().process_frame
+				await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_combat")
 	_expect(drive_ok, "Turn driver sends legal phase commands", "ai_turn_commands")
+	_expect(nonempty_attack_submitted, "A live Blitz unit is declared as a non-empty attacker", "live_nonempty_attack")
+	_expect(nonempty_attack_acknowledged, "Authoritative snapshot records the declared attacker", "live_attack_authoritative")
 	_expect(turn_changed, "Authoritative turn ownership changes", "ai_turn_change")
 	if is_instance_valid(evidence_board):
 		if turn_changed:
@@ -720,6 +865,7 @@ func _run() -> void:
 			peer.close()
 	for peer in peers:
 		peer.close()
+	GS.game_decklist = pvp_decklist
 	await _natural_pvp()
 	await _draft_smoke()
 	_finish()
