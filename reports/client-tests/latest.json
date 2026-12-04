@@ -1,6 +1,6 @@
 {
-  "run_id": "47271972641",
-  "revision": "d9cf0cd7a1ec2560362242260265ab09e3b0a052ea92660d3ad7e45baa8d5abd",
+  "run_id": "47273411209",
+  "revision": "060a42e66485c952aff302ce4e74c4cf3fae179d0dee47bf9f8041b7d3b45acd",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39375,
+  "swap_free_mib": 39414,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704383,
+  "free_disk_mib": 704421,
   "tools": {
     "git": {
       "available": true,
@@ -69,7 +69,7 @@
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 18,
+        "duration_seconds": 16,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -175,7 +175,7 @@
       "zone_movement": {
         "status": "failed",
         "error_category": "assertion_or_incomplete",
-        "duration_seconds": 5,
+        "duration_seconds": 4,
         "assertion_failures": 0,
         "checks": 37,
         "summary_failures": 0,
@@ -202,22 +202,18 @@
       },
       "card_ui_controls": {
         "status": "failed",
-        "error_category": "other",
-        "duration_seconds": 3,
-        "assertion_failures": 1,
-        "checks": 3,
-        "summary_failures": 1,
+        "error_category": "assertion_or_incomplete",
+        "duration_seconds": 5,
+        "assertion_failures": 0,
+        "checks": 43,
+        "summary_failures": 0,
         "tutorial_steps": null,
         "error_kinds": [
-          "invalid_property",
-          "null_instance",
           "parse_error"
         ],
         "last_phase": "shutdown_requested",
-        "assertion_ids": [
-          3
-        ],
-        "exit_code": 1,
+        "assertion_ids": [],
+        "exit_code": 0,
         "diagnostics": [
           "script_error"
         ],
@@ -229,10 +225,6 @@
           {
             "file": "tests/regression.gd",
             "line": 80
-          },
-          {
-            "file": "tests/regression.gd",
-            "line": 904
           }
         ]
       },
