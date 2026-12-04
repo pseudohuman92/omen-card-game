@@ -181,7 +181,7 @@
         "shield": 0
       },
       "keywords": {},
-      "text": "Whenever another allied unit dies, this unit gains +1{A}/+0{H} until end of turn.\nWhenever this unit attacks, it gains Trample until end of turn.",
+      "text": "Whenever another allied unit dies, this unit gains +1{A}/+0{H} until end of turn.",
       "designId": null,
       "supertypes": []
     },
@@ -482,8 +482,7 @@
         "shield": 0
       },
       "keywords": {
-        "Blitz": 1,
-        "Trample": 1
+        "Blitz": 1
       },
       "text": "Whenever another allied unit dies, deal 1 damage to your opponent.\nWhen this unit dies, create 2 Stormtroopers.",
       "designId": null,
@@ -1554,7 +1553,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Target allied unit gains +3{A}/+0{H} and Trample until end of turn.",
+      "text": "Target allied unit gains +3{A}/+0{H} until end of turn.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -2863,8 +2862,7 @@
         "shield": 0
       },
       "keywords": {
-        "Blitz": 1,
-        "Trample": 1
+        "Blitz": 1
       },
       "text": "Whenever this unit deals attack damage to your opponent, give it +1{A}/+1{H}.",
       "designId": null,
@@ -3755,7 +3753,6 @@
       "keywords": {
         "Debt": 3,
         "Blitz": 1,
-        "Trample": 1,
         "Transform": 1
       },
       "text": "Transform: This unit has dealt a total of at least 8 attack damage to your opponent. Transform into Infamous Mercenary.",
@@ -4664,8 +4661,7 @@
         "shield": 0
       },
       "keywords": {
-        "Blitz": 1,
-        "Trample": 1
+        "Blitz": 1
       },
       "text": "Whenever this unit deals attack damage to a player, draw a card.",
       "designId": null,
@@ -4721,7 +4717,6 @@
       "keywords": {
         "Debt": 3,
         "Blitz": 1,
-        "Trample": 1,
         "FirstStrike": 1
       },
       "text": "",
@@ -4807,6 +4802,228 @@
       "text": "Command 2: Other allied units gain +1{A}/+1{H}.\nCommand 3: Other allied units gain +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
+      "generatedOnly": true
+    },
+    {
+      "id": "base.ProbabilityEngine",
+      "name": "Probability Engine",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 2
+      },
+      "designId": null,
+      "supertypes": [],
+      "printedStats": null,
+      "keywords": {
+        "Transform": 1
+      },
+      "text": "{1}, {Use}: Forecast 1.\nTransform: At the end of your turn, if you have completed a Forecast that inspected at least one card on three of your turns while this Asset is in play, transform into Oracle of Singularity.",
+      "transformInto": "base.OracleofSingularity"
+    },
+    {
+      "id": "base.OracleofSingularity",
+      "name": "Oracle of Singularity",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Machine",
+        "Oracle"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 2
+      },
+      "designId": null,
+      "supertypes": [],
+      "printedStats": {
+        "attack": 4,
+        "health": 5,
+        "shield": 0
+      },
+      "keywords": {
+        "Evasive": 1
+      },
+      "text": "At the start of your turn, Forecast 2.\nWhenever you gain {B}, give this unit +1{A}/+1{H} until end of turn.\nThe first time each turn you Forecast, draw a card.",
+      "generatedOnly": true
+    },
+    {
+      "id": "base.EvolutionaryIncubator",
+      "name": "Evolutionary Incubator",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "designId": null,
+      "supertypes": [],
+      "printedStats": null,
+      "keywords": {
+        "Transform": 1
+      },
+      "text": "{1}, {Use}: Deal 1 damage to target allied unit.\nTransform: At the end of your turn, if an allied unit has survived actual Health damage on three of your turns while this Asset is in play, transform into The Progenitor.",
+      "transformInto": "base.TheProgenitor"
+    },
+    {
+      "id": "base.TheProgenitor",
+      "name": "The Progenitor",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Mutant",
+        "Abomination"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "designId": null,
+      "supertypes": [],
+      "printedStats": {
+        "attack": 5,
+        "health": 6,
+        "shield": 0
+      },
+      "keywords": {
+        "Adapt": 2,
+        "Regenerate": 2,
+        "Trample": 1
+      },
+      "text": "Whenever another allied unit survives damage, give that unit +1{A}/+1{H}.",
+      "generatedOnly": true
+    },
+    {
+      "id": "base.AltarofAscension",
+      "name": "Altar of Ascension",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "designId": null,
+      "supertypes": [],
+      "printedStats": null,
+      "keywords": {
+        "Transform": 1
+      },
+      "text": "{Use}, Sacrifice an allied unit: Gain 2{H}. Forecast 1.\nTransform: At the end of your turn, if you have sacrificed an allied unit on three of your turns while this Asset is in play, transform into The Unhallowed.",
+      "transformInto": "base.TheUnhallowed"
+    },
+    {
+      "id": "base.TheUnhallowed",
+      "name": "The Unhallowed",
+      "types": [
+        "Unit"
+      ],
+      "subtypes": [
+        "Demon",
+        "Entity"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "designId": null,
+      "supertypes": [],
+      "printedStats": {
+        "attack": 5,
+        "health": 5,
+        "shield": 0
+      },
+      "keywords": {
+        "Deadly": 1,
+        "Drain": 1
+      },
+      "text": "Whenever you sacrifice an allied unit, your opponent loses 2{H} and you gain 2{H}.\n{Use}, Sacrifice another allied unit: Draw a card.",
+      "generatedOnly": true
+    },
+    {
+      "id": "base.WeaponsDevelopmentFacility",
+      "name": "Weapons Development Facility",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 2
+      },
+      "designId": null,
+      "supertypes": [],
+      "printedStats": null,
+      "keywords": {
+        "Transform": 1
+      },
+      "text": "{1}, {Use}: Deal 1 damage to your opponent.\nTransform: At the end of your turn, if you have dealt damage to your opponent on three of your turns while this Asset is in play, transform into Doomsday Arsenal.",
+      "transformInto": "base.DoomsdayArsenal"
+    },
+    {
+      "id": "base.DoomsdayArsenal",
+      "name": "Doomsday Arsenal",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 2
+      },
+      "designId": null,
+      "supertypes": [],
+      "printedStats": null,
+      "keywords": {},
+      "text": "At the start of your turn, create an Explosive Shot in your hand.\nWhenever an allied unit attacks, deal 1 damage to your opponent.\n{2}, {Use}: Deal 3 damage to any enemy.",
+      "generatedOnly": true
+    },
+    {
+      "id": "base.CitadelConstructionSite",
+      "name": "Citadel Construction Site",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "YELLOW": 2
+      },
+      "designId": null,
+      "supertypes": [],
+      "printedStats": null,
+      "keywords": {
+        "Transform": 1
+      },
+      "text": "{1}, {Use}: Gain 2{S} until end of turn.\nTransform: At the start of your turn, if this Asset has been in play under your control for three complete intervals between the starts of your turns during which you took no Health damage, transform into The Iron Citadel.",
+      "transformInto": "base.TheIronCitadel"
+    },
+    {
+      "id": "base.TheIronCitadel",
+      "name": "The Iron Citadel",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "YELLOW": 2
+      },
+      "designId": null,
+      "supertypes": [],
+      "printedStats": null,
+      "keywords": {
+        "Command": 1
+      },
+      "text": "At the start of your turn, gain 3{S} until end of turn. Mobilize 2.\nCommand 3: Other allied units gain +1{A}/+1{H}.\n{2}, {Use}: Suppress target enemy unit twice.",
       "generatedOnly": true
     }
   ]

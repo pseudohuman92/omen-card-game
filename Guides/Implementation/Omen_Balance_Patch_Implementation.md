@@ -393,3 +393,25 @@ Command 3: Other allied units gain +1{A}/+1{H}.
 ## Approved shield replenishment timing
 
 Permanent Shield replenishes to its current maximum at the start of its controller's turn (for players, their own turn), not at either player's turn end. Only the active controller's units in Play and that player replenish. Temporary Shield still expires at end of turn and is not replenished. Replenishment is not a shield grant, damage, healing, readying or Mobilize event; suppression does not prevent it. Transform does not replenish Shield. At turn start, refresh essence and replenish the active player's permanent Shield and that of their units in Play, then repay Debt, then perform the normal draw (subject to the first-turn exception), then resolve other start-of-turn abilities. Shield replenishment is part of the refresh phase and occurs before Debt repayment.
+
+
+## Approved Ash Trample removal
+
+Trample is not available to Ash, including any card requiring Red knowledge (hybrids and transformed forms included). Remove printed and granted Trample from these cards without compensation. Preserve Trample on non-Red cards and retain global mechanic support. External effects from other factions may still grant Trample under ordinary rules; this restriction concerns card design, not an immunity.
+
+### Crimson Warmonger
+
+ID: `base.CrimsonWarmonger`; keywords: `{"Blitz":1}`.
+
+```text
+Whenever another allied unit dies, deal 1 damage to your opponent.
+When this unit dies, create 2 Stormtroopers.
+```
+
+### Notorious Raiders
+
+ID: `base.NotoriousRaiders`; keywords: `{"Blitz":1}`.
+
+```text
+Whenever this unit deals attack damage to a player, draw a card.
+```
