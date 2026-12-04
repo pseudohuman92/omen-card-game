@@ -35,7 +35,7 @@ Use the existing font, spacing, theme, and card-rendering helpers where possible
 - Open the project: `godot --path .`
 - Import assets/headless editor scan: `godot --headless --editor --path . --import --quit`
 - The repository has regression scenes under `tests/`; run them only when the user asks for tests or verification.
-- Always run client tests and capture screenshots on a virtual X display (for example, with `xvfb-run`). Do not capture a screenshot unless the user explicitly requests one.
+- Run routine functional regression scenes headless. Use a virtual X display (for example, with `xvfb-run`) for separate graphical verification and screenshots. Do not capture a screenshot unless the user explicitly requests one.
 - When a client inspection needs server-backed state, start the rules engine first (`mvn jetty:run` from its repository) and leave it running during inspection.
 
 ## Change discipline

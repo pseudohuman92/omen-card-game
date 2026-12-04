@@ -1,6 +1,11 @@
 name: OMEN client regression tests
 on:
   workflow_dispatch:
+    inputs:
+      graphical:
+        description: Run separate graphical regression pass (virtual display)
+        type: boolean
+        default: false
   push:
     branches: [main]
     paths:
@@ -26,10 +31,11 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          GRAPHICAL: ${{ inputs.graphical || false }}
         run: |
           set -eu
           python3 - <<'PY'
-          import os, json, platform, shutil, subprocess, tempfile, re, base64, signal, pathlib, time
+          import os, json, platform, shutil, subprocess, tempfile, re, base64, signal, pathlib, time, hashlib, fcntl
           def run(args, cwd=None, timeout=60, env=None):
               try:
                   with subprocess.Popen(args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, errors="replace", env=env, start_new_session=True) as p:
@@ -116,9 +122,41 @@ jobs:
               if report["checkout"]["success"]:
                   project = os.path.join(work,"Client")
                   test_env = {k:v for k,v in os.environ.items() if k not in ("GH_TOKEN","GITHUB_TOKEN","GITHUB_OUTPUT","GITHUB_ENV","GITHUB_PATH","GITHUB_STEP_SUMMARY")}
-                  test_env.update(LIBGL_ALWAYS_SOFTWARE="1", XDG_DATA_HOME=os.path.join(work,"data"), XDG_CONFIG_HOME=os.path.join(work,"config"), XDG_CACHE_HOME=os.path.join(work,"cache"))
+                  test_env.pop("LIBGL_ALWAYS_SOFTWARE", None)
+                  test_env.update( XDG_DATA_HOME=os.path.join(work,"data"), XDG_CONFIG_HOME=os.path.join(work,"config"), XDG_CACHE_HOME=os.path.join(work,"cache"))
                   results = {}
-                  prefix = ["xvfb-run","-a","godot","--path",project,"--rendering-method","gl_compatibility"]
+                  graphical = os.environ.get("GRAPHICAL") == "true"
+                  prefix = (["xvfb-run","-a","godot","--rendering-method","forward_plus"] if graphical else ["godot","--headless"]) + ["--path",project]
+                  report["mode"] = "graphical" if graphical else "headless"
+                  # Cache imported resources only, keyed by exact client tree and engine binary.
+                  cache_state = "disabled"
+                  cache = None
+                  cache_lock = None
+                  imported = pathlib.Path(project,".godot","imported")
+                  if not graphical and os.environ.get("GITHUB_REF") == "refs/heads/main":
+                      try:
+                          code, tree = run(["git","rev-parse","HEAD:Client"],work)
+                          binary = shutil.which("godot")
+                          if code or not binary or not re.fullmatch(r"[0-9a-f]{64}",tree.strip()):
+                              raise ValueError("cache key unavailable")
+                          with open(binary,"rb") as f:
+                              engine = hashlib.file_digest(f,"sha256").hexdigest()
+                          key = hashlib.sha256((tree.strip()+engine+platform.machine()+"headless-v1").encode()).hexdigest()
+                          root = pathlib.Path(os.environ["RUNNER_TEMP"]).parent / "omen-import-cache-v1"
+                          root.mkdir(mode=0o700,exist_ok=True)
+                          if root.is_symlink() or root.stat().st_uid != os.getuid() or root.stat().st_mode & 0o077:
+                              raise ValueError("unsafe cache root")
+                          cache_lock = open(root/".lock","a")
+                          fcntl.flock(cache_lock,fcntl.LOCK_EX)
+                          cache = root/key
+                          cache_state = "miss"
+                          if cache.is_dir() and not cache.is_symlink() and not any(x.is_symlink() for x in cache.rglob("*")):
+                              shutil.copytree(cache,imported,dirs_exist_ok=True)
+                              cache_state = "hit"
+                      except (OSError,ValueError):
+                          cache = None
+                          cache_state = "unavailable"
+                  report["cache"] = cache_state
                   # Publish only fixed diagnostic labels and repository source locations, never log text.
                   def execute(name, args, timeout):
                       started = time.monotonic()
@@ -146,8 +184,21 @@ jobs:
                       return {"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
                   results["import"] = execute("import",prefix+["--editor","--import","--quit"],900)
                   if results["import"]["status"] == "passed":
+                      if cache is not None and imported.is_dir() and not cache.exists() and not any(x.is_symlink() for x in imported.rglob("*")):
+                          try:
+                              # Bound persistent cache to one successful client revision.
+                              with tempfile.TemporaryDirectory(dir=cache.parent) as staging:
+                                  target = pathlib.Path(staging,"imported")
+                                  shutil.copytree(imported,target)
+                                  target.rename(cache)
+                              for entry in cache.parent.iterdir():
+                                  if entry != cache and re.fullmatch(r"[0-9a-f]{64}",entry.name) and entry.is_dir() and not entry.is_symlink():
+                                      shutil.rmtree(entry)
+                          except OSError:
+                              report["cache"] = "unavailable"
                       for name in ("regression","sound_effects","tutorial_flow"):
                           results[name] = execute(name,prefix+["--audio-driver","Dummy","res://tests/"+name+".tscn"],300)
+                  if cache_lock is not None: cache_lock.close()
                   report["result"] = {"status":"passed" if len(results)==4 and all(x["status"]=="passed" for x in results.values()) else "failed","scenes":results}
           data = json.dumps(report, separators=(",",":"))
           print(json.dumps(report, indent=2))
@@ -190,7 +241,7 @@ jobs:
                     "cpu_count":number(raw.get("cpu_count")),"ram_mib":number(raw.get("ram_mib")),"free_disk_mib":number(raw.get("free_disk_mib")),
                     "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Client",)}}}
           raw_result = raw.get("result",{})
-          report["result"] = {"status":safe(raw_result.get("status"),r"(?:passed|failed|not_run)"),"renderer":"gl_compatibility","scenes":{}}
+          report["result"] = {"status":safe(raw_result.get("status"),r"(?:passed|failed|not_run)"),"renderer":"forward_plus" if raw.get("mode") == "graphical" else "headless","cache":safe(raw.get("cache"),r"(?:disabled|hit|miss|unavailable)"),"scenes":{}}
           for name in ("import","regression","sound_effects","tutorial_flow"):
               item = raw_result.get("scenes",{}).get(name,{})
               report["result"]["scenes"][name] = {"status":safe(item.get("status"),r"(?:passed|failed)") or "not_run","error_category":safe(item.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|other|assertion_or_incomplete)")}
@@ -204,7 +255,7 @@ jobs:
           def request(path, method="GET", body=None):
               req=urllib.request.Request(root+path,data=None if body is None else json.dumps(body).encode(),method=method,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
               with urllib.request.urlopen(req,timeout=30) as r: return json.load(r)
-          path="reports/client-tests/latest.json"
+          path="reports/client-tests/graphical.json" if raw.get("mode") == "graphical" else "reports/client-tests/latest.json"
           body={"message":"Publish sanitized OMEN client-tests report","branch":"runner-reports","content":base64.b64encode((json.dumps(report,indent=2)+"\n").encode()).decode()}
           try: body["sha"]=request(path+"?ref=runner-reports")["sha"]
           except urllib.error.HTTPError as e:
