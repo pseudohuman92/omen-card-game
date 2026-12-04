@@ -1,6 +1,6 @@
 {
-  "run_id": "47268872712",
-  "revision": "8cd4fccb5ece15a9bddb2b51134b24d95da2e7bbb1474b91c6cc314a6ec9c7ec",
+  "run_id": "47269849424",
+  "revision": "01cca791e7eb60f0126d78cafdc4cb2d98bc95d1da8bcf40a3544169fb23c8c2",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39395,
+  "swap_free_mib": 39392,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704382,
+  "free_disk_mib": 704383,
   "tools": {
     "git": {
       "available": true,
@@ -69,11 +69,12 @@
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 15,
+        "duration_seconds": 17,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
         "tutorial_steps": null,
+        "error_kinds": [],
         "last_phase": null,
         "assertion_ids": [],
         "exit_code": 0,
@@ -88,6 +89,12 @@
         "checks": 156,
         "summary_failures": 1,
         "tutorial_steps": null,
+        "error_kinds": [
+          "invalid_property",
+          "invalid_call",
+          "null_instance",
+          "parse_error"
+        ],
         "last_phase": "shutdown_requested",
         "assertion_ids": [
           156
@@ -135,11 +142,11 @@
           },
           {
             "file": "tests/regression.gd",
-            "line": 895
+            "line": 896
           },
           {
             "file": "tests/regression.gd",
-            "line": 1090
+            "line": 1096
           },
           {
             "file": "tests/regression.gd",
@@ -154,11 +161,12 @@
       "sound_effects": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 5,
+        "duration_seconds": 6,
         "assertion_failures": 0,
         "checks": 32,
         "summary_failures": 0,
         "tutorial_steps": null,
+        "error_kinds": [],
         "last_phase": null,
         "assertion_ids": [],
         "exit_code": 0,
@@ -173,6 +181,9 @@
         "checks": null,
         "summary_failures": null,
         "tutorial_steps": 45,
+        "error_kinds": [
+          "parse_error"
+        ],
         "last_phase": null,
         "assertion_ids": [],
         "exit_code": 0,
