@@ -36,7 +36,7 @@ The first time each turn you gain {B}, Forecast 2.
 Whenever you play an Action with a printed cost greater than the essence paid to play it, deal 1 damage to target enemy unit.
 ```
 
-Observe accepted Action plays with actual essence paid, including free plays if treated as zero payment; capture printed cost and payment at acceptance. Target selection and cancellation follow ordinary trigger rules. Confirm free-play interaction before runtime implementation.
+Observe accepted Action plays with actual essence paid, including free plays with zero payment; capture printed cost and payment at acceptance. Target selection and cancellation follow ordinary trigger rules. Test free Actions with positive printed cost and zero-cost Actions.
 
 ### Symbiotic Colony
 
@@ -57,7 +57,7 @@ Whenever another allied unit gains permanent Attack, heal 1{H} from it.
 The first time each turn another allied unit Transforms, draw a card.
 ```
 
-Observe positive lasting Attack grants, not temporary buffs or continuous aura recalculation. Observe completed Transform of another allied unit; guard draw once per global turn. Confirm whether printed Attack changes on Transform count as permanent Attack gains before runtime implementation.
+Observe positive lasting Attack grants, not temporary buffs or continuous aura recalculation. Observe completed Transform of another allied unit; guard draw once per global turn. Printed Attack changes on Transform do not qualify.
 
 ### Living Ecosystem
 
@@ -89,7 +89,7 @@ Whenever you incur Debt, create a Bat.
 Whenever you repay Debt, give each allied Bat +1{A}/+1{H}.
 ```
 
-Observe Debt incurrence and successful repayment separately. Create Bat directly in Play. Repayment event granularity (aggregate payment versus individual obligations) requires explicit confirmation before implementation; do not trigger on failed repayment.
+Observe Debt incurrence and successful repayment separately. Create Bat directly in Play. Emit one event per successful aggregate repayment, not per obligation; do not trigger on failed repayment or zero Debt due.
 
 ### The Endless Funeral
 
@@ -100,7 +100,7 @@ Whenever you sacrifice an allied unit, give this Asset a ritual counter.
 {Use}, Remove three ritual counters from this Asset: Return target unit card with cost {4} or less from your discard pile to play.
 ```
 
-Track named ritual counters per Asset instance. Validate target and all costs before mutation; remove exactly three counters and deplete once. Return to Play is not play. Counter persistence across zones requires confirmation; no new global counter policy assumed.
+Track named ritual counters per Asset instance. Validate target and all costs before mutation; remove exactly three counters and deplete once. Return to Play is not play. Clear ritual counters on leaving Play; re-entry starts at zero. No new global counter policy assumed.
 
 ### War Economy
 
@@ -170,3 +170,17 @@ Asset Command counts all ready allied units. Evaluate triggered thresholds at ev
 ## Integration and balance verification
 
 Inspect event payloads, resolution ordering, target validation, continuous modifiers, player resource accounting, AI, serialization and client display. Keep hidden Forecast identities private. Use existing stack and trigger lifecycle; no special bypass. Test multiple copies, controller changes, source departure, cancellation, zone transitions, event attribution and recursion. Stress-test Economy of Souls for unbounded sacrifice loops, Recursive Prediction for excessive essence, Chain Reaction for repeatable ammunition, The Endless Funeral for cheap transformed-unit recursion, and Directorate Headquarters for board lock. Do not silently introduce caps or change approved costs. No gameplay tests performed in this design patch.
+
+
+## Final approved engine card clarifications
+
+- **Singularity Protocol:** Free Actions qualify when their printed essence cost exceeds zero; compare printed cost against actual essence paid at accepted play, including zero payment. A printed zero-cost Action paid for with zero essence does not qualify.
+- **Evolutionary Overseer:** Only positive permanent Attack stat grants qualify for healing. Printed Attack changes on Transform, temporary bonuses and continuous aura recalculations do not qualify. The separate Transform draw trigger remains unchanged.
+- **Infernal Accountant:** Emit one successful Debt repayment event per aggregate repayment, regardless of the number of obligations paid. No repayment event on failed payment or when no Debt is due.
+- **The Endless Funeral:** Clear ritual counters when the Asset leaves Play. Re-entry starts with zero ritual counters. No change to ordinary counter rules for other cards.
+
+These decisions supersede earlier open questions in the engine card implementation guide. No card text, costs, stats or frequency limits change.
+
+### Additional acceptance tests
+
+Test free positive-cost versus printed zero-cost Actions; permanent Attack grants versus Transform, temporary buffs and aura changes; repayment of multiple obligations in one aggregate payment versus failure or no Debt; and ritual counter reset on bounce, destruction, purge and re-entry.

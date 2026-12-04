@@ -450,4 +450,14 @@ Turn-start order: close Aegis observation interval and evaluate its Transform; r
 
 ## Approved build-around engine expansion
 
-The 15 new mono-faction cards (three per faction) are specified in the [engine card implementation guide](Implementation/Omen_Engine_Cards_Implementation.md). The authoritative catalogue contains 252 records and 26 Transform pairs. Preserve existing faction restrictions, costs, timing, event distinctions and stable IDs. Engine payoffs observe accepted plays, completed Forecast, actual Health damage survival, positive Shield absorption, sacrifice, Debt incurrence/repayment, actual Mobilize readying, and attributable Action damage/death as specified. These are distinct events; do not infer one from another. Continuous bonuses recalculate without duplicate application and recheck lethal state after Health loss. Frequency guards are per source per global turn where explicitly printed; do not introduce additional caps. Open implementation edge cases in the dedicated guide require clarification before runtime implementation.
+The 15 new mono-faction cards (three per faction) are specified in the [engine card implementation guide](Implementation/Omen_Engine_Cards_Implementation.md). The authoritative catalogue contains 252 records and 26 Transform pairs. Preserve existing faction restrictions, costs, timing, event distinctions and stable IDs. Engine payoffs observe accepted plays, completed Forecast, actual Health damage survival, positive Shield absorption, sacrifice, Debt incurrence/repayment, actual Mobilize readying, and attributable Action damage/death as specified. These are distinct events; do not infer one from another. Continuous bonuses recalculate without duplicate application and recheck lethal state after Health loss. Frequency guards are per source per global turn where explicitly printed; do not introduce additional caps. The four engine-card design edge cases are finalized below.
+
+
+## Final approved engine card clarifications
+
+- **Singularity Protocol:** Free Actions qualify when their printed essence cost exceeds zero; compare printed cost against actual essence paid at accepted play, including zero payment. A printed zero-cost Action paid for with zero essence does not qualify.
+- **Evolutionary Overseer:** Only positive permanent Attack stat grants qualify for healing. Printed Attack changes on Transform, temporary bonuses and continuous aura recalculations do not qualify. The separate Transform draw trigger remains unchanged.
+- **Infernal Accountant:** Emit one successful Debt repayment event per aggregate repayment, regardless of the number of obligations paid. No repayment event on failed payment or when no Debt is due.
+- **The Endless Funeral:** Clear ritual counters when the Asset leaves Play. Re-entry starts with zero ritual counters. No change to ordinary counter rules for other cards.
+
+These decisions supersede earlier open questions in the engine card implementation guide. No card text, costs, stats or frequency limits change.
