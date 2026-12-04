@@ -54,12 +54,14 @@ public class NewCardsIntegrationTest {
         return new Arraylist<>(targets);
     }
 
-    @Test public void lethalTrampleAgainstPlayerDoesNotSpillToCardController() {
+    @Test public void lethalTrampleAgainstPlayerDoesNotSpillToCardController() throws Exception {
         Card attacker = board(new Stormtrooper(f.game, f.player.getId()), f.player);
         attacker.addKeyword(Keyword.Trample, false);
         attacker.setAttacking(f.opponent.getId());
         f.opponent.damagable.loseHealth(29);
-        f.opponent.receiveDamage(new com.visitor.card.containers.Damage(2, false, true), attacker);
+        f.game.executeControl(() -> {
+            f.opponent.receiveDamage(new com.visitor.card.containers.Damage(2, false, true), attacker);
+        }).get(5, java.util.concurrent.TimeUnit.SECONDS);
         assertEquals(0, f.opponent.damagable.getHealth());
         assertTrue(f.game.isEnded());
     }

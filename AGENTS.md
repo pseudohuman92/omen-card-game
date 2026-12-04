@@ -210,3 +210,5 @@ Latest end-to-end workflow timing records (2026-12-04, elapsed from Actions run 
 
 Mandatory visual acceptance (user directive): inspect every revision-matched screenshot and GIF, including intermediate frames, for visual correctness independently of assertion results. Diagnose and correct clipping, overlap, alignment, readability, layering, assets and animation defects; compare subsequent captures. Report inaccessible evidence explicitly and do not mark graphical acceptance complete without visual review.
 Latest completed timing: graphical 47367264958 at 6340075701e4fbfd20c56e7a832cbb578feb42e666a7993e6a745d33269c7300 243s end-to-end; integration 47367264855 164s end-to-end. Suggested delay 303s.
+
+Latest completed workflow timings at 24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a, end-to-end including queue and publication: [{"id":47370280382,"seconds":229,"conclusion":"success"},{"id":47370280060,"seconds":141,"conclusion":"success"},{"id":47370280105,"seconds":97,"conclusion":"failure"}]. Suggested delay 289s.
