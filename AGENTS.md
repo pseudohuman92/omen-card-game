@@ -35,7 +35,7 @@ Read GOALS.md at the start of each implementation task and scheduled continuatio
 
 For each relevant GitHub Actions workflow, remember the most recent completed run's measured elapsed runtime (prefer end-to-end elapsed time through report publication, including checkout and runner queue delay where available). Record the workflow, run ID, revision, duration in seconds and measurement scope in AGENTS.md; refresh this record after retrieving each newer matching report. Schedule the next report retrieval for that runtime plus 60 seconds, rounding up if the scheduler requires whole minutes. For multiple relevant workflows use the longest applicable delay, accounting for serialized runner workloads. If only summed stage durations are available, label them as a lower-bound estimate rather than full workflow runtime. If no timing is available, use a five-minute fallback. If the report is pending, schedule another check using the same adaptive delay; respect platform scheduling limits and use the next supported continuation rather than abandoning work. Do not invent timings or treat pending reports as failures.
 
-Latest timing record: client-tests.yml, run 47276563941, revision 7042d1f1f31cf9fdb2c3c81aa9dbb14f83a9afd60289694bcaac14b889547702, 46 seconds summed import/test stages (excludes checkout, queue and publication). Provisional next delay: 106 seconds, rounded up to 2 minutes if necessary.
+Latest timing record: client-tests.yml, run 47276906614, revision 7e9e226d0b0662fa993cda13809962c85806adc58608606b4aeafdad8afcee83, 46 seconds summed import/test stages (excludes checkout, queue and publication). Provisional next delay: 106 seconds, rounded up to 2 minutes if necessary.
 
 ### Mandatory pre-test review
 
@@ -132,3 +132,5 @@ Stabilization run 47273411209 at 060a42e: 231/231 executed assertions, all proce
 Run 47273762234 verifies warm cache hit, import 11s versus 16s cold, all 231 executed assertions and 45 tutorial steps, five suites still report parse errors. SelectionState lines 90 and 100 are debug calls, not confirmed parser faults. Distinguish parser-specific locations from general frames.
 
 OMEN-CLIENT-001 completed: run 47275523252 at 393acc3fa58015324c805c6ad738df41f078636a6da3b71cb2b3ee3b39213d9b passed all eight headless stages, 233/233 assertions, 45 tutorial steps, no script errors or timeouts. Removing missing icon.svg from hidden EnergyDisplay avatar resolved all five parse failures. Warm cache previously verified; final changed client tree cold cache saved. No graphical or live backend verification claimed.
+
+OMEN-CLIENT-002 completed scoped cleanup: four verified batches, final run 47276906614 at 7e9e226d0b0662fa993cda13809962c85806adc58608606b4aeafdad8afcee83, all eight stages passed, 233 assertions and 45 tutorial steps. Deferred architectural changes documented in GOALS.md; no graphical or live backend verification claimed.

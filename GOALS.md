@@ -31,15 +31,17 @@ Keep active goals, acceptance criteria, evidence, remaining actions, expected re
 
 ## Goal OMEN-CLIENT-002 — Behavior-preserving client cleanup
 
-Status: active. Scope: client maintainability, duplicated layout and display logic, no gameplay, visual or protocol changes.
+Status: completed (scoped behavior-preserving cleanup; headless verified). Scope: client maintainability, duplicated layout and display logic, no gameplay, visual or protocol changes.
 
-- [ ] Review handwritten client subsystems and identify safe cleanup candidates.
+- [x] Review handwritten client subsystems and identify safe cleanup candidates.
 - [x] Consolidate duplicated card dimension measurement and player identity lookup; remove redundant label searches.
-- [ ] Preserve at least 233 assertions and 45 tutorial steps; all eight headless stages pass without script errors or timeouts.
-- [ ] Record remaining risks and review findings; avoid speculative deletion of scene-linked code.
+- [x] Preserve at least 233 assertions and 45 tutorial steps; all eight headless stages pass without script errors or timeouts.
+- [x] Record remaining risks and review findings; avoid speculative deletion of scene-linked code.
 
-First batch: shared card measurement helper, local label lookup reuse and avatar identity helper. Existing fallback dimensions, scaling, and selection semantics preserved. Verified run 47275960253 at 2254546f8e2b4a1daad4d563bc2a5372e23fe5d5390b1bc8bc940cd11def95fa: all eight stages passed, 233 assertions and 45 tutorial steps, 46 seconds. Second batch: shared target serialization and loop-invariant hand pivot calculation; verification pending. Baseline run 47275523252 at 393acc3; adaptive delay 107 seconds (2 minutes rounded).
+First batch: shared card measurement helper, local label lookup reuse and avatar identity helper. Existing fallback dimensions, scaling, and selection semantics preserved. Verified run 47275960253 at 2254546f8e2b4a1daad4d563bc2a5372e23fe5d5390b1bc8bc940cd11def95fa: all eight stages passed, 233 assertions and 45 tutorial steps, 46 seconds. Second batch: shared target serialization and loop-invariant hand pivot calculation; subsequently verified. Baseline run 47275523252 at 393acc3; adaptive delay 107 seconds (2 minutes rounded).
 
-Second batch verified: run 47276260418 at c64046f36a9b2d4568697342c5a1ff756b1864acd30b1511e84fa5d97c299da6, all eight stages passed, 233 assertions, 45 tutorial steps, 48 seconds. Third batch: consolidate identical endpoint match branches and faction mapping, reuse card image lookup. Pending verification. Further review of deck/draft/tutorial and board responsibilities remains.
+Second batch verified: run 47276260418 at c64046f36a9b2d4568697342c5a1ff756b1864acd30b1511e84fa5d97c299da6, all eight stages passed, 233 assertions, 45 tutorial steps, 48 seconds. Third batch: consolidate identical endpoint match branches and faction mapping, reuse card image lookup. Subsequently verified. Further review of deck/draft/tutorial and board responsibilities remains.
 
-Third batch verified: run 47276563941 at 7042d1f1f31cf9fdb2c3c81aa9dbb14f83a9afd60289694bcaac14b889547702, 233 assertions, 45 tutorial steps, all eight stages passed, 46 seconds. Reviewed deck coordinator, draft builder, tutorial lesson structure and board synchronization. Fourth batch reuses parsed draft quantities, display names and knowledge pool snapshot. No tutorial rule or lesson changes; large controller decomposition deferred because scene and live integration coverage is limited. Final verification pending.
+Third batch verified: run 47276563941 at 7042d1f1f31cf9fdb2c3c81aa9dbb14f83a9afd60289694bcaac14b889547702, 233 assertions, 45 tutorial steps, all eight stages passed, 46 seconds. Reviewed deck coordinator, draft builder, tutorial lesson structure and board synchronization. Fourth batch reuses parsed draft quantities, display names and knowledge pool snapshot. No tutorial rule or lesson changes; large controller decomposition deferred because scene and live integration coverage is limited. Final verification passed.
+
+Final evidence: run 47276906614 at 7e9e226d0b0662fa993cda13809962c85806adc58608606b4aeafdad8afcee83, all eight stages passed, 233/233 assertions, 45 tutorial steps, zero script errors and timeouts, 46 seconds summed stages. Cache miss saved. Review covered selected handwritten board, rendering, session, socket, deck, draft and tutorial controllers, not an exhaustive dead-code audit. Deferred: board/tutorial decomposition, socket lifecycle abstraction, draft row reuse and knowledge selection polling changes; require stronger scene, graphical and live integration coverage. No generated protocol or asset changes. No further continuation required for scoped goal.
