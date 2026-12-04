@@ -1,6 +1,6 @@
 {
-  "run_id": "47281171170",
-  "revision": "2e5f762d5dc80cfc4fc8f26f46f325ad1cd6f7e3aabcbbacb8ef02b6e68ee6c9",
+  "run_id": "47283616852",
+  "revision": "1bda958449d5f844f1ac650e57436770dba72d03714ff6dba05bd8e527a5e0c7",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39461,
+  "swap_free_mib": 39465,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704364,
+  "free_disk_mib": 704358,
   "tools": {
     "git": {
       "available": true,
@@ -62,7 +62,7 @@
     }
   },
   "result": {
-    "status": "failed",
+    "status": "passed",
     "renderer": "forward_plus",
     "cache": "disabled",
     "cache_saved": false,
@@ -70,7 +70,7 @@
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 24,
+        "duration_seconds": 23,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -169,7 +169,7 @@
       "zone_movement": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 6,
+        "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": 37,
         "summary_failures": 0,
@@ -185,30 +185,19 @@
         "parser_scenes": []
       },
       "card_ui_controls": {
-        "status": "failed",
-        "error_category": "other",
-        "duration_seconds": 4,
-        "assertion_failures": 1,
-        "checks": 1,
-        "summary_failures": 1,
+        "status": "passed",
+        "error_category": "none",
+        "duration_seconds": 7,
+        "assertion_failures": 0,
+        "checks": 47,
+        "summary_failures": 0,
         "tutorial_steps": null,
-        "error_kinds": [
-          "null_instance"
-        ],
+        "error_kinds": [],
         "last_phase": "shutdown_requested",
-        "assertion_ids": [
-          1
-        ],
-        "exit_code": 1,
-        "diagnostics": [
-          "script_error"
-        ],
-        "locations": [
-          {
-            "file": "tests/regression.gd",
-            "line": 904
-          }
-        ],
+        "assertion_ids": [],
+        "exit_code": 0,
+        "diagnostics": [],
+        "locations": [],
         "parser_locations": [],
         "parser_reasons": [],
         "parser_scenes": []
@@ -235,39 +224,54 @@
   },
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/2e5f762d5dc80cfc4fc8f26f46f325ad1cd6f7e3aabcbbacb8ef02b6e68ee6c9/draft.png",
+      "path": "reports/client-tests/evidence/1bda958449d5f844f1ac650e57436770dba72d03714ff6dba05bd8e527a5e0c7/board_hand.png",
+      "checkpoint": "board_hand",
+      "bytes": 804515
+    },
+    {
+      "path": "reports/client-tests/evidence/1bda958449d5f844f1ac650e57436770dba72d03714ff6dba05bd8e527a5e0c7/card_drag.png",
+      "checkpoint": "card_drag",
+      "bytes": 803944
+    },
+    {
+      "path": "reports/client-tests/evidence/1bda958449d5f844f1ac650e57436770dba72d03714ff6dba05bd8e527a5e0c7/card_hover.png",
+      "checkpoint": "card_hover",
+      "bytes": 803220
+    },
+    {
+      "path": "reports/client-tests/evidence/1bda958449d5f844f1ac650e57436770dba72d03714ff6dba05bd8e527a5e0c7/draft.png",
       "checkpoint": "draft",
       "bytes": 412949
     },
     {
-      "path": "reports/client-tests/evidence/2e5f762d5dc80cfc4fc8f26f46f325ad1cd6f7e3aabcbbacb8ef02b6e68ee6c9/menu.png",
+      "path": "reports/client-tests/evidence/1bda958449d5f844f1ac650e57436770dba72d03714ff6dba05bd8e527a5e0c7/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/2e5f762d5dc80cfc4fc8f26f46f325ad1cd6f7e3aabcbbacb8ef02b6e68ee6c9/tutorial_start.png",
+      "path": "reports/client-tests/evidence/1bda958449d5f844f1ac650e57436770dba72d03714ff6dba05bd8e527a5e0c7/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817336
     },
     {
-      "path": "reports/client-tests/evidence/2e5f762d5dc80cfc4fc8f26f46f325ad1cd6f7e3aabcbbacb8ef02b6e68ee6c9/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/1bda958449d5f844f1ac650e57436770dba72d03714ff6dba05bd8e527a5e0c7/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 836741
     },
     {
-      "path": "reports/client-tests/evidence/2e5f762d5dc80cfc4fc8f26f46f325ad1cd6f7e3aabcbbacb8ef02b6e68ee6c9/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/1bda958449d5f844f1ac650e57436770dba72d03714ff6dba05bd8e527a5e0c7/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 830633
     },
     {
-      "path": "reports/client-tests/evidence/2e5f762d5dc80cfc4fc8f26f46f325ad1cd6f7e3aabcbbacb8ef02b6e68ee6c9/tutorial_step_17.png",
+      "path": "reports/client-tests/evidence/1bda958449d5f844f1ac650e57436770dba72d03714ff6dba05bd8e527a5e0c7/tutorial_step_17.png",
       "checkpoint": "tutorial_step_17",
       "bytes": 839306
     },
     {
-      "path": "reports/client-tests/evidence/2e5f762d5dc80cfc4fc8f26f46f325ad1cd6f7e3aabcbbacb8ef02b6e68ee6c9/tutorial_transition.gif",
+      "path": "reports/client-tests/evidence/1bda958449d5f844f1ac650e57436770dba72d03714ff6dba05bd8e527a5e0c7/tutorial_transition.gif",
       "checkpoint": "tutorial_transition",
-      "bytes": 784863
+      "bytes": 785250
     }
   ]
 }
