@@ -233,4 +233,4 @@ Status: cancelled by user request. Agent source and template removed from main; 
 
 ## Goal OMEN-AGENT-002 — SSO-based development orchestrator
 
-Status: active by explicit user approval. Initial managed ChatGPT Codex app-server and GitHub CLI integration, signed webhook inbox, revision/run gate and read-only review worker implemented. Unit and live SSO verification pending; automatic worker supervision, isolated edits and push controls remain open. No deployment authorized.
+Status: cancelled by user request. Agent source and configuration template removed from main. Do not resume agent development without explicit approval.
