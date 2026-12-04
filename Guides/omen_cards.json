@@ -4821,7 +4821,7 @@
       "keywords": {
         "Transform": 1
       },
-      "text": "{1}, {Use}: Forecast 1.\nTransform: At the end of your turn, You have completed a Forecast that inspected at least one card on three of your turns while this Asset is in play. Transform into Oracle of Singularity.",
+      "text": "{1}, {Use}: Forecast 1.\nTransform: At the end of your turn, if you have completed a Forecast that inspected at least one card on three of your turns while this Asset is in play, transform into Oracle of Singularity.",
       "transformInto": "base.OracleofSingularity"
     },
     {
@@ -4868,7 +4868,7 @@
       "keywords": {
         "Transform": 1
       },
-      "text": "{1}, {Use}: Deal 1 damage to target allied unit.\nTransform: At the end of your turn, An allied unit has survived actual Health damage on three of your turns while this Asset is in play. Transform into The Progenitor.",
+      "text": "{1}, {Use}: Deal 1 damage to target allied unit.\nTransform: At the end of your turn, if an allied unit has survived actual Health damage on three of your turns while this Asset is in play, transform into The Progenitor.",
       "transformInto": "base.TheProgenitor"
     },
     {
@@ -4917,7 +4917,7 @@
       "keywords": {
         "Transform": 1
       },
-      "text": "{Use}, Sacrifice an allied unit: Gain 2{H}. Forecast 1.\nTransform: At the end of your turn, You have sacrificed an allied unit on three of your turns while this Asset is in play. Transform into The Unhallowed.",
+      "text": "{Use}, Sacrifice an allied unit: Gain 2{H}. Forecast 1.\nTransform: At the end of your turn, if you have sacrificed an allied unit on three of your turns while this Asset is in play, transform into The Unhallowed.",
       "transformInto": "base.TheUnhallowed"
     },
     {
@@ -4965,7 +4965,7 @@
       "keywords": {
         "Transform": 1
       },
-      "text": "{1}, {Use}: Deal 1 damage to your opponent.\nTransform: At the end of your turn, You have dealt damage to your opponent on three of your turns while this Asset is in play. Transform into Doomsday Arsenal.",
+      "text": "{1}, {Use}: Deal 1 damage to your opponent.\nTransform: At the end of your turn, if you have dealt damage to your opponent on three of your turns while this Asset is in play, transform into Doomsday Arsenal.",
       "transformInto": "base.DoomsdayArsenal"
     },
     {
@@ -5003,7 +5003,7 @@
       "keywords": {
         "Transform": 1
       },
-      "text": "{1}, {Use}: Gain 2{S} until end of turn.\nTransform: At the start of your turn, You have completed three intervals between the starts of your turns without taking Health damage while this Asset is in play. Transform into The Iron Citadel.",
+      "text": "{1}, {Use}: Gain 2{S} until end of turn.\nTransform: At the start of your turn, if this Asset has been in play under your control for three complete intervals between the starts of your turns during which you took no Health damage, transform into The Iron Citadel.",
       "transformInto": "base.TheIronCitadel"
     },
     {
