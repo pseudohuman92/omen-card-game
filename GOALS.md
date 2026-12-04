@@ -150,7 +150,7 @@ Completion: all eight scoped acceptance criteria verified. Latest integration 10
 
 ## Goal OMEN-SEC-001 — Authentication and session security
 
-Status: active. Priority: P1.
+Status: deferred by user. Priority: P1. Do not resume until explicitly requested; preserve existing findings, regression coverage and unresolved authentication design dependency.
 Scope/dependencies: Audit immediately; use QA-001 for integration verification.
 Evidence: source audit found that `/drafts/{playerId}/{draftID}` passed caller-supplied UUIDs directly to `Draft.addConnection`. Draft startup counts registered connections, so an unknown UUID could occupy the second connection slot and start a two-player draft before the actual second participant connected. The implementation now checks draft-seat membership before registration and closes rejected WebSocket transports. Regression coverage verifies rejection, legitimate two-seat startup, and transport closure. Verification is pending for the expected revision recorded by the implementation commit. A separate profile identity gap remains: `/profiles/{playerId}` treats a caller-supplied name as identity, while the inspected protocol/client contains no credential or identity-provider contract. Do not invent an authentication scheme; resolve that design dependency before claiming player authentication or match-session ownership.
 Expected revision: pending implementation commit. Blockers: authentication provider/credential contract is unspecified; broader identity and private-information criteria remain open.
