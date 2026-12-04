@@ -15,6 +15,7 @@ class SanitizerTests(unittest.TestCase):
         self.assertIn("Regression checks: 3; failures: 0", safe)
         self.assertEqual(validate_client_log(safe.splitlines()), safe.splitlines())
         self.assertEqual(len(sanitize_client_log("debug\n" * 100)), 80)
+        self.assertEqual(sanitize_client_log("OMEN_INTEGRATION_CHECKS=19;FAILURES=2\nOMEN_SECRET=private"), ["OMEN_INTEGRATION_CHECKS=19;FAILURES=2", "[REDACTED ENV]"])
 
 if __name__ == "__main__":
     unittest.main()

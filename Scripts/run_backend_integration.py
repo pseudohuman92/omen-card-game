@@ -110,7 +110,7 @@ def redact_log(text, limit=1000):
     text = re.sub(r"\bomen-integration-[0-9]+\b", "[REDACTED USER]", text)
     text = re.sub(r"(?i)(?<![\w:/])(?:[a-z]:[\\/]|/)(?:[^\s\"'<>:]+)", "[REDACTED PATH]", text)
     text = re.sub(r"(?im)((?:hostname|username|user\.name|user\.home|host)\s*[:=]\s*)[^\s,;]+", r"\1[REDACTED]", text)
-    text = re.sub(r"(?im)^(?:export\s+)?[A-Z_][A-Z0-9_]*=.*$", "[REDACTED ENV]", text)
+    text = re.sub(r"(?m)^(?!(?:OMEN_INTEGRATION_CHECKS=[0-9]+;FAILURES=[0-9]+|OMEN_TERMINAL_DIAGNOSTIC=(?:protocol_decode|socket_closed|unsupported_payload|other)|OMEN_INTEGRATION_FAILED_CHECKS=[a-z_,]*)$)(?:export\s+)?[A-Z_][A-Z0-9_]*=.*$", "[REDACTED ENV]", text)
     text = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", text)
     return [line[:500] for line in text.splitlines()[-limit:]]
 

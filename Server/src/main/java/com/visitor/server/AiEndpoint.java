@@ -24,6 +24,7 @@ public class AiEndpoint implements GameEndpointInterface {
     private static final boolean TRACE = Boolean.getBoolean("visitor.integration.trace");
     private static void trace(String event) { if (TRACE) System.out.println(event); }
     volatile Session session;
+    private volatile boolean terminalSent;
     UUID playerId;
     UUID gameID;
     UUID aiId;
@@ -74,7 +75,10 @@ public class AiEndpoint implements GameEndpointInterface {
             if (current != null && current.isOpen()) {
                 if (message.hasGameEnd()) trace("OMEN_AI_TERMINAL_SEND_BEGIN");
                 current.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
-                if (message.hasGameEnd()) trace("OMEN_AI_TERMINAL_SEND_COMPLETE");
+                if (message.hasGameEnd()) {
+                    terminalSent = true;
+                    trace("OMEN_AI_TERMINAL_SEND_COMPLETE");
+                }
             } else if (message.hasGameEnd()) trace("OMEN_AI_TERMINAL_SESSION_UNAVAILABLE");
         } else if (aiId.equals(targetId)) {
             ClientGameMessage response = AiPlayer.getResponse(message, aiId);
@@ -88,8 +92,17 @@ public class AiEndpoint implements GameEndpointInterface {
         trace("OMEN_AI_CLOSE_REQUESTED");
         Session current = session;
         session = null;
+        if (current == null) return;
+        // Give polling clients a bounded opportunity to consume the final frame.
+        // Match cleanup remains synchronous; only transport closure is deferred.
+        if (terminalSent) {
+            CompletableFuture.delayedExecutor(1, TimeUnit.SECONDS).execute(() -> closeSession(current));
+        } else closeSession(current);
+    }
+
+    private void closeSession(Session current) {
         try {
-            if (current != null && current.isOpen()) current.close();
+            if (current.isOpen()) current.close();
         } catch (IOException e) {
             getLogger(AiEndpoint.class.getName()).log(SEVERE, "Could not close AI socket", e);
         }
