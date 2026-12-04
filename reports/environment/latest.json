@@ -1,5 +1,5 @@
 {
-  "run_id": "47257932967",
+  "run_id": "47259950462",
   "revision": "ac4eba8719252cd0de1e1680df8e2f8f4d1539dadf4870d4e44c157af7dfa923",
   "architecture": "x86_64",
   "os": {
@@ -8,7 +8,7 @@
   },
   "cpu_count": 2,
   "ram_mib": 908,
-  "free_disk_mib": 1343,
+  "free_disk_mib": 9654,
   "tools": {
     "git": {
       "available": true,
@@ -23,23 +23,23 @@
       "version": "3.9.12"
     },
     "godot": {
-      "available": false,
-      "version": null
+      "available": true,
+      "version": "4.7.2"
     },
     "godot4": {
       "available": false,
       "version": null
     },
     "protoc": {
-      "available": false,
-      "version": null
+      "available": true,
+      "version": "3.21.12"
     },
     "Xvfb": {
-      "available": false,
+      "available": true,
       "version": null
     },
     "xvfb-run": {
-      "available": false,
+      "available": true,
       "version": null
     },
     "python3": {
@@ -49,7 +49,7 @@
   },
   "checkout": {
     "success": false,
-    "stage": "fetch",
+    "stage": "checkout",
     "directories": {
       "Server": false,
       "Client": false,
