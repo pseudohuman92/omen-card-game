@@ -1,6 +1,6 @@
 {
-  "run_id": "47288892055",
-  "revision": "8f0d838f8cab32937017a0aa94c47f857c888769bb235543e0591e5f076690f9",
+  "run_id": "47289481086",
+  "revision": "0a87379fd0f8557d9751f8f8f630e9827294f1b780fb56a987257f4476338807",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39587,
+  "swap_free_mib": 39763,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704360,
+  "free_disk_mib": 704362,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 18,
+        "duration_seconds": 15,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -115,7 +115,7 @@
       "sound_effects": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 6,
+        "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": 32,
         "summary_failures": 0,
@@ -169,7 +169,7 @@
       "zone_movement": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 5,
+        "duration_seconds": 4,
         "assertion_failures": 0,
         "checks": 37,
         "summary_failures": 0,
