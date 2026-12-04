@@ -75,6 +75,9 @@ func _receive_packets() -> void:
 		var offer = message.get_pickCard()
 		var draft_state = offer.get_draft()
 		if draft_state.get_completed():
+			# A replayed terminal offer must not emit completion twice.
+			if _completed:
+				continue
 			_completed = true
 			_awaiting_pick = false
 			_candidate_ids.clear()
