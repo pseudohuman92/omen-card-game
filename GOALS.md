@@ -48,18 +48,18 @@ Final evidence: run 47276906614 at 7e9e226d0b0662fa993cda13809962c85806adc586086
 
 ## Goal OMEN-CLIENT-003 — Integration coverage and deferred architecture cleanup
 
-Status: non-tutorial scope complete; tutorial acceptance deferred by user. Preserve gameplay, visuals and protocol. No production connections or deployment.
+Status: non-tutorial scope complete; tutorial error repair resumed by user. Preserve gameplay, visuals and protocol. No production connections or deployment.
 
 - [x] Establish expanded headless and real-renderer regression baseline before refactoring.
 - [x] Add isolated backend integration and socket lifecycle coverage (profile, match, draft, disconnect and teardown).
 - [ ] Add graphical layout and interaction checks for board, cards, tutorial and draft; capture and publish bounded screenshots and short GIFs at appropriate checkpoints for review.
 - [x] Separate board animation, rendering and synchronization responsibilities.
 - [ ] Deferred by user: tutorial lesson data, simulation and presentation (future reimplementation).
-- [ ] Deferred by user: fixing tutorial errors, including the step-15 coach/phase-bar clearance failure reported by graphical run 47407797300 at e1e3b08a73e3. Preserve tutorial assertions and report failures accurately; do not block unrelated CLIENT-003 milestones on deferred tutorial failures. Full tutorial acceptance remains pending until explicitly resumed.
+- [ ] Resumed by user: fixing tutorial errors, including the step-15 coach/phase-bar clearance failure reported by graphical run 47407797300 at e1e3b08a73e3. Preserve tutorial assertions and report failures accurately; do not block unrelated CLIENT-003 milestones on deferred tutorial failures. Full tutorial acceptance remains pending verification.
 - [x] Consolidate socket lifecycle while preserving endpoint-specific semantics.
 - [x] Reuse draft rows and reduce knowledge selection polling.
 - [x] Verify non-tutorial original and added assertions in both renderer modes against final implementation revision.
-- [ ] Deferred: verify all 45 tutorial steps and full tutorial renderer acceptance.
+- [ ] Verify all 45 tutorial steps and full tutorial renderer acceptance.
 
 First batch: automatically run existing graphical suite separately on relevant pushes, retain headless reports and manual trigger, add three draft quantity boundary assertions. Expected minimum 236 assertions. Baseline verification pending; no architectural refactor yet. Graphical execution is not pixel-equivalence testing. Capture and publication implementation and actual evidence review remain pending. Backend integration still to implement. Last measured headless stages 46s; graphical runtime unknown, use five-minute fallback until measured.
 
@@ -371,3 +371,5 @@ Final dual-renderer acceptance at ef6e4798b67751da287471e30b72a1086385b247ccfe3f
 ENGINE-001 zone batch: confirmed redraw returns hand cards via raw deck.addAll without updating zone, and possessTo inserts extracted card without setting destination zone. Correct redraw via Deck.putToBottom and set possession destination metadata, preserving ordering/shuffle and existing lifecycle semantics. Two regression methods exercise repeated redraw and possession with stable-zone UUID uniqueness, controller membership and lookup identity checks. Expected server 149 tests; shared production changes retain full verification. Resource audit: raw removeEnergy can underflow if callers fail to validate; do not impose global clamping until cost/debt callers audited. Separate owner and resolving-card invariants remain open. Verification pending. Security/tutorial deferred; no deployment.
 
 ENGINE-001 zone batch verified at 788b65a6: server 47437746476 149/149, graphical 47437746562 295 non-tutorial and 128 live, integration 47437746598 118/118. Next resource ordering batch: Turns.newTurn drew before refreshing essence contrary to approved refresh-before-draw order. Move existing refresh ahead of draw, retain opening draw exception and terminal guard. Two EffectOrderingTest methods cover refresh ordering and nested additional-cost context exception unwinding. Expected 151 server tests. Debt is approved design but not implemented in inspected Player/Turns; do not claim repayment support. payAdditionalCosts is a depth marker with finally, not rollback; target groups validated independently, overlapping consumptive costs and callback failures require further audit. Card has controller but no live independent owner field (owner reference commented out); ownership design remains open. No global resource clamp or protocol changes. Verification pending; security/tutorial deferred.
+
+Tutorial repair resumed by explicit user request. Latest available graphical report 47437746562 at 788b65a6 confirms step-15 clearance failure and two ObjectDB/one resource exit diagnostics. Coach content previously imposed unbounded minimum height; introduce vertically scrollable content and cap panel height at phase-bar clearance, refit on content/viewport changes, reset scroll on step change. Extend clearance check to every step while preserving original step-15 assertion and all lesson progression checks. Tutorial-only impact mapping retained; no simulation redesign, security changes or deployment. Engine batch 879a6fa3 remains separately pending verification. Acceptance: all 45 steps in both renderers, inspect actual captures and investigate remaining shutdown diagnostics. Verification pending.

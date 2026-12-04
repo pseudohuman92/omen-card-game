@@ -236,6 +236,8 @@ var _game_board: Variant
 var _tutorial_layer: CanvasLayer
 var _arrow_overlay
 var _coach_panel: Control
+var _coach_scroll: ScrollContainer
+var _coach_content: VBoxContainer
 var _chapter_label: Label
 var _chapter_title_label: Label
 var _coach_step: Label
@@ -312,16 +314,30 @@ func _build_interface() -> void:
 	_coach_panel.custom_minimum_size = Vector2(380, 0)
 	_coach_panel.size = Vector2(380, 260)
 	_tutorial_layer.add_child(_coach_panel)
-	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 4)
-	_coach_panel.add_child(content)
-	_build_coach_panel(content)
+	_coach_scroll = ScrollContainer.new()
+	_coach_scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+	_coach_scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
+	_coach_panel.add_child(_coach_scroll)
+	_coach_content = VBoxContainer.new()
+	_coach_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_coach_content.add_theme_constant_override("separation", 4)
+	_coach_scroll.add_child(_coach_content)
+	_build_coach_panel(_coach_content)
+	_coach_content.minimum_size_changed.connect(_fit_coach_panel, CONNECT_DEFERRED)
 	call_deferred("_fit_coach_panel")
 
 
 func _fit_coach_panel() -> void:
-	if is_instance_valid(_coach_panel):
-		_coach_panel.size = Vector2(380, maxf(260.0, _coach_panel.get_combined_minimum_size().y))
+	if not is_instance_valid(_coach_panel) or not is_instance_valid(_coach_content):
+		return
+	var phase_bar := _game_board.find_child("GamePhaseIndicator", true, false) as Control
+	var bottom: float = get_viewport_rect().size.y - 16.0
+	if is_instance_valid(phase_bar):
+		bottom = minf(bottom, phase_bar.get_global_rect().position.y - 16.0)
+	var available := maxf(1.0, bottom - _coach_panel.position.y)
+	var padding: float = PANEL_STYLE.get_minimum_size().y
+	var desired := maxf(260.0, _coach_content.get_combined_minimum_size().y + padding)
+	_coach_panel.size = Vector2(380, minf(desired, available))
 
 
 func _build_header(parent: VBoxContainer) -> void:
@@ -1005,6 +1021,8 @@ func _card_style(focused: bool, selected: bool) -> StyleBoxFlat:
 
 
 func _refresh_coach() -> void:
+	if is_instance_valid(_coach_scroll):
+		_coach_scroll.scroll_vertical = 0
 	var lesson: Dictionary = LESSONS[_lesson_index]
 	_restart_button.visible = _lesson_complete
 	_chapter_label.text = "CHAPTER %02d / %02d" % [_lesson_index + 1, LESSONS.size()]
@@ -1085,6 +1103,7 @@ func _refresh_arrow_positions() -> void:
 
 
 func _on_viewport_resized() -> void:
+	call_deferred("_fit_coach_panel")
 	call_deferred("_refresh_arrow_positions")
 
 

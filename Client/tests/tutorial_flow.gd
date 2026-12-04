@@ -19,6 +19,13 @@ func _run() -> void:
 			return
 		var chapter: int = tutorial.get("_lesson_index")
 		var index: int = tutorial.get("_step_index")
+		await get_tree().process_frame
+		var step_coach: Control = tutorial.get("_coach_panel")
+		var step_board = tutorial.get("_game_board")
+		var step_phase: Control = step_board.find_child("GamePhaseIndicator", true, false)
+		if step_phase == null or step_coach.get_global_rect().end.y > step_phase.get_global_rect().position.y - 16.0:
+			_fail("Tutorial coach overlaps phase-bar clearance at step %d" % (completed + 1))
+			return
 		if completed == 14:
 			await get_tree().process_frame
 			var coach: Control = tutorial.get("_coach_panel")
