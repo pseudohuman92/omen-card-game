@@ -8,6 +8,7 @@ import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 /**
  * Scores draft picks for card quality, curve, and color consistency. It records
@@ -21,7 +22,7 @@ public final class DraftAi {
             Types.Knowledge.BLUE, Types.Knowledge.YELLOW};
 
     private final List<Card> seen = new ArrayList<>();
-    private final Set<java.util.UUID> seenIds = new HashSet<>();
+    private final Set<UUID> seenIds = new HashSet<>();
     private EnumSet<Types.Knowledge> committedColors = EnumSet.noneOf(Types.Knowledge.class);
     private int lastRoundSeen = -1;
     private int packsSeen;
