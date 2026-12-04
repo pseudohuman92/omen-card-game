@@ -32,6 +32,8 @@ Use the existing font, spacing, theme, and card-rendering helpers where possible
 
 ## Run and verification
 
+For clean verification checkouts, copy Guides/omen_cards.json into assets/card-data/omen_cards.json and repository Card Art/base and Card Art/placeholders into assets/card-images/ before import. These generated copies are not new authoritative sources. Do not fabricate missing artwork. Cache keys must include the source catalogue and artwork trees as well as Client and engine identity.
+
 - Open the project: `godot --path .`
 - Import assets/headless editor scan: `godot --headless --editor --path . --import --quit`
 - The repository has regression scenes under `tests/`; run them only when the user asks for tests or verification.

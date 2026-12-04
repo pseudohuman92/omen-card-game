@@ -68,6 +68,8 @@ func observe(state):
 			play(&"study")
 		if _has_new_ids(current.attackers, _previous.attackers):
 			play(&"attack")
+		if current.health < _previous.health or current.opponent_health < _previous.opponent_health:
+			play(&"damage")
 		if current.turn != _previous.turn:
 			play(&"turn_end")
 	_previous = current

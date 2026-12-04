@@ -79,7 +79,7 @@ func run():
 	expect(load("res://assets/card-components/Icons/graft.png") is Texture2D
 		and load("res://assets/card-components/Icons/harvest.png") is Texture2D,
 		"Graft and Harvest keyword icons import")
-	expect(load("res://assets/card-images/base/Essence Conversion.png") is Texture2D, "Renamed Essence Conversion art imports as a texture")
+	expect(load("res://assets/card-images/base/Assassin.png") is Texture2D, "Approved Assassin art imports as a texture")
 	# A real server player snapshot includes field 16 (studiesLeft). Keep the
 	# profile decoder in sync with Types.proto when regenerating message scripts.
 	var new_game_bytes = PackedByteArray([0x12, 0x0A, 0x1A, 0x08, 0x42, 0x06, 0x0A, 0x01, 0x70, 0x80, 0x01, 0x01])
@@ -474,6 +474,12 @@ func run():
 	await check_card_ui_controls()
 	await check_draft_builder()
 	expect(_ui_checks_completed, "Card UI regression sequence completed")
+	GS.close_connections()
+	if is_instance_valid(socket) and not socket.is_inside_tree():
+		socket.free()
+	SFX.reset_match()
+	await get_tree().process_frame
+	await get_tree().process_frame
 	print("Regression checks: ", checks, "; failures: ", failures.size())
 	get_tree().quit(0 if failures.is_empty() else 1)
 
