@@ -5320,6 +5320,93 @@
       "text": "Command 2: At the start of your turn, draw a card.\nCommand 4: At the end of your turn, Mobilize 2.\nCommand 6: Allied units gain +2{A}/+2{H}.",
       "designId": null,
       "supertypes": []
+    },
+    {
+      "id": "base.TheTheoryofEverything",
+      "name": "The Theory of Everything",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 5,
+      "knowledgeRequirements": {
+        "BLUE": 4
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "At the start of your turn, Forecast 2.\nAt the end of your turn, if you have at least {B}{B}{B}{B}{B}{B}{B}{B}{B}{B}{B}{B}{B}{B}{B}, you win the game.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.TheFinalEvolution",
+      "name": "The Final Evolution",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "GREEN": 3
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Whenever an allied unit Transforms, give it +1{A}/+1{H}.\nAt the end of your turn, if you control at least three transformed units, each with at least 7{A} and 7{H}, you win the game.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.TheGreatOffering",
+      "name": "The Great Offering",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "PURPLE": 3
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Whenever you sacrifice an allied unit, give this Asset a soul counter.\n{1}, {Use}, Sacrifice an allied unit: Forecast 1.\nAt the end of your turn, if this Asset has at least 20 soul counters, you win the game.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.TotalWar",
+      "name": "Total War",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "RED": 3
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Whenever an allied unit attacks, give this Asset an assault counter.\nWhenever an allied unit dies during your turn, deal 1 damage to your opponent.\nAt the end of your turn, if this Asset has at least 25 assault counters, you win the game.",
+      "designId": null,
+      "supertypes": []
+    },
+    {
+      "id": "base.AbsoluteDominion",
+      "name": "Absolute Dominion",
+      "types": [
+        "Asset"
+      ],
+      "subtypes": [],
+      "essenceCost": 5,
+      "knowledgeRequirements": {
+        "YELLOW": 3
+      },
+      "printedStats": null,
+      "keywords": {
+        "Command": 1
+      },
+      "text": "Command 3: At the start of your turn, Mobilize 1.\nCommand 5: At the end of your turn, give this Asset a dominion counter.\nAt the end of your turn, if this Asset has at least 5 dominion counters, you win the game.",
+      "designId": null,
+      "supertypes": []
     }
   ]
 }

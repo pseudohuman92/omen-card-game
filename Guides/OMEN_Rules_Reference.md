@@ -461,3 +461,8 @@ The 15 new mono-faction cards (three per faction) are specified in the [engine c
 - **The Endless Funeral:** Clear ritual counters when the Asset leaves Play. Re-entry starts with zero ritual counters. No change to ordinary counter rules for other cards.
 
 These decisions supersede earlier open questions in the engine card implementation guide. No card text, costs, stats or frequency limits change.
+
+
+## Approved alternate victory conditions
+
+Five mono-faction Assets introduce alternate victory through 15 Blue knowledge, three transformed allied units each with at least 7 Attack and 7 Health, 20 soul counters, 25 assault counters, or 5 dominion counters respectively. See [implementation guide](Implementation/Omen_Alternate_Victory_Implementation.md). Victory conditions resolve as triggered abilities with ordinary response windows; revalidate the condition at resolution and require the same source Asset to remain in Play under the same controller. Named progress counters clear on leaving Play; copies accumulate independently. Ordinary defeat conditions including failed Debt repayment remain applicable. No new structured keyword. Absolute Dominion awards its qualifying counter before evaluating victory, so the fifth qualifying turn can win. The catalogue now contains 257 records and 26 Transform pairs.
