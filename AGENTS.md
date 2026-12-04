@@ -153,3 +153,5 @@ OMEN-CLIENT-003 initial dual-mode baseline run 47277473933 at b81b8e4: headless 
 ### Change-impact verification
 
 Automatic graphical runs compare the entire push range. Initial narrow selection covers tutorial-only and sound-asset-only changes; shared or unknown changes and unavailable history fall back to full regression. Manual dispatch remains full. Backend startup and live integration remain mandatory. The graphical publisher maintains `Test Results.md` on runner-reports, retaining historical component revisions without treating skipped checks as current passes. Expand selection only after dependency and evidence verification.
+
+Server impact selection: test-class-only pushes run the changed existing JUnit test classes, with full compilation; deleted tests, shared code, unknown paths and manual dispatch run full regression. Integration push filters exclude server test-only/docs changes and isolated tutorial/audio assets; mixed runtime changes and manual dispatch retain the full live suite. Scenario-level integration selection remains pending dependency isolation. Reports distinguish selected from full server coverage.

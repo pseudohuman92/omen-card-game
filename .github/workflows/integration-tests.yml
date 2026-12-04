@@ -12,6 +12,13 @@ on:
       - 'Scripts/run_backend_integration.py'
       - 'Scripts/test_log_sanitizers.py'
       - '.github/workflows/integration-tests.yml'
+      - '!Server/src/test/**'
+      - '!Server/docs/**'
+      - '!Server/AGENTS.md'
+      - '!Client/src/Tutorial/**'
+      - '!Client/assets/sound/**'
+      - '!Client/AGENTS.md'
+      - '!Client/TODO.md'
 
 permissions:
   contents: read

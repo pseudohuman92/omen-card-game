@@ -135,7 +135,21 @@ jobs:
                       code, output = run(args+["-DskipTests","compile"],server,900,build_env)
                       report["build"] = {"status":"passed" if code == 0 else "failed","error_category":build_category(code,output)}
                       if code == 0:
-                          code, output = run(args+["-DfailIfNoTests=true","test"],server,1500,build_env)
+                          selected = []
+                          if os.environ.get("GITHUB_EVENT_NAME") == "push":
+                              before = json.loads(__import__("pathlib").Path(os.environ["GITHUB_EVENT_PATH"]).read_text()).get("before","")
+                              if re.fullmatch(r"[0-9a-f]{64}",before) and int(before,16):
+                                  rc, _ = run(["git","fetch","--no-tags","--depth=1","origin",before],work,480,env)
+                                  if rc == 0:
+                                      rc, changed = run(["git","diff","--name-only","--no-renames",before,"HEAD"],work,60,env)
+                                      files = changed.splitlines()
+                                      pattern = r"Server/src/test/java/(com/visitor/(?:[A-Za-z0-9_]+/)*[A-Za-z0-9_]+Test)\.java"
+                                      matches = [re.fullmatch(pattern,p) for p in files]
+                                      if rc == 0 and matches and all(matches) and all(os.path.isfile(os.path.join(work,p)) for p in files):
+                                          selected = sorted({m.group(1).replace("/",".") for m in matches})
+                          report["selected_tests"] = selected
+                          test_args = ["-Dtest="+",".join(selected)] if selected else []
+                          code, output = run(args+test_args+["-DfailIfNoTests=true","test"],server,1500,build_env)
                           counts = dict(tests=0,failures=0,errors=0,skipped=0)
                           failed_classes = set()
                           for file in sorted(__import__("pathlib").Path(server,"target","surefire-reports").glob("TEST-*.xml")):
@@ -194,6 +208,8 @@ jobs:
               return {"status":safe(p.get("status"),r"(?:passed|failed|not_run)"),"error_category":safe(p.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other|jdk_missing|compilation|dependency|protobuf|test_failure|no_tests)")}
           report["build"] = phase("build")
           report["tests"] = phase("tests")
+          report["selected_tests"] = [v for v in raw.get("selected_tests",[]) if safe(v,r"com\.visitor\.[A-Za-z0-9_.$]{1,180}")]
+          report["coverage"] = "selected" if report["selected_tests"] else "full"
           report["tests"]["counts"] = {k:number(raw.get("tests",{}).get("counts",{}).get(k)) for k in ("tests","failures","errors","skipped")}
           report["tests"]["failed_classes"] = [v for v in raw.get("tests",{}).get("failed_classes",[])[:40] if safe(v,r"com\.visitor\.[A-Za-z0-9_.$]{1,180}")]
           root="https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/"

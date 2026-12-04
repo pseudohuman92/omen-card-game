@@ -81,6 +81,8 @@ User-approved graphical acceptance requires actual server-backed gameplay, not s
 
 Change-impact CI first slice: tutorial-only and sound-asset-only pushes select their corresponding graphical suite, retain mandatory backend/live integration, use selection-aware evidence requirements, and publish a historical component ledger on runner-reports. Other changes conservatively run full regression. Manual headless unchanged. Server/integration selection and broader dependency mapping remain pending. Verification pending.
 
+Server/integration impact selection first slice: existing JUnit test-class-only pushes select those classes with full compilation; other changes fall back to full. Integration excludes test-only, server docs, tutorial-only and audio-asset-only pushes; runtime changes retain all live checks. Manual dispatch full. Unified ledger and finer scenario mapping pending. Verification pending.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.
