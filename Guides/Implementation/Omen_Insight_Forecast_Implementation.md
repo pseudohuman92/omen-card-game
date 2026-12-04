@@ -62,7 +62,7 @@ ID: `base.AbsoluteUnderstanding`; cost: 7; knowledge: {"BLUE":4}; stats: null; k
 
 ```text
 Gain {B}. Draw 3 cards.
-{B}{B}{B}{B}{B}{B} - Draw an additional card.
+6{B} - Draw an additional card.
 ```
 
 ### Predictive Research Lab

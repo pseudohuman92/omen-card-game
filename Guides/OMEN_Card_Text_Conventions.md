@@ -72,7 +72,7 @@ Apply the rule independently to each consecutive same-color group in mixed-color
 | `2 Purple knowledge` | `{P}{P}` |
 | `3 Yellow knowledge` | `{Y}{Y}{Y}` |
 | `1 Blue knowledge` | `{B}` |
-| `{B}{B}{B}{B}{B}{B}` | `6{B}` |
+| Six consecutive Blue icons | `6{B}` |
 | Fifteen consecutive Blue icons | `15{B}` |
 | Six Blue icons followed by two Green icons | `6{B}{G}{G}` |
 
