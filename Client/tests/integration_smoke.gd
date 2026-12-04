@@ -228,6 +228,22 @@ func _run() -> void:
 			return state != null and state.get_phase() != GS.Types.Phase.REDRAW
 			, 20.0)
 		_expect(progressed, "AI and human opening decisions advance the match", "ai_opening_progress")
+	# Wait for ordinary human priority and exercise a legal pass.
+	var main_ready = await _wait_until(func():
+		var state = resumed["state"]
+		return state != null and state.get_activePlayer() == GS.playerId and state.get_phase() in [GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER]
+		, 20.0)
+	_expect(main_ready, "Human receives main-phase priority", "ai_main_priority")
+	if main_ready:
+		var before = resumed["state"]
+		var action := GS.ClientGameMessages.ClientGameMessage.new()
+		action.new_pass()
+		_expect(_match_socket.send_message(action) == OK, "Main-phase pass is sent", "ai_pass_send")
+		var advanced = await _wait_until(func():
+			var state = resumed["state"]
+			return state != null and (state.get_phase() != before.get_phase() or state.get_activePlayer() != before.get_activePlayer() or state.get_turnPlayer() != before.get_turnPlayer())
+			, 20.0)
+		_expect(advanced, "Authoritative priority or phase advances after pass", "ai_pass_progress")
 	var concede := GS.ClientGameMessages.ClientGameMessage.new()
 	concede.new_concede()
 	_expect(_match_socket.send_message(concede) == OK, "Match endpoint accepts a concede command", "concede_send")

@@ -6,6 +6,13 @@ class SanitizerTests(unittest.TestCase):
         raw = "java.io.IOException: connection reset\nUnexpected debug output\n at com.visitor.server.AiEndpoint.send(AiEndpoint.java:42)"
         self.assertEqual(sanitize_server_log(raw), raw.splitlines())
 
+    def test_file_uri(self):
+        raw = "Jetty{file:///home/synthetic-user/private,jar:file:/tmp/private.jar!/}"
+        safe = "\n".join(sanitize_server_log(raw))
+        self.assertNotIn("/home/", safe)
+        self.assertNotIn("/tmp/", safe)
+        self.assertIn("[REDACTED FILE URI]", safe)
+
     def test_redaction(self):
         raw = "ERROR: password=synthetic-secret\nAuthorization: Bearer fake-token\nhttps://example.invalid/private\n/home/private/config\n127.0.0.1\nres://src/GameSocket.gd:42\nRegression checks: 3; failures: 0"
         safe = "\n".join(sanitize_client_log(raw))

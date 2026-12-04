@@ -102,6 +102,7 @@ def redact_log(text, limit=1000):
     text = re.sub(r"""(?i)(["']?(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|session[_-]?id|credential|private[_-]?key)["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)""", r"\1[REDACTED]", text)
     text = re.sub(r"(?i)\b(?:bearer|basic)\s+[A-Za-z0-9+/=_\-.]+", "[REDACTED AUTH]", text)
     text = re.sub(r"\b(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|AKIA[A-Z0-9]{16}|ASIA[A-Z0-9]{16}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\b", "[REDACTED TOKEN]", text)
+    text = re.sub(r"(?i)\b(?:file|jar:file):[^\s\"'<>]+", "[REDACTED FILE URI]", text)
     text = re.sub(r"(?i)\b(?:https?|wss?|ssh|jdbc:[a-z]+)://[^\s\"'<>]+", "[REDACTED URL]", text)
     text = re.sub(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", "[REDACTED EMAIL]", text)
     text = re.sub(r"\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b", "[REDACTED IP]", text)
@@ -264,7 +265,7 @@ def main():
                 "matchmaking_game_type", "match_connect", "match_snapshot",
                 "match_game_id", "match_player_id", "match_opponent_id",
                 "match_reconnect_connect", "match_reconnect_snapshot", "match_reconnect_identity",
-                "concede_send", "concede_game_end", "concede_connection_alive", "ai_opening_priority", "ai_keep_send", "ai_opening_progress"
+                "concede_send", "concede_game_end", "concede_connection_alive", "ai_opening_priority", "ai_keep_send", "ai_opening_progress", "ai_main_priority", "ai_pass_send", "ai_pass_progress"
             }
             failed_match = re.search(r"OMEN_INTEGRATION_FAILED_CHECKS=([a-z_,]*)", output)
             failed_checks = [
