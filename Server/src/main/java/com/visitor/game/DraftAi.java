@@ -24,6 +24,7 @@ public final class DraftAi {
     private final List<Card> seen = new ArrayList<>();
     private final Set<UUID> seenIds = new HashSet<>();
     private EnumSet<Types.Knowledge> committedColors = EnumSet.noneOf(Types.Knowledge.class);
+    // Round indices are zero-based; -1 denotes an unseen round.
     private int lastRoundSeen = -1;
     private int packsSeen;
 
