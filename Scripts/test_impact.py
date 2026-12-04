@@ -23,7 +23,12 @@ CLIENT_EXACT = {
 }
 
 def client_selection(paths):
-    paths = relevant_paths(paths)
+    original = list(paths)
+    paths = relevant_paths(original)
+    # Known documentation-only diffs have no direct suite impact. Empty or
+    # unavailable push ranges retain the conservative full fallback.
+    if original and not paths:
+        return ()
     selected = set()
     for path in paths:
         suites = CLIENT_EXACT.get(path)
@@ -194,7 +199,9 @@ def workflow_reusable(kind, rows, changes):
         if kind == "server":
             return path.startswith(SERVER_UNRELATED)
         if kind == "integration":
-            return path.startswith(("Client/tests/sound_effects.", "Client/tests/tutorial_flow.", "Server/src/test/"))
+            return path in ("Client/tests/regression.gd", "Client/tests/regression.tscn",
+                            "Client/tests/sound_effects.gd", "Client/tests/sound_effects.tscn",
+                            "Client/tests/tutorial_flow.gd", "Client/tests/tutorial_flow.tscn") or path.startswith("Server/src/test/")
         return False
     keys = (["graphical:"+s for s in CLIENT+("import","backend","live_integration")]
             if kind == "graphical" else [kind+":full"])

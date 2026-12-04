@@ -142,5 +142,31 @@ class ImpactTests(unittest.TestCase):
             self.assertEqual(result_aware_server(expected, rows, lambda rev: paths, root), expected)
             self.assertEqual(result_aware_server(expected, rows, lambda rev: paths+["Server/pom.xml"], root), [])
 
+    def test_documentation_only_client_selection(self):
+        from test_impact import result_aware_client
+        self.assertEqual(client_selection(["AGENTS.md", "GOALS.md"]), ())
+        self.assertEqual(client_selection([]), CLIENT)
+        rows = {"graphical:"+s: ("passed", "old") for s in CLIENT}
+        rows["graphical:tutorial_flow"] = ("failed", "old")
+        self.assertEqual(result_aware_client((), rows, lambda rev: ["GOALS.md"]), ("tutorial_flow",))
+        self.assertEqual(result_aware_client((), {}, lambda rev: ["GOALS.md"]), CLIENT)
+
+    def test_recent_client_dependencies(self):
+        board = ("regression", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls")
+        for name in ("BoardCardGeometry", "BoardArrowPresentation", "BoardDamagePresentation", "BoardPlayerPresentation"):
+            self.assertEqual(client_selection(["Client/src/GameBoard/"+name+".gd"]), board)
+        for name in ("SocketTransport", "CursorTheme", "GameState"):
+            self.assertEqual(client_selection(["Client/src/GlobalScripts/"+name+".gd"]), CLIENT)
+        self.assertEqual(client_selection(["Client/tests/regression.gd"]), CLIENT)
+
+    def test_integration_regression_only_gate(self):
+        from test_impact import workflow_reusable
+        rows = {"integration:full": ("passed", "old")}
+        self.assertTrue(workflow_reusable("integration", rows, lambda rev: ["Client/tests/regression.gd"]))
+        for path in ("Client/tests/integration_smoke.gd", "Client/tests/VisualEvidence.gd",
+                     "Client/tests/unknown.gd", "Client/src/GlobalScripts/SocketTransport.gd"):
+            self.assertFalse(workflow_reusable("integration", rows, lambda rev: [path]))
+        self.assertFalse(workflow_reusable("integration", {}, lambda rev: ["Client/tests/regression.gd"]))
+
 if __name__ == "__main__":
     unittest.main()
