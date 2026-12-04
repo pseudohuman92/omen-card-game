@@ -163,6 +163,7 @@ jobs:
                           cache = None
                           cache_state = "unavailable"
                   report["cache"] = cache_state
+                  report["cache_saved"] = False
                   # Publish only fixed diagnostic labels and repository source locations, never log text.
                   def execute(name, args, timeout):
                       started = time.monotonic()
@@ -182,7 +183,7 @@ jobs:
                       for label, pattern in (("invalid_property", r"Invalid (?:access|assignment).*property"), ("invalid_call", r"Invalid call|Nonexistent function"), ("null_instance", r"null instance|Nil"), ("freed_instance", r"previously freed|freed instance"), ("invalid_signal", r"signal.*(?:already connected|not connected)"), ("invalid_index", r"Invalid (?:get )?index|out of bounds"), ("headless_display", r"DisplayServer|headless|window.*not supported"), ("parse_error", r"Parse Error"), ("resource_error", r"Failed loading resource|Cannot open")):
                           if re.search(pattern, "\n".join(re.findall(r"(?m)^(?:SCRIPT ERROR|ERROR):[^\n]*",output)), re.I): error_kinds.append(label)
                       error_blocks = re.findall(r"(?m)^(?:SCRIPT ERROR|ERROR):[^\n]*(?:\n[ \t]+[^\n]*)*", output)
-                      for match in re.finditer(r"(?:res://)?((?:src|tests)/[A-Za-z0-9_./-]+\.gd):(\d+)", "\n".join(error_blocks)):
+                      for match in re.finditer(r"(?:res://)?((?:src|tests)/[A-Za-z0-9_./-]+\.gd):(\d+)", output):
                           item = {"file":match.group(1),"line":int(match.group(2))}
                           if item not in locations and len(locations)<20: locations.append(item)
                       phases = re.findall(r"(?m)^OMEN_PHASE: ([a-z_]+)$", output)
@@ -203,6 +204,7 @@ jobs:
                                   target = pathlib.Path(staging,"imported")
                                   shutil.copytree(imported,target)
                                   target.rename(cache)
+                              report["cache_saved"] = True
                               for entry in cache.parent.iterdir():
                                   if entry != cache and re.fullmatch(r"[0-9a-f]{64}",entry.name) and entry.is_dir() and not entry.is_symlink():
                                       shutil.rmtree(entry)
@@ -255,7 +257,7 @@ jobs:
                     "cpu_count":number(raw.get("cpu_count")),"ram_mib":number(raw.get("ram_mib")),"free_disk_mib":number(raw.get("free_disk_mib")),
                     "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Client","Guides","Card Art")}}}
           raw_result = raw.get("result",{})
-          report["result"] = {"status":safe(raw_result.get("status"),r"(?:passed|failed|not_run)"),"renderer":"forward_plus" if raw.get("mode") == "graphical" else "headless","cache":safe(raw.get("cache"),r"(?:disabled|hit|miss|unavailable)"),"scenes":{}}
+          report["result"] = {"status":safe(raw_result.get("status"),r"(?:passed|failed|not_run)"),"renderer":"forward_plus" if raw.get("mode") == "graphical" else "headless","cache":safe(raw.get("cache"),r"(?:disabled|hit|miss|unavailable)"),"cache_saved":raw.get("cache_saved") is True,"scenes":{}}
           for name in ("import","regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
               item = raw_result.get("scenes",{}).get(name,{})
               report["result"]["scenes"][name] = {"status":safe(item.get("status"),r"(?:passed|failed)") or "not_run","error_category":safe(item.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|other|assertion_or_incomplete)")}
