@@ -93,6 +93,30 @@ def terminate_group(process):
             pass
 
 
+def sanitize_server_log(raw):
+    """Fail closed: retain ordered Java frames, exception classes and fixed events.
+    Arbitrary message bodies may contain credentials or private game data.
+    """
+    frames = re.compile(r"\s*at ((?:com\.visitor|java|javax|jdk|org\.eclipse\.jetty|com\.google\.protobuf)\.[A-Za-z0-9_.$<>]+)\(([A-Za-z0-9_$]+\.java:[0-9]{1,7}|Unknown Source|Native Method)\)\s*")
+    exceptions = re.compile(r"\s*(?:(Caused by:|Suppressed:)\s*)?((?:java|javax|com\.visitor|org\.eclipse\.jetty|com\.google\.protobuf)\.[A-Za-z0-9_.$]*(?:Exception|Error))(?::.*)?")
+    events = ("Match task failed", "AI game socket failed", "Could not resume connection",
+              "Invalid game message", "Could not close AI socket", "Starting a new AI constructed game")
+    result = []
+    for line in raw.splitlines()[-10000:]:
+        frame = frames.fullmatch(line)
+        exc = exceptions.fullmatch(line)
+        if frame:
+            result.append("at " + frame[1] + "(" + frame[2] + ")")
+        elif exc:
+            result.append(((exc[1] + " ") if exc[1] else "") + exc[2])
+        else:
+            for event in events:
+                if event in line:
+                    result.append(event)
+                    break
+    return result[-1000:]
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", required=True, type=pathlib.Path)
@@ -277,6 +301,10 @@ def main():
     finally:
         terminate_group(server_process)
         if server_log is not None:
+            server_log.seek(0, os.SEEK_END)
+            size = server_log.tell()
+            server_log.seek(max(0, size - 2_000_000))
+            report['server_log'] = sanitize_server_log(server_log.read().decode('utf-8', errors='replace'))
             server_log.close()
         report["duration_seconds"] = round(time.monotonic() - started)
         args.report.parent.mkdir(parents=True, exist_ok=True)

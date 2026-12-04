@@ -121,7 +121,13 @@ jobs:
               return value if value in ("passed", "failed", "not_run") else "not_run"
           def count(value):
               return value if type(value) is int and 0 <= value <= 1000000 else 0
+          def safe_log(lines):
+              frame = re.compile(r"at (?:com\.visitor|java|javax|jdk|org\.eclipse\.jetty|com\.google\.protobuf)\.[A-Za-z0-9_.$<>]+\((?:[A-Za-z0-9_$]+\.java:[0-9]{1,7}|Unknown Source|Native Method)\)")
+              exc = re.compile(r"(?:(?:Caused by:|Suppressed:) )?(?:java|javax|com\.visitor|org\.eclipse\.jetty|com\.google\.protobuf)\.[A-Za-z0-9_.$]*(?:Exception|Error)")
+              events = ("Match task failed", "AI game socket failed", "Could not resume connection", "Invalid game message", "Could not close AI socket", "Starting a new AI constructed game")
+              return [line for line in lines[-1000:] if isinstance(line, str) and len(line) <= 300 and (frame.fullmatch(line) or exc.fullmatch(line) or line in events)]
           safe = {
+              "server_log": safe_log(raw.get("server_log", [])),
               "run_id": re.sub(r"[^0-9]", "", str(raw.get("run_id", "")))[:20],
               "revision": raw.get("revision") if re.fullmatch(r"[0-9a-f]{64}", str(raw.get("revision", ""))) else None,
               "status": status(raw.get("status")),
