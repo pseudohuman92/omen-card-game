@@ -1,0 +1,225 @@
+{
+  "run_id": "47277473933",
+  "revision": "b81b8e4fdd7afec564cc166ca414da6dcb4cc61cc39c43c994ef599c509e72e2",
+  "architecture": "x86_64",
+  "os": {
+    "ID": "ubuntu",
+    "VERSION_ID": "24.04"
+  },
+  "java21_selected": true,
+  "swap_total_mib": 40959,
+  "swap_free_mib": 39400,
+  "cpu_count": 16,
+  "ram_mib": 15661,
+  "free_disk_mib": 704388,
+  "tools": {
+    "git": {
+      "available": true,
+      "version": "2.43.0"
+    },
+    "java": {
+      "available": true,
+      "version": "21.0.13.1"
+    },
+    "mvn": {
+      "available": true,
+      "version": "3.8.7"
+    },
+    "godot": {
+      "available": true,
+      "version": "4.7.2"
+    },
+    "godot4": {
+      "available": false,
+      "version": null
+    },
+    "protoc": {
+      "available": true,
+      "version": "3.21.12"
+    },
+    "Xvfb": {
+      "available": true,
+      "version": null
+    },
+    "xvfb-run": {
+      "available": true,
+      "version": null
+    },
+    "python3": {
+      "available": true,
+      "version": "3.12.3"
+    }
+  },
+  "checkout": {
+    "success": true,
+    "stage": "complete",
+    "mode": "sparse",
+    "error_category": "none",
+    "directories": {
+      "Client": true,
+      "Guides": true,
+      "Card Art": true
+    }
+  },
+  "result": {
+    "status": "passed",
+    "renderer": "forward_plus",
+    "cache": "disabled",
+    "cache_saved": false,
+    "scenes": {
+      "import": {
+        "status": "passed",
+        "error_category": "none",
+        "duration_seconds": 22,
+        "assertion_failures": 0,
+        "checks": null,
+        "summary_failures": null,
+        "tutorial_steps": null,
+        "error_kinds": [],
+        "last_phase": null,
+        "assertion_ids": [],
+        "exit_code": 0,
+        "diagnostics": [],
+        "locations": [],
+        "parser_locations": [],
+        "parser_reasons": [],
+        "parser_scenes": []
+      },
+      "regression": {
+        "status": "passed",
+        "error_category": "none",
+        "duration_seconds": 6,
+        "assertion_failures": 0,
+        "checks": 84,
+        "summary_failures": 0,
+        "tutorial_steps": null,
+        "error_kinds": [],
+        "last_phase": "shutdown_requested",
+        "assertion_ids": [],
+        "exit_code": 0,
+        "diagnostics": [],
+        "locations": [
+          {
+            "file": "src/GlobalScripts/SelectionState.gd",
+            "line": 90
+          },
+          {
+            "file": "src/GlobalScripts/SelectionState.gd",
+            "line": 100
+          }
+        ],
+        "parser_locations": [],
+        "parser_reasons": [],
+        "parser_scenes": []
+      },
+      "sound_effects": {
+        "status": "passed",
+        "error_category": "none",
+        "duration_seconds": 6,
+        "assertion_failures": 0,
+        "checks": 32,
+        "summary_failures": 0,
+        "tutorial_steps": null,
+        "error_kinds": [],
+        "last_phase": null,
+        "assertion_ids": [],
+        "exit_code": 0,
+        "diagnostics": [],
+        "locations": [],
+        "parser_locations": [],
+        "parser_reasons": [],
+        "parser_scenes": []
+      },
+      "tutorial_flow": {
+        "status": "passed",
+        "error_category": "none",
+        "duration_seconds": 6,
+        "assertion_failures": 0,
+        "checks": null,
+        "summary_failures": null,
+        "tutorial_steps": 45,
+        "error_kinds": [],
+        "last_phase": null,
+        "assertion_ids": [],
+        "exit_code": 0,
+        "diagnostics": [],
+        "locations": [],
+        "parser_locations": [],
+        "parser_reasons": [],
+        "parser_scenes": []
+      },
+      "incremental_updates": {
+        "status": "passed",
+        "error_category": "none",
+        "duration_seconds": 4,
+        "assertion_failures": 0,
+        "checks": 32,
+        "summary_failures": 0,
+        "tutorial_steps": null,
+        "error_kinds": [],
+        "last_phase": "shutdown_requested",
+        "assertion_ids": [],
+        "exit_code": 0,
+        "diagnostics": [],
+        "locations": [],
+        "parser_locations": [],
+        "parser_reasons": [],
+        "parser_scenes": []
+      },
+      "zone_movement": {
+        "status": "passed",
+        "error_category": "none",
+        "duration_seconds": 5,
+        "assertion_failures": 0,
+        "checks": 37,
+        "summary_failures": 0,
+        "tutorial_steps": null,
+        "error_kinds": [],
+        "last_phase": "shutdown_requested",
+        "assertion_ids": [],
+        "exit_code": 0,
+        "diagnostics": [],
+        "locations": [],
+        "parser_locations": [],
+        "parser_reasons": [],
+        "parser_scenes": []
+      },
+      "card_ui_controls": {
+        "status": "passed",
+        "error_category": "none",
+        "duration_seconds": 6,
+        "assertion_failures": 0,
+        "checks": 45,
+        "summary_failures": 0,
+        "tutorial_steps": null,
+        "error_kinds": [],
+        "last_phase": "shutdown_requested",
+        "assertion_ids": [],
+        "exit_code": 0,
+        "diagnostics": [],
+        "locations": [],
+        "parser_locations": [],
+        "parser_reasons": [],
+        "parser_scenes": []
+      },
+      "draft_builder": {
+        "status": "passed",
+        "error_category": "none",
+        "duration_seconds": 4,
+        "assertion_failures": 0,
+        "checks": 6,
+        "summary_failures": 0,
+        "tutorial_steps": null,
+        "error_kinds": [],
+        "last_phase": "shutdown_requested",
+        "assertion_ids": [],
+        "exit_code": 0,
+        "diagnostics": [],
+        "locations": [],
+        "parser_locations": [],
+        "parser_reasons": [],
+        "parser_scenes": []
+      }
+    }
+  }
+}
