@@ -71,7 +71,7 @@ Check subtype at death, not name or ID.
 ID: `base.Barracks`; type: Asset; cost: 3; knowledge: `{"RED":1}`; stats: `null`; keywords: `{}`.
 
 ```text
-At the end of your turn, if you declared an attack with at least two allied units this turn, create a Stormtrooper in play.
+At the end of your turn, if you declared an attack with at least two allied units this turn, create a Stormtrooper.
 ```
 
 Require two distinct units in a single accepted declaration; do not aggregate declarations.
@@ -182,7 +182,7 @@ All three activation costs paid on acceptance; purge is not death.
 ID: `base.MemorialWard`; type: Asset; cost: 3; knowledge: `{"PURPLE":1,"YELLOW":1}`; stats: `null`; keywords: `{}`.
 
 ```text
-Whenever an allied unit dies, heal 1 damage from target allied unit.
+Whenever an allied unit dies, heal 1{H} from target allied unit.
 ```
 
 Skip if no legal target; no frequency cap.
@@ -231,3 +231,20 @@ Explicit neutral Tome exception; Forecast after knowledge grant before study com
 ## Migration and acceptance tests
 
 Guardian Drone retains base.AirBlaster; migrate display name, art references and legacy aliases (Air Blaster and Repulsion Drone). Verify all 22 definitions against JSON. Test knowledge snapshots, mandatory selection and empty reveal, lasting hand modifiers, sacrifice Health snapshot, Bat subtype exclusion, single attack declaration, shield depletion including lethal damage, temporary shield absorption, permanent shield replenishment, Forecast completion with empty deck, paid purge activation, distinct surviving attackers versus current combat assignment, and Transform persistence. Preserve all unrelated cards and existing frequency restrictions. Verify engine keyword stacking and event attribution against approved rules; ask user if an unresolved design choice emerges. No gameplay balance or runtime tests performed.
+
+
+## Approved text normalization overrides
+
+See [normalization implementation](Omen_Text_Normalization_Implementation.md). Latest text supersedes earlier conflicting specifications.
+
+### Barracks
+
+```text
+At the end of your turn, if you declared an attack with at least two allied units this turn, create a Stormtrooper.
+```
+
+### Memorial Ward
+
+```text
+Whenever an allied unit dies, heal 1{H} from target allied unit.
+```

@@ -53,7 +53,7 @@ Source ID: `base.ThePrimeOrganism`; destination: `base.ThePerfectOrganism`.
 Source keywords: `{"Harvest":1,"Transform":1}`; stats: `{"attack":6,"health":6,"shield":0}`.
 
 ```text
-When this unit enters play, give it +1{A}/+1{H} for each other friendly unit that died this turn, up to +3{A}/+3{H}.
+When this unit enters play, give it +1{A}/+1{H} for each other allied unit that died this turn, up to +3{A}/+3{H}.
 Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
 Transform: This unit has at least 10{A}, excluding temporary bonuses. Transform into The Perfect Organism.
 ```
@@ -307,14 +307,14 @@ Source: `base.BlitzRobbers`; destination: `base.NotoriousRaiders`. Cost: 1; know
 Source stats: `{"attack":1,"health":1,"shield":0}`; keywords: `{"Blitz":1,"Transform":1}`.
 
 ```text
-When this unit deals attack damage to a player, draw a card.
+Whenever this unit deals attack damage to a player, draw a card.
 Transform: This unit has dealt a total of at least 3 attack damage to your opponent. Transform into Notorious Raiders.
 ```
 
 Destination stats: `{"attack":3,"health":2,"shield":0}`; keywords: `{"Blitz":1,"Trample":1}`.
 
 ```text
-When this unit deals attack damage to a player, draw a card.
+Whenever this unit deals attack damage to a player, draw a card.
 ```
 
 Implementation and test: Count actual attack damage to opposing player; preserve Fast supertype and do not duplicate draw.
@@ -439,7 +439,7 @@ Whenever you sacrifice an allied unit, Forecast 1.
 ### The Prime Organism
 
 ```text
-When this unit enters play, give it +1{A}/+1{H} for each other friendly unit that died this turn, up to +3{A}/+3{H}.
+When this unit enters play, give it +1{A}/+1{H} for each other allied unit that died this turn, up to +3{A}/+3{H}.
 Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
 Transform: This unit has at least 10{A}, excluding temporary bonuses. Transform into The Perfect Organism.
 ```
@@ -543,7 +543,7 @@ Whenever you sacrifice an allied unit, Forecast 1.
 ID: `base.NotoriousRaiders`. Cost: 1; knowledge: `{"RED":2}`; stats: `{"attack":2,"health":2,"shield":0}`; keywords: `{"Blitz":1,"Trample":1}`.
 
 ```text
-When this unit deals attack damage to a player, draw a card.
+Whenever this unit deals attack damage to a player, draw a card.
 ```
 
 ### Veteran Hit Team
@@ -624,3 +624,29 @@ ID: `base.QuantumEngineer`; type: Unit Human Technician; cost: 3; knowledge: `{"
 ```
 
 Forecast after essence gain; preserve existing activation rules.
+
+
+## Approved text normalization overrides
+
+See [normalization implementation](Omen_Text_Normalization_Implementation.md). Latest text supersedes earlier conflicting specifications.
+
+### Shock Raiders
+
+```text
+Whenever this unit deals attack damage to a player, draw a card.
+Transform: This unit has dealt a total of at least 3 attack damage to your opponent. Transform into Notorious Raiders.
+```
+
+### The Prime Organism
+
+```text
+When this unit enters play, give it +1{A}/+1{H} for each other allied unit that died this turn, up to +3{A}/+3{H}.
+Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+Transform: This unit has at least 10{A}, excluding temporary bonuses. Transform into The Perfect Organism.
+```
+
+### Notorious Raiders
+
+```text
+Whenever this unit deals attack damage to a player, draw a card.
+```

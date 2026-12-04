@@ -1,6 +1,6 @@
 # Omen — Card Text Conventions and Templating Guide
 
-**Reference:** `Guides/omen_cards.json` (207 records at this revision).  
+**Reference:** `Guides/omen_cards.json` (227 records at this revision).  
 **Purpose:** Standardize card text for designers and coding agents. The JSON is authoritative for intended card definitions; the server is authoritative for actual runtime behavior. Flag discrepancies.
 
 ## 1. Data and resource conventions
@@ -151,65 +151,52 @@ Use `When` for an event-triggered effect and `Whenever` for repeatable event tri
 ```text
 When this unit enters play, [effect].
 When {~} dies, [effect].
-Whenever another friendly unit dies, [effect].
+Whenever another allied unit dies, [effect].
 Whenever this unit attacks, [effect].
 At the start of your turn, [effect].
 At the end of your turn, [effect].
 The first time each turn [event], [effect].
 ```
 
-`another` or `other` excludes the source itself when relevant. Specify once-per-turn limits explicitly. The source database uses both `ally` and `friendly`; do not assume they are interchangeable without consulting the engine.
+`another` or `other` excludes the source itself when relevant. Specify once-per-turn limits explicitly. Use allied unit consistently.
 
 ## 4. Activated abilities and additional costs
 
 ```text
 {Use}: Create a Stormtrooper.
 {1}, Purge a unit from your discard pile: Create an Insect.
-{2}, Destroy an ally unit: Draw a card.
+{2}, Sacrifice an allied unit: Draw a card.
 {Y}{Y}{Y} - {2}: Create a Sentry.
 ```
 
 Before the colon: activation cost or conditions. After the colon: effect. A knowledge threshold before a dash is **not** an essence cost. A spell's additional cost is different from an activated ability:
 
 ```text
-Additional Cost — Destroy an ally unit.
+Additional Cost — Sacrifice an allied unit.
 Destroy target enemy unit.
 ```
 
-Existing cards use both hyphen and em dash for `Additional Cost`. Prefer the em dash in new cards if the parser supports it. Do not replace `Destroy` with `Sacrifice` without verifying rules semantics.
+Existing cards use both hyphen and em dash for `Additional Cost`. Prefer the em dash in new cards if the parser supports it. Voluntary destruction costs use Sacrifice, including sacrifice event semantics.
 
 ## 5. Targeting and zones
 
 **Normal attacks target the opposing player only.** Units may block attacks, but cannot be declared as attack targets under ordinary combat rules. Killer is an explicit exception allowing its special unit-versus-unit attack; do not generalize this exception to normal attacks or design effects assuming ordinary attacks can target units. Direct damage, destruction and other targeted effects are unaffected.
 
-Observed target vocabulary includes `target enemy unit`, `target ally unit`, `target friendly unit`, `target card`, `any enemy`, `each unit`, and `all units`. These are not necessarily equivalent. `Any enemy` may include a player; `enemy unit` does not.
+Use target allied unit, target enemy unit, any enemy, each unit and explicit zone-qualified unit card terminology. Any enemy means enemy unit or opposing player.
 
 Use explicit destinations for unusual creation or movement:
 - `Draw a card.`
 - `Return target unit to its controller's hand.`
 - `Purge target unit from your discard pile.`
-- `Create a Bat.` (default destination defined by the engine)
+- `Create a Bat.` (in play)
 - `Create a copy of it in your hand.` (Deathless Spawn)
 - `Create a copy of that unit. It gains Blitz and Decay.`
 
-Distinguish `create`, `create and draw`, and `create ... in your hand`.
+Create without a destination means in play; hand creation is not drawing.
 
 ## 6. Statistics, shields, and duration
 
-Use `+N/+N` for attack/health changes, `+N Attack` when only attack changes, and `Shield N` for shields. Examples:
-
-```text
-Give target friendly unit +1/+2 permanently.
-Give target friendly unit +2/+0 until end of turn.
-Deal 3 damage to each unit.
-Heal 2 damage from target friendly unit.
-Remove all shields from target ally unit.
-Gain 2 essence this turn.
-```
-
-**Permanent** and **until end of turn** are different. Some older cards omit durations; consult the rules engine before assuming a default. Shields can be printed or granted; confirm how shield damage and expiration work. The source uses both `life` and `health` for players; standardize only after verifying engine semantics.
-
-For variable effects, state the reference value and cap: `for every 2 Blue knowledge you have, up to 3 cards`. For once-per-turn abilities, state whether the cap is per turn or per trigger.
+Use stat icons and permanent-by-default duration as specified in §2.3. Heal N{H} from a unit removes existing damage. Use {H} for variable Health quantities. Use Give for imperative stat changes and gains for declarative effects.
 
 ## 7. Named mechanics and structured keywords
 
@@ -289,7 +276,7 @@ If a card's ability is already represented in its structured `keywords` field, *
 }
 ```
 
-- Store printed keyword values and parameters in `keywords`; keep legacy `Graft:` and `Harvest:` in `text` for server compatibility, and `Transform:` for its card-specific condition.
+- Store printed keywords in `keywords`; only Harvest and Transform retain required text prefixes in active designs.
 - A keyword **granted conditionally or temporarily by an ability** may still be mentioned in `text` (for example, `Give target allied unit Blitz until end of turn.`), because that effect is not a printed keyword on the source card.
 - A card with only structured keywords may legitimately have an empty `text` field.
 - Avoid removing keyword mentions from triggered or activated effects merely because the same keyword also appears in `keywords`; distinguish an actual grant from redundant printed-keyword text.
@@ -300,7 +287,7 @@ Tomes use `Study: Gain {B}{B}` or mixed symbols such as `Study: Gain {B}{G}`. Th
 
 ```text
 Gain {B}.
-When this unit enters play, gain 1 Blue knowledge.
+When this unit enters play, gain {B}.
 {B}{B}{B} - Draw an additional card.
 ```
 
@@ -317,18 +304,9 @@ Cards may explicitly convert knowledge into temporary essence, but knowledge its
 - Units follow **species then job/role** as two subtypes (e.g. `Human Assassin`, `Machine Sentry`).
 - Never add rarity metadata.
 
-## 10. Known ambiguities to verify with the engine
+## 10. Runtime verification
 
-1. `Protective Field` has identical base and upgraded Shield amounts.
-2. `Combat Retrofit` and `Strengthen` omit explicit durations.
-3. `Reassembler` permits purging multiple units with no explicit maximum or buff duration.
-4. `Blood Communion` has ambiguous grammar and scope.
-5. `Additional Cost -` and `Additional Cost —` both appear.
-6. `{Y}{Y}{Y} - {2}:` mixes knowledge threshold and essence activation syntax.
-7. Some keywords are in text but not the structured `keywords` field.
-8. `Marked for Death` and `Mortuary Reanimator` have spelling inconsistencies.
-9. `life` and `health`, and `ally` and `friendly`, need engine-grounded terminology.
-10. Copies, discard pile movement, created-unit destinations, and token death triggers must follow the engine.
+Verify targeting, keyword stacking, sacrifice events, copy and creation destinations, and modifier persistence against the engine. Resolved design decisions are not open questions.
 
 ## 11. Checklist for an agent
 
@@ -369,3 +347,10 @@ When an activated ability has both an essence cost and a use cost, always place 
 - Incorrect: `{Use}, {1}: [Ability]`
 
 This is a text templating rule and does not change activation payment semantics.
+
+
+## Canonical terminology and event semantics
+
+Use allied unit; unit means in play, unit card means outside play. Any enemy means an enemy unit or opposing player. Use {H} for variable Health quantities as well as numeric amounts; Heal N{H} removes damage, not maximum Health. Use Deplete for exhaustion. Use Give for imperative stat changes and gains for declarative effects. Voluntary destruction costs are Sacrifice and emit sacrifice and death events under ordinary rules; destruction effects that are not costs remain unchanged. Create without a destination means in play; explicitly specify hand and other zones. Use When for entry/death and Whenever for repeatable triggers. Knowledge replacements affect only the specified effect, preserving conditions and independent effects.
+
+All Attack/Health bonus expressions must include both stat components. Whether an originally single-stat bonus should retain a zero component or receive a nonzero second component is pending user clarification; do not rebalance these effects until approved.

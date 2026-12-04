@@ -231,3 +231,21 @@ ID: `base.SynapticSymbiote`. Cost: 2; knowledge: `{"BLUE":1,"GREEN":1}`; stats: 
 When this unit enters play, gain {B}.
 Whenever you gain knowledge, give this unit +1{A}/+1{H}.
 ```
+
+
+## Approved text normalization overrides
+
+See [normalization implementation](Omen_Text_Normalization_Implementation.md). Latest text supersedes earlier conflicting specifications.
+
+### Blood Price
+
+```text
+At the start of your turn, Forecast 1. Draw a card and lose {H} equal to its printed cost.
+```
+
+### Cognitive Suppression
+
+```text
+Give target enemy unit -3{A} until end of turn.
+{B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.
+```

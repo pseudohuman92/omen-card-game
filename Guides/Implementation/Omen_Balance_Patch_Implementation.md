@@ -92,7 +92,7 @@ Transform: This unit has healed a total of at least 6 damage while in play. Tran
 ID: `base.FleshHarvester`. Cost: 3; knowledge: `{"GREEN":2}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Harvest":1}`.
 
 ```text
-Harvest: Whenever another allied unit dies, heal 1 damage from another allied unit. Give that unit +1{A}.
+Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. Give that unit +1{A}.
 ```
 
 ### Mutation Inducer
@@ -175,7 +175,7 @@ When this unit dies, create 2 Stormtroopers.
 ID: `base.NotoriousRaiders`. Cost: 1; knowledge: `{"RED":2}`; stats: `{"attack":2,"health":2,"shield":0}`; keywords: `{"Blitz":1,"Trample":1}`.
 
 ```text
-When this unit deals attack damage to a player, draw a card.
+Whenever this unit deals attack damage to a player, draw a card.
 ```
 
 ### Veteran Hit Team
@@ -307,3 +307,20 @@ ID: `base.QuantumEngineer`; type: Unit Human Technician; cost: 3; knowledge: `{"
 ```
 
 Forecast after essence gain; preserve existing activation rules.
+
+
+## Approved text normalization overrides
+
+See [normalization implementation](Omen_Text_Normalization_Implementation.md). Latest text supersedes earlier conflicting specifications.
+
+### Flesh Harvester
+
+```text
+Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. Give that unit +1{A}.
+```
+
+### Notorious Raiders
+
+```text
+Whenever this unit deals attack damage to a player, draw a card.
+```

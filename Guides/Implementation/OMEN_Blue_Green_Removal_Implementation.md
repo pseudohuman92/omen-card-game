@@ -17,7 +17,7 @@
 - **Card text:**
 
 ```text
-Exhaust target enemy unit.
+Deplete target enemy unit.
 {B}{B}{B} - Return it to its controller's hand instead.
 ```
 
@@ -70,7 +70,7 @@ Return target enemy unit to its controller's hand.
 
 ```text
 Target allied unit and target enemy unit deal damage equal to their Attack to each other.
-If your unit survives, heal 2 damage from it.
+If your unit survives, heal 2{H} from it.
 ```
 
 ### 6. Savage Pounce
@@ -206,7 +206,7 @@ These 18 cards address faction gaps: Blue knowledge payoffs (2), Green card adva
 - Printed stats: 2/3, Shield 0; keywords: none
 
 ```text
-When this unit enters play, exhaust target enemy unit.
+When this unit enters play, deplete target enemy unit.
 {B}{B}{B}{B} - Return that unit to its controller's hand instead.
 ```
 
@@ -344,8 +344,8 @@ If you attacked with a unit this turn, draw an additional card.
 - Printed stats: N/A; keywords: none
 
 ```text
-If your opponent lost health this turn, draw 2 cards.
-{R}{R}{R} - Draw 3 cards instead.
+If your opponent lost {H} this turn, draw 2 cards.
+{R}{R}{R} - If your opponent lost {H} this turn, draw 3 cards instead.
 ```
 
 **Implementation:** Slow spell: only draw if opponent lost HEALTH this turn (shield loss is not health loss). At three Red knowledge draw three instead of two. Verify the engine tracks health loss from damage and other effects.
@@ -497,7 +497,7 @@ Whenever you gain knowledge, give this unit +1{A}/+1{H}.
 ### Regenerative Chamber
 
 ```text
-Whenever an allied unit survives damage, heal 1 damage from it.
+Whenever an allied unit survives damage, heal 1{H} from it.
 {G}{G}{G} - Give that unit +1{A}.
 ```
 
@@ -567,3 +567,56 @@ Transform: This unit survives combat as a blocker on two different turns or its 
 ```
 
 Track both routes independently; count all actual shield absorption including temporary shields; lethal checks first.
+
+
+## Approved text normalization overrides
+
+See [normalization implementation](Omen_Text_Normalization_Implementation.md). Latest text supersedes earlier conflicting specifications.
+
+### Blood Price
+
+```text
+At the start of your turn, Forecast 1. Draw a card and lose {H} equal to its printed cost.
+```
+
+### Neural Shutdown
+
+```text
+Deplete target enemy unit.
+{B}{B}{B} - Return it to its controller's hand instead.
+```
+
+### Cognitive Suppression
+
+```text
+Give target enemy unit -3{A} until end of turn.
+{B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.
+```
+
+### Predatory Instinct
+
+```text
+Target allied unit and target enemy unit deal damage equal to their Attack to each other.
+If your unit survives, heal 2{H} from it.
+```
+
+### Phase Disruptor
+
+```text
+When this unit enters play, deplete target enemy unit.
+{B}{B}{B}{B} - Return that unit to its controller's hand instead.
+```
+
+### Regenerative Chamber
+
+```text
+Whenever an allied unit survives damage, heal 1{H} from it.
+{G}{G}{G} - Give that unit +1{A}.
+```
+
+### Spoils of War
+
+```text
+If your opponent lost {H} this turn, draw 2 cards.
+{R}{R}{R} - If your opponent lost {H} this turn, draw 3 cards instead.
+```

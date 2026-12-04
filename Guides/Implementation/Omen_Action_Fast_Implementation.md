@@ -19,3 +19,15 @@ The database now has a supertypes array on every record. Former Cantrips are Fas
 - Former Cantrip legal in same response windows; former Ritual rejected in those windows; both obey initiative, targets, essence and knowledge. Fast does not grant draw or Blitz.
 - Shock Raiders retains Fast and Blitz; Fast alone does not bypass deployment. Units/assets remain persistent; Actions resolve to discard. Test cancel, copy, free play, additional costs and Debt/Forecast/Insight interactions.
 - Legacy deck imports and serialization round trips preserve identity and speed; client display and filters agree with legality. Run regression tests after separate implementation authorization.
+
+
+## Approved text normalization overrides
+
+See [normalization implementation](Omen_Text_Normalization_Implementation.md). Latest text supersedes earlier conflicting specifications.
+
+### Shock Raiders
+
+```text
+Whenever this unit deals attack damage to a player, draw a card.
+Transform: This unit has dealt a total of at least 3 attack damage to your opponent. Transform into Notorious Raiders.
+```

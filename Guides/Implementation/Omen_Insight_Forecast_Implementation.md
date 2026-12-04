@@ -88,7 +88,7 @@ The first time each turn you play a card with Insight, draw a card.
 ID: `base.BloodPrice`; cost: 2; knowledge: {"PURPLE":1}; stats: null; keywords: {}.
 
 ```text
-At the start of your turn, Forecast 1. Draw a card and lose life equal to its cost.
+At the start of your turn, Forecast 1. Draw a card and lose {H} equal to its printed cost.
 ```
 
 ### Grave Retrieval
@@ -228,3 +228,21 @@ Whenever you gain knowledge, give this unit +1{A}/+1{H}.
 ### Quantum Reactor — latest approved balance adjustment
 
 Cost 5; gain temporary essence equal to min(2, floor(Blue knowledge / 3)) at the start of your turn. Preserve the existing once-per-turn Insight draw ability. This supersedes earlier resource-generation specifications.
+
+
+## Approved text normalization overrides
+
+See [normalization implementation](Omen_Text_Normalization_Implementation.md). Latest text supersedes earlier conflicting specifications.
+
+### Blood Price
+
+```text
+At the start of your turn, Forecast 1. Draw a card and lose {H} equal to its printed cost.
+```
+
+### Cognitive Suppression
+
+```text
+Give target enemy unit -3{A} until end of turn.
+{B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.
+```

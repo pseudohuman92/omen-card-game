@@ -77,7 +77,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.MemorialWard`.
 
 ```text
-Whenever an allied unit dies, heal 1 damage from target allied unit.
+Whenever an allied unit dies, heal 1{H} from target allied unit.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -107,7 +107,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.SanctuaryofRemains`.
 
 ```text
-Whenever an allied unit dies, heal 1 damage from target allied unit. Gain 1{H}.
+Whenever an allied unit dies, heal 1{H} from target allied unit. Gain 1{H}.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -191,7 +191,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.RegenerativeChamber`.
 
 ```text
-Whenever an allied unit survives damage, heal 1 damage from it.
+Whenever an allied unit survives damage, heal 1{H} from it.
 {G}{G}{G} - Give that unit +1{A}.
 ```
 
@@ -202,7 +202,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.LivingRampart`.
 
 ```text
-Whenever this unit survives combat damage, heal 1 damage from it.
+Whenever this unit survives combat damage, heal 1{H} from it.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -366,7 +366,39 @@ All three activation costs paid on acceptance; purge is not death.
 ID: `base.MemorialWard`; type: Asset; cost: 3; knowledge: `{"PURPLE":1,"YELLOW":1}`; stats: `null`; keywords: `{}`.
 
 ```text
-Whenever an allied unit dies, heal 1 damage from target allied unit.
+Whenever an allied unit dies, heal 1{H} from target allied unit.
 ```
 
 Skip if no legal target; no frequency cap.
+
+
+## Approved text normalization overrides
+
+See [normalization implementation](Omen_Text_Normalization_Implementation.md). Latest text supersedes earlier conflicting specifications.
+
+### The Prime Organism
+
+```text
+When this unit enters play, give it +1{A}/+1{H} for each other allied unit that died this turn, up to +3{A}/+3{H}.
+Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.
+Transform: This unit has at least 10{A}, excluding temporary bonuses. Transform into The Perfect Organism.
+```
+
+### Regenerative Chamber
+
+```text
+Whenever an allied unit survives damage, heal 1{H} from it.
+{G}{G}{G} - Give that unit +1{A}.
+```
+
+### Memorial Ward
+
+```text
+Whenever an allied unit dies, heal 1{H} from target allied unit.
+```
+
+### Living Rampart
+
+```text
+Whenever this unit survives combat damage, heal 1{H} from it.
+```

@@ -13,11 +13,11 @@ Tomes have null cost/stats, empty knowledgeRequirements, keywords, subtypes and 
 
 | Tome | Study text | Generated Asset ID | Asset text |
 |---|---|---|---|
-| Principles of Prediction | Study: Gain {B}. Create a Prediction Terminal in play. | base.PredictionTerminal | {1}, {Use}: Forecast 1. |
-| Applied Regeneration | Study: Gain {G}. Create an Incubation Pod in play. | base.IncubationPod | {1}, {Use}: Heal 1 damage from target allied unit. |
-| Scripture of the Departed | Study: Gain {P}. Create a Bone Altar in play. | base.BoneAltar | {Use}, Sacrifice an allied unit: Forecast 1. |
-| Urban Warfare Manual | Study: Gain {R}. Create an Ammunition Cache in play. | base.AmmunitionCache | {1}, {Use}: Give target allied unit +1{A} until end of turn. |
-| Civil Defense Protocol | Study: Gain {Y}. Create a Shield Station in play. | base.ShieldStation | {1}, {Use}: Give target allied unit 1{S} until end of turn. |
+| Principles of Prediction | Study: Gain {B}. Create a Prediction Terminal. | base.PredictionTerminal | {1}, {Use}: Forecast 1. |
+| Applied Regeneration | Study: Gain {G}. Create an Incubation Pod. | base.IncubationPod | {1}, {Use}: Heal 1{H} from target allied unit. |
+| Scripture of the Departed | Study: Gain {P}. Create a Bone Altar. | base.BoneAltar | {Use}, Sacrifice an allied unit: Forecast 1. |
+| Urban Warfare Manual | Study: Gain {R}. Create an Ammunition Cache. | base.AmmunitionCache | {1}, {Use}: Give target allied unit +1{A} until end of turn. |
+| Civil Defense Protocol | Study: Gain {Y}. Create a Shield Station. | base.ShieldStation | {1}, {Use}: Give target allied unit 1{S} until end of turn. |
 
 Create a fresh controlled instance directly in Play using normal zone lifecycle; bypass play costs and knowledge gates; no play event or printed Debt/Forecast. Entry events still occur. Register abilities once. Use normal activation timing and depletion. Bone Altar sacrifice is an activation cost. Validate targets and expiration. No free recurring draw, essence, tokens or permanent growth.
 
@@ -27,7 +27,7 @@ Create a fresh instance in the studying player's hand, without draw/play events 
 | Tome | Exact study text | Existing target ID |
 |---|---|---|
 | Advanced Cognitive Theory | Study: Gain {B}. Create an Experimental Breakthrough in your hand. | base.ExperimentalBreakthrough |
-| Encyclopedia of Mutations | Study: Gain {G}. Create an Mutagenic Serum in your hand. | base.ExperimentalSerum |
+| Encyclopedia of Mutations | Study: Gain {G}. Create a Mutagenic Serum in your hand. | base.ExperimentalSerum |
 | The Forbidden Testament | Study: Gain {P}. Create an Infernal Contract in your hand. | base.InfernalContract |
 | Improvised Demolitions | Study: Gain {R}. Create an Explosive Shot in your hand. | base.ExplosiveShot |
 | Protective Engineering | Study: Gain {Y}. Create a Shield Technician in your hand. | base.ShieldTechnician |
@@ -117,3 +117,77 @@ Study: Gain one of {B}, {G}, {P}, {R}, or {Y}. Forecast 1.
 ```
 
 Explicit neutral Tome exception; Forecast after knowledge grant before study completion.
+
+
+## Approved text normalization overrides
+
+See [normalization implementation](Omen_Text_Normalization_Implementation.md). Latest text supersedes earlier conflicting specifications.
+
+### Blood Price
+
+```text
+At the start of your turn, Forecast 1. Draw a card and lose {H} equal to its printed cost.
+```
+
+### Mutagenic Serum
+
+```text
+Deal 1 damage to a allied unit. If it survives, give it +2{A}/+2{H}.
+```
+
+### Cognitive Suppression
+
+```text
+Give target enemy unit -3{A} until end of turn.
+{B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.
+```
+
+### Directed Evolution
+
+```text
+Give target allied unit +1{A}/+1{H}.
+{B}{B}{G}{G} - Give it +2{A}/+2{H} instead.
+Draw a card.
+```
+
+### Principles of Prediction
+
+```text
+Study: Gain {B}. Create a Prediction Terminal.
+```
+
+### Applied Regeneration
+
+```text
+Study: Gain {G}. Create an Incubation Pod.
+```
+
+### Incubation Pod
+
+```text
+{1}, {Use}: Heal 1{H} from target allied unit.
+```
+
+### Scripture of the Departed
+
+```text
+Study: Gain {P}. Create a Bone Altar.
+```
+
+### Urban Warfare Manual
+
+```text
+Study: Gain {R}. Create an Ammunition Cache.
+```
+
+### Civil Defense Protocol
+
+```text
+Study: Gain {Y}. Create a Shield Station.
+```
+
+### Encyclopedia of Mutations
+
+```text
+Study: Gain {G}. Create a Mutagenic Serum in your hand.
+```

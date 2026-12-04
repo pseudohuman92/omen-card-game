@@ -446,8 +446,9 @@ Whenever this unit deals attack damage to a player, gain {B}.
 - **Structured keywords:** none
 
 ```text
-Deal 2 damage to target enemy unit. Draw a card.
+Deal 2 damage to target enemy unit.
 {B}{B}{R}{R} - Deal 4 damage instead.
+Draw a card.
 ```
 
 **Design / implementation intent:** Blue card advantage combined with Red removal; upgraded damage replaces base.
@@ -604,7 +605,7 @@ The first time each turn an allied unit deals attack damage to a player, give th
 - **Structured keywords:** none
 
 ```text
-Whenever this unit survives combat damage, heal 1 damage from it.
+Whenever this unit survives combat damage, heal 1{H} from it.
 ```
 
 **Design / implementation intent:** Shields enable survival; Green healing helps hold the board.
@@ -847,7 +848,7 @@ Whenever you Forecast, give target allied unit 2{S} until end of turn.
 ### Memorial Ward
 
 ```text
-Whenever an allied unit dies, heal 1 damage from target allied unit.
+Whenever an allied unit dies, heal 1{H} from target allied unit.
 ```
 
 ### Combat Adaptation
@@ -865,7 +866,7 @@ Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.
 ### Reliquary of the Fallen
 
 ```text
-Whenever an allied unit dies, heal 1 damage from target allied unit. Gain 1{H}.
+Whenever an allied unit dies, heal 1{H} from target allied unit. Gain 1{H}.
 ```
 
 ### Forward Command
@@ -890,7 +891,7 @@ Whenever you gain knowledge, give this unit +1{A}/+1{H}.
 ### Living Rampart
 
 ```text
-Whenever this unit survives combat damage, heal 1 damage from it.
+Whenever this unit survives combat damage, heal 1{H} from it.
 ```
 
 ### Reactive Bioarmor
@@ -968,7 +969,7 @@ All three activation costs paid on acceptance; purge is not death.
 ID: `base.MemorialWard`; type: Asset; cost: 3; knowledge: `{"PURPLE":1,"YELLOW":1}`; stats: `null`; keywords: `{}`.
 
 ```text
-Whenever an allied unit dies, heal 1 damage from target allied unit.
+Whenever an allied unit dies, heal 1{H} from target allied unit.
 ```
 
 Skip if no legal target; no frequency cap.
@@ -993,3 +994,68 @@ Whenever this unit attacks, give each other attacking allied unit +1{A} until en
 ```
 
 Retain Vigilance; no shield grant.
+
+
+## Approved text normalization overrides
+
+See [normalization implementation](Omen_Text_Normalization_Implementation.md). Latest text supersedes earlier conflicting specifications.
+
+### Blood Price
+
+```text
+At the start of your turn, Forecast 1. Draw a card and lose {H} equal to its printed cost.
+```
+
+### Cognitive Suppression
+
+```text
+Give target enemy unit -3{A} until end of turn.
+{B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.
+```
+
+### Directed Evolution
+
+```text
+Give target allied unit +1{A}/+1{H}.
+{B}{B}{G}{G} - Give it +2{A}/+2{H} instead.
+Draw a card.
+```
+
+### Overclocked Raider
+
+```text
+Whenever this unit attacks, if you have at least {B}{B}, it gains +2{A}/+0{H} until end of turn.
+```
+
+### Adaptive Bulwark
+
+```text
+At the start of your turn, give target allied unit 1{S} until end of turn.
+{G}{G}{Y}{Y} - Heal 2{H} from that unit.
+```
+
+### Memorial Ward
+
+```text
+Whenever an allied unit dies, heal 1{H} from target allied unit.
+```
+
+### Ballistic Analysis
+
+```text
+Deal 2 damage to target enemy unit.
+{B}{B}{R}{R} - Deal 4 damage instead.
+Draw a card.
+```
+
+### Living Rampart
+
+```text
+Whenever this unit survives combat damage, heal 1{H} from it.
+```
+
+### Shielded Skirmisher
+
+```text
+Whenever this unit attacks, give another attacking allied unit 1{S} until end of turn.
+```

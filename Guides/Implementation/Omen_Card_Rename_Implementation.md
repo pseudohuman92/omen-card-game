@@ -317,3 +317,42 @@ ID: `base.CorpseGrafter`; type: Unit Mutant Scavenger; cost: 3; knowledge: `{"GR
 ```
 
 All three activation costs paid on acceptance; purge is not death.
+
+
+## Approved text normalization overrides
+
+See [normalization implementation](Omen_Text_Normalization_Implementation.md). Latest text supersedes earlier conflicting specifications.
+
+### Shock Raiders
+
+```text
+Whenever this unit deals attack damage to a player, draw a card.
+Transform: This unit has dealt a total of at least 3 attack damage to your opponent. Transform into Notorious Raiders.
+```
+
+### Mutagenic Serum
+
+```text
+Deal 1 damage to a allied unit. If it survives, give it +2{A}/+2{H}.
+```
+
+### Incendiary Strike
+
+```text
+Deal damage to any enemy equal to the number of {R} you have.
+```
+
+### Phase Disruptor
+
+```text
+When this unit enters play, deplete target enemy unit.
+{B}{B}{B}{B} - Return that unit to its controller's hand instead.
+```
+
+### Ballistic Analysis
+
+```text
+Deal 2 damage to target enemy unit.
+{B}{B}{R}{R} - Deal 4 damage instead.
+Draw a card.
+```
