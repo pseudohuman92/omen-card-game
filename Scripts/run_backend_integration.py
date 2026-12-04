@@ -139,6 +139,26 @@ def unexpected_server_failure(diagnostics):
         "server_match_task_failed", "server_null_pointer", "server_ai_socket_failed",
         "server_illegal_state", "server_io_exception"))
 
+def server_diagnostics(raw):
+    return [name for name, marker in {
+        "server_match_task_failed": "Match task failed",
+        "server_ai_socket_failed": "AI game socket failed",
+        "server_io_exception": "IOException",
+        "server_null_pointer": "NullPointerException",
+        "server_illegal_state": "IllegalStateException",
+        "server_cancelled": "CancellationException",
+    }.items() if marker in raw]
+
+def finalize_server_diagnostics(report, raw):
+    integration = report['integration']
+    diagnostics = list(dict.fromkeys(integration.get('diagnostics', []) + server_diagnostics(raw)))
+    integration['diagnostics'] = diagnostics
+    if unexpected_server_failure(diagnostics) and report['status'] == 'passed':
+        report['status'] = 'failed'
+        integration['status'] = 'failed'
+        report['error_category'] = 'server_exception'
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", required=True, type=pathlib.Path)
@@ -289,14 +309,7 @@ def main():
             ]
             server_log.seek(0)
             server_output = server_log.read().decode("utf-8", errors="replace")
-            diagnostics = [name for name, marker in {
-                "server_match_task_failed": "Match task failed",
-                "server_ai_socket_failed": "AI game socket failed",
-                "server_io_exception": "IOException",
-                "server_null_pointer": "NullPointerException",
-                "server_illegal_state": "IllegalStateException",
-                "server_cancelled": "CancellationException",
-            }.items() if marker in server_output]
+            diagnostics = server_diagnostics(server_output)
             diagnostics.extend(name for name in ("protocol_decode", "socket_closed", "unsupported_payload", "other")
                                if "OMEN_TERMINAL_DIAGNOSTIC=" + name in output)
             passed = code == 0 and match is not None and failures == 0 and checks >= 94 and not unexpected_server_failure(diagnostics)
@@ -327,7 +340,9 @@ def main():
         terminate_group(server_process)
         if server_log is not None:
             server_log.seek(0)
-            report['server_exception_log'] = exception_evidence(server_log.read().decode('utf-8', errors='replace'))
+            final_output = server_log.read().decode('utf-8', errors='replace')
+            finalize_server_diagnostics(report, final_output)
+            report['server_exception_log'] = exception_evidence(final_output)
             server_log.seek(0, os.SEEK_END)
             size = server_log.tell()
             server_log.seek(max(0, size - 2_000_000))

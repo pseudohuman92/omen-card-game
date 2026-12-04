@@ -1,5 +1,5 @@
 import unittest
-from run_backend_integration import sanitize_server_log, sanitize_client_log, validate_client_log, exception_evidence, unexpected_server_failure
+from run_backend_integration import sanitize_server_log, sanitize_client_log, validate_client_log, exception_evidence, unexpected_server_failure, finalize_server_diagnostics
 
 class SanitizerTests(unittest.TestCase):
     def test_preserve_messages(self):
@@ -38,6 +38,16 @@ class SanitizerTests(unittest.TestCase):
         self.assertTrue(unexpected_server_failure(["server_null_pointer"]))
         self.assertFalse(unexpected_server_failure([]))
         self.assertFalse(unexpected_server_failure(["server_cancelled"]))
+
+    def test_shutdown_exception_invalidates_success(self):
+        report = {"status": "passed", "error_category": "none",
+                  "integration": {"status": "passed", "checks": 94, "failures": 0, "diagnostics": []}}
+        finalize_server_diagnostics(report, "Match task failed\njava.lang.NullPointerException")
+        self.assertEqual(report["status"], "failed")
+        self.assertEqual(report["integration"]["status"], "failed")
+        self.assertEqual(report["error_category"], "server_exception")
+        self.assertEqual(report["integration"]["checks"], 94)
+        self.assertIn("server_null_pointer", report["integration"]["diagnostics"])
 
 if __name__ == "__main__":
     unittest.main()
