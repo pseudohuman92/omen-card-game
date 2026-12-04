@@ -1,0 +1,89 @@
+{
+  "run_id": "47261141858",
+  "revision": "e0831b36dfaa320f796100806fe84b1c4c7d4657e233d97d81203d69622fd286",
+  "architecture": "x86_64",
+  "os": {
+    "ID": "ubuntu",
+    "VERSION_ID": "26.04"
+  },
+  "java21_selected": true,
+  "swap_total_mib": 2047,
+  "swap_free_mib": 1669,
+  "cpu_count": 2,
+  "ram_mib": 908,
+  "free_disk_mib": 9653,
+  "tools": {
+    "git": {
+      "available": true,
+      "version": "2.53.0"
+    },
+    "java": {
+      "available": true,
+      "version": "21.0.13.1"
+    },
+    "mvn": {
+      "available": true,
+      "version": "3.9.12"
+    },
+    "godot": {
+      "available": true,
+      "version": "4.7.2"
+    },
+    "godot4": {
+      "available": false,
+      "version": null
+    },
+    "protoc": {
+      "available": true,
+      "version": "3.21.12"
+    },
+    "Xvfb": {
+      "available": true,
+      "version": null
+    },
+    "xvfb-run": {
+      "available": true,
+      "version": null
+    },
+    "python3": {
+      "available": true,
+      "version": "3.14.4"
+    }
+  },
+  "checkout": {
+    "success": false,
+    "stage": "complete",
+    "mode": "sparse",
+    "error_category": "missing_directory",
+    "directories": {
+      "C": false,
+      "l": false,
+      "i": false,
+      "e": false,
+      "n": false,
+      "t": false
+    }
+  },
+  "result": {
+    "status": "not_run",
+    "renderer": "gl_compatibility",
+    "scenes": {
+      "import": {
+        "status": "not_run",
+        "error_category": null
+      },
+      "regression": {
+        "status": "not_run",
+        "error_category": null
+      },
+      "sound_effects": {
+        "status": "not_run",
+        "error_category": null
+      },
+      "tutorial_flow": {
+        "status": "not_run",
+        "error_category": null
+      }
+    }
+  }
+}
