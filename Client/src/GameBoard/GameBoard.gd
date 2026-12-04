@@ -860,14 +860,8 @@ func _flash_damage(target: CanvasItem) -> void:
 	flash.tween_property(target, "self_modulate", Color.WHITE, 0.42)
 
 func _capture_card_origins():
-	var origins = {}
-	for zone_name in CARD_ZONES:
-		for view in _find_board_node(zone_name).get_children():
-			var data = view.find_child("InternalContainer", true, false).card
-			if data and not data.get_id().is_empty():
-				var rect = _card_movement.current_rect(data.get_id(), view) if is_instance_valid(_card_movement) else _screen_card_rect(view)
-				origins[data.get_id()] = {"zone": zone_name, "rect": rect}
-	return origins
+	return preload("res://src/GameBoard/BoardMotionPlan.gd").origins(CARD_ZONES, _find_board_node, _card_movement, _screen_card_rect)
+
 
 func _screen_card_rect(view):
 	var transform = view.get_global_transform_with_canvas()
@@ -879,22 +873,8 @@ func _screen_card_rect(view):
 
 func _animate_zone_changes(origins):
 	var destinations = preload("res://src/GameBoard/BoardMotionPlan.gd").destinations(CARD_ZONES, _find_board_node)
-	if is_instance_valid(_card_movement):
-		for id in _card_movement.motions.keys():
-			if not destinations.has(id):
-				_card_movement.cancel(id)
-	for id in destinations:
-		var target = destinations[id]
-		if not origins.has(id) or origins[id].zone == target.zone:
-			if is_instance_valid(_card_movement):
-				_card_movement.refresh(id, target.data, target.zone.ends_with("UnitArea") or target.zone.ends_with("AssetArea"))
-			continue
-		if not is_instance_valid(_card_movement):
-			_card_movement = preload("res://src/GameBoard/CardMovement.gd").new()
-			_card_movement.name = "CardMovement"
-			add_child(_card_movement)
-		_card_movement.duration = card_move_duration
-		_card_movement.animate(id, target.view, target.data, target.zone.ends_with("UnitArea") or target.zone.ends_with("AssetArea"), origins[id].rect)
+	_card_movement = preload("res://src/GameBoard/BoardMotionPlan.gd").reconcile(self, _card_movement, origins, destinations, card_move_duration)
+
 
 func _card_center(id, view):
 	if is_instance_valid(_card_movement) and _card_movement.motions.has(id):
