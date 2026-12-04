@@ -312,6 +312,19 @@ public class ClientActionLegalityTest {
         reject(() -> g.selectAttackers(a.getId(),new Types.AttackerAssignment[]{attack(first,b.hand.get(0).getId())}));
         assertFalse(first.isDepleted()); assertFalse(first.isAttacking());
     }
+    @Test public void ordinaryAttacksRejectEnemyBattlefieldTargetsAtomically() {
+        Card first=f.play(new Stormtrooper(g,a.getId()),a);
+        Card second=f.play(new Stormtrooper(g,a.getId()),a);
+        Card enemy=f.play(new Stormtrooper(g,b.getId()),b);
+        f.setPhase(ATTACK,a.getId(),a.getId());
+        reject(() -> g.selectAttackers(a.getId(),new Types.AttackerAssignment[]{attack(first,b.getId()),attack(second,enemy.getId())}));
+        assertFalse(first.isDepleted()); assertFalse(second.isDepleted());
+        assertTrue(g.attackers.isEmpty());
+        second.addKeyword(Killer,false);
+        reject(() -> g.selectAttackers(a.getId(),new Types.AttackerAssignment[]{attack(second,enemy.getId())}));
+        g.selectAttackers(a.getId(),new Types.AttackerAssignment[]{attack(first,b.getId()),attack(second,b.getId())});
+        assertEquals(2,g.attackers.size());
+    }
     @Test public void attackFlagRejectsDepletedDeployingAndDefenderUnits() {
         Card unit=f.play(new Stormtrooper(g,a.getId()),a);
         f.setPhase(ATTACK,a.getId(),a.getId()); unit.deplete();

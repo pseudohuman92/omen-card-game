@@ -1,7 +1,6 @@
 package com.visitor.game.parts;
 
 import com.visitor.card.Card;
-import com.visitor.card.properties.Targetable;
 import com.visitor.game.Event;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
@@ -164,10 +163,8 @@ public class ClientActions extends Turns {
             require(assignment != null, "Invalid attacker assignment");
             Card attacker = requireOwnedCard(playerId, parseId(assignment.getAttackerId()), Zone.Play);
             UUID targetId = parseId(assignment.getAttacksTo());
-            Targetable target = getTargetable(targetId);
-            boolean enemyTarget = getOpponentId(playerId).equals(targetId)
-                    || (target instanceof Card && target.getZone() == Zone.Play && target.isDamagable()
-                    && getOpponentId(playerId).equals(((Card) target).controller));
+            // Ordinary declarations target the opposing player; Killer is a separate ability.
+            boolean enemyTarget = getOpponentId(playerId).equals(targetId);
             require(attacker.canAttack() && !declared.containsKey(attacker) && enemyTarget,
                     "Illegal or repeated attacker/attack target");
             declared.put(attacker, targetId);

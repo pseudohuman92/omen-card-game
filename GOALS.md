@@ -164,9 +164,9 @@ Expected revision: pending implementation commit. Blockers: authentication provi
 
 ## Goal OMEN-ENGINE-001 — Rules-engine invariants
 
-Status: planned. Priority: P1.
+Status: active. Priority: P1.
 Scope/dependencies: Preserve approved rules.
-Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+Evidence: first confirmed defect: ordinary attacker declarations accepted enemy damageable battlefield cards contrary to rules reference section 5. Restrict to opposing player; Killer remains separate activation. Added atomic mixed-declaration rejection, Killer keyword non-bypass and valid multi-attacker acceptance test. Verification pending. Initial invariant register: unique live card identity and zone membership; controller/owner consistency; nonnegative payable resources; valid initiative and pending decisions; rejected commands preserve state; terminal matches reject further mutation. These are audit targets, not yet verified globally. Expected revision: implementation commit. Blockers: none established; dependencies above apply.
 
 - [ ] Define explicit match-state invariants.
 - [ ] Verify unique card identities, zone consistency and ownership.
