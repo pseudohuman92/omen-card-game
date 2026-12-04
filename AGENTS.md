@@ -247,3 +247,5 @@ Latest tutorial graphical timing: run 47439077696 at cf484ade, tutorial stage 10
 Latest tutorial diagnostic timing: graphical run 47441281557 at 4741e5f0, tutorial stage 10s (lower bound); attempt 2 reused verification and repeated publication. Use five-minute fallback for next verification.
 
 Latest matching workflow timings at 4fb01b29: graphical 47446500832 failed import, 97s end-to-end; integration 47446500874 success, 118s; server 47446500854 success, 95s. Creation through final update; graphical incomplete and not representative. Use five-minute fallback.
+
+Latest CLIENT-003 timing at 25589a78: graphical 47447437032 passed, 212s creation through final update; integration 47447437019 and server 47447437007 gate-only success, 9s each, not fresh execution. Suggested graphical wait 272s.
