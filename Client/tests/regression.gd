@@ -919,6 +919,8 @@ func check_card_ui_controls():
 		"Knowledge stack reserves its scaled overlapped height")
 	expect(cost_area.alignment == BoxContainer.ALIGNMENT_BEGIN, "Knowledge stack is aligned at the top")
 
+	expect(view.is_visible_in_tree() and neighbour.is_visible_in_tree(), "Both hand cards are visible in the scene tree")
+	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "board_hand")
 	print("OMEN_PHASE: card_ui_hover")
 	internal.mouse_exited.disconnect(internal._on_mouse_exited)
 	internal._on_mouse_entered()
@@ -928,6 +930,7 @@ func check_card_ui_controls():
 	expect(is_equal_approx(hover_delta.length(), 16.0) and hover_delta.y < 0, "Hover lifts the rotated visual card upwards")
 	expect(view.global_position == slot_position and neighbour.global_position == neighbour_position, "Hover preserves hand slots and neighbours")
 	expect(internal.is_set_as_top_level(), "Raised card can draw outside scroll clipping")
+	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "card_hover")
 	data.get_combat().set_health(8)
 	board.update_game_state(state)
 	expect(hand.get_child(0) == view and internal.hover, "Incremental updates preserve the hovered card")
@@ -947,6 +950,7 @@ func check_card_ui_controls():
 	internal.force_drag(internal, preview)
 	expect(view.modulate.a == 0 and view.visible, "Active hand drag hides drawing while retaining its slot")
 	expect(hand.get_child_count() == 2 and neighbour.global_position == neighbour_position, "Dragging leaves the original hand layout intact")
+	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "card_drag")
 	get_viewport().gui_cancel_drag()
 	await get_tree().process_frame
 	expect(not GS.is_dragging and GS.dragged_card == null and view.modulate.a == 1, "Native drag cancellation restores the original card")
