@@ -313,7 +313,7 @@ func _build_interface() -> void:
 	_coach_panel.size = Vector2(380, 260)
 	_tutorial_layer.add_child(_coach_panel)
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 8)
+	content.add_theme_constant_override("separation", 4)
 	_coach_panel.add_child(content)
 	_build_coach_panel(content)
 	call_deferred("_fit_coach_panel")

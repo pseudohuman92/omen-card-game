@@ -19,6 +19,14 @@ func _run() -> void:
 			return
 		var chapter: int = tutorial.get("_lesson_index")
 		var index: int = tutorial.get("_step_index")
+		if completed == 14:
+			await get_tree().process_frame
+			var coach: Control = tutorial.get("_coach_panel")
+			var board = tutorial.get("_game_board")
+			var seam: Control = board.find_child("PlayAreaSeparator", true, false)
+			if seam == null or coach.get_global_rect().end.y > seam.get_global_rect().position.y - 16.0:
+				_fail("Tutorial coach overlaps the phase-bar clearance at step 15")
+				return
 		if completed in [11, 14, 17]:
 			await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "tutorial_step_%02d" % completed)
 		if target.begins_with("card:"):
