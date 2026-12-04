@@ -71,6 +71,8 @@ func run():
 	state.set_turnPlayer("opponent")
 	SFX.observe(state)
 	expect_sound(&"turn_end", "Turn changes are audible")
+	SFX.observe(state)
+	expect(heard.is_empty(), "Repeated turn snapshot does not replay its cue")
 	SFX.finish_match("sound-test", false)
 	expect(heard.is_empty(), "A loss does not play victory")
 	SFX.reset_match()
