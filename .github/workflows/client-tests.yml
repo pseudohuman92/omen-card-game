@@ -12,6 +12,7 @@ on:
       - 'Client/**'
       - 'Server/src/main/proto/**'
       - 'Card Art/**'
+      - 'Guides/omen_cards.json'
       - '.github/workflows/client-tests.yml'
 permissions:
   contents: read
@@ -177,6 +178,9 @@ jobs:
                       ):
                           if re.search(pattern, output, re.I): labels.append(label)
                       locations = []
+                      error_kinds = []
+                      for label, pattern in (("invalid_property", r"Invalid (?:access|assignment).*property"), ("invalid_call", r"Invalid call|Nonexistent function"), ("null_instance", r"null instance|Nil"), ("freed_instance", r"previously freed|freed instance"), ("invalid_signal", r"signal.*(?:already connected|not connected)"), ("invalid_index", r"Invalid (?:get )?index|out of bounds"), ("headless_display", r"DisplayServer|headless|window.*not supported"), ("parse_error", r"Parse Error"), ("resource_error", r"Failed loading resource|Cannot open")):
+                          if re.search(pattern, "\n".join(re.findall(r"(?m)^(?:SCRIPT ERROR|ERROR):[^\n]*",output)), re.I): error_kinds.append(label)
                       error_blocks = re.findall(r"(?m)^(?:SCRIPT ERROR|ERROR):[^\n]*(?:\n[ \t]+[^\n]*)*", output)
                       for match in re.finditer(r"res://((?:src|tests)/[A-Za-z0-9_./-]+\.gd):(\d+)", "\n".join(error_blocks)):
                           item = {"file":match.group(1),"line":int(match.group(2))}
@@ -189,7 +193,7 @@ jobs:
                       passed = code == 0 and not failures and "script_error" not in labels
                       if name in ("regression","sound_effects"): passed = passed and summary is not None and int(summary.group(2)) == 0
                       if name == "tutorial_flow": passed = passed and tutorial is not None
-                      return {"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"last_phase":phases[-1] if phases else None,"assertion_ids":assertion_ids,"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
+                      return {"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"error_kinds":error_kinds,"last_phase":phases[-1] if phases else None,"assertion_ids":assertion_ids,"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
                   results["import"] = execute("import",prefix+["--editor","--import","--quit"],900)
                   if results["import"]["status"] == "passed":
                       if cache is not None and imported.is_dir() and not cache.exists() and not any(x.is_symlink() for x in imported.rglob("*")):
@@ -256,7 +260,8 @@ jobs:
               scene = report["result"]["scenes"][name]
               for key in ("duration_seconds","assertion_failures","checks","summary_failures","tutorial_steps"):
                   scene[key] = number(item.get(key))
-              scene["last_phase"] = safe(item.get("last_phase"),r"(?:socket_transport|incremental_updates|zone_movement|card_ui_controls|draft_builder|teardown|shutdown_requested)")
+              scene["error_kinds"] = [v for v in item.get("error_kinds",[])[:12] if v in ("invalid_property","invalid_call","null_instance","freed_instance","invalid_signal","invalid_index","headless_display","parse_error","resource_error")]
+              scene["last_phase"] = safe(item.get("last_phase"),r"(?:socket_transport|incremental_updates|zone_movement|card_ui_controls|card_ui_icons|card_ui_hover|card_ui_drag|card_ui_collection|card_ui_badges|card_ui_text|draft_builder|teardown|shutdown_requested)")
               scene["assertion_ids"] = [number(v) for v in item.get("assertion_ids",[])[:100] if number(v) is not None]
               scene["exit_code"] = item.get("exit_code") if type(item.get("exit_code")) is int and -255 <= item["exit_code"] <= 255 else None
               scene["diagnostics"] = [v for v in item.get("diagnostics",[])[:10] if v in ("script_error","missing_resource","audio_device","damage_assertion","mixer_assertion","loopback_assertion")]

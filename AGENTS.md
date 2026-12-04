@@ -102,3 +102,5 @@ For every verification retrieve the latest report from runner-reports, check its
 ## Completion report
 
 Summarize changed files, behavior, validation, remaining risks, unresolved questions and git status. Clearly distinguish prepared changes from committed or pushed changes. Never claim a build, test, deployment or push succeeded without evidence.
+
+Stabilization iteration 2: report 47268872712 confirms shutdown_requested but process times out, assertion 156 fails, audio 32/32 passes. Added finer UI checkpoints and allowlisted error kinds; insufficient diagnostics require another implementation iteration, not stopping. Catalogue source changes now trigger client verification.

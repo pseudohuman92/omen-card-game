@@ -891,6 +891,7 @@ func check_card_ui_controls():
 	var cost = view.find_child("CostBG")
 	expect(cost.texture.resource_path == "res://assets/card-components/Icons/EssenceCost/2.png", "Numeric cost uses the matching texture")
 	expect(view.find_child("Cost") == null, "Full card has no overlay cost label")
+	print("OMEN_PHASE: card_ui_icons")
 	var icon_scale = clampf(view.find_child("CardImage").size.x / 200.0, 0.55, 1.5)
 	expect(absf(view.find_child("TypeIcon").size.x - roundf(36.0 * icon_scale)) <= 1.0,
 		"Type icon follows card size")
@@ -907,6 +908,7 @@ func check_card_ui_controls():
 		"Knowledge stack reserves its scaled overlapped height")
 	expect(cost_area.alignment == BoxContainer.ALIGNMENT_BEGIN, "Knowledge stack is aligned at the top")
 
+	print("OMEN_PHASE: card_ui_hover")
 	internal.mouse_exited.disconnect(internal._on_mouse_exited)
 	internal._on_mouse_entered()
 	await get_tree().create_timer(0.4).timeout
@@ -925,6 +927,7 @@ func check_card_ui_controls():
 	internal.mouse_exited.connect(internal._on_mouse_exited)
 
 	# Exercise native drag-end notification, without calling _get_drag_data outside GUI input.
+	print("OMEN_PHASE: card_ui_drag")
 	var preview = Control.new()
 	preview.size = Vector2(24, 24)
 	GS.is_dragging = true
@@ -950,6 +953,7 @@ func check_card_ui_controls():
 		else:
 			expect(cost.visible and cost.texture.resource_path == "res://assets/card-components/Icons/EssenceCost/" + value + ".png", "Zero and symbolic costs use their matching images")
 
+	print("OMEN_PHASE: card_ui_collection")
 	var collection = GS.CollectionCardScene.instantiate()
 	collection.setup(data)
 	add_child(collection)
@@ -998,6 +1002,7 @@ func check_card_ui_controls():
 	escape.pressed = true
 	board.find_child("MainContainer", true, false)._input(escape)
 	expect(GS.popup_cards.is_empty(), "Discard dialog closes with Escape")
+	print("OMEN_PHASE: card_ui_badges")
 	var research_card = sample_card()
 	research_card.set_Zone("Hand")
 	var research_keyword = research_card.add_numberedKeywords()
@@ -1046,6 +1051,7 @@ func check_card_ui_controls():
 	expect(not spell_view.find_child("Stats", true, false).visible,
 		"Non-Unit cards hide their combat icon and stat fields")
 	spell_view.queue_free()
+	print("OMEN_PHASE: card_ui_text")
 	var text_card = GS.CardScene.instantiate()
 	text_card.setup(sample_card())
 	add_child(text_card)
