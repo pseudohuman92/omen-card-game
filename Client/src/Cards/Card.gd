@@ -135,15 +135,18 @@ func _get_drag_data(_at_position):
 	GS.is_dragging = true
 	GS.dragged_card = self
 	set_scale(Vector2(1,1))
+	set_drag_preview(_build_drag_preview())
+	_hide_drag_source()
+	return self
+
+func _build_drag_preview() -> Control:
 	var copy = GS.CardScene.instantiate()
 	if card:
 		copy.setup(card)
 		copy.find_child("InternalContainer").display = true
 	var prev = Control.new()
 	prev.add_child(copy)
-	set_drag_preview(prev)
-	_hide_drag_source()
-	return self
+	return prev
 
 func _notification(what):
 	if what == NOTIFICATION_DRAG_END and GS.dragged_card == self:

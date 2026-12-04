@@ -75,6 +75,8 @@ Server-backed dual-renderer run 47325579093 at 31f9254f921e733343c9091c7b68eaaa5
 
 User-directed verification policy: client headless regression is manual-only; graphical regression remains automatic on relevant main pushes. Both retain isolated backend requirements and final revision-matched acceptance criteria.
 
+Verified server 144/144 (47326288800), integration 106/106 (47326278848), and graphical 257/257 plus 106 live checks at 7cd61c2. Run 47327473228 at 8a756576def03562728e68abf96dd6a33fdb780a3114543c1fb2d79a066aab92 passed all ten graphical stages, 257 regression and 106 live checks, 45 tutorial steps; headless and its publication skipped as intended. Ten captures published; actual drag PNG still lacks preview because fixture supplies empty Control. Extract production preview builder and use it in regression with one added assertion. Expected 258 graphical checks; headless remains manual. Live gameplay captures and full visual acceptance remain open.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.

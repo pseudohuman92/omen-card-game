@@ -959,8 +959,8 @@ func check_card_ui_controls():
 
 	# Exercise native drag-end notification, without calling _get_drag_data outside GUI input.
 	print("OMEN_PHASE: card_ui_drag")
-	var preview = Control.new()
-	preview.size = Vector2(24, 24)
+	var preview = internal._build_drag_preview()
+	expect(preview.get_child_count() == 1 and preview.get_child(0).find_child("InternalContainer").display, "Drag preview contains the production display card")
 	GS.is_dragging = true
 	GS.dragged_card = internal
 	internal._hide_drag_source()
