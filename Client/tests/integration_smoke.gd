@@ -921,6 +921,14 @@ func _draft_smoke():
 			, 10.0)
 		_expect(offered and not progress["failed"] and not progress["cards"].is_empty(), "First draft offer contains candidates", "draft_offer")
 		if not progress["cards"].is_empty():
+			# Bypass client validation to exercise authoritative rejection of a non-offered UUID.
+			var original = progress["state"].to_bytes()
+			var offer_count = progress["offers"]
+			var invalid := GS.ClientGameMessages.ClientGameMessage.new()
+			invalid.new_pickCardResponse().set_pickedCard("00000000-0000-0000-0000-000000000000")
+			_expect(socket._client.send(invalid.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY) == OK, "Non-offered draft pick transmitted", "draft_illegal_send")
+			await get_tree().create_timer(0.25).timeout
+			_expect(not progress["failed"] and progress["offers"] == offer_count and progress["state"].to_bytes() == original, "Non-offered pick preserves observed draft state", "draft_illegal_state")
 			var before = progress["state"].get_decklist().size()
 			_expect(socket.pick_card(progress["cards"][0].get_id()) == OK, "Legal draft pick transmitted", "draft_pick")
 			var advanced = await _wait_until(func():
