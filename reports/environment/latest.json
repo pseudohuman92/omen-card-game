@@ -1,0 +1,61 @@
+{
+  "run_id": "47257932967",
+  "revision": "ac4eba8719252cd0de1e1680df8e2f8f4d1539dadf4870d4e44c157af7dfa923",
+  "architecture": "x86_64",
+  "os": {
+    "ID": "ubuntu",
+    "VERSION_ID": "26.04"
+  },
+  "cpu_count": 2,
+  "ram_mib": 908,
+  "free_disk_mib": 1343,
+  "tools": {
+    "git": {
+      "available": true,
+      "version": "2.53.0"
+    },
+    "java": {
+      "available": true,
+      "version": "25.0.5.1"
+    },
+    "mvn": {
+      "available": true,
+      "version": "3.9.12"
+    },
+    "godot": {
+      "available": false,
+      "version": null
+    },
+    "godot4": {
+      "available": false,
+      "version": null
+    },
+    "protoc": {
+      "available": false,
+      "version": null
+    },
+    "Xvfb": {
+      "available": false,
+      "version": null
+    },
+    "xvfb-run": {
+      "available": false,
+      "version": null
+    },
+    "python3": {
+      "available": true,
+      "version": "3.14.4"
+    }
+  },
+  "checkout": {
+    "success": false,
+    "stage": "fetch",
+    "directories": {
+      "Server": false,
+      "Client": false,
+      "Guides": false,
+      "Website": false,
+      "Card Art": false
+    }
+  }
+}
