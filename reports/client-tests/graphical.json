@@ -1,6 +1,6 @@
 {
-  "run_id": "47421151542",
-  "revision": "142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284",
+  "run_id": "47422263439",
+  "revision": "ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 35720,
+  "swap_free_mib": 35729,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 701542,
+  "free_disk_mib": 701539,
   "tools": {
     "git": {
       "available": true,
@@ -87,7 +87,7 @@
           "ERROR: Received a nullptr VCS extension instance during construction.",
           "   at: _load_plugin (editor/version_control/version_control_editor_plugin.cpp:188)"
         ],
-        "duration_seconds": 23,
+        "duration_seconds": 36,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -106,14 +106,14 @@
         "status": "passed",
         "error_category": null,
         "log": [
-          "      hand {",
-          "        id: \"[REDACTED ID]\"",
-          "        name: \"Xenoengineering\"",
-          "        types: \"Tome\"",
-          "        set: \"base\"",
-          "        description: \"Study: Gain {B}{B}.\"",
-          "        Zone: \"Hand\"",
-          "        controller: \"[REDACTED ID]\"",
+          "          playTargets {",
+          "            id: \"[REDACTED ID]\"",
+          "            minTargets: 1",
+          "            maxTargets: 1",
+          "            targetMessage: \"Choose an allied unit.\"",
+          "            targetingZone: PLAY",
+          "          }",
+          "        }",
           "        studiable {",
           "        }",
           "      }",
@@ -121,24 +121,24 @@
           "      health: 30",
           "      time: 1200000",
           "      deckColors {",
-          "        knowledge: BLUE",
-          "        count: 20",
-          "      }",
-          "      deckColors {",
-          "        knowledge: RED",
-          "        count: 14",
-          "      }",
-          "      deckColors {",
           "        knowledge: YELLOW",
-          "        count: 14",
+          "        count: 13",
           "      }",
           "      deckColors {",
           "        knowledge: GREEN",
-          "        count: 20",
+          "        count: 16",
+          "      }",
+          "      deckColors {",
+          "        knowledge: RED",
+          "        count: 8",
           "      }",
           "      deckColors {",
           "        knowledge: PURPLE",
-          "        count: 14",
+          "        count: 7",
+          "      }",
+          "      deckColors {",
+          "        knowledge: BLUE",
+          "        count: 8",
           "      }",
           "      studiesLeft: 1",
           "    }",
@@ -150,44 +150,44 @@
           "      health: 30",
           "      time: 1200000",
           "      deckColors {",
-          "        knowledge: BLUE",
-          "        count: 22",
-          "      }",
-          "      deckColors {",
-          "        knowledge: RED",
-          "        count: 21",
-          "      }",
-          "      deckColors {",
           "        knowledge: YELLOW",
-          "        count: 2",
-          "      }",
-          "      deckColors {",
-          "        knowledge: PURPLE",
-          "        count: 18",
+          "        count: 17",
           "      }",
           "      deckColors {",
           "        knowledge: GREEN",
-          "        count: 3",
+          "        count: 8",
+          "      }",
+          "      deckColors {",
+          "        knowledge: RED",
+          "        count: 7",
+          "      }",
+          "      deckColors {",
+          "        knowledge: PURPLE",
+          "        count: 20",
+          "      }",
+          "      deckColors {",
+          "        knowledge: BLUE",
+          "        count: 16",
           "      }",
           "      studiesLeft: 1",
           "    }",
           "  }",
           "}",
           "with buffer size 1048576",
-          "omen-integration-draft-35097382 disconnected!",
+          "omen-integration-draft-38651988 disconnected!",
           "[REDACTED USER] disconnected!",
-          "[INFO] Stopped ServerConnector@37e420ec{HTTP/1.1, (http/1.1)}{[REDACTED IP]:33835}",
+          "[INFO] Stopped ServerConnector@5d404cb2{HTTP/1.1, (http/1.1)}{[REDACTED IP]:41919}",
           "[INFO] node0 Stopped scavenging",
-          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@40a525e1{[REDACTED PATH] FILE URI]",
+          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@3c773622{[REDACTED PATH] FILE URI]",
           "[INFO] Jetty server exiting.",
           "[INFO] ------------------------------------------------------------------------",
           "[INFO] BUILD SUCCESS",
           "[INFO] ------------------------------------------------------------------------",
-          "[INFO] Total time:  01:23 min",
-          "[INFO] Finished at: 2026-12-04T20:46:09Z",
+          "[INFO] Total time:  01:30 min",
+          "[INFO] Finished at: 2026-12-04T20:51:06Z",
           "[INFO] ------------------------------------------------------------------------"
         ],
-        "duration_seconds": 6,
+        "duration_seconds": 8,
         "assertion_failures": null,
         "checks": null,
         "summary_failures": null,
@@ -241,24 +241,9 @@
           "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
           "Sending SelectFrom: ",
           "OMEN_INTEGRATION_CHECKS=128;FAILURES=0",
-          "OMEN_INTEGRATION_FAILED_CHECKS=",
-          "WARNING: 12 RIDs of type \"Texture\" were leaked.",
-          "   at: finalize (servers/rendering/rendering_device.cpp:8900)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: 6 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit."
+          "OMEN_INTEGRATION_FAILED_CHECKS="
         ],
-        "duration_seconds": 39,
+        "duration_seconds": 42,
         "assertion_failures": 0,
         "checks": 128,
         "summary_failures": null,
@@ -318,21 +303,10 @@
           "OMEN_PHASE: teardown",
           "Regression checks: 104; failures: 0",
           "OMEN_PHASE: shutdown_requested",
-          "WARNING: 12 RIDs of type \"Texture\" were leaked.",
-          "   at: finalize (servers/rendering/rendering_device.cpp:8900)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: 6 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit."
+          "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
         ],
         "duration_seconds": 7,
         "assertion_failures": 0,
@@ -371,24 +345,9 @@
           "Note: you can probably enable DRI3 in your Xorg config",
           "Vulkan 1.4.318 - Forward+ - Using Device #2: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)",
           "",
-          "Sound checks: 35; failures: 0",
-          "WARNING: 12 RIDs of type \"Texture\" were leaked.",
-          "   at: finalize (servers/rendering/rendering_device.cpp:8900)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: 6 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit."
+          "Sound checks: 35; failures: 0"
         ],
-        "duration_seconds": 6,
+        "duration_seconds": 7,
         "assertion_failures": 0,
         "checks": 35,
         "summary_failures": 0,
@@ -422,27 +381,12 @@
           "       [0] _fail (res://tests/tutorial_flow.gd:77)",
           "       [1] _run (res://tests/tutorial_flow.gd:29)",
           "       [2] capture (res://tests/VisualEvidence.gd:11)",
-          "WARNING: 12 RIDs of type \"Texture\" were leaked.",
-          "   at: finalize (servers/rendering/rendering_device.cpp:8900)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
           "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
           "   at: cleanup (core/object/object.cpp:2536)",
           "ERROR: 1 resources still in use at exit (run with --verbose for details).",
-          "   at: clear (core/io/resource.cpp:822)",
-          "ERROR: 6 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit."
+          "   at: clear (core/io/resource.cpp:822)"
         ],
-        "duration_seconds": 5,
+        "duration_seconds": 6,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -486,25 +430,10 @@
           "OMEN_PHASE: teardown",
           "Regression checks: 35; failures: 0",
           "OMEN_PHASE: shutdown_requested",
-          "WARNING: 12 RIDs of type \"Texture\" were leaked.",
-          "   at: finalize (servers/rendering/rendering_device.cpp:8900)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
           "WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
           "   at: cleanup (core/object/object.cpp:2536)",
           "ERROR: 4 resources still in use at exit (run with --verbose for details).",
-          "   at: clear (core/io/resource.cpp:822)",
-          "ERROR: 6 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit."
+          "   at: clear (core/io/resource.cpp:822)"
         ],
         "duration_seconds": 4,
         "assertion_failures": 0,
@@ -537,23 +466,12 @@
           "OMEN_PHASE: teardown",
           "Regression checks: 39; failures: 0",
           "OMEN_PHASE: shutdown_requested",
-          "WARNING: 12 RIDs of type \"Texture\" were leaked.",
-          "   at: finalize (servers/rendering/rendering_device.cpp:8900)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: 6 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit."
+          "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
         ],
-        "duration_seconds": 5,
+        "duration_seconds": 6,
         "assertion_failures": 0,
         "checks": 39,
         "summary_failures": 0,
@@ -588,27 +506,12 @@
           "OMEN_PHASE: card_ui_badges",
           "OMEN_PHASE: card_ui_text",
           "OMEN_PHASE: teardown",
-          "Regression checks: 57; failures: 0",
-          "OMEN_PHASE: shutdown_requested",
-          "WARNING: 12 RIDs of type \"Texture\" were leaked.",
-          "   at: finalize (servers/rendering/rendering_device.cpp:8900)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: 6 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit."
+          "Regression checks: 60; failures: 0",
+          "OMEN_PHASE: shutdown_requested"
         ],
         "duration_seconds": 7,
         "assertion_failures": 0,
-        "checks": 57,
+        "checks": 60,
         "summary_failures": 0,
         "tutorial_steps": null,
         "error_kinds": [],
@@ -636,22 +539,7 @@
           "",
           "OMEN_PHASE: teardown",
           "Regression checks: 8; failures: 0",
-          "OMEN_PHASE: shutdown_requested",
-          "WARNING: 12 RIDs of type \"Texture\" were leaked.",
-          "   at: finalize (servers/rendering/rendering_device.cpp:8900)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: Parameter \"RenderingServer::get_singleton()\" is null.",
-          "   at: ~CompressedTexture2D (scene/resources/compressed_texture.cpp:464)",
-          "ERROR: 6 RID allocations of type 'N10RendererRD14TextureStorage7TextureE' were leaked at exit."
+          "OMEN_PHASE: shutdown_requested"
         ],
         "duration_seconds": 4,
         "assertion_failures": 0,
@@ -681,132 +569,132 @@
   ],
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/board_hand.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/board_hand.png",
       "checkpoint": "board_hand",
       "bytes": 804515
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/card_drag.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/card_drag.png",
       "checkpoint": "card_drag",
       "bytes": 799382
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/card_hover.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/card_hover.png",
       "checkpoint": "card_hover",
       "bytes": 803220
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/draft.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/draft.png",
       "checkpoint": "draft",
       "bytes": 412947
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_board_hand.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_board_hand.png",
       "checkpoint": "live_board_hand",
-      "bytes": 830568
+      "bytes": 822340
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_board_turn.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_board_turn.png",
       "checkpoint": "live_board_turn",
-      "bytes": 849075
+      "bytes": 830945
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_card_drag.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_card_drag.png",
       "checkpoint": "live_card_drag",
-      "bytes": 838675
+      "bytes": 830106
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_card_hover.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_card_hover.png",
       "checkpoint": "live_card_hover",
-      "bytes": 829166
+      "bytes": 820946
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_card_play.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_card_play.png",
       "checkpoint": "live_card_play",
-      "bytes": 837051
+      "bytes": 829210
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_card_restore.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_card_restore.png",
       "checkpoint": "live_card_restore",
-      "bytes": 830568
+      "bytes": 822340
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_combat.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_combat.png",
       "checkpoint": "live_combat",
-      "bytes": 836915
+      "bytes": 828881
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_draft.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_draft.png",
       "checkpoint": "live_draft",
-      "bytes": 376556
+      "bytes": 392998
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition.gif",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_hover_transition.gif",
       "checkpoint": "live_hover_transition",
-      "bytes": 772246
+      "bytes": 770114
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_00.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_hover_transition_decoded_00.png",
       "checkpoint": "live_hover_transition_decoded_00",
-      "bytes": 125303
+      "bytes": 124305
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_01.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_hover_transition_decoded_01.png",
       "checkpoint": "live_hover_transition_decoded_01",
-      "bytes": 125119
+      "bytes": 124316
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_02.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_hover_transition_decoded_02.png",
       "checkpoint": "live_hover_transition_decoded_02",
-      "bytes": 125435
+      "bytes": 124242
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_03.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_hover_transition_decoded_03.png",
       "checkpoint": "live_hover_transition_decoded_03",
-      "bytes": 125436
+      "bytes": 124384
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_04.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_hover_transition_decoded_04.png",
       "checkpoint": "live_hover_transition_decoded_04",
-      "bytes": 125534
+      "bytes": 124526
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_05.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_hover_transition_decoded_05.png",
       "checkpoint": "live_hover_transition_decoded_05",
-      "bytes": 125425
+      "bytes": 124325
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_06.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_hover_transition_decoded_06.png",
       "checkpoint": "live_hover_transition_decoded_06",
-      "bytes": 125482
+      "bytes": 124309
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_hover_transition_decoded_07.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_hover_transition_decoded_07.png",
       "checkpoint": "live_hover_transition_decoded_07",
-      "bytes": 125632
+      "bytes": 124329
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/live_terminal.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/live_terminal.png",
       "checkpoint": "live_terminal",
-      "bytes": 836951
+      "bytes": 838322
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/menu.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/tutorial_start.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817531
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 837901
     },
     {
-      "path": "reports/client-tests/evidence/142b795be7b4246a179c6f9b6197d18b734215ca158c831b46b6b542e9676284/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/ab3a54c74ccd4b5c04deffeca4c75504c149292a3ccf1c96062c3237995b65e8/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 831237
     }
