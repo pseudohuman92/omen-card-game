@@ -1,9 +1,12 @@
 {
-  "run_id": "47294768211",
-  "revision": "5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf",
+  "server_log": [
+    "Starting a new AI constructed game"
+  ],
+  "run_id": "47295355684",
+  "revision": "3f2a837a4b43ad7e43f00001fb69df92ed6d0cd9e4ef1f57451456a98cdd96e5",
   "status": "failed",
   "error_category": "integration_assertion",
-  "duration_seconds": 29,
+  "duration_seconds": 28,
   "tools": {
     "java": "21.0.13.1",
     "maven": "3.8.7",
@@ -22,7 +25,7 @@
   },
   "integration": {
     "status": "failed",
-    "duration_seconds": 4,
+    "duration_seconds": 3,
     "checks": 19,
     "failures": 2,
     "diagnostics": [
