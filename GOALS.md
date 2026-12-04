@@ -229,13 +229,4 @@ Preserve approved gameplay, card text, visuals and protocol semantics unless exp
 
 ## Goal OMEN-AGENT-001 — Autonomous development agent
 
-Status: active. User-approved standalone Python agent; no deployment or host changes.
-
-- [ ] Verify signed completion receiver, persistent deduplication and revision gate.
-- [ ] Verify bounded OpenAI proposal worker and expected workflow discovery.
-- [ ] Implement isolated coding tools, explicit write enablement, budget and stop controls.
-- [ ] Verify autonomous continuation end-to-end without production access.
-
-Initial read-only proposal service and four unit tests added under Agent/. No live API credentials or service installation; verification pending.
-
-Agent configuration now uses a private literal .env file, configurable via --env-file; tracked template and ignore rules added. Configuration unit test added; verification pending.
+Status: cancelled by user request. Agent source and template removed from main; no service deployment was performed. Do not resume this goal without explicit approval.
