@@ -1,6 +1,6 @@
 {
-  "run_id": "47326288800",
-  "revision": "7cd61c2d0ca8138af10626f890555c5a60a64fe421fee20b48247d6f50970c2e",
+  "run_id": "47329399048",
+  "revision": "8134cf39a0fff25ee4cc3b10c5804e6e2c47d0d170e711457fb7f8e5a52b5ad7",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39792,
+  "swap_free_mib": 39784,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704327,
+  "free_disk_mib": 704325,
   "tools": {
     "git": {
       "available": true,
@@ -74,5 +74,7 @@
       "skipped": 0
     },
     "failed_classes": []
-  }
+  },
+  "selected_tests": [],
+  "coverage": "full"
 }
