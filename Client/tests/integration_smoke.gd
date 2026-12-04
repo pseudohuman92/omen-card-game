@@ -224,6 +224,19 @@ func _run() -> void:
 		, 20.0)
 	_expect(opening_ready, "Human receives opening-hand priority", "ai_opening_priority")
 	if opening_ready:
+		# A truncated protobuf varint is malformed, not a legal game command.
+		var before_invalid = resumed["state"]
+		_expect(_match_socket._client.send(PackedByteArray([255]), WebSocketPeer.WRITE_MODE_BINARY) == OK,
+			"Malformed protobuf reaches isolated match transport", "malformed_send")
+		await get_tree().create_timer(0.25).timeout
+		var after_invalid = resumed["state"]
+		_expect(not reconnect_error["failed"] and not ended["received"] and after_invalid != null
+			and after_invalid.get_phase() == before_invalid.get_phase()
+			and after_invalid.get_activePlayer() == before_invalid.get_activePlayer()
+			and after_invalid.get_turnPlayer() == before_invalid.get_turnPlayer()
+			and after_invalid.get_player().get_health() == before_invalid.get_player().get_health()
+			and after_invalid.get_player().get_hand().size() == before_invalid.get_player().get_hand().size(),
+			"Malformed command preserves observed opening state and connection", "malformed_state")
 		var keep := GS.ClientGameMessages.ClientGameMessage.new()
 		keep.new_keep()
 		_expect(_match_socket.send_message(keep) == OK, "Opening hand keep is sent", "ai_keep_send")
