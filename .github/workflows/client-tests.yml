@@ -2,15 +2,6 @@ name: OMEN client regression tests
 on:
   push:
     branches: [main]
-    paths:
-      - 'Client/**'
-      - 'Server/**'
-      - 'Scripts/run_backend_integration.py'
-      - 'Scripts/test_impact.py'
-      - 'Scripts/test_test_impact.py'
-      - 'Card Art/**'
-      - 'Guides/omen_cards.json'
-      - '.github/workflows/client-tests.yml'
   workflow_dispatch:
     inputs:
       graphical:
@@ -23,6 +14,34 @@ concurrency:
   group: omen-client-tests
   cancel-in-progress: false
 jobs:
+  impact_gate:
+    runs-on: [self-hosted, linux, omen-local-2]
+    timeout-minutes: 10
+    outputs:
+      reuse: ${{ steps.check.outputs.reuse }}
+    steps:
+      - id: check
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          echo "reuse=false" >> "$GITHUB_OUTPUT"
+          if [ "$GITHUB_EVENT_NAME" != push ]; then exit 0; fi
+          WORK="$(mktemp -d)"
+          trap 'rm -rf "$WORK"' EXIT
+          git -C "$WORK" init --object-format=sha256
+          git -C "$WORK" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH"
+          git -C "$WORK" sparse-checkout set --cone Scripts
+          git -C "$WORK" fetch --no-tags --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git -C "$WORK" checkout --detach FETCH_HEAD
+          if PYTHONPATH="$WORK/Scripts" python3 -c 'import os,sys; from test_impact import *; root=sys.argv[1]; sys.exit(0 if workflow_reusable("graphical",compatible_rows(read_ledger(root,os.environ),environment_fingerprint()),revision_changes(root,os.environ)) else 1)' "$WORK"; then
+            echo "reuse=true" >> "$GITHUB_OUTPUT"
+            echo "Historical verification reused; no new test pass recorded." >> "$GITHUB_STEP_SUMMARY"
+          fi
   verify:
     if: ${{ github.event_name == 'workflow_dispatch' }}
     # Dedicated client runner; renderer jobs share this queue.

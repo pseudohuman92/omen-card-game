@@ -167,3 +167,20 @@ def compatible_rows(rows, fingerprint):
         return {}
     return {k:(v[0],v[1]) for k,v in rows.items()
             if len(v)==3 and v[2]==fingerprint}
+
+
+def workflow_reusable(kind, rows, changes):
+    """Conservative no-op gate: only known unrelated paths may be ignored."""
+    def unrelated(path):
+        if path in ("AGENTS.md", "GOALS.md", "README.md"):
+            return True
+        if kind == "server":
+            return path.startswith(("Client/tests/", "Client/assets/", "Client/src/Tutorial/"))
+        if kind == "integration":
+            return path.startswith(("Client/tests/sound_effects.", "Client/tests/tutorial_flow.", "Server/src/test/"))
+        return False
+    keys = (["graphical:"+s for s in CLIENT+("import","backend","live_integration")]
+            if kind == "graphical" else [kind+":full"])
+    if any(v[0] != "passed" for k,v in rows.items() if k.startswith(kind+":")):
+        return False
+    return all(reusable(rows,k,changes,lambda paths: all(unrelated(p) for p in paths)) for k in keys)

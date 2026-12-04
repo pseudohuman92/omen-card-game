@@ -98,5 +98,14 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(compatible_rows(rows,"same"), {"a": ("passed","old")})
         self.assertEqual(compatible_rows(rows,None), {})
 
+    def test_workflow_gate(self):
+        from test_impact import workflow_reusable
+        rows = {"server:full": ("passed","old")}
+        self.assertTrue(workflow_reusable("server",rows,lambda rev: ["Client/tests/sound_effects.gd"]))
+        self.assertFalse(workflow_reusable("server",rows,lambda rev: ["Server/pom.xml"]))
+        self.assertFalse(workflow_reusable("server",{},lambda rev: []))
+        rows["server:other"] = ("failed","old")
+        self.assertFalse(workflow_reusable("server",rows,lambda rev: []))
+
 if __name__ == "__main__":
     unittest.main()
