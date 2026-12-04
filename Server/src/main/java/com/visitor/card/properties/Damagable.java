@@ -186,7 +186,7 @@ public class Damagable {
         int dealtDamageAmount = Math.min(damageAmount, Math.max(0, getHealth()));
         if (playerId != null && dealtDamageAmount > 0) game.recordPlayerHealthLoss(playerId);
 
-        if (damage.combat && source != null && source.isAttacking() &&
+        if (card != null && damage.combat && source != null && source.isAttacking() &&
                 source.hasCombatAbility(Trample) &&
                 damageAmount > getHealth()) {
 

@@ -54,6 +54,16 @@ public class NewCardsIntegrationTest {
         return new Arraylist<>(targets);
     }
 
+    @Test public void lethalTrampleAgainstPlayerDoesNotSpillToCardController() {
+        Card attacker = board(new Stormtrooper(f.game, f.player.getId()), f.player);
+        attacker.addKeyword(Keyword.Trample, false);
+        attacker.setAttacking(f.opponent.getId());
+        f.opponent.damagable.loseHealth(29);
+        f.opponent.receiveDamage(new com.visitor.card.containers.Damage(2, false, true), attacker);
+        assertEquals(0, f.opponent.damagable.getHealth());
+        assertTrue(f.game.isEnded());
+    }
+
     @Test public void allTwentyFiveCardsAreLoadableWithPrintedCostsAndTypes() {
         Object[][] cards = {
                 {"Bloodrunner", 1, 2, 1, Card.CardType.Unit, 1, 1, 0},
