@@ -1,6 +1,6 @@
 {
-  "run_id": "47407797300",
-  "revision": "e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f",
+  "run_id": "47411619109",
+  "revision": "e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38255,
+  "swap_free_mib": 38723,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 701841,
+  "free_disk_mib": 701852,
   "tools": {
     "git": {
       "available": true,
@@ -87,7 +87,7 @@
           "ERROR: Received a nullptr VCS extension instance during construction.",
           "   at: _load_plugin (editor/version_control/version_control_editor_plugin.cpp:188)"
         ],
-        "duration_seconds": 94,
+        "duration_seconds": 69,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -106,39 +106,39 @@
         "status": "passed",
         "error_category": null,
         "log": [
-          "        activatable {",
-          "        }",
           "        damagable {",
           "          combat {",
-          "            health: 2",
-          "            attack: 1",
+          "            health: 5",
+          "            shield: 5",
+          "            combatAbilities: \"Defender\"",
           "          }",
           "        }",
           "        triggering {",
           "        }",
+          "        abilityKeywords: \"Defender\"",
           "      }",
           "      handSize: 5",
           "      health: 30",
           "      time: 1200000",
           "      deckColors {",
+          "        knowledge: GREEN",
+          "        count: 16",
+          "      }",
+          "      deckColors {",
           "        knowledge: YELLOW",
-          "        count: 17",
+          "        count: 19",
           "      }",
           "      deckColors {",
           "        knowledge: BLUE",
-          "        count: 11",
-          "      }",
-          "      deckColors {",
-          "        knowledge: GREEN",
           "        count: 14",
           "      }",
           "      deckColors {",
           "        knowledge: RED",
-          "        count: 9",
+          "        count: 15",
           "      }",
           "      deckColors {",
           "        knowledge: PURPLE",
-          "        count: 16",
+          "        count: 9",
           "      }",
           "      studiesLeft: 1",
           "    }",
@@ -150,44 +150,44 @@
           "      health: 30",
           "      time: 1200000",
           "      deckColors {",
+          "        knowledge: GREEN",
+          "        count: 32",
+          "      }",
+          "      deckColors {",
           "        knowledge: YELLOW",
-          "        count: 21",
+          "        count: 6",
           "      }",
           "      deckColors {",
           "        knowledge: BLUE",
-          "        count: 8",
-          "      }",
-          "      deckColors {",
-          "        knowledge: GREEN",
-          "        count: 5",
+          "        count: 23",
           "      }",
           "      deckColors {",
           "        knowledge: RED",
-          "        count: 16",
+          "        count: 6",
           "      }",
           "      deckColors {",
           "        knowledge: PURPLE",
-          "        count: 20",
+          "        count: 12",
           "      }",
           "      studiesLeft: 1",
           "    }",
           "  }",
           "}",
           "with buffer size 1048576",
-          "omen-integration-draft-80356239 disconnected!",
+          "omen-integration-draft-100900857 disconnected!",
           "[REDACTED USER] disconnected!",
-          "[INFO] Stopped ServerConnector@17b4b3f5{HTTP/1.1, (http/1.1)}{[REDACTED IP]:39055}",
+          "[INFO] Stopped ServerConnector@67c9ef2a{HTTP/1.1, (http/1.1)}{[REDACTED IP]:47933}",
           "[INFO] node0 Stopped scavenging",
-          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@25f1afe1{[REDACTED PATH] FILE URI]",
+          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@72e63991{[REDACTED PATH] FILE URI]",
           "[INFO] Jetty server exiting.",
           "[INFO] ------------------------------------------------------------------------",
           "[INFO] BUILD SUCCESS",
           "[INFO] ------------------------------------------------------------------------",
-          "[INFO] Total time:  03:09 min",
-          "[INFO] Finished at: 2026-12-04T19:29:11Z",
+          "[INFO] Total time:  03:42 min",
+          "[INFO] Finished at: 2026-12-04T19:51:16Z",
           "[INFO] ------------------------------------------------------------------------"
         ],
-        "duration_seconds": 29,
+        "duration_seconds": 30,
         "assertion_failures": null,
         "checks": null,
         "summary_failures": null,
@@ -234,10 +234,22 @@
           "Process selection",
           "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
           "Sending SelectFrom: ",
+          "Process selection",
+          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
+          "Natural driver answers selection: count=1",
+          "Process selection",
+          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
+          "Sending SelectFrom: ",
+          "Process selection",
+          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
+          "Natural driver answers selection: count=1",
+          "Process selection",
+          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
+          "Sending SelectFrom: ",
           "OMEN_INTEGRATION_CHECKS=128;FAILURES=0",
           "OMEN_INTEGRATION_FAILED_CHECKS="
         ],
-        "duration_seconds": 87,
+        "duration_seconds": 106,
         "assertion_failures": 0,
         "checks": 128,
         "summary_failures": null,
@@ -298,7 +310,7 @@
           "Regression checks: 103; failures: 0",
           "OMEN_PHASE: shutdown_requested"
         ],
-        "duration_seconds": 15,
+        "duration_seconds": 16,
         "assertion_failures": 0,
         "checks": 103,
         "summary_failures": 0,
@@ -318,6 +330,36 @@
             "line": 100
           }
         ],
+        "parser_locations": [],
+        "parser_reasons": [],
+        "parser_scenes": []
+      },
+      "sound_effects": {
+        "status": "passed",
+        "error_category": "none",
+        "log": [
+          "Godot Engine v4.7.2.stable.official.ed1daf0bf - [REDACTED URL]",
+          "WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.",
+          "     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6347)",
+          "vulkan: No DRI3 support detected - required for presentation",
+          "Note: you can probably enable DRI3 in your Xorg config",
+          "vulkan: No DRI3 support detected - required for presentation",
+          "Note: you can probably enable DRI3 in your Xorg config",
+          "Vulkan 1.4.318 - Forward+ - Using Device #2: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)",
+          "",
+          "Sound checks: 35; failures: 0"
+        ],
+        "duration_seconds": 11,
+        "assertion_failures": 0,
+        "checks": 35,
+        "summary_failures": 0,
+        "tutorial_steps": null,
+        "error_kinds": [],
+        "last_phase": null,
+        "assertion_ids": [],
+        "exit_code": 0,
+        "diagnostics": [],
+        "locations": [],
         "parser_locations": [],
         "parser_reasons": [],
         "parser_scenes": []
@@ -342,7 +384,7 @@
           "       [1] _run (res://tests/tutorial_flow.gd:29)",
           "       [2] capture (res://tests/VisualEvidence.gd:11)"
         ],
-        "duration_seconds": 16,
+        "duration_seconds": 13,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -385,13 +427,9 @@
           "",
           "OMEN_PHASE: teardown",
           "Regression checks: 32; failures: 0",
-          "OMEN_PHASE: shutdown_requested",
-          "WARNING: 6 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
-          "   at: cleanup (core/object/object.cpp:2536)",
-          "ERROR: 3 resources still in use at exit (run with --verbose for details).",
-          "   at: clear (core/io/resource.cpp:822)"
+          "OMEN_PHASE: shutdown_requested"
         ],
-        "duration_seconds": 12,
+        "duration_seconds": 10,
         "assertion_failures": 0,
         "checks": 32,
         "summary_failures": 0,
@@ -427,7 +465,7 @@
           "ERROR: 1 resources still in use at exit (run with --verbose for details).",
           "   at: clear (core/io/resource.cpp:822)"
         ],
-        "duration_seconds": 12,
+        "duration_seconds": 11,
         "assertion_failures": 0,
         "checks": 37,
         "summary_failures": 0,
@@ -465,9 +503,41 @@
           "Regression checks: 48; failures: 0",
           "OMEN_PHASE: shutdown_requested"
         ],
-        "duration_seconds": 21,
+        "duration_seconds": 17,
         "assertion_failures": 0,
         "checks": 48,
+        "summary_failures": 0,
+        "tutorial_steps": null,
+        "error_kinds": [],
+        "last_phase": "shutdown_requested",
+        "assertion_ids": [],
+        "exit_code": 0,
+        "diagnostics": [],
+        "locations": [],
+        "parser_locations": [],
+        "parser_reasons": [],
+        "parser_scenes": []
+      },
+      "draft_builder": {
+        "status": "passed",
+        "error_category": "none",
+        "log": [
+          "Godot Engine v4.7.2.stable.official.ed1daf0bf - [REDACTED URL]",
+          "WARNING: Failed to create wd.xic as the input method or its xim server may not have started yet.",
+          "     at: _create_xic (platform/linuxbsd/x11/display_server_x11.cpp:6347)",
+          "vulkan: No DRI3 support detected - required for presentation",
+          "Note: you can probably enable DRI3 in your Xorg config",
+          "vulkan: No DRI3 support detected - required for presentation",
+          "Note: you can probably enable DRI3 in your Xorg config",
+          "Vulkan 1.4.318 - Forward+ - Using Device #2: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)",
+          "",
+          "OMEN_PHASE: teardown",
+          "Regression checks: 6; failures: 0",
+          "OMEN_PHASE: shutdown_requested"
+        ],
+        "duration_seconds": 11,
+        "assertion_failures": 0,
+        "checks": 6,
         "summary_failures": 0,
         "tutorial_steps": null,
         "error_kinds": [],
@@ -484,134 +554,141 @@
   },
   "selected": [
     "regression",
+    "sound_effects",
     "tutorial_flow",
     "incremental_updates",
     "zone_movement",
-    "card_ui_controls"
+    "card_ui_controls",
+    "draft_builder"
   ],
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/board_hand.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/board_hand.png",
       "checkpoint": "board_hand",
       "bytes": 804515
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/card_drag.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/card_drag.png",
       "checkpoint": "card_drag",
       "bytes": 799382
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/card_hover.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/card_hover.png",
       "checkpoint": "card_hover",
       "bytes": 803220
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_board_hand.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/draft.png",
+      "checkpoint": "draft",
+      "bytes": 412949
+    },
+    {
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_board_hand.png",
       "checkpoint": "live_board_hand",
-      "bytes": 822289
+      "bytes": 830560
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_board_turn.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_board_turn.png",
       "checkpoint": "live_board_turn",
-      "bytes": 839422
+      "bytes": 843131
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_card_drag.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_card_drag.png",
       "checkpoint": "live_card_drag",
-      "bytes": 830982
+      "bytes": 838666
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_card_hover.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_card_hover.png",
       "checkpoint": "live_card_hover",
-      "bytes": 821365
+      "bytes": 829158
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_card_play.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_card_play.png",
       "checkpoint": "live_card_play",
-      "bytes": 829379
+      "bytes": 837047
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_card_restore.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_card_restore.png",
       "checkpoint": "live_card_restore",
-      "bytes": 822745
+      "bytes": 830560
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_combat.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_combat.png",
       "checkpoint": "live_combat",
-      "bytes": 829164
+      "bytes": 836921
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_draft.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_draft.png",
       "checkpoint": "live_draft",
-      "bytes": 411136
+      "bytes": 414015
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_hover_transition.gif",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_hover_transition.gif",
       "checkpoint": "live_hover_transition",
-      "bytes": 770028
+      "bytes": 772333
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_hover_transition_decoded_00.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_hover_transition_decoded_00.png",
       "checkpoint": "live_hover_transition_decoded_00",
-      "bytes": 124194
+      "bytes": 125439
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_hover_transition_decoded_01.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_hover_transition_decoded_01.png",
       "checkpoint": "live_hover_transition_decoded_01",
-      "bytes": 124393
+      "bytes": 125307
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_hover_transition_decoded_02.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_hover_transition_decoded_02.png",
       "checkpoint": "live_hover_transition_decoded_02",
-      "bytes": 124551
+      "bytes": 125395
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_hover_transition_decoded_03.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_hover_transition_decoded_03.png",
       "checkpoint": "live_hover_transition_decoded_03",
-      "bytes": 124371
+      "bytes": 125344
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_hover_transition_decoded_04.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_hover_transition_decoded_04.png",
       "checkpoint": "live_hover_transition_decoded_04",
-      "bytes": 124247
+      "bytes": 125337
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_hover_transition_decoded_05.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_hover_transition_decoded_05.png",
       "checkpoint": "live_hover_transition_decoded_05",
-      "bytes": 124623
+      "bytes": 125079
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_hover_transition_decoded_06.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_hover_transition_decoded_06.png",
       "checkpoint": "live_hover_transition_decoded_06",
-      "bytes": 124631
+      "bytes": 125537
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_hover_transition_decoded_07.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_hover_transition_decoded_07.png",
       "checkpoint": "live_hover_transition_decoded_07",
-      "bytes": 124359
+      "bytes": 125520
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/live_terminal.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/live_terminal.png",
       "checkpoint": "live_terminal",
-      "bytes": 836802
+      "bytes": 843841
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/menu.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/tutorial_start.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817531
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 837901
     },
     {
-      "path": "reports/client-tests/evidence/e1e3b08a73e3ae1aa717b35f5985f0c8b72a5acc062a12ca4174699f7fbb238f/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/e44383c9c89640da930066fe8f7ab00a61e26c4c7bbf778478b83903f82425a0/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 831237
     }
