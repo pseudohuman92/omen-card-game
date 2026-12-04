@@ -449,30 +449,10 @@ func _create_turn_direction_indicator() -> void:
 	_turn_direction_arrow.add_child(triangle)
 
 func _update_turn_direction_indicator(state) -> void:
-	if not state or not is_instance_valid(_turn_direction_arrow):
-		return
-	var player = state.get_player()
-	var opponent = state.get_opponent()
-	if not player or not opponent:
-		return
-	var active_player_id = state.get_activePlayer()
-	if active_player_id.is_empty():
-		active_player_id = state.get_turnPlayer()
-	if active_player_id != player.get_id() and active_player_id != opponent.get_id():
-		return
-	if active_player_id == _turn_direction_active_player_id:
-		return
-	var target_rotation = 0.0 if active_player_id == opponent.get_id() else PI
-	if _turn_direction_active_player_id.is_empty():
-		_turn_direction_arrow.rotation = target_rotation
-	else:
-		if _turn_direction_tween and _turn_direction_tween.is_running():
-			_turn_direction_tween.kill()
-		var destination = _turn_direction_arrow.rotation + wrapf(target_rotation - _turn_direction_arrow.rotation, -PI, PI)
-		_turn_direction_tween = create_tween()
-		_turn_direction_tween.set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN_OUT)
-		_turn_direction_tween.tween_property(_turn_direction_arrow, "rotation", destination, 0.45)
-	_turn_direction_active_player_id = active_player_id
+	var result = preload("res://src/GameBoard/BoardPhasePresentation.gd").update_direction(self, state, _turn_direction_arrow, _turn_direction_active_player_id, _turn_direction_tween)
+	_turn_direction_active_player_id = result.active_id
+	_turn_direction_tween = result.tween
+
 
 func _update_phase_indicator(state):
 	preload("res://src/GameBoard/BoardPhasePresentation.gd").update(state, _phase_indicator, _phase_steps, _phase_step_chips, _phase_step_labels)
@@ -591,89 +571,34 @@ func set_tutorial_submit_enabled(enabled: bool):
 func _layout_board_hud():
 	if not is_instance_valid(_board_hud_root):
 		return
-	var viewport_size = get_viewport_rect().size
-	_phase_backdrop.size = viewport_size
-	var front_width = 372.0
-	var front_height = 120.0
-	var front_scale = minf(1.0, viewport_size.x / 1920.0)
-	var deck_scale = 0.4
-	var deck_size = Vector2(400, 280)
-	var deck_width = deck_size.x * deck_scale
-	var deck_height = deck_size.y * deck_scale
-	var deck_x = viewport_size.x - deck_width - 32
-	var front_x = viewport_size.x - front_width * front_scale - 8.0
-	var hand_edge_height = viewport_size.y * O.card_height * 0.5
-	if is_instance_valid(_opponent_layout_row):
-		_opponent_layout_row.custom_minimum_size.y = hand_edge_height
-	if is_instance_valid(_player_layout_row):
-		_player_layout_row.custom_minimum_size.y = hand_edge_height
-	if is_instance_valid(_battle_right_spacer):
-		_battle_right_spacer.custom_minimum_size.x = maxf(0.0, viewport_size.x - front_x)
-	var opponent_deck_y = 4.0
-	var opponent_info_y = opponent_deck_y + deck_height + 8
-	var player_deck_y = viewport_size.y - deck_height - 4
-	var player_info_y = player_deck_y - front_height * front_scale - 8
-	_place_board_hud_control(_opponent_front,
-		Vector2(front_x, opponent_info_y), Vector2(front_width, front_height), front_scale)
-	_place_board_hud_control(_player_front,
-		Vector2(front_x, player_info_y), Vector2(front_width, front_height), front_scale)
-	var action_height = 48.0
-	var action_y = player_info_y - (action_height + 8.0) * front_scale
-	_place_board_hud_control(_action_buttons,
-		Vector2(front_x, action_y), Vector2(front_width, action_height), front_scale)
-	var message_y = action_y - (64.0 + 8.0) * front_scale
-	if is_instance_valid(_selection_message_panel):
-		_place_board_hud_control(_selection_message_panel,
-			Vector2(front_x, message_y), Vector2(front_width, 64.0), front_scale)
-	if is_instance_valid(_stack_container):
-		var stack_width = _stack_container.custom_minimum_size.x
-		var info_column_width = front_width * front_scale
-		var stack_x = front_x + (info_column_width - stack_width) * 0.5
-		var stack_y = opponent_info_y + (front_height + 8.0) * front_scale
-		var stack_bottom = message_y - 8.0 * front_scale
-		_place_board_hud_control(_stack_container,
-			Vector2(stack_x, stack_y), Vector2(stack_width, maxf(0.0, stack_bottom - stack_y)))
-	if is_instance_valid(_phase_indicator):
-		var phase_width = minf(1080.0, maxf(0.0, front_x - 86.0))
-		var phase_size = Vector2(phase_width, 46.0)
-		var phase_x = minf((front_x - phase_width) * 0.5, front_x - phase_width - 62.0)
-		var phase_y = (viewport_size.y - phase_size.y) * 0.5
-		_place_board_hud_control(_phase_indicator,
-			Vector2(phase_x, phase_y),
-			phase_size)
-		_place_board_hud_control(_turn_direction_frame,
-			Vector2(phase_x + phase_width + 8.0, phase_y), Vector2(46, 46))
-		for label in _phase_step_labels:
-			label.add_theme_font_size_override("font_size", 16 if phase_width >= 780.0 else 13)
-	var opponent_hand_width = viewport_size.x * 0.76
-	var opponent_card_height = viewport_size.y * O.card_height
-	var opponent_visible_height = opponent_card_height * 0.5
-	_place_board_hud_control(_opponent_hand_mask,
-		Vector2(0, 0),
-		Vector2(opponent_hand_width, opponent_visible_height))
-	_place_board_hud_control(_opponent_hand, Vector2(0, -opponent_visible_height),
-		Vector2(opponent_hand_width, opponent_card_height))
-	_place_board_hud_control(_opponent_deck_area,
-		Vector2(deck_x, opponent_deck_y), deck_size, deck_scale)
-	_place_board_hud_control(_player_deck_area,
-		Vector2(deck_x, player_deck_y), deck_size, deck_scale)
-	var hand_width = viewport_size.x * 0.76
-	# Intentional half-height resting hand; do not treat partial card visibility as clipping defect.
-	var hand_height = viewport_size.y * O.card_height * 0.5
-	_place_board_hud_control(_player_hand,
-		Vector2(0, viewport_size.y - hand_height),
-		Vector2(hand_width, hand_height))
+	preload("res://src/GameBoard/BoardHudLayout.gd").apply(get_viewport_rect().size, {
+		"layout_board_hud": _layout_board_hud,
+		"phase_backdrop": _phase_backdrop,
+		"opponent_layout_row": _opponent_layout_row,
+		"player_layout_row": _player_layout_row,
+		"battle_right_spacer": _battle_right_spacer,
+		"opponent_front": _opponent_front,
+		"player_front": _player_front,
+		"action_buttons": _action_buttons,
+		"selection_message_panel": _selection_message_panel,
+		"stack_container": _stack_container,
+		"phase_indicator": _phase_indicator,
+		"turn_direction_frame": _turn_direction_frame,
+		"phase_step_labels": _phase_step_labels,
+		"opponent_hand_mask": _opponent_hand_mask,
+		"opponent_hand": _opponent_hand,
+		"opponent_deck_area": _opponent_deck_area,
+		"player_deck_area": _player_deck_area,
+		"player_hand": _player_hand
+	}, O.card_height)
 	if _board_area_labels_enabled:
 		call_deferred("_update_board_area_overlay")
 
+
 func _place_board_hud_control(control: Control, position: Vector2, size: Vector2,
 			control_scale: float = 1.0):
-	if not is_instance_valid(control):
-		return
-	control.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	control.position = position
-	control.size = size
-	control.scale = Vector2.ONE * control_scale
+	preload("res://src/GameBoard/BoardHudLayout.gd").place(control, position, size, control_scale)
+
 
 func initialize_game_state(new_state):
 	# Establish IDs before creating the match socket or displaying any zones.
