@@ -475,37 +475,8 @@ func _update_turn_direction_indicator(state) -> void:
 	_turn_direction_active_player_id = active_player_id
 
 func _update_phase_indicator(state):
-	if not is_instance_valid(_phase_indicator) or state == null:
-		return
-	var current_index = -1
-	for index in range(_phase_steps.size()):
-		if _phase_steps[index]["phase"] == state.get_phase():
-			current_index = index
-			break
-	for index in range(_phase_step_chips.size()):
-		var chip_style = StyleBoxFlat.new()
-		chip_style.set_border_width_all(1)
-		chip_style.corner_radius_top_left = 3
-		chip_style.corner_radius_top_right = 3
-		chip_style.corner_radius_bottom_left = 3
-		chip_style.corner_radius_bottom_right = 3
-		var label_color = Color("#8D8880")
-		if index == current_index:
-			chip_style.bg_color = Color("#18333B")
-			chip_style.border_color = Color("#67DDF5")
-			chip_style.set_border_width_all(2)
-			chip_style.shadow_color = Color(0.18, 0.78, 0.94, 0.65)
-			chip_style.shadow_size = 6
-			label_color = Color("#F3F1E9")
-		elif index < current_index:
-			chip_style.bg_color = Color("#28231E")
-			chip_style.border_color = Color("#796448")
-			label_color = Color("#D1C0A3")
-		else:
-			chip_style.bg_color = Color("#17191A")
-			chip_style.border_color = Color("#45433F")
-		_phase_step_chips[index].add_theme_stylebox_override("panel", chip_style)
-		_phase_step_labels[index].add_theme_color_override("font_color", label_color)
+	preload("res://src/GameBoard/BoardPhasePresentation.gd").update(state, _phase_indicator, _phase_steps, _phase_step_chips, _phase_step_labels)
+
 
 func _prepare_tutorial_client():
 	GS.gameType = GS.Types.GameType.BO1_CONSTRUCTED
@@ -777,30 +748,12 @@ func update_game_state(new_state):
 		check_smart_pass_deferred(new_state, _state_revision)
 
 func _animate_damage(state, previous_state = null) -> void:
-	var result = preload("res://src/GameBoard/BoardDamageEvents.gd").collect(state, previous_state, _damage_values, _information_panels)
-	_damage_values = result.values
-	var damage_events: Array[Dictionary] = result.events
-	if not damage_events.is_empty():
-		var sequence := create_tween()
-		for damage_event in damage_events:
-			sequence.tween_callback(_play_damage_event.bind(damage_event))
-			sequence.tween_interval(0.46)
+	_damage_values = preload("res://src/GameBoard/BoardDamagePresentation.gd").schedule(self, state, previous_state, _damage_values, _information_panels, _play_damage_event)
+
 
 func _play_damage_event(event: Dictionary) -> void:
-	SFX.play(&"damage")
-	if event.kind == "player":
-		var panel: Control = event.panel
-		if is_instance_valid(panel):
-			_flash_damage(panel._health_label)
-			_animate_card_impact(event.source, panel)
-	else:
-		var target_view := _find_card_view(event.target)
-		if not is_instance_valid(target_view):
-			return
-		_flash_damage(target_view)
-		var source_view := _find_card_view(event.source)
-		if is_instance_valid(source_view):
-			_animate_card_impact_at(source_view, target_view.get_global_rect().get_center(), 0.5)
+	preload("res://src/GameBoard/BoardDamagePresentation.gd").play(event, _find_card_view, _flash_damage, _animate_card_impact, _animate_card_impact_at)
+
 
 func _find_attacker_for_player(cards: Array, player_id: String) -> String:
 	for card in cards:
