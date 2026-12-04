@@ -9,7 +9,7 @@ static func screen_card_rect(view):
 		offset = internal.get_hover_offset()
 	return Rect2(transform * offset, view.size * transform.get_scale().abs())
 
-static func card_center(board: Control, movement, id, view):
+static func card_center(board: CanvasItem, movement, id, view):
 	if is_instance_valid(movement) and movement.motions.has(id):
 		var rect = movement.current_rect(id, view)
 		return board.get_global_transform_with_canvas().affine_inverse() * rect.get_center()
