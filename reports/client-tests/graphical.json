@@ -1,6 +1,6 @@
 {
-  "run_id": "47288892055",
-  "revision": "8f0d838f8cab32937017a0aa94c47f857c888769bb235543e0591e5f076690f9",
+  "run_id": "47289481086",
+  "revision": "0a87379fd0f8557d9751f8f8f630e9827294f1b780fb56a987257f4476338807",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39587,
+  "swap_free_mib": 39763,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704349,
+  "free_disk_mib": 704348,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 24,
+        "duration_seconds": 22,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -88,7 +88,7 @@
       "regression": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 7,
+        "duration_seconds": 6,
         "assertion_failures": 0,
         "checks": 103,
         "summary_failures": 0,
@@ -187,7 +187,7 @@
       "card_ui_controls": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 7,
+        "duration_seconds": 6,
         "assertion_failures": 0,
         "checks": 47,
         "summary_failures": 0,
@@ -224,54 +224,54 @@
   },
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/8f0d838f8cab32937017a0aa94c47f857c888769bb235543e0591e5f076690f9/board_hand.png",
+      "path": "reports/client-tests/evidence/0a87379fd0f8557d9751f8f8f630e9827294f1b780fb56a987257f4476338807/board_hand.png",
       "checkpoint": "board_hand",
       "bytes": 804515
     },
     {
-      "path": "reports/client-tests/evidence/8f0d838f8cab32937017a0aa94c47f857c888769bb235543e0591e5f076690f9/card_drag.png",
+      "path": "reports/client-tests/evidence/0a87379fd0f8557d9751f8f8f630e9827294f1b780fb56a987257f4476338807/card_drag.png",
       "checkpoint": "card_drag",
       "bytes": 803944
     },
     {
-      "path": "reports/client-tests/evidence/8f0d838f8cab32937017a0aa94c47f857c888769bb235543e0591e5f076690f9/card_hover.png",
+      "path": "reports/client-tests/evidence/0a87379fd0f8557d9751f8f8f630e9827294f1b780fb56a987257f4476338807/card_hover.png",
       "checkpoint": "card_hover",
       "bytes": 803220
     },
     {
-      "path": "reports/client-tests/evidence/8f0d838f8cab32937017a0aa94c47f857c888769bb235543e0591e5f076690f9/draft.png",
+      "path": "reports/client-tests/evidence/0a87379fd0f8557d9751f8f8f630e9827294f1b780fb56a987257f4476338807/draft.png",
       "checkpoint": "draft",
       "bytes": 412949
     },
     {
-      "path": "reports/client-tests/evidence/8f0d838f8cab32937017a0aa94c47f857c888769bb235543e0591e5f076690f9/menu.png",
+      "path": "reports/client-tests/evidence/0a87379fd0f8557d9751f8f8f630e9827294f1b780fb56a987257f4476338807/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/8f0d838f8cab32937017a0aa94c47f857c888769bb235543e0591e5f076690f9/tutorial_start.png",
+      "path": "reports/client-tests/evidence/0a87379fd0f8557d9751f8f8f630e9827294f1b780fb56a987257f4476338807/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817336
     },
     {
-      "path": "reports/client-tests/evidence/8f0d838f8cab32937017a0aa94c47f857c888769bb235543e0591e5f076690f9/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/0a87379fd0f8557d9751f8f8f630e9827294f1b780fb56a987257f4476338807/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 836741
     },
     {
-      "path": "reports/client-tests/evidence/8f0d838f8cab32937017a0aa94c47f857c888769bb235543e0591e5f076690f9/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/0a87379fd0f8557d9751f8f8f630e9827294f1b780fb56a987257f4476338807/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 830633
     },
     {
-      "path": "reports/client-tests/evidence/8f0d838f8cab32937017a0aa94c47f857c888769bb235543e0591e5f076690f9/tutorial_step_17.png",
+      "path": "reports/client-tests/evidence/0a87379fd0f8557d9751f8f8f630e9827294f1b780fb56a987257f4476338807/tutorial_step_17.png",
       "checkpoint": "tutorial_step_17",
       "bytes": 839306
     },
     {
-      "path": "reports/client-tests/evidence/8f0d838f8cab32937017a0aa94c47f857c888769bb235543e0591e5f076690f9/tutorial_transition.gif",
+      "path": "reports/client-tests/evidence/0a87379fd0f8557d9751f8f8f630e9827294f1b780fb56a987257f4476338807/tutorial_transition.gif",
       "checkpoint": "tutorial_transition",
-      "bytes": 784344
+      "bytes": 785071
     }
   ]
 }
