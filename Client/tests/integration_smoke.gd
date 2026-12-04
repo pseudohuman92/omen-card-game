@@ -364,6 +364,33 @@ func _run() -> void:
 		return state != null and state.get_activePlayer() == GS.playerId and state.get_phase() in [GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER]
 		, 20.0)
 	_expect(main_ready, "Human receives main-phase priority", "ai_main_priority")
+	# Response priority on the opponent's turn does not permit regular study.
+	# Drive legal decisions until our own first main phase.
+	if main_ready:
+		for step in range(24):
+			var current = resumed["state"]
+			if current.get_turnPlayer() == GS.playerId and current.get_activePlayer() == GS.playerId and current.get_phase() == GS.Types.Phase.MAIN_BEFORE:
+				break
+			if reconnect_error["failed"] or ended["received"]:
+				break
+			if current.get_activePlayer() == GS.playerId:
+				var advance := GS.ClientGameMessages.ClientGameMessage.new()
+				match current.get_phase():
+					GS.Types.Phase.ATTACK:
+						advance.new_selectAttackers()
+					GS.Types.Phase.BLOCK:
+						advance.new_selectBlockers()
+					GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER, GS.Types.Phase.ATTACK_PLAY, GS.Types.Phase.BLOCK_PLAY:
+						advance.new_pass()
+					_:
+						break
+				if _match_socket.send_message(advance) != OK:
+					break
+			if not await _wait_until(func(): return resumed["state"] != current or reconnect_error["failed"] or ended["received"], 5.0):
+				break
+		var own_main = resumed["state"]
+		main_ready = not reconnect_error["failed"] and not ended["received"] and own_main.get_turnPlayer() == GS.playerId and own_main.get_activePlayer() == GS.playerId and own_main.get_phase() == GS.Types.Phase.MAIN_BEFORE
+		_expect(main_ready, "Human receives own first main phase before regular study", "live_own_main")
 	var evidence_board = null
 	var live_play_card_id := ""
 	if main_ready:
