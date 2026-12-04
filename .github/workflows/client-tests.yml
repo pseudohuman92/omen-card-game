@@ -797,7 +797,7 @@ jobs:
               request(dest,"PUT",payload)
               evidence.append({"path":dest,"checkpoint":file.stem,"bytes":len(data)})
           report["evidence"] = evidence
-          if not {"menu","draft","board_hand","card_hover","card_drag","tutorial_start","tutorial_transition"}.issubset({v["checkpoint"] for v in evidence}):
+          if not {"menu","draft","board_hand","card_hover","card_drag","tutorial_start","tutorial_transition","live_board_hand"}.issubset({v["checkpoint"] for v in evidence}):
               report["result"]["status"]="failed"
           body={"message":"Publish sanitized OMEN client-tests report","branch":"runner-reports","content":base64.b64encode((json.dumps(report,indent=2)+"\n").encode()).decode()}
           try: body["sha"]=request(path+"?ref=runner-reports")["sha"]

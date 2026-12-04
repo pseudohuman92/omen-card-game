@@ -77,6 +77,8 @@ User-directed verification policy: client headless regression is manual-only; gr
 
 Verified server 144/144 (47326288800), integration 106/106 (47326278848), and graphical 257/257 plus 106 live checks at 7cd61c2. Run 47327473228 at 8a756576def03562728e68abf96dd6a33fdb780a3114543c1fb2d79a066aab92 passed all ten graphical stages, 257 regression and 106 live checks, 45 tutorial steps; headless and its publication skipped as intended. Ten captures published; actual drag PNG still lacks preview because fixture supplies empty Control. Extract production preview builder and use it in regression with one added assertion. Expected 258 graphical checks; headless remains manual. Live gameplay captures and full visual acceptance remain open.
 
+User-approved graphical acceptance requires actual server-backed gameplay, not synthetic fixtures. First implementation slice renders the authoritative main-phase hand through production board composition using the existing live socket, asserts nonempty rendered hand and requires live_board_hand evidence in publication. Expected at least 107 live graphical checks. Remaining live hover, drag, legal play, combat, turn, draft and terminal captures are open; tutorial simulation remains separate. Verification pending.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.

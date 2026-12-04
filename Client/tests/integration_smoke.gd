@@ -2,6 +2,18 @@ extends Node
 ## Runs only against an isolated local rules engine selected by OMEN_TEST_PORT.
 ## Run: godot --headless --path . res://tests/integration_smoke.tscn
 
+# Render the real match using the production board, without opening a second socket.
+class LiveEvidenceBoard:
+	extends "res://src/GameBoard/GameBoard.gd"
+	func _ready():
+		_apply_reference_board_composition()
+		SFX.reset_match()
+	func initialize_game_socket():
+		_find_board_node("LoadingPanel").hide()
+		_find_board_node("AiVsAiResult").hide()
+	func _exit_tree():
+		_state_revision += 1
+
 var checks := 0
 var failures := 0
 var _profile = null
@@ -321,6 +333,20 @@ func _run() -> void:
 		, 20.0)
 	_expect(main_ready, "Human receives main-phase priority", "ai_main_priority")
 	if main_ready:
+		if not OS.get_environment("OMEN_EVIDENCE_DIR").is_empty():
+			var board = load("res://src/GameBoard/GameBoard.tscn").instantiate()
+			board.set_script(LiveEvidenceBoard)
+			O.smart_pass = false
+			get_tree().root.add_child(board)
+			board.initialize_game_state(resumed["state"])
+			_match_socket.update_game_state.connect(board.update_game_state)
+			await get_tree().process_frame
+			var hand = board.find_child("PlayerHand", true, false)
+			_expect(hand != null and hand.get_child_count() > 0, "Production board renders authoritative hand", "live_board_hand")
+			await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_board_hand")
+			_match_socket.update_game_state.disconnect(board.update_game_state)
+			board.queue_free()
+			await get_tree().process_frame
 		var before = resumed["state"]
 		var action := GS.ClientGameMessages.ClientGameMessage.new()
 		action.new_pass()
