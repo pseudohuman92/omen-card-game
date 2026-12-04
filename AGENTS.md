@@ -39,8 +39,8 @@ Read GOALS.md at the start of each implementation task and manual continuation. 
 
 For each relevant GitHub Actions workflow, remember the most recent completed run's measured elapsed runtime (prefer end-to-end elapsed time through report publication, including checkout and runner queue delay where available). Record the workflow, run ID, revision, duration in seconds and measurement scope in AGENTS.md; refresh this record after retrieving each newer matching report. Recommend waiting that runtime plus 60 seconds before pressing the continuation button; this is guidance only, not a schedule. For multiple relevant workflows use the longest applicable delay, accounting for serialized runner workloads. If only summed stage durations are available, label them as a lower-bound estimate rather than full workflow runtime. If no timing is available, use a five-minute fallback. If the report is pending, provide another manual continuation button. Every button must submit a continuation request naming the repository, goal ID, expected revision and relevant reports, instructing the agent to read AGENTS.md and GOALS.md, verify results and continue scoped implementation. If interactive buttons are unavailable, provide the equivalent copyable prompt. Never create scheduled tasks unless the user explicitly requests one. Do not invent timings or treat pending reports as failures.
 
-Latest timing record: revision 51bfaaf289450480ba7c0d9c7b17686f3e5a57dc6d9c33d58ee0515a40fb6a68; integration run 47299005159 took 57s, client run 47299005137 took 216s end-to-end. Manual wait guidance: 5 minutes.
-Latest integration timing: run 47293733789, 290s end-to-end including queue and publication.
+Latest timing record: revision 7e6822fb8ce6cbdf8a0027f10b3dc8175e2fb9ba85db748e8a5b71b4dd028756; integration run 47299822797 took 57s, client run 47299822864 took 296s end-to-end. Manual wait guidance: 6 minutes.
+Latest integration timing: run 47299822797, 57s end-to-end.
 
 ### Graphical regression evidence
 

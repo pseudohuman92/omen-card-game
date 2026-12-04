@@ -265,7 +265,7 @@ def main():
                 "matchmaking_game_type", "match_connect", "match_snapshot",
                 "match_game_id", "match_player_id", "match_opponent_id",
                 "match_reconnect_connect", "match_reconnect_snapshot", "match_reconnect_identity",
-                "concede_send", "concede_game_end", "concede_connection_alive", "ai_opening_priority", "ai_keep_send", "ai_opening_progress", "ai_main_priority", "ai_pass_send", "ai_pass_progress"
+                "concede_send", "concede_game_end", "concede_connection_alive", "ai_opening_priority", "ai_keep_send", "ai_opening_progress", "ai_main_priority", "ai_pass_send", "ai_pass_progress", "ai_turn_commands", "ai_turn_change"
             }
             failed_match = re.search(r"OMEN_INTEGRATION_FAILED_CHECKS=([a-z_,]*)", output)
             failed_checks = [
