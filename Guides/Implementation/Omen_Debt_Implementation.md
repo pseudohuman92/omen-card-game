@@ -168,7 +168,7 @@ See approved clarifications below. Technical verification of subtype support and
 
 ### Debt
 - Incur printed Debt on successful resolution, before Forecast and ordinary effects. Cancelled or fully target-invalidated cards incur no Debt. Direct creation incurs no Debt; free play still incurs Debt. Any available essence, including temporary essence, may repay.
-- Turn start: refresh essence, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Rite of Revelation uses the created unit's printed cost.
+- Turn start: refresh essence and replenish permanent Shield, repay Debt, draw (no automatic draw on first turn), then other start-of-turn abilities. Failure to repay ends the game before draw. Rite of Revelation uses the created unit's printed cost.
 
 ### Tomes and Assets
 - Assets may activate immediately if otherwise eligible; activated Asset abilities are slow unless explicitly fast. Bone Altar sacrifices as an activation cost.
@@ -249,3 +249,8 @@ At the start of your turn, Forecast 1. Draw a card and lose {H} equal to its pri
 Give target enemy unit -3{A}/-0{H} until end of turn.
 {B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.
 ```
+
+
+## Final approved shield refresh ordering
+
+At turn start, refresh essence and replenish the active player's permanent Shield and that of their units in Play, then repay Debt, then perform the normal draw (subject to the first-turn exception), then resolve other start-of-turn abilities. Shield replenishment is part of the refresh phase and occurs before Debt repayment.
