@@ -1,6 +1,6 @@
 {
-  "run_id": "47352502479",
-  "revision": "b16a0a05961f4f2eb5493e7d44e7e3b045dd982dc9be20d76560d11016620b8e",
+  "run_id": "47353302880",
+  "revision": "2cdbadb6ddc50fff0a77f740fcb798c222b698c917b3d8ecb31353a0a4295777",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38084,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 702437,
+  "free_disk_mib": 702434,
   "tools": {
     "git": {
       "available": true,
@@ -68,13 +68,16 @@
     "status": "passed",
     "error_category": "none",
     "counts": {
-      "tests": 145,
+      "tests": 6,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
     "failed_classes": []
   },
-  "selected_tests": [],
-  "coverage": "full"
+  "selected_tests": [
+    "com.visitor.game.DraftAiTest",
+    "com.visitor.server.GameServerDraftQueueTest"
+  ],
+  "coverage": "selected"
 }
