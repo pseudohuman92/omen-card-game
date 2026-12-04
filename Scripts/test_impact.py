@@ -25,3 +25,8 @@ def server_selection(paths, root):
             return []
         selected.add(match.group(1).replace("/", "."))
     return sorted(selected)
+
+
+def integration_selection(paths):
+    # Draft transport is isolated from constructed matchmaking; shared code is not.
+    return "draft" if paths and all(p == "Client/src/Draft/DraftSocket.gd" for p in paths) else "full"

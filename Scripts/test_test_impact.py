@@ -1,7 +1,7 @@
 import tempfile
 import unittest
 from pathlib import Path
-from test_impact import CLIENT, client_selection, server_selection
+from test_impact import CLIENT, client_selection, server_selection, integration_selection
 
 class ImpactTests(unittest.TestCase):
     def test_client_narrow_and_union(self):
@@ -20,6 +20,10 @@ class ImpactTests(unittest.TestCase):
             self.assertEqual(server_selection([path, "Server/pom.xml"], root), [])
             target.unlink()
             self.assertEqual(server_selection([path], root), [])
+    def test_integration_selection(self):
+        self.assertEqual(integration_selection(["Client/src/Draft/DraftSocket.gd"]), "draft")
+        self.assertEqual(integration_selection(["Client/src/Draft/DraftSocket.gd", "Server/pom.xml"]), "full")
+        self.assertEqual(integration_selection([]), "full")
     def test_server_shared_and_empty(self):
         self.assertEqual(server_selection([], "."), [])
         self.assertEqual(server_selection(["Server/src/test/java/com/visitor/game/ClockTestSupport.java"], "."), [])

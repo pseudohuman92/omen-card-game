@@ -11,6 +11,8 @@ on:
       - 'Card Art/**'
       - 'Scripts/run_backend_integration.py'
       - 'Scripts/test_log_sanitizers.py'
+      - 'Scripts/test_impact.py'
+      - 'Scripts/test_test_impact.py'
       - '.github/workflows/integration-tests.yml'
       - '!Server/src/test/**'
       - '!Server/docs/**'
@@ -55,6 +57,16 @@ jobs:
           export GIT_CONFIG_VALUE_1=2
           git -C "$WORK" fetch --no-tags --depth=1 --filter=blob:none origin "$GITHUB_SHA"
           git -C "$WORK" checkout --detach FETCH_HEAD
+          SCENARIO=full
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            BEFORE="$(python3 -c 'import json,os; print(json.load(open(os.environ["GITHUB_EVENT_PATH"])).get("before",""))')"
+            if [[ "$BEFORE" =~ ^[0-9a-f]{64}$ ]] && git -C "$WORK" fetch --no-tags --depth=1 origin "$BEFORE"; then
+              if git -C "$WORK" diff --name-only --no-renames "$BEFORE" HEAD > "$WORK/impact-paths.txt"; then
+                SCENARIO="$(PYTHONPATH="$WORK/Scripts" python3 -c 'import sys; from test_impact import integration_selection; print(integration_selection(sys.stdin.read().splitlines()))' < "$WORK/impact-paths.txt")"
+              fi
+            fi
+          fi
+          echo "scenario=$SCENARIO" >> "$GITHUB_OUTPUT"
           unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 GIT_CONFIG_KEY_1 GIT_CONFIG_VALUE_1
           echo "work=$WORK" >> "$GITHUB_OUTPUT"
       - name: Import assets, start isolated Jetty, and exercise Godot client
@@ -63,11 +75,13 @@ jobs:
         shell: bash
         env:
           WORK: ${{ steps.checkout.outputs.work }}
+          SCENARIO: ${{ steps.checkout.outputs.scenario }}
           REPORT: ${{ runner.temp }}/omen-integration-report-${{ github.run_id }}.json
         run: |
           set -eu
           python3 "$WORK/Scripts/test_log_sanitizers.py"
-          python3 "$WORK/Scripts/run_backend_integration.py" --root "$WORK" --report "$REPORT"
+          python3 "$WORK/Scripts/test_test_impact.py"
+          python3 "$WORK/Scripts/run_backend_integration.py" --root "$WORK" --report "$REPORT" --scenario "$SCENARIO"
       - name: Record checkout failure without exposing logs
         if: ${{ always() && steps.checkout.outcome != 'success' }}
         shell: bash
@@ -161,6 +175,7 @@ jobs:
           def safe_log(lines):
               return redact_log("\n".join(x for x in lines if isinstance(x, str)), 1000) if isinstance(lines, list) else []
           safe = {
+              "scenario": raw.get("scenario") if raw.get("scenario") in ("full","draft") else "full",
               "client_log": validate_client_log(raw.get("client_log", [])),
               "server_log": safe_log(raw.get("server_log", [])),
               "server_exception_log": safe_log(raw.get("server_exception_log", [])),
@@ -237,7 +252,7 @@ jobs:
           def ledger_request(method, body=None):
               req = urllib.request.Request(ledger_url + ("?ref=runner-reports" if method == "GET" else ""), data=None if body is None else json.dumps(body).encode(), method=method, headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
               with urllib.request.urlopen(req,timeout=30) as response: return json.load(response)
-          updates = [("integration:full",safe["status"],safe["revision"],safe["run_id"],safe["duration_seconds"])]
+          updates = [("integration:"+safe["scenario"],safe["status"],safe["revision"],safe["run_id"],safe["duration_seconds"])]
           for attempt in range(6):
               rows = {}
               prior = {}

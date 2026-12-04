@@ -91,6 +91,8 @@ Parallel verification verified at d1ab2479e15c4f5c44714dbe30cea0fdd21d7fa58d8ea3
 
 Extracted shared client/server impact selectors and four automated selector regression tests covering union, unknown/shared paths, existing/deleted JUnit classes and empty input. Both workflows execute selector tests; selector changes trigger both workflows. Production dependency mapping and integration scenario isolation remain open. Verification pending.
 
+Verified shared selector prerequisites at a8d6b7b: server 47333127496 144/144, graphical 47333127422 258/258 plus 107 live checks. Added isolated draft integration scenario, exact minimum 29 checks, scenario-aware report/ledger and selector regression. Full default preserved. Narrow execution and production Java mapping remain pending.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.

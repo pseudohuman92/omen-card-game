@@ -96,6 +96,10 @@ func _run() -> void:
 		"3;base.NuclearBlast"
 	]
 	GS.ai_decklist = []
+	if OS.get_environment("OMEN_INTEGRATION_SCENARIO") == "draft":
+		await _draft_smoke()
+		_finish()
+		return
 
 	_profile = preload("res://src/ServerSocket.gd").new()
 	add_child(_profile)

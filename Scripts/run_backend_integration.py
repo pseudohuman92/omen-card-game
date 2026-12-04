@@ -168,6 +168,7 @@ def main():
     parser.add_argument("--root", required=True, type=pathlib.Path)
     parser.add_argument("--report", required=True, type=pathlib.Path)
     parser.add_argument("--port", type=int, default=0)
+    parser.add_argument("--scenario", choices=("full", "draft"), default="full")
     args = parser.parse_args()
 
     root = args.root.resolve()
@@ -277,6 +278,8 @@ def main():
             integration_started = time.monotonic()
             integration_env = dict(test_env)
             integration_env["OMEN_TEST_PORT"] = str(port)
+            integration_env["OMEN_INTEGRATION_SCENARIO"] = args.scenario
+            report["scenario"] = args.scenario
             code, output = run_command(
                 [
                     "godot",
@@ -318,7 +321,7 @@ def main():
                                if "OMEN_TERMINAL_DIAGNOSTIC=" + name in output)
             if client_runtime_failure(output):
                 diagnostics.append("client_runtime_error")
-            passed = code == 0 and match is not None and failures == 0 and checks >= 106 and not client_runtime_failure(output) and not unexpected_server_failure(diagnostics)
+            passed = code == 0 and match is not None and failures == 0 and checks >= (29 if args.scenario == "draft" else 106) and not client_runtime_failure(output) and not unexpected_server_failure(diagnostics)
             report["integration"] = {
                 "status": "passed" if passed else "failed",
                 "duration_seconds": round(time.monotonic() - integration_started),

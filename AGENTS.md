@@ -161,3 +161,5 @@ Unified ledger publication uses URL-encoded Test Results.md on runner-reports, a
 Verified parallel timing at d1ab2479e15c4f5c44714dbe30cea0fdd21d7fa58d8ea381368505d984c5bfef: catalogue 47332070358 17s, server 47332070261 98s, integration 47332070912 107s, graphical 47332070291 178s, all end-to-end through publication. Three runner labels confirmed by job metadata; headless skipped. Recommended parallel continuation delay 238s (4 minutes).
 
 Shared impact selectors live in Scripts/test_impact.py; both server and client workflows execute Scripts/test_test_impact.py before selected tests. Mixed tutorial/audio changes select the union. Unknown dependencies remain full coverage.
+
+Integration scenario selection: isolated DraftSocket.gd-only pushes run the complete draft scenario (27 draft assertions plus two loopback assertions); manual dispatch and unknown/shared changes run all 106 checks. Graphical live integration remains full. Selector tests are mandatory in integration too.
