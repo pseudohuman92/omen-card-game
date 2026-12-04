@@ -439,3 +439,16 @@ ID: `base.AegisMarshal`; keywords: `{"Reach":1,"Retaliate":1}`.
 Retaliate: Whenever this unit survives combat as a blocker, Mobilize 2.
 Whenever another allied unit blocks, give it 1{S} until end of turn.
 ```
+
+
+## Approved Ash Trample removal
+
+Trample is not available to Ash, including any card requiring Red knowledge (hybrids and transformed forms included). Remove printed and granted Trample from these cards without compensation. Preserve Trample on non-Red cards and retain global mechanic support. External effects from other factions may still grant Trample under ordinary rules; this restriction concerns card design, not an immunity.
+
+### Riotborn Predator
+
+ID: `base.RiotbornPredator`; keywords: `{"Blitz":1}`.
+
+```text
+Whenever this unit deals attack damage to your opponent, give it +1{A}/+1{H}.
+```

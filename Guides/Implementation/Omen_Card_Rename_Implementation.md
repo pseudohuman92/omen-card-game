@@ -356,3 +356,16 @@ Deal 2 damage to target enemy unit.
 {B}{B}{R}{R} - Deal 4 damage instead.
 Draw a card.
 ```
+
+
+## Approved Ash Trample removal
+
+Trample is not available to Ash, including any card requiring Red knowledge (hybrids and transformed forms included). Remove printed and granted Trample from these cards without compensation. Preserve Trample on non-Red cards and retain global mechanic support. External effects from other factions may still grant Trample under ordinary rules; this restriction concerns card design, not an immunity.
+
+### Notorious Raiders
+
+ID: `base.NotoriousRaiders`; keywords: `{"Blitz":1}`.
+
+```text
+Whenever this unit deals attack damage to a player, draw a card.
+```

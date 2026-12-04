@@ -181,7 +181,7 @@
         "shield": 0
       },
       "keywords": {},
-      "text": "Whenever another allied unit dies, this unit gains +1{A}/+0{H} until end of turn.\nWhenever this unit attacks, it gains Trample until end of turn.",
+      "text": "Whenever another allied unit dies, this unit gains +1{A}/+0{H} until end of turn.",
       "designId": null,
       "supertypes": []
     },
@@ -482,8 +482,7 @@
         "shield": 0
       },
       "keywords": {
-        "Blitz": 1,
-        "Trample": 1
+        "Blitz": 1
       },
       "text": "Whenever another allied unit dies, deal 1 damage to your opponent.\nWhen this unit dies, create 2 Stormtroopers.",
       "designId": null,
@@ -1554,7 +1553,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Target allied unit gains +3{A}/+0{H} and Trample until end of turn.",
+      "text": "Target allied unit gains +3{A}/+0{H} until end of turn.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -2863,8 +2862,7 @@
         "shield": 0
       },
       "keywords": {
-        "Blitz": 1,
-        "Trample": 1
+        "Blitz": 1
       },
       "text": "Whenever this unit deals attack damage to your opponent, give it +1{A}/+1{H}.",
       "designId": null,
@@ -3755,7 +3753,6 @@
       "keywords": {
         "Debt": 3,
         "Blitz": 1,
-        "Trample": 1,
         "Transform": 1
       },
       "text": "Transform: This unit has dealt a total of at least 8 attack damage to your opponent. Transform into Infamous Mercenary.",
@@ -4664,8 +4661,7 @@
         "shield": 0
       },
       "keywords": {
-        "Blitz": 1,
-        "Trample": 1
+        "Blitz": 1
       },
       "text": "Whenever this unit deals attack damage to a player, draw a card.",
       "designId": null,
@@ -4721,7 +4717,6 @@
       "keywords": {
         "Debt": 3,
         "Blitz": 1,
-        "Trample": 1,
         "FirstStrike": 1
       },
       "text": "",

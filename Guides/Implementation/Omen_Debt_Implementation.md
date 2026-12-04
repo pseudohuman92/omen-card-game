@@ -254,3 +254,16 @@ Give target enemy unit -3{A}/-0{H} until end of turn.
 ## Final approved shield refresh ordering
 
 At turn start, refresh essence and replenish the active player's permanent Shield and that of their units in Play, then repay Debt, then perform the normal draw (subject to the first-turn exception), then resolve other start-of-turn abilities. Shield replenishment is part of the refresh phase and occurs before Debt repayment.
+
+
+## Approved Ash Trample removal
+
+Trample is not available to Ash, including any card requiring Red knowledge (hybrids and transformed forms included). Remove printed and granted Trample from these cards without compensation. Preserve Trample on non-Red cards and retain global mechanic support. External effects from other factions may still grant Trample under ordinary rules; this restriction concerns card design, not an immunity.
+
+### Reckless Mercenary
+
+ID: `base.RecklessMercenary`; keywords: `{"Debt":3,"Blitz":1,"Transform":1}`.
+
+```text
+Transform: This unit has dealt a total of at least 8 attack damage to your opponent. Transform into Infamous Mercenary.
+```
