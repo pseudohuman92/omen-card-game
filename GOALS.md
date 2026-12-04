@@ -50,7 +50,7 @@ Final evidence: run 47276906614 at 7e9e226d0b0662fa993cda13809962c85806adc586086
 
 Status: active. Preserve gameplay, visuals and protocol. No production connections or deployment.
 
-- [ ] Establish expanded headless and real-renderer regression baseline before refactoring.
+- [x] Establish expanded headless and real-renderer regression baseline before refactoring.
 - [ ] Add isolated backend integration and socket lifecycle coverage (profile, match, draft, disconnect and teardown).
 - [ ] Add graphical layout and interaction checks for board, cards, tutorial and draft; capture and publish bounded screenshots and short GIFs at appropriate checkpoints for review.
 - [ ] Separate board animation, rendering and synchronization responsibilities.
@@ -62,3 +62,5 @@ Status: active. Preserve gameplay, visuals and protocol. No production connectio
 First batch: automatically run existing graphical suite separately on relevant pushes, retain headless reports and manual trigger, add three draft quantity boundary assertions. Expected minimum 236 assertions. Baseline verification pending; no architectural refactor yet. Graphical execution is not pixel-equivalence testing. Capture and publication implementation and actual evidence review remain pending. Backend integration still to implement. Last measured headless stages 46s; graphical runtime unknown, use five-minute fallback until measured.
 
 Run 47277473933 at b81b8e4 passed both modes, 236 assertions and 45 tutorial steps; headless 47s, graphical 59s. Initial viewport capture implementation pending verification: menu, draft, tutorial checkpoints and short tutorial frame sequence encoded by ffmpeg, bounded hosted publication with manifest. Actual motion quality and connector image access unverified. Backend coverage and refactors remain pending.
+
+Run 47278227698 at e5266f316c59e0e4e5834b4e8ca9386d70bd9f68f918b50e2f1174996b3e94d0 verified both renderers, 236 assertions, 45 steps, six PNGs and one GIF published. Actual menu, draft and tutorial images and GIF retrieved. New profile/draft loopback lifecycle tests pending; not a Java backend integration test. Serialized measured stages 48+63 seconds; next delay 171 seconds rounded to 3 minutes.

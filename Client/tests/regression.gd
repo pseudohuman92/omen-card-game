@@ -478,6 +478,7 @@ func run():
 
 	print("OMEN_PHASE: socket_transport")
 	await check_socket_transport()
+	await check_profile_draft_transport()
 
 	# No connected backend is needed to safely close either WebSocket wrapper.
 	var profile = Websocket.new()
@@ -1119,3 +1120,78 @@ func check_draft_builder():
 	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "draft")
 	screen.queue_free()
 	await get_tree().process_frame
+
+func check_profile_draft_transport():
+	for kind in ["profile", "draft"]:
+		var listener = TCPServer.new()
+		var error = listener.listen(0, "127.0.0.1")
+		expect(error == OK, "Endpoint fixture listens locally")
+		if error != OK:
+			continue
+		var client = Websocket.new() if kind == "profile" else DraftSocket.new()
+		var failures_seen = []
+		client.connection_failed.connect(func(reason): failures_seen.append(reason))
+		var received = []
+		if kind == "profile":
+			client.got_login_response.connect(func(): received.append("login"))
+		else:
+			client.pick_requested.connect(func(_state, _cards, _message): received.append("offer"))
+		error = client._client.connect_to_url("ws://127.0.0.1:%d/test" % listener.get_local_port())
+		client._polling = error == OK
+		var remote = null
+		for i in range(100):
+			if remote == null and listener.is_connection_available():
+				remote = WebSocketPeer.new()
+				remote.accept_stream(listener.take_connection())
+			if remote != null:
+				remote.poll()
+			client._process(0)
+			if remote != null and remote.get_ready_state() == WebSocketPeer.STATE_OPEN and client._client.get_ready_state() == WebSocketPeer.STATE_OPEN:
+				break
+			await get_tree().create_timer(0.002).timeout
+		var opened = remote != null and remote.get_ready_state() == WebSocketPeer.STATE_OPEN and client._client.get_ready_state() == WebSocketPeer.STATE_OPEN
+		expect(opened, "Endpoint handshake completes")
+		if opened:
+			if kind == "profile":
+				var response = GS.ServerMessages.ServerMessage.new()
+				var login = response.new_loginResponse()
+				login.set_gameId("fixture-game")
+				login.set_playerId("fixture-player")
+				remote.send(response.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+			else:
+				var response = GS.ServerGameMessages.ServerGameMessage.new()
+				var offer = response.new_pickCard()
+				offer.new_draft()
+				offer.add_candidates().set_id("fixture-card")
+				remote.send(response.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+			for i in range(100):
+				remote.poll()
+				client._process(0)
+				if not received.is_empty():
+					break
+				await get_tree().create_timer(0.002).timeout
+			expect(received.size() == 1, "Endpoint decodes binary response")
+			if kind == "profile":
+				expect(GS.playerId == "fixture-player" and GS.gameId == "fixture-game", "Profile login updates session")
+			else:
+				expect(client.pick_card("stale") == ERR_INVALID_PARAMETER, "Draft rejects stale candidate")
+				expect(client.pick_card("fixture-card") == OK, "Draft accepts offered candidate")
+				expect(client.pick_card("fixture-card") == ERR_INVALID_PARAMETER, "Draft rejects duplicate pick")
+			remote.close(1001, "fixture shutdown")
+			for i in range(100):
+				remote.poll()
+				client._process(0)
+				if not client._polling:
+					break
+				await get_tree().create_timer(0.002).timeout
+			expect(not client._polling and failures_seen.size() == 1, "Unexpected endpoint closure signals once")
+		client.close()
+		client._process(0)
+		expect(not client._polling, "Explicit close stops polling")
+		client.free()
+		if remote != null:
+			remote.close()
+		listener.stop()
+	GS.playerId = "player"
+	GS.is_waiting = false
+	GS.connection_error = ""
