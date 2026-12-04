@@ -192,7 +192,7 @@ Stable ID: `base.RegenerativeChamber`.
 
 ```text
 Whenever an allied unit survives damage, heal 1{H} from it.
-{G}{G}{G} - Give that unit +1{A}.
+{G}{G}{G} - Give that unit +1{A}/+0{H}.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -212,7 +212,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.BastionEvolution`.
 
 ```text
-Whenever an allied unit survives damage, give it +1{H}.
+Whenever an allied unit survives damage, give it +0{A}/+1{H}.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -388,7 +388,7 @@ Transform: This unit has at least 10{A}, excluding temporary bonuses. Transform 
 
 ```text
 Whenever an allied unit survives damage, heal 1{H} from it.
-{G}{G}{G} - Give that unit +1{A}.
+{G}{G}{G} - Give that unit +1{A}/+0{H}.
 ```
 
 ### Memorial Ward

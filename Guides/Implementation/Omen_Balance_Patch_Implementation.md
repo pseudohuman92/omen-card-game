@@ -92,7 +92,7 @@ Transform: This unit has healed a total of at least 6 damage while in play. Tran
 ID: `base.FleshHarvester`. Cost: 3; knowledge: `{"GREEN":2}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{"Harvest":1}`.
 
 ```text
-Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. Give that unit +1{A}.
+Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. Give that unit +1{A}/+0{H}.
 ```
 
 ### Mutation Inducer
@@ -316,7 +316,7 @@ See [normalization implementation](Omen_Text_Normalization_Implementation.md). L
 ### Flesh Harvester
 
 ```text
-Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. Give that unit +1{A}.
+Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. Give that unit +1{A}/+0{H}.
 ```
 
 ### Notorious Raiders

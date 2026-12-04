@@ -106,7 +106,7 @@ Apply `{A}`, `{H}`, and `{S}` consistently to numerical references in gains, los
 
 ```text
 Give target allied unit 2{S}.
-Give target allied unit +2{A} until end of turn.
+Give target allied unit +2{A}/+0{H} until end of turn.
 Heal 2{H} from target allied unit.
 Give target allied unit +1{A}/+1{H}.
 {G}{G}{G} - Give it +2{A}/+2{H} instead.
@@ -353,4 +353,9 @@ This is a text templating rule and does not change activation payment semantics.
 
 Use allied unit; unit means in play, unit card means outside play. Any enemy means an enemy unit or opposing player. Use {H} for variable Health quantities as well as numeric amounts; Heal N{H} removes damage, not maximum Health. Use Deplete for exhaustion. Use Give for imperative stat changes and gains for declarative effects. Voluntary destruction costs are Sacrifice and emit sacrifice and death events under ordinary rules; destruction effects that are not costs remain unchanged. Create without a destination means in play; explicitly specify hand and other zones. Use When for entry/death and Whenever for repeatable triggers. Knowledge replacements affect only the specified effect, preserving conditions and independent effects.
 
-All Attack/Health bonus expressions must include both stat components. Whether an originally single-stat bonus should retain a zero component or receive a nonzero second component is pending user clarification; do not rebalance these effects until approved.
+All explicit signed Attack/Health modifiers must display both components, Attack first and Health second, including zero components. Examples: `+1{A}/+0{H}`, `+0{A}/+1{H}`, `-3{A}/-0{H}`. This is formatting only: preserve magnitudes, signs, duration and mechanics. Shield grants, healing and stat comparisons are not paired modifiers.
+
+
+## Approved paired stat modifier convention
+
+All explicit signed Attack/Health modifiers must display both components, Attack first and Health second, including zero components. Examples: `+1{A}/+0{H}`, `+0{A}/+1{H}`, `-3{A}/-0{H}`. This is formatting only: preserve magnitudes, signs, duration and mechanics. Shield grants, healing and stat comparisons are not paired modifiers.

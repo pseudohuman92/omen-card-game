@@ -203,7 +203,7 @@ Count distinct surviving allied units that attacked this turn at resolution; shi
 ID: `base.VanguardCaptain`; type: Unit Human Commander; cost: 3; knowledge: `{"RED":1,"YELLOW":1}`; stats: `{"attack":3,"health":3,"shield":0}`; keywords: `{"Vigilance":1}`.
 
 ```text
-Whenever this unit attacks, give each other attacking allied unit +1{A} until end of turn.
+Whenever this unit attacks, give each other attacking allied unit +1{A}/+0{H} until end of turn.
 ```
 
 Retain Vigilance; no shield grant.

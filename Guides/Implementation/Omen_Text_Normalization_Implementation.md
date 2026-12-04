@@ -4,7 +4,7 @@ Use allied unit; unit means in play, unit card means outside play. Any enemy mea
 
 ## Runtime changes
 
-A Soul for A Soul, Blood Ammunition and Bloodfire Demolitionist pay sacrifice costs instead of destruction costs. Capture sacrificed unit Attack before removal for Blood Ammunition. Verify sacrifice and death event delivery exactly once, cost payment before resolution, and cancellation behavior. Preserve non-cost destruction (e.g. Mass Execution and Last Stand). Verify implicit creation enters Play without play or draw events; hand creation stays explicit. Healing icons remove damage only; Deplete maps to existing depletion state. Preserve existing targeting scope, including unspecified selection; no new targeting requirements authorized. Verify knowledge replacements and independent draw effects. Do not change single-stat bonus magnitudes pending clarification.
+A Soul for A Soul, Blood Ammunition and Bloodfire Demolitionist pay sacrifice costs instead of destruction costs. Capture sacrificed unit Attack before removal for Blood Ammunition. Verify sacrifice and death event delivery exactly once, cost payment before resolution, and cancellation behavior. Preserve non-cost destruction (e.g. Mass Execution and Last Stand). Verify implicit creation enters Play without play or draw events; hand creation stays explicit. Healing icons remove damage only; Deplete maps to existing depletion state. Preserve existing targeting scope, including unspecified selection; no new targeting requirements authorized. Verify knowledge replacements and independent draw effects. Single-stat modifiers retain their original magnitudes and display an explicit zero component.
 
 ## Changed card texts
 
@@ -74,13 +74,13 @@ Deal damage to any enemy equal to the number of {R} you have.
 ### Flesh Harvester (`base.FleshHarvester`)
 
 ```text
-Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. Give that unit +1{A}.
+Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. Give that unit +1{A}/+0{H}.
 ```
 
 ### Pitborn Bruiser (`base.PitbornBruiser`)
 
 ```text
-Whenever this unit survives combat damage, give it +1{A}.
+Whenever this unit survives combat damage, give it +1{A}/+0{H}.
 ```
 
 ### Puncturing Rounds (`base.PuncturingRounds`)
@@ -113,7 +113,7 @@ Deplete target enemy unit.
 ### Cognitive Suppression (`base.CognitiveSuppression`)
 
 ```text
-Give target enemy unit -3{A} until end of turn.
+Give target enemy unit -3{A}/-0{H} until end of turn.
 {B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.
 ```
 
@@ -135,7 +135,7 @@ When this unit enters play, deplete target enemy unit.
 
 ```text
 Whenever an allied unit survives damage, heal 1{H} from it.
-{G}{G}{G} - Give that unit +1{A}.
+{G}{G}{G} - Give that unit +1{A}/+0{H}.
 ```
 
 ### Spoils of War (`base.SpoilsofWar`)
@@ -239,3 +239,8 @@ Study: Gain {G}. Create a Mutagenic Serum in your hand.
 ```text
 Whenever this unit deals attack damage to a player, draw a card.
 ```
+
+
+## Approved paired stat modifier convention
+
+All explicit signed Attack/Health modifiers must display both components, Attack first and Health second, including zero components. Examples: `+1{A}/+0{H}`, `+0{A}/+1{H}`, `-3{A}/-0{H}`. This is formatting only: preserve magnitudes, signs, duration and mechanics. Shield grants, healing and stat comparisons are not paired modifiers.

@@ -498,7 +498,7 @@ Whenever you gain knowledge, give this unit +1{A}/+1{H}.
 
 ```text
 Whenever an allied unit survives damage, heal 1{H} from it.
-{G}{G}{G} - Give that unit +1{A}.
+{G}{G}{G} - Give that unit +1{A}/+0{H}.
 ```
 
 
@@ -589,7 +589,7 @@ Deplete target enemy unit.
 ### Cognitive Suppression
 
 ```text
-Give target enemy unit -3{A} until end of turn.
+Give target enemy unit -3{A}/-0{H} until end of turn.
 {B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.
 ```
 
@@ -611,7 +611,7 @@ When this unit enters play, deplete target enemy unit.
 
 ```text
 Whenever an allied unit survives damage, heal 1{H} from it.
-{G}{G}{G} - Give that unit +1{A}.
+{G}{G}{G} - Give that unit +1{A}/+0{H}.
 ```
 
 ### Spoils of War

@@ -875,7 +875,7 @@
       "keywords": {
         "Harvest": 1
       },
-      "text": "Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. Give that unit +1{A}.",
+      "text": "Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. Give that unit +1{A}/+0{H}.",
       "designId": "STRAIN-009",
       "supertypes": []
     },
@@ -1464,7 +1464,7 @@
         "shield": 0
       },
       "keywords": {},
-      "text": "Whenever this unit survives combat damage, give it +1{A}.",
+      "text": "Whenever this unit survives combat damage, give it +1{A}/+0{H}.",
       "designId": "STRAIN-003",
       "supertypes": []
     },
@@ -2121,7 +2121,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Give target enemy unit -3{A} until end of turn.\n{B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.",
+      "text": "Give target enemy unit -3{A}/-0{H} until end of turn.\n{B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -2330,7 +2330,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Whenever an allied unit survives damage, heal 1{H} from it.\n{G}{G}{G} - Give that unit +1{A}.",
+      "text": "Whenever an allied unit survives damage, heal 1{H} from it.\n{G}{G}{G} - Give that unit +1{A}/+0{H}.",
       "designId": null,
       "supertypes": []
     },
@@ -2976,7 +2976,7 @@
       "keywords": {
         "Vigilance": 1
       },
-      "text": "Whenever this unit attacks, give each other attacking allied unit +1{A} until end of turn.",
+      "text": "Whenever this unit attacks, give each other attacking allied unit +1{A}/+0{H} until end of turn.",
       "designId": null,
       "supertypes": []
     },
@@ -3442,7 +3442,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Whenever an allied unit survives damage, give it +1{H}.",
+      "text": "Whenever an allied unit survives damage, give it +0{A}/+1{H}.",
       "designId": null,
       "supertypes": []
     },
@@ -3955,7 +3955,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "{1}, {Use}: Give target allied unit +1{A} until end of turn.",
+      "text": "{1}, {Use}: Give target allied unit +1{A}/+0{H} until end of turn.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true
@@ -4693,7 +4693,7 @@
         "shield": 0
       },
       "keywords": {},
-      "text": "When this unit enters play, each allied unit gains +1{A}/+0{H} and Blitz until end of turn.\nWhenever you declare an attack with at least three allied units, each attacking allied unit gains +1{A} until end of turn.",
+      "text": "When this unit enters play, each allied unit gains +1{A}/+0{H} and Blitz until end of turn.\nWhenever you declare an attack with at least three allied units, each attacking allied unit gains +1{A}/+0{H} until end of turn.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true

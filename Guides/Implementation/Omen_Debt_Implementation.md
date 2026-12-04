@@ -246,6 +246,6 @@ At the start of your turn, Forecast 1. Draw a card and lose {H} equal to its pri
 ### Cognitive Suppression
 
 ```text
-Give target enemy unit -3{A} until end of turn.
+Give target enemy unit -3{A}/-0{H} until end of turn.
 {B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.
 ```

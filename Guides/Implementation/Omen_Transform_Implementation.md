@@ -334,7 +334,7 @@ Destination stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
 
 ```text
 When this unit enters play, each allied unit gains +1{A}/+0{H} and Blitz until end of turn.
-Whenever you declare an attack with at least three allied units, each attacking allied unit gains +1{A} until end of turn.
+Whenever you declare an attack with at least three allied units, each attacking allied unit gains +1{A}/+0{H} until end of turn.
 ```
 
 Implementation and test: Require three units in a single declaration; count once per global turn, never aggregate separate declarations.

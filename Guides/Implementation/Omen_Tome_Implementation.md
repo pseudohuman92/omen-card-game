@@ -16,7 +16,7 @@ Tomes have null cost/stats, empty knowledgeRequirements, keywords, subtypes and 
 | Principles of Prediction | Study: Gain {B}. Create a Prediction Terminal. | base.PredictionTerminal | {1}, {Use}: Forecast 1. |
 | Applied Regeneration | Study: Gain {G}. Create an Incubation Pod. | base.IncubationPod | {1}, {Use}: Heal 1{H} from target allied unit. |
 | Scripture of the Departed | Study: Gain {P}. Create a Bone Altar. | base.BoneAltar | {Use}, Sacrifice an allied unit: Forecast 1. |
-| Urban Warfare Manual | Study: Gain {R}. Create an Ammunition Cache. | base.AmmunitionCache | {1}, {Use}: Give target allied unit +1{A} until end of turn. |
+| Urban Warfare Manual | Study: Gain {R}. Create an Ammunition Cache. | base.AmmunitionCache | {1}, {Use}: Give target allied unit +1{A}/+0{H} until end of turn. |
 | Civil Defense Protocol | Study: Gain {Y}. Create a Shield Station. | base.ShieldStation | {1}, {Use}: Give target allied unit 1{S} until end of turn. |
 
 Create a fresh controlled instance directly in Play using normal zone lifecycle; bypass play costs and knowledge gates; no play event or printed Debt/Forecast. Entry events still occur. Register abilities once. Use normal activation timing and depletion. Bone Altar sacrifice is an activation cost. Validate targets and expiration. No free recurring draw, essence, tokens or permanent growth.
@@ -138,7 +138,7 @@ Deal 1 damage to a allied unit. If it survives, give it +2{A}/+2{H}.
 ### Cognitive Suppression
 
 ```text
-Give target enemy unit -3{A} until end of turn.
+Give target enemy unit -3{A}/-0{H} until end of turn.
 {B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.
 ```
 

@@ -897,7 +897,7 @@ Whenever this unit survives combat damage, heal 1{H} from it.
 ### Reactive Bioarmor
 
 ```text
-Whenever an allied unit survives damage, give it +1{H}.
+Whenever an allied unit survives damage, give it +0{A}/+1{H}.
 ```
 
 
@@ -990,7 +990,7 @@ Count distinct surviving allied units that attacked this turn at resolution; shi
 ID: `base.VanguardCaptain`; type: Unit Human Commander; cost: 3; knowledge: `{"RED":1,"YELLOW":1}`; stats: `{"attack":3,"health":3,"shield":0}`; keywords: `{"Vigilance":1}`.
 
 ```text
-Whenever this unit attacks, give each other attacking allied unit +1{A} until end of turn.
+Whenever this unit attacks, give each other attacking allied unit +1{A}/+0{H} until end of turn.
 ```
 
 Retain Vigilance; no shield grant.
@@ -1009,7 +1009,7 @@ At the start of your turn, Forecast 1. Draw a card and lose {H} equal to its pri
 ### Cognitive Suppression
 
 ```text
-Give target enemy unit -3{A} until end of turn.
+Give target enemy unit -3{A}/-0{H} until end of turn.
 {B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.
 ```
 
