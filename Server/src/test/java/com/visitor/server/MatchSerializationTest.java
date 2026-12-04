@@ -271,6 +271,17 @@ public class MatchSerializationTest {
         assertEquals(1,game.writers.size());
     }
 
+    @Test public void missingDraftIgnoresLateTransportCallbacks() {
+        UUID missing = UUID.randomUUID();
+        UUID player = UUID.randomUUID();
+        DraftEndpoint endpoint = new DraftEndpoint();
+        server.addDraftConnection(missing, player, endpoint);
+        server.draftPick(missing, player, UUID.randomUUID());
+        assertNull(server.getDraftLastMessage(missing, player));
+        server.removeDraftConnection(missing, player, endpoint);
+        assertFalse(server.drafts.containsKey(missing));
+    }
+
     @Test public void workerTerminatesAfterClosingTheMatch() throws Exception {
         AtomicReference<Thread> owner=new AtomicReference<>();
         done(game.executeAction(() -> owner.set(Thread.currentThread())));

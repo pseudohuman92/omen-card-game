@@ -500,21 +500,25 @@ public class GameServer {
     }
 
     synchronized public void addDraftConnection(UUID draftID, UUID playerId, DraftEndpoint connection) {
-        drafts.get(draftID).addConnection(playerId, connection);
+        Draft draft = drafts.get(draftID);
+        if (draft != null) draft.addConnection(playerId, connection);
     }
 
     synchronized public void removeDraftConnection(UUID draftID, UUID playerId, DraftEndpoint connection) {
-        drafts.get(draftID).removeConnection(playerId, connection);
+        Draft draft = drafts.get(draftID);
+        if (draft != null) draft.removeConnection(playerId, connection);
     }
 
     public void draftPick(UUID draftID, UUID playerId, UUID cardId) {
         System.out.println("Start Draft Pick");
-        drafts.get(draftID).draftPick(playerId, cardId);
+        Draft draft = drafts.get(draftID);
+        if (draft != null) draft.draftPick(playerId, cardId);
         System.out.println("End Draft Pick");
     }
 
     public ServerGameMessage getDraftLastMessage(UUID draftID, UUID playerId) {
-        return drafts.get(draftID).getLastMessage(playerId);
+        Draft draft = drafts.get(draftID);
+        return draft == null ? null : draft.getLastMessage(playerId);
     }
 
     public CompletableFuture<Void> appendToHistory(UUID gameID, Object message) {
