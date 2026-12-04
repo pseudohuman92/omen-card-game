@@ -1,6 +1,6 @@
 {
-  "run_id": "47273762234",
-  "revision": "94a845065f85a614fa6feca745e49ded48cf1489b3559345d5d8b1c0416b4f70",
+  "run_id": "47274100439",
+  "revision": "7bbb9ccc534f7d4780587b188cec705161b0ca60dd0718a37c199a8154f674c5",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39414,
+  "swap_free_mib": 39412,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704375,
+  "free_disk_mib": 704373,
   "tools": {
     "git": {
       "available": true,
@@ -80,7 +80,8 @@
         "assertion_ids": [],
         "exit_code": 0,
         "diagnostics": [],
-        "locations": []
+        "locations": [],
+        "parser_locations": []
       },
       "regression": {
         "status": "failed",
@@ -112,6 +113,12 @@
             "file": "src/GlobalScripts/SelectionState.gd",
             "line": 100
           }
+        ],
+        "parser_locations": [
+          {
+            "file": "tests/regression.gd",
+            "line": 142
+          }
         ]
       },
       "sound_effects": {
@@ -127,7 +134,8 @@
         "assertion_ids": [],
         "exit_code": 0,
         "diagnostics": [],
-        "locations": []
+        "locations": [],
+        "parser_locations": []
       },
       "tutorial_flow": {
         "status": "failed",
@@ -147,6 +155,12 @@
           "script_error"
         ],
         "locations": [
+          {
+            "file": "tests/tutorial_flow.gd",
+            "line": 8
+          }
+        ],
+        "parser_locations": [
           {
             "file": "tests/tutorial_flow.gd",
             "line": 8
@@ -171,6 +185,16 @@
           "script_error"
         ],
         "locations": [
+          {
+            "file": "tests/regression.gd",
+            "line": 577
+          },
+          {
+            "file": "tests/regression.gd",
+            "line": 77
+          }
+        ],
+        "parser_locations": [
           {
             "file": "tests/regression.gd",
             "line": 577
@@ -207,6 +231,16 @@
             "file": "tests/regression.gd",
             "line": 78
           }
+        ],
+        "parser_locations": [
+          {
+            "file": "tests/regression.gd",
+            "line": 723
+          },
+          {
+            "file": "tests/regression.gd",
+            "line": 78
+          }
         ]
       },
       "card_ui_controls": {
@@ -235,6 +269,16 @@
             "file": "tests/regression.gd",
             "line": 80
           }
+        ],
+        "parser_locations": [
+          {
+            "file": "tests/regression.gd",
+            "line": 886
+          },
+          {
+            "file": "tests/regression.gd",
+            "line": 80
+          }
         ]
       },
       "draft_builder": {
@@ -250,7 +294,8 @@
         "assertion_ids": [],
         "exit_code": 0,
         "diagnostics": [],
-        "locations": []
+        "locations": [],
+        "parser_locations": []
       }
     }
   }
