@@ -1,0 +1,81 @@
+{
+  "run_id": "47261166641",
+  "revision": "e0831b36dfaa320f796100806fe84b1c4c7d4657e233d97d81203d69622fd286",
+  "architecture": "x86_64",
+  "os": {
+    "ID": "ubuntu",
+    "VERSION_ID": "26.04"
+  },
+  "java21_selected": true,
+  "swap_total_mib": 2047,
+  "swap_free_mib": 1667,
+  "cpu_count": 2,
+  "ram_mib": 908,
+  "free_disk_mib": 9653,
+  "tools": {
+    "git": {
+      "available": true,
+      "version": "2.53.0"
+    },
+    "java": {
+      "available": true,
+      "version": "21.0.13.1"
+    },
+    "mvn": {
+      "available": true,
+      "version": "3.9.12"
+    },
+    "godot": {
+      "available": true,
+      "version": "4.7.2"
+    },
+    "godot4": {
+      "available": false,
+      "version": null
+    },
+    "protoc": {
+      "available": true,
+      "version": "3.21.12"
+    },
+    "Xvfb": {
+      "available": true,
+      "version": null
+    },
+    "xvfb-run": {
+      "available": true,
+      "version": null
+    },
+    "python3": {
+      "available": true,
+      "version": "3.14.4"
+    }
+  },
+  "checkout": {
+    "success": true,
+    "stage": "complete",
+    "mode": "sparse",
+    "error_category": "none",
+    "directories": {
+      "Server": true,
+      "Guides": true
+    }
+  },
+  "result": {
+    "status": "passed",
+    "counts": {
+      "records": 257,
+      "duplicate_ids": 0,
+      "transform_pairs": 26,
+      "invalid_transform_links": 0,
+      "long_icon_sequences": 0,
+      "red_trample": 0,
+      "yellow_vigilance_cancel": 0,
+      "missing_classes": 88,
+      "extra_classes": 1,
+      "artwork_matches": 190
+    },
+    "missing_classes": [],
+    "extra_classes": [],
+    "missing_artwork_ids": []
+  }
+}
