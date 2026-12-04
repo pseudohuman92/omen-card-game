@@ -1,6 +1,6 @@
 {
-  "run_id": "47278131232",
-  "revision": "2c579901a7a77cc7a435acbdfcf7c8090ed29c1c9de56e60a3cc81b11688c5e1",
+  "run_id": "47278227698",
+  "revision": "e5266f316c59e0e4e5834b4e8ca9386d70bd9f68f918b50e2f1174996b3e94d0",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39364,
+  "swap_free_mib": 39339,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704385,
+  "free_disk_mib": 704373,
   "tools": {
     "git": {
       "available": true,
@@ -133,7 +133,7 @@
       "tutorial_flow": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 6,
+        "duration_seconds": 9,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -169,7 +169,7 @@
       "zone_movement": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 6,
+        "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": 37,
         "summary_failures": 0,
@@ -221,5 +221,42 @@
         "parser_scenes": []
       }
     }
-  }
+  },
+  "evidence": [
+    {
+      "path": "reports/client-tests/evidence/e5266f316c59e0e4e5834b4e8ca9386d70bd9f68f918b50e2f1174996b3e94d0/draft.png",
+      "checkpoint": "draft",
+      "bytes": 412949
+    },
+    {
+      "path": "reports/client-tests/evidence/e5266f316c59e0e4e5834b4e8ca9386d70bd9f68f918b50e2f1174996b3e94d0/menu.png",
+      "checkpoint": "menu",
+      "bytes": 484310
+    },
+    {
+      "path": "reports/client-tests/evidence/e5266f316c59e0e4e5834b4e8ca9386d70bd9f68f918b50e2f1174996b3e94d0/tutorial_start.png",
+      "checkpoint": "tutorial_start",
+      "bytes": 817336
+    },
+    {
+      "path": "reports/client-tests/evidence/e5266f316c59e0e4e5834b4e8ca9386d70bd9f68f918b50e2f1174996b3e94d0/tutorial_step_11.png",
+      "checkpoint": "tutorial_step_11",
+      "bytes": 836741
+    },
+    {
+      "path": "reports/client-tests/evidence/e5266f316c59e0e4e5834b4e8ca9386d70bd9f68f918b50e2f1174996b3e94d0/tutorial_step_14.png",
+      "checkpoint": "tutorial_step_14",
+      "bytes": 830633
+    },
+    {
+      "path": "reports/client-tests/evidence/e5266f316c59e0e4e5834b4e8ca9386d70bd9f68f918b50e2f1174996b3e94d0/tutorial_step_17.png",
+      "checkpoint": "tutorial_step_17",
+      "bytes": 839306
+    },
+    {
+      "path": "reports/client-tests/evidence/e5266f316c59e0e4e5834b4e8ca9386d70bd9f68f918b50e2f1174996b3e94d0/tutorial_transition.gif",
+      "checkpoint": "tutorial_transition",
+      "bytes": 785658
+    }
+  ]
 }
