@@ -425,11 +425,16 @@ func _run() -> void:
 		_finish()
 		return
 	GS.gameState = new_game["state"]
+	SS.clear_selection_data()
+	GS.clear_popup()
 	var natural := {"state": null, "ended": 0, "failed": false}
 	_match_socket = preload("res://src/GameSocket.gd").new()
 	add_child(_match_socket)
 	GS.gameSocket = _match_socket
-	_match_socket.update_game_state.connect(func(state): natural["state"] = state)
+	_match_socket.update_game_state.connect(func(state):
+		GS.gameState = state
+		natural["state"] = state
+	)
 	_match_socket.game_ended.connect(func(_won): natural["ended"] += 1)
 	_match_socket.connection_failed.connect(func(_reason): natural["failed"] = true)
 	_expect(_match_socket.connect_to_server() == OK, "Second match transport connects", "ai_rematch_connect")
@@ -440,11 +445,30 @@ func _run() -> void:
 			break
 		var ready = await _wait_until(func():
 			var state = natural["state"]
-			return natural["ended"] > 0 or natural["failed"] or (state != null and state.get_activePlayer() == GS.playerId)
+			return natural["ended"] > 0 or natural["failed"] or (SS.callback is Callable and SS.callback.is_valid() and not SS.selection_id.is_empty()) or (state != null and state.get_activePlayer() == GS.playerId)
 			, 2.0)
 		if not ready or natural["ended"] > 0 or natural["failed"]:
+			if not ready:
+				print("Natural driver priority timeout")
 			break
 		var current = natural["state"]
+		if not GS.pending_decision.is_empty():
+			print("Natural driver unsupported decision: ", GS.pending_decision)
+			actions_ok = false
+			break
+		if SS.callback is Callable and SS.callback.is_valid() and not SS.selection_id.is_empty():
+			if SS.min_select < 0 or SS.min_select > SS.selection_targets.size() or (SS.max_select >= 0 and SS.min_select > SS.max_select):
+				print("Natural driver invalid selection bounds")
+				actions_ok = false
+				break
+			SS.selected_single = SS.selection_targets.slice(0, SS.min_select)
+			print("Natural driver answers selection: count=", SS.min_select)
+			SS.submit_selection()
+			if not await _wait_until(func(): return natural["state"] != current or natural["ended"] > 0 or natural["failed"], 2.0):
+				print("Natural driver selection response timeout")
+				actions_ok = false
+				break
+			continue
 		var command := GS.ClientGameMessages.ClientGameMessage.new()
 		match current.get_phase():
 			GS.Types.Phase.REDRAW:
@@ -456,12 +480,14 @@ func _run() -> void:
 			GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER, GS.Types.Phase.ATTACK_PLAY, GS.Types.Phase.BLOCK_PLAY:
 				command.new_pass()
 			_:
+				print("Natural driver unsupported phase: ", current.get_phase())
 				actions_ok = false
 				break
 		if _match_socket.send_message(command) != OK:
 			actions_ok = false
 			break
 		if not await _wait_until(func(): return natural["state"] != current or natural["ended"] > 0 or natural["failed"], 2.0):
+			print("Natural driver action response timeout")
 			actions_ok = false
 			break
 	_expect(actions_ok and not natural["failed"], "Second match driver remains operational", "ai_natural_commands")
