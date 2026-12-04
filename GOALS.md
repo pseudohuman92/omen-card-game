@@ -99,6 +99,8 @@ Verified 56ff60f graphical 258/258 plus 107 live, integration 106/106; seven sel
 
 Verified 4e4830e server 144/144 with successful publication, graphical all seven suites, integration 106/106. Added explicit draft production Java mapping to two existing JUnit classes and eighth selector regression method with missing-target fallback. Narrow production execution pending. Cancelled agent goals unchanged.
 
+Verified 3a73e0e: server 144/144, graphical 258/258 plus 107 live, integration 106/106; eight selector methods passed as prerequisites. Next isolated client sound regression change exercises narrow selection; production Java narrow execution follows after publication to avoid overwriting evidence.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.
