@@ -1,6 +1,6 @@
 {
-  "run_id": "47355434284",
-  "revision": "5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4",
+  "run_id": "47355888700",
+  "revision": "926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 37936,
+  "swap_free_mib": 37863,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 702412,
+  "free_disk_mib": 702411,
   "tools": {
     "git": {
       "available": true,
@@ -87,7 +87,7 @@
           "ERROR: Received a nullptr VCS extension instance during construction.",
           "   at: _load_plugin (editor/version_control/version_control_editor_plugin.cpp:188)"
         ],
-        "duration_seconds": 44,
+        "duration_seconds": 32,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -106,39 +106,43 @@
         "status": "passed",
         "error_category": null,
         "log": [
-          "        activatable {",
           "        }",
-          "        damagable {",
-          "          combat {",
-          "            health: 3",
-          "            attack: 2",
-          "          }",
+          "        studiable {",
           "        }",
-          "        triggering {",
+          "      }",
+          "      hand {",
+          "        id: \"[REDACTED ID]\"",
+          "        name: \"Dark Phonebook\"",
+          "        types: \"Tome\"",
+          "        set: \"base\"",
+          "        description: \"Study: Gain {G}{P}.\"",
+          "        Zone: \"Hand\"",
+          "        controller: \"[REDACTED ID]\"",
+          "        studiable {",
           "        }",
           "      }",
           "      handSize: 5",
           "      health: 30",
           "      time: 1200000",
           "      deckColors {",
-          "        knowledge: BLUE",
-          "        count: 17",
+          "        knowledge: GREEN",
+          "        count: 13",
           "      }",
           "      deckColors {",
-          "        knowledge: PURPLE",
-          "        count: 16",
+          "        knowledge: BLUE",
+          "        count: 19",
           "      }",
           "      deckColors {",
           "        knowledge: YELLOW",
-          "        count: 21",
-          "      }",
-          "      deckColors {",
-          "        knowledge: GREEN",
-          "        count: 11",
+          "        count: 17",
           "      }",
           "      deckColors {",
           "        knowledge: RED",
-          "        count: 15",
+          "        count: 12",
+          "      }",
+          "      deckColors {",
+          "        knowledge: PURPLE",
+          "        count: 10",
           "      }",
           "      studiesLeft: 1",
           "    }",
@@ -150,44 +154,40 @@
           "      health: 30",
           "      time: 1200000",
           "      deckColors {",
-          "        knowledge: BLUE",
+          "        knowledge: GREEN",
           "        count: 30",
           "      }",
           "      deckColors {",
-          "        knowledge: PURPLE",
-          "        count: 25",
-          "      }",
-          "      deckColors {",
-          "        knowledge: YELLOW",
-          "        count: 7",
+          "        knowledge: BLUE",
+          "        count: 18",
           "      }",
           "      deckColors {",
           "        knowledge: RED",
-          "        count: 15",
+          "        count: 4",
           "      }",
           "      deckColors {",
-          "        knowledge: GREEN",
-          "        count: 3",
+          "        knowledge: PURPLE",
+          "        count: 26",
           "      }",
           "      studiesLeft: 1",
           "    }",
           "  }",
           "}",
           "with buffer size 1048576",
-          "omen-integration-draft-36638607 disconnected!",
+          "omen-integration-draft-41099169 disconnected!",
           "[REDACTED USER] disconnected!",
-          "[INFO] Stopped ServerConnector@2805c358{HTTP/1.1, (http/1.1)}{[REDACTED IP]:58647}",
+          "[INFO] Stopped ServerConnector@2c6238fa{HTTP/1.1, (http/1.1)}{[REDACTED IP]:46929}",
           "[INFO] node0 Stopped scavenging",
-          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@24c82d90{[REDACTED PATH] FILE URI]",
+          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@3ab8c557{[REDACTED PATH] FILE URI]",
           "[INFO] Jetty server exiting.",
           "[INFO] ------------------------------------------------------------------------",
           "[INFO] BUILD SUCCESS",
           "[INFO] ------------------------------------------------------------------------",
-          "[INFO] Total time:  01:39 min",
-          "[INFO] Finished at: 2026-12-04T14:37:44Z",
+          "[INFO] Total time:  01:37 min",
+          "[INFO] Finished at: 2026-12-04T14:41:26Z",
           "[INFO] ------------------------------------------------------------------------"
         ],
-        "duration_seconds": 11,
+        "duration_seconds": 8,
         "assertion_failures": null,
         "checks": null,
         "summary_failures": null,
@@ -234,12 +234,18 @@
           "Process selection",
           "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
           "Sending SelectFrom: ",
-          "OMEN_INTEGRATION_CHECKS=112;FAILURES=0",
+          "Process selection",
+          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
+          "Natural driver answers selection: count=1",
+          "Process selection",
+          "   At: res://src/GlobalScripts/SelectionState.gd:100:process_selection()",
+          "Sending SelectFrom: ",
+          "OMEN_INTEGRATION_CHECKS=113;FAILURES=0",
           "OMEN_INTEGRATION_FAILED_CHECKS="
         ],
-        "duration_seconds": 40,
+        "duration_seconds": 45,
         "assertion_failures": 0,
-        "checks": 112,
+        "checks": 113,
         "summary_failures": null,
         "tutorial_steps": null,
         "error_kinds": [],
@@ -370,7 +376,7 @@
           "Vulkan 1.4.318 - Forward+ - Using Device #2: Unknown - llvmpipe (LLVM 20.1.2, 256 bits)",
           "",
           "Tutorial completed 45 steps across 9 chapters",
-          "WARNING: 8 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "WARNING: 7 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
           "   at: cleanup (core/object/object.cpp:2536)",
           "ERROR: 2 resources still in use at exit (run with --verbose for details).",
           "   at: clear (core/io/resource.cpp:822)"
@@ -441,9 +447,13 @@
           "",
           "OMEN_PHASE: teardown",
           "Regression checks: 37; failures: 0",
-          "OMEN_PHASE: shutdown_requested"
+          "OMEN_PHASE: shutdown_requested",
+          "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
         ],
-        "duration_seconds": 6,
+        "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": 37,
         "summary_failures": 0,
@@ -481,7 +491,7 @@
           "Regression checks: 48; failures: 0",
           "OMEN_PHASE: shutdown_requested"
         ],
-        "duration_seconds": 9,
+        "duration_seconds": 8,
         "assertion_failures": 0,
         "checks": 48,
         "summary_failures": 0,
@@ -513,7 +523,7 @@
           "Regression checks: 6; failures: 0",
           "OMEN_PHASE: shutdown_requested"
         ],
-        "duration_seconds": 7,
+        "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": 6,
         "summary_failures": 0,
@@ -541,79 +551,89 @@
   ],
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/board_hand.png",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/board_hand.png",
       "checkpoint": "board_hand",
       "bytes": 804515
     },
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/card_drag.png",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/card_drag.png",
       "checkpoint": "card_drag",
       "bytes": 798985
     },
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/card_hover.png",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/card_hover.png",
       "checkpoint": "card_hover",
       "bytes": 803220
     },
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/draft.png",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/draft.png",
       "checkpoint": "draft",
       "bytes": 412949
     },
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/live_board_hand.png",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/live_board_hand.png",
       "checkpoint": "live_board_hand",
-      "bytes": 816609
+      "bytes": 823167
     },
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/live_board_turn.png",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/live_board_turn.png",
       "checkpoint": "live_board_turn",
-      "bytes": 828010
+      "bytes": 834920
     },
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/live_card_drag.png",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/live_card_drag.png",
       "checkpoint": "live_card_drag",
-      "bytes": 814115
+      "bytes": 816425
     },
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/live_card_hover.png",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/live_card_hover.png",
       "checkpoint": "live_card_hover",
-      "bytes": 815349
+      "bytes": 821357
     },
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/live_card_restore.png",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/live_card_restore.png",
       "checkpoint": "live_card_restore",
-      "bytes": 816609
+      "bytes": 823167
     },
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/menu.png",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/live_draft.png",
+      "checkpoint": "live_draft",
+      "bytes": 428726
+    },
+    {
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/live_hover_transition.gif",
+      "checkpoint": "live_hover_transition",
+      "bytes": 770534
+    },
+    {
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/tutorial_start.png",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817336
     },
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 836741
     },
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 830633
     },
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/tutorial_step_17.png",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/tutorial_step_17.png",
       "checkpoint": "tutorial_step_17",
       "bytes": 839306
     },
     {
-      "path": "reports/client-tests/evidence/5b2f2fee34380dd07e679d4d5847358119aa83c0d483a93f14e93bbfffc17ee4/tutorial_transition.gif",
+      "path": "reports/client-tests/evidence/926dcbfe96bf606c94ce46f60e226470d72fd181d003d484a27867f3a99d69b6/tutorial_transition.gif",
       "checkpoint": "tutorial_transition",
-      "bytes": 785074
+      "bytes": 784812
     }
   ]
 }
