@@ -26,7 +26,7 @@ func connect_to_server() -> Error:
 	if url == null or str(url).is_empty():
 		_fail("This draft has no configured endpoint.")
 		return ERR_INVALID_PARAMETER
-	var error := _client.connect_to_url(url)
+	var error := Transport.connect_peer(_client, url)
 	_polling = error == OK
 	if error != OK:
 		_fail("Could not connect to the draft: %s" % error_string(error))
@@ -102,9 +102,7 @@ func close() -> void:
 		return
 	_closing = true
 	_close_deadline = Time.get_ticks_msec() + 5000
-	if _client.get_ready_state() != WebSocketPeer.STATE_CLOSED:
-		_client.close(1001, "Leaving draft")
-	_polling = _client.get_ready_state() != WebSocketPeer.STATE_CLOSED
+	_polling = Transport.begin_close(_client, "Leaving draft")
 
 func _exit_tree() -> void:
 	close()

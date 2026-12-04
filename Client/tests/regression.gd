@@ -1182,6 +1182,9 @@ func check_profile_draft_transport():
 	var drained: Array = []
 	transport.drain(unopened, func(packet): drained.append(packet))
 	expect(drained.is_empty(), "Shared transport does not dispatch absent packets")
+	expect(not transport.begin_close(unopened, "fixture") and unopened.get_ready_state() == WebSocketPeer.STATE_CLOSED, "Shared close is safe for an already closed peer")
+	transport.discard_packets(unopened)
+	expect(unopened.get_available_packet_count() == 0, "Detached packet discard handles an empty peer")
 	for kind in ["profile", "draft"]:
 		var listener = TCPServer.new()
 		var error = listener.listen(0, "127.0.0.1")

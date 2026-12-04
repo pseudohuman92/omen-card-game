@@ -217,7 +217,7 @@ func connect_to_server():
 	if url == null or str(url).is_empty():
 		_fail("This game type has no configured match endpoint.")
 		return ERR_INVALID_PARAMETER
-	var error = _client.connect_to_url(url)
+	var error = Transport.connect_peer(_client, url)
 	_polling = error == OK
 	if error != OK:
 		_fail("Could not connect to the match: %s" % error_string(error))
@@ -241,7 +241,7 @@ func _process(_delta):
 
 func close():
 	_polling = false
-	_client.close(1001, "Leaving match")
+	Transport.begin_close(_client, "Leaving match")
 
 func _exit_tree():
 	close()

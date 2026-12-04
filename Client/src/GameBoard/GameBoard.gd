@@ -728,12 +728,7 @@ func _capture_card_origins():
 
 
 func _screen_card_rect(view):
-	var transform = view.get_global_transform_with_canvas()
-	var offset = Vector2.ZERO
-	var internal = view.find_child("InternalContainer", true, false)
-	if internal != null and internal.has_method("get_hover_offset"):
-		offset = internal.get_hover_offset()
-	return Rect2(transform * offset, view.size * transform.get_scale().abs())
+	return preload("res://src/GameBoard/BoardCardGeometry.gd").screen_card_rect(view)
 
 func _animate_zone_changes(origins):
 	var destinations = preload("res://src/GameBoard/BoardMotionPlan.gd").destinations(CARD_ZONES, _find_board_node)
@@ -741,15 +736,7 @@ func _animate_zone_changes(origins):
 
 
 func _card_center(id, view):
-	if is_instance_valid(_card_movement) and _card_movement.motions.has(id):
-		var rect = _card_movement.current_rect(id, view)
-		return get_global_transform_with_canvas().affine_inverse() * rect.get_center()
-	var offset = Vector2.ZERO
-	var internal = view.find_child("InternalContainer", true, false)
-	if internal != null and internal.has_method("get_hover_offset"):
-		offset = internal.get_hover_offset()
-	var center = view.get_global_transform_with_canvas() * (view.size * 0.5 + offset)
-	return get_global_transform_with_canvas().affine_inverse() * center
+	return preload("res://src/GameBoard/BoardCardGeometry.gd").card_center(self, _card_movement, id, view)
 
 func _sync_player(player, prefix):
 	# Player hand is public to this client, opponent hand is represented only by

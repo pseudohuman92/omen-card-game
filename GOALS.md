@@ -115,7 +115,9 @@ Board arrow reconciliation extraction: move existing relationship deduplication 
 
 Clock presentation extraction: move active-player elapsed-time deduction and zero clamp into BoardPlayerPresentation, retaining board snapshot and formatting interfaces. Two regression assertions cover active/inactive countdown and expiry. Verified on subsequent revision 0cd18b94: graphical 47423848129 passed 281 non-tutorial assertions (35 incremental), 128 live checks; standalone integration 47422263220 at ab3a54c7 passed 118/118. Original clock revision report not retrieved.
 
-Socket transport consolidation batch: shared polling, packet draining, binary send and close-reason formatting across profile, match and draft adapters. Preserve endpoint-specific close and terminal semantics, draft offer deduplication and existing regression assertions. Two added assertions cover unopened sends and empty drains. Verification pending; tutorial fixes deferred.
+Socket transport consolidation batch: shared polling, packet draining, binary send and close-reason formatting across profile, match and draft adapters. Preserve endpoint-specific close and terminal semantics, draft offer deduplication and existing regression assertions. Two added assertions cover unopened sends and empty drains. Verified at 4bef7455: graphical 47425521123 passed 283 non-tutorial assertions, 128 live checks; integration 47425521195 passed 118/118. Tutorial failure remains deferred.
+
+Next CLIENT-003 batch: consolidate connection initiation, close initiation and detached packet discard while preserving endpoint polling and timeout policies; extract board card geometry with existing callbacks and hover/movement transforms unchanged. Two new transport assertions; existing arrow and movement geometry coverage retained. Verification pending.
 
 ## Engineering roadmap — approved goal register
 

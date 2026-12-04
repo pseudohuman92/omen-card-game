@@ -193,9 +193,8 @@ func finish_detached_draft_close(peer: WebSocketPeer, deadline: int) -> void:
 			peer.close(-1)
 			push_warning("Detached draft close handshake timed out.")
 			return
-		peer.poll()
-		while peer.get_available_packet_count() > 0:
-			peer.get_packet()
+		preload("res://src/GlobalScripts/SocketTransport.gd").poll_state(peer)
+		preload("res://src/GlobalScripts/SocketTransport.gd").discard_packets(peer)
 		if peer.get_ready_state() != WebSocketPeer.STATE_CLOSED:
 			await get_tree().process_frame
 
