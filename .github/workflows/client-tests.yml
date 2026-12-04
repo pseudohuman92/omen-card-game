@@ -1,5 +1,13 @@
 name: OMEN client regression tests
 on:
+  push:
+    branches: [main]
+    paths:
+      - 'Client/**'
+      - 'Server/src/main/proto/**'
+      - 'Card Art/**'
+      - 'Guides/omen_cards.json'
+      - '.github/workflows/client-tests.yml'
   workflow_dispatch:
     inputs:
       graphical:

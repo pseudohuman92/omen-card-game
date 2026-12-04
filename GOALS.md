@@ -51,7 +51,7 @@ Final evidence: run 47276906614 at 7e9e226d0b0662fa993cda13809962c85806adc586086
 Status: active. Preserve gameplay, visuals and protocol. No production connections or deployment.
 
 - [x] Establish expanded headless and real-renderer regression baseline before refactoring.
-- [ ] Add isolated backend integration and socket lifecycle coverage (profile, match, draft, disconnect and teardown).
+- [x] Add isolated backend integration and socket lifecycle coverage (profile, match, draft, disconnect and teardown).
 - [ ] Add graphical layout and interaction checks for board, cards, tutorial and draft; capture and publish bounded screenshots and short GIFs at appropriate checkpoints for review.
 - [ ] Separate board animation, rendering and synchronization responsibilities.
 - [ ] Separate tutorial lesson data, simulation and presentation.
@@ -68,6 +68,8 @@ Run 47278227698 at e5266f316c59e0e4e5834b4e8ca9386d70bd9f68f918b50e2f1174996b3e9
 Run 47279476643 at cd5d656e4c46ddfb0f8f6c89516ce75ece1961d46458fcd903e0329a6f9e0835 verified 250 assertions in both modes, 45 tutorial steps and seven published captures. Added board hand, hover and active drag checkpoints plus visible hand-card assertion; expected 251 checks. Java backend integration still pending; no refactors yet.
 
 Run 47280420789 at 5c51361c815eeac17cbf61ff6ec04962820dab05e9ca4da2df35a932cf58ab18 passed 251 assertions in both modes and 45 tutorial steps; ten evidence files published. Visual inspection found board/hover/drag captures obscured by loading panel because TestBoard skips production composition and socket initialization. New graphical-only fixture applies composition and hides loading/result overlays without network; adds overlay assertion. Pending verification; not a production defect. Java backend integration remains pending.
+
+OMEN-QA-001 supplies verified isolated backend coverage: integration run 47319028509 at 7ca7941ab9f2f0035fe1d9cfebda473cf7dd859ddf2417e41e807be623c28bb4 passed 106/106, including profile, match, draft, reconnect and teardown; server run 47317767561 passed 142/142 at its recorded revision. Automatic dual-renderer client regression restored by explicit user request. Next: establish fresh renderer baseline and inspect published graphical evidence before board extraction; preserve at least 251 headless and 252 graphical assertions and 45 tutorial steps per mode.
 
 ## Engineering roadmap — approved goal register
 
