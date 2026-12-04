@@ -928,7 +928,7 @@
         "Defender": 1,
         "Transform": 1
       },
-      "text": "{Use}, {1}: Target allied unit gains 2{S}.\nTransform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.",
+      "text": "{1}, {Use}: Target allied unit gains 2{S}.\nTransform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.Citadel"
@@ -1717,7 +1717,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "The first time each turn you gain {B}, gain {1} this turn.\n{Use}, {1}: Forecast 1.",
+      "text": "The first time each turn you gain {B}, gain {1} this turn.\n{1}, {Use}: Forecast 1.",
       "designId": null,
       "supertypes": []
     },
@@ -2797,7 +2797,7 @@
         "shield": 0
       },
       "keywords": {},
-      "text": "{Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.",
+      "text": "{1}, {Use}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": []
     },
@@ -3856,7 +3856,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "{Use}, {1}: Forecast 1.",
+      "text": "{1}, {Use}: Forecast 1.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true
@@ -3889,7 +3889,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "{Use}, {1}: Heal 1 damage from target allied unit.",
+      "text": "{1}, {Use}: Heal 1 damage from target allied unit.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true
@@ -3955,7 +3955,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "{Use}, {1}: Give target allied unit +1{A} until end of turn.",
+      "text": "{1}, {Use}: Give target allied unit +1{A} until end of turn.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true
@@ -3988,7 +3988,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "{Use}, {1}: Give target allied unit 1{S} until end of turn.",
+      "text": "{1}, {Use}: Give target allied unit 1{S} until end of turn.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true
@@ -4748,7 +4748,7 @@
         "shield": 2
       },
       "keywords": {},
-      "text": "When this unit enters play, give another allied unit 1{S}.\n{Use}, {1}: Give another allied unit 1{S}.",
+      "text": "When this unit enters play, give another allied unit 1{S}.\n{1}, {Use}: Give another allied unit 1{S}.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true
@@ -4776,7 +4776,7 @@
         "Defender": 1,
         "Reach": 1
       },
-      "text": "{Use}, {1}: Target allied unit gains 3{S}.",
+      "text": "{1}, {Use}: Target allied unit gains 3{S}.",
       "designId": null,
       "supertypes": [],
       "generatedOnly": true

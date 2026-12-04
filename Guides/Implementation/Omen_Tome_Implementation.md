@@ -13,11 +13,11 @@ Tomes have null cost/stats, empty knowledgeRequirements, keywords, subtypes and 
 
 | Tome | Study text | Generated Asset ID | Asset text |
 |---|---|---|---|
-| Principles of Prediction | Study: Gain {B}. Create a Prediction Terminal in play. | base.PredictionTerminal | {Use}, {1}: Forecast 1. |
-| Applied Regeneration | Study: Gain {G}. Create an Incubation Pod in play. | base.IncubationPod | {Use}, {1}: Heal 1 damage from target allied unit. |
+| Principles of Prediction | Study: Gain {B}. Create a Prediction Terminal in play. | base.PredictionTerminal | {1}, {Use}: Forecast 1. |
+| Applied Regeneration | Study: Gain {G}. Create an Incubation Pod in play. | base.IncubationPod | {1}, {Use}: Heal 1 damage from target allied unit. |
 | Scripture of the Departed | Study: Gain {P}. Create a Bone Altar in play. | base.BoneAltar | {Use}, Sacrifice an allied unit: Forecast 1. |
-| Urban Warfare Manual | Study: Gain {R}. Create an Ammunition Cache in play. | base.AmmunitionCache | {Use}, {1}: Give target allied unit +1{A} until end of turn. |
-| Civil Defense Protocol | Study: Gain {Y}. Create a Shield Station in play. | base.ShieldStation | {Use}, {1}: Give target allied unit 1{S} until end of turn. |
+| Urban Warfare Manual | Study: Gain {R}. Create an Ammunition Cache in play. | base.AmmunitionCache | {1}, {Use}: Give target allied unit +1{A} until end of turn. |
+| Civil Defense Protocol | Study: Gain {Y}. Create a Shield Station in play. | base.ShieldStation | {1}, {Use}: Give target allied unit 1{S} until end of turn. |
 
 Create a fresh controlled instance directly in Play using normal zone lifecycle; bypass play costs and knowledge gates; no play event or printed Debt/Forecast. Entry events still occur. Register abilities once. Use normal activation timing and depletion. Bone Altar sacrifice is an activation cost. Validate targets and expiration. No free recurring draw, essence, tokens or permanent growth.
 

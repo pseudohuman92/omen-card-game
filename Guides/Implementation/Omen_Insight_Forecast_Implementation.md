@@ -71,7 +71,7 @@ ID: `base.ResearchLaboratory`; cost: 2; knowledge: {"BLUE":2}; stats: null; keyw
 
 ```text
 The first time each turn you gain {B}, gain {1} this turn.
-{Use}, {1}: Forecast 1.
+{1}, {Use}: Forecast 1.
 ```
 
 ### Quantum Reactor

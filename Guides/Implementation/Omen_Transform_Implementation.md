@@ -372,7 +372,7 @@ Destination stats: `{"attack":3,"health":4,"shield":2}`; keywords: `{}`.
 
 ```text
 When this unit enters play, give another allied unit 1{S}.
-{Use}, {1}: Give another allied unit 1{S}.
+{1}, {Use}: Give another allied unit 1{S}.
 ```
 
 Implementation and test: Count actual permanent and temporary shield grants to other allied units, including own entry grant; exclude natural replenishment.
@@ -384,14 +384,14 @@ Source: `base.Mobile Fortress`; destination: `base.Mobile Citadel`. Cost: 5; kno
 Source stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
 
 ```text
-{Use}, {1}: Target allied unit gains 2{S}.
+{1}, {Use}: Target allied unit gains 2{S}.
 Transform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.
 ```
 
 Destination stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
 
 ```text
-{Use}, {1}: Target allied unit gains 3{S}.
+{1}, {Use}: Target allied unit gains 3{S}.
 ```
 
 Implementation and test: Count actual shield absorption including temporary shields, independently of Health damage events.
@@ -559,7 +559,7 @@ Whenever this unit attacks, deal 2 damage to your opponent.
 ID: `base.Fortress`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
 
 ```text
-{Use}, {1}: Target allied unit gains 2{S}.
+{1}, {Use}: Target allied unit gains 2{S}.
 Transform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.
 ```
 
@@ -568,7 +568,7 @@ Transform: This unit grants a total of at least 6{S} to other allied units. Tran
 ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
 
 ```text
-{Use}, {1}: Target allied unit gains 3{S}.
+{1}, {Use}: Target allied unit gains 3{S}.
 ```
 
 ### Aegis High Commander
@@ -609,7 +609,7 @@ Track both routes independently; count all actual shield absorption including te
 ID: `base.Fortress`; type: Unit Machine Defender; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
 
 ```text
-{Use}, {1}: Target allied unit gains 2{S}.
+{1}, {Use}: Target allied unit gains 2{S}.
 Transform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.
 ```
 

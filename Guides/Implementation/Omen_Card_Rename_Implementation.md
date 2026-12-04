@@ -157,7 +157,7 @@ ID: `base.OptimalPrimo`. Cost: 6; knowledge: `{"YELLOW":4}`; stats: `{"attack":6
 ID: `base.Fortress`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
 
 ```text
-{Use}, {1}: Target allied unit gains 2{S}.
+{1}, {Use}: Target allied unit gains 2{S}.
 Transform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.
 ```
 
@@ -166,7 +166,7 @@ Transform: This unit grants a total of at least 6{S} to other allied units. Tran
 ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
 
 ```text
-{Use}, {1}: Target allied unit gains 3{S}.
+{1}, {Use}: Target allied unit gains 3{S}.
 ```
 
 ### Necrobiotic Reactor
@@ -292,7 +292,7 @@ Positive current shield transitions to zero due to damage; qualifies even if uni
 ID: `base.Fortress`; type: Unit Machine Defender; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
 
 ```text
-{Use}, {1}: Target allied unit gains 2{S}.
+{1}, {Use}: Target allied unit gains 2{S}.
 Transform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.
 ```
 
@@ -313,7 +313,7 @@ One trigger per completed Forecast inspecting at least one card, not per inspect
 ID: `base.CorpseGrafter`; type: Unit Mutant Scavenger; cost: 3; knowledge: `{"GREEN":1,"PURPLE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
 
 ```text
-{Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
+{1}, {Use}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
 ```
 
 All three activation costs paid on acceptance; purge is not death.

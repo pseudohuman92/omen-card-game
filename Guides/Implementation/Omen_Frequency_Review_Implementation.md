@@ -7,7 +7,7 @@ Approved design changes supersede earlier card specifications and frequency guar
 Stable ID: `base.FleshboundColossus`.
 
 ```text
-Harvest: {Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
+Harvest: {1}, {Use}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -27,7 +27,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.CorpseGrafter`.
 
 ```text
-{Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
+{1}, {Use}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -170,7 +170,7 @@ Stable ID: `base.ThePrimeOrganism`.
 
 ```text
 When this unit enters play, give it +1{A}/+1{H} for each other friendly unit that died this turn, up to +3{A}/+3{H}.
-Harvest: {Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
+Harvest: {1}, {Use}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
 Transform: This unit has at least 10{A}, excluding temporary bonuses. Transform into The Perfect Organism.
 ```
 
@@ -181,7 +181,7 @@ Remove the old frequency guard for this ability. Resolve each qualifying event i
 Stable ID: `base.ThePerfectOrganism`.
 
 ```text
-{Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
+{1}, {Use}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
 ```
 
 Remove the old frequency guard for this ability. Resolve each qualifying event independently, preserving existing targeting, lethal checks and event semantics.
@@ -356,7 +356,7 @@ One trigger per completed Forecast inspecting at least one card, not per inspect
 ID: `base.CorpseGrafter`; type: Unit Mutant Scavenger; cost: 3; knowledge: `{"GREEN":1,"PURPLE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
 
 ```text
-{Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
+{1}, {Use}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
 ```
 
 All three activation costs paid on acceptance; purge is not death.

@@ -817,7 +817,7 @@ The following current card texts supersede any earlier conflicting specification
 ### Corpse Assimilator
 
 ```text
-{Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
+{1}, {Use}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
 ```
 
 ### Riotborn Predator
@@ -958,7 +958,7 @@ One trigger per completed Forecast inspecting at least one card, not per inspect
 ID: `base.CorpseGrafter`; type: Unit Mutant Scavenger; cost: 3; knowledge: `{"GREEN":1,"PURPLE":1}`; stats: `{"attack":2,"health":3,"shield":0}`; keywords: `{}`.
 
 ```text
-{Use}, {1}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
+{1}, {Use}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.
 ```
 
 All three activation costs paid on acceptance; purge is not death.

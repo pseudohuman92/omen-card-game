@@ -207,7 +207,7 @@ ID: `base.OptimalPrimo`. Cost: 6; knowledge: `{"YELLOW":4}`; stats: `{"attack":6
 ID: `base.Fortress`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
 
 ```text
-{Use}, {1}: Target allied unit gains 2{S}.
+{1}, {Use}: Target allied unit gains 2{S}.
 Transform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.
 ```
 
@@ -216,7 +216,7 @@ Transform: This unit grants a total of at least 6{S} to other allied units. Tran
 ID: `base.Citadel`. Cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":2,"health":6,"shield":6}`; keywords: `{"Defender":1,"Reach":1}`.
 
 ```text
-{Use}, {1}: Target allied unit gains 3{S}.
+{1}, {Use}: Target allied unit gains 3{S}.
 ```
 
 ### Defense Network
@@ -292,7 +292,7 @@ These specifications supersede earlier conflicting values, conditions and effect
 ID: `base.Fortress`; type: Unit Machine Defender; cost: 5; knowledge: `{"YELLOW":3}`; stats: `{"attack":0,"health":5,"shield":5}`; keywords: `{"Defender":1,"Transform":1}`.
 
 ```text
-{Use}, {1}: Target allied unit gains 2{S}.
+{1}, {Use}: Target allied unit gains 2{S}.
 Transform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.
 ```
 
