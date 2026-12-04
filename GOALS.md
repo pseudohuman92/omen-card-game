@@ -89,6 +89,8 @@ User authorized three self-hosted runner queues: server/catalogue/environment on
 
 Parallel verification verified at d1ab2479e15c4f5c44714dbe30cea0fdd21d7fa58d8ea381368505d984c5bfef: server 144/144, integration 106/106, graphical 258/258 plus 107 live checks, catalogue passed; three runner queues overlapped, headless skipped, unified Test Results.md contains 12 matching rows. Full publication completed in 178s. Narrow selection and production dependency mapping remain open.
 
+Extracted shared client/server impact selectors and four automated selector regression tests covering union, unknown/shared paths, existing/deleted JUnit classes and empty input. Both workflows execute selector tests; selector changes trigger both workflows. Production dependency mapping and integration scenario isolation remain open. Verification pending.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.

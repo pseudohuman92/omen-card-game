@@ -6,6 +6,8 @@ on:
     paths:
       - 'Server/**'
       - 'Client/src/proto/**'
+      - 'Scripts/test_impact.py'
+      - 'Scripts/test_test_impact.py'
       - '.github/workflows/server-tests.yml'
 permissions:
   contents: read
@@ -100,7 +102,7 @@ jobs:
                   ("remote", ["git","remote","add","origin","https://github.com/"+os.environ["GITHUB_REPOSITORY"]+".git"], 60),
                   ("promisor", ["git","config","remote.origin.promisor","true"], 60),
                   ("filter", ["git","config","remote.origin.partialclonefilter","blob:none"], 60),
-                  ("sparse", ["git","sparse-checkout","set","--cone","Server","Guides"], 120),
+                  ("sparse", ["git","sparse-checkout","set","--cone","Server","Guides","Scripts"], 120),
                   ("fetch", ["git","fetch","--no-tags","--depth=1","--filter=blob:none","origin",os.environ["GITHUB_SHA"]], 480),
                   ("checkout", ["git","checkout","--detach","FETCH_HEAD"], 600),
               ]
@@ -143,10 +145,13 @@ jobs:
                                   if rc == 0:
                                       rc, changed = run(["git","diff","--name-only","--no-renames",before,"HEAD"],work,60,env)
                                       files = changed.splitlines()
-                                      pattern = r"Server/src/test/java/(com/visitor/(?:[A-Za-z0-9_]+/)*[A-Za-z0-9_]+Test)\.java"
-                                      matches = [re.fullmatch(pattern,p) for p in files]
-                                      if rc == 0 and matches and all(matches) and all(os.path.isfile(os.path.join(work,p)) for p in files):
-                                          selected = sorted({m.group(1).replace("/",".") for m in matches})
+                                      if rc == 0:
+                                          import sys
+                                          sys.path.insert(0, os.path.join(work,"Scripts"))
+                                          from test_impact import server_selection
+                                          selected = server_selection(files, work)
+                          selector_code, _ = run(["python3",os.path.join(work,"Scripts","test_test_impact.py")],work,60,build_env)
+                          if selector_code != 0: raise RuntimeError("Impact selector regression failed")
                           report["selected_tests"] = selected
                           test_args = ["-Dtest="+",".join(selected)] if selected else []
                           code, output = run(args+test_args+["-DfailIfNoTests=true","test"],server,1500,build_env)
