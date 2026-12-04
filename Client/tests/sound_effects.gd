@@ -60,6 +60,8 @@ func run():
 	opponent.set_health(28)
 	SFX.observe(state)
 	expect_sound(&"damage", "Opponent damage is audible")
+	SFX.observe(state)
+	expect(heard.is_empty(), "Repeated damage snapshot does not replay its cue")
 	player.set_health(29)
 	SFX.observe(state)
 	expect_sound(&"damage", "Player damage is audible")
