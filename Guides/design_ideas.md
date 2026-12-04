@@ -141,3 +141,8 @@ Further ideas can be added to this document as separate numbered sections. Only 
 ## Frequency restrictions — mandatory design guideline
 
 Use once-per-turn and similar frequency restrictions sparingly. Reserve them for extremely powerful effects whose unrestricted repetition would create excessive value, oppressive interactions or problematic loops. Ordinary triggered and activated abilities should generally remain unrestricted by artificial frequency caps; prefer appropriate costs, conditions and effect magnitudes. Evaluate existing restrictions individually rather than removing them indiscriminately. Obtain user approval before finalizing any card redesign or removing an existing restriction.
+
+
+## After-Transform effects (design idea)
+
+Explore adding After-Transform effects to Transform cards: card-specific effects that occur after a unit transforms. Effects should reflect the faction identity and reward satisfying the transformation condition. This is a backlog idea, not an approved mechanic; timing, templating and balance require user approval before finalization.
