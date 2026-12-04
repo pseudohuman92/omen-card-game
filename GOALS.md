@@ -101,6 +101,9 @@ Verified 4e4830e server 144/144 with successful publication, graphical all seven
 
 Verified 3a73e0e: server 144/144, graphical 258/258 plus 107 live, integration 106/106; eight selector methods passed as prerequisites. Next isolated client sound regression change exercises narrow selection; production Java narrow execution follows after publication to avoid overwriting evidence.
 
+
+Verified d1c1b2e: server 47345745338 145/145 (98s), graphical 47345745372 259/259 plus 107 live (182s), integration 47345745462 106/106 (156s), no unexpected diagnostics or exception frames. Durations are end-to-end. Previous d1383de test compilation failed because Card is abstract; anonymous subclass correction verified. This documentation-only commit exercises historical no-op gating; no new test passes should be published if all gates reuse. Narrow historical reuse remains pending.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.
