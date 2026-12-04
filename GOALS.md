@@ -165,7 +165,7 @@ Expected revision: pending implementation commit. Blockers: authentication provi
 ## Goal OMEN-ENGINE-001 — Rules-engine invariants
 
 Status: active. Priority: P1.
-Scope/dependencies: Preserve approved rules.
+Scope/dependencies: Preserve approved rules. User-directed temporary CI policy: server regression remains automatic; client and standalone integration workflows are manual-only during ENGINE-001. Restore their original automatic push triggers at final implementation revision and require full manual dual-renderer client and standalone integration verification before closure.
 Evidence: first confirmed defect: ordinary attacker declarations accepted enemy damageable battlefield cards contrary to rules reference section 5. Restrict to opposing player; Killer remains separate activation. Added atomic mixed-declaration rejection, Killer keyword non-bypass and valid multi-attacker acceptance test. Verified at e2dfe4dd: server 47436355215 passed 147/147, graphical 47436355104 passed 295 non-tutorial and 128 live checks, integration 47436355031 passed 118/118. Tutorial deferred. Initial invariant register: unique live card identity and zone membership; controller/owner consistency; nonnegative payable resources; valid initiative and pending decisions; rejected commands preserve state; terminal matches reject further mutation. These are audit targets, not yet verified globally. Expected revision: implementation commit. Blockers: none established; dependencies above apply.
 
 - [ ] Define explicit match-state invariants.
@@ -174,6 +174,7 @@ Evidence: first confirmed defect: ordinary attacker declarations accepted enemy 
 - [ ] Verify Transform identity and match termination.
 - [ ] Introduce property-based or model-based testing.
 - [ ] Test consistency after rejected commands and unexpected exceptions.
+- [ ] Final full server, headless and graphical client, and standalone integration acceptance on the final implementation revision; restore automatic client and integration push triggers before closure.
 
 ## Goal OMEN-ENGINE-002 — Deterministic match replay
 

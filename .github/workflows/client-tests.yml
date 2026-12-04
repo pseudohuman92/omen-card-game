@@ -1,7 +1,5 @@
 name: OMEN client regression tests
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
     inputs:
       graphical:

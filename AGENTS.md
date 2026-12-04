@@ -251,3 +251,7 @@ Latest matching workflow timings at 4fb01b29: graphical 47446500832 failed impor
 Latest CLIENT-003 timing at 25589a78: graphical 47447437032 passed, 212s creation through final update; integration 47447437019 and server 47447437007 gate-only success, 9s each, not fresh execution. Suggested graphical wait 272s.
 
 Latest CLIENT-003 final timing: manual dual-renderer run 47448077285 at 8894d45c, 553s end-to-end (creation through final update). Both reports passed. User explicitly waived independent visual inspection for this instance only; general visual acceptance policy remains unchanged. Goal closed; tutorial reimplementation remains deferred.
+
+### Temporary ENGINE-001 verification exception
+
+User explicitly directs client and standalone integration automatic push triggers to be disabled during OMEN-ENGINE-001. Server regression remains automatic; manual dispatch, assertions, selectors, report publication and graphical evidence requirements remain intact. Do not require client/integration execution on intermediate engine batches or count historical results as new passes. Once other ENGINE-001 criteria are satisfied, restore original automatic triggers and require revision-matched full manual dual-renderer client and standalone integration tests, plus server verification, before closing the goal. This exception is limited to ENGINE-001 and supersedes conflicting intermediate verification cadence instructions only.
