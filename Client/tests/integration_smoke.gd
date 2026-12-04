@@ -974,6 +974,23 @@ func _draft_smoke():
 			return draft["match"] != null or draft["error"]
 			, 0.5)
 		_expect(not rejected and draft["match"] == null and not draft["error"] and profile.get_ready_state() == WebSocketPeer.STATE_OPEN, "Undersized draft deck does not initialize a match", "draft_invalid_deck_rejected")
+		# Keep total size legal while exceeding the available copies of one card.
+		var excess_sent := false
+		if progress["state"] != null and not progress["state"].get_decklist().is_empty():
+			var entry = str(progress["state"].get_decklist()[0])
+			var excess := GS.ClientMessages.ClientMessage.new()
+			var excess_queue = excess.new_joinQueue()
+			excess_queue.set_gameType(GS.Types.GameType.AI_DRAFT_GAME)
+			excess_queue.set_draftId(initial.get_id())
+			excess_queue.add_decklist("40;" + entry.get_slice(";", 1))
+			if int(entry.get_slice(";", 0)) < 40:
+				excess_sent = profile.send(excess.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY) == OK
+		_expect(excess_sent, "Legal-size deck with excessive drafted copies transmitted", "draft_excess_send")
+		var excess_response = await _wait_until(func():
+			poll_profile.call()
+			return draft["match"] != null or draft["error"]
+			, 0.5)
+		_expect(not excess_response and draft["match"] == null and not draft["error"] and profile.get_ready_state() == WebSocketPeer.STATE_OPEN, "Excess drafted copies do not initialize a match", "draft_excess_rejected")
 		var submitted := false
 		if progress["completed"] == 1 and pool_count.call(progress["state"]) == 40:
 			var deck_request := GS.ClientMessages.ClientMessage.new()
