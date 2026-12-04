@@ -206,6 +206,25 @@ public class MatchSerializationTest {
         assertEquals(1,game.writers.size());
     }
 
+    @Test public void concessionReclaimsWorkerAndClocksWhileDecisionIsPending() throws Exception {
+        AtomicReference<Thread> owner = new AtomicReference<>();
+        done(game.executeAction(() -> owner.set(Thread.currentThread())));
+        CompletableFuture<Void> resolving = prompt();
+        done(server.concede(game.getId(), f.player.getId()));
+        done(resolving);
+        owner.get().join(3000);
+        f.player.clock.join(3000);
+        f.opponent.clock.join(3000);
+        assertFalse(owner.get().isAlive());
+        assertFalse(f.player.clock.isAlive());
+        assertFalse(f.opponent.clock.isAlive());
+        assertFalse(server.games.containsKey(game.getId()));
+        assertEquals(-1, selected.get());
+        assertEquals(1, a.messages.stream().filter(ServerGameMessage::hasGameEnd).count());
+        assertEquals(1, b.messages.stream().filter(ServerGameMessage::hasGameEnd).count());
+        done(game.executeAction(() -> fail("Terminated match must not mutate")));
+    }
+
     @Test public void timeoutEndsAPromptOnTheMatchWorkerAndStopsItsClocks() throws Exception {
         CompletableFuture<Void> resolving=prompt();
         done(game.executeControl(() -> ClockTestSupport.expireOnNextTick(f.player.clock)));
