@@ -2608,10 +2608,8 @@
         "YELLOW": 2
       },
       "printedStats": null,
-      "keywords": {
-        "Mobilize": 2
-      },
-      "text": "Search your deck for a unit card with cost {3} or less, reveal it, and put it into your hand. Then shuffle your deck.",
+      "keywords": {},
+      "text": "Mobilize 2.\nSearch your deck for a unit card with cost {3} or less, reveal it, and put it into your hand. Then shuffle your deck.",
       "designId": null,
       "supertypes": []
     },

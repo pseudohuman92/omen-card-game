@@ -5,13 +5,13 @@
 Mobilize and Command are primary Yellow mechanics; Suppress and Retaliate are secondary Yellow mechanics. Preserve Shield, Vigilance and cancellation. No hybrid redesigns in this patch.
 
 ### Mobilize N
-Select up to N distinct depleted allied units, including zero; exclude the source. For each selected unit, if its suppression counter is positive, decrement it by exactly one and leave it depleted, even if the counter becomes zero. Otherwise ready it. Do not restore shields, heal, reset deployment or attack history, or grant additional attack declarations. A readied unit may activate a legal use ability again. Printed Mobilize is a numbered structured keyword. On permanents it triggers whenever the card enters Play, including direct creation and return to Play, not Transform. For Actions (Strategic Reinforcements), resolve printed Mobilize on successful play before ordinary effects, since Actions do not enter Play; this is the proposed Action-specific interpretation of the approved entry timing and requires confirmation if the engine uses a different lifecycle. Conditional and triggered Mobilize remain in text.
+Select up to N distinct depleted allied units, including zero; exclude the source. For each selected unit, if its suppression counter is positive, decrement it by exactly one and leave it depleted, even if the counter becomes zero. Otherwise ready it. Do not restore shields, heal, reset deployment or attack history, or grant additional attack declarations. A readied unit may activate a legal use ability again. Printed Mobilize is a numbered structured keyword. On permanents it triggers whenever the card enters Play, including direct creation and return to Play, not Transform. Actions use Mobilize in ordinary card text, not as a printed keyword. Conditional and triggered Mobilize remain in text.
 
 ### Command N
 Presence-based structured Command:1 with each threshold in text. Count other ready allied units; for non-unit sources count all ready allied units. Include Defender and deployment-restricted units. Source need not be ready. Continuous effects recalculate immediately including during combat; recheck lethal state after Health bonus loss. Triggered conditions checked at triggering event; activated conditions at acceptance; one-shot Action conditions at resolution start. Do not retroactively deplete attackers if a Vigilance aura disappears. Multiple thresholds independent. Avoid double-counting continuous bonuses.
 
 ### Suppress
-Named action in text, not structured keyword. Deplete target enemy unit and add one suppression counter, even if already depleted. Each normal ready step consumes one counter instead of readying the unit. Repeated applications stack. Independent readying cannot ready a suppressed unit; Mobilize specifically consumes one counter instead, without readying on that same application. Clear counters on leaving Play; do not remove combat assignments. Preserve suppression through in-place Transform as an existing instance status (implementation interpretation). 
+Named action in text, not structured keyword. Deplete target enemy unit and add one suppression counter, even if already depleted. Each normal ready step consumes one counter instead of readying the unit. Repeated applications stack. Independent readying cannot ready a suppressed unit; Mobilize specifically consumes one counter instead, without readying on that same application. Clear counters on leaving Play; do not remove combat assignments. Preserve all suppression counters through in-place Transform. 
 
 ### Retaliate
 Presence-based structured Retaliate:1 with Retaliate: prefix in text. Trigger once per completed blocking combat after lethal checks, using the surviving source's form at that event. Shield-only and zero-damage combat qualify. Multiple damage packets do not multiply triggers. Killer attacks do not qualify unless ordinary blocking combat applies. No additional per-turn cap. Combat Intelligence Center observes the same completed-block survival event; retain its existing draw frequency guard, but not for its Command shield reward.
@@ -40,9 +40,10 @@ Return target allied unit to your hand. Draw a card.
 
 ### Strategic Reinforcements
 
-ID: `base.StrategicReinforcements`; cost: 4; knowledge: `{"YELLOW":2}`; stats: `null`; keywords: `{"Mobilize":2}`.
+ID: `base.StrategicReinforcements`; cost: 4; knowledge: `{"YELLOW":2}`; stats: `null`; keywords: `{}`.
 
 ```text
+Mobilize 2.
 Search your deck for a unit card with cost {3} or less, reveal it, and put it into your hand. Then shuffle your deck.
 ```
 
@@ -154,4 +155,9 @@ Command 3: Whenever an allied unit survives combat as a blocker, give it 1{S} un
 
 ## Acceptance tests
 
-Test Mobilize zero/fewer/full distinct targets, self exclusion, direct creation and re-entry, cancellation, Transform not entry, Action lifecycle, legal repeated activations and no extra attacks. Test suppression counter 2 -> 1 -> 0 -> ready across three Mobilize applications, normal ready step decrement, stacked applications, other ready effects blocked, zone reset and ongoing combat. Test Command thresholds for units and Assets, deployment-restricted and Defender units, source depletion, simultaneous readiness changes, continuous lethal checks, trigger snapshot and activation acceptance, Vigilance aura loss without retroactive depletion. Test Retaliate shield-only, zero damage, lethal, multiple packets, Killer exclusion, transformed form at completed combat and no duplicate triggers. Test Defense Network replacement threshold, Interdiction target count, Dropship essence-only activation, Commander end-turn condition, and all 15 records. Verify event ordering between end-turn Mobilize and Commander checks against engine; request user clarification if unresolved. Preserve all 227 records, 21 Transform links and stable IDs. No runtime implementation or balance testing in this commit.
+Test Mobilize zero/fewer/full distinct targets, self exclusion, direct creation and re-entry, cancellation, Transform not entry, Action lifecycle, legal repeated activations and no extra attacks. Test suppression counter 2 -> 1 -> 0 -> ready across three Mobilize applications, normal ready step decrement, stacked applications, other ready effects blocked, zone reset and ongoing combat. Test Command thresholds for units and Assets, deployment-restricted and Defender units, source depletion, simultaneous readiness changes, continuous lethal checks, trigger snapshot and activation acceptance, Vigilance aura loss without retroactive depletion. Test Retaliate shield-only, zero damage, lethal, multiple packets, Killer exclusion, transformed form at completed combat and no duplicate triggers. Test Defense Network replacement threshold, Interdiction target count, Dropship essence-only activation, Commander end-turn condition, and all 15 records. Evaluate Commander Transform before end-of-turn abilities resolve; test that Defense Network cannot retroactively qualify it. Preserve all 227 records, 21 Transform links and stable IDs. No runtime implementation or balance testing in this commit.
+
+
+## Final approved Aegis clarifications
+
+Printed Mobilize is restricted to permanents and triggers on entry into Play. Actions express Mobilize in ordinary card text and resolve it in written effect order. Transform preserves all suppression counters. Evaluate Aegis Commander's end-of-turn Transform condition before end-of-turn abilities resolve; Defense Network's subsequent Mobilize cannot retroactively satisfy that check.

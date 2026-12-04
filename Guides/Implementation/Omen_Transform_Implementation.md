@@ -700,3 +700,8 @@ ID: `base.AegisMarshal`; cost: 2; knowledge: `{"YELLOW":1}`; stats: `{"attack":3
 Retaliate: Whenever this unit survives combat as a blocker, Mobilize 2.
 Whenever another allied unit blocks, give it 1{S} until end of turn.
 ```
+
+
+## Final approved Aegis clarifications
+
+Printed Mobilize is restricted to permanents and triggers on entry into Play. Actions express Mobilize in ordinary card text and resolve it in written effect order. Transform preserves all suppression counters. Evaluate Aegis Commander's end-of-turn Transform condition before end-of-turn abilities resolve; Defense Network's subsequent Mobilize cannot retroactively satisfy that check.
