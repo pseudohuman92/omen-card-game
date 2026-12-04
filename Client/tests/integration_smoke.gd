@@ -445,18 +445,19 @@ func _run() -> void:
 			break
 		var ready = await _wait_until(func():
 			var state = natural["state"]
-			return natural["ended"] > 0 or natural["failed"] or (SS.callback is Callable and SS.callback.is_valid() and not SS.selection_id.is_empty()) or (state != null and state.get_activePlayer() == GS.playerId)
+			return natural["ended"] > 0 or natural["failed"] or (SS.callback is Callable and SS.callback.is_valid() and SS.select_from_type != null) or not GS.pending_decision.is_empty() or (state != null and state.get_activePlayer() == GS.playerId and state.get_phase() not in [GS.Types.Phase.BEGIN, GS.Types.Phase.END])
 			, 2.0)
 		if not ready or natural["ended"] > 0 or natural["failed"]:
 			if not ready:
-				print("Natural driver priority timeout")
+				print("Natural driver priority timeout; phase=", natural["state"].get_phase() if natural["state"] != null else -1, "; selection_type=", SS.select_from_type, "; min=", SS.min_select, "; candidates=", SS.selection_targets.size())
+				actions_ok = false
 			break
 		var current = natural["state"]
 		if not GS.pending_decision.is_empty():
 			print("Natural driver unsupported decision: ", GS.pending_decision)
 			actions_ok = false
 			break
-		if SS.callback is Callable and SS.callback.is_valid() and not SS.selection_id.is_empty():
+		if SS.callback is Callable and SS.callback.is_valid() and SS.select_from_type != null:
 			if SS.min_select < 0 or SS.min_select > SS.selection_targets.size() or (SS.max_select >= 0 and SS.min_select > SS.max_select):
 				print("Natural driver invalid selection bounds")
 				actions_ok = false
