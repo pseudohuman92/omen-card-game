@@ -93,46 +93,35 @@ def terminate_group(process):
             pass
 
 
+def redact_log(text, limit=1000):
+    # Redact before truncating, including multiline private keys.
+    text = re.sub(r"-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-]*PRIVATE KEY-----|$)", "[REDACTED KEY]", text)
+    text = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", text)
+    text = re.sub(r"(?im)(authorization\s*[:=]\s*).*", r"\1[REDACTED]", text)
+    text = re.sub(r"(?im)((?:cookie|set-cookie)\s*[:=]\s*).*", r"\1[REDACTED]", text)
+    text = re.sub(r"""(?i)(["']?(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|session[_-]?id|credential|private[_-]?key)["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)""", r"\1[REDACTED]", text)
+    text = re.sub(r"(?i)\b(?:bearer|basic)\s+[A-Za-z0-9+/=_\-.]+", "[REDACTED AUTH]", text)
+    text = re.sub(r"\b(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|AKIA[A-Z0-9]{16}|ASIA[A-Z0-9]{16}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\b", "[REDACTED TOKEN]", text)
+    text = re.sub(r"(?i)\b(?:https?|wss?|ssh|jdbc:[a-z]+)://[^\s\"'<>]+", "[REDACTED URL]", text)
+    text = re.sub(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", "[REDACTED EMAIL]", text)
+    text = re.sub(r"\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b", "[REDACTED IP]", text)
+    text = re.sub(r"(?i)(?<![\w:])(?:[0-9a-f]{0,4}:){2,}[0-9a-f:.%]+", "[REDACTED IP]", text)
+    text = re.sub(r"(?i)\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b", "[REDACTED ID]", text)
+    text = re.sub(r"\bomen-integration-[0-9]+\b", "[REDACTED USER]", text)
+    text = re.sub(r"(?i)(?<![\w:/])(?:[a-z]:[\\/]|/)(?:[^\s\"'<>:]+)", "[REDACTED PATH]", text)
+    text = re.sub(r"(?im)((?:hostname|username|user\.name|user\.home|host)\s*[:=]\s*)[^\s,;]+", r"\1[REDACTED]", text)
+    text = re.sub(r"(?im)^(?:export\s+)?[A-Z_][A-Z0-9_]*=.*$", "[REDACTED ENV]", text)
+    text = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", text)
+    return [line[:500] for line in text.splitlines()[-limit:]]
+
 def sanitize_server_log(raw):
-    """Fail closed: retain ordered Java frames, exception classes and fixed events.
-    Arbitrary message bodies may contain credentials or private game data.
-    """
-    frames = re.compile(r"\s*at ((?:com\.visitor|java|javax|jdk|org\.eclipse\.jetty|com\.google\.protobuf)\.[A-Za-z0-9_.$<>]+)\(([A-Za-z0-9_$]+\.java:[0-9]{1,7}|Unknown Source|Native Method)\)\s*")
-    exceptions = re.compile(r"\s*(?:(Caused by:|Suppressed:)\s*)?((?:java|javax|com\.visitor|org\.eclipse\.jetty|com\.google\.protobuf)\.[A-Za-z0-9_.$]*(?:Exception|Error))(?::.*)?")
-    events = ("Match task failed", "AI game socket failed", "Could not resume connection",
-              "Invalid game message", "Could not close AI socket", "Starting a new AI constructed game", "OMEN_AI_CONCEDE_RECEIVED", "OMEN_AI_TERMINAL_SEND_BEGIN", "OMEN_AI_TERMINAL_SEND_COMPLETE", "OMEN_AI_TERMINAL_SESSION_UNAVAILABLE", "OMEN_AI_CLOSE_REQUESTED", "OMEN_AI_CLOSE_CALLBACK")
-    result = []
-    for line in raw.splitlines()[-10000:]:
-        frame = frames.fullmatch(line)
-        exc = exceptions.fullmatch(line)
-        if frame:
-            result.append("at " + frame[1] + "(" + frame[2] + ")")
-        elif exc:
-            result.append(((exc[1] + " ") if exc[1] else "") + exc[2])
-        else:
-            for event in events:
-                if event in line:
-                    result.append(event)
-                    break
-    return result[-1000:]
-
-
-def validate_client_log(lines):
-    pattern = re.compile("(?:OMEN_PHASE: (?:socket_transport|incremental_updates|zone_movement|card_ui_controls|card_ui_icons|card_ui_hover|card_ui_drag|card_ui_collection|card_ui_badges|card_ui_text|draft_builder|teardown|shutdown_requested)|OMEN_ASSERT_LINE: [0-9]{1,7}|OMEN_INTEGRATION_CHECKS=[0-9]{1,7};FAILURES=[0-9]{1,7}|OMEN_TERMINAL_DIAGNOSTIC=(?:protocol_decode|socket_closed|unsupported_payload|other)|(?:Regression|Sound) checks: [0-9]{1,7}; failures: [0-9]{1,7}|Tutorial completed [0-9]{1,7} steps across [0-9]{1,7} chapters|(?:SCRIPT ERROR|ERROR|WARNING|FAIL): \\[message omitted\\]|(?:res://)?(?:src|tests)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\\.gd:[0-9]{1,7})")
-    return [line for line in lines[-40:] if isinstance(line, str) and len(line) <= 160 and pattern.fullmatch(line)] if isinstance(lines, list) else []
+    return redact_log(raw, 1000)
 def sanitize_client_log(output):
-    result = []
-    for line in output.splitlines()[-10000:]:
-        line = line.strip()
-        if validate_client_log([line]):
-            result.append(line)
-        else:
-            prefix = re.match(r"^(SCRIPT ERROR|ERROR|WARNING|FAIL):", line)
-            if prefix:
-                result.append(prefix[1] + ": [message omitted]")
-            result.extend(re.findall(r"(?:res://)?(?:src|tests)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.gd:[0-9]{1,7}", line))
-    return validate_client_log(result)
-
+    return redact_log(output, 80)
+def validate_client_log(lines):
+    return redact_log("\n".join(x for x in lines if isinstance(x, str)), 80) if isinstance(lines, list) else []
+def safe_log(lines):
+    return redact_log("\n".join(x for x in lines if isinstance(x, str)), 1000) if isinstance(lines, list) else []
 
 def main():
     parser = argparse.ArgumentParser()
