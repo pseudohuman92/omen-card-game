@@ -1,6 +1,6 @@
 {
-  "run_id": "47368426900",
-  "revision": "85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8",
+  "run_id": "47369516693",
+  "revision": "c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 40955,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 702414,
+  "free_disk_mib": 702418,
   "tools": {
     "git": {
       "available": true,
@@ -87,7 +87,7 @@
           "ERROR: Received a nullptr VCS extension instance during construction.",
           "   at: _load_plugin (editor/version_control/version_control_editor_plugin.cpp:188)"
         ],
-        "duration_seconds": 28,
+        "duration_seconds": 29,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -106,7 +106,7 @@
         "status": "passed",
         "error_category": null,
         "log": [
-          "            knowledge: YELLOW",
+          "            knowledge: RED",
           "            count: 2",
           "          }",
           "        }",
@@ -121,24 +121,24 @@
           "      health: 30",
           "      time: 1200000",
           "      deckColors {",
+          "        knowledge: GREEN",
+          "        count: 27",
+          "      }",
+          "      deckColors {",
           "        knowledge: RED",
+          "        count: 8",
+          "      }",
+          "      deckColors {",
+          "        knowledge: PURPLE",
+          "        count: 15",
+          "      }",
+          "      deckColors {",
+          "        knowledge: YELLOW",
           "        count: 7",
           "      }",
           "      deckColors {",
           "        knowledge: BLUE",
           "        count: 18",
-          "      }",
-          "      deckColors {",
-          "        knowledge: GREEN",
-          "        count: 12",
-          "      }",
-          "      deckColors {",
-          "        knowledge: PURPLE",
-          "        count: 7",
-          "      }",
-          "      deckColors {",
-          "        knowledge: YELLOW",
-          "        count: 12",
           "      }",
           "      studiesLeft: 1",
           "    }",
@@ -150,44 +150,44 @@
           "      health: 30",
           "      time: 1200000",
           "      deckColors {",
-          "        knowledge: RED",
-          "        count: 26",
-          "      }",
-          "      deckColors {",
-          "        knowledge: BLUE",
-          "        count: 5",
-          "      }",
-          "      deckColors {",
           "        knowledge: GREEN",
-          "        count: 17",
+          "        count: 4",
+          "      }",
+          "      deckColors {",
+          "        knowledge: RED",
+          "        count: 19",
           "      }",
           "      deckColors {",
           "        knowledge: PURPLE",
-          "        count: 16",
+          "        count: 26",
           "      }",
           "      deckColors {",
           "        knowledge: YELLOW",
-          "        count: 10",
+          "        count: 24",
+          "      }",
+          "      deckColors {",
+          "        knowledge: BLUE",
+          "        count: 9",
           "      }",
           "      studiesLeft: 1",
           "    }",
           "  }",
           "}",
           "with buffer size 1048576",
-          "omen-integration-draft-33652541 disconnected!",
+          "omen-integration-draft-35994355 disconnected!",
           "[REDACTED USER] disconnected!",
-          "[INFO] Stopped ServerConnector@3cf02a31{HTTP/1.1, (http/1.1)}{[REDACTED IP]:47419}",
+          "[INFO] Stopped ServerConnector@5e7f2f6f{HTTP/1.1, (http/1.1)}{[REDACTED IP]:33441}",
           "[INFO] node0 Stopped scavenging",
-          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@58db1c76{[REDACTED PATH] FILE URI]",
+          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@4edee8f9{[REDACTED PATH] FILE URI]",
           "[INFO] Jetty server exiting.",
           "[INFO] ------------------------------------------------------------------------",
           "[INFO] BUILD SUCCESS",
           "[INFO] ------------------------------------------------------------------------",
-          "[INFO] Total time:  01:24 min",
-          "[INFO] Finished at: 2026-12-04T15:49:06Z",
+          "[INFO] Total time:  01:27 min",
+          "[INFO] Finished at: 2026-12-04T15:55:03Z",
           "[INFO] ------------------------------------------------------------------------"
         ],
-        "duration_seconds": 7,
+        "duration_seconds": 8,
         "assertion_failures": null,
         "checks": null,
         "summary_failures": null,
@@ -243,7 +243,7 @@
           "OMEN_INTEGRATION_CHECKS=125;FAILURES=0",
           "OMEN_INTEGRATION_FAILED_CHECKS="
         ],
-        "duration_seconds": 37,
+        "duration_seconds": 39,
         "assertion_failures": 0,
         "checks": 125,
         "summary_failures": null,
@@ -551,99 +551,99 @@
   ],
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/board_hand.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/board_hand.png",
       "checkpoint": "board_hand",
-      "bytes": 804515
+      "bytes": 800418
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/card_drag.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/card_drag.png",
       "checkpoint": "card_drag",
-      "bytes": 798985
+      "bytes": 799031
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/card_hover.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/card_hover.png",
       "checkpoint": "card_hover",
-      "bytes": 803220
+      "bytes": 801045
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/draft.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/draft.png",
       "checkpoint": "draft",
       "bytes": 412949
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/live_board_hand.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/live_board_hand.png",
       "checkpoint": "live_board_hand",
-      "bytes": 822441
+      "bytes": 832509
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/live_board_turn.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/live_board_turn.png",
       "checkpoint": "live_board_turn",
-      "bytes": 829533
+      "bytes": 851812
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/live_card_drag.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/live_card_drag.png",
       "checkpoint": "live_card_drag",
-      "bytes": 821097
+      "bytes": 834729
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/live_card_hover.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/live_card_hover.png",
       "checkpoint": "live_card_hover",
-      "bytes": 821073
+      "bytes": 835911
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/live_card_play.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/live_card_play.png",
       "checkpoint": "live_card_play",
-      "bytes": 833346
+      "bytes": 847009
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/live_card_restore.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/live_card_restore.png",
       "checkpoint": "live_card_restore",
-      "bytes": 822440
+      "bytes": 838143
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/live_combat.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/live_combat.png",
       "checkpoint": "live_combat",
-      "bytes": 829029
+      "bytes": 843230
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/live_draft.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/live_draft.png",
       "checkpoint": "live_draft",
-      "bytes": 382411
+      "bytes": 375533
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/live_hover_transition.gif",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/live_hover_transition.gif",
       "checkpoint": "live_hover_transition",
-      "bytes": 769240
+      "bytes": 779032
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/menu.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/tutorial_start.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/tutorial_start.png",
       "checkpoint": "tutorial_start",
-      "bytes": 817336
+      "bytes": 819693
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
-      "bytes": 836741
+      "bytes": 842383
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
-      "bytes": 830633
+      "bytes": 834223
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/tutorial_step_17.png",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/tutorial_step_17.png",
       "checkpoint": "tutorial_step_17",
-      "bytes": 839306
+      "bytes": 841022
     },
     {
-      "path": "reports/client-tests/evidence/85c6a070701b09b93213dd9cd504a7d6313b27593c7969096739457ea788dec8/tutorial_transition.gif",
+      "path": "reports/client-tests/evidence/c7d7fc4c8254fbd6fe96558d8f42c5e2241bb61f2ba3172613594e1c9220128e/tutorial_transition.gif",
       "checkpoint": "tutorial_transition",
-      "bytes": 784601
+      "bytes": 787742
     }
   ]
 }
