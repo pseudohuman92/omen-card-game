@@ -1129,10 +1129,13 @@ func check_draft_builder():
 	screen.set_script(TestDraft)
 	root.add_child(screen)
 	expect(screen._deck_size() == 40 and not screen.submit_button.disabled, "Completed draft starts with a playable 40-card deck")
+	var original_row: HBoxContainer = screen._deck_rows["base.Card0"]
 	screen._change_quantity("base.Card0", 10)
 	expect(screen._deck_size() == 40, "Draft quantity cannot exceed drafted copies")
 	screen._change_quantity("base.Card0", -10)
 	expect(screen._deck_size() == 38, "Draft quantity cannot become negative")
+	expect(screen._deck_rows["base.Card0"] == original_row and screen.deck_list.get_child_count() == 20, "Draft quantity changes reuse rows without duplicate nodes")
+	expect(original_row.get_child(1).disabled and not original_row.get_child(2).disabled and original_row.get_child(0).text.begins_with("0/2"), "Reused draft row updates quantity and button states")
 	screen._change_quantity("base.Card0", 2)
 	expect(screen._deck_size() == 40, "Draft quantity restores original total")
 	for i in range(12):

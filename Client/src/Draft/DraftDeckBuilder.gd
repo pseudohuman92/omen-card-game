@@ -19,6 +19,7 @@ var _pool: Dictionary = {}
 var _selected: Dictionary = {}
 var _cards_by_key: Dictionary = {}
 var _collection_labels: Dictionary = {}
+var _deck_rows: Dictionary = {}
 var _submitted := false
 
 func _ready() -> void:
@@ -146,28 +147,38 @@ func _update_collection_counts() -> void:
 		_collection_labels[key].text = "%d / %d in deck" % [int(_selected[key]), int(_pool[key])]
 
 func _render_deck() -> void:
-	for child in deck_list.get_children():
-		child.queue_free()
-	for key in _sorted_keys():
-		var row := HBoxContainer.new()
-		row.custom_minimum_size.y = 34
-		row.add_theme_constant_override("separation", 6)
-		deck_list.add_child(row)
-		var name_label := Label.new()
+	var keys := _sorted_keys()
+	for index in range(keys.size()):
+		var key: String = keys[index]
+		var row: HBoxContainer
+		if _deck_rows.has(key):
+			row = _deck_rows[key]
+		else:
+			row = HBoxContainer.new()
+			row.custom_minimum_size.y = 34
+			row.add_theme_constant_override("separation", 6)
+			deck_list.add_child(row)
+			_deck_rows[key] = row
+			var label := Label.new()
+			label.clip_text = true
+			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+			label.add_theme_font_size_override("font_size", 17)
+			row.add_child(label)
+			for delta in [-1, 1]:
+				var button := Button.new()
+				button.text = "−" if delta < 0 else "+"
+				button.custom_minimum_size = Vector2(30, 30)
+				button.pressed.connect(_change_quantity.bind(key, delta))
+				row.add_child(button)
+		deck_list.move_child(row, index)
+		var name_label: Label = row.get_child(0)
 		var display_name := _display_name(key)
 		name_label.text = "%d/%d × %s" % [int(_selected[key]), int(_pool[key]), display_name]
 		name_label.tooltip_text = display_name
-		name_label.clip_text = true
-		name_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		name_label.add_theme_font_size_override("font_size", 17)
-		row.add_child(name_label)
-		for delta in [-1, 1]:
-			var button := Button.new()
-			button.text = "−" if delta < 0 else "+"
-			button.custom_minimum_size = Vector2(30, 30)
-			button.disabled = int(_selected[key]) <= 0 if delta < 0 else int(_selected[key]) >= int(_pool[key])
-			button.pressed.connect(_change_quantity.bind(key, delta))
-			row.add_child(button)
+		var minus: Button = row.get_child(1)
+		var plus: Button = row.get_child(2)
+		minus.disabled = int(_selected[key]) <= 0
+		plus.disabled = int(_selected[key]) >= int(_pool[key])
 	var total := _deck_size()
 	deck_count.text = "%d cards · minimum %d" % [total, MIN_DECK_SIZE]
 	submit_button.disabled = _submitted or total < MIN_DECK_SIZE or total > MAX_DECK_SIZE

@@ -105,6 +105,8 @@ Verified 3a73e0e: server 144/144, graphical 258/258 plus 107 live, integration 1
 
 Verified d1c1b2e: server 47345745338 145/145 (98s), graphical 47345745372 259/259 plus 107 live (182s), integration 47345745462 106/106 (156s), no unexpected diagnostics or exception frames. Durations are end-to-end. Previous d1383de test compilation failed because Card is abstract; anonymous subclass correction verified. This documentation-only commit exercises historical no-op gating; no new test passes should be published if all gates reuse. Narrow historical reuse remains pending.
 
+Draft row reuse implementation: retain one row per immutable drafted pool key, refresh labels and button states in place, preserve sorting after catalogue recovery. Added two regression assertions for identity, node count and controls. Verification pending; tutorial failures remain deferred.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.
