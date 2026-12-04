@@ -38,6 +38,24 @@ public class ZoneAndDeckRoutingTest {
         assertEquals(Arrays.asList(stack),f.game.getBothZones(Base.Zone.Stack));
     }
 
+    @Test public void globalTargetEnumerationVisitsSharedZonesExactlyOnce() {
+        Card first=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+        Card second=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+        Card stacked=new Stormtrooper(f.game,f.player.getId());
+        f.game.addToStack(stacked);
+        assertEquals(Arrays.asList(stacked),f.game.getAllFrom(Base.Zone.Stack,x -> true));
+        assertEquals(2,f.game.getAllFrom(Base.Zone.Both_Play,x -> true).size());
+        assertEquals(new HashSet<>(Arrays.asList(first,second)),
+                new HashSet<>(f.game.getAllFrom(Base.Zone.Both_Play,x -> true)));
+        assertEquals(4,f.game.getAllFrom(Base.Zone.Both_Play_With_Players,x -> true).size());
+        assertEquals(2,f.game.getAllFrom(Base.Zone.Players,x -> true).size());
+        assertEquals(Arrays.asList(second),f.game.getAllFrom(Base.Zone.Both_Play,x -> x == second));
+        assertEquals(2,f.game.getAllFrom(Base.Zone.Play,x -> true).size());
+        assertEquals(f.player.hand.size()+f.opponent.hand.size(),
+                f.game.getAllFrom(Base.Zone.Hand,x -> true).size());
+        assertStableZones();
+    }
+
     private void assertStableZones() {
         HashSet<java.util.UUID> ids = new HashSet<>();
         for (Player p : Arrays.asList(f.player, f.opponent)) {

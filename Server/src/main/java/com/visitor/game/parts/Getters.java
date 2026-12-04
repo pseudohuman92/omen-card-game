@@ -156,7 +156,16 @@ public class Getters extends Base {
     }
 
     public Arraylist<Targetable> getAllFrom(Game.Zone zone, Predicate<Targetable> pred) {
-        return getAllFrom(turnPlayer, zone, pred).putAllIn(getAllFrom(getOpponentId(turnPlayer), zone, pred));
+        // Shared zones already contain both players' objects; do not enumerate them twice.
+        switch (zone) {
+            case Stack:
+            case Both_Play:
+            case Both_Play_With_Players:
+            case Players:
+                return getAllFrom(turnPlayer, zone, pred);
+            default:
+                return getAllFrom(turnPlayer, zone, pred).putAllIn(getAllFrom(getOpponentId(turnPlayer), zone, pred));
+        }
     }
 
     Arraylist<Card> getAllZones(UUID playerId) {

@@ -257,3 +257,5 @@ Latest CLIENT-003 final timing: manual dual-renderer run 47448077285 at 8894d45c
 User explicitly directs client and standalone integration automatic push triggers to be disabled during OMEN-ENGINE-001. Server regression remains automatic; manual dispatch, assertions, selectors, report publication and graphical evidence requirements remain intact. Do not require client/integration execution on intermediate engine batches or count historical results as new passes. Once other ENGINE-001 criteria are satisfied, restore original automatic triggers and require revision-matched full manual dual-renderer client and standalone integration tests, plus server verification, before closing the goal. This exception is limited to ENGINE-001 and supersedes conflicting intermediate verification cadence instructions only.
 
 Latest ENGINE-001 server timing: 47450365300 at 87379cb9, 92s end-to-end, full 153/153. Suggested continuation delay 152s under server-only intermediate policy.
+
+Latest ENGINE-001 server timing: 47450709799 at 60ee15c9, 93s end-to-end, 154/154. Suggested delay 153s.
