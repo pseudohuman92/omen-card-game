@@ -1,0 +1,52 @@
+name: Verify OMEN development environment
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: [self-hosted, linux, omen]
+    timeout-minutes: 5
+    steps:
+      - name: Inspect environment
+        shell: bash
+        run: |
+          set -eu
+          uname -sm
+          cat /etc/os-release
+          nproc
+          free -h
+          df -h .
+          for tool in git java mvn godot godot4 protoc Xvfb xvfb-run python3; do
+            if command -v "$tool" >/dev/null 2>&1; then
+              echo "$tool: available"
+            else
+              echo "::warning::$tool not installed"
+            fi
+          done
+          git --version
+          for tool in java mvn godot godot4 protoc python3; do
+            if command -v "$tool" >/dev/null 2>&1; then
+              "$tool" --version || echo "::warning::$tool version check failed"
+            fi
+          done
+      - name: Verify SHA-256 checkout
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          work=$(mktemp -d)
+          trap 'rm -rf -- "$work"' EXIT
+          git init --object-format=sha256 "$work"
+          git -C "$work" remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git -C "$work" -c "http.extraHeader=AUTHORIZATION: basic $auth" -c protocol.version=2 fetch --no-tags --depth=1 origin "$GITHUB_SHA"
+          git -C "$work" checkout --detach FETCH_HEAD
+          git -C "$work" rev-parse --show-object-format
+          git -C "$work" log -1 --oneline
+          for dir in Server Client Guides Website 'Card Art'; do
+            test -d "$work/$dir"
+            echo "$dir: present"
+          done
