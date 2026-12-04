@@ -1,6 +1,6 @@
 {
-  "run_id": "47283616852",
-  "revision": "1bda958449d5f844f1ac650e57436770dba72d03714ff6dba05bd8e527a5e0c7",
+  "run_id": "47285284646",
+  "revision": "d198837034094aac10a54badd04bf23c02d8df1013436b40601c9cc304c48eb9",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39465,
+  "swap_free_mib": 39474,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704364,
+  "free_disk_mib": 704357,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 17,
+        "duration_seconds": 18,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -88,9 +88,9 @@
       "regression": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 6,
+        "duration_seconds": 5,
         "assertion_failures": 0,
-        "checks": 98,
+        "checks": 103,
         "summary_failures": 0,
         "tutorial_steps": null,
         "error_kinds": [],
