@@ -230,3 +230,7 @@ Preserve approved gameplay, card text, visuals and protocol semantics unless exp
 ## Goal OMEN-AGENT-001 — Autonomous development agent
 
 Status: cancelled by user request. Agent source and template removed from main; no service deployment was performed. Do not resume this goal without explicit approval.
+
+## Goal OMEN-AGENT-002 — SSO-based development orchestrator
+
+Status: active by explicit user approval. Initial managed ChatGPT Codex app-server and GitHub CLI integration, signed webhook inbox, revision/run gate and read-only review worker implemented. Unit and live SSO verification pending; automatic worker supervision, isolated edits and push controls remain open. No deployment authorized.
