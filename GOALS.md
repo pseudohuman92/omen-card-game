@@ -93,6 +93,8 @@ Extracted shared client/server impact selectors and four automated selector regr
 
 Verified shared selector prerequisites at a8d6b7b: server 47333127496 144/144, graphical 47333127422 258/258 plus 107 live checks. Added isolated draft integration scenario, exact minimum 29 checks, scenario-aware report/ledger and selector regression. Full default preserved. Narrow execution and production Java mapping remain pending.
 
+Expanded client subsystem impact mapping and added two selector regression methods covering dependencies, unions and shared fallback. Board, draft, deck builder, menu, audio helper and isolated test scenes now have explicit coverage sets; shared card rendering remains full. Verification pending. Previous 2a86744 full reports passed server 144, graphical 258 plus 107 live, integration 106; narrow draft revision 16e8db1 still requires report retrieval.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.

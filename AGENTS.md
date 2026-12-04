@@ -163,3 +163,5 @@ Verified parallel timing at d1ab2479e15c4f5c44714dbe30cea0fdd21d7fa58d8ea3813685
 Shared impact selectors live in Scripts/test_impact.py; both server and client workflows execute Scripts/test_test_impact.py before selected tests. Mixed tutorial/audio changes select the union. Unknown dependencies remain full coverage.
 
 Integration scenario selection: isolated DraftSocket.gd-only pushes run the complete draft scenario (27 draft assertions plus two loopback assertions); manual dispatch and unknown/shared changes run all 106 checks. Graphical live integration remains full. Selector tests are mandatory in integration too.
+
+Expanded client impact mapping: board selects core, tutorial, incremental, zone and card UI; draft/deck builder select core and draft; menu selects core; SoundEffects selects core, sound and tutorial; isolated tutorial/audio test files select their suites. Shared cards, autoloads, themes, protocol, regression harness, unknown paths and manual dispatch remain full. Mandatory live integration and selection-aware evidence unchanged.

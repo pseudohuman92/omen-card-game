@@ -7,6 +7,24 @@ class ImpactTests(unittest.TestCase):
     def test_client_narrow_and_union(self):
         self.assertEqual(client_selection(["Client/src/Tutorial/Lesson.gd"]), ("tutorial_flow",))
         self.assertEqual(client_selection(["Client/assets/sound/hit.wav", "Client/src/Tutorial/Lesson.gd"]), ("sound_effects", "tutorial_flow"))
+    def test_client_component_dependencies(self):
+        cases = {
+            "Client/src/GameBoard/GameBoard.gd": ("regression", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls"),
+            "Client/src/Draft/DraftSocket.gd": ("regression", "draft_builder"),
+            "Client/src/DeckBuilder/Collection.gd": ("regression", "draft_builder"),
+            "Client/src/MainMenu/MainMenu.tscn": ("regression",),
+            "Client/src/GlobalScripts/SoundEffects.gd": ("regression", "sound_effects", "tutorial_flow"),
+            "Client/tests/tutorial_flow.gd": ("tutorial_flow",),
+            "Client/tests/sound_effects.tscn": ("sound_effects",),
+        }
+        for path, expected in cases.items():
+            with self.subTest(path=path):
+                self.assertEqual(client_selection([path]), expected)
+        self.assertEqual(client_selection(["Client/src/Draft/DraftSocket.gd", "Client/src/Tutorial/Tutorial.gd"]), ("regression", "tutorial_flow", "draft_builder"))
+    def test_client_shared_dependencies(self):
+        for path in ("Client/src/Cards/Card.gd", "Client/src/GlobalScripts/GameState.gd", "Client/src/GlobalScripts/CardScript.gd", "Client/src/Themes/theme.tres", "Client/tests/regression.gd", "Client/tests/VisualEvidence.gd", "Client/project.godot", "Server/pom.xml"):
+            with self.subTest(path=path):
+                self.assertEqual(client_selection([path]), CLIENT)
     def test_client_fallback(self):
         for paths in ([], ["Client/src/proto/game.gd"], ["Client/src/Tutorial/Lesson.gd", "Server/pom.xml"]):
             self.assertEqual(client_selection(paths), CLIENT)
