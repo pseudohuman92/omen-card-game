@@ -1,6 +1,6 @@
 {
-  "run_id": "47285284646",
-  "revision": "d198837034094aac10a54badd04bf23c02d8df1013436b40601c9cc304c48eb9",
+  "run_id": "47287667761",
+  "revision": "6102abc06bfc7cf9b0564048ead2450e3e1f35210c9e8efd4da2732f15105de3",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39474,
+  "swap_free_mib": 39572,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704357,
+  "free_disk_mib": 704360,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 18,
+        "duration_seconds": 17,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -169,7 +169,7 @@
       "zone_movement": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 5,
+        "duration_seconds": 4,
         "assertion_failures": 0,
         "checks": 37,
         "summary_failures": 0,
@@ -187,7 +187,7 @@
       "card_ui_controls": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 6,
+        "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": 46,
         "summary_failures": 0,
