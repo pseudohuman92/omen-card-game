@@ -919,7 +919,7 @@ func _draft_smoke():
 			_expect(socket.pick_card(progress["cards"][0].get_id()) == OK, "Legal draft pick transmitted", "draft_pick")
 			var advanced = await _wait_until(func():
 				poll_profile.call()
-				return progress["offers"] > 1 or progress["failed"]
+				return (progress["offers"] > 1 and progress["state"].get_decklist().size() > before) or progress["failed"]
 				, 10.0)
 			_expect(advanced and not progress["failed"] and progress["state"].get_decklist().size() > before, "Authoritative draft pool grows after pick", "draft_pick_progress")
 		socket.close()

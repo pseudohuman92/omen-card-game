@@ -78,7 +78,7 @@ func _receive_packets() -> void:
 		for card in offer.get_candidates():
 			ids.append(card.get_id())
 		var signature := "%d:%s" % [draft_state.get_decklist().size(), ",".join(ids)]
-		if signature == _last_offer and _awaiting_pick:
+		if signature == _last_offer:
 			continue
 		_last_offer = signature
 		_awaiting_pick = false
