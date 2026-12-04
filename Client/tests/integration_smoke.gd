@@ -302,6 +302,7 @@ func _run() -> void:
 		for card in phase_before.get_player().get_hand():
 			hand_ids.append(card.get_id())
 		_expect(not hand_ids.is_empty(), "Opening hand contains a real card for phase legality test", "illegal_phase_fixture")
+		var phase_after = phase_before
 		if not hand_ids.is_empty():
 			var phase_play := GS.ClientGameMessages.ClientGameMessage.new()
 			phase_play.new_playCard().set_cardId(hand_ids[0])
@@ -309,7 +310,7 @@ func _run() -> void:
 			var phase_refreshed = await _wait_until(func():
 				return resumed["state"] != phase_before or reconnect_error["failed"] or ended["received"]
 				, 5.0)
-			var phase_after = resumed["state"]
+			phase_after = resumed["state"]
 			var after_ids: Array[String] = []
 			if phase_after != null:
 				for card in phase_after.get_player().get_hand():
@@ -322,6 +323,9 @@ func _run() -> void:
 				and phase_after.get_player().get_energy() == phase_before.get_player().get_energy()
 				and after_ids == hand_ids,
 				"Illegal phase play preserves observed state and exact hand identities", "illegal_phase_state")
+		if phase_after == null:
+			_finish()
+			return
 		# Obtain a fresh server replay instead of relying solely on a cached snapshot.
 		var expected_state = phase_after.to_bytes()
 		_match_socket.close()
@@ -351,7 +355,7 @@ func _run() -> void:
 		if resumed["state"] != null and resumed["state"].to_bytes() != expected_state:
 			var actual = resumed["state"]
 			print("OMEN_REPLAY_DIFF phase_equal=", actual.get_phase() == phase_after.get_phase(), " active_equal=", actual.get_activePlayer() == phase_after.get_activePlayer(), " turn_equal=", actual.get_turnPlayer() == phase_after.get_turnPlayer(), " player_equal=", actual.get_player().to_bytes() == phase_after.get_player().to_bytes(), " opponent_equal=", actual.get_opponent().to_bytes() == phase_after.get_opponent().to_bytes(), " player_time_equal=", actual.get_player().get_time() == phase_after.get_player().get_time(), " opponent_time_equal=", actual.get_opponent().get_time() == phase_after.get_opponent().get_time())
-		_expect(resumed["state"] != null and resumed["state"].to_bytes() == expected_state, "Replayed visible snapshot equals pre-command snapshot", "rejected_replay_equal")
+		_expect(resumed["state"] != null and resumed["state"].to_bytes() == expected_state, "Replayed visible snapshot equals last post-rejection snapshot", "rejected_replay_equal")
 		if resumed["state"] == null:
 			_finish()
 			return
