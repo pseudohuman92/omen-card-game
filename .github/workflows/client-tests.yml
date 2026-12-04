@@ -51,6 +51,21 @@ jobs:
                   return 124, "timeout"
               except OSError:
                   return 125, "execution_error"
+          def validate_client_log(lines):
+              pattern = re.compile("(?:OMEN_PHASE: (?:socket_transport|incremental_updates|zone_movement|card_ui_controls|card_ui_icons|card_ui_hover|card_ui_drag|card_ui_collection|card_ui_badges|card_ui_text|draft_builder|teardown|shutdown_requested)|OMEN_ASSERT_LINE: [0-9]{1,7}|OMEN_INTEGRATION_CHECKS=[0-9]{1,7};FAILURES=[0-9]{1,7}|OMEN_TERMINAL_DIAGNOSTIC=(?:protocol_decode|socket_closed|unsupported_payload|other)|(?:Regression|Sound) checks: [0-9]{1,7}; failures: [0-9]{1,7}|Tutorial completed [0-9]{1,7} steps across [0-9]{1,7} chapters|(?:SCRIPT ERROR|ERROR|WARNING|FAIL): \\[message omitted\\]|(?:res://)?(?:src|tests)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\\.gd:[0-9]{1,7})")
+              return [line for line in lines[-40:] if isinstance(line, str) and len(line) <= 160 and pattern.fullmatch(line)] if isinstance(lines, list) else []
+          def sanitize_client_log(output):
+              result = []
+              for line in output.splitlines()[-10000:]:
+                  line = line.strip()
+                  if validate_client_log([line]):
+                      result.append(line)
+                  else:
+                      prefix = re.match(r"^(SCRIPT ERROR|ERROR|WARNING|FAIL):", line)
+                      if prefix:
+                          result.append(prefix[1] + ": [message omitted]")
+                      result.extend(re.findall(r"(?:res://)?(?:src|tests)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.gd:[0-9]{1,7}", line))
+              return validate_client_log(result)
           report = {"run_id": os.environ["GITHUB_RUN_ID"], "revision": os.environ["GITHUB_SHA"],
                     "architecture": platform.machine(), "cpu_count": os.cpu_count(), "tools": {}}
           try:
@@ -208,7 +223,7 @@ jobs:
                       passed = code == 0 and not failures and "script_error" not in labels
                       if name in ("regression","sound_effects","incremental_updates","zone_movement","card_ui_controls","draft_builder"): passed = passed and summary is not None and int(summary.group(2)) == 0
                       if name == "tutorial_flow": passed = passed and tutorial is not None
-                      return {"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"error_kinds":error_kinds,"last_phase":phases[-1] if phases else None,"assertion_ids":assertion_ids,"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"parser_locations":parser_locations,"parser_reasons":parser_reasons,"parser_scenes":parser_scenes,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
+                      return {"log":sanitize_client_log(output),"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"error_kinds":error_kinds,"last_phase":phases[-1] if phases else None,"assertion_ids":assertion_ids,"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"parser_locations":parser_locations,"parser_reasons":parser_reasons,"parser_scenes":parser_scenes,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
                   results["import"] = execute("import",prefix+["--editor","--import","--quit"],900)
                   if results["import"]["status"] == "passed":
                       if cache is not None and imported.is_dir() and not cache.exists() and not any(x.is_symlink() for x in imported.rglob("*")):
@@ -269,6 +284,21 @@ jobs:
                   return 124, "timeout"
               except OSError:
                   return 125, "execution_error"
+          def validate_client_log(lines):
+              pattern = re.compile("(?:OMEN_PHASE: (?:socket_transport|incremental_updates|zone_movement|card_ui_controls|card_ui_icons|card_ui_hover|card_ui_drag|card_ui_collection|card_ui_badges|card_ui_text|draft_builder|teardown|shutdown_requested)|OMEN_ASSERT_LINE: [0-9]{1,7}|OMEN_INTEGRATION_CHECKS=[0-9]{1,7};FAILURES=[0-9]{1,7}|OMEN_TERMINAL_DIAGNOSTIC=(?:protocol_decode|socket_closed|unsupported_payload|other)|(?:Regression|Sound) checks: [0-9]{1,7}; failures: [0-9]{1,7}|Tutorial completed [0-9]{1,7} steps across [0-9]{1,7} chapters|(?:SCRIPT ERROR|ERROR|WARNING|FAIL): \\[message omitted\\]|(?:res://)?(?:src|tests)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\\.gd:[0-9]{1,7})")
+              return [line for line in lines[-40:] if isinstance(line, str) and len(line) <= 160 and pattern.fullmatch(line)] if isinstance(lines, list) else []
+          def sanitize_client_log(output):
+              result = []
+              for line in output.splitlines()[-10000:]:
+                  line = line.strip()
+                  if validate_client_log([line]):
+                      result.append(line)
+                  else:
+                      prefix = re.match(r"^(SCRIPT ERROR|ERROR|WARNING|FAIL):", line)
+                      if prefix:
+                          result.append(prefix[1] + ": [message omitted]")
+                      result.extend(re.findall(r"(?:res://)?(?:src|tests)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.gd:[0-9]{1,7}", line))
+              return validate_client_log(result)
           report = {"run_id": os.environ["GITHUB_RUN_ID"], "revision": os.environ["GITHUB_SHA"],
                     "architecture": platform.machine(), "cpu_count": os.cpu_count(), "tools": {}}
           try:
@@ -426,7 +456,7 @@ jobs:
                       passed = code == 0 and not failures and "script_error" not in labels
                       if name in ("regression","sound_effects","incremental_updates","zone_movement","card_ui_controls","draft_builder"): passed = passed and summary is not None and int(summary.group(2)) == 0
                       if name == "tutorial_flow": passed = passed and tutorial is not None
-                      return {"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"error_kinds":error_kinds,"last_phase":phases[-1] if phases else None,"assertion_ids":assertion_ids,"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"parser_locations":parser_locations,"parser_reasons":parser_reasons,"parser_scenes":parser_scenes,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
+                      return {"log":sanitize_client_log(output),"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"error_kinds":error_kinds,"last_phase":phases[-1] if phases else None,"assertion_ids":assertion_ids,"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"parser_locations":parser_locations,"parser_reasons":parser_reasons,"parser_scenes":parser_scenes,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
                   results["import"] = execute("import",prefix+["--editor","--import","--quit"],900)
                   if results["import"]["status"] == "passed":
                       if cache is not None and imported.is_dir() and not cache.exists() and not any(x.is_symlink() for x in imported.rglob("*")):
@@ -495,6 +525,9 @@ jobs:
           def number(v):
               return v if type(v) is int and 0 <= v <= 10**12 else None
           import re
+          def validate_client_log(lines):
+              pattern = re.compile("(?:OMEN_PHASE: (?:socket_transport|incremental_updates|zone_movement|card_ui_controls|card_ui_icons|card_ui_hover|card_ui_drag|card_ui_collection|card_ui_badges|card_ui_text|draft_builder|teardown|shutdown_requested)|OMEN_ASSERT_LINE: [0-9]{1,7}|OMEN_INTEGRATION_CHECKS=[0-9]{1,7};FAILURES=[0-9]{1,7}|OMEN_TERMINAL_DIAGNOSTIC=(?:protocol_decode|socket_closed|unsupported_payload|other)|(?:Regression|Sound) checks: [0-9]{1,7}; failures: [0-9]{1,7}|Tutorial completed [0-9]{1,7} steps across [0-9]{1,7} chapters|(?:SCRIPT ERROR|ERROR|WARNING|FAIL): \\[message omitted\\]|(?:res://)?(?:src|tests)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\\.gd:[0-9]{1,7})")
+              return [line for line in lines[-40:] if isinstance(line, str) and len(line) <= 160 and pattern.fullmatch(line)] if isinstance(lines, list) else []
           def safe(v, pattern):
               return v if isinstance(v,str) and re.fullmatch(pattern,v) else None
           tools = {}
@@ -514,6 +547,7 @@ jobs:
               item = raw_result.get("scenes",{}).get(name,{})
               report["result"]["scenes"][name] = {"status":safe(item.get("status"),r"(?:passed|failed)") or "not_run","error_category":safe(item.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|other|assertion_or_incomplete)")}
               scene = report["result"]["scenes"][name]
+              scene["log"] = validate_client_log(item.get("log", []))
               for key in ("duration_seconds","assertion_failures","checks","summary_failures","tutorial_steps"):
                   scene[key] = number(item.get(key))
               scene["error_kinds"] = [v for v in item.get("error_kinds",[])[:12] if v in ("invalid_property","invalid_call","null_instance","freed_instance","invalid_signal","invalid_index","headless_display","parse_error","resource_error")]
@@ -565,6 +599,9 @@ jobs:
           def number(v):
               return v if type(v) is int and 0 <= v <= 10**12 else None
           import re
+          def validate_client_log(lines):
+              pattern = re.compile("(?:OMEN_PHASE: (?:socket_transport|incremental_updates|zone_movement|card_ui_controls|card_ui_icons|card_ui_hover|card_ui_drag|card_ui_collection|card_ui_badges|card_ui_text|draft_builder|teardown|shutdown_requested)|OMEN_ASSERT_LINE: [0-9]{1,7}|OMEN_INTEGRATION_CHECKS=[0-9]{1,7};FAILURES=[0-9]{1,7}|OMEN_TERMINAL_DIAGNOSTIC=(?:protocol_decode|socket_closed|unsupported_payload|other)|(?:Regression|Sound) checks: [0-9]{1,7}; failures: [0-9]{1,7}|Tutorial completed [0-9]{1,7} steps across [0-9]{1,7} chapters|(?:SCRIPT ERROR|ERROR|WARNING|FAIL): \\[message omitted\\]|(?:res://)?(?:src|tests)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\\.gd:[0-9]{1,7})")
+              return [line for line in lines[-40:] if isinstance(line, str) and len(line) <= 160 and pattern.fullmatch(line)] if isinstance(lines, list) else []
           def safe(v, pattern):
               return v if isinstance(v,str) and re.fullmatch(pattern,v) else None
           tools = {}
@@ -584,6 +621,7 @@ jobs:
               item = raw_result.get("scenes",{}).get(name,{})
               report["result"]["scenes"][name] = {"status":safe(item.get("status"),r"(?:passed|failed)") or "not_run","error_category":safe(item.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|other|assertion_or_incomplete)")}
               scene = report["result"]["scenes"][name]
+              scene["log"] = validate_client_log(item.get("log", []))
               for key in ("duration_seconds","assertion_failures","checks","summary_failures","tutorial_steps"):
                   scene[key] = number(item.get(key))
               scene["error_kinds"] = [v for v in item.get("error_kinds",[])[:12] if v in ("invalid_property","invalid_call","null_instance","freed_instance","invalid_signal","invalid_index","headless_display","parse_error","resource_error")]

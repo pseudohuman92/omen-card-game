@@ -117,6 +117,23 @@ def sanitize_server_log(raw):
     return result[-1000:]
 
 
+def validate_client_log(lines):
+    pattern = re.compile("(?:OMEN_PHASE: (?:socket_transport|incremental_updates|zone_movement|card_ui_controls|card_ui_icons|card_ui_hover|card_ui_drag|card_ui_collection|card_ui_badges|card_ui_text|draft_builder|teardown|shutdown_requested)|OMEN_ASSERT_LINE: [0-9]{1,7}|OMEN_INTEGRATION_CHECKS=[0-9]{1,7};FAILURES=[0-9]{1,7}|OMEN_TERMINAL_DIAGNOSTIC=(?:protocol_decode|socket_closed|unsupported_payload|other)|(?:Regression|Sound) checks: [0-9]{1,7}; failures: [0-9]{1,7}|Tutorial completed [0-9]{1,7} steps across [0-9]{1,7} chapters|(?:SCRIPT ERROR|ERROR|WARNING|FAIL): \\[message omitted\\]|(?:res://)?(?:src|tests)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\\.gd:[0-9]{1,7})")
+    return [line for line in lines[-40:] if isinstance(line, str) and len(line) <= 160 and pattern.fullmatch(line)] if isinstance(lines, list) else []
+def sanitize_client_log(output):
+    result = []
+    for line in output.splitlines()[-10000:]:
+        line = line.strip()
+        if validate_client_log([line]):
+            result.append(line)
+        else:
+            prefix = re.match(r"^(SCRIPT ERROR|ERROR|WARNING|FAIL):", line)
+            if prefix:
+                result.append(prefix[1] + ": [message omitted]")
+            result.extend(re.findall(r"(?:res://)?(?:src|tests)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\.gd:[0-9]{1,7}", line))
+    return validate_client_log(result)
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", required=True, type=pathlib.Path)
@@ -244,6 +261,7 @@ def main():
                 integration_env,
                 150,
             )
+            report["client_log"] = sanitize_client_log(output)
             match = re.search(
                 r"OMEN_INTEGRATION_CHECKS=([0-9]+);FAILURES=([0-9]+)", output
             )

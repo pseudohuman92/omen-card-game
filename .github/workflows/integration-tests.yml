@@ -126,7 +126,11 @@ jobs:
               exc = re.compile(r"(?:(?:Caused by:|Suppressed:) )?(?:java|javax|com\.visitor|org\.eclipse\.jetty|com\.google\.protobuf)\.[A-Za-z0-9_.$]*(?:Exception|Error)")
               events = ("Match task failed", "AI game socket failed", "Could not resume connection", "Invalid game message", "Could not close AI socket", "Starting a new AI constructed game")
               return [line for line in lines[-1000:] if isinstance(line, str) and len(line) <= 300 and (frame.fullmatch(line) or exc.fullmatch(line) or line in events)]
+          def validate_client_log(lines):
+              pattern = re.compile("(?:OMEN_PHASE: (?:socket_transport|incremental_updates|zone_movement|card_ui_controls|card_ui_icons|card_ui_hover|card_ui_drag|card_ui_collection|card_ui_badges|card_ui_text|draft_builder|teardown|shutdown_requested)|OMEN_ASSERT_LINE: [0-9]{1,7}|OMEN_INTEGRATION_CHECKS=[0-9]{1,7};FAILURES=[0-9]{1,7}|OMEN_TERMINAL_DIAGNOSTIC=(?:protocol_decode|socket_closed|unsupported_payload|other)|(?:Regression|Sound) checks: [0-9]{1,7}; failures: [0-9]{1,7}|Tutorial completed [0-9]{1,7} steps across [0-9]{1,7} chapters|(?:SCRIPT ERROR|ERROR|WARNING|FAIL): \\[message omitted\\]|(?:res://)?(?:src|tests)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\\.gd:[0-9]{1,7})")
+              return [line for line in lines[-40:] if isinstance(line, str) and len(line) <= 160 and pattern.fullmatch(line)] if isinstance(lines, list) else []
           safe = {
+              "client_log": validate_client_log(raw.get("client_log", [])),
               "server_log": safe_log(raw.get("server_log", [])),
               "run_id": re.sub(r"[^0-9]", "", str(raw.get("run_id", "")))[:20],
               "revision": raw.get("revision") if re.fullmatch(r"[0-9a-f]{64}", str(raw.get("revision", ""))) else None,
