@@ -83,19 +83,19 @@ Milestone verified: run 47283616852 at 1bda958449d5f844f1ac650e57436770dba72d037
 
 Status: active. Priority: P0.
 Scope/dependencies: Coordinate backend integration with CLIENT-003; isolated Java/Godot environment only. No production endpoint, services or deployment.
-Evidence: the loopback-only OMEN_TEST_PORT fence and its five regression assertions passed in client run 47285284646 at d198837034094aac10a54badd04bf23c02d8df1013436b40601c9cc304c48eb9. First end-to-end smoke implementation adds a Godot scene, a temporary-workspace Jetty runner bound to 127.0.0.1, and an isolated integration workflow with an allowlisted runner-reports publisher. Expected revision: next main commit; first integration report pending.
-The initial smoke scope covers profile login, collection retrieval, AI constructed matchmaking, authoritative match connection/snapshot, concede handling and socket cleanup. It does not yet complete a full match or cover PVP, draft, malformed/illegal commands, reconnect, or all teardown paths.
+Evidence: loopback-only OMEN_TEST_PORT fence and five regression assertions passed in client run 47285284646 at d198837034094aac10a54badd04bf23c02d8df1013436b40601c9cc304c48eb9. First integration run 47287668021 at 6102abc06bfc7cf9b0564048ead2450e3e1f35210c9e8efd4da2732f15105de3 passed import and server startup but failed one unnamed smoke assertion. Diagnostic iteration added stable allowlisted assertion IDs. Verified run 47288892076 at 8f0d838f8cab32937017a0aa94c47f857c888769bb235543e0591e5f076690f9 passed: checkout, Godot import (17s), loopback Jetty startup (7s), 15/15 integration checks, zero failures; end-to-end workflow duration 60s, including report publication. No production services or endpoints used.
+The verified smoke scope covers profile login, collection retrieval, AI constructed matchmaking, authoritative match connection/snapshot and player/opponent identity, concede handling and cleanup. This is a smoke test, not a completed player-vs-AI match. PVP, draft, malformed/illegal commands, reconnect, and broader teardown coverage remain outstanding.
 
 First execution: run 47287668021 at 6102abc06bfc7cf9b0564048ead2450e3e1f35210c9e8efd4da2732f15105de3 confirmed sparse checkout, Godot import (16s) and loopback Jetty startup (7s); the live Godot test ran 24s, completed 15 checks and failed one assertion. The sanitized report intentionally did not identify the failed condition. Diagnostic iteration adds stable allowlisted assertion IDs to distinguish profile, collection, matchmaking, snapshot, identity and terminal-command checks; revision-matched rerun pending.
 
-- [ ] Verify automated local Jetty/Godot backend environment against a revision-matched report.
-- [ ] Test profile/session establishment, collection retrieval, matchmaking and game initialization.
+- [x] Verify automated local Jetty/Godot backend environment against a revision-matched report.
+- [x] Test profile/session establishment, collection retrieval, matchmaking and game initialization.
 - [ ] Test player-versus-AI match progression and terminal result handling.
 - [ ] Test player-versus-player complete matches.
 - [ ] Test draft progression and deck submission.
 - [ ] Test malformed and illegal commands without state mutation.
 - [ ] Test disconnect, reconnect, termination and resource cleanup.
-- [ ] Publish revision-matched, sanitized integration results in CI.
+- [x] Publish revision-matched, sanitized integration results in CI.
 
 ## Goal OMEN-SEC-001 — Authentication and session security
 
