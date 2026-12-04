@@ -181,6 +181,10 @@ jobs:
                       error_kinds = []
                       for label, pattern in (("invalid_property", r"Invalid (?:access|assignment).*property"), ("invalid_call", r"Invalid call|Nonexistent function"), ("null_instance", r"null instance|Nil"), ("freed_instance", r"previously freed|freed instance"), ("invalid_signal", r"signal.*(?:already connected|not connected)"), ("invalid_index", r"Invalid (?:get )?index|out of bounds"), ("headless_display", r"DisplayServer|headless|window.*not supported"), ("parse_error", r"Parse Error"), ("resource_error", r"Failed loading resource|Cannot open")):
                           if re.search(pattern, "\n".join(re.findall(r"(?m)^(?:SCRIPT ERROR|ERROR):[^\n]*",output)), re.I): error_kinds.append(label)
+                      # Extract parser locations in Godot native format as well as res:// stack frames.
+                      for match in re.finditer(r"(?m)^\\s*(?:at:.*?\\()?res://((?:src|tests)/[A-Za-z0-9_./-]+\\.gd):(\\d+)\\)?", output):
+                          item = {"file":match.group(1),"line":int(match.group(2))}
+                          if item not in locations and len(locations)<20: locations.append(item)
                       error_blocks = re.findall(r"(?m)^(?:SCRIPT ERROR|ERROR):[^\n]*(?:\n[ \t]+[^\n]*)*", output)
                       for match in re.finditer(r"res://((?:src|tests)/[A-Za-z0-9_./-]+\.gd):(\d+)", "\n".join(error_blocks)):
                           item = {"file":match.group(1),"line":int(match.group(2))}
@@ -191,7 +195,7 @@ jobs:
                       tutorial = re.search(r"Tutorial completed (\d+) steps across (\d+) chapters",output)
                       failures = len(re.findall(r"(?m)^FAIL:",output))
                       passed = code == 0 and not failures and "script_error" not in labels
-                      if name in ("regression","sound_effects"): passed = passed and summary is not None and int(summary.group(2)) == 0
+                      if name in ("regression","sound_effects","incremental_updates","zone_movement","card_ui_controls","draft_builder"): passed = passed and summary is not None and int(summary.group(2)) == 0
                       if name == "tutorial_flow": passed = passed and tutorial is not None
                       return {"status":"passed" if passed else "failed","error_category":category(code,output) if code else ("none" if passed else "assertion_or_incomplete"),"error_kinds":error_kinds,"last_phase":phases[-1] if phases else None,"assertion_ids":assertion_ids,"duration_seconds":round(time.monotonic()-started),"exit_code":code,"diagnostics":labels,"locations":locations,"assertion_failures":failures,"checks":int(summary.group(1)) if summary else None,"summary_failures":int(summary.group(2)) if summary else None,"tutorial_steps":int(tutorial.group(1)) if tutorial else None}
                   results["import"] = execute("import",prefix+["--editor","--import","--quit"],900)
@@ -208,10 +212,12 @@ jobs:
                                       shutil.rmtree(entry)
                           except OSError:
                               report["cache"] = "unavailable"
-                      for name in ("regression","sound_effects","tutorial_flow"):
-                          results[name] = execute(name,prefix+["--audio-driver","Dummy","res://tests/"+name+".tscn"],300)
+                      for name in ("regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
+                          isolated = name in ("incremental_updates","zone_movement","card_ui_controls","draft_builder")
+                          scene = "regression" if isolated else name
+                          results[name] = execute(name,prefix+["--audio-driver","Dummy","res://tests/"+scene+".tscn"]+(["--",name] if isolated else []),150)
                   if cache_lock is not None: cache_lock.close()
-                  report["result"] = {"status":"passed" if len(results)==4 and all(x["status"]=="passed" for x in results.values()) else "failed","scenes":results}
+                  report["result"] = {"status":"passed" if len(results)==8 and all(x["status"]=="passed" for x in results.values()) else "failed","scenes":results}
           data = json.dumps(report, separators=(",",":"))
           print(json.dumps(report, indent=2))
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
@@ -254,7 +260,7 @@ jobs:
                     "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Client","Guides","Card Art")}}}
           raw_result = raw.get("result",{})
           report["result"] = {"status":safe(raw_result.get("status"),r"(?:passed|failed|not_run)"),"renderer":"forward_plus" if raw.get("mode") == "graphical" else "headless","cache":safe(raw.get("cache"),r"(?:disabled|hit|miss|unavailable)"),"scenes":{}}
-          for name in ("import","regression","sound_effects","tutorial_flow"):
+          for name in ("import","regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder"):
               item = raw_result.get("scenes",{}).get(name,{})
               report["result"]["scenes"][name] = {"status":safe(item.get("status"),r"(?:passed|failed)") or "not_run","error_category":safe(item.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|other|assertion_or_incomplete)")}
               scene = report["result"]["scenes"][name]

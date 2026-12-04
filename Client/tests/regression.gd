@@ -71,6 +71,20 @@ func write_deck(path, text):
 	file.close()
 
 func run():
+	var suite = OS.get_cmdline_user_args()
+	if not suite.is_empty():
+		match suite[0]:
+			"incremental_updates": await check_incremental_updates()
+			"zone_movement": await check_zone_movement()
+			"card_ui_controls":
+				await check_card_ui_controls()
+				expect(_ui_checks_completed, "Card UI regression sequence completed")
+			"draft_builder": await check_draft_builder()
+			_:
+				get_tree().quit(1)
+				return
+		finish_suite()
+		return
 	O.smart_pass = false
 	GS.playerId = "player"
 	var menu = load("res://src/MainMenu/MainMenu.tscn").instantiate()
@@ -476,15 +490,9 @@ func run():
 	board.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
-	print("OMEN_PHASE: incremental_updates")
-	await check_incremental_updates()
-	print("OMEN_PHASE: zone_movement")
-	await check_zone_movement()
-	print("OMEN_PHASE: card_ui_controls")
-	await check_card_ui_controls()
-	print("OMEN_PHASE: draft_builder")
-	await check_draft_builder()
-	expect(_ui_checks_completed, "Card UI regression sequence completed")
+	finish_suite()
+
+func finish_suite():
 	print("OMEN_PHASE: teardown")
 	GS.close_connections()
 	SFX.reset_match()

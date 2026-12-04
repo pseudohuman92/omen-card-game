@@ -108,3 +108,5 @@ For every verification retrieve the latest report from runner-reports, check its
 Summarize changed files, behavior, validation, remaining risks, unresolved questions and git status. Clearly distinguish prepared changes from committed or pushed changes. Never claim a build, test, deployment or push succeeded without evidence.
 
 Stabilization iteration 2: report 47268872712 confirms shutdown_requested but process times out, assertion 156 fails, audio 32/32 passes. Added finer UI checkpoints and allowlisted error kinds; insufficient diagnostics require another implementation iteration, not stopping. Catalogue source changes now trigger client verification.
+
+Stabilization iteration 3: report 47269849424 at 01cca791 confirms parse errors in tutorial and regression plus invalid property/call/null instance in regression. Isolate incremental updates, zone movement, card UI and draft builder in separate Godot processes while retaining original core and loopback assertions. Each suite must pass independently, with a completion summary and clean exit. Runtime coverage and shutdown remain unverified.
