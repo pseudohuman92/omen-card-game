@@ -867,7 +867,7 @@ func _draft_smoke():
 	var profile = WebSocketPeer.new()
 	var uid = "omen-integration-draft-" + str(Time.get_ticks_usec())
 	_expect(profile.connect_to_url(GS.get_server_base() + "/profiles/" + uid.uri_encode()) == OK, "Draft profile connects", "draft_profile_connect")
-	var draft = {"login": false, "state": null, "error": false}
+	var draft = {"login": false, "state": null, "error": false, "match": null}
 	var poll_profile = func():
 		profile.poll()
 		if profile.get_ready_state() == WebSocketPeer.STATE_CLOSED:
@@ -880,6 +880,8 @@ func _draft_smoke():
 				draft["login"] = true
 			elif response.has_newDraft():
 				draft["state"] = response.get_newDraft().get_draft()
+			elif response.has_newGame():
+				draft["match"] = response.get_newGame().get_game()
 	var logged = await _wait_until(func():
 		poll_profile.call()
 		return draft["login"] or draft["error"]
@@ -901,11 +903,15 @@ func _draft_smoke():
 		GS.gameType = GS.Types.GameType.AI_DRAFT
 		var socket = preload("res://src/Draft/DraftSocket.gd").new()
 		add_child(socket)
-		var progress = {"state": null, "cards": [], "failed": false, "offers": 0}
+		var progress = {"state": null, "cards": [], "failed": false, "offers": 0, "completed": 0}
 		socket.pick_requested.connect(func(state, cards, _message):
 			progress["state"] = state
 			progress["cards"] = cards
 			progress["offers"] += 1
+		)
+		socket.draft_completed.connect(func(state):
+			progress["state"] = state
+			progress["completed"] += 1
 		)
 		socket.connection_failed.connect(func(_reason): progress["failed"] = true)
 		_expect(socket.connect_to_server() == OK, "Draft transport connects", "draft_transport")
@@ -922,6 +928,47 @@ func _draft_smoke():
 				return (progress["offers"] > 1 and progress["state"].get_decklist().size() > before) or progress["failed"]
 				, 10.0)
 			_expect(advanced and not progress["failed"] and progress["state"].get_decklist().size() > before, "Authoritative draft pool grows after pick", "draft_pick_progress")
+		var picks_ok := true
+		var pool_count = func(state):
+			var total := 0
+			if state != null:
+				for entry in state.get_decklist():
+					total += int(str(entry).get_slice(";", 0))
+			return total
+		for step in range(39):
+			var count = pool_count.call(progress["state"])
+			if progress["failed"] or progress["cards"].is_empty() or count != step + 1:
+				picks_ok = false
+				break
+			if socket.pick_card(progress["cards"][0].get_id()) != OK:
+				picks_ok = false
+				break
+			var next = await _wait_until(func():
+				poll_profile.call()
+				return progress["failed"] or pool_count.call(progress["state"]) > count
+				, 5.0)
+			if not next or progress["failed"] or pool_count.call(progress["state"]) != count + 1:
+				print("Draft progression failed at pick ", step + 2)
+				picks_ok = false
+				break
+		_expect(picks_ok, "All remaining draft picks grow the pool by one copy", "draft_all_picks")
+		_expect(progress["completed"] == 1 and progress["state"] != null and progress["state"].get_completed(), "Draft completes exactly once", "draft_completed")
+		_expect(pool_count.call(progress["state"]) == 40, "Completed draft contains forty card copies", "draft_pool_40")
+		var submitted := false
+		if progress["completed"] == 1 and pool_count.call(progress["state"]) == 40:
+			var deck_request := GS.ClientMessages.ClientMessage.new()
+			var queue = deck_request.new_joinQueue()
+			queue.set_gameType(GS.Types.GameType.AI_DRAFT_GAME)
+			queue.set_draftId(initial.get_id())
+			for entry in progress["state"].get_decklist():
+				queue.add_decklist(entry)
+			submitted = profile.send(deck_request.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY) == OK
+		_expect(submitted, "Completed draft pool submitted as legal deck", "draft_deck_submit")
+		var match_started = await _wait_until(func():
+			poll_profile.call()
+			return draft["match"] != null or draft["error"]
+			, 15.0)
+		_expect(match_started and not draft["error"] and draft["match"] != null, "Submitted draft deck initializes AI match", "draft_deck_accepted")
 		socket.close()
 		socket.queue_free()
 	profile.close()
