@@ -1,5 +1,5 @@
 import unittest
-from run_backend_integration import sanitize_server_log, sanitize_client_log, validate_client_log, exception_evidence, unexpected_server_failure, finalize_server_diagnostics
+from run_backend_integration import sanitize_server_log, sanitize_client_log, validate_client_log, exception_evidence, unexpected_server_failure, finalize_server_diagnostics, client_runtime_failure
 
 class SanitizerTests(unittest.TestCase):
     def test_preserve_messages(self):
@@ -48,6 +48,11 @@ class SanitizerTests(unittest.TestCase):
         self.assertEqual(report["error_category"], "server_exception")
         self.assertEqual(report["integration"]["checks"], 94)
         self.assertIn("server_null_pointer", report["integration"]["diagnostics"])
+
+    def test_client_runtime_failure(self):
+        self.assertTrue(client_runtime_failure('ERROR: Lambda capture at index 0 was freed.\n' + 'debug\n' * 100))
+        self.assertTrue(client_runtime_failure('SCRIPT ERROR: Invalid call'))
+        self.assertFalse(client_runtime_failure('ordinary output\nOMEN_INTEGRATION_CHECKS=106;FAILURES=0'))
 
 if __name__ == "__main__":
     unittest.main()

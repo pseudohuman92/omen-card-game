@@ -1019,8 +1019,9 @@ func _draft_smoke():
 		if departing_open:
 			departing_open = await _wait_until(func(): return departing_peer.get_ready_state() == WebSocketPeer.STATE_OPEN, 5.0)
 		_expect(departing_open, "Completed draft reconnects before scene destruction", "draft_scene_reconnect")
+		var departing_id = departing.get_instance_id()
 		departing.queue_free()
-		var detached_closed = await _wait_until(func(): return not is_instance_valid(departing) and departing_peer.get_ready_state() == WebSocketPeer.STATE_CLOSED, 6.0)
+		var detached_closed = await _wait_until(func(): return not is_instance_id_valid(departing_id) and departing_peer.get_ready_state() == WebSocketPeer.STATE_CLOSED, 6.0)
 		_expect(detached_closed and departing_peer.get_close_code() >= 0, "Destroyed draft node completes detached closing handshake", "draft_scene_close")
 		if draft["match"] != null:
 			var initial_match = draft["match"]

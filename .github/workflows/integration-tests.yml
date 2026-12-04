@@ -183,7 +183,7 @@ jobs:
                   "checks": count(raw.get("integration", {}).get("checks")),
                   "failures": count(raw.get("integration", {}).get("failures")),
                   "diagnostics": [item for item in raw.get("integration", {}).get("diagnostics", [])[:12]
-                                  if item in ("server_match_task_failed", "server_ai_socket_failed", "server_io_exception", "server_null_pointer", "server_illegal_state", "server_cancelled", "protocol_decode", "socket_closed", "unsupported_payload", "other")],
+                                  if item in ("server_match_task_failed", "server_ai_socket_failed", "server_io_exception", "server_null_pointer", "client_runtime_error", "server_illegal_state", "server_cancelled", "protocol_decode", "socket_closed", "unsupported_payload", "other")],
                   "failed_checks": [
                       item for item in raw.get("integration", {}).get("failed_checks", [])[:16]
                       if item in (

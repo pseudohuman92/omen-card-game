@@ -159,6 +159,10 @@ def finalize_server_diagnostics(report, raw):
         report['error_category'] = 'server_exception'
 
 
+def client_runtime_failure(output):
+    return bool(re.search(r"(?m)^\s*(?:SCRIPT ERROR:|ERROR:)", output))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", required=True, type=pathlib.Path)
@@ -312,7 +316,9 @@ def main():
             diagnostics = server_diagnostics(server_output)
             diagnostics.extend(name for name in ("protocol_decode", "socket_closed", "unsupported_payload", "other")
                                if "OMEN_TERMINAL_DIAGNOSTIC=" + name in output)
-            passed = code == 0 and match is not None and failures == 0 and checks >= 106 and not unexpected_server_failure(diagnostics)
+            if client_runtime_failure(output):
+                diagnostics.append("client_runtime_error")
+            passed = code == 0 and match is not None and failures == 0 and checks >= 106 and not client_runtime_failure(output) and not unexpected_server_failure(diagnostics)
             report["integration"] = {
                 "status": "passed" if passed else "failed",
                 "duration_seconds": round(time.monotonic() - integration_started),
