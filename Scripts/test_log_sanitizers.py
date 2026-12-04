@@ -1,5 +1,5 @@
 import unittest
-from run_backend_integration import sanitize_server_log, sanitize_client_log, validate_client_log
+from run_backend_integration import sanitize_server_log, sanitize_client_log, validate_client_log, exception_evidence, unexpected_server_failure
 
 class SanitizerTests(unittest.TestCase):
     def test_preserve_messages(self):
@@ -23,6 +23,21 @@ class SanitizerTests(unittest.TestCase):
         self.assertEqual(validate_client_log(safe.splitlines()), safe.splitlines())
         self.assertEqual(len(sanitize_client_log("debug\n" * 100)), 80)
         self.assertEqual(sanitize_client_log("OMEN_INTEGRATION_CHECKS=19;FAILURES=2\nOMEN_SECRET=private"), ["OMEN_INTEGRATION_CHECKS=19;FAILURES=2", "[REDACTED ENV]"])
+
+    def test_exception_evidence_survives_tail(self):
+        raw = "Match task failed\njava.lang.NullPointerException: password=synthetic-secret\n at com.visitor.game.MatchExecutor.wrap(MatchExecutor.java:42)\n" + "ordinary output\n" * 1500
+        evidence = "\n".join(exception_evidence(raw))
+        self.assertIn("NullPointerException", evidence)
+        self.assertIn("MatchExecutor.java:42", evidence)
+        self.assertNotIn("synthetic-secret", evidence)
+        self.assertNotIn("NullPointerException", "\n".join(sanitize_server_log(raw)))
+        self.assertLessEqual(len(exception_evidence(raw)), 400)
+
+    def test_unexpected_server_failure(self):
+        self.assertTrue(unexpected_server_failure(["server_match_task_failed"]))
+        self.assertTrue(unexpected_server_failure(["server_null_pointer"]))
+        self.assertFalse(unexpected_server_failure([]))
+        self.assertFalse(unexpected_server_failure(["server_cancelled"]))
 
 if __name__ == "__main__":
     unittest.main()

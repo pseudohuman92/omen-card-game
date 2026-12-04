@@ -156,12 +156,13 @@ jobs:
           safe = {
               "client_log": validate_client_log(raw.get("client_log", [])),
               "server_log": safe_log(raw.get("server_log", [])),
+              "server_exception_log": safe_log(raw.get("server_exception_log", [])),
               "run_id": re.sub(r"[^0-9]", "", str(raw.get("run_id", "")))[:20],
               "revision": raw.get("revision") if re.fullmatch(r"[0-9a-f]{64}", str(raw.get("revision", ""))) else None,
               "status": status(raw.get("status")),
               "error_category": raw.get("error_category") if raw.get("error_category") in (
                   "none", "not_run", "tool_unavailable", "asset_stage", "client_import",
-                  "server_startup", "integration_assertion", "integration_incomplete",
+                  "server_startup", "integration_assertion", "integration_incomplete", "server_exception",
                   "timeout", "execution_error", "unexpected", "checkout_failed"
               ) else "unexpected",
               "duration_seconds": count(raw.get("duration_seconds")),

@@ -124,6 +124,21 @@ def validate_client_log(lines):
 def safe_log(lines):
     return redact_log("\n".join(x for x in lines if isinstance(x, str)), 1000) if isinstance(lines, list) else []
 
+def exception_evidence(raw):
+    # Scan the entire log, independently of the ordinary tail. Keep bounded
+    # context and sanitize before selecting excerpts (including multiline keys).
+    lines = redact_log(raw, limit=len(raw.splitlines()) + 1)
+    indices = set()
+    for i, line in enumerate(lines):
+        if re.search(r"Match task failed|AI game socket failed|NullPointerException|IllegalStateException|IOException|CancellationException", line):
+            indices.update(range(max(0, i - 2), min(len(lines), i + 25)))
+    return [lines[i] for i in sorted(indices)[:400]]
+
+def unexpected_server_failure(diagnostics):
+    return any(name in diagnostics for name in (
+        "server_match_task_failed", "server_null_pointer", "server_ai_socket_failed",
+        "server_illegal_state", "server_io_exception"))
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--root", required=True, type=pathlib.Path)
@@ -284,7 +299,7 @@ def main():
             }.items() if marker in server_output]
             diagnostics.extend(name for name in ("protocol_decode", "socket_closed", "unsupported_payload", "other")
                                if "OMEN_TERMINAL_DIAGNOSTIC=" + name in output)
-            passed = code == 0 and match is not None and failures == 0 and checks >= 94
+            passed = code == 0 and match is not None and failures == 0 and checks >= 94 and not unexpected_server_failure(diagnostics)
             report["integration"] = {
                 "status": "passed" if passed else "failed",
                 "duration_seconds": round(time.monotonic() - integration_started),
@@ -296,7 +311,8 @@ def main():
             if not passed:
                 report["error_category"] = (
                     "timeout" if code == 124 else "integration_assertion"
-                    if match is not None and failures > 0 else "integration_incomplete"
+                    if match is not None and failures > 0 else "server_exception"
+                    if unexpected_server_failure(diagnostics) else "integration_incomplete"
                 )
                 raise RuntimeError("integration_failed")
 
@@ -310,6 +326,8 @@ def main():
     finally:
         terminate_group(server_process)
         if server_log is not None:
+            server_log.seek(0)
+            report['server_exception_log'] = exception_evidence(server_log.read().decode('utf-8', errors='replace'))
             server_log.seek(0, os.SEEK_END)
             size = server_log.tell()
             server_log.seek(max(0, size - 2_000_000))

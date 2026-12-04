@@ -39,8 +39,8 @@ Read GOALS.md at the start of each implementation task and manual continuation. 
 
 For each relevant GitHub Actions workflow, remember the most recent completed run's measured elapsed runtime (prefer end-to-end elapsed time through report publication, including checkout and runner queue delay where available). Record the workflow, run ID, revision, duration in seconds and measurement scope in AGENTS.md; refresh this record after retrieving each newer matching report. Recommend waiting that runtime plus 60 seconds before pressing the continuation button; this is guidance only, not a schedule. For multiple relevant workflows use the longest applicable delay, accounting for serialized runner workloads. If only summed stage durations are available, label them as a lower-bound estimate rather than full workflow runtime. If no timing is available, use a five-minute fallback. If the report is pending, provide another manual continuation button. While client tests are manual-only, do not wait for an automatically generated client report; distinguish integration verification from manually dispatched client regression and do not claim stale client reports are revision-matched. Every button must submit a continuation request naming the repository, goal ID, expected revision and relevant reports, instructing the agent to read AGENTS.md and GOALS.md, verify results and continue scoped implementation. If interactive buttons are unavailable, provide the equivalent copyable prompt. Never create scheduled tasks unless the user explicitly requests one. Do not invent timings or treat pending reports as failures.
 
-Latest timing record: integration run 47311477633 at a58debdbfff6345ff339fb8282986b867fb87162750d5cb82954996a54e81d86 took 83s end-to-end. Manual wait guidance: 3 minutes (client manual-only).
-Latest integration timing: run 47311477633, 83s end-to-end.
+Latest timing record: integration run 47311984763 at ca7e083d800457432ed6a0caeae001d6a7b7a1217d7d239a9db649fbfee469d6 took 89s end-to-end. Manual wait guidance: 3 minutes (client manual-only).
+Latest integration timing: run 47311984763, 89s end-to-end.
 
 ### Graphical regression evidence
 
