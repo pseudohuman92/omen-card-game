@@ -237,6 +237,21 @@ func _run() -> void:
 			and after_invalid.get_player().get_health() == before_invalid.get_player().get_health()
 			and after_invalid.get_player().get_hand().size() == before_invalid.get_player().get_hand().size(),
 			"Malformed command preserves observed opening state and connection", "malformed_state")
+		# A well-formed play command for a nonexistent card is illegal in REDRAW.
+		var illegal_before = resumed["state"]
+		var illegal := GS.ClientGameMessages.ClientGameMessage.new()
+		illegal.new_playCard().set_cardId("omen-test-nonexistent-card")
+		_expect(_match_socket.send_message(illegal) == OK, "Illegal play command is transmitted", "illegal_play_send")
+		await get_tree().create_timer(0.25).timeout
+		var illegal_after = resumed["state"]
+		_expect(not reconnect_error["failed"] and not ended["received"] and illegal_after != null
+			and illegal_after.get_phase() == illegal_before.get_phase()
+			and illegal_after.get_activePlayer() == illegal_before.get_activePlayer()
+			and illegal_after.get_turnPlayer() == illegal_before.get_turnPlayer()
+			and illegal_after.get_player().get_health() == illegal_before.get_player().get_health()
+			and illegal_after.get_player().get_energy() == illegal_before.get_player().get_energy()
+			and illegal_after.get_player().get_hand().size() == illegal_before.get_player().get_hand().size(),
+			"Illegal play preserves observed opening state", "illegal_play_state")
 		var keep := GS.ClientGameMessages.ClientGameMessage.new()
 		keep.new_keep()
 		_expect(_match_socket.send_message(keep) == OK, "Opening hand keep is sent", "ai_keep_send")
