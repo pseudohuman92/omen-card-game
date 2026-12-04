@@ -878,12 +878,7 @@ func _screen_card_rect(view):
 	return Rect2(transform * offset, view.size * transform.get_scale().abs())
 
 func _animate_zone_changes(origins):
-	var destinations = {}
-	for zone_name in CARD_ZONES:
-		for view in _find_board_node(zone_name).get_children():
-			var data = view.find_child("InternalContainer", true, false).card
-			if data and not data.get_id().is_empty():
-				destinations[data.get_id()] = {"zone": zone_name, "view": view, "data": data}
+	var destinations = preload("res://src/GameBoard/BoardMotionPlan.gd").destinations(CARD_ZONES, _find_board_node)
 	if is_instance_valid(_card_movement):
 		for id in _card_movement.motions.keys():
 			if not destinations.has(id):
@@ -951,18 +946,9 @@ func _set_text_if_changed(node_name, value):
 		_display_values[node_name] = value
 
 func _sync_zone(node_name, cards, square=false, setup=true):
-	# Avoid rebuilding a zone when its serialized cards have not changed; that
-	# preserves hover state, drag state, and in-flight movement references.
-	var values = preload("res://src/GameBoard/BoardZones.gd").signature(cards, setup)
-	if _zone_bytes.get(node_name) == values and _find_board_node(node_name).get_child_count() == cards.size():
-		# Refresh data references without touching the scene tree or presentation.
-		if setup:
-			var zone = _find_board_node(node_name)
-			preload("res://src/GameBoard/BoardZones.gd").refresh_references(zone, cards, node_name == "Stack")
-		return
-	var created = _find_board_node(node_name).sync_cards(cards, square, setup)
-	_zone_bytes[node_name] = values
-	connect_arrow_signals(node_name, created)
+	var created = preload("res://src/GameBoard/BoardZones.gd").reconcile(_find_board_node(node_name), node_name, cards, square, setup, _zone_bytes)
+	if created != null:
+		connect_arrow_signals(node_name, created)
 
 func connect_arrow_signals(node_name, cards=null):
 	var views = _find_board_node(node_name).get_children() if cards == null else cards

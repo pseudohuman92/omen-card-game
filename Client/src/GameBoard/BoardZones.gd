@@ -28,3 +28,14 @@ static func refresh_references(zone: Node, cards: Array, reverse_order: bool) ->
 		ordered.reverse()
 	for i in range(ordered.size()):
 		zone.get_child(i).find_child("InternalContainer", true, false).card = ordered[i]
+
+## Reconcile one zone, returning newly created views or null for an unchanged zone.
+static func reconcile(zone, node_name, cards, square, setup, cache):
+	var values = signature(cards, setup)
+	if cache.get(node_name) == values and zone.get_child_count() == cards.size():
+		if setup:
+			refresh_references(zone, cards, node_name == "Stack")
+		return null
+	var created = zone.sync_cards(cards, square, setup)
+	cache[node_name] = values
+	return created
