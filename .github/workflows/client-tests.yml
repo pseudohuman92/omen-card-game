@@ -102,7 +102,7 @@ jobs:
                   report["checkout"]["error_category"] = category(code, output)
                   if code: break
               else:
-                  dirs = {d: os.path.isdir(os.path.join(work,d)) for d in ("Client")}
+                  dirs = {d: os.path.isdir(os.path.join(work,d)) for d in ("Client",)}
                   report["checkout"].update(success=all(dirs.values()), directories=dirs, stage="complete",
                                             error_category="none" if all(dirs.values()) else "missing_directory")
               if report["checkout"]["success"]:
@@ -159,7 +159,7 @@ jobs:
                     "os":{"ID":safe(raw.get("os",{}).get("ID"),r"(?:ubuntu|debian|amzn|linux)"),"VERSION_ID":safe(raw.get("os",{}).get("VERSION_ID"),r"[0-9.]{1,16}")},
                     "java21_selected":raw.get("java21_selected") is True,"swap_total_mib":number(raw.get("swap_total_mib")),"swap_free_mib":number(raw.get("swap_free_mib")),
                     "cpu_count":number(raw.get("cpu_count")),"ram_mib":number(raw.get("ram_mib")),"free_disk_mib":number(raw.get("free_disk_mib")),
-                    "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Client")}}}
+                    "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Client",)}}}
           raw_result = raw.get("result",{})
           report["result"] = {"status":safe(raw_result.get("status"),r"(?:passed|failed|not_run)"),"renderer":"gl_compatibility","scenes":{}}
           for name in ("import","regression","sound_effects","tutorial_flow"):

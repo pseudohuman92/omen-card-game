@@ -113,9 +113,9 @@ jobs:
                   missing = [c["id"] for c in cards if c["id"].startswith("base.") and c["id"].split(".",1)[1] not in classes]
                   extra = ["base."+n for n in classes if "base."+n not in by_id]
                   invalid = sum(1 for c in cards if c.get("transformInto") and not by_id.get(c["transformInto"],{}).get("generatedOnly"))
-                  long_icons = sum(1 for c in cards if re.search(r"(\\{[BGPRY]\\})(?:\\1){5,}",c.get("text","")))
-                  red = sum(1 for c in cards if c.get("knowledgeRequirements",{}).get("RED") and ("Trample" in c.get("keywords",{}) or re.search(r"\\bTrample\\b",c.get("text",""))))
-                  yellow = sum(1 for c in cards if c.get("knowledgeRequirements",{}).get("YELLOW") and (set(c.get("keywords",{})) & {"Vigilance","Cancel"} or re.search(r"\\b(?:Vigilance|Cancel)\\b",c.get("text",""))))
+                  long_icons = sum(1 for c in cards if re.search(r"(\{[BGPRY]\})(?:\1){5,}",c.get("text","")))
+                  red = sum(1 for c in cards if c.get("knowledgeRequirements",{}).get("RED") and ("Trample" in c.get("keywords",{}) or re.search(r"\bTrample\b",c.get("text",""))))
+                  yellow = sum(1 for c in cards if c.get("knowledgeRequirements",{}).get("YELLOW") and (set(c.get("keywords",{})) & {"Vigilance","Cancel"} or re.search(r"\b(?:Vigilance|Cancel)\b",c.get("text",""))))
                   art_code, art_output = run(["git","ls-tree","-r","--name-only","HEAD","--","Card Art/base"],work,60)
                   art = set(art_output.splitlines()) if art_code == 0 else set()
                   counts = {"records":len(cards),"duplicate_ids":len(ids)-len(set(ids)),"transform_pairs":sum(bool(c.get("transformInto")) for c in cards),"invalid_transform_links":invalid,"long_icon_sequences":long_icons,"red_trample":red,"yellow_vigilance_cancel":yellow,"missing_classes":len(missing),"extra_classes":len(extra),"artwork_matches":sum("Card Art/base/"+c["name"]+".png" in art for c in cards)}
@@ -163,7 +163,7 @@ jobs:
           raw_result = raw.get("result",{})
           report["result"] = {"status":safe(raw_result.get("status"),r"(?:passed|failed|not_run)"),"counts":{k:number(raw_result.get("counts",{}).get(k)) for k in ("records","duplicate_ids","transform_pairs","invalid_transform_links","long_icon_sequences","red_trample","yellow_vigilance_cancel","missing_classes","extra_classes","artwork_matches")}}
           for key in ("missing_classes","extra_classes","missing_artwork_ids"):
-              report["result"][key] = [v for v in raw_result.get(key,[])[:500] if safe(v,r"base\\.[A-Za-z0-9_]{1,120}")]
+              report["result"][key] = [v for v in raw_result.get(key,[])[:500] if safe(v,r"base\.[A-Za-z0-9_]{1,120}")]
           root="https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/"
           def request(path, method="GET", body=None):
               req=urllib.request.Request(root+path,data=None if body is None else json.dumps(body).encode(),method=method,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
