@@ -116,6 +116,8 @@ public class ClientActions extends Turns {
                         && Integer.valueOf(1).equals(knowledge.get(selected)), "Invalid study knowledge");
             }
         }
+        // A voluntary study interrupts consecutive passes, even without a stack item.
+        if (regular) passCount = 0;
         card.study(getPlayer(playerId), regular, knowledge);
         getPlayer(playerId).registerStudy();
         addEvent(Event.study(playerId, card), regular);

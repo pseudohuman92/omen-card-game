@@ -294,6 +294,31 @@ public class ClientActionLegalityTest {
         g.keep(a.getId()); reject(() -> g.keep(a.getId()));
         g.keep(b.getId()); assertEquals(MAIN_BEFORE,g.phase);
     }
+    @Test public void regularStudyInterruptsConsecutivePasses() {
+        f.setPhase(MAIN_BEFORE,a.getId(),b.getId());
+        g.pass(b.getId());
+        assertEquals(1,g.passCount);
+        Card card=a.hand.get(0);
+        reject(() -> g.studyCard(a.getId(),card.getId(),true,new CounterMap<>(BLUE,1)));
+        assertEquals(1,g.passCount);
+        g.studyCard(a.getId(),card.getId(),true,new CounterMap<>(RED,1));
+        assertEquals(0,g.passCount);
+        assertEquals(a.getId(),g.activePlayer);
+        g.pass(a.getId());
+        assertEquals(MAIN_BEFORE,g.phase);
+        assertEquals(b.getId(),g.activePlayer);
+        g.pass(b.getId());
+        assertEquals(ATTACK,g.phase);
+    }
+
+    @Test public void trustedStudyDoesNotInterruptPassesByItself() {
+        f.setPhase(MAIN_BEFORE,a.getId(),b.getId());
+        g.pass(b.getId());
+        g.studyCard(a.getId(),a.hand.get(0).getId(),false,new CounterMap<>(RED,1));
+        assertEquals(1,g.passCount);
+        assertEquals(a.getId(),g.activePlayer);
+    }
+
     @Test public void legalRedrawAndPassesStillWork() {
         f.setPhase(REDRAW,a.getId(),a.getId()); int size=a.hand.size();
         g.redraw(a.getId()); assertEquals(size-1,a.hand.size()); assertEquals(a.getId(),g.activePlayer);
