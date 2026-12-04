@@ -83,6 +83,8 @@ Change-impact CI first slice: tutorial-only and sound-asset-only pushes select t
 
 Server/integration impact selection first slice: existing JUnit test-class-only pushes select those classes with full compilation; other changes fall back to full. Integration excludes test-only, server docs, tutorial-only and audio-asset-only pushes; runtime changes retain all live checks. Manual dispatch full. Unified ledger and finer scenario mapping pending. Verification pending.
 
+Verified full fallback at 8134cf3: server run 47329399048 144/144; integration 47329399071 106/106. Graphical run 47329200306 at ffc42cf passed 258 regression and 107 live checks, but publication job failed and Test Results.md absent. Correct unescaped space in ledger API URL and merge server/integration/graphical results with optimistic conflict retries and run-ID ordering. Narrow selection still unverified; production dependency and scenario mapping pending.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.

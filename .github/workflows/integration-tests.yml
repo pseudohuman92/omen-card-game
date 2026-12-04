@@ -231,6 +231,36 @@ jobs:
               if error.code != 404:
                   raise
           request("PUT", body)
+          # Merge allowlisted results using optimistic concurrency on runner-reports.
+          import time
+          ledger_url = root + "Test%20Results.md"
+          def ledger_request(method, body=None):
+              req = urllib.request.Request(ledger_url + ("?ref=runner-reports" if method == "GET" else ""), data=None if body is None else json.dumps(body).encode(), method=method, headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=30) as response: return json.load(response)
+          updates = [("integration:full",safe["status"],safe["revision"],safe["run_id"],safe["duration_seconds"])]
+          for attempt in range(6):
+              rows = {}
+              prior = {}
+              try:
+                  prior = ledger_request("GET")
+                  for line in base64.b64decode(prior["content"]).decode().splitlines():
+                      cells = [v.strip() for v in line.strip("|").split("|")]
+                      if len(cells)==5 and re.fullmatch(r"[A-Za-z0-9_.:-]{1,200}",cells[0]) and cells[1] in ("passed","failed","not_run") and re.fullmatch(r"[0-9a-f]{64}",cells[2]) and cells[3].isdigit() and re.fullmatch(r"(?:[0-9]+|None)",cells[4]):
+                          rows[cells[0]] = cells
+              except urllib.error.HTTPError as e:
+                  if e.code != 404: raise
+              for name,status,revision,run_id,duration in updates:
+                  if name not in rows or int(run_id) >= int(rows[name][3]):
+                      rows[name] = [name,status,revision,run_id,str(duration)]
+              ledger = "# Test Results\n\nLatest executed component results. Older revisions are historical, not current passes.\n\n| Component | Result | Tested revision | Run ID | Seconds |\n|---|---|---|---|---|\n"+"\n".join("| "+" | ".join(rows[k])+" |" for k in sorted(rows))+"\n"
+              payload = {"message":"Update test results ledger","branch":"runner-reports","content":base64.b64encode(ledger.encode()).decode()}
+              if prior: payload["sha"] = prior["sha"]
+              try:
+                  ledger_request("PUT",payload)
+                  break
+              except urllib.error.HTTPError as e:
+                  if e.code not in (409,422) or attempt == 5: raise
+                  time.sleep(attempt+1)
           print("Published sanitized OMEN backend integration report")
           if safe["status"] != "passed":
               raise SystemExit("Backend integration verification failed; report published")
