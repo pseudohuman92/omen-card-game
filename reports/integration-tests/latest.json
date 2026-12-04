@@ -1,9 +1,9 @@
 {
-  "run_id": "47292714554",
-  "revision": "f128ace146da0f46730bd81396e6be30d922610c3c6de691b25fba770b3fbfae",
+  "run_id": "47293733789",
+  "revision": "9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a121e",
   "status": "failed",
   "error_category": "integration_assertion",
-  "duration_seconds": 46,
+  "duration_seconds": 28,
   "tools": {
     "java": "21.0.13.1",
     "maven": "3.8.7",
@@ -14,19 +14,20 @@
   },
   "client_import": {
     "status": "passed",
-    "duration_seconds": 16
+    "duration_seconds": 17
   },
   "server": {
     "status": "passed",
-    "duration_seconds": 6
+    "duration_seconds": 7
   },
   "integration": {
     "status": "failed",
-    "duration_seconds": 23,
-    "checks": 18,
-    "failures": 1,
+    "duration_seconds": 4,
+    "checks": 19,
+    "failures": 2,
     "failed_checks": [
-      "concede_game_end"
+      "concede_game_end",
+      "concede_connection_alive"
     ]
   }
 }
