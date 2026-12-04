@@ -964,6 +964,9 @@ func check_card_ui_controls():
 	GS.is_dragging = true
 	GS.dragged_card = internal
 	internal._hide_drag_source()
+	# Place the synthetic drag pointer inside the viewport for meaningful evidence.
+	if not OS.get_environment("OMEN_EVIDENCE_DIR").is_empty():
+		get_viewport().warp_mouse(get_viewport().get_visible_rect().size * Vector2(0.4, 0.65))
 	internal.force_drag(internal, preview)
 	expect(view.modulate.a == 0 and view.visible, "Active hand drag hides drawing while retaining its slot")
 	expect(hand.get_child_count() == 2 and neighbour.global_position == neighbour_position, "Dragging leaves the original hand layout intact")

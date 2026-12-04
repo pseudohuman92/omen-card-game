@@ -508,6 +508,7 @@ func _run() -> void:
 						_expect(resumed["state"].get_player().get_energy() == energy_before_play - 1, "Playing the card deducts one paid essence", "live_play_paid_essence")
 						if is_instance_valid(evidence_board):
 							await get_tree().process_frame
+							await get_tree().create_timer(evidence_board.card_move_duration + 0.1).timeout
 							await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_card_play")
 
 		var before = resumed["state"]
@@ -923,6 +924,9 @@ func _capture_live_card_interaction(hand) -> void:
 	GS.is_dragging = true
 	GS.dragged_card = internal
 	internal._hide_drag_source()
+	# Place the synthetic drag pointer inside the viewport for meaningful evidence.
+	if not OS.get_environment("OMEN_EVIDENCE_DIR").is_empty():
+		get_viewport().warp_mouse(get_viewport().get_visible_rect().size * Vector2(0.4, 0.65))
 	internal.force_drag(internal, preview)
 	_expect(view.modulate.a == 0 and view.visible and neighbour.global_position == neighbour_slot, "Live drag retains hand slots", "live_card_drag")
 	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_card_drag")
