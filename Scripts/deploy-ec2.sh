@@ -200,7 +200,7 @@ if [[ -L "$remote_current" ]]; then
     remote_previous=$(readlink "$remote_current")
 fi
 remote_unit='/etc/systemd/system/visitor-rules-engine.service'
-if sudo -n test -e "$remote_unit" && ! sudo -n grep -Eq '^# Managed by [Ss]cripts/deploy-ec2.sh; then
+if sudo -n test -e "$remote_unit" && ! sudo -n grep -Eq '^# Managed by [Ss]cripts/deploy-ec2\.sh$' "$remote_unit"; then
     remote_fail "existing $remote_unit is not managed by this script"
 fi
 remote_unit_tmp=$(mktemp)
@@ -286,101 +286,6 @@ if [[ -d "$remote_website" ]]; then
     if [[ -d "$remote_website_staging/Client/assets" ]]; then
         cp -R -- "$remote_website_staging/Client/assets/." "$remote_website/assets/client/"
     fi
-    git -C "$remote_source" show "$remote_commit:Guides/omen_cards.json" > "$remote_website/assets/omen_cards.json"
-    cp -Rn -- "$remote_art_cache/." "$remote_website/assets/card-images/"
-    if command -v python3 >/dev/null && [[ -f "$remote_website/sync-art.py" ]]; then
-        if ! (cd "$remote_website" && OMEN_CARD_DATABASE="$remote_website/assets/omen_cards.json" python3 sync-art.py); then
-            printf 'Warning: artwork sync incomplete; publishing available artwork.\n' >&2
-        fi
-    else
-        printf 'Warning: Python 3 or sync-art.py unavailable.\n' >&2
-    fi
-    cp -R -- "$remote_website/assets/card-images/." "$remote_art_cache/"
-    sudo -n mkdir -p /var/www/html
-    sudo -n cp -R -- "$remote_website/." /var/www/html/
-    printf 'Website deployed to /var/www/html/\n'
-else
-    printf 'Warning: release has no Website directory; skipping website deployment.\n' >&2
-fi
-
-fi
-printf 'Deployment complete: %s (%s), mode=%s\n' "$remote_commit" "$remote_branch" "$remote_mode"
-REMOTE_SCRIPT
- "$remote_unit"; then
-    remote_fail "existing $remote_unit is not managed by this script"
-fi
-remote_unit_tmp=$(mktemp)
-cat >"$remote_unit_tmp" <<UNIT
-# Managed by Scripts/deploy-ec2.sh
-[Unit]
-Description=Omen rules engine
-Wants=network-online.target
-After=network-online.target
-
-[Service]
-Type=simple
-User=$remote_user
-WorkingDirectory=$remote_current/Server
-ExecStart=$remote_mvn -B -ntp -DskipTests -Djetty.http.port=$remote_http_port jetty:run
-Restart=on-failure
-RestartSec=5
-
-[Install]
-WantedBy=multi-user.target
-UNIT
-sudo -n install -m 0644 "$remote_unit_tmp" "$remote_unit"
-rm -f "$remote_unit_tmp"
-sudo -n systemctl daemon-reload
-sudo -n systemctl enable "$remote_service" >/dev/null
-
-ln -s "$remote_release" "$remote_next_link"
-mv -Tf "$remote_next_link" "$remote_current"
-
-remote_ready() {
-    for ((remote_attempt = 0; remote_attempt < 30; remote_attempt++)); do
-        if sudo -n systemctl is-active --quiet "$remote_service" && curl -fsS --max-time 3 "http://127.0.0.1:$remote_http_port/" >/dev/null; then
-            return 0
-        fi
-        sleep 2
-    done
-    return 1
-}
-
-if ! sudo -n systemctl restart "$remote_service" || ! remote_ready; then
-    printf 'New release did not become healthy; restoring previous release.\n' >&2
-    if [[ -n "$remote_previous" && "$remote_previous" != "$remote_release" ]]; then
-        ln -s "$remote_previous" "$remote_next_link"
-        mv -Tf "$remote_next_link" "$remote_current"
-        sudo -n systemctl restart "$remote_service" || true
-    else
-        sudo -n systemctl stop "$remote_service" || true
-        if [[ -z "$remote_previous" ]]; then
-            rm -f -- "$remote_current"
-        fi
-    fi
-    sudo -n journalctl -u "$remote_service" -n 60 --no-pager >&2 || true
-    remote_fail "server did not respond on port $remote_http_port"
-fi
-
-printf 'Deployed server %s (%s) to %s\n' "$remote_commit" "$remote_branch" "$remote_current"
-printf 'Server ready at http://127.0.0.1:%s/ on the instance\n' "$remote_http_port"
-fi
-
-# Publish independently of the running server in website-only mode.
-if [[ "$remote_mode" != server ]]; then
-remote_website_staging=$(mktemp -d "$remote_base/.website.XXXXXXXX")
-if git -C "$remote_source" cat-file -e "$remote_commit:Website/index.html" 2>/dev/null; then
-    git -C "$remote_source" archive "$remote_commit" Website | tar -x -C "$remote_website_staging"
-else
-    remote_fail 'selected revision has no website/index.html'
-fi
-remote_website="$remote_website_staging/Website"
-if [[ -d "$remote_website" ]]; then
-    remote_art_cache="$remote_base/card-art-cache"
-    mkdir -p "$remote_art_cache" "$remote_website/assets/card-images"
-    # Prefer artwork bundled in the release over cached copies.
-    git -C "$remote_source" archive "$remote_commit" Client/assets/card-images | tar -x -C "$remote_website_staging"
-    cp -R -- "$remote_website_staging/Client/assets/card-images/." "$remote_website/assets/card-images/"
     git -C "$remote_source" show "$remote_commit:Guides/omen_cards.json" > "$remote_website/assets/omen_cards.json"
     cp -Rn -- "$remote_art_cache/." "$remote_website/assets/card-images/"
     if command -v python3 >/dev/null && [[ -f "$remote_website/sync-art.py" ]]; then
