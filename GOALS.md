@@ -226,3 +226,14 @@ Evidence: none yet. Expected revision: not assigned. Blockers: none established;
 ## Universal engineering completion criteria
 
 Preserve approved gameplay, card text, visuals and protocol semantics unless explicitly authorized otherwise. Review affected tests before implementation; never weaken assertions. Record commits, expected revisions, workflow IDs, exact results and remaining blockers. Resolve implementation-related failures before closing goals. No deployment or production infrastructure changes without explicit approval. Select the highest-priority authorized actionable milestone, verify it and update the goal record before proceeding.
+
+## Goal OMEN-AGENT-001 — Autonomous development agent
+
+Status: active. User-approved standalone Python agent; no deployment or host changes.
+
+- [ ] Verify signed completion receiver, persistent deduplication and revision gate.
+- [ ] Verify bounded OpenAI proposal worker and expected workflow discovery.
+- [ ] Implement isolated coding tools, explicit write enablement, budget and stop controls.
+- [ ] Verify autonomous continuation end-to-end without production access.
+
+Initial read-only proposal service and four unit tests added under Agent/. No live API credentials or service installation; verification pending.
