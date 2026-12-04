@@ -55,6 +55,7 @@ Status: active. Preserve gameplay, visuals and protocol. No production connectio
 - [ ] Add graphical layout and interaction checks for board, cards, tutorial and draft; capture and publish bounded screenshots and short GIFs at appropriate checkpoints for review.
 - [ ] Separate board animation, rendering and synchronization responsibilities.
 - [ ] Deferred by user: tutorial lesson data, simulation and presentation (future reimplementation).
+- [ ] Deferred by user: fixing tutorial errors, including the step-15 coach/phase-bar clearance failure reported by graphical run 47407797300 at e1e3b08a73e3. Preserve tutorial assertions and report failures accurately; do not block unrelated CLIENT-003 milestones on deferred tutorial failures. Full tutorial acceptance remains pending until explicitly resumed.
 - [ ] Consolidate socket lifecycle while preserving endpoint-specific semantics.
 - [ ] Reuse draft rows and reduce knowledge selection polling.
 - [ ] Verify all original 233 assertions, added assertions, 45 tutorial steps and both renderer reports against final revision.
