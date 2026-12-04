@@ -110,6 +110,12 @@ func has_action():
 	return false
 
 func get_server_base():
+	# Explicit integration mode must never fall back to a production endpoint.
+	if OS.has_environment("OMEN_TEST_PORT"):
+		var port = OS.get_environment("OMEN_TEST_PORT")
+		if port.is_valid_int() and int(port) > 0 and int(port) <= 65535:
+			return "ws://127.0.0.1:%d" % int(port)
+		return "ws://127.0.0.1:0"
 	# Web exports may supply their endpoint through the hosting page.
 	if OS.has_feature("web") and Engine.has_singleton("JavaScriptBridge"):
 		var bridge = Engine.get_singleton("JavaScriptBridge")

@@ -486,6 +486,7 @@ func run():
 	SS.clear_selection_data()
 
 	print("OMEN_PHASE: socket_transport")
+	check_integration_endpoint()
 	await check_socket_transport()
 	await check_profile_draft_transport()
 
@@ -1215,3 +1216,16 @@ func check_profile_draft_transport():
 	GS.playerId = "player"
 	GS.is_waiting = false
 	GS.connection_error = ""
+
+func check_integration_endpoint():
+	var existed = OS.has_environment("OMEN_TEST_PORT")
+	var previous = OS.get_environment("OMEN_TEST_PORT")
+	OS.set_environment("OMEN_TEST_PORT", "18080")
+	expect(GS.get_server_base() == "ws://127.0.0.1:18080", "Integration endpoint is loopback only")
+	for invalid in ["", "remote.example", "0", "65536"]:
+		OS.set_environment("OMEN_TEST_PORT", invalid)
+		expect(GS.get_server_base() == "ws://127.0.0.1:0", "Invalid integration endpoint cannot fall back to production")
+	if existed:
+		OS.set_environment("OMEN_TEST_PORT", previous)
+	else:
+		OS.unset_environment("OMEN_TEST_PORT")

@@ -81,9 +81,9 @@ Milestone verified: run 47283616852 at 1bda958449d5f844f1ac650e57436770dba72d037
 
 ## Goal OMEN-QA-001 — Full-system integration testing
 
-Status: planned. Priority: P0.
+Status: active. Priority: P0.
 Scope/dependencies: Coordinate backend integration with CLIENT-003; isolated Java/Godot environment only.
-Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+Evidence: pending first implementation verification. First batch adds explicit loopback-only OMEN_TEST_PORT configuration and five regression assertions; invalid configuration cannot select production. Next: verify both renderers, then wire isolated Java backend startup and real profile/match tests.
 
 - [ ] Establish automated local backend environment.
 - [ ] Test profile/session establishment, matchmaking and game initialization.
