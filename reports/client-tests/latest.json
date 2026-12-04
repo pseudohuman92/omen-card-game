@@ -1,6 +1,6 @@
 {
-  "run_id": "47294768098",
-  "revision": "5a0183d0bc4b558fe16a783cf3a7426e17e6a68a7223f03338cd8235edd622cf",
+  "run_id": "47295680088",
+  "revision": "9d75d97f6d327fbc2942f580783a3e7eb72c8e2c2d5e30bc4df72d28f5bc898c",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39767,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704355,
+  "free_disk_mib": 704350,
   "tools": {
     "git": {
       "available": true,
@@ -64,13 +64,17 @@
   "result": {
     "status": "passed",
     "renderer": "headless",
-    "cache": "miss",
-    "cache_saved": true,
+    "cache": "hit",
+    "cache_saved": false,
     "scenes": {
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 17,
+        "log": [
+          "ERROR: [message omitted]",
+          "ERROR: [message omitted]"
+        ],
+        "duration_seconds": 11,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -88,6 +92,24 @@
       "regression": {
         "status": "passed",
         "error_category": "none",
+        "log": [
+          "res://src/GlobalScripts/SelectionState.gd:90",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "res://src/GlobalScripts/SelectionState.gd:90",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "res://src/GlobalScripts/SelectionState.gd:100",
+          "OMEN_PHASE: socket_transport",
+          "OMEN_PHASE: teardown",
+          "Regression checks: 103; failures: 0",
+          "OMEN_PHASE: shutdown_requested",
+          "WARNING: [message omitted]",
+          "ERROR: [message omitted]"
+        ],
         "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": 103,
@@ -115,6 +137,9 @@
       "sound_effects": {
         "status": "passed",
         "error_category": "none",
+        "log": [
+          "Sound checks: 32; failures: 0"
+        ],
         "duration_seconds": 6,
         "assertion_failures": 0,
         "checks": 32,
@@ -133,6 +158,12 @@
       "tutorial_flow": {
         "status": "passed",
         "error_category": "none",
+        "log": [
+          "ERROR: [message omitted]",
+          "Tutorial completed 45 steps across 9 chapters",
+          "WARNING: [message omitted]",
+          "ERROR: [message omitted]"
+        ],
         "duration_seconds": 4,
         "assertion_failures": 0,
         "checks": null,
@@ -151,6 +182,11 @@
       "incremental_updates": {
         "status": "passed",
         "error_category": "none",
+        "log": [
+          "OMEN_PHASE: teardown",
+          "Regression checks: 32; failures: 0",
+          "OMEN_PHASE: shutdown_requested"
+        ],
         "duration_seconds": 3,
         "assertion_failures": 0,
         "checks": 32,
@@ -169,7 +205,14 @@
       "zone_movement": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 5,
+        "log": [
+          "OMEN_PHASE: teardown",
+          "Regression checks: 37; failures: 0",
+          "OMEN_PHASE: shutdown_requested",
+          "WARNING: [message omitted]",
+          "ERROR: [message omitted]"
+        ],
+        "duration_seconds": 4,
         "assertion_failures": 0,
         "checks": 37,
         "summary_failures": 0,
@@ -187,7 +230,18 @@
       "card_ui_controls": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 6,
+        "log": [
+          "OMEN_PHASE: card_ui_icons",
+          "OMEN_PHASE: card_ui_hover",
+          "OMEN_PHASE: card_ui_drag",
+          "OMEN_PHASE: card_ui_collection",
+          "OMEN_PHASE: card_ui_badges",
+          "OMEN_PHASE: card_ui_text",
+          "OMEN_PHASE: teardown",
+          "Regression checks: 46; failures: 0",
+          "OMEN_PHASE: shutdown_requested"
+        ],
+        "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": 46,
         "summary_failures": 0,
@@ -205,6 +259,11 @@
       "draft_builder": {
         "status": "passed",
         "error_category": "none",
+        "log": [
+          "OMEN_PHASE: teardown",
+          "Regression checks: 6; failures: 0",
+          "OMEN_PHASE: shutdown_requested"
+        ],
         "duration_seconds": 3,
         "assertion_failures": 0,
         "checks": 6,
