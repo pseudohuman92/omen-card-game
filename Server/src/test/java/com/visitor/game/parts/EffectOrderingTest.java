@@ -32,6 +32,46 @@ public class EffectOrderingTest {
     @After public void tearDown() throws Exception { f.close(); }
     private void resolve() { f.game.pass(f.opponent.getId()); f.game.pass(f.player.getId()); }
 
+    @Test public void refreshPrecedesNormalDrawAndOpeningTurnSkipsDraw() throws Exception {
+        final List<Integer> energyAtDraw = new ArrayList<>();
+        Game observed = new Game() {
+            @Override public Arraylist<UUID> draw(UUID playerId, int count) {
+                energyAtDraw.add(getPlayerEnergy(playerId));
+                return super.draw(playerId, count);
+            }
+        };
+        try (GameTestFixture fixture = new GameTestFixture(observed)) {
+            energyAtDraw.clear();
+            fixture.player.addMaxEnergy(3);
+            fixture.opponent.addMaxEnergy(4);
+            fixture.setPhase(Types.Phase.REDRAW, fixture.player.getId(), fixture.player.getId());
+            observed.changePhase();
+            assertTrue(energyAtDraw.isEmpty());
+            assertEquals(3, fixture.player.getEnergy());
+            fixture.setPhase(Types.Phase.END, fixture.player.getId(), fixture.player.getId());
+            observed.changePhase();
+            assertEquals(Arrays.asList(4), energyAtDraw);
+            assertEquals(fixture.opponent.getId(), observed.activePlayer);
+        }
+    }
+
+    @Test public void nestedCostContextUnwindsAfterException() {
+        assertFalse(f.game.isPayingAdditionalCost());
+        f.game.payAdditionalCosts(() -> {
+            assertTrue(f.game.isPayingAdditionalCost());
+            assertThrows(IllegalStateException.class, () -> f.game.payAdditionalCosts(() -> {
+                assertTrue(f.game.isPayingAdditionalCost());
+                throw new IllegalStateException("fixture");
+            }));
+            assertTrue(f.game.isPayingAdditionalCost());
+        });
+        assertFalse(f.game.isPayingAdditionalCost());
+        assertThrows(IllegalStateException.class, () -> f.game.payAdditionalCosts(() -> {
+            throw new IllegalStateException("fixture");
+        }));
+        assertFalse(f.game.isPayingAdditionalCost());
+    }
+
     @Test public void cardCostsResolutionPlacementAndAfterEffectsFollowRegistrationOrder() {
         f.player.addEnergy(1,false);
         Card card=f.hand(new OrderedSpell(f.game,f.player.getId(),trace),f.player);

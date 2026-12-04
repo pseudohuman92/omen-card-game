@@ -70,15 +70,16 @@ public class Turns extends Actions {
 
     private void newTurn() {
         clearTurnHistory();
-        if (turnCount > 0) {
-            // The opening player skips their first draw; every later turn draws exactly one card.
-            turnPlayer = this.getOpponentId(turnPlayer);
+        boolean drawThisTurn = turnCount > 0;
+        if (drawThisTurn) turnPlayer = this.getOpponentId(turnPlayer);
+        activePlayer = turnPlayer;
+        passCount = 0;
+        // Refresh precedes the normal draw, including on a turn that ends by deck exhaustion.
+        getPlayer(turnPlayer).newTurn();
+        if (drawThisTurn) {
             draw(turnPlayer, 1);
             if (ended) return;
         }
-        activePlayer = turnPlayer;
-        passCount = 0;
-        getPlayer(turnPlayer).newTurn();
         turnCount++;
         processBeginEvents();
         changePhase();
