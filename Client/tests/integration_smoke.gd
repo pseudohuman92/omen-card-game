@@ -601,6 +601,57 @@ func _run() -> void:
 				break
 		_expect(kept and not live["error"], "Both PVP opening decisions are transmitted and processed", "pvp_keep")
 		_expect(live["states"][0] != null and live["states"][1] != null and live["states"][0].get_phase() != GS.Types.Phase.REDRAW and live["states"][0].get_phase() == live["states"][1].get_phase() and live["states"][0].get_activePlayer() == live["states"][1].get_activePlayer(), "Both PVP snapshots agree after opening progression", "pvp_opening_sync")
+		var progressed := false
+		var commands_ok := true
+		var opening = live["states"][0]
+		if opening != null:
+			var owner = opening.get_turnPlayer()
+			for step in range(24):
+				var synced = await _wait_until(func():
+					poll_matches.call()
+					var x = live["states"][0]
+					var y = live["states"][1]
+					return live["error"] or (x != null and y != null and x.get_phase() == y.get_phase() and x.get_activePlayer() == y.get_activePlayer() and x.get_turnPlayer() == y.get_turnPlayer() and x.get_phase() not in [GS.Types.Phase.BEGIN, GS.Types.Phase.END])
+					, 3.0)
+				if not synced or live["error"]:
+					commands_ok = false
+					break
+				var x = live["states"][0]
+				var y = live["states"][1]
+				if x.get_turnPlayer() != owner:
+					progressed = true
+					break
+				var active = x.get_activePlayer()
+				if active != left.get_player().get_id() and active != right.get_player().get_id():
+					commands_ok = false
+					break
+				var index = 0 if active == left.get_player().get_id() else 1
+				var command := GS.ClientGameMessages.ClientGameMessage.new()
+				match x.get_phase():
+					GS.Types.Phase.ATTACK:
+						command.new_selectAttackers()
+					GS.Types.Phase.BLOCK:
+						command.new_selectBlockers()
+					GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER, GS.Types.Phase.ATTACK_PLAY, GS.Types.Phase.BLOCK_PLAY:
+						command.new_pass()
+					_:
+						print("PVP driver unsupported phase: ", x.get_phase())
+						commands_ok = false
+						break
+				if matches[index].send(command.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY) != OK:
+					commands_ok = false
+					break
+				if not await _wait_until(func():
+					poll_matches.call()
+					return live["error"] or (live["states"][0] != x and live["states"][1] != y)
+					, 3.0):
+					print("PVP driver response timeout")
+					commands_ok = false
+					break
+		else:
+			commands_ok = false
+		_expect(commands_ok and not live["error"], "PVP priority holder sends legal phase commands", "pvp_turn_commands")
+		_expect(progressed and not live["error"], "Both PVP snapshots agree on a complete turn transition", "pvp_turn_sync")
 		for peer in matches:
 			peer.close()
 	for peer in peers:
