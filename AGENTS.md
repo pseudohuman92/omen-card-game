@@ -1,0 +1,65 @@
+# AGENTS.md — OMEN repository instructions
+
+## Scope and authority
+
+OMEN is a contemporary dark-fantasy collectible card game. This file applies repository-wide. Read the nearest nested AGENTS.md before editing a subsystem, particularly Server/AGENTS.md, Client/AGENTS.md and protocol instructions. Follow their more specific technical requirements; the approval boundaries below apply everywhere.
+
+Before work, read the relevant portions of:
+- Guides/omen_cards.json — authoritative approved card definitions, stable IDs, costs, knowledge, stats, keywords, types and exact text.
+- Guides/OMEN_Rules_Reference.md — approved gameplay semantics.
+- Guides/OMEN_Card_Text_Conventions.md — canonical wording and notation.
+- Guides/Implementation/OMEN_Implementation_Guide.md — consolidated implementation specifications and acceptance tests.
+- Guides/design_ideas.md — faction identities and design principles.
+- Guides/OMEN_Visual_Aesthetic_Guidelines.md — artwork and UI asset requirements.
+
+Latest explicitly approved design decisions supersede historical specifications. The unified guide retains historical patches and duplicated instructions; do not implement obsolete examples merely because they appear there. Resolve card metadata against the JSON and mechanics against the current rules. Source code describes actual runtime behavior, not necessarily approved design. If authoritative sources conflict or a material rule is unspecified, ask the user before inventing a resolution. Do not treat proposed designs as approved.
+
+## Authorization and change discipline
+
+- Inspect git status, current branch, HEAD, relevant diffs and any submodule status before editing. Preserve existing user changes; never reset, clean, stash, overwrite or switch branches without permission where doing so could disturb work.
+- Keep changes within the requested scope. Design/documentation approval does not authorize runtime implementation. Implementation approval does not authorize commits, pushes, merges or deployment.
+- Do not commit unless explicitly requested. Do not push any branch or tag, update remote refs, merge remotely, or publish a pull request without explicit user approval for that operation. Never force-push without separate explicit authorization.
+- Do not deploy, restart production services, change AWS infrastructure, alter firewall/IAM settings, or run destructive operations without explicit approval. Do not use a live production service for development testing.
+- Prepare local changes, report the diff and verification results, then wait for approval. A prior push approval does not authorize subsequent pushes.
+- Never expose credentials, SSH keys, tokens, keystores or environment secrets in code, logs or commits. Use a dedicated unprivileged development account and isolated workspace on EC2.
+
+## Repository map
+
+- Server/ — Java/Maven authoritative rules engine, AI, multiplayer and protocol.
+- Client/ — Godot/GDScript client, UI, deck building, draft and tutorials.
+- Guides/ — approved design data and specifications.
+- Card Art/ — repository artwork, organized by set; current base artwork is in Card Art/base/.
+- Website/ — public catalogue and learning guides.
+- Scripts/ and .github/ — tooling and automation; inspect before use.
+
+Legacy Visitor package names and identifiers are not permission to rename them. Preserve stable set-qualified card IDs even when display names change.
+
+## Rules implementation
+
+Implement shared mechanics centrally and reuse existing lifecycle, targeting and event APIs. Keep authoritative legality on the server, validate commands before mutation, serialize match mutations through the existing match executor, and ensure AI obeys the same rules. Preserve private information and deterministic event ordering. Do not introduce implicit frequency caps, balance adjustments or new keywords.
+
+Current design uses Action and independent Fast supertype; Research and Graft are retired in intended gameplay. Ash has no printed or granted Trample effects on Red cards, including hybrids; Aegis has no printed or granted Vigilance or Cancel effects on Yellow cards, including hybrids. Preserve global support and legal external grants as specified. Distinguish damage, Health loss, Shield absorption, healing, sacrifice, death, play, creation, draw and Transform events. Follow approved turn-start ordering: Aegis Asset Transform checkpoint, resource/Shield refresh, Debt repayment, normal draw (opening exception), then other start-of-turn abilities. Use the rules and guide for exact details and exceptions.
+
+Keep card instance identity, generated-only restrictions, Transform state preservation and approved Asset-to-Unit readying exception consistent across zones, serialization, AI and UI. Alternate victory conditions require response windows and revalidation; simultaneous terminal victories at the same checkpoint are a draw.
+
+## Card data and text
+
+Read current JSON before changing cards; do not hardcode historical catalogue counts. Preserve unrelated records and fields. Validate unique IDs, valid Transform destinations, generated-only restrictions, and faction restrictions. Knowledge is persistent, not spent. In card prose repeat one to five same-color icons; use compact notation above five (6{B}, 15{B}). Use paired signed stat modifiers such as +1{A}/+0{H}, explicit temporary durations, and canonical terms such as allied unit, Deplete and Sacrifice. Printed keywords belong in structured fields according to the conventions. Synchronize affected specifications and presentation without silently changing mechanics.
+
+## Protocol, client and artwork
+
+Inspect actual protocol layout and git/submodule status before schema changes; do not assume historical paths are current. Preserve protobuf tags and enum compatibility; never reuse retired identifiers. Regenerate bindings using documented tooling and coordinate server/client changes. Reuse shared client rendering helpers; check all card variants and visibility rules.
+
+Use exact current display names for name-based artwork lookup, preserving stable IDs and existing image content. Inspect Card Art/ and deployment/import paths before moving assets. Follow visual guidelines for new art: contemporary realism, restrained supernatural effects, 5:7 card art, 1:1 icons, no baked-in card UI unless requested. Preserve supplied canvas sizes when integrating existing assets per client instructions. Report missing art; do not fabricate or delete assets without authorization.
+
+## Development and verification
+
+Inspect installed tools and project build configuration rather than assuming versions. On Ubuntu EC2 use a dedicated development checkout and non-production configuration. Verify Git supports the repository's SHA-256 object format. Do not install system packages or change host configuration without approval.
+
+Server commands (from Server/): mvn test, mvn install, mvn jetty:run. Client commands (from Client/): godot --path ., godot --headless --editor --path . --import --quit. Follow nested instructions on when tests are authorized: run tests when requested or required for new server card implementation; client tests only when requested. Use Xvfb for client tests, and capture screenshots only when explicitly requested. Start a local rules engine first for server-backed client inspection. Never deploy as part of verification.
+
+Report exact commands, results, failures and tests not run. For design-only changes validate JSON and documentation consistency without claiming runtime correctness. For implementation, cover legality, event ordering, zone transitions, cancellation, copies, reconnect, AI and regression behavior as relevant. Balance claims require actual playtesting or simulations; label estimates accordingly.
+
+## Completion report
+
+Summarize changed files, behavior, validation, remaining risks, unresolved questions and git status. Clearly distinguish prepared changes from committed or pushed changes. Never claim a build, test, deployment or push succeeded without evidence.
