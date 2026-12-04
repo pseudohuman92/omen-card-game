@@ -1,6 +1,6 @@
 {
-  "run_id": "47287667761",
-  "revision": "6102abc06bfc7cf9b0564048ead2450e3e1f35210c9e8efd4da2732f15105de3",
+  "run_id": "47288892055",
+  "revision": "8f0d838f8cab32937017a0aa94c47f857c888769bb235543e0591e5f076690f9",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,7 +8,7 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39572,
+  "swap_free_mib": 39587,
   "cpu_count": 16,
   "ram_mib": 15661,
   "free_disk_mib": 704360,
@@ -70,7 +70,7 @@
       "import": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 17,
+        "duration_seconds": 18,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -169,7 +169,7 @@
       "zone_movement": {
         "status": "passed",
         "error_category": "none",
-        "duration_seconds": 4,
+        "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": 37,
         "summary_failures": 0,
