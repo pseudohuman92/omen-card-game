@@ -20,6 +20,17 @@ static func run(ctx):
 	ctx.expect(original_row.get_child(1).disabled and not original_row.get_child(2).disabled and original_row.get_child(0).text.begins_with("0/2"), "Reused draft row updates quantity and button states")
 	screen._change_quantity("base.Card0", 2)
 	ctx.expect(screen._deck_size() == 40, "Draft quantity restores original total")
+	var original_order: Array = screen.deck_list.get_children()
+	var untouched_row: HBoxContainer = screen._deck_rows["base.Card1"]
+	var untouched_label: String = untouched_row.get_child(0).text
+	for i in range(5):
+		screen._change_quantity("base.Card0", -1)
+		screen._change_quantity("base.Card0", 1)
+	ctx.expect(screen._deck_rows["base.Card0"] == original_row and screen._deck_rows["base.Card1"] == untouched_row, "Repeated draft quantity changes preserve row identity")
+	ctx.expect(screen.deck_list.get_children() == original_order, "Repeated draft quantity changes preserve row ordering")
+	ctx.expect(screen._selected["base.Card1"] == 2 and untouched_row.get_child(0).text == untouched_label, "Repeated draft quantity changes leave unrelated quantities unchanged")
+	ctx.expect(screen._deck_size() == 40 and original_row.get_child(2).disabled, "Repeated draft quantity changes restore total and copy limit")
+
 	for i in range(12):
 		screen._change_quantity("base.Card%d" % i, -1)
 	ctx.expect(screen._deck_size() == 28 and screen.submit_button.disabled, "Draft builder disables play below 30 cards")
