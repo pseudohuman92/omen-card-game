@@ -548,7 +548,7 @@ func _run() -> void:
 	_expect(left != null and right != null and left.get_id() == right.get_id() and left.get_player().get_id() != right.get_player().get_id() and left.get_player().get_id() == right.get_opponent().get_id() and right.get_player().get_id() == left.get_opponent().get_id(), "PVP snapshots agree on match and reciprocal player identities", "pvp_identity")
 	if left != null and right != null:
 		var matches = [WebSocketPeer.new(), WebSocketPeer.new()]
-		var live = {"states": [null, null], "error": false}
+		var live = {"states": [null, null], "error": false, "ends": [0, 0], "wins": [null, null]}
 		var match_connected := true
 		for j in range(2):
 			var initial = pvp["states"][j]
@@ -560,8 +560,6 @@ func _run() -> void:
 			poll_profiles.call()
 			for j in range(2):
 				matches[j].poll()
-				if matches[j].get_ready_state() == WebSocketPeer.STATE_CLOSED:
-					live["error"] = true
 				while matches[j].get_available_packet_count() > 0:
 					var response := GS.ServerGameMessages.ServerGameMessage.new()
 					if response.from_bytes(matches[j].get_packet()) != GS.ServerGameMessages.PB_ERR.NO_ERRORS:
@@ -569,6 +567,11 @@ func _run() -> void:
 						continue
 					if response.has_updateGameStateP():
 						live["states"][j] = response.get_updateGameStateP().get_game()
+					elif response.has_gameEnd():
+						live["ends"][j] += 1
+						live["wins"][j] = response.get_gameEnd().get_win()
+				if matches[j].get_ready_state() == WebSocketPeer.STATE_CLOSED and live["ends"][j] == 0:
+					live["error"] = true
 		var received = await _wait_until(func():
 			poll_matches.call()
 			return live["error"] or (live["states"][0] != null and live["states"][1] != null)
@@ -652,6 +655,20 @@ func _run() -> void:
 			commands_ok = false
 		_expect(commands_ok and not live["error"], "PVP priority holder sends legal phase commands", "pvp_turn_commands")
 		_expect(progressed and not live["error"], "Both PVP snapshots agree on a complete turn transition", "pvp_turn_sync")
+		var surrender := GS.ClientGameMessages.ClientGameMessage.new()
+		surrender.new_concede()
+		_expect(matches[0].send(surrender.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY) == OK, "PVP concession is transmitted", "pvp_concede")
+		var terminal = await _wait_until(func():
+			poll_matches.call()
+			return live["error"] or (live["ends"][0] > 0 and live["ends"][1] > 0)
+			, 10.0)
+		_expect(terminal and not live["error"] and live["ends"] == [1, 1], "Both PVP players receive terminal notifications", "pvp_terminal")
+		_expect(live["wins"] == [false, true], "PVP concession yields complementary loss and victory", "pvp_outcomes")
+		var transports_closed = await _wait_until(func():
+			poll_matches.call()
+			return matches[0].get_ready_state() == WebSocketPeer.STATE_CLOSED and matches[1].get_ready_state() == WebSocketPeer.STATE_CLOSED
+			, 5.0)
+		_expect(transports_closed and not live["error"] and live["ends"] == [1, 1], "Both PVP transports close after exactly one terminal result", "pvp_terminal_close")
 		for peer in matches:
 			peer.close()
 	for peer in peers:
