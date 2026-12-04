@@ -97,6 +97,8 @@ Expanded client subsystem impact mapping and added two selector regression metho
 
 Verified 56ff60f graphical 258/258 plus 107 live, integration 106/106; seven selector prerequisites passed. Server verify succeeded but publication failed, exact counts unavailable. Historical 16e8db1 draft 29/29, scenario=draft, 7s execution, ledger retained. Add server report publication conflict retry (possible cause, not confirmed) and broaden shared sound controller dependency coverage. Narrow client execution still pending.
 
+Verified 4e4830e server 144/144 with successful publication, graphical all seven suites, integration 106/106. Added explicit draft production Java mapping to two existing JUnit classes and eighth selector regression method with missing-target fallback. Narrow production execution pending. Cancelled agent goals unchanged.
+
 ## Engineering roadmap — approved goal register
 
 Priorities: P0 verification, P1 correctness/security/completeness, P2 scalability/maintainability, P3 infrastructure. New goals are planned, not started. Independent work may proceed in parallel where verification permits. Goal registration does not authorize implementation or deployment beyond the existing approval policy.

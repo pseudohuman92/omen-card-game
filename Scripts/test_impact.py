@@ -33,13 +33,29 @@ def client_selection(paths):
         selected.update(suites)
     return tuple(x for x in CLIENT if x in selected) or CLIENT
 
+# Explicit draft-only production boundary; shared classes retain full coverage.
+DRAFT_TESTS = ("com.visitor.game.DraftAiTest", "com.visitor.server.GameServerDraftQueueTest")
+SERVER_IMPACT = {
+    "Server/src/main/java/com/visitor/game/DraftAi.java": DRAFT_TESTS,
+    "Server/src/main/java/com/visitor/game/Draft.java": DRAFT_TESTS,
+    "Server/src/main/java/com/visitor/server/DraftEndpoint.java": DRAFT_TESTS,
+}
+
 def server_selection(paths, root):
     selected = set()
     for path in paths:
-        match = TEST.fullmatch(path)
-        if not match or not (Path(root) / path).is_file():
+        if not (Path(root) / path).is_file():
             return []
-        selected.add(match.group(1).replace("/", "."))
+        match = TEST.fullmatch(path)
+        if match:
+            selected.add(match.group(1).replace("/", "."))
+        elif path in SERVER_IMPACT:
+            selected.update(SERVER_IMPACT[path])
+        else:
+            return []
+    for name in selected:
+        if not (Path(root) / "Server/src/test/java" / (name.replace(".", "/") + ".java")).is_file():
+            return []
     return sorted(selected)
 
 

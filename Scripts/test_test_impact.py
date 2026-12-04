@@ -42,6 +42,24 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(integration_selection(["Client/src/Draft/DraftSocket.gd"]), "draft")
         self.assertEqual(integration_selection(["Client/src/Draft/DraftSocket.gd", "Server/pom.xml"]), "full")
         self.assertEqual(integration_selection([]), "full")
+    def test_server_production_dependencies(self):
+        with tempfile.TemporaryDirectory() as root:
+            paths = ["Server/src/main/java/com/visitor/game/DraftAi.java",
+                     "Server/src/main/java/com/visitor/game/Draft.java",
+                     "Server/src/main/java/com/visitor/server/DraftEndpoint.java",
+                     "Server/src/test/java/com/visitor/game/DraftAiTest.java",
+                     "Server/src/test/java/com/visitor/server/GameServerDraftQueueTest.java"]
+            for path in paths:
+                target = Path(root) / path
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.touch()
+            expected = ["com.visitor.game.DraftAiTest", "com.visitor.server.GameServerDraftQueueTest"]
+            for path in paths[:3]:
+                self.assertEqual(server_selection([path], root), expected)
+            self.assertEqual(server_selection(paths, root), expected)
+            self.assertEqual(server_selection(paths + ["Server/pom.xml"], root), [])
+            (Path(root) / paths[-1]).unlink()
+            self.assertEqual(server_selection(paths[:1], root), [])
     def test_server_shared_and_empty(self):
         self.assertEqual(server_selection([], "."), [])
         self.assertEqual(server_selection(["Server/src/test/java/com/visitor/game/ClockTestSupport.java"], "."), [])
