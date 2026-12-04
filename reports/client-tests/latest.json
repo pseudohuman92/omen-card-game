@@ -1,6 +1,6 @@
 {
-  "run_id": "47267700013",
-  "revision": "b508cd701ae5ea04d1d4dfdffe723fc3fdffb9e20cc89fda156a88d204b52403",
+  "run_id": "47268872712",
+  "revision": "8cd4fccb5ece15a9bddb2b51134b24d95da2e7bbb1474b91c6cc314a6ec9c7ec",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39395,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 704526,
+  "free_disk_mib": 704382,
   "tools": {
     "git": {
       "available": true,
@@ -74,6 +74,8 @@
         "checks": null,
         "summary_failures": null,
         "tutorial_steps": null,
+        "last_phase": null,
+        "assertion_ids": [],
         "exit_code": 0,
         "diagnostics": [],
         "locations": []
@@ -83,9 +85,13 @@
         "error_category": "timeout",
         "duration_seconds": 300,
         "assertion_failures": 1,
-        "checks": null,
-        "summary_failures": null,
+        "checks": 156,
+        "summary_failures": 1,
         "tutorial_steps": null,
+        "last_phase": "shutdown_requested",
+        "assertion_ids": [
+          156
+        ],
         "exit_code": 124,
         "diagnostics": [
           "script_error"
@@ -93,63 +99,55 @@
         "locations": [
           {
             "file": "tests/regression.gd",
-            "line": 122
-          },
-          {
-            "file": "src/GlobalScripts/SelectionState.gd",
-            "line": 90
-          },
-          {
-            "file": "src/GlobalScripts/SelectionState.gd",
-            "line": 100
+            "line": 128
           },
           {
             "file": "tests/regression.gd",
-            "line": 560
+            "line": 569
           },
           {
             "file": "tests/regression.gd",
-            "line": 472
+            "line": 480
           },
           {
             "file": "tests/regression.gd",
-            "line": 706
+            "line": 715
           },
           {
             "file": "tests/regression.gd",
-            "line": 473
+            "line": 482
           },
           {
             "file": "tests/regression.gd",
-            "line": 695
+            "line": 704
           },
           {
             "file": "tests/regression.gd",
-            "line": 869
+            "line": 878
           },
           {
             "file": "tests/regression.gd",
-            "line": 474
+            "line": 484
           },
           {
             "file": "tests/regression.gd",
-            "line": 849
+            "line": 858
           },
           {
             "file": "tests/regression.gd",
-            "line": 886
+            "line": 895
           },
           {
             "file": "tests/regression.gd",
-            "line": 1081
+            "line": 1090
           },
           {
             "file": "tests/regression.gd",
-            "line": 475
+            "line": 486
           },
           {
             "file": "tests/regression.gd",
-            "line": 481
+            "line": 493
           }
         ]
       },
@@ -161,6 +159,8 @@
         "checks": 32,
         "summary_failures": 0,
         "tutorial_steps": null,
+        "last_phase": null,
+        "assertion_ids": [],
         "exit_code": 0,
         "diagnostics": [],
         "locations": []
@@ -173,6 +173,8 @@
         "checks": null,
         "summary_failures": null,
         "tutorial_steps": 45,
+        "last_phase": null,
+        "assertion_ids": [],
         "exit_code": 0,
         "diagnostics": [
           "script_error"
