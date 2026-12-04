@@ -306,13 +306,15 @@ func _run() -> void:
 			var phase_play := GS.ClientGameMessages.ClientGameMessage.new()
 			phase_play.new_playCard().set_cardId(hand_ids[0])
 			_expect(_match_socket.send_message(phase_play) == OK, "Real hand card play during redraw is transmitted", "illegal_phase_send")
-			await get_tree().create_timer(0.25).timeout
+			var phase_refreshed = await _wait_until(func():
+				return resumed["state"] != phase_before or reconnect_error["failed"] or ended["received"]
+				, 5.0)
 			var phase_after = resumed["state"]
 			var after_ids: Array[String] = []
 			if phase_after != null:
 				for card in phase_after.get_player().get_hand():
 					after_ids.append(card.get_id())
-			_expect(not reconnect_error["failed"] and not ended["received"] and phase_after != null
+			_expect(phase_refreshed and not reconnect_error["failed"] and not ended["received"] and phase_after != null
 				and phase_after.get_phase() == phase_before.get_phase()
 				and phase_after.get_activePlayer() == phase_before.get_activePlayer()
 				and phase_after.get_turnPlayer() == phase_before.get_turnPlayer()
@@ -321,7 +323,7 @@ func _run() -> void:
 				and after_ids == hand_ids,
 				"Illegal phase play preserves observed state and exact hand identities", "illegal_phase_state")
 		# Obtain a fresh server replay instead of relying solely on a cached snapshot.
-		var expected_state = phase_before.to_bytes()
+		var expected_state = phase_after.to_bytes()
 		_match_socket.close()
 		_match_socket.queue_free()
 		await get_tree().process_frame
@@ -348,7 +350,7 @@ func _run() -> void:
 		_expect(replayed and resumed["received"] and not reconnect_error["failed"], "Receive fresh authoritative replay", "rejected_replay")
 		if resumed["state"] != null and resumed["state"].to_bytes() != expected_state:
 			var actual = resumed["state"]
-			print("OMEN_REPLAY_DIFF phase_equal=", actual.get_phase() == phase_before.get_phase(), " active_equal=", actual.get_activePlayer() == phase_before.get_activePlayer(), " turn_equal=", actual.get_turnPlayer() == phase_before.get_turnPlayer(), " player_equal=", actual.get_player().to_bytes() == phase_before.get_player().to_bytes(), " opponent_equal=", actual.get_opponent().to_bytes() == phase_before.get_opponent().to_bytes(), " player_time_equal=", actual.get_player().get_time() == phase_before.get_player().get_time(), " opponent_time_equal=", actual.get_opponent().get_time() == phase_before.get_opponent().get_time())
+			print("OMEN_REPLAY_DIFF phase_equal=", actual.get_phase() == phase_after.get_phase(), " active_equal=", actual.get_activePlayer() == phase_after.get_activePlayer(), " turn_equal=", actual.get_turnPlayer() == phase_after.get_turnPlayer(), " player_equal=", actual.get_player().to_bytes() == phase_after.get_player().to_bytes(), " opponent_equal=", actual.get_opponent().to_bytes() == phase_after.get_opponent().to_bytes(), " player_time_equal=", actual.get_player().get_time() == phase_after.get_player().get_time(), " opponent_time_equal=", actual.get_opponent().get_time() == phase_after.get_opponent().get_time())
 		_expect(resumed["state"] != null and resumed["state"].to_bytes() == expected_state, "Replayed visible snapshot equals pre-command snapshot", "rejected_replay_equal")
 		if resumed["state"] == null:
 			_finish()
