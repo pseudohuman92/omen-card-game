@@ -59,7 +59,9 @@ When this unit enters play, gain {B}.
 
 ### 2.2. Knowledge quantities in all card prose (canonical template)
 
-**Represent every explicit colored-knowledge quantity by repeating the color symbol exactly that many times. Never use a numeral followed by a knowledge symbol, and never use apostrophe-s plurals such as `{B}'s`.**
+**For one to five consecutive icons of the same knowledge color, repeat the color symbol exactly that many times. For more than five consecutive icons of the same color, use the number immediately followed by a single knowledge icon (for example, `6{B}` or `15{B}`). Never use apostrophe-s plurals such as `{B}'s`.**
+
+Apply the rule independently to each consecutive same-color group in mixed-color text; preserve canonical faction ordering. This is a card-text notation rule only and does not change knowledge quantities, costs, or mechanics.
 
 | Avoid | Prefer |
 |---|---|
@@ -70,6 +72,9 @@ When this unit enters play, gain {B}.
 | `2 Purple knowledge` | `{P}{P}` |
 | `3 Yellow knowledge` | `{Y}{Y}{Y}` |
 | `1 Blue knowledge` | `{B}` |
+| `{B}{B}{B}{B}{B}{B}` | `6{B}` |
+| Fifteen consecutive Blue icons | `15{B}` |
+| Six Blue icons followed by two Green icons | `6{B}{G}{G}` |
 
 **Templates:**
 
