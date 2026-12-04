@@ -185,13 +185,13 @@ If that unit deals attack damage to a player this turn, give it +1/+1 permanentl
 - **Type:** Unit — Mutant Berserker
 - **Cost:** `{3}`; **knowledge:** `{G}{R}{R}`
 - **Printed stats:** 3/2, Shield 0
-- **Structured keywords:** {"Blitz":1}
+- **Structured keywords:** {"Blitz":1,"Trample":1}
 
 ```text
-When this unit enters play, if you attacked with a unit this turn, give it +1/+1 permanently.
+The first time each turn this unit deals attack damage to your opponent, give it +1{A}/+1{H}.
 ```
 
-**Interaction and implementation intent:** Attacking enables permanent growth; Blitz retains red aggression.
+**Interaction and implementation intent:** Successful attack damage to the opposing player grants lasting growth once per turn; Blitz and Trample support aggression. No entry bonus.
 
 ### 13. Armored Survivor
 
@@ -642,14 +642,14 @@ The first time each turn an allied unit survives damage, give it +1/+1 permanent
 - **ID:** `base.FuneralSentinel`
 - **Type:** Unit — Human Sentinel
 - **Cost:** `{2}`; **knowledge:** `{P}{Y}`
-- **Printed stats:** 2/2, Shield 1
+- **Printed stats:** 2/3, Shield 1
 - **Structured keywords:** none
 
 ```text
-When this unit dies, give another allied unit Shield 2 until end of turn.
+When this unit dies, return target unit card with cost {1} or less from your discard pile to your hand.
 ```
 
-**Design / implementation intent:** Death protects the remaining team.
+**Implementation intent:** Death-triggered recursion of a unit with printed cost at most 1. Skip if no legal target; revalidate at resolution. No play or draw event.
 
 ### 23. Final Tribute
 
