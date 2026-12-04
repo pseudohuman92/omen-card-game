@@ -1,5 +1,5 @@
 OMEN - New card artwork status
-Scope: 37 cards identified as unimplemented in the latest audit.
+Scope: 58 cards without matching server Java class filenames in the latest audit of 228 authoritative database cards.
 Source: OMEN_New_Card_Art.zip (Card_Art folder and README).
 Existing external artwork storage was not checked. Available images are candidates, not final aesthetic approvals. Alternatives excluded from counts.
 
@@ -26,20 +26,41 @@ Soul Broker
 Universal Compendium
 Urban Warfare Manual
 
-MISSING IMAGE (16)
+MISSING IMAGE (37)
 Advanced Cognitive Theory
+Aegis High Commander
+Aegis Marshal
+Apex Predator
 Ballistic Theory
+Barrier Engineer
 Bioinformatics
 Biological Fortification
+Citadel
 Combat Evolution
 Combined Arms
+Deathbringer
 Encyclopedia of Mutations
 Funeral Rites
+Immortal Mutant
 Improvised Demolitions
+Infamous Mercenary
+Keeper of the Dead
 Necrobiology
+Neural Ascendant
+Notorious Raiders
 Occult Sciences
+Pact Ascendant
+Patient Omega
 Predictive Defense
+Predictive Drone
 Protective Engineering
+Quantum Engineer
+Reality Shaper
+Recovered Aberration
 Rites of Ruin
 Shield Station
+Soul Painter
 The Forbidden Testament
+The Perfect Organism
+Veteran Hit Team
+War Strategist
