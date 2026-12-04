@@ -21,6 +21,8 @@ import static java.util.logging.Logger.getLogger;
 @ServerEndpoint(value = "/ai/{playerId}/{gameID}/{aiId}")
 public class AiEndpoint implements GameEndpointInterface {
     private static final int ACTION_DELAY_MS = Math.max(0, Integer.getInteger("visitor.ai.actionDelayMillis", 700));
+    private static final boolean TRACE = Boolean.getBoolean("visitor.integration.trace");
+    private static void trace(String event) { if (TRACE) System.out.println(event); }
     volatile Session session;
     UUID playerId;
     UUID gameID;
@@ -41,7 +43,9 @@ public class AiEndpoint implements GameEndpointInterface {
     @OnMessage(maxMessageSize = 5242880)
     public void onMessage(Session session, byte[] bytes) {
         try {
-            gameServer.handleGameMessage(gameID, playerId, ClientGameMessage.parseFrom(bytes));
+            ClientGameMessage message = ClientGameMessage.parseFrom(bytes);
+            if (message.hasConcede()) trace("OMEN_AI_CONCEDE_RECEIVED");
+            gameServer.handleGameMessage(gameID, playerId, message);
         } catch (InvalidProtocolBufferException | IllegalArgumentException e) {
             getLogger(AiEndpoint.class.getName()).log(SEVERE, "Invalid game message", e);
         }
@@ -49,6 +53,7 @@ public class AiEndpoint implements GameEndpointInterface {
 
     @OnClose
     public void onClose(Session session) {
+        trace("OMEN_AI_CLOSE_CALLBACK");
         if (gameServer != null) {
             gameServer.removeGameConnection(gameID, playerId, this);
             gameServer.removeGameConnection(gameID, aiId, this);
@@ -67,8 +72,10 @@ public class AiEndpoint implements GameEndpointInterface {
         if (playerId.equals(targetId)) {
             Session current = session;
             if (current != null && current.isOpen()) {
+                if (message.hasGameEnd()) trace("OMEN_AI_TERMINAL_SEND_BEGIN");
                 current.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
-            }
+                if (message.hasGameEnd()) trace("OMEN_AI_TERMINAL_SEND_COMPLETE");
+            } else if (message.hasGameEnd()) trace("OMEN_AI_TERMINAL_SESSION_UNAVAILABLE");
         } else if (aiId.equals(targetId)) {
             ClientGameMessage response = AiPlayer.getResponse(message, aiId);
             if (response != null) CompletableFuture.delayedExecutor(ACTION_DELAY_MS, TimeUnit.MILLISECONDS)
@@ -78,6 +85,7 @@ public class AiEndpoint implements GameEndpointInterface {
 
     @Override
     public void close() {
+        trace("OMEN_AI_CLOSE_REQUESTED");
         Session current = session;
         session = null;
         try {

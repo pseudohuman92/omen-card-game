@@ -10,6 +10,7 @@ on:
       - 'Guides/omen_cards.json'
       - 'Card Art/**'
       - 'Scripts/run_backend_integration.py'
+      - 'Scripts/test_log_sanitizers.py'
       - '.github/workflows/integration-tests.yml'
 
 permissions:
@@ -58,6 +59,7 @@ jobs:
           REPORT: ${{ runner.temp }}/omen-integration-report-${{ github.run_id }}.json
         run: |
           set -eu
+          python3 "$WORK/Scripts/test_log_sanitizers.py"
           python3 "$WORK/Scripts/run_backend_integration.py" --root "$WORK" --report "$REPORT"
       - name: Record checkout failure without exposing logs
         if: ${{ always() && steps.checkout.outcome != 'success' }}
@@ -124,7 +126,7 @@ jobs:
           def safe_log(lines):
               frame = re.compile(r"at (?:com\.visitor|java|javax|jdk|org\.eclipse\.jetty|com\.google\.protobuf)\.[A-Za-z0-9_.$<>]+\((?:[A-Za-z0-9_$]+\.java:[0-9]{1,7}|Unknown Source|Native Method)\)")
               exc = re.compile(r"(?:(?:Caused by:|Suppressed:) )?(?:java|javax|com\.visitor|org\.eclipse\.jetty|com\.google\.protobuf)\.[A-Za-z0-9_.$]*(?:Exception|Error)")
-              events = ("Match task failed", "AI game socket failed", "Could not resume connection", "Invalid game message", "Could not close AI socket", "Starting a new AI constructed game")
+              events = ("Match task failed", "AI game socket failed", "Could not resume connection", "Invalid game message", "Could not close AI socket", "Starting a new AI constructed game", "OMEN_AI_CONCEDE_RECEIVED", "OMEN_AI_TERMINAL_SEND_BEGIN", "OMEN_AI_TERMINAL_SEND_COMPLETE", "OMEN_AI_TERMINAL_SESSION_UNAVAILABLE", "OMEN_AI_CLOSE_REQUESTED", "OMEN_AI_CLOSE_CALLBACK")
               return [line for line in lines[-1000:] if isinstance(line, str) and len(line) <= 300 and (frame.fullmatch(line) or exc.fullmatch(line) or line in events)]
           def validate_client_log(lines):
               pattern = re.compile("(?:OMEN_PHASE: (?:socket_transport|incremental_updates|zone_movement|card_ui_controls|card_ui_icons|card_ui_hover|card_ui_drag|card_ui_collection|card_ui_badges|card_ui_text|draft_builder|teardown|shutdown_requested)|OMEN_ASSERT_LINE: [0-9]{1,7}|OMEN_INTEGRATION_CHECKS=[0-9]{1,7};FAILURES=[0-9]{1,7}|OMEN_TERMINAL_DIAGNOSTIC=(?:protocol_decode|socket_closed|unsupported_payload|other)|(?:Regression|Sound) checks: [0-9]{1,7}; failures: [0-9]{1,7}|Tutorial completed [0-9]{1,7} steps across [0-9]{1,7} chapters|(?:SCRIPT ERROR|ERROR|WARNING|FAIL): \\[message omitted\\]|(?:res://)?(?:src|tests)/(?:[A-Za-z0-9_-]+/)*[A-Za-z0-9_-]+\\.gd:[0-9]{1,7})")

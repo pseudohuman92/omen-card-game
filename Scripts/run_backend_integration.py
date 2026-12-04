@@ -100,7 +100,7 @@ def sanitize_server_log(raw):
     frames = re.compile(r"\s*at ((?:com\.visitor|java|javax|jdk|org\.eclipse\.jetty|com\.google\.protobuf)\.[A-Za-z0-9_.$<>]+)\(([A-Za-z0-9_$]+\.java:[0-9]{1,7}|Unknown Source|Native Method)\)\s*")
     exceptions = re.compile(r"\s*(?:(Caused by:|Suppressed:)\s*)?((?:java|javax|com\.visitor|org\.eclipse\.jetty|com\.google\.protobuf)\.[A-Za-z0-9_.$]*(?:Exception|Error))(?::.*)?")
     events = ("Match task failed", "AI game socket failed", "Could not resume connection",
-              "Invalid game message", "Could not close AI socket", "Starting a new AI constructed game")
+              "Invalid game message", "Could not close AI socket", "Starting a new AI constructed game", "OMEN_AI_CONCEDE_RECEIVED", "OMEN_AI_TERMINAL_SEND_BEGIN", "OMEN_AI_TERMINAL_SEND_COMPLETE", "OMEN_AI_TERMINAL_SESSION_UNAVAILABLE", "OMEN_AI_CLOSE_REQUESTED", "OMEN_AI_CLOSE_CALLBACK")
     result = []
     for line in raw.splitlines()[-10000:]:
         frame = frames.fullmatch(line)
@@ -228,6 +228,7 @@ def main():
                     "-Djetty.http.host=127.0.0.1",
                     "-Djetty.http.port=%d" % port,
                     "-Dvisitor.ai.actionDelayMillis=0",
+                    "-Dvisitor.integration.trace=true",
                 ],
                 cwd=server,
                 env=test_env,
