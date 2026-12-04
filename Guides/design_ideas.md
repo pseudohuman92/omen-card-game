@@ -185,3 +185,8 @@ ID: `base.AegisCommander`; keywords: `{"Transform":1,"Command":1}`.
 Command 2: Other allied units gain +1{A}/+1{H}.
 Transform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis High Commander.
 ```
+
+
+## Approved shield replenishment timing
+
+Permanent Shield replenishes to its current maximum at the start of its controller's turn (for players, their own turn), not at either player's turn end. Only the active controller's units in Play and that player replenish. Temporary Shield still expires at end of turn and is not replenished. Replenishment is not a shield grant, damage, healing, readying or Mobilize event; suppression does not prevent it. Transform does not replenish Shield. Preserve existing turn-start essence, Debt and draw ordering; the exact placement of shield replenishment relative to other start-of-turn processing requires approval if observable.

@@ -1,0 +1,5 @@
+# Omen — Shield replenishment timing
+
+Permanent Shield replenishes to its current maximum at the start of its controller's turn (for players, their own turn), not at either player's turn end. Only the active controller's units in Play and that player replenish. Temporary Shield still expires at end of turn and is not replenished. Replenishment is not a shield grant, damage, healing, readying or Mobilize event; suppression does not prevent it. Transform does not replenish Shield. Preserve existing turn-start essence, Debt and draw ordering; the exact placement of shield replenishment relative to other start-of-turn processing requires approval if observable.
+
+Remove the old global end-turn permanent shield refresh. Test alternating turns, damage on both turns, temporary shield expiration, permanent maximum changes, player shields, suppressed units, controller changes, Transform preserving spent shield, and no grant-trigger progress from refresh. Verify exact start-turn ordering with user before finalizing observable timing. No card definitions or runtime code changes required in this design commit.

@@ -345,3 +345,8 @@ ID: `base.AegisMarshal`; keywords: `{"Reach":1,"Retaliate":1}`.
 Retaliate: Whenever this unit survives combat as a blocker, Mobilize 2.
 Whenever another allied unit blocks, give it 1{S} until end of turn.
 ```
+
+
+## Approved shield replenishment timing
+
+Permanent Shield replenishes to its current maximum at the start of its controller's turn (for players, their own turn), not at either player's turn end. Only the active controller's units in Play and that player replenish. Temporary Shield still expires at end of turn and is not replenished. Replenishment is not a shield grant, damage, healing, readying or Mobilize event; suppression does not prevent it. Transform does not replenish Shield. Preserve existing turn-start essence, Debt and draw ordering; the exact placement of shield replenishment relative to other start-of-turn processing requires approval if observable.

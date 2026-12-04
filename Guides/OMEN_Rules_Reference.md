@@ -199,7 +199,7 @@ Source: [Combat.java](../Server/src/main/java/com/visitor/game/parts/Combat.java
 
 - Damage is absorbed by shields first, then temporary health, then ordinary health.
 - Shields may be printed/permanent or temporary. Temporary shields are consumed first; temporary shields expire at end of turn.
-- **Permanent shield refreshes to maximum at turn end** for units still in Play and for players. This makes shielded units much more resilient than equal-health unshielded units.
+- **Permanent shield refreshes to maximum at the start of its controller's turn** for units still in Play and for players. This makes shielded units much more resilient than equal-health unshielded units.
 - Lost ordinary health does **not** automatically refill at turn end.
 - **Healing** restores ordinary health up to current maximum health.
 - **Regenerate** is implemented through a unit's turn behavior, not necessarily as a generic end-of-every-turn shield effect; verify its exact amount/timing in the keyword handler.
@@ -298,7 +298,7 @@ For detailed prose conventions see [OMEN_Card_Text_Conventions.md](OMEN_Card_Tex
 
 1. **Study vs knowledge:** Normal study grants essence/max essence plus knowledge. Research-specific study behavior is retired in the intended design.
 2. **Essence refresh:** Temporary essence expires at turn end and is spent first; permanent max essence is distinct.
-3. **Shields:** Permanent shields replenish at end of turn; this greatly affects removal efficiency.
+3. **Shields:** Permanent shields replenish at the start of their controller's turn; this greatly affects removal efficiency.
 4. **Event loops:** Purple sacrifice and death engines can trigger multiple follow-up events. Confirm cost-vs-effect and trigger ordering.
 5. **Adapt and self-damage:** Check survival timing and per-turn trigger limits before adding repeatable self-damage.
 6. **Free play:** Essence bypass does not imply bypassing knowledge, additional costs, or target legality.
@@ -417,3 +417,8 @@ ID: `base.AegisCommander`; keywords: `{"Transform":1,"Command":1}`.
 Command 2: Other allied units gain +1{A}/+1{H}.
 Transform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis High Commander.
 ```
+
+
+## Approved shield replenishment timing
+
+Permanent Shield replenishes to its current maximum at the start of its controller's turn (for players, their own turn), not at either player's turn end. Only the active controller's units in Play and that player replenish. Temporary Shield still expires at end of turn and is not replenished. Replenishment is not a shield grant, damage, healing, readying or Mobilize event; suppression does not prevent it. Transform does not replenish Shield. Preserve existing turn-start essence, Debt and draw ordering; the exact placement of shield replenishment relative to other start-of-turn processing requires approval if observable.
