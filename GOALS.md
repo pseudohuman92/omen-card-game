@@ -254,15 +254,16 @@ Evidence: none yet. Expected revision: not assigned. Blockers: none established;
 ## Goal OMEN-ART-001 — Repository-backed artwork distribution
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
-Scope: replace Google Drive artwork downloading with artwork sourced from this repository's Card Art/ directory (set-specific images and existing placeholders). Audit all artwork download consumers; confirmed starting points are Website/sync-art.py and .github/workflows/pages.yml. Preserve existing client staging conventions, exact display-name mappings, stable card IDs, image bytes and canvas dimensions. No artwork creation, deletion, or deployment authorization.
+Scope: replace Google Drive artwork downloading in both the Godot game client (including runtime downloads) and the website with artwork sourced from this repository's Card Art/ directory (set-specific images and existing placeholders). Audit all artwork download consumers; confirmed starting points are Website/sync-art.py and .github/workflows/pages.yml. Audit and migrate client runtime download URLs, manifests, cache population and refresh logic, as well as build-time staging. Preserve existing client staging conventions, exact display-name mappings, stable card IDs, image bytes and canvas dimensions. No artwork creation, deletion, or deployment authorization.
 Evidence: Website/sync-art.py currently scans a public Drive folder and downloads missing PNGs; Pages assembly copies Client/assets/card-images if present and invokes the Drive script. Repository Card Art/ is the authoritative source; Client/assets/card-images is generated for verification.
 Expected revision: implementation commit. Blockers: deployment-triggering paths require explicit deployment approval or an approved non-deploying publication approach before push.
 
-- [ ] Audit artwork download paths and identify any remaining Drive dependencies.
+- [ ] Audit artwork download paths in both the Godot client and website and identify any remaining Drive dependencies.
+- [ ] Migrate client runtime artwork retrieval to repository-backed distribution, with no embedded credentials; preserve cache behavior, missing-image fallback and supported export platforms. Verify cold-cache and warm-cache loading and updated artwork retrieval.
 - [ ] Replace Drive retrieval with deterministic repository-backed staging from Card Art/, preserving set/name layout and existing placeholder behavior.
 - [ ] Ensure clean checkout/build uses repository artwork without Drive access or credentials; report missing artwork explicitly, without fabricating images.
 - [ ] Add regression coverage for exact filename mapping, missing artwork, repeatability and preservation of source image bytes.
-- [ ] Verify website assembly in isolation, catalogue coverage and relevant client import/artwork checks; confirm no Google Drive requests are needed.
+- [ ] Verify website assembly in isolation, catalogue coverage and client import, runtime download/cache and artwork rendering checks; confirm no Google Drive requests are needed.
 - [ ] Obtain revision-matched acceptance evidence; do not deploy without explicit approval.
 
 ## Universal engineering completion criteria
