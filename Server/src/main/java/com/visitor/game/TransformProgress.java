@@ -11,6 +11,22 @@ import java.util.Set;
 public final class TransformProgress {
     private int total;
     private final Set<Integer> creditedTurns = new HashSet<>();
+    private String transformedDestination;
+
+    /** The evolved form remains recorded even after leaving Play. */
+    public String transformedDestination() { return transformedDestination; }
+
+    public boolean isTransformed() { return transformedDestination != null; }
+
+    public void markTransformed(String destinationId) {
+        if (destinationId == null || !destinationId.startsWith("base.")
+                || !TransformCatalog.isTransformDestination(destinationId))
+            throw new IllegalArgumentException("Unknown Transform destination");
+        if (transformedDestination != null)
+            throw new IllegalStateException("Instance already transformed");
+        clearAfterTransform();
+        transformedDestination = destinationId;
+    }
 
     public int total() { return total; }
 

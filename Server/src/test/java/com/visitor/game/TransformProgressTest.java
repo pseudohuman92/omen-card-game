@@ -24,6 +24,24 @@ public class TransformProgressTest {
         assertTrue(progress.creditTurn(3));
     }
 
+    @Test public void completedFormPersistsAcrossZonesAndCannotTransformTwice() {
+        CardFixture f = new CardFixture();
+        TransformProgress progress = f.card.getTransformProgress();
+        progress.creditTurn(1);
+        progress.creditTurn(2);
+        progress.markTransformed("base.PredictiveDrone");
+        assertTrue(progress.isTransformed());
+        assertEquals("base.PredictiveDrone", progress.transformedDestination());
+        assertEquals(0, progress.total());
+        f.card.zone = com.visitor.game.parts.Base.Zone.Discard_Pile;
+        f.card.controller = UUID.randomUUID();
+        assertEquals("base.PredictiveDrone", f.card.getTransformProgress().transformedDestination());
+        assertThrows(IllegalStateException.class,
+                () -> progress.markTransformed("base.NeuralAscendant"));
+        assertThrows(IllegalArgumentException.class,
+                () -> new TransformProgress().markTransformed("base.Stormtrooper"));
+    }
+
     @Test public void cumulativeProgressRejectsInvalidInput() {
         TransformProgress progress = new TransformProgress();
         progress.creditEvent(2);
