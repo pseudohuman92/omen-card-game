@@ -87,6 +87,18 @@ public class ClientActionLegalityTest {
         }
     }
 
+    @Test public void seededWrongInitiativePassesNeverMutateMatch() {
+        java.util.Random random=new java.util.Random(908);
+        f.setPhase(MAIN_BEFORE,a.getId(),a.getId());
+        for (int step=0;step<100;step++) {
+            UUID wrong=g.activePlayer.equals(a.getId())?b.getId():a.getId();
+            String before=f.snapshot();
+            assertThrows(IllegalGameActionException.class,() -> g.pass(wrong));
+            assertEquals("wrong-initiative pass mutated step "+step,before,f.snapshot());
+            assertEquals(0,g.passCount);
+        }
+    }
+
     @Test public void essenceAdjustmentsPreserveNonnegativeBucketsAndTotal() {
         a.addEnergy(2,false);
         a.addEnergy(3,true);
