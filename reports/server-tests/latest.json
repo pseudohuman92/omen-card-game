@@ -1,6 +1,6 @@
 {
-  "run_id": "47561193551",
-  "revision": "97fbce5538bc04dd52e3f6cf7eac1880db99d7d2e8ce2058f4289c34c4a17ed9",
+  "run_id": "47561499466",
+  "revision": "0ace264e6930892f17bc4939a3bf88d69ad1a93e9fbd86ea0bf4c9277c00f110",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 40959,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 700179,
+  "free_disk_mib": 700177,
   "tools": {
     "git": {
       "available": true,
@@ -65,24 +65,16 @@
     "error_category": "none"
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 250,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.NewFactionCardsTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.NewFactionCardsTest",
-        "method": "purpleRecursionAndSacrificeUsePrintedCostAndOneHealthPayment",
-        "kind": "failure"
-      }
-    ]
+    "failed_classes": [],
+    "failed_cases": []
   },
   "selected_tests": [],
   "coverage": "full"
