@@ -264,6 +264,59 @@ public class ZoneAndDeckRoutingTest {
         assertStableZones();
     }
 
+    @Test public void terminalZoneOperationsPreserveMembership() {
+        Card hand=f.player.hand.get(0), deck=f.player.deck.get(0);
+        Card battlefield=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+        Card stacked=new Stormtrooper(f.game,f.player.getId());
+        f.game.addToStack(stacked);
+        f.game.close();
+        String before=f.snapshot();
+        f.game.draw(f.player.getId(),1);
+        f.game.draw(f.player.getId(),deck.getId());
+        f.game.draw(f.player.getId(),new Stormtrooper(f.game,f.player.getId()));
+        f.game.discard(f.player.getId(),hand.getId());
+        f.game.cancel(stacked.getId());
+        f.game.returnToHand(battlefield.getId());
+        f.game.putToTopOfDeck(hand.getId());
+        f.game.putToBottomOfDeck(hand.getId());
+        assertEquals(before,f.snapshot());
+        assertStableZones();
+    }
+
+    @Test public void nonpositiveDrawDoesNotMutateOrEndMatch() {
+        f.player.deck.clear();
+        String before=f.snapshot();
+        assertTrue(f.game.draw(f.player.getId(),0).isEmpty());
+        assertTrue(f.game.draw(f.player.getId(),-1).isEmpty());
+        assertFalse(f.game.isEnded());
+        assertEquals(before,f.snapshot());
+    }
+
+    @Test public void seededZoneTransferModelPreservesIdentityAndMembership() {
+        java.util.Random random=new java.util.Random(901);
+        Card card=f.player.hand.get(0);
+        java.util.UUID id=card.getId();
+        Player expected=f.player;
+        Base.Zone zone=Base.Zone.Hand;
+        for (int step=0;step<100;step++) {
+            Player next=random.nextBoolean()?f.player:f.opponent;
+            Base.Zone destination=Arrays.asList(Base.Zone.Hand,Base.Zone.Deck,Base.Zone.Discard_Pile).get(random.nextInt(3));
+            if (random.nextBoolean()) {
+                f.game.possessTo(next.getId(),id,destination);
+                expected=next;
+                zone=destination;
+            } else {
+                String before=f.snapshot();
+                f.game.possessTo(next.getId(),id,Base.Zone.Both_Play);
+                assertEquals(before,f.snapshot());
+            }
+            assertEquals(expected.getId(),card.controller);
+            assertEquals(zone,card.zone);
+            assertSame(card,f.game.getCard(id));
+            assertStableZones();
+        }
+    }
+
     @Test public void invalidTransfersPreserveSourceMembership() {
         Card card=f.player.hand.get(0);
         String before=f.snapshot();

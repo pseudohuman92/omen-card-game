@@ -24,6 +24,7 @@ import static java.util.logging.Logger.getLogger;
 public class Actions extends PlayerDelegators {
 
     public Arraylist<UUID> draw(UUID playerId, int count) {
+        if (ended || count <= 0 || getPlayer(playerId) == null) return new Arraylist<>();
         com.visitor.game.Player player = getPlayer(playerId);
         Arraylist<UUID> drawn = player.draw(count);
         if (player.deck.isEmpty()) {
@@ -33,6 +34,7 @@ public class Actions extends PlayerDelegators {
     }
 
     public void draw(UUID playerId, UUID cardID) {
+        if (ended) return;
         Card card = getCard(cardID);
         if (card != null && card.zone == Deck && playerId.equals(card.controller)
                 && getPlayer(playerId).deck.contains(card)) {
@@ -43,6 +45,7 @@ public class Actions extends PlayerDelegators {
     }
 
     public void draw(UUID playerId, Card card) {
+        if (ended) return;
         if (card == null || getPlayer(playerId) == null || !playerId.equals(card.controller)
                 || getCard(card.getId()) != null) return;
         card.zone = Hand;
@@ -84,6 +87,7 @@ public class Actions extends PlayerDelegators {
     }
 
     public void discard(UUID playerId, UUID cardID) {
+        if (ended) return;
         Card card = getCard(cardID);
         if (card != null && card.zone == Hand && playerId.equals(card.controller)
                 && getPlayer(playerId).hand.contains(card)) {
@@ -134,6 +138,7 @@ public class Actions extends PlayerDelegators {
     }
 
     public Card restore(UUID cardId) {
+        if (ended) return null;
         Card original = getCard(cardId);
         if (original == null || original.zone != Discard_Pile) return null;
         Card copy = createFreshCopy(original);
@@ -162,6 +167,7 @@ public class Actions extends PlayerDelegators {
     }
 
     public void cancel(UUID cardId) {
+        if (ended) return;
         Card target = getCard(cardId);
         if (target == null || target.zone != Stack || !stack.contains(target)) return;
         Card card = extractCard(cardId);
@@ -179,6 +185,7 @@ public class Actions extends PlayerDelegators {
     }
 
     public void returnToHand(UUID cardId) {
+        if (ended) return;
         Card c = getCard(cardId);
         if (c != null && c.zone == Play)
             c.returnToHand();
