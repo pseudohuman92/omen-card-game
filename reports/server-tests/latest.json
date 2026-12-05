@@ -1,6 +1,6 @@
 {
-  "run_id": "47558461210",
-  "revision": "11fe592a491191edd7e489e3c47281c7b913da0419dbb9f0a31bc755a762c67f",
+  "run_id": "47558873181",
+  "revision": "8734ba71a00e3cebbc273d3362d8f22b2a4915f034d1259f59c95e6344484d04",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 40959,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 700176,
+  "free_disk_mib": 700192,
   "tools": {
     "git": {
       "available": true,
@@ -65,16 +65,24 @@
     "error_category": "none"
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 244,
+      "tests": 245,
       "failures": 0,
-      "errors": 0,
+      "errors": 1,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": []
+    "failed_classes": [
+      "com.visitor.game.ForecastDecisionTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.ForecastDecisionTest",
+        "method": "forecastIsAVisibleNumberedKeyword",
+        "kind": "error"
+      }
+    ]
   },
   "selected_tests": [],
   "coverage": "full"
