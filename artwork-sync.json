@@ -1,6 +1,6 @@
 {
   "total": 257,
-  "missing": 117,
+  "missing": 68,
   "scanError": null,
   "cards": {
     "base.ASoulforASoul": {
@@ -24,12 +24,9 @@
       "path": "base/Accelerated Mutation.png"
     },
     "base.AirBlaster": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Guardian Drone.png",
-        "base/AirBlaster.png",
-        "base/base.AirBlaster.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Air Blaster.png",
+      "path": "base/Guardian Drone.png"
     },
     "base.AlphaPredator": {
       "status": "downloaded",
@@ -67,12 +64,9 @@
       "path": "base/Barracks.png"
     },
     "base.BlitzRobbers": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Shock Raiders.png",
-        "base/BlitzRobbers.png",
-        "base/base.BlitzRobbers.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Blitz Robbers.png",
+      "path": "base/Shock Raiders.png"
     },
     "base.BloodAmmunition": {
       "status": "downloaded",
@@ -105,12 +99,9 @@
       "path": "base/Carrion Feeder.png"
     },
     "base.CognitiveOverseer": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Cognitive Director.png",
-        "base/CognitiveOverseer.png",
-        "base/base.CognitiveOverseer.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Cognitive Overseer.png",
+      "path": "base/Cognitive Director.png"
     },
     "base.Contagion": {
       "status": "downloaded",
@@ -123,28 +114,19 @@
       "path": "base/Crimson Warmonger.png"
     },
     "base.DarkPhonebook": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Anatomy of the Dead.png",
-        "base/DarkPhonebook.png",
-        "base/base.DarkPhonebook.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Dark Phonebook.png",
+      "path": "base/Anatomy of the Dead.png"
     },
     "base.DeploymentTruck": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Troop Carrier.png",
-        "base/DeploymentTruck.png",
-        "base/base.DeploymentTruck.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Deployment Truck.png",
+      "path": "base/Troop Carrier.png"
     },
     "base.DestructiveLeadership": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Biology of Warfare.png",
-        "base/DestructiveLeadership.png",
-        "base/base.DestructiveLeadership.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Destructive Leadership.png",
+      "path": "base/Biology of Warfare.png"
     },
     "base.Disassemble": {
       "status": "downloaded",
@@ -167,12 +149,9 @@
       "path": "base/Dropship.png"
     },
     "base.EndlessSkies": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Systems Engineering.png",
-        "base/EndlessSkies.png",
-        "base/base.EndlessSkies.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Endless Skies.png",
+      "path": "base/Systems Engineering.png"
     },
     "base.EnergyConversion": {
       "status": "unmatched",
@@ -188,12 +167,9 @@
       "path": "base/Eternal Law.png"
     },
     "base.EternalSpawn": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Deathless Spawn.png",
-        "base/EternalSpawn.png",
-        "base/base.EternalSpawn.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Eternal Spawn.png",
+      "path": "base/Deathless Spawn.png"
     },
     "base.ExperimentalBreakthrough": {
       "status": "downloaded",
@@ -206,12 +182,9 @@
       "path": "base/Experimental Drone.png"
     },
     "base.ExperimentalSerum": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Mutagenic Serum.png",
-        "base/ExperimentalSerum.png",
-        "base/base.ExperimentalSerum.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Experimental Serum.png",
+      "path": "base/Mutagenic Serum.png"
     },
     "base.ExplosiveShot": {
       "status": "downloaded",
@@ -219,28 +192,19 @@
       "path": "base/Explosive Shot.png"
     },
     "base.FireAtWill": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Firing Line.png",
-        "base/FireAtWill.png",
-        "base/base.FireAtWill.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Fire At Will.png",
+      "path": "base/Firing Line.png"
     },
     "base.FlameStrike": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Incendiary Strike.png",
-        "base/FlameStrike.png",
-        "base/base.FlameStrike.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Flame Strike.png",
+      "path": "base/Incendiary Strike.png"
     },
     "base.FlameSweep": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Scorched Earth.png",
-        "base/FlameSweep.png",
-        "base/base.FlameSweep.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Flame Sweep.png",
+      "path": "base/Scorched Earth.png"
     },
     "base.FleshHarvester": {
       "status": "downloaded",
@@ -258,12 +222,9 @@
       "path": "base/Mobile Fortress.png"
     },
     "base.GravefrontRecruiter": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Gravefront Summoner.png",
-        "base/GravefrontRecruiter.png",
-        "base/base.GravefrontRecruiter.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Gravefront Recruiter.png",
+      "path": "base/Gravefront Summoner.png"
     },
     "base.HitTeam": {
       "status": "downloaded",
@@ -276,12 +237,9 @@
       "path": "base/Horrors in Battle.png"
     },
     "base.InfuseLife": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Blood Communion.png",
-        "base/InfuseLife.png",
-        "base/base.InfuseLife.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Infuse Life.png",
+      "path": "base/Blood Communion.png"
     },
     "base.JuniorResearcher": {
       "status": "downloaded",
@@ -294,20 +252,14 @@
       "path": "base/Just War.png"
     },
     "base.KnowledgeHarvester": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Cognitive Converter.png",
-        "base/KnowledgeHarvester.png",
-        "base/base.KnowledgeHarvester.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Knowledge Harvester.png",
+      "path": "base/Cognitive Converter.png"
     },
     "base.KnowledgeOverload": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Neural Overload.png",
-        "base/KnowledgeOverload.png",
-        "base/base.KnowledgeOverload.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Knowledge Overload.png",
+      "path": "base/Neural Overload.png"
     },
     "base.LastStand": {
       "status": "downloaded",
@@ -320,28 +272,19 @@
       "path": "base/Mass Execution.png"
     },
     "base.MassUpgrade": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Combat Retrofit.png",
-        "base/MassUpgrade.png",
-        "base/base.MassUpgrade.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Mass Upgrade.png",
+      "path": "base/Combat Retrofit.png"
     },
     "base.MutationCatalyst": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Mutation Inducer.png",
-        "base/MutationCatalyst.png",
-        "base/base.MutationCatalyst.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Mutation Catalyst.png",
+      "path": "base/Mutation Inducer.png"
     },
     "base.MysticalMixology": {
-      "status": "unmatched",
-      "candidates": [
-        "base/The Book of Blood.png",
-        "base/MysticalMixology.png",
-        "base/base.MysticalMixology.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Mystical Mixology.png",
+      "path": "base/The Book of Blood.png"
     },
     "base.Naturality": {
       "status": "downloaded",
@@ -369,12 +312,9 @@
       "path": "base/Nuclear Blast.png"
     },
     "base.OptimalPrimo": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Aegis Prime.png",
-        "base/OptimalPrimo.png",
-        "base/base.OptimalPrimo.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Optimal Primo.png",
+      "path": "base/Aegis Prime.png"
     },
     "base.OrbitalStrike": {
       "status": "downloaded",
@@ -382,12 +322,9 @@
       "path": "base/Orbital Strike.png"
     },
     "base.OutofCommision": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Marked for Death.png",
-        "base/OutofCommision.png",
-        "base/base.OutofCommision.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Out of Commision.png",
+      "path": "base/Marked for Death.png"
     },
     "base.ParallaxEntity": {
       "status": "downloaded",
@@ -395,12 +332,9 @@
       "path": "base/Parallax Entity.png"
     },
     "base.PathofEnlightenment": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Doctrine of Order.png",
-        "base/PathofEnlightenment.png",
-        "base/base.PathofEnlightenment.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Path of Enlightenment.png",
+      "path": "base/Doctrine of Order.png"
     },
     "base.PatientZero": {
       "status": "downloaded",
@@ -408,12 +342,9 @@
       "path": "base/Patient Zero.png"
     },
     "base.PersonalRelations": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Principles of Adaptation.png",
-        "base/PersonalRelations.png",
-        "base/base.PersonalRelations.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Personal Relations.png",
+      "path": "base/Principles of Adaptation.png"
     },
     "base.PitbornBruiser": {
       "status": "downloaded",
@@ -456,12 +387,9 @@
       "path": "base/Quantum Technician.png"
     },
     "base.RapidRegenerator": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Regenerative Mutant.png",
-        "base/RapidRegenerator.png",
-        "base/base.RapidRegenerator.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Rapid Regenerator.png",
+      "path": "base/Regenerative Mutant.png"
     },
     "base.RavenousVampire": {
       "status": "downloaded",
@@ -479,12 +407,9 @@
       "path": "base/Reanimation Chamber.png"
     },
     "base.ResearchLaboratory": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Predictive Research Lab.png",
-        "base/ResearchLaboratory.png",
-        "base/base.ResearchLaboratory.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Research Laboratory.png",
+      "path": "base/Predictive Research Lab.png"
     },
     "base.Ressurrector": {
       "status": "downloaded",
@@ -497,12 +422,9 @@
       "path": "base/Sentry.png"
     },
     "base.ShieldBarrage": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Barrier Discharge.png",
-        "base/ShieldBarrage.png",
-        "base/base.ShieldBarrage.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Shield Barrage.png",
+      "path": "base/Barrier Discharge.png"
     },
     "base.ShieldDome": {
       "status": "downloaded",
@@ -525,12 +447,9 @@
       "path": "base/Tactical Briefing.png"
     },
     "base.TacticalGenius": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Field Tactician.png",
-        "base/TacticalGenius.png",
-        "base/base.TacticalGenius.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Tactical Genius.png",
+      "path": "base/Field Tactician.png"
     },
     "base.TheBloodworks": {
       "status": "downloaded",
@@ -548,12 +467,9 @@
       "path": "base/Tissue Transplant.png"
     },
     "base.TransformYourself": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Theories of Mutation.png",
-        "base/TransformYourself.png",
-        "base/base.TransformYourself.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Transform Yourself.png",
+      "path": "base/Theories of Mutation.png"
     },
     "base.UnstableChimera": {
       "status": "downloaded",
@@ -591,12 +507,9 @@
       "path": "base/Cognitive Suppression.png"
     },
     "base.CalculatedErasure": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Spatial Displacement.png",
-        "base/CalculatedErasure.png",
-        "base/base.CalculatedErasure.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Calculated Erasure.png",
+      "path": "base/Spatial Displacement.png"
     },
     "base.RealityRejection": {
       "status": "downloaded",
@@ -624,12 +537,9 @@
       "path": "base/Apex Predation.png"
     },
     "base.PhaseInterceptor": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Phase Disruptor.png",
-        "base/PhaseInterceptor.png",
-        "base/base.PhaseInterceptor.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Phase Interceptor.png",
+      "path": "base/Phase Disruptor.png"
     },
     "base.SingularityManifestation": {
       "status": "downloaded",
@@ -637,12 +547,9 @@
       "path": "base/Singularity Manifestation.png"
     },
     "base.GeneticMemory": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Genetic Reconstruction.png",
-        "base/GeneticMemory.png",
-        "base/base.GeneticMemory.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Genetic Memory.png",
+      "path": "base/Genetic Reconstruction.png"
     },
     "base.SurvivaloftheFittest": {
       "status": "downloaded",
@@ -670,12 +577,9 @@
       "path": "base/Soul Archivist.png"
     },
     "base.GreaterSacrifice": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Rite of Revelation.png",
-        "base/GreaterSacrifice.png",
-        "base/base.GreaterSacrifice.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Greater Sacrifice.png",
+      "path": "base/Rite of Revelation.png"
     },
     "base.CombatSupplies": {
       "status": "downloaded",
@@ -708,12 +612,9 @@
       "path": "base/Defense Network.png"
     },
     "base.CommandCenter": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Combat Intelligence Center.png",
-        "base/CommandCenter.png",
-        "base/base.CommandCenter.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Command Center.png",
+      "path": "base/Combat Intelligence Center.png"
     },
     "base.EmergencyResupply": {
       "status": "downloaded",
@@ -751,12 +652,9 @@
       "path": "base/Overclocked Raider.png"
     },
     "base.CombustionFormula": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Precision Detonation.png",
-        "base/CombustionFormula.png",
-        "base/base.CombustionFormula.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Combustion Formula.png",
+      "path": "base/Precision Detonation.png"
     },
     "base.PredictiveShielding": {
       "status": "downloaded",
@@ -769,12 +667,9 @@
       "path": "base/Defensive Calculation.png"
     },
     "base.CorpseGrafter": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Corpse Assimilator.png",
-        "base/CorpseGrafter.png",
-        "base/base.CorpseGrafter.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Corpse Grafter.png",
+      "path": "base/Corpse Assimilator.png"
     },
     "base.RecycledBiomass": {
       "status": "downloaded",
@@ -842,20 +737,14 @@
       "path": "base/Grave Scholar.png"
     },
     "base.NecroticInquiry": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Postmortem Analysis.png",
-        "base/NecroticInquiry.png",
-        "base/base.NecroticInquiry.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Necrotic Inquiry.png",
+      "path": "base/Postmortem Analysis.png"
     },
     "base.SoulResearchFacility": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Thanatology Laboratory.png",
-        "base/SoulResearchFacility.png",
-        "base/base.SoulResearchFacility.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Soul Research Facility.png",
+      "path": "base/Thanatology Laboratory.png"
     },
     "base.TacticalDataRunner": {
       "status": "downloaded",
@@ -863,20 +752,14 @@
       "path": "base/Tactical Data Runner.png"
     },
     "base.CalculatedAssault": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Ballistic Analysis.png",
-        "base/CalculatedAssault.png",
-        "base/base.CalculatedAssault.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Calculated Assault.png",
+      "path": "base/Ballistic Analysis.png"
     },
     "base.AcceleratedWarhead": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Warhead Drone.png",
-        "base/AcceleratedWarhead.png",
-        "base/base.AcceleratedWarhead.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Accelerated Warhead.png",
+      "path": "base/Warhead Drone.png"
     },
     "base.ShieldSystemsAnalyst": {
       "status": "downloaded",
@@ -889,12 +772,9 @@
       "path": "base/Contingency Matrix.png"
     },
     "base.KnowledgeBastion": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Predictive Defense Grid.png",
-        "base/KnowledgeBastion.png",
-        "base/base.KnowledgeBastion.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Knowledge Bastion.png",
+      "path": "base/Predictive Defense Grid.png"
     },
     "base.CarrionMutator": {
       "status": "downloaded",
@@ -907,20 +787,14 @@
       "path": "base/Ancestral Tissue.png"
     },
     "base.DeathfedGrowth": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Necrobiotic Reactor.png",
-        "base/DeathfedGrowth.png",
-        "base/base.DeathfedGrowth.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Deathfed Growth.png",
+      "path": "base/Necrobiotic Reactor.png"
     },
     "base.RiotMutant": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Rageborn Mutant.png",
-        "base/RiotMutant.png",
-        "base/base.RiotMutant.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Riot Mutant.png",
+      "path": "base/Rageborn Mutant.png"
     },
     "base.FeralAssault": {
       "status": "downloaded",
@@ -928,12 +802,9 @@
       "path": "base/Feral Assault.png"
     },
     "base.WarbornEvolution": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Combat Adaptation.png",
-        "base/WarbornEvolution.png",
-        "base/base.WarbornEvolution.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Warborn Evolution.png",
+      "path": "base/Combat Adaptation.png"
     },
     "base.LivingRampart": {
       "status": "downloaded",
@@ -946,12 +817,9 @@
       "path": "base/Reinforced Tissue.png"
     },
     "base.BastionEvolution": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Reactive Bioarmor.png",
-        "base/BastionEvolution.png",
-        "base/base.BastionEvolution.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Bastion Evolution.png",
+      "path": "base/Reactive Bioarmor.png"
     },
     "base.FuneralSentinel": {
       "status": "downloaded",
@@ -959,20 +827,14 @@
       "path": "base/Funeral Sentinel.png"
     },
     "base.LastingTribute": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Final Tribute.png",
-        "base/LastingTribute.png",
-        "base/base.LastingTribute.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Lasting Tribute.png",
+      "path": "base/Final Tribute.png"
     },
     "base.SanctuaryofRemains": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Reliquary of the Fallen.png",
-        "base/SanctuaryofRemains.png",
-        "base/base.SanctuaryofRemains.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Sanctuary of Remains.png",
+      "path": "base/Reliquary of the Fallen.png"
     },
     "base.ShieldedSkirmisher": {
       "status": "downloaded",
@@ -1020,12 +882,9 @@
       "path": "base/Creditor of Souls.png"
     },
     "base.EmergencyOverdrive": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Emergency Reserve.png",
-        "base/EmergencyOverdrive.png",
-        "base/base.EmergencyOverdrive.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Emergency Overdrive.png",
+      "path": "base/Emergency Reserve.png"
     },
     "base.RecklessMercenary": {
       "status": "downloaded",
@@ -1033,20 +892,14 @@
       "path": "base/Reckless Mercenary.png"
     },
     "base.BorrowedVictory": {
-      "status": "unmatched",
-      "candidates": [
-        "base/All or Nothing.png",
-        "base/BorrowedVictory.png",
-        "base/base.BorrowedVictory.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Borrowed Victory.png",
+      "path": "base/All or Nothing.png"
     },
     "base.LastCredit": {
-      "status": "unmatched",
-      "candidates": [
-        "base/Desperate Bargain.png",
-        "base/LastCredit.png",
-        "base/base.LastCredit.png"
-      ]
+      "status": "downloaded",
+      "source": "base/Last Credit.png",
+      "path": "base/Desperate Bargain.png"
     },
     "base.DoomsdayCultist": {
       "status": "downloaded",

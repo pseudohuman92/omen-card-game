@@ -6,43 +6,16 @@
       "height": 900
     },
     "runtimeErrors": [],
-    "consoleErrors": [
-      "Failed to load resource: the server responded with a status of 404 (File not found)",
-      "Failed to load resource: the server responded with a status of 404 (File not found)",
-      "Failed to load resource: the server responded with a status of 404 (File not found)",
-      "Failed to load resource: the server responded with a status of 404 (File not found)",
-      "Failed to load resource: the server responded with a status of 404 (File not found)"
-    ],
+    "consoleErrors": [],
     "failedRequests": [],
-    "httpErrors": [
-      {
-        "url": "http://127.0.0.1:8765/assets/card-images/base/Absolute%20Dominion.png",
-        "status": 404
-      },
-      {
-        "url": "http://127.0.0.1:8765/assets/card-images/base/Advanced%20Cognitive%20Theory.png",
-        "status": 404
-      },
-      {
-        "url": "http://127.0.0.1:8765/assets/card-images/base/Aegis%20Prime.png",
-        "status": 404
-      },
-      {
-        "url": "http://127.0.0.1:8765/assets/card-images/base/All%20or%20Nothing.png",
-        "status": 404
-      },
-      {
-        "url": "http://127.0.0.1:8765/assets/card-images/base/Altar%20of%20Ascension.png",
-        "status": 404
-      }
-    ],
+    "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 140.40000000002328,
-      "loadMs": 285.5,
-      "ttfbMs": 2.7000000000116415,
+      "domContentLoadedMs": 130.29999999998836,
+      "loadMs": 212.90000000002328,
+      "ttfbMs": 4,
       "transferBytes": 6568,
-      "resourceCount": 30,
-      "resourceTransferBytes": 22351239,
+      "resourceCount": 25,
+      "resourceTransferBytes": 11739866,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -358,28 +331,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/color-contrast?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "small"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.75 (foreground color: #686e6a, background color: #0b0c0d, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#year"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.75 (foreground color: #686e6a, background color: #0b0c0d, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -393,12 +345,12 @@
     "failedRequests": [],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 115,
-      "loadMs": 237.39999999999418,
-      "ttfbMs": 1.7999999999883585,
+      "domContentLoadedMs": 38.79999999998836,
+      "loadMs": 64.40000000002328,
+      "ttfbMs": 1.599999999976717,
       "transferBytes": 19886,
       "resourceCount": 14,
-      "resourceTransferBytes": 8794726,
+      "resourceTransferBytes": 8795084,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -456,108 +408,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/color-contrast?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "a[href$=\"#covenant\"]"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.75 (foreground color: #8660a1, background color: #101214, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "a[href$=\"#ash\"]"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.81 (foreground color: #b35443, background color: #101214, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#covenant > .dossier-columns > article:nth-child(2) > h4:nth-child(4)"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.91 (foreground color: #8660a1, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#covenant > .dossier-columns > article:nth-child(2) > h4:nth-child(6)"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.91 (foreground color: #8660a1, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#covenant > .dossier-strategy > article:nth-child(1) > span"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.91 (foreground color: #8660a1, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#covenant > .dossier-strategy > article:nth-child(2) > span"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.91 (foreground color: #8660a1, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#covenant > .dossier-strategy > article:nth-child(3) > span"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.91 (foreground color: #8660a1, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#ash > .dossier-columns > article:nth-child(2) > h4:nth-child(4)"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.97 (foreground color: #b35443, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#ash > .dossier-columns > article:nth-child(2) > h4:nth-child(6)"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.97 (foreground color: #b35443, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#ash > .dossier-strategy > article:nth-child(1) > span"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.97 (foreground color: #b35443, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#ash > .dossier-strategy > article:nth-child(2) > span"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.97 (foreground color: #b35443, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#ash > .dossier-strategy > article:nth-child(3) > span"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.97 (foreground color: #b35443, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        },
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                ".dossier-note > a:nth-child(2)"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.71:1 with the surrounding text. (Minimum contrast is 3:1, link text: #dddddd, surrounding text: #aaaaaa)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                ".dossier-note > a:nth-child(3)"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.71:1 with the surrounding text. (Minimum contrast is 3:1, link text: #dddddd, surrounding text: #aaaaaa)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -571,12 +422,12 @@
     "failedRequests": [],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 144.79999999998836,
-      "loadMs": 239.89999999999418,
-      "ttfbMs": 1.5,
+      "domContentLoadedMs": 44.399999999965075,
+      "loadMs": 134.5,
+      "ttfbMs": 1.7999999999883585,
       "transferBytes": 10944,
-      "resourceCount": 15,
-      "resourceTransferBytes": 15797246,
+      "resourceCount": 16,
+      "resourceTransferBytes": 15825523,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -769,28 +620,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/color-contrast?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "small"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.75 (foreground color: #686e6a, background color: #0b0c0d, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#year"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.75 (foreground color: #686e6a, background color: #0b0c0d, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -809,12 +639,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 117.70000000001164,
-      "loadMs": 344.20000000001164,
-      "ttfbMs": 1.6000000000058208,
+      "domContentLoadedMs": 39.20000000001164,
+      "loadMs": 83.70000000001164,
+      "ttfbMs": 1.8000000000465661,
       "transferBytes": 12048,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -839,28 +669,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -879,12 +688,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 109.60000000000582,
-      "loadMs": 229.5,
-      "ttfbMs": 1.8999999999941792,
+      "domContentLoadedMs": 39.100000000034925,
+      "loadMs": 65.5,
+      "ttfbMs": 1.5,
       "transferBytes": 9116,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -918,28 +727,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -953,12 +741,12 @@
     "failedRequests": [],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 115.89999999999418,
-      "loadMs": 215.5,
-      "ttfbMs": 2.7999999999883585,
+      "domContentLoadedMs": 36.5,
+      "loadMs": 59,
+      "ttfbMs": 1.5,
       "transferBytes": 3515,
       "resourceCount": 4,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -983,12 +771,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 118.79999999998836,
-      "loadMs": 228.19999999998254,
-      "ttfbMs": 1.5,
+      "domContentLoadedMs": 36.90000000002328,
+      "loadMs": 65.80000000004657,
+      "ttfbMs": 2.5,
       "transferBytes": 11890,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -1022,28 +810,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -1062,12 +829,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 104,
-      "loadMs": 214.39999999999418,
-      "ttfbMs": 1.2999999999883585,
+      "domContentLoadedMs": 36.90000000002328,
+      "loadMs": 66.40000000002328,
+      "ttfbMs": 1.900000000023283,
       "transferBytes": 8950,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -1101,28 +868,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -1141,12 +887,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 94,
-      "loadMs": 202.5,
-      "ttfbMs": 1.6000000000058208,
+      "domContentLoadedMs": 39.100000000034925,
+      "loadMs": 62.5,
+      "ttfbMs": 1.900000000023283,
       "transferBytes": 9607,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -1180,28 +926,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -1220,12 +945,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 111.20000000001164,
-      "loadMs": 222.5,
-      "ttfbMs": 2.2000000000116415,
+      "domContentLoadedMs": 39,
+      "loadMs": 66.09999999997672,
+      "ttfbMs": 2.099999999976717,
       "transferBytes": 8877,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -1259,28 +984,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -1299,12 +1003,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 110.20000000001164,
-      "loadMs": 218.10000000000582,
-      "ttfbMs": 1.8999999999941792,
+      "domContentLoadedMs": 57,
+      "loadMs": 80.79999999998836,
+      "ttfbMs": 1.6999999999534339,
       "transferBytes": 8905,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -1338,28 +1042,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -1378,12 +1061,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 107.79999999998836,
-      "loadMs": 225.19999999998254,
-      "ttfbMs": 1.8999999999941792,
+      "domContentLoadedMs": 38.300000000046566,
+      "loadMs": 61.70000000001164,
+      "ttfbMs": 1.5,
       "transferBytes": 8794,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -1417,28 +1100,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -1457,12 +1119,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 99.5,
-      "loadMs": 205.60000000000582,
-      "ttfbMs": 3.400000000023283,
+      "domContentLoadedMs": 40.79999999998836,
+      "loadMs": 63.70000000001164,
+      "ttfbMs": 2.099999999976717,
       "transferBytes": 13271,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -1487,34 +1149,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                ".source-note > a:nth-child(2)"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -1533,12 +1168,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 95.29999999998836,
-      "loadMs": 217.29999999998836,
-      "ttfbMs": 2.599999999976717,
+      "domContentLoadedMs": 38.09999999997672,
+      "loadMs": 65.5,
+      "ttfbMs": 1.599999999976717,
       "transferBytes": 12778,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -1572,28 +1207,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -1612,12 +1226,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 107.69999999998254,
-      "loadMs": 218.29999999998836,
-      "ttfbMs": 2,
+      "domContentLoadedMs": 56.70000000001164,
+      "loadMs": 89.20000000001164,
+      "ttfbMs": 1.7999999999883585,
       "transferBytes": 8955,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -1651,28 +1265,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -1691,12 +1284,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 94.29999999998836,
-      "loadMs": 202.39999999999418,
-      "ttfbMs": 2.1000000000058208,
+      "domContentLoadedMs": 55.20000000001164,
+      "loadMs": 75.5,
+      "ttfbMs": 1.7999999999883585,
       "transferBytes": 2534,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -1755,12 +1348,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 94.5,
-      "loadMs": 207.20000000001164,
-      "ttfbMs": 1.6000000000058208,
+      "domContentLoadedMs": 41.09999999997672,
+      "loadMs": 75,
+      "ttfbMs": 1.2999999999883585,
       "transferBytes": 2146,
       "resourceCount": 11,
-      "resourceTransferBytes": 2740573,
+      "resourceTransferBytes": 2740931,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -1805,33 +1398,18 @@
     "failedRequests": [],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 111.59999999997672,
-      "loadMs": 227.09999999997672,
-      "ttfbMs": 1.2999999999883585,
+      "domContentLoadedMs": 61.699999999953434,
+      "loadMs": 86.39999999996508,
+      "ttfbMs": 2.099999999976717,
       "transferBytes": 16828,
       "resourceCount": 9,
-      "resourceTransferBytes": 2735587,
+      "resourceTransferBytes": 2736016,
       "horizontalOverflow": false
     },
     "accessibility": {
       "passes": 23,
       "incomplete": [],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                ".source-note > a"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -1845,39 +1423,18 @@
     "failedRequests": [],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 104.10000000000582,
-      "loadMs": 204.79999999998836,
-      "ttfbMs": 1.5,
+      "domContentLoadedMs": 40.59999999997672,
+      "loadMs": 70.70000000001164,
+      "ttfbMs": 1.7999999999883585,
       "transferBytes": 5385,
       "resourceCount": 12,
-      "resourceTransferBytes": 1890483,
+      "resourceTransferBytes": 1890912,
       "horizontalOverflow": false
     },
     "accessibility": {
       "passes": 20,
       "incomplete": [],
-      "violations": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/color-contrast?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "button[data-study-reset=\"\"]"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.35 (foreground color: #d3cfc4, background color: #efefef, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "button[data-shield-reset=\"\"]"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.35 (foreground color: #d3cfc4, background color: #efefef, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -1887,23 +1444,16 @@
       "height": 844
     },
     "runtimeErrors": [],
-    "consoleErrors": [
-      "Failed to load resource: the server responded with a status of 404 (File not found)"
-    ],
+    "consoleErrors": [],
     "failedRequests": [],
-    "httpErrors": [
-      {
-        "url": "http://127.0.0.1:8765/assets/card-images/base/Absolute%20Dominion.png",
-        "status": 404
-      }
-    ],
+    "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 115,
-      "loadMs": 207.89999999999418,
-      "ttfbMs": 2.5,
+      "domContentLoadedMs": 77.09999999997672,
+      "loadMs": 145.70000000001164,
+      "ttfbMs": 1.3999999999650754,
       "transferBytes": 6568,
       "resourceCount": 19,
-      "resourceTransferBytes": 12084579,
+      "resourceTransferBytes": 11523466,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -2222,28 +1772,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/color-contrast?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "small"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.75 (foreground color: #686e6a, background color: #0b0c0d, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#year"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.75 (foreground color: #686e6a, background color: #0b0c0d, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -2257,12 +1786,12 @@
     "failedRequests": [],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 113.80000000001746,
-      "loadMs": 209.10000000000582,
-      "ttfbMs": 1.5,
+      "domContentLoadedMs": 56.5,
+      "loadMs": 81.39999999996508,
+      "ttfbMs": 1.2999999999883585,
       "transferBytes": 19886,
       "resourceCount": 11,
-      "resourceTransferBytes": 5463452,
+      "resourceTransferBytes": 5463810,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -2323,108 +1852,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/color-contrast?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "a[href$=\"#covenant\"]"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.75 (foreground color: #8660a1, background color: #101214, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "a[href$=\"#ash\"]"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.81 (foreground color: #b35443, background color: #101214, font size: 12.0pt (16px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#covenant > .dossier-columns > article:nth-child(2) > h4:nth-child(4)"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.91 (foreground color: #8660a1, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#covenant > .dossier-columns > article:nth-child(2) > h4:nth-child(6)"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.91 (foreground color: #8660a1, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#covenant > .dossier-strategy > article:nth-child(1) > span"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.91 (foreground color: #8660a1, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#covenant > .dossier-strategy > article:nth-child(2) > span"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.91 (foreground color: #8660a1, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#covenant > .dossier-strategy > article:nth-child(3) > span"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.91 (foreground color: #8660a1, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#ash > .dossier-columns > article:nth-child(2) > h4:nth-child(4)"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.97 (foreground color: #b35443, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#ash > .dossier-columns > article:nth-child(2) > h4:nth-child(6)"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.97 (foreground color: #b35443, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#ash > .dossier-strategy > article:nth-child(1) > span"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.97 (foreground color: #b35443, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#ash > .dossier-strategy > article:nth-child(2) > span"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.97 (foreground color: #b35443, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#ash > .dossier-strategy > article:nth-child(3) > span"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.97 (foreground color: #b35443, background color: #0b0c0d, font size: 12.0pt (16px), font weight: bold). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        },
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                ".dossier-note > a:nth-child(2)"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.71:1 with the surrounding text. (Minimum contrast is 3:1, link text: #dddddd, surrounding text: #aaaaaa)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                ".dossier-note > a:nth-child(3)"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.71:1 with the surrounding text. (Minimum contrast is 3:1, link text: #dddddd, surrounding text: #aaaaaa)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -2438,12 +1866,12 @@
     "failedRequests": [],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 132.10000000000582,
-      "loadMs": 247.80000000001746,
-      "ttfbMs": 1.5,
+      "domContentLoadedMs": 74,
+      "loadMs": 94.29999999998836,
+      "ttfbMs": 2.699999999953434,
       "transferBytes": 10944,
       "resourceCount": 10,
-      "resourceTransferBytes": 7340684,
+      "resourceTransferBytes": 7237415,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -2639,28 +2067,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/color-contrast?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "small"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.75 (foreground color: #686e6a, background color: #0b0c0d, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "#year"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 3.75 (foreground color: #686e6a, background color: #0b0c0d, font size: 6.0pt (8px), font weight: normal). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -2679,12 +2086,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 113,
-      "loadMs": 224.60000000000582,
-      "ttfbMs": 1.6000000000058208,
+      "domContentLoadedMs": 56.59999999997672,
+      "loadMs": 81.79999999998836,
+      "ttfbMs": 1.5,
       "transferBytes": 12048,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -2721,28 +2128,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -2761,12 +2147,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 90,
-      "loadMs": 200.69999999998254,
-      "ttfbMs": 1.3999999999941792,
+      "domContentLoadedMs": 37.59999999997672,
+      "loadMs": 60.90000000002328,
+      "ttfbMs": 1.5,
       "transferBytes": 9116,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -2803,28 +2189,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -2838,12 +2203,12 @@
     "failedRequests": [],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 111.39999999999418,
-      "loadMs": 219.59999999997672,
-      "ttfbMs": 1.599999999976717,
+      "domContentLoadedMs": 36.699999999953434,
+      "loadMs": 55.899999999965075,
+      "ttfbMs": 1.6999999999534339,
       "transferBytes": 3515,
       "resourceCount": 4,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -2878,12 +2243,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 110.69999999998254,
-      "loadMs": 223.19999999998254,
-      "ttfbMs": 1.6000000000058208,
+      "domContentLoadedMs": 53.59999999997672,
+      "loadMs": 75,
+      "ttfbMs": 1.6999999999534339,
       "transferBytes": 11890,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -2920,28 +2285,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -2960,12 +2304,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 103.10000000000582,
-      "loadMs": 225.5,
-      "ttfbMs": 1.7000000000116415,
+      "domContentLoadedMs": 38.399999999965075,
+      "loadMs": 64.70000000001164,
+      "ttfbMs": 2.3999999999650754,
       "transferBytes": 8950,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -3002,28 +2346,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -3042,12 +2365,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 92.30000000001746,
-      "loadMs": 207.39999999999418,
-      "ttfbMs": 1.3999999999941792,
+      "domContentLoadedMs": 58.59999999997672,
+      "loadMs": 83.79999999998836,
+      "ttfbMs": 1.8999999999650754,
       "transferBytes": 9607,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -3084,28 +2407,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -3124,12 +2426,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 91.89999999999418,
-      "loadMs": 222.80000000001746,
-      "ttfbMs": 1.5,
+      "domContentLoadedMs": 37.5,
+      "loadMs": 67.10000000003492,
+      "ttfbMs": 2.300000000046566,
       "transferBytes": 8877,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -3166,28 +2468,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -3206,12 +2487,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 97.5,
-      "loadMs": 200.60000000000582,
-      "ttfbMs": 1.5,
+      "domContentLoadedMs": 39.5,
+      "loadMs": 84.40000000002328,
+      "ttfbMs": 1.7000000000116415,
       "transferBytes": 8905,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -3248,28 +2529,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -3288,12 +2548,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 112.89999999999418,
-      "loadMs": 219.39999999999418,
+      "domContentLoadedMs": 41.20000000001164,
+      "loadMs": 63.20000000001164,
       "ttfbMs": 1.5,
       "transferBytes": 8794,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -3330,28 +2590,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -3370,12 +2609,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 110.69999999998254,
-      "loadMs": 222.29999999998836,
-      "ttfbMs": 1.6999999999825377,
+      "domContentLoadedMs": 70.20000000001164,
+      "loadMs": 96.40000000002328,
+      "ttfbMs": 2.2000000000116415,
       "transferBytes": 13271,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -3412,34 +2651,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                ".source-note > a:nth-child(2)"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -3458,12 +2670,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 93.80000000001746,
-      "loadMs": 206.30000000001746,
-      "ttfbMs": 1.5,
+      "domContentLoadedMs": 59.300000000046566,
+      "loadMs": 80.10000000003492,
+      "ttfbMs": 1.900000000023283,
       "transferBytes": 12778,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -3491,28 +2703,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -3531,12 +2722,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 147.20000000001164,
-      "loadMs": 247.60000000000582,
-      "ttfbMs": 1.3999999999941792,
+      "domContentLoadedMs": 36.5,
+      "loadMs": 66.5,
+      "ttfbMs": 2,
       "transferBytes": 8955,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -3573,28 +2764,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "#next > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            },
-            {
-              "target": [
-                "main > .source-note > a[href$=\"learn.html\"]"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.75:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #e4e1d8)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -3613,12 +2783,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 186,
-      "loadMs": 387.19999999998254,
-      "ttfbMs": 1.3999999999941792,
+      "domContentLoadedMs": 39.600000000034925,
+      "loadMs": 64.20000000001164,
+      "ttfbMs": 1.6000000000349246,
       "transferBytes": 2534,
       "resourceCount": 5,
-      "resourceTransferBytes": 845553,
+      "resourceTransferBytes": 845982,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -3680,12 +2850,12 @@
     ],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 120,
-      "loadMs": 223.39999999999418,
-      "ttfbMs": 1.3999999999941792,
+      "domContentLoadedMs": 40.40000000002328,
+      "loadMs": 66.40000000002328,
+      "ttfbMs": 1.7000000000116415,
       "transferBytes": 2146,
       "resourceCount": 11,
-      "resourceTransferBytes": 2740573,
+      "resourceTransferBytes": 2740931,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -3733,12 +2903,12 @@
     "failedRequests": [],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 115.20000000001164,
-      "loadMs": 229.20000000001164,
-      "ttfbMs": 1.900000000023283,
+      "domContentLoadedMs": 61,
+      "loadMs": 82.20000000001164,
+      "ttfbMs": 1.599999999976717,
       "transferBytes": 16828,
       "resourceCount": 9,
-      "resourceTransferBytes": 2735587,
+      "resourceTransferBytes": 2736016,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -3754,22 +2924,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "link-in-text-block",
-          "impact": "serious",
-          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/link-in-text-block?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                ".source-note > a"
-              ],
-              "summary": "Fix any of the following:\n  The link has insufficient color contrast of 1.27:1 with the surrounding text. (Minimum contrast is 3:1, link text: #e19a87, surrounding text: #c4c1b7)\n  The link has no styling (such as underline) to distinguish it from the surrounding text"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   },
   {
@@ -3783,12 +2938,12 @@
     "failedRequests": [],
     "httpErrors": [],
     "performance": {
-      "domContentLoadedMs": 89.09999999997672,
-      "loadMs": 187.89999999999418,
-      "ttfbMs": 1.5,
+      "domContentLoadedMs": 38.100000000034925,
+      "loadMs": 69,
+      "ttfbMs": 2.400000000023283,
       "transferBytes": 5385,
       "resourceCount": 12,
-      "resourceTransferBytes": 1890483,
+      "resourceTransferBytes": 1890912,
       "horizontalOverflow": false
     },
     "accessibility": {
@@ -3804,28 +2959,7 @@
           ]
         }
       ],
-      "violations": [
-        {
-          "id": "color-contrast",
-          "impact": "serious",
-          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
-          "helpUrl": "https://dequeuniversity.com/rules/axe/4.11/color-contrast?application=axeAPI",
-          "nodes": [
-            {
-              "target": [
-                "button[data-study-reset=\"\"]"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.35 (foreground color: #d3cfc4, background color: #efefef, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
-            },
-            {
-              "target": [
-                "button[data-shield-reset=\"\"]"
-              ],
-              "summary": "Fix any of the following:\n  Element has insufficient color contrast of 1.35 (foreground color: #d3cfc4, background color: #efefef, font size: 10.5pt (14px), font weight: bold). Expected contrast ratio of 4.5:1"
-            }
-          ]
-        }
-      ]
+      "violations": []
     }
   }
 ]

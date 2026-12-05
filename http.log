@@ -1,388 +1,468 @@
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /index.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /cards.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /app.js HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/client/card-components/Icons/Factions/Colorless.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/omen_cards.json HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/client/card-components/Icons/Combat/Attack.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/client/card-components/Icons/Combat/Health.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/client/card-components/Icons/Combat/Shield.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/card-images/base/A%20Soul%20for%20A%20Soul.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/card-images/base/Absolute%20Dominion.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/card-images/base/Absolute%20Understanding.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/card-images/base/Accelerated%20Learning.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/card-images/base/Accelerated%20Mutation.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/card-images/base/Adaptive%20Bulwark.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:50] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:14:50] "GET /assets/card-images/base/Advanced%20Cognitive%20Theory.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/card-images/base/Aegis%20Commander.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/client/card-backs/Visitor%20-%20Yellow%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/card-images/base/Aegis%20Prime.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/card-images/base/All%20or%20Nothing.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/card-images/base/Alpha%20Predator.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/card-images/base/Altar%20of%20Ascension.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/client/card-backs/Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/client/card-backs/Visitor%20-%20Red%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/client/card-backs/Visitor%20-%20Purple%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /factions.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/card-images/base/Absolute%20Understanding.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/client/card-backs/Visitor%20-%20Blue%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/card-images/base/Experimental%20Breakthrough.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/client/card-backs/Visitor%20-%20Green%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/card-images/base/Alpha%20Predator.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:51] "GET /assets/card-images/base/Bonebreaker.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /index.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /assets/client/tutorial/screenshots/01-board-overview.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /app.js HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /assets/client/backgrounds/omen_board_background.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /assets/client/card-backs/Visitor_All_Factions_Card_Back%282%29.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /assets/client/tutorial/screenshots/04-study.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /assets/client/tutorial/screenshots/06-stack-response.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /assets/client/card-backs/Visitor%20-%20Blue%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /assets/client/card-backs/Visitor%20-%20Green%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /assets/client/card-backs/Visitor%20-%20Purple%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /assets/omen_cards.json HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /assets/client/card-backs/Visitor%20-%20Red%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /assets/client/card-backs/Visitor%20-%20Yellow%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /learn-eternal.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:52] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:53] "GET /learn-flesh-and-blood.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:53] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:53] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:53] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:53] "GET /learn-games.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:53] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:53] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:53] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:54] "GET /learn-hearthstone.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:54] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:54] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:54] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:54] "GET /learn-lorcana.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:54] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:54] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:54] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:55] "GET /learn-magic.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:55] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:55] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:55] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:55] "GET /learn-one-piece.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:55] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:55] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:55] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:56] "GET /learn-pokemon.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:56] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:56] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:56] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:56] "GET /learn-riftbound.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:56] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:56] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:56] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:57] "GET /learn-runeterra.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:57] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:57] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:57] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:57] "GET /learn-star-wars.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:57] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:57] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:57] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:58] "GET /learn-yugioh.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:58] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:58] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:58] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:58] "GET /learn.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:58] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:58] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:58] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /quiz.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /quiz.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /quiz.js HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /rules.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:14:59] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /tutorial.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /lessons.js HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/tutorial/screenshots/01-board-overview.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/tutorial/screenshots/02-opening-hand.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/tutorial/screenshots/03-card-anatomy.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/tutorial/screenshots/04-study.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/tutorial/screenshots/06-stack-response.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/tutorial/screenshots/05-turn-order.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/tutorial/screenshots/07-combat.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /cards.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /app.js HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-components/Icons/Factions/Colorless.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/omen_cards.json HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-components/Icons/Combat/Attack.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-components/Icons/Combat/Health.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-components/Icons/Combat/Shield.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/card-images/base/A%20Soul%20for%20A%20Soul.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/card-images/base/Absolute%20Dominion.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/card-images/base/Accelerated%20Learning.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/card-images/base/Absolute%20Understanding.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-backs/Visitor%20-%20Yellow%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /factions.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:00] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:01] "GET /assets/card-images/base/Absolute%20Understanding.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:01] "GET /assets/card-images/base/Experimental%20Breakthrough.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:01] "GET /assets/client/card-backs/Visitor%20-%20Blue%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:01] "GET /index.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:01] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:01] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:01] "GET /assets/client/tutorial/screenshots/01-board-overview.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:01] "GET /app.js HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:01] "GET /assets/client/backgrounds/omen_board_background.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:01] "GET /assets/client/card-backs/Visitor_All_Factions_Card_Back%282%29.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:01] "GET /assets/client/tutorial/screenshots/06-stack-response.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:01] "GET /assets/client/tutorial/screenshots/04-study.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:01] "GET /assets/omen_cards.json HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:02] "GET /learn-eternal.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:02] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:02] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:02] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:02] "GET /learn-flesh-and-blood.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:02] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:02] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:02] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:02] "GET /learn-games.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:02] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:02] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:02] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:03] "GET /learn-hearthstone.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:03] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:03] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:03] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:03] "GET /learn-lorcana.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:03] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:03] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:03] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:04] "GET /learn-magic.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:04] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:04] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:04] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:04] "GET /learn-one-piece.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:04] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:04] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:04] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:05] "GET /learn-pokemon.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:05] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:05] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:05] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:05] "GET /learn-riftbound.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:05] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:05] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:05] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:06] "GET /learn-runeterra.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:06] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:06] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:06] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:06] "GET /learn-star-wars.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:06] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:06] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:06] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:07] "GET /learn-yugioh.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:07] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:07] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:07] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:07] "GET /learn.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:07] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:07] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:07] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:08] "GET /quiz.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:08] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:08] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:08] "GET /quiz.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:08] "GET /quiz.js HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:08] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:08] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:08] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:08] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:08] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /rules.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /tutorial.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /lessons.js HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /assets/client/tutorial/screenshots/02-opening-hand.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /assets/client/tutorial/screenshots/03-card-anatomy.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /assets/client/tutorial/screenshots/04-study.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /assets/client/tutorial/screenshots/06-stack-response.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /assets/client/tutorial/screenshots/05-turn-order.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /assets/client/tutorial/screenshots/01-board-overview.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:09] "GET /assets/client/tutorial/screenshots/07-combat.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /index.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/tutorial/screenshots/01-board-overview.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /app.js HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/backgrounds/omen_board_background.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-backs/Visitor_All_Factions_Card_Back%282%29.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-backs/Visitor%20-%20Blue%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/tutorial/screenshots/04-study.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-backs/Visitor%20-%20Green%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/tutorial/screenshots/06-stack-response.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/omen_cards.json HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-backs/Visitor%20-%20Purple%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-backs/Visitor%20-%20Red%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-backs/Visitor%20-%20Yellow%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /learn.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /tutorial.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /lessons.js HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/tutorial/screenshots/02-opening-hand.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/tutorial/screenshots/03-card-anatomy.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/tutorial/screenshots/05-turn-order.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/tutorial/screenshots/07-combat.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /learn-games.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /rules.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /factions.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Absolute%20Understanding.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Experimental%20Breakthrough.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Alpha%20Predator.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Bonebreaker.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /quiz.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /quiz.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /quiz.js HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /cards.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-components/Icons/Factions/Colorless.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/omen_cards.json HTTP/1.1" 304 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-components/Icons/Combat/Attack.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-components/Icons/Combat/Health.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-components/Icons/Combat/Shield.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Absolute%20Dominion.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Accelerated%20Mutation.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/A%20Soul%20for%20A%20Soul.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Accelerated%20Learning.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Adaptive%20Bulwark.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Advanced%20Cognitive%20Theory.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Aegis%20Commander.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Aegis%20Prime.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/All%20or%20Nothing.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Altar%20of%20Ascension.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/client/card-backs/Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Absolute%20Dominion.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Altar%20of%20Ascension.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Advanced%20Cognitive%20Theory.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:15:10] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/Aegis%20Prime.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:15:10] "GET /assets/card-images/base/All%20or%20Nothing.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /index.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /styles.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /app.js HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/tutorial/screenshots/01-board-overview.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/backgrounds/omen_board_background.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/card-backs/Visitor_All_Factions_Card_Back%282%29.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/tutorial/screenshots/04-study.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/tutorial/screenshots/06-stack-response.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/omen_cards.json HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /learn.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /learn.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /tutorial.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /lessons.js HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/tutorial/screenshots/02-opening-hand.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/tutorial/screenshots/03-card-anatomy.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/tutorial/screenshots/05-turn-order.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/tutorial/screenshots/07-combat.jpg HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /learn-games.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /rules.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /factions.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/card-backs/Visitor%20-%20Blue%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/card-images/base/Absolute%20Understanding.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/card-images/base/Experimental%20Breakthrough.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /quiz.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /quiz.css HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /quiz.js HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /cards.html HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/card-components/Icons/Factions/Colorless.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/omen_cards.json HTTP/1.1" 304 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/card-components/Icons/Combat/Attack.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/card-components/Icons/Combat/Health.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/card-components/Icons/Combat/Shield.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/card-images/base/A%20Soul%20for%20A%20Soul.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/card-images/base/Absolute%20Dominion.png HTTP/1.1" 404 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/card-images/base/Accelerated%20Learning.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/client/card-backs/Visitor%20-%20Yellow%20Card%20Back.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/card-images/base/Accelerated%20Mutation.png HTTP/1.1" 200 -
-127.0.0.1 - - [05/Dec/2026 02:15:11] code 404, message File not found
-127.0.0.1 - - [05/Dec/2026 02:15:11] "GET /assets/card-images/base/Absolute%20Dominion.png HTTP/1.1" 404 -
+127.0.0.1 - - [05/Dec/2026 02:22:47] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:48] "GET /cards.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:48] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:48] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:48] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:48] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:48] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:48] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:48] "GET /app.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:48] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:48] "GET /assets/client/card-components/Icons/Factions/Colorless.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/artwork-web.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/omen_cards.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/client/card-components/Icons/Combat/Attack.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/client/card-components/Icons/Combat/Health.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/client/card-components/Icons/Combat/Shield.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/web-art/thumb/base.AbsoluteUnderstanding.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/client/card-backs/Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/web-art/thumb/base.AcceleratedMutation.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/web-art/thumb/base.AdaptiveBulwark.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/web-art/thumb/base.AcceleratedLearning.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/web-art/thumb/base.ASoulforASoul.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/web-art/thumb/base.AegisCommander.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/web-art/thumb/base.OptimalPrimo.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/web-art/thumb/base.BorrowedVictory.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/web-art/thumb/base.AlphaPredator.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /factions.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/card-images/base/Absolute%20Understanding.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/client/card-backs/Visitor%20-%20Blue%20Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/client/card-backs/Visitor%20-%20Green%20Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/card-images/base/Alpha%20Predator.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/card-images/base/Experimental%20Breakthrough.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/card-images/base/Bonebreaker.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /assets/client/tutorial/screenshots/01-board-overview.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:49] "GET /app.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /assets/artwork-web.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /assets/client/backgrounds/omen_board_background.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /assets/client/card-backs/Visitor_All_Factions_Card_Back%282%29.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /assets/client/tutorial/screenshots/04-study.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /assets/client/tutorial/screenshots/06-stack-response.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /assets/client/card-backs/Visitor%20-%20Blue%20Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /assets/client/card-backs/Visitor%20-%20Green%20Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /assets/client/card-backs/Visitor%20-%20Yellow%20Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /assets/client/card-backs/Visitor%20-%20Purple%20Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /assets/client/card-backs/Visitor%20-%20Red%20Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /assets/omen_cards.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /learn-eternal.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /learn-flesh-and-blood.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:50] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:51] "GET /learn-games.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:51] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:51] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:51] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:51] "GET /learn-hearthstone.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:51] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:51] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:51] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:51] "GET /learn-lorcana.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:51] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:51] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:51] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:52] "GET /learn-magic.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:52] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:52] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:52] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:52] "GET /learn-one-piece.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:52] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:52] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:52] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:53] "GET /learn-pokemon.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:53] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:53] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:53] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:53] "GET /learn-riftbound.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:53] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:53] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:53] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:53] "GET /learn-runeterra.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:53] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:53] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:53] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:54] "GET /learn-star-wars.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:54] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:54] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:54] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:54] "GET /learn-yugioh.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:54] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:54] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:54] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /learn.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /quiz.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /quiz.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /quiz.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /rules.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:55] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /tutorial.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /lessons.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/tutorial/screenshots/01-board-overview.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/tutorial/screenshots/03-card-anatomy.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/tutorial/screenshots/05-turn-order.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/tutorial/screenshots/04-study.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/tutorial/screenshots/06-stack-response.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/tutorial/screenshots/02-opening-hand.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/tutorial/screenshots/07-combat.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /cards.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /app.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-components/Icons/Factions/Colorless.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/artwork-web.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/omen_cards.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-components/Icons/Combat/Attack.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-components/Icons/Combat/Health.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-components/Icons/Combat/Shield.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/web-art/thumb/base.ASoulforASoul.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-backs/Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/web-art/thumb/base.AbsoluteUnderstanding.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/web-art/thumb/base.AcceleratedLearning.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /factions.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/client/card-backs/Visitor%20-%20Blue%20Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/card-images/base/Experimental%20Breakthrough.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:56] "GET /assets/card-images/base/Absolute%20Understanding.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /assets/client/tutorial/screenshots/01-board-overview.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /app.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /assets/client/backgrounds/omen_board_background.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /assets/client/card-backs/Visitor_All_Factions_Card_Back%282%29.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /assets/client/tutorial/screenshots/04-study.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /assets/client/tutorial/screenshots/06-stack-response.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /assets/artwork-web.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /assets/omen_cards.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /learn-eternal.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:57] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:58] "GET /learn-flesh-and-blood.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:58] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:58] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:58] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:58] "GET /learn-games.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:58] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:58] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:58] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:58] "GET /learn-hearthstone.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:58] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:58] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:58] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:59] "GET /learn-lorcana.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:59] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:59] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:59] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:59] "GET /learn-magic.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:59] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:59] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:59] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:59] "GET /learn-one-piece.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:59] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:59] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:22:59] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:00] "GET /learn-pokemon.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:00] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:00] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:00] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:00] "GET /learn-riftbound.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:00] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:00] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:00] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:00] "GET /learn-runeterra.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:00] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:00] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:00] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:01] "GET /learn-star-wars.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:01] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:01] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:01] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:01] "GET /learn-yugioh.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:01] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:01] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:01] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /learn.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /quiz.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /quiz.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /quiz.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /rules.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:02] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /tutorial.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /lessons.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/tutorial/screenshots/01-board-overview.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/tutorial/screenshots/03-card-anatomy.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/tutorial/screenshots/06-stack-response.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/tutorial/screenshots/02-opening-hand.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/tutorial/screenshots/04-study.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/tutorial/screenshots/05-turn-order.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/tutorial/screenshots/07-combat.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/tutorial/screenshots/01-board-overview.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /app.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/backgrounds/omen_board_background.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/card-backs/Visitor_All_Factions_Card_Back%282%29.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/tutorial/screenshots/04-study.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/card-backs/Visitor%20-%20Green%20Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/card-backs/Visitor%20-%20Blue%20Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/tutorial/screenshots/06-stack-response.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/artwork-web.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/card-backs/Visitor%20-%20Purple%20Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/card-backs/Visitor%20-%20Red%20Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/card-backs/Visitor%20-%20Yellow%20Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/omen_cards.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /learn.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /tutorial.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /lessons.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /learn-games.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/tutorial/screenshots/03-card-anatomy.jpg HTTP/1.1" 200 -
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 42304)
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/tutorial/screenshots/07-combat.jpg HTTP/1.1" 200 -
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 42326)
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/tutorial/screenshots/05-turn-order.jpg HTTP/1.1" 200 -
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 42310)
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.12/http/server.py", line 1311, in finish_request
+    self.RequestHandlerClass(request, client_address, self,
+  File "/usr/lib/python3.12/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+  File "/usr/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/usr/lib/python3.12/http/server.py", line 679, in do_GET
+    self.copyfile(f, self.wfile)
+  File "/usr/lib/python3.12/http/server.py", line 878, in copyfile
+    shutil.copyfileobj(source, outputfile)
+  File "/usr/lib/python3.12/shutil.py", line 204, in copyfileobj
+    fdst_write(buf)
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+Traceback (most recent call last):
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+  File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.12/http/server.py", line 1311, in finish_request
+    self.RequestHandlerClass(request, client_address, self,
+  File "/usr/lib/python3.12/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+  File "/usr/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/usr/lib/python3.12/http/server.py", line 679, in do_GET
+    self.copyfile(f, self.wfile)
+  File "/usr/lib/python3.12/http/server.py", line 878, in copyfile
+    shutil.copyfileobj(source, outputfile)
+  File "/usr/lib/python3.12/shutil.py", line 204, in copyfileobj
+    fdst_write(buf)
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+Traceback (most recent call last):
+----------------------------------------
+  File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.12/http/server.py", line 1311, in finish_request
+    self.RequestHandlerClass(request, client_address, self,
+127.0.0.1 - - [05/Dec/2026 02:23:03] "GET /assets/client/tutorial/screenshots/02-opening-hand.jpg HTTP/1.1" 200 -
+  File "/usr/lib/python3.12/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+  File "/usr/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/usr/lib/python3.12/http/server.py", line 679, in do_GET
+    self.copyfile(f, self.wfile)
+  File "/usr/lib/python3.12/http/server.py", line 878, in copyfile
+    shutil.copyfileobj(source, outputfile)
+  File "/usr/lib/python3.12/shutil.py", line 204, in copyfileobj
+    fdst_write(buf)
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+----------------------------------------
+Exception occurred during processing of request from ('127.0.0.1', 42292)
+Traceback (most recent call last):
+  File "/usr/lib/python3.12/socketserver.py", line 692, in process_request_thread
+    self.finish_request(request, client_address)
+  File "/usr/lib/python3.12/http/server.py", line 1311, in finish_request
+    self.RequestHandlerClass(request, client_address, self,
+  File "/usr/lib/python3.12/http/server.py", line 672, in __init__
+    super().__init__(*args, **kwargs)
+  File "/usr/lib/python3.12/socketserver.py", line 761, in __init__
+    self.handle()
+  File "/usr/lib/python3.12/http/server.py", line 436, in handle
+    self.handle_one_request()
+  File "/usr/lib/python3.12/http/server.py", line 424, in handle_one_request
+    method()
+  File "/usr/lib/python3.12/http/server.py", line 679, in do_GET
+    self.copyfile(f, self.wfile)
+  File "/usr/lib/python3.12/http/server.py", line 878, in copyfile
+    shutil.copyfileobj(source, outputfile)
+  File "/usr/lib/python3.12/shutil.py", line 204, in copyfileobj
+    fdst_write(buf)
+  File "/usr/lib/python3.12/socketserver.py", line 840, in write
+    self._sock.sendall(b)
+BrokenPipeError: [Errno 32] Broken pipe
+----------------------------------------
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /rules.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /factions.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/card-images/base/Absolute%20Understanding.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/card-images/base/Experimental%20Breakthrough.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/card-images/base/Bonebreaker.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/card-images/base/Alpha%20Predator.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /quiz.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /quiz.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /quiz.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /cards.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Factions/Colorless.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/omen_cards.json HTTP/1.1" 304 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Combat/Attack.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Combat/Shield.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Combat/Health.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/web-art/thumb/base.ASoulforASoul.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/web-art/thumb/base.AbsoluteUnderstanding.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-backs/Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/web-art/thumb/base.AcceleratedLearning.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/web-art/thumb/base.AcceleratedMutation.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/web-art/thumb/base.AdaptiveBulwark.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/web-art/thumb/base.OptimalPrimo.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/web-art/thumb/base.AegisCommander.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/web-art/thumb/base.BorrowedVictory.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/web-art/thumb/base.AlphaPredator.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/web-art/detail/base.ASoulforASoul.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/tutorial/screenshots/02-opening-hand.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/tutorial/screenshots/03-card-anatomy.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/tutorial/screenshots/05-turn-order.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/tutorial/screenshots/07-combat.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /index.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /styles.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/ui/omen_components/logo/omen_nav_logo.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/tutorial/screenshots/01-board-overview.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /app.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/artwork-web.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/backgrounds/omen_board_background.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-backs/Visitor_All_Factions_Card_Back%282%29.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/omen_cards.json HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/tutorial/screenshots/04-study.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/tutorial/screenshots/06-stack-response.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /learn.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /learn.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /tutorial.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /lessons.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/tutorial/screenshots/02-opening-hand.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/tutorial/screenshots/03-card-anatomy.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/tutorial/screenshots/05-turn-order.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/tutorial/screenshots/07-combat.jpg HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /learn-games.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /rules.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Factions/Green.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Factions/Blue.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Factions/Purple.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Factions/Red.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Factions/Yellow.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /factions.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-backs/Visitor%20-%20Blue%20Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/card-images/base/Absolute%20Understanding.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/card-images/base/Experimental%20Breakthrough.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /quiz.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /quiz.css HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /quiz.js HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /cards.html HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Factions/Colorless.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/omen_cards.json HTTP/1.1" 304 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Combat/Attack.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Combat/Health.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-components/Icons/Combat/Shield.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/web-art/thumb/base.ASoulforASoul.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/web-art/thumb/base.AbsoluteUnderstanding.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/client/card-backs/Card%20Back.png HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/web-art/thumb/base.AcceleratedLearning.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:04] "GET /assets/web-art/thumb/base.AcceleratedMutation.webp HTTP/1.1" 200 -
+127.0.0.1 - - [05/Dec/2026 02:23:05] "GET /assets/web-art/detail/base.ASoulforASoul.webp HTTP/1.1" 200 -
