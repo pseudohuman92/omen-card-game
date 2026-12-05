@@ -98,6 +98,13 @@ public class NewCardsIntegrationTest {
         }
     }
 
+    @Test public void experimentalDroneExposesPrintedForecastOne() {
+        Card drone = new ExperimentalDrone(f.game, f.player.getId());
+        assertEquals(1, drone.getKeywordValue(Keyword.Forecast));
+        assertTrue(drone.toCardMessage().getNumberedKeywordsList().stream()
+                .anyMatch(k -> k.getName().equals("Forecast") && k.getValue() == 1));
+    }
+
     @Test public void purpleActionsExposeTheirPrintedForecastCounts() {
         Card retrieval = new GraveRetrieval(f.game, f.player.getId());
         Card sacrifice = new GreaterSacrifice(f.game, f.player.getId());

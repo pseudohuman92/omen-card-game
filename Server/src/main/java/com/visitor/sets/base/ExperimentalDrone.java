@@ -15,6 +15,7 @@ public class ExperimentalDrone extends Unit {
                 "card.", 2, 2, owner);
         subtypes.add(CardSubtype.Machine);
         subtypes.add(CardSubtype.Researcher);
+        addKeyword(Keyword.Forecast, 1, false);
         playable.setResearch(1);
         playable.addAfterResolveEffect(() -> {
             if (game.getKnowledgeCount(controller, BLUE) < 4)
