@@ -31,7 +31,7 @@ public class Checkers extends Putters {
     }
 
     public boolean hasEnergy(UUID playerId, int i) {
-        return getPlayer(playerId).getEnergy() >= i;
+        return i >= 0 && getPlayer(playerId) != null && getPlayer(playerId).getEnergy() >= i;
     }
 
     public boolean hasKnowledge(UUID playerId, CounterMap<Types.Knowledge> knowledge) {

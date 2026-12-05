@@ -79,6 +79,8 @@ ENGINE-001 battlefield transfer verified at 0ce2dc5a: full server 47464954637 pa
 
 ENGINE-001 terminal zones and seeded transfer model verified at 0d485125: full server 47465350887 passed 189/189 in 152s. Next batch makes timing legality predicates terminal-safe and null-safe before initiative initialization, with three regressions including phase/priority reference matrix. Expected 192 tests. Shared Checkers changes require full server verification. Resource payment and pending decision audit remain open; no change to approved timing windows. Server-only policy retained.
 
+ENGINE-001 timing verified at d6434774: full server 47465870757 passed 192/192 in 95s. Next resource payment batch validates essence and study deductions before mutation and rejects negative/unknown-player essence eligibility. Two regressions for invalid and exact payments; expected 194 tests. Existing temporary-first deduction unchanged. Direct removal is treated as payment; effect call-site compatibility remains to verify. Pending decision audit next; no protocol changes. Shared production changes require full server selection. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

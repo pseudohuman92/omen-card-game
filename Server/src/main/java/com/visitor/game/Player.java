@@ -351,6 +351,7 @@ public class Player implements Targetable {
     }
 
     public void removeEnergy(int i) {
+        IllegalGameActionException.require(i >= 0 && i <= getEnergy(), "Invalid essence payment");
         if (turnlyEnergy >= i) {
             turnlyEnergy -= i;
         } else {
@@ -385,6 +386,7 @@ public class Player implements Targetable {
     }
 
     public void removeStudy(int i) {
+        IllegalGameActionException.require(i >= 0 && i <= numOfStudiesLeft, "Invalid study payment");
         numOfStudiesLeft -= i;
     }
 

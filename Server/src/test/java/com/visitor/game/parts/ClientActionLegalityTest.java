@@ -61,6 +61,33 @@ public class ClientActionLegalityTest {
         return Types.BlockerAssignment.newBuilder().setBlockerId(card.getId().toString()).setBlockedBy(attacker.getId().toString()).build();
     }
 
+    @Test public void invalidResourcePaymentsAreAtomic() {
+        a.addEnergy(2,false);
+        a.addEnergy(3,true);
+        reject(() -> a.removeEnergy(6));
+        reject(() -> a.removeEnergy(-1));
+        reject(() -> a.removeStudy(-1));
+        reject(() -> a.removeStudy(2));
+        assertEquals(5,a.getEnergy());
+        assertTrue(a.hasStudy(1));
+        assertFalse(g.hasEnergy(a.getId(),-1));
+        assertFalse(g.hasEnergy(UUID.randomUUID(),0));
+    }
+
+    @Test public void exactResourcePaymentsAndZeroPaymentsAreLegal() {
+        a.addEnergy(2,false);
+        a.addEnergy(3,true);
+        a.removeEnergy(0);
+        assertEquals(5,a.getEnergy());
+        a.removeEnergy(3);
+        assertEquals(2,a.getEnergy());
+        a.removeEnergy(2);
+        assertEquals(0,a.getEnergy());
+        a.removeStudy(0);
+        a.removeStudy(1);
+        assertFalse(a.hasStudy(1));
+    }
+
     @Test public void terminalMatchAdvertisesNoLegalTimingWindows() {
         g.close();
         for (Types.Phase phase : Arrays.asList(MAIN_BEFORE, MAIN_AFTER, ATTACK, BLOCK, ATTACK_PLAY, BLOCK_PLAY)) {
