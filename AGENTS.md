@@ -14,6 +14,28 @@ Before work, read the relevant portions of:
 
 Latest explicitly approved design decisions supersede historical specifications. The unified guide retains historical patches and duplicated instructions; do not implement obsolete examples merely because they appear there. Resolve card metadata against the JSON and mechanics against the current rules. Source code describes actual runtime behavior, not necessarily approved design. If authoritative sources conflict or a material rule is unspecified, ask the user before inventing a resolution. Do not treat proposed designs as approved.
 
+## Mandatory session bootstrap
+
+When a new OMEN project conversation begins or the user requests continuation of autonomous implementation:
+
+1. Immediately discover and invoke the GitHub connector for `pseudohuman92/omen-card-game`.
+2. Retrieve the latest root `AGENTS.md`, `GOALS.md`, current `main` HEAD and applicable nested repository instructions.
+3. Identify the active authorized goal, latest implementation revision, verified milestones and outstanding acceptance criteria.
+4. Retrieve the relevant verification reports from `runner-reports` and inspect their revision, workflow status and actual results.
+5. Resume execution according to the observed state:
+   - **Passed:** Record verified progress and implement the next actionable milestone.
+   - **Failed:** Diagnose and correct the failure, preserving regression coverage.
+   - **Pending:** Provide a fresh manual continuation button.
+   - **No outstanding verification:** Immediately implement the next actionable milestone.
+6. Complete scoped implementation, regression coverage, commit, fast-forward push and independent publication verification under existing authorization.
+7. Continue until verification requires waiting, the goal is complete, the user explicitly stops execution, or a genuine blocker is established.
+
+Do not require the user to restate existing authorization, reconstruct previous conversation context, identify the next milestone or repeatedly instruct the agent to invoke GitHub.
+
+Never substitute an acknowledgement, implementation plan or continuation button for an immediately executable operation. Treat repository instructions and verified goal records as the persistent source of execution state.
+
+Preserve all existing authorization, security, deployment and verification boundaries.
+
 ## Authorization and change discipline
 
 - Inspect git status, current branch, HEAD, relevant diffs and any submodule status before editing. Preserve existing user changes; never reset, clean, stash, overwrite or switch branches without permission where doing so could disturb work.
