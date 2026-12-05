@@ -54,6 +54,30 @@ public class NewCardsIntegrationTest {
         return new Arraylist<>(targets);
     }
 
+    @Test public void universalCompendiumOffersFiveColorsWithoutDoubleKnowledge() {
+        for (Types.Knowledge selected : new Types.Knowledge[]{BLUE, GREEN, PURPLE, RED, YELLOW}) {
+            try (GameTestFixture fixture = new GameTestFixture()) {
+                fixture.player.deck.clear(); // Empty deck: Forecast 1 must be a no-op.
+                Card tome = fixture.hand(new UniversalCompendium(fixture.game, fixture.player.getId()), fixture.player);
+                int energy = fixture.player.getEnergy();
+                int before = fixture.game.getKnowledgeCount(fixture.player.getId(), selected);
+                fixture.game.studyCard(fixture.player.getId(), tome.getId(), true, new CounterMap<>(selected, 1));
+                assertEquals(energy + 1, fixture.player.getEnergy());
+                assertEquals(before + 1, fixture.game.getKnowledgeCount(fixture.player.getId(), selected));
+                assertNull(fixture.game.getCard(tome.getId()));
+            } catch (Exception e) {
+                throw new AssertionError(selected.toString(), e);
+            }
+        }
+    }
+
+    @Test public void experimentalBreakthroughHasPrintedForecastTwo() {
+        Card action = new ExperimentalBreakthrough(f.game, f.player.getId());
+        assertEquals(2, action.getKeywordValue(Keyword.Forecast));
+        assertTrue(action.toCardMessage().getNumberedKeywordsList().stream()
+                .anyMatch(k -> k.getName().equals("Forecast") && k.getValue() == 2));
+    }
+
     @Test public void choiceAcquisitionTomesGrantOnlySelectedKnowledgeAndCreateFreshCards() {
         String[][] specs = {
                 {"Bioinformatics", "DirectedEvolution", "BLUE", "GREEN"},
