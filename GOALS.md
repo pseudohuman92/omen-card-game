@@ -89,6 +89,8 @@ User-directed follow-up: same-type delayed response correlation is tracked separ
 
 ENGINE-001 pending replies/privacy verified at 38869526: full server 47466892987 passed 196/196 in 95s. Next exception consistency batch clears all playable resolution target groups on exit (including skipped groups), clears activation selections on failure, and stops activation payment after terminal additional costs. Two regressions; expected 198 tests. No rollback of already applied effects implied. Shared production changes require full server verification. PROTO-002 remains separate; server-only policy retained.
 
+ENGINE-001 exception cleanup verified at fdbe3eba: full server 47467417317 passed 198/198 in 96s. Transform audit found only commented legacy implementation in Game.java and no active Card transform implementation; full approved mechanic requires separate implementation scope assessment. Privacy batch filters hidden opponent hand and both deck IDs from prospective targeting metadata in viewer snapshots, preserving explicit private selection prompts and actual selected targets. One regression; expected 199 tests. Direct deck targeting UI compatibility and other disclosure paths remain to audit; shared Messaging change requires full server verification. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

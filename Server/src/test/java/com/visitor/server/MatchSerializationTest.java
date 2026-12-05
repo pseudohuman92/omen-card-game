@@ -109,6 +109,24 @@ public class MatchSerializationTest {
         }
     }
 
+    @Test public void publicCardTargetMetadataDoesNotExposeHiddenHandOrDeckIds() throws Exception {
+        done(game.executeAction(() -> {
+            Card source = new Cantrip(game,"Private candidates",0,null,"",f.player.getId()) {{
+                playable.addTargetSingleCard(com.visitor.game.parts.Base.Zone.Hand,x -> true,"hand",id -> {},false);
+                playable.addTargetSingleCard(com.visitor.game.parts.Base.Zone.Deck,x -> true,"deck",id -> {},false);
+            }};
+            game.addToStack(source);
+            com.visitor.protocol.Types.CardP own=game.toGameState(f.player.getId(),false).getStack(0);
+            com.visitor.protocol.Types.CardP other=game.toGameState(f.opponent.getId(),false).getStack(0);
+            assertTrue(own.getPlayable().getPlayTargetsList().stream().anyMatch(group ->
+                    group.getPossibleTargetsList().contains(f.player.hand.get(0).getId().toString())));
+            assertTrue(other.getPlayable().getPlayTargetsList().stream().allMatch(group ->
+                    group.getPossibleTargetsCount()==0));
+            assertTrue(own.getPlayable().getPlayTargetsList().stream().noneMatch(group ->
+                    group.getPossibleTargetsList().contains(f.player.deck.get(0).getId().toString())));
+        }));
+    }
+
     @Test public void pendingNumericDecisionRejectsNullWrongTypeAndCancelledReplies() {
         com.visitor.game.PendingDecision decision=new com.visitor.game.PendingDecision(f.player.getId(),
                 ServerGameMessage.newBuilder().setSelectXValue(

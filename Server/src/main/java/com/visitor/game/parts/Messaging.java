@@ -245,7 +245,39 @@ public class Messaging extends Connections {
             b.addBlockers(blocker.toString());
         }
 
+        // Public cards also contain prospective targeting metadata. Do not expose
+        // hidden card identities through those candidate lists.
+        Set<String> hidden = new java.util.HashSet<>();
+        getPlayer(getOpponentId(playerId)).hand.forEach(card -> hidden.add(card.getId().toString()));
+        players.values().forEach(player -> player.deck.forEach(card -> hidden.add(card.getId().toString())));
+        redactCandidates(b.getPlayerBuilder(), hidden);
+        redactCandidates(b.getOpponentBuilder(), hidden);
+        for (Types.CardP.Builder card : b.getStackBuilderList()) redactCandidates(card, hidden);
         return b;
+    }
+
+    private void redactCandidates(Types.Player.Builder player, Set<String> hidden) {
+        for (Types.CardP.Builder card : player.getHandBuilderList()) redactCandidates(card, hidden);
+        for (Types.CardP.Builder card : player.getPlayBuilderList()) redactCandidates(card, hidden);
+        for (Types.CardP.Builder card : player.getDiscardPileBuilderList()) redactCandidates(card, hidden);
+    }
+
+    private void redactCandidates(Types.CardP.Builder card, Set<String> hidden) {
+        if (card.hasPlayable()) {
+            for (Types.Targeting.Builder group : card.getPlayableBuilder().getPlayTargetsBuilderList())
+                redactCandidates(group, hidden);
+        }
+        if (card.hasActivatable()) {
+            for (Types.TargetingAbility.Builder ability : card.getActivatableBuilder().getActivateTargetsBuilderList())
+                for (Types.Targeting.Builder group : ability.getTargetsBuilderList())
+                    redactCandidates(group, hidden);
+        }
+    }
+
+    private void redactCandidates(Types.Targeting.Builder group, Set<String> hidden) {
+        java.util.List<String> visible = group.getPossibleTargetsList().stream()
+                .filter(id -> !hidden.contains(id)).collect(Collectors.toList());
+        group.clearPossibleTargets().addAllPossibleTargets(visible);
     }
 
     public Types.GameStateP.Builder toGameState(String username) {
