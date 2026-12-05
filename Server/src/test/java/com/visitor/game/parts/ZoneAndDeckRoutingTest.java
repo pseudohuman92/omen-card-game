@@ -236,6 +236,34 @@ public class ZoneAndDeckRoutingTest {
         }
     }
 
+    @Test public void invalidTransfersPreserveSourceMembership() {
+        Card card=f.player.hand.get(0);
+        String before=f.snapshot();
+        f.game.possessTo(f.opponent.getId(),card.getId(),Base.Zone.Both_Play);
+        f.game.donate(card.getId(),java.util.UUID.randomUUID(),Base.Zone.Hand);
+        f.game.possessTo(f.opponent.getId(),java.util.UUID.randomUUID(),Base.Zone.Hand);
+        assertEquals(before,f.snapshot());
+        assertStableZones();
+    }
+
+    @Test public void donationToDiscardRestoresHealthAndPreservesIdentity() {
+        Card card=f.player.hand.get(0);
+        int max=card.getHealth();
+        card.loseHealth(1);
+        f.game.donate(card.getId(),f.opponent.getId(),Base.Zone.Discard_Pile);
+        assertEquals(max,card.getHealth());
+        assertSame(card,f.game.getCard(card.getId()));
+        assertTrue(f.opponent.discardPile.contains(card));
+        assertStableZones();
+    }
+
+    @Test public void zoneMembershipHandlesMissingIdsAndPlayerTargets() {
+        assertFalse(f.game.isIn(f.player.getId(),Base.Zone.Hand,java.util.UUID.randomUUID()));
+        assertFalse(f.game.isIn(f.player.getId(),Base.Zone.Hand,null));
+        assertTrue(f.game.isIn(f.player.getId(),Base.Zone.Players,f.player.getId()));
+        assertTrue(f.game.isIn(f.player.getId(),Base.Zone.Hand,f.player.hand.get(0).getId()));
+    }
+
     @Test public void possessionPreservesIdentityAndDestinationMembership() {
         Card card = f.player.hand.get(0);
         java.util.UUID id = card.getId();

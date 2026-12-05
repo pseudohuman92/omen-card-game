@@ -114,11 +114,7 @@ public class Actions extends PlayerDelegators {
     }
 
     public void donate(UUID donatedCardId, UUID newController, Zone newZone) {
-        Card c = extractCard(donatedCardId);
-        UUID oldController = c.controller;
-        c.controller = newController;
-        c.zone = newZone;
-        ((Arraylist<Card>) getZone(newController, newZone)).add(c);
+        possessTo(newController, donatedCardId, newZone);
     }
 
     public void returnAllCardsToHand() {
@@ -198,11 +194,12 @@ public class Actions extends PlayerDelegators {
     }
 
     public void possessTo(UUID newController, UUID cardID, Zone zone) {
+        if (ended || getPlayer(newController) == null
+                || (zone != Hand && zone != Deck && zone != Play && zone != Discard_Pile && zone != Stack)) return;
         Card c = extractCard(cardID);
-        UUID oldController = c.controller;
+        if (c == null) return;
         c.controller = newController;
-        c.zone = zone;
-        ((Arraylist<Targetable>)getZone(newController, zone)).add(c);
+        putTo(newController, c, zone);
     }
 
     public void fight(UUID cardId, UUID targetId) {

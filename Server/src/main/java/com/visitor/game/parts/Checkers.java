@@ -27,7 +27,7 @@ public class Checkers extends Putters {
     }
 
     public boolean isIn(UUID playerId, Zone zone, UUID cardID) {
-        return getZone(playerId, zone).parallelStream().anyMatch(getCard(cardID)::equals);
+        return cardID != null && getZone(playerId, zone).stream().anyMatch(target -> cardID.equals(target.getId()));
     }
 
     public boolean hasEnergy(UUID playerId, int i) {

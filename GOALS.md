@@ -71,6 +71,8 @@ ENGINE-001 hand/deck batch at c4868163: run 47463321489 compiled but reported 17
 
 ENGINE-001 hand/deck batch verified: expected e2378d7b workflow 47463626424 succeeded; subsequent full report 47463704081 at ae64eabc passed 177/177 in 159s, website-only changes. Next zone mutation batch fixes fresh-copy constructor UUID signature and constructs before extraction, limits restore to discard and handles missing restoration, restricts cancellation to actual stack membership, guards empty random discard. Three regressions; expected 180 tests. Restore discard-only and cancel stack-only assumptions require call-site compatibility verification; no new rules intended. Controller transfer lifecycle and model-based testing remain open. Server-only policy retained.
 
+ENGINE-001 restoration batch verified at 8dfe2c21: full server 47464057878 passed 180/180 in 141s. Next batch validates possession/donation destination before extraction, rejects missing sources, uses common insertion health restoration, and fixes zone membership predicate for missing IDs and player targets. Three regressions; expected 183 tests. Battlefield departure/entry trigger lifecycle and gainControlFromZone semantics remain open; no new ownership model. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
