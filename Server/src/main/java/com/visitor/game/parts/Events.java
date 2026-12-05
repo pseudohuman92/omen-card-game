@@ -93,6 +93,6 @@ public class Events extends Messaging {
     }
 
     public void addToDeregister(Card card) {
-        toDeregister.add(card);
+        if (card != null && !toDeregister.contains(card)) toDeregister.add(card);
     }
 }

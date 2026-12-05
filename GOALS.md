@@ -109,7 +109,7 @@ ENGINE-001 controller aura transfer verified at c0fb8852: full server 4747681630
 
 ENGINE-001 reentry registration verified at 52eb07ea: full server 47477162276 passed 211/211 in 98s. Next batch routes possession from non-battlefield zones into Play through existing entry lifecycle and lethal check; two regressions for hand and discard entry. Expected 213 tests. Existing battlefield-to-battlefield control changes do not emit entry. Server-only policy retained.
 
-ENGINE-001 possession entry verified at 2662e8ba: full server 47477632638 passed 213/213 in 95s. Continue controller lifecycle and remaining invariant acceptance audit; server-only intermediate policy retained.
+ENGINE-001 possession entry verified at 2662e8ba: full server 47477632638 passed 213/213 in 95s. Next controller lifecycle batch makes deferred deregistration idempotent and ignores null queue entries; regression checks single cleanup and stable registration. Expected 214 tests; verification pending. Continue remaining invariant acceptance audit after revision-matched report; server-only intermediate policy retained.
 
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 

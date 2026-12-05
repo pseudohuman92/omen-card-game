@@ -55,6 +55,28 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void deferredDeregistrationIsIdempotentWithinEventBatch() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        final int[] cleanupCount={0};
+        Card card=new Asset(game,"Deferred cleanup",0,null,"",owner) {
+            @Override public void deregister() {
+                cleanupCount[0]++;
+                super.deregister();
+            }
+        };
+        f.play(card,f.player);
+        card.enterPlay();
+        game.addToDeregister(card);
+        game.addToDeregister(card);
+        game.addToDeregister(null);
+        game.processEvents();
+        assertEquals(1,cleanupCount[0]);
+        assertFalse(game.triggeringCards.get(owner).contains(card));
+        game.processEvents();
+        assertEquals(1,cleanupCount[0]);
+    }
+
     @Test public void controllerChangeDuringEventDoesNotRepeatSameCallback() {
         Game game=f.game;
         UUID owner=f.player.getId(), opponent=f.opponent.getId();
