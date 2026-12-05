@@ -29,11 +29,11 @@ public class TransformCombatStateTest {
         Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
         card.deplete();
         card.addAttackAndHealth(1, 2, true);
-        var before = card.damagable.transformCombatSnapshot();
-        var id = card.getId();
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
+        UUID id = card.getId();
         int attack = before.printedAttack(), health = before.printedHealth();
         card.damagable.applyTransformedPrintedStats(attack + 2, health + 3, 1);
-        var after = card.damagable.transformCombatSnapshot();
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot after = card.damagable.transformCombatSnapshot();
         assertEquals(id, card.getId());
         assertTrue(card.isDepleted());
         assertEquals(before.temporaryAttack(), after.temporaryAttack());

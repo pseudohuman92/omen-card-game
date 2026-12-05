@@ -173,6 +173,8 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47569362273 at d7b5c96 failed compilation at Damagable.java:336, with tests not run. Root cause: the TransformCombatSnapshot record requires Java 16+, while Server/pom.xml explicitly compiles Java 9 source. Replace the record with an immutable Java 9-compatible static class retaining all snapshot accessors; remove Java 10 local var inference in the regression. Preserve all assertions; expected 268 tests after correction, verification pending. Transform gameplay remains incomplete.
+
 Server run 47569072548 at 98479c6 failed compilation before tests; no 268-test pass. The sanitized report exposes only category=compilation, without source locations. Added bounded compiler filename/line diagnostics to the server workflow, without exposing raw logs or weakening assertions; the next revision must be verified and compilation corrected before continuing Transform gameplay. Client verification remains stale.
 
 Server run 47568685934 at 37eed7a passed 267/267 tests, zero failures/errors/skips. Transform combat checkpoint batch: expose immutable Damagable combat-state snapshot for verification and add regression ensuring in-place printed-stat updates preserve UUID, depletion, temporary modifiers, deployment and attack/block assignments. Expected 268 tests, verification pending. Full Transform event integration, intrinsic ability swap, attachment legality, destination card implementations and client verification remain outstanding.

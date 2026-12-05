@@ -333,13 +333,66 @@ public class Damagable {
                 deploying, attackedThisTurn, blockedAttacker, blockedBy, attackTarget);
     }
 
-    public record TransformCombatSnapshot(
-            int printedAttack, int printedHealth, int printedShield,
-            int attack, int health, int shield, int maxHealth, int maxShield,
-            int temporaryAttack, int temporaryHealth, int temporaryShield,
-            int persistentAttackBonus, int persistentHealthBonus,
-            boolean deploying, boolean attackedThisTurn,
-            UUID blockedAttacker, UUID blockedBy, UUID attackTarget) {}
+    /** Java 9 compatible immutable snapshot. */
+    public static final class TransformCombatSnapshot {
+        private final int printedAttack;
+        private final int printedHealth;
+        private final int printedShield;
+        private final int attack;
+        private final int health;
+        private final int shield;
+        private final int maxHealth;
+        private final int maxShield;
+        private final int temporaryAttack;
+        private final int temporaryHealth;
+        private final int temporaryShield;
+        private final int persistentAttackBonus;
+        private final int persistentHealthBonus;
+        private final boolean deploying;
+        private final boolean attackedThisTurn;
+        private final UUID blockedAttacker;
+        private final UUID blockedBy;
+        private final UUID attackTarget;
+
+        public TransformCombatSnapshot(int printedAttack, int printedHealth, int printedShield, int attack, int health, int shield, int maxHealth, int maxShield, int temporaryAttack, int temporaryHealth, int temporaryShield, int persistentAttackBonus, int persistentHealthBonus, boolean deploying, boolean attackedThisTurn, UUID blockedAttacker, UUID blockedBy, UUID attackTarget) {
+            this.printedAttack = printedAttack;
+            this.printedHealth = printedHealth;
+            this.printedShield = printedShield;
+            this.attack = attack;
+            this.health = health;
+            this.shield = shield;
+            this.maxHealth = maxHealth;
+            this.maxShield = maxShield;
+            this.temporaryAttack = temporaryAttack;
+            this.temporaryHealth = temporaryHealth;
+            this.temporaryShield = temporaryShield;
+            this.persistentAttackBonus = persistentAttackBonus;
+            this.persistentHealthBonus = persistentHealthBonus;
+            this.deploying = deploying;
+            this.attackedThisTurn = attackedThisTurn;
+            this.blockedAttacker = blockedAttacker;
+            this.blockedBy = blockedBy;
+            this.attackTarget = attackTarget;
+        }
+        public int printedAttack() { return printedAttack; }
+        public int printedHealth() { return printedHealth; }
+        public int printedShield() { return printedShield; }
+        public int attack() { return attack; }
+        public int health() { return health; }
+        public int shield() { return shield; }
+        public int maxHealth() { return maxHealth; }
+        public int maxShield() { return maxShield; }
+        public int temporaryAttack() { return temporaryAttack; }
+        public int temporaryHealth() { return temporaryHealth; }
+        public int temporaryShield() { return temporaryShield; }
+        public int persistentAttackBonus() { return persistentAttackBonus; }
+        public int persistentHealthBonus() { return persistentHealthBonus; }
+        public boolean deploying() { return deploying; }
+        public boolean attackedThisTurn() { return attackedThisTurn; }
+        public UUID blockedAttacker() { return blockedAttacker; }
+        public UUID blockedBy() { return blockedBy; }
+        public UUID attackTarget() { return attackTarget; }
+    }
 
     public int getPrintedAttack() { return printedAttack; }
     public int getPrintedHealth() { return printedHealth; }
