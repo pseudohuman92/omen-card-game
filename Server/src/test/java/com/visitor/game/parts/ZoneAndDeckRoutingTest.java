@@ -365,6 +365,30 @@ public class ZoneAndDeckRoutingTest {
         assertEquals(before,f.snapshot());
     }
 
+    @Test public void seededValidAndInvalidTransfersPreserveAllLiveCardIdentities() {
+        java.util.Random random=new java.util.Random(904);
+        Card first=f.player.hand.get(0), second=f.opponent.hand.get(0);
+        java.util.List<Card> tracked=Arrays.asList(first,second);
+        for (int step=0;step<100;step++) {
+            Card card=tracked.get(random.nextInt(tracked.size()));
+            Player destination=random.nextBoolean()?f.player:f.opponent;
+            Base.Zone zone=Arrays.asList(Base.Zone.Hand,Base.Zone.Deck,Base.Zone.Discard_Pile)
+                    .get(random.nextInt(3));
+            boolean valid=random.nextBoolean();
+            String before=f.snapshot();
+            if (valid) f.game.possessTo(destination.getId(),card.getId(),zone);
+            else f.game.possessTo(destination.getId(),card.getId(),Base.Zone.Both_Play);
+            if (!valid) assertEquals("invalid transfer mutated step "+step,before,f.snapshot());
+            else {
+                assertEquals(destination.getId(),card.controller);
+                assertEquals(zone,card.zone);
+            }
+            for (Card trackedCard : tracked)
+                assertSame(trackedCard,f.game.getCard(trackedCard.getId()));
+            assertStableZones();
+        }
+    }
+
     @Test public void seededInvalidTransfersPreserveBothPlayersAndCardIdentity() {
         java.util.Random random=new java.util.Random(903);
         Card first=f.player.hand.get(0), second=f.opponent.hand.get(0);
