@@ -55,6 +55,35 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void deferredCleanupContinuesAfterErrorAndPreservesErrorType() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        AssertionError error=new AssertionError("cleanup error");
+        final int[] cleaned={0};
+        Card failing=new Asset(game,"Error cleanup",0,null,"",owner) {
+            @Override public void deregister() {
+                super.deregister();
+                throw error;
+            }
+        };
+        Card succeeding=new Asset(game,"After error",0,null,"",owner) {
+            @Override public void deregister() {
+                cleaned[0]++;
+                super.deregister();
+            }
+        };
+        f.play(failing,f.player);
+        f.play(succeeding,f.player);
+        failing.enterPlay();
+        succeeding.enterPlay();
+        game.addToDeregister(failing);
+        game.addToDeregister(succeeding);
+        assertSame(error,assertThrows(AssertionError.class,game::processEvents));
+        assertEquals(1,cleaned[0]);
+        assertTrue(game.toDeregister.isEmpty());
+        assertFalse(game.triggeringCards.get(owner).contains(succeeding));
+    }
+
     @Test public void dispatchFailureRemainsPrimaryWhenDeferredCleanupAlsoFails() {
         Game game=f.game;
         UUID owner=f.player.getId();
