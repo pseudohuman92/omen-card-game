@@ -36,6 +36,10 @@ Never substitute an acknowledgement, implementation plan or continuation button 
 
 Preserve all existing authorization, security, deployment and verification boundaries.
 
+## Deployment configuration preservation
+
+Preserve the existing hardcoded EC2 deployment host and SSH private-key path in `Scripts/deploy-ec2.sh`. Never remove, blank, replace, or externalize these defaults automatically during unrelated refactoring or deployment-scope changes. Change them only when the user explicitly requests that specific change. Never commit the private key material itself.
+
 ## Authorization and change discipline
 
 - Inspect git status, current branch, HEAD, relevant diffs and any submodule status before editing. Preserve existing user changes; never reset, clean, stash, overwrite or switch branches without permission where doing so could disturb work.
