@@ -175,6 +175,20 @@ public class MatchSerializationTest {
         }));
     }
 
+    @Test public void zeroBoundNumericDecisionOnlyAcceptsZeroAfterInvalidReplies() {
+        com.visitor.game.PendingDecision decision=new com.visitor.game.PendingDecision(f.player.getId(),
+                ServerGameMessage.newBuilder().setSelectXValue(
+                        ServerGameMessages.SelectXValue.newBuilder().setMaxXValue(0)).build());
+        assertFalse(decision.accept(f.opponent.getId(),answer(0)));
+        assertFalse(decision.accept(f.player.getId(),answer(-1)));
+        assertFalse(decision.accept(f.player.getId(),answer(1)));
+        assertFalse(decision.accept(f.player.getId(),ClientGameMessage.getDefaultInstance()));
+        assertFalse(decision.answer.isDone());
+        assertTrue(decision.accept(f.player.getId(),answer(0)));
+        assertEquals(0,decision.answer.join());
+        assertFalse(decision.accept(f.player.getId(),answer(0)));
+    }
+
     @Test public void numericDecisionRejectsWrongPayloadAndRemainsPending() {
         com.visitor.game.PendingDecision decision=new com.visitor.game.PendingDecision(f.player.getId(),
                 ServerGameMessage.newBuilder().setSelectXValue(
