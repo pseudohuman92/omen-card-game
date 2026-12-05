@@ -18,6 +18,18 @@ public class DeckTest {
     private final UUID owner = UUID.randomUUID();
     private Card card() { return new Stormtrooper(game, owner); }
 
+    @Test public void forecastCandidatesAreBoundedOrderedAndReadOnly() {
+        Deck deck = new Deck(owner);
+        assertEquals(Arrays.asList(), deck.forecastCandidates(3));
+        Card a=card(), b=card(), c=card();
+        deck.putToBottom(a,b,c);
+        assertEquals(Arrays.asList(a.getId(),b.getId()), deck.forecastCandidates(2));
+        assertEquals(Arrays.asList(a.getId(),b.getId(),c.getId()), deck.forecastCandidates(99));
+        assertThrows(IllegalArgumentException.class, () -> deck.forecastCandidates(-1));
+        assertThrows(UnsupportedOperationException.class, () -> deck.forecastCandidates(2).clear());
+        assertEquals(Arrays.asList(a,b,c), deck);
+    }
+
     @Test public void forecastPartitionReordersOnlyInspectedCards() {
         Deck deck = new Deck(owner);
         Card a=card(), b=card(), c=card(), d=card(), e=card();

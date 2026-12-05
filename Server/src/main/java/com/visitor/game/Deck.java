@@ -99,6 +99,13 @@ public class Deck extends Arraylist<Card> {
      * partitions of exactly the inspected top cards. Uninspected cards keep order.
      * Validate everything before mutating the deck.
      */
+    public List<UUID> forecastCandidates(int count) {
+        if (count < 0) throw new IllegalArgumentException("Negative Forecast count");
+        List<UUID> candidates = new java.util.ArrayList<>();
+        for (int i = 0; i < Math.min(count, size()); i++) candidates.add(get(i).getId());
+        return java.util.Collections.unmodifiableList(candidates);
+    }
+
     public void reorderForecast(int inspectedCount, List<UUID> top, List<UUID> bottom) {
         if (inspectedCount < 0 || inspectedCount > size() || top == null || bottom == null
                 || top.size() + bottom.size() != inspectedCount) {
