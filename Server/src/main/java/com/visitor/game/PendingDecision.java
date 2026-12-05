@@ -25,7 +25,7 @@ public final class PendingDecision {
     }
 
     public boolean accept(UUID sender, ClientGameMessage message) {
-        if (!playerId.equals(sender) || answer.isDone()) {
+        if (message == null || !playerId.equals(sender) || answer.isDone()) {
             return false;
         }
         // Validate against the sent request rather than trusting a client's copied legality flags.
@@ -78,7 +78,8 @@ public final class PendingDecision {
                     Set<String> requested = new HashSet<>();
                     request.getOrderCards().getCardsToOrderList().forEach(card -> requested.add(card.getId()));
                     Set<String> ordered = new HashSet<>(message.getOrderCardsResponse().getOrderedCardsList());
-                    if (ordered.size() == message.getOrderCardsResponse().getOrderedCardsCount()
+                    if (requested.size() == request.getOrderCards().getCardsToOrderCount()
+                            && ordered.size() == message.getOrderCardsResponse().getOrderedCardsCount()
                             && ordered.equals(requested)) {
                         return answer.complete(message.getOrderCardsResponse().getOrderedCardsList().toArray(new String[0]));
                     }

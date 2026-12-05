@@ -109,6 +109,33 @@ public class MatchSerializationTest {
         }
     }
 
+    @Test public void pendingNumericDecisionRejectsNullWrongTypeAndCancelledReplies() {
+        com.visitor.game.PendingDecision decision=new com.visitor.game.PendingDecision(f.player.getId(),
+                ServerGameMessage.newBuilder().setSelectXValue(
+                        ServerGameMessages.SelectXValue.newBuilder().setMaxXValue(3)).build());
+        assertFalse(decision.accept(f.player.getId(),null));
+        assertFalse(decision.accept(f.player.getId(),ClientGameMessage.getDefaultInstance()));
+        assertFalse(decision.accept(f.player.getId(),answer(-1)));
+        assertFalse(decision.answer.isDone());
+        assertTrue(decision.answer.cancel(false));
+        assertFalse(decision.accept(f.player.getId(),answer(1)));
+    }
+
+    @Test public void snapshotsAndNumericPromptHideOpponentHand() throws Exception {
+        done(game.executeControl(game::updatePlayers));
+        assertEquals(f.player.hand.size(),a.messages.get(a.messages.size()-1).getUpdateGameStateP().getGame().getPlayer().getHandCount());
+        assertEquals(0,a.messages.get(a.messages.size()-1).getUpdateGameStateP().getGame().getOpponent().getHandCount());
+        assertEquals(f.opponent.hand.size(),b.messages.get(b.messages.size()-1).getUpdateGameStateP().getGame().getPlayer().getHandCount());
+        assertEquals(0,b.messages.get(b.messages.size()-1).getUpdateGameStateP().getGame().getOpponent().getHandCount());
+        CompletableFuture<Void> resolving=prompt();
+        ServerGameMessage request=a.messages.stream().filter(ServerGameMessage::hasSelectXValue).reduce((first,last)->last).get();
+        assertEquals(0,request.getSelectXValue().getGame().getOpponent().getHandCount());
+        assertEquals(f.opponent.hand.size(),request.getSelectXValue().getGame().getOpponent().getHandSize());
+        assertFalse(b.messages.stream().anyMatch(ServerGameMessage::hasSelectXValue));
+        done(server.handleGameMessage(game.getId(),f.player.getId(),answer(0)));
+        done(resolving);
+    }
+
     @Test public void actionsConnectionsAndHistoryWaitForTheSameOwner() throws Exception {
         CountDownLatch started=new CountDownLatch(1), release=new CountDownLatch(1);
         CompletableFuture<Void> blocker=game.executeAction(() -> { started.countDown(); await(release); });

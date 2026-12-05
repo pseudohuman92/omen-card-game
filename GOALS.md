@@ -83,6 +83,8 @@ ENGINE-001 timing verified at d6434774: full server 47465870757 passed 192/192 i
 
 User-authorized CI correction: classify Website/ and exact website-only workflow paths as unrelated to server verification, retaining historical evidence compatibility, failed/missing baseline recovery, mixed-change selection and manual full dispatch. Two selector regressions added; verification pending. ENGINE-001 server-only policy unchanged.
 
+ENGINE-001 resource and CI selector batch verified at d1e0426f: full server 47466449675 passed 194/194 in 99s; selector regressions passed, actual website-only skip still to observe. Next batch rejects null pending replies and malformed duplicate order requests; adds numeric cancellation/wrong-type and perspective privacy regressions for snapshots and private numeric prompts. Expected 196 tests. No protocol changes; same-type stale reply correlation remains unresolved. Full server verification required for shared production change. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
