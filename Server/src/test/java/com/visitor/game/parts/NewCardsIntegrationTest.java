@@ -90,6 +90,29 @@ public class NewCardsIntegrationTest {
         }
     }
 
+    @Test public void forecastInfrastructureTomesCreateFreshAssetsInPlay() {
+        String[][] specs = {
+                {"PrinciplesofPrediction", "PredictionTerminal", "BLUE"},
+                {"ScriptureoftheDeparted", "BoneAltar", "PURPLE"}
+        };
+        for (String[] spec : specs) {
+            Card tome = HelperFunctions.createCard(f.game, f.player.getId(), "base." + spec[0]);
+            assertNotNull(spec[0], tome);
+            f.hand(tome, f.player);
+            int energyBefore = f.player.getEnergy();
+            int knowledgeBefore = f.game.getKnowledgeCount(f.player.getId(), Types.Knowledge.valueOf(spec[2]));
+            int playBefore = f.player.playArea.size();
+            tome.study(f.player, false, new CounterMap<>());
+            assertEquals(spec[0], energyBefore + 1, f.player.getEnergy());
+            assertEquals(spec[0], knowledgeBefore + 1,
+                    f.game.getKnowledgeCount(f.player.getId(), Types.Knowledge.valueOf(spec[2])));
+            assertEquals(spec[0], playBefore + 1, f.player.playArea.size());
+            assertTrue(spec[0], f.player.playArea.stream().anyMatch(card ->
+                    card.getClass().getSimpleName().equals(spec[1]) && card.zone == Play));
+            assertNull(spec[0], f.game.getCard(tome.getId()));
+        }
+    }
+
     @Test public void infrastructureTomesCreateFreshAssetsInPlayWithoutPlaying() {
         String[][] specs = {
                 {"AppliedRegeneration", "IncubationPod", "GREEN"},
