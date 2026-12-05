@@ -109,6 +109,25 @@ public class MatchSerializationTest {
         }
     }
 
+    @Test public void explicitRevealDoesNotExposeUnrelatedHiddenCandidates() throws Exception {
+        done(game.executeAction(() -> {
+            Card source = new Cantrip(game,"Reveal fixture",0,null,"",f.player.getId()) {{
+                playable.addTargetSingleCard(com.visitor.game.parts.Base.Zone.Hand,x -> true,"hand",id -> {},false);
+                playable.addTargetSingleCard(com.visitor.game.parts.Base.Zone.Deck,x -> true,"deck",id -> {},false);
+            }};
+            f.hand(source,f.player);
+            game.revealCards(new Arraylist<>(source),"fixture");
+            com.visitor.protocol.Types.CardP own=a.messages.get(a.messages.size()-1).getRevealCards().getCards(0);
+            com.visitor.protocol.Types.CardP other=b.messages.get(b.messages.size()-1).getRevealCards().getCards(0);
+            assertEquals(source.getId().toString(),other.getId());
+            assertTrue(other.getPlayable().getPlayTargetsList().stream().allMatch(group -> group.getPossibleTargetsCount()==0));
+            assertTrue(own.getPlayable().getPlayTargetsList().stream().anyMatch(group ->
+                    group.getPossibleTargetsList().contains(f.player.hand.get(0).getId().toString())));
+            assertTrue(own.getPlayable().getPlayTargetsList().stream().noneMatch(group ->
+                    group.getPossibleTargetsList().contains(f.player.deck.get(0).getId().toString())));
+        }));
+    }
+
     @Test public void publicCardTargetMetadataDoesNotExposeHiddenHandOrDeckIds() throws Exception {
         done(game.executeAction(() -> {
             Card source = new Cantrip(game,"Private candidates",0,null,"",f.player.getId()) {{

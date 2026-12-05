@@ -81,8 +81,13 @@ public class Messaging extends Connections {
                 .setMessageP(message)
                 .setGame(toGameState(playerId, true));
         if (type == LIST) {
+            Set<String> hidden = hiddenCardIds(playerId);
             for (Targetable candidate : candidates) {
-                if (candidate instanceof Card) b.addCandidates(((Card) candidate).toCardMessage());
+                if (candidate instanceof Card) {
+                    Types.CardP.Builder card = ((Card) candidate).toCardMessage();
+                    redactCandidates(card, hidden);
+                    b.addCandidates(card);
+                }
             }
         }
         String[] selected = (String[]) ask(playerId, ServerGameMessages.ServerGameMessage.newBuilder().setSelectFrom(b));
@@ -95,7 +100,12 @@ public class Messaging extends Connections {
             ServerGameMessages.RevealCards.Builder reveal = ServerGameMessages.RevealCards.newBuilder()
                     .setGame(toGameState(playerId, true))
                     .setMessageP(message);
-            for (Card card : cards) reveal.addCards(card.toCardMessage());
+            Set<String> hidden = hiddenCardIds(playerId);
+            for (Card card : cards) {
+                Types.CardP.Builder visible = card.toCardMessage();
+                redactCandidates(visible, hidden);
+                reveal.addCards(visible);
+            }
             send(playerId, ServerGameMessages.ServerGameMessage.newBuilder().setRevealCards(reveal));
         }
     }
@@ -247,13 +257,18 @@ public class Messaging extends Connections {
 
         // Public cards also contain prospective targeting metadata. Do not expose
         // hidden card identities through those candidate lists.
-        Set<String> hidden = new java.util.HashSet<>();
-        getPlayer(getOpponentId(playerId)).hand.forEach(card -> hidden.add(card.getId().toString()));
-        players.values().forEach(player -> player.deck.forEach(card -> hidden.add(card.getId().toString())));
+        Set<String> hidden = hiddenCardIds(playerId);
         redactCandidates(b.getPlayerBuilder(), hidden);
         redactCandidates(b.getOpponentBuilder(), hidden);
         for (Types.CardP.Builder card : b.getStackBuilderList()) redactCandidates(card, hidden);
         return b;
+    }
+
+    private Set<String> hiddenCardIds(UUID playerId) {
+        Set<String> hidden = new java.util.HashSet<>();
+        getPlayer(getOpponentId(playerId)).hand.forEach(card -> hidden.add(card.getId().toString()));
+        players.values().forEach(player -> player.deck.forEach(card -> hidden.add(card.getId().toString())));
+        return hidden;
     }
 
     private void redactCandidates(Types.Player.Builder player, Set<String> hidden) {
