@@ -251,6 +251,20 @@ Evidence: none yet. Expected revision: not assigned. Blockers: none established;
 - [ ] Update obsolete development documentation.
 - [ ] Verify all relevant regression suites.
 
+## Goal OMEN-ART-001 — Repository-backed artwork distribution
+
+Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
+Scope: replace Google Drive artwork downloading with artwork sourced from this repository's Card Art/ directory (set-specific images and existing placeholders). Audit all artwork download consumers; confirmed starting points are Website/sync-art.py and .github/workflows/pages.yml. Preserve existing client staging conventions, exact display-name mappings, stable card IDs, image bytes and canvas dimensions. No artwork creation, deletion, or deployment authorization.
+Evidence: Website/sync-art.py currently scans a public Drive folder and downloads missing PNGs; Pages assembly copies Client/assets/card-images if present and invokes the Drive script. Repository Card Art/ is the authoritative source; Client/assets/card-images is generated for verification.
+Expected revision: implementation commit. Blockers: deployment-triggering paths require explicit deployment approval or an approved non-deploying publication approach before push.
+
+- [ ] Audit artwork download paths and identify any remaining Drive dependencies.
+- [ ] Replace Drive retrieval with deterministic repository-backed staging from Card Art/, preserving set/name layout and existing placeholder behavior.
+- [ ] Ensure clean checkout/build uses repository artwork without Drive access or credentials; report missing artwork explicitly, without fabricating images.
+- [ ] Add regression coverage for exact filename mapping, missing artwork, repeatability and preservation of source image bytes.
+- [ ] Verify website assembly in isolation, catalogue coverage and relevant client import/artwork checks; confirm no Google Drive requests are needed.
+- [ ] Obtain revision-matched acceptance evidence; do not deploy without explicit approval.
+
 ## Universal engineering completion criteria
 
 Preserve approved gameplay, card text, visuals and protocol semantics unless explicitly authorized otherwise. Review affected tests before implementation; never weaken assertions. Record commits, expected revisions, workflow IDs, exact results and remaining blockers. Resolve implementation-related failures before closing goals. No deployment or production infrastructure changes without explicit approval. Select the highest-priority authorized actionable milestone, verify it and update the goal record before proceeding.
