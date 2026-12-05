@@ -1,6 +1,6 @@
 {
-  "run_id": "47462868182",
-  "revision": "0e426beded1c247546eb022d0e1cbb210308e6aaf5c199f23ab5f3bbe553076c",
+  "run_id": "47463321489",
+  "revision": "c4868163213bcfc2e04549ebc9ff6e6035d082da7b2d4e0944bed0cfe3853c8a",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38821,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 700187,
+  "free_disk_mib": 700189,
   "tools": {
     "git": {
       "available": true,
@@ -65,15 +65,17 @@
     "error_category": "none"
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 173,
+      "tests": 177,
       "failures": 0,
-      "errors": 0,
+      "errors": 1,
       "skipped": 0
     },
-    "failed_classes": []
+    "failed_classes": [
+      "com.visitor.game.parts.ZoneAndDeckRoutingTest"
+    ]
   },
   "selected_tests": [],
   "coverage": "full"
