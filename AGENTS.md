@@ -300,3 +300,5 @@ Latest ENGINE-001 server timing: 47462433762 at b7e1273a, 137s end-to-end, 172/1
 Group related invariant fixes and their regression coverage into larger coherent batches before pushing and running the full server suite. Prefer completing a subsystem or invariant family per cycle rather than one defect/test per push. Do not combine unrelated risky changes merely to meet a quota; retain intermediate local checks when available, revision-matched full server verification per batch, and full client/integration acceptance at closure. This supersedes any conflicting single-fix batch cadence for ENGINE-001.
 
 Latest ENGINE-001 server timing: 47462868182 at 0e426bed, 149s end-to-end, 173/173. Recommended wait 149s, no buffer.
+
+Latest ENGINE-001 server timing: 47463321489 at c4868163, 95s end-to-end, failed (one error). Recommended wait 95s, no buffer.

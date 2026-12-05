@@ -67,6 +67,8 @@ User-directed batch cadence: implement multiple related invariant corrections an
 
 ENGINE-001 specific draw verified at 0e426bed: full server 47462868182 passed 173/173 in 149s. Larger zone/hand batch: reject duplicate live-card and foreign-controller direct draws, avoid empty discard events and zero-count selection, stop loot after terminal draw, guard missing-card deck and hand moves. Four regressions; expected 177 tests. Direct draw assumes unplaced card is not currently resolving; review call sites if CI exposes a legitimate exception. Ownership transfer lifecycle and model-based testing remain open. Server-only policy retained.
 
+ENGINE-001 hand/deck batch at c4868163: run 47463321489 compiled but reported 177 tests, one error in ZoneAndDeckRoutingTest (protobuf category), 95s end-to-end. Exact exception unavailable in summary. Identified terminal loot fixture bypasses match executor, so gameEnd queues asynchronously and loot can request a decision off-thread. Correct fixture to execute on match owner and join. Expected 177 tests; do not mark prior batch verified until rerun. Larger subsequent batch deferred until baseline restored. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

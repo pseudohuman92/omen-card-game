@@ -143,7 +143,7 @@ public class ZoneAndDeckRoutingTest {
     @Test public void terminalLootDoesNotDiscardAfterDeckOut() {
         f.player.deck.clear();
         int handSize=f.player.hand.size();
-        f.game.loot(f.player.getId(),1);
+        f.game.executeAction(() -> f.game.loot(f.player.getId(),1)).join();
         assertTrue(f.game.isEnded());
         assertEquals(handSize,f.player.hand.size());
     }
