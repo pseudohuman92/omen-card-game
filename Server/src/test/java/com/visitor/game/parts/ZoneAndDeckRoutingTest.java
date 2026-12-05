@@ -109,6 +109,41 @@ public class ZoneAndDeckRoutingTest {
         assertStableZones();
     }
 
+    @Test public void restoreCreatesFreshCardOnlyFromDiscard() {
+        Card original=f.player.hand.get(0);
+        assertNull(f.game.restore(original.getId()));
+        assertTrue(f.player.hand.contains(original));
+        f.game.discard(f.player.getId(),original.getId());
+        Card restored=f.game.restore(original.getId());
+        assertNotNull(restored);
+        assertNotEquals(original.getId(),restored.getId());
+        assertEquals(original.controller,restored.controller);
+        assertEquals(original.getClass(),restored.getClass());
+        assertNull(f.game.getCard(original.getId()));
+        assertStableZones();
+    }
+
+    @Test public void invalidCancellationPreservesZones() {
+        Card own=f.player.hand.get(0);
+        String before=f.snapshot();
+        f.game.cancel(own.getId());
+        f.game.cancel(java.util.UUID.randomUUID());
+        assertEquals(before,f.snapshot());
+        Card stacked=new Stormtrooper(f.game,f.player.getId());
+        f.game.addToStack(stacked);
+        f.game.cancel(stacked.getId());
+        assertTrue(f.player.discardPile.contains(stacked));
+        assertFalse(f.game.stack.contains(stacked));
+        assertStableZones();
+    }
+
+    @Test public void randomDiscardFromEmptyHandIsNoOp() {
+        f.player.hand.clear();
+        String before=f.snapshot();
+        assertNull(f.game.discardAtRandom(f.player.getId()));
+        assertEquals(before,f.snapshot());
+    }
+
     @Test public void directCardDrawCannotDuplicateLiveCardOrChangeController() {
         Card own=f.player.hand.get(0), foreign=new Stormtrooper(f.game,f.opponent.getId());
         String before=f.snapshot();

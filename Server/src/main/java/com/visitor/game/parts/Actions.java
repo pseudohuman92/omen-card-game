@@ -128,7 +128,7 @@ public class Actions extends PlayerDelegators {
     private Card createFreshCopy(Card c) {
         try {
             Class<?> cardClass = c.getClass();
-            Constructor<?> cardConstructor = cardClass.getConstructor(Game.class, String.class);
+            Constructor<?> cardConstructor = cardClass.getConstructor(Game.class, UUID.class);
             Object card = cardConstructor.newInstance(this, c.controller);
             return ((Card) card);
         } catch (NoSuchMethodException | SecurityException | InstantiationException | IllegalAccessException | IllegalArgumentException | InvocationTargetException ex) {
@@ -138,11 +138,16 @@ public class Actions extends PlayerDelegators {
     }
 
     public Card restore(UUID cardId) {
-        return createFreshCopy(extractCard(cardId));
+        Card original = getCard(cardId);
+        if (original == null || original.zone != Discard_Pile) return null;
+        Card copy = createFreshCopy(original);
+        if (copy != null) extractCard(cardId);
+        return copy;
     }
 
     public void resurrect(UUID cardId) {
-        HelperFunctions.runIfNotNull(getCard(cardId), () -> restore(cardId).resolve());
+        Card restored = restore(cardId);
+        if (restored != null) restored.resolve();
     }
 
     public void destroyAllUnits() {
@@ -161,6 +166,8 @@ public class Actions extends PlayerDelegators {
     }
 
     public void cancel(UUID cardId) {
+        Card target = getCard(cardId);
+        if (target == null || target.zone != Stack || !stack.contains(target)) return;
         Card card = extractCard(cardId);
         card.clear();
         putTo(card.controller, card, Discard_Pile);
@@ -228,6 +235,7 @@ public class Actions extends PlayerDelegators {
     }
 
     public Card discardAtRandom(UUID controller) {
+        if (ended || getPlayer(controller) == null || getPlayer(controller).hand.isEmpty()) return null;
         Card c = getPlayer(controller).extractAtRandom(getPlayer(controller).hand);
         if (c.damagable != null) c.damagable.restoreHealthToMax();
         c.zone = Discard_Pile;

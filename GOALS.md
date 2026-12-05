@@ -69,6 +69,8 @@ ENGINE-001 specific draw verified at 0e426bed: full server 47462868182 passed 17
 
 ENGINE-001 hand/deck batch at c4868163: run 47463321489 compiled but reported 177 tests, one error in ZoneAndDeckRoutingTest (protobuf category), 95s end-to-end. Exact exception unavailable in summary. Identified terminal loot fixture bypasses match executor, so gameEnd queues asynchronously and loot can request a decision off-thread. Correct fixture to execute on match owner and join. Expected 177 tests; do not mark prior batch verified until rerun. Larger subsequent batch deferred until baseline restored. Server-only policy retained.
 
+ENGINE-001 hand/deck batch verified: expected e2378d7b workflow 47463626424 succeeded; subsequent full report 47463704081 at ae64eabc passed 177/177 in 159s, website-only changes. Next zone mutation batch fixes fresh-copy constructor UUID signature and constructs before extraction, limits restore to discard and handles missing restoration, restricts cancellation to actual stack membership, guards empty random discard. Three regressions; expected 180 tests. Restore discard-only and cancel stack-only assumptions require call-site compatibility verification; no new rules intended. Controller transfer lifecycle and model-based testing remain open. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
