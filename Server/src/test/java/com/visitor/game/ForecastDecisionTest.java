@@ -8,13 +8,15 @@ import java.util.UUID;
 import static org.junit.Assert.*;
 
 public class ForecastDecisionTest {
-    @Test public void forecastIsAVisibleNumberedKeyword() {
-        com.visitor.game.parts.Game game = new com.visitor.game.parts.Game();
-        com.visitor.card.Card card = new com.visitor.sets.base.Stormtrooper(game, UUID.randomUUID());
-        card.addKeyword(com.visitor.card.Card.Keyword.Forecast, 2, false);
-        assertEquals(2, card.getKeywordValue(com.visitor.card.Card.Keyword.Forecast));
-        assertTrue(card.toCardMessage().getNumberedKeywordsList().stream().anyMatch(
-                keyword -> keyword.getName().equals("Forecast") && keyword.getValue() == 2));
+    @Test public void forecastIsAVisibleNumberedKeyword() throws Exception {
+        try (com.visitor.game.parts.GameTestFixture fixture = new com.visitor.game.parts.GameTestFixture()) {
+            com.visitor.card.Card card = fixture.hand(
+                    new com.visitor.sets.base.Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            card.addKeyword(com.visitor.card.Card.Keyword.Forecast, 2, false);
+            assertEquals(2, card.getKeywordValue(com.visitor.card.Card.Keyword.Forecast));
+            assertTrue(card.toCardMessage().getNumberedKeywordsList().stream().anyMatch(
+                    keyword -> keyword.getName().equals("Forecast") && keyword.getValue() == 2));
+        }
     }
 
     @Test public void privateForecastAcceptsOnlyCompleteDisjointOrderedPartition() {
