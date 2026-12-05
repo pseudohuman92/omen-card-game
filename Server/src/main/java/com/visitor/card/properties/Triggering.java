@@ -37,7 +37,9 @@ public class Triggering {
 
     public final void checkEvent(Event event) {
         // Copy the temporary list because a checker may register another checker.
-        for (EventChecker checker : eventCheckerList) {
+        // A checker may register another permanent checker during dispatch.
+        // Newly registered checkers begin with the next event.
+        for (EventChecker checker : new Arraylist<>(eventCheckerList)) {
             if (game.isEnded()) break;
             checker.accept(event);
         }

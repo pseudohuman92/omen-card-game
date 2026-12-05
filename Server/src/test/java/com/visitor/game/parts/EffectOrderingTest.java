@@ -55,6 +55,27 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void permanentCheckerAddedDuringDispatchStartsOnNextEvent() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        Card watcher=new Asset(game,"Growing checker",0,null,"",owner) {{
+            final boolean[] registered={false};
+            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
+                trace.add("original");
+                if (!registered[0]) {
+                    registered[0]=true;
+                    triggering.addEventChecker(EventChecker.playChecker(game,this,x -> true,x -> trace.add("new")));
+                }
+            }));
+        }};
+        f.play(watcher,f.player);
+        watcher.enterPlay();
+        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        assertEquals(Arrays.asList("original"),trace);
+        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        assertEquals(Arrays.asList("original","original","new"),trace);
+    }
+
     @Test public void deferredCleanupFailureStillProcessesRemainingCardsAndClearsQueue() {
         Game game=f.game;
         UUID owner=f.player.getId();
