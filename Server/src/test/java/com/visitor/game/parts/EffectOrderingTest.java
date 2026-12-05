@@ -73,8 +73,9 @@ public class EffectOrderingTest {
         for (Card card : Arrays.asList(firstCard,secondCard,lastCard)) {
             f.play(card,f.player);
             card.enterPlay();
-            game.addToDeregister(card);
         }
+        for (Card card : Arrays.asList(firstCard,secondCard,lastCard))
+            game.addToDeregister(card);
         IllegalStateException actual=assertThrows(IllegalStateException.class,game::processEvents);
         assertSame(first,actual);
         assertEquals(1,actual.getSuppressed().length);
