@@ -109,6 +109,18 @@ public class ZoneAndDeckRoutingTest {
         assertStableZones();
     }
 
+    @Test public void specificDrawPreservesControllerAndRejectsInvalidTargets() {
+        Card own=f.player.deck.get(0), foreign=f.opponent.deck.get(0);
+        String before=f.snapshot();
+        f.game.draw(f.player.getId(),foreign.getId());
+        f.game.draw(f.player.getId(),java.util.UUID.randomUUID());
+        assertEquals(before,f.snapshot());
+        f.game.draw(f.player.getId(),own.getId());
+        assertTrue(f.player.hand.contains(own));
+        assertFalse(f.player.deck.contains(own));
+        assertStableZones();
+    }
+
     @Test public void invalidBulkDiscardIsAtomic() {
         Card own=f.player.hand.get(0), foreign=f.opponent.hand.get(0);
         String before=f.snapshot();

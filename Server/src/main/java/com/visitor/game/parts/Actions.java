@@ -33,7 +33,9 @@ public class Actions extends PlayerDelegators {
     }
 
     public void draw(UUID playerId, UUID cardID) {
-        if (getCard(cardID).zone == Deck) {
+        Card card = getCard(cardID);
+        if (card != null && card.zone == Deck && playerId.equals(card.controller)
+                && getPlayer(playerId).deck.contains(card)) {
             Card c = extractCard(cardID);
             c.zone = Hand;
             getPlayer(playerId).hand.add(c);
