@@ -173,6 +173,8 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Latest server run 47562355902 at 7907959 passed 252/252 tests, zero failures/errors/skips. Add regression for Forecast N exceeding deck size and an all-bottom partition, preserving existing private-choice and deck-order tests (expected 253 server tests). Transform migration remains open because its approved state transition requires preserving identity, modifiers, history, attachments, and event registration; do not substitute card replacement. Client verification remains stale.
+
 Latest verified server run 47562066636 at 3a23856 passed 251/251 tests, zero failures/errors/skips. Forecast privacy regression batch: verify private prompts do not reach opponents, resolution stays suspended until authorized response, and empty-deck Forecast produces no prompt or draw. Expected 252 server tests; revision-matched verification pending. Client verification remains stale. Transform migration requires coordinated state-preserving replacement and remains open.
 
 Latest run 47561773296 at 6eb3619 executed 251 tests: one assertion failure and two errors in NewCardsIntegrationTest after Experimental Drone gained printed Forecast 1. Correct existing integration tests to complete its private Forecast prompt and assert both Research and Forecast numbered keywords, preserving energy, draw, and study assertions. Expected 251 server tests; revision-matched verification pending. Client verification remains stale.
