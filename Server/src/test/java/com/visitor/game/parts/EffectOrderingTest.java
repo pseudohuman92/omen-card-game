@@ -55,6 +55,28 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void temporaryCheckerAddedDuringPermanentDispatchStartsOnNextEvent() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        Card watcher=new Asset(game,"Temporary registration",0,null,"",owner) {{
+            final boolean[] registered={false};
+            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
+                trace.add("permanent");
+                if (!registered[0]) {
+                    registered[0]=true;
+                    triggering.addEventCheckerUntilTurnEnd(
+                            EventChecker.playChecker(game,this,x -> true,x -> trace.add("temporary")));
+                }
+            }));
+        }};
+        f.play(watcher,f.player);
+        watcher.enterPlay();
+        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        assertEquals(Arrays.asList("permanent"),trace);
+        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        assertEquals(Arrays.asList("permanent","permanent","temporary"),trace);
+    }
+
     @Test public void permanentCheckerAddedDuringDispatchStartsOnNextEvent() {
         Game game=f.game;
         UUID owner=f.player.getId();

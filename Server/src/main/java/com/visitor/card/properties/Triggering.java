@@ -36,14 +36,15 @@ public class Triggering {
     }
 
     public final void checkEvent(Event event) {
-        // Copy the temporary list because a checker may register another checker.
-        // A checker may register another permanent checker during dispatch.
-        // Newly registered checkers begin with the next event.
-        for (EventChecker checker : new Arraylist<>(eventCheckerList)) {
+        // Snapshot permanent and temporary subscriptions at event entry. Newly
+        // registered checkers begin with the next event, not mid-dispatch.
+        Arraylist<EventChecker> permanent = new Arraylist<>(eventCheckerList);
+        Arraylist<EventChecker> temporary = new Arraylist<>(untilTurnEndCheckers);
+        for (EventChecker checker : permanent) {
             if (game.isEnded()) break;
             checker.accept(event);
         }
-        for (EventChecker checker : new Arraylist<>(untilTurnEndCheckers)) {
+        for (EventChecker checker : temporary) {
             if (game.isEnded()) break;
             checker.accept(event);
         }
