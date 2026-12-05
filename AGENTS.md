@@ -59,7 +59,7 @@ Latest cursor evidence: graphical 47421151542 at 142b795b, 106s summed stages (l
 
 Latest cursor verification: graphical 47422263439 at ab3a54c7, 127s summed stages (lower bound); integration 47422263220, 74s reported duration. Suggested wait at least 187s plus publication overhead for a comparable future batch.
 
-Latest native artwork verification: run 47469178528 at 8c465959707cc72ee42f698b8451c46db4abcfb19791fffd3494fc0d934e54ec, 23s job start through completion (queue delay excluded).
+Latest native artwork verification: run 47472111505 at fcfc39d0bdaab0e1ad0936fca066a50fae4247ec98d25568fc3184105023ec10, 32s workflow creation through completion including report publication.
 
 ### Graphical regression evidence
 
