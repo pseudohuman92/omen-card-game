@@ -1,6 +1,6 @@
 {
-  "run_id": "47555532540",
-  "revision": "20866cbab5fcc4cf0888e8b5ae5808576aecd60e9e4cdb829c20c128f8da8f44",
+  "run_id": "47559445987",
+  "revision": "bbd7b5050685da7d8c726383502f6965c0d8dea27cb61e218b40ee8489ceedcc",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 40959,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 700190,
+  "free_disk_mib": 700189,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 70,
+      "missing_classes": 66,
       "extra_classes": 1,
       "artwork_matches": 238
     },
@@ -83,7 +83,6 @@
       "base.BallisticTheory",
       "base.BarrierEngineer",
       "base.BarrierRecyclingSystem",
-      "base.BoneAltar",
       "base.BorrowedVictory",
       "base.ChainReaction",
       "base.Citadel",
@@ -115,9 +114,7 @@
       "base.PactAscendant",
       "base.PactKeeper",
       "base.PatientOmega",
-      "base.PredictionTerminal",
       "base.PredictiveDrone",
-      "base.PrinciplesofPrediction",
       "base.ProbabilityEngine",
       "base.QuantumEngineer",
       "base.RealityShaper",
@@ -125,7 +122,6 @@
       "base.RecoveredAberration",
       "base.RecursivePrediction",
       "base.RitesofRuin",
-      "base.ScriptureoftheDeparted",
       "base.SingularityProtocol",
       "base.SoulBroker",
       "base.SoulPainter",
