@@ -1,6 +1,6 @@
 {
-  "run_id": "47559445987",
-  "revision": "bbd7b5050685da7d8c726383502f6965c0d8dea27cb61e218b40ee8489ceedcc",
+  "run_id": "47559766326",
+  "revision": "6d323679d4d8d24191a121b30cea4a31f0979a29448bac3a9ca1c4ded13093ed",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 40959,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 700189,
+  "free_disk_mib": 700186,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 66,
+      "missing_classes": 65,
       "extra_classes": 1,
       "artwork_matches": 238
     },
@@ -136,7 +136,6 @@
       "base.TheTheoryofEverything",
       "base.TheUnhallowed",
       "base.TotalWar",
-      "base.UniversalCompendium",
       "base.VeteranHitTeam",
       "base.WarEconomy",
       "base.WarStrategist",
