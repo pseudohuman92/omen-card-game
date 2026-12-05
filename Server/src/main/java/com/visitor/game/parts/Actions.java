@@ -185,21 +185,28 @@ public class Actions extends PlayerDelegators {
     }
 
     public void gainControlFromZone(UUID newController, Zone oldZone, Zone newZone, UUID targetId) {
+        if (getPlayer(newController) == null) return;
         runIfInZone(newController, oldZone, targetId,
-                () -> {
-                    Card c = extractCard(targetId);
-                    c.controller = newController;
-                    putTo(newController, c, newZone);
-                });
+                () -> possessTo(newController, targetId, newZone));
     }
 
     public void possessTo(UUID newController, UUID cardID, Zone zone) {
         if (ended || getPlayer(newController) == null
                 || (zone != Hand && zone != Deck && zone != Play && zone != Discard_Pile && zone != Stack)) return;
+        Card source = getCard(cardID);
+        if (source == null || source == currentlyResolving && !stack.contains(source)
+                && !getAllZones(source.controller).contains(source)) return;
+        boolean leftPlay = source.zone == Play && zone != Play;
+        boolean changedControllerInPlay = source.zone == Play && zone == Play
+                && !newController.equals(source.controller);
+        if (leftPlay) source.leavePlay();
         Card c = extractCard(cardID);
         if (c == null) return;
         c.controller = newController;
         putTo(newController, c, zone);
+        if (changedControllerInPlay && triggeringCards.values().stream().anyMatch(cards -> cards.contains(c)))
+            addTriggeringCard(newController, c);
+        if (leftPlay) checkLethalUnits();
     }
 
     public void fight(UUID cardId, UUID targetId) {

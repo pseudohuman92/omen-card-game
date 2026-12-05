@@ -236,6 +236,34 @@ public class ZoneAndDeckRoutingTest {
         }
     }
 
+    @Test public void battlefieldControllerTransferMovesTriggerRegistration() {
+        Card card=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+        card.enterPlay();
+        f.game.possessTo(f.opponent.getId(),card.getId(),Base.Zone.Play);
+        assertFalse(f.game.triggeringCards.get(f.player.getId()).contains(card));
+        assertTrue(f.game.triggeringCards.get(f.opponent.getId()).contains(card));
+        assertStableZones();
+    }
+
+    @Test public void battlefieldTransferToHandDeregistersAfterEventBatch() {
+        Card card=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+        card.enterPlay();
+        f.game.possessTo(f.opponent.getId(),card.getId(),Base.Zone.Hand);
+        f.game.processEvents();
+        assertFalse(f.game.triggeringCards.get(f.player.getId()).contains(card));
+        assertFalse(f.game.triggeringCards.get(f.opponent.getId()).contains(card));
+        assertTrue(f.opponent.hand.contains(card));
+        assertStableZones();
+    }
+
+    @Test public void gainControlRejectsInvalidDestinationBeforeExtraction() {
+        Card card=f.player.hand.get(0);
+        String before=f.snapshot();
+        f.game.gainControlFromZone(f.player.getId(),Base.Zone.Hand,Base.Zone.Both_Play,card.getId());
+        assertEquals(before,f.snapshot());
+        assertStableZones();
+    }
+
     @Test public void invalidTransfersPreserveSourceMembership() {
         Card card=f.player.hand.get(0);
         String before=f.snapshot();

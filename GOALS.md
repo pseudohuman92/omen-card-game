@@ -73,6 +73,8 @@ ENGINE-001 hand/deck batch verified: expected e2378d7b workflow 47463626424 succ
 
 ENGINE-001 restoration batch verified at 8dfe2c21: full server 47464057878 passed 180/180 in 141s. Next batch validates possession/donation destination before extraction, rejects missing sources, uses common insertion health restoration, and fixes zone membership predicate for missing IDs and player targets. Three regressions; expected 183 tests. Battlefield departure/entry trigger lifecycle and gainControlFromZone semantics remain open; no new ownership model. Server-only policy retained.
 
+ENGINE-001 transfer validation: expected 0e928d7d run 47464555081 cancelled; full report 47464586630 at 88b64cd5 passed 183/183 in 157s; compare confirms website-only changes. Next batch routes gainControlFromZone through validated possession preserving existing source selection semantics, applies battlefield departure cleanup and moves existing trigger registrations on battlefield controller change. Three regressions; expected 186 tests. Entry from non-play zones and continuous effects on control change require separate rules/call-site audit; deferred deregistration semantics preserved. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
