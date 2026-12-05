@@ -61,6 +61,32 @@ public class ClientActionLegalityTest {
         return Types.BlockerAssignment.newBuilder().setBlockerId(card.getId().toString()).setBlockedBy(attacker.getId().toString()).build();
     }
 
+    @Test public void seededEssenceModelPreservesBucketsAndRejectsInvalidPayments() {
+        java.util.Random random=new java.util.Random(907);
+        int regular=0, temporary=0;
+        for (int step=0;step<150;step++) {
+            int operation=random.nextInt(3);
+            final int amount=operation==2?random.nextInt(14)-2:random.nextInt(11)-4;
+            if (operation==0) {
+                if (regular+amount>=0) { a.addEnergy(amount,false); regular+=amount; }
+                else reject(() -> a.addEnergy(amount,false));
+            } else if (operation==1) {
+                if (temporary+amount>=0) { a.addEnergy(amount,true); temporary+=amount; }
+                else reject(() -> a.addEnergy(amount,true));
+            } else {
+                if (amount>=0 && amount<=regular+temporary) {
+                    a.removeEnergy(amount);
+                    int fromTemporary=Math.min(amount,temporary);
+                    temporary-=fromTemporary;
+                    regular-=amount-fromTemporary;
+                } else reject(() -> a.removeEnergy(amount));
+            }
+            assertTrue("negative model bucket at step "+step,regular>=0 && temporary>=0);
+            assertEquals("essence mismatch at step "+step,regular+temporary,a.getEnergy());
+            assertEquals(regular+temporary,a.toPlayerMessage(true).getEnergy());
+        }
+    }
+
     @Test public void essenceAdjustmentsPreserveNonnegativeBucketsAndTotal() {
         a.addEnergy(2,false);
         a.addEnergy(3,true);
