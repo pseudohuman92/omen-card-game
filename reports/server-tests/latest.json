@@ -1,6 +1,6 @@
 {
-  "run_id": "47544414513",
-  "revision": "794e47f901a53f8659196977cf1384d99f6a3e50e782ed2c4a59cd44e7e61f46",
+  "run_id": "47548009826",
+  "revision": "30fe407de33a2cb514479b420d7f1242efb01c278ab4b0a8e22ffcfdb678b87f",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 40959,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 700207,
+  "free_disk_mib": 700204,
   "tools": {
     "git": {
       "available": true,
@@ -64,14 +64,21 @@
     "status": "passed",
     "error_category": "none"
   },
+  "selector": {
+    "status": "failed",
+    "error_category": "regression",
+    "failed_tests": [
+      "test_server_ignores_unrelated_client_history"
+    ]
+  },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "test_failure",
     "counts": {
-      "tests": 235,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
+      "tests": null,
+      "failures": null,
+      "errors": null,
+      "skipped": null
     },
     "failed_classes": []
   },
