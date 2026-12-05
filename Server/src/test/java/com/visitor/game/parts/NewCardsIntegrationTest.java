@@ -98,6 +98,17 @@ public class NewCardsIntegrationTest {
         }
     }
 
+    @Test public void purpleActionsExposeTheirPrintedForecastCounts() {
+        Card retrieval = new GraveRetrieval(f.game, f.player.getId());
+        Card sacrifice = new GreaterSacrifice(f.game, f.player.getId());
+        assertEquals(1, retrieval.getKeywordValue(Keyword.Forecast));
+        assertEquals(2, sacrifice.getKeywordValue(Keyword.Forecast));
+        assertTrue(retrieval.toCardMessage().getNumberedKeywordsList().stream()
+                .anyMatch(k -> k.getName().equals("Forecast") && k.getValue() == 1));
+        assertTrue(sacrifice.toCardMessage().getNumberedKeywordsList().stream()
+                .anyMatch(k -> k.getName().equals("Forecast") && k.getValue() == 2));
+    }
+
     @Test public void experimentalBreakthroughHasPrintedForecastTwo() {
         Card action = new ExperimentalBreakthrough(f.game, f.player.getId());
         assertEquals(2, action.getKeywordValue(Keyword.Forecast));

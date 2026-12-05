@@ -173,6 +173,8 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Latest verification: server run 47560353393 at a4dc333 passed 249/249 tests, zero failures/errors/skips. Next scoped batch: restore printed Forecast 1 on Grave Retrieval and Forecast 2 on Greater Sacrifice, preserving their existing target, additional-cost, draw, and healing effects; add serialization regressions. Expected 250 server tests; verification pending. Client verification remains stale.
+
 Latest verification: run 47559766307 at 6d323679 executed 248 tests with one error in NewCardsIntegrationTest.blueStudyAndEnergyCardsResolveWithTheirPrintedAmounts after Experimental Breakthrough gained Forecast 2. Preserve existing energy/draw assertions; complete the private Forecast decision asynchronously during stack resolution and add an end-to-end private deck-order regression. Expected 249 server tests; verification pending. Client report remains stale.
 
 Status: active by user direction. Priority: P1.

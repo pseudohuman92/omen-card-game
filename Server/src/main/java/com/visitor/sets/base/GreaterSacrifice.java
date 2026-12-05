@@ -22,6 +22,7 @@ public final class GreaterSacrifice extends Ritual {
                 "Draw cards equal to half the sacrificed unit's printed cost, rounded up, up to 3 cards.\n" +
                 "{P}{P}{P}{P} - Gain 2{H} for each card drawn this way.", owner);
 
+        addKeyword(Forecast, 2, false);
         playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(controller), id -> {
             Card unit = game.getCard(id);
             sacrificedPrintedCost = unit.getPrintedCost();
