@@ -365,6 +365,28 @@ public class ZoneAndDeckRoutingTest {
         assertEquals(before,f.snapshot());
     }
 
+    @Test public void seededTerminalModelRejectsMixedTransfersForBothControllers() {
+        java.util.Random random=new java.util.Random(906);
+        Card first=f.player.hand.get(0), second=f.opponent.hand.get(0);
+        java.util.List<Card> tracked=Arrays.asList(first,second);
+        f.game.close();
+        String baseline=f.snapshot();
+        for (int step=0;step<150;step++) {
+            Card selected=tracked.get(random.nextInt(2));
+            Player destination=random.nextBoolean()?f.player:f.opponent;
+            switch (random.nextInt(5)) {
+                case 0: f.game.possessTo(destination.getId(),selected.getId(),Base.Zone.Hand); break;
+                case 1: f.game.possessTo(destination.getId(),selected.getId(),Base.Zone.Deck); break;
+                case 2: f.game.possessTo(destination.getId(),selected.getId(),Base.Zone.Discard_Pile); break;
+                case 3: f.game.donate(selected.getId(),destination.getId(),Base.Zone.Hand); break;
+                default: f.game.gainControlFromZone(destination.getId(),selected.zone,Base.Zone.Hand,selected.getId()); break;
+            }
+            assertEquals("terminal state changed at step "+step,baseline,f.snapshot());
+            for (Card card : tracked) assertSame(card,f.game.getCard(card.getId()));
+            assertStableZones();
+        }
+    }
+
     @Test public void seededMixedTransfersKeepIndependentReferenceModelForBothCards() {
         java.util.Random random=new java.util.Random(905);
         Card first=f.player.hand.get(0), second=f.opponent.hand.get(0);
