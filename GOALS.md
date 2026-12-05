@@ -77,6 +77,8 @@ ENGINE-001 transfer validation: expected 0e928d7d run 47464555081 cancelled; ful
 
 ENGINE-001 battlefield transfer verified at 0ce2dc5a: full server 47464954637 passed 186/186 in 128s. Next batch guards terminal hand/deck/restore/cancel operations and nonpositive draws; introduces seeded 100-step zone transfer reference model with valid and rejected operations. Three regressions; expected 189 tests. Shared production changes require full server selection. Model covers a limited zone family, not all gameplay; terminal guard coverage not global. Server-only policy retained.
 
+ENGINE-001 terminal zones and seeded transfer model verified at 0d485125: full server 47465350887 passed 189/189 in 152s. Next batch makes timing legality predicates terminal-safe and null-safe before initiative initialization, with three regressions including phase/priority reference matrix. Expected 192 tests. Shared Checkers changes require full server verification. Resource payment and pending decision audit remain open; no change to approved timing windows. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

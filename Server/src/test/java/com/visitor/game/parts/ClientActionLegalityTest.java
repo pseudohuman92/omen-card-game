@@ -61,6 +61,46 @@ public class ClientActionLegalityTest {
         return Types.BlockerAssignment.newBuilder().setBlockerId(card.getId().toString()).setBlockedBy(attacker.getId().toString()).build();
     }
 
+    @Test public void terminalMatchAdvertisesNoLegalTimingWindows() {
+        g.close();
+        for (Types.Phase phase : Arrays.asList(MAIN_BEFORE, MAIN_AFTER, ATTACK, BLOCK, ATTACK_PLAY, BLOCK_PLAY)) {
+            f.setPhase(phase,a.getId(),a.getId());
+            assertFalse(g.canPlaySlow(a.getId()));
+            assertFalse(g.canPlayFast(a.getId()));
+            assertFalse(g.canStudy(a.getId()));
+            assertFalse(g.canAttack(a.getId()));
+            f.setPhase(phase,a.getId(),b.getId());
+            assertFalse(g.canBlock(b.getId()));
+        }
+    }
+
+    @Test public void absentInitiativeDoesNotAdvertiseLegalActions() {
+        f.setPhase(MAIN_BEFORE,null,null);
+        assertFalse(g.canPlaySlow(a.getId()));
+        assertFalse(g.canPlayFast(a.getId()));
+        assertFalse(g.canStudy(a.getId()));
+        assertFalse(g.canAttack(a.getId()));
+        assertFalse(g.canBlock(a.getId()));
+        assertFalse(g.isPlayerActive(a.getId()));
+        assertFalse(g.isTurnPlayer(a.getId()));
+    }
+
+    @Test public void timingModelMatchesPhaseAndPriority() {
+        for (Types.Phase phase : Arrays.asList(MAIN_BEFORE, MAIN_AFTER, ATTACK, BLOCK, ATTACK_PLAY, BLOCK_PLAY, REDRAW)) {
+            for (Player active : Arrays.asList(a,b)) {
+                f.setPhase(phase,a.getId(),active.getId());
+                for (Player actor : Arrays.asList(a,b)) {
+                    boolean priority=actor==active;
+                    boolean main=phase==MAIN_BEFORE || phase==MAIN_AFTER;
+                    assertEquals(priority && actor==a && main,g.canPlaySlow(actor.getId()));
+                    assertEquals(priority && (main || phase==BLOCK || phase==ATTACK_PLAY || phase==BLOCK_PLAY),g.canPlayFast(actor.getId()));
+                    assertEquals(priority && actor==a && phase==ATTACK,g.canAttack(actor.getId()));
+                    assertEquals(priority && actor==b && phase==BLOCK,g.canBlock(actor.getId()));
+                }
+            }
+        }
+    }
+
     @Test public void terminalMatchRejectsDirectCommandsWithoutMutation() {
         fund(a,5);
         Card card=a.hand.get(0);

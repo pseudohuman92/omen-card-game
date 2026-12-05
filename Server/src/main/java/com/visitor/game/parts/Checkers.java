@@ -40,15 +40,15 @@ public class Checkers extends Putters {
 
     public boolean canPlaySlow(UUID playerId) {
         // Slow actions require an empty stack and the acting player's main phase.
-        return turnPlayer.equals(playerId)
-                && activePlayer.equals(playerId)
+        return !ended && playerId != null && playerId.equals(turnPlayer)
+                && playerId.equals(activePlayer)
                 && stack.isEmpty()
                 && (phase == MAIN_BEFORE || phase == MAIN_AFTER);
     }
 
     public boolean canPlayFast(UUID playerId) {
         // Fast actions still require priority, but also work in combat windows.
-        return activePlayer.equals(playerId)
+        return !ended && playerId != null && playerId.equals(activePlayer)
                 && (phase == MAIN_BEFORE ||
                 phase == ATTACK_PLAY ||
                 phase == BLOCK ||
@@ -63,19 +63,19 @@ public class Checkers extends Putters {
     }
 
     public boolean canAttack(UUID playerId) {
-        return turnPlayer.equals(playerId)
-                && activePlayer.equals(playerId)
+        return !ended && playerId != null && playerId.equals(turnPlayer)
+                && playerId.equals(activePlayer)
                 && (phase == ATTACK);
     }
 
     public boolean canBlock(UUID playerId) {
-        return !turnPlayer.equals(playerId)
-                && activePlayer.equals(playerId)
+        return !ended && playerId != null && turnPlayer != null && !playerId.equals(turnPlayer)
+                && playerId.equals(activePlayer)
                 && (phase == BLOCK);
     }
 
     public boolean isPlayerActive(UUID playerId) {
-        return activePlayer.equals(playerId);
+        return playerId != null && playerId.equals(activePlayer);
     }
 
     public boolean isPlayerInGame(String username) {
@@ -83,7 +83,7 @@ public class Checkers extends Putters {
     }
 
     public boolean isTurnPlayer(UUID playerId) {
-        return turnPlayer.equals(playerId);
+        return playerId != null && playerId.equals(turnPlayer);
     }
 
     public boolean isPlayer(UUID targetId) {
