@@ -55,6 +55,33 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void terminalResolutionStopsLaterEffectsAndPlacement() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        Card spell=new Cantrip(game,"Terminal spell",0,null,"",owner) {{
+            playable.addResolveEffect(() -> { trace.add("terminal"); game.close(); });
+            playable.addResolveEffect(() -> trace.add("later"));
+            playable.setResolvePlaceCard(() -> trace.add("placement"));
+            playable.addAfterResolveEffect(() -> trace.add("after"));
+        }};
+        spell.resolve();
+        assertEquals(Arrays.asList("terminal"),trace);
+        assertTrue(game.isEnded());
+    }
+
+    @Test public void terminalPlacementStopsAfterResolutionEffects() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        Card spell=new Cantrip(game,"Terminal placement",0,null,"",owner) {{
+            playable.addResolveEffect(() -> trace.add("resolve"));
+            playable.setResolvePlaceCard(() -> { trace.add("placement"); game.close(); });
+            playable.addAfterResolveEffect(() -> trace.add("after"));
+        }};
+        spell.resolve();
+        assertEquals(Arrays.asList("resolve","placement"),trace);
+        assertTrue(game.isEnded());
+    }
+
     @Test public void terminalCheckerStopsRemainingCheckersOnSameCard() {
         Game game=f.game;
         UUID owner=f.player.getId();

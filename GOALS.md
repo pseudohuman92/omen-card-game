@@ -39,6 +39,8 @@ Evidence: first confirmed defect: ordinary attacker declarations accepted enemy 
 
 ENGINE-001 terminal batch: original run 47451803774 at adb7514b failed verify with no publication (612s; precise cause unestablished). Full subsequent report 47452623425 at 19d974a9 passed 158/158, zero failures/errors/skips; compare confirms only AGENTS.md changed between revisions and only documentation changed subsequently. Next batch stops permanent and temporary checkers on the same card after terminal result, with one regression. Expected 159 tests. Server-only policy retained; no deployment.
 
+ENGINE-001 checker batch: expected c1f289f7 workflow 47457481386 succeeded (95s); latest full report 47457816469 at 94cacb07 passed 159/159, no failures/errors/skips. Compare shows only Card Art changes. Next batch guards each Playable resolution stage against terminal state, including placement and after-resolution effects; two regression tests. Expected 161 tests. Individual multi-target effect internals and simultaneous terminal checkpoints remain separate audit targets. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

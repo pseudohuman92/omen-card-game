@@ -154,9 +154,16 @@ public class Playable {
      */
     public final void resolve() {
         // LinkedHashMap preserves card-definition registration order at each stage.
-        resolveEffects.values().forEach(Effect::runEffect);
+        for (Effect effect : resolveEffects.values()) {
+            if (game.isEnded()) return;
+            effect.runEffect();
+        }
+        if (game.isEnded()) return;
         resolvePlaceCard.run();
-        afterResolveEffects.values().forEach(Effect::runEffect);
+        for (Effect effect : afterResolveEffects.values()) {
+            if (game.isEnded()) return;
+            effect.runEffect();
+        }
     }
 
 
