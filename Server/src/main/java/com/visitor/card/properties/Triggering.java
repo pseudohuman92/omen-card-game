@@ -40,15 +40,19 @@ public class Triggering {
         // registered checkers begin with the next event, not mid-dispatch.
         Arraylist<EventChecker> permanent = new Arraylist<>(eventCheckerList);
         Arraylist<EventChecker> temporary = new Arraylist<>(untilTurnEndCheckers);
-        for (EventChecker checker : permanent) {
-            if (game.isEnded()) break;
-            checker.accept(event);
+        try {
+            for (EventChecker checker : permanent) {
+                if (game.isEnded()) break;
+                checker.accept(event);
+            }
+            for (EventChecker checker : temporary) {
+                if (game.isEnded()) break;
+                checker.accept(event);
+            }
+        } finally {
+            // Turn-scoped subscriptions must expire even when a checker fails.
+            if (event.type == Event.EventType.Turn_End) untilTurnEndCheckers.clear();
         }
-        for (EventChecker checker : temporary) {
-            if (game.isEnded()) break;
-            checker.accept(event);
-        }
-        if (event.type == Event.EventType.Turn_End) untilTurnEndCheckers.clear();
     }
 
 

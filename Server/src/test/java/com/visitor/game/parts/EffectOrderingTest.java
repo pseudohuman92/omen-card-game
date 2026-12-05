@@ -55,6 +55,23 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void turnEndFailureStillExpiresTemporaryCheckers() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        Card watcher=new Asset(game,"Turn-end cleanup",0,null,"",owner) {{
+            triggering.addEventChecker(EventChecker.of(game,this,
+                    com.visitor.game.Event.EventType.Turn_End,c -> true,
+                    c -> { throw new IllegalStateException("fixture"); }));
+        }};
+        f.play(watcher,f.player);
+        watcher.enterPlay();
+        watcher.watchUntilTurnEnd(EventChecker.playChecker(game,watcher,c -> true,c -> trace.add("temporary")));
+        assertThrows(IllegalStateException.class,
+                () -> watcher.checkEvent(com.visitor.game.Event.turnEnd(owner)));
+        watcher.checkEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)));
+        assertTrue(trace.isEmpty());
+    }
+
     @Test public void temporaryCheckerAddedDuringPermanentDispatchStartsOnNextEvent() {
         Game game=f.game;
         UUID owner=f.player.getId();
