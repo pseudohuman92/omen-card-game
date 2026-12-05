@@ -18,4 +18,4 @@ Latest executed component results. Older revisions are historical, not current p
 | integration:full | passed | 97dc39c8f3c4ad717d7a0c78e26ab060ab1c702bf5e47b123525eb81f65dcd49 | 47449865095 | 70 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | server:com.visitor.game.DraftAiTest | passed | 2cdbadb6ddc50fff0a77f740fcb798c222b698c917b3d8ecb31353a0a4295777 | 47353302880 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | server:com.visitor.server.GameServerDraftQueueTest | passed | 2cdbadb6ddc50fff0a77f740fcb798c222b698c917b3d8ecb31353a0a4295777 | 47353302880 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
-| server:full | passed | 94cacb0728e6e778fe03fbcdc7285fc2c355ff28cd2d79a9eaa5b5e619687d99 | 47457816469 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
+| server:full | passed | c224c16c16932fb0f8f41be888a4ce3d83225b88b584205f1ebdc66388c9e351 | 47458409892 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
