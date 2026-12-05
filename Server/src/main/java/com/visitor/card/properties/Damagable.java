@@ -28,8 +28,8 @@ public class Damagable {
     private UUID playerId;
 
     private int attack;
-    private final int printedAttack;
-    private final int printedHealth;
+    private int printedAttack;
+    private int printedHealth;
     private int printedShield;
     private int turnlyAttack;
     private int health;
@@ -297,6 +297,30 @@ public class Damagable {
 
     public int getAttack() {
         return Math.max(0, attack + turnlyAttack + (card != null ? card.getContinuousAttackBonus() : 0));
+    }
+
+    /**
+     * Change the printed combat baseline in place without refreshing the unit.
+     * Preserve lasting and temporary modifiers, marked damage, spent shields,
+     * combat assignment and deployment state. The caller must perform lethal
+     * checks at the approved safe Transform checkpoint.
+     */
+    public void applyTransformedPrintedStats(int nextAttack, int nextHealth, int nextShield) {
+        if (playerId != null || card == null)
+            throw new IllegalStateException("Only card combat stats can transform");
+        if (nextAttack < 0 || nextHealth <= 0 || nextShield < 0)
+            throw new IllegalArgumentException("Invalid transformed combat stats");
+        int attackDelta = nextAttack - printedAttack;
+        int healthDelta = nextHealth - printedHealth;
+        int spentShields = Math.max(0, maxShield - shield);
+        attack += attackDelta;
+        health += healthDelta;
+        maxHealth += healthDelta;
+        maxShield = Math.max(0, maxShield + nextShield - printedShield);
+        shield = Math.max(0, maxShield - spentShields);
+        printedAttack = nextAttack;
+        printedHealth = nextHealth;
+        printedShield = nextShield;
     }
 
     public int getPrintedAttack() { return printedAttack; }
