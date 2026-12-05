@@ -279,6 +279,20 @@ Expected revision: implementation commit. Blockers: any required protocol submod
 - [ ] Verify clean-checkout generation, full server regression, client headless and graphical regression, and standalone protocol/backend integration at the final revision.
 - [ ] Preserve existing protocol compatibility and avoid unrelated schema redesign or deployment.
 
+## Goal OMEN-AI-002 — Research-driven match and draft AI improvement
+
+Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
+Scope: improve AiStrategy and DraftAi using documented internet research into effective collectible card game strategies (including Magic: The Gathering and Eternal where transferable). Adapt findings to approved OMEN mechanics rather than importing incompatible rules. Coordinate with OMEN-AI-001 simulation coverage; preserve legal actions, hidden information boundaries and deterministic reproducibility.
+Expected revision: implementation commit. Blockers: none established; research and baseline evaluation pending.
+
+- [ ] Research credible strategy guides, competitive play analyses and relevant game-AI literature; record sources, transferable principles and OMEN-specific limitations.
+- [ ] Establish reproducible match and draft AI baselines using fixed seeds and representative decks/card pools.
+- [ ] Improve match decisions: resource and study planning, sequencing, initiative, threat assessment, targeting, combat, card advantage and tempo.
+- [ ] Improve draft decisions: card evaluation, knowledge requirements, curve, faction commitment, synergy, removal, signals where applicable and deck construction.
+- [ ] Add legality, hidden-information, deterministic decision and performance regression tests.
+- [ ] Compare improved AI against the existing baseline using paired seeded simulations, reporting win rates, draft deck quality, illegal actions and decision latency; define measurable acceptance thresholds before tuning.
+- [ ] Verify full server regression and relevant isolated client/backend integration before closure. No external AI service, autonomous agent deployment or gameplay rule changes implied.
+
 ## Universal engineering completion criteria
 
 Preserve approved gameplay, card text, visuals and protocol semantics unless explicitly authorized otherwise. Review affected tests before implementation; never weaken assertions. Record commits, expected revisions, workflow IDs, exact results and remaining blockers. Resolve implementation-related failures before closing goals. No deployment or production infrastructure changes without explicit approval. Select the highest-priority authorized actionable milestone, verify it and update the goal record before proceeding.
