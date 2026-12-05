@@ -1,6 +1,6 @@
 {
-  "run_id": "47554954886",
-  "revision": "4dd40c7ffbe07794cd1847501e1a786de33681c851a1d62e71663b5086235bae",
+  "run_id": "47555532540",
+  "revision": "20866cbab5fcc4cf0888e8b5ae5808576aecd60e9e4cdb829c20c128f8da8f44",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 40959,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 700194,
+  "free_disk_mib": 700190,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 76,
+      "missing_classes": 70,
       "extra_classes": 1,
       "artwork_matches": 238
     },
@@ -79,9 +79,7 @@
       "base.AegisHighCommander",
       "base.AegisMarshal",
       "base.AltarofAscension",
-      "base.AmmunitionCache",
       "base.ApexPredator",
-      "base.AppliedRegeneration",
       "base.BallisticTheory",
       "base.BarrierEngineer",
       "base.BarrierRecyclingSystem",
@@ -90,7 +88,6 @@
       "base.ChainReaction",
       "base.Citadel",
       "base.CitadelConstructionSite",
-      "base.CivilDefenseProtocol",
       "base.CreditorofSouls",
       "base.DeathWarrant",
       "base.Deathbringer",
@@ -103,7 +100,6 @@
       "base.EvolutionaryOverseer",
       "base.ForbiddenResurrection",
       "base.ImmortalMutant",
-      "base.IncubationPod",
       "base.InfamousMercenary",
       "base.InfernalAccountant",
       "base.InfernalContract",
@@ -130,7 +126,6 @@
       "base.RecursivePrediction",
       "base.RitesofRuin",
       "base.ScriptureoftheDeparted",
-      "base.ShieldStation",
       "base.SingularityProtocol",
       "base.SoulBroker",
       "base.SoulPainter",
@@ -146,7 +141,6 @@
       "base.TheUnhallowed",
       "base.TotalWar",
       "base.UniversalCompendium",
-      "base.UrbanWarfareManual",
       "base.VeteranHitTeam",
       "base.WarEconomy",
       "base.WarStrategist",
