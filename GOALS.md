@@ -173,6 +173,8 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Latest verification: run 47559766307 at 6d323679 executed 248 tests with one error in NewCardsIntegrationTest.blueStudyAndEnergyCardsResolveWithTheirPrintedAmounts after Experimental Breakthrough gained Forecast 2. Preserve existing energy/draw assertions; complete the private Forecast decision asynchronously during stack resolution and add an end-to-end private deck-order regression. Expected 249 server tests; verification pending. Client report remains stale.
+
 Status: active by user direction. Priority: P1.
 Dependency order: ENGINE-001; prefer PROTO-001 and REVEAL-001 for cards requiring those features; independent card batches may proceed.
 Scope/dependencies: Approved catalogue and rules only; no invented mechanics. Maximize implementation batch size under the global cadence above: complete as many eligible approved cards and shared mechanics with their regressions as safely possible before each verification cycle.

@@ -44,6 +44,33 @@ public class NewCardsIntegrationTest {
         f.game.pass(f.player.getId());
     }
 
+    /** Complete the real private Forecast prompt while stack resolution is suspended. */
+    private void resolveWithForecast() {
+        try {
+            java.util.concurrent.CompletableFuture<Void> pending = f.game.executeAction(() -> resolve());
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage prompt = null;
+            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
+            while (System.nanoTime() < deadline) {
+                prompt = f.game.getLastMessage(f.player.getId());
+                if (prompt != null && prompt.hasOrderCards() && prompt.getOrderCards().getForecast()) break;
+                Thread.sleep(10);
+            }
+            assertNotNull("Forecast prompt", prompt);
+            assertTrue("Forecast prompt expected", prompt.hasOrderCards() && prompt.getOrderCards().getForecast());
+            com.visitor.protocol.ClientGameMessages.OrderCardsResponse.Builder response =
+                    com.visitor.protocol.ClientGameMessages.OrderCardsResponse.newBuilder();
+            for (Types.CardP card : prompt.getOrderCards().getCardsToOrderList()) {
+                response.addOrderedCards(card.getId());
+            }
+            assertTrue(f.game.acceptResponse(f.player.getId(),
+                    com.visitor.protocol.ClientGameMessages.ClientGameMessage.newBuilder()
+                            .setOrderCardsResponse(response).build()));
+            pending.get(3, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (Exception ex) {
+            throw new AssertionError("Forecast resolution failed", ex);
+        }
+    }
+
     private Types.TargetSelection select(Types.Targeting group, UUID... targets) {
         Types.TargetSelection.Builder selection = Types.TargetSelection.newBuilder().setId(group.getId());
         for (UUID target : targets) selection.addTargets(target.toString());
@@ -618,7 +645,7 @@ public class NewCardsIntegrationTest {
         energy = f.player.getEnergy();
         deckBefore = f.player.deck.size();
         f.game.playCard(f.player.getId(), breakthrough.getId(), new Arraylist<>());
-        resolve();
+        resolveWithForecast();
         assertEquals(energy - 3, f.player.getEnergy()); // Printed cost; no retired Research essence.
         assertEquals(deckBefore - (blueBefore + 1 >= 5 ? 2 : 1), f.player.deck.size());
     }

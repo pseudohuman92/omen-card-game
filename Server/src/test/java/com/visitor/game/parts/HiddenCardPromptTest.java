@@ -16,6 +16,43 @@ import java.util.concurrent.atomic.AtomicReference;
 import static org.junit.Assert.*;
 
 public class HiddenCardPromptTest {
+    @Test public void forecastPrivatelyReordersDeckAndResumesDecision() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            java.util.List<Card> original = new java.util.ArrayList<>(f.player.deck);
+            java.util.concurrent.CompletableFuture<Void> pending =
+                    f.game.executeAction(() -> f.game.forecast(f.player.getId(), 3));
+            ServerGameMessage prompt = null;
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+            while (System.nanoTime() < deadline) {
+                prompt = f.game.getLastMessage(f.player.getId());
+                if (prompt != null && prompt.hasOrderCards() && prompt.getOrderCards().getForecast()) break;
+                Thread.sleep(10);
+            }
+            assertNotNull(prompt);
+            assertTrue(prompt.hasOrderCards());
+            assertTrue(prompt.getOrderCards().getForecast());
+            assertEquals(3, prompt.getOrderCards().getCardsToOrderCount());
+            assertEquals(original.get(0).getId().toString(), prompt.getOrderCards().getCardsToOrder(0).getId());
+            assertFalse(f.game.acceptResponse(f.opponent.getId(),
+                    ClientGameMessages.ClientGameMessage.newBuilder()
+                            .setOrderCardsResponse(ClientGameMessages.OrderCardsResponse.newBuilder()
+                                    .addOrderedCards(original.get(2).getId().toString())
+                                    .addOrderedCards(original.get(0).getId().toString())
+                                    .addBottomCards(original.get(1).getId().toString())).build()));
+            assertTrue(f.game.acceptResponse(f.player.getId(),
+                    ClientGameMessages.ClientGameMessage.newBuilder()
+                            .setOrderCardsResponse(ClientGameMessages.OrderCardsResponse.newBuilder()
+                                    .addOrderedCards(original.get(2).getId().toString())
+                                    .addOrderedCards(original.get(0).getId().toString())
+                                    .addBottomCards(original.get(1).getId().toString())).build()));
+            pending.get(3, TimeUnit.SECONDS);
+            assertEquals(original.get(2), f.player.deck.get(0));
+            assertEquals(original.get(0), f.player.deck.get(1));
+            assertEquals(original.get(3), f.player.deck.get(2));
+            assertEquals(original.get(1), f.player.deck.get(f.player.deck.size()-1));
+        }
+    }
+
     @Test public void hiddenChoicesAndRevealsCarryCardDetails() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Card first = f.player.deck.get(0);
