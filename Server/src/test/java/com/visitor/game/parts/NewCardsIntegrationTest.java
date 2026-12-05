@@ -314,7 +314,7 @@ public class NewCardsIntegrationTest {
         assertTrue(drone.canPlay(true));
         int deckBefore = f.player.deck.size();
         f.game.playCard(f.player.getId(), drone.getId(), new Arraylist<>());
-        resolve();
+        resolveWithForecast();
         assertEquals(Play, drone.zone);
         assertEquals(deckBefore, f.player.deck.size()); // Below four Blue, Drone grants knowledge instead of drawing.
     }
@@ -343,9 +343,11 @@ public class NewCardsIntegrationTest {
         assertEquals("2", snapshot.getPlayable().getCost());
         assertEquals(drone.canPlay(true), snapshot.getPlayable().getCanPlay());
         assertEquals(0, snapshot.getAbilityKeywordsCount());
-        assertEquals(1, snapshot.getNumberedKeywordsCount());
-        assertEquals("Research", snapshot.getNumberedKeywords(0).getName());
-        assertEquals(1, snapshot.getNumberedKeywords(0).getValue());
+        assertEquals(2, snapshot.getNumberedKeywordsCount());
+        assertTrue(snapshot.getNumberedKeywordsList().stream().anyMatch(
+                keyword -> keyword.getName().equals("Research") && keyword.getValue() == 1));
+        assertTrue(snapshot.getNumberedKeywordsList().stream().anyMatch(
+                keyword -> keyword.getName().equals("Forecast") && keyword.getValue() == 1));
         assertTrue(snapshot.getStudiable().getCanStudy());
         assertEquals(drone.toCardMessage().getDamagable().getCombat(), snapshot.getDamagable().getCombat());
 
@@ -586,7 +588,7 @@ public class NewCardsIntegrationTest {
         int deckBefore = f.player.deck.size();
         f.game.playCard(f.player.getId(), drone.getId(), new Arraylist<>());
         assertEquals(deckBefore - 1, f.player.deck.size()); // Reactor draws when a Research card is played.
-        resolve();
+        resolveWithForecast();
         assertEquals(deckBefore - 2, f.player.deck.size()); // Drone draws on entry.
         assertSame(reactor, f.player.playArea.stream().filter(card -> card == reactor).findFirst().get());
     }
