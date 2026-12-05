@@ -54,6 +54,27 @@ public class NewCardsIntegrationTest {
         return new Arraylist<>(targets);
     }
 
+    @Test public void fixedAcquisitionTomesCreateFreshCardsWithoutPlayingThem() {
+        String[][] specs = {
+                {"AdvancedCognitiveTheory", "ExperimentalBreakthrough"},
+                {"EncyclopediaofMutations", "ExperimentalSerum"},
+                {"ImprovisedDemolitions", "ExplosiveShot"},
+                {"ProtectiveEngineering", "ShieldTechnician"}
+        };
+        for (String[] spec : specs) {
+            Card tome = HelperFunctions.createCard(f.game, f.player.getId(), "base." + spec[0]);
+            assertNotNull(spec[0], tome);
+            f.hand(tome, f.player);
+            int handBefore = f.player.hand.size();
+            int energyBefore = f.player.getEnergy();
+            tome.study(f.player, false, new CounterMap<>());
+            assertEquals(spec[0], handBefore, f.player.hand.size());
+            assertEquals(energyBefore + 1, f.player.getEnergy());
+            assertTrue(f.player.hand.stream().anyMatch(card ->
+                    card.getClass().getSimpleName().equals(spec[1]) && card.zone == Hand));
+        }
+    }
+
     @Test public void experimentalBreakthroughMatchesApprovedDrawAndNoRetiredResearch() {
         ExperimentalBreakthrough card=new ExperimentalBreakthrough(f.game,f.player.getId());
         assertEquals("Gain {B}. Draw a card.\n{B}{B}{B}{B}{B} - Draw an additional card.",card.text);
