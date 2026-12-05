@@ -266,6 +266,31 @@ public class ZoneAndDeckRoutingTest {
         assertStableZones();
     }
 
+    @Test public void reentryBeforeDeferredCleanupPreservesNewRegistration() {
+        Card card=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+        card.enterPlay();
+        card.moveToZone(Base.Zone.Hand);
+        card.moveToZone(Base.Zone.Play);
+        card.enterPlay();
+        f.game.processEvents();
+        assertTrue(f.game.triggeringCards.get(f.player.getId()).contains(card));
+        assertEquals(1,java.util.Collections.frequency(f.game.triggeringCards.get(f.player.getId()),card));
+        assertStableZones();
+    }
+
+    @Test public void reentryUnderDifferentControllerPreservesNewRegistration() {
+        Card card=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+        card.enterPlay();
+        card.moveToZone(Base.Zone.Hand);
+        f.game.possessTo(f.opponent.getId(),card.getId(),Base.Zone.Hand);
+        card.moveToZone(Base.Zone.Play);
+        card.enterPlay();
+        f.game.processEvents();
+        assertFalse(f.game.triggeringCards.get(f.player.getId()).contains(card));
+        assertTrue(f.game.triggeringCards.get(f.opponent.getId()).contains(card));
+        assertStableZones();
+    }
+
     @Test public void battlefieldControllerTransferMovesTriggerRegistration() {
         Card card=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
         card.enterPlay();

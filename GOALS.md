@@ -105,6 +105,8 @@ ENGINE-001 essence adjustments verified at f776af4b: full server 47471533501 pas
 
 ENGINE-001 knowledge grants verified at fcfc39d0: full server run 47472111439 passed 207/207 in 94s; subsequent changes only AGENTS.md and GOALS.md. Controller transfer batch rechecks lethal units after battlefield controller changes, covering transferred aura sources and recipients with two regressions. Expected 209 tests; verification pending. No new ownership or entry semantics. Server-only policy retained.
 
+ENGINE-001 controller aura transfer verified at c0fb8852: full server 47476816302 passed 209/209 in 96s. Next batch cancels stale deferred deregistration on battlefield reentry, clears prior temporary subscriptions, and preserves fresh registration under same or changed controller. Two regressions; expected 211 tests. Ordinary deferred departure semantics retained. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

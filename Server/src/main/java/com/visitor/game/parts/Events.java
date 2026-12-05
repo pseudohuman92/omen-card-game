@@ -75,6 +75,9 @@ public class Events extends Messaging {
     }
 
     public void addTriggeringCard(UUID playerId, Card t) {
+        // A fresh entry supersedes deferred departure cleanup. Clear the old
+        // subscription and its temporary watchers before registering anew.
+        if (t.zone == Zone.Play && toDeregister.removeIf(card -> card == t)) t.deregister();
         // Repeated registration must not multiply a card's event subscriptions.
         Arraylist<Card> registered = triggeringCards.get(playerId);
         // A new controller registration replaces the old one, without changing
