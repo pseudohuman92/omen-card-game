@@ -249,8 +249,8 @@ public class EffectOrderingTest {
         }};
         f.play(watcher,f.player);
         watcher.enterPlay();
-        Card firstCard=new Cantrip(game,"first",0,null,"",owner);
-        Card secondCard=new Cantrip(game,"second",0,null,"",owner);
+        Card firstCard=new Cantrip(game,"first",0,null,"",owner) {};
+        Card secondCard=new Cantrip(game,"second",0,null,"",owner) {};
         game.addEvent(com.visitor.game.Event.playCard(firstCard),false);
         game.addEvent(com.visitor.game.Event.playCard(secondCard),false);
         assertThrows(IllegalStateException.class,game::processEvents);
