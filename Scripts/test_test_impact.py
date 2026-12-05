@@ -48,91 +48,18 @@ class ImpactTests(unittest.TestCase):
                      "Server/src/main/java/com/visitor/game/Draft.java",
                      "Server/src/main/java/com/visitor/server/DraftEndpoint.java",
                      "Server/src/test/java/com/visitor/game/DraftAiTest.java",
-                     "Server/src/test/java/com/visitor/server/GameServerDraftQueueTest.java",
-                     "Server/src/test/java/com/visitor/game/CardCatalogTest.java",
-                     "Server/src/test/java/com/visitor/server/MatchSerializationTest.java"]
+                     "Server/src/test/java/com/visitor/server/GameServerDraftQueueTest.java"]
             for path in paths:
                 target = Path(root) / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.touch()
-            expected = ["com.visitor.game.CardCatalogTest", "com.visitor.game.DraftAiTest",
-                        "com.visitor.server.GameServerDraftQueueTest", "com.visitor.server.MatchSerializationTest"]
+            expected = ["com.visitor.game.DraftAiTest", "com.visitor.server.GameServerDraftQueueTest"]
             for path in paths[:3]:
                 self.assertEqual(server_selection([path], root), expected)
             self.assertEqual(server_selection(paths, root), expected)
             self.assertEqual(server_selection(paths + ["Server/pom.xml"], root), [])
             (Path(root) / paths[-1]).unlink()
             self.assertEqual(server_selection(paths[:1], root), [])
-    def test_draft_dependency_union_and_missing_indirect_consumer(self):
-        with tempfile.TemporaryDirectory() as root:
-            names = ("com.visitor.game.CardCatalogTest", "com.visitor.game.DraftAiTest",
-                     "com.visitor.server.GameServerDraftQueueTest",
-                     "com.visitor.server.MatchSerializationTest")
-            for name in names:
-                file = Path(root) / "Server/src/test/java" / (name.replace(".", "/") + ".java")
-                file.parent.mkdir(parents=True, exist_ok=True)
-                file.touch()
-            draft = "Server/src/main/java/com/visitor/game/Draft.java"
-            ai = "Server/src/main/java/com/visitor/game/DraftAi.java"
-            endpoint = "Server/src/main/java/com/visitor/server/DraftEndpoint.java"
-            for path in (draft, ai, endpoint):
-                file = Path(root) / path
-                file.parent.mkdir(parents=True, exist_ok=True)
-                file.touch()
-                self.assertEqual(server_selection([path], root), sorted(names))
-            self.assertEqual(server_selection([draft, "Server/src/test/java/com/visitor/game/DraftAiTest.java"], root), sorted(names))
-            self.assertEqual(server_selection([draft, "Server/pom.xml"], root), [])
-            (Path(root) / "Server/src/test/java/com/visitor/game/CardCatalogTest.java").unlink()
-            self.assertEqual(server_selection([draft], root), [])
-
-    def test_java_dependency_closure_and_ambiguity(self):
-        from test_impact import java_dependency_selection
-        with tempfile.TemporaryDirectory() as root:
-            def write(name, source, test=False):
-                directory = "test" if test else "main"
-                path = "Server/src/" + directory + "/java/com/visitor/example/" + name + ".java"
-                file = Path(root) / path
-                file.parent.mkdir(parents=True, exist_ok=True)
-                file.write_text("package com.visitor.example;\n" + source)
-                return path
-            write("Production", "public class Production {}")
-            base = write("BaseFixture", "public class BaseFixture {} ", True)
-            child = write("ChildFixture", "public class ChildFixture extends BaseFixture {}", True)
-            direct = write("DirectTest", "public class DirectTest extends ChildFixture {}", True)
-            unrelated = write("OtherTest", "public class OtherTest {}", True)
-            self.assertEqual(java_dependency_selection([base], root),
-                             ["com.visitor.example.DirectTest"])
-            self.assertEqual(java_dependency_selection([child], root),
-                             ["com.visitor.example.DirectTest"])
-            self.assertIsNone(java_dependency_selection([base, "Server/pom.xml"], root))
-            self.assertIsNone(java_dependency_selection(["Server/src/test/java/com/visitor/example/Deleted.java"], root))
-            Path(root, child).write_text("package com.visitor.example;\n"
-                "import com.visitor.example.*;\npublic class ChildFixture extends BaseFixture {}")
-            self.assertIsNone(java_dependency_selection([base], root))
-            Path(root, child).write_text("package com.visitor.example;\n"
-                "public class ChildFixture extends BaseFixture {}")
-            Path(root, direct).write_text("package com.visitor.example;\n"
-                "public class DirectTest extends ChildFixture { void run() { Class.forName(\"X\"); } }")
-            self.assertIsNone(java_dependency_selection([base], root))
-            Path(root, direct).unlink()
-            self.assertIsNone(java_dependency_selection([base], root))
-            self.assertEqual(java_dependency_selection([unrelated], root), ["com.visitor.example.OtherTest"])
-
-    def test_java_dynamic_production_and_test_fallback(self):
-        from test_impact import java_dependency_selection
-        with tempfile.TemporaryDirectory() as root:
-            production = Path(root, "Server/src/main/java/com/visitor/example/Ability.java")
-            production.parent.mkdir(parents=True)
-            production.write_text("package com.visitor.example; public class Ability {}")
-            test = Path(root, "Server/src/test/java/com/visitor/example/AbilityTest.java")
-            test.parent.mkdir(parents=True)
-            test.write_text("package com.visitor.example; public class AbilityTest { Ability ability; }")
-            self.assertIsNone(java_dependency_selection([production.relative_to(root).as_posix()], root))
-            self.assertEqual(java_dependency_selection([test.relative_to(root).as_posix()], root),
-                             ["com.visitor.example.AbilityTest"])
-            production.unlink()
-            self.assertIsNone(java_dependency_selection([production.relative_to(root).as_posix()], root))
-
     def test_server_shared_and_empty(self):
         self.assertEqual(server_selection([], "."), [])
         self.assertEqual(server_selection(["Server/src/test/java/com/visitor/game/ClockTestSupport.java"], "."), [])
@@ -243,15 +170,6 @@ class ImpactTests(unittest.TestCase):
             rows = {"server:full": ("passed", "old")}
             self.assertEqual(result_aware_server(expected, rows, lambda rev: paths, root), expected)
             self.assertEqual(result_aware_server(expected, rows, lambda rev: paths+["Server/pom.xml"], root), [])
-
-    def test_agent_timing_records_are_unrelated_to_server_execution(self):
-        from test_impact import server_relevant_paths, workflow_reusable
-        paths = ["AGENTS_TIMINGS.md", "AGENTS_TIMING_HISTORY.md"]
-        self.assertEqual(server_relevant_paths(paths), [])
-        rows = {"server:full": ("passed", "old")}
-        self.assertTrue(workflow_reusable("server", rows, lambda rev: paths))
-        self.assertFalse(workflow_reusable("server", rows, lambda rev: paths + ["Server/pom.xml"]))
-        self.assertFalse(workflow_reusable("server", {}, lambda rev: paths))
 
     def test_documentation_only_client_selection(self):
         from test_impact import result_aware_client

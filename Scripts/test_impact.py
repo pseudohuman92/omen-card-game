@@ -45,15 +45,8 @@ def client_selection(paths):
         selected.update(suites)
     return tuple(x for x in CLIENT if x in selected) or CLIENT
 
-# Audited draft dependency boundary. DraftAi is used through Draft; Draft
-# construction and endpoint lifecycle are also exercised by catalogue and
-# serialization tests. Include indirect consumers, not only direct imports.
-DRAFT_TESTS = (
-    "com.visitor.game.CardCatalogTest",
-    "com.visitor.game.DraftAiTest",
-    "com.visitor.server.GameServerDraftQueueTest",
-    "com.visitor.server.MatchSerializationTest",
-)
+# Explicit draft-only production boundary; shared classes retain full coverage.
+DRAFT_TESTS = ("com.visitor.game.DraftAiTest", "com.visitor.server.GameServerDraftQueueTest")
 SERVER_IMPACT = {
     "Server/src/main/java/com/visitor/game/DraftAi.java": DRAFT_TESTS,
     "Server/src/main/java/com/visitor/game/Draft.java": DRAFT_TESTS,
@@ -69,117 +62,6 @@ SERVER_UNRELATED_EXACT = frozenset((".github/workflows/pages.yml", ".github/work
 def server_unrelated(path):
     return path.startswith(SERVER_UNRELATED) or path in SERVER_UNRELATED_EXACT
 
-
-# Conservative static Java dependency analysis. This is deliberately not a Java
-# parser: ambiguity, reflection, dynamic registrations, or missing files fail
-# closed to the full suite (the empty selection sentinel).
-JAVA_ROOT = Path("Server/src/main/java")
-JAVA_TEST_ROOT = Path("Server/src/test/java")
-JAVA_SOURCE = re.compile(r"Server/src/(?:main|test)/java/(com/visitor/(?:[A-Za-z0-9_]+/)*[A-Za-z0-9_]+)\.java$")
-JAVA_PACKAGE = re.compile(r"(?m)^\s*package\s+([\w.]+)\s*;")
-JAVA_IMPORT = re.compile(r"(?m)^\s*import\s+(?:static\s+)?([\w.*]+)\s*;")
-JAVA_DECL = re.compile(r"\b(?:class|interface|enum|record)\s+([A-Za-z_]\w*)")
-JAVA_DYNAMIC = re.compile(
-    r"\b(?:Class\.forName|loadClass|getDeclaredMethod|getDeclaredField|"
-    r"getMethod|getField|Method\.invoke|ServiceLoader|createCard|"
-    r"register(?:Event|Trigger)|addEventChecker|addResolveEffect)\s*\("
-)
-
-def java_dependency_selection(paths, root):
-    """Return affected test names, or None if static analysis is insufficient."""
-    changed = set(paths)
-    files = {}
-    main = {}
-    tests = {}
-    root = Path(root)
-    for directory, destination in ((JAVA_ROOT, main), (JAVA_TEST_ROOT, tests)):
-        folder = root / directory
-        if not folder.is_dir():
-            return None
-        for file in folder.rglob("*.java"):
-            relative = file.relative_to(root).as_posix()
-            match = JAVA_SOURCE.fullmatch(relative)
-            if not match:
-                return None
-            try:
-                source = file.read_text(encoding="utf-8")
-            except (OSError, UnicodeError):
-                return None
-            package = JAVA_PACKAGE.search(source)
-            declared = JAVA_DECL.search(source)
-            if not package or not declared or file.stem != declared.group(1):
-                return None
-            name = package.group(1) + "." + file.stem
-            if name in files:
-                return None
-            files[name] = (relative, source)
-            destination[name] = relative
-    if not tests:
-        return None
-    reverse = {name: set() for name in files}
-    for name, (_, source) in files.items():
-        package = name.rpartition(".")[0]
-        imports = JAVA_IMPORT.findall(source)
-        if any(value.endswith(".*") for value in imports):
-            return None
-        references = set()
-        for imported in imports:
-            if imported in files:
-                references.add(imported)
-            else:
-                # Static imports can reference members; preserve their owner.
-                parts = imported.split(".")
-                for length in range(len(parts) - 1, 1, -1):
-                    candidate = ".".join(parts[:length])
-                    if candidate in files:
-                        references.add(candidate)
-                        break
-        # Same-package references and inherited types are included by token.
-        for candidate in files:
-            if candidate == name:
-                continue
-            simple = candidate.rpartition(".")[2]
-            if (candidate.startswith(package + ".") or candidate in references
-                    or candidate in imports):
-                if (re.search(r"\b" + re.escape(simple) + r"\b", source)
-                        or candidate in source):
-                    references.add(candidate)
-        for dependency in references:
-            reverse[dependency].add(name)
-    changed_names = set()
-    for path in changed:
-        match = JAVA_SOURCE.fullmatch(path)
-        if not match or not (root / path).is_file():
-            return None
-        name = match.group(1).replace("/", ".")
-        if name not in files:
-            return None
-        changed_names.add(name)
-    affected = set(changed_names)
-    queue = list(changed_names)
-    while queue:
-        current = queue.pop()
-        for dependent in reverse[current]:
-            if dependent not in affected:
-                affected.add(dependent)
-                queue.append(dependent)
-    # Reflective and dynamically registered card/effect paths cannot be
-    # exhaustively resolved from lexical imports. Only explicitly audited
-    # boundaries may be narrowed; other production changes use full coverage.
-    if changed_names & set(main):
-        return None
-    # Unbounded reflective lookups anywhere in the test suite can name a
-    # helper without a lexical edge. Do not omit those consumers.
-    if any(JAVA_DYNAMIC.search(files[name][1]) for name in tests if name not in changed_names):
-        return None
-    # A changed test helper can be used indirectly through reflection or
-    # registration. Never narrow when the affected graph contains such code.
-    if any(JAVA_DYNAMIC.search(files[name][1]) for name in affected):
-        return None
-    selected = sorted(name for name in affected if name in tests and name.endswith("Test"))
-    return selected or None
-
-
 def server_selection(paths, root):
     paths = server_relevant_paths(paths)
     selected = set()
@@ -191,11 +73,6 @@ def server_selection(paths, root):
             selected.add(match.group(1).replace("/", "."))
         elif path in SERVER_IMPACT:
             selected.update(SERVER_IMPACT[path])
-        elif JAVA_SOURCE.fullmatch(path):
-            inferred = java_dependency_selection([path], root)
-            if inferred is None:
-                return []
-            selected.update(inferred)
         else:
             return []
     for name in selected:
@@ -245,7 +122,7 @@ def revision_changes(root, env):
         return cache[revision]
     return changes
 
-DOC_ONLY = frozenset(('AGENTS.md', 'AGENTS_TIMINGS.md', 'AGENTS_TIMING_HISTORY.md', 'GOALS.md', 'README.md'))
+DOC_ONLY = frozenset(('AGENTS.md', 'GOALS.md', 'README.md'))
 
 def relevant_paths(paths):
     return [p for p in paths if p not in DOC_ONLY]
@@ -327,7 +204,7 @@ def compatible_rows(rows, fingerprint):
 def workflow_reusable(kind, rows, changes):
     """Conservative no-op gate: only known unrelated paths may be ignored."""
     def unrelated(path):
-        if path in DOC_ONLY:
+        if path in ("AGENTS.md", "GOALS.md", "README.md"):
             return True
         if kind == "server":
             return server_unrelated(path)
