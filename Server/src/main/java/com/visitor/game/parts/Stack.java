@@ -26,10 +26,13 @@ public class Stack extends Events {
         while (!ended && !stack.isEmpty() && passCount == 2) {
             currentlyResolving = stack.remove(0);
             int prevSize = stack.size();
-            currentlyResolving.resolve();
-            if (!ended) processEvents();
-            if (ended) {
+            try {
+                currentlyResolving.resolve();
+                if (!ended) processEvents();
+            } finally {
                 currentlyResolving = null;
+            }
+            if (ended) {
                 return;
             }
             if (passCount != 2 || stack.isEmpty() || prevSize != stack.size()) {
@@ -39,7 +42,6 @@ public class Stack extends Events {
                 out.println("Updating players from resolveStack loop. AP: " + activePlayer);
                 updatePlayers();
             }
-            currentlyResolving = null;
             try {
                 Thread.sleep(500);
             } catch (InterruptedException e) {

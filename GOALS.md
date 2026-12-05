@@ -47,6 +47,8 @@ ENGINE-001 sequential effect batch verified at 07eaf028: full server 47458695315
 
 ENGINE-001 direct terminal commands verified at 1db09f8e: full server 47458976192 passed 164/164, 95s end-to-end. Next batch prevents internal stack insertion after terminal state, preserving pass count, zone and stack membership; one regression. Expected 165 tests. Broader exception recovery and simultaneous terminal checkpoints remain open. Server-only policy retained.
 
+ENGINE-001 terminal stack insertion verified at c030c967: full server 47459334568 passed 165/165, 95s end-to-end. Next batch clears transient currentlyResolving reference in finally after resolution or event-processing exceptions; one regression checks failed resolution cannot leave a phantom lookup. Expected 166 tests. Does not guarantee rollback or recovery of a partially mutated match; broader exception policy remains open. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

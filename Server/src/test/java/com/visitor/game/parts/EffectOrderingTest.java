@@ -55,6 +55,20 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void failedStackResolutionClearsTransientResolvingReference() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        Card spell=new Cantrip(game,"Failing spell",0,null,"",owner) {{
+            playable.addResolveEffect(() -> { throw new IllegalStateException("fixture"); });
+        }};
+        game.addToStack(spell);
+        game.activePlayer=f.opponent.getId();
+        assertThrows(IllegalStateException.class,this::resolve);
+        assertNull(game.currentlyResolving);
+        assertNull(game.getCard(spell.getId()));
+        assertFalse(game.stack.contains(spell));
+    }
+
     @Test public void terminalMatchCannotAddStackItems() {
         Game game=f.game;
         Card card=new TraceSpell(game,f.player.getId(),trace);
