@@ -18,6 +18,30 @@ public class DeckTest {
     private final UUID owner = UUID.randomUUID();
     private Card card() { return new Stormtrooper(game, owner); }
 
+    @Test public void forecastPartitionReordersOnlyInspectedCards() {
+        Deck deck = new Deck(owner);
+        Card a=card(), b=card(), c=card(), d=card(), e=card();
+        deck.putToBottom(a,b,c,d,e);
+        deck.reorderForecast(3, Arrays.asList(c.getId(), a.getId()), Arrays.asList(b.getId()));
+        assertEquals(Arrays.asList(c,a,d,e,b), deck);
+        for (Card item : deck) assertEquals(Base.Zone.Deck, item.zone);
+        deck.reorderForecast(0, Arrays.asList(), Arrays.asList());
+        assertEquals(Arrays.asList(c,a,d,e,b), deck);
+    }
+
+    @Test public void forecastRejectsInvalidPartitionsWithoutMutation() {
+        Deck deck = new Deck(owner);
+        Card a=card(), b=card(), c=card(), d=card();
+        deck.putToBottom(a,b,c,d);
+        assertThrows(IllegalArgumentException.class, () -> deck.reorderForecast(5, Arrays.asList(), Arrays.asList()));
+        assertThrows(IllegalArgumentException.class, () -> deck.reorderForecast(2, Arrays.asList(a.getId()), Arrays.asList(a.getId())));
+        assertThrows(IllegalArgumentException.class, () -> deck.reorderForecast(2, Arrays.asList(a.getId()), Arrays.asList(d.getId())));
+        assertThrows(IllegalArgumentException.class, () -> deck.reorderForecast(2, Arrays.asList(a.getId()), Arrays.asList()));
+        assertThrows(IllegalArgumentException.class, () -> deck.reorderForecast(2, null, Arrays.asList()));
+        assertEquals(Arrays.asList(a,b,c,d), deck);
+        for (Card item : deck) assertEquals(Base.Zone.Deck, item.zone);
+    }
+
     @Test public void generatedOnlyAssetsCannotEnterImportedDecklists() {
         for (String id : new String[]{"PredictionTerminal", "IncubationPod", "BoneAltar",
                 "AmmunitionCache", "ShieldStation"}) {

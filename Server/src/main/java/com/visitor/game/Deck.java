@@ -12,6 +12,9 @@ import com.visitor.protocol.Types;
 import java.security.SecureRandom;
 import java.util.Collections;
 import java.util.UUID;
+import java.util.List;
+import java.util.HashSet;
+import java.util.Set;
 import java.util.TreeMap;
 import java.util.Random;
 import java.util.function.Predicate;
@@ -89,6 +92,37 @@ public class Deck extends Arraylist<Card> {
             }
         }
         return null;
+    }
+
+    /**
+     * Commit a private Forecast choice. The first lists are ordered top and bottom
+     * partitions of exactly the inspected top cards. Uninspected cards keep order.
+     * Validate everything before mutating the deck.
+     */
+    public void reorderForecast(int inspectedCount, List<UUID> top, List<UUID> bottom) {
+        if (inspectedCount < 0 || inspectedCount > size() || top == null || bottom == null
+                || top.size() + bottom.size() != inspectedCount) {
+            throw new IllegalArgumentException("Invalid Forecast partition size");
+        }
+        Set<UUID> expected = new HashSet<>();
+        for (int i = 0; i < inspectedCount; i++) expected.add(get(i).getId());
+        Set<UUID> seen = new HashSet<>();
+        for (UUID id : top) {
+            if (id == null || !expected.contains(id) || !seen.add(id))
+                throw new IllegalArgumentException("Invalid Forecast top card");
+        }
+        for (UUID id : bottom) {
+            if (id == null || !expected.contains(id) || !seen.add(id))
+                throw new IllegalArgumentException("Invalid Forecast bottom card");
+        }
+        if (seen.size() != inspectedCount)
+            throw new IllegalArgumentException("Incomplete Forecast partition");
+        java.util.Map<UUID, Card> cards = new java.util.HashMap<>();
+        for (int i = 0; i < inspectedCount; i++) cards.put(get(i).getId(), get(i));
+        for (int i = inspectedCount - 1; i >= 0; i--) remove(i);
+        int at = 0;
+        for (UUID id : top) add(at++, cards.get(id));
+        for (UUID id : bottom) add(cards.get(id));
     }
 
     public void shuffle() {
