@@ -50,6 +50,18 @@ jobs:
           find _site -type f \( -name '*.import' -o -name '*.zip' \) -delete
           rm -f _site/sync-art.py
           touch _site/.nojekyll
+      - name: Validate website source
+        run: |
+          for file in Website/*.js; do node --check "$file"; done
+          python3 Website/check-site.py _site
+      - name: Browser smoke tests
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+          python3 -m http.server 8765 --directory _site > /tmp/omen-http.log 2>&1 &
+          server=$!
+          trap 'kill "$server" 2>/dev/null || true' EXIT
+          node Website/smoke-test.cjs
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site
