@@ -175,6 +175,25 @@ public class MatchSerializationTest {
         }));
     }
 
+    @Test public void seededPendingNumericDecisionRejectsInvalidAndForeignReplies() {
+        java.util.Random random=new java.util.Random(909);
+        com.visitor.game.PendingDecision decision=new com.visitor.game.PendingDecision(f.player.getId(),
+                ServerGameMessage.newBuilder().setSelectXValue(
+                        ServerGameMessages.SelectXValue.newBuilder().setMaxXValue(5)).build());
+        for (int step=0;step<100;step++) {
+            int value=random.nextInt(17)-5;
+            UUID sender=random.nextBoolean()?f.player.getId():f.opponent.getId();
+            boolean valid=sender.equals(f.player.getId()) && value>=0 && value<=5;
+            if (valid) continue;
+            assertFalse("invalid decision accepted at step "+step,decision.accept(sender,answer(value)));
+            assertFalse(decision.answer.isDone());
+        }
+        assertTrue(decision.accept(f.player.getId(),answer(3)));
+        assertEquals(3,decision.answer.join());
+        assertFalse(decision.accept(f.player.getId(),answer(4)));
+        assertEquals(3,decision.answer.join());
+    }
+
     @Test public void pendingNumericDecisionRejectsNullWrongTypeAndCancelledReplies() {
         com.visitor.game.PendingDecision decision=new com.visitor.game.PendingDecision(f.player.getId(),
                 ServerGameMessage.newBuilder().setSelectXValue(
