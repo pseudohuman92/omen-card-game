@@ -365,6 +365,27 @@ public class ZoneAndDeckRoutingTest {
         assertEquals(before,f.snapshot());
     }
 
+    @Test public void seededTerminalZoneTransferModelRejectsAllMutations() {
+        java.util.Random random=new java.util.Random(902);
+        Card card=f.player.hand.get(0);
+        java.util.UUID id=card.getId();
+        f.game.close();
+        String baseline=f.snapshot();
+        for (int step=0;step<100;step++) {
+            Player destination=random.nextBoolean()?f.player:f.opponent;
+            switch (random.nextInt(5)) {
+                case 0: f.game.possessTo(destination.getId(),id,Base.Zone.Hand); break;
+                case 1: f.game.possessTo(destination.getId(),id,Base.Zone.Deck); break;
+                case 2: f.game.possessTo(destination.getId(),id,Base.Zone.Discard_Pile); break;
+                case 3: f.game.discard(f.player.getId(),id); break;
+                default: f.game.draw(f.player.getId(),1); break;
+            }
+            assertEquals("terminal mutation at step "+step,baseline,f.snapshot());
+            assertSame(card,f.game.getCard(id));
+            assertStableZones();
+        }
+    }
+
     @Test public void seededZoneTransferModelPreservesIdentityAndMembership() {
         java.util.Random random=new java.util.Random(901);
         Card card=f.player.hand.get(0);
