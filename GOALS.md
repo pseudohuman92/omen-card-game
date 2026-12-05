@@ -173,6 +173,8 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47568115563 at 8c3af60 passed 264/264 tests, zero failures/errors/skips. Transform progress lifecycle batch: disallow credit or reset after an instance records its evolved destination, preserving one-time transformation and completed form state; add regression (expected 265 tests). Live identity-preserving Transform, destination abilities, event qualification and client verification remain outstanding; no replacement-based transformation is authorized.
+
 Server run 47567718821 at c2f2e58 passed 263/263 tests, zero failures/errors/skips. Transform progress validation batch: derive the recorded destination strictly from the authoritative source-to-destination mapping, reject unknown sources and duplicate completion, and add a regression (expected 264 tests). This is state metadata only, not live Transform gameplay. Full identity-preserving runtime, destination definitions, event qualification, attachments, printed characteristic migration and client verification remain outstanding.
 
 Server run 47567372985 at efe46c2 passed 262/262 tests, zero failures/errors/skips. Transform progress-state batch: record an approved generated-only destination per instance, reset completed progress, preserve the destination marker across zone/controller changes and reject a second transformation or unknown destination. Add one regression (expected 263 tests); verification pending. This is bookkeeping only, not the live identity-preserving transformation; printed stats, intrinsic handlers, damage, attachments, event dispatch and all destination abilities remain unimplemented. Client report remains stale.

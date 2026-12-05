@@ -56,6 +56,17 @@ public class TransformProgressTest {
         assertFalse(unknown.isTransformed());
     }
 
+    @Test public void transformedInstanceCannotAccumulateNewProgress() {
+        TransformProgress progress = new TransformProgress();
+        progress.creditTurn(1);
+        progress.markTransformedFrom("base.ExperimentalDrone");
+        assertThrows(IllegalStateException.class, () -> progress.creditTurn(2));
+        assertThrows(IllegalStateException.class, () -> progress.creditEvent(1));
+        assertThrows(IllegalStateException.class, progress::clearAfterTransform);
+        assertEquals("base.PredictiveDrone", progress.transformedDestination());
+        assertEquals(0, progress.total());
+    }
+
     @Test public void cumulativeProgressRejectsInvalidInput() {
         TransformProgress progress = new TransformProgress();
         progress.creditEvent(2);

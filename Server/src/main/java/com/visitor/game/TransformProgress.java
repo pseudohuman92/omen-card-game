@@ -38,13 +38,20 @@ public final class TransformProgress {
 
     public int total() { return total; }
 
+    /** Prevent progress mutation after this instance has evolved. */
+    private void requireUntransformed() {
+        if (isTransformed()) throw new IllegalStateException("Instance already transformed");
+    }
+
     public boolean creditEvent(int amount) {
+        requireUntransformed();
         if (amount <= 0) throw new IllegalArgumentException("Progress must be positive");
         total = Math.addExact(total, amount);
         return true;
     }
 
     public boolean creditTurn(int turn) {
+        requireUntransformed();
         if (turn < 0) throw new IllegalArgumentException("Invalid global turn");
         if (!creditedTurns.add(turn)) return false;
         total = Math.addExact(total, 1);
@@ -57,6 +64,7 @@ public final class TransformProgress {
     }
 
     public void clearAfterTransform() {
+        requireUntransformed();
         total = 0;
         creditedTurns.clear();
     }
