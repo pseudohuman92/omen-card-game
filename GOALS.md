@@ -49,6 +49,8 @@ ENGINE-001 direct terminal commands verified at 1db09f8e: full server 4745897619
 
 ENGINE-001 terminal stack insertion verified at c030c967: full server 47459334568 passed 165/165, 95s end-to-end. Next batch clears transient currentlyResolving reference in finally after resolution or event-processing exceptions; one regression checks failed resolution cannot leave a phantom lookup. Expected 166 tests. Does not guarantee rollback or recovery of a partially mutated match; broader exception policy remains open. Server-only policy retained.
 
+ENGINE-001 resolving exception cleanup verified at 8e13e185: full server 47459613778 passed 166/166, 98s end-to-end. Next batch makes same-player trigger registration idempotent to prevent duplicate callbacks; one regression verifies repeated registration and deregistration. Expected 167 tests. Cross-controller registration and broader exception recovery remain separate audit targets. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

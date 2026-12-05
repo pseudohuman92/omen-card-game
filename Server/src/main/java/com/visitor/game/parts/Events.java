@@ -74,7 +74,9 @@ public class Events extends Messaging {
     }
 
     public void addTriggeringCard(UUID playerId, Card t) {
-        triggeringCards.get(playerId).add(t);
+        // Repeated registration must not multiply a card's event subscriptions.
+        Arraylist<Card> registered = triggeringCards.get(playerId);
+        if (!registered.contains(t)) registered.add(t);
     }
 
     public void removeTriggeringCard(Card card) {

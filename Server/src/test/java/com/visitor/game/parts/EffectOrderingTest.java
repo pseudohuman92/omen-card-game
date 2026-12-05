@@ -55,6 +55,19 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void repeatedTriggerRegistrationDoesNotDuplicateCallbacks() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        Card card=asset(owner,false,"once");
+        game.addTriggeringCard(owner,card);
+        game.addTriggeringCard(owner,card);
+        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        assertEquals(Arrays.asList("once"),trace);
+        game.removeTriggeringCard(card);
+        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        assertEquals(Arrays.asList("once"),trace);
+    }
+
     @Test public void failedStackResolutionClearsTransientResolvingReference() {
         Game game=f.game;
         UUID owner=f.player.getId();
