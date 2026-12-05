@@ -187,17 +187,25 @@ jobs:
                           code, output = run(args+test_args+["-DfailIfNoTests=true","test"],server,1500,build_env)
                           counts = dict(tests=0,failures=0,errors=0,skipped=0)
                           failed_classes = set()
+                          failed_cases = []
                           for file in sorted(__import__("pathlib").Path(server,"target","surefire-reports").glob("TEST-*.xml")):
                               try:
                                   suite = ET.parse(file).getroot()
                                   for key in counts: counts[key] += int(suite.get(key,"0"))
                                   if int(suite.get("failures","0"))+int(suite.get("errors","0")):
                                       name = suite.get("name","")
-                                      if re.fullmatch(r"com\.visitor\.[A-Za-z0-9_.$]{1,180}",name): failed_classes.add(name)
+                                      if re.fullmatch(r"com\.visitor\.[A-Za-z0-9_.$]{1,180}",name):
+                                          failed_classes.add(name)
+                                          for case in suite.findall("testcase"):
+                                              issue = case.find("failure")
+                                              if issue is None: issue = case.find("error")
+                                              method = case.get("name", "")
+                                              if issue is not None and re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]{0,120}", method):
+                                                  failed_cases.append({"class":name,"method":method,"kind":issue.tag})
                               except (ET.ParseError, ValueError, OSError):
                                   continue
                           passed = code == 0 and counts["tests"] > 0 and counts["failures"] == 0 and counts["errors"] == 0 and counts["tests"] > counts["skipped"]
-                          report["tests"] = {"status":"passed" if passed else "failed","error_category":build_category(code,output) if code else ("none" if passed else "no_tests"),"counts":counts,"failed_classes":sorted(failed_classes)[:40]}
+                          report["tests"] = {"status":"passed" if passed else "failed","error_category":build_category(code,output) if code else ("none" if passed else "no_tests"),"counts":counts,"failed_classes":sorted(failed_classes)[:40],"failed_cases":failed_cases[:40]}
           data = json.dumps(report, separators=(",",":"))
           print(json.dumps(report, indent=2))
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
@@ -247,6 +255,7 @@ jobs:
           report["coverage"] = "selected" if report["selected_tests"] else "full"
           report["tests"]["counts"] = {k:number(raw.get("tests",{}).get("counts",{}).get(k)) for k in ("tests","failures","errors","skipped")}
           report["tests"]["failed_classes"] = [v for v in raw.get("tests",{}).get("failed_classes",[])[:40] if safe(v,r"com\.visitor\.[A-Za-z0-9_.$]{1,180}")]
+          report["tests"]["failed_cases"] = [{"class":v.get("class"),"method":v.get("method"),"kind":v.get("kind")} for v in raw.get("tests",{}).get("failed_cases",[])[:40] if safe(v.get("class"),r"com\.visitor\.[A-Za-z0-9_.$]{1,180}") and safe(v.get("method"),r"[A-Za-z_$][A-Za-z0-9_$]{0,120}") and v.get("kind") in ("failure","error")]
           root="https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/"
           def request(path, method="GET", body=None):
               req=urllib.request.Request(root+path,data=None if body is None else json.dumps(body).encode(),method=method,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
