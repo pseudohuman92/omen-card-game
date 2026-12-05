@@ -2,6 +2,7 @@ package com.visitor.card;
 
 import com.visitor.card.properties.*;
 import com.visitor.game.Event;
+import com.visitor.game.TransformProgress;
 import com.visitor.game.Player;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.Arraylist;
@@ -48,6 +49,10 @@ public abstract class Card implements Targetable {
     private final CounterMap<Keyword> numberedKeywords;
     private final CounterMap<Keyword> turnlyNumberedKeywords;
     private boolean adaptedThisTurn;
+    private final TransformProgress transformProgress = new TransformProgress();
+
+    /** Progress follows this instance through zone and controller changes. */
+    public final TransformProgress getTransformProgress() { return transformProgress; }
 
     public UUID controller;
     public Game.Zone zone;

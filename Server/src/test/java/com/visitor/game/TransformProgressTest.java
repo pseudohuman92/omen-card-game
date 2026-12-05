@@ -1,0 +1,42 @@
+package com.visitor.game;
+
+import com.visitor.sets.base.Stormtrooper;
+import org.junit.Test;
+import java.util.UUID;
+import static org.junit.Assert.*;
+
+public class TransformProgressTest {
+    @Test public void distinctTurnProgressCreditsOnceAndPersistsWithCard() {
+        CardFixture f = new CardFixture();
+        TransformProgress progress = f.card.getTransformProgress();
+        assertTrue(progress.creditTurn(3));
+        assertFalse(progress.creditTurn(3));
+        assertTrue(progress.creditTurn(5));
+        assertEquals(2, progress.total());
+        assertFalse(progress.reached(3));
+        f.card.controller = UUID.randomUUID();
+        f.card.zone = com.visitor.game.parts.Base.Zone.Hand;
+        assertSame(progress, f.card.getTransformProgress());
+        assertTrue(progress.creditTurn(8));
+        assertTrue(progress.reached(3));
+        progress.clearAfterTransform();
+        assertEquals(0, progress.total());
+        assertTrue(progress.creditTurn(3));
+    }
+
+    @Test public void cumulativeProgressRejectsInvalidInput() {
+        TransformProgress progress = new TransformProgress();
+        progress.creditEvent(2);
+        progress.creditEvent(4);
+        assertEquals(6, progress.total());
+        assertTrue(progress.reached(6));
+        assertThrows(IllegalArgumentException.class, () -> progress.creditEvent(0));
+        assertThrows(IllegalArgumentException.class, () -> progress.creditTurn(-1));
+        assertThrows(IllegalArgumentException.class, () -> progress.reached(0));
+        assertEquals(6, progress.total());
+    }
+
+    private static final class CardFixture {
+        final Stormtrooper card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+    }
+}

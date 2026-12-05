@@ -1,0 +1,39 @@
+package com.visitor.game;
+
+import java.util.HashSet;
+import java.util.Set;
+
+/**
+ * Persistent per-instance Transform progress. The caller decides whether an
+ * event qualifies; this class only enforces one credit per global turn where
+ * required. It never replaces a card or triggers transformation by itself.
+ */
+public final class TransformProgress {
+    private int total;
+    private final Set<Integer> creditedTurns = new HashSet<>();
+
+    public int total() { return total; }
+
+    public boolean creditEvent(int amount) {
+        if (amount <= 0) throw new IllegalArgumentException("Progress must be positive");
+        total = Math.addExact(total, amount);
+        return true;
+    }
+
+    public boolean creditTurn(int turn) {
+        if (turn < 0) throw new IllegalArgumentException("Invalid global turn");
+        if (!creditedTurns.add(turn)) return false;
+        total = Math.addExact(total, 1);
+        return true;
+    }
+
+    public boolean reached(int threshold) {
+        if (threshold <= 0) throw new IllegalArgumentException("Invalid threshold");
+        return total >= threshold;
+    }
+
+    public void clearAfterTransform() {
+        total = 0;
+        creditedTurns.clear();
+    }
+}
