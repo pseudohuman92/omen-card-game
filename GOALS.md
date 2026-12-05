@@ -13,7 +13,7 @@ Keep ENGINE-001 active until closure. This is recommended sequencing, not new im
 | 0 | CLIENT-001, CLIENT-002, CLIENT-003, CLIENT-CURSORS-001, QA-001 | Completed foundations |
 | 1 | ENGINE-001 | Active; finish invariants and final acceptance |
 | 2 | PROTO-001 | Shared schema before new visibility protocol |
-| 3 | ENGINE-002, REVEAL-001 | Engine invariants; REVEAL also requires PROTO-001 |
+| 3 | ENGINE-002, REVEAL-001, PROTO-002 | Engine invariants; REVEAL and PROTO-002 also require PROTO-001 |
 | 4 | CARDS-001, AI-001 | Card correctness; simulations require deterministic replay |
 | 5 | AI-002, ENGINE-003 | Benchmark before tuning; adequate card coverage before refactoring |
 | Independent | ART-001 | Deployment approval boundary |
@@ -85,6 +85,8 @@ User-authorized CI correction: classify Website/ and exact website-only workflow
 
 ENGINE-001 resource and CI selector batch verified at d1e0426f: full server 47466449675 passed 194/194 in 99s; selector regressions passed, actual website-only skip still to observe. Next batch rejects null pending replies and malformed duplicate order requests; adds numeric cancellation/wrong-type and perspective privacy regressions for snapshots and private numeric prompts. Expected 196 tests. No protocol changes; same-type stale reply correlation remains unresolved. Full server verification required for shared production change. Server-only policy retained.
 
+User-directed follow-up: same-type delayed response correlation is tracked separately in OMEN-PROTO-002 after shared schema consolidation. Existing server-side decision validation remains in ENGINE-001; do not claim stale-response correlation is already fixed. Full server report 47466892987 at 38869526 passed 196/196 with zero failures/errors/skips.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
@@ -100,6 +102,21 @@ Expected revision: implementation commit. Blockers: any required protocol submod
 - [ ] Preserve existing protocol compatibility and avoid unrelated schema redesign or deployment.
 
 Ponytail audit reinforces existing schema deduplication criteria; no additional protocol redesign.
+
+## Goal OMEN-PROTO-002 — Correlate decision prompts and responses
+
+Status: planned. Priority: unassigned; do not interrupt ENGINE-001.
+Dependency order: ENGINE-001 and PROTO-001; shared schema consolidation preferred before introducing new fields.
+Scope: prevent delayed replies to earlier match decisions from satisfying later compatible prompts. Coordinate server, client, AI and protocol bindings without changing gameplay rules.
+Evidence: PendingDecision currently validates sender, payload type and permitted values but lacks unique prompt correlation. Existing server-side checks passed in the 196-test full report at 38869526 (run 47466892987).
+- [ ] Assign a unique nonempty identifier to each outstanding match decision; preserve it when replaying the same prompt after reconnect.
+- [ ] Echo the identifier captured from the originating prompt in every response for card selection, card ordering, numeric selection, damage assignment and knowledge selection, including AI and test clients.
+- [ ] Reject missing, mismatched, stale, duplicate, wrong-player and wrong-type responses without completing or mutating the current decision.
+- [ ] Preserve existing target/value validation, cancellation, timeout, concession and serialized execution behavior.
+- [ ] Preserve existing protobuf tags; regenerate affected Java and Godot bindings using the supported generation workflow, not manual generated-code edits.
+- [ ] Test two successive compatible prompts with a delayed first response, reconnect replay, valid responses for all five types, and AI response correlation.
+- [ ] Pass revision-matched full server, headless and graphical client, and standalone integration verification before closure.
+Blockers: Godot binding generation must be executed in a supported environment; no implementation committed yet. Coordinate client/server compatibility for rollout; deployment requires separate approval.
 
 ## Goal OMEN-ENGINE-002 — Deterministic match replay
 
