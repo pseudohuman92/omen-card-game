@@ -1,6 +1,6 @@
 {
-  "run_id": "47556104642",
-  "revision": "313dcba0808adc996c32f76b379f5fc1f7c0127fccde4c079d92c886dbf8b215",
+  "run_id": "47556397439",
+  "revision": "f3babb6aa297283f02edc7e1a7f40d5c1a6d28ba7166eb40622987bb4022b0d2",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 40959,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 700187,
+  "free_disk_mib": 700185,
   "tools": {
     "git": {
       "available": true,
@@ -65,24 +65,16 @@
     "error_category": "none"
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
-      "tests": 239,
+      "tests": 240,
       "failures": 0,
-      "errors": 1,
+      "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.CardCatalogTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.CardCatalogTest",
-        "method": "twentyRoundDraftCompletesAndExportsLoadableDecks",
-        "kind": "error"
-      }
-    ]
+    "failed_classes": [],
+    "failed_cases": []
   },
   "selected_tests": [],
   "coverage": "full"
