@@ -41,6 +41,8 @@ ENGINE-001 terminal batch: original run 47451803774 at adb7514b failed verify wi
 
 ENGINE-001 checker batch: expected c1f289f7 workflow 47457481386 succeeded (95s); latest full report 47457816469 at 94cacb07 passed 159/159, no failures/errors/skips. Compare shows only Card Art changes. Next batch guards each Playable resolution stage against terminal state, including placement and after-resolution effects; two regression tests. Expected 161 tests. Individual multi-target effect internals and simultaneous terminal checkpoints remain separate audit targets. Server-only policy retained.
 
+ENGINE-001 resolution stages verified at c224c16c: full server 47458409892 passed 161/161, 95s end-to-end. Next batch stops sequential per-target callbacks after terminal result, including captured effect snapshots, and clears live target selections in finally after unexpected exceptions. Two regression tests; expected 163. No rollback guarantee or simultaneous checkpoint redesign implied. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

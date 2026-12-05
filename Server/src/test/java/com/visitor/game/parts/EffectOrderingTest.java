@@ -55,6 +55,33 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void terminalEffectStopsLaterSelectedTargets() {
+        Game game=f.game;
+        Card source=f.player.hand.get(0);
+        Card first=f.player.hand.get(1), second=f.player.hand.get(2);
+        com.visitor.card.containers.Effect effect=new com.visitor.card.containers.Effect(
+                game,source,Hand,2,2,x -> true,"",id -> {
+                    trace.add(id.toString());
+                    game.close();
+                });
+        effect.setTargets(new Arraylist<>(new UUID[]{first.getId(),second.getId()}));
+        effect.runEffect();
+        assertEquals(Arrays.asList(first.getId().toString()),trace);
+        assertTrue(effect.getTargets().isEmpty());
+    }
+
+    @Test public void failedEffectClearsLiveTargetSelections() {
+        Game game=f.game;
+        Card source=f.player.hand.get(0), target=f.player.hand.get(1);
+        com.visitor.card.containers.Effect effect=new com.visitor.card.containers.Effect(
+                game,source,Hand,1,1,x -> true,"",id -> {
+                    throw new IllegalStateException("fixture");
+                });
+        effect.setTargets(new Arraylist<>(target.getId()));
+        assertThrows(IllegalStateException.class,effect::runEffect);
+        assertTrue(effect.getTargets().isEmpty());
+    }
+
     @Test public void terminalResolutionStopsLaterEffectsAndPlacement() {
         Game game=f.game;
         UUID owner=f.player.getId();

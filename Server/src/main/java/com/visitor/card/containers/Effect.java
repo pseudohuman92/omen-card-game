@@ -132,8 +132,11 @@ public class Effect {
     }
 
     public void runEffect(){
-        runEffect(targets, targetZones);
-        clear();
+        try {
+            runEffect(targets, targetZones);
+        } finally {
+            clear();
+        }
     }
 
     /** Captures this activation's selections for an independently resolving stack entry. */
@@ -144,10 +147,12 @@ public class Effect {
     }
 
     private void runEffect(Arraylist<UUID> selectedTargets, Map<UUID, Base.Zone> selectedZones) {
+        if (game.isEnded()) return;
         if (maxTargets < 1) {
             targetsEffect.accept(UUID.randomUUID());
         } else {
             for (int i = 0; i < selectedTargets.size(); i++) {
+                if (game.isEnded()) break;
                 UUID t = selectedTargets.get(i);
                 Targetable target = game.getTargetable(t);
                 if (target != null && target.getZone() == selectedZones.get(t))
