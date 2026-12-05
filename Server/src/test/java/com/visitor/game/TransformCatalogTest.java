@@ -1,0 +1,31 @@
+package com.visitor.game;
+
+import org.junit.Test;
+import java.util.HashSet;
+import java.util.Map;
+import static org.junit.Assert.*;
+
+public class TransformCatalogTest {
+    @Test public void allApprovedLinksAreUniqueAndGeneratedOnly() {
+        Map<String, String> links = TransformCatalog.links();
+        assertEquals(26, links.size());
+        assertEquals(26, new HashSet<>(links.values()).size());
+        for (Map.Entry<String, String> entry : links.entrySet()) {
+            assertTrue(entry.getKey(), entry.getKey().startsWith("base."));
+            assertTrue(entry.getValue(), entry.getValue().startsWith("base."));
+            assertNotEquals(entry.getKey(), entry.getValue());
+            assertEquals(entry.getValue(), TransformCatalog.destinationFor(entry.getKey()));
+            assertTrue(entry.getValue(), TransformCatalog.isTransformDestination(entry.getValue()));
+            assertTrue(entry.getValue(), Deck.isGeneratedOnly(entry.getValue()));
+            assertFalse(entry.getKey(), Deck.isGeneratedOnly(entry.getKey()));
+        }
+    }
+
+    @Test public void linksAreImmutableAndUnknownSourcesCannotTransform() {
+        assertNull(TransformCatalog.destinationFor("base.Stormtrooper"));
+        assertNull(TransformCatalog.destinationFor("base.PredictiveDrone"));
+        assertFalse(TransformCatalog.isTransformDestination("base.ExperimentalDrone"));
+        assertThrows(UnsupportedOperationException.class,
+                () -> TransformCatalog.links().put("base.Stormtrooper", "base.PredictiveDrone"));
+    }
+}

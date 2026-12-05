@@ -52,45 +52,16 @@ public class Deck extends Arraylist<Card> {
     }
 
 
-    /** Generated-only catalogue IDs: infrastructure Assets and Transform destinations. */
-    private static final Set<String> GENERATED_ONLY = Set.of(
-            "PredictionTerminal",
-            "IncubationPod",
-            "BoneAltar",
-            "AmmunitionCache",
-            "ShieldStation",
-            "NeuralAscendant",
-            "RecoveredAberration",
-            "ThePerfectOrganism",
-            "PactAscendant",
-            "VeteranHitTeam",
-            "AegisMarshal",
-            "PredictiveDrone",
-            "QuantumEngineer",
-            "RealityShaper",
-            "PatientOmega",
-            "ApexPredator",
-            "ImmortalMutant",
-            "Deathbringer",
-            "SoulPainter",
-            "KeeperoftheDead",
-            "NotoriousRaiders",
-            "WarStrategist",
-            "InfamousMercenary",
-            "BarrierEngineer",
-            "Citadel",
-            "AegisHighCommander",
-            "OracleofSingularity",
-            "TheProgenitor",
-            "TheUnhallowed",
-            "DoomsdayArsenal",
-            "TheIronCitadel"
-    );
+    /** Generated-only infrastructure and all approved Transform destinations. */
+    private static final Set<String> GENERATED_INFRASTRUCTURE = Set.of(
+            "PredictionTerminal", "IncubationPod", "BoneAltar",
+            "AmmunitionCache", "ShieldStation");
 
     public static boolean isGeneratedOnly(String name) {
         if (name == null) return false;
         String id = name.startsWith("base.") ? name.substring("base.".length()) : name;
-        return GENERATED_ONLY.contains(id);
+        return GENERATED_INFRASTRUCTURE.contains(id)
+                || TransformCatalog.isTransformDestination("base." + id);
     }
 
     public Arraylist<Card> extractFromTop(int count) {
