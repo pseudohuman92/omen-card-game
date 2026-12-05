@@ -107,6 +107,8 @@ ENGINE-001 knowledge grants verified at fcfc39d0: full server run 47472111439 pa
 
 ENGINE-001 controller aura transfer verified at c0fb8852: full server 47476816302 passed 209/209 in 96s. Next batch cancels stale deferred deregistration on battlefield reentry, clears prior temporary subscriptions, and preserves fresh registration under same or changed controller. Two regressions; expected 211 tests. Ordinary deferred departure semantics retained. Server-only policy retained.
 
+ENGINE-001 reentry registration verified at 52eb07ea: full server 47477162276 passed 211/211 in 98s. Next batch routes possession from non-battlefield zones into Play through existing entry lifecycle and lethal check; two regressions for hand and discard entry. Expected 213 tests. Existing battlefield-to-battlefield control changes do not emit entry. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

@@ -203,6 +203,7 @@ public class Actions extends PlayerDelegators {
         Card source = getCard(cardID);
         if (source == null || source == currentlyResolving && !stack.contains(source)
                 && !getAllZones(source.controller).contains(source)) return;
+        boolean enteringPlay = source.zone != Play && zone == Play;
         boolean leftPlay = source.zone == Play && zone != Play;
         boolean changedControllerInPlay = source.zone == Play && zone == Play
                 && !newController.equals(source.controller);
@@ -213,7 +214,8 @@ public class Actions extends PlayerDelegators {
         putTo(newController, c, zone);
         if (changedControllerInPlay && triggeringCards.values().stream().anyMatch(cards -> cards.contains(c)))
             addTriggeringCard(newController, c);
-        if (leftPlay || changedControllerInPlay) checkLethalUnits();
+        if (enteringPlay) c.enterPlay();
+        if (leftPlay || changedControllerInPlay || enteringPlay) checkLethalUnits();
     }
 
     public void fight(UUID cardId, UUID targetId) {

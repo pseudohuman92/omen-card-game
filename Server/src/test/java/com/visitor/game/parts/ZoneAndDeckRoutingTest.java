@@ -291,6 +291,24 @@ public class ZoneAndDeckRoutingTest {
         assertStableZones();
     }
 
+    @Test public void possessionFromHandToPlayRegistersEnteringCard() {
+        Card card=f.player.hand.get(0);
+        f.game.possessTo(f.opponent.getId(),card.getId(),Base.Zone.Play);
+        assertTrue(f.opponent.playArea.contains(card));
+        assertTrue(f.game.triggeringCards.get(f.opponent.getId()).contains(card));
+        assertFalse(f.game.triggeringCards.get(f.player.getId()).contains(card));
+        assertStableZones();
+    }
+
+    @Test public void possessionFromDiscardToPlayRegistersEnteringCard() {
+        Card card=f.player.hand.get(0);
+        f.game.discard(f.player.getId(),card.getId());
+        f.game.possessTo(f.player.getId(),card.getId(),Base.Zone.Play);
+        assertTrue(f.player.playArea.contains(card));
+        assertTrue(f.game.triggeringCards.get(f.player.getId()).contains(card));
+        assertStableZones();
+    }
+
     @Test public void battlefieldControllerTransferMovesTriggerRegistration() {
         Card card=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
         card.enterPlay();
