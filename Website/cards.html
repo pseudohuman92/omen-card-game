@@ -29,15 +29,15 @@
     <section class="archive-section section-wrap" id="cards">
       <div class="section-heading archive-heading">
         <div><div class="section-kicker">FIELD RECORDS <span>— 003</span></div><h1>The card <em>archive.</em></h1></div>
-        <p>Every card in this archive is available to every player for free from day one. No purchases, no grinding, no unlocks. Explore the entire card pool and find your strategy.</p>
+        <p>Every deck-buildable card is available for free from day one. Generated-only cards are created during play. No purchases, no grinding, no unlocks. Explore the entire card pool and find your strategy.</p>
       </div>
       <div class="archive-toolbar">
-        <label class="search-box"><span>⌕</span><input id="card-search" type="search" placeholder="Search names, text, keywords…" autocomplete="off"><kbd>↵</kbd></label>
+        <label class="search-box"><span>⌕</span><input aria-label="Search cards" id="card-search" type="search" placeholder="Search names, text, keywords…" autocomplete="off"></label>
         <label class="filter-select"><span>TYPE</span><select id="type-filter"><option value="all">All types</option></select></label>
-        <label class="filter-select"><span>FACTION</span><select id="faction-filter"><option value="all">All factions</option><option value="BLUE">Parallax</option><option value="GREEN">Primordial Strain</option><option value="PURPLE">Covenant</option><option value="RED">Ash</option><option value="YELLOW">Aegis</option><option value="neutral">Factionless</option></select></label>
+        <label class="filter-select"><span>FACTION</span><select id="faction-filter" multiple size="3" aria-label="Factions (select multiple)"><option value="all">All factions</option><option value="BLUE">Parallax</option><option value="GREEN">Primordial Strain</option><option value="PURPLE">Covenant</option><option value="RED">Ash</option><option value="YELLOW">Aegis</option><option value="neutral">Factionless</option></select></label>
         <label class="filter-select"><span>ESSENCE</span><select id="cost-filter"><option value="all">Any cost</option><option value="0">0</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4">4</option><option value="5+">5+</option></select></label>
       </div>
-      <div class="archive-meta"><span id="results-count">Loading archive…</span><span>DATABASE / BASE SET <i class="live-dot"></i></span></div>
+      <div class="archive-extra"><label>Keyword <select id="keyword-filter"><option value="all">All keywords</option></select></label><label>Knowledge <select id="knowledge-filter"><option value="all">Any requirement</option><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4+">4+</option></select></label><label>Availability <select id="availability-filter"><option value="all">All cards</option><option value="deck">Deck cards</option><option value="generated">Generated only</option></select></label><label>Sort <select id="sort-filter"><option value="name">Name</option><option value="cost">Essence</option></select></label><label>View <select id="view-filter"><option value="gallery">Gallery</option><option value="list">List</option></select></label><button id="reset-filters" type="button">Clear filters</button></div><div class="archive-meta"><span id="results-count">Loading archive…</span><span>DATABASE / BASE SET <i class="live-dot"></i></span></div>
       <div class="card-grid" id="card-grid" aria-live="polite"><div class="loading-state">Opening the archive<span>···</span></div></div>
       <div class="archive-footer"><span id="page-indicator">—</span><div class="pagination"><button id="prev-page" aria-label="Previous page" disabled>←</button><button id="next-page" aria-label="Next page" disabled>→</button></div></div>
     </section>
