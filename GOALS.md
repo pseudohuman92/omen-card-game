@@ -37,6 +37,8 @@ Evidence: first confirmed defect: ordinary attacker declarations accepted enemy 
 - [ ] Test consistency after rejected commands and unexpected exceptions.
 - [ ] Final full server, headless and graphical client, and standalone integration acceptance on the final implementation revision; restore automatic client and integration push triggers before closure.
 
+ENGINE-001 terminal batch: original run 47451803774 at adb7514b failed verify with no publication (612s; precise cause unestablished). Full subsequent report 47452623425 at 19d974a9 passed 158/158, zero failures/errors/skips; compare confirms only AGENTS.md changed between revisions and only documentation changed subsequently. Next batch stops permanent and temporary checkers on the same card after terminal result, with one regression. Expected 159 tests. Server-only policy retained; no deployment.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

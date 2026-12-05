@@ -267,3 +267,5 @@ Latest ENGINE-001 server timing: 47451474469 at a94476e2, 92s end-to-end, 156/15
 ### Implementation reporting style
 
 Keep user-facing implementation updates concise. Do not include graphs or diagrams. Report verification results, defects corrected and tests added, commit/push status, remaining blockers and limitations, and recommended waiting time with the required manual continuation button when applicable. Preserve all autonomous implementation and verification requirements.
+
+Latest ENGINE-001 server timing: 47452623425 at 19d974a9, 2264s end-to-end, 158/158. Original adb7514b run failed without publication; subsequent documentation-only revision verified. Suggested delay 2324s.

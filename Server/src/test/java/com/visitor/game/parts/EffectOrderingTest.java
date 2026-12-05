@@ -55,6 +55,24 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void terminalCheckerStopsRemainingCheckersOnSameCard() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        Card card=new Asset(game,"Terminal checkers",0,null,"",owner) {{
+            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
+                trace.add("terminal");
+                game.close();
+            }));
+            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> trace.add("permanent")));
+            triggering.addEventCheckerUntilTurnEnd(EventChecker.playChecker(game,this,c -> true,c -> trace.add("temporary")));
+        }};
+        f.play(card,f.player);
+        card.enterPlay();
+        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        assertEquals(Arrays.asList("terminal"),trace);
+        assertTrue(game.isEnded());
+    }
+
     @Test public void terminalMatchDoesNotAdvancePhaseOrQueueEvents() {
         Game game=f.game;
         game.close();

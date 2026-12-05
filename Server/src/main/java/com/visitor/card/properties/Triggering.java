@@ -37,8 +37,14 @@ public class Triggering {
 
     public final void checkEvent(Event event) {
         // Copy the temporary list because a checker may register another checker.
-        eventCheckerList.forEach(ec -> ec.accept(event));
-        new Arraylist<>(untilTurnEndCheckers).forEach(ec -> ec.accept(event));
+        for (EventChecker checker : eventCheckerList) {
+            if (game.isEnded()) break;
+            checker.accept(event);
+        }
+        for (EventChecker checker : new Arraylist<>(untilTurnEndCheckers)) {
+            if (game.isEnded()) break;
+            checker.accept(event);
+        }
         if (event.type == Event.EventType.Turn_End) untilTurnEndCheckers.clear();
     }
 
