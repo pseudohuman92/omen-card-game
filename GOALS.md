@@ -174,7 +174,7 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 Status: active by user direction. Priority: P1.
 Dependency order: ENGINE-001; prefer PROTO-001 and REVEAL-001 for cards requiring those features; independent card batches may proceed.
 Scope/dependencies: Approved catalogue and rules only; no invented mechanics.
-Evidence: none yet. Expected revision: not assigned. Next action: recalculate catalogue coverage and identify independent approved card batches. Blockers: ENGINE-001 remains incomplete for dependent work; independent batches may proceed. Existing CI configuration is unchanged by this goal switch; resolve verification policy before card implementation publication.
+Evidence: none yet. Expected revision: not assigned. Next action: recalculate catalogue coverage and identify independent approved card batches. Blockers: ENGINE-001 remains incomplete for dependent work; independent batches may proceed. User-directed CI policy: client tests are manual-only during CARDS-001; restore original automatic client push triggers for final acceptance and require full revision-matched client verification. Server automation unchanged. Standalone integration remains in its existing manual-only configuration from paused ENGINE-001; no new integration policy authorized.
 
 - [ ] Recalculate current catalogue coverage and classify missing, obsolete and generated-only implementations.
 - [ ] Implement outstanding approved cards and verify against rules.
