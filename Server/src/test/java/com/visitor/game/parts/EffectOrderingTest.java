@@ -55,6 +55,18 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void terminalMatchCannotAddStackItems() {
+        Game game=f.game;
+        Card card=new TraceSpell(game,f.player.getId(),trace);
+        card.zone=None;
+        game.close();
+        String before=f.snapshot();
+        game.addToStack(card);
+        assertEquals(before,f.snapshot());
+        assertEquals(None,card.zone);
+        assertTrue(game.stack.isEmpty());
+    }
+
     @Test public void terminalEffectStopsLaterSelectedTargets() {
         Game game=f.game;
         Card source=f.player.hand.get(0);
