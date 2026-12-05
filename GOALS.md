@@ -173,6 +173,8 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Latest run 47561193551 at 97fbce5: 250 tests, one assertion failure in NewFactionCardsTest.purpleRecursionAndSacrificeUsePrintedCostAndOneHealthPayment. Two Forecast cards resolve consecutively in that test; the previous private prompt is cached for reconnection, so the shared test helper must wait for a newly issued prompt before replying. Preserve all sacrifice/draw/healing assertions. Expected 250 tests; revision-matched verification pending. Client verification remains stale.
+
 Latest server run 47560626348 at cfe3bac executed 250 tests, two errors in NewFactionCardsTest after printed Forecast was added to Grave Retrieval and Greater Sacrifice. Preserve all existing draw/healing/sacrifice assertions and complete private Forecast prompt in the test's shared play helper; existing HiddenCardPromptTest verifies the private protocol and partition behavior. Expected 250 tests; verification pending. Client report remains stale.
 
 Latest verification: server run 47560353393 at a4dc333 passed 249/249 tests, zero failures/errors/skips. Next scoped batch: restore printed Forecast 1 on Grave Retrieval and Forecast 2 on Greater Sacrifice, preserving their existing target, additional-cost, draw, and healing effects; add serialization regressions. Expected 250 server tests; verification pending. Client verification remains stale.

@@ -90,12 +90,17 @@ public class NewFactionCardsTest {
             return card;
         }
         try {
+            // The previous Forecast prompt remains cached for reconnects. Wait for a new
+            // request instead of replying to the previous card's already completed choice.
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage previous =
+                    f.game.getLastMessage(f.player.getId());
             java.util.concurrent.CompletableFuture<Void> pending = f.game.executeAction(() -> resolve());
             com.visitor.protocol.ServerGameMessages.ServerGameMessage prompt = null;
             long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
             while (System.nanoTime() < deadline) {
                 prompt = f.game.getLastMessage(f.player.getId());
-                if (prompt != null && prompt.hasOrderCards() && prompt.getOrderCards().getForecast()) break;
+                if (prompt != null && prompt != previous
+                        && prompt.hasOrderCards() && prompt.getOrderCards().getForecast()) break;
                 Thread.sleep(10);
             }
             assertNotNull("Forecast prompt for " + card.name, prompt);
