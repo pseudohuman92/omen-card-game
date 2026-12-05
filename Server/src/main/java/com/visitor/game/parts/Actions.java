@@ -90,6 +90,11 @@ public class Actions extends PlayerDelegators {
     }
 
     public void discardAll(UUID playerId, Arraylist<Card> cards) {
+        java.util.Set<UUID> seen = new java.util.HashSet<>();
+        for (Card card : cards) {
+            if (card == null || card.zone != Hand || !playerId.equals(card.controller)
+                    || !getPlayer(playerId).hand.contains(card) || !seen.add(card.getId())) return;
+        }
         Arraylist<Card> discarded = getPlayer(playerId).discardAll(UUIDHelper.toUUIDList(new Arraylist<>(cards)));
         discarded.forEach(c -> { if (c.damagable != null) c.damagable.restoreHealthToMax(); });
         addEvent(Event.discard(playerId, discarded));

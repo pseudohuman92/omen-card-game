@@ -59,6 +59,8 @@ ENGINE-001 event dispatch verified at 00822d48: full server 47460839928 passed 1
 
 ENGINE-001 bulk discard verified at ced563af: full server 47461645023 passed 170/170, 93s end-to-end. Next batch guards single-card discard against missing and foreign hand cards before extraction, preserving no-op behavior for ineligible targets. Add one regression and explicit bulk discard event payload assertions. Expected 171 tests. Bulk invalid selection atomicity remains open. Server-only policy retained.
 
+ENGINE-001 single discard and bulk payload verified at f8cd0ac9: full server 47462048715 passed 171/171, 95s end-to-end. Next batch validates entire explicit bulk discard selection before mutation; foreign, duplicate and null entries reject the whole batch as a no-op, consistent with single discard. One regression checks snapshot, events and zones. Expected 172 tests. Lower-level Player discard methods remain trusted paths. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

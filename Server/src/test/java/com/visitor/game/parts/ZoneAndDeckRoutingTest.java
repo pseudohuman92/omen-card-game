@@ -109,6 +109,18 @@ public class ZoneAndDeckRoutingTest {
         assertStableZones();
     }
 
+    @Test public void invalidBulkDiscardIsAtomic() {
+        Card own=f.player.hand.get(0), foreign=f.opponent.hand.get(0);
+        String before=f.snapshot();
+        int events=f.game.eventQueue.size();
+        f.game.discardAll(f.player.getId(),new Arraylist<>(Arrays.asList(own,foreign)));
+        f.game.discardAll(f.player.getId(),new Arraylist<>(Arrays.asList(own,own)));
+        f.game.discardAll(f.player.getId(),new Arraylist<>(Arrays.asList(own,null)));
+        assertEquals(before,f.snapshot());
+        assertEquals(events,f.game.eventQueue.size());
+        assertStableZones();
+    }
+
     @Test public void bulkDiscardPreservesSelectionAndRestoresHealth() {
         Card first=f.player.hand.get(0), second=f.player.hand.get(1);
         first.setHealth(5);
