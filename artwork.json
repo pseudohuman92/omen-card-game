@@ -1,14 +1,10 @@
 {
   "total": 257,
-  "missingCount": 128,
+  "missingCount": 117,
   "missing": [
     {
       "id": "base.AirBlaster",
       "name": "Guardian Drone"
-    },
-    {
-      "id": "base.Banish",
-      "name": "Interdiction"
     },
     {
       "id": "base.BlitzRobbers",
@@ -17,10 +13,6 @@
     {
       "id": "base.CognitiveOverseer",
       "name": "Cognitive Director"
-    },
-    {
-      "id": "base.Contagion",
-      "name": "Mass Extinction"
     },
     {
       "id": "base.DarkPhonebook",
@@ -33,14 +25,6 @@
     {
       "id": "base.DestructiveLeadership",
       "name": "Biology of Warfare"
-    },
-    {
-      "id": "base.Disassemble",
-      "name": "Forced Withdrawal"
-    },
-    {
-      "id": "base.Drone",
-      "name": "Recon Drone"
     },
     {
       "id": "base.EndlessSkies",
@@ -71,10 +55,6 @@
       "name": "Scorched Earth"
     },
     {
-      "id": "base.Fortress",
-      "name": "Mobile Fortress"
-    },
-    {
       "id": "base.GravefrontRecruiter",
       "name": "Gravefront Summoner"
     },
@@ -103,14 +83,6 @@
       "name": "The Book of Blood"
     },
     {
-      "id": "base.Naturality",
-      "name": "Biological Engineering"
-    },
-    {
-      "id": "base.Necropainter",
-      "name": "Mortuary Artist"
-    },
-    {
       "id": "base.OptimalPrimo",
       "name": "Aegis Prime"
     },
@@ -127,28 +99,12 @@
       "name": "Principles of Adaptation"
     },
     {
-      "id": "base.Prefire",
-      "name": "Incendiary Doctrine"
-    },
-    {
-      "id": "base.Prick",
-      "name": "Cheap Shot"
-    },
-    {
       "id": "base.RapidRegenerator",
       "name": "Regenerative Mutant"
     },
     {
-      "id": "base.Reanimator",
-      "name": "Reanimation Chamber"
-    },
-    {
       "id": "base.ResearchLaboratory",
       "name": "Predictive Research Lab"
-    },
-    {
-      "id": "base.Ressurrector",
-      "name": "Mortuary Reanimator"
     },
     {
       "id": "base.ShieldBarrage",
