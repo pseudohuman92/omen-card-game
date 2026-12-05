@@ -266,6 +266,19 @@ Expected revision: implementation commit. Blockers: deployment-triggering paths 
 - [ ] Verify website assembly in isolation, catalogue coverage and client import, runtime download/cache and artwork rendering checks; confirm no Google Drive requests are needed.
 - [ ] Obtain revision-matched acceptance evidence; do not deploy without explicit approval.
 
+## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
+
+Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
+Scope: eliminate independently maintained duplicate .proto definitions across the Godot client and Java server. Use one authoritative schema source, respecting the existing protocol submodule and generation workflow. Generated language-specific bindings may remain separate; do not conflate generated code with duplicate schema sources. Preserve wire compatibility, field numbers, message and enum definitions, and runtime behavior.
+Expected revision: implementation commit. Blockers: any required protocol submodule push or deployment requires separate explicit authorization.
+
+- [ ] Inventory client/server schema copies, submodule references, generation scripts and build/export dependencies; identify drift before consolidation.
+- [ ] Make both client and server consume the same pinned authoritative schema source without manually maintained copies.
+- [ ] Update generation, clean-checkout builds, CI staging and documentation as necessary; preserve supported client exports and Maven protobuf generation.
+- [ ] Add automated checks preventing schema drift and verify generated bindings against the shared source.
+- [ ] Verify clean-checkout generation, full server regression, client headless and graphical regression, and standalone protocol/backend integration at the final revision.
+- [ ] Preserve existing protocol compatibility and avoid unrelated schema redesign or deployment.
+
 ## Universal engineering completion criteria
 
 Preserve approved gameplay, card text, visuals and protocol semantics unless explicitly authorized otherwise. Review affected tests before implementation; never weaken assertions. Record commits, expected revisions, workflow IDs, exact results and remaining blockers. Resolve implementation-related failures before closing goals. No deployment or production infrastructure changes without explicit approval. Select the highest-priority authorized actionable milestone, verify it and update the goal record before proceeding.
