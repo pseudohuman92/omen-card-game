@@ -85,6 +85,54 @@ class ImpactTests(unittest.TestCase):
             (Path(root) / "Server/src/test/java/com/visitor/game/CardCatalogTest.java").unlink()
             self.assertEqual(server_selection([draft], root), [])
 
+    def test_java_dependency_closure_and_ambiguity(self):
+        from test_impact import java_dependency_selection
+        with tempfile.TemporaryDirectory() as root:
+            def write(name, source, test=False):
+                directory = "test" if test else "main"
+                path = "Server/src/" + directory + "/java/com/visitor/example/" + name + ".java"
+                file = Path(root) / path
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.write_text("package com.visitor.example;\n" + source)
+                return path
+            write("Production", "public class Production {}")
+            base = write("BaseFixture", "public class BaseFixture {} ", True)
+            child = write("ChildFixture", "public class ChildFixture extends BaseFixture {}", True)
+            direct = write("DirectTest", "public class DirectTest extends ChildFixture {}", True)
+            unrelated = write("OtherTest", "public class OtherTest {}", True)
+            self.assertEqual(java_dependency_selection([base], root),
+                             ["com.visitor.example.DirectTest"])
+            self.assertEqual(java_dependency_selection([child], root),
+                             ["com.visitor.example.DirectTest"])
+            self.assertIsNone(java_dependency_selection([base, "Server/pom.xml"], root))
+            self.assertIsNone(java_dependency_selection(["Server/src/test/java/com/visitor/example/Deleted.java"], root))
+            Path(root, child).write_text("package com.visitor.example;\n"
+                "import com.visitor.example.*;\npublic class ChildFixture extends BaseFixture {}")
+            self.assertIsNone(java_dependency_selection([base], root))
+            Path(root, child).write_text("package com.visitor.example;\n"
+                "public class ChildFixture extends BaseFixture {}")
+            Path(root, direct).write_text("package com.visitor.example;\n"
+                "public class DirectTest extends ChildFixture { void run() { Class.forName(\"X\"); } }")
+            self.assertIsNone(java_dependency_selection([base], root))
+            Path(root, direct).unlink()
+            self.assertIsNone(java_dependency_selection([base], root))
+            self.assertEqual(java_dependency_selection([unrelated], root), ["com.visitor.example.OtherTest"])
+
+    def test_java_dynamic_production_and_test_fallback(self):
+        from test_impact import java_dependency_selection
+        with tempfile.TemporaryDirectory() as root:
+            production = Path(root, "Server/src/main/java/com/visitor/example/Ability.java")
+            production.parent.mkdir(parents=True)
+            production.write_text("package com.visitor.example; public class Ability {}")
+            test = Path(root, "Server/src/test/java/com/visitor/example/AbilityTest.java")
+            test.parent.mkdir(parents=True)
+            test.write_text("package com.visitor.example; public class AbilityTest { Ability ability; }")
+            self.assertIsNone(java_dependency_selection([production.relative_to(root).as_posix()], root))
+            self.assertEqual(java_dependency_selection([test.relative_to(root).as_posix()], root),
+                             ["com.visitor.example.AbilityTest"])
+            production.unlink()
+            self.assertIsNone(java_dependency_selection([production.relative_to(root).as_posix()], root))
+
     def test_server_shared_and_empty(self):
         self.assertEqual(server_selection([], "."), [])
         self.assertEqual(server_selection(["Server/src/test/java/com/visitor/game/ClockTestSupport.java"], "."), [])
