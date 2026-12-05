@@ -100,6 +100,32 @@ public class HiddenCardPromptTest {
         }
     }
 
+    @Test public void forecastZeroIsNoOpWithoutPromptOrDraw() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            java.util.List<Card> before = new java.util.ArrayList<>(f.player.deck);
+            ServerGameMessage last = f.game.getLastMessage(f.player.getId());
+            f.game.executeAction(() -> f.game.forecast(f.player.getId(), 0))
+                    .get(3, TimeUnit.SECONDS);
+            assertEquals(before, new java.util.ArrayList<>(f.player.deck));
+            assertEquals(last, f.game.getLastMessage(f.player.getId()));
+        }
+    }
+
+    @Test public void directCreationOfForecastAssetDoesNotIssueDecision() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            java.util.List<Card> before = new java.util.ArrayList<>(f.player.deck);
+            ServerGameMessage last = f.game.getLastMessage(f.player.getId());
+            f.game.executeAction(() -> {
+                com.visitor.sets.base.PredictionTerminal terminal =
+                        new com.visitor.sets.base.PredictionTerminal(f.game, f.player.getId());
+                f.game.putTo(f.player.getId(), terminal, Base.Zone.Play);
+                terminal.enterPlay();
+            }).get(3, TimeUnit.SECONDS);
+            assertEquals(before, new java.util.ArrayList<>(f.player.deck));
+            assertEquals(last, f.game.getLastMessage(f.player.getId()));
+        }
+    }
+
     @Test public void forecastOnEmptyDeckRequiresNoPromptOrDraw() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             f.player.deck.clear();
