@@ -365,6 +365,37 @@ public class ZoneAndDeckRoutingTest {
         assertEquals(before,f.snapshot());
     }
 
+    @Test public void seededMixedTransfersKeepIndependentReferenceModelForBothCards() {
+        java.util.Random random=new java.util.Random(905);
+        Card first=f.player.hand.get(0), second=f.opponent.hand.get(0);
+        java.util.List<Card> tracked=Arrays.asList(first,second);
+        java.util.Map<java.util.UUID,java.util.UUID> controllers=new java.util.HashMap<>();
+        java.util.Map<java.util.UUID,Base.Zone> zones=new java.util.HashMap<>();
+        for (Card card : tracked) {
+            controllers.put(card.getId(),card.controller);
+            zones.put(card.getId(),card.zone);
+        }
+        for (int step=0;step<150;step++) {
+            Card selected=tracked.get(random.nextInt(2));
+            Player destination=random.nextBoolean()?f.player:f.opponent;
+            Base.Zone zone=Arrays.asList(Base.Zone.Hand,Base.Zone.Deck,Base.Zone.Discard_Pile)
+                    .get(random.nextInt(3));
+            boolean valid=random.nextInt(4)!=0;
+            String before=f.snapshot();
+            f.game.possessTo(destination.getId(),selected.getId(),valid?zone:Base.Zone.Both_Play);
+            if (valid) {
+                controllers.put(selected.getId(),destination.getId());
+                zones.put(selected.getId(),zone);
+            } else assertEquals("invalid transfer mutated step "+step,before,f.snapshot());
+            for (Card card : tracked) {
+                assertSame(card,f.game.getCard(card.getId()));
+                assertEquals(controllers.get(card.getId()),card.controller);
+                assertEquals(zones.get(card.getId()),card.zone);
+            }
+            assertStableZones();
+        }
+    }
+
     @Test public void seededValidAndInvalidTransfersPreserveAllLiveCardIdentities() {
         java.util.Random random=new java.util.Random(904);
         Card first=f.player.hand.get(0), second=f.opponent.hand.get(0);
