@@ -1,6 +1,6 @@
 {
-  "run_id": "47561499466",
-  "revision": "0ace264e6930892f17bc4939a3bf88d69ad1a93e9fbd86ea0bf4c9277c00f110",
+  "run_id": "47561773296",
+  "revision": "6eb361987cd6f9a8da2d8f8de90db2ff5c600239e4be9c714c1e8010a6bdd2e6",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 40959,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 700177,
+  "free_disk_mib": 700175,
   "tools": {
     "git": {
       "available": true,
@@ -65,16 +65,34 @@
     "error_category": "none"
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 250,
-      "failures": 0,
-      "errors": 0,
+      "tests": 251,
+      "failures": 1,
+      "errors": 2,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": []
+    "failed_classes": [
+      "com.visitor.game.parts.NewCardsIntegrationTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.parts.NewCardsIntegrationTest",
+        "method": "researchConsumesAKeywordWithoutResourcesAndCanBePlayedAfterCompletion",
+        "kind": "error"
+      },
+      {
+        "class": "com.visitor.game.parts.NewCardsIntegrationTest",
+        "method": "knowledgeOverloadTargetingAndBlueEnergyCapsFollowKnowledge",
+        "kind": "error"
+      },
+      {
+        "class": "com.visitor.game.parts.NewCardsIntegrationTest",
+        "method": "typedCardPropertiesSurviveWireRoundTrip",
+        "kind": "failure"
+      }
+    ]
   },
   "selected_tests": [],
   "coverage": "full"
