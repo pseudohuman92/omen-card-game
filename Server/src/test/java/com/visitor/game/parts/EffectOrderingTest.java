@@ -55,6 +55,26 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void controllerChangeDuringEventDoesNotRepeatSameCallback() {
+        Game game=f.game;
+        UUID owner=f.player.getId(), opponent=f.opponent.getId();
+        Card moved=new Asset(game,"Moving trigger",0,null,"",owner) {{
+            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
+                trace.add("moved");
+                controller=opponent;
+                game.addTriggeringCard(opponent,this);
+            }));
+        }};
+        f.play(moved,f.player);
+        moved.enterPlay();
+        asset(opponent,false,"opponent");
+        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        assertEquals(Arrays.asList("moved","opponent"),trace);
+        trace.clear();
+        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        assertEquals(Arrays.asList("opponent","moved"),trace);
+    }
+
     @Test public void triggerRegistrationMovesBetweenControllersWithoutDuplication() {
         Game game=f.game;
         UUID owner=f.player.getId(), opponent=f.opponent.getId();

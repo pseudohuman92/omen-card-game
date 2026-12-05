@@ -43,13 +43,14 @@ public class Events extends Messaging {
                 while (!ended && !tempQueue.isEmpty()) {
                     Event e = tempQueue.remove(0);
                     out.println("Processing Event: " + e.type);
+                    java.util.Set<UUID> visited = new java.util.HashSet<>();
                     for (Card card : new Arraylist<>(triggeringCards.get(turnPlayer))) {
                         if (ended) break;
-                        card.checkEvent(e);
+                        if (visited.add(card.getId())) card.checkEvent(e);
                     }
                     for (Card card : new Arraylist<>(triggeringCards.get(getOpponentId(turnPlayer)))) {
                         if (ended) break;
-                        card.checkEvent(e);
+                        if (visited.add(card.getId())) card.checkEvent(e);
                     }
                 }
             }

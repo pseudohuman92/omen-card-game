@@ -53,6 +53,8 @@ ENGINE-001 resolving exception cleanup verified at 8e13e185: full server 4745961
 
 ENGINE-001 duplicate registration verified at 3ac4906a: full server 47460199067 passed 167/167, 96s end-to-end. Next batch ensures explicit re-registration under another controller removes the old subscription while preserving registration order within the new controller; one regression checks membership and callback order. Expected 168 tests. Actual zone transfer lifecycle and controller changes during event dispatch remain separate audit targets; fixture isolates registration. Server-only policy retained.
 
+ENGINE-001 cross-controller registration verified at 67826b4b: full server 47460541888 passed 168/168, 93s end-to-end. Next batch tracks visited card UUIDs per event to prevent a card re-registered under the opponent during dispatch from processing the same event twice. Preserve existing two-list snapshot timing and nested event independence. One regression isolates registration movement and verifies subsequent event order; expected 169 tests. Actual zone transfer lifecycle remains open. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
