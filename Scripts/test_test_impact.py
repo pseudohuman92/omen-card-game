@@ -48,18 +48,43 @@ class ImpactTests(unittest.TestCase):
                      "Server/src/main/java/com/visitor/game/Draft.java",
                      "Server/src/main/java/com/visitor/server/DraftEndpoint.java",
                      "Server/src/test/java/com/visitor/game/DraftAiTest.java",
-                     "Server/src/test/java/com/visitor/server/GameServerDraftQueueTest.java"]
+                     "Server/src/test/java/com/visitor/server/GameServerDraftQueueTest.java",
+                     "Server/src/test/java/com/visitor/game/CardCatalogTest.java",
+                     "Server/src/test/java/com/visitor/server/MatchSerializationTest.java"]
             for path in paths:
                 target = Path(root) / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.touch()
-            expected = ["com.visitor.game.DraftAiTest", "com.visitor.server.GameServerDraftQueueTest"]
+            expected = ["com.visitor.game.CardCatalogTest", "com.visitor.game.DraftAiTest",
+                        "com.visitor.server.GameServerDraftQueueTest", "com.visitor.server.MatchSerializationTest"]
             for path in paths[:3]:
                 self.assertEqual(server_selection([path], root), expected)
             self.assertEqual(server_selection(paths, root), expected)
             self.assertEqual(server_selection(paths + ["Server/pom.xml"], root), [])
             (Path(root) / paths[-1]).unlink()
             self.assertEqual(server_selection(paths[:1], root), [])
+    def test_draft_dependency_union_and_missing_indirect_consumer(self):
+        with tempfile.TemporaryDirectory() as root:
+            names = ("com.visitor.game.CardCatalogTest", "com.visitor.game.DraftAiTest",
+                     "com.visitor.server.GameServerDraftQueueTest",
+                     "com.visitor.server.MatchSerializationTest")
+            for name in names:
+                file = Path(root) / "Server/src/test/java" / (name.replace(".", "/") + ".java")
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.touch()
+            draft = "Server/src/main/java/com/visitor/game/Draft.java"
+            ai = "Server/src/main/java/com/visitor/game/DraftAi.java"
+            endpoint = "Server/src/main/java/com/visitor/server/DraftEndpoint.java"
+            for path in (draft, ai, endpoint):
+                file = Path(root) / path
+                file.parent.mkdir(parents=True, exist_ok=True)
+                file.touch()
+                self.assertEqual(server_selection([path], root), sorted(names))
+            self.assertEqual(server_selection([draft, "Server/src/test/java/com/visitor/game/DraftAiTest.java"], root), sorted(names))
+            self.assertEqual(server_selection([draft, "Server/pom.xml"], root), [])
+            (Path(root) / "Server/src/test/java/com/visitor/game/CardCatalogTest.java").unlink()
+            self.assertEqual(server_selection([draft], root), [])
+
     def test_server_shared_and_empty(self):
         self.assertEqual(server_selection([], "."), [])
         self.assertEqual(server_selection(["Server/src/test/java/com/visitor/game/ClockTestSupport.java"], "."), [])

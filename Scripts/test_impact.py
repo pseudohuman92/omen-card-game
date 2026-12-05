@@ -45,8 +45,15 @@ def client_selection(paths):
         selected.update(suites)
     return tuple(x for x in CLIENT if x in selected) or CLIENT
 
-# Explicit draft-only production boundary; shared classes retain full coverage.
-DRAFT_TESTS = ("com.visitor.game.DraftAiTest", "com.visitor.server.GameServerDraftQueueTest")
+# Audited draft dependency boundary. DraftAi is used through Draft; Draft
+# construction and endpoint lifecycle are also exercised by catalogue and
+# serialization tests. Include indirect consumers, not only direct imports.
+DRAFT_TESTS = (
+    "com.visitor.game.CardCatalogTest",
+    "com.visitor.game.DraftAiTest",
+    "com.visitor.server.GameServerDraftQueueTest",
+    "com.visitor.server.MatchSerializationTest",
+)
 SERVER_IMPACT = {
     "Server/src/main/java/com/visitor/game/DraftAi.java": DRAFT_TESTS,
     "Server/src/main/java/com/visitor/game/Draft.java": DRAFT_TESTS,
