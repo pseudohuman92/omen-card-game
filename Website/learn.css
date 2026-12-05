@@ -7,3 +7,5 @@
 
 /* Expandable crossover comparisons */
 .learn-grid{align-items:start}.learn-grid article.comparison-card{padding:0}.learn-content .comparison-detail{padding:0;border:0}.comparison-detail summary{display:block;list-style:none;padding:20px;position:relative;cursor:pointer}.comparison-detail summary::-webkit-details-marker{display:none}.comparison-detail summary:focus-visible{outline:2px solid #e19a87;outline-offset:3px}.comparison-detail summary:hover{background:#202323}.comparison-title{display:block;font:600 25px var(--display);margin-bottom:8px}.comparison-summary{display:block;font-weight:400;line-height:1.7;color:#c4c1b7}.comparison-action{display:block;margin-top:14px;color:#e19a87;font-size:13px}.comparison-action:after{content:' +';float:right}.comparison-detail[open] .comparison-action:after{content:' -'}.comparison-expanded{padding:0 20px 20px;border-top:1px solid var(--line)}.comparison-expanded p{margin:14px 0!important}.comparison-example{border-left:2px solid #b85b49;padding-left:12px}.comparison-example b{color:#e4c7a3}
+
+.source-note a{text-decoration:underline;text-underline-offset:.18em}

@@ -59,9 +59,10 @@ function renderCards(){
   $('#card-grid').innerHTML=current.length?current.map(cardMarkup).join(''):'<div class="empty-state">No cards match. Try clearing filters.</div>';
   $('#card-grid').querySelectorAll('[data-card-id]').forEach(el=>{const open=()=>openCard(state.all.find(c=>c.id===el.dataset.cardId));el.addEventListener('click',open);el.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();open()}})});
 }
+let artManifest={};
 function cardArt(card, large=false){
   const set=card.id.split('.')[0], path=`${encodeURIComponent(set)}/${encodeURIComponent(card.name)}.png`;
-  return `<figure class="card-art ${large?'card-art-large':''}"><img loading="${large?'eager':'lazy'}" src="assets/card-images/${esc(path)}" data-fallback="assets/client/card-backs/${Object.keys(card.knowledgeRequirements||{}).length===1?`Visitor%20-%20${Object.keys(card.knowledgeRequirements)[0].toLowerCase().replace(/^./,x=>x.toUpperCase())}%20Card%20Back.png`:`Card%20Back.png`}" alt="${esc(card.name)} artwork or faction card back"><figcaption>ARTWORK UNAVAILABLE</figcaption></figure>`;
+  return `<figure class="card-art ${large?'card-art-large':''}"><img loading="${large?'eager':'lazy'}" src="${esc(artManifest[card.id]?.[large?'detail':'thumb']||artManifest[card.id]?.detail||'assets/client/card-backs/Card%20Back.png')}" data-fallback="assets/client/card-backs/${Object.keys(card.knowledgeRequirements||{}).length===1?`Visitor%20-%20${Object.keys(card.knowledgeRequirements)[0].toLowerCase().replace(/^./,x=>x.toUpperCase())}%20Card%20Back.png`:`Card%20Back.png`}" alt="${esc(card.name)} artwork or faction card back"><figcaption>ARTWORK UNAVAILABLE</figcaption></figure>`;
 }
 document.addEventListener('error',event=>{
   const img=event.target;
@@ -99,6 +100,7 @@ let previousFocus;
 function showModal(){if(!$('#card-modal').classList.contains('is-open'))previousFocus=document.activeElement;const m=$('#card-modal');m.classList.add('is-open');m.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';$('.modal-close').focus();}
 function closeModal(){const u=new URL(location.href);u.searchParams.delete('card');history.replaceState(null,'',u);const m=$('#card-modal');m.classList.remove('is-open');m.setAttribute('aria-hidden','true');document.body.style.overflow='';if(previousFocus&&previousFocus!==document.body)previousFocus.focus();else $('#card-search')?.focus();}
 async function loadCards(){
+  try{const response=await fetch('assets/artwork-web.json');if(response.ok)artManifest=await response.json()}catch(e){console.warn('Artwork manifest unavailable',e)}
   try{
     const response=await fetch(CARD_DATA_URL,{cache:'no-cache'});
     if(!response.ok)throw new Error(`Card database returned ${response.status}`);

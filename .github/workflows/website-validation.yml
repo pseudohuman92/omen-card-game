@@ -51,6 +51,8 @@ jobs:
           find _site -type f \( -name '*.import' -o -name '*.zip' \) -delete
           rm -f _site/sync-art.py
           touch _site/.nojekyll
+          python3 -m pip install --user Pillow
+          python3 Website/optimise-art.py
       - name: Preserve artwork sync diagnostics
         if: always()
         run: |

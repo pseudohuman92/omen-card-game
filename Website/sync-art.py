@@ -1,5 +1,5 @@
 """Synchronise public Drive artwork into the website's expected card paths."""
-import urllib.request, re, html, pathlib, json, os, shutil
+import urllib.request, re, html, pathlib, json, os, shutil, unicodedata
 root=pathlib.Path(__file__).resolve().parent
 images=root/'assets/card-images'
 cards=json.loads(pathlib.Path(os.environ.get('OMEN_CARD_DATABASE',root/'assets/omen_cards.json')).read_text(encoding='utf-8'))['cards']
@@ -16,6 +16,12 @@ def match(entries,c):
     for key in keys(c):
         k=key.casefold()
         hits=[v for n,v in entries if n.casefold()==k or n.casefold().endswith('/'+k)]
+        if len(set(hits))==1:return hits[0]
+    def norm(p):
+        return '/'.join(''.join(ch for ch in unicodedata.normalize('NFKC', part).casefold() if ch.isalnum()) for part in p.split('/'))
+    for key in keys(c):
+        k=norm(key)
+        hits=[v for n,v in entries if norm(n)==k or norm(n).endswith('/'+k)]
         if len(set(hits))==1:return hits[0]
     return None
 report={}
