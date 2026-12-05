@@ -55,6 +55,19 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void nullEventIsRejectedWithoutDisruptingQueuedEvents() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        asset(owner,false,"valid");
+        game.addEvent(null,false);
+        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),false);
+        game.addEvent(null,true);
+        assertTrue(trace.isEmpty());
+        game.processEvents();
+        assertEquals(Arrays.asList("valid"),trace);
+        assertTrue(game.eventQueue.isEmpty());
+    }
+
     @Test public void deferredDeregistrationIsIdempotentWithinEventBatch() {
         Game game=f.game;
         UUID owner=f.player.getId();

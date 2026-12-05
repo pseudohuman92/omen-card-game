@@ -19,7 +19,7 @@ public class Events extends Messaging {
      * Events are used to implement triggered abilities.
      */
     public void addEvent(Event e, boolean process) {
-        if (ended) return;
+        if (ended || e == null) return;
         eventQueue.add(e);
         if (process)
             processEvents();
