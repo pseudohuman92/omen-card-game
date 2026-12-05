@@ -1,6 +1,6 @@
 {
-  "run_id": "47553268117",
-  "revision": "62b4a18c90f68371602822d5ad9017aebaf63f28fc131b380cf0054566057d6b",
+  "run_id": "47554243686",
+  "revision": "3d966e659043763f790969b90e109327db858a66f54ad4e59ce23665963831bf",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 40959,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 700178,
+  "free_disk_mib": 700193,
   "tools": {
     "git": {
       "available": true,
@@ -65,24 +65,16 @@
     "error_category": "none"
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 236,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.MulticolorCardsTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.MulticolorCardsTest",
-        "method": "allCardsLoadAndRequireBothKnowledgeColors",
-        "kind": "failure"
-      }
-    ]
+    "failed_classes": [],
+    "failed_cases": []
   },
   "selected_tests": [],
   "coverage": "full"
