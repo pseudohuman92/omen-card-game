@@ -1,0 +1,14 @@
+# Current verification timings
+
+Update existing rows in place, never append duplicate workflow/mode rows. Historical evidence is in AGENTS_TIMING_HISTORY.md and historical AGENTS.md records. Values below are the latest identifiable representative measurements from the existing records, not newly executed tests. Refresh from newer matching reports when measured timing is available.
+
+| Workflow / mode | Run ID | Revision | Seconds | Measurement scope / outcome |
+| --- | --- | --- | ---: | --- |
+| Server | 47477632638 | 2662e8ba | 95 | End-to-end; 213/213 passed |
+| Standalone integration | 47446500874 | 4fb01b29 | 118 | Creation through final update; passed |
+| Client graphical | 47447437032 | 25589a78 | 212 | Creation through final update; passed |
+| Client headless | — | — | — | No representative standalone measurement established here; five-minute fallback |
+| Client combined dual-renderer | 47448077285 | 8894d45c | 553 | Creation through final update; both reports passed |
+| Catalogue validation | 47332070358 | d1ab2479e15c4f5c44714dbe30cea0fdd21d7fa58d8ea381368505d984c5bfef | 17 | End-to-end through publication |
+| Environment verification | — | — | — | No measured duration established here; five-minute fallback |
+| Native artwork | 47472111505 | fcfc39d0bdaab0e1ad0936fca066a50fae4247ec98d25568fc3184105023ec10 | 32 | Creation through completion including publication |
