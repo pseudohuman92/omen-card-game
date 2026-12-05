@@ -1,5 +1,197 @@
 # OMEN implementation goals
 
+## Goal maintenance
+
+Keep active goals, acceptance criteria, evidence, remaining actions, expected revision and blockers current. Update GOALS.md immediately whenever a milestone is achieved, recording revision-matched evidence and the next actionable milestone before proceeding; do not defer updates until the entire goal is complete. Mark completion only when all criteria have verified evidence. Preserve completed goals as history. Goal records do not grant additional authorization beyond AGENTS.md and the user's approved scope.
+
+## Dependency-ordered execution roadmap
+
+Keep ENGINE-001 active until closure. This is recommended sequencing, not new implementation authorization or a change to existing priorities. Hard prerequisites must be verified; preferred sequencing avoids rework without blocking independent scoped work. Deferred and cancelled goals remain inactive.
+
+| Stage | Goals | Prerequisites / sequencing |
+| --- | --- | --- |
+| 0 | CLIENT-001, CLIENT-002, CLIENT-003, CLIENT-CURSORS-001, QA-001 | Completed foundations |
+| 1 | ENGINE-001 | Active; finish invariants and final acceptance |
+| 2 | PROTO-001 | Shared schema before new visibility protocol |
+| 3 | ENGINE-002, REVEAL-001 | Engine invariants; REVEAL also requires PROTO-001 |
+| 4 | CARDS-001, AI-001 | Card correctness; simulations require deterministic replay |
+| 5 | AI-002, ENGINE-003 | Benchmark before tuning; adequate card coverage before refactoring |
+| Independent | ART-001 | Deployment approval boundary |
+| Later | INFRA-001 | Verification foundations; prefer protocol consolidation first |
+| Deferred | SEC-001 | Explicit resumption and authentication design |
+| Blocked | NET-001 | SEC-001 and QA-001 |
+| Cancelled | AGENT-001, AGENT-002 | Do not resume |
+
+## Goal OMEN-ENGINE-001 — Rules-engine invariants
+
+Status: active. Priority: P1.
+Dependency order: QA-001 and CLIENT-003 (complete).
+Scope/dependencies: Preserve approved rules. User-directed temporary CI policy: server regression remains automatic; client and standalone integration workflows are manual-only during ENGINE-001. Restore their original automatic push triggers at final implementation revision and require full manual dual-renderer client and standalone integration verification before closure.
+Evidence: first confirmed defect: ordinary attacker declarations accepted enemy damageable battlefield cards contrary to rules reference section 5. Restrict to opposing player; Killer remains separate activation. Added atomic mixed-declaration rejection, Killer keyword non-bypass and valid multi-attacker acceptance test. Verified at e2dfe4dd: server 47436355215 passed 147/147, graphical 47436355104 passed 295 non-tutorial and 128 live checks, integration 47436355031 passed 118/118. Tutorial deferred. Initial invariant register: unique live card identity and zone membership; controller/owner consistency; nonnegative payable resources; valid initiative and pending decisions; rejected commands preserve state; terminal matches reject further mutation. These are audit targets, not yet verified globally. Expected revision: implementation commit. Blockers: none established; dependencies above apply.
+
+- [ ] Define explicit match-state invariants.
+- [ ] Verify unique card identities, zone consistency and ownership.
+- [ ] Verify resource and initiative legality, pending decisions and information hiding.
+- [ ] Verify Transform identity and match termination.
+- [ ] Introduce property-based or model-based testing.
+- [ ] Test consistency after rejected commands and unexpected exceptions.
+- [ ] Final full server, headless and graphical client, and standalone integration acceptance on the final implementation revision; restore automatic client and integration push triggers before closure.
+
+## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
+
+Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
+Dependency order: QA-001 and CLIENT-003 (complete); sequence after active ENGINE-001.
+Scope: eliminate independently maintained duplicate .proto definitions across the Godot client and Java server. Use one authoritative schema source, respecting the existing protocol submodule and generation workflow. Generated language-specific bindings may remain separate; do not conflate generated code with duplicate schema sources. Preserve wire compatibility, field numbers, message and enum definitions, and runtime behavior.
+Expected revision: implementation commit. Blockers: any required protocol submodule push or deployment requires separate explicit authorization.
+
+- [ ] Inventory client/server schema copies, submodule references, generation scripts and build/export dependencies; identify drift before consolidation.
+- [ ] Make both client and server consume the same pinned authoritative schema source without manually maintained copies.
+- [ ] Update generation, clean-checkout builds, CI staging and documentation as necessary; preserve supported client exports and Maven protobuf generation.
+- [ ] Add automated checks preventing schema drift and verify generated bindings against the shared source.
+- [ ] Verify clean-checkout generation, full server regression, client headless and graphical regression, and standalone protocol/backend integration at the final revision.
+- [ ] Preserve existing protocol compatibility and avoid unrelated schema redesign or deployment.
+
+## Goal OMEN-ENGINE-002 — Deterministic match replay
+
+Status: planned. Priority: P1.
+Dependency order: ENGINE-001; prefer PROTO-001 first if schema changes are needed.
+Scope/dependencies: Depends on ENGINE-001 invariants.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Audit MatchRecorder and sources of nondeterminism.
+- [ ] Record initial configuration, random seeds, decisions and external inputs.
+- [ ] Implement deterministic replay and compare state at resolution checkpoints.
+- [ ] Reproduce failed automated matches.
+- [ ] Verify replay privacy and version compatibility.
+
+## Goal OMEN-REVEAL-001 — Persistent revealed-card visibility
+
+Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
+Dependency order: ENGINE-001 and PROTO-001; resolve visibility rules before implementation.
+Scope: reduce player memory burden by tracking cards already revealed to the opponent (for example, through an effect inspecting a hand) and continuing to show those cards openly while their identity remains unambiguously known. Add authoritative revealed state to cards and viewer-appropriate protocol serialization and client presentation. Clear revealed state whenever an opponent can no longer reliably identify the specific card, including shuffling into a deck or playing an indistinguishable copy that could have been the revealed card. Do not expose hidden instance IDs, private card characteristics, deck order or other information beyond what the opponent can legitimately know.
+Expected revision: implementation commit. Blockers: define precise ambiguity and visibility transition rules before implementation where unspecified; any required external protocol repository push needs separate authorization. Coordinate with ENGINE-001 information-hiding invariants and PROTO-001 shared schema work.
+
+- [ ] Specify reveal, retention and concealment transitions for hand inspection, draws, zone changes, shuffle, identical copies, public play, return to hand, creation, copying and Transform; resolve ambiguous cases with the user rather than inventing rules.
+- [ ] Add authoritative per-card revealed state with opponent-specific visibility semantics; preserve stable identity internally and clear knowledge conservatively when tracking becomes ambiguous.
+- [ ] Serialize legitimately known opponent cards openly in snapshots and reconnect state, without leaking unknown cards or identifiers that would allow tracking indistinguishable copies. Preserve existing protobuf field numbers and compatibility.
+- [ ] Update client hand presentation to distinguish known/revealed cards from hidden cards, including concealment transitions and updates after reconnect.
+- [ ] Add server and client regressions for reveal persistence, shuffle concealment, identical-card ambiguity, mixed known/unknown hands, both player perspectives, reconnect and information leakage.
+- [ ] Verify full server, client headless/graphical and standalone integration acceptance, including visual evidence and hidden-information checks. No unrelated gameplay redesign or deployment.
+
+## Goal OMEN-CARDS-001 — Card implementation completeness
+
+Status: planned. Priority: P1.
+Dependency order: ENGINE-001; prefer PROTO-001 and REVEAL-001 for cards requiring those features; independent card batches may proceed.
+Scope/dependencies: Approved catalogue and rules only; no invented mechanics.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Recalculate current catalogue coverage and classify missing, obsolete and generated-only implementations.
+- [ ] Implement outstanding approved cards and verify against rules.
+- [ ] Add card-specific regression tests including Transform and alternate victories.
+- [ ] Synchronize server, client, catalogue and artwork references.
+- [ ] Enforce approved implementation completeness in CI; report artwork separately.
+
+## Goal OMEN-AI-001 — Automated gameplay simulations
+
+Status: planned. Priority: P2.
+Dependency order: ENGINE-001 and ENGINE-002; expand representative coverage alongside CARDS-001.
+Scope/dependencies: Depends on ENGINE-001 and ENGINE-002.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Establish unattended seeded AI-versus-AI simulations.
+- [ ] Exercise representative decks and factions.
+- [ ] Detect stalls and illegal actions; check invariants.
+- [ ] Preserve replay evidence for failures.
+- [ ] Collect win rates, duration and card usage; distinguish AI performance from balance.
+
+## Goal OMEN-AI-002 — Research-driven match and draft AI improvement
+
+Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
+Dependency order: AI-001 benchmark harness and ENGINE-001; representative card coverage and REVEAL-001 semantics where relevant; research may precede prerequisites.
+Scope: improve AiStrategy and DraftAi using documented internet research into effective collectible card game strategies (including Magic: The Gathering and Eternal where transferable). Adapt findings to approved OMEN mechanics rather than importing incompatible rules. Coordinate with OMEN-AI-001 simulation coverage; preserve legal actions, hidden information boundaries and deterministic reproducibility.
+Expected revision: implementation commit. Blockers: none established; research and baseline evaluation pending.
+
+- [ ] Research credible strategy guides, competitive play analyses and relevant game-AI literature; record sources, transferable principles and OMEN-specific limitations.
+- [ ] Establish reproducible match and draft AI baselines using fixed seeds and representative decks/card pools.
+- [ ] Improve match decisions: resource and study planning, sequencing, initiative, threat assessment, targeting, combat, card advantage and tempo.
+- [ ] Improve draft decisions: card evaluation, knowledge requirements, curve, faction commitment, synergy, removal, signals where applicable and deck construction.
+- [ ] Add legality, hidden-information, deterministic decision and performance regression tests.
+- [ ] Compare improved AI against the existing baseline using paired seeded simulations, reporting win rates, draft deck quality, illegal actions and decision latency; define measurable acceptance thresholds before tuning.
+- [ ] Verify full server regression and relevant isolated client/backend integration before closure. No external AI service, autonomous agent deployment or gameplay rule changes implied.
+
+## Goal OMEN-ENGINE-003 — Rules-engine architecture cleanup
+
+Status: planned. Priority: P2.
+Dependency order: QA-001, ENGINE-001 and adequate CARDS-001 coverage; prefer replay and simulation safeguards.
+Scope/dependencies: Depends on QA-001, ENGINE-001 and adequate card coverage.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Map rules-layer dependencies and shared mutable state.
+- [ ] Establish behavior-preserving extraction boundaries.
+- [ ] Separate turn progression, combat, effects and event processing.
+- [ ] Separate serialization from gameplay mutation.
+- [ ] Preserve authoritative legality and serialized execution.
+- [ ] Verify each extraction independently and preserve existing rules and card behavior.
+
+## Goal OMEN-ART-001 — Repository-backed artwork distribution
+
+Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
+Dependency order: CLIENT-003 and QA-001 (complete); independent of engine work, subject to deployment approval.
+Scope: replace Google Drive artwork downloading in both the Godot game client (including runtime downloads) and the website with artwork sourced from this repository's Card Art/ directory (set-specific images and existing placeholders). Audit all artwork download consumers; confirmed starting points are Website/sync-art.py and .github/workflows/pages.yml. Audit and migrate client runtime download URLs, manifests, cache population and refresh logic, as well as build-time staging. Preserve existing client staging conventions, exact display-name mappings, stable card IDs, image bytes and canvas dimensions. No artwork creation, deletion, or deployment authorization.
+Evidence: Website/sync-art.py currently scans a public Drive folder and downloads missing PNGs; Pages assembly copies Client/assets/card-images if present and invokes the Drive script. Repository Card Art/ is the authoritative source; Client/assets/card-images is generated for verification.
+Expected revision: implementation commit. Blockers: deployment-triggering paths require explicit deployment approval or an approved non-deploying publication approach before push.
+
+- [ ] Audit artwork download paths in both the Godot client and website and identify any remaining Drive dependencies.
+- [ ] Migrate client runtime artwork retrieval to repository-backed distribution, with no embedded credentials; preserve cache behavior, missing-image fallback and supported export platforms. Verify cold-cache and warm-cache loading and updated artwork retrieval.
+- [ ] Replace Drive retrieval with deterministic repository-backed staging from Card Art/, preserving set/name layout and existing placeholder behavior.
+- [ ] Ensure clean checkout/build uses repository artwork without Drive access or credentials; report missing artwork explicitly, without fabricating images.
+- [ ] Add regression coverage for exact filename mapping, missing artwork, repeatability and preservation of source image bytes.
+- [ ] Verify website assembly in isolation, catalogue coverage and client import, runtime download/cache and artwork rendering checks; confirm no Google Drive requests are needed.
+- [ ] Obtain revision-matched acceptance evidence; do not deploy without explicit approval.
+
+## Goal OMEN-INFRA-001 — Build and dependency modernization
+
+Status: planned. Priority: P3.
+Dependency order: QA-001 and CLIENT-003 (complete); prefer PROTO-001 first.
+Scope/dependencies: Stage after verification foundations; no host or production changes.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Audit Java, Jetty, Maven and Protobuf dependencies and unsupported versions.
+- [ ] Establish supported Java target and evaluate Jetty/Jakarta migration.
+- [ ] Verify protocol compatibility.
+- [ ] Reduce duplicated CI implementation and improve reproducibility.
+- [ ] Update obsolete development documentation.
+- [ ] Verify all relevant regression suites.
+
+## Goal OMEN-SEC-001 — Authentication and session security
+
+Status: deferred by user. Priority: P1. Do not resume until explicitly requested; preserve existing findings, regression coverage and unresolved authentication design dependency.
+Dependency order: QA-001; explicit user resumption and authentication design approval required.
+Scope/dependencies: Audit immediately; use QA-001 for integration verification.
+Evidence: source audit found that `/drafts/{playerId}/{draftID}` passed caller-supplied UUIDs directly to `Draft.addConnection`. Draft startup counts registered connections, so an unknown UUID could occupy the second connection slot and start a two-player draft before the actual second participant connected. The implementation now checks draft-seat membership before registration and closes rejected WebSocket transports. Regression coverage verifies rejection, legitimate two-seat startup, and transport closure. Verification is pending for the expected revision recorded by the implementation commit. A separate profile identity gap remains: `/profiles/{playerId}` treats a caller-supplied name as identity, while the inspected protocol/client contains no credential or identity-provider contract. Do not invent an authentication scheme; resolve that design dependency before claiming player authentication or match-session ownership.
+Expected revision: pending implementation commit. Blockers: authentication provider/credential contract is unspecified; broader identity and private-information criteria remain open.
+
+- [ ] Audit WebSocket endpoints and session establishment.
+- [ ] Verify independent player authentication and session ownership on reconnect.
+- [ ] Prevent unauthorized match/draft access and commands.
+- [ ] Test private-information isolation.
+- [ ] Review transport security requirements.
+- [ ] Resolve confirmed defects and add security regression tests.
+
+## Goal OMEN-NET-001 — Network resilience and scalability
+
+Status: planned. Priority: P2.
+Dependency order: QA-001 and SEC-001; blocked by deferred security goal.
+Scope/dependencies: Depends on QA-001 and SEC-001; isolated load tests only.
+Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+
+- [ ] Establish concurrent-match performance baseline and evaluate per-match threads.
+- [ ] Introduce appropriate bounded action/control queues.
+- [ ] Investigate synchronous transmission and preserve outbound ordering.
+- [ ] Establish message-size and rate limits.
+- [ ] Verify slow clients, disconnects, executor shutdown and resource reclamation.
+- [ ] Run controlled load and resilience tests.
+
 ## Goal OMEN-CLIENT-001 — Fully passing client regression baseline
 
 Status: completed (headless regression baseline verified).
@@ -23,11 +215,6 @@ Run 47275523252, revision 393acc3fa58015324c805c6ad738df41f078636a6da3b71cb2b3ee
 ### Continuation state
 
 Completed; no further continuation required for this goal.
-
-## Goal maintenance
-
-Keep active goals, acceptance criteria, evidence, remaining actions, expected revision and blockers current. Update GOALS.md immediately whenever a milestone is achieved, recording revision-matched evidence and the next actionable milestone before proceeding; do not defer updates until the entire goal is complete. Mark completion only when all criteria have verified evidence. Preserve completed goals as history. Goal records do not grant additional authorization beyond AGENTS.md and the user's approved scope.
-
 
 ## Goal OMEN-CLIENT-002 — Behavior-preserving client cleanup
 
@@ -147,164 +334,6 @@ Run 47293733789 at 9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a1
 - [x] Publish revision-matched, sanitized integration results in CI.
 
 Completion: all eight scoped acceptance criteria verified. Latest integration 106/106 at 7ca7941ab9f2f0035fe1d9cfebda473cf7dd859ddf2417e41e807be623c28bb4; latest server regression 142/142 at 6346f0bb37a9ef9f1a9377b261a2c2a5082f655f060c4f0dde1b229c7bf63339 (run 47317767561); subsequent changes are client/diagnostic-only. Seven diagnostic tests passed as workflow prerequisite. Draft record expiration/reuse policy is unspecified and unchanged; historical intermittent Java null pointer not conclusively diagnosed. No claim of exhaustive internal invariants or full graphical/client regression at final revision; client regression remains manual-only. No deployment or infrastructure changes.
-
-## Goal OMEN-SEC-001 — Authentication and session security
-
-Status: deferred by user. Priority: P1. Do not resume until explicitly requested; preserve existing findings, regression coverage and unresolved authentication design dependency.
-Scope/dependencies: Audit immediately; use QA-001 for integration verification.
-Evidence: source audit found that `/drafts/{playerId}/{draftID}` passed caller-supplied UUIDs directly to `Draft.addConnection`. Draft startup counts registered connections, so an unknown UUID could occupy the second connection slot and start a two-player draft before the actual second participant connected. The implementation now checks draft-seat membership before registration and closes rejected WebSocket transports. Regression coverage verifies rejection, legitimate two-seat startup, and transport closure. Verification is pending for the expected revision recorded by the implementation commit. A separate profile identity gap remains: `/profiles/{playerId}` treats a caller-supplied name as identity, while the inspected protocol/client contains no credential or identity-provider contract. Do not invent an authentication scheme; resolve that design dependency before claiming player authentication or match-session ownership.
-Expected revision: pending implementation commit. Blockers: authentication provider/credential contract is unspecified; broader identity and private-information criteria remain open.
-
-- [ ] Audit WebSocket endpoints and session establishment.
-- [ ] Verify independent player authentication and session ownership on reconnect.
-- [ ] Prevent unauthorized match/draft access and commands.
-- [ ] Test private-information isolation.
-- [ ] Review transport security requirements.
-- [ ] Resolve confirmed defects and add security regression tests.
-
-## Goal OMEN-ENGINE-001 — Rules-engine invariants
-
-Status: active. Priority: P1.
-Scope/dependencies: Preserve approved rules. User-directed temporary CI policy: server regression remains automatic; client and standalone integration workflows are manual-only during ENGINE-001. Restore their original automatic push triggers at final implementation revision and require full manual dual-renderer client and standalone integration verification before closure.
-Evidence: first confirmed defect: ordinary attacker declarations accepted enemy damageable battlefield cards contrary to rules reference section 5. Restrict to opposing player; Killer remains separate activation. Added atomic mixed-declaration rejection, Killer keyword non-bypass and valid multi-attacker acceptance test. Verified at e2dfe4dd: server 47436355215 passed 147/147, graphical 47436355104 passed 295 non-tutorial and 128 live checks, integration 47436355031 passed 118/118. Tutorial deferred. Initial invariant register: unique live card identity and zone membership; controller/owner consistency; nonnegative payable resources; valid initiative and pending decisions; rejected commands preserve state; terminal matches reject further mutation. These are audit targets, not yet verified globally. Expected revision: implementation commit. Blockers: none established; dependencies above apply.
-
-- [ ] Define explicit match-state invariants.
-- [ ] Verify unique card identities, zone consistency and ownership.
-- [ ] Verify resource and initiative legality, pending decisions and information hiding.
-- [ ] Verify Transform identity and match termination.
-- [ ] Introduce property-based or model-based testing.
-- [ ] Test consistency after rejected commands and unexpected exceptions.
-- [ ] Final full server, headless and graphical client, and standalone integration acceptance on the final implementation revision; restore automatic client and integration push triggers before closure.
-
-## Goal OMEN-ENGINE-002 — Deterministic match replay
-
-Status: planned. Priority: P1.
-Scope/dependencies: Depends on ENGINE-001 invariants.
-Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
-
-- [ ] Audit MatchRecorder and sources of nondeterminism.
-- [ ] Record initial configuration, random seeds, decisions and external inputs.
-- [ ] Implement deterministic replay and compare state at resolution checkpoints.
-- [ ] Reproduce failed automated matches.
-- [ ] Verify replay privacy and version compatibility.
-
-## Goal OMEN-CARDS-001 — Card implementation completeness
-
-Status: planned. Priority: P1.
-Scope/dependencies: Approved catalogue and rules only; no invented mechanics.
-Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
-
-- [ ] Recalculate current catalogue coverage and classify missing, obsolete and generated-only implementations.
-- [ ] Implement outstanding approved cards and verify against rules.
-- [ ] Add card-specific regression tests including Transform and alternate victories.
-- [ ] Synchronize server, client, catalogue and artwork references.
-- [ ] Enforce approved implementation completeness in CI; report artwork separately.
-
-## Goal OMEN-AI-001 — Automated gameplay simulations
-
-Status: planned. Priority: P2.
-Scope/dependencies: Depends on ENGINE-001 and ENGINE-002.
-Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
-
-- [ ] Establish unattended seeded AI-versus-AI simulations.
-- [ ] Exercise representative decks and factions.
-- [ ] Detect stalls and illegal actions; check invariants.
-- [ ] Preserve replay evidence for failures.
-- [ ] Collect win rates, duration and card usage; distinguish AI performance from balance.
-
-## Goal OMEN-NET-001 — Network resilience and scalability
-
-Status: planned. Priority: P2.
-Scope/dependencies: Depends on QA-001 and SEC-001; isolated load tests only.
-Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
-
-- [ ] Establish concurrent-match performance baseline and evaluate per-match threads.
-- [ ] Introduce appropriate bounded action/control queues.
-- [ ] Investigate synchronous transmission and preserve outbound ordering.
-- [ ] Establish message-size and rate limits.
-- [ ] Verify slow clients, disconnects, executor shutdown and resource reclamation.
-- [ ] Run controlled load and resilience tests.
-
-## Goal OMEN-ENGINE-003 — Rules-engine architecture cleanup
-
-Status: planned. Priority: P2.
-Scope/dependencies: Depends on QA-001, ENGINE-001 and adequate card coverage.
-Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
-
-- [ ] Map rules-layer dependencies and shared mutable state.
-- [ ] Establish behavior-preserving extraction boundaries.
-- [ ] Separate turn progression, combat, effects and event processing.
-- [ ] Separate serialization from gameplay mutation.
-- [ ] Preserve authoritative legality and serialized execution.
-- [ ] Verify each extraction independently and preserve existing rules and card behavior.
-
-## Goal OMEN-INFRA-001 — Build and dependency modernization
-
-Status: planned. Priority: P3.
-Scope/dependencies: Stage after verification foundations; no host or production changes.
-Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
-
-- [ ] Audit Java, Jetty, Maven and Protobuf dependencies and unsupported versions.
-- [ ] Establish supported Java target and evaluate Jetty/Jakarta migration.
-- [ ] Verify protocol compatibility.
-- [ ] Reduce duplicated CI implementation and improve reproducibility.
-- [ ] Update obsolete development documentation.
-- [ ] Verify all relevant regression suites.
-
-## Goal OMEN-ART-001 — Repository-backed artwork distribution
-
-Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
-Scope: replace Google Drive artwork downloading in both the Godot game client (including runtime downloads) and the website with artwork sourced from this repository's Card Art/ directory (set-specific images and existing placeholders). Audit all artwork download consumers; confirmed starting points are Website/sync-art.py and .github/workflows/pages.yml. Audit and migrate client runtime download URLs, manifests, cache population and refresh logic, as well as build-time staging. Preserve existing client staging conventions, exact display-name mappings, stable card IDs, image bytes and canvas dimensions. No artwork creation, deletion, or deployment authorization.
-Evidence: Website/sync-art.py currently scans a public Drive folder and downloads missing PNGs; Pages assembly copies Client/assets/card-images if present and invokes the Drive script. Repository Card Art/ is the authoritative source; Client/assets/card-images is generated for verification.
-Expected revision: implementation commit. Blockers: deployment-triggering paths require explicit deployment approval or an approved non-deploying publication approach before push.
-
-- [ ] Audit artwork download paths in both the Godot client and website and identify any remaining Drive dependencies.
-- [ ] Migrate client runtime artwork retrieval to repository-backed distribution, with no embedded credentials; preserve cache behavior, missing-image fallback and supported export platforms. Verify cold-cache and warm-cache loading and updated artwork retrieval.
-- [ ] Replace Drive retrieval with deterministic repository-backed staging from Card Art/, preserving set/name layout and existing placeholder behavior.
-- [ ] Ensure clean checkout/build uses repository artwork without Drive access or credentials; report missing artwork explicitly, without fabricating images.
-- [ ] Add regression coverage for exact filename mapping, missing artwork, repeatability and preservation of source image bytes.
-- [ ] Verify website assembly in isolation, catalogue coverage and client import, runtime download/cache and artwork rendering checks; confirm no Google Drive requests are needed.
-- [ ] Obtain revision-matched acceptance evidence; do not deploy without explicit approval.
-
-## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
-
-Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
-Scope: eliminate independently maintained duplicate .proto definitions across the Godot client and Java server. Use one authoritative schema source, respecting the existing protocol submodule and generation workflow. Generated language-specific bindings may remain separate; do not conflate generated code with duplicate schema sources. Preserve wire compatibility, field numbers, message and enum definitions, and runtime behavior.
-Expected revision: implementation commit. Blockers: any required protocol submodule push or deployment requires separate explicit authorization.
-
-- [ ] Inventory client/server schema copies, submodule references, generation scripts and build/export dependencies; identify drift before consolidation.
-- [ ] Make both client and server consume the same pinned authoritative schema source without manually maintained copies.
-- [ ] Update generation, clean-checkout builds, CI staging and documentation as necessary; preserve supported client exports and Maven protobuf generation.
-- [ ] Add automated checks preventing schema drift and verify generated bindings against the shared source.
-- [ ] Verify clean-checkout generation, full server regression, client headless and graphical regression, and standalone protocol/backend integration at the final revision.
-- [ ] Preserve existing protocol compatibility and avoid unrelated schema redesign or deployment.
-
-## Goal OMEN-AI-002 — Research-driven match and draft AI improvement
-
-Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
-Scope: improve AiStrategy and DraftAi using documented internet research into effective collectible card game strategies (including Magic: The Gathering and Eternal where transferable). Adapt findings to approved OMEN mechanics rather than importing incompatible rules. Coordinate with OMEN-AI-001 simulation coverage; preserve legal actions, hidden information boundaries and deterministic reproducibility.
-Expected revision: implementation commit. Blockers: none established; research and baseline evaluation pending.
-
-- [ ] Research credible strategy guides, competitive play analyses and relevant game-AI literature; record sources, transferable principles and OMEN-specific limitations.
-- [ ] Establish reproducible match and draft AI baselines using fixed seeds and representative decks/card pools.
-- [ ] Improve match decisions: resource and study planning, sequencing, initiative, threat assessment, targeting, combat, card advantage and tempo.
-- [ ] Improve draft decisions: card evaluation, knowledge requirements, curve, faction commitment, synergy, removal, signals where applicable and deck construction.
-- [ ] Add legality, hidden-information, deterministic decision and performance regression tests.
-- [ ] Compare improved AI against the existing baseline using paired seeded simulations, reporting win rates, draft deck quality, illegal actions and decision latency; define measurable acceptance thresholds before tuning.
-- [ ] Verify full server regression and relevant isolated client/backend integration before closure. No external AI service, autonomous agent deployment or gameplay rule changes implied.
-
-## Goal OMEN-REVEAL-001 — Persistent revealed-card visibility
-
-Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
-Scope: reduce player memory burden by tracking cards already revealed to the opponent (for example, through an effect inspecting a hand) and continuing to show those cards openly while their identity remains unambiguously known. Add authoritative revealed state to cards and viewer-appropriate protocol serialization and client presentation. Clear revealed state whenever an opponent can no longer reliably identify the specific card, including shuffling into a deck or playing an indistinguishable copy that could have been the revealed card. Do not expose hidden instance IDs, private card characteristics, deck order or other information beyond what the opponent can legitimately know.
-Expected revision: implementation commit. Blockers: define precise ambiguity and visibility transition rules before implementation where unspecified; any required external protocol repository push needs separate authorization. Coordinate with ENGINE-001 information-hiding invariants and PROTO-001 shared schema work.
-
-- [ ] Specify reveal, retention and concealment transitions for hand inspection, draws, zone changes, shuffle, identical copies, public play, return to hand, creation, copying and Transform; resolve ambiguous cases with the user rather than inventing rules.
-- [ ] Add authoritative per-card revealed state with opponent-specific visibility semantics; preserve stable identity internally and clear knowledge conservatively when tracking becomes ambiguous.
-- [ ] Serialize legitimately known opponent cards openly in snapshots and reconnect state, without leaking unknown cards or identifiers that would allow tracking indistinguishable copies. Preserve existing protobuf field numbers and compatibility.
-- [ ] Update client hand presentation to distinguish known/revealed cards from hidden cards, including concealment transitions and updates after reconnect.
-- [ ] Add server and client regressions for reveal persistence, shuffle concealment, identical-card ambiguity, mixed known/unknown hands, both player perspectives, reconnect and information leakage.
-- [ ] Verify full server, client headless/graphical and standalone integration acceptance, including visual evidence and hidden-information checks. No unrelated gameplay redesign or deployment.
 
 ## Universal engineering completion criteria
 
@@ -451,3 +480,4 @@ ENGINE-001 stack replacement verified at 60ee15c9: full server 47450709799 passe
 ENGINE-001 shared-zone enumeration verified at 36203da5: full server run 47451044444 passed 155/155, 95s end-to-end. Next resolving identity batch: getAllCards appended currentlyResolving even after placement into a player zone, duplicating identity and predicate evaluation during after-resolution callbacks. Exclude the extra reference when the UUID is already in either player's zones, retaining lookup of unplaced resolving cards and existing exclusion of pending stack items. Add regression for before/after placement, predicate invocation count, getAllIds and stable identity. Expected 156 tests; full server verification, client/integration deferred. No deployment.
 
 ENGINE-001 resolving identity verified at a94476e2: full server 47451474469 passed 156/156, 92s end-to-end. Terminal batch: reject new event enqueue after ended, stop detached event dispatch between cards/events once terminal, prevent phase advancement after ended and end-turn cleanup after terminal triggers/Last Stand. Two EffectOrderingTest regressions exercise closed match phase/event immutability and terminal trigger stopping later cards. Expected 158 tests. This does not implement simultaneous victory draws or stop individual callbacks within a single card; those remain audit targets. Server-only intermediate verification retained. No deployment.
+
