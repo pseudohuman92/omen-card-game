@@ -54,6 +54,42 @@ public class NewCardsIntegrationTest {
         return new Arraylist<>(targets);
     }
 
+    @Test public void choiceAcquisitionTomesGrantOnlySelectedKnowledgeAndCreateFreshCards() {
+        String[][] specs = {
+                {"Bioinformatics", "DirectedEvolution", "BLUE", "GREEN"},
+                {"OccultSciences", "ForbiddenAutopsy", "BLUE", "PURPLE"},
+                {"PredictiveDefense", "DefensiveCalculation", "BLUE", "YELLOW"},
+                {"Necrobiology", "RecycledBiomass", "GREEN", "PURPLE"},
+                {"CombatEvolution", "FrenziedMutation", "GREEN", "RED"},
+                {"BiologicalFortification", "ReinforcedTissue", "GREEN", "YELLOW"},
+                {"FuneralRites", "FallenGuardian", "PURPLE", "YELLOW"},
+                {"CombinedArms", "CoveringFire", "RED", "YELLOW"}
+        };
+        for (String[] spec : specs) {
+            for (int choice = 2; choice < 4; choice++) {
+                Card tome = HelperFunctions.createCard(f.game, f.player.getId(), "base." + spec[0]);
+                assertNotNull(spec[0], tome);
+                f.hand(tome, f.player);
+                Types.Knowledge selected = Types.Knowledge.valueOf(spec[choice]);
+                Types.Knowledge other = Types.Knowledge.valueOf(spec[choice == 2 ? 3 : 2]);
+                assertEquals(spec[0], Integer.valueOf(1), tome.knowledge.get(selected));
+                assertEquals(spec[0], Integer.valueOf(1), tome.knowledge.get(other));
+                int selectedBefore = f.game.getKnowledgeCount(f.player.getId(), selected);
+                int otherBefore = f.game.getKnowledgeCount(f.player.getId(), other);
+                int handBefore = f.player.hand.size();
+                int energyBefore = f.player.getEnergy();
+                tome.study(f.player, false, new CounterMap<>(selected, 1));
+                assertEquals(spec[0], selectedBefore + 1, f.game.getKnowledgeCount(f.player.getId(), selected));
+                assertEquals(spec[0], otherBefore, f.game.getKnowledgeCount(f.player.getId(), other));
+                assertEquals(spec[0], energyBefore + 1, f.player.getEnergy());
+                assertEquals(spec[0], handBefore, f.player.hand.size());
+                assertTrue(spec[0], f.player.hand.stream().anyMatch(card ->
+                        card.getClass().getSimpleName().equals(spec[1]) && card.zone == Hand));
+                assertNull(spec[0] + " must purge studied Tome", f.game.getCard(tome.getId()));
+            }
+        }
+    }
+
     @Test public void fixedAcquisitionTomesCreateFreshCardsWithoutPlayingThem() {
         String[][] specs = {
                 {"AdvancedCognitiveTheory", "ExperimentalBreakthrough"},
