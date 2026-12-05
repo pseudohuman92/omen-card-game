@@ -103,6 +103,39 @@ public class EffectOrderingTest {
         assertEquals(Arrays.asList("once"),trace);
     }
 
+    @Test public void failedResolutionClearsUnexecutedTargetGroups() {
+        Game game=f.game;
+        Card target=f.player.hand.get(0);
+        Card spell=new Cantrip(game,"Failing groups",0,null,"",f.player.getId()) {{
+            playable.addResolveEffect(() -> { throw new IllegalStateException("fixture"); });
+            playable.addTargetSingleCard(Hand,x -> true,"later",id -> fail("Must not execute"),false);
+        }};
+        Types.Targeting group=spell.toCardMessage().getPlayable().getPlayTargetsList().stream()
+                .filter(x -> x.getMaxTargets()>0).findFirst().get();
+        spell.setPlayableTargets(new Arraylist<>(Types.TargetSelection.newBuilder()
+                .setId(group.getId()).addTargets(target.getId().toString()).build()));
+        assertFalse(spell.getAllTargets().isEmpty());
+        assertThrows(IllegalStateException.class,spell::resolve);
+        assertTrue(spell.getAllTargets().isEmpty());
+    }
+
+    @Test public void failedActivationClearsUnexecutedTargetGroups() {
+        Game game=f.game;
+        Card source=f.play(new Stormtrooper(game,f.player.getId()),f.player);
+        Card target=f.player.hand.get(0);
+        ActivatedAbility ability=new ActivatedAbility(game,source,0,"fixture");
+        ability.addAbility("fail",() -> { throw new IllegalStateException("fixture"); },true);
+        ability.addTargeting(Hand,x -> true,1,1,"later",id -> fail("Must not execute"),false);
+        Types.Targeting group=ability.getTargetingAbility().getTargetsList().stream()
+                .filter(x -> x.getMaxTargets()>0).findFirst().get();
+        ability.setTargets(new Arraylist<>(Types.TargetSelection.newBuilder()
+                .setId(group.getId()).addTargets(target.getId().toString()).build()));
+        assertThrows(IllegalStateException.class,ability::activate);
+        assertTrue(ability.getAllTargets().isEmpty());
+        assertTrue(game.stack.isEmpty());
+        assertFalse(game.isPayingAdditionalCost());
+    }
+
     @Test public void failedStackResolutionClearsTransientResolvingReference() {
         Game game=f.game;
         UUID owner=f.player.getId();

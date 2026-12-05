@@ -87,6 +87,8 @@ ENGINE-001 resource and CI selector batch verified at d1e0426f: full server 4746
 
 User-directed follow-up: same-type delayed response correlation is tracked separately in OMEN-PROTO-002 after shared schema consolidation. Existing server-side decision validation remains in ENGINE-001; do not claim stale-response correlation is already fixed. Full server report 47466892987 at 38869526 passed 196/196 with zero failures/errors/skips.
 
+ENGINE-001 pending replies/privacy verified at 38869526: full server 47466892987 passed 196/196 in 95s. Next exception consistency batch clears all playable resolution target groups on exit (including skipped groups), clears activation selections on failure, and stops activation payment after terminal additional costs. Two regressions; expected 198 tests. No rollback of already applied effects implied. Shared production changes require full server verification. PROTO-002 remains separate; server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

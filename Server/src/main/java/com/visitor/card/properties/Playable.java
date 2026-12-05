@@ -154,15 +154,19 @@ public class Playable {
      */
     public final void resolve() {
         // LinkedHashMap preserves card-definition registration order at each stage.
-        for (Effect effect : resolveEffects.values()) {
+        try {
+            for (Effect effect : resolveEffects.values()) {
+                if (game.isEnded()) return;
+                effect.runEffect();
+            }
             if (game.isEnded()) return;
-            effect.runEffect();
-        }
-        if (game.isEnded()) return;
-        resolvePlaceCard.run();
-        for (Effect effect : afterResolveEffects.values()) {
-            if (game.isEnded()) return;
-            effect.runEffect();
+            resolvePlaceCard.run();
+            for (Effect effect : afterResolveEffects.values()) {
+                if (game.isEnded()) return;
+                effect.runEffect();
+            }
+        } finally {
+            clear();
         }
     }
 
@@ -349,6 +353,9 @@ public class Playable {
             t.clear();
         }
         for (Effect t : resolveEffects.values()){
+            t.clear();
+        }
+        for (Effect t : afterResolveEffects.values()){
             t.clear();
         }
     }

@@ -95,18 +95,22 @@ public class ActivatedAbility {
 
     public final void activate() {
         // Snapshot the effect before clearing target selections for reuse.
-        Runnable resolution = snapshotResolutionEffect();
-        Arraylist<UUID> resolutionTargets = getResolutionTargets();
-        game.payAdditionalCosts(() -> costEffects.values().forEach(Effect::runEffect));
-        game.removeEnergy(card.controller, cost);
-        if (depleting) {
-            game.deplete(card.getId());
+        try {
+            Runnable resolution = snapshotResolutionEffect();
+            Arraylist<UUID> resolutionTargets = getResolutionTargets();
+            game.payAdditionalCosts(() -> costEffects.values().forEach(Effect::runEffect));
+            if (game.isEnded()) return;
+            game.removeEnergy(card.controller, cost);
+            if (depleting) {
+                game.deplete(card.getId());
+            }
+            if (selfDestroying) {
+                game.payAdditionalCosts(() -> game.destroy(card.getId()));
+            }
+            game.addToStack(new AbilityCard(game, card, text, resolution, resolutionTargets));
+        } finally {
+            clear();
         }
-        if (selfDestroying) {
-            game.payAdditionalCosts(() -> game.destroy(card.getId()));
-        }
-        clear();
-        game.addToStack(new AbilityCard(game, card, text, resolution, resolutionTargets));
     }
 
     public final Runnable snapshotResolutionEffect() {
