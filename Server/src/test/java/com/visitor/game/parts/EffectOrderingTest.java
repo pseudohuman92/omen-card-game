@@ -55,6 +55,37 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void deferredCleanupFailureStillProcessesRemainingCardsAndClearsQueue() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        final int[] cleaned={0};
+        Card failing=new Asset(game,"Cleanup failure",0,null,"",owner) {
+            @Override public void deregister() {
+                super.deregister();
+                throw new IllegalStateException("fixture");
+            }
+        };
+        Card succeeding=new Asset(game,"Cleanup successor",0,null,"",owner) {
+            @Override public void deregister() {
+                cleaned[0]++;
+                super.deregister();
+            }
+        };
+        f.play(failing,f.player);
+        f.play(succeeding,f.player);
+        failing.enterPlay();
+        succeeding.enterPlay();
+        game.addToDeregister(failing);
+        game.addToDeregister(succeeding);
+        assertThrows(IllegalStateException.class,game::processEvents);
+        assertEquals(1,cleaned[0]);
+        assertTrue(game.toDeregister.isEmpty());
+        assertFalse(game.triggeringCards.get(owner).contains(failing));
+        assertFalse(game.triggeringCards.get(owner).contains(succeeding));
+        game.processEvents();
+        assertEquals(1,cleaned[0]);
+    }
+
     @Test public void eventDispatchFailurePreservesRemainingQueuedEvents() {
         Game game=f.game;
         UUID owner=f.player.getId();

@@ -62,8 +62,18 @@ public class Events extends Messaging {
             }
         } finally {
             if (--eventProcessingDepth == 0) {
-                toDeregister.forEach(Card::deregister);
+                Arraylist<Card> departing = new Arraylist<>(toDeregister);
                 toDeregister.clear();
+                RuntimeException cleanupFailure = null;
+                for (Card card : departing) {
+                    try {
+                        card.deregister();
+                    } catch (RuntimeException failure) {
+                        if (cleanupFailure == null) cleanupFailure = failure;
+                        else cleanupFailure.addSuppressed(failure);
+                    }
+                }
+                if (cleanupFailure != null) throw cleanupFailure;
             }
         }
     }
