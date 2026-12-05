@@ -85,7 +85,32 @@ public class NewFactionCardsTest {
 
     private <T extends Card> T play(T card, UUID[]... targetGroups) {
         announce(card, targetGroups);
-        resolve();
+        if (card.getKeywordValue(Card.Keyword.Forecast) == 0) {
+            resolve();
+            return card;
+        }
+        try {
+            java.util.concurrent.CompletableFuture<Void> pending = f.game.executeAction(() -> resolve());
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage prompt = null;
+            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
+            while (System.nanoTime() < deadline) {
+                prompt = f.game.getLastMessage(f.player.getId());
+                if (prompt != null && prompt.hasOrderCards() && prompt.getOrderCards().getForecast()) break;
+                Thread.sleep(10);
+            }
+            assertNotNull("Forecast prompt for " + card.name, prompt);
+            assertTrue(prompt.hasOrderCards() && prompt.getOrderCards().getForecast());
+            com.visitor.protocol.ClientGameMessages.OrderCardsResponse.Builder response =
+                    com.visitor.protocol.ClientGameMessages.OrderCardsResponse.newBuilder();
+            for (Types.CardP candidate : prompt.getOrderCards().getCardsToOrderList())
+                response.addOrderedCards(candidate.getId());
+            assertTrue(f.game.acceptResponse(f.player.getId(),
+                    com.visitor.protocol.ClientGameMessages.ClientGameMessage.newBuilder()
+                            .setOrderCardsResponse(response).build()));
+            pending.get(3, java.util.concurrent.TimeUnit.SECONDS);
+        } catch (Exception ex) {
+            throw new AssertionError("Forecast resolution failed for " + card.name, ex);
+        }
         return card;
     }
 
