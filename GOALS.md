@@ -69,6 +69,8 @@ Expected revision: implementation commit. Blockers: any required protocol submod
 - [ ] Verify clean-checkout generation, full server regression, client headless and graphical regression, and standalone protocol/backend integration at the final revision.
 - [ ] Preserve existing protocol compatibility and avoid unrelated schema redesign or deployment.
 
+Ponytail audit reinforces existing schema deduplication criteria; no additional protocol redesign.
+
 ## Goal OMEN-ENGINE-002 — Deterministic match replay
 
 Status: planned. Priority: P1.
@@ -151,6 +153,13 @@ Evidence: none yet. Expected revision: not assigned. Blockers: none established;
 - [ ] Preserve authoritative legality and serialized execution.
 - [ ] Verify each extraction independently and preserve existing rules and card behavior.
 
+Ponytail audit follow-up (partial source review at 00822d48; validate call sites before removal):
+- [ ] Simplify rules inheritance and trivial CardDelegators/PlayerDelegators wrappers while preserving ordering.
+- [ ] Evaluate standard ArrayList/HashMap replacements for custom Arraylist/Hashmap; preserve intentional iteration and mutation semantics.
+- [ ] Simplify HelperFunctions conditional wrappers, UUIDHelper conversion overloads, HigherOrder counting, Predicates negation and CounterMap merge/contains/key iteration using standard Java APIs.
+- [ ] Consolidate Putters top/bottom deck transfer and insertion overload lifecycle; simplify Checkers player membership lookup.
+- [ ] Remove obsolete commented transformation and stack resolver implementations after confirming no needed documentation is lost.
+
 ## Goal OMEN-ART-001 — Repository-backed artwork distribution
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
@@ -167,6 +176,8 @@ Expected revision: implementation commit. Blockers: deployment-triggering paths 
 - [ ] Verify website assembly in isolation, catalogue coverage and client import, runtime download/cache and artwork rendering checks; confirm no Google Drive requests are needed.
 - [ ] Obtain revision-matched acceptance evidence; do not deploy without explicit approval.
 
+Ponytail audit reinforces removal of obsolete Drive scraping infrastructure after repository-backed staging is verified.
+
 ## Goal OMEN-INFRA-001 — Build and dependency modernization
 
 Status: planned. Priority: P3.
@@ -180,6 +191,8 @@ Evidence: none yet. Expected revision: not assigned. Blockers: none established;
 - [ ] Reduce duplicated CI implementation and improve reproducibility.
 - [ ] Update obsolete development documentation.
 - [ ] Verify all relevant regression suites.
+
+- [ ] Audit bundled Windows protoc distribution and remove redundant compiler files after verifying all build and generation consumers.
 
 ## Goal OMEN-SEC-001 — Authentication and session security
 
@@ -352,6 +365,17 @@ Run 47293733789 at 9c7ba67039c9414bda60d9ab19a067cc7f83b9ff593aec3115610add2c8a1
 - [x] Publish revision-matched, sanitized integration results in CI.
 
 Completion: all eight scoped acceptance criteria verified. Latest integration 106/106 at 7ca7941ab9f2f0035fe1d9cfebda473cf7dd859ddf2417e41e807be623c28bb4; latest server regression 142/142 at 6346f0bb37a9ef9f1a9377b261a2c2a5082f655f060c4f0dde1b229c7bf63339 (run 47317767561); subsequent changes are client/diagnostic-only. Seven diagnostic tests passed as workflow prerequisite. Draft record expiration/reuse policy is unspecified and unchanged; historical intermittent Java null pointer not conclusively diagnosed. No claim of exhaustive internal invariants or full graphical/client regression at final revision; client regression remains manual-only. No deployment or infrastructure changes.
+
+## Goal OMEN-CLIENT-004 — Client simplification follow-up
+
+Status: planned. Priority: unassigned; do not interrupt ENGINE-001.
+Dependency order: CLIENT-003 and QA-001 (complete); independent of engine work except shared interfaces.
+Scope: behavior-preserving Ponytail audit follow-up at 00822d48. Keep completed CLIENT-003 closed.
+- [ ] Consolidate SelectionState list/discard popup initialization.
+- [ ] Simplify GameState action availability checks and remove obsolete commented localhost configuration.
+- [ ] Evaluate removal of SocketTransport.connect_peer pure delegation wrapper while preserving endpoint lifecycle.
+- [ ] Simplify SoundEffects ID mapping and membership loops using native Array.map/any where supported.
+- [ ] Verify call sites and preserve existing headless, graphical, audio shutdown and live integration acceptance.
 
 ## Universal engineering completion criteria
 
