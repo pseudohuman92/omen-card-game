@@ -347,6 +347,9 @@ public class Player implements Targetable {
     }
 
     public void addEnergy(int i, boolean turnly) {
+        long bucket = (long) (turnly ? turnlyEnergy : energy) + i;
+        long total = (long) energy + turnlyEnergy + i;
+        IllegalGameActionException.require(bucket >= 0 && total <= Integer.MAX_VALUE, "Invalid essence adjustment");
         if (turnly)
             turnlyEnergy += i;
         else
@@ -373,6 +376,7 @@ public class Player implements Targetable {
     }
 
     public void removeMaxEnergy(int count) {
+        IllegalGameActionException.require(count >= 0 && count <= maxEnergy, "Invalid maximum essence deduction");
         maxEnergy -= count;
     }
 
@@ -386,6 +390,8 @@ public class Player implements Targetable {
     }
 
     public void addMaxEnergy(int i) {
+        long next = (long) maxEnergy + i;
+        IllegalGameActionException.require(next >= 0 && next <= Integer.MAX_VALUE, "Invalid maximum essence adjustment");
         maxEnergy += i;
     }
 

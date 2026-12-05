@@ -61,6 +61,34 @@ public class ClientActionLegalityTest {
         return Types.BlockerAssignment.newBuilder().setBlockerId(card.getId().toString()).setBlockedBy(attacker.getId().toString()).build();
     }
 
+    @Test public void essenceAdjustmentsPreserveNonnegativeBucketsAndTotal() {
+        a.addEnergy(2,false);
+        a.addEnergy(3,true);
+        reject(() -> a.addEnergy(-3,false));
+        reject(() -> a.addEnergy(-4,true));
+        reject(() -> a.addEnergy(Integer.MAX_VALUE,true));
+        a.addEnergy(-2,false);
+        a.addEnergy(-3,true);
+        assertEquals(0,a.getEnergy());
+        a.addEnergy(Integer.MAX_VALUE,false);
+        reject(() -> a.addEnergy(1,true));
+        a.removeEnergy(Integer.MAX_VALUE);
+        assertEquals(0,a.getEnergy());
+    }
+
+    @Test public void maximumEssenceAdjustmentsCannotUnderflowOrOverflow() {
+        a.addMaxEnergy(3);
+        reject(() -> a.removeMaxEnergy(4));
+        reject(() -> a.removeMaxEnergy(-1));
+        reject(() -> a.addMaxEnergy(-4));
+        reject(() -> a.addMaxEnergy(Integer.MAX_VALUE));
+        a.removeMaxEnergy(2);
+        a.addMaxEnergy(-1);
+        assertEquals(0,a.getMaxEnergy());
+        a.newTurn();
+        assertEquals(0,a.getEnergy());
+    }
+
     @Test public void freePlayCreditCannotBeOverdrawn() {
         reject(a::useFreePlayCredit);
         a.addFreePlayCredit();
