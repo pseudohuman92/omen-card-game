@@ -55,6 +55,36 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void multipleDeferredCleanupFailuresRetainOrderAndContinueCleanup() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        IllegalStateException first=new IllegalStateException("first cleanup");
+        AssertionError second=new AssertionError("second cleanup");
+        final int[] completed={0};
+        Card firstCard=new Asset(game,"First failure",0,null,"",owner) {
+            @Override public void deregister() { super.deregister(); throw first; }
+        };
+        Card secondCard=new Asset(game,"Second failure",0,null,"",owner) {
+            @Override public void deregister() { super.deregister(); throw second; }
+        };
+        Card lastCard=new Asset(game,"Successful cleanup",0,null,"",owner) {
+            @Override public void deregister() { completed[0]++; super.deregister(); }
+        };
+        for (Card card : Arrays.asList(firstCard,secondCard,lastCard)) {
+            f.play(card,f.player);
+            card.enterPlay();
+            game.addToDeregister(card);
+        }
+        IllegalStateException actual=assertThrows(IllegalStateException.class,game::processEvents);
+        assertSame(first,actual);
+        assertEquals(1,actual.getSuppressed().length);
+        assertSame(second,actual.getSuppressed()[0]);
+        assertEquals(1,completed[0]);
+        assertTrue(game.toDeregister.isEmpty());
+        for (Card card : Arrays.asList(firstCard,secondCard,lastCard))
+            assertFalse(game.triggeringCards.get(owner).contains(card));
+    }
+
     @Test public void deferredCleanupContinuesAfterErrorAndPreservesErrorType() {
         Game game=f.game;
         UUID owner=f.player.getId();
