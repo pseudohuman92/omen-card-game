@@ -63,6 +63,8 @@ ENGINE-001 single discard and bulk payload verified at f8cd0ac9: full server 474
 
 ENGINE-001 bulk discard: expected c970536a workflow 47462344440 succeeded in 94s; subsequent full report 47462433762 at b7e1273a passed 172/172 in 137s. Compare to current HEAD shows website/deployment files only, no server changes. Next batch guards specific-ID draw against missing and foreign deck cards, preventing controller/zone mismatch; one regression checks invalid no-ops and valid draw. Expected 173 tests. Explicit cross-controller transfers remain separate actions; no change to ordinary draw or deck-out rules. Server-only policy retained.
 
+User-directed batch cadence: implement multiple related invariant corrections and regressions per verification cycle, preferably completing a coherent invariant family before full server CI. Preserve final acceptance and temporary server-only policy.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
