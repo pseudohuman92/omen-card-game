@@ -123,12 +123,12 @@ $('#prev-page').addEventListener('click',()=>{state.page--;renderCards();$('#car
 $('#next-page').addEventListener('click',()=>{state.page++;renderCards();$('#cards').scrollIntoView({behavior:'smooth'})});
 document.querySelectorAll('.faction-open').forEach(btn=>btn.addEventListener('click',()=>openFaction(btn.dataset.id)));
 document.querySelectorAll('input[name=faction]').forEach(el=>el.addEventListener('change',()=>{state.page=0;renderCards()}));
-$('#reset-filters').addEventListener('click',()=>{ $('#card-search').value='';for(const id of ['type-filter','cost-filter','keyword-filter','knowledge-filter','knowledge-color','availability-filter'])$('#'+id).value='all';document.querySelectorAll('input[name=faction]').forEach(el=>el.checked=false);$('#availability-filter').value='deck';$('#sort-filter').value='name';state.page=0;renderCards()});
+$('#reset-filters').addEventListener('click',()=>{ $('#card-search').value='';for(const id of ['type-filter','cost-filter','keyword-filter','knowledge-filter','knowledge-color','availability-filter'])$('#'+id).value='all';document.querySelectorAll('input[name=faction]').forEach(el=>el.checked=false);$('#availability-filter').value='deck';$('#knowledge-color').value='all';$('#sort-filter').value='name';state.page=0;renderCards()});
 $('#card-modal').addEventListener('click',e=>{if(e.target.dataset.close)closeModal();if(e.target.dataset.transform){cardTrail.push(new URL(location.href).searchParams.get('card'));openCard(state.all.find(c=>c.id===e.target.dataset.transform),true)}if(e.target.hasAttribute('data-back-card'))openCard(state.all.find(c=>c.id===cardTrail.pop()),true)});
 document.addEventListener('keydown',e=>{if(!$('#card-modal').classList.contains('is-open'))return;if(e.key==='Escape')closeModal();if(e.key==='Tab'){const f=[...$('#card-modal').querySelectorAll('button,a[href],input,select,[tabindex="0"]')];if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}});
 }
 $('#menu-toggle').addEventListener('click',()=>{const nav=$('.nav-links'),open=nav.classList.toggle('is-open');$('#menu-toggle').setAttribute('aria-expanded',String(open))});
 document.querySelectorAll('.nav-links a').forEach(a=>a.addEventListener('click',()=>{$('.nav-links').classList.remove('is-open');$('#menu-toggle').setAttribute('aria-expanded','false')}));
-$('#year').textContent=new Date().getFullYear();
-const params = new URLSearchParams(location.search); if($("#faction-filter") && params.has("faction")) $("#faction-filter").value=params.get("faction"); if($("#card-search") && params.has("q")) $("#card-search").value=params.get("q");
+if($('#year'))$('#year').textContent=new Date().getFullYear();
+const params = new URLSearchParams(location.search); if($("#card-search") && params.has("q")) $("#card-search").value=params.get("q");
 loadCards();
