@@ -19,6 +19,7 @@ public class HiddenCardPromptTest {
     @Test public void forecastPrivatelyReordersDeckAndResumesDecision() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             java.util.List<Card> original = new java.util.ArrayList<>(f.player.deck);
+            ServerGameMessage opponentBefore = f.game.getLastMessage(f.opponent.getId());
             java.util.concurrent.CompletableFuture<Void> pending =
                     f.game.executeAction(() -> f.game.forecast(f.player.getId(), 3));
             ServerGameMessage prompt = null;
@@ -32,6 +33,9 @@ public class HiddenCardPromptTest {
             assertTrue(prompt.hasOrderCards());
             assertTrue(prompt.getOrderCards().getForecast());
             assertEquals(3, prompt.getOrderCards().getCardsToOrderCount());
+            assertEquals("Private Forecast must not send the opponent a card-identifying prompt",
+                    opponentBefore, f.game.getLastMessage(f.opponent.getId()));
+            assertFalse("Decision must remain suspended", pending.isDone());
             assertEquals(original.get(0).getId().toString(), prompt.getOrderCards().getCardsToOrder(0).getId());
             assertFalse(f.game.acceptResponse(f.opponent.getId(),
                     ClientGameMessages.ClientGameMessage.newBuilder()
@@ -50,6 +54,17 @@ public class HiddenCardPromptTest {
             assertEquals(original.get(0), f.player.deck.get(1));
             assertEquals(original.get(3), f.player.deck.get(2));
             assertEquals(original.get(1), f.player.deck.get(f.player.deck.size()-1));
+        }
+    }
+
+    @Test public void forecastOnEmptyDeckRequiresNoPromptOrDraw() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            f.player.deck.clear();
+            ServerGameMessage previous = f.game.getLastMessage(f.player.getId());
+            f.game.executeAction(() -> f.game.forecast(f.player.getId(), 3))
+                    .get(3, TimeUnit.SECONDS);
+            assertEquals(0, f.player.deck.size());
+            assertEquals(previous, f.game.getLastMessage(f.player.getId()));
         }
     }
 
