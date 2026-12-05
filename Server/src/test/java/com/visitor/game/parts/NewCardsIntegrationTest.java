@@ -54,6 +54,12 @@ public class NewCardsIntegrationTest {
         return new Arraylist<>(targets);
     }
 
+    @Test public void experimentalBreakthroughMatchesApprovedDrawAndNoRetiredResearch() {
+        ExperimentalBreakthrough card=new ExperimentalBreakthrough(f.game,f.player.getId());
+        assertEquals("Gain {B}. Draw a card.\\n{B}{B}{B}{B}{B} - Draw an additional card.",card.text);
+        assertEquals(0,card.getKeywordValue(Keyword.Research));
+    }
+
     @Test public void lethalTrampleAgainstPlayerDoesNotSpillToCardController() throws Exception {
         Card attacker = board(new Stormtrooper(f.game, f.player.getId()), f.player);
         attacker.addKeyword(Keyword.Trample, false);
