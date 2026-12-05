@@ -47,7 +47,7 @@ Preserve all existing authorization, security, deployment and verification bound
 
 ## Autonomous implementation and verification
 
-The user grants standing authorization for approved implementation tasks: implement the requested scope, commit and fast-forward push to main automatically, provide a manual continuation button after each push, then on user activation retrieve the relevant sanitized reports from runner-reports and verify their revision against the pushed SHA. Diagnose and fix implementation-related failures, then commit, push and repeat the same cycle as many times as necessary until the requested implementation is complete and relevant tests pass. Do not request intermediate approval for these scoped actions. Implementation approval includes adding and running relevant regression tests. Do not weaken assertions or conceal failures. If a report is stale, absent or not yet published, do not treat it as a failure or success. Provide a fresh manual continuation button and retrieve the report again when the user activates it. Repeat until the expected report is available or a genuine external blocker is established. Do not push speculative fixes merely because a report is pending. Do not schedule automatic continuations. If connector access is unavailable, report the blocker. Stop on explicit user stop/no-push instructions, unresolved design decisions, unrelated user changes or conflicts, or other blockers requiring user intervention. This authorization does not extend to unrelated changes, design-only tasks, other repositories or submodule pushes, force pushes, deployment, infrastructure changes or destructive operations. Check whether main pushes trigger deployment before publishing; do not bypass deployment approval. Provide a final summary of commits, test results and remaining issues.
+Approved implementation authorizes scoped implementation, regression tests, commits and guarded fast-forward pushes to main without intermediate approval. Check deployment triggers before pushing. After each push verify publication and retrieve revision-matched sanitized runner-reports on manual continuation. Correct failures iteratively; preserve assertions. Pending, stale or missing reports are neither passes nor failures. Do not push speculative fixes while waiting or schedule automatic continuations. Stop only for completion, explicit stop/no-push, verification wait, unresolved design, unrelated changes/conflicts or demonstrated external blockers. Authorization excludes unrelated work, design-only implementation, other repositories, submodule pushes, force pushes, merges, deployment, infrastructure and destructive operations. Report actual outcomes and remaining issues.
 
 ### Mandatory access verification and autonomous troubleshooting
 
@@ -64,39 +64,17 @@ For repository work, use the available Git operations to inspect the target bran
 
 Never fabricate tool discovery, calls, results, errors, repository state, tests, commits or publication evidence. Report only operations actually attempted and outcomes actually observed. Do not repeatedly report a blocker after an alternative operation restores access, and do not terminate while an authorized, actionable recovery or continuation remains available.
 
-### Mandatory completion discipline
+### Goal and completion discipline
 
-For approved goals, never stop prematurely at planning, diagnosis, or identification of an actionable next step. Implement the solution, add necessary tests without intermediate approval, preserve existing assertions and their intent, commit and fast-forward push scoped changes, retrieve revision-matched verification, and correct failures iteratively. Update GOALS.md immediately after every verified milestone before proceeding to the next actionable milestone. Continue until all approved acceptance criteria are verified, the user explicitly stops the work, or a genuine external blocker or unresolved design decision prevents further progress. Never claim tool access or permission is blocked without attempting the relevant operation and recording the actual failure. If verification requires waiting, provide a manual continuation button. These requirements do not expand approved scope or authorize deployment, production infrastructure changes, or destructive operations.
-
-### Goal-driven autonomous implementation
-
-Read GOALS.md at the start of each implementation task and manual continuation. Maintain a stable goal ID, approved scope, priority, measurable acceptance criteria, verified evidence, remaining actions, expected revision and genuine blockers. Create or update goals for user-authorized implementation work; do not invent new scope or expand permissions. Select the next actionable milestone and carry it through implementation, pre-test review, commit, fast-forward push and verification under the existing autonomous policy. Update GOALS.md after each iteration, distinguishing verified milestones from pending or failed ones, and include the goal ID and expected revision in continuation prompts. Do not stop at diagnosis or mark a goal complete until every acceptance criterion is verified. Reopen milestones if later evidence contradicts them. Preserve completed goals as history. Goal bookkeeping alone must not trigger deployment or unnecessary tests; a goal file is not a running agent. Respect explicit user stop instructions.
+Read GOALS.md at every implementation start and continuation. Maintain stable goal ID, approved scope, priority, measurable criteria, verified evidence, remaining actions, expected revision and genuine blockers. Update immediately after each verified milestone, before the next actionable batch; distinguish pending/failed evidence, reopen contradicted milestones and preserve completed history. Never expand authorization through bookkeeping or trigger unnecessary tests/deployment. Carry each actionable milestone through implementation, pre-test review, regression coverage, commit, guarded push and verification. Do not stop at planning or diagnosis; close only when every approved criterion is verified. Follow the stop conditions above.
 
 ### Manual verification continuation
 
-Every response with outstanding verification must include a fresh clickable manual continuation button, even when the report is pending, stale, unavailable, incomplete, not yet retrieved, or the workflow status is unknown. This applies to every repeated check and unsuccessful retrieval, regardless of whether a workflow is confirmed running or queued. Retain the repository, goal ID, expected revision and relevant report identifiers in the continuation request. Never use a button to defer actionable work that can be completed now; report genuine blockers explicitly. This requirement supersedes any narrower continuation-button condition elsewhere in this file.
-
-Whenever any relevant test or verification workflow is confirmed running or queued, include a clickable manual continuation button in the user-facing answer, so the user can resume after tests finish. This is mandatory for every such answer, including status updates and repeated pending-report checks. Never omit the button merely because another workflow has completed. Do not present a waiting button for completed tests when actionable work remains. When tests have completed, retrieve the matching reports and continue implementation in the same turn; do not use a button to defer actionable work. If publication fails or a genuine blocker exists, report it explicitly. This supersedes earlier unconditional button instructions.
+Every response with outstanding verification (including running, queued, unknown, missing, stale, incomplete or unretrieved reports) must include a fresh clickable manual continuation button, even on repeated checks or when other workflows passed. Never defer immediately actionable work behind a button; retrieve completed reports and continue in the same turn. Report actual publication failures and blockers. This rule supersedes narrower button conditions.
 
 For each relevant GitHub Actions workflow, remember the most recent completed run's measured elapsed runtime (prefer end-to-end elapsed time through report publication, including checkout and runner queue delay where available). Record the workflow, run ID, revision, duration in seconds and measurement scope in AGENTS.md; refresh this record after retrieving each newer matching report. Recommend waiting exactly that runtime, without an additional buffer, before pressing the continuation button; this is guidance only, not a schedule. For multiple relevant workflows use the longest applicable per-runner queue duration, accounting for jobs serialized on the same label rather than summing independent runner queues. If only summed stage durations are available, label them as a lower-bound estimate rather than full workflow runtime. If no timing is available, use a five-minute fallback. If the report is pending, provide another manual continuation button. For relevant client changes verify automatic graphical reports and manually dispatched headless reports when required for final acceptance; do not claim stale client reports are revision-matched. Every button must submit a continuation request naming the repository, goal ID, expected revision and relevant reports, instructing the agent to read AGENTS.md and GOALS.md, verify results and continue scoped implementation. If interactive buttons are unavailable, provide the equivalent copyable prompt. Never create scheduled tasks unless the user explicitly requests one. Do not invent timings or treat pending reports as failures.
 
 Latest timing record: integration run 47319028509 at 7ca7941ab9f2f0035fe1d9cfebda473cf7dd859ddf2417e41e807be623c28bb4 took 85s end-to-end. Client regression automatic triggers restored by user request; client run 47325579093 at 31f9254f921e733343c9091c7b68eaaa587312b0911d69fa01b617fd87e215ff failed backend startup; summed measured stages 18s headless and 29s graphical, incomplete runs, not representative of successful combined runtime. Use five-minute fallback.
-Latest graphical timing: run 47327473228 at 8a756576def03562728e68abf96dd6a33fdb780a3114543c1fb2d79a066aab92, 160s end-to-end through publication; suggested delay 220s. Headless skipped by policy.
-Latest integration timing: run 47326278848 at 7cd61c2, 35s summed server and integration stages (lower bound).
-
-Latest matching CLIENT-003 reports: graphical run 47411857283 at 8b7752c9, 259s summed stages (lower bound), deferred tutorial failure; integration run 47411857281 at same revision, 133s reported duration. Suggested wait at least 319s; publication overhead not measured.
-
-Latest CLIENT-003 verification: graphical 47414605877 at 92e49601, 292s summed stages (lower bound); integration 47414605870, 166s reported duration. Suggested wait at least 352s; publication overhead not measured.
-
-Latest CLIENT-003 verification: graphical 47416408229 at 9f06a72f, 149s summed stages (lower bound); integration 47416408287, 101s reported duration. Suggested wait at least 209s; publication overhead not measured.
-
-Latest CLIENT-003 verification: graphical 47417580562 at 63f595ed, 124s summed stages (lower bound); integration 47417580534, 70s reported duration. Suggested wait at least 184s; publication overhead not measured.
-
-Latest cursor verification: graphical 47419755009 at 9ccb4fa3 failed import after 27s (incomplete stage, not representative); integration 47419754949 passed, 64s reported duration. Use five-minute fallback.
-
-Latest cursor evidence: graphical 47421151542 at 142b795b, 106s summed stages (lower bound); integration 47420800239 at 5afdff70, 79s reported duration. Suggested wait at least 166s plus publication overhead.
-
-Latest cursor verification: graphical 47422263439 at ab3a54c7, 127s summed stages (lower bound); integration 47422263220, 74s reported duration. Suggested wait at least 187s plus publication overhead for a comparable future batch.
 
 Latest native artwork verification: run 47472111505 at fcfc39d0bdaab0e1ad0936fca066a50fae4247ec98d25568fc3184105023ec10, 32s workflow creation through completion including report publication.
 
@@ -193,6 +171,10 @@ Stabilization iteration 1: preserve all regression assertions, cap headless FPS 
 
 For every verification retrieve the latest report from runner-reports, check its revision and run ID against the intended run, distinguish checkout/build/test failures and not-run phases, and report exact results and limitations. If a report is missing or stale, ask for the workflow status or relevant sanitized diagnostics; do not infer success. Reports overwrite latest.json, so use Git history if historical comparison is needed.
 
+## Historical timing records
+
+Earlier timing records are preserved in AGENTS_TIMING_HISTORY.md. They are historical evidence, not current waiting guidance. Use the latest measured duration without a buffer as specified above.
+
 ## Completion report
 
 Summarize changed files, behavior, validation, remaining risks, unresolved questions and git status. Clearly distinguish prepared changes from committed or pushed changes. Never claim a build, test, deployment or push succeeded without evidence.
@@ -272,7 +254,6 @@ User requested larger implementation batches before testing again. Added authori
 Latest end-to-end workflow timing records (2026-12-04, elapsed from Actions run creation through final job/report publication; includes runner queue delay): graphical client run 47359207151 at 38e31605a2ecb33544f9d7b1ed8b3fc2034c38feb784d486676f3887b502057a, 2453s (completed 15:36:53 UTC; publication job ended 15:36:51); backend integration run 47359207071 at 38e31605a2ecb33544f9d7b1ed8b3fc2034c38feb784d486676f3887b502057a, 2475s (completed 15:37:15 UTC; report publication failed after integration failure); server run 47359206983 at 38e31605a2ecb33544f9d7b1ed8b3fc2034c38feb784d486676f3887b502057a, 2219s (completed 15:32:59 UTC; impact gate selected reuse and skipped expensive verify/publish). For client/integration continuation, use the longest applicable elapsed queue+run duration (2475s) plus 60s = 2535s guidance; the server result was a no-op reuse selection and is not a new server test baseline.
 
 Mandatory visual acceptance (user directive): inspect every revision-matched screenshot and GIF, including intermediate frames, for visual correctness independently of assertion results. Diagnose and correct clipping, overlap, alignment, readability, layering, assets and animation defects; compare subsequent captures. Report inaccessible evidence explicitly and do not mark graphical acceptance complete without visual review.
-Latest completed timing: graphical 47367264958 at 6340075701e4fbfd20c56e7a832cbb578feb42e666a7993e6a745d33269c7300 243s end-to-end; integration 47367264855 164s end-to-end. Suggested delay 303s.
 
 Latest completed workflow timings at 24985c7fadfb0798a8012e616bcfff9105ebecf926501899b9485bfc1072c78a, end-to-end including queue and publication: [{"id":47370280382,"seconds":229,"conclusion":"success"},{"id":47370280060,"seconds":141,"conclusion":"success"},{"id":47370280105,"seconds":97,"conclusion":"failure"}]. Suggested delay 289s.
 
@@ -282,10 +263,6 @@ GIF acceptance clarification: independently decode every GIF into composited ind
 Latest workflow timings at 121e8e38bd0e26201cf3b0b754134618a6d1fba0d313c89275b30f8a79cc9852: [{"id":47372883277,"seconds":226},{"id":47372882909,"seconds":109},{"id":47372882915,"seconds":9}] seconds from creation to final update. Suggested delay 286s.
 
 Latest workflow timings at 284c7a5ef4e2dcf2c831d1a78a28145c6a7836063fb415a3d63b74ae53725fc4: [{"id":47374066743,"seconds":218},{"id":47374066850,"seconds":129},{"id":47374066713,"seconds":9}] seconds creation to final update. Runner must publish decoded GIF frames for independent inspection, not merely source frames.
-
-Latest tutorial graphical timing: run 47439077696 at cf484ade, tutorial stage 10s; total workflow duration not established here. Use five-minute fallback for verification.
-
-Latest tutorial diagnostic timing: graphical run 47441281557 at 4741e5f0, tutorial stage 10s (lower bound); attempt 2 reused verification and repeated publication. Use five-minute fallback for next verification.
 
 Latest matching workflow timings at 4fb01b29: graphical 47446500832 failed import, 97s end-to-end; integration 47446500874 success, 118s; server 47446500854 success, 95s. Creation through final update; graphical incomplete and not representative. Use five-minute fallback.
 
@@ -299,85 +276,13 @@ User explicitly directs client and standalone integration automatic push trigger
 
 User-directed CARDS-001 exception: client regression workflows remain manual-only during CARDS-001, including headless and graphical passes. Preserve manual dispatch, assertions and evidence requirements. Restore original automatic client push triggers for final CARDS-001 acceptance and require revision-matched full client verification. Server automation is unchanged. User explicitly restores standalone integration automatic push triggers during CARDS-001, excluding Card Art/** from automatic integration triggers; manual dispatch remains available. The paused ENGINE-001 exception does not apply to active CARDS-001 integration verification.
 
-Latest ENGINE-001 server timing: 47450365300 at 87379cb9, 92s end-to-end, full 153/153. Suggested continuation delay 152s under server-only intermediate policy.
-
-Latest ENGINE-001 server timing: 47450709799 at 60ee15c9, 93s end-to-end, 154/154. Suggested delay 153s.
-
-Latest ENGINE-001 server timing: 47451044444 at 36203da5, 95s end-to-end, 155/155. Suggested delay 155s.
-
-Latest ENGINE-001 server timing: 47451474469 at a94476e2, 92s end-to-end, 156/156. Suggested delay 152s.
-
 ### Implementation reporting style
 
 Keep user-facing implementation updates concise. Do not include graphs or diagrams. Report verification results, defects corrected and tests added, commit/push status, remaining blockers and limitations, and recommended waiting time with the required manual continuation button when applicable. Preserve all autonomous implementation and verification requirements.
 
-Latest ENGINE-001 server timing: 47452623425 at 19d974a9, 2264s end-to-end, 158/158. Original adb7514b run failed without publication; subsequent documentation-only revision verified. Suggested delay 2324s.
-
-Latest ENGINE-001 server timing: 47457816469 at 94cacb07, 232s end-to-end, 159/159. Suggested delay 292s.
-
-Latest ENGINE-001 server timing: 47458409892 at c224c16c, 95s end-to-end, 161/161. Suggested delay 155s.
-
-Latest ENGINE-001 server timing: 47458695315 at 07eaf028, 94s end-to-end, 163/163. Suggested delay 154s.
-
-Latest ENGINE-001 server timing: 47458976192 at 1db09f8e, 95s end-to-end, 164/164. Suggested delay 155s.
-
 User-directed timing update: recommend the last measured execution duration without any added buffer. Historical suggested delays above are retained as history, not current guidance. Latest verified ENGINE-001 runtime: 95s (47458976192 at 1db09f8e); recommended wait 95s.
-
-Latest ENGINE-001 server timing: 47459334568 at c030c967, 95s end-to-end, 165/165. Recommended wait 95s, no buffer.
-
-Latest ENGINE-001 server timing: 47459613778 at 8e13e185, 98s end-to-end, 166/166. Recommended wait 98s, no buffer.
-
-Latest ENGINE-001 server timing: 47460199067 at 3ac4906a, 96s end-to-end, 167/167. Recommended wait 96s, no buffer.
-
-Latest ENGINE-001 server timing: 47460541888 at 67826b4b, 93s end-to-end, 168/168. Recommended wait 93s, no buffer.
-
-Latest ENGINE-001 server timing: 47460839928 at 00822d48, 94s end-to-end, 169/169. Recommended wait 94s, no buffer.
-
-Latest ENGINE-001 server timing: 47461645023 at ced563af, 93s end-to-end, 170/170. Recommended wait 93s, no buffer.
-
-Latest ENGINE-001 server timing: 47462048715 at f8cd0ac9, 95s end-to-end, 171/171. Recommended wait 95s, no buffer.
-
-Latest ENGINE-001 server timing: 47462433762 at b7e1273a, 137s end-to-end, 172/172. Recommended wait 137s, no buffer.
 
 ### ENGINE-001 batch size (user-directed)
 Group related invariant fixes and their regression coverage into larger coherent batches before pushing and running the full server suite. Prefer completing a subsystem or invariant family per cycle rather than one defect/test per push. Do not combine unrelated risky changes merely to meet a quota; retain intermediate local checks when available, revision-matched full server verification per batch, and full client/integration acceptance at closure. This supersedes any conflicting single-fix batch cadence for ENGINE-001.
-
-Latest ENGINE-001 server timing: 47462868182 at 0e426bed, 149s end-to-end, 173/173. Recommended wait 149s, no buffer.
-
-Latest ENGINE-001 server timing: 47463321489 at c4868163, 95s end-to-end, failed (one error). Recommended wait 95s, no buffer.
-
-Latest ENGINE-001 server timing: 47463704081 at ae64eabc, 159s end-to-end, 177/177. Recommended wait 159s, no buffer.
-
-Latest ENGINE-001 server timing: 47464057878 at 8dfe2c21, 141s end-to-end, 180/180. Recommended wait 141s, no buffer.
-
-Latest ENGINE-001 server timing: 47464586630 at 88b64cd5, 157s end-to-end, 183/183. Recommended wait 157s, no buffer.
-
-Latest ENGINE-001 server timing: 47464954637 at 0ce2dc5a, 128s end-to-end, 186/186. Recommended wait 128s, no buffer.
-
-Latest ENGINE-001 server timing: 47465350887 at 0d485125, 152s end-to-end, 189/189. Recommended wait 152s, no buffer.
-
-Latest ENGINE-001 server timing: 47465870757 at d6434774, 95s end-to-end, 192/192. Recommended wait 95s, no buffer.
-
-Latest ENGINE-001 server timing: 47466449675 at d1e0426f, 99s end-to-end, 194/194. Recommended wait 99s, no buffer.
-
-Latest ENGINE-001 server timing: 47466892987 at 38869526, 95s end-to-end, 196/196. Recommended wait 95s, no buffer.
-
-Latest ENGINE-001 server timing: 47467417317 at fdbe3eba, 96s end-to-end, 198/198. Recommended wait 96s, no buffer.
-
-Latest ENGINE-001 server timing: 47468068889 at c0e26633, 95s end-to-end, 199/199. Recommended wait 95s, no buffer.
-
-Latest ENGINE-001 server timing: 47468491440 at 45682ec4, 96s end-to-end, 200/200. Recommended wait 96s, no buffer.
-
-Latest ENGINE-001 server timing: 47468842184 at d37031b8, 97s end-to-end, 201/201. Recommended wait 97s, no buffer.
-
-Latest ENGINE-001 server timing: 47469712077 at 6b8944be, 96s end-to-end, 203/203. Recommended wait 96s, no buffer.
-
-Latest ENGINE-001 server timing: 47471533501 at f776af4b, 94s end-to-end, 205/205. Recommended wait 94s, no buffer.
-
-Latest ENGINE-001 server timing: 47472111439 at fcfc39d0, 94s end-to-end, 207/207. Recommended wait 94s, no buffer.
-
-Latest ENGINE-001 server timing: 47476816302 at c0fb8852, 96s end-to-end, 209/209. Recommended wait 96s, no buffer.
-
-Latest ENGINE-001 server timing: 47477162276 at 52eb07ea, 98s end-to-end, 211/211. Recommended wait 98s, no buffer.
 
 Latest ENGINE-001 server timing: 47477632638 at 2662e8ba, 95s end-to-end, 213/213. Recommended wait 95s, no buffer.
