@@ -6,15 +6,15 @@ Keep active goals, acceptance criteria, evidence, remaining actions, expected re
 
 ## Dependency-ordered execution roadmap
 
-Keep ENGINE-001 active until closure. This is recommended sequencing, not new implementation authorization or a change to existing priorities. Hard prerequisites must be verified; preferred sequencing avoids rework without blocking independent scoped work. Deferred and cancelled goals remain inactive.
+User-directed switch: CARDS-001 is the active implementation goal; ENGINE-001 is paused, not complete. Independent card batches may proceed; engine-dependent work retains its prerequisites. This is recommended sequencing, not new implementation authorization or a change to existing priorities. Hard prerequisites must be verified; preferred sequencing avoids rework without blocking independent scoped work. Deferred and cancelled goals remain inactive.
 
 | Stage | Goals | Prerequisites / sequencing |
 | --- | --- | --- |
 | 0 | CLIENT-001, CLIENT-002, CLIENT-003, CLIENT-CURSORS-001, QA-001 | Completed foundations |
-| 1 | ENGINE-001 | Active; finish invariants and final acceptance |
+| 1 | ENGINE-001 | Paused by user; outstanding invariants and final acceptance retained |
 | 2 | PROTO-001 | Shared schema before new visibility protocol |
 | 3 | ENGINE-002, REVEAL-001, PROTO-002 | Engine invariants; REVEAL and PROTO-002 also require PROTO-001 |
-| 4 | CARDS-001, AI-001 | Card correctness; simulations require deterministic replay |
+| 4 | CARDS-001, AI-001 | CARDS-001 active by user direction for independent batches; simulations require deterministic replay |
 | 5 | AI-002, ENGINE-003 | Benchmark before tuning; adequate card coverage before refactoring |
 | Independent | ART-001 | Deployment approval boundary |
 | Later | INFRA-001 | Verification foundations; prefer protocol consolidation first |
@@ -24,7 +24,7 @@ Keep ENGINE-001 active until closure. This is recommended sequencing, not new im
 
 ## Goal OMEN-ENGINE-001 — Rules-engine invariants
 
-Status: active. Priority: P1.
+Status: paused by user; not complete. Priority: P1.
 Dependency order: QA-001 and CLIENT-003 (complete).
 Scope/dependencies: Preserve approved rules. User-directed temporary CI policy: server regression remains automatic; client and standalone integration workflows are manual-only during ENGINE-001. Restore their original automatic push triggers at final implementation revision and require full manual dual-renderer client and standalone integration verification before closure.
 Evidence: first confirmed defect: ordinary attacker declarations accepted enemy damageable battlefield cards contrary to rules reference section 5. Restrict to opposing player; Killer remains separate activation. Added atomic mixed-declaration rejection, Killer keyword non-bypass and valid multi-attacker acceptance test. Verified at e2dfe4dd: server 47436355215 passed 147/147, graphical 47436355104 passed 295 non-tutorial and 128 live checks, integration 47436355031 passed 118/118. Tutorial deferred. Initial invariant register: unique live card identity and zone membership; controller/owner consistency; nonnegative payable resources; valid initiative and pending decisions; rejected commands preserve state; terminal matches reject further mutation. These are audit targets, not yet verified globally. Expected revision: implementation commit. Blockers: none established; dependencies above apply.
@@ -171,10 +171,10 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
-Status: planned. Priority: P1.
+Status: active by user direction. Priority: P1.
 Dependency order: ENGINE-001; prefer PROTO-001 and REVEAL-001 for cards requiring those features; independent card batches may proceed.
 Scope/dependencies: Approved catalogue and rules only; no invented mechanics.
-Evidence: none yet. Expected revision: not assigned. Blockers: none established; dependencies above apply.
+Evidence: none yet. Expected revision: not assigned. Next action: recalculate catalogue coverage and identify independent approved card batches. Blockers: ENGINE-001 remains incomplete for dependent work; independent batches may proceed. Existing CI configuration is unchanged by this goal switch; resolve verification policy before card implementation publication.
 
 - [ ] Recalculate current catalogue coverage and classify missing, obsolete and generated-only implementations.
 - [ ] Implement outstanding approved cards and verify against rules.
