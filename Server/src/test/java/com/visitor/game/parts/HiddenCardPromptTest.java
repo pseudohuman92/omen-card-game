@@ -100,6 +100,51 @@ public class HiddenCardPromptTest {
         }
     }
 
+    @Test public void forecastDoesNotDrawOrRevealToOpponent() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            int deck = f.player.deck.size(), hand = f.player.hand.size();
+            ServerGameMessage opponent = f.game.getLastMessage(f.opponent.getId());
+            CompletableFuture<Void> pending = f.game.executeAction(() -> f.game.forecast(f.player.getId(), 2));
+            ServerGameMessage prompt = null;
+            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
+            while (System.nanoTime() < deadline) {
+                prompt = f.game.getLastMessage(f.player.getId());
+                if (prompt != null && prompt.hasOrderCards() && prompt.getOrderCards().getForecast()) break;
+                Thread.sleep(10);
+            }
+            assertNotNull(prompt);
+            assertEquals(opponent, f.game.getLastMessage(f.opponent.getId()));
+            ClientGameMessages.OrderCardsResponse.Builder response =
+                    ClientGameMessages.OrderCardsResponse.newBuilder();
+            for (Types.CardP card : prompt.getOrderCards().getCardsToOrderList())
+                response.addOrderedCards(card.getId());
+            assertTrue(f.game.acceptResponse(f.player.getId(),
+                    ClientGameMessages.ClientGameMessage.newBuilder()
+                            .setOrderCardsResponse(response).build()));
+            pending.get(3, TimeUnit.SECONDS);
+            assertEquals(deck, f.player.deck.size());
+            assertEquals(hand, f.player.hand.size());
+            assertEquals(opponent, f.game.getLastMessage(f.opponent.getId()));
+        }
+    }
+
+    @Test public void negativeForecastDoesNotMutateDeck() {
+        try (GameTestFixture f = new GameTestFixture()) {
+            java.util.List<Card> before = new java.util.ArrayList<>(f.player.deck);
+            ServerGameMessage last = f.game.getLastMessage(f.player.getId());
+            try {
+                f.game.forecast(f.player.getId(), -1);
+                fail("Negative Forecast must be rejected");
+            } catch (IllegalArgumentException expected) {
+                assertEquals("Negative Forecast count", expected.getMessage());
+            }
+            assertEquals(before, new java.util.ArrayList<>(f.player.deck));
+            assertEquals(last, f.game.getLastMessage(f.player.getId()));
+        } catch (Exception ex) {
+            throw new AssertionError(ex);
+        }
+    }
+
     @Test public void forecastZeroIsNoOpWithoutPromptOrDraw() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             java.util.List<Card> before = new java.util.ArrayList<>(f.player.deck);
