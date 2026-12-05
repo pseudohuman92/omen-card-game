@@ -1,6 +1,6 @@
 {
-  "run_id": "47482678199",
-  "revision": "3084eb197dffa8c1cb153cef7a568287bf1086392e676573351ff91b34dca6ad",
+  "run_id": "47500898348",
+  "revision": "91edeae83242fcec75ccaafdf607358b5ecca35f7b31b33df31a03562197e69b",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38960,
+  "swap_free_mib": 38984,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 700183,
+  "free_disk_mib": 700178,
   "tools": {
     "git": {
       "available": true,
@@ -65,16 +65,20 @@
     "error_category": "none"
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 222,
+      "tests": 32,
       "failures": 0,
-      "errors": 0,
+      "errors": 1,
       "skipped": 0
     },
-    "failed_classes": []
+    "failed_classes": [
+      "com.visitor.game.parts.EffectOrderingTest"
+    ]
   },
-  "selected_tests": [],
-  "coverage": "full"
+  "selected_tests": [
+    "com.visitor.game.parts.EffectOrderingTest"
+  ],
+  "coverage": "selected"
 }
