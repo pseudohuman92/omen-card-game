@@ -97,6 +97,8 @@ User-directed scope change: move the unimplemented Transform mechanic and all Tr
 
 ENGINE-001 reveal privacy verified at 45682ec4: full server 47468491440 passed 200/200 in 96s. Next privacy batch adds private LIST prompt round-trip regression, verifies offered IDs remain selectable while unrelated deck IDs are redacted and opponent receives no prompt; removes full knowledge prompt snapshot logging. Expected 201 tests. Shared Messaging changes require full server selection. Transform transferred to CARDS-001; server-only policy retained.
 
+ENGINE-001 private LIST verified at d37031b8: full server 47468842184 passed 201/201 in 97s. Next resource batch prevents free-play credit underflow and study allowance underflow/overflow, rejects negative study and maximum essence eligibility and unknown-player maximum essence checks. Two regressions; expected 203 tests. Preserve legal signed study adjustments. Remaining essence grant/removal call-site audit and controller lifecycle pending. Shared production changes require full server coverage; server-only policy retained. Concurrent artwork tooling preserved.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

@@ -148,7 +148,10 @@ public class Player implements Targetable {
 
     public void addFreePlayCredit() { freePlayCredits++; }
 
-    public void useFreePlayCredit() { freePlayCredits--; }
+    public void useFreePlayCredit() {
+        IllegalGameActionException.require(hasFreePlayCredit(), "No free play credit");
+        freePlayCredits--;
+    }
 
     public void armLastStand() { lastStandArmed = true; }
 
@@ -374,11 +377,12 @@ public class Player implements Targetable {
     }
 
     public void addStudyCount(int count) {
+        IllegalGameActionException.require((long) numOfStudiesLeft + count >= 0 && (long) numOfStudiesLeft + count <= Integer.MAX_VALUE, "Invalid study allowance");
         numOfStudiesLeft += count;
     }
 
     public boolean hasStudy(int i) {
-        return numOfStudiesLeft >= i;
+        return i >= 0 && numOfStudiesLeft >= i;
     }
 
     public void addMaxEnergy(int i) {

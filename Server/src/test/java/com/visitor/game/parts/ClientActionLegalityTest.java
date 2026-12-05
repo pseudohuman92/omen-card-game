@@ -61,6 +61,28 @@ public class ClientActionLegalityTest {
         return Types.BlockerAssignment.newBuilder().setBlockerId(card.getId().toString()).setBlockedBy(attacker.getId().toString()).build();
     }
 
+    @Test public void freePlayCreditCannotBeOverdrawn() {
+        reject(a::useFreePlayCredit);
+        a.addFreePlayCredit();
+        assertTrue(a.hasFreePlayCredit());
+        a.useFreePlayCredit();
+        assertFalse(a.hasFreePlayCredit());
+        reject(a::useFreePlayCredit);
+    }
+
+    @Test public void studyAllowanceAndMaximumEssenceEligibilityRejectInvalidAmounts() {
+        reject(() -> a.addStudyCount(-2));
+        reject(() -> a.addStudyCount(Integer.MAX_VALUE));
+        assertFalse(a.hasStudy(-1));
+        a.addStudyCount(2);
+        assertTrue(a.hasStudy(3));
+        a.addStudyCount(-3);
+        assertFalse(a.hasStudy(1));
+        assertFalse(g.hasMaxEnergy(a.getId(),-1));
+        assertFalse(g.hasMaxEnergy(UUID.randomUUID(),0));
+        assertTrue(g.hasMaxEnergy(a.getId(),0));
+    }
+
     @Test public void invalidResourcePaymentsAreAtomic() {
         a.addEnergy(2,false);
         a.addEnergy(3,true);

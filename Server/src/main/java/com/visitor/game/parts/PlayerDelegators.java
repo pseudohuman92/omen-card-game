@@ -23,7 +23,7 @@ public class PlayerDelegators extends CardDelegators {
     }
 
     public boolean hasMaxEnergy(UUID playerId, int count) {
-        return getPlayer(playerId).getMaxEnergy() >= count;
+        return count >= 0 && getPlayer(playerId) != null && getPlayer(playerId).getMaxEnergy() >= count;
     }
 
     public boolean hasFreePlayCredit(UUID playerId) {
