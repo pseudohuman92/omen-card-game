@@ -14,14 +14,10 @@ Options:
   --remote-dir PATH   Absolute deployment directory (default: ~/omen-card-game-deploy)
   --ssh-port PORT     SSH port (default: 22)
   --http-port PORT    Jetty HTTP port (default: 8080)
-  --server-only, -so  Deploy only the rules engine
-  --website-only, -wo Deploy only the website and artwork
   --help              Show this help
 
 The instance needs Git, Java, Maven, curl, flock, systemd, and passwordless sudo
 for the SSH user. The script installs a visitor-rules-engine systemd service.
-Website deployment uses /var/www/html; artwork sync requires Python 3 and
-outbound HTTPS access to GitHub and Google Drive.
 USAGE
 }
 
@@ -30,14 +26,13 @@ fail() {
     exit 1
 }
 
-deploy_host='ec2-13-61-34-38.eu-north-1.compute.amazonaws.com'
+deploy_host=''
 deploy_user='ubuntu'
-deploy_key='Omen Game Server Key.pem'
+deploy_key=''
 deploy_branch='main'
 deploy_remote_dir='-'
 deploy_ssh_port='22'
 deploy_http_port='8080'
-deploy_mode='both'
 
 while (($#)); do
     case "$1" in
@@ -53,16 +48,6 @@ while (($#)); do
                 --http-port) deploy_http_port=$2 ;;
             esac
             shift 2
-            ;;
-        --server-only|-so)
-            [[ "$deploy_mode" != website ]] || fail 'deployment modes are mutually exclusive'
-            deploy_mode=server
-            shift
-            ;;
-        --website-only|-wo)
-            [[ "$deploy_mode" != server ]] || fail 'deployment modes are mutually exclusive'
-            deploy_mode=website
-            shift
             ;;
         --help|-h)
             usage
@@ -91,15 +76,13 @@ deploy_ssh_args=(-o BatchMode=yes -o StrictHostKeyChecking=accept-new -o Connect
 if [[ -n "$deploy_key" ]]; then
     deploy_ssh_args+=(-i "$deploy_key" -o IdentitiesOnly=yes)
 fi
-printf -v deploy_remote_command 'bash -s -- %q %q %q %q' "$deploy_branch" "$deploy_remote_dir" "$deploy_http_port" "$deploy_mode"
+printf -v deploy_remote_command 'bash -s -- %q %q %q' "$deploy_branch" "$deploy_remote_dir" "$deploy_http_port"
 ssh "${deploy_ssh_args[@]}" "$deploy_user@$deploy_host" "$deploy_remote_command" <<'REMOTE_SCRIPT'
 set -euo pipefail
 
 remote_branch=$1
 remote_base=$2
 remote_http_port=$3
-remote_mode=$4
-case "$remote_mode" in both|server|website) ;; *) exit 2 ;; esac
 remote_repo_url='https://github.com/pseudohuman92/omen-card-game.git'
 remote_service='visitor-rules-engine.service'
 if [[ "$remote_base" == '-' ]]; then
@@ -111,19 +94,14 @@ remote_fail() {
     exit 1
 }
 
-remote_commands=(git flock sudo tar)
-if [[ "$remote_mode" != website ]]; then
-    remote_commands+=(java mvn curl systemctl)
-fi
+remote_commands=(git flock sudo tar java mvn curl systemctl)
 for remote_command in "${remote_commands[@]}"; do
     command -v "$remote_command" >/dev/null || remote_fail "missing required command: $remote_command"
 done
 sudo -n true 2>/dev/null || remote_fail 'the SSH user needs passwordless sudo to manage the systemd service'
-if [[ "$remote_mode" != website ]]; then
 remote_mvn=$(command -v mvn)
 remote_user=$(id -un)
 [[ "$remote_mvn" =~ ^/[A-Za-z0-9_./-]+$ ]] || remote_fail 'Maven must resolve to an absolute path without spaces'
-fi
 
 mkdir -p "$remote_base/releases"
 exec 9>"$remote_base/deploy.lock"
@@ -145,22 +123,16 @@ else
     git -C "$remote_source" switch --track -c "$remote_branch" "origin/$remote_branch"
 fi
 git -C "$remote_source" pull --ff-only origin "$remote_branch"
-if [[ "$remote_mode" != website ]]; then
-    if [[ -f "$remote_source/.gitmodules" ]]; then
-        git -C "$remote_source" submodule update --init --recursive
-    fi
+if [[ -f "$remote_source/.gitmodules" ]]; then
+    git -C "$remote_source" submodule update --init --recursive
 fi
 remote_commit=$(git -C "$remote_source" rev-parse HEAD)
 [[ "$remote_commit" == "$(git -C "$remote_source" rev-parse "origin/$remote_branch")" ]] || remote_fail 'local branch has unpublished commits'
 remote_release="$remote_base/releases/$remote_commit"
 
 remote_staging=''
-remote_website_staging=''
 remote_next_link="$remote_base/current.next.$$"
 remote_cleanup() {
-    if [[ -n "$remote_website_staging" && -d "$remote_website_staging" ]]; then
-        rm -rf -- "$remote_website_staging"
-    fi
     if [[ -n "$remote_staging" && -d "$remote_staging" ]]; then
         rm -rf -- "$remote_staging"
     fi
@@ -169,7 +141,6 @@ remote_cleanup() {
     fi
 }
 trap remote_cleanup EXIT
-if [[ "$remote_mode" != website ]]; then
 if [[ ! -f "$remote_release/.built" ]]; then
     [[ ! -e "$remote_release" ]] || remote_fail "incomplete release already exists: $remote_release"
     remote_staging=$(mktemp -d "$remote_base/releases/.build.XXXXXXXX")
@@ -258,51 +229,5 @@ fi
 
 printf 'Deployed server %s (%s) to %s\n' "$remote_commit" "$remote_branch" "$remote_current"
 printf 'Server ready at http://127.0.0.1:%s/ on the instance\n' "$remote_http_port"
-fi
-
-# Publish independently of the running server in website-only mode.
-if [[ "$remote_mode" != server ]]; then
-remote_website_staging=$(mktemp -d "$remote_base/.website.XXXXXXXX")
-if git -C "$remote_source" cat-file -e "$remote_commit:Website/index.html" 2>/dev/null; then
-    git -C "$remote_source" archive "$remote_commit" Website | tar -x -C "$remote_website_staging"
-else
-    remote_fail 'selected revision has no website/index.html'
-fi
-remote_website="$remote_website_staging/Website"
-if [[ -d "$remote_website" ]]; then
-    remote_art_cache="$remote_base/card-art-cache"
-    mkdir -p "$remote_art_cache" "$remote_website/assets/card-images"
-    # Prefer artwork bundled in the release over cached copies.
-    if git -C "$remote_source" cat-file -e "$remote_commit:Client/assets/card-images" 2>/dev/null; then
-        git -C "$remote_source" archive "$remote_commit" Client/assets/card-images | tar -x -C "$remote_website_staging"
-        cp -R -- "$remote_website_staging/Client/assets/card-images/." "$remote_website/assets/card-images/"
-    fi
-    mkdir -p "$remote_website/assets/client"
-    for asset_dir in ui/omen_components/logo card-backs card-components/Icons backgrounds fonts icons ui/kit tutorial/screenshots; do
-        if git -C "$remote_source" cat-file -e "$remote_commit:Client/assets/$asset_dir" 2>/dev/null; then
-            git -C "$remote_source" archive "$remote_commit" "Client/assets/$asset_dir" | tar -x -C "$remote_website_staging"
-        fi
-    done
-    if [[ -d "$remote_website_staging/Client/assets" ]]; then
-        cp -R -- "$remote_website_staging/Client/assets/." "$remote_website/assets/client/"
-    fi
-    git -C "$remote_source" show "$remote_commit:Guides/omen_cards.json" > "$remote_website/assets/omen_cards.json"
-    cp -Rn -- "$remote_art_cache/." "$remote_website/assets/card-images/"
-    if command -v python3 >/dev/null && [[ -f "$remote_website/sync-art.py" ]]; then
-        if ! (cd "$remote_website" && OMEN_CARD_DATABASE="$remote_website/assets/omen_cards.json" python3 sync-art.py); then
-            printf 'Warning: artwork sync incomplete; publishing available artwork.\n' >&2
-        fi
-    else
-        printf 'Warning: Python 3 or sync-art.py unavailable.\n' >&2
-    fi
-    cp -R -- "$remote_website/assets/card-images/." "$remote_art_cache/"
-    sudo -n mkdir -p /var/www/html
-    sudo -n cp -R -- "$remote_website/." /var/www/html/
-    printf 'Website deployed to /var/www/html/\n'
-else
-    printf 'Warning: release has no Website directory; skipping website deployment.\n' >&2
-fi
-
-fi
-printf 'Deployment complete: %s (%s), mode=%s\n' "$remote_commit" "$remote_branch" "$remote_mode"
+printf 'Deployment complete: %s (%s), server only\n' "$remote_commit" "$remote_branch"
 REMOTE_SCRIPT
