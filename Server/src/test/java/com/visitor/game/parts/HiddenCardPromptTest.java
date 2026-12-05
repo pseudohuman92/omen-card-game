@@ -43,6 +43,22 @@ public class HiddenCardPromptTest {
                                     .addOrderedCards(original.get(2).getId().toString())
                                     .addOrderedCards(original.get(0).getId().toString())
                                     .addBottomCards(original.get(1).getId().toString())).build()));
+            assertFalse("Duplicate Forecast IDs must not complete the decision",
+                    f.game.acceptResponse(f.player.getId(),
+                            ClientGameMessages.ClientGameMessage.newBuilder()
+                                    .setOrderCardsResponse(ClientGameMessages.OrderCardsResponse.newBuilder()
+                                            .addOrderedCards(original.get(0).getId().toString())
+                                            .addBottomCards(original.get(0).getId().toString())
+                                            .addBottomCards(original.get(1).getId().toString())).build()));
+            assertFalse("Uninspected cards must not be accepted",
+                    f.game.acceptResponse(f.player.getId(),
+                            ClientGameMessages.ClientGameMessage.newBuilder()
+                                    .setOrderCardsResponse(ClientGameMessages.OrderCardsResponse.newBuilder()
+                                            .addOrderedCards(original.get(0).getId().toString())
+                                            .addOrderedCards(original.get(1).getId().toString())
+                                            .addBottomCards(original.get(3).getId().toString())).build()));
+            assertFalse("Invalid choices must leave resolution suspended", pending.isDone());
+            assertEquals("Invalid choices must leave deck unchanged", original, new java.util.ArrayList<>(f.player.deck));
             assertTrue(f.game.acceptResponse(f.player.getId(),
                     ClientGameMessages.ClientGameMessage.newBuilder()
                             .setOrderCardsResponse(ClientGameMessages.OrderCardsResponse.newBuilder()
