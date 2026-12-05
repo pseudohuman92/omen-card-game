@@ -174,7 +174,7 @@ public class MulticolorCardsTest {
   @Test
   public void allCardsLoadAndRequireBothKnowledgeColors() {
     assertEquals(45, NEW_CARDS.length);
-    assertEquals(182, HelperFunctions.getClassesInPackage("com.visitor.sets.base").size());
+    assertEquals(188, HelperFunctions.getClassesInPackage("com.visitor.sets.base").size());
     assertEquals(45, new HashSet<>(java.util.Arrays.asList(NEW_CARDS)).size());
     board(unit(f.player), f.player);
     board(unit(f.opponent), f.opponent);
