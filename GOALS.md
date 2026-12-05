@@ -32,7 +32,7 @@ Evidence: first confirmed defect: ordinary attacker declarations accepted enemy 
 - [ ] Define explicit match-state invariants.
 - [ ] Verify unique card identities, zone consistency and ownership.
 - [ ] Verify resource and initiative legality, pending decisions and information hiding.
-- [ ] Verify Transform identity and match termination.
+- [ ] Verify match termination (Transform implementation and associated invariants transferred to CARDS-001 by user direction).
 - [ ] Introduce property-based or model-based testing.
 - [ ] Test consistency after rejected commands and unexpected exceptions.
 - [ ] Final full server, headless and graphical client, and standalone integration acceptance on the final implementation revision; restore automatic client and integration push triggers before closure.
@@ -92,6 +92,8 @@ ENGINE-001 pending replies/privacy verified at 38869526: full server 47466892987
 ENGINE-001 exception cleanup verified at fdbe3eba: full server 47467417317 passed 198/198 in 96s. Transform audit found only commented legacy implementation in Game.java and no active Card transform implementation; full approved mechanic requires separate implementation scope assessment. Privacy batch filters hidden opponent hand and both deck IDs from prospective targeting metadata in viewer snapshots, preserving explicit private selection prompts and actual selected targets. One regression; expected 199 tests. Direct deck targeting UI compatibility and other disclosure paths remain to audit; shared Messaging change requires full server verification. Server-only policy retained.
 
 ENGINE-001 snapshot privacy verified at c0e26633: full server 47468068889 passed 199/199 in 95s. Extend hidden candidate metadata filtering to explicit reveal and private LIST candidate card envelopes, without removing explicitly offered selection IDs or revealed card identities. One regression for reveal; expected 200 tests. LIST-specific regression remains open. Transform rules guide confirms full mechanic is approved design but not verified runtime; implementing all 26 pairs and checkpoints is substantially broader than invariant fixes. Shared mechanic implementation scope remains to resolve; do not mark Transform verified. Server-only policy retained.
+
+User-directed scope change: move the unimplemented Transform mechanic and all Transform-specific invariant acceptance to CARDS-001. ENGINE-001 retains general identity, ownership, zone and terminal-state invariants; Transform is not a closure prerequisite and is not claimed verified. Historical audit notes remain as evidence.
 
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
@@ -160,7 +162,9 @@ Evidence: none yet. Expected revision: not assigned. Blockers: none established;
 
 - [ ] Recalculate current catalogue coverage and classify missing, obsolete and generated-only implementations.
 - [ ] Implement outstanding approved cards and verify against rules.
-- [ ] Add card-specific regression tests including Transform and alternate victories.
+- [ ] Implement shared Transform lifecycle and all approved catalogue pairs (recalculate current pair count), following the current rules and implementation guide.
+- [ ] Verify Transform identity, ownership/controller, zone, printed cost/knowledge, permanent and temporary modifiers, marked damage, spent shields, depletion and approved Asset-to-Unit readying exception, deployment history, combat assignments, legal attachments, intrinsic versus granted keywords, progress persistence and observation-window resets, trigger registration, continuous-effect recalculation, lethal checkpoints, generated-only restrictions, copies and persistence across zones. Emit only the approved Transform event.
+- [ ] Add card-specific regression tests including Transform and alternate victories; verify shared Transform behavior across server, client and integration before closure.
 - [ ] Synchronize server, client, catalogue and artwork references.
 - [ ] Enforce approved implementation completeness in CI; report artwork separately.
 
