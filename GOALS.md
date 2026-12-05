@@ -293,6 +293,19 @@ Expected revision: implementation commit. Blockers: none established; research a
 - [ ] Compare improved AI against the existing baseline using paired seeded simulations, reporting win rates, draft deck quality, illegal actions and decision latency; define measurable acceptance thresholds before tuning.
 - [ ] Verify full server regression and relevant isolated client/backend integration before closure. No external AI service, autonomous agent deployment or gameplay rule changes implied.
 
+## Goal OMEN-REVEAL-001 — Persistent revealed-card visibility
+
+Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
+Scope: reduce player memory burden by tracking cards already revealed to the opponent (for example, through an effect inspecting a hand) and continuing to show those cards openly while their identity remains unambiguously known. Add authoritative revealed state to cards and viewer-appropriate protocol serialization and client presentation. Clear revealed state whenever an opponent can no longer reliably identify the specific card, including shuffling into a deck or playing an indistinguishable copy that could have been the revealed card. Do not expose hidden instance IDs, private card characteristics, deck order or other information beyond what the opponent can legitimately know.
+Expected revision: implementation commit. Blockers: define precise ambiguity and visibility transition rules before implementation where unspecified; any required external protocol repository push needs separate authorization. Coordinate with ENGINE-001 information-hiding invariants and PROTO-001 shared schema work.
+
+- [ ] Specify reveal, retention and concealment transitions for hand inspection, draws, zone changes, shuffle, identical copies, public play, return to hand, creation, copying and Transform; resolve ambiguous cases with the user rather than inventing rules.
+- [ ] Add authoritative per-card revealed state with opponent-specific visibility semantics; preserve stable identity internally and clear knowledge conservatively when tracking becomes ambiguous.
+- [ ] Serialize legitimately known opponent cards openly in snapshots and reconnect state, without leaking unknown cards or identifiers that would allow tracking indistinguishable copies. Preserve existing protobuf field numbers and compatibility.
+- [ ] Update client hand presentation to distinguish known/revealed cards from hidden cards, including concealment transitions and updates after reconnect.
+- [ ] Add server and client regressions for reveal persistence, shuffle concealment, identical-card ambiguity, mixed known/unknown hands, both player perspectives, reconnect and information leakage.
+- [ ] Verify full server, client headless/graphical and standalone integration acceptance, including visual evidence and hidden-information checks. No unrelated gameplay redesign or deployment.
+
 ## Universal engineering completion criteria
 
 Preserve approved gameplay, card text, visuals and protocol semantics unless explicitly authorized otherwise. Review affected tests before implementation; never weaken assertions. Record commits, expected revisions, workflow IDs, exact results and remaining blockers. Resolve implementation-related failures before closing goals. No deployment or production infrastructure changes without explicit approval. Select the highest-priority authorized actionable milestone, verify it and update the goal record before proceeding.
