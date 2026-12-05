@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   validate:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 45
     steps:
       - name: Check out source
@@ -51,6 +51,11 @@ jobs:
           find _site -type f \( -name '*.import' -o -name '*.zip' \) -delete
           rm -f _site/sync-art.py
           touch _site/.nojekyll
+      - name: Preserve artwork sync diagnostics
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/website-report"
+          if [ -f _site/assets/artwork-sync.json ]; then cp _site/assets/artwork-sync.json "$RUNNER_TEMP/website-report/"; fi
       - name: Run static validation
         id: static
         shell: bash
@@ -150,7 +155,7 @@ jobs:
           fi
           mkdir -p "runs/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
           cp -R "$report/." "runs/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/"
-          rm -rf screenshots browser.json artwork.json http.log
+          rm -rf screenshots browser.json artwork.json artwork-sync.json http.log
           cp -R "$report/." .
           git add .
           git commit -m "Website validation run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
