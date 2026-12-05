@@ -213,7 +213,7 @@ public class Actions extends PlayerDelegators {
         putTo(newController, c, zone);
         if (changedControllerInPlay && triggeringCards.values().stream().anyMatch(cards -> cards.contains(c)))
             addTriggeringCard(newController, c);
-        if (leftPlay) checkLethalUnits();
+        if (leftPlay || changedControllerInPlay) checkLethalUnits();
     }
 
     public void fight(UUID cardId, UUID targetId) {

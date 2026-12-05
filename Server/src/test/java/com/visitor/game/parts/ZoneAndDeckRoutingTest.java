@@ -236,6 +236,36 @@ public class ZoneAndDeckRoutingTest {
         }
     }
 
+    @Test public void controllerTransferRechecksLethalAfterLosingAlliedHealthAura() {
+        Card aura=f.play(new Stormtrooper(f.game,f.player.getId()) {
+            @Override public int getContinuousHealthBonusFor(Card target) {
+                return target == this ? 0 : 2;
+            }
+        },f.player);
+        Card ally=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+        ally.loseHealth(2);
+        assertEquals(1,ally.getHealth());
+        f.game.possessTo(f.opponent.getId(),aura.getId(),Base.Zone.Play);
+        assertTrue(f.player.discardPile.contains(ally));
+        assertTrue(f.opponent.playArea.contains(aura));
+        assertStableZones();
+    }
+
+    @Test public void transferredUnitLosesFormerControllersHealthAura() {
+        Card aura=f.play(new Stormtrooper(f.game,f.player.getId()) {
+            @Override public int getContinuousHealthBonusFor(Card target) {
+                return target == this ? 0 : 2;
+            }
+        },f.player);
+        Card ally=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+        ally.loseHealth(2);
+        assertEquals(1,ally.getHealth());
+        f.game.possessTo(f.opponent.getId(),ally.getId(),Base.Zone.Play);
+        assertTrue(f.opponent.discardPile.contains(ally));
+        assertTrue(f.player.playArea.contains(aura));
+        assertStableZones();
+    }
+
     @Test public void battlefieldControllerTransferMovesTriggerRegistration() {
         Card card=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
         card.enterPlay();

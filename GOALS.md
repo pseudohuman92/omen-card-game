@@ -103,6 +103,8 @@ ENGINE-001 study and credit batch verified at 6b8944be: full server 47469712077 
 
 ENGINE-001 essence adjustments verified at f776af4b: full server 47471533501 passed 205/205 in 94s. Next knowledge batch validates complete grant before mutation, rejects negative/null/overflow and non-color positive grants, skips zero entries. Two regressions; expected 207 tests. No knowledge spending or essence conversion introduced. Controller lifecycle remains open; shared Player change requires full server coverage. Server-only policy retained.
 
+ENGINE-001 knowledge grants verified at fcfc39d0: full server run 47472111439 passed 207/207 in 94s; subsequent changes only AGENTS.md and GOALS.md. Controller transfer batch rechecks lethal units after battlefield controller changes, covering transferred aura sources and recipients with two regressions. Expected 209 tests; verification pending. No new ownership or entry semantics. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
