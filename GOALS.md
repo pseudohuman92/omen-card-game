@@ -4,6 +4,8 @@
 
 Keep active goals, acceptance criteria, evidence, remaining actions, expected revision and blockers current. Update GOALS.md immediately whenever a milestone is achieved, recording revision-matched evidence and the next actionable milestone before proceeding; do not defer updates until the entire goal is complete. Mark completion only when all criteria have verified evidence. Preserve completed goals as history. Goal records do not grant additional authorization beyond AGENTS.md and the user's approved scope.
 
+User-directed implementation cadence (all active implementation goals): maximize the safe, coherent implementation batch before every test cycle. Implement as much approved, actionable work as possible, including associated regression coverage, before running tests or publishing a commit that triggers CI. Prefer completing whole invariant families, mechanic families or independent card batches together rather than one change or one test per cycle. Smaller batches require a concrete justification (risk, dependency, unresolved design, context limits or failure isolation). Preserve mandatory pre-test review, existing assertions, revision-matched verification and final acceptance; do not bypass necessary tests, combine unrelated goals or proceed speculatively while required verification is pending. Record batch scope and expected results before publication.
+
 ## Dependency-ordered execution roadmap
 
 User-directed switch: CARDS-001 is the active implementation goal; ENGINE-001 is paused, not complete. Independent card batches may proceed; engine-dependent work retains its prerequisites. This is recommended sequencing, not new implementation authorization or a change to existing priorities. Hard prerequisites must be verified; preferred sequencing avoids rework without blocking independent scoped work. Deferred and cancelled goals remain inactive.
@@ -173,7 +175,7 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 Status: active by user direction. Priority: P1.
 Dependency order: ENGINE-001; prefer PROTO-001 and REVEAL-001 for cards requiring those features; independent card batches may proceed.
-Scope/dependencies: Approved catalogue and rules only; no invented mechanics.
+Scope/dependencies: Approved catalogue and rules only; no invented mechanics. Maximize implementation batch size under the global cadence above: complete as many eligible approved cards and shared mechanics with their regressions as safely possible before each verification cycle.
 Evidence: none yet. Expected revision: not assigned. Next action: recalculate catalogue coverage and identify independent approved card batches. Blockers: ENGINE-001 remains incomplete for dependent work; independent batches may proceed. User-directed CI policy: client tests are manual-only during CARDS-001; restore original automatic client push triggers for final acceptance and require full revision-matched client verification. Server automation unchanged. Standalone integration automatic push triggers restored by user direction for CARDS-001, excluding artwork-only changes under Card Art/**; manual dispatch retained.
 
 - [ ] Recalculate current catalogue coverage and classify missing, obsolete and generated-only implementations.
