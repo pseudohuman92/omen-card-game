@@ -278,7 +278,7 @@ if [[ -d "$remote_website" ]]; then
         cp -R -- "$remote_website_staging/Client/assets/card-images/." "$remote_website/assets/card-images/"
     fi
     mkdir -p "$remote_website/assets/client"
-    for asset_dir in ui/omen_components/logo card-backs card-components/Icons/Factions backgrounds fonts icons ui/kit; do
+    for asset_dir in ui/omen_components/logo card-backs card-components/Icons/Factions backgrounds fonts icons ui/kit tutorial/screenshots; do
         if git -C "$remote_source" cat-file -e "$remote_commit:Client/assets/$asset_dir" 2>/dev/null; then
             git -C "$remote_source" archive "$remote_commit" "Client/assets/$asset_dir" | tar -x -C "$remote_website_staging"
         fi

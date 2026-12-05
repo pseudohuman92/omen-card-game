@@ -35,7 +35,7 @@ jobs:
           cp -R Website/. _site/
           mkdir -p _site/assets/client _site/assets/card-images
           cp Guides/omen_cards.json _site/assets/omen_cards.json
-          for dir in ui/omen_components/logo card-backs card-components/Icons/Factions backgrounds fonts icons ui/kit; do
+          for dir in ui/omen_components/logo card-backs card-components/Icons/Factions backgrounds fonts icons ui/kit tutorial/screenshots; do
             if [ -d "Client/assets/$dir" ]; then
               mkdir -p "_site/assets/client/$dir"
               cp -R "Client/assets/$dir/." "_site/assets/client/$dir/"
