@@ -18,6 +18,18 @@ public class DeckTest {
     private final UUID owner = UUID.randomUUID();
     private Card card() { return new Stormtrooper(game, owner); }
 
+    @Test public void generatedOnlyAssetsCannotEnterImportedDecklists() {
+        for (String id : new String[]{"PredictionTerminal", "IncubationPod", "BoneAltar",
+                "AmmunitionCache", "ShieldStation"}) {
+            for (String prefix : new String[]{"base.", ""}) {
+                assertThrows(id, IllegalArgumentException.class,
+                        () -> new Deck(game, owner, new String[]{"1;" + prefix + id}));
+            }
+        }
+        Deck ordinary = new Deck(game, owner, new String[]{"2;base.Stormtrooper"});
+        assertEquals(2, ordinary.size());
+    }
+
     @Test public void bottomInsertionAppendsAndPreservesBatchOrder() {
         Deck deck = new Deck(owner);
         Card a=card(), b=card(), c=card(), d=card();

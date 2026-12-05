@@ -35,6 +35,9 @@ public class Deck extends Arraylist<Card> {
             String name = tokens[1].replace(" ", "")
                     .replace("-", "")
                     .replace("'", "");
+            if (isGeneratedOnly(name)) {
+                throw new IllegalArgumentException("Generated-only card cannot be imported into a deck: " + name);
+            }
             for (int j = 0; j < count; j++) {
                 Card c = HelperFunctions.createCard(game, playerId, name);
                 if (c != null) {
@@ -45,6 +48,12 @@ public class Deck extends Arraylist<Card> {
         }
     }
 
+
+    private static boolean isGeneratedOnly(String name) {
+        String id = name.startsWith("base.") ? name.substring("base.".length()) : name;
+        return java.util.Set.of("PredictionTerminal", "IncubationPod", "BoneAltar",
+                "AmmunitionCache", "ShieldStation").contains(id);
+    }
 
     public Arraylist<Card> extractFromTop(int count) {
         Arraylist<Card> cards = new Arraylist<>();
