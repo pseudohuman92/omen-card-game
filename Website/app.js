@@ -94,7 +94,7 @@ function openFaction(id){
 }
 let previousFocus;
 function showModal(){if(!$('#card-modal').classList.contains('is-open'))previousFocus=document.activeElement;const m=$('#card-modal');m.classList.add('is-open');m.setAttribute('aria-hidden','false');document.body.style.overflow='hidden';$('.modal-close').focus();}
-function closeModal(){const u=new URL(location.href);u.searchParams.delete('card');history.replaceState(null,'',u);const m=$('#card-modal');m.classList.remove('is-open');m.setAttribute('aria-hidden','true');document.body.style.overflow='';previousFocus?.focus();}
+function closeModal(){const u=new URL(location.href);u.searchParams.delete('card');history.replaceState(null,'',u);const m=$('#card-modal');m.classList.remove('is-open');m.setAttribute('aria-hidden','true');document.body.style.overflow='';if(previousFocus&&previousFocus!==document.body)previousFocus.focus();else $('#card-search')?.focus();}
 async function loadCards(){
   try{
     const response=await fetch(CARD_DATA_URL,{cache:'no-cache'});
@@ -107,9 +107,9 @@ async function loadCards(){
     const types=[...new Set(state.all.flatMap(c=>[...(c.types||[]),...(c.supertypes||[])]))].sort();
     $('#type-filter').insertAdjacentHTML('beforeend',types.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join(''));
     $('#keyword-filter').insertAdjacentHTML('beforeend',[...new Set(state.all.flatMap(c=>[...Object.keys(c.keywords||{}),...(/\bSuppress\b/i.test(c.text||'')?['Suppress']:[])]))].sort().map(k=>`<option>${esc(k)}</option>`).join(''));
-    const p=new URLSearchParams(location.search);for(const id of ['card-search','type-filter','cost-filter','keyword-filter','knowledge-filter','knowledge-color','availability-filter','sort-filter','view-filter'])if(p.has(id)){const el=$('#'+id);if(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===p.get(id)))el.value=p.get(id);}
+    const p=new URLSearchParams(location.search);if(p.has('q')&&!p.has('card-search'))$('#card-search').value=p.get('q');for(const id of ['card-search','type-filter','cost-filter','keyword-filter','knowledge-filter','knowledge-color','availability-filter','sort-filter','view-filter'])if(p.has(id)){const el=$('#'+id);if(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===p.get(id)))el.value=p.get(id);}
     for(const o of document.querySelectorAll('input[name=faction]'))o.checked=p.getAll('faction').includes(o.value);
-    renderCards();if(p.has('card'))openCard(state.all.find(c=>c.id===p.get('card')));
+    renderCards();if(p.has('card')){const card=state.all.find(c=>c.id===p.get('card'));if(card)openCard(card);else $('#results-count').textContent+=' — linked card not found';}
   }catch(error){
     if(!$('#card-grid')) return;
     $('#results-count').textContent='ARCHIVE UNAVAILABLE';
