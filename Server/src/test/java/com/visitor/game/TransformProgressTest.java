@@ -42,6 +42,20 @@ public class TransformProgressTest {
                 () -> new TransformProgress().markTransformed("base.Stormtrooper"));
     }
 
+    @Test public void sourceMappingSelectsOnlyApprovedDestination() {
+        TransformProgress progress = new TransformProgress();
+        progress.creditEvent(3);
+        progress.markTransformedFrom("base.ExperimentalDrone");
+        assertEquals("base.PredictiveDrone", progress.transformedDestination());
+        assertEquals(0, progress.total());
+        assertThrows(IllegalStateException.class,
+                () -> progress.markTransformedFrom("base.ExperimentalDrone"));
+        TransformProgress unknown = new TransformProgress();
+        assertThrows(IllegalArgumentException.class,
+                () -> unknown.markTransformedFrom("base.Stormtrooper"));
+        assertFalse(unknown.isTransformed());
+    }
+
     @Test public void cumulativeProgressRejectsInvalidInput() {
         TransformProgress progress = new TransformProgress();
         progress.creditEvent(2);

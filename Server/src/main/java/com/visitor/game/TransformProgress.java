@@ -18,6 +18,14 @@ public final class TransformProgress {
 
     public boolean isTransformed() { return transformedDestination != null; }
 
+    /** A source may only complete its catalogue-approved evolution. */
+    public void markTransformedFrom(String sourceId) {
+        if (isTransformed()) throw new IllegalStateException("Instance already transformed");
+        String destination = TransformCatalog.destinationFor(sourceId);
+        if (destination == null) throw new IllegalArgumentException("Unknown Transform source");
+        markTransformed(destination);
+    }
+
     public void markTransformed(String destinationId) {
         if (destinationId == null || !destinationId.startsWith("base.")
                 || !TransformCatalog.isTransformDestination(destinationId))
