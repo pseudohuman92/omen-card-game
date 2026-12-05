@@ -23,20 +23,23 @@ function factionCode(card){
 }
 function normalise(value){return String(value??'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
 function cardSearchText(card){return [card.name,...(card.supertypes||[]),...(card.types||[]),...(card.subtypes||[]),card.text,Object.keys(card.keywords||{}).join(' '),Object.keys(card.knowledgeRequirements||{}).join(' ')].join(' ');}
+function renderActiveFilters(){const host=$('#active-filters');if(!host)return;host.replaceChildren();const add=(label,clear)=>{const b=document.createElement('button');b.type='button';b.textContent=label+' ×';b.setAttribute('aria-label','Remove '+label+' filter');b.addEventListener('click',()=>{clear();state.page=0;renderCards();$('#card-search').focus()});host.append(b)};for(const [id,label,def] of [['card-search','Search',''],['type-filter','Type','all'],['cost-filter','Essence','all'],['knowledge-color','Knowledge colour','all'],['knowledge-filter','Knowledge','all'],['keyword-filter','Keyword','all'],['availability-filter','Availability','deck'],['faction-match','Faction match','any']]){const el=$('#'+id);if(el&&el.value!==def)add(label+': '+(el.selectedOptions?.[0]?.textContent||el.value),()=>el.value=def)}for(const el of document.querySelectorAll('input[name=faction]:checked'))add(el.parentElement.textContent.trim(),()=>el.checked=false);}
 function renderCards(){
   const q=normalise($('#card-search').value.trim());
   const type=$('#type-filter').value;
   const factions=[...document.querySelectorAll('input[name=faction]:checked')].map(o=>o.value);
   const keyword=$('#keyword-filter').value, knowledge=$('#knowledge-filter').value, availability=$('#availability-filter').value;
-  const filters=['card-search','type-filter','cost-filter','keyword-filter','knowledge-filter','knowledge-color','availability-filter','sort-filter','view-filter'];
+  const filters=['card-search','type-filter','cost-filter','keyword-filter','knowledge-filter','knowledge-color','availability-filter','sort-filter','view-filter','page-size','faction-match'];
   const url=new URL(location.href); filters.forEach(id=>url.searchParams.set(id,$('#'+id).value));url.searchParams.delete('q');url.searchParams.delete('faction');factions.forEach(v=>url.searchParams.append('faction',v));history.replaceState(null,'',url);
   $('#card-grid').classList.toggle('list-view',$('#view-filter').value==='list');
+  state.pageSize=Number($('#page-size').value)||12;
   const cost=$('#cost-filter').value;
+  renderActiveFilters();
   state.filtered=state.all.filter(c=>{
     if(q&&!normalise(cardSearchText(c)).includes(q))return false;
     if(type!=='all'&&![...(c.types||[]),...(c.supertypes||[])].includes(type))return false;
     const code=factionCode(c);
-    if(factions.length&&!factions.some(f=>code.split('+').includes(f)))return false;
+    if(factions.length){const actual=code.split('+');if($('#faction-match').value==='exact'?(actual.length!==factions.length||!factions.every(f=>actual.includes(f))):!factions.some(f=>actual.includes(f)))return false;}
     if(keyword!=='all'&&!Object.hasOwn(c.keywords||{},keyword)&&!new RegExp('\\b'+keyword+'\\b','i').test(c.text||''))return false;
     const color=$('#knowledge-color').value;const k=color==='all'?Object.values(c.knowledgeRequirements||{}).reduce((a,b)=>a+b,0):(c.knowledgeRequirements||{})[color]||0;if(color!=='all'&&knowledge==='all'&&!k)return false;
     if(knowledge==='4+'?k<4:knowledge!=='all'&&k!==Number(knowledge))return false;
@@ -107,7 +110,7 @@ async function loadCards(){
     const types=[...new Set(state.all.flatMap(c=>[...(c.types||[]),...(c.supertypes||[])]))].sort();
     $('#type-filter').insertAdjacentHTML('beforeend',types.map(t=>`<option value="${esc(t)}">${esc(t)}</option>`).join(''));
     $('#keyword-filter').insertAdjacentHTML('beforeend',[...new Set(state.all.flatMap(c=>[...Object.keys(c.keywords||{}),...(/\bSuppress\b/i.test(c.text||'')?['Suppress']:[])]))].sort().map(k=>`<option>${esc(k)}</option>`).join(''));
-    const p=new URLSearchParams(location.search);if(p.has('q')&&!p.has('card-search'))$('#card-search').value=p.get('q');for(const id of ['card-search','type-filter','cost-filter','keyword-filter','knowledge-filter','knowledge-color','availability-filter','sort-filter','view-filter'])if(p.has(id)){const el=$('#'+id);if(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===p.get(id)))el.value=p.get(id);}
+    const p=new URLSearchParams(location.search);if(p.has('q')&&!p.has('card-search'))$('#card-search').value=p.get('q');for(const id of ['card-search','type-filter','cost-filter','keyword-filter','knowledge-filter','knowledge-color','availability-filter','sort-filter','view-filter','page-size','faction-match'])if(p.has(id)){const el=$('#'+id);if(el.tagName!=='SELECT'||[...el.options].some(o=>o.value===p.get(id)))el.value=p.get(id);}
     for(const o of document.querySelectorAll('input[name=faction]'))o.checked=p.getAll('faction').includes(o.value);
     renderCards();if(p.has('card')){const card=state.all.find(c=>c.id===p.get('card'));if(card)openCard(card);else $('#results-count').textContent+=' — linked card not found';}
   }catch(error){
@@ -118,12 +121,12 @@ async function loadCards(){
 }
 if($('#card-grid')) {
 $('#card-search').addEventListener('input',()=>{state.page=0;renderCards()});
-['type-filter','cost-filter','keyword-filter','knowledge-filter','knowledge-color','availability-filter','sort-filter','view-filter'].forEach(id=>$('#'+id).addEventListener('change',()=>{state.page=0;renderCards()}));
+['type-filter','cost-filter','keyword-filter','knowledge-filter','knowledge-color','availability-filter','sort-filter','view-filter','page-size','faction-match'].forEach(id=>$('#'+id).addEventListener('change',()=>{state.page=0;renderCards()}));
 $('#prev-page').addEventListener('click',()=>{state.page--;renderCards();$('#cards').scrollIntoView({behavior:'smooth'})});
 $('#next-page').addEventListener('click',()=>{state.page++;renderCards();$('#cards').scrollIntoView({behavior:'smooth'})});
 document.querySelectorAll('.faction-open').forEach(btn=>btn.addEventListener('click',()=>openFaction(btn.dataset.id)));
 document.querySelectorAll('input[name=faction]').forEach(el=>el.addEventListener('change',()=>{state.page=0;renderCards()}));
-$('#reset-filters').addEventListener('click',()=>{ $('#card-search').value='';for(const id of ['type-filter','cost-filter','keyword-filter','knowledge-filter','knowledge-color','availability-filter'])$('#'+id).value='all';document.querySelectorAll('input[name=faction]').forEach(el=>el.checked=false);$('#availability-filter').value='deck';$('#knowledge-color').value='all';$('#sort-filter').value='name';state.page=0;renderCards()});
+$('#reset-filters').addEventListener('click',()=>{ $('#card-search').value='';for(const id of ['type-filter','cost-filter','keyword-filter','knowledge-filter','knowledge-color','availability-filter'])$('#'+id).value='all';document.querySelectorAll('input[name=faction]').forEach(el=>el.checked=false);$('#availability-filter').value='deck';$('#knowledge-color').value='all';$('#sort-filter').value='name';$('#page-size').value='12';$('#faction-match').value='any';state.page=0;renderCards()});
 $('#card-modal').addEventListener('click',e=>{if(e.target.dataset.close)closeModal();if(e.target.dataset.transform){cardTrail.push(new URL(location.href).searchParams.get('card'));openCard(state.all.find(c=>c.id===e.target.dataset.transform),true)}if(e.target.hasAttribute('data-back-card'))openCard(state.all.find(c=>c.id===cardTrail.pop()),true)});
 document.addEventListener('keydown',e=>{if(!$('#card-modal').classList.contains('is-open'))return;if(e.key==='Escape')closeModal();if(e.key==='Tab'){const f=[...$('#card-modal').querySelectorAll('button,a[href],input,select,[tabindex="0"]')];if(e.shiftKey&&document.activeElement===f[0]){e.preventDefault();f.at(-1).focus()}else if(!e.shiftKey&&document.activeElement===f.at(-1)){e.preventDefault();f[0].focus()}}});
 }
