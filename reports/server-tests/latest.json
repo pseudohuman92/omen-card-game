@@ -1,6 +1,6 @@
 {
-  "run_id": "47559766307",
-  "revision": "6d323679d4d8d24191a121b30cea4a31f0979a29448bac3a9ca1c4ded13093ed",
+  "run_id": "47560353393",
+  "revision": "a4dc333619cb5c72f127d3802c0f7951fbf82e8c74ca734870c3b97a5f270094",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 40959,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 700186,
+  "free_disk_mib": 700183,
   "tools": {
     "git": {
       "available": true,
@@ -65,24 +65,16 @@
     "error_category": "none"
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
-      "tests": 248,
+      "tests": 249,
       "failures": 0,
-      "errors": 1,
+      "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.NewCardsIntegrationTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.NewCardsIntegrationTest",
-        "method": "blueStudyAndEnergyCardsResolveWithTheirPrintedAmounts",
-        "kind": "error"
-      }
-    ]
+    "failed_classes": [],
+    "failed_cases": []
   },
   "selected_tests": [],
   "coverage": "full"
