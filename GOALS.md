@@ -65,6 +65,8 @@ ENGINE-001 bulk discard: expected c970536a workflow 47462344440 succeeded in 94s
 
 User-directed batch cadence: implement multiple related invariant corrections and regressions per verification cycle, preferably completing a coherent invariant family before full server CI. Preserve final acceptance and temporary server-only policy.
 
+ENGINE-001 specific draw verified at 0e426bed: full server 47462868182 passed 173/173 in 149s. Larger zone/hand batch: reject duplicate live-card and foreign-controller direct draws, avoid empty discard events and zero-count selection, stop loot after terminal draw, guard missing-card deck and hand moves. Four regressions; expected 177 tests. Direct draw assumes unplaced card is not currently resolving; review call sites if CI exposes a legitimate exception. Ownership transfer lifecycle and model-based testing remain open. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

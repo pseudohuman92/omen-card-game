@@ -43,6 +43,8 @@ public class Actions extends PlayerDelegators {
     }
 
     public void draw(UUID playerId, Card card) {
+        if (card == null || getPlayer(playerId) == null || !playerId.equals(card.controller)
+                || getCard(card.getId()) != null) return;
         card.zone = Hand;
         getPlayer(playerId).hand.add(card);
     }
@@ -69,11 +71,11 @@ public class Actions extends PlayerDelegators {
 
     public void loot(UUID playerId, int x) {
         this.draw(playerId, x);
-        discard(playerId, x);
+        if (!ended) discard(playerId, x);
     }
 
     public void discard(UUID playerId, int count) {
-        if (!getZone(playerId, Hand).isEmpty()) {
+        if (!ended && count > 0 && !getZone(playerId, Hand).isEmpty()) {
             String message = "Discard " + (count > 1 ? count + " cards." : "a card.");
             Arraylist<Card> d = getPlayer(playerId).discardAll(selectFromZone(playerId, Hand, Predicates::any, Math.min(count, getZone(playerId, Hand).size()), Math.min(count, getZone(playerId, Hand).size()), message));
             d.forEach(c -> { if (c.damagable != null) c.damagable.restoreHealthToMax(); });
@@ -92,6 +94,7 @@ public class Actions extends PlayerDelegators {
     }
 
     public void discardAll(UUID playerId, Arraylist<Card> cards) {
+        if (ended || cards == null || cards.isEmpty() || getPlayer(playerId) == null) return;
         java.util.Set<UUID> seen = new java.util.HashSet<>();
         for (Card card : cards) {
             if (card == null || card.zone != Hand || !playerId.equals(card.controller)
@@ -174,7 +177,7 @@ public class Actions extends PlayerDelegators {
 
     public void returnToHand(UUID cardId) {
         Card c = getCard(cardId);
-        if (c.zone == Play)
+        if (c != null && c.zone == Play)
             c.returnToHand();
     }
 

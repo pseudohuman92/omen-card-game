@@ -109,6 +109,45 @@ public class ZoneAndDeckRoutingTest {
         assertStableZones();
     }
 
+    @Test public void directCardDrawCannotDuplicateLiveCardOrChangeController() {
+        Card own=f.player.hand.get(0), foreign=new Stormtrooper(f.game,f.opponent.getId());
+        String before=f.snapshot();
+        f.game.draw(f.player.getId(),own);
+        f.game.draw(f.player.getId(),foreign);
+        assertEquals(before,f.snapshot());
+        Card fresh=new Stormtrooper(f.game,f.player.getId());
+        f.game.draw(f.player.getId(),fresh);
+        assertTrue(f.player.hand.contains(fresh));
+        assertStableZones();
+    }
+
+    @Test public void emptyDiscardDoesNotQueueEventsOrRequestSelection() {
+        String before=f.snapshot();
+        int events=f.game.eventQueue.size();
+        f.game.discard(f.player.getId(),0);
+        f.game.discardAll(f.player.getId(),new Arraylist<Card>());
+        assertEquals(before,f.snapshot());
+        assertEquals(events,f.game.eventQueue.size());
+    }
+
+    @Test public void missingCardZoneMovesAreNoOps() {
+        java.util.UUID missing=java.util.UUID.randomUUID();
+        String before=f.snapshot();
+        f.game.putToTopOfDeck(missing);
+        f.game.putToBottomOfDeck(missing);
+        f.game.returnToHand(missing);
+        assertEquals(before,f.snapshot());
+        assertStableZones();
+    }
+
+    @Test public void terminalLootDoesNotDiscardAfterDeckOut() {
+        f.player.deck.clear();
+        int handSize=f.player.hand.size();
+        f.game.loot(f.player.getId(),1);
+        assertTrue(f.game.isEnded());
+        assertEquals(handSize,f.player.hand.size());
+    }
+
     @Test public void specificDrawPreservesControllerAndRejectsInvalidTargets() {
         Card own=f.player.deck.get(0), foreign=f.opponent.deck.get(0);
         String before=f.snapshot();

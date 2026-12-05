@@ -20,6 +20,7 @@ public class Putters extends Extractors {
 
     public void putToBottomOfDeck(UUID cardId) {
         Card card = getCard(cardId);
+        if (card == null) return;
         boolean leftPlay = card.zone == Zone.Play;
         if (leftPlay) card.leavePlay();
         extractCard(cardId);
@@ -29,6 +30,7 @@ public class Putters extends Extractors {
 
     public void putToTopOfDeck(UUID cardId) {
         Card card = getCard(cardId);
+        if (card == null) return;
         boolean leftPlay = card.zone == Zone.Play;
         if (leftPlay) card.leavePlay();
         extractCard(cardId);
