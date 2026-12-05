@@ -1,6 +1,6 @@
 {
-  "run_id": "47569072548",
-  "revision": "98479c629b5f61bd175f1720164f7c3304ff1b985293a91a8463a666c459ce1d",
+  "run_id": "47569362273",
+  "revision": "d7b5c965b71e34a52dda39a42336406d4d71352cd704197e43b90c7035320311",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 37607,
+  "swap_free_mib": 37608,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699551,
+  "free_disk_mib": 699549,
   "tools": {
     "git": {
       "available": true,
@@ -62,7 +62,13 @@
   },
   "build": {
     "status": "failed",
-    "error_category": "compilation"
+    "error_category": "compilation",
+    "compiler_locations": [
+      {
+        "file": "Damagable.java",
+        "line": 336
+      }
+    ]
   },
   "tests": {
     "status": "not_run",
