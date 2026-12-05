@@ -1,0 +1,119 @@
+name: Website validation
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'Website/**'
+      - 'Guides/omen_cards.json'
+      - 'Client/assets/**'
+      - '.github/workflows/website-validation.yml'
+      - '.github/workflows/pages.yml'
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: website-validation-reports
+  cancel-in-progress: false
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out source
+        shell: bash
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/${GITHUB_REPOSITORY}.git"
+          git -c protocol.version=2 fetch --no-tags --depth=1 origin refs/heads/main
+          git checkout --detach FETCH_HEAD
+      - name: Record source
+        run: |
+          mkdir -p "$RUNNER_TEMP/website-report"
+          git rev-parse HEAD > "$RUNNER_TEMP/website-report/source-sha.txt"
+      - name: Assemble website
+        run: |
+          mkdir -p _site
+          cp -R Website/. _site/
+          mkdir -p _site/assets/client _site/assets/card-images
+          cp Guides/omen_cards.json _site/assets/omen_cards.json
+          for dir in ui/omen_components/logo card-backs card-components/Icons backgrounds fonts icons ui/kit tutorial/screenshots; do
+            if [ -d "Client/assets/$dir" ]; then
+              mkdir -p "_site/assets/client/$dir"
+              cp -R "Client/assets/$dir/." "_site/assets/client/$dir/"
+            fi
+          done
+          if [ -d Client/assets/card-images ]; then
+            cp -R Client/assets/card-images/. _site/assets/card-images/
+          fi
+          if [ -f _site/sync-art.py ]; then
+            (cd _site && timeout 15m python3 sync-art.py) || echo "::warning::Artwork sync incomplete"
+          fi
+          find _site -type f \( -name '*.import' -o -name '*.zip' \) -delete
+          rm -f _site/sync-art.py
+          touch _site/.nojekyll
+      - name: Run static validation
+        id: static
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 Website/check-site.py _site 2>&1 | tee "$RUNNER_TEMP/website-report/validation.log"
+      - name: Check JavaScript syntax
+        id: syntax
+        if: ${{ !cancelled() && steps.static.outcome != 'skipped' }}
+        shell: bash
+        run: |
+          set -o pipefail
+          (for file in Website/*.js Website/*.cjs; do
+            echo "Checking $file"
+            node --check "$file" || exit 1
+          done) 2>&1 | tee "$RUNNER_TEMP/website-report/javascript.log"
+      - name: Publish report to dedicated branch
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STATIC_STATUS: ${{ steps.static.outcome }}
+          SYNTAX_STATUS: ${{ steps.syntax.outcome }}
+          JOB_STATUS: ${{ job.status }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          report="$RUNNER_TEMP/website-report"
+          mkdir -p "$report"
+          {
+            echo "# Website validation"
+            echo
+            echo "Run: https://github.com/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+            echo "Attempt: $GITHUB_RUN_ATTEMPT"
+            echo "Trigger commit: $GITHUB_SHA"
+            echo "Checked commit: $(cat "$report/source-sha.txt" 2>/dev/null || echo unavailable)"
+            echo "UTC: $(date -u +%FT%TZ)"
+            echo "Job status: $JOB_STATUS"
+            echo "Static validation: $STATIC_STATUS"
+            echo "JavaScript syntax: $SYNTAX_STATUS"
+          } > "$report/README.md"
+          for file in validation.log javascript.log; do
+            test -f "$report/$file" || echo "Check did not run; see workflow log." > "$report/$file"
+          done
+          cat "$report/README.md" >> "$GITHUB_STEP_SUMMARY"
+          cd "$(mktemp -d)"
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          git config http.extraheader "AUTHORIZATION: basic $auth"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin website-validation > /dev/null; then
+            git fetch --depth=1 origin refs/heads/website-validation
+            git checkout -b website-validation FETCH_HEAD
+          else
+            status=$?
+            test "$status" -eq 2 || exit "$status"
+            git checkout --orphan website-validation
+          fi
+          mkdir -p "runs/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT"
+          cp "$report/"* "runs/$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT/"
+          cp "$report/"* .
+          git add .
+          git commit -m "Website validation run $GITHUB_RUN_ID attempt $GITHUB_RUN_ATTEMPT"
+          git push origin HEAD:refs/heads/website-validation
