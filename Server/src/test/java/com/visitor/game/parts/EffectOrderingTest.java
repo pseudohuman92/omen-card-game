@@ -55,6 +55,21 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void triggerRegistrationMovesBetweenControllersWithoutDuplication() {
+        Game game=f.game;
+        UUID owner=f.player.getId(), opponent=f.opponent.getId();
+        Card moved=asset(owner,false,"moved");
+        asset(owner,false,"remaining");
+        asset(opponent,false,"existing");
+        moved.controller=opponent;
+        game.addTriggeringCard(opponent,moved);
+        game.addTriggeringCard(opponent,moved);
+        assertFalse(game.triggeringCards.get(owner).contains(moved));
+        assertTrue(game.triggeringCards.get(opponent).contains(moved));
+        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        assertEquals(Arrays.asList("remaining","existing","moved"),trace);
+    }
+
     @Test public void repeatedTriggerRegistrationDoesNotDuplicateCallbacks() {
         Game game=f.game;
         UUID owner=f.player.getId();

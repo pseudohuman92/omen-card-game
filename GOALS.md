@@ -51,6 +51,8 @@ ENGINE-001 terminal stack insertion verified at c030c967: full server 4745933456
 
 ENGINE-001 resolving exception cleanup verified at 8e13e185: full server 47459613778 passed 166/166, 98s end-to-end. Next batch makes same-player trigger registration idempotent to prevent duplicate callbacks; one regression verifies repeated registration and deregistration. Expected 167 tests. Cross-controller registration and broader exception recovery remain separate audit targets. Server-only policy retained.
 
+ENGINE-001 duplicate registration verified at 3ac4906a: full server 47460199067 passed 167/167, 96s end-to-end. Next batch ensures explicit re-registration under another controller removes the old subscription while preserving registration order within the new controller; one regression checks membership and callback order. Expected 168 tests. Actual zone transfer lifecycle and controller changes during event dispatch remain separate audit targets; fixture isolates registration. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

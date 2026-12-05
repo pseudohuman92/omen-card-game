@@ -76,6 +76,11 @@ public class Events extends Messaging {
     public void addTriggeringCard(UUID playerId, Card t) {
         // Repeated registration must not multiply a card's event subscriptions.
         Arraylist<Card> registered = triggeringCards.get(playerId);
+        // A new controller registration replaces the old one, without changing
+        // registration order for repeated registration under the same controller.
+        triggeringCards.forEach((id, cards) -> {
+            if (!id.equals(playerId)) cards.remove(t);
+        });
         if (!registered.contains(t)) registered.add(t);
     }
 
