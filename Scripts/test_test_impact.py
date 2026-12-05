@@ -98,6 +98,35 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(compatible_rows(rows,"same"), {"a": ("passed","old")})
         self.assertEqual(compatible_rows(rows,None), {})
 
+    def test_website_server_gate(self):
+        from test_impact import workflow_reusable, server_relevant_paths
+        paths = ["Website/app.js", "Website/styles.css", ".github/workflows/pages.yml",
+                 ".github/workflows/website-validation.yml"]
+        rows = {"server:full": ("passed", "old")}
+        self.assertEqual(server_relevant_paths(paths), [])
+        self.assertTrue(workflow_reusable("server", rows, lambda rev: paths))
+        for shared in ("Server/pom.xml", "Guides/omen_cards.json", "Scripts/test_impact.py",
+                       ".github/workflows/server-tests.yml", "Unknown/file"):
+            self.assertFalse(workflow_reusable("server", rows, lambda rev: paths+[shared]))
+        self.assertFalse(workflow_reusable("server", {}, lambda rev: paths))
+        self.assertFalse(workflow_reusable("server", rows, lambda rev: None))
+        rows["server:other"] = ("failed", "old")
+        self.assertFalse(workflow_reusable("server", rows, lambda rev: paths))
+
+    def test_website_mixed_server_selection(self):
+        from test_impact import result_aware_server
+        with tempfile.TemporaryDirectory() as root:
+            path = "Server/src/test/java/com/visitor/game/DeckTest.java"
+            target = Path(root) / path
+            target.parent.mkdir(parents=True)
+            target.touch()
+            paths = [path, "Website/app.js", ".github/workflows/pages.yml"]
+            expected = ["com.visitor.game.DeckTest"]
+            self.assertEqual(server_selection(paths, root), expected)
+            self.assertEqual(result_aware_server(expected, {"server:full": ("passed","old")},
+                lambda rev: paths, root), expected)
+            self.assertEqual(server_selection(paths+["Server/pom.xml"], root), [])
+
     def test_workflow_gate(self):
         from test_impact import workflow_reusable
         rows = {"server:full": ("passed","old")}

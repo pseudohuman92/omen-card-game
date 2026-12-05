@@ -54,9 +54,13 @@ SERVER_IMPACT = {
 }
 
 def server_relevant_paths(paths):
-    return [p for p in relevant_paths(paths) if not p.startswith(SERVER_UNRELATED)]
+    return [p for p in relevant_paths(paths) if not server_unrelated(p)]
 
-SERVER_UNRELATED = ("Client/tests/", "Client/assets/", "Client/src/Tutorial/")
+SERVER_UNRELATED = ("Client/tests/", "Client/assets/", "Client/src/Tutorial/", "Website/")
+SERVER_UNRELATED_EXACT = frozenset((".github/workflows/pages.yml", ".github/workflows/website-validation.yml"))
+
+def server_unrelated(path):
+    return path.startswith(SERVER_UNRELATED) or path in SERVER_UNRELATED_EXACT
 
 def server_selection(paths, root):
     paths = server_relevant_paths(paths)
@@ -203,7 +207,7 @@ def workflow_reusable(kind, rows, changes):
         if path in ("AGENTS.md", "GOALS.md", "README.md"):
             return True
         if kind == "server":
-            return path.startswith(SERVER_UNRELATED)
+            return server_unrelated(path)
         if kind == "integration":
             return path in ISOLATED_CLIENT_TESTS or path in ("Client/tests/regression.gd", "Client/tests/regression.tscn",
                             "Client/tests/sound_effects.gd", "Client/tests/sound_effects.tscn",

@@ -81,6 +81,8 @@ ENGINE-001 terminal zones and seeded transfer model verified at 0d485125: full s
 
 ENGINE-001 timing verified at d6434774: full server 47465870757 passed 192/192 in 95s. Next resource payment batch validates essence and study deductions before mutation and rejects negative/unknown-player essence eligibility. Two regressions for invalid and exact payments; expected 194 tests. Existing temporary-first deduction unchanged. Direct removal is treated as payment; effect call-site compatibility remains to verify. Pending decision audit next; no protocol changes. Shared production changes require full server selection. Server-only policy retained.
 
+User-authorized CI correction: classify Website/ and exact website-only workflow paths as unrelated to server verification, retaining historical evidence compatibility, failed/missing baseline recovery, mixed-change selection and manual full dispatch. Two selector regressions added; verification pending. ENGINE-001 server-only policy unchanged.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
