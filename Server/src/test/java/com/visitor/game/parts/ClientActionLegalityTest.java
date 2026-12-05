@@ -89,6 +89,29 @@ public class ClientActionLegalityTest {
         assertEquals(0,a.getEnergy());
     }
 
+    @Test public void invalidKnowledgeGrantIsAtomicAcrossColors() {
+        a.addKnowledge(new CounterMap<>(RED,2));
+        CounterMap<Types.Knowledge> mixed=new CounterMap<>(BLUE,1);
+        mixed.put(RED,-1);
+        reject(() -> a.addKnowledge(mixed));
+        reject(() -> a.addKnowledge(new CounterMap<>(RED,Integer.MAX_VALUE)));
+        reject(() -> a.addKnowledge(new CounterMap<>(Types.Knowledge.NONE,1)));
+        reject(() -> a.addKnowledge(null));
+        assertEquals(2,a.getKnowledgeCount(RED));
+        assertEquals(0,a.getKnowledgeCount(BLUE));
+    }
+
+    @Test public void knowledgeGrantsDoNotSpendEssenceOrCreateZeroEntries() {
+        a.addEnergy(3,false);
+        a.addKnowledge(new CounterMap<>(RED,2));
+        a.addKnowledge(new CounterMap<>(BLUE,0));
+        assertEquals(3,a.getEnergy());
+        assertEquals(2,a.getKnowledgeCount(RED));
+        assertEquals(0,a.getKnowledgeCount(BLUE));
+        assertFalse(a.toPlayerMessage(true).getKnowledgePoolList().stream()
+                .anyMatch(group -> group.getKnowledge()==BLUE));
+    }
+
     @Test public void freePlayCreditCannotBeOverdrawn() {
         reject(a::useFreePlayCredit);
         a.addFreePlayCredit();

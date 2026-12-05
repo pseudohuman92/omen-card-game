@@ -101,6 +101,8 @@ ENGINE-001 private LIST verified at d37031b8: full server 47468842184 passed 201
 
 ENGINE-001 study and credit batch verified at 6b8944be: full server 47469712077 passed 203/203 in 96s. Next batch guards ordinary and temporary essence bucket underflow, combined essence overflow, maximum essence adjustment overflow/underflow and invalid maximum deductions. Two regressions; expected 205 tests. Valid signed grants remain supported; no new cap on current essence relative to maximum. Controller lifecycle and knowledge mutation audit remain open. Shared Player changes require full server coverage; server-only policy retained.
 
+ENGINE-001 essence adjustments verified at f776af4b: full server 47471533501 passed 205/205 in 94s. Next knowledge batch validates complete grant before mutation, rejects negative/null/overflow and non-color positive grants, skips zero entries. Two regressions; expected 207 tests. No knowledge spending or essence conversion introduced. Controller lifecycle remains open; shared Player change requires full server coverage. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

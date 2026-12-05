@@ -135,7 +135,15 @@ public class Player implements Targetable {
     public void addKnowledge(CounterMap<Knowledge> knowledge, boolean fromStudy, UUID sourceId) {
         // Emit an event only for an actual increase, so knowledge triggers can
         // distinguish studies and identify the effect that granted the resource.
-        knowledgePool.merge(knowledge);
+        IllegalGameActionException.require(knowledge != null, "Missing knowledge grant");
+        knowledge.forEach((color, count) -> IllegalGameActionException.require(
+                color != null && count != null && count >= 0
+                && (count == 0 || (color != Knowledge.NONE && color != Knowledge.UNRECOGNIZED))
+                && (long) knowledgePool.getOrDefault(color, 0) + count <= Integer.MAX_VALUE,
+                "Invalid knowledge grant"));
+        knowledge.forEach((color, count) -> {
+            if (count > 0) knowledgePool.add(color, count);
+        });
         if (knowledge.values().stream().anyMatch(count -> count > 0))
             game.addEvent(Event.knowledgeGained(id, knowledge, fromStudy, sourceId));
     }
