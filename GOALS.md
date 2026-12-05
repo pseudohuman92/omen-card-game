@@ -173,6 +173,8 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47569072548 at 98479c6 failed compilation before tests; no 268-test pass. The sanitized report exposes only category=compilation, without source locations. Added bounded compiler filename/line diagnostics to the server workflow, without exposing raw logs or weakening assertions; the next revision must be verified and compilation corrected before continuing Transform gameplay. Client verification remains stale.
+
 Server run 47568685934 at 37eed7a passed 267/267 tests, zero failures/errors/skips. Transform combat checkpoint batch: expose immutable Damagable combat-state snapshot for verification and add regression ensuring in-place printed-stat updates preserve UUID, depletion, temporary modifiers, deployment and attack/block assignments. Expected 268 tests, verification pending. Full Transform event integration, intrinsic ability swap, attachment legality, destination card implementations and client verification remain outstanding.
 
 Server run 47568473404 at f44138a passed 265/265 tests, zero failures/errors/skips. Transform combat-state batch: implement in-place printed Attack/Health/Shield baseline changes in Damagable preserving existing permanent/temporary bonuses, marked health and spent shield capacity without resetting combat/deployment state, with two regressions (expected 267 tests). This is a reusable component only; live Transform still requires safe checkpoints, intrinsic ability replacement, event lifecycle, attachment validation, destination card definitions and client verification. No object replacement or auto-transform is claimed.
