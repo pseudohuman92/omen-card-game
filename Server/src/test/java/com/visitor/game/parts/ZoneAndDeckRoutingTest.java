@@ -365,6 +365,26 @@ public class ZoneAndDeckRoutingTest {
         assertEquals(before,f.snapshot());
     }
 
+    @Test public void seededInvalidTransfersPreserveBothPlayersAndCardIdentity() {
+        java.util.Random random=new java.util.Random(903);
+        Card first=f.player.hand.get(0), second=f.opponent.hand.get(0);
+        for (int step=0;step<100;step++) {
+            String before=f.snapshot();
+            Card selected=random.nextBoolean()?first:second;
+            Player destination=random.nextBoolean()?f.player:f.opponent;
+            switch (random.nextInt(4)) {
+                case 0: f.game.possessTo(destination.getId(),selected.getId(),Base.Zone.Both_Play); break;
+                case 1: f.game.possessTo(destination.getId(),java.util.UUID.randomUUID(),Base.Zone.Hand); break;
+                case 2: f.game.donate(selected.getId(),java.util.UUID.randomUUID(),Base.Zone.Hand); break;
+                default: f.game.gainControlFromZone(destination.getId(),Base.Zone.Hand,Base.Zone.Both_Play,selected.getId()); break;
+            }
+            assertEquals("rejected transfer changed state at step "+step,before,f.snapshot());
+            assertSame(first,f.game.getCard(first.getId()));
+            assertSame(second,f.game.getCard(second.getId()));
+            assertStableZones();
+        }
+    }
+
     @Test public void seededTerminalZoneTransferModelRejectsAllMutations() {
         java.util.Random random=new java.util.Random(902);
         Card card=f.player.hand.get(0);
