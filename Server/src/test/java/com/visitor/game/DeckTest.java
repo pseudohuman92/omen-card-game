@@ -54,6 +54,30 @@ public class DeckTest {
         for (Card item : deck) assertEquals(Base.Zone.Deck, item.zone);
     }
 
+    @Test public void allTransformDestinationsAreGeneratedOnly() {
+        String[] destinations = {
+                "NeuralAscendant", "RecoveredAberration", "ThePerfectOrganism",
+                "PactAscendant", "VeteranHitTeam", "AegisMarshal",
+                "PredictiveDrone", "QuantumEngineer", "RealityShaper",
+                "PatientOmega", "ApexPredator", "ImmortalMutant",
+                "Deathbringer", "SoulPainter", "KeeperoftheDead",
+                "NotoriousRaiders", "WarStrategist", "InfamousMercenary",
+                "BarrierEngineer", "Citadel", "AegisHighCommander",
+                "OracleofSingularity", "TheProgenitor", "TheUnhallowed",
+                "DoomsdayArsenal", "TheIronCitadel"
+        };
+        assertEquals(26, destinations.length);
+        for (String id : destinations) {
+            assertTrue(id, Deck.isGeneratedOnly(id));
+            assertTrue(id, Deck.isGeneratedOnly("base." + id));
+            assertThrows(id, IllegalArgumentException.class,
+                    () -> new Deck(game, owner, new String[]{"1;base." + id}));
+            assertFalse(id, Draft.cardClasses.contains(id));
+        }
+        assertFalse(Deck.isGeneratedOnly("Stormtrooper"));
+        assertFalse(Deck.isGeneratedOnly("base.ExperimentalDrone"));
+    }
+
     @Test public void generatedOnlyAssetsCannotEnterImportedDecklists() {
         for (String id : new String[]{"PredictionTerminal", "IncubationPod", "BoneAltar",
                 "AmmunitionCache", "ShieldStation"}) {

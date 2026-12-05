@@ -173,6 +173,8 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Latest server run 47565079267 at 0c1f4ed passed 257/257 tests, zero failures/errors/skips. Generated-only Transform foundation batch: extend the shared Deck/Draft generated-only filter from five infrastructure Assets to all 26 approved Transform destinations (31 catalogue IDs total), rejecting direct deck import and draft offers without prohibiting later replay of transformed instances. Add 26-destination regression and positive source-card assertions; expected 258 server tests, verification pending. Actual Transform identity-preserving runtime, destination definitions and client verification remain outstanding.
+
 Server run 47564248897 at 3a2d134 passed 255/255 tests, zero failures/errors/skips. Forecast invariant batch: add real decision regressions verifying no implicit draw or opponent reveal, plus negative-count atomic rejection, preserving existing private choice and ordering assertions. Expected 257 server tests; verification pending. Transform identity-preserving migration remains a separate cohesive dependency requiring full runtime event and attachment handling; client Forecast graphical verification remains stale.
 
 Latest server run 47562938417 at 1319f9d passed 253/253 tests, zero failures/errors/skips. Forecast lifecycle regressions: verify zero-count Forecast preserves deck and does not request a choice, and direct creation of a Prediction Terminal in Play does not trigger Forecast or draw. Expected 255 tests, verification pending. Client verification remains stale; full Transform state-preserving engine migration remains open and is not claimed complete.

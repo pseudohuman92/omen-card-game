@@ -52,10 +52,45 @@ public class Deck extends Arraylist<Card> {
     }
 
 
+    /** Generated-only catalogue IDs: infrastructure Assets and Transform destinations. */
+    private static final Set<String> GENERATED_ONLY = Set.of(
+            "PredictionTerminal",
+            "IncubationPod",
+            "BoneAltar",
+            "AmmunitionCache",
+            "ShieldStation",
+            "NeuralAscendant",
+            "RecoveredAberration",
+            "ThePerfectOrganism",
+            "PactAscendant",
+            "VeteranHitTeam",
+            "AegisMarshal",
+            "PredictiveDrone",
+            "QuantumEngineer",
+            "RealityShaper",
+            "PatientOmega",
+            "ApexPredator",
+            "ImmortalMutant",
+            "Deathbringer",
+            "SoulPainter",
+            "KeeperoftheDead",
+            "NotoriousRaiders",
+            "WarStrategist",
+            "InfamousMercenary",
+            "BarrierEngineer",
+            "Citadel",
+            "AegisHighCommander",
+            "OracleofSingularity",
+            "TheProgenitor",
+            "TheUnhallowed",
+            "DoomsdayArsenal",
+            "TheIronCitadel"
+    );
+
     public static boolean isGeneratedOnly(String name) {
+        if (name == null) return false;
         String id = name.startsWith("base.") ? name.substring("base.".length()) : name;
-        return java.util.Set.of("PredictionTerminal", "IncubationPod", "BoneAltar",
-                "AmmunitionCache", "ShieldStation").contains(id);
+        return GENERATED_ONLY.contains(id);
     }
 
     public Arraylist<Card> extractFromTop(int count) {
