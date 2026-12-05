@@ -19,6 +19,7 @@ public class Events extends Messaging {
      * Events are used to implement triggered abilities.
      */
     public void addEvent(Event e, boolean process) {
+        if (ended) return;
         eventQueue.add(e);
         if (process)
             processEvents();
@@ -39,11 +40,17 @@ public class Events extends Messaging {
             if (!eventQueue.isEmpty()) {
                 Arraylist<Event> tempQueue = eventQueue;
                 eventQueue = new Arraylist<>();
-                while (!tempQueue.isEmpty()) {
+                while (!ended && !tempQueue.isEmpty()) {
                     Event e = tempQueue.remove(0);
                     out.println("Processing Event: " + e.type);
-                    new Arraylist<>(triggeringCards.get(turnPlayer)).forEach(c -> c.checkEvent(e));
-                    new Arraylist<>(triggeringCards.get(this.getOpponentId(turnPlayer))).forEach(c -> c.checkEvent(e));
+                    for (Card card : new Arraylist<>(triggeringCards.get(turnPlayer))) {
+                        if (ended) break;
+                        card.checkEvent(e);
+                    }
+                    for (Card card : new Arraylist<>(triggeringCards.get(getOpponentId(turnPlayer)))) {
+                        if (ended) break;
+                        card.checkEvent(e);
+                    }
                 }
             }
         } finally {

@@ -55,6 +55,37 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void terminalMatchDoesNotAdvancePhaseOrQueueEvents() {
+        Game game=f.game;
+        game.close();
+        String before=f.snapshot();
+        game.changePhase();
+        game.addEvent(com.visitor.game.Event.turnStart(f.player.getId()),true);
+        assertEquals(before,f.snapshot());
+    }
+
+    @Test public void terminalTriggerStopsLaterCardsAndTurnAdvance() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        Card first=new Asset(game,"Terminal trigger",0,null,"",owner) {{
+            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
+                trace.add("terminal");
+                game.close();
+            }));
+        }};
+        f.play(first,f.player);
+        first.enterPlay();
+        asset(owner,false,"later");
+        asset(f.opponent.getId(),false,"opponent");
+        Card spell=new TraceSpell(game,owner,trace);
+        game.addEvent(com.visitor.game.Event.playCard(spell),true);
+        assertEquals(Arrays.asList("terminal"),trace);
+        assertTrue(game.isEnded());
+        Types.Phase phase=game.phase;
+        game.changePhase();
+        assertEquals(phase,game.phase);
+    }
+
     @Test public void nestedCostContextUnwindsAfterException() {
         assertFalse(f.game.isPayingAdditionalCost());
         f.game.payAdditionalCosts(() -> {

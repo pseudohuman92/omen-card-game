@@ -10,6 +10,7 @@ public class Turns extends Actions {
     /** Restore initiative to the turn player, then hand it to the defender where combat requires. */
     @SuppressWarnings("DuplicateBranchesInSwitch")
     public void changePhase() {
+        if (ended) return;
         out.println("Changing Phase from " + phase);
         passCount = 0;
         activePlayer = turnPlayer;
@@ -59,7 +60,9 @@ public class Turns extends Actions {
 
     private void endTurn() {
         processEndEvents();
+        if (ended) return;
         if (getPlayer(turnPlayer).consumeLastStand()) destroyAttackedUnits(turnPlayer);
+        if (ended) return;
         players.values().forEach(com.visitor.game.Player::endTurn);
         if (getPlayer(turnPlayer).getHandSize() > 7) {
             discard(turnPlayer, getPlayer(turnPlayer).hand.size() - 7);
