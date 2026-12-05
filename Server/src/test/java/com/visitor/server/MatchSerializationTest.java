@@ -63,7 +63,7 @@ public class MatchSerializationTest {
             assertTrue(game.isMatchThread());
             ServerGameMessage message = builder.build();
             messages.add(message);
-            if (message.hasSelectXValue()) prompts.add(message);
+            if (message.hasSelectXValue() || message.hasSelectFrom()) prompts.add(message);
         }
         @Override public void close() { assertTrue(game.isMatchThread()); }
         @Override public void resendLastMessage(UUID target) {
@@ -107,6 +107,35 @@ public class MatchSerializationTest {
             super(game,"Decision",0,null,"",owner);
             playable.addResolveEffect(() -> selected.set(game.selectX(owner,3)));
         }
+    }
+
+    @Test public void privateListPromptPreservesOfferedIdsWithoutLeakingOtherDeckIds() throws Exception {
+        AtomicReference<Card> offered=new AtomicReference<>();
+        done(game.executeAction(() -> {
+            Card source=new Cantrip(game,"List fixture",0,null,"",f.player.getId()) {{
+                playable.addTargetSingleCard(com.visitor.game.parts.Base.Zone.Deck,x -> true,"deck",id -> {},false);
+            }};
+            f.hand(source,f.player);
+            offered.set(source);
+        }));
+        AtomicReference<Arraylist<UUID>> result=new AtomicReference<>();
+        CompletableFuture<Void> resolving=game.executeAction(() -> result.set(game.selectFromList(
+                f.opponent.getId(),new Arraylist<com.visitor.card.properties.Targetable>(offered.get()),
+                x -> true,1,1,"fixture")));
+        ServerGameMessage message=b.prompts.poll(3,TimeUnit.SECONDS);
+        assertNotNull(message);
+        assertTrue(message.hasSelectFrom());
+        String id=offered.get().getId().toString();
+        assertEquals(java.util.Collections.singletonList(id),message.getSelectFrom().getTargets().getPossibleTargetsList());
+        assertEquals(id,message.getSelectFrom().getCandidates(0).getId());
+        assertTrue(message.getSelectFrom().getCandidates(0).getPlayable().getPlayTargetsList().stream()
+                .allMatch(group -> group.getPossibleTargetsCount()==0));
+        assertFalse(a.messages.stream().anyMatch(ServerGameMessage::hasSelectFrom));
+        done(server.handleGameMessage(game.getId(),f.opponent.getId(),ClientGameMessage.newBuilder()
+                .setSelectFromResponse(ClientGameMessages.SelectFromResponse.newBuilder()
+                        .setMessageType(com.visitor.protocol.Types.SelectFromType.LIST).addSelected(id)).build()));
+        done(resolving);
+        assertEquals(java.util.Collections.singletonList(offered.get().getId()),result.get());
     }
 
     @Test public void explicitRevealDoesNotExposeUnrelatedHiddenCandidates() throws Exception {

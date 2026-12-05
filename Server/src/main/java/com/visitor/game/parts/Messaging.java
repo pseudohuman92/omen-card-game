@@ -181,7 +181,6 @@ public class Messaging extends Connections {
         ServerGameMessages.SelectKnowledge.Builder b = ServerGameMessages.SelectKnowledge.newBuilder()
                 .addAllKnowledgeList(knowledgeSet)
                 .setGame(toGameState(playerId, true));
-        out.println(b.build());
         return new CounterMap<>((Types.Knowledge) ask(playerId,
                 ServerGameMessages.ServerGameMessage.newBuilder().setSelectKnowledge(b)), 1);
     }

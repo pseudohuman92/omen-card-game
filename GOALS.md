@@ -95,6 +95,8 @@ ENGINE-001 snapshot privacy verified at c0e26633: full server 47468068889 passed
 
 User-directed scope change: move the unimplemented Transform mechanic and all Transform-specific invariant acceptance to CARDS-001. ENGINE-001 retains general identity, ownership, zone and terminal-state invariants; Transform is not a closure prerequisite and is not claimed verified. Historical audit notes remain as evidence.
 
+ENGINE-001 reveal privacy verified at 45682ec4: full server 47468491440 passed 200/200 in 96s. Next privacy batch adds private LIST prompt round-trip regression, verifies offered IDs remain selectable while unrelated deck IDs are redacted and opponent receives no prompt; removes full knowledge prompt snapshot logging. Expected 201 tests. Shared Messaging changes require full server selection. Transform transferred to CARDS-001; server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
