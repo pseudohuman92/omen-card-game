@@ -56,7 +56,7 @@ public class NewCardsIntegrationTest {
 
     @Test public void experimentalBreakthroughMatchesApprovedDrawAndNoRetiredResearch() {
         ExperimentalBreakthrough card=new ExperimentalBreakthrough(f.game,f.player.getId());
-        assertEquals("Gain {B}. Draw a card.\\n{B}{B}{B}{B}{B} - Draw an additional card.",card.text);
+        assertEquals("Gain {B}. Draw a card.\n{B}{B}{B}{B}{B} - Draw an additional card.",card.text);
         assertEquals(0,card.getKeywordValue(Keyword.Research));
     }
 
@@ -486,12 +486,12 @@ public class NewCardsIntegrationTest {
         assertEquals(energy + 2, f.player.getEnergy());
         assertTrue(technician.isDepleted());
         ExperimentalBreakthrough breakthrough = f.hand(new ExperimentalBreakthrough(f.game, f.player.getId()), f.player);
-        breakthrough.removeKeyword(Card.Keyword.Research, 2);
+        int blueBefore = f.game.getKnowledgeCount(f.player.getId(), BLUE);
         energy = f.player.getEnergy();
         deckBefore = f.player.deck.size();
         f.game.playCard(f.player.getId(), breakthrough.getId(), new Arraylist<>());
         resolve();
-        assertEquals(energy - 1, f.player.getEnergy()); // Three paid, two temporary gained.
-        assertEquals(deckBefore - 2, f.player.deck.size());
+        assertEquals(energy - 3, f.player.getEnergy()); // Printed cost; no retired Research essence.
+        assertEquals(deckBefore - (blueBefore + 1 >= 5 ? 2 : 1), f.player.deck.size());
     }
 }
