@@ -2,6 +2,15 @@ name: OMEN backend integration smoke tests
 
 on:
   workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Client/**'
+      - 'Server/**'
+      - 'Guides/omen_cards.json'
+      - 'Card Art/**'
+      - 'Scripts/run_backend_integration.py'
+      - '.github/workflows/integration-tests.yml'
 
 permissions:
   contents: read
