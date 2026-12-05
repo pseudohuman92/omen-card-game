@@ -55,6 +55,32 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void dispatchFailureRemainsPrimaryWhenDeferredCleanupAlsoFails() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        IllegalStateException primary=new IllegalStateException("dispatch");
+        IllegalStateException secondary=new IllegalStateException("cleanup");
+        Card watcher=new Asset(game,"Dual failure",0,null,"",owner) {{
+            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
+                game.addToDeregister(this);
+                throw primary;
+            }));
+        }
+            @Override public void deregister() {
+                super.deregister();
+                throw secondary;
+            }
+        };
+        f.play(watcher,f.player);
+        watcher.enterPlay();
+        IllegalStateException actual=assertThrows(IllegalStateException.class,
+                () -> game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true));
+        assertSame(primary,actual);
+        assertEquals(1,actual.getSuppressed().length);
+        assertSame(secondary,actual.getSuppressed()[0]);
+        assertTrue(game.toDeregister.isEmpty());
+    }
+
     @Test public void turnEndFailureStillExpiresTemporaryCheckers() {
         Game game=f.game;
         UUID owner=f.player.getId();

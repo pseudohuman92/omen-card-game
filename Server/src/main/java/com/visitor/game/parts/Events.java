@@ -36,6 +36,7 @@ public class Events extends Messaging {
      */
     public void processEvents() {
         eventProcessingDepth++;
+        Throwable dispatchFailure = null;
         try {
             if (!eventQueue.isEmpty()) {
                 Arraylist<Event> tempQueue = eventQueue;
@@ -60,6 +61,9 @@ public class Events extends Messaging {
                     throw failure;
                 }
             }
+        } catch (RuntimeException | Error failure) {
+            dispatchFailure = failure;
+            throw failure;
         } finally {
             if (--eventProcessingDepth == 0) {
                 Arraylist<Card> departing = new Arraylist<>(toDeregister);
@@ -73,7 +77,10 @@ public class Events extends Messaging {
                         else cleanupFailure.addSuppressed(failure);
                     }
                 }
-                if (cleanupFailure != null) throw cleanupFailure;
+                if (cleanupFailure != null) {
+                    if (dispatchFailure != null) dispatchFailure.addSuppressed(cleanupFailure);
+                    else throw cleanupFailure;
+                }
             }
         }
     }
