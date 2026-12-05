@@ -25,6 +25,16 @@ public class CardCatalogTest {
         }
     }
 
+    @Test public void generatedOnlyAssetsNeverAppearInDraftOffers() {
+        for (String name : Draft.cardClasses) {
+            assertFalse(name, Deck.isGeneratedOnly(name));
+        }
+        for (String id : new String[]{"PredictionTerminal", "IncubationPod", "BoneAltar",
+                "AmmunitionCache", "ShieldStation"}) {
+            assertFalse(id, Draft.cardClasses.contains(id));
+        }
+    }
+
     @Test public void allDraftCatalogEntriesCanBeConstructed() {
         assertTrue(Draft.cardClasses.size()>=3);
         Game game=new Game();

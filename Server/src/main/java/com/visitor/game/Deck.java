@@ -49,7 +49,7 @@ public class Deck extends Arraylist<Card> {
     }
 
 
-    private static boolean isGeneratedOnly(String name) {
+    public static boolean isGeneratedOnly(String name) {
         String id = name.startsWith("base.") ? name.substring("base.".length()) : name;
         return java.util.Set.of("PredictionTerminal", "IncubationPod", "BoneAltar",
                 "AmmunitionCache", "ShieldStation").contains(id);

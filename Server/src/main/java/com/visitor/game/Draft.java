@@ -28,7 +28,8 @@ import static java.util.logging.Logger.getLogger;
  * for a second pick. Completed picks populate decks used for the later game.
  */
 public class Draft {
-    public static final List<String> cardClasses = HelperFunctions.getClassesInPackage("com.visitor.sets." + HelperFunctions.COLLECTION_SET);
+    public static final List<String> cardClasses = HelperFunctions.getClassesInPackage("com.visitor.sets." + HelperFunctions.COLLECTION_SET).stream()
+            .filter(name -> !Deck.isGeneratedOnly(name)).toList();
     public transient Hashmap<UUID, DraftEndpoint> connections;
     public transient Hashmap<UUID, ArrayBlockingQueue<Object>> responses;
     Hashmap<UUID, Player> players;
