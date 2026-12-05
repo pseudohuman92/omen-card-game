@@ -55,6 +55,8 @@ ENGINE-001 duplicate registration verified at 3ac4906a: full server 47460199067 
 
 ENGINE-001 cross-controller registration verified at 67826b4b: full server 47460541888 passed 168/168, 93s end-to-end. Next batch tracks visited card UUIDs per event to prevent a card re-registered under the opponent during dispatch from processing the same event twice. Preserve existing two-list snapshot timing and nested event independence. One regression isolates registration movement and verifies subsequent event order; expected 169 tests. Actual zone transfer lifecycle remains open. Server-only policy retained.
 
+ENGINE-001 event dispatch verified at 00822d48: full server 47460839928 passed 169/169, 94s end-to-end. Next batch fixes bulk discard consuming its input list through UUIDHelper, losing health restoration and discard event payload. Use copied selection and actual discarded list. One regression checks selection preservation, health and zones; expected 170 tests. Event payload not independently asserted yet. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

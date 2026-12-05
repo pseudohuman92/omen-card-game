@@ -88,9 +88,9 @@ public class Actions extends PlayerDelegators {
     }
 
     public void discardAll(UUID playerId, Arraylist<Card> cards) {
-        getPlayer(playerId).discardAll(UUIDHelper.toUUIDList(cards));
-        cards.forEach(c -> { if (c.damagable != null) c.damagable.restoreHealthToMax(); });
-        addEvent(Event.discard(playerId, cards));
+        Arraylist<Card> discarded = getPlayer(playerId).discardAll(UUIDHelper.toUUIDList(new Arraylist<>(cards)));
+        discarded.forEach(c -> { if (c.damagable != null) c.damagable.restoreHealthToMax(); });
+        addEvent(Event.discard(playerId, discarded));
     }
 
     public void deplete(UUID id) {

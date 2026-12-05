@@ -99,6 +99,20 @@ public class ZoneAndDeckRoutingTest {
         }
     }
 
+    @Test public void bulkDiscardPreservesSelectionAndRestoresHealth() {
+        Card first=f.player.hand.get(0), second=f.player.hand.get(1);
+        first.setHealth(5);
+        first.damagable.restoreHealthToMax();
+        int max=first.getHealth();
+        first.loseHealth(1);
+        Arraylist<Card> selected=new Arraylist<>(Arrays.asList(first,second));
+        f.game.discardAll(f.player.getId(),selected);
+        assertEquals(Arrays.asList(first,second),selected);
+        assertEquals(max,first.getHealth());
+        assertTrue(f.player.discardPile.containsAll(selected));
+        assertStableZones();
+    }
+
     @Test public void repeatedRedrawPreservesZoneAndIdentityInvariants() {
         int total = f.player.deck.size() + f.player.hand.size();
         for (int i = 0; i < 3; i++) {
