@@ -40,7 +40,8 @@ public class Events extends Messaging {
             if (!eventQueue.isEmpty()) {
                 Arraylist<Event> tempQueue = eventQueue;
                 eventQueue = new Arraylist<>();
-                while (!ended && !tempQueue.isEmpty()) {
+                try {
+                    while (!ended && !tempQueue.isEmpty()) {
                     Event e = tempQueue.remove(0);
                     out.println("Processing Event: " + e.type);
                     java.util.Set<UUID> visited = new java.util.HashSet<>();
@@ -52,6 +53,11 @@ public class Events extends Messaging {
                         if (ended) break;
                         if (visited.add(card.getId())) card.checkEvent(e);
                     }
+                    }
+                } catch (RuntimeException | Error failure) {
+                    // Preserve unprocessed events ahead of events queued by callbacks.
+                    eventQueue.addAll(0, tempQueue);
+                    throw failure;
                 }
             }
         } finally {

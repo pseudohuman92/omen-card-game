@@ -55,6 +55,30 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void eventDispatchFailurePreservesRemainingQueuedEvents() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        final boolean[] failFirst={true};
+        Card watcher=new Asset(game,"Fail once",0,null,"",owner) {{
+            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
+                if (failFirst[0]) {
+                    failFirst[0]=false;
+                    throw new IllegalStateException("fixture");
+                }
+                trace.add("processed");
+            }));
+        }};
+        f.play(watcher,f.player);
+        watcher.enterPlay();
+        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),false);
+        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),false);
+        assertThrows(IllegalStateException.class,game::processEvents);
+        assertEquals(1,game.eventQueue.size());
+        game.processEvents();
+        assertEquals(Arrays.asList("processed"),trace);
+        assertTrue(game.eventQueue.isEmpty());
+    }
+
     @Test public void nullEventIsRejectedWithoutDisruptingQueuedEvents() {
         Game game=f.game;
         UUID owner=f.player.getId();

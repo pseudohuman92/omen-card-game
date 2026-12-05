@@ -109,7 +109,7 @@ ENGINE-001 controller aura transfer verified at c0fb8852: full server 4747681630
 
 ENGINE-001 reentry registration verified at 52eb07ea: full server 47477162276 passed 211/211 in 98s. Next batch routes possession from non-battlefield zones into Play through existing entry lifecycle and lethal check; two regressions for hand and discard entry. Expected 213 tests. Existing battlefield-to-battlefield control changes do not emit entry. Server-only policy retained.
 
-ENGINE-001 possession entry verified at 2662e8ba: full server 47477632638 passed 213/213 in 95s. Deferred deregistration batch verified at 48b446b3: full server run 47480221726 passed 214/214, zero failures/errors/skips; build passed. Next event-queue batch rejects null event submissions without losing already queued valid events; regression checks both deferred and immediate null submissions. Expected 215 tests; verification pending. Exception consistency and remaining invariant acceptance remain open. Server-only intermediate CI policy retained.
+ENGINE-001 possession entry verified at 2662e8ba: full server 47477632638 passed 213/213 in 95s. Deferred deregistration batch verified at 48b446b3: full server run 47480221726 passed 214/214, zero failures/errors/skips; build passed. Null-event queue batch verified at 31e1f740: full server run 47480692656 passed 215/215, zero failures/errors/skips. Next exception-consistency batch preserves unprocessed queued events when a callback throws, ahead of newly queued events; regression checks recovery after one failure. Expected 216 tests; verification pending. Remaining invariant acceptance stays open. Server-only intermediate CI policy retained.
 
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
