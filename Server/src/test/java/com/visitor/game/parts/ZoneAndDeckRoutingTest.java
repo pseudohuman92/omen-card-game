@@ -56,6 +56,30 @@ public class ZoneAndDeckRoutingTest {
         assertStableZones();
     }
 
+    @Test public void resolvingCardIsEnumeratedOnceBeforeAndAfterPlacement() {
+        Card card=new Stormtrooper(f.game,f.player.getId());
+        card.zone=Base.Zone.Stack;
+        f.game.currentlyResolving=card;
+        try {
+            assertSame(card,f.game.getCard(card.getId()));
+            assertEquals(Arrays.asList(card),f.game.getAllCards(x -> x == card));
+            card.zone=Base.Zone.Play;
+            f.player.playArea.add(card);
+            int[] visits={0};
+            assertEquals(Arrays.asList(card),f.game.getAllCards(x -> {
+                if (x != card) return false;
+                visits[0]++;
+                return true;
+            }));
+            assertEquals(1,visits[0]);
+            assertEquals(Arrays.asList(card.getId()),f.game.getAllIds(x -> x == card));
+            assertSame(card,f.game.getCard(card.getId()));
+        } finally {
+            f.game.currentlyResolving=null;
+        }
+        assertStableZones();
+    }
+
     private void assertStableZones() {
         HashSet<java.util.UUID> ids = new HashSet<>();
         for (Player p : Arrays.asList(f.player, f.opponent)) {

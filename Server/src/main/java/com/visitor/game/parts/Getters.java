@@ -189,7 +189,12 @@ public class Getters extends Base {
                 cards.add(c);
             }
         });
-        if(currentlyResolving != null && pred.test(currentlyResolving))
+        // After placement, after-resolution callbacks can still see currentlyResolving.
+        // The same instance must not be enumerated again or evaluated twice.
+        if (currentlyResolving != null
+                && getAllZones(turnPlayer).stream().noneMatch(c -> c.getId().equals(currentlyResolving.getId()))
+                && getAllZones(getOpponentId(turnPlayer)).stream().noneMatch(c -> c.getId().equals(currentlyResolving.getId()))
+                && pred.test(currentlyResolving))
             cards.add(currentlyResolving);
         return cards;
     }
