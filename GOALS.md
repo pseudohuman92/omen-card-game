@@ -57,6 +57,8 @@ ENGINE-001 cross-controller registration verified at 67826b4b: full server 47460
 
 ENGINE-001 event dispatch verified at 00822d48: full server 47460839928 passed 169/169, 94s end-to-end. Next batch fixes bulk discard consuming its input list through UUIDHelper, losing health restoration and discard event payload. Use copied selection and actual discarded list. One regression checks selection preservation, health and zones; expected 170 tests. Event payload not independently asserted yet. Server-only policy retained.
 
+ENGINE-001 bulk discard verified at ced563af: full server 47461645023 passed 170/170, 93s end-to-end. Next batch guards single-card discard against missing and foreign hand cards before extraction, preserving no-op behavior for ineligible targets. Add one regression and explicit bulk discard event payload assertions. Expected 171 tests. Bulk invalid selection atomicity remains open. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.

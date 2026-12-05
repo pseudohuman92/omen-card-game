@@ -80,10 +80,12 @@ public class Actions extends PlayerDelegators {
     }
 
     public void discard(UUID playerId, UUID cardID) {
-        if (getCard(cardID).zone == Hand) {
-            getPlayer(playerId).discard(cardID);
-            if (getCard(cardID).damagable != null) getCard(cardID).damagable.restoreHealthToMax();
-            addEvent(Event.discard(playerId, getCard(cardID)));
+        Card card = getCard(cardID);
+        if (card != null && card.zone == Hand && playerId.equals(card.controller)
+                && getPlayer(playerId).hand.contains(card)) {
+            Card discarded = getPlayer(playerId).discard(cardID);
+            if (discarded.damagable != null) discarded.damagable.restoreHealthToMax();
+            addEvent(Event.discard(playerId, discarded));
         }
     }
 

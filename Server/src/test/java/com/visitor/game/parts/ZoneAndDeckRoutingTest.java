@@ -99,6 +99,16 @@ public class ZoneAndDeckRoutingTest {
         }
     }
 
+    @Test public void singleDiscardRejectsForeignAndMissingCardsWithoutMutation() {
+        Card foreign=f.opponent.hand.get(0);
+        String before=f.snapshot();
+        f.game.discard(f.player.getId(),foreign.getId());
+        f.game.discard(f.player.getId(),java.util.UUID.randomUUID());
+        assertEquals(before,f.snapshot());
+        assertTrue(f.opponent.hand.contains(foreign));
+        assertStableZones();
+    }
+
     @Test public void bulkDiscardPreservesSelectionAndRestoresHealth() {
         Card first=f.player.hand.get(0), second=f.player.hand.get(1);
         first.setHealth(5);
@@ -110,6 +120,10 @@ public class ZoneAndDeckRoutingTest {
         assertEquals(Arrays.asList(first,second),selected);
         assertEquals(max,first.getHealth());
         assertTrue(f.player.discardPile.containsAll(selected));
+        com.visitor.game.Event event=f.game.eventQueue.get(f.game.eventQueue.size()-1);
+        assertEquals(com.visitor.game.Event.EventType.Discard,event.type);
+        assertEquals(f.player.getId(),event.data.get(0));
+        assertEquals(selected,event.data.get(1));
         assertStableZones();
     }
 
