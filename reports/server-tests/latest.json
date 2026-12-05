@@ -1,6 +1,6 @@
 {
-  "run_id": "47560353393",
-  "revision": "a4dc333619cb5c72f127d3802c0f7951fbf82e8c74ca734870c3b97a5f270094",
+  "run_id": "47560626348",
+  "revision": "cfe3bac01b917f817139f91cf6492f0872d34ac7ec705b695777b1c7cd720a1f",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 40959,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 700183,
+  "free_disk_mib": 700181,
   "tools": {
     "git": {
       "available": true,
@@ -65,16 +65,29 @@
     "error_category": "none"
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 249,
+      "tests": 250,
       "failures": 0,
-      "errors": 0,
+      "errors": 2,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": []
+    "failed_classes": [
+      "com.visitor.game.parts.NewFactionCardsTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.parts.NewFactionCardsTest",
+        "method": "greaterSacrificeBaseDrawsFromPrintedCostWithoutHealing",
+        "kind": "error"
+      },
+      {
+        "class": "com.visitor.game.parts.NewFactionCardsTest",
+        "method": "purpleRecursionAndSacrificeUsePrintedCostAndOneHealthPayment",
+        "kind": "error"
+      }
+    ]
   },
   "selected_tests": [],
   "coverage": "full"
