@@ -980,6 +980,12 @@ class OrderCardsResponse:
 		service.field = __orderedCards
 		data[__orderedCards.tag] = service
 		
+		var __bottomCards_default: Array[String] = []
+		__bottomCards = PBField.new("bottomCards", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 2, true, __bottomCards_default)
+		service = PBServiceField.new()
+		service.field = __bottomCards
+		data[__bottomCards.tag] = service
+		
 	var data = {}
 	
 	var __orderedCards: PBField
@@ -990,6 +996,15 @@ class OrderCardsResponse:
 		__orderedCards.value = []
 	func add_orderedCards(value : String) -> void:
 		__orderedCards.value.append(value)
+	
+	var __bottomCards: PBField
+	func get_bottomCards() -> Array[String]:
+		return __bottomCards.value
+	func clear_bottomCards() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__bottomCards.value = []
+	func add_bottomCards(value : String) -> void:
+		__bottomCards.value.append(value)
 	
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

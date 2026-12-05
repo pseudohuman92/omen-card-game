@@ -190,7 +190,13 @@ func decode_proto_message(data):
 	# These schema features have no complete decision UI in this client yet.
 	# Surface them explicitly, preserve the snapshot, and prevent accidental passes.
 	elif message.has_orderCards():
-		request_decision("orderCards", message.get_orderCards())
+		var order_request = message.get_orderCards()
+		if order_request.get_forecast():
+			GS.gameState = order_request.get_game()
+			update_game_state.emit(order_request.get_game())
+			_show_forecast_decision(order_request)
+		else:
+			request_decision("orderCards", order_request)
 	elif message.has_selectXValue():
 		request_decision("selectXValue", message.get_selectXValue())
 	elif message.has_assignDamage():
@@ -201,6 +207,100 @@ func decode_proto_message(data):
 		request_decision("pickCard", message.get_pickCard())
 	else:
 		_fail("Received a match message without a supported payload.")
+
+func _show_forecast_decision(request):
+	# Only the requesting player sees these private inspected cards.
+	GS.pending_decision = "forecast"
+	GS.is_waiting = true
+	var top_cards: Array = []
+	for card in request.get_cardsToOrder():
+		top_cards.append(card)
+	var bottom_cards: Array = []
+	var dialog = ConfirmationDialog.new()
+	dialog.title = "Forecast"
+	dialog.dialog_text = "Order cards on top; move any cards to the bottom."
+	dialog.min_size = Vector2i(540, 430)
+	var layout = VBoxContainer.new()
+	dialog.add_child(layout)
+	var top_label = Label.new()
+	top_label.text = "Top (first card is drawn next)"
+	layout.add_child(top_label)
+	var top_list = ItemList.new()
+	top_list.custom_minimum_size = Vector2(480, 115)
+	layout.add_child(top_list)
+	var bottom_label = Label.new()
+	bottom_label.text = "Bottom (in listed order)"
+	layout.add_child(bottom_label)
+	var bottom_list = ItemList.new()
+	bottom_list.custom_minimum_size = Vector2(480, 115)
+	layout.add_child(bottom_list)
+	var actions = HBoxContainer.new()
+	layout.add_child(actions)
+	var redraw = func():
+		top_list.clear()
+		bottom_list.clear()
+		for card in top_cards:
+			top_list.add_item(card.get_name())
+		for card in bottom_cards:
+			bottom_list.add_item(card.get_name())
+	var to_bottom = Button.new()
+	to_bottom.text = "Move to bottom"
+	actions.add_child(to_bottom)
+	to_bottom.pressed.connect(func():
+		var selected = top_list.get_selected_items()
+		if selected.is_empty(): return
+		bottom_cards.append(top_cards.pop_at(selected[0]))
+		redraw.call()
+	)
+	var to_top = Button.new()
+	to_top.text = "Move to top"
+	actions.add_child(to_top)
+	to_top.pressed.connect(func():
+		var selected = bottom_list.get_selected_items()
+		if selected.is_empty(): return
+		top_cards.append(bottom_cards.pop_at(selected[0]))
+		redraw.call()
+	)
+	var up = Button.new()
+	up.text = "Up"
+	actions.add_child(up)
+	up.pressed.connect(func():
+		var items = top_cards if not top_list.get_selected_items().is_empty() else bottom_cards
+		var selected = top_list.get_selected_items() if items == top_cards else bottom_list.get_selected_items()
+		if selected.is_empty() or selected[0] == 0: return
+		var index = selected[0]
+		var item = items.pop_at(index)
+		items.insert(index - 1, item)
+		redraw.call()
+		if items == top_cards: top_list.select(index - 1)
+		else: bottom_list.select(index - 1)
+	)
+	var down = Button.new()
+	down.text = "Down"
+	actions.add_child(down)
+	down.pressed.connect(func():
+		var items = top_cards if not top_list.get_selected_items().is_empty() else bottom_cards
+		var selected = top_list.get_selected_items() if items == top_cards else bottom_list.get_selected_items()
+		if selected.is_empty() or selected[0] >= items.size() - 1: return
+		var index = selected[0]
+		var item = items.pop_at(index)
+		items.insert(index + 1, item)
+		redraw.call()
+		if items == top_cards: top_list.select(index + 1)
+		else: bottom_list.select(index + 1)
+	)
+	dialog.confirmed.connect(func():
+		var response = GS.ClientGameMessages.ClientGameMessage.new()
+		var partition = response.new_orderCardsResponse()
+		for card in top_cards: partition.add_orderedCards(card.get_id())
+		for card in bottom_cards: partition.add_bottomCards(card.get_id())
+		send_message(response)
+		dialog.queue_free()
+	)
+	dialog.canceled.connect(func(): dialog.queue_free())
+	get_tree().root.add_child(dialog)
+	redraw.call()
+	dialog.popup_centered()
 
 func request_decision(kind, request):
 	GS.pending_decision = kind

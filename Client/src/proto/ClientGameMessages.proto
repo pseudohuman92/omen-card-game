@@ -45,6 +45,7 @@ message Concede {
 //This will be send as a response to OrderCards message from server
 message OrderCardsResponse {
     repeated string orderedCards = 1;
+    repeated string bottomCards = 2;
 }
 
 //This will be send as a response to SelectFromList message from server

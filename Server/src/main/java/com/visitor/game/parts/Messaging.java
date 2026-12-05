@@ -94,6 +94,26 @@ public class Messaging extends Connections {
         return toUUIDList(selected);
     }
 
+    /** Forecast is private: only the choosing player receives inspected card identities. */
+    public void forecast(UUID playerId, int count) {
+        if (count < 0) throw new IllegalArgumentException("Negative Forecast count");
+        com.visitor.game.Deck deck = getPlayer(playerId).deck;
+        Arraylist<Card> inspected = deck.getFromTop(count);
+        if (inspected.isEmpty()) return;
+        ServerGameMessages.OrderCards.Builder prompt = ServerGameMessages.OrderCards.newBuilder()
+                .setGame(toGameState(playerId, true))
+                .setMessageP("Forecast: order cards kept on top and cards moved to bottom.")
+                .setForecast(true);
+        for (Card card : inspected) prompt.addCardsToOrder(card.toCardMessage());
+        String[][] result = (String[][]) ask(playerId,
+                ServerGameMessages.ServerGameMessage.newBuilder().setOrderCards(prompt));
+        java.util.List<UUID> top = new java.util.ArrayList<>();
+        java.util.List<UUID> bottom = new java.util.ArrayList<>();
+        for (String id : result[0]) top.add(UUID.fromString(id));
+        for (String id : result[1]) bottom.add(UUID.fromString(id));
+        deck.reorderForecast(inspected.size(), top, bottom);
+    }
+
     /** Show temporarily visible cards to both players without changing their zones. */
     public void revealCards(Arraylist<Card> cards, String message) {
         for (UUID playerId : players.keySet()) {

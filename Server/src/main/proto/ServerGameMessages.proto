@@ -22,6 +22,7 @@ message OrderCards {
     GameStateP game = 1;
     repeated CardP cardsToOrder = 2;
     string messageP = 3;
+    bool forecast = 4; // Private top/bottom partition.
 }
 
 message SelectFrom {

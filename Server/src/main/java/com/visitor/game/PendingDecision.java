@@ -78,7 +78,20 @@ public final class PendingDecision {
                     Set<String> requested = new HashSet<>();
                     request.getOrderCards().getCardsToOrderList().forEach(card -> requested.add(card.getId()));
                     Set<String> ordered = new HashSet<>(message.getOrderCardsResponse().getOrderedCardsList());
-                    if (requested.size() == request.getOrderCards().getCardsToOrderCount()
+                    if (request.getOrderCards().getForecast()) {
+                        Set<String> bottom = new HashSet<>(message.getOrderCardsResponse().getBottomCardsList());
+                        if (requested.size() == request.getOrderCards().getCardsToOrderCount()
+                                && ordered.size() == message.getOrderCardsResponse().getOrderedCardsCount()
+                                && bottom.size() == message.getOrderCardsResponse().getBottomCardsCount()
+                                && java.util.Collections.disjoint(ordered, bottom)
+                                && ordered.size() + bottom.size() == requested.size()
+                                && requested.containsAll(ordered) && requested.containsAll(bottom)) {
+                            return answer.complete(new String[][] {
+                                    message.getOrderCardsResponse().getOrderedCardsList().toArray(new String[0]),
+                                    message.getOrderCardsResponse().getBottomCardsList().toArray(new String[0])});
+                        }
+                    } else if (message.getOrderCardsResponse().getBottomCardsCount() == 0
+                            && requested.size() == request.getOrderCards().getCardsToOrderCount()
                             && ordered.size() == message.getOrderCardsResponse().getOrderedCardsCount()
                             && ordered.equals(requested)) {
                         return answer.complete(message.getOrderCardsResponse().getOrderedCardsList().toArray(new String[0]));

@@ -783,6 +783,11 @@ class OrderCards:
 		service.field = __messageP
 		data[__messageP.tag] = service
 		
+		__forecast = PBField.new("forecast", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __forecast
+		data[__forecast.tag] = service
+		
 	var data = {}
 	
 	var __game: PBField
@@ -814,6 +819,15 @@ class OrderCards:
 		__messageP.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
 	func set_messageP(value : String) -> void:
 		__messageP.value = value
+	
+	var __forecast: PBField
+	func get_forecast() -> bool:
+		return __forecast.value
+	func clear_forecast() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__forecast.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_forecast(value : bool) -> void:
+		__forecast.value = value
 	
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
