@@ -171,6 +171,15 @@ class ImpactTests(unittest.TestCase):
             self.assertEqual(result_aware_server(expected, rows, lambda rev: paths, root), expected)
             self.assertEqual(result_aware_server(expected, rows, lambda rev: paths+["Server/pom.xml"], root), [])
 
+    def test_agent_timing_records_are_unrelated_to_server_execution(self):
+        from test_impact import server_relevant_paths, workflow_reusable
+        paths = ["AGENTS_TIMINGS.md", "AGENTS_TIMING_HISTORY.md"]
+        self.assertEqual(server_relevant_paths(paths), [])
+        rows = {"server:full": ("passed", "old")}
+        self.assertTrue(workflow_reusable("server", rows, lambda rev: paths))
+        self.assertFalse(workflow_reusable("server", rows, lambda rev: paths + ["Server/pom.xml"]))
+        self.assertFalse(workflow_reusable("server", {}, lambda rev: paths))
+
     def test_documentation_only_client_selection(self):
         from test_impact import result_aware_client
         self.assertEqual(client_selection(["AGENTS.md", "GOALS.md"]), ())

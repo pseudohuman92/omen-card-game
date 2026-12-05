@@ -122,7 +122,7 @@ def revision_changes(root, env):
         return cache[revision]
     return changes
 
-DOC_ONLY = frozenset(('AGENTS.md', 'GOALS.md', 'README.md'))
+DOC_ONLY = frozenset(('AGENTS.md', 'AGENTS_TIMINGS.md', 'AGENTS_TIMING_HISTORY.md', 'GOALS.md', 'README.md'))
 
 def relevant_paths(paths):
     return [p for p in paths if p not in DOC_ONLY]
@@ -204,7 +204,7 @@ def compatible_rows(rows, fingerprint):
 def workflow_reusable(kind, rows, changes):
     """Conservative no-op gate: only known unrelated paths may be ignored."""
     def unrelated(path):
-        if path in ("AGENTS.md", "GOALS.md", "README.md"):
+        if path in DOC_ONLY:
             return True
         if kind == "server":
             return server_unrelated(path)
