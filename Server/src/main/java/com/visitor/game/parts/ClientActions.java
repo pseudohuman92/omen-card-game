@@ -24,6 +24,7 @@ import static com.visitor.protocol.Types.Phase.*;
  */
 public class ClientActions extends Turns {
     private void requirePlayer(UUID playerId) {
+        require(!ended, "Match has ended");
         require(playerId != null && players.containsKey(playerId), "Unknown player");
     }
 

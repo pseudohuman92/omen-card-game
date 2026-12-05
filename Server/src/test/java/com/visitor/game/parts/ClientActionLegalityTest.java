@@ -61,6 +61,17 @@ public class ClientActionLegalityTest {
         return Types.BlockerAssignment.newBuilder().setBlockerId(card.getId().toString()).setBlockedBy(attacker.getId().toString()).build();
     }
 
+    @Test public void terminalMatchRejectsDirectCommandsWithoutMutation() {
+        fund(a,5);
+        Card card=a.hand.get(0);
+        g.close();
+        reject(() -> g.pass(a.getId()));
+        reject(() -> g.playCard(a.getId(),card.getId(),none()));
+        reject(() -> g.playCardWithoutCost(a.getId(),card.getId(),none()));
+        reject(() -> g.studyCard(a.getId(),card.getId(),true,new CounterMap<>(RED,1)));
+        reject(() -> g.studyCard(a.getId(),card.getId(),false,new CounterMap<>(RED,1)));
+    }
+
     @Test public void nonPlayableHandCardIsRejectedWithoutMutation() {
         fund(a,5);
         Card card=f.hand(new Card(g,"Non-playable",null,Card.CardType.Unit,"",a.getId()) {},a);

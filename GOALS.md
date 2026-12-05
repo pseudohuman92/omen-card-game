@@ -43,6 +43,8 @@ ENGINE-001 checker batch: expected c1f289f7 workflow 47457481386 succeeded (95s)
 
 ENGINE-001 resolution stages verified at c224c16c: full server 47458409892 passed 161/161, 95s end-to-end. Next batch stops sequential per-target callbacks after terminal result, including captured effect snapshots, and clears live target selections in finally after unexpected exceptions. Two regression tests; expected 163. No rollback guarantee or simultaneous checkpoint redesign implied. Server-only policy retained.
 
+ENGINE-001 sequential effect batch verified at 07eaf028: full server 47458695315 passed 163/163, 94s end-to-end. Next batch rejects direct client-action entry points using shared requirePlayer after match termination, including trusted play/study paths; queued actions already guarded by executor. One regression checks rejected pass, play and study without state mutation. Expected 164 tests. Does not claim all internal mutators are terminal-safe. Server-only policy retained.
+
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
 Status: planned. Priority: unassigned; do not interrupt active ENGINE-001.
