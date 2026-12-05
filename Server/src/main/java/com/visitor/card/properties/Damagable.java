@@ -323,6 +323,24 @@ public class Damagable {
         printedShield = nextShield;
     }
 
+    /** Immutable combat snapshot used to assert Transform preserves runtime state. */
+    public TransformCombatSnapshot transformCombatSnapshot() {
+        return new TransformCombatSnapshot(
+                printedAttack, printedHealth, printedShield,
+                attack, health, shield, maxHealth, maxShield,
+                turnlyAttack, turnlyHealth, turnlyShield,
+                persistentAttackBonus, persistentHealthBonus,
+                deploying, attackedThisTurn, blockedAttacker, blockedBy, attackTarget);
+    }
+
+    public record TransformCombatSnapshot(
+            int printedAttack, int printedHealth, int printedShield,
+            int attack, int health, int shield, int maxHealth, int maxShield,
+            int temporaryAttack, int temporaryHealth, int temporaryShield,
+            int persistentAttackBonus, int persistentHealthBonus,
+            boolean deploying, boolean attackedThisTurn,
+            UUID blockedAttacker, UUID blockedBy, UUID attackTarget) {}
+
     public int getPrintedAttack() { return printedAttack; }
     public int getPrintedHealth() { return printedHealth; }
     public UUID getLastCombatDamageSource() { return lastCombatDamageSource; }

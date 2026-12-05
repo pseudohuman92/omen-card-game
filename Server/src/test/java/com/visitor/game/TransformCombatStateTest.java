@@ -25,6 +25,28 @@ public class TransformCombatStateTest {
         assertEquals(2, card.getShields()); // One spent shield stays spent.
     }
 
+    @Test public void combatSnapshotRetainsRuntimeFlagsAndTemporaryBonuses() {
+        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        card.deplete();
+        card.addAttackAndHealth(1, 2, true);
+        var before = card.damagable.transformCombatSnapshot();
+        var id = card.getId();
+        int attack = before.printedAttack(), health = before.printedHealth();
+        card.damagable.applyTransformedPrintedStats(attack + 2, health + 3, 1);
+        var after = card.damagable.transformCombatSnapshot();
+        assertEquals(id, card.getId());
+        assertTrue(card.isDepleted());
+        assertEquals(before.temporaryAttack(), after.temporaryAttack());
+        assertEquals(before.temporaryHealth(), after.temporaryHealth());
+        assertEquals(before.deploying(), after.deploying());
+        assertEquals(before.attackedThisTurn(), after.attackedThisTurn());
+        assertEquals(before.blockedAttacker(), after.blockedAttacker());
+        assertEquals(before.blockedBy(), after.blockedBy());
+        assertEquals(before.attackTarget(), after.attackTarget());
+        assertEquals(attack + 2, after.printedAttack());
+        assertEquals(health + 3, after.printedHealth());
+    }
+
     @Test public void invalidPrintedStatsLeaveCombatStateUnchanged() {
         Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.getAttack(), health = card.getHealth(), shields = card.getShields();
