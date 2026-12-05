@@ -1,6 +1,6 @@
 {
-  "run_id": "47551509547",
-  "revision": "163230c69ddcdfb8ad2680310b08908e0a91efac3135b5fa3124e48f9cdd0e62",
+  "run_id": "47552211782",
+  "revision": "8f0138392c81a23f383abceb221ccdb1dd295a448bed6357030f0048f1d02105",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -65,15 +65,17 @@
     "error_category": "none"
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 235,
-      "failures": 0,
+      "tests": 236,
+      "failures": 1,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": []
+    "failed_classes": [
+      "com.visitor.game.parts.MulticolorCardsTest"
+    ]
   },
   "selected_tests": [],
   "coverage": "full"
