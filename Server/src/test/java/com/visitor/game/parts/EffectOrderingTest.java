@@ -232,6 +232,33 @@ public class EffectOrderingTest {
         assertEquals(1,cleaned[0]);
     }
 
+    @Test public void queuedEventsAfterFailurePrecedeEventsQueuedByCallback() {
+        Game game=f.game;
+        UUID owner=f.player.getId();
+        final boolean[] first={true};
+        Card watcher=new Asset(game,"Queue order",0,null,"",owner) {{
+            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
+                trace.add(c.name);
+                if (first[0]) {
+                    first[0]=false;
+                    game.addEvent(com.visitor.game.Event.playCard(
+                            new TraceSpell(game,owner,trace)),false);
+                    throw new IllegalStateException("fixture");
+                }
+            }));
+        }};
+        f.play(watcher,f.player);
+        watcher.enterPlay();
+        Card firstCard=new Cantrip(game,"first",0,null,"",owner);
+        Card secondCard=new Cantrip(game,"second",0,null,"",owner);
+        game.addEvent(com.visitor.game.Event.playCard(firstCard),false);
+        game.addEvent(com.visitor.game.Event.playCard(secondCard),false);
+        assertThrows(IllegalStateException.class,game::processEvents);
+        assertEquals(2,game.eventQueue.size());
+        game.processEvents();
+        assertEquals(Arrays.asList("first","second","Trace spell"),trace);
+    }
+
     @Test public void eventDispatchFailurePreservesRemainingQueuedEvents() {
         Game game=f.game;
         UUID owner=f.player.getId();
