@@ -1,0 +1,41 @@
+name: OMEN native artwork tools
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Card Art/**'
+      - 'Guides/omen_cards.json'
+      - 'Scripts/artwork_audit.py'
+      - 'Scripts/visual_compare.py'
+      - 'Scripts/test_native_art_tools.py'
+      - 'Scripts/native-art-tools-requirements.txt'
+      - '.github/workflows/native-art-tools.yml'
+permissions:
+  contents: read
+jobs:
+  audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - name: Checkout SHA-256 repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+          git -c "http.extraHeader=AUTHORIZATION: basic $auth" fetch --depth=1 --no-tags origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+      - name: Test and audit
+        run: |
+          python3 -m venv "$RUNNER_TEMP/omen-art-venv"
+          . "$RUNNER_TEMP/omen-art-venv/bin/activate"
+          pip install -r Scripts/native-art-tools-requirements.txt
+          python -m unittest discover -s Scripts -p test_native_art_tools.py
+          python Scripts/artwork_audit.py > artwork-report.json
+      - uses: actions/upload-artifact@v4
+        with:
+          name: artwork-report
+          path: artwork-report.json
+          if-no-files-found: error

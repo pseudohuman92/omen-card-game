@@ -582,3 +582,7 @@ ENGINE-001 shared-zone enumeration verified at 36203da5: full server run 4745104
 
 ENGINE-001 resolving identity verified at a94476e2: full server 47451474469 passed 156/156, 92s end-to-end. Terminal batch: reject new event enqueue after ended, stop detached event dispatch between cards/events once terminal, prevent phase advancement after ended and end-turn cleanup after terminal triggers/Last Stand. Two EffectOrderingTest regressions exercise closed match phase/event immutability and terminal trigger stopping later cards. Expected 158 tests. This does not implement simultaneous victory draws or stop individual callbacks within a single card; those remain audit targets. Server-only intermediate verification retained. No deployment.
 
+
+## Goal OMEN-ART-QA-002 — Native artwork and visual comparison tooling
+
+Status: active. Approved scope: read-only artwork audit, native CI and comparison of existing Godot graphical evidence. Acceptance: unit tests pass, revision-matched audit report available, visual comparator exercised against real matching captures. Initial implementation pending verification. No gameplay or deployment changes. Existing graphical workflow remains authoritative; new scenario capture and baseline calibration remain pending.
