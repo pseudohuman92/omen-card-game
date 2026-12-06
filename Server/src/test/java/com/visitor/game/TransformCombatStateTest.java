@@ -73,7 +73,7 @@ public class TransformCombatStateTest {
         card.damagable.applyTransformedPrintedStats(attack, health, 1);
         assertEquals(0, card.getShields());
         card.damagable.applyTransformedPrintedStats(attack, health, 4);
-        assertEquals(2, card.getShields());
+        assertEquals(3, card.getShields()); // Spent capacity is bounded by the prior maximum.
         assertEquals(4, card.damagable.transformCombatSnapshot().maxShield());
     }
 
