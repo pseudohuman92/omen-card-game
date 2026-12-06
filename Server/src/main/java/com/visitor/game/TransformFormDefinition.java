@@ -18,10 +18,8 @@ public final class TransformFormDefinition {
     public TransformFormDefinition(Card destinationPrototype,
             Collection<ActivatedAbility> activatedAbilities,
             Collection<EventChecker> eventCheckers) {
-        if (destinationPrototype == null || activatedAbilities == null || eventCheckers == null
-                || activatedAbilities.contains(null) || eventCheckers.contains(null))
-            throw new IllegalArgumentException("Invalid destination Transform definition");
-        this("base." + destinationPrototype.getClass().getSimpleName(), destinationPrototype, activatedAbilities, eventCheckers);
+        this(destinationPrototype == null ? null : "base." + destinationPrototype.getClass().getSimpleName(),
+                destinationPrototype, activatedAbilities, eventCheckers);
     }
 
     public TransformFormDefinition(String destinationId, Card destinationPrototype,

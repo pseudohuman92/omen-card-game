@@ -173,6 +173,8 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47604483274 at 4c0c05e9 failed production compilation at TransformFormDefinition.java:24 before tests ran. Java requires constructor delegation as the first statement; moved validation into the existing delegated constructor, preserving all validation and test assertions. Expected 315 tests; verification pending. Real destination-specific factories and attachment callback recovery remain open; no deployment.
+
 Server run 47604133618 at a3d34d6b passed full 312/312 tests, zero failures/errors/skips. Added explicit TransformFormRegistry keyed by every approved catalogue source; duplicate/unapproved registrations are rejected, completeness is enforced before constructing a registry-backed checkpoint executor, and each factory result must match the approved destination ID. TransformCheckpointTransaction snapshots live-card printed metadata and intrinsic ability/handler references before applying a form; pre-event failures restore that state and rethrow, leaving Transform progress uncommitted. Regression covers full 26-source registry completeness, invalid/duplicate registration, incomplete executor rejection and rollback after attachment-stage failure. Expected 315 tests; verification pending. Catalogue entries still require real production factory bodies; this registry enforces completeness but does not invent card-specific rules. Attachment callback side effects themselves are not reversible if a callback partially mutates the game before throwing.
 
 
