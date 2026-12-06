@@ -1,6 +1,6 @@
 {
-  "run_id": "47623242057",
-  "revision": "a0abf4f9f2767624fc6f4fb5da3bddef4d1805ea06d3e82df1a080508eb23f6f",
+  "run_id": "47623433502",
+  "revision": "58dfa0e394230d2e753807d66561ed2c453f2b476bc3d183d0c8a5179bb0d383",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38205,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699528,
+  "free_disk_mib": 699527,
   "tools": {
     "git": {
       "available": true,
@@ -61,30 +61,29 @@
     }
   },
   "build": {
-    "status": "failed",
-    "error_category": "compilation",
-    "compiler_locations": [
-      {
-        "file": "AltarofAscension.java",
-        "line": 19
-      },
-      {
-        "file": "RecklessMercenary.java",
-        "line": 16
-      }
-    ]
+    "status": "passed",
+    "error_category": "none",
+    "compiler_locations": []
   },
   "tests": {
-    "status": "not_run",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": null,
-      "failures": null,
-      "errors": null,
-      "skipped": null
+      "tests": 326,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": []
+    "failed_classes": [
+      "com.visitor.game.parts.MulticolorCardsTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.parts.MulticolorCardsTest",
+        "method": "allCardsLoadAndRequireBothKnowledgeColors",
+        "kind": "failure"
+      }
+    ]
   },
   "selected_tests": [],
   "coverage": "full"
