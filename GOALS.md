@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47590563382 at c44458af passed full 282/282 tests, zero failures/errors/skips. Next Transform checkpoint regression distinguishes in-place printed-stat change (preserving marked damage) from a subsequent fresh battlefield entry (resetting marked damage and shield to transformed printed baseline while retaining permanent modifiers). Expected 283 tests; verification pending. Full Transform lifecycle remains outstanding.
+
+
 Server run 47590386663 at 6feed736 compiled and ran 282 tests, one failure in transformShieldCapacityRemainsReadyForTurnEndRegeneration. Fixture left card in None, while endTurn intentionally regenerates shield only for cards in Play. Set fixture zone to Play immediately before endTurn, preserving all assertions. Expected 282 tests; verification pending. No production changes.
 
 
