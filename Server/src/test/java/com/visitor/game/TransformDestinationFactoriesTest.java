@@ -3,6 +3,12 @@ package com.visitor.game;
 import com.visitor.card.Card;
 import com.visitor.game.Event;
 import com.visitor.game.parts.GameTestFixture;
+import com.visitor.game.parts.Game;
+import com.visitor.game.parts.Base;
+import com.visitor.card.properties.Targetable;
+import com.visitor.helpers.Arraylist;
+import java.util.UUID;
+import java.util.function.Predicate;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
 import com.visitor.protocol.Types.Knowledge;
@@ -11,6 +17,20 @@ import org.junit.Test;
 import static org.junit.Assert.*;
 
 public class TransformDestinationFactoriesTest {
+
+    private static final class ChoosingGame extends Game {
+        @Override public Arraylist<UUID> selectFromZone(UUID player, Base.Zone zone,
+                Predicate<Targetable> valid, int min, int max, String message) {
+            Arraylist<UUID> selected = new Arraylist<>();
+            for (Targetable target : getAllFrom(player, zone, valid)) {
+                if (selected.size() == max) break;
+                selected.add(target.getId());
+            }
+            if (selected.size() < min) throw new AssertionError(message);
+            return selected;
+        }
+    }
+
     @Test public void simpleDestinationFactoriesReplacePrintedStatsKeywordsAndSubtypesButRetainExternalGrants() throws Exception {
         String[][] cases = {
             {"DiscardedSpecimen", "RecoveredAberration", "Reconstituted Specimen", "3", "3", "Adapt", "1", "Trample", "1"},
@@ -193,7 +213,7 @@ public class TransformDestinationFactoriesTest {
     }
 
     @Test public void barrierEngineerEntryAndActivatedShieldEffectsBindToTheLiveUnit() throws Exception {
-        try (GameTestFixture fixture = new GameTestFixture()) {
+        try (GameTestFixture fixture = new GameTestFixture(new ChoosingGame())) {
             Card live = fixture.play(HelperFunctions.createCard(fixture.game,
                     fixture.player.getId(), "base.ShieldTechnician"), fixture.player);
             Card ally = fixture.play(new com.visitor.sets.base.Stormtrooper(
