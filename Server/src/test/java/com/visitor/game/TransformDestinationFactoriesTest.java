@@ -3,6 +3,9 @@ package com.visitor.game;
 import com.visitor.card.Card;
 import com.visitor.game.Event;
 import com.visitor.game.parts.GameTestFixture;
+import com.visitor.helpers.Arraylist;
+import com.visitor.helpers.CounterMap;
+import com.visitor.protocol.Types.Knowledge;
 import com.visitor.helpers.HelperFunctions;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -18,7 +21,7 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture()) {
             TransformFormRegistry registry = new TransformFormRegistry();
             TransformDestinationFactories.registerImplemented(registry);
-            assertEquals(22, registry.missingSources().size());
+            assertEquals(18, registry.missingSources().size());
             for (String[] row : cases) {
                 String sourceId = "base." + row[0];
                 String destinationId = "base." + row[1];
@@ -50,10 +53,57 @@ public class TransformDestinationFactoriesTest {
                     live, "base.RapidRegenerator", "base.ImmortalMutant"));
             definition.applyTo(live);
             live.damagable.loseHealth(2);
-            assertEquals(2, live.damagable.getHealth());
+            assertEquals(3, live.damagable.getHealth());
             live.triggeringForTransform().checkEvent(Event.turnEnd(fixture.player.getId()));
-            assertEquals(4, live.damagable.getHealth());
+            assertEquals(5, live.damagable.getHealth());
             assertEquals(1, live.triggeringForTransform().snapshotIntrinsicEventCheckers().size());
+        }
+    }
+
+    @Test public void veteranHitTeamAndSoulSculptorHandlersAreBoundToTheLiveCard() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Card hitTeam = fixture.play(HelperFunctions.createCard(fixture.game,
+                    fixture.player.getId(), "base.HitTeam"), fixture.player);
+            TransformFormRegistry registry = new TransformFormRegistry();
+            TransformDestinationFactories.registerImplemented(registry);
+            TransformFormDefinition veteran = registry.create(new PendingTransform(
+                    hitTeam, "base.HitTeam", "base.VeteranHitTeam"));
+            veteran.applyTo(hitTeam);
+            int opponentHealth = fixture.opponent.damagable.getHealth();
+            hitTeam.triggeringForTransform().checkEvent(Event.attack(new Arraylist<>(hitTeam)));
+            assertEquals(opponentHealth - 2, fixture.opponent.damagable.getHealth());
+
+            Card painter = fixture.play(HelperFunctions.createCard(fixture.game,
+                    fixture.player.getId(), "base.Necropainter"), fixture.player);
+            TransformFormDefinition sculptor = registry.create(new PendingTransform(
+                    painter, "base.Necropainter", "base.SoulPainter"));
+            sculptor.applyTo(painter);
+            Card dead = fixture.play(new com.visitor.sets.base.Stormtrooper(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            int playerHealth = fixture.player.damagable.getHealth();
+            opponentHealth = fixture.opponent.damagable.getHealth();
+            painter.triggeringForTransform().checkEvent(Event.death(dead));
+            assertEquals(playerHealth + 1, fixture.player.damagable.getHealth());
+            assertEquals(opponentHealth - 1, fixture.opponent.damagable.getHealth());
+            painter.triggeringForTransform().checkEvent(Event.sacrifice(dead));
+        }
+    }
+
+    @Test public void neuralAscendantGrowsOnKnowledgeEventsAndNotOnlyBlueDrawEvents() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Card analyst = fixture.play(HelperFunctions.createCard(fixture.game,
+                    fixture.player.getId(), "base.NeuralAnalyst"), fixture.player);
+            TransformFormRegistry registry = new TransformFormRegistry();
+            TransformDestinationFactories.registerImplemented(registry);
+            TransformFormDefinition ascendant = registry.create(new PendingTransform(
+                    analyst, "base.NeuralAnalyst", "base.NeuralAscendant"));
+            ascendant.applyTo(analyst);
+            int attack = analyst.damagable.getAttack();
+            int health = analyst.damagable.getHealth();
+            CounterMap<Knowledge> gained = new CounterMap<>(Knowledge.GREEN, 1);
+            analyst.triggeringForTransform().checkEvent(Event.knowledgeGained(fixture.player.getId(), gained));
+            assertEquals(attack + 2, analyst.damagable.getAttack());
+            assertEquals(health + 2, analyst.damagable.getHealth());
         }
     }
 

@@ -11,8 +11,7 @@ import java.util.LinkedHashSet;
 import java.util.Set;
 
 /**
- * Explicit destination-bound factories whose approved forms have no printed
- * activated abilities or event handlers. Each factory creates a detached
+ * Explicit destination-bound factories. Each factory creates a detached
  * prototype from the live source class, then replaces its printed metadata.
  */
 public final class TransformDestinationFactories {
@@ -23,6 +22,10 @@ public final class TransformDestinationFactories {
         sources.add("base.PatientZero");
         sources.add("base.RapidRegenerator");
         sources.add("base.Assassin");
+        sources.add("base.BlitzRobbers");
+        sources.add("base.HitTeam");
+        sources.add("base.Necropainter");
+        sources.add("base.NeuralAnalyst");
         IMPLEMENTED = Collections.unmodifiableSet(sources);
     }
 
@@ -45,6 +48,60 @@ public final class TransformDestinationFactories {
         registry.register("base.Assassin", live -> form(live, "base.Deathbringer",
                 "Deathbringer", "", 2, 2, 0,
                 new String[]{"Human", "Assassin"}, keywords(Card.Keyword.Deadly, 1, Card.Keyword.Evasive, 1)));
+
+        registry.register("base.BlitzRobbers", live -> {
+            Game game = live.gameForTransform();
+            EventChecker damage = EventChecker.dealCombatDamageChecker(game, live,
+                    (source, target, dealt) -> target.equals(game.getOpponentId(live.controller)) && dealt.amount > 0,
+                    (source, target, dealt) -> game.draw(live.controller, 1));
+            return form(live, "base.NotoriousRaiders", "Notorious Raiders",
+                    "Whenever this unit deals attack damage to a player, draw a card.",
+                    2, 2, 0, new String[]{"Human", "Robber"}, keywords(Card.Keyword.Blitz, 1),
+                    Collections.singletonList(damage));
+        });
+        registry.register("base.HitTeam", live -> {
+            Game game = live.gameForTransform();
+            EventChecker attack = EventChecker.attackChecker(game, live,
+                    attackers -> attackers.stream().anyMatch(attacker -> attacker.getId().equals(live.getId())),
+                    attackers -> game.loseHealth(game.getOpponentId(live.controller), 2));
+            return form(live, "base.VeteranHitTeam", "Veteran Hit Team",
+                    "Whenever this unit attacks, deal 2 damage to your opponent.",
+                    3, 3, 0, new String[]{"Human", "Operative"}, keywords(Card.Keyword.FirstStrike, 1),
+                    Collections.singletonList(attack));
+        });
+        registry.register("base.Necropainter", live -> {
+            Game game = live.gameForTransform();
+            EventChecker death = EventChecker.deathChecker(game, live, dead -> {
+                if (dead.hasType(Card.CardType.Unit)) {
+                    game.loseHealth(game.getOpponentId(live.controller), 1);
+                    game.gainHealth(live.controller, 1);
+                }
+            });
+            EventChecker sacrifice = EventChecker.of(game, live, Event.EventType.Sacrifice,
+                    event -> event.data.get(0) instanceof Card
+                            && ((Card) event.data.get(0)).controller.equals(live.controller),
+                    event -> game.forecast(live.controller, 1));
+            return form(live, "base.SoulPainter", "Soul Sculptor",
+                    "Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.\\nWhenever you sacrifice an allied unit, Forecast 1.",
+                    2, 3, 0, new String[]{"Human", "Necromancer"}, keywords(),
+                    java.util.Arrays.asList(death, sacrifice));
+        });
+        registry.register("base.NeuralAnalyst", live -> {
+            Game game = live.gameForTransform();
+            java.util.concurrent.atomic.AtomicBoolean blueDrawn = new java.util.concurrent.atomic.AtomicBoolean(false);
+            EventChecker reset = EventChecker.startOfTurnChecker(game, live, () -> blueDrawn.set(false));
+            EventChecker blue = EventChecker.of(game, live, Event.EventType.Knowledge_Gained,
+                    event -> event.data.get(0).equals(live.controller)
+                            && event.getGainedKnowledge(com.visitor.protocol.Types.Knowledge.BLUE) > 0,
+                    event -> { if (!blueDrawn.getAndSet(true)) game.draw(live.controller, 1); });
+            EventChecker growth = EventChecker.of(game, live, Event.EventType.Knowledge_Gained,
+                    event -> event.data.get(0).equals(live.controller),
+                    event -> live.addAttackAndHealth(2, 2, true));
+            return form(live, "base.NeuralAscendant", "Neural Ascendant",
+                    "The first time each turn you gain {B}, draw a card.\\nWhenever you gain knowledge, give this unit +2{A}/+2{H} until end of turn.",
+                    3, 5, 0, new String[]{"Human", "Analyst"}, keywords(),
+                    java.util.Arrays.asList(reset, blue, growth));
+        });
     }
 
     private static CounterMap<Card.Keyword> keywords(Object... values) {
@@ -56,6 +113,12 @@ public final class TransformDestinationFactories {
 
     private static TransformFormDefinition form(Card live, String destinationId, String name, String text,
             int attack, int health, int shield, String[] subtypes, CounterMap<Card.Keyword> keywords) {
+        return form(live, destinationId, name, text, attack, health, shield, subtypes, keywords, Collections.emptyList());
+    }
+
+    private static TransformFormDefinition form(Card live, String destinationId, String name, String text,
+            int attack, int health, int shield, String[] subtypes, CounterMap<Card.Keyword> keywords,
+            java.util.List<EventChecker> additionalHandlers) {
         if (live == null || live.damagable == null)
             throw new IllegalArgumentException("Destination factory requires a live Unit source");
         Card prototype = live.freshCopy(live.controller);
@@ -66,7 +129,7 @@ public final class TransformDestinationFactories {
             prototype.subtypes.add(Card.CardSubtype.valueOf(subtype));
         prototype.replacePrototypePrintedKeywords(keywords);
         prototype.damagable.applyTransformedPrintedStats(attack, health, shield);
-        java.util.List<EventChecker> handlers = new java.util.ArrayList<>();
+        java.util.List<EventChecker> handlers = new java.util.ArrayList<>(additionalHandlers);
         if (keywords.getOrDefault(Card.Keyword.Regenerate, 0) > 0) {
             Game game = live.gameForTransform();
             handlers.add(EventChecker.of(game, live, Event.EventType.Turn_End,
