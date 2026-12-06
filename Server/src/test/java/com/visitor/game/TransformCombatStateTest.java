@@ -217,6 +217,9 @@ public class TransformCombatStateTest {
         // Lasting shield grants in Play must not alter the printed baseline.
         card.zone = com.visitor.game.parts.Base.Zone.Play;
         card.damagable.addShield(3, false);
+        // This isolated fixture has no registered battlefield container; restore
+        // None before the public shield removal's lethal-state callback.
+        card.zone = com.visitor.game.parts.Base.Zone.None;
         card.damagable.removeShield(2);
         com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
         assertEquals(5, before.maxShield());

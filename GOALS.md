@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47589829658 at 348f465e compiled and ran 280 tests, one error in TransformCombatStateTest.transformPreservesLastingShieldBonusAndSpentCapacity. Isolated fixture uses an unregistered synthetic Play zone; public shield removal checks battlefield lethal state. Retain the Play-only lasting grant, then restore None before removal so the fixture does not invoke a live-game callback without a registered battlefield. All original assertions preserved; expected 280 tests, verification pending. No production behavior changed.
+
+
 Server run 47589651920 at fbe9ee90 compiled and ran 280 tests with one failure in transformPreservesLastingShieldBonusAndSpentCapacity. Fixture granted lasting shield while card.zone was None, which intentionally modifies printedShield; corrected fixture to put the card in Play before applying the lasting grant. Preserves all assertions; expected 280 tests, verification pending. No production behavior changed.
 
 
