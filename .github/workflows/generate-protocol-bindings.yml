@@ -1,0 +1,58 @@
+name: OMEN client protocol binding generation
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/generate-protocol-bindings.yml'
+permissions:
+  contents: write
+jobs:
+  generate:
+    runs-on: [self-hosted, linux, omen-local]
+    timeout-minutes: 15
+    steps:
+      - name: Generate client bindings from authoritative schemas
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          WORK="$(mktemp -d)"
+          trap 'rm -rf "$WORK"' EXIT
+          git -C "$WORK" init --object-format=sha256
+          git -C "$WORK" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH"
+          git -C "$WORK" sparse-checkout set --cone Server Client Scripts
+          git -C "$WORK" fetch --no-tags --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git -C "$WORK" checkout --detach FETCH_HEAD
+          python3 "$WORK/Scripts/protocol_schema.py" --check
+          python3 "$WORK/Scripts/protocol_schema.py" --generate --godot godot
+          python3 - "$WORK/Client/src/proto/Types.gd" <<'PY'
+          from pathlib import Path
+          import sys
+          source = Path(sys.argv[1]).read_text()
+          required = (
+              "class TransformingP:",
+              'PBField.new("transforming", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 37',
+              "func get_transforming()",
+          )
+          missing = [item for item in required if item not in source]
+          if missing:
+              raise SystemExit("Generated Types.gd is missing: " + ", ".join(missing))
+          PY
+          UNEXPECTED="$(git -C "$WORK" diff --name-only -- Client/src/proto | grep -v '^Client/src/proto/Types.gd$' || true)"
+          if [ -n "$UNEXPECTED" ]; then
+            echo "Unexpected generated binding changes: $UNEXPECTED" >&2
+            exit 1
+          fi
+          if git -C "$WORK" diff --quiet -- Client/src/proto/Types.gd; then
+            echo "Generated TransformingP binding already matches the authoritative schema."
+            exit 0
+          fi
+          git -C "$WORK" add Client/src/proto/Types.gd
+          git -C "$WORK" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Generate Transforming client protocol binding [skip ci]"
+          git -C "$WORK" push origin HEAD:refs/heads/main
+          echo "Published generated TransformingP client binding."
