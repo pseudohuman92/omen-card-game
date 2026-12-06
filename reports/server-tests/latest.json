@@ -1,6 +1,6 @@
 {
-  "run_id": "47663014124",
-  "revision": "f9c3f5523e6e5e130c0058c5cd8b7b720c555138c9e2a08f8ebb713d2163f2e9",
+  "run_id": "47665674411",
+  "revision": "b1d89ac6f7e8f66c3282ba0a75d646e1c7234d7023916e0283fc679b39b5ec15",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,7 +8,7 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 37764,
+  "swap_free_mib": 38858,
   "cpu_count": 16,
   "ram_mib": 15661,
   "free_disk_mib": 699513,
@@ -66,10 +66,10 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "compilation",
     "counts": {
-      "tests": 330,
+      "tests": 0,
       "failures": 0,
       "errors": 0,
       "skipped": 0
