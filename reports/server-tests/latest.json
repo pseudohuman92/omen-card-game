@@ -1,6 +1,6 @@
 {
-  "run_id": "47620859088",
-  "revision": "41e51c38e1a8efe11464c455887951a7391752052e609eea9af54d2ce0ccb93c",
+  "run_id": "47621259377",
+  "revision": "83a08acde388c81b709eb183f4e8943c655a5abd116fbbaa3e383f03a002ce8c",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38205,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699524,
+  "free_disk_mib": 699521,
   "tools": {
     "git": {
       "available": true,
@@ -61,26 +61,29 @@
     }
   },
   "build": {
-    "status": "failed",
-    "error_category": "compilation",
-    "compiler_locations": [
-      {
-        "file": "TransformDestinationFactories.java",
-        "line": 63
-      }
-    ]
+    "status": "passed",
+    "error_category": "none",
+    "compiler_locations": []
   },
   "tests": {
-    "status": "not_run",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": null,
-      "failures": null,
-      "errors": null,
-      "skipped": null
+      "tests": 322,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": []
+    "failed_classes": [
+      "com.visitor.game.TransformDestinationFactoriesTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.TransformDestinationFactoriesTest",
+        "method": "regenerativeDestinationInstallsTurnEndHandlerBoundToTheExistingLiveCard",
+        "kind": "failure"
+      }
+    ]
   },
   "selected_tests": [],
   "coverage": "full"
