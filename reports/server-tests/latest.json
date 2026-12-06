@@ -1,6 +1,6 @@
 {
-  "run_id": "47717852502",
-  "revision": "2f495bfb78477003c41d0a6c7aa5790d6c79018cfe8e57d1a2bd74d92a279139",
+  "run_id": "47718247543",
+  "revision": "7dfbdef11c8bab8a8234e9a34210ded4c2d1fbc2ddbb039613b4cd013a34e8c2",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39664,
+  "swap_free_mib": 39681,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699467,
+  "free_disk_mib": 699460,
   "tools": {
     "git": {
       "available": true,
@@ -66,48 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 334,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.MulticolorCardsTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.MulticolorCardsTest",
-        "method": "allCardsLoadAndRequireBothKnowledgeColors",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 647
-          },
-          {
-            "file": "Assert.java",
-            "line": 633
-          },
-          {
-            "file": "MulticolorCardsTest.java",
-            "line": 177
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
