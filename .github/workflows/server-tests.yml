@@ -218,8 +218,14 @@ jobs:
                                               if issue is None: issue = case.find("error")
                                               method = case.get("name", "")
                                               if issue is not None and re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]{0,120}", method):
-                                                  trace_match = re.search(r"\(([A-Za-z][A-Za-z0-9_]{0,100}\.java):([0-9]{1,6})\)", issue.text or "")
-                                                  failed_cases.append({"class":name,"method":method,"kind":issue.tag,"line":int(trace_match.group(2)) if trace_match else None})
+                                                  trace_locations = [
+                                                      {"file": match.group(1), "line": int(match.group(2))}
+                                                      for match in re.finditer(r"\(([A-Za-z][A-Za-z0-9_]{0,100}\.java):([0-9]{1,6})\)", issue.text or "")
+                                                  ][:5]
+                                                  failed_cases.append({"class":name,"method":method,"kind":issue.tag,
+                                                                      "file":trace_locations[0]["file"] if trace_locations else None,
+                                                                      "line":trace_locations[0]["line"] if trace_locations else None,
+                                                                      "locations":trace_locations})
                               except (ET.ParseError, ValueError, OSError):
                                   continue
                           passed = selector_code == 0 and code == 0 and counts["tests"] > 0 and counts["failures"] == 0 and counts["errors"] == 0 and counts["tests"] > counts["skipped"]
@@ -368,7 +374,21 @@ jobs:
           report["coverage"] = "selected" if report["selected_tests"] else "full"
           report["tests"]["counts"] = {k:number(raw.get("tests",{}).get("counts",{}).get(k)) for k in ("tests","failures","errors","skipped")}
           report["tests"]["failed_classes"] = [v for v in raw.get("tests",{}).get("failed_classes",[])[:40] if safe(v,r"com\.visitor\.[A-Za-z0-9_.$]{1,180}")]
-          report["tests"]["failed_cases"] = [{"class":v.get("class"),"method":v.get("method"),"kind":v.get("kind"),"line":number(v.get("line"))} for v in raw.get("tests",{}).get("failed_cases",[])[:40] if safe(v.get("class"),r"com\.visitor\.[A-Za-z0-9_.$]{1,180}") and safe(v.get("method"),r"[A-Za-z_$][A-Za-z0-9_$]{0,120}") and v.get("kind") in ("failure","error")]
+          report["tests"]["failed_cases"] = [{
+              "class":v.get("class"),"method":v.get("method"),"kind":v.get("kind"),
+              "file":safe(v.get("file"),r"[A-Za-z][A-Za-z0-9_]{0,100}\.java"),
+              "line":number(v.get("line")),
+              "locations":[
+                  {"file":safe(location.get("file"),r"[A-Za-z][A-Za-z0-9_]{0,100}\.java"),"line":number(location.get("line"))}
+                  for location in (v.get("locations",[]) if isinstance(v.get("locations",[]),list) else [])[:5]
+                  if isinstance(location,dict)
+                  and safe(location.get("file"),r"[A-Za-z][A-Za-z0-9_]{0,100}\.java")
+                  and number(location.get("line")) is not None
+              ]
+          } for v in raw.get("tests",{}).get("failed_cases",[])[:40]
+            if safe(v.get("class"),r"com\.visitor\.[A-Za-z0-9_.$]{1,180}")
+            and safe(v.get("method"),r"[A-Za-z_$][A-Za-z0-9_$]{0,120}")
+            and v.get("kind") in ("failure","error")]
           report["tests"]["compiler_locations"] = [
               {"file":v["file"],"line":number(v["line"])}
               for v in raw.get("tests",{}).get("compiler_locations",[])[:30]
