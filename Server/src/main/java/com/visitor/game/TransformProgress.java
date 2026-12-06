@@ -53,8 +53,10 @@ public final class TransformProgress {
     public boolean creditTurn(int turn) {
         requireUntransformed();
         if (turn < 0) throw new IllegalArgumentException("Invalid global turn");
-        if (!creditedTurns.add(turn)) return false;
-        total = Math.addExact(total, 1);
+        if (creditedTurns.contains(turn)) return false;
+        int nextTotal = Math.addExact(total, 1);
+        creditedTurns.add(turn);
+        total = nextTotal;
         return true;
     }
 

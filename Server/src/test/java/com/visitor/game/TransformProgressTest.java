@@ -79,6 +79,20 @@ public class TransformProgressTest {
         assertEquals(6, progress.total());
     }
 
+    @Test public void overflowDoesNotRecordFailedTurnCredit() throws Exception {
+        TransformProgress progress = new TransformProgress();
+        progress.creditEvent(Integer.MAX_VALUE);
+        assertThrows(ArithmeticException.class, () -> progress.creditTurn(42));
+        assertEquals(Integer.MAX_VALUE, progress.total());
+        java.lang.reflect.Field field = TransformProgress.class.getDeclaredField("creditedTurns");
+        field.setAccessible(true);
+        assertFalse(((java.util.Set<?>) field.get(progress)).contains(42));
+        assertThrows(ArithmeticException.class, () -> progress.creditTurn(42));
+        progress.clearAfterTransform();
+        assertTrue(progress.creditTurn(42));
+        assertEquals(1, progress.total());
+    }
+
     private static final class CardFixture {
         final Stormtrooper card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
     }
