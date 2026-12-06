@@ -257,6 +257,8 @@ public class TransformCombatStateTest {
         card.damagable.removeShield(3);
         card.damagable.applyTransformedPrintedStats(attack + 1, health + 1, 7);
         assertEquals(4, card.getShields());
+        // End-turn shield refresh applies to cards in Play, not unplaced cards.
+        card.zone = com.visitor.game.parts.Base.Zone.Play;
         card.damagable.endTurn();
         assertEquals(7, card.getShields());
         assertEquals(7, card.damagable.transformCombatSnapshot().maxShield());
