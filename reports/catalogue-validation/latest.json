@@ -1,6 +1,6 @@
 {
-  "run_id": "47718596976",
-  "revision": "679142c5e9292c5a03edac550b25f689a085801ed61df9590080bddb0f2901be",
+  "run_id": "47718941905",
+  "revision": "1cd2941225ae5d0a91934cb71d2586fcb38b29997e34196a6859fc8cbb72535d",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39663,
+  "swap_free_mib": 39669,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699465,
+  "free_disk_mib": 699468,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 48,
+      "missing_classes": 45,
       "extra_classes": 1,
       "artwork_matches": 238
     },
@@ -93,7 +93,6 @@
       "base.EmergencyOverdrive",
       "base.EvolutionaryOverseer",
       "base.ForbiddenResurrection",
-      "base.InfamousMercenary",
       "base.InfernalAccountant",
       "base.InfernalContract",
       "base.InsurgentCommander",
@@ -101,7 +100,6 @@
       "base.LastCredit",
       "base.LivingEcosystem",
       "base.LogisticsCoordinator",
-      "base.NeuralAscendant",
       "base.NeuralCollective",
       "base.OracleofSingularity",
       "base.PactAscendant",
@@ -110,7 +108,6 @@
       "base.RitesofRuin",
       "base.SingularityProtocol",
       "base.SoulBroker",
-      "base.SoulPainter",
       "base.SymbioticColony",
       "base.TheEndlessFuneral",
       "base.TheFinalEvolution",
