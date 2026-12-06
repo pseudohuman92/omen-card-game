@@ -1,6 +1,6 @@
 {
-  "run_id": "47590199850",
-  "revision": "72640f600bbef5a04aca95900d5437f5543f5e948696384512e88777f00602b1",
+  "run_id": "47590386663",
+  "revision": "6feed7364da5b9e734bad2d51a11f75edd865f2d6f97eaabaf46036dca265e96",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38179,
+  "swap_free_mib": 38181,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699534,
+  "free_disk_mib": 699533,
   "tools": {
     "git": {
       "available": true,
@@ -66,16 +66,24 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 281,
-      "failures": 0,
+      "tests": 282,
+      "failures": 1,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": []
+    "failed_classes": [
+      "com.visitor.game.TransformCombatStateTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.TransformCombatStateTest",
+        "method": "transformShieldCapacityRemainsReadyForTurnEndRegeneration",
+        "kind": "failure"
+      }
+    ]
   },
   "selected_tests": [],
   "coverage": "full"
