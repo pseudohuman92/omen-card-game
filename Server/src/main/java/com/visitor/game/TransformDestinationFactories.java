@@ -71,24 +71,16 @@ public final class TransformDestinationFactories {
         });
 
         registry.register("base.BlitzRobbers", live -> {
-            Game game = live.gameForTransform();
-            EventChecker damage = EventChecker.dealCombatDamageChecker(game, live,
-                    (source, target, dealt) -> target.equals(game.getOpponentId(live.controller)) && dealt.amount > 0,
-                    (source, target, dealt) -> game.draw(live.controller, 1));
-            return form(live, "base.NotoriousRaiders", "Notorious Raiders",
-                    "Whenever this unit deals attack damage to a player, draw a card.",
-                    2, 2, 0, new String[]{"Human", "Robber"}, keywords(Card.Keyword.Blitz, 1),
-                    Collections.singletonList(damage));
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.NotoriousRaiders", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
         registry.register("base.HitTeam", live -> {
-            Game game = live.gameForTransform();
-            EventChecker attack = EventChecker.attackChecker(game, live,
-                    attackers -> attackers.stream().anyMatch(attacker -> attacker.getId().equals(live.getId())),
-                    attackers -> game.loseHealth(game.getOpponentId(live.controller), 2));
-            return form(live, "base.VeteranHitTeam", "Veteran Hit Team",
-                    "Whenever this unit attacks, deal 2 damage to your opponent.",
-                    3, 3, 0, new String[]{"Human", "Operative"}, keywords(Card.Keyword.FirstStrike, 1),
-                    Collections.singletonList(attack));
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.VeteranHitTeam", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
         registry.register("base.Necropainter", live -> {
             Game game = live.gameForTransform();
@@ -149,25 +141,16 @@ public final class TransformDestinationFactories {
                     Collections.singletonList(death));
         });
         registry.register("base.ExperimentalDrone", live -> {
-            Game game = live.gameForTransform();
-            EventChecker forecast = EventChecker.startOfTurnChecker(game, live, true,
-                    () -> game.forecast(live.controller, 1));
-            return form(live, "base.PredictiveDrone", "Predictive Drone",
-                    "At the start of your turn, Forecast 1.", 2, 3, 0,
-                    new String[]{"Machine", "Researcher"},
-                    keywords(Card.Keyword.Evasive, 1, Card.Keyword.Forecast, 2),
-                    Collections.emptyList(), Collections.singletonList(forecast));
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.PredictiveDrone", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
         registry.register("base.QuantumTechnician", live -> {
-            Game game = live.gameForTransform();
-            ActivatedAbility ability = new ActivatedAbility(game, live, 0,
-                    "{Use}: Gain {2} this turn. Forecast 1.",
-                    () -> { game.addEnergy(live.controller, 2, true); game.forecast(live.controller, 1); })
-                    .setDepleting().setSlow();
-            return form(live, "base.QuantumEngineer", "Quantum Engineer",
-                    "{Use}: Gain {2} this turn. Forecast 1.", 3, 5, 0,
-                    new String[]{"Human", "Technician"}, keywords(),
-                    Collections.singletonList(ability), Collections.emptyList());
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.QuantumEngineer", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
         registry.register("base.ShieldTechnician", live -> {
             Game game = live.gameForTransform();

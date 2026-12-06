@@ -30,4 +30,9 @@ public class BlitzRobbers extends Unit {
         playable.setFast();
         triggering.addEventChecker(EventChecker.dealCombatDamageChecker(game, this, (c, tid, d) -> game.isPlayer(tid), (c, tid, d) ->  game.draw(controller, 1)));
     }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new NotoriousRaiders(game, controller);
+    }
+
 }

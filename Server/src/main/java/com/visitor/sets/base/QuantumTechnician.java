@@ -18,4 +18,9 @@ public class QuantumTechnician extends Unit {
                 () -> game.addEnergy(controller, game.getKnowledgeCount(controller, BLUE) >= 5 ? 2 : 1, true))
                 .setDepleting());
     }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new QuantumEngineer(game, controller);
+    }
+
 }

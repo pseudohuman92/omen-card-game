@@ -31,4 +31,9 @@ public class HitTeam extends Unit {
                 l -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
 
     }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new VeteranHitTeam(game, controller);
+    }
+
 }

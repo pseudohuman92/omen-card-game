@@ -24,4 +24,9 @@ public class ExperimentalDrone extends Unit {
                 game.draw(controller, 1);
         });
     }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new PredictiveDrone(game, controller);
+    }
+
 }
