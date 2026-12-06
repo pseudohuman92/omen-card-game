@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47591109290 at 2a257fa7 passed full 284/284 tests, zero failures/errors/skips. Next Transform reentry regression verifies spent shields remain spent at the in-place checkpoint but reset to transformed printed shield capacity on fresh battlefield entry. Expected 285 tests; verification pending. Full Transform lifecycle remains outstanding.
+
+
 Server run 47590935337 at 67d2c417 passed full 283/283 tests, zero failures/errors/skips. Next Transform reentry regression verifies that temporary combat bonuses clear before fresh battlefield entry, while transformed printed stats and persistent bonuses remain. Expected 284 tests; verification pending. Full Transform lifecycle and destination abilities remain outstanding.
 
 
