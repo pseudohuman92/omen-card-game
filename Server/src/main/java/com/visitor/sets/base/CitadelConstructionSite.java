@@ -1,4 +1,6 @@
 package com.visitor.sets.base;
+import com.visitor.card.Card.Keyword;
+import com.visitor.card.Card.CardSubtype;
 import com.visitor.card.types.Asset;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
