@@ -4,7 +4,7 @@ Update existing rows in place, never append duplicate workflow/mode rows. Histor
 
 | Workflow / mode | Run ID | Revision | Seconds | Measurement scope / outcome |
 | --- | --- | --- | ---: | --- |
-| Server | 47660735926 | 4b6e096faee57c774a91575f629ac833140cdf810da2265f8245c192d9941822 | 129 | Last representative pass: full compilation and 330/330 tests. Latest run 47665674411 at b1d89ac6 failed test compilation after 134s (zero tests); retain last usable passing duration pending corrected run |
+| Server | 47660735926 | 4b6e096faee57c774a91575f629ac833140cdf810da2265f8245c192d9941822 | 129 | Last representative pass: full compilation and 330/330 tests. Latest run 47665674411 at b1d89ac6 failed test compilation after 134s; follow-up 47666246778 at b0c176 failed before report publication after 21s. Neither is representative; retain last usable passing duration |
 | Standalone integration | 47660736074 | 4b6e096faee57c774a91575f629ac833140cdf810da2265f8245c192d9941822 | 130 | Workflow creation through report publication; full integration passed 118/118 |
 | Client graphical | 47447437032 | 25589a78 | 212 | Creation through final update; passed |
 | Client headless | — | — | — | No representative standalone measurement established here; five-minute fallback |

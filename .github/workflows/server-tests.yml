@@ -172,22 +172,32 @@ jobs:
                           from test_impact import environment_fingerprint, compatible_rows
                           report["environment_fingerprint"] = environment_fingerprint()
                           selected = []
-                          if os.environ.get("GITHUB_EVENT_NAME") == "push":
-                              before = json.loads(__import__("pathlib").Path(os.environ["GITHUB_EVENT_PATH"]).read_text()).get("before","")
-                              if re.fullmatch(r"[0-9a-f]{64}",before) and int(before,16):
-                                  rc, _ = run(["git","fetch","--no-tags","--depth=1","origin",before],work,480,env)
-                                  if rc == 0:
-                                      rc, changed = run(["git","diff","--name-only","--no-renames",before,"HEAD"],work,60,env)
-                                      files = changed.splitlines()
+                          selector_code = 0
+                          selector_error_type = None
+                          try:
+                              if os.environ.get("GITHUB_EVENT_NAME") == "push":
+                                  before = json.loads(__import__("pathlib").Path(os.environ["GITHUB_EVENT_PATH"]).read_text()).get("before","")
+                                  if re.fullmatch(r"[0-9a-f]{64}",before) and int(before,16):
+                                      rc, _ = run(["git","fetch","--no-tags","--depth=1","origin",before],work,480,env)
                                       if rc == 0:
-                                          import sys
-                                          sys.path.insert(0, os.path.join(work,"Scripts"))
-                                          from test_impact import server_selection
-                                          selected = server_selection(files, work)
-                                          from test_impact import read_ledger, revision_changes, result_aware_server
-                                          selected = result_aware_server(selected, compatible_rows(read_ledger(work,env), report['environment_fingerprint']), revision_changes(work,env), work)
-                          selector_code, _ = run(["python3",os.path.join(work,"Scripts","test_test_impact.py")],work,60,build_env)
-                          if selector_code != 0: raise RuntimeError("Impact selector regression failed")
+                                          rc, changed = run(["git","diff","--name-only","--no-renames",before,"HEAD"],work,60,env)
+                                          if rc == 0:
+                                              import sys
+                                              sys.path.insert(0, os.path.join(work,"Scripts"))
+                                              from test_impact import server_selection
+                                              selected = server_selection(changed.splitlines(), work)
+                                              from test_impact import read_ledger, revision_changes, result_aware_server
+                                              selected = result_aware_server(selected, compatible_rows(read_ledger(work,env), report['environment_fingerprint']), revision_changes(work,env), work)
+                              selector_code, _ = run(["python3",os.path.join(work,"Scripts","test_test_impact.py")],work,60,build_env)
+                          except Exception as error:
+                              selector_code = 1
+                              selector_error_type = type(error).__name__
+                              selected = []
+                          report["selector"] = {"status":"passed" if selector_code == 0 else "failed",
+                                                "exit_code":selector_code,"error_type":selector_error_type}
+                          if selector_code != 0:
+                              # Run the full suite for diagnostics, but the failed selector remains a failed acceptance gate.
+                              selected = []
                           report["selected_tests"] = selected
                           test_args = ["-Dtest="+",".join(selected)] if selected else []
                           code, output = run(args+test_args+["-DfailIfNoTests=true","test"],server,1500,build_env)
@@ -210,8 +220,8 @@ jobs:
                                                   failed_cases.append({"class":name,"method":method,"kind":issue.tag})
                               except (ET.ParseError, ValueError, OSError):
                                   continue
-                          passed = code == 0 and counts["tests"] > 0 and counts["failures"] == 0 and counts["errors"] == 0 and counts["tests"] > counts["skipped"]
-                          test_error = build_category(code, output) if code else ("none" if passed else "no_tests")
+                          passed = selector_code == 0 and code == 0 and counts["tests"] > 0 and counts["failures"] == 0 and counts["errors"] == 0 and counts["tests"] > counts["skipped"]
+                          test_error = "selector" if selector_code != 0 else (build_category(code, output) if code else ("none" if passed else "no_tests"))
                           compiler_matches = re.findall(r"([A-Za-z][A-Za-z0-9_]{0,100}\\.java):\\[([0-9]{1,6}),[0-9]{1,6}\\]", output) if test_error == "compilation" else []
                           compiler_locations = [{"file":name,"line":int(line)} for name,line in dict.fromkeys(compiler_matches[:30])]
                           report["tests"] = {"status":"passed" if passed else "failed","error_category":test_error,"counts":counts,"failed_classes":sorted(failed_classes)[:40],"failed_cases":failed_cases[:40],"compiler_locations":compiler_locations}
@@ -257,8 +267,12 @@ jobs:
                     "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Server","Guides")}}}
           def phase(name):
               p = raw.get(name,{})
-              return {"status":safe(p.get("status"),r"(?:passed|failed|not_run)"),"error_category":safe(p.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other|jdk_missing|compilation|dependency|protobuf|test_failure|no_tests)")}
+              return {"status":safe(p.get("status"),r"(?:passed|failed|not_run)"),"error_category":safe(p.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other|jdk_missing|compilation|dependency|protobuf|test_failure|no_tests|selector)")}
           report["build"] = phase("build")
+          selector = raw.get("selector",{})
+          report["selector"] = {"status":safe(selector.get("status"),r"(?:passed|failed|not_run)"),
+                                "exit_code":number(selector.get("exit_code")),
+                                "error_type":safe(selector.get("error_type"),r"[A-Za-z][A-Za-z0-9_]{0,80}")}
           report["build"]["compiler_locations"] = [
               {"file": v["file"], "line": number(v["line"])}
               for v in raw.get("build",{}).get("compiler_locations",[])[:30]
