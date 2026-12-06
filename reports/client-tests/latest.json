@@ -1,6 +1,6 @@
 {
-  "run_id": "47673977182",
-  "revision": "9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d",
+  "run_id": "47674322297",
+  "revision": "71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39226,
+  "swap_free_mib": 39229,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699542,
+  "free_disk_mib": 698509,
   "tools": {
     "git": {
       "available": true,
@@ -153,7 +153,7 @@
           "[  16% ] loading_editor_layout | Loading docks...",
           "[ DONE ] loading_editor_layout"
         ],
-        "duration_seconds": 11,
+        "duration_seconds": 12,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -242,15 +242,15 @@
           "}",
           "with buffer size 1048576",
           "[REDACTED USER] disconnected!",
-          "[INFO] Stopped ServerConnector@2e36ddb2{HTTP/1.1, (http/1.1)}{[REDACTED IP]:44303}",
+          "[INFO] Stopped ServerConnector@656adcc9{HTTP/1.1, (http/1.1)}{[REDACTED IP]:49551}",
           "[INFO] node0 Stopped scavenging",
-          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@5951a412{[REDACTED PATH] FILE URI]",
+          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@343379f1{[REDACTED PATH] FILE URI]",
           "[INFO] Jetty server exiting.",
           "[INFO] ------------------------------------------------------------------------",
           "[INFO] BUILD SUCCESS",
           "[INFO] ------------------------------------------------------------------------",
-          "[INFO] Total time:  01:04 min",
-          "[INFO] Finished at: 2026-12-06T16:37:13Z",
+          "[INFO] Total time:  01:01 min",
+          "[INFO] Finished at: 2026-12-06T16:41:54Z",
           "[INFO] ------------------------------------------------------------------------"
         ],
         "duration_seconds": 7,
@@ -289,7 +289,7 @@
           "OMEN_INTEGRATION_CHECKS=5;FAILURES=1",
           "OMEN_INTEGRATION_FAILED_CHECKS=collection_timeout"
         ],
-        "duration_seconds": 24,
+        "duration_seconds": 23,
         "assertion_failures": 1,
         "checks": 5,
         "summary_failures": null,
@@ -341,11 +341,7 @@
           "\tPlayerId: fixture-player",
           "OMEN_PHASE: teardown",
           "Regression checks: 108; failures: 0",
-          "OMEN_PHASE: shutdown_requested",
-          "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
-          "   at: cleanup (core/object/object.cpp:2536)",
-          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
-          "   at: clear (core/io/resource.cpp:822)"
+          "OMEN_PHASE: shutdown_requested"
         ],
         "duration_seconds": 5,
         "assertion_failures": 0,
@@ -468,7 +464,7 @@
           "ERROR: 4 resources still in use at exit (run with --verbose for details).",
           "   at: clear (core/io/resource.cpp:822)"
         ],
-        "duration_seconds": 4,
+        "duration_seconds": 3,
         "assertion_failures": 0,
         "checks": 41,
         "summary_failures": 0,
@@ -497,7 +493,7 @@
           "ERROR: 1 resources still in use at exit (run with --verbose for details).",
           "   at: clear (core/io/resource.cpp:822)"
         ],
-        "duration_seconds": 5,
+        "duration_seconds": 4,
         "assertion_failures": 0,
         "checks": 39,
         "summary_failures": 0,
@@ -528,7 +524,7 @@
           "Regression checks: 59; failures: 0",
           "OMEN_PHASE: shutdown_requested"
         ],
-        "duration_seconds": 6,
+        "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": 59,
         "summary_failures": 0,
