@@ -10,6 +10,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   impact_gate:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 10
     outputs:

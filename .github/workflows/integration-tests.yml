@@ -1,6 +1,8 @@
 name: OMEN backend integration smoke tests
 
 on:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -12,6 +14,7 @@ concurrency:
 
 jobs:
   impact_gate:
+    if: ${{ github.event_name == 'workflow_dispatch' }}
     runs-on: [self-hosted, linux, omen-local-3]
     timeout-minutes: 10
     outputs:

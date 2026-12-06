@@ -115,6 +115,8 @@ ENGINE-001 possession entry verified at 2662e8ba: full server 47477632638 passed
 
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
+Full acceptance rerun requested: restore automatic push triggers for client headless and graphical, standalone integration, server and protocol schema workflows; bypass historical-reuse gates for this verification cycle so the full suites execute. Preserve manual dispatch and reporting. Await revision-matched results before marking PROTO-001 complete; no deployment.
+
 User-directed repository consolidation: disconnect `Server/src/main/proto` from the `visitor-proto` Git submodule and track the existing seven protocol-directory files directly in OMEN; remove `Server/.gitmodules` and update server/client/protocol instructions. Preserve five schema blobs byte-for-byte and regenerate Java/GDScript from the single tracked directory. This is a repository-layout change only; full regression and revision-matched protocol report are pending. No separate repository push or deployment.
 
 User-directed reporting batch: protocol-schema workflow now publishes an allowlisted report at reports/protocol-schema/latest.json and a protocol:schema result in runner-reports/Test Results.md, including failures. Workflow push triggers provide retest at the new revision. Full cross-system acceptance remains pending; no visitor-proto push or deployment.

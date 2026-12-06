@@ -1,4 +1,5 @@
 name: OMEN shared protocol schema integrity
+# Full PROTO-001 acceptance: rerun on workflow changes.
 on:
   workflow_dispatch:
   push:
