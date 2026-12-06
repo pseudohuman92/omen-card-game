@@ -601,7 +601,7 @@ public abstract class Card implements Targetable {
     public CounterMap<Keyword> getCombatKeywords() {
         CounterMap<Keyword> result = new CounterMap<>();
         getKeywords().forEach((keyword, count) -> {
-            if (keyword != Keyword.Research && keyword != Keyword.Graft && keyword != Keyword.Harvest)
+            if (keyword != Keyword.Research && keyword != Keyword.Graft && keyword != Keyword.Harvest && keyword != Keyword.Transform)
                 result.put(keyword, count);
         });
         return result;
@@ -967,7 +967,7 @@ public abstract class Card implements Targetable {
 
     public enum Keyword {
         Deadly, Defender, FirstStrike, Trample, Evasive, Vigilance, Lifelink, Reach,
-        Drain, Unblockable, Blitz, Decay, Regenerate, Research, Killer, Adapt, Graft, Harvest, Forecast;
+        Drain, Unblockable, Blitz, Decay, Regenerate, Research, Killer, Adapt, Graft, Harvest, Forecast, Transform;
 
         /** These abilities are printed with a value (for example, "Adapt 2"). */
         public boolean isNumbered() {
@@ -1004,7 +1004,7 @@ public abstract class Card implements Targetable {
         Golem,
         Elf,
         Insect, Plant, Wurm, Wolf, Drone,
-        Human, Mutant, Beast, Scavenger, Experiment, Predator, Aberration, Scientist, Chimera,
+        Human, Mutant, Beast, Scavenger, Experiment, Predator, Aberration, Scientist, Chimera, Demon, Occultist, Mercenary,
         Alien, Amalgam, Analyst, Architect, Artillerist, Assassin, Brawler, Champion,
         Colossus, Defender, Demolitionist, Enforcer, Entity, Machine, Necromancer,
         Operative, Overseer, Raider, Reclaimer, Recruiter, Regenerator, Researcher,
