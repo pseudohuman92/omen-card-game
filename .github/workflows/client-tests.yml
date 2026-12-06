@@ -368,7 +368,7 @@ jobs:
     needs: impact_gate
     # Dedicated client runner; renderer jobs share this queue.
     runs-on: [self-hosted, linux, omen-local-2]
-    if: ${{ !cancelled() && (github.event_name == 'push' || inputs.graphical) && needs.impact_gate.outputs.reuse != 'true' }}
+    if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.graphical && needs.impact_gate.outputs.reuse != 'true' }}
     timeout-minutes: 60
     outputs:
       report: ${{ steps.inspect.outputs.report }}
