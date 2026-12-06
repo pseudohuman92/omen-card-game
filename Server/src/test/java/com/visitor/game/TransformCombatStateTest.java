@@ -391,6 +391,22 @@ public class TransformCombatStateTest {
         assertNull(ended.lastCombatDamageSource());
     }
 
+    @Test public void deadlyCombatLethalEligibilitySurvivesTransformUntilEndTurn() {
+        Card target = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card source = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        source.addKeyword(Card.Keyword.Deadly, false);
+        target.damagable.receiveDamage(new com.visitor.card.containers.Damage(1, false, true), source);
+        assertTrue(target.damagable.canDieFromAttack());
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot before = target.damagable.transformCombatSnapshot();
+        target.damagable.applyTransformedPrintedStats(before.printedAttack() + 1,
+                before.printedHealth() + 2, before.printedShield());
+        assertTrue(target.damagable.canDieFromAttack());
+        assertTrue(target.damagable.canDieFromBlock());
+        target.damagable.endTurn();
+        assertFalse(target.damagable.canDieFromAttack());
+        assertFalse(target.damagable.canDieFromBlock());
+    }
+
     @Test public void invalidPrintedStatsLeaveCombatStateUnchanged() {
         Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.getAttack(), health = card.getHealth(), shields = card.getShields();

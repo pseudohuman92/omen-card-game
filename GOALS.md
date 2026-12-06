@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47592221235 at 83256ba2 failed test compilation because the regression referenced nonexistent setDeadlyCombatDamage(UUID); corrected in dc889d84 to exercise receiveDamage with a Deadly source. A new follow-up regression now checks gameplay lethal eligibility (canDieFromAttack/canDieFromBlock) across Transform and ordinary endTurn, expected 291 tests; verification pending. Prior matching successful baseline remains 289/289 at 2d22f6c1.
+
+
 Server run 47592221235 at 83256ba2 compiled production but test compilation failed before executing tests: regression referenced nonexistent Damagable.setDeadlyCombatDamage(UUID). Corrected test to exercise the real damage pipeline using a Deadly source and combat Damage, then assert the recorded source and flag survive Transform and clear at endTurn. Expected 290 tests; verification pending. No production changes.
 
 
