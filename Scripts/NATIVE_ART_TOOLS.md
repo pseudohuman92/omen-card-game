@@ -28,3 +28,7 @@ GIFs and graphical acceptance. This tool does not launch Godot or replace them.
 The native artwork workflow runs unit tests and a non-strict catalogue audit,
 publishing the JSON as a workflow artifact. Review legacy findings before enabling
 strict enforcement. No artwork is generated or deployed by this workflow.
+
+## Client assets
+
+Run `python Scripts/client_asset_audit.py` for raster dimensions, alpha bounds, exact file/pixel hashes, approximate grayscale difference-hash candidates, SVG XML metadata, and database icon coverage. SVGs are not rasterized. Literal references are a lower bound: dynamic paths, manifests and external consumers can use unreferenced files. Padding may be intentional for registered layers or nine-slice controls; never automatically crop or delete. Near matches are review candidates. CI publishes client-assets.json on runner-reports.
