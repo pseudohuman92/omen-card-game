@@ -85,6 +85,7 @@ public class TransformDestinationFactoriesTest {
             painter.triggeringForTransform().checkEvent(Event.death(dead));
             assertEquals(playerHealth + 1, fixture.player.damagable.getHealth());
             assertEquals(opponentHealth - 1, fixture.opponent.damagable.getHealth());
+            fixture.player.deck.clear();
             painter.triggeringForTransform().checkEvent(Event.sacrifice(dead));
         }
     }
@@ -104,6 +105,21 @@ public class TransformDestinationFactoriesTest {
             analyst.triggeringForTransform().checkEvent(Event.knowledgeGained(fixture.player.getId(), gained));
             assertEquals(attack + 2, analyst.damagable.getAttack());
             assertEquals(health + 2, analyst.damagable.getHealth());
+        }
+    }
+
+    @Test public void allPreviouslyMissingTransformSourcesAreConstructibleWithApprovedPrintedCosts() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            String[] ids = {"PactKeeper", "RecklessMercenary", "ProbabilityEngine",
+                    "EvolutionaryIncubator", "AltarofAscension",
+                    "WeaponsDevelopmentFacility", "CitadelConstructionSite"};
+            int[] costs = {3, 2, 2, 2, 2, 2, 2};
+            for (int i = 0; i < ids.length; i++) {
+                Card source = HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base." + ids[i]);
+                assertNotNull(ids[i], source);
+                assertEquals(ids[i], costs[i], source.getPrintedCost());
+                assertTrue(ids[i], source.hasKeyword(Card.Keyword.Transform));
+            }
         }
     }
 

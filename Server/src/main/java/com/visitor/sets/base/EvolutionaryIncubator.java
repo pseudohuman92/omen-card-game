@@ -1,0 +1,20 @@
+package com.visitor.sets.base;
+import com.visitor.card.containers.ActivatedAbility;
+import com.visitor.card.types.Asset;
+import com.visitor.game.parts.Game;
+import com.visitor.helpers.CounterMap;
+import com.visitor.helpers.Predicates;
+import java.util.UUID;
+import static com.visitor.game.parts.Base.Zone.Both_Play;
+import static com.visitor.protocol.Types.Knowledge.GREEN;
+public final class EvolutionaryIncubator extends Asset {
+ public EvolutionaryIncubator(Game game, UUID owner) {
+  super(game, "Evolutionary Incubator", 2, new CounterMap<>(GREEN, 2),
+   "{1}, {Use}: Deal 1 damage to target allied unit.\nTransform: At the end of your turn, if an allied unit has survived actual Health damage on three of your turns while this Asset is in play, transform into The Progenitor.", owner);
+  addKeyword(Keyword.Transform, false);
+  activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, text)
+   .addTargeting(Both_Play, Predicates.isAllyUnit(controller), 1, 1,
+    "Choose an allied unit.", id -> game.dealDamage(getId(), id, 1), false)
+   .setDepleting().setSlow());
+ }
+}
