@@ -143,6 +143,12 @@ message DamagableP {
 message TriggeringP {}
 message AttachableP {}
 
+message TransformingP {
+    string sourceFormId = 1;
+    string destinationFormId = 2;
+    bool transformed = 3;
+}
+
 message Targeting {
     string id = 1;
     repeated string possibleTargets = 2;
@@ -192,6 +198,7 @@ message CardP {
     reserved "keywords";
     repeated string abilityKeywords = 35;
     repeated KeywordP numberedKeywords = 36;
+    TransformingP transforming = 37;
 }
 
 message Player {

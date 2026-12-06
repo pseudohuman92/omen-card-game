@@ -28,7 +28,7 @@ public class ActivatedAbility {
 
     private final Game game;
     public final UUID id;
-    private final Card card;
+    private Card card;
     private int cost;
     private boolean depleting;
     private boolean slow;
@@ -150,6 +150,14 @@ public class ActivatedAbility {
         for (Effect t : effects.values()){
             t.runEffect();
         }
+    }
+
+    /** Rebind this retained external ability and its target effects to the active form. */
+    public void rebindCard(Card replacement) {
+        if (replacement == null) throw new IllegalArgumentException("Missing replacement card");
+        card = replacement;
+        costEffects.values().forEach(effect -> effect.rebindCard(replacement));
+        effects.values().forEach(effect -> effect.rebindCard(replacement));
     }
 
     public String getText() {

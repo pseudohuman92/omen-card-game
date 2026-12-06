@@ -2,7 +2,7 @@ package com.visitor.card;
 
 import com.visitor.card.properties.*;
 import com.visitor.game.Event;
-import com.visitor.game.TransformProgress;
+import com.visitor.game.Transforming;
 import com.visitor.game.Player;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.Arraylist;
@@ -52,10 +52,11 @@ public abstract class Card implements Targetable {
     private final CounterMap<Keyword> intrinsicNumberedKeywords = new CounterMap<>();
     private final CounterMap<Keyword> turnlyNumberedKeywords;
     private boolean adaptedThisTurn;
-    private final TransformProgress transformProgress = new TransformProgress();
+    private Transforming transforming;
 
-    /** Progress follows this instance through zone and controller changes. */
-    public final TransformProgress getTransformProgress() { return transformProgress; }
+    /** Progress and form references are shared by the source and replacement objects. */
+    public final com.visitor.game.TransformProgress getTransformProgress() { return transforming.progress(); }
+    public final Transforming getTransforming() { return transforming; }
 
     public UUID controller;
     public Game.Zone zone;
@@ -75,6 +76,7 @@ public abstract class Card implements Targetable {
                 CardType type, String text, UUID controller) {
         this.game = game;
         id = randomUUID();
+        transforming = new Transforming(this);
         counters = new CounterMap<>();
         keywords = EnumSet.noneOf(Keyword.class);
         turnlyKeywords = EnumSet.noneOf(Keyword.class);
@@ -97,6 +99,35 @@ public abstract class Card implements Targetable {
 			intrinsicKeywords.add(Keyword.Transform);
         this.controller = controller;
         this.depleted = false;
+    }
+
+    /** Adopt logical identity and runtime state before installing this replacement in match zones. */
+    public final void inheritTransformRuntimeStateFrom(Card source) {
+        if (source == null || source == this || source.game != game)
+            throw new IllegalArgumentException("Invalid Transform source instance");
+        id = source.id;
+        controller = source.controller;
+        zone = source.zone;
+        depleted = source.depleted;
+        transforming = source.transforming;
+        counters = new CounterMap<>();
+        counters.merge(source.counters);
+        attachments = new Arraylist<>(source.attachments);
+        adaptedThisTurn = source.adaptedThisTurn;
+        keywords.addAll(source.keywords);
+        turnlyKeywords.addAll(source.turnlyKeywords);
+        numberedKeywords.merge(source.numberedKeywords);
+        turnlyNumberedKeywords.merge(source.turnlyNumberedKeywords);
+        if (source.damagable != null && damagable != null)
+            damagable.inheritTransformStateFrom(source.damagable);
+        else if (source.damagable == null && damagable != null)
+            depleted = false;
+        if (source.activatable != null && activatable != null)
+            activatable.copyExternalRuntimeStateFrom(source.activatable);
+        if (source.triggering != null && triggering != null)
+            triggering.copyExternalRuntimeStateFrom(source.triggering);
+        if (source.attachable != null && attachable != null)
+            attachable.copyRuntimeStateFrom(source.attachable);
     }
 
     public void addCounters(Counter name, int count) {
@@ -807,6 +838,8 @@ public abstract class Card implements Targetable {
             java.util.Collection<EventChecker> handlers) {
         if (activatable == null || triggering == null)
             throw new IllegalStateException("Card has no activated or triggered ability container");
+        abilities.forEach(ability -> ability.rebindCard(this));
+        handlers.forEach(handler -> handler.rebindCard(this));
         activatable.replaceIntrinsicAbilities(abilities);
         triggering.replaceIntrinsicEventCheckers(handlers);
     }
@@ -900,6 +933,7 @@ public abstract class Card implements Targetable {
                     .setCanAttack(canAttack()).setCanBlock(canBlock()).setCombat(combat));
         }
 
+        if (transforming != null && transforming.shouldSerialize()) builder.setTransforming(transforming.toMessage());
         if (triggering != null) builder.setTriggering(Types.TriggeringP.getDefaultInstance());
         if (attachable != null) builder.setAttachable(Types.AttachableP.getDefaultInstance());
 

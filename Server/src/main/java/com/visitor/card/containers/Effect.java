@@ -32,7 +32,7 @@ import static com.visitor.game.IllegalGameActionException.require;
 public class Effect {
 
     private final Game game;
-    private final Card card;
+    private Card card;
     private final UUID id;
     private final int minTargets;
     private final int maxTargets;
@@ -71,6 +71,12 @@ public class Effect {
             Card card,
             Runnable effect) {
         this(game, card, Base.Zone.Play, 0, 0, Predicates::none, "", i -> effect.run());
+    }
+
+    /** Rebind a retained target contract to the active form object. */
+    public void rebindCard(Card replacement) {
+        if (replacement == null) throw new IllegalArgumentException("Missing replacement card");
+        card = replacement;
     }
 
     public int getMinTargets() {

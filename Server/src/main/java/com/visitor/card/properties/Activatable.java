@@ -23,7 +23,7 @@ import java.util.Map;
  */
 public class Activatable {
 
-    private final Card card;
+    private Card card;
     private final Game game;
 
     // Permanent abilities precede temporary abilities; each group keeps registration order.
@@ -132,6 +132,19 @@ public class Activatable {
         for (ActivatedAbility ability : replacements) next.put(ability.id, ability);
         abilityList.clear();
         abilityList.putAll(next);
+    }
+
+    /** Carry independent grants onto the replacement form and rebind their owning card. */
+    public void copyExternalRuntimeStateFrom(Activatable source) {
+        if (source == null) throw new IllegalArgumentException("Missing source activatable state");
+        source.externallyGrantedAbilityList.forEach((id, ability) -> {
+            ability.rebindCard(card);
+            externallyGrantedAbilityList.put(id, ability);
+        });
+        source.turnlyAbilityList.forEach((id, ability) -> {
+            ability.rebindCard(card);
+            turnlyAbilityList.put(id, ability);
+        });
     }
 
     public void endTurn() {

@@ -34,10 +34,20 @@ public final class TransformFormRegistry {
 
     public TransformFormDefinition create(PendingTransform request) {
         if (request == null) throw new IllegalArgumentException("Missing pending Transform");
+        Card replacement = request.card().freshCopy(request.card().controller);
+        return create(request, replacement);
+    }
+
+    /** Factories receive the distinct destination runtime object, not the source object. */
+    public TransformFormDefinition create(PendingTransform request, Card replacement) {
+        if (request == null || replacement == null) throw new IllegalArgumentException("Missing Transform form");
         request.validateStillPending();
+        if (replacement == request.card() || replacement.gameForTransform() != request.card().gameForTransform()
+                || !replacement.controller.equals(request.card().controller))
+            throw new IllegalArgumentException("Transform factory requires a distinct destination form");
         Function<Card, TransformFormDefinition> factory = factories.get(request.sourceId());
         if (factory == null) throw new IllegalStateException("No Transform factory for " + request.sourceId());
-        TransformFormDefinition definition = factory.apply(request.card());
+        TransformFormDefinition definition = factory.apply(replacement);
         if (definition == null || !request.destinationId().equals(definition.destinationId()))
             throw new IllegalStateException("Transform factory returned the wrong destination form");
         return definition;

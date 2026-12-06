@@ -249,7 +249,7 @@ public final class TransformDestinationFactories {
             java.util.List<ActivatedAbility> additionalAbilities, java.util.List<EventChecker> additionalHandlers) {
         if (live == null || live.damagable == null)
             throw new IllegalArgumentException("Destination factory requires a live Unit source");
-        Card prototype = live.freshCopy(live.controller);
+        Card prototype = live;
         prototype.name = name;
         prototype.text = text;
         prototype.subtypes.clear();

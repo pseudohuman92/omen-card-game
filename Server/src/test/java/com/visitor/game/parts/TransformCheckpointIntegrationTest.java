@@ -52,6 +52,14 @@ public class TransformCheckpointIntegrationTest {
             f.game.changePhase();
             assertEquals(0, f.game.pendingTransformCount());
             assertEquals("base.PredictiveDrone", card.getTransformProgress().transformedDestination());
+            com.visitor.card.Card active = f.game.getCard(card.getId());
+            assertNotSame(card, active);
+            assertEquals(card.getId(), active.getId());
+            assertSame(active, active.getTransforming().activeForm());
+            assertTrue(active.toCardMessage().hasTransforming());
+            assertEquals("base.ExperimentalDrone", active.toCardMessage().getTransforming().getSourceFormId());
+            assertEquals("base.PredictiveDrone", active.toCardMessage().getTransforming().getDestinationFormId());
+            assertTrue(active.toCardMessage().getTransforming().getTransformed());
             assertEquals(com.visitor.protocol.Types.Phase.ATTACK, f.game.phase);
         }
     }

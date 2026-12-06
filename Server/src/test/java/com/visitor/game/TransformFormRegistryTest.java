@@ -41,12 +41,10 @@ public class TransformFormRegistryTest {
             prototype.name = "Failed Evolved Form";
             TransformFormDefinition definition = new TransformFormDefinition("base.PredictiveDrone", prototype,
                     Collections.emptyList(), Collections.emptyList());
-            TransformCheckpointTransaction transaction = new TransformCheckpointTransaction(fixture.game,
-                    request -> definition);
             PendingTransform request = new PendingTransform(live, "base.ExperimentalDrone", "base.PredictiveDrone");
-            // Force failure after metadata/handler installation but before Transform event/commit.
+            // Force failure after replacement installation but before Transform event/commit.
             TransformCheckpointTransaction failing = new TransformCheckpointTransaction(fixture.game,
-                    card -> definition.applyTo(card), card -> { throw new IllegalStateException("attachment reconciliation failed"); },
+                    pending -> definition, card -> { throw new IllegalStateException("attachment reconciliation failed"); },
                     event -> {}, () -> {});
             assertThrows(IllegalStateException.class, () -> failing.execute(request));
             assertEquals(identity, live.getId());

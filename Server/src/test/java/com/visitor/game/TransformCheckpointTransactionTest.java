@@ -16,19 +16,23 @@ public class TransformCheckpointTransactionTest {
         card.zone = Base.Zone.Play;
         PendingTransform request = new PendingTransform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
         ArrayList<String> order = new ArrayList<>();
+        Card[] replacement = new Card[1];
         TransformCheckpointTransaction transaction = new TransformCheckpointTransaction(game,
-                live -> { assertSame(card, live); order.add("form-and-intrinsic"); },
-                live -> { assertSame(card, live); order.add("attachments"); },
+                live -> { assertNotSame(card, live); assertEquals(card.getId(), live.getId()); replacement[0] = live; order.add("form-and-intrinsic"); },
+                live -> { assertSame(replacement[0], live); order.add("attachments"); },
                 event -> {
                     assertEquals(Event.EventType.Transform, event.type);
-                    assertSame(card, event.getTransformedCard());
-                    assertEquals("base.PredictiveDrone", card.getTransformProgress().transformedDestination());
+                    assertSame(replacement[0], event.getTransformedCard());
+                    assertEquals("base.PredictiveDrone", replacement[0].getTransformProgress().transformedDestination());
                     order.add("transform-event");
                 }, () -> order.add("lethal"));
         transaction.execute(request);
         assertEquals(Arrays.asList("form-and-intrinsic", "attachments", "transform-event", "lethal"), order);
         assertEquals(card.getId(), request.cardId());
         assertEquals("base.PredictiveDrone", card.getTransformProgress().transformedDestination());
+        assertNotSame(card, replacement[0]);
+        assertEquals(card.getId(), replacement[0].getId());
+        assertSame(replacement[0], card.getTransforming().activeForm());
     }
 
     @Test public void transactionRejectsCardThatLeftPlayBeforeCheckpoint() {

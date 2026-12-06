@@ -19,7 +19,7 @@ import java.util.function.Predicate;
  */
 public class Attachable {
 
-    private final Card card;
+    private Card card;
     private final Game game;
 
     private final Predicate<Targetable> validTarget;
@@ -35,6 +35,12 @@ public class Attachable {
         this.validTarget = validTarget;
         this.afterAttached = afterAttached;
         this.afterRemoved = afterRemoved;
+    }
+
+    /** Preserve the remembered attachment relationship across a form-object replacement. */
+    public void copyRuntimeStateFrom(Attachable source) {
+        if (source == null) throw new IllegalArgumentException("Missing source attachment state");
+        attachedTo = source.attachedTo;
     }
 
     public final void setAttachTo(UUID attachedId) {

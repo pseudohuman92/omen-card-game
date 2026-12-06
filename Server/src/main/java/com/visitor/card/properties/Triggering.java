@@ -17,7 +17,7 @@ import com.visitor.helpers.Arraylist;
  */
 public class Triggering {
 
-    private final Card card;
+    private Card card;
     private final Game game;
 
     private final Arraylist<EventChecker> eventCheckerList;
@@ -86,6 +86,19 @@ public class Triggering {
         if (checker == null) throw new IllegalArgumentException("Missing granted checker");
         externallyGrantedCheckers.add(checker);
         return this;
+    }
+
+    /** Preserve independent and turn-only subscriptions when the active form object is replaced. */
+    public void copyExternalRuntimeStateFrom(Triggering source) {
+        if (source == null) throw new IllegalArgumentException("Missing source triggering state");
+        for (EventChecker checker : source.externallyGrantedCheckers) {
+            checker.rebindCard(card);
+            externallyGrantedCheckers.add(checker);
+        }
+        for (EventChecker checker : source.untilTurnEndCheckers) {
+            checker.rebindCard(card);
+            untilTurnEndCheckers.add(checker);
+        }
     }
 
     public java.util.List<EventChecker> snapshotIntrinsicEventCheckers() {

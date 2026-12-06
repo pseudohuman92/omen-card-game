@@ -18,6 +18,20 @@ import static java.lang.System.out;
  */
 public class Game extends ClientActions {
 
+    /** Atomically substitute the active form object in every match-owned card reference. */
+    public void replaceCardObject(Card oldCard, Card newCard) {
+        if (oldCard == null || newCard == null || oldCard == newCard
+                || !oldCard.getId().equals(newCard.getId())
+                || oldCard.gameForTransform() != newCard.gameForTransform())
+            throw new IllegalArgumentException("Invalid same-identity card replacement");
+        players.values().forEach(player -> player.replaceCardWith(oldCard, newCard));
+        for (int i = 0; i < stack.size(); i++) {
+            if (stack.get(i) == oldCard) stack.set(i, newCard);
+        }
+        if (currentlyResolving == oldCard) currentlyResolving = newCard;
+        replaceTriggeringCard(oldCard, newCard);
+    }
+
     /** Install the complete rules-owned registry-backed safe-checkpoint executor. */
     public void installTransformFormRegistry(com.visitor.game.TransformFormRegistry registry) {
         if (registry == null) throw new IllegalArgumentException("Missing Transform form registry");

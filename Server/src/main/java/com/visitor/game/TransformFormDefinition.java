@@ -36,10 +36,14 @@ public final class TransformFormDefinition {
 
     public String destinationId() { return destinationId; }
 
-    public void applyTo(Card liveCard) {
-        if (liveCard == null || liveCard == destinationPrototype || liveCard.getId().equals(destinationPrototype.getId()))
-            throw new IllegalArgumentException("Destination prototype must be distinct from live card");
-        liveCard.replaceIntrinsicFormMetadata(destinationPrototype);
-        liveCard.replaceIntrinsicRuntimeAbilities(activatedAbilities, eventCheckers);
+    /** Build a distinct active-form object while preserving the logical card UUID. */
+    public Card applyTo(Card sourceCard) {
+        if (sourceCard == null || sourceCard == destinationPrototype
+                || sourceCard.gameForTransform() != destinationPrototype.gameForTransform())
+            throw new IllegalArgumentException("Invalid Transform source/prototype");
+        destinationPrototype.inheritTransformRuntimeStateFrom(sourceCard);
+        destinationPrototype.replaceIntrinsicRuntimeAbilities(activatedAbilities, eventCheckers);
+        destinationPrototype.getTransforming().setDestinationForm(destinationPrototype, destinationId);
+        return destinationPrototype;
     }
 }

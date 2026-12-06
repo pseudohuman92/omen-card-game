@@ -234,7 +234,7 @@ public class Player implements Targetable {
         return null;
     }
 
-    void replaceCardWith(Card oldCard, Card newCard) {
+    public void replaceCardWith(Card oldCard, Card newCard) {
         Arraylist<Arraylist<Card>> lists = new Arraylist<>();
         lists.add(hand);
         lists.add(playArea);

@@ -331,6 +331,39 @@ public class Damagable {
         printedShield = nextShield;
     }
 
+    /** Copy combat state to a replacement object using its installed printed baseline. */
+    public void inheritTransformStateFrom(Damagable source) {
+        if (source == null || card == null || source.card == null)
+            throw new IllegalArgumentException("Invalid Transform combat source");
+        int nextAttack = printedAttack;
+        int nextHealth = printedHealth;
+        int nextShield = printedShield;
+        int attackDelta = Math.subtractExact(nextAttack, source.printedAttack);
+        int healthDelta = Math.subtractExact(nextHealth, source.printedHealth);
+        int spentShields = Math.max(0, Math.subtractExact(source.maxShield, source.shield));
+        int nextMaxShield = Math.max(0, Math.addExact(
+                Math.subtractExact(source.maxShield, source.printedShield), nextShield));
+        attack = Math.addExact(source.attack, attackDelta);
+        health = Math.addExact(source.health, healthDelta);
+        maxHealth = Math.addExact(source.maxHealth, healthDelta);
+        maxShield = nextMaxShield;
+        shield = nextMaxShield <= spentShields ? 0 : nextMaxShield - spentShields;
+        turnlyAttack = source.turnlyAttack;
+        turnlyHealth = source.turnlyHealth;
+        turnlyShield = source.turnlyShield;
+        persistentAttackBonus = source.persistentAttackBonus;
+        persistentHealthBonus = source.persistentHealthBonus;
+        lockNextControllerTurn = source.lockNextControllerTurn;
+        lockedThisControllerTurn = source.lockedThisControllerTurn;
+        deploying = source.deploying;
+        attackedThisTurn = source.attackedThisTurn;
+        receivedDeadlyCombatDamage = source.receivedDeadlyCombatDamage;
+        lastCombatDamageSource = source.lastCombatDamageSource;
+        blockedAttacker = source.blockedAttacker;
+        blockedBy = source.blockedBy;
+        attackTarget = source.attackTarget;
+    }
+
     /** Immutable combat snapshot used to assert Transform preserves runtime state. */
     public TransformCombatSnapshot transformCombatSnapshot() {
         return new TransformCombatSnapshot(

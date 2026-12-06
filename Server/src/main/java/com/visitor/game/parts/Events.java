@@ -98,6 +98,19 @@ public class Events extends Messaging {
         //out.println("Ending End Triggers");
     }
 
+    /** Replace a card reference without changing its registration position or controller bucket. */
+    public void replaceTriggeringCard(Card oldCard, Card newCard) {
+        if (oldCard == null || newCard == null || oldCard == newCard) return;
+        triggeringCards.forEach((id, cards) -> {
+            for (int i = 0; i < cards.size(); i++) {
+                if (cards.get(i) == oldCard) cards.set(i, newCard);
+            }
+        });
+        for (int i = 0; i < toDeregister.size(); i++) {
+            if (toDeregister.get(i) == oldCard) toDeregister.set(i, newCard);
+        }
+    }
+
     public void addTriggeringCard(UUID playerId, Card t) {
         // A fresh entry supersedes deferred departure cleanup. Clear the old
         // subscription and its temporary watchers before registering anew.

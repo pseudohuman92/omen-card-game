@@ -17,7 +17,7 @@ import java.util.function.Predicate;
 public class EventChecker implements Consumer<Event> {
     private Predicate<Event> condition;
     private Consumer<Event> effect;
-    private final Card card;
+    private Card card;
     private final Game game;
     private boolean createAbility;
     private String abilityText;
@@ -155,6 +155,12 @@ public class EventChecker implements Consumer<Event> {
         Predicate<Event> oldCondition = condition;
         condition = event -> oldCondition.test(event) && predicate.test(event);
         return this;
+    }
+
+    /** Rebind retained checker metadata to the active form object. */
+    public void rebindCard(Card replacement) {
+        if (replacement == null) throw new IllegalArgumentException("Missing replacement card");
+        card = replacement;
     }
 
     public final void accept(Event event) {

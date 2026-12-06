@@ -65,32 +65,39 @@ public final class TransformCheckpointTransaction {
     public void execute(PendingTransform request) {
         if (request == null) throw new IllegalArgumentException("Missing pending Transform");
         request.validateStillPending();
-        Card card = request.card();
-        if (card.zone != Base.Zone.Play)
+        Card source = request.card();
+        if (source.zone != Base.Zone.Play)
             throw new IllegalStateException("Only a card still in Play can Transform");
-        Card.IntrinsicTransformState rollback = card.snapshotIntrinsicTransformState();
+        Card replacement = null;
         try {
-        if (formFactory != null) {
-            TransformFormDefinition definition = formFactory.apply(request);
-            if (definition == null) throw new IllegalStateException("No destination Transform form definition");
-            definition.applyTo(card);
-        } else {
-            replaceFormAndIntrinsicAbilities.accept(card);
-        }
-        requireSameLiveCard(request, card);
-        reconcileAttachments.accept(card);
-        requireSameLiveCard(request, card);
+            if (formFactory != null) {
+                TransformFormDefinition definition = formFactory.apply(request);
+                if (definition == null) throw new IllegalStateException("No destination Transform form definition");
+                replacement = definition.applyTo(source);
+            } else {
+                replacement = source.freshCopy(source.controller);
+                replacement.inheritTransformRuntimeStateFrom(source);
+                replaceFormAndIntrinsicAbilities.accept(replacement);
+            }
+            requireReplacement(request, replacement);
+            game.replaceCardObject(source, replacement);
+            reconcileAttachments.accept(replacement);
+            requireReplacement(request, replacement);
         } catch (RuntimeException failure) {
-            card.restoreIntrinsicTransformState(rollback);
+            if (replacement != null && replacement != source && game.getCard(request.cardId()) == replacement)
+                game.replaceCardObject(replacement, source);
+            source.getTransforming().restoreSourceForm();
             throw failure;
         }
-        card.getTransformProgress().markTransformedFrom(request.sourceId());
-        eventEmitter.accept(Event.transform(card, request.sourceId(), request.destinationId()));
+        source.getTransformProgress().markTransformedFrom(request.sourceId());
+        source.getTransforming().setDestinationForm(replacement, request.destinationId());
+        eventEmitter.accept(Event.transform(replacement, request.sourceId(), request.destinationId()));
         lethalCheck.run();
     }
 
-    private void requireSameLiveCard(PendingTransform request, Card card) {
-        if (card != request.card() || !request.cardId().equals(card.getId()) || card.zone != Base.Zone.Play)
-            throw new IllegalStateException("Transform stage changed card identity or left Play");
+    private void requireReplacement(PendingTransform request, Card replacement) {
+        if (replacement == null || replacement == request.card()
+                || !request.cardId().equals(replacement.getId()) || replacement.zone != Base.Zone.Play)
+            throw new IllegalStateException("Transform replacement changed identity or left Play");
     }
 }

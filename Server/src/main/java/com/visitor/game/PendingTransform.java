@@ -15,6 +15,7 @@ public final class PendingTransform {
         card.getTransformProgress().validatePendingTransform(sourceId, destinationId);
         this.card = card;
         this.cardId = card.getId();
+        card.getTransforming().bindSourceFormId(sourceId);
         this.sourceId = sourceId;
         this.destinationId = destinationId;
     }
