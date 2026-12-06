@@ -1,6 +1,6 @@
 {
-  "run_id": "47717824729",
-  "revision": "905a984b374e7641aefdecebe4d15882c5804fe7fdbb6c0cc150498d810dd985",
+  "run_id": "47717852502",
+  "revision": "2f495bfb78477003c41d0a6c7aa5790d6c79018cfe8e57d1a2bd74d92a279139",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39660,
+  "swap_free_mib": 39664,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699493,
+  "free_disk_mib": 699467,
   "tools": {
     "git": {
       "available": true,
@@ -69,7 +69,7 @@
     "status": "failed",
     "error_category": "protobuf",
     "counts": {
-      "tests": 333,
+      "tests": 334,
       "failures": 1,
       "errors": 0,
       "skipped": 0
