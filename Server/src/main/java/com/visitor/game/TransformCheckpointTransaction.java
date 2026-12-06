@@ -44,7 +44,7 @@ public final class TransformCheckpointTransaction {
         registry.requireComplete();
     }
 
-    /** Build destination-bound ability/checker instances against the existing live card. */
+    /** Build destination-bound ability/checker instances against a distinct replacement form. */
     public TransformCheckpointTransaction(Game game,
             Function<PendingTransform, TransformFormDefinition> formFactory) {
         if (game == null || formFactory == null) throw new IllegalArgumentException("Missing Transform form factory");
@@ -54,6 +54,22 @@ public final class TransformCheckpointTransaction {
         this.reconcileAttachments = Card::reconcileHostedAttachmentsAfterTransform;
         this.eventEmitter = event -> game.addEvent(event, true);
         this.lethalCheck = game::checkLethalUnits;
+    }
+
+    /** Testable form-factory transaction with an injected attachment stage. */
+    TransformCheckpointTransaction(Game game,
+            Function<PendingTransform, TransformFormDefinition> formFactory,
+            Consumer<Card> reconcileAttachments,
+            Consumer<Event> eventEmitter, Runnable lethalCheck) {
+        if (game == null || formFactory == null || reconcileAttachments == null
+                || eventEmitter == null || lethalCheck == null)
+            throw new IllegalArgumentException("Incomplete Transform transaction dependencies");
+        this.game = game;
+        this.formFactory = formFactory;
+        this.replaceFormAndIntrinsicAbilities = card -> {};
+        this.reconcileAttachments = reconcileAttachments;
+        this.eventEmitter = eventEmitter;
+        this.lethalCheck = lethalCheck;
     }
 
     /**

@@ -8,7 +8,7 @@ import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
 
-/** Destination printed metadata and handlers already constructed against the live card. */
+/** Destination printed metadata and handlers constructed against the replacement form. */
 public final class TransformFormDefinition {
     private final String destinationId;
     private final Card destinationPrototype;
