@@ -41,7 +41,7 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture()) {
             TransformFormRegistry registry = new TransformFormRegistry();
             TransformDestinationFactories.registerImplemented(registry);
-            assertEquals(11, registry.missingSources().size());
+            assertEquals(10, registry.missingSources().size());
             for (String[] row : cases) {
                 String sourceId = "base." + row[0];
                 String destinationId = "base." + row[1];
@@ -228,6 +228,30 @@ public class TransformDestinationFactoriesTest {
             assertEquals(1, live.activatableForTransform().snapshotIntrinsicAbilities().size());
             assertEquals("{1}, {Use}: Give another allied unit 1{S}.",
                     live.activatableForTransform().snapshotIntrinsicAbilities().get(0).getText());
+        }
+    }
+
+    @Test public void keeperOfTheDeadFirstAlliedDeathForecastsOnceAndUsesThreeCostGate() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture(new ChoosingGame())) {
+            Card live = fixture.play(new com.visitor.sets.base.SoulArchivist(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            TransformFormRegistry registry = new TransformFormRegistry();
+            TransformDestinationFactories.registerImplemented(registry);
+            registry.create(new PendingTransform(live, "base.SoulArchivist",
+                    "base.KeeperoftheDead")).applyTo(live);
+            assertEquals("Keeper of the Dead", live.name);
+            assertEquals(3, live.damagable.getPrintedAttack());
+            assertEquals(5, live.damagable.getPrintedHealth());
+            assertTrue(live.hasKeyword(Card.Keyword.Deadly));
+            fixture.player.deck.clear();
+            Card cheap = new com.visitor.sets.base.Stormtrooper(fixture.game, fixture.player.getId());
+            cheap.zone = Base.Zone.Discard_Pile;
+            fixture.player.discardPile.add(cheap);
+            Card dead = fixture.play(new com.visitor.sets.base.Stormtrooper(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            live.triggeringForTransform().checkEvent(Event.death(dead));
+            assertEquals(Base.Zone.Hand, cheap.zone);
+            assertTrue(fixture.player.hand.contains(cheap));
         }
     }
 

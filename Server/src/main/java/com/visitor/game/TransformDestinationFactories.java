@@ -34,6 +34,7 @@ public final class TransformDestinationFactories {
         sources.add("base.ExperimentalDrone");
         sources.add("base.QuantumTechnician");
         sources.add("base.ShieldTechnician");
+        sources.add("base.SoulArchivist");
         IMPLEMENTED = Collections.unmodifiableSet(sources);
     }
 
@@ -182,6 +183,29 @@ public final class TransformDestinationFactories {
                     "When this unit enters play, give another allied unit 1{S}.\\n{1}, {Use}: Give another allied unit 1{S}.",
                     3, 4, 2, new String[]{"Human", "Engineer"}, keywords(),
                     Collections.singletonList(ability), Collections.singletonList(entry));
+        });
+        registry.register("base.SoulArchivist", live -> {
+            Game game = live.gameForTransform();
+            java.util.concurrent.atomic.AtomicBoolean used = new java.util.concurrent.atomic.AtomicBoolean(false);
+            EventChecker reset = EventChecker.startOfTurnChecker(game, live, () -> used.set(false));
+            EventChecker death = EventChecker.deathChecker(game, live, dead -> {
+                if (live.zone != Base.Zone.Play || used.get() || !dead.hasType(Card.CardType.Unit)
+                        || !dead.controller.equals(live.controller) || dead.getId().equals(live.getId())) return;
+                used.set(true);
+                game.forecast(live.controller, 1);
+                java.util.function.Predicate<com.visitor.card.properties.Targetable> eligible = target ->
+                        target instanceof Card && ((Card) target).hasType(Card.CardType.Unit)
+                                && ((Card) target).getPrintedCost() <= 3;
+                if (game.getAllFrom(live.controller, Base.Zone.Discard_Pile, eligible).isEmpty()) return;
+                java.util.UUID chosen = game.selectFromZone(live.controller, Base.Zone.Discard_Pile,
+                        eligible, 0, 1, "You may return a unit costing 3 or less to your hand.")
+                        .getOrDefault(0, null);
+                if (chosen != null) game.getCard(chosen).moveToZone(Base.Zone.Hand);
+            });
+            return form(live, "base.KeeperoftheDead", "Keeper of the Dead",
+                    "The first time each turn another allied unit dies, Forecast 1. You may return a unit card with cost {3} or less from your discard pile to your hand.",
+                    3, 5, 0, new String[]{"Human", "Necromancer"},
+                    keywords(Card.Keyword.Deadly, 1), java.util.Arrays.asList(reset, death));
         });
         registry.register("base.NeuralAnalyst", live -> {
             Game game = live.gameForTransform();
