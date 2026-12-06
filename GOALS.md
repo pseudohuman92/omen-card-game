@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47601555762 at b8948a42 passed full 305/305 tests. Introduce explicit Triggering handler provenance: constructor-defined intrinsic checkers remain in the intrinsic list; externally granted checkers use a separate retained list; replaceIntrinsicEventCheckers atomically replaces only intrinsic subscriptions while preserving external and turn-only watchers. Regression verifies source handler removal, evolved handler activation, external persistence and rejection of invalid replacements. Expected 306 tests; verification pending. Activated ability/keyword provenance and ordinary attachment-removal integration remain open; no live form swap is claimed.
+
+
 Server run 47601179556 at 22976673 passed full 302/302 tests, zero failures/errors/skips. Next transactional checkpoint milestone introduces TransformCheckpointTransaction with enforced stage order: replace form/intrinsic abilities, reconcile attachments, commit approved destination, emit one identity-preserving Transform event, then run lethal-state check. It rejects cards not in Play and stages that change identity or leave Play. Regression covers ordering and pre/post-stage rejection. Expected 305 tests; verification pending. Production constructor wires event dispatch and Game.checkLethalUnits; form/ability and attachment collaborators remain card-definition/rules integrations, not yet implemented by this generic transaction.
 
 

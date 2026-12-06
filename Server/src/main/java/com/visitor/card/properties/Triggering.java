@@ -21,12 +21,14 @@ public class Triggering {
     private final Game game;
 
     private final Arraylist<EventChecker> eventCheckerList;
+    private final Arraylist<EventChecker> externallyGrantedCheckers;
     private final Arraylist<EventChecker> untilTurnEndCheckers;
 
     public Triggering(Game game, Card card) {
         this.card = card;
         this.game = game;
         eventCheckerList = new Arraylist<>();
+        externallyGrantedCheckers = new Arraylist<>();
         untilTurnEndCheckers = new Arraylist<>();
     }
 
@@ -39,9 +41,14 @@ public class Triggering {
         // Snapshot permanent and temporary subscriptions at event entry. Newly
         // registered checkers begin with the next event, not mid-dispatch.
         Arraylist<EventChecker> permanent = new Arraylist<>(eventCheckerList);
+        Arraylist<EventChecker> external = new Arraylist<>(externallyGrantedCheckers);
         Arraylist<EventChecker> temporary = new Arraylist<>(untilTurnEndCheckers);
         try {
             for (EventChecker checker : permanent) {
+                if (game.isEnded()) break;
+                checker.accept(event);
+            }
+            for (EventChecker checker : external) {
                 if (game.isEnded()) break;
                 checker.accept(event);
             }
@@ -72,6 +79,21 @@ public class Triggering {
     public final Triggering addEventChecker(EventChecker eventChecker) {
         eventCheckerList.add(eventChecker);
         return this;
+    }
+
+    /** Externally granted permanent checker, retained across an in-place Transform. */
+    public final Triggering addExternallyGrantedEventChecker(EventChecker checker) {
+        if (checker == null) throw new IllegalArgumentException("Missing granted checker");
+        externallyGrantedCheckers.add(checker);
+        return this;
+    }
+
+    /** Replace only printed intrinsic handlers, preserving external and turn-only watchers. */
+    public final void replaceIntrinsicEventCheckers(java.util.Collection<EventChecker> replacements) {
+        if (replacements == null || replacements.contains(null))
+            throw new IllegalArgumentException("Invalid intrinsic checker replacement");
+        eventCheckerList.clear();
+        eventCheckerList.addAll(replacements);
     }
 
     /** Watch events on a battlefield card until turn end or until it leaves play. */
