@@ -1,6 +1,6 @@
 {
-  "run_id": "47622838261",
-  "revision": "920eea380fe21d97765d7e22886f8f34913b3fec8d9825cdc4731c2d1eec7ee2",
+  "run_id": "47623001614",
+  "revision": "a0c050a9df375070191d337593fab8e881abfb209e36e817f0649650021d6b00",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38205,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699531,
+  "free_disk_mib": 699530,
   "tools": {
     "git": {
       "available": true,
@@ -64,10 +64,6 @@
     "status": "failed",
     "error_category": "compilation",
     "compiler_locations": [
-      {
-        "file": "TransformDestinationFactories.java",
-        "line": 96
-      },
       {
         "file": "AltarofAscension.java",
         "line": 16
