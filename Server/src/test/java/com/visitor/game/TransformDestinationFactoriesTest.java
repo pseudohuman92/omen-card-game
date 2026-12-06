@@ -135,7 +135,6 @@ public class TransformDestinationFactoriesTest {
             assertEquals("Infamous Mercenary", mercenary.name);
             assertEquals(5, mercenary.damagable.getPrintedAttack());
             assertEquals(4, mercenary.damagable.getPrintedHealth());
-            assertEquals(3, mercenary.getKeywordValue(Card.Keyword.Debt));
             assertTrue(mercenary.hasKeyword(Card.Keyword.FirstStrike));
 
             Card predator = fixture.play(HelperFunctions.createCard(fixture.game,

@@ -93,7 +93,7 @@ public final class TransformDestinationFactories {
         registry.register("base.RecklessMercenary", live -> form(live, "base.InfamousMercenary",
                 "Infamous Mercenary", "", 5, 4, 0,
                 new String[]{"Human", "Mercenary"},
-                keywords(Card.Keyword.Debt, 3, Card.Keyword.Blitz, 1, Card.Keyword.FirstStrike, 1)));
+                keywords(Card.Keyword.Blitz, 1, Card.Keyword.FirstStrike, 1)));
         registry.register("base.AlphaPredator", live -> {
             Game game = live.gameForTransform();
             EventChecker kill = EventChecker.of(game, live, Event.EventType.Death,
