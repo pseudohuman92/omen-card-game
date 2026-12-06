@@ -1,6 +1,6 @@
 {
-  "run_id": "47671258310",
-  "revision": "6031744899866e8d986aacc3207f14b03a050a7afb2a1fe7d651c5a767a1233d",
+  "run_id": "47671893017",
+  "revision": "7d2f6e3db2710d3c7e0dc8019769d572f6dec590607f98d3e111c2c6ef222eae",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38927,
+  "swap_free_mib": 38928,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699519,
+  "free_disk_mib": 699517,
   "tools": {
     "git": {
       "available": true,
@@ -81,7 +81,8 @@
       {
         "class": "com.visitor.game.TransformFormDefinitionTest",
         "method": "transformedCopiesRebuildDestinationFormWithIndependentIdentityAndHandlers",
-        "kind": "failure"
+        "kind": "failure",
+        "line": 89
       }
     ],
     "compiler_locations": [],
