@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47591645146 at 1f3bb66c passed full 287/287 tests, zero failures/errors/skips. Next Transform checkpoint regression verifies attack history survives printed-stat replacement but clears at ordinary endTurn. Expected 288 tests; verification pending. Full Transform lifecycle remains outstanding.
+
+
 Server run 47591472918 at 6e342188 passed full 286/286 tests, zero failures/errors/skips. Next Transform checkpoint regression verifies pending next-controller-turn combat locks survive printed-stat replacement, activate at newTurn, and expire on the following newTurn. Expected 287 tests; verification pending. Full Transform lifecycle remains outstanding.
 
 

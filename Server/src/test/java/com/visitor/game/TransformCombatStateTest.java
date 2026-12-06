@@ -342,6 +342,18 @@ public class TransformCombatStateTest {
         assertFalse(card.damagable.transformCombatSnapshot().lockedThisControllerTurn());
     }
 
+    @Test public void transformPreservesAttackHistoryUntilOrdinaryEndTurn() {
+        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        card.damagable.markAttackedThisTurn();
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
+        assertTrue(before.attackedThisTurn());
+        card.damagable.applyTransformedPrintedStats(before.printedAttack() + 1,
+                before.printedHealth() + 1, before.printedShield());
+        assertTrue(card.damagable.transformCombatSnapshot().attackedThisTurn());
+        card.damagable.endTurn();
+        assertFalse(card.damagable.transformCombatSnapshot().attackedThisTurn());
+    }
+
     @Test public void invalidPrintedStatsLeaveCombatStateUnchanged() {
         Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.getAttack(), health = card.getHealth(), shields = card.getShields();
