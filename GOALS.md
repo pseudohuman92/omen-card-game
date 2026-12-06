@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47598029246 at 3d83964d passed full 296/296 tests, zero failures/errors/skips. Next checkpoint-preparation batch adds an immutable PendingTransform request bound to one live Card UUID and approved source/destination metadata, with stale completion revalidation; it neither mutates the card nor executes Transform. Regression covers identity, nonmutation, invalid metadata and stale completion. Expected 297 tests; verification pending. Full checkpoint execution remains outstanding.
+
+
 Server run 47596395627 at d2ac0ccb passed full 295/295 tests, zero failures/errors/skips. Next approved Transform checkpoint preparation: validate queued source/destination metadata against the immutable catalogue without consuming progress or marking the instance transformed; reject stale completed instances. Regression covers valid, mismatched, unknown and already-evolved cases. Expected 296 tests; verification pending. This does not yet apply abilities, attachments, or lethal-state checkpoints.
 
 
