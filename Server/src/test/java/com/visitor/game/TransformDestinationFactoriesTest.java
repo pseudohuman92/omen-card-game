@@ -288,4 +288,27 @@ public class TransformDestinationFactoriesTest {
         assertFalse(TransformCatalog.isTransformDestination("base.Stormtrooper"));
     }
 
+    @Test public void additionalConcreteDestinationClassesOwnPrintedMetadataAndRuntimeEffects() throws Exception {
+        String[][] pairs = {
+            {"BlitzRobbers", "NotoriousRaiders", "2", "2"},
+            {"HitTeam", "VeteranHitTeam", "3", "3"},
+            {"ExperimentalDrone", "PredictiveDrone", "2", "3"},
+            {"QuantumTechnician", "QuantumEngineer", "3", "5"}
+        };
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            for (String[] pair : pairs) {
+                Card source = HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base." + pair[0]);
+                assertNotNull(source);
+                Card destination = source.createTransformDestination();
+                assertNotNull(destination);
+                assertEquals("base." + pair[1], "base." + destination.getClass().getSimpleName());
+                assertEquals(Integer.parseInt(pair[2]), destination.damagable.getPrintedAttack());
+                assertEquals(Integer.parseInt(pair[3]), destination.damagable.getPrintedHealth());
+                assertTrue(destination.triggeringForTransform().snapshotIntrinsicEventCheckers().size() >= 1);
+                if ("QuantumEngineer".equals(pair[1]))
+                    assertEquals(1, destination.activatableForTransform().snapshotIntrinsicAbilities().size());
+            }
+        }
+    }
+
 }
