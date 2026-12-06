@@ -1,6 +1,6 @@
 {
-  "run_id": "47602601827",
-  "revision": "30020faa8aff038be94a9e78f1cdcc3bf9142f578bc7fca2a7e604344b53fda5",
+  "run_id": "47603006702",
+  "revision": "537b397f5f951e04b18abcaf4d3e5b625fd58d42bf0bcbf659cd3846806e7f7b",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38193,
+  "swap_free_mib": 38194,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699535,
+  "free_disk_mib": 699532,
   "tools": {
     "git": {
       "available": true,
@@ -66,16 +66,24 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 309,
+      "tests": 311,
       "failures": 0,
-      "errors": 0,
+      "errors": 1,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": []
+    "failed_classes": [
+      "com.visitor.game.TransformFormMetadataTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.TransformFormMetadataTest",
+        "method": "destinationPrintedMetadataMigratesWithoutReplacingLiveIdentityOrExternalGrants",
+        "kind": "error"
+      }
+    ]
   },
   "selected_tests": [],
   "coverage": "full"
