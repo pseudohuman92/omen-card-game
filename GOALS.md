@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47601179556 at 22976673 passed full 302/302 tests, zero failures/errors/skips. Next transactional checkpoint milestone introduces TransformCheckpointTransaction with enforced stage order: replace form/intrinsic abilities, reconcile attachments, commit approved destination, emit one identity-preserving Transform event, then run lethal-state check. It rejects cards not in Play and stages that change identity or leave Play. Regression covers ordering and pre/post-stage rejection. Expected 305 tests; verification pending. Production constructor wires event dispatch and Game.checkLethalUnits; form/ability and attachment collaborators remain card-definition/rules integrations, not yet implemented by this generic transaction.
+
+
 Server run 47600923452 at 28b156ca passed full 300/300 tests, zero failures/errors/skips. Safe phase-checkpoint integration adds a match-owned pending Transform queue and executor hook; Turns.changePhase now processes queued requests before advancing to another player-action phase. Missing executor blocks advancement; failed/incomplete transition retains the request. Regression covers pre-phase execution, missing handler and failed handler retention. Expected 302 tests; verification pending. The hook deliberately does not claim to implement the form transaction: concrete intrinsic ability replacement, attachment legality/removal, Transform event emission and post-transition lethal resolution remain the executor's next required implementation.
 
 

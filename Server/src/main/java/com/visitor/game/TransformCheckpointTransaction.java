@@ -1,0 +1,62 @@
+package com.visitor.game;
+
+import com.visitor.card.Card;
+import com.visitor.game.parts.Base;
+import com.visitor.game.parts.Game;
+import java.util.function.Consumer;
+
+/** Executes the ordered, identity-preserving portion of an approved Transform checkpoint. */
+public final class TransformCheckpointTransaction {
+    private final Game game;
+    private final Consumer<Card> replaceFormAndIntrinsicAbilities;
+    private final Consumer<Card> reconcileAttachments;
+    private final Consumer<Event> eventEmitter;
+    private final Runnable lethalCheck;
+
+    public TransformCheckpointTransaction(Game game,
+            Consumer<Card> replaceFormAndIntrinsicAbilities,
+            Consumer<Card> reconcileAttachments) {
+        this(game, replaceFormAndIntrinsicAbilities, reconcileAttachments,
+                event -> game.addEvent(event, true), game::checkLethalUnits);
+    }
+
+    TransformCheckpointTransaction(Game game,
+            Consumer<Card> replaceFormAndIntrinsicAbilities,
+            Consumer<Card> reconcileAttachments,
+            Consumer<Event> eventEmitter, Runnable lethalCheck) {
+        if (game == null || replaceFormAndIntrinsicAbilities == null || reconcileAttachments == null
+                || eventEmitter == null || lethalCheck == null)
+            throw new IllegalArgumentException("Incomplete Transform transaction dependencies");
+        this.game = game;
+        this.replaceFormAndIntrinsicAbilities = replaceFormAndIntrinsicAbilities;
+        this.reconcileAttachments = reconcileAttachments;
+        this.eventEmitter = eventEmitter;
+        this.lethalCheck = lethalCheck;
+    }
+
+    /**
+     * Form and intrinsic handlers are replaced first, legal attachments reconciled
+     * second, then one Transform event is emitted, and lethal state is checked last.
+     * Collaborators must perform their stage atomically and must not change card identity
+     * or leave Play. The progress marker is committed immediately before event emission.
+     */
+    public void execute(PendingTransform request) {
+        if (request == null) throw new IllegalArgumentException("Missing pending Transform");
+        request.validateStillPending();
+        Card card = request.card();
+        if (card.zone != Base.Zone.Play)
+            throw new IllegalStateException("Only a card still in Play can Transform");
+        replaceFormAndIntrinsicAbilities.accept(card);
+        requireSameLiveCard(request, card);
+        reconcileAttachments.accept(card);
+        requireSameLiveCard(request, card);
+        card.getTransformProgress().markTransformedFrom(request.sourceId());
+        eventEmitter.accept(Event.transform(card, request.sourceId(), request.destinationId()));
+        lethalCheck.run();
+    }
+
+    private void requireSameLiveCard(PendingTransform request, Card card) {
+        if (card != request.card() || !request.cardId().equals(card.getId()) || card.zone != Base.Zone.Play)
+            throw new IllegalStateException("Transform stage changed card identity or left Play");
+    }
+}
