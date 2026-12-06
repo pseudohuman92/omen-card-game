@@ -282,6 +282,10 @@ User-directed CARDS-001 exception (latest clarification): all client regression 
 
 ### Implementation reporting style
 
+User-directed response rules:
+- Always provide a continue button at the end of every response. The button must perform a meaningful continuation of the current task or conversation; preserve all authorization and safety boundaries.
+- Keep implementation reports concise. Prioritize verified outcomes, commits, tests, outstanding work and blockers over narration.
+
 Keep user-facing implementation updates concise. Do not include graphs or diagrams. Report verification results, defects corrected and tests added, commit/push status, remaining blockers and limitations, and recommended waiting time with the required manual continuation button when applicable. Preserve all autonomous implementation and verification requirements.
 
 User-directed timing update: recommend the last measured execution duration without any added buffer. Historical suggested delays above are retained as history, not current guidance. Latest verified ENGINE-001 runtime: 95s (47458976192 at 1db09f8e); recommended wait 95s.
