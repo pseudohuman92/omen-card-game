@@ -203,7 +203,7 @@ public abstract class Card implements Targetable {
 
     /** Adapt triggers once each turn after this card survives damage. */
     protected final void adapt(int amount) {
-        addKeyword(Keyword.Adapt, amount, false);
+        addIntrinsicPrintedKeyword(Keyword.Adapt, amount);
         triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, () -> adaptedThisTurn = false));
         triggering.addEventChecker(EventChecker.damageChecker(game, this,
                 (source, target, damage) -> target.equals(getId()) && damage.amount > 0
@@ -215,7 +215,7 @@ public abstract class Card implements Targetable {
     }
 
     protected final void regenerate(int amount) {
-        addKeyword(Keyword.Regenerate, amount, false);
+        addIntrinsicPrintedKeyword(Keyword.Regenerate, amount);
     }
 
     protected final void harvest(Consumer<Card> effect) {
@@ -372,6 +372,13 @@ public abstract class Card implements Targetable {
     }
 
     /** Printed keyword provenance, independent from grants supplied by other effects. */
+    public void addIntrinsicPrintedKeyword(Keyword keyword, int count) {
+        if (keyword == null || count < 0) throw new IllegalArgumentException("Invalid intrinsic printed keyword");
+        if (count == 0) return;
+        if (keyword.isNumbered()) intrinsicNumberedKeywords.add(keyword, count);
+        else intrinsicKeywords.add(keyword);
+    }
+
     public void addIntrinsicKeyword(Keyword keyword, boolean turnly) {
         if (keyword == null || keyword.isNumbered())
             throw new IllegalArgumentException("Intrinsic keyword must be a non-numbered keyword");
