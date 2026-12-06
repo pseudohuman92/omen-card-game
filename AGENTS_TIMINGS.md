@@ -11,4 +11,4 @@ Update existing rows in place, never append duplicate workflow/mode rows. Histor
 | Client combined dual-renderer | 47448077285 | 8894d45c | 553 | Creation through final update; both reports passed |
 | Catalogue validation | 47332070358 | d1ab2479e15c4f5c44714dbe30cea0fdd21d7fa58d8ea381368505d984c5bfef | 17 | End-to-end through publication |
 | Environment verification | — | — | — | No measured duration established here; five-minute fallback |
-| Native artwork | 47472111505 | fcfc39d0bdaab0e1ad0936fca066a50fae4247ec98d25568fc3184105023ec10 | 32 | Creation through completion including publication |
+| Native artwork | 47599994287 | 52e78c632cb3ff68d6d71ab8e8e54aa18d6aee6c69c944eb0c08809e548bb264 | 27 | Creation through completion including publication; passed |
