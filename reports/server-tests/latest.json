@@ -1,6 +1,6 @@
 {
-  "run_id": "47624361223",
-  "revision": "ecc0853edd27f6c02c4fd4d23d7107a26bd981cf4be0f2956e78235873597f50",
+  "run_id": "47624608452",
+  "revision": "a8c541e38a1493c20f71a967926e7028f4e4a5674e89a5538dadb127c4fec116",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38206,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699520,
+  "free_disk_mib": 699532,
   "tools": {
     "git": {
       "available": true,
@@ -66,29 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 328,
-      "failures": 2,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.NewCardsIntegrationTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.NewCardsIntegrationTest",
-        "method": "numberedAndPlainKeywordsHaveSeparateWireFields",
-        "kind": "failure"
-      },
-      {
-        "class": "com.visitor.game.parts.NewCardsIntegrationTest",
-        "method": "typedCardPropertiesSurviveWireRoundTrip",
-        "kind": "failure"
-      }
-    ]
+    "failed_classes": [],
+    "failed_cases": []
   },
   "selected_tests": [],
   "coverage": "full"
