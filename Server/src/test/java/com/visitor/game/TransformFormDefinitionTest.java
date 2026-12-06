@@ -34,4 +34,24 @@ public class TransformFormDefinitionTest {
             assertEquals(1, triggered.get());
         }
     }
+    @Test public void applyingDestinationFormMigratesPrintedStatsWithoutRefreshingExistingModifiersOrDamage() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Stormtrooper live = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            UUID identity = live.getId();
+            live.damagable.addAttackAndHealth(2, 2, false);
+            live.damagable.loseHealth(1);
+            Stormtrooper prototype = new Stormtrooper(fixture.game, fixture.player.getId());
+            prototype.name = "Apex Form";
+            prototype.damagable.applyTransformedPrintedStats(5, 5, 0);
+            new TransformFormDefinition("base.ApexPredator", prototype,
+                    Collections.emptyList(), Collections.emptyList()).applyTo(live);
+            assertEquals("Apex Form", live.name);
+            assertEquals(5, live.damagable.getPrintedAttack());
+            assertEquals(5, live.damagable.getPrintedHealth());
+            assertEquals(7, live.damagable.getAttack());
+            assertEquals(6, live.damagable.getHealth());
+            assertEquals(identity, live.getId());
+        }
+    }
+
 }

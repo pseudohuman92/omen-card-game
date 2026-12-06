@@ -395,6 +395,9 @@ public abstract class Card implements Targetable {
         private final java.util.Set<Keyword> keywords;
         private final java.util.List<ActivatedAbility> abilities;
         private final java.util.List<EventChecker> handlers;
+        private final Damagable damagable;
+        private final Damagable.TransformCombatSnapshot combat;
+        private final int playableCost;
         private IntrinsicTransformState(Card card) {
             name = card.name; text = card.text;
             types = new Arraylist<>(card.types); subtypes = new Arraylist<>(card.subtypes);
@@ -402,6 +405,9 @@ public abstract class Card implements Targetable {
             keywords = card.getIntrinsicKeywords();
             abilities = card.activatable == null ? java.util.Collections.emptyList() : card.activatable.snapshotIntrinsicAbilities();
             handlers = card.triggering == null ? java.util.Collections.emptyList() : card.triggering.snapshotIntrinsicEventCheckers();
+            damagable = card.damagable;
+            combat = card.damagable == null ? null : card.damagable.transformCombatSnapshot();
+            playableCost = card.playable == null ? -1 : card.playable.getCost();
         }
     }
 
@@ -417,6 +423,9 @@ public abstract class Card implements Targetable {
         replaceIntrinsicKeywords(state.keywords);
         if (activatable != null) activatable.restoreIntrinsicAbilities(state.abilities);
         if (triggering != null) triggering.restoreIntrinsicEventCheckers(state.handlers);
+        damagable = state.damagable;
+        if (damagable != null) damagable.restoreTransformCombatSnapshot(state.combat);
+        if (playable != null && state.playableCost >= 0) playable.setCost(state.playableCost);
     }
 
     /**
@@ -434,6 +443,20 @@ public abstract class Card implements Targetable {
         knowledge = new CounterMap<>();
         knowledge.merge(destinationPrototype.knowledge);
         replaceIntrinsicKeywords(destinationPrototype.getIntrinsicKeywords());
+        if (destinationPrototype.damagable != null) {
+            int attack = destinationPrototype.damagable.getPrintedAttack();
+            int health = destinationPrototype.damagable.getPrintedHealth();
+            int shield = destinationPrototype.damagable.getPrintedShield();
+            if (damagable == null) {
+                // Approved Asset-to-Unit Transform: create the new combat property ready, without entry effects.
+                damagable = new Damagable(game, this, attack, health, shield);
+                depleted = false;
+            } else {
+                damagable.applyTransformedPrintedStats(attack, health, shield);
+            }
+        }
+        if (playable != null && destinationPrototype.playable != null)
+            playable.setCost(destinationPrototype.playable.getPrintedCost());
     }
 
     public java.util.Set<Keyword> getIntrinsicKeywords() {

@@ -417,6 +417,21 @@ public class Damagable {
 
     public int getPrintedAttack() { return printedAttack; }
     public int getPrintedHealth() { return printedHealth; }
+    public int getPrintedShield() { return printedShield; }
+
+    /** Restore every mutable combat field after a pre-event Transform stage aborts. */
+    public void restoreTransformCombatSnapshot(TransformCombatSnapshot state) {
+        if (state == null) throw new IllegalArgumentException("Missing combat snapshot");
+        printedAttack = state.printedAttack(); printedHealth = state.printedHealth(); printedShield = state.printedShield();
+        attack = state.attack(); health = state.health(); shield = state.shield();
+        maxHealth = state.maxHealth(); maxShield = state.maxShield();
+        turnlyAttack = state.temporaryAttack(); turnlyHealth = state.temporaryHealth(); turnlyShield = state.temporaryShield();
+        persistentAttackBonus = state.persistentAttackBonus(); persistentHealthBonus = state.persistentHealthBonus();
+        deploying = state.deploying(); attackedThisTurn = state.attackedThisTurn();
+        blockedAttacker = state.blockedAttacker(); blockedBy = state.blockedBy(); attackTarget = state.attackTarget();
+        lockNextControllerTurn = state.lockNextControllerTurn(); lockedThisControllerTurn = state.lockedThisControllerTurn();
+        receivedDeadlyCombatDamage = state.receivedDeadlyCombatDamage(); lastCombatDamageSource = state.lastCombatDamageSource();
+    }
     public UUID getLastCombatDamageSource() { return lastCombatDamageSource; }
 
     public int getShield() {
