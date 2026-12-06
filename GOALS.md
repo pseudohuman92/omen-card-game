@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47603275060 at 1869be39 passed full 311/311 tests, zero failures/errors/skips. Added TransformFormDefinition to carry destination metadata plus activated abilities and event checkers already constructed against the live card, avoiding prototype-captured callbacks. TransformCheckpointTransaction now accepts a form factory, applies metadata/handlers to the same instance, reconciles hosted attachments via ordinary detach callbacks, then emits Transform and checks lethal state. Regression verifies destination and external activated ability coexist and destination Transform handler binds to live identity. Expected 312 tests; verification pending. Factory registration for all catalogue pairs and rollback of partially applied stages remain open.
+
+
 Server run 47603006702 at 537b397f compiled and ran 311 tests with one test error in destinationPrintedMetadataMigratesWithoutReplacingLiveIdentityOrExternalGrants. The fixture placed a card in Play without registering players; hasKeyword() correctly queried continuous battlefield bonuses through Game player zones and encountered an uninitialized fixture. Corrected the regression to use GameTestFixture with real players and managed cleanup; assertions retained. Expected 311 tests; verification pending. No production change.
 
 

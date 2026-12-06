@@ -701,6 +701,26 @@ public abstract class Card implements Targetable {
         return attachable != null && attachable.reconcileAfterTransform();
     }
 
+    /** Replace destination-bound printed runtime handlers while preserving external grants. */
+    public Activatable activatableForTransform() { return activatable; }
+    public Triggering triggeringForTransform() { return triggering; }
+
+    public void replaceIntrinsicRuntimeAbilities(java.util.Collection<ActivatedAbility> abilities,
+            java.util.Collection<EventChecker> handlers) {
+        if (activatable == null || triggering == null)
+            throw new IllegalStateException("Card has no activated or triggered ability container");
+        activatable.replaceIntrinsicAbilities(abilities);
+        triggering.replaceIntrinsicEventCheckers(handlers);
+    }
+
+    /** Reconcile each attachment currently hosted by this card using its ordinary removal callback. */
+    public void reconcileHostedAttachmentsAfterTransform() {
+        for (UUID attachmentId : new Arraylist<>(attachments)) {
+            Card attachment = game.getCard(attachmentId);
+            if (attachment != null) attachment.reconcileAttachmentAfterTransform();
+        }
+    }
+
     public void setAttachable(Predicate<Targetable> validTarget, Consumer<UUID> afterAttachEffect, Consumer<UUID> afterRemoveEffect) {
         attachable = new Attachable(game, this, validTarget, afterAttachEffect, afterRemoveEffect);
         playable.addTargetSingleCard(Game.Zone.Both_Play, validTarget, "Choose a target to attach", attachable::setAttachTo, false);

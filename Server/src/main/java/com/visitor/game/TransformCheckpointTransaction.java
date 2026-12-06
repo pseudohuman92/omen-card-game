@@ -4,6 +4,7 @@ import com.visitor.card.Card;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import java.util.function.Consumer;
+import java.util.function.Function;
 
 /** Executes the ordered, identity-preserving portion of an approved Transform checkpoint. */
 public final class TransformCheckpointTransaction {
@@ -12,6 +13,7 @@ public final class TransformCheckpointTransaction {
     private final Consumer<Card> reconcileAttachments;
     private final Consumer<Event> eventEmitter;
     private final Runnable lethalCheck;
+    private final Function<PendingTransform, TransformFormDefinition> formFactory;
 
     public TransformCheckpointTransaction(Game game,
             Consumer<Card> replaceFormAndIntrinsicAbilities,
@@ -28,10 +30,23 @@ public final class TransformCheckpointTransaction {
                 || eventEmitter == null || lethalCheck == null)
             throw new IllegalArgumentException("Incomplete Transform transaction dependencies");
         this.game = game;
+        this.formFactory = null;
         this.replaceFormAndIntrinsicAbilities = replaceFormAndIntrinsicAbilities;
         this.reconcileAttachments = reconcileAttachments;
         this.eventEmitter = eventEmitter;
         this.lethalCheck = lethalCheck;
+    }
+
+    /** Build destination-bound ability/checker instances against the existing live card. */
+    public TransformCheckpointTransaction(Game game,
+            Function<PendingTransform, TransformFormDefinition> formFactory) {
+        if (game == null || formFactory == null) throw new IllegalArgumentException("Missing Transform form factory");
+        this.game = game;
+        this.formFactory = formFactory;
+        this.replaceFormAndIntrinsicAbilities = card -> {};
+        this.reconcileAttachments = Card::reconcileHostedAttachmentsAfterTransform;
+        this.eventEmitter = event -> game.addEvent(event, true);
+        this.lethalCheck = game::checkLethalUnits;
     }
 
     /**
@@ -46,7 +61,13 @@ public final class TransformCheckpointTransaction {
         Card card = request.card();
         if (card.zone != Base.Zone.Play)
             throw new IllegalStateException("Only a card still in Play can Transform");
-        replaceFormAndIntrinsicAbilities.accept(card);
+        if (formFactory != null) {
+            TransformFormDefinition definition = formFactory.apply(request);
+            if (definition == null) throw new IllegalStateException("No destination Transform form definition");
+            definition.applyTo(card);
+        } else {
+            replaceFormAndIntrinsicAbilities.accept(card);
+        }
         requireSameLiveCard(request, card);
         reconcileAttachments.accept(card);
         requireSameLiveCard(request, card);
