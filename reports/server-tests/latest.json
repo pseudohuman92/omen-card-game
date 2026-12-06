@@ -1,73 +1,73 @@
 {
-  "run_id": "47670092000",
-  "revision": "b3216b760cadb2bdf183124be0e92101761f4ed5de27d250482cd3929650f647",
-  "architecture": null,
+  "run_id": "47670608939",
+  "revision": "674f5158b841f300dcc60aa57c1407bdbafc2a0c27ca04d1e34a23f38a3b28b0",
+  "architecture": "x86_64",
   "os": {
-    "ID": null,
-    "VERSION_ID": null
+    "ID": "ubuntu",
+    "VERSION_ID": "24.04"
   },
-  "java21_selected": false,
-  "swap_total_mib": null,
-  "swap_free_mib": null,
-  "cpu_count": null,
-  "ram_mib": null,
-  "free_disk_mib": null,
+  "java21_selected": true,
+  "swap_total_mib": 40959,
+  "swap_free_mib": 38927,
+  "cpu_count": 16,
+  "ram_mib": 15661,
+  "free_disk_mib": 699523,
   "tools": {
     "git": {
-      "available": false,
-      "version": null
+      "available": true,
+      "version": "2.43.0"
     },
     "java": {
-      "available": false,
-      "version": null
+      "available": true,
+      "version": "21.0.13.1"
     },
     "mvn": {
-      "available": false,
-      "version": null
+      "available": true,
+      "version": "3.8.7"
     },
     "godot": {
-      "available": false,
-      "version": null
+      "available": true,
+      "version": "4.7.2"
     },
     "godot4": {
       "available": false,
       "version": null
     },
     "protoc": {
-      "available": false,
-      "version": null
+      "available": true,
+      "version": "3.21.12"
     },
     "Xvfb": {
-      "available": false,
+      "available": true,
       "version": null
     },
     "xvfb-run": {
-      "available": false,
+      "available": true,
       "version": null
     },
     "python3": {
-      "available": false,
-      "version": null
+      "available": true,
+      "version": "3.12.3"
     }
   },
   "checkout": {
-    "success": false,
-    "stage": "verify_script",
+    "success": true,
+    "stage": "complete",
     "mode": "sparse",
-    "error_category": "other",
+    "error_category": "none",
     "directories": {
-      "Server": false,
-      "Guides": false
+      "Server": true,
+      "Guides": true
     }
   },
   "build": {
-    "status": "not_run",
+    "status": "passed",
     "error_category": "none",
     "compiler_locations": []
   },
   "tests": {
     "status": "failed",
-    "error_category": "harness_error",
+    "error_category": "compilation",
     "counts": {
       "tests": 0,
       "failures": 0,
@@ -76,9 +76,18 @@
     },
     "failed_classes": [],
     "failed_cases": [],
-    "compiler_locations": [],
-    "diagnostic_type": "UnhandledScriptFailure",
-    "diagnostic_line": 168
+    "compiler_locations": [
+      {
+        "file": "TransformCheckpointTransactionTest.java",
+        "line": 43
+      },
+      {
+        "file": "TransformCheckpointTransactionTest.java",
+        "line": 55
+      }
+    ],
+    "diagnostic_type": null,
+    "diagnostic_line": null
   },
   "selected_tests": [],
   "coverage": "full"
