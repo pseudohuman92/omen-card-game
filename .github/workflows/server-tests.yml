@@ -263,7 +263,7 @@ jobs:
               "selected_tests": [], "coverage": "full"
           }
           with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output_file:
-              output_file.write("report=" + json.dumps(report, separators=(",", ":")) + "\\n")
+              output_file.write("report=" + json.dumps(report, separators=(",", ":")) + "\n")
           print(json.dumps(report, indent=2))
           PY
           fi
@@ -297,7 +297,7 @@ jobs:
                   "http_status": getattr(exc, "code", None)
               }
               try:
-                  summary = "Server report publisher diagnostic: " + json.dumps(diagnostic, separators=(",", ":")) + "\\n"
+                  summary = "Server report publisher diagnostic: " + json.dumps(diagnostic, separators=(",", ":")) + "\n"
                   with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
                       stream.write(summary)
               except Exception:
@@ -321,7 +321,7 @@ jobs:
                   body = {
                       "message": "Publish sanitized server publisher diagnostic",
                       "branch": "runner-reports",
-                      "content": base64.b64encode((json.dumps(diagnostic, indent=2) + "\\n").encode()).decode()
+                      "content": base64.b64encode((json.dumps(diagnostic, indent=2) + "\n").encode()).decode()
                   }
                   if prior and isinstance(prior.get("sha"), str):
                       body["sha"] = prior["sha"]
