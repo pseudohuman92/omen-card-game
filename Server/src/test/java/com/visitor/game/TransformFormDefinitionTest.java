@@ -54,4 +54,29 @@ public class TransformFormDefinitionTest {
         }
     }
 
+    @Test public void assetToUnitCreatesCombatPropertyAndUnitToAssetRemovesItWithoutChangingIdentity() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            com.visitor.sets.base.AmmunitionCache asset = fixture.play(
+                    new com.visitor.sets.base.AmmunitionCache(fixture.game, fixture.player.getId()), fixture.player);
+            UUID assetId = asset.getId();
+            com.visitor.sets.base.Stormtrooper unitPrototype =
+                    new com.visitor.sets.base.Stormtrooper(fixture.game, fixture.player.getId());
+            unitPrototype.damagable.applyTransformedPrintedStats(4, 5, 1);
+            new TransformFormDefinition("base.ApexPredator", unitPrototype,
+                    Collections.emptyList(), Collections.emptyList()).applyTo(asset);
+            assertEquals(assetId, asset.getId());
+            assertNotNull(asset.damagable);
+            assertEquals(4, asset.damagable.getPrintedAttack());
+            assertEquals(5, asset.damagable.getPrintedHealth());
+            assertFalse(asset.isDepleted());
+
+            com.visitor.sets.base.AmmunitionCache assetPrototype =
+                    new com.visitor.sets.base.AmmunitionCache(fixture.game, fixture.player.getId());
+            new TransformFormDefinition("base.DoomsdayArsenal", assetPrototype,
+                    Collections.emptyList(), Collections.emptyList()).applyTo(asset);
+            assertEquals(assetId, asset.getId());
+            assertNull(asset.damagable);
+        }
+    }
+
 }

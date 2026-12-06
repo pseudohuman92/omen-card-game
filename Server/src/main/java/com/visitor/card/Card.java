@@ -443,7 +443,10 @@ public abstract class Card implements Targetable {
         knowledge = new CounterMap<>();
         knowledge.merge(destinationPrototype.knowledge);
         replaceIntrinsicKeywords(destinationPrototype.getIntrinsicKeywords());
-        if (destinationPrototype.damagable != null) {
+        if (destinationPrototype.damagable == null) {
+            // Unit-to-Asset conversion removes combat-only state; the card instance remains in Play.
+            damagable = null;
+        } else {
             int attack = destinationPrototype.damagable.getPrintedAttack();
             int health = destinationPrototype.damagable.getPrintedHealth();
             int shield = destinationPrototype.damagable.getPrintedShield();
