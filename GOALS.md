@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Approved 2026-12-06 Transform lifecycle contract recorded in the Unified Implementation Guide: automatic queue at next safe checkpoint before new actions; swap intrinsic abilities/handlers once while preserving external grants; emit only one Transform event; retain legal attachments and remove illegal ones by normal rules; check lethal after the full form/attachment transition at the same checkpoint (normal pre-checkpoint death resolution still applies). Server run 47592575668 at 19f0f9cd passed full 291/291 tests, zero failures/errors/skips. This documentation milestone does not claim live Transform execution. Next runtime batch must inspect event/handler and attachment lifecycle before implementing a transactional safe-checkpoint transition, with regression coverage and revision-matched CI.
+
+
 Server run 47592221235 at 83256ba2 failed test compilation because the regression referenced nonexistent setDeadlyCombatDamage(UUID); corrected in dc889d84 to exercise receiveDamage with a Deadly source. A new follow-up regression now checks gameplay lethal eligibility (canDieFromAttack/canDieFromBlock) across Transform and ordinary endTurn, expected 291 tests; verification pending. Prior matching successful baseline remains 289/289 at 2d22f6c1.
 
 
