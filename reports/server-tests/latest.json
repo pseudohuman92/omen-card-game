@@ -1,6 +1,6 @@
 {
-  "run_id": "47669752877",
-  "revision": "9e1dbaaaa98e6631257c5c83b6476cb323b9b2d241746af0fd75b289d53b800d",
+  "run_id": "47670092000",
+  "revision": "b3216b760cadb2bdf183124be0e92101761f4ed5de27d250482cd3929650f647",
   "architecture": null,
   "os": {
     "ID": null,
@@ -52,7 +52,7 @@
   },
   "checkout": {
     "success": false,
-    "stage": null,
+    "stage": "verify_script",
     "mode": "sparse",
     "error_category": "other",
     "directories": {
@@ -76,7 +76,9 @@
     },
     "failed_classes": [],
     "failed_cases": [],
-    "compiler_locations": []
+    "compiler_locations": [],
+    "diagnostic_type": "UnhandledScriptFailure",
+    "diagnostic_line": 168
   },
   "selected_tests": [],
   "coverage": "full"
