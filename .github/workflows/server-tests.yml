@@ -223,7 +223,7 @@ jobs:
                                   continue
                           passed = selector_code == 0 and code == 0 and counts["tests"] > 0 and counts["failures"] == 0 and counts["errors"] == 0 and counts["tests"] > counts["skipped"]
                           test_error = "selector" if selector_code != 0 else (build_category(code, output) if code else ("none" if passed else "no_tests"))
-                          compiler_matches = re.findall(r"([A-Za-z][A-Za-z0-9_]{0,100}\\.java):\\[([0-9]{1,6}),[0-9]{1,6}\\]", output) if test_error == "compilation" else []
+                          compiler_matches = re.findall(r"([A-Za-z][A-Za-z0-9_]{0,100}\.java):\[([0-9]{1,6}),[0-9]{1,6}\]", output) if test_error == "compilation" else []
                           compiler_locations = [{"file":name,"line":int(line)} for name,line in dict.fromkeys(compiler_matches[:30])]
                           report["tests"] = {"status":"passed" if passed else "failed","error_category":test_error,"counts":counts,"failed_classes":sorted(failed_classes)[:40],"failed_cases":failed_cases[:40],"compiler_locations":compiler_locations}
           data = json.dumps(report, separators=(",",":"))
@@ -242,7 +242,7 @@ jobs:
               output = open(sys.argv[2], encoding="utf-8", errors="replace").read()
           except OSError:
               output = ""
-          kinds = re.findall(r"(?m)^(?:[A-Za-z0-9_./<>-]+:\\s*)?(SyntaxError|IndentationError|NameError|KeyError|RuntimeError|ValueError|TypeError|AttributeError|IndexError|AssertionError|ImportError|ModuleNotFoundError|OSError|FileNotFoundError|PermissionError|TimeoutError|UnicodeError|StopIteration):", output)
+          kinds = re.findall(r"(?m)^(?:[A-Za-z0-9_./<>-]+:\s*)?(SyntaxError|IndentationError|NameError|KeyError|RuntimeError|ValueError|TypeError|AttributeError|IndexError|AssertionError|ImportError|ModuleNotFoundError|OSError|FileNotFoundError|PermissionError|TimeoutError|UnicodeError|StopIteration|re\.error):", output)
           line_match = re.search(r'File "<stdin>", line ([0-9]+)', output)
           diagnostic_type = kinds[-1] if kinds else "UnhandledScriptFailure"
           report = {
@@ -371,10 +371,10 @@ jobs:
           report["tests"]["compiler_locations"] = [
               {"file":v["file"],"line":number(v["line"])}
               for v in raw.get("tests",{}).get("compiler_locations",[])[:30]
-              if isinstance(v,dict) and safe(v.get("file"),r"[A-Za-z][A-Za-z0-9_]{0,100}\\.java")
+              if isinstance(v,dict) and safe(v.get("file"),r"[A-Za-z][A-Za-z0-9_]{0,100}\.java")
               and number(v.get("line")) is not None
           ]
-          report["tests"]["diagnostic_type"] = safe(raw.get("tests",{}).get("diagnostic_type"),r"[A-Za-z][A-Za-z0-9_]{0,80}")
+          report["tests"]["diagnostic_type"] = safe(raw.get("tests",{}).get("diagnostic_type"),r"(?:[A-Za-z][A-Za-z0-9_]{0,80}|re\.error)")
           report["tests"]["diagnostic_line"] = number(raw.get("tests",{}).get("diagnostic_line"))
           root="https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/"
           def request(path, method="GET", body=None):
