@@ -18,6 +18,35 @@ import static java.lang.System.out;
  */
 public class Game extends ClientActions {
 
+    private com.visitor.game.TransformFormRegistry transformFormRegistry;
+
+    /** Rebuild a transformed form on a fresh identity; ordinary copy rules do not copy modifiers. */
+    public Card copyTransformedCard(Card original, Card copy) {
+        if (original == null || copy == null || original == copy
+                || original.gameForTransform() != this || copy.gameForTransform() != this)
+            throw new IllegalArgumentException("Invalid transformed-card copy");
+        if (transformFormRegistry == null)
+            throw new IllegalStateException("Transform form registry is not installed");
+        com.visitor.game.Transforming originalState = original.getTransforming();
+        if (originalState == null || !original.getTransformProgress().isTransformed()
+                || originalState.activeForm() != original)
+            throw new IllegalArgumentException("Only an active transformed card can be copied");
+        String sourceId = originalState.sourceFormId();
+        String destinationId = originalState.destinationFormId();
+        if (sourceId == null || sourceId.isEmpty() || destinationId == null
+                || !destinationId.equals(com.visitor.game.TransformCatalog.destinationFor(sourceId)))
+            throw new IllegalStateException("Transformed card has incomplete form history");
+
+        copy.getTransforming().bindSourceFormId(sourceId);
+        Card destinationPrototype = copy.freshCopy(copy.controller);
+        com.visitor.game.TransformFormDefinition definition =
+                transformFormRegistry.createCopy(sourceId, destinationId, destinationPrototype);
+        Card replacement = definition.applyTo(copy);
+        replacement.getTransformProgress().markTransformedFrom(sourceId);
+        replacement.getTransforming().setDestinationForm(replacement, destinationId);
+        return replacement;
+    }
+
     /** Atomically substitute the active form object in every match-owned card reference. */
     public void replaceCardObject(Card oldCard, Card newCard) {
         if (oldCard == null || newCard == null || oldCard == newCard
@@ -38,6 +67,7 @@ public class Game extends ClientActions {
         registry.requireComplete();
         com.visitor.game.TransformCheckpointTransaction transaction =
                 new com.visitor.game.TransformCheckpointTransaction(this, registry);
+        transformFormRegistry = registry;
         setTransformCheckpointExecutor(transaction::execute);
     }
 

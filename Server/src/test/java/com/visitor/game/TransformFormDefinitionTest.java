@@ -102,4 +102,72 @@ public class TransformFormDefinitionTest {
         }
     }
 
+    @Test public void transformedCopiesRebuildDestinationFormWithIndependentIdentityAndHandlers() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            TransformFormRegistry registry = new TransformFormRegistry();
+            java.util.concurrent.atomic.AtomicInteger transformTriggers = new java.util.concurrent.atomic.AtomicInteger();
+            for (java.util.Map.Entry<String, String> link : TransformCatalog.links().entrySet()) {
+                String sourceId = link.getKey();
+                String destinationId = link.getValue();
+                registry.register(sourceId, prototype -> {
+                    prototype.name = destinationId.substring("base.".length());
+                    prototype.text = "Destination form";
+                    if (prototype.damagable != null)
+                        prototype.damagable.applyTransformedPrintedStats(2, 3, 0);
+                    EventChecker handler = EventChecker.of(fixture.game, prototype, Event.EventType.Transform,
+                            event -> true, event -> transformTriggers.incrementAndGet());
+                    return new TransformFormDefinition(destinationId, prototype,
+                            Collections.emptyList(), Collections.singletonList(handler));
+                });
+            }
+            fixture.game.installTransformFormRegistry(registry);
+            Stormtrooper source = new Stormtrooper(fixture.game, fixture.player.getId());
+            source.name = "Experimental Drone";
+            source = fixture.play(source, fixture.player);
+            String sourceId = "base.ExperimentalDrone";
+            String destinationId = "base.PredictiveDrone";
+            PendingTransform pending = new PendingTransform(source, sourceId, destinationId);
+            new TransformCheckpointTransaction(fixture.game, registry).execute(pending);
+
+            Card active = fixture.game.getCard(source.getId());
+            assertNotSame(source, active);
+            assertEquals(source.getId(), active.getId());
+            assertEquals(destinationId.substring("base.".length()), active.name);
+            assertTrue(active.getTransformProgress().isTransformed());
+            assertEquals(1, transformTriggers.get());
+            active.addAttackAndHealth(4, 2, false);
+            active.damagable.loseHealth(1);
+
+            Card copy = active.freshCopy(fixture.player.getId());
+            assertNotSame(active, copy);
+            assertNotEquals(active.getId(), copy.getId());
+            assertEquals(active.name, copy.name);
+            assertEquals(active.damagable.getPrintedAttack(), copy.damagable.getPrintedAttack());
+            assertEquals(active.damagable.getPrintedHealth(), copy.damagable.getPrintedHealth());
+            assertEquals(copy.damagable.getPrintedAttack(), copy.damagable.getAttack());
+            assertEquals(copy.damagable.getPrintedHealth(), copy.damagable.getHealth());
+            assertNotSame(active.getTransforming(), copy.getTransforming());
+            assertSame(copy, copy.getTransforming().activeForm());
+            assertTrue(copy.getTransformProgress().isTransformed());
+            assertEquals(sourceId, copy.getTransforming().sourceFormId());
+            assertEquals(destinationId, copy.getTransforming().destinationFormId());
+            copy.triggeringForTransform().checkEvent(Event.transform(copy, sourceId, destinationId));
+            assertEquals(2, transformTriggers.get());
+
+            Card secondCopy = copy.freshCopy(fixture.player.getId());
+            assertNotEquals(copy.getId(), secondCopy.getId());
+            assertEquals(destinationId.substring("base.".length()), secondCopy.name);
+            assertTrue(secondCopy.getTransformProgress().isTransformed());
+
+            active.moveToZone(com.visitor.game.parts.Base.Zone.Hand);
+            assertEquals(destinationId.substring("base.".length()), active.name);
+            assertEquals(destinationId, active.getTransformProgress().transformedDestination());
+            active.moveToZone(com.visitor.game.parts.Base.Zone.Play);
+            active.enterPlay();
+            assertSame(active, fixture.game.getCard(active.getId()));
+            assertEquals(destinationId.substring("base.".length()), active.name);
+            assertEquals(destinationId, active.getTransformProgress().transformedDestination());
+        }
+    }
+
 }

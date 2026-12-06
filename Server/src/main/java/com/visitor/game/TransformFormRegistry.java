@@ -38,6 +38,19 @@ public final class TransformFormRegistry {
         return create(request, replacement);
     }
 
+    /** Rebuild a transformed definition for a fresh copy without reusing live handler closures. */
+    public TransformFormDefinition createCopy(String sourceId, String destinationId, Card replacement) {
+        if (sourceId == null || destinationId == null || replacement == null
+                || !destinationId.equals(TransformCatalog.destinationFor(sourceId)))
+            throw new IllegalArgumentException("Invalid transformed-card copy definition");
+        Function<Card, TransformFormDefinition> factory = factories.get(sourceId);
+        if (factory == null) throw new IllegalStateException("No Transform factory for " + sourceId);
+        TransformFormDefinition definition = factory.apply(replacement);
+        if (definition == null || !destinationId.equals(definition.destinationId()))
+            throw new IllegalStateException("Transform copy factory returned the wrong destination form");
+        return definition;
+    }
+
     /** Factories receive the distinct destination runtime object, not the source object. */
     public TransformFormDefinition create(PendingTransform request, Card replacement) {
         if (request == null || replacement == null) throw new IllegalArgumentException("Missing Transform form");

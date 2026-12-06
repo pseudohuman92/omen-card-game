@@ -788,6 +788,11 @@ public abstract class Card implements Targetable {
         if (!className.startsWith(prefix)) throw new IllegalStateException("Cannot copy " + className);
         Card copy = HelperFunctions.createCard(game, newController, className.substring(prefix.length()));
         if (copy == null) throw new IllegalStateException("Cannot copy " + className);
+        if (transforming != null && transforming.progress().isTransformed()) {
+            if (transforming.activeForm() != this)
+                throw new IllegalStateException("Only the active transformed form can be copied");
+            return game.copyTransformedCard(this, copy);
+        }
         return copy;
     }
 

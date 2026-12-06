@@ -283,8 +283,58 @@ jobs:
         run: |
           set -eu
           python3 - <<'PY'
-          import os, json, urllib.request, urllib.error, base64
+          import os, json, urllib.request, urllib.error, base64, sys
+          publisher_stage = "decode_report"
+          def publisher_exception(exc_type, exc, tb):
+              if issubclass(exc_type, SystemExit):
+                  sys.__excepthook__(exc_type, exc, tb)
+                  return
+              diagnostic = {
+                  "run_id": os.environ.get("GITHUB_RUN_ID"),
+                  "revision": os.environ.get("GITHUB_SHA"),
+                  "stage": publisher_stage,
+                  "error_type": exc_type.__name__,
+                  "http_status": getattr(exc, "code", None)
+              }
+              try:
+                  summary = "Server report publisher diagnostic: " + json.dumps(diagnostic, separators=(",", ":")) + "\\n"
+                  with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as stream:
+                      stream.write(summary)
+              except Exception:
+                  pass
+              try:
+                  api_root = "https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"] + "/contents/"
+                  diagnostic_path = "reports/server-tests/publisher-diagnostic.json"
+                  headers = {
+                      "Authorization": "Bearer " + os.environ["GH_TOKEN"],
+                      "Accept": "application/vnd.github+json",
+                      "Content-Type": "application/json"
+                  }
+                  prior = None
+                  try:
+                      req = urllib.request.Request(api_root + diagnostic_path + "?ref=runner-reports", headers=headers)
+                      with urllib.request.urlopen(req, timeout=15) as response:
+                          prior = json.load(response)
+                  except urllib.error.HTTPError as error:
+                      if error.code != 404:
+                          raise
+                  body = {
+                      "message": "Publish sanitized server publisher diagnostic",
+                      "branch": "runner-reports",
+                      "content": base64.b64encode((json.dumps(diagnostic, indent=2) + "\\n").encode()).decode()
+                  }
+                  if prior and isinstance(prior.get("sha"), str):
+                      body["sha"] = prior["sha"]
+                  req = urllib.request.Request(api_root + diagnostic_path, data=json.dumps(body).encode(),
+                      method="PUT", headers=headers)
+                  with urllib.request.urlopen(req, timeout=15):
+                      pass
+              except Exception:
+                  pass
+              sys.__excepthook__(exc_type, exc, tb)
+          sys.excepthook = publisher_exception
           raw = json.loads(os.environ["REPORT"])
+          publisher_stage = "sanitize_report"
           # Reconstruct an allowlisted report on the hosted runner; never publish raw logs.
           def number(v):
               return v if type(v) is int and 0 <= v <= 10**12 else None
@@ -328,6 +378,7 @@ jobs:
           def request(path, method="GET", body=None):
               req=urllib.request.Request(root+path,data=None if body is None else json.dumps(body).encode(),method=method,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
               with urllib.request.urlopen(req,timeout=30) as r: return json.load(r)
+          publisher_stage = "publish_report"
           path="reports/server-tests/latest.json"
           body={"message":"Publish sanitized OMEN server test report","branch":"runner-reports","content":base64.b64encode((json.dumps(report,indent=2)+"\n").encode()).decode()}
           import time
@@ -342,6 +393,7 @@ jobs:
               except urllib.error.HTTPError as e:
                   if e.code not in (409,422) or attempt == 5: raise
                   time.sleep(attempt+1)
+          publisher_stage = "read_ledger"
           # Merge allowlisted results using optimistic concurrency on runner-reports.
           import time
           ledger_url = root + "Test%20Results.md"
@@ -351,6 +403,7 @@ jobs:
           fingerprint = raw.get("environment_fingerprint")
           fingerprint = fingerprint if isinstance(fingerprint,str) and re.fullmatch(r"[0-9a-f]{64}",fingerprint) else "None"
           updates = [("server:"+name,report["tests"]["status"],report["revision"],report["run_id"],None) for name in (report["selected_tests"] or ["full"])]
+          publisher_stage = "publish_ledger"
           for attempt in range(6):
               rows = {}
               prior = {}
@@ -374,6 +427,7 @@ jobs:
               except urllib.error.HTTPError as e:
                   if e.code not in (409,422) or attempt == 5: raise
                   time.sleep(attempt+1)
+          publisher_stage = "verification_result"
           print("Published sanitized server test report to runner-reports")
           if not report["checkout"]["success"] or report["build"]["status"] != "passed" or report["tests"]["status"] != "passed": raise SystemExit("Server verification failed; report published")
           PY
