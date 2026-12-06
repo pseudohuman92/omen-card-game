@@ -1,6 +1,6 @@
 {
-  "run_id": "47621843535",
-  "revision": "51504676cecf7761643cdd5509fe09cacbf1705f2174574531b6f4ae5fde19ee",
+  "run_id": "47622487087",
+  "revision": "33fd62bad4709476e012b2a72b9cc0d7373d33003e2d68547530435fb1e7dd3e",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38205,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699536,
+  "free_disk_mib": 699534,
   "tools": {
     "git": {
       "available": true,
@@ -61,29 +61,66 @@
     }
   },
   "build": {
-    "status": "passed",
-    "error_category": "none",
-    "compiler_locations": []
-  },
-  "tests": {
     "status": "failed",
-    "error_category": "protobuf",
-    "counts": {
-      "tests": 324,
-      "failures": 0,
-      "errors": 1,
-      "skipped": 0
-    },
-    "failed_classes": [
-      "com.visitor.game.TransformDestinationFactoriesTest"
-    ],
-    "failed_cases": [
+    "error_category": "compilation",
+    "compiler_locations": [
       {
-        "class": "com.visitor.game.TransformDestinationFactoriesTest",
-        "method": "veteranHitTeamAndSoulSculptorHandlersAreBoundToTheLiveCard",
-        "kind": "error"
+        "file": "AltarofAscension.java",
+        "line": 14
+      },
+      {
+        "file": "AltarofAscension.java",
+        "line": 17
+      },
+      {
+        "file": "CitadelConstructionSite.java",
+        "line": 11
+      },
+      {
+        "file": "EvolutionaryIncubator.java",
+        "line": 14
+      },
+      {
+        "file": "PactKeeper.java",
+        "line": 13
+      },
+      {
+        "file": "PactKeeper.java",
+        "line": 14
+      },
+      {
+        "file": "ProbabilityEngine.java",
+        "line": 12
+      },
+      {
+        "file": "RecklessMercenary.java",
+        "line": 13
+      },
+      {
+        "file": "RecklessMercenary.java",
+        "line": 14
+      },
+      {
+        "file": "RecklessMercenary.java",
+        "line": 15
+      },
+      {
+        "file": "WeaponsDevelopmentFacility.java",
+        "line": 12
       }
     ]
+  },
+  "tests": {
+    "status": "not_run",
+    "error_category": "none",
+    "counts": {
+      "tests": null,
+      "failures": null,
+      "errors": null,
+      "skipped": null
+    },
+    "failed_classes": [],
+    "failed_cases": []
   },
   "selected_tests": [],
   "coverage": "full"
