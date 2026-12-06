@@ -1,6 +1,6 @@
 {
-  "run_id": "47708600223",
-  "revision": "8ca79d878acd2763e6a874ca3de23c61dbaf247481edc70d99e8be6bc380f182",
+  "run_id": "47709403497",
+  "revision": "280ee8d19a9a79a73042c8095e83f9d6bbef378660fc7117772d458a4b0b656a",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39494,
+  "swap_free_mib": 39495,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699544,
+  "free_disk_mib": 699538,
   "tools": {
     "git": {
       "available": true,
@@ -61,53 +61,26 @@
     }
   },
   "build": {
-    "status": "passed",
-    "error_category": "none",
-    "compiler_locations": []
+    "status": "failed",
+    "error_category": "compilation",
+    "compiler_locations": [
+      {
+        "file": "HelperFunctions.java",
+        "line": 117
+      }
+    ]
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "not_run",
+    "error_category": "none",
     "counts": {
-      "tests": 331,
-      "failures": 1,
-      "errors": 0,
-      "skipped": 0
+      "tests": null,
+      "failures": null,
+      "errors": null,
+      "skipped": null
     },
-    "failed_classes": [
-      "com.visitor.game.parts.MulticolorCardsTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.MulticolorCardsTest",
-        "method": "allCardsLoadAndRequireBothKnowledgeColors",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 647
-          },
-          {
-            "file": "Assert.java",
-            "line": 633
-          },
-          {
-            "file": "MulticolorCardsTest.java",
-            "line": 177
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
