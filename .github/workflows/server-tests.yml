@@ -306,10 +306,6 @@ jobs:
               p = raw.get(name,{})
               return {"status":safe(p.get("status"),r"(?:passed|failed|not_run)"),"error_category":safe(p.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other|jdk_missing|compilation|dependency|protobuf|test_failure|no_tests|selector|harness_error)")}
           report["build"] = phase("build")
-          selector = raw.get("selector",{})
-          report["selector"] = {"status":safe(selector.get("status"),r"(?:passed|failed|not_run)"),
-                                "exit_code":number(selector.get("exit_code")),
-                                "error_type":safe(selector.get("error_type"),r"[A-Za-z][A-Za-z0-9_]{0,80}")}
           report["build"]["compiler_locations"] = [
               {"file": v["file"], "line": number(v["line"])}
               for v in raw.get("build",{}).get("compiler_locations",[])[:30]
@@ -328,8 +324,6 @@ jobs:
               if isinstance(v,dict) and safe(v.get("file"),r"[A-Za-z][A-Za-z0-9_]{0,100}\\.java")
               and number(v.get("line")) is not None
           ]
-          report["tests"]["diagnostic_type"] = safe(raw.get("tests",{}).get("diagnostic_type"),r"[A-Za-z][A-Za-z0-9_]{0,80}")
-          report["tests"]["diagnostic_line"] = number(raw.get("tests",{}).get("diagnostic_line"))
           root="https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/"
           def request(path, method="GET", body=None):
               req=urllib.request.Request(root+path,data=None if body is None else json.dumps(body).encode(),method=method,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
