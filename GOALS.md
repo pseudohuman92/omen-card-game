@@ -115,27 +115,35 @@ ENGINE-001 possession entry verified at 2662e8ba: full server 47477632638 passed
 
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
-Full acceptance rerun requested: restore automatic push triggers for client headless and graphical, standalone integration, server and protocol schema workflows; bypass historical-reuse gates for this verification cycle so the full suites execute. Preserve manual dispatch and reporting. Await revision-matched results before marking PROTO-001 complete; no deployment.
+PROTO-001 final acceptance verified at `4b6e096faee57c774a91575f629ac833140cdf810da2265f8245c192d9941822`:
+- Protocol schema run 47660735790 passed clean sparse checkout, authoritative-source validation, schema regression tests, Godot binding regeneration and generated-binding drift check.
+- Full server run 47660735926 passed compilation and 330/330 tests (zero failures, errors or skips).
+- Client run 47660735885 passed both renderers: headless and Forward Plus graphical. Headless: regression 108, sound 44, tutorial 45/45, incremental 41, zone 39, card UI 59, draft 12 and live integration 118; graphical: regression 108, sound 44, tutorial 45/45, incremental 41, zone 39, card UI 60, draft 12 and live integration 128. No assertion failures or diagnostics.
+- Standalone integration run 47660736074 passed all 118 checks.
+- Visual review completed for all 18 screenshots and all 16 decoded GIF frames (two GIFs, eight frames each). Board, draft, combat, terminal and tutorial checkpoints were legible with no overlapping UI; the resting hand's partial card visibility matches the approved layout. Tutorial transition frames show the card moving into Play with guidance remaining visible. The live-hover transition's eight frames show no material visual change, so that GIF does not independently demonstrate a hover transition; this is an evidence-quality observation, not a PROTO-001 blocker because no client runtime behavior changed in this goal.
+- The five schema files remained unchanged; the client duplicate `.proto` files are absent; `Scripts/protocol_schema.py --check`, regression tests and regeneration all passed. No deployment or external protocol-repository push.
 
-User-directed repository consolidation: disconnect `Server/src/main/proto` from the `visitor-proto` Git submodule and track the existing seven protocol-directory files directly in OMEN; remove `Server/.gitmodules` and update server/client/protocol instructions. Preserve five schema blobs byte-for-byte and regenerate Java/GDScript from the single tracked directory. This is a repository-layout change only; full regression and revision-matched protocol report are pending. No separate repository push or deployment.
+Status: **complete**. All PROTO-001 acceptance criteria are verified at the revision above. Transform refactoring remains queued after protocol consolidation.
 
-User-directed reporting batch: protocol-schema workflow now publishes an allowlisted report at reports/protocol-schema/latest.json and a protocol:schema result in runner-reports/Test Results.md, including failures. Workflow push triggers provide retest at the new revision. Full cross-system acceptance remains pending; no visitor-proto push or deployment.
+Historical implementation note (superseded by final verification above): User-directed repository consolidation: disconnect `Server/src/main/proto` from the `visitor-proto` Git submodule and track the existing seven protocol-directory files directly in OMEN; remove `Server/.gitmodules` and update server/client/protocol instructions. Preserve five schema blobs byte-for-byte and regenerate Java/GDScript from the single tracked directory. This was a repository-layout change only; full regression and revision-matched protocol report were pending at that point and are now verified above. No separate repository push or deployment.
 
-Verification update: runner-reports ledger records server:full passed for 64fd80f53fbf586b6d1404c41a03af131443817f535b757697858537343e4712 (run 47659287287); full test counts and protocol-schema workflow report were not retrieved. Client and standalone integration evidence remains historical. Follow-up strengthens protocol CI to regenerate Godot bindings from the pinned authoritative schema and reject drift against committed generated files. Full clean-checkout and cross-system acceptance remain pending.
+User-directed reporting batch: protocol-schema workflow now publishes an allowlisted report at reports/protocol-schema/latest.json and a protocol:schema result in runner-reports/Test Results.md, including failures. Workflow push triggers provide retest at the new revision. Full cross-system acceptance was pending at that point and is now verified above; no visitor-proto push or deployment.
 
-Implementation batch prepared: remove the five redundant Client/src/proto/*.proto files and use Server/src/main/proto as the sole schema source; introduce Scripts/protocol_schema.py for source-layout checking and Godot regeneration, and update client generation documentation. Schema message/field/enum definitions remain unchanged. Verification of generated bindings, CI integration and final regression remains pending; no protocol submodule push or deployment.
+Verification update: runner-reports ledger records server:full passed for 64fd80f53fbf586b6d1404c41a03af131443817f535b757697858537343e4712 (run 47659287287); full test counts and protocol-schema workflow report were not retrieved. Client and standalone integration evidence remains historical. Follow-up strengthens protocol CI to regenerate Godot bindings from the pinned authoritative schema and reject drift against committed generated files. Full clean-checkout and cross-system acceptance were pending at that point and are now verified above.
 
-Status: active by user direction as the next implementation milestone after the verified CARDS-001 baseline. Priority: P1.
+Implementation batch prepared: remove the five redundant Client/src/proto/*.proto files and use Server/src/main/proto as the sole schema source; introduce Scripts/protocol_schema.py for source-layout checking and Godot regeneration, and update client generation documentation. Schema message/field/enum definitions remain unchanged. Verification of generated bindings, CI integration and final regression was pending at that point and is now verified above; no protocol submodule push or deployment.
+
+Status: complete. Priority: P1.
 Dependency order: QA-001 and CLIENT-003 (complete); ENGINE-001 is paused by user direction and does not block this independent schema-consolidation goal.
 Scope: eliminate independently maintained duplicate .proto definitions across the Godot client and Java server. Use one authoritative schema source, respecting the existing protocol submodule and generation workflow. Generated language-specific bindings may remain separate; do not conflate generated code with duplicate schema sources. Preserve wire compatibility, field numbers, message and enum definitions, and runtime behavior.
 Expected revision: implementation commit. Blockers: any required protocol submodule push or deployment requires separate explicit authorization.
 
-- [ ] Inventory client/server schema copies, submodule references, generation scripts and build/export dependencies; identify drift before consolidation.
-- [ ] Make both client and server consume the same pinned authoritative schema source without manually maintained copies.
-- [ ] Update generation, clean-checkout builds, CI staging and documentation as necessary; preserve supported client exports and Maven protobuf generation.
-- [ ] Add automated checks preventing schema drift and verify generated bindings against the shared source.
-- [ ] Verify clean-checkout generation, full server regression, client headless and graphical regression, and standalone protocol/backend integration at the final revision.
-- [ ] Preserve existing protocol compatibility and avoid unrelated schema redesign or deployment.
+- [x] Inventory client/server schema copies, submodule references, generation scripts and build/export dependencies; identify drift before consolidation.
+- [x] Make both client and server consume the same pinned authoritative schema source without manually maintained copies.
+- [x] Update generation, clean-checkout builds, CI staging and documentation as necessary; preserve supported client exports and Maven protobuf generation.
+- [x] Add automated checks preventing schema drift and verify generated bindings against the shared source.
+- [x] Verify clean-checkout generation, full server regression, client headless and graphical regression, and standalone protocol/backend integration at the final revision.
+- [x] Preserve existing protocol compatibility and avoid unrelated schema redesign or deployment.
 
 Ponytail audit reinforces existing schema deduplication criteria; no additional protocol redesign.
 
