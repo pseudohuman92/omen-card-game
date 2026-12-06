@@ -21,7 +21,7 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture()) {
             TransformFormRegistry registry = new TransformFormRegistry();
             TransformDestinationFactories.registerImplemented(registry);
-            assertEquals(18, registry.missingSources().size());
+            assertEquals(14, registry.missingSources().size());
             for (String[] row : cases) {
                 String sourceId = "base." + row[0];
                 String destinationId = "base." + row[1];
@@ -120,6 +120,38 @@ public class TransformDestinationFactoriesTest {
                 assertEquals(ids[i], costs[i], source.getPrintedCost());
                 assertTrue(ids[i], source.hasKeyword(Card.Keyword.Transform));
             }
+        }
+    }
+
+    @Test public void additionalDestinationFactoriesReplaceFormAndKeepCardSpecificRuntimeHandlers() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            TransformFormRegistry registry = new TransformFormRegistry();
+            TransformDestinationFactories.registerImplemented(registry);
+            Card mercenary = fixture.play(HelperFunctions.createCard(fixture.game,
+                    fixture.player.getId(), "base.RecklessMercenary"), fixture.player);
+            TransformFormDefinition infamous = registry.create(new PendingTransform(
+                    mercenary, "base.RecklessMercenary", "base.InfamousMercenary"));
+            infamous.applyTo(mercenary);
+            assertEquals("Infamous Mercenary", mercenary.name);
+            assertEquals(5, mercenary.damagable.getPrintedAttack());
+            assertEquals(4, mercenary.damagable.getPrintedHealth());
+            assertEquals(3, mercenary.getKeywordValue(Card.Keyword.Debt));
+            assertTrue(mercenary.hasKeyword(Card.Keyword.FirstStrike));
+
+            Card predator = fixture.play(HelperFunctions.createCard(fixture.game,
+                    fixture.player.getId(), "base.AlphaPredator"), fixture.player);
+            TransformFormDefinition apex = registry.create(new PendingTransform(
+                    predator, "base.AlphaPredator", "base.ApexPredator"));
+            apex.applyTo(predator);
+            assertEquals(6, predator.damagable.getPrintedAttack());
+            assertTrue(predator.hasKeyword(Card.Keyword.Killer));
+
+            Card prime = fixture.play(HelperFunctions.createCard(fixture.game,
+                    fixture.player.getId(), "base.ThePrimeOrganism"), fixture.player);
+            TransformFormDefinition perfect = registry.create(new PendingTransform(
+                    prime, "base.ThePrimeOrganism", "base.ThePerfectOrganism"));
+            perfect.applyTo(prime);
+            assertEquals(7, prime.damagable.getPrintedHealth());
         }
     }
 

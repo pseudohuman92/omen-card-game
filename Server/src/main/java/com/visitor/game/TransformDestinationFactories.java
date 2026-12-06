@@ -26,6 +26,10 @@ public final class TransformDestinationFactories {
         sources.add("base.HitTeam");
         sources.add("base.Necropainter");
         sources.add("base.NeuralAnalyst");
+        sources.add("base.RecklessMercenary");
+        sources.add("base.AlphaPredator");
+        sources.add("base.TacticalGenius");
+        sources.add("base.ThePrimeOrganism");
         IMPLEMENTED = Collections.unmodifiableSet(sources);
     }
 
@@ -85,6 +89,47 @@ public final class TransformDestinationFactories {
                     "Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.\\nWhenever you sacrifice an allied unit, Forecast 1.",
                     2, 3, 0, new String[]{"Human", "Necromancer"}, keywords(),
                     java.util.Arrays.asList(death, sacrifice));
+        });
+        registry.register("base.RecklessMercenary", live -> form(live, "base.InfamousMercenary",
+                "Infamous Mercenary", "", 5, 4, 0,
+                new String[]{"Human", "Mercenary"},
+                keywords(Card.Keyword.Debt, 3, Card.Keyword.Blitz, 1, Card.Keyword.FirstStrike, 1)));
+        registry.register("base.AlphaPredator", live -> {
+            Game game = live.gameForTransform();
+            EventChecker kill = EventChecker.of(game, live, Event.EventType.Death,
+                    event -> event.getCombatKillerId() != null && event.getCombatKillerId().equals(live.getId())
+                            && event.data.get(0) instanceof Card
+                            && !((Card) event.data.get(0)).getId().equals(live.getId()),
+                    event -> game.heal(live.getId(), live.damagable.getMaxHealth()));
+            return form(live, "base.ApexPredator", "Apex Predator",
+                    "Whenever this unit kills another unit in combat, heal all damage from it.",
+                    6, 6, 0, new String[]{"Beast", "Predator"},
+                    keywords(Card.Keyword.Killer, 1, Card.Keyword.Trample, 1, Card.Keyword.Regenerate, 2),
+                    Collections.singletonList(kill));
+        });
+        registry.register("base.TacticalGenius", live -> {
+            Game game = live.gameForTransform();
+            EventChecker attack = EventChecker.attackChecker(game, live,
+                    attackers -> attackers.size() >= 3,
+                    attackers -> attackers.stream().filter(c -> c.controller.equals(live.controller)
+                            && c.zone == Base.Zone.Play).forEach(c -> c.addAttackAndHealth(1, 0, true)));
+            return form(live, "base.WarStrategist", "War Strategist",
+                    "When this unit enters play, each allied unit gains +1{A}/+0{H} and Blitz until end of turn.\nWhenever you declare an attack with at least three allied units, each attacking allied unit gains +1{A}/+0{H} until end of turn.",
+                    2, 3, 0, new String[]{"Human", "Strategist"}, keywords(),
+                    Collections.singletonList(attack));
+        });
+        registry.register("base.ThePrimeOrganism", live -> {
+            Game game = live.gameForTransform();
+            EventChecker death = EventChecker.deathChecker(game, live, dead -> {
+                if (dead.hasType(Card.CardType.Unit) && !dead.getId().equals(live.getId())
+                        && dead.controller.equals(live.controller) && live.zone == Base.Zone.Play)
+                    live.addAttackAndHealth(1, 1, false);
+            });
+            return form(live, "base.ThePerfectOrganism", "The Perfect Organism",
+                    "Whenever another allied unit dies, give this unit +1{A}/+1{H}.",
+                    7, 7, 0, new String[]{"Aberration", "Chimera"},
+                    keywords(Card.Keyword.Trample, 1, Card.Keyword.Regenerate, 2),
+                    Collections.singletonList(death));
         });
         registry.register("base.NeuralAnalyst", live -> {
             Game game = live.gameForTransform();
