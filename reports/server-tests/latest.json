@@ -1,6 +1,6 @@
 {
-  "run_id": "47624793593",
-  "revision": "b1a64aea85649ac693b606e212542ed69c8433b1f284e009c263d3bfe7bda3f7",
+  "run_id": "47624935857",
+  "revision": "ccecbc0f74446d7126e87fe906bd0cda2e736a60f20f844c98c10ca1dc0a6325",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38206,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699533,
+  "free_disk_mib": 699532,
   "tools": {
     "git": {
       "available": true,
@@ -66,16 +66,24 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 328,
+      "tests": 329,
       "failures": 0,
-      "errors": 0,
+      "errors": 1,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": []
+    "failed_classes": [
+      "com.visitor.game.TransformDestinationFactoriesTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.TransformDestinationFactoriesTest",
+        "method": "barrierEngineerEntryAndActivatedShieldEffectsBindToTheLiveUnit",
+        "kind": "error"
+      }
+    ]
   },
   "selected_tests": [],
   "coverage": "full"
