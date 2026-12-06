@@ -1,6 +1,6 @@
 {
-  "run_id": "47620429653",
-  "revision": "5abdb8071a856207633ff286ccaa6c7d4f0d4a04cfda4050cab0840a51d038eb",
+  "run_id": "47620859088",
+  "revision": "41e51c38e1a8efe11464c455887951a7391752052e609eea9af54d2ce0ccb93c",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38205,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699527,
+  "free_disk_mib": 699524,
   "tools": {
     "git": {
       "available": true,
@@ -61,18 +61,23 @@
     }
   },
   "build": {
-    "status": "passed",
-    "error_category": "none",
-    "compiler_locations": []
+    "status": "failed",
+    "error_category": "compilation",
+    "compiler_locations": [
+      {
+        "file": "TransformDestinationFactories.java",
+        "line": 63
+      }
+    ]
   },
   "tests": {
-    "status": "passed",
+    "status": "not_run",
     "error_category": "none",
     "counts": {
-      "tests": 320,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
+      "tests": null,
+      "failures": null,
+      "errors": null,
+      "skipped": null
     },
     "failed_classes": [],
     "failed_cases": []
