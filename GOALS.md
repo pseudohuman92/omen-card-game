@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47590732461 at 51796ace compiled and executed 283 tests with one failure in transformPreservesMarkedDamageUntilFreshBattlefieldEntry. Fixture used ordinary non-turnly stats rather than persistent modifiers; battlefield reentry intentionally restores only persistent bonuses. Correct fixture to addPersistentAttackAndHealth, preserving all assertions and the intended reentry invariant. Expected 283 tests; verification pending. No production changes.
+
+
 Server run 47590563382 at c44458af passed full 282/282 tests, zero failures/errors/skips. Next Transform checkpoint regression distinguishes in-place printed-stat change (preserving marked damage) from a subsequent fresh battlefield entry (resetting marked damage and shield to transformed printed baseline while retaining permanent modifiers). Expected 283 tests; verification pending. Full Transform lifecycle remains outstanding.
 
 

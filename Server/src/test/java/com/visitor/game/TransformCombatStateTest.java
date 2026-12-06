@@ -268,7 +268,7 @@ public class TransformCombatStateTest {
         Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.damagable.getPrintedAttack();
         int health = card.damagable.getPrintedHealth();
-        card.addAttackAndHealth(1, 2, false);
+        card.damagable.addPersistentAttackAndHealth(1, 2);
         card.damagable.loseHealth(1);
         card.damagable.applyTransformedPrintedStats(attack + 2, health + 3, 1);
         com.visitor.card.properties.Damagable.TransformCombatSnapshot transformed = card.damagable.transformCombatSnapshot();
