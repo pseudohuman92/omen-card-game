@@ -113,6 +113,17 @@ public class Activatable {
         return this;
     }
 
+    public java.util.List<ActivatedAbility> snapshotIntrinsicAbilities() {
+        return new java.util.ArrayList<>(abilityList.values());
+    }
+
+    /** Restore the exact intrinsic ability references after an aborted Transform. */
+    public void restoreIntrinsicAbilities(java.util.Collection<ActivatedAbility> snapshot) {
+        if (snapshot == null || snapshot.contains(null)) throw new IllegalArgumentException("Invalid ability snapshot");
+        abilityList.clear();
+        for (ActivatedAbility ability : snapshot) abilityList.put(ability.id, ability);
+    }
+
     /** Replace only printed intrinsic abilities, preserving external and turn-only grants. */
     public void replaceIntrinsicAbilities(java.util.Collection<ActivatedAbility> replacements) {
         if (replacements == null || replacements.contains(null))

@@ -386,6 +386,39 @@ public abstract class Card implements Targetable {
         turnlyIntrinsicKeywords.clear();
     }
 
+    /** Snapshot of mutable printed-form state for safe pre-event Transform rollback. */
+    public static final class IntrinsicTransformState {
+        private final String name, text;
+        private final Arraylist<CardType> types;
+        private final Arraylist<CardSubtype> subtypes;
+        private final CounterMap<Knowledge> knowledge;
+        private final java.util.Set<Keyword> keywords;
+        private final java.util.List<ActivatedAbility> abilities;
+        private final java.util.List<EventChecker> handlers;
+        private IntrinsicTransformState(Card card) {
+            name = card.name; text = card.text;
+            types = new Arraylist<>(card.types); subtypes = new Arraylist<>(card.subtypes);
+            knowledge = new CounterMap<>(); knowledge.merge(card.knowledge);
+            keywords = card.getIntrinsicKeywords();
+            abilities = card.activatable == null ? java.util.Collections.emptyList() : card.activatable.snapshotIntrinsicAbilities();
+            handlers = card.triggering == null ? java.util.Collections.emptyList() : card.triggering.snapshotIntrinsicEventCheckers();
+        }
+    }
+
+    public IntrinsicTransformState snapshotIntrinsicTransformState() {
+        return new IntrinsicTransformState(this);
+    }
+
+    public void restoreIntrinsicTransformState(IntrinsicTransformState state) {
+        if (state == null) throw new IllegalArgumentException("Missing Transform rollback state");
+        name = state.name; text = state.text;
+        types = new Arraylist<>(state.types); subtypes = new Arraylist<>(state.subtypes);
+        knowledge = new CounterMap<>(); knowledge.merge(state.knowledge);
+        replaceIntrinsicKeywords(state.keywords);
+        if (activatable != null) activatable.restoreIntrinsicAbilities(state.abilities);
+        if (triggering != null) triggering.restoreIntrinsicEventCheckers(state.handlers);
+    }
+
     /**
      * Copy printed form metadata from a destination prototype onto this live instance.
      * Runtime identity, controller, zone, damage, modifiers, attachments and external grants

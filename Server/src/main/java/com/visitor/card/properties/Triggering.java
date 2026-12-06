@@ -88,6 +88,16 @@ public class Triggering {
         return this;
     }
 
+    public java.util.List<EventChecker> snapshotIntrinsicEventCheckers() {
+        return new java.util.ArrayList<>(eventCheckerList);
+    }
+
+    public void restoreIntrinsicEventCheckers(java.util.Collection<EventChecker> snapshot) {
+        if (snapshot == null || snapshot.contains(null)) throw new IllegalArgumentException("Invalid trigger snapshot");
+        eventCheckerList.clear();
+        eventCheckerList.addAll(snapshot);
+    }
+
     /** Replace only printed intrinsic handlers, preserving external and turn-only watchers. */
     public final void replaceIntrinsicEventCheckers(java.util.Collection<EventChecker> replacements) {
         if (replacements == null || replacements.contains(null))

@@ -1,0 +1,45 @@
+package com.visitor.game;
+
+import com.visitor.card.Card;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.Map;
+import java.util.Set;
+import java.util.function.Function;
+
+/** Complete, explicit source-to-destination live-form factory registry. */
+public final class TransformFormRegistry {
+    private final Map<String, Function<Card, TransformFormDefinition>> factories = new LinkedHashMap<>();
+
+    public void register(String sourceId, Function<Card, TransformFormDefinition> factory) {
+        String destination = TransformCatalog.destinationFor(sourceId);
+        if (destination == null || factory == null)
+            throw new IllegalArgumentException("Unapproved Transform factory registration");
+        if (factories.putIfAbsent(sourceId, factory) != null)
+            throw new IllegalStateException("Transform factory already registered: " + sourceId);
+    }
+
+    public Set<String> missingSources() {
+        Set<String> missing = new LinkedHashSet<>(TransformCatalog.links().keySet());
+        missing.removeAll(factories.keySet());
+        return Collections.unmodifiableSet(missing);
+    }
+
+    public boolean isComplete() { return missingSources().isEmpty(); }
+
+    public void requireComplete() {
+        if (!isComplete()) throw new IllegalStateException("Missing Transform factories: " + missingSources());
+    }
+
+    public TransformFormDefinition create(PendingTransform request) {
+        if (request == null) throw new IllegalArgumentException("Missing pending Transform");
+        request.validateStillPending();
+        Function<Card, TransformFormDefinition> factory = factories.get(request.sourceId());
+        if (factory == null) throw new IllegalStateException("No Transform factory for " + request.sourceId());
+        TransformFormDefinition definition = factory.apply(request.card());
+        if (definition == null || !request.destinationId().equals(definition.destinationId()))
+            throw new IllegalStateException("Transform factory returned the wrong destination form");
+        return definition;
+    }
+}

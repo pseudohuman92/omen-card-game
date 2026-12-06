@@ -37,6 +37,13 @@ public final class TransformCheckpointTransaction {
         this.lethalCheck = lethalCheck;
     }
 
+    /** Require a complete approved catalogue before any queued request can execute. */
+    public TransformCheckpointTransaction(Game game, TransformFormRegistry registry) {
+        this(game, request -> registry.create(request));
+        if (registry == null) throw new IllegalArgumentException("Missing Transform form registry");
+        registry.requireComplete();
+    }
+
     /** Build destination-bound ability/checker instances against the existing live card. */
     public TransformCheckpointTransaction(Game game,
             Function<PendingTransform, TransformFormDefinition> formFactory) {
@@ -61,6 +68,8 @@ public final class TransformCheckpointTransaction {
         Card card = request.card();
         if (card.zone != Base.Zone.Play)
             throw new IllegalStateException("Only a card still in Play can Transform");
+        Card.IntrinsicTransformState rollback = card.snapshotIntrinsicTransformState();
+        try {
         if (formFactory != null) {
             TransformFormDefinition definition = formFactory.apply(request);
             if (definition == null) throw new IllegalStateException("No destination Transform form definition");
@@ -71,6 +80,10 @@ public final class TransformCheckpointTransaction {
         requireSameLiveCard(request, card);
         reconcileAttachments.accept(card);
         requireSameLiveCard(request, card);
+        } catch (RuntimeException failure) {
+            card.restoreIntrinsicTransformState(rollback);
+            throw failure;
+        }
         card.getTransformProgress().markTransformedFrom(request.sourceId());
         eventEmitter.accept(Event.transform(card, request.sourceId(), request.destinationId()));
         lethalCheck.run();
