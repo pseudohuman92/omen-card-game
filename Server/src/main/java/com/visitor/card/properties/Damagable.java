@@ -318,7 +318,7 @@ public class Damagable {
         int updatedHealth = Math.addExact(health, healthDelta);
         int updatedMaxHealth = Math.addExact(maxHealth, healthDelta);
         int updatedMaxShield = Math.max(0,
-                Math.addExact(maxShield, Math.subtractExact(nextShield, printedShield)));
+                Math.addExact(Math.subtractExact(maxShield, printedShield), nextShield));
         int updatedShield = Math.max(0, Math.subtractExact(updatedMaxShield, spentShields));
         attack = updatedAttack;
         health = updatedHealth;

@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47587651839 at d78cbd54 passed 270/270 full server tests, zero failures/errors/skips; atomic printed-stat replacement verified. Next shield-capacity replacement batch evaluates the prior bonus separately from the next printed shield capacity, preventing false overflow in large-to-small Transform transitions. Regression covers large capacity, spent shields, reduction and later expansion. Expected 271 server tests; verification pending. Full Transform lifecycle remains outstanding.
+
+
 Verified progress: server run 47587319767 at 67001fe7 passed 269/269 full tests, zero failures/errors/skips; Transform turn-progress overflow atomicity verified. Next combat-stat arithmetic batch validates all printed-stat deltas and replacement totals before mutation to prevent integer overflow from partially corrupting live Transform state. Regression asserts unchanged combat snapshot on overflow and subsequent valid transformation; expected 270 tests, verification pending. This is not live Transform lifecycle completion.
 
 
