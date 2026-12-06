@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47602239062 at e237b98c passed full 307/307 tests, zero failures/errors/skips. Added explicit intrinsic keyword provenance for Unit constructor combat abilities; intrinsic replacement retains independently granted keyword flags and their turn durations. Added attachment target revalidation and reconciliation through the existing removeFromAttached path, including ordinary afterRemoved callback. Regression covers intrinsic/external overlap, temporary grant expiry, legal attachment retention and exactly-once illegal detach callback. Expected 309 tests; verification pending. Broader per-card printed keyword migration and complete destination form construction remain outstanding.
+
+
 Server run 47602035681 at a4c3d5ad passed 306/306 full tests. Activated ability provenance batch separates printed intrinsic abilities from externally granted permanent abilities and turn-only abilities. replaceIntrinsicAbilities swaps only printed entries; lookup, targets, availability and cleanup include retained external grants. Regression verifies source removal, destination/external retention and turn-only expiration. Expected 307 tests; verification pending. Keyword provenance and ordinary attachment reconciliation remain outstanding; live Transform form transaction is not yet complete.
 
 

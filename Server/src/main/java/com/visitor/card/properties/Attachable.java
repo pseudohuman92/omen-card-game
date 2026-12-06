@@ -52,6 +52,22 @@ public class Attachable {
     /**
      * Gets automatically called from Card's leavePlay().
      */
+    /** True when the remembered target remains legal under the evolved form. */
+    public final boolean isLegalTargetForCurrentForm() {
+        if (attachedTo == null) return true;
+        Targetable target = game.getCard(attachedTo);
+        return target != null && validTarget.test(target);
+    }
+
+    /** Detach through the ordinary callback when the evolved form rejects its target. */
+    public final boolean reconcileAfterTransform() {
+        if (attachedTo == null || isLegalTargetForCurrentForm()) return false;
+        removeFromAttached();
+        return true;
+    }
+
+    public final UUID getAttachedTo() { return attachedTo; }
+
     public final void removeFromAttached() {
         game.removeAttachmentFrom(attachedTo, card.getId());
         afterRemoved.accept(attachedTo);

@@ -30,7 +30,7 @@ public abstract class Unit extends Card {
                 event -> game.heal(getId(), getKeywordValue(Keyword.Regenerate))));
         damagable = new Damagable(game, this, attack, health, shield);
         for (Card.Keyword combatAbility : combatAbilities) {
-            addKeyword(combatAbility, false);
+            addIntrinsicKeyword(combatAbility, false);
         }
     }
 

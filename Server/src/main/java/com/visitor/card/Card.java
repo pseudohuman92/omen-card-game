@@ -46,6 +46,8 @@ public abstract class Card implements Targetable {
     public CounterMap<Knowledge> knowledge;
     private final EnumSet<Keyword> keywords;
     private final EnumSet<Keyword> turnlyKeywords;
+    private final EnumSet<Keyword> intrinsicKeywords = EnumSet.noneOf(Keyword.class);
+    private final EnumSet<Keyword> turnlyIntrinsicKeywords = EnumSet.noneOf(Keyword.class);
     private final CounterMap<Keyword> numberedKeywords;
     private final CounterMap<Keyword> turnlyNumberedKeywords;
     private boolean adaptedThisTurn;
@@ -368,6 +370,29 @@ public abstract class Card implements Targetable {
         }
     }
 
+    /** Printed keyword provenance, independent from grants supplied by other effects. */
+    public void addIntrinsicKeyword(Keyword keyword, boolean turnly) {
+        if (keyword == null || keyword.isNumbered())
+            throw new IllegalArgumentException("Intrinsic keyword must be a non-numbered keyword");
+        (turnly ? turnlyIntrinsicKeywords : intrinsicKeywords).add(keyword);
+    }
+
+    /** Replace printed keyword flags while retaining externally granted keywords and durations. */
+    public void replaceIntrinsicKeywords(java.util.Set<Keyword> replacement) {
+        if (replacement == null || replacement.stream().anyMatch(k -> k == null || k.isNumbered()))
+            throw new IllegalArgumentException("Invalid intrinsic keyword replacement");
+        intrinsicKeywords.clear();
+        intrinsicKeywords.addAll(replacement);
+        turnlyIntrinsicKeywords.clear();
+    }
+
+    public java.util.Set<Keyword> getIntrinsicKeywords() {
+        EnumSet<Keyword> result = EnumSet.noneOf(Keyword.class);
+        result.addAll(intrinsicKeywords);
+        result.addAll(turnlyIntrinsicKeywords);
+        return java.util.Collections.unmodifiableSet(result);
+    }
+
     public void addKeyword(Keyword keyword, int count, boolean turnly) {
         // Numbered keywords accumulate values; ordinary keywords are presence flags.
         if (count <= 0) return;
@@ -407,7 +432,8 @@ public abstract class Card implements Targetable {
         // Continuous bonuses are recomputed from current allied battlefield cards.
         int value = keyword.isNumbered()
                 ? numberedKeywords.getOrDefault(keyword, 0) + turnlyNumberedKeywords.getOrDefault(keyword, 0)
-                : (keywords.contains(keyword) || turnlyKeywords.contains(keyword) ? 1 : 0);
+                : (keywords.contains(keyword) || turnlyKeywords.contains(keyword)
+                    || intrinsicKeywords.contains(keyword) || turnlyIntrinsicKeywords.contains(keyword) ? 1 : 0);
         if (zone == Play) {
             for (com.visitor.card.properties.Targetable source : game.getAllFrom(controller, Play, c -> c instanceof Card))
                 value += ((Card) source).getContinuousKeywordBonus(this, keyword);
@@ -444,6 +470,8 @@ public abstract class Card implements Targetable {
         CounterMap<Keyword> result = new CounterMap<>();
         result.merge(numberedKeywords);
         result.merge(turnlyNumberedKeywords);
+        intrinsicKeywords.forEach(keyword -> result.put(keyword, 1));
+        turnlyIntrinsicKeywords.forEach(keyword -> result.put(keyword, 1));
         keywords.forEach(keyword -> result.put(keyword, 1));
         turnlyKeywords.forEach(keyword -> result.put(keyword, 1));
         if (zone == Play) {
@@ -468,6 +496,7 @@ public abstract class Card implements Targetable {
 
     public void clearTurnlyKeywords() {
         turnlyKeywords.clear();
+        turnlyIntrinsicKeywords.clear();
         turnlyNumberedKeywords.clear();
     }
 
@@ -636,6 +665,23 @@ public abstract class Card implements Targetable {
 
     public void removeAttachment(UUID attachmentId) {
         attachments.remove(attachmentId);
+    }
+
+    /** Select and establish an attachment using the same lifecycle as battlefield entry. */
+    public void setAttachmentTarget(UUID targetId) {
+        if (attachable == null) throw new IllegalStateException("Card is not attachable");
+        attachable.setAttachTo(targetId);
+    }
+
+    public void attachToSelectedTarget() {
+        if (attachable == null) throw new IllegalStateException("Card is not attachable");
+        attachable.attach();
+    }
+
+    public UUID getAttachmentTarget() { return attachable == null ? null : attachable.getAttachedTo(); }
+
+    public boolean reconcileAttachmentAfterTransform() {
+        return attachable != null && attachable.reconcileAfterTransform();
     }
 
     public void setAttachable(Predicate<Targetable> validTarget, Consumer<UUID> afterAttachEffect, Consumer<UUID> afterRemoveEffect) {
