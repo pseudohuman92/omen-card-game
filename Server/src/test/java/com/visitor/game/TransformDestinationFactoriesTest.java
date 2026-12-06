@@ -21,7 +21,7 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture()) {
             TransformFormRegistry registry = new TransformFormRegistry();
             TransformDestinationFactories.registerImplemented(registry);
-            assertEquals(14, registry.missingSources().size());
+            assertEquals(12, registry.missingSources().size());
             for (String[] row : cases) {
                 String sourceId = "base." + row[0];
                 String destinationId = "base." + row[1];
@@ -151,6 +151,34 @@ public class TransformDestinationFactoriesTest {
                     prime, "base.ThePrimeOrganism", "base.ThePerfectOrganism"));
             perfect.applyTo(prime);
             assertEquals(7, prime.damagable.getPrintedHealth());
+        }
+    }
+
+    @Test public void predictiveDroneAndQuantumEngineerInstallDestinationSpecificRuntimeAbilities() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            TransformFormRegistry registry = new TransformFormRegistry();
+            TransformDestinationFactories.registerImplemented(registry);
+            Card drone = fixture.play(HelperFunctions.createCard(fixture.game,
+                    fixture.player.getId(), "base.ExperimentalDrone"), fixture.player);
+            TransformFormDefinition predictive = registry.create(new PendingTransform(
+                    drone, "base.ExperimentalDrone", "base.PredictiveDrone"));
+            predictive.applyTo(drone);
+            assertEquals("Predictive Drone", drone.name);
+            assertTrue(drone.hasKeyword(Card.Keyword.Evasive));
+            fixture.player.deck.clear();
+            drone.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+
+            Card technician = fixture.play(HelperFunctions.createCard(fixture.game,
+                    fixture.player.getId(), "base.QuantumTechnician"), fixture.player);
+            TransformFormDefinition engineer = registry.create(new PendingTransform(
+                    technician, "base.QuantumTechnician", "base.QuantumEngineer"));
+            engineer.applyTo(technician);
+            assertEquals("Quantum Engineer", technician.name);
+            assertEquals(1, technician.activatableForTransform().snapshotIntrinsicAbilities().size());
+            int energy = fixture.player.getEnergy();
+            technician.activatableForTransform().snapshotIntrinsicAbilities().get(0)
+                    .snapshotResolutionEffect().run();
+            assertEquals(energy + 2, fixture.player.getEnergy());
         }
     }
 

@@ -2,6 +2,7 @@ package com.visitor.game;
 
 import com.visitor.card.Card;
 import com.visitor.card.containers.EventChecker;
+import com.visitor.card.containers.ActivatedAbility;
 import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -30,6 +31,8 @@ public final class TransformDestinationFactories {
         sources.add("base.AlphaPredator");
         sources.add("base.TacticalGenius");
         sources.add("base.ThePrimeOrganism");
+        sources.add("base.ExperimentalDrone");
+        sources.add("base.QuantumTechnician");
         IMPLEMENTED = Collections.unmodifiableSet(sources);
     }
 
@@ -131,6 +134,27 @@ public final class TransformDestinationFactories {
                     keywords(Card.Keyword.Trample, 1, Card.Keyword.Regenerate, 2),
                     Collections.singletonList(death));
         });
+        registry.register("base.ExperimentalDrone", live -> {
+            Game game = live.gameForTransform();
+            EventChecker forecast = EventChecker.startOfTurnChecker(game, live, true,
+                    () -> game.forecast(live.controller, 1));
+            return form(live, "base.PredictiveDrone", "Predictive Drone",
+                    "At the start of your turn, Forecast 1.", 2, 3, 0,
+                    new String[]{"Machine", "Researcher"},
+                    keywords(Card.Keyword.Evasive, 1, Card.Keyword.Forecast, 2),
+                    Collections.emptyList(), Collections.singletonList(forecast));
+        });
+        registry.register("base.QuantumTechnician", live -> {
+            Game game = live.gameForTransform();
+            ActivatedAbility ability = new ActivatedAbility(game, live, 0,
+                    "{Use}: Gain {2} this turn. Forecast 1.",
+                    () -> { game.addEnergy(live.controller, 2, true); game.forecast(live.controller, 1); })
+                    .setDepleting().setSlow();
+            return form(live, "base.QuantumEngineer", "Quantum Engineer",
+                    "{Use}: Gain {2} this turn. Forecast 1.", 3, 5, 0,
+                    new String[]{"Human", "Technician"}, keywords(),
+                    Collections.singletonList(ability), Collections.emptyList());
+        });
         registry.register("base.NeuralAnalyst", live -> {
             Game game = live.gameForTransform();
             java.util.concurrent.atomic.AtomicBoolean blueDrawn = new java.util.concurrent.atomic.AtomicBoolean(false);
@@ -164,6 +188,13 @@ public final class TransformDestinationFactories {
     private static TransformFormDefinition form(Card live, String destinationId, String name, String text,
             int attack, int health, int shield, String[] subtypes, CounterMap<Card.Keyword> keywords,
             java.util.List<EventChecker> additionalHandlers) {
+        return form(live, destinationId, name, text, attack, health, shield, subtypes, keywords,
+                Collections.emptyList(), additionalHandlers);
+    }
+
+    private static TransformFormDefinition form(Card live, String destinationId, String name, String text,
+            int attack, int health, int shield, String[] subtypes, CounterMap<Card.Keyword> keywords,
+            java.util.List<ActivatedAbility> additionalAbilities, java.util.List<EventChecker> additionalHandlers) {
         if (live == null || live.damagable == null)
             throw new IllegalArgumentException("Destination factory requires a live Unit source");
         Card prototype = live.freshCopy(live.controller);
@@ -183,6 +214,6 @@ public final class TransformDestinationFactories {
                     event -> game.heal(live.getId(), live.getKeywordValue(Card.Keyword.Regenerate))));
         }
         return new TransformFormDefinition(destinationId, prototype,
-                Collections.emptyList(), handlers);
+                additionalAbilities, handlers);
     }
 }
