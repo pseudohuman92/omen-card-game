@@ -3,6 +3,12 @@ name: OMEN backend integration smoke tests
 on:
   push:
     branches: [main]
+    paths:
+      - 'Client/**'
+      - 'Server/**'
+      - 'Guides/omen_cards.json'
+      - 'Scripts/run_backend_integration.py'
+      - '.github/workflows/integration-tests.yml'
   workflow_dispatch:
 
 permissions:

@@ -124,6 +124,7 @@ public class TransformFormDefinitionTest {
             Stormtrooper source = new Stormtrooper(fixture.game, fixture.player.getId());
             source.name = "Experimental Drone";
             source = fixture.play(source, fixture.player);
+            source.enterPlay();
             String sourceId = "base.ExperimentalDrone";
             String destinationId = "base.PredictiveDrone";
             PendingTransform pending = new PendingTransform(source, sourceId, destinationId);
