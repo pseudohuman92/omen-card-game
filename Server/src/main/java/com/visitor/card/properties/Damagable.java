@@ -310,14 +310,21 @@ public class Damagable {
             throw new IllegalStateException("Only card combat stats can transform");
         if (nextAttack < 0 || nextHealth <= 0 || nextShield < 0)
             throw new IllegalArgumentException("Invalid transformed combat stats");
-        int attackDelta = nextAttack - printedAttack;
-        int healthDelta = nextHealth - printedHealth;
-        int spentShields = Math.max(0, maxShield - shield);
-        attack += attackDelta;
-        health += healthDelta;
-        maxHealth += healthDelta;
-        maxShield = Math.max(0, maxShield + nextShield - printedShield);
-        shield = Math.max(0, maxShield - spentShields);
+        int attackDelta = Math.subtractExact(nextAttack, printedAttack);
+        int healthDelta = Math.subtractExact(nextHealth, printedHealth);
+        int spentShields = Math.max(0, Math.subtractExact(maxShield, shield));
+        // Validate the entire replacement before changing any live combat state.
+        int updatedAttack = Math.addExact(attack, attackDelta);
+        int updatedHealth = Math.addExact(health, healthDelta);
+        int updatedMaxHealth = Math.addExact(maxHealth, healthDelta);
+        int updatedMaxShield = Math.max(0,
+                Math.addExact(maxShield, Math.subtractExact(nextShield, printedShield)));
+        int updatedShield = Math.max(0, Math.subtractExact(updatedMaxShield, spentShields));
+        attack = updatedAttack;
+        health = updatedHealth;
+        maxHealth = updatedMaxHealth;
+        maxShield = updatedMaxShield;
+        shield = updatedShield;
         printedAttack = nextAttack;
         printedHealth = nextHealth;
         printedShield = nextShield;

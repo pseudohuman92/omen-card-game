@@ -47,6 +47,23 @@ public class TransformCombatStateTest {
         assertEquals(health + 3, after.printedHealth());
     }
 
+    @Test public void overflowingTransformStatsAreAtomic() {
+        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        card.addAttackAndHealth(2, 2, false);
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
+        assertThrows(ArithmeticException.class, () ->
+                card.damagable.applyTransformedPrintedStats(Integer.MAX_VALUE, before.printedHealth(), before.printedShield()));
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot after = card.damagable.transformCombatSnapshot();
+        assertEquals(before.printedAttack(), after.printedAttack());
+        assertEquals(before.attack(), after.attack());
+        assertEquals(before.health(), after.health());
+        assertEquals(before.maxHealth(), after.maxHealth());
+        assertEquals(before.shield(), after.shield());
+        assertEquals(before.maxShield(), after.maxShield());
+        card.damagable.applyTransformedPrintedStats(before.printedAttack() + 1, before.printedHealth() + 1, before.printedShield());
+        assertEquals(before.attack() + 1, card.damagable.transformCombatSnapshot().attack());
+    }
+
     @Test public void invalidPrintedStatsLeaveCombatStateUnchanged() {
         Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.getAttack(), health = card.getHealth(), shields = card.getShields();

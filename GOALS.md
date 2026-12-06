@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Verified progress: server run 47587319767 at 67001fe7 passed 269/269 full tests, zero failures/errors/skips; Transform turn-progress overflow atomicity verified. Next combat-stat arithmetic batch validates all printed-stat deltas and replacement totals before mutation to prevent integer overflow from partially corrupting live Transform state. Regression asserts unchanged combat snapshot on overflow and subsequent valid transformation; expected 270 tests, verification pending. This is not live Transform lifecycle completion.
+
+
 Transform progress overflow atomicity: compute the next cumulative total before recording a distinct credited turn, preventing overflow from poisoning turn deduplication. Regression covers Integer.MAX_VALUE, repeated rejection, unchanged progress and successful credit after reset. Expected 269 server tests; verification pending. Live Transform remains incomplete.
 
 
