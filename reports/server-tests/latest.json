@@ -1,6 +1,6 @@
 {
-  "run_id": "47592221235",
-  "revision": "83256ba27fc08d66a676803f82d34ea331544f5ac3028a69cef995d0a20ce19a",
+  "run_id": "47592431639",
+  "revision": "dc889d843e0803c9b3484b6a19afc0e46be1a50f2237cd4db96c964297e86441",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -66,10 +66,10 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "compilation",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
-      "tests": 0,
+      "tests": 290,
       "failures": 0,
       "errors": 0,
       "skipped": 0
