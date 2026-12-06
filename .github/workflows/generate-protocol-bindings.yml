@@ -41,6 +41,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 "$OMEN_WORK/Scripts/protocol_schema.py" --check
+      - name: Run protocol generator regression tests
+        shell: bash
+        run: |
+          set -euo pipefail
           python3 "$OMEN_WORK/Scripts/test_protocol_schema.py"
       - name: Run the documented Godot GDScript generator
         id: generate

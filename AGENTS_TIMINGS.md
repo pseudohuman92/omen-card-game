@@ -14,4 +14,4 @@ Update existing rows in place, never append duplicate workflow/mode rows. Histor
 | Protocol schema | 47665674448 | b1d89ac6f7e8f66c3282ba0a75d646e1c7234d7023916e0283fc679b39b5ec15 | 41 | Workflow creation through report publication; schema layout, tests, Godot generation and binding drift check reported passed |
 | Native artwork | 47599994287 | 52e78c632cb3ff68d6d71ab8e8e54aa18d6aee6c69c944eb0c08809e548bb264 | 27 | Creation through completion including publication; passed |
 
-| Protocol binding generation | 47674875173 | 56a092db | 25 | Read-only checkout, schema validation and Godot command exit passed; generated TransformingP check failed, confirming generated Types.gd remained stale. Source review identified incorrect OS argument API and zero-exit error handling; corrected with a CLI regression test. |
+| Protocol binding generation | 47675307835 | 7d3f5c67 | 16 | Read-only checkout passed; combined schema-check/CLI-regression step failed before Godot generation. Split the two checks and simplified the static CLI contract assertion. |
