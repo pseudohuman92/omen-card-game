@@ -79,4 +79,24 @@ public class TransformFormDefinitionTest {
         }
     }
 
+    @Test public void destinationPrintedKeywordReplacementPreservesIndependentGrantsAndNumberedValues() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Stormtrooper live = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            live.addKeyword(Card.Keyword.Blitz, false);
+            live.addKeyword(Card.Keyword.Forecast, 2, false);
+            Stormtrooper prototype = new Stormtrooper(fixture.game, fixture.player.getId());
+            com.visitor.helpers.CounterMap<Card.Keyword> printed = new com.visitor.helpers.CounterMap<>();
+            printed.put(Card.Keyword.Evasive, 1);
+            printed.put(Card.Keyword.Regenerate, 2);
+            prototype.replaceIntrinsicPrintedKeywords(printed);
+            new TransformFormDefinition("base.PredictiveDrone", prototype,
+                    Collections.emptyList(), Collections.emptyList()).applyTo(live);
+            assertTrue(live.hasKeyword(Card.Keyword.Evasive));
+            assertEquals(2, live.getKeywordValue(Card.Keyword.Regenerate));
+            assertTrue(live.hasKeyword(Card.Keyword.Blitz));
+            assertEquals(2, live.getKeywordValue(Card.Keyword.Forecast));
+            assertFalse(live.getIntrinsicKeywords().contains(Card.Keyword.Blitz));
+        }
+    }
+
 }

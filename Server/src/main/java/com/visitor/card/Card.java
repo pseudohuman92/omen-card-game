@@ -49,6 +49,7 @@ public abstract class Card implements Targetable {
     private final EnumSet<Keyword> intrinsicKeywords = EnumSet.noneOf(Keyword.class);
     private final EnumSet<Keyword> turnlyIntrinsicKeywords = EnumSet.noneOf(Keyword.class);
     private final CounterMap<Keyword> numberedKeywords;
+    private final CounterMap<Keyword> intrinsicNumberedKeywords = new CounterMap<>();
     private final CounterMap<Keyword> turnlyNumberedKeywords;
     private boolean adaptedThisTurn;
     private final TransformProgress transformProgress = new TransformProgress();
@@ -393,6 +394,7 @@ public abstract class Card implements Targetable {
         private final Arraylist<CardSubtype> subtypes;
         private final CounterMap<Knowledge> knowledge;
         private final java.util.Set<Keyword> keywords;
+        private final CounterMap<Keyword> intrinsicNumberedKeywords;
         private final java.util.List<ActivatedAbility> abilities;
         private final java.util.List<EventChecker> handlers;
         private final Damagable damagable;
@@ -403,6 +405,7 @@ public abstract class Card implements Targetable {
             types = new Arraylist<>(card.types); subtypes = new Arraylist<>(card.subtypes);
             knowledge = new CounterMap<>(); knowledge.merge(card.knowledge);
             keywords = card.getIntrinsicKeywords();
+            intrinsicNumberedKeywords = new CounterMap<>(); intrinsicNumberedKeywords.merge(card.intrinsicNumberedKeywords);
             abilities = card.activatable == null ? java.util.Collections.emptyList() : card.activatable.snapshotIntrinsicAbilities();
             handlers = card.triggering == null ? java.util.Collections.emptyList() : card.triggering.snapshotIntrinsicEventCheckers();
             damagable = card.damagable;
@@ -421,6 +424,7 @@ public abstract class Card implements Targetable {
         types = new Arraylist<>(state.types); subtypes = new Arraylist<>(state.subtypes);
         knowledge = new CounterMap<>(); knowledge.merge(state.knowledge);
         replaceIntrinsicKeywords(state.keywords);
+        intrinsicNumberedKeywords.clear(); intrinsicNumberedKeywords.merge(state.intrinsicNumberedKeywords);
         if (activatable != null) activatable.restoreIntrinsicAbilities(state.abilities);
         if (triggering != null) triggering.restoreIntrinsicEventCheckers(state.handlers);
         damagable = state.damagable;
@@ -442,7 +446,7 @@ public abstract class Card implements Targetable {
         subtypes = new Arraylist<>(destinationPrototype.subtypes);
         knowledge = new CounterMap<>();
         knowledge.merge(destinationPrototype.knowledge);
-        replaceIntrinsicKeywords(destinationPrototype.getIntrinsicKeywords());
+        replaceIntrinsicPrintedKeywords(destinationPrototype.getKeywords());
         if (destinationPrototype.damagable == null) {
             // Unit-to-Asset conversion removes combat-only state; the card instance remains in Play.
             damagable = null;
@@ -460,6 +464,21 @@ public abstract class Card implements Targetable {
         }
         if (playable != null && destinationPrototype.playable != null)
             playable.setCost(destinationPrototype.playable.getPrintedCost());
+    }
+
+    /** Replace only printed keyword values, retaining independently granted keyword layers. */
+    public void replaceIntrinsicPrintedKeywords(CounterMap<Keyword> replacement) {
+        if (replacement == null || replacement.entrySet().stream().anyMatch(e -> e.getKey() == null || e.getValue() == null || e.getValue() < 0))
+            throw new IllegalArgumentException("Invalid intrinsic printed keywords");
+        EnumSet<Keyword> flags = EnumSet.noneOf(Keyword.class);
+        CounterMap<Keyword> numbered = new CounterMap<>();
+        replacement.forEach((keyword, count) -> {
+            if (count <= 0) return;
+            if (keyword.isNumbered()) numbered.put(keyword, count);
+            else flags.add(keyword);
+        });
+        replaceIntrinsicKeywords(flags);
+        intrinsicNumberedKeywords.clear(); intrinsicNumberedKeywords.merge(numbered);
     }
 
     public java.util.Set<Keyword> getIntrinsicKeywords() {
@@ -507,7 +526,7 @@ public abstract class Card implements Targetable {
     public int getKeywordValue(Keyword keyword) {
         // Continuous bonuses are recomputed from current allied battlefield cards.
         int value = keyword.isNumbered()
-                ? numberedKeywords.getOrDefault(keyword, 0) + turnlyNumberedKeywords.getOrDefault(keyword, 0)
+                ? intrinsicNumberedKeywords.getOrDefault(keyword, 0) + numberedKeywords.getOrDefault(keyword, 0) + turnlyNumberedKeywords.getOrDefault(keyword, 0)
                 : (keywords.contains(keyword) || turnlyKeywords.contains(keyword)
                     || intrinsicKeywords.contains(keyword) || turnlyIntrinsicKeywords.contains(keyword) ? 1 : 0);
         if (zone == Play) {
@@ -544,6 +563,7 @@ public abstract class Card implements Targetable {
 
     public CounterMap<Keyword> getKeywords() {
         CounterMap<Keyword> result = new CounterMap<>();
+        result.merge(intrinsicNumberedKeywords);
         result.merge(numberedKeywords);
         result.merge(turnlyNumberedKeywords);
         intrinsicKeywords.forEach(keyword -> result.put(keyword, 1));
