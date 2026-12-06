@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47603006702 at 537b397f compiled and ran 311 tests with one test error in destinationPrintedMetadataMigratesWithoutReplacingLiveIdentityOrExternalGrants. The fixture placed a card in Play without registering players; hasKeyword() correctly queried continuous battlefield bonuses through Game player zones and encountered an uninitialized fixture. Corrected the regression to use GameTestFixture with real players and managed cleanup; assertions retained. Expected 311 tests; verification pending. No production change.
+
+
 Server run 47602601827 at 30020faa passed full 309/309 tests, zero failures/errors/skips. Destination-form metadata migration adds Card.replaceIntrinsicFormMetadata(prototype): copies printed name/text/types/subtypes/knowledge and intrinsic keyword metadata onto the same live card, preserving UUID, controller, zone and externally granted keywords. Constructor-derived Graft/Harvest are explicitly intrinsic. Regression covers metadata migration, identity preservation, external grant retention and invalid prototypes. Expected 311 tests; verification pending. Activated ability and trigger-handler factories still require destination-bound construction; prototype property callbacks must not be copied because they close over the prototype instance.
 
 
