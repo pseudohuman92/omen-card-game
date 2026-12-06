@@ -41,8 +41,10 @@ public class TransformCheckpointTransactionTest {
         Stormtrooper card = new Stormtrooper(game, UUID.randomUUID());
         PendingTransform request = new PendingTransform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
         TransformCheckpointTransaction transaction = new TransformCheckpointTransaction(game,
-                live -> fail("Must not replace form"), live -> fail("Must not reconcile attachments"),
-                event -> fail("Must not emit Transform"), () -> fail("Must not run lethal checkpoint"));
+                (java.util.function.Consumer<Card>) live -> fail("Must not replace form"),
+                (java.util.function.Consumer<Card>) live -> fail("Must not reconcile attachments"),
+                (java.util.function.Consumer<Event>) event -> fail("Must not emit Transform"),
+                (Runnable) () -> fail("Must not run lethal checkpoint"));
         assertThrows(IllegalStateException.class, () -> transaction.execute(request));
         assertFalse(card.getTransformProgress().isTransformed());
     }
@@ -53,8 +55,10 @@ public class TransformCheckpointTransactionTest {
         card.zone = Base.Zone.Play;
         PendingTransform request = new PendingTransform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
         TransformCheckpointTransaction transaction = new TransformCheckpointTransaction(game,
-                live -> live.zone = Base.Zone.Hand, live -> fail("Attachment stage must not run"),
-                event -> fail("Event must not emit"), () -> fail("Lethal check must not run"));
+                (java.util.function.Consumer<Card>) live -> { live.zone = Base.Zone.Hand; },
+                (java.util.function.Consumer<Card>) live -> fail("Attachment stage must not run"),
+                (java.util.function.Consumer<Event>) event -> fail("Event must not emit"),
+                (Runnable) () -> fail("Lethal check must not run"));
         assertThrows(IllegalStateException.class, () -> transaction.execute(request));
         assertFalse(card.getTransformProgress().isTransformed());
     }
