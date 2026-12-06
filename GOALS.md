@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47588740647 at e58181b9 passed full 275/275 tests with zero failures/errors/skips. Add active-blocker Transform regression verifying attacker assignment and depletion survive printed-stat replacement without disturbing unrelated combat assignments. Expected 276 tests; verification pending. Full Transform lifecycle remains open.
+
+
 Server run 47588561887 at b55df21b passed 274/274 full server tests, zero failures/errors/skips. Add active-attacker Transform regression verifying target/blocker assignment, attack history, deployment and depletion survive printed-stat replacement. Expected 275 tests; verification pending. Full Transform event and intrinsic ability lifecycle remain open.
 
 
