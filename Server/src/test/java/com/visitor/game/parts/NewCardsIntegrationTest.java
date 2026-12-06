@@ -342,7 +342,8 @@ public class NewCardsIntegrationTest {
         assertTrue(snapshot.hasDamagable());
         assertEquals("2", snapshot.getPlayable().getCost());
         assertEquals(drone.canPlay(true), snapshot.getPlayable().getCanPlay());
-        assertEquals(0, snapshot.getAbilityKeywordsCount());
+        assertEquals(1, snapshot.getAbilityKeywordsCount());
+        assertTrue(snapshot.getAbilityKeywordsList().contains("Transform"));
         assertEquals(2, snapshot.getNumberedKeywordsCount());
         assertTrue(snapshot.getNumberedKeywordsList().stream().anyMatch(
                 keyword -> keyword.getName().equals("Research") && keyword.getValue() == 1));
@@ -368,7 +369,8 @@ public class NewCardsIntegrationTest {
                 .anyMatch(keyword -> keyword.getName().equals("Regenerate") && keyword.getValue() == 2));
         assertTrue(value.getNumberedKeywordsList().stream()
                 .anyMatch(keyword -> keyword.getName().equals("Adapt") && keyword.getValue() == 1));
-        assertEquals(0, value.getAbilityKeywordsCount());
+        assertEquals(1, value.getAbilityKeywordsCount());
+        assertTrue(value.getAbilityKeywordsList().contains("Transform"));
         DiscardedSpecimen graft = new DiscardedSpecimen(f.game, f.player.getId());
         assertTrue(graft.toCardMessage().getAbilityKeywordsList().contains("Graft"));
         FleshHarvester harvest = new FleshHarvester(f.game, f.player.getId());
