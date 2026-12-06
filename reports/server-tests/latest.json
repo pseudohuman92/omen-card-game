@@ -1,6 +1,6 @@
 {
-  "run_id": "47587827182",
-  "revision": "1ef75b67a06185493b88f2e3f6c09f1b956a9c5336f8895a6074eb21b337a929",
+  "run_id": "47587838674",
+  "revision": "86a1b229eba866cfe75f623c8e0dfd25075556d347d60b1d964a63992c7e436f",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -66,24 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 271,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.TransformCombatStateTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.TransformCombatStateTest",
-        "method": "shieldCapacityReplacementPreservesSpentCapacityAcrossForms",
-        "kind": "failure"
-      }
-    ]
+    "failed_classes": [],
+    "failed_cases": []
   },
   "selected_tests": [],
   "coverage": "full"
