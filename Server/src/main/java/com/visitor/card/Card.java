@@ -93,6 +93,8 @@ public abstract class Card implements Targetable {
         this.text = text;
 		if (text.contains("Graft:")) intrinsicKeywords.add(Keyword.Graft);
 		if (text.contains("Harvest:")) intrinsicKeywords.add(Keyword.Harvest);
+		if (com.visitor.game.TransformCatalog.destinationFor("base." + getClass().getSimpleName()) != null)
+			intrinsicKeywords.add(Keyword.Transform);
         this.controller = controller;
         this.depleted = false;
     }

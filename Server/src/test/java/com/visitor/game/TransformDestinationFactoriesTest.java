@@ -182,4 +182,14 @@ public class TransformDestinationFactoriesTest {
         }
     }
 
+    @Test public void everyApprovedTransformSourceExposesItsPrintedTransformKeyword() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            for (String sourceId : TransformCatalog.links().keySet()) {
+                Card source = HelperFunctions.createCard(fixture.game, fixture.player.getId(), sourceId);
+                assertNotNull(sourceId, source);
+                assertTrue(sourceId, source.hasKeyword(Card.Keyword.Transform));
+            }
+        }
+    }
+
 }
