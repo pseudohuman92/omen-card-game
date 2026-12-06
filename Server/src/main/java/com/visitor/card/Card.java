@@ -58,6 +58,11 @@ public abstract class Card implements Targetable {
     public final com.visitor.game.TransformProgress getTransformProgress() { return transforming.progress(); }
     public final Transforming getTransforming() { return transforming; }
 
+    /** Source-owned construction of the concrete Transform destination. */
+    public Card createTransformDestination() {
+        throw new IllegalStateException("No concrete Transform destination for " + getClass().getName());
+    }
+
     public UUID controller;
     public Game.Zone zone;
     protected boolean depleted;

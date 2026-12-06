@@ -45,18 +45,18 @@ public final class TransformDestinationFactories {
     /** Register the destination-specific factories completed in this batch. */
     public static void registerImplemented(TransformFormRegistry registry) {
         if (registry == null) throw new IllegalArgumentException("Missing Transform registry");
-        registry.register("base.DiscardedSpecimen", live -> form(live, "base.RecoveredAberration",
-                "Reconstituted Specimen", "", 3, 3, 0,
-                new String[]{"Mutant", "Experiment"}, keywords(Card.Keyword.Adapt, 1, Card.Keyword.Trample, 1)));
-        registry.register("base.PatientZero", live -> form(live, "base.PatientOmega",
-                "Patient Omega", "", 2, 3, 0,
-                new String[]{"Mutant", "Survivor"}, keywords(Card.Keyword.Adapt, 1, Card.Keyword.Regenerate, 1)));
-        registry.register("base.RapidRegenerator", live -> form(live, "base.ImmortalMutant",
-                "Undying Mutant", "", 3, 5, 0,
-                new String[]{"Mutant", "Regenerator"}, keywords(Card.Keyword.Regenerate, 3, Card.Keyword.Adapt, 1, Card.Keyword.Trample, 1)));
-        registry.register("base.Assassin", live -> form(live, "base.Deathbringer",
-                "Deathbringer", "", 2, 2, 0,
-                new String[]{"Human", "Assassin"}, keywords(Card.Keyword.Deadly, 1, Card.Keyword.Evasive, 1)));
+        registry.register("base.DiscardedSpecimen", live -> new TransformFormDefinition(
+                "base.RecoveredAberration", live.createTransformDestination(),
+                Collections.emptyList(), Collections.emptyList()));
+        registry.register("base.PatientZero", live -> new TransformFormDefinition(
+                "base.PatientOmega", live.createTransformDestination(),
+                Collections.emptyList(), Collections.emptyList()));
+        registry.register("base.RapidRegenerator", live -> new TransformFormDefinition(
+                "base.ImmortalMutant", live.createTransformDestination(),
+                Collections.emptyList(), Collections.emptyList()));
+        registry.register("base.Assassin", live -> new TransformFormDefinition(
+                "base.Deathbringer", live.createTransformDestination(),
+                Collections.emptyList(), Collections.emptyList()));
 
         registry.register("base.BlitzRobbers", live -> {
             Game game = live.gameForTransform();

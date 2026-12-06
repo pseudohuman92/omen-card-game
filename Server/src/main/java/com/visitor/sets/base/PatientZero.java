@@ -14,4 +14,9 @@ public final class PatientZero extends Unit {
         subtypes.add(CardSubtype.Survivor);
         adapt(1);
     }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new PatientOmega(game, controller);
+    }
+
 }

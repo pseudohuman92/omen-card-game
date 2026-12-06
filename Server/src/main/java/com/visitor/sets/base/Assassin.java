@@ -29,4 +29,9 @@ public class Assassin extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Assassin);
     }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new Deathbringer(game, controller);
+    }
+
 }

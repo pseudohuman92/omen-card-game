@@ -14,4 +14,9 @@ public final class DiscardedSpecimen extends Unit {
         subtypes.add(CardSubtype.Experiment);
         graft(1, 1);
     }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new RecoveredAberration(game, controller);
+    }
+
 }

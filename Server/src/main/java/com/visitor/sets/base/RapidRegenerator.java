@@ -15,4 +15,9 @@ public final class RapidRegenerator extends Unit {
         regenerate(2);
         adapt(1);
     }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new ImmortalMutant(game, controller);
+    }
+
 }
