@@ -53,8 +53,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          set -eu
-          python3 - <<'PY'
+          set -u
+          SCRIPT_OUTPUT="$RUNNER_TEMP/omen-server-verify-output.txt"
+          if python3 - <<'PY' >"$SCRIPT_OUTPUT" 2>&1
           import os, json, platform, shutil, subprocess, tempfile, re, base64, signal, xml.etree.ElementTree as ET
           def run(args, cwd=None, timeout=60, env=None):
               try:
@@ -230,6 +231,42 @@ jobs:
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
               f.write("report="+data+"\n")
           PY
+          then
+            cat "$SCRIPT_OUTPUT"
+          else
+            SCRIPT_STATUS=$?
+            python3 - "$SCRIPT_STATUS" "$SCRIPT_OUTPUT" <<'PY'
+          import json, os, re, sys
+          status = int(sys.argv[1])
+          try:
+              output = open(sys.argv[2], encoding="utf-8", errors="replace").read()
+          except OSError:
+              output = ""
+          kinds = re.findall(r"(?m)^(?:[A-Za-z0-9_./<>-]+:\\s*)?(SyntaxError|IndentationError|NameError|KeyError|RuntimeError|ValueError|TypeError|AssertionError|ImportError|ModuleNotFoundError):", output)
+          line_match = re.search(r'File "<stdin>", line ([0-9]+)', output)
+          diagnostic_type = kinds[-1] if kinds else "UnhandledScriptFailure"
+          report = {
+              "run_id": os.environ.get("GITHUB_RUN_ID"),
+              "revision": os.environ.get("GITHUB_SHA"),
+              "architecture": "unknown",
+              "os": {"ID": "unknown", "VERSION_ID": "unknown"},
+              "java21_selected": False,
+              "tools": {},
+              "checkout": {"success": False, "stage": "verify_script", "error_category": "other", "mode": "sparse"},
+              "build": {"status": "not_run", "error_category": "none", "compiler_locations": []},
+              "tests": {"status": "failed", "error_category": "harness_error",
+                        "counts": {"tests": 0, "failures": 0, "errors": 0, "skipped": 0},
+                        "failed_classes": [], "failed_cases": [], "compiler_locations": [],
+                        "diagnostic_type": diagnostic_type,
+                        "diagnostic_line": int(line_match.group(1)) if line_match else None},
+              "selector": {"status": "failed", "exit_code": status, "error_type": diagnostic_type},
+              "selected_tests": [], "coverage": "full"
+          }
+          with open(os.environ["GITHUB_OUTPUT"], "a", encoding="utf-8") as output_file:
+              output_file.write("report=" + json.dumps(report, separators=(",", ":")) + "\\n")
+          print(json.dumps(report, indent=2))
+          PY
+          fi
   publish:
     needs: verify
     if: ${{ always() && needs.verify.outputs.report != '' && github.ref == 'refs/heads/main' }}
@@ -267,7 +304,7 @@ jobs:
                     "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Server","Guides")}}}
           def phase(name):
               p = raw.get(name,{})
-              return {"status":safe(p.get("status"),r"(?:passed|failed|not_run)"),"error_category":safe(p.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other|jdk_missing|compilation|dependency|protobuf|test_failure|no_tests|selector)")}
+              return {"status":safe(p.get("status"),r"(?:passed|failed|not_run)"),"error_category":safe(p.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other|jdk_missing|compilation|dependency|protobuf|test_failure|no_tests|selector|harness_error)")}
           report["build"] = phase("build")
           selector = raw.get("selector",{})
           report["selector"] = {"status":safe(selector.get("status"),r"(?:passed|failed|not_run)"),
@@ -291,6 +328,8 @@ jobs:
               if isinstance(v,dict) and safe(v.get("file"),r"[A-Za-z][A-Za-z0-9_]{0,100}\\.java")
               and number(v.get("line")) is not None
           ]
+          report["tests"]["diagnostic_type"] = safe(raw.get("tests",{}).get("diagnostic_type"),r"[A-Za-z][A-Za-z0-9_]{0,80}")
+          report["tests"]["diagnostic_line"] = number(raw.get("tests",{}).get("diagnostic_line"))
           root="https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/"
           def request(path, method="GET", body=None):
               req=urllib.request.Request(root+path,data=None if body is None else json.dumps(body).encode(),method=method,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
