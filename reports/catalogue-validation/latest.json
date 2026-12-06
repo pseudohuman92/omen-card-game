@@ -1,6 +1,6 @@
 {
-  "run_id": "47707202911",
-  "revision": "e681e42ae9cd054f7ed07815ebaa93bae0e58ef2a3da9fee7f0ddb1c5c57b53d",
+  "run_id": "47708600271",
+  "revision": "8ca79d878acd2763e6a874ca3de23c61dbaf247481edc70d99e8be6bc380f182",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39490,
+  "swap_free_mib": 39493,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699535,
+  "free_disk_mib": 699531,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 58,
+      "missing_classes": 54,
       "extra_classes": 1,
       "artwork_matches": 238
     },
@@ -87,7 +87,6 @@
       "base.Citadel",
       "base.CreditorofSouls",
       "base.DeathWarrant",
-      "base.Deathbringer",
       "base.DirectorateHeadquarters",
       "base.DoomsdayArsenal",
       "base.DoomsdayCultist",
@@ -95,7 +94,6 @@
       "base.EmergencyOverdrive",
       "base.EvolutionaryOverseer",
       "base.ForbiddenResurrection",
-      "base.ImmortalMutant",
       "base.InfamousMercenary",
       "base.InfernalAccountant",
       "base.InfernalContract",
@@ -109,11 +107,9 @@
       "base.NotoriousRaiders",
       "base.OracleofSingularity",
       "base.PactAscendant",
-      "base.PatientOmega",
       "base.PredictiveDrone",
       "base.QuantumEngineer",
       "base.RealityShaper",
-      "base.RecoveredAberration",
       "base.RecursivePrediction",
       "base.RitesofRuin",
       "base.SingularityProtocol",
