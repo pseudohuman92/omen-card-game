@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47602601827 at 30020faa passed full 309/309 tests, zero failures/errors/skips. Destination-form metadata migration adds Card.replaceIntrinsicFormMetadata(prototype): copies printed name/text/types/subtypes/knowledge and intrinsic keyword metadata onto the same live card, preserving UUID, controller, zone and externally granted keywords. Constructor-derived Graft/Harvest are explicitly intrinsic. Regression covers metadata migration, identity preservation, external grant retention and invalid prototypes. Expected 311 tests; verification pending. Activated ability and trigger-handler factories still require destination-bound construction; prototype property callbacks must not be copied because they close over the prototype instance.
+
+
 Server run 47602239062 at e237b98c passed full 307/307 tests, zero failures/errors/skips. Added explicit intrinsic keyword provenance for Unit constructor combat abilities; intrinsic replacement retains independently granted keyword flags and their turn durations. Added attachment target revalidation and reconciliation through the existing removeFromAttached path, including ordinary afterRemoved callback. Regression covers intrinsic/external overlap, temporary grant expiry, legal attachment retention and exactly-once illegal detach callback. Expected 309 tests; verification pending. Broader per-card printed keyword migration and complete destination form construction remain outstanding.
 
 

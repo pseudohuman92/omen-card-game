@@ -90,8 +90,8 @@ public abstract class Card implements Targetable {
         else
             this.knowledge = new CounterMap<>();
         this.text = text;
-		if (text.contains("Graft:")) keywords.add(Keyword.Graft);
-		if (text.contains("Harvest:")) keywords.add(Keyword.Harvest);
+		if (text.contains("Graft:")) intrinsicKeywords.add(Keyword.Graft);
+		if (text.contains("Harvest:")) intrinsicKeywords.add(Keyword.Harvest);
         this.controller = controller;
         this.depleted = false;
     }
@@ -384,6 +384,23 @@ public abstract class Card implements Targetable {
         intrinsicKeywords.clear();
         intrinsicKeywords.addAll(replacement);
         turnlyIntrinsicKeywords.clear();
+    }
+
+    /**
+     * Copy printed form metadata from a destination prototype onto this live instance.
+     * Runtime identity, controller, zone, damage, modifiers, attachments and external grants
+     * remain owned by the existing card; property handlers are migrated by their own owners.
+     */
+    public void replaceIntrinsicFormMetadata(Card destinationPrototype) {
+        if (destinationPrototype == null || destinationPrototype == this || destinationPrototype.game != game)
+            throw new IllegalArgumentException("Invalid destination form prototype");
+        name = destinationPrototype.name;
+        text = destinationPrototype.text;
+        types = new Arraylist<>(destinationPrototype.types);
+        subtypes = new Arraylist<>(destinationPrototype.subtypes);
+        knowledge = new CounterMap<>();
+        knowledge.merge(destinationPrototype.knowledge);
+        replaceIntrinsicKeywords(destinationPrototype.getIntrinsicKeywords());
     }
 
     public java.util.Set<Keyword> getIntrinsicKeywords() {
