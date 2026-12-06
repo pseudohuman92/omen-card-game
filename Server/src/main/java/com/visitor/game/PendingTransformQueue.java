@@ -47,6 +47,10 @@ public final class PendingTransformQueue {
         try {
             request.validateStillPending();
             executor.accept(request);
+            // A successful callback must have committed the approved destination.
+            // Never silently discard a request after a no-op or wrong-form callback.
+            if (!request.destinationId().equals(request.card().getTransformProgress().transformedDestination()))
+                throw new IllegalStateException("Transform checkpoint did not commit approved destination");
             // A callback may enqueue additional work; only acknowledge the head
             // that was successfully processed, preserving FIFO order.
             if (peek() != request)

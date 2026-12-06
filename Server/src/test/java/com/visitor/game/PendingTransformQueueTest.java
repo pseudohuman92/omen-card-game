@@ -41,6 +41,12 @@ public class PendingTransformQueueTest {
         }));
         assertEquals(2, queue.size());
         assertSame(one, queue.peek());
+        assertThrows(IllegalStateException.class, () -> queue.processNextAtCheckpoint(request -> {
+            assertSame(one, request);
+            // Returning normally without committing a form must not acknowledge the queue.
+        }));
+        assertEquals(2, queue.size());
+        assertSame(one, queue.peek());
         assertTrue(queue.processNextAtCheckpoint(request -> {
             assertSame(one, request);
             first.getTransformProgress().markTransformedFrom(request.sourceId());
