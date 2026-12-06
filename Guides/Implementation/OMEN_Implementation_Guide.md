@@ -813,6 +813,17 @@ Retrofit six existing units across all five factions. No new independently deck-
 ### Rules and data contract
 Transform is Boolean (`Transform: 1` in keywords); its text names the condition and destination. `transformInto` is the stable destination ID. Destination records use `generatedOnly: true`, retain source printed cost and knowledge for rules references, and cannot be independently deck-built or randomly generated; transformed instances may be replayed normally. No chains in this initial set. Transform automatically once per source instance (the transformed form persists across zones) when its condition is met. Evaluate on entry after entry effects, after relevant events and after lasting stat changes, at safe effect checkpoints; finish the current effect and resolve lethal/death checks first. Do not transform a dead or departed permanent. Units and Assets may Transform into Units or Assets under the dedicated Asset Transform guide; Asset-to-Unit readies the result, an exception to depletion preservation. No optional choice, payment, stack object, play, draw, death, sacrifice or enter-play event. Emit one transform event.
 
+### Approved concrete-card Transform implementation methodology (2026-12-06)
+
+This user-approved architecture supersedes all earlier centralized destination factory and registry implementation instructions, without changing approved gameplay semantics.
+
+- Implement each of the 26 destination forms as its own concrete Java card class extending Unit or Asset as appropriate, with stable set-qualified ID and constructor-owned printed metadata, intrinsic keywords, abilities and event handlers matching the latest approved card database and rules.
+- Each concrete source card owns its condition tracking and destination construction through a common polymorphic card API. Do not centralize card-specific condition or destination behavior in a factory, switch or registry.
+- Remove TransformDestinationFactories and TransformFormRegistry and migrate their callers and regression tests. TransformCatalog may remain solely as approved link metadata, not as a behavior dispatcher.
+- Retain Transforming and the shared atomic checkpoint transaction. Construct a distinct destination object, preserve logical UUID, shared component, runtime modifiers, external grants, attachments and applicable combat state, replace active references and trigger registrations, and emit exactly one Transform event without entry or exit events. Preserve the approved Asset-to-Unit readying exception.
+- Rebuild transformed copies from their concrete destination class with independent identity and handlers; preserve transformed replay and generated-only exclusion from deck construction and random generation.
+- Verify all 26 pairs, exact metadata, destination abilities, source conditions, safe checkpoint timing, copies, replay, cross-type migration, attachment legality, lethal checks and event registration. Preserve existing regression intent and coverage. No deployment.
+
 ### Latest approved Transform lifecycle execution contract (2026-12-06)
 
 The following five decisions supersede any contradictory historical sequencing examples in this guide:
