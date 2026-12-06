@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47590016464 at 0c54dd78 passed full 280/280 tests with zero failures/errors/skips. Next Transform checkpoint regression verifies spent shield capacity persists through temporary-shield cleanup without unintended refresh. Expected 281 tests; verification pending. Full Transform event lifecycle and destination abilities remain outstanding.
+
+
 Server run 47589829658 at 348f465e compiled and ran 280 tests, one error in TransformCombatStateTest.transformPreservesLastingShieldBonusAndSpentCapacity. Isolated fixture uses an unregistered synthetic Play zone; public shield removal checks battlefield lethal state. Retain the Play-only lasting grant, then restore None before removal so the fixture does not invoke a live-game callback without a registered battlefield. All original assertions preserved; expected 280 tests, verification pending. No production behavior changed.
 
 

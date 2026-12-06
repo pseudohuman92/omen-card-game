@@ -232,6 +232,23 @@ public class TransformCombatStateTest {
         assertEquals(before.maxShield() - before.shield(), after.maxShield() - after.shield());
     }
 
+    @Test public void transformShieldCapacitySurvivesTurnCleanupWithoutRefresh() {
+        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        int attack = card.damagable.getPrintedAttack();
+        int health = card.damagable.getPrintedHealth();
+        card.damagable.applyTransformedPrintedStats(attack, health, 5);
+        card.damagable.removeShield(2);
+        card.damagable.addShield(2, true);
+        card.damagable.applyTransformedPrintedStats(attack + 1, health + 1, 7);
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot after = card.damagable.transformCombatSnapshot();
+        assertEquals(5, after.shield());
+        assertEquals(2, after.temporaryShield());
+        assertEquals(7, after.maxShield());
+        card.damagable.clearTurnly();
+        assertEquals(5, card.getShields());
+        assertEquals(7, card.damagable.transformCombatSnapshot().maxShield());
+    }
+
     @Test public void invalidPrintedStatsLeaveCombatStateUnchanged() {
         Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.getAttack(), health = card.getHealth(), shields = card.getShields();
