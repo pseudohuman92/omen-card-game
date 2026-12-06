@@ -281,6 +281,23 @@ public class TransformCombatStateTest {
         assertEquals(1, entered.shield());
     }
 
+    @Test public void transformedBattlefieldReentryDropsTemporaryCombatBonusesAfterCleanup() {
+        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        int attack = card.damagable.getPrintedAttack();
+        int health = card.damagable.getPrintedHealth();
+        card.damagable.addPersistentAttackAndHealth(2, 1);
+        card.addAttackAndHealth(3, 2, true);
+        card.damagable.applyTransformedPrintedStats(attack + 1, health + 2, 2);
+        card.damagable.clearTurnly();
+        card.damagable.resetForBattlefieldEntry();
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot entered = card.damagable.transformCombatSnapshot();
+        assertEquals(attack + 3, entered.attack());
+        assertEquals(health + 3, entered.health());
+        assertEquals(0, entered.temporaryAttack());
+        assertEquals(0, entered.temporaryHealth());
+        assertEquals(2, entered.shield());
+    }
+
     @Test public void invalidPrintedStatsLeaveCombatStateUnchanged() {
         Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.getAttack(), health = card.getHealth(), shields = card.getShields();

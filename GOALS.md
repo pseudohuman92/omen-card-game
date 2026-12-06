@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47590935337 at 67d2c417 passed full 283/283 tests, zero failures/errors/skips. Next Transform reentry regression verifies that temporary combat bonuses clear before fresh battlefield entry, while transformed printed stats and persistent bonuses remain. Expected 284 tests; verification pending. Full Transform lifecycle and destination abilities remain outstanding.
+
+
 Server run 47590732461 at 51796ace compiled and executed 283 tests with one failure in transformPreservesMarkedDamageUntilFreshBattlefieldEntry. Fixture used ordinary non-turnly stats rather than persistent modifiers; battlefield reentry intentionally restores only persistent bonuses. Correct fixture to addPersistentAttackAndHealth, preserving all assertions and the intended reentry invariant. Expected 283 tests; verification pending. No production changes.
 
 
