@@ -4,7 +4,7 @@ Update existing rows in place, never append duplicate workflow/mode rows. Histor
 
 | Workflow / mode | Run ID | Revision | Seconds | Measurement scope / outcome |
 | --- | --- | --- | ---: | --- |
-| Server | 47622838261 | 920eea380fe21d97 | 33 | Workflow creation through report publication; compilation failed in new source classes and TransformDestinationFactories.java; tests not run |
+| Server | 47623001614 | a0c050a9df375070 | 28 | Workflow creation through report publication; compilation failed at AltarofAscension.java:19 and RecklessMercenary.java:16; tests not run |
 | Standalone integration | 47446500874 | 4fb01b29 | 118 | Creation through final update; passed |
 | Client graphical | 47447437032 | 25589a78 | 212 | Creation through final update; passed |
 | Client headless | — | — | — | No representative standalone measurement established here; five-minute fallback |

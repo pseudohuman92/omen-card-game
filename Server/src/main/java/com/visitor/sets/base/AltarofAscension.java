@@ -16,7 +16,7 @@ public final class AltarofAscension extends Asset {
   addKeyword(Keyword.Transform, false);
   activatable.addActivatedAbility(new ActivatedAbility(game, this, 0, text)
    .addTargeting(Both_Play, Predicates.isAllyUnit(controller), 1, 1,
-    "Choose an allied unit to sacrifice.", id -> game.sacrifice(id), true)
+    "Choose an allied unit to sacrifice.", id -> game.destroy(id), true)
    .addAbility("Gain 2 Health and Forecast 1.", () -> {
     game.gainHealth(controller, 2); game.forecast(controller, 1);
    }, false).setDepleting().setSlow());

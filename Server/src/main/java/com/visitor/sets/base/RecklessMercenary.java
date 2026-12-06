@@ -13,7 +13,7 @@ public final class RecklessMercenary extends Unit {
    "Transform: This unit has dealt a total of at least 8 attack damage to your opponent. Transform into Infamous Mercenary.",
    4, 3, owner);
   subtypes.add(CardSubtype.Human); subtypes.add(CardSubtype.Mercenary);
-  addKeyword(Keyword.Debt, 3, false); addKeyword(Keyword.Blitz, false);
+  addKeyword(Keyword.Blitz, false);
   addKeyword(Keyword.Trample, false); addKeyword(Keyword.Transform, false);
  }
 }
