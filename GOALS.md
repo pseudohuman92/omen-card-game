@@ -574,6 +574,16 @@ Evidence: none yet. Expected revision: not assigned. Blockers: none established;
 - [ ] Verify slow clients, disconnects, executor shutdown and resource reclamation.
 - [ ] Run controlled load and resilience tests.
 
+## Goal OMEN-CLIENT-TOUCH-001 — Mobile touchscreen support
+
+Status: planned. Scope: add touchscreen input support for mobile devices in the Godot client, preserving existing mouse, keyboard and gamepad behavior. This is a newly requested client goal, not part of active CARDS-001 execution. No implementation or verification evidence yet; expected revision not assigned.
+
+- [ ] Audit client interactions for mouse-only hover, click, drag, drop, targeting, card inspection and scrolling.
+- [ ] Implement touch tap, drag, long-press/inspection and gesture handling where appropriate, with reliable cancellation and release behavior.
+- [ ] Ensure mobile-friendly hit targets, responsive layouts, safe-area handling and on-screen interaction feedback.
+- [ ] Preserve desktop controls and prevent duplicate mouse/touch input dispatch.
+- [ ] Add touch-focused regression coverage and verify on representative mobile touch devices or emulators, alongside existing client regressions.
+
 ## Goal OMEN-CLIENT-001 — Fully passing client regression baseline
 
 Status: completed (headless regression baseline verified).
