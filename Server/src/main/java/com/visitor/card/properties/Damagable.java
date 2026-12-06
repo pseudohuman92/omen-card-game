@@ -338,7 +338,8 @@ public class Damagable {
                 attack, health, shield, maxHealth, maxShield,
                 turnlyAttack, turnlyHealth, turnlyShield,
                 persistentAttackBonus, persistentHealthBonus,
-                deploying, attackedThisTurn, blockedAttacker, blockedBy, attackTarget);
+                deploying, attackedThisTurn, blockedAttacker, blockedBy, attackTarget,
+                lockNextControllerTurn, lockedThisControllerTurn, receivedDeadlyCombatDamage, lastCombatDamageSource);
     }
 
     /** Java 9 compatible immutable snapshot. */
@@ -361,8 +362,12 @@ public class Damagable {
         private final UUID blockedAttacker;
         private final UUID blockedBy;
         private final UUID attackTarget;
+        private final boolean lockNextControllerTurn;
+        private final boolean lockedThisControllerTurn;
+        private final boolean receivedDeadlyCombatDamage;
+        private final UUID lastCombatDamageSource;
 
-        public TransformCombatSnapshot(int printedAttack, int printedHealth, int printedShield, int attack, int health, int shield, int maxHealth, int maxShield, int temporaryAttack, int temporaryHealth, int temporaryShield, int persistentAttackBonus, int persistentHealthBonus, boolean deploying, boolean attackedThisTurn, UUID blockedAttacker, UUID blockedBy, UUID attackTarget) {
+        public TransformCombatSnapshot(int printedAttack, int printedHealth, int printedShield, int attack, int health, int shield, int maxHealth, int maxShield, int temporaryAttack, int temporaryHealth, int temporaryShield, int persistentAttackBonus, int persistentHealthBonus, boolean deploying, boolean attackedThisTurn, UUID blockedAttacker, UUID blockedBy, UUID attackTarget, boolean lockNextControllerTurn, boolean lockedThisControllerTurn, boolean receivedDeadlyCombatDamage, UUID lastCombatDamageSource) {
             this.printedAttack = printedAttack;
             this.printedHealth = printedHealth;
             this.printedShield = printedShield;
@@ -381,6 +386,10 @@ public class Damagable {
             this.blockedAttacker = blockedAttacker;
             this.blockedBy = blockedBy;
             this.attackTarget = attackTarget;
+            this.lockNextControllerTurn = lockNextControllerTurn;
+            this.lockedThisControllerTurn = lockedThisControllerTurn;
+            this.receivedDeadlyCombatDamage = receivedDeadlyCombatDamage;
+            this.lastCombatDamageSource = lastCombatDamageSource;
         }
         public int printedAttack() { return printedAttack; }
         public int printedHealth() { return printedHealth; }
@@ -400,6 +409,10 @@ public class Damagable {
         public UUID blockedAttacker() { return blockedAttacker; }
         public UUID blockedBy() { return blockedBy; }
         public UUID attackTarget() { return attackTarget; }
+        public boolean lockNextControllerTurn() { return lockNextControllerTurn; }
+        public boolean lockedThisControllerTurn() { return lockedThisControllerTurn; }
+        public boolean receivedDeadlyCombatDamage() { return receivedDeadlyCombatDamage; }
+        public UUID lastCombatDamageSource() { return lastCombatDamageSource; }
     }
 
     public int getPrintedAttack() { return printedAttack; }

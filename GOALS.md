@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47588191216 at 65389ab3 passed 272/272 full server tests, zero failures/errors/skips. Next Transform snapshot batch extends immutable Java 9 combat checkpoint evidence to controller-turn lock state and deadly-damage history; adds a regression that verifies these fields survive in-place printed-stat replacement. Expected 273 tests; verification pending. Full Transform runtime remains outstanding.
+
+
 Server run 47587838674 at 86a1b229 passed full 271/271 tests with zero failures/errors/skips; shield capacity replacement verified. Next batch avoids unnecessary subtraction for shield capacity already fully spent, preserving valid zero-capacity transitions and subsequent expansion; adds one regression. Expected 272 tests, verification pending. Full Transform lifecycle remains outstanding.
 
 
