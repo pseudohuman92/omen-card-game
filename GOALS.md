@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47598441849 at 3eea8926 passed full 299/299 tests. Checkpoint queue batch adds processNextAtCheckpoint executor hook: revalidate queued identity, prevent reentrant dequeue/cancellation of active head, acknowledge only after callback returns, retain failed requests for explicit recovery. Regression covers FIFO success, failed callback retention and active-head guards. This is a checkpoint primitive only: caller must supply a complete approved form/ability/attachment/lethal transaction; no live Transform wiring yet. Expected 300 tests, verification pending.
+
+
 Server run 47598239838 at 37f9fe0d passed full 297/297 tests, zero failures/errors/skips. Next approved checkpoint-queue primitive adds deterministic FIFO ordering, one pending request per card UUID, duplicate suppression and explicit cancellation/removal. Enqueue revalidates stale requests; dequeue remains separate from execution, which must revalidate again at the safe checkpoint. Regression covers ordering, deduplication, cancellation and stale rejection. Expected 299 tests; verification pending. Queue is not yet wired into turn/action checkpoint processing.
 
 
