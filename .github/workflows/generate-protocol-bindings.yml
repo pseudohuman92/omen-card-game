@@ -1,26 +1,31 @@
 name: OMEN client protocol binding generation
 on:
-  workflow_dispatch:
   push:
     branches: [main]
     paths:
+      - 'Server/src/main/proto/**'
+      - 'Scripts/protocol_schema.py'
+      - 'Client/tools/sync_card_property_accessors.py'
+      - 'Client/addons/protobuf/**'
       - '.github/workflows/generate-protocol-bindings.yml'
+  workflow_dispatch:
 permissions:
-  contents: write
+  contents: read
 jobs:
   generate:
     runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 15
+    outputs:
+      changed: ${{ steps.generate.outputs.changed }}
     steps:
-      - name: Prepare isolated repository checkout
+      - name: Fetch the exact workflow revision with read-only access
+        id: checkout
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          WORK="$RUNNER_TEMP/omen-protocol-binding-$GITHUB_RUN_ID"
-          rm -rf "$WORK"
-          mkdir -p "$WORK"
+          WORK="$(mktemp -d "$RUNNER_TEMP/omen-proto.XXXXXX")"
           echo "OMEN_WORK=$WORK" >> "$GITHUB_ENV"
           git -C "$WORK" init --object-format=sha256
           git -C "$WORK" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
@@ -30,41 +35,116 @@ jobs:
           git -C "$WORK" sparse-checkout set --cone Server Client Scripts
           git -C "$WORK" fetch --no-tags --depth=1 --filter=blob:none origin "$GITHUB_SHA"
           git -C "$WORK" checkout --detach FETCH_HEAD
-      - name: Run the documented Godot protocol generator
+          unset GH_TOKEN GITHUB_TOKEN GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
+      - name: Generate all GDScript bindings from authoritative proto files
+        id: generate
         shell: bash
         run: |
           set -euo pipefail
           python3 "$OMEN_WORK/Scripts/protocol_schema.py" --check
           python3 "$OMEN_WORK/Scripts/protocol_schema.py" --generate --godot godot
-      - name: Export generated binding to a review branch
-        shell: bash
-        env:
-          GH_TOKEN: \${{ github.token }}
-        run: |
-          set -euo pipefail
-          git -C "$OMEN_WORK" add Client/src/proto/Types.gd
-          if git -C "$OMEN_WORK" diff --cached --quiet; then
-            echo "The generated Types.gd did not change."
-            exit 1
-          fi
-          git -C "$OMEN_WORK" -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Export generated Transforming client binding"
-          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
-          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
-          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH"
-          git -C "$OMEN_WORK" push origin "HEAD:refs/heads/generated/protocol-bindings-$GITHUB_RUN_ID"
-      - name: Validate generated TransformingP message and CardP field
-        shell: bash
-        run: |
-          set -euo pipefail
-          python3 - "$OMEN_WORK/Client/src/proto/Types.gd" <<'PY'
+          python3 - "$OMEN_WORK" <<'PY'
           from pathlib import Path
           import sys
-          source = Path(sys.argv[1]).read_text()
+
+          root = Path(sys.argv[1])
+          names = ("Types", "ClientMessages", "ServerMessages",
+                   "ClientGameMessages", "ServerGameMessages")
+          output = root / "Client" / "src" / "proto"
+          missing = [name + ".gd" for name in names
+                     if not (output / (name + ".gd")).is_file()]
+          if missing:
+              raise SystemExit("Missing generated bindings: " + ", ".join(missing))
+          types = (output / "Types.gd").read_text(encoding="utf-8")
           required = (
               "class TransformingP:",
               'PBField.new("transforming", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 37',
           )
-          missing = [item for item in required if item not in source]
-          if missing:
-              raise SystemExit("Generated Types.gd is missing: " + ", ".join(missing))
+          absent = [value for value in required if value not in types]
+          if absent:
+              raise SystemExit("Types.gd is missing generated Transform schema: "
+                               + ", ".join(absent))
+          if list(output.glob("*.proto")):
+              raise SystemExit("Client protocol directory contains duplicate proto sources")
           PY
+          git -C "$OMEN_WORK" add Client/src/proto/*.gd
+          git -C "$OMEN_WORK" diff --cached --check
+          CHANGED="$(git -C "$OMEN_WORK" diff --cached --name-only)"
+          while IFS= read -r path; do
+            [ -z "$path" ] && continue
+            case "$path" in
+              Client/src/proto/*.gd) ;;
+              *) echo "Unexpected generated path: $path" >&2; exit 1 ;;
+            esac
+          done <<< "$CHANGED"
+          if [ -n "$CHANGED" ]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Upload generated GDScript files
+        if: steps.generate.outputs.changed == 'true'
+        uses: actions/upload-artifact@v4
+        with:
+          name: omen-generated-protobuf-gdscript
+          path: ${{ env.OMEN_WORK }}/Client/src/proto/*.gd
+          if-no-files-found: error
+          retention-days: 3
+  publish:
+    needs: generate
+    if: ${{ needs.generate.outputs.changed == 'true' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    timeout-minutes: 5
+    steps:
+      - name: Checkout the exact source revision
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+      - name: Download generated GDScript files
+        uses: actions/download-artifact@v4
+        with:
+          name: omen-generated-protobuf-gdscript
+          path: generated-proto
+      - name: Validate and fast-forward publish generated bindings
+        shell: bash
+        run: |
+          set -euo pipefail
+          git fetch --no-tags origin main
+          CURRENT="$(git rev-parse FETCH_HEAD)"
+          if [ "$CURRENT" != "$GITHUB_SHA" ]; then
+            echo "main advanced from $GITHUB_SHA to $CURRENT; refusing stale generated bindings" >&2
+            exit 1
+          fi
+          python3 - generated-proto <<'PY'
+          from pathlib import Path
+          import sys
+
+          generated = Path(sys.argv[1])
+          expected = {
+              "Types.gd", "ClientMessages.gd", "ServerMessages.gd",
+              "ClientGameMessages.gd", "ServerGameMessages.gd",
+          }
+          actual = {path.name for path in generated.iterdir() if path.is_file()}
+          if actual != expected:
+              raise SystemExit("Unexpected generated file set: " + repr(sorted(actual)))
+          PY
+          cp generated-proto/*.gd Client/src/proto/
+          git diff --check
+          git add Client/src/proto/*.gd
+          CHANGED="$(git diff --cached --name-only)"
+          while IFS= read -r path; do
+            [ -z "$path" ] && continue
+            case "$path" in
+              Client/src/proto/*.gd) ;;
+              *) echo "Refusing to publish unexpected path: $path" >&2; exit 1 ;;
+            esac
+          done <<< "$CHANGED"
+          if [ -z "$CHANGED" ]; then
+            echo "Generated bindings already match main."
+            exit 0
+          fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Generate client GDScript protocol bindings"
+          git push origin HEAD:refs/heads/main

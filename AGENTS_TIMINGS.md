@@ -14,4 +14,4 @@ Update existing rows in place, never append duplicate workflow/mode rows. Histor
 | Protocol schema | 47665674448 | b1d89ac6f7e8f66c3282ba0a75d646e1c7234d7023916e0283fc679b39b5ec15 | 41 | Workflow creation through report publication; schema layout, tests, Godot generation and binding drift check reported passed |
 | Native artwork | 47599994287 | 52e78c632cb3ff68d6d71ab8e8e54aa18d6aee6c69c944eb0c08809e548bb264 | 27 | Creation through completion including publication; passed |
 
-| Protocol binding generation | 47671258215 | 603174d9 | 18 | First dedicated Godot generation workflow attempt failed in a combined step; next iteration separates checkout, generation, export and validation for diagnosis |
+| Protocol binding generation | 47671893052 | 7d2f6e3d | 22 | Checkout and documented Godot generation passed; artifact export failed because of an incorrectly escaped GitHub token expression and self-hosted write permissions. Replacing with read-only self-hosted generation plus GitHub-hosted guarded publication. |
