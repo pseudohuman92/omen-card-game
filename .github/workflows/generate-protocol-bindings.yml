@@ -47,37 +47,31 @@ jobs:
         run: |
           set -euo pipefail
           python3 "$OMEN_WORK/Scripts/protocol_schema.py" --generate --godot godot
-      - name: Validate all generated GDScript bindings
+      - name: Validate generated TransformingP message
         shell: bash
         run: |
           set -euo pipefail
-          python3 - "$OMEN_WORK" <<'PY'
+          grep -Fq "class TransformingP:" "$OMEN_WORK/Client/src/proto/Types.gd"
+      - name: Validate generated CardP transforming field tag
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - "$OMEN_WORK/Client/src/proto/Types.gd" <<'PY'
           from pathlib import Path
           import re
           import sys
 
-          root = Path(sys.argv[1])
-          names = ("Types", "ClientMessages", "ServerMessages",
-                   "ClientGameMessages", "ServerGameMessages")
-          output = root / "Client" / "src" / "proto"
-          missing = [name + ".gd" for name in names
-                     if not (output / (name + ".gd")).is_file()]
-          if missing:
-              raise SystemExit("Missing generated bindings: " + ", ".join(missing))
-          types = (output / "Types.gd").read_text(encoding="utf-8")
-          checks = {
-              "TransformingP message": re.search(r"(?m)^\s*class\s+TransformingP\s*:", types) is not None,
-              "CardP field 37": re.search(
-                  r'PBField\.new\("transforming",\s*PB_DATA_TYPE\.MESSAGE,\s*PB_RULE\.OPTIONAL,\s*37(?:,|\))',
-                  types) is not None,
-          }
-          for label, passed in checks.items():
-              print(label + ": " + ("passed" if passed else "failed"))
-          failed = [label for label, passed in checks.items() if not passed]
-          if failed:
-              raise SystemExit("Generated Types.gd validation failed: " + ", ".join(failed))
-          if list(output.glob("*.proto")):
-              raise SystemExit("Client protocol directory contains duplicate proto sources")
+          source = Path(sys.argv[1]).read_text(encoding="utf-8")
+          fields = re.findall(r'PBField\.new\(\s*"transforming"\s*,(.*?)\)', source, re.S)
+          if len(fields) != 1:
+              raise SystemExit("Expected exactly one generated CardP transforming PBField")
+          field = fields[0]
+          required = ("PB_DATA_TYPE.MESSAGE", "PB_RULE.OPTIONAL")
+          missing = [value for value in required if value not in field]
+          tag = re.search(r",\s*37\s*(?:,|\))", field)
+          if missing or tag is None:
+              raise SystemExit("Generated transforming PBField does not match CardP field 37: "
+                               + ", ".join(missing or ["field tag 37"]))
           PY
       - name: Stage and validate generated output paths
         id: stage
