@@ -104,17 +104,10 @@ public final class TransformDestinationFactories {
                 new String[]{"Human", "Mercenary"},
                 keywords(Card.Keyword.Blitz, 1, Card.Keyword.FirstStrike, 1)));
         registry.register("base.AlphaPredator", live -> {
-            Game game = live.gameForTransform();
-            EventChecker kill = EventChecker.of(game, live, Event.EventType.Death,
-                    event -> event.getCombatKillerId() != null && event.getCombatKillerId().equals(live.getId())
-                            && event.data.get(0) instanceof Card
-                            && !((Card) event.data.get(0)).getId().equals(live.getId()),
-                    event -> game.heal(live.getId(), live.damagable.getMaxHealth()));
-            return form(live, "base.ApexPredator", "Apex Predator",
-                    "Whenever this unit kills another unit in combat, heal all damage from it.",
-                    6, 6, 0, new String[]{"Beast", "Predator"},
-                    keywords(Card.Keyword.Killer, 1, Card.Keyword.Trample, 1, Card.Keyword.Regenerate, 2),
-                    Collections.singletonList(kill));
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.ApexPredator", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
         registry.register("base.TacticalGenius", live -> {
             Game game = live.gameForTransform();
@@ -128,17 +121,10 @@ public final class TransformDestinationFactories {
                     Collections.singletonList(attack));
         });
         registry.register("base.ThePrimeOrganism", live -> {
-            Game game = live.gameForTransform();
-            EventChecker death = EventChecker.deathChecker(game, live, dead -> {
-                if (dead.hasType(Card.CardType.Unit) && !dead.getId().equals(live.getId())
-                        && dead.controller.equals(live.controller) && live.zone == Base.Zone.Play)
-                    live.addAttackAndHealth(1, 1, false);
-            });
-            return form(live, "base.ThePerfectOrganism", "The Perfect Organism",
-                    "Whenever another allied unit dies, give this unit +1{A}/+1{H}.",
-                    7, 7, 0, new String[]{"Aberration", "Chimera"},
-                    keywords(Card.Keyword.Trample, 1, Card.Keyword.Regenerate, 2),
-                    Collections.singletonList(death));
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.ThePerfectOrganism", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
         registry.register("base.ExperimentalDrone", live -> {
             Card destination = live.createTransformDestination();

@@ -191,6 +191,8 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Latest verified server run 47718247543 at 7dfbdef1 passed 334/334 tests; integration run 47718247495 failed collection_timeout (5 checks, one failure). This batch adds concrete ThePerfectOrganism and ApexPredator classes with source-owned destination construction and intrinsic triggers. Total 10/26 concrete destinations; 16 remain, plus conditions and registry/factory removal. No deployment.
+
 Transform migration batch: four additional concrete generated-only destinations (NotoriousRaiders, VeteranHitTeam, PredictiveDrone, QuantumEngineer) with intrinsic printed metadata and actual event/activated handlers; source-owned constructors and temporary compatibility registry delegation. Total concrete destinations 8/26. Verification pending; remaining 18 destinations and full factory/registry removal are not complete. Server run 47710296707 at b8b6c452 had a successful verify job but failed report publication; published fallback reported checkout failure and zero tests, so no regression pass can be claimed. Integration run 47710296661 was cancelled. No deployment.
 
 Latest user-directed CI policy: all client regression tests (headless and graphical) are manual-only for CARDS-001. Remove client-tests.yml push trigger while retaining workflow_dispatch, optional graphical input, assertions and reporting. Restore automatic client triggers and obtain revision-matched full client verification before final CARDS-001 acceptance. No deployment.

@@ -25,4 +25,9 @@ public final class ThePrimeOrganism extends Unit {
                 }));
         graft(3, 3);
     }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new ThePerfectOrganism(game, controller);
+    }
+
 }

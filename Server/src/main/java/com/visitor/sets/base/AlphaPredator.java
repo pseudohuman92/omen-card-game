@@ -15,4 +15,9 @@ public final class AlphaPredator extends Unit {
         killer();
         onCombatKill(() -> game.heal(getId(), damagable.getMaxHealth()));
     }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new ApexPredator(game, controller);
+    }
+
 }
