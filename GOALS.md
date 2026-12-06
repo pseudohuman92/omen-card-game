@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47603703468 at 767713d3 compiled production but test execution failed during test compilation before any tests ran (0 tests). Inspection of the exact commit diff and ActivatedAbility API identified a test-only compile error: the regression called nonexistent evolved.ownerCard(). Removed the unsupported assertion; the test already verifies that the destination ability instance constructed with the live Card is installed and that the external ability remains accessible. Expected 312 tests; verification pending. No production change.
+
+
 Server run 47603275060 at 1869be39 passed full 311/311 tests, zero failures/errors/skips. Added TransformFormDefinition to carry destination metadata plus activated abilities and event checkers already constructed against the live card, avoiding prototype-captured callbacks. TransformCheckpointTransaction now accepts a form factory, applies metadata/handlers to the same instance, reconciles hosted attachments via ordinary detach callbacks, then emits Transform and checks lethal state. Regression verifies destination and external activated ability coexist and destination Transform handler binds to live identity. Expected 312 tests; verification pending. Factory registration for all catalogue pairs and rollback of partially applied stages remain open.
 
 

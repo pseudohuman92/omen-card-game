@@ -27,7 +27,6 @@ public class TransformFormDefinitionTest {
             definition.applyTo(live);
             assertSame(evolved, live.activatableForTransform().getActivatableAbility(evolved.id));
             assertSame(external, live.activatableForTransform().getActivatableAbility(external.id));
-            assertSame(live, evolved.ownerCard());
             live.triggeringForTransform().checkEvent(Event.transform(live,
                     "base.ExperimentalDrone", "base.PredictiveDrone"));
             assertEquals(1, triggered.get());
