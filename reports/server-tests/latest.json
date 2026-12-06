@@ -1,6 +1,6 @@
 {
-  "run_id": "47604483274",
-  "revision": "4c0c05e9a37cff86f40a8ad9ef5f20face955b74ee081e37a1db78b42deea690",
+  "run_id": "47617878159",
+  "revision": "36e45123ef4eff7a059720f407c9a31a2266d256a6b7e9577fb7735c385a8a9d",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38194,
+  "swap_free_mib": 38205,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699524,
+  "free_disk_mib": 699568,
   "tools": {
     "git": {
       "available": true,
@@ -61,23 +61,18 @@
     }
   },
   "build": {
-    "status": "failed",
-    "error_category": "compilation",
-    "compiler_locations": [
-      {
-        "file": "TransformFormDefinition.java",
-        "line": 24
-      }
-    ]
+    "status": "passed",
+    "error_category": "none",
+    "compiler_locations": []
   },
   "tests": {
-    "status": "not_run",
+    "status": "passed",
     "error_category": "none",
     "counts": {
-      "tests": null,
-      "failures": null,
-      "errors": null,
-      "skipped": null
+      "tests": 315,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
     },
     "failed_classes": [],
     "failed_cases": []
