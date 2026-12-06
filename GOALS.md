@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47602035681 at a4c3d5ad passed 306/306 full tests. Activated ability provenance batch separates printed intrinsic abilities from externally granted permanent abilities and turn-only abilities. replaceIntrinsicAbilities swaps only printed entries; lookup, targets, availability and cleanup include retained external grants. Regression verifies source removal, destination/external retention and turn-only expiration. Expected 307 tests; verification pending. Keyword provenance and ordinary attachment reconciliation remain outstanding; live Transform form transaction is not yet complete.
+
+
 Server run 47601555762 at b8948a42 passed full 305/305 tests. Introduce explicit Triggering handler provenance: constructor-defined intrinsic checkers remain in the intrinsic list; externally granted checkers use a separate retained list; replaceIntrinsicEventCheckers atomically replaces only intrinsic subscriptions while preserving external and turn-only watchers. Regression verifies source handler removal, evolved handler activation, external persistence and rejection of invalid replacements. Expected 306 tests; verification pending. Activated ability/keyword provenance and ordinary attachment-removal integration remain open; no live form swap is claimed.
 
 

@@ -28,6 +28,7 @@ public class Activatable {
 
     // Permanent abilities precede temporary abilities; each group keeps registration order.
     private final Map<UUID, ActivatedAbility> abilityList;
+    private final Map<UUID, ActivatedAbility> externallyGrantedAbilityList;
     private final Map<UUID, ActivatedAbility> turnlyAbilityList;
 
 
@@ -36,6 +37,7 @@ public class Activatable {
         this.game = game;
         this.card = card;
         abilityList = new LinkedHashMap<>();
+        externallyGrantedAbilityList = new LinkedHashMap<>();
         turnlyAbilityList = new LinkedHashMap<>();
     }
 
@@ -44,6 +46,9 @@ public class Activatable {
         for (ActivatedAbility activatedAbility : abilityList.values()) {
             if (activatedAbility.canActivate())
                 return card.zone == Base.Zone.Play;
+        }
+        for (ActivatedAbility activatedAbility : externallyGrantedAbilityList.values()) {
+            if (activatedAbility.canActivate()) return card.zone == Base.Zone.Play;
         }
         for (ActivatedAbility activatedAbility : turnlyAbilityList.values()) {
             if (activatedAbility.canActivate())
@@ -67,6 +72,9 @@ public class Activatable {
             if (activatedAbility.canActivate())
                 abilities.add(activatedAbility);
         }
+        for (ActivatedAbility activatedAbility : externallyGrantedAbilityList.values()) {
+            if (activatedAbility.canActivate()) abilities.add(activatedAbility);
+        }
         for (ActivatedAbility activatedAbility : turnlyAbilityList.values()) {
             if (activatedAbility.canActivate())
                 abilities.add(activatedAbility);
@@ -75,7 +83,9 @@ public class Activatable {
     }
 
     public final ActivatedAbility getActivatableAbility(UUID abilityId) {
-       return abilityList.get(abilityId) != null ? abilityList.get(abilityId) : turnlyAbilityList.get(abilityId);
+       return abilityList.containsKey(abilityId) ? abilityList.get(abilityId)
+               : externallyGrantedAbilityList.containsKey(abilityId) ? externallyGrantedAbilityList.get(abilityId)
+               : turnlyAbilityList.get(abilityId);
     }
 
 
@@ -96,6 +106,23 @@ public class Activatable {
         return addActivatedAbility(ability, false);
     }
 
+    /** External permanent grants persist when a Transform replaces printed abilities. */
+    public Activatable addExternallyGrantedAbility(ActivatedAbility ability) {
+        if (ability == null) throw new IllegalArgumentException("Missing external ability");
+        externallyGrantedAbilityList.put(ability.id, ability);
+        return this;
+    }
+
+    /** Replace only printed intrinsic abilities, preserving external and turn-only grants. */
+    public void replaceIntrinsicAbilities(java.util.Collection<ActivatedAbility> replacements) {
+        if (replacements == null || replacements.contains(null))
+            throw new IllegalArgumentException("Invalid intrinsic ability replacement");
+        Map<UUID, ActivatedAbility> next = new LinkedHashMap<>();
+        for (ActivatedAbility ability : replacements) next.put(ability.id, ability);
+        abilityList.clear();
+        abilityList.putAll(next);
+    }
+
     public void endTurn() {
         turnlyAbilityList.clear();
     }
@@ -106,6 +133,9 @@ public class Activatable {
             if (a.canActivate()) {
                 builders.add(a.getTargetingAbility());
             }
+        });
+        externallyGrantedAbilityList.values().forEach(a -> {
+            if (a.canActivate()) builders.add(a.getTargetingAbility());
         });
         turnlyAbilityList.values().forEach(a -> {
             if (a.canActivate()) {
@@ -119,6 +149,7 @@ public class Activatable {
         for (ActivatedAbility a : abilityList.values()){
             a.clear();
         }
+        for (ActivatedAbility a : externallyGrantedAbilityList.values()) a.clear();
         for (ActivatedAbility a : turnlyAbilityList.values()){
             a.clear();
         }
@@ -129,6 +160,8 @@ public class Activatable {
         if (a != null){
             a.setTargets(targets);
         } else {
+            a = externallyGrantedAbilityList.get(abilityId);
+            if (a != null) { a.setTargets(targets); return; }
             a = turnlyAbilityList.get(abilityId);
             if (a != null){
                 a.setTargets(targets);
@@ -141,6 +174,7 @@ public class Activatable {
         for (ActivatedAbility t : abilityList.values()){
             targets.addAll(t.getAllTargets());
         }
+        for (ActivatedAbility t : externallyGrantedAbilityList.values()) targets.addAll(t.getAllTargets());
         for (ActivatedAbility t : turnlyAbilityList.values()){
             targets.addAll(t.getAllTargets());
         }
