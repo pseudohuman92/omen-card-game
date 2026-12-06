@@ -1,6 +1,7 @@
 package com.visitor.game;
 
 import com.visitor.card.Card;
+import com.visitor.game.Event;
 import com.visitor.game.parts.GameTestFixture;
 import com.visitor.helpers.HelperFunctions;
 import org.junit.Test;
@@ -39,4 +40,21 @@ public class TransformDestinationFactoriesTest {
             }
         }
     }
+    @Test public void regenerativeDestinationInstallsTurnEndHandlerBoundToTheExistingLiveCard() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Card live = fixture.play(HelperFunctions.createCard(fixture.game,
+                    fixture.player.getId(), "base.RapidRegenerator"), fixture.player);
+            TransformFormRegistry registry = new TransformFormRegistry();
+            TransformDestinationFactories.registerImplemented(registry);
+            TransformFormDefinition definition = registry.create(new PendingTransform(
+                    live, "base.RapidRegenerator", "base.ImmortalMutant"));
+            definition.applyTo(live);
+            live.damagable.loseHealth(2);
+            assertEquals(2, live.damagable.getHealth());
+            live.triggeringForTransform().checkEvent(Event.turnEnd(fixture.player.getId()));
+            assertEquals(4, live.damagable.getHealth());
+            assertEquals(1, live.triggeringForTransform().snapshotIntrinsicEventCheckers().size());
+        }
+    }
+
 }

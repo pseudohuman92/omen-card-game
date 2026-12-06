@@ -1,6 +1,10 @@
 package com.visitor.game;
 
 import com.visitor.card.Card;
+import com.visitor.card.containers.EventChecker;
+import com.visitor.game.Event;
+import com.visitor.game.parts.Base;
+import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 import java.util.Collections;
 import java.util.LinkedHashSet;
@@ -62,7 +66,15 @@ public final class TransformDestinationFactories {
             prototype.subtypes.add(Card.CardSubtype.valueOf(subtype));
         prototype.replacePrototypePrintedKeywords(keywords);
         prototype.damagable.applyTransformedPrintedStats(attack, health, shield);
+        java.util.List<EventChecker> handlers = new java.util.ArrayList<>();
+        if (keywords.getOrDefault(Card.Keyword.Regenerate, 0) > 0) {
+            Game game = live.gameForTransform();
+            handlers.add(EventChecker.of(game, live, Event.EventType.Turn_End,
+                    event -> live.zone == Base.Zone.Play && event.playersTurnEnd(live.controller)
+                            && live.getKeywordValue(Card.Keyword.Regenerate) > 0,
+                    event -> game.heal(live.getId(), live.getKeywordValue(Card.Keyword.Regenerate))));
+        }
         return new TransformFormDefinition(destinationId, prototype,
-                Collections.emptyList(), Collections.emptyList());
+                Collections.emptyList(), handlers);
     }
 }

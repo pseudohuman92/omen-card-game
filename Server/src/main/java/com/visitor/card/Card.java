@@ -372,6 +372,8 @@ public abstract class Card implements Targetable {
     }
 
     /** Printed keyword provenance, independent from grants supplied by other effects. */
+    public Game gameForTransform() { return game; }
+
     public void addIntrinsicPrintedKeyword(Keyword keyword, int count) {
         if (keyword == null || count < 0) throw new IllegalArgumentException("Invalid intrinsic printed keyword");
         if (count == 0) return;
@@ -471,6 +473,14 @@ public abstract class Card implements Targetable {
         }
         if (playable != null && destinationPrototype.playable != null)
             playable.setCost(destinationPrototype.playable.getPrintedCost());
+    }
+
+    /** Reset every keyword layer on a detached destination prototype before assigning its printed form. */
+    public void replacePrototypePrintedKeywords(CounterMap<Keyword> replacement) {
+        if (zone != None || !attachments.isEmpty())
+            throw new IllegalStateException("Only a detached destination prototype can reset all keyword layers");
+        keywords.clear(); turnlyKeywords.clear(); numberedKeywords.clear(); turnlyNumberedKeywords.clear();
+        replaceIntrinsicPrintedKeywords(replacement);
     }
 
     /** Replace only printed keyword values, retaining independently granted keyword layers. */
