@@ -4,7 +4,7 @@ Update existing rows in place, never append duplicate workflow/mode rows. Histor
 
 | Workflow / mode | Run ID | Revision | Seconds | Measurement scope / outcome |
 | --- | --- | --- | ---: | --- |
-| Server | 47618742499 | 4886580c8fc8123a | 93 | Workflow creation through report publication; full coverage, 316/316 passed, zero failures/errors/skips |
+| Server | 47619824389 | 0fd4cfbbc77c4f1 | 97 | Workflow creation through report publication; full coverage, 318/318 passed, zero failures/errors/skips |
 | Standalone integration | 47446500874 | 4fb01b29 | 118 | Creation through final update; passed |
 | Client graphical | 47447437032 | 25589a78 | 212 | Creation through final update; passed |
 | Client headless | — | — | — | No representative standalone measurement established here; five-minute fallback |

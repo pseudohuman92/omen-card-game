@@ -18,6 +18,15 @@ import static java.lang.System.out;
  */
 public class Game extends ClientActions {
 
+    /** Install the complete rules-owned registry-backed safe-checkpoint executor. */
+    public void installTransformFormRegistry(com.visitor.game.TransformFormRegistry registry) {
+        if (registry == null) throw new IllegalArgumentException("Missing Transform form registry");
+        registry.requireComplete();
+        com.visitor.game.TransformCheckpointTransaction transaction =
+                new com.visitor.game.TransformCheckpointTransaction(this, registry);
+        setTransformCheckpointExecutor(transaction::execute);
+    }
+
     /** Shuffle before recording the ordered starting decks, then deal opening hands and publish state. */
     public void addPlayers(com.visitor.game.Player p1, com.visitor.game.Player p2) {
         triggeringCards.put(p1.getId(), new Arraylist<>());
