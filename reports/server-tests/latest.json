@@ -1,6 +1,6 @@
 {
-  "run_id": "47603703468",
-  "revision": "767713d33163143a8cde0828a33a5b402ba30a9184611d058ba2b04244ee942f",
+  "run_id": "47603851805",
+  "revision": "6cf10d0c09b03fc2792d27787ae32502d42cbad3bbd097013409e5381c4c2ff3",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38194,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699527,
+  "free_disk_mib": 699526,
   "tools": {
     "git": {
       "available": true,
@@ -67,15 +67,23 @@
   },
   "tests": {
     "status": "failed",
-    "error_category": "compilation",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 0,
+      "tests": 312,
       "failures": 0,
-      "errors": 0,
+      "errors": 1,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": []
+    "failed_classes": [
+      "com.visitor.game.TransformFormDefinitionTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.TransformFormDefinitionTest",
+        "method": "definitionInstallsAbilitiesAndHandlersBoundToLiveCardAndRetainsExternalGrants",
+        "kind": "error"
+      }
+    ]
   },
   "selected_tests": [],
   "coverage": "full"
