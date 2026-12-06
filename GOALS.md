@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47590199850 at 72640f60 passed full 281/281 tests, zero failures/errors/skips. Next Transform checkpoint regression verifies that spent shield capacity remains spent immediately after printed-stat replacement but regenerates to the transformed capacity at the ordinary end-turn checkpoint. Expected 282 tests; verification pending. Full Transform lifecycle remains outstanding.
+
+
 Server run 47590016464 at 0c54dd78 passed full 280/280 tests with zero failures/errors/skips. Next Transform checkpoint regression verifies spent shield capacity persists through temporary-shield cleanup without unintended refresh. Expected 281 tests; verification pending. Full Transform event lifecycle and destination abilities remain outstanding.
 
 
