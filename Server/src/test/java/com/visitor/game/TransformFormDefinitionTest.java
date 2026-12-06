@@ -22,8 +22,10 @@ public class TransformFormDefinitionTest {
             AtomicInteger triggered = new AtomicInteger();
             EventChecker handler = EventChecker.of(fixture.game, live, Event.EventType.Transform,
                     event -> true, event -> triggered.incrementAndGet());
-            TransformFormDefinition definition = new TransformFormDefinition(live, Arrays.asList(evolved),
-                    Collections.singletonList(handler));
+            Stormtrooper destinationPrototype = new Stormtrooper(fixture.game, fixture.player.getId());
+            destinationPrototype.name = "Evolved Stormtrooper";
+            TransformFormDefinition definition = new TransformFormDefinition(destinationPrototype,
+                    Arrays.asList(evolved), Collections.singletonList(handler));
             definition.applyTo(live);
             assertSame(evolved, live.activatableForTransform().getActivatableAbility(evolved.id));
             assertSame(external, live.activatableForTransform().getActivatableAbility(external.id));

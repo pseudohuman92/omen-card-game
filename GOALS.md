@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47603851805 at 6cf10d0c compiled production but one of 312 tests errored. Inspection identified the regression passed the live Card itself as the destination prototype, contrary to TransformFormDefinition's explicit distinct-prototype contract. Corrected the test to create a distinct destination prototype in the same Game while keeping ActivatedAbility and EventChecker instances constructed against the live card. Assertions remain intact. Expected 312 tests; verification pending. No production behavior changed.
+
+
 Server run 47603703468 at 767713d3 compiled production but test execution failed during test compilation before any tests ran (0 tests). Inspection of the exact commit diff and ActivatedAbility API identified a test-only compile error: the regression called nonexistent evolved.ownerCard(). Removed the unsupported assertion; the test already verifies that the destination ability instance constructed with the live Card is installed and that the external ability remains accessible. Expected 312 tests; verification pending. No production change.
 
 
