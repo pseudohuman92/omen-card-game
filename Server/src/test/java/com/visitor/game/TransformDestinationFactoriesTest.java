@@ -21,7 +21,7 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture()) {
             TransformFormRegistry registry = new TransformFormRegistry();
             TransformDestinationFactories.registerImplemented(registry);
-            assertEquals(12, registry.missingSources().size());
+            assertEquals(11, registry.missingSources().size());
             for (String[] row : cases) {
                 String sourceId = "base." + row[0];
                 String destinationId = "base." + row[1];
@@ -189,6 +189,25 @@ public class TransformDestinationFactoriesTest {
                 assertNotNull(sourceId, source);
                 assertTrue(sourceId, source.hasKeyword(Card.Keyword.Transform));
             }
+        }
+    }
+
+    @Test public void barrierEngineerEntryAndActivatedShieldEffectsBindToTheLiveUnit() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Card live = fixture.play(HelperFunctions.createCard(fixture.game,
+                    fixture.player.getId(), "base.ShieldTechnician"), fixture.player);
+            Card ally = fixture.play(new com.visitor.sets.base.Stormtrooper(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            TransformFormRegistry registry = new TransformFormRegistry();
+            TransformDestinationFactories.registerImplemented(registry);
+            TransformFormDefinition barrier = registry.create(new PendingTransform(
+                    live, "base.ShieldTechnician", "base.BarrierEngineer"));
+            barrier.applyTo(live);
+            live.triggeringForTransform().checkEvent(Event.enterPlay(live));
+            assertEquals(1, ally.getShield());
+            assertEquals(1, live.activatableForTransform().snapshotIntrinsicAbilities().size());
+            assertEquals("{1}, {Use}: Give another allied unit 1{S}.",
+                    live.activatableForTransform().snapshotIntrinsicAbilities().get(0).getText());
         }
     }
 

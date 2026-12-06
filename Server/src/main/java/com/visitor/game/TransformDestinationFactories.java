@@ -33,6 +33,7 @@ public final class TransformDestinationFactories {
         sources.add("base.ThePrimeOrganism");
         sources.add("base.ExperimentalDrone");
         sources.add("base.QuantumTechnician");
+        sources.add("base.ShieldTechnician");
         IMPLEMENTED = Collections.unmodifiableSet(sources);
     }
 
@@ -154,6 +155,33 @@ public final class TransformDestinationFactories {
                     "{Use}: Gain {2} this turn. Forecast 1.", 3, 5, 0,
                     new String[]{"Human", "Technician"}, keywords(),
                     Collections.singletonList(ability), Collections.emptyList());
+        });
+        registry.register("base.ShieldTechnician", live -> {
+            Game game = live.gameForTransform();
+            EventChecker entry = EventChecker.of(game, live, Event.EventType.Enter_Play,
+                    event -> event.data.get(0) instanceof Card
+                            && ((Card) event.data.get(0)).getId().equals(live.getId()),
+                    event -> {
+                        if (game.getAllFrom(live.controller, Base.Zone.Play,
+                                target -> com.visitor.helpers.Predicates.isAllyUnit(live.controller).test(target)
+                                        && !target.getId().equals(live.getId())).isEmpty()) return;
+                        java.util.UUID target = game.selectFromZone(live.controller, Base.Zone.Play,
+                                candidate -> com.visitor.helpers.Predicates.isAllyUnit(live.controller).test(candidate)
+                                        && !candidate.getId().equals(live.getId()),
+                                1, 1, "Choose another allied unit to gain Shield 1.").get(0);
+                        game.addShield(target, 1, false);
+                    });
+            ActivatedAbility ability = new ActivatedAbility(game, live, 1,
+                    "{1}, {Use}: Give another allied unit 1{S}.")
+                    .addTargeting(Base.Zone.Both_Play,
+                            target -> com.visitor.helpers.Predicates.isAllyUnit(live.controller).test(target)
+                                    && !target.getId().equals(live.getId()),
+                            1, 1, "Choose another allied unit.", id -> game.addShield(id, 1, false), false)
+                    .setDepleting().setSlow();
+            return form(live, "base.BarrierEngineer", "Barrier Engineer",
+                    "When this unit enters play, give another allied unit 1{S}.\\n{1}, {Use}: Give another allied unit 1{S}.",
+                    3, 4, 2, new String[]{"Human", "Engineer"}, keywords(),
+                    Collections.singletonList(ability), Collections.singletonList(entry));
         });
         registry.register("base.NeuralAnalyst", live -> {
             Game game = live.gameForTransform();
