@@ -313,6 +313,20 @@ public class TransformCombatStateTest {
         assertEquals(3, entered.printedShield());
     }
 
+    @Test public void transformPreservesDepletionUntilOrdinaryNewTurn() {
+        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        card.deplete();
+        card.damagable.setDeploying();
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
+        card.damagable.applyTransformedPrintedStats(before.printedAttack() + 1,
+                before.printedHealth() + 1, before.printedShield());
+        assertTrue(card.isDepleted());
+        assertTrue(card.damagable.transformCombatSnapshot().deploying());
+        card.newTurn();
+        assertFalse(card.isDepleted());
+        assertFalse(card.damagable.transformCombatSnapshot().deploying());
+    }
+
     @Test public void invalidPrintedStatsLeaveCombatStateUnchanged() {
         Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.getAttack(), health = card.getHealth(), shields = card.getShields();
