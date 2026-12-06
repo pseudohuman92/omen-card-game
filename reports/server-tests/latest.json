@@ -1,73 +1,73 @@
 {
-  "run_id": "47665674411",
-  "revision": "b1d89ac6f7e8f66c3282ba0a75d646e1c7234d7023916e0283fc679b39b5ec15",
-  "architecture": "x86_64",
+  "run_id": "47669752877",
+  "revision": "9e1dbaaaa98e6631257c5c83b6476cb323b9b2d241746af0fd75b289d53b800d",
+  "architecture": null,
   "os": {
-    "ID": "ubuntu",
-    "VERSION_ID": "24.04"
+    "ID": null,
+    "VERSION_ID": null
   },
-  "java21_selected": true,
-  "swap_total_mib": 40959,
-  "swap_free_mib": 38858,
-  "cpu_count": 16,
-  "ram_mib": 15661,
-  "free_disk_mib": 699513,
+  "java21_selected": false,
+  "swap_total_mib": null,
+  "swap_free_mib": null,
+  "cpu_count": null,
+  "ram_mib": null,
+  "free_disk_mib": null,
   "tools": {
     "git": {
-      "available": true,
-      "version": "2.43.0"
+      "available": false,
+      "version": null
     },
     "java": {
-      "available": true,
-      "version": "21.0.13.1"
+      "available": false,
+      "version": null
     },
     "mvn": {
-      "available": true,
-      "version": "3.8.7"
+      "available": false,
+      "version": null
     },
     "godot": {
-      "available": true,
-      "version": "4.7.2"
+      "available": false,
+      "version": null
     },
     "godot4": {
       "available": false,
       "version": null
     },
     "protoc": {
-      "available": true,
-      "version": "3.21.12"
+      "available": false,
+      "version": null
     },
     "Xvfb": {
-      "available": true,
+      "available": false,
       "version": null
     },
     "xvfb-run": {
-      "available": true,
+      "available": false,
       "version": null
     },
     "python3": {
-      "available": true,
-      "version": "3.12.3"
+      "available": false,
+      "version": null
     }
   },
   "checkout": {
-    "success": true,
-    "stage": "complete",
+    "success": false,
+    "stage": null,
     "mode": "sparse",
-    "error_category": "none",
+    "error_category": "other",
     "directories": {
-      "Server": true,
-      "Guides": true
+      "Server": false,
+      "Guides": false
     }
   },
   "build": {
-    "status": "passed",
+    "status": "not_run",
     "error_category": "none",
     "compiler_locations": []
   },
   "tests": {
     "status": "failed",
-    "error_category": "compilation",
+    "error_category": "harness_error",
     "counts": {
       "tests": 0,
       "failures": 0,
@@ -75,7 +75,8 @@
       "skipped": 0
     },
     "failed_classes": [],
-    "failed_cases": []
+    "failed_cases": [],
+    "compiler_locations": []
   },
   "selected_tests": [],
   "coverage": "full"
