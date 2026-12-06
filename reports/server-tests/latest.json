@@ -1,6 +1,6 @@
 {
-  "run_id": "47710219398",
-  "revision": "e2200ef11dc451b551b89fa4205affea68a96eb074e591b711de69baf373b615",
+  "run_id": "47710296707",
+  "revision": "b8b6c452f2be573d9a89bb53decd4901eaa945f09d736a0a4830ca05b10ed45a",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39496,
+  "swap_free_mib": 39622,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699523,
+  "free_disk_mib": 699519,
   "tools": {
     "git": {
       "available": true,
@@ -51,24 +51,19 @@
     }
   },
   "checkout": {
-    "success": true,
-    "stage": "complete",
+    "success": false,
+    "stage": "checkout",
     "mode": "sparse",
-    "error_category": "none",
+    "error_category": "other",
     "directories": {
-      "Server": true,
-      "Guides": true
+      "Server": false,
+      "Guides": false
     }
   },
   "build": {
-    "status": "failed",
-    "error_category": "compilation",
-    "compiler_locations": [
-      {
-        "file": "HelperFunctions.java",
-        "line": 117
-      }
-    ]
+    "status": "not_run",
+    "error_category": "none",
+    "compiler_locations": []
   },
   "tests": {
     "status": "not_run",
