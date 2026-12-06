@@ -373,19 +373,20 @@ public class TransformCombatStateTest {
     }
 
     @Test public void transformPreservesDeadlyCombatDamageHistoryUntilEndTurn() {
-        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
-        UUID source = UUID.randomUUID();
-        card.damagable.setDeadlyCombatDamage(source);
-        com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
+        Card target = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        Card source = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        source.addKeyword(Card.Keyword.Deadly, false);
+        target.damagable.receiveDamage(new com.visitor.card.containers.Damage(1, false, true), source);
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot before = target.damagable.transformCombatSnapshot();
         assertTrue(before.receivedDeadlyCombatDamage());
-        assertEquals(source, before.lastCombatDamageSource());
-        card.damagable.applyTransformedPrintedStats(before.printedAttack() + 1,
+        assertEquals(source.getId(), before.lastCombatDamageSource());
+        target.damagable.applyTransformedPrintedStats(before.printedAttack() + 1,
                 before.printedHealth() + 1, before.printedShield());
-        com.visitor.card.properties.Damagable.TransformCombatSnapshot transformed = card.damagable.transformCombatSnapshot();
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot transformed = target.damagable.transformCombatSnapshot();
         assertTrue(transformed.receivedDeadlyCombatDamage());
-        assertEquals(source, transformed.lastCombatDamageSource());
-        card.damagable.endTurn();
-        com.visitor.card.properties.Damagable.TransformCombatSnapshot ended = card.damagable.transformCombatSnapshot();
+        assertEquals(source.getId(), transformed.lastCombatDamageSource());
+        target.damagable.endTurn();
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot ended = target.damagable.transformCombatSnapshot();
         assertFalse(ended.receivedDeadlyCombatDamage());
         assertNull(ended.lastCombatDamageSource());
     }
