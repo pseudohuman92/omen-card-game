@@ -36,4 +36,9 @@ public class Necropainter extends Unit {
             }
         }));
     }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new SoulPainter(game, controller);
+    }
+
 }

@@ -24,4 +24,9 @@ public class NeuralAnalyst extends Unit {
                     game.addAttackAndHealth(getId(), bonus, bonus, true);
                 }));
     }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new NeuralAscendant(game, controller);
+    }
+
 }

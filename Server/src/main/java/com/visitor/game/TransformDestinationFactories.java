@@ -83,26 +83,17 @@ public final class TransformDestinationFactories {
                     destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
         registry.register("base.Necropainter", live -> {
-            Game game = live.gameForTransform();
-            EventChecker death = EventChecker.deathChecker(game, live, dead -> {
-                if (dead.hasType(Card.CardType.Unit)) {
-                    game.loseHealth(game.getOpponentId(live.controller), 1);
-                    game.gainHealth(live.controller, 1);
-                }
-            });
-            EventChecker sacrifice = EventChecker.of(game, live, Event.EventType.Sacrifice,
-                    event -> event.data.get(0) instanceof Card
-                            && ((Card) event.data.get(0)).controller.equals(live.controller),
-                    event -> game.forecast(live.controller, 1));
-            return form(live, "base.SoulPainter", "Soul Sculptor",
-                    "Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.\\nWhenever you sacrifice an allied unit, Forecast 1.",
-                    2, 3, 0, new String[]{"Human", "Necromancer"}, keywords(),
-                    java.util.Arrays.asList(death, sacrifice));
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.SoulPainter", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
-        registry.register("base.RecklessMercenary", live -> form(live, "base.InfamousMercenary",
-                "Infamous Mercenary", "", 5, 4, 0,
-                new String[]{"Human", "Mercenary"},
-                keywords(Card.Keyword.Blitz, 1, Card.Keyword.FirstStrike, 1)));
+        registry.register("base.RecklessMercenary", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.InfamousMercenary", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
         registry.register("base.AlphaPredator", live -> {
             Card destination = live.createTransformDestination();
             return new TransformFormDefinition("base.ApexPredator", destination,
@@ -189,20 +180,10 @@ public final class TransformDestinationFactories {
                     keywords(Card.Keyword.Deadly, 1), java.util.Arrays.asList(reset, death));
         });
         registry.register("base.NeuralAnalyst", live -> {
-            Game game = live.gameForTransform();
-            java.util.concurrent.atomic.AtomicBoolean blueDrawn = new java.util.concurrent.atomic.AtomicBoolean(false);
-            EventChecker reset = EventChecker.startOfTurnChecker(game, live, () -> blueDrawn.set(false));
-            EventChecker blue = EventChecker.of(game, live, Event.EventType.Knowledge_Gained,
-                    event -> event.data.get(0).equals(live.controller)
-                            && event.getGainedKnowledge(com.visitor.protocol.Types.Knowledge.BLUE) > 0,
-                    event -> { if (!blueDrawn.getAndSet(true)) game.draw(live.controller, 1); });
-            EventChecker growth = EventChecker.of(game, live, Event.EventType.Knowledge_Gained,
-                    event -> event.data.get(0).equals(live.controller),
-                    event -> live.addAttackAndHealth(2, 2, true));
-            return form(live, "base.NeuralAscendant", "Neural Ascendant",
-                    "The first time each turn you gain {B}, draw a card.\\nWhenever you gain knowledge, give this unit +2{A}/+2{H} until end of turn.",
-                    3, 5, 0, new String[]{"Human", "Analyst"}, keywords(),
-                    java.util.Arrays.asList(reset, blue, growth));
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.NeuralAscendant", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
     }
 

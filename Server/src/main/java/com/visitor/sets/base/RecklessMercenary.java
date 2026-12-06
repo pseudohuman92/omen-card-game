@@ -16,4 +16,9 @@ public final class RecklessMercenary extends Unit {
   addKeyword(Keyword.Blitz, false);
   addKeyword(Keyword.Trample, false); addKeyword(Keyword.Transform, false);
  }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new InfamousMercenary(game, controller);
+    }
+
 }
