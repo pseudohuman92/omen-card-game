@@ -1,6 +1,6 @@
 {
-  "run_id": "47623001614",
-  "revision": "a0c050a9df375070191d337593fab8e881abfb209e36e817f0649650021d6b00",
+  "run_id": "47623242057",
+  "revision": "a0abf4f9f2767624fc6f4fb5da3bddef4d1805ea06d3e82df1a080508eb23f6f",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38205,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699530,
+  "free_disk_mib": 699528,
   "tools": {
     "git": {
       "available": true,
@@ -66,47 +66,11 @@
     "compiler_locations": [
       {
         "file": "AltarofAscension.java",
-        "line": 16
-      },
-      {
-        "file": "AltarofAscension.java",
         "line": 19
       },
       {
-        "file": "CitadelConstructionSite.java",
-        "line": 13
-      },
-      {
-        "file": "EvolutionaryIncubator.java",
-        "line": 16
-      },
-      {
-        "file": "PactKeeper.java",
-        "line": 15
-      },
-      {
-        "file": "PactKeeper.java",
-        "line": 16
-      },
-      {
-        "file": "ProbabilityEngine.java",
-        "line": 14
-      },
-      {
-        "file": "RecklessMercenary.java",
-        "line": 15
-      },
-      {
         "file": "RecklessMercenary.java",
         "line": 16
-      },
-      {
-        "file": "RecklessMercenary.java",
-        "line": 17
-      },
-      {
-        "file": "WeaponsDevelopmentFacility.java",
-        "line": 14
       }
     ]
   },
