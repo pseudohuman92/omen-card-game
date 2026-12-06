@@ -5,6 +5,8 @@ import com.visitor.game.Event;
 import com.visitor.game.Player;
 import com.visitor.game.MatchExecutor;
 import com.visitor.game.PendingDecision;
+import com.visitor.game.PendingTransform;
+import com.visitor.game.PendingTransformQueue;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.Hashmap;
 import com.visitor.protocol.ServerGameMessages.ServerGameMessage;
@@ -12,6 +14,7 @@ import com.visitor.protocol.Types.Phase;
 import com.visitor.server.GameEndpointInterface;
 
 import java.util.UUID;
+import java.util.function.Consumer;
 import java.util.Map;
 import java.util.HashMap;
 import java.util.concurrent.CompletableFuture;
@@ -54,6 +57,9 @@ public class Base implements AutoCloseable {
 
     Arraylist<Card> toDeregister;
     private int costPaymentDepth;
+    private final PendingTransformQueue pendingTransforms = new PendingTransformQueue();
+    private Consumer<PendingTransform> transformCheckpointExecutor;
+    private boolean processingTransformCheckpoint;
 
     Arraylist<UUID> attackers;
     Arraylist<UUID> blockers;
@@ -111,6 +117,37 @@ public class Base implements AutoCloseable {
         unitDeathsThisTurn.clear();
         attacksThisTurn.clear();
         healthLostThisTurn.clear();
+    }
+
+    /** Queue an approved form change for the next safe phase checkpoint. */
+    public boolean enqueuePendingTransform(PendingTransform request) {
+        return pendingTransforms.enqueue(request);
+    }
+
+    /** Install the rules-owned atomic form/ability/attachment/lethal transition. */
+    public void setTransformCheckpointExecutor(Consumer<PendingTransform> executor) {
+        if (processingTransformCheckpoint)
+            throw new IllegalStateException("Cannot replace Transform executor during checkpoint");
+        transformCheckpointExecutor = executor;
+    }
+
+    public int pendingTransformCount() { return pendingTransforms.size(); }
+
+    /** Process queued form changes before the phase machine exposes another player action. */
+    protected boolean processPendingTransformsAtCheckpoint() {
+        if (pendingTransforms.isEmpty()) return true;
+        if (transformCheckpointExecutor == null) return false;
+        if (processingTransformCheckpoint)
+            throw new IllegalStateException("Reentrant Transform phase checkpoint");
+        processingTransformCheckpoint = true;
+        try {
+            while (!pendingTransforms.isEmpty()) {
+                if (!pendingTransforms.processNextAtCheckpoint(transformCheckpointExecutor)) break;
+            }
+            return pendingTransforms.isEmpty();
+        } finally {
+            processingTransformCheckpoint = false;
+        }
     }
 
     public CompletableFuture<Void> executeAction(Runnable action) {

@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47600923452 at 28b156ca passed full 300/300 tests, zero failures/errors/skips. Safe phase-checkpoint integration adds a match-owned pending Transform queue and executor hook; Turns.changePhase now processes queued requests before advancing to another player-action phase. Missing executor blocks advancement; failed/incomplete transition retains the request. Regression covers pre-phase execution, missing handler and failed handler retention. Expected 302 tests; verification pending. The hook deliberately does not claim to implement the form transaction: concrete intrinsic ability replacement, attachment legality/removal, Transform event emission and post-transition lethal resolution remain the executor's next required implementation.
+
+
 Server run 47600667537 at 4dd1c10d passed 300/300 full server tests. Guarded checkpoint completion now rejects callbacks that return without recording the catalogue-approved evolved destination; the pending head remains queued for recovery. Existing regression extended to cover a silent no-op callback without weakening failure-retention assertions. Expected 300 tests, verification pending. This protects the execution seam but does not yet perform the intrinsic/attachment/lethal transaction or wire live action checkpoints.
 
 

@@ -11,6 +11,8 @@ public class Turns extends Actions {
     @SuppressWarnings("DuplicateBranchesInSwitch")
     public void changePhase() {
         if (ended) return;
+        // A queued Transform must finish before the phase machine exposes another action.
+        if (!processPendingTransformsAtCheckpoint()) return;
         out.println("Changing Phase from " + phase);
         passCount = 0;
         activePlayer = turnPlayer;
