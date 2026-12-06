@@ -1,6 +1,6 @@
 {
-  "run_id": "47710296707",
-  "revision": "b8b6c452f2be573d9a89bb53decd4901eaa945f09d736a0a4830ca05b10ed45a",
+  "run_id": "47717824729",
+  "revision": "905a984b374e7641aefdecebe4d15882c5804fe7fdbb6c0cc150498d810dd985",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39622,
+  "swap_free_mib": 39660,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699519,
+  "free_disk_mib": 699493,
   "tools": {
     "git": {
       "available": true,
@@ -51,31 +51,63 @@
     }
   },
   "checkout": {
-    "success": false,
-    "stage": "checkout",
+    "success": true,
+    "stage": "complete",
     "mode": "sparse",
-    "error_category": "other",
+    "error_category": "none",
     "directories": {
-      "Server": false,
-      "Guides": false
+      "Server": true,
+      "Guides": true
     }
   },
   "build": {
-    "status": "not_run",
+    "status": "passed",
     "error_category": "none",
     "compiler_locations": []
   },
   "tests": {
-    "status": "not_run",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": null,
-      "failures": null,
-      "errors": null,
-      "skipped": null
+      "tests": 333,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": [],
+    "failed_classes": [
+      "com.visitor.game.parts.MulticolorCardsTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.parts.MulticolorCardsTest",
+        "method": "allCardsLoadAndRequireBothKnowledgeColors",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 647
+          },
+          {
+            "file": "Assert.java",
+            "line": 633
+          },
+          {
+            "file": "MulticolorCardsTest.java",
+            "line": 177
+          }
+        ]
+      }
+    ],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
