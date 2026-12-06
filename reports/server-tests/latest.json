@@ -1,6 +1,6 @@
 {
-  "run_id": "47675469856",
-  "revision": "8b1147baebdb2a54b47dbd3b2622ce42bc95fb4901c82273cada326088082768",
+  "run_id": "47678247023",
+  "revision": "042ea145929865cfabffeaa0f7082796a87e55fcf437d6d616a86514500cd210",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39231,
+  "swap_free_mib": 39323,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699546,
+  "free_disk_mib": 699548,
   "tools": {
     "git": {
       "available": true,
@@ -82,7 +82,30 @@
         "class": "com.visitor.game.TransformFormDefinitionTest",
         "method": "transformedCopiesRebuildDestinationFormWithIndependentIdentityAndHandlers",
         "kind": "failure",
-        "line": 89
+        "file": "Assert.java",
+        "line": 89,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 647
+          },
+          {
+            "file": "Assert.java",
+            "line": 633
+          },
+          {
+            "file": "TransformFormDefinitionTest.java",
+            "line": 137
+          }
+        ]
       }
     ],
     "compiler_locations": [],
