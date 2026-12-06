@@ -242,7 +242,7 @@ jobs:
               output = open(sys.argv[2], encoding="utf-8", errors="replace").read()
           except OSError:
               output = ""
-          kinds = re.findall(r"(?m)^(?:[A-Za-z0-9_./<>-]+:\\s*)?(SyntaxError|IndentationError|NameError|KeyError|RuntimeError|ValueError|TypeError|AssertionError|ImportError|ModuleNotFoundError):", output)
+          kinds = re.findall(r"(?m)^(?:[A-Za-z0-9_./<>-]+:\\s*)?(SyntaxError|IndentationError|NameError|KeyError|RuntimeError|ValueError|TypeError|AttributeError|IndexError|AssertionError|ImportError|ModuleNotFoundError|OSError|FileNotFoundError|PermissionError|TimeoutError|UnicodeError|StopIteration):", output)
           line_match = re.search(r'File "<stdin>", line ([0-9]+)', output)
           diagnostic_type = kinds[-1] if kinds else "UnhandledScriptFailure"
           report = {
@@ -351,7 +351,7 @@ jobs:
                     "os":{"ID":safe(raw.get("os",{}).get("ID"),r"(?:ubuntu|debian|amzn|linux)"),"VERSION_ID":safe(raw.get("os",{}).get("VERSION_ID"),r"[0-9.]{1,16}")},
                     "java21_selected":raw.get("java21_selected") is True,"swap_total_mib":number(raw.get("swap_total_mib")),"swap_free_mib":number(raw.get("swap_free_mib")),
                     "cpu_count":number(raw.get("cpu_count")),"ram_mib":number(raw.get("ram_mib")),"free_disk_mib":number(raw.get("free_disk_mib")),
-                    "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Server","Guides")}}}
+                    "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete|verify_script)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Server","Guides")}}}
           def phase(name):
               p = raw.get(name,{})
               return {"status":safe(p.get("status"),r"(?:passed|failed|not_run)"),"error_category":safe(p.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other|jdk_missing|compilation|dependency|protobuf|test_failure|no_tests|selector|harness_error)")}
@@ -374,6 +374,8 @@ jobs:
               if isinstance(v,dict) and safe(v.get("file"),r"[A-Za-z][A-Za-z0-9_]{0,100}\\.java")
               and number(v.get("line")) is not None
           ]
+          report["tests"]["diagnostic_type"] = safe(raw.get("tests",{}).get("diagnostic_type"),r"[A-Za-z][A-Za-z0-9_]{0,80}")
+          report["tests"]["diagnostic_line"] = number(raw.get("tests",{}).get("diagnostic_line"))
           root="https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/"
           def request(path, method="GET", body=None):
               req=urllib.request.Request(root+path,data=None if body is None else json.dumps(body).encode(),method=method,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
