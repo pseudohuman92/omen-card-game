@@ -1,6 +1,6 @@
 {
-  "run_id": "47670608939",
-  "revision": "674f5158b841f300dcc60aa57c1407bdbafc2a0c27ca04d1e34a23f38a3b28b0",
+  "run_id": "47671077981",
+  "revision": "30328b8abf3c772f6ac4b976e38cee483024c5479c201d8a8303a4355b0d5461",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38927,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699523,
+  "free_disk_mib": 699521,
   "tools": {
     "git": {
       "available": true,
@@ -67,25 +67,24 @@
   },
   "tests": {
     "status": "failed",
-    "error_category": "compilation",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 0,
-      "failures": 0,
+      "tests": 331,
+      "failures": 1,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": [],
-    "compiler_locations": [
+    "failed_classes": [
+      "com.visitor.game.TransformFormDefinitionTest"
+    ],
+    "failed_cases": [
       {
-        "file": "TransformCheckpointTransactionTest.java",
-        "line": 43
-      },
-      {
-        "file": "TransformCheckpointTransactionTest.java",
-        "line": 55
+        "class": "com.visitor.game.TransformFormDefinitionTest",
+        "method": "transformedCopiesRebuildDestinationFormWithIndependentIdentityAndHandlers",
+        "kind": "failure"
       }
     ],
+    "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
   },
