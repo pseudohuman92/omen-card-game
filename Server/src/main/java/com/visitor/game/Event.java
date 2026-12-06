@@ -160,16 +160,6 @@ public class Event {
     public String getTransformSourceId() { return transformSourceId; }
     public String getTransformDestinationId() { return transformDestinationId; }
 
-    public static Event transform(Card transformingCard, Card transformedFrom, Card transformedTo) {
-        Event e = new Event(Transform);
-        Arraylist<Card> cards = new Arraylist<>();
-        cards.add(transformingCard);
-        cards.add(transformedFrom);
-        cards.add(transformedTo);
-        e.data.add(cards);
-        return e;
-    }
-
     public static Event playCard(Card card) {
         Event e = new Event(Play_Card);
         e.data.add(card);

@@ -45,6 +45,14 @@ public class TransformCatalogTest {
         assertThrows(IllegalArgumentException.class, () -> Event.transform(card, "base.ExperimentalDrone", null));
     }
 
+    @Test public void transformApiDoesNotExposeLegacyThreeCardReplacement() {
+        for (java.lang.reflect.Method method : Event.class.getDeclaredMethods()) {
+            if (!method.getName().equals("transform")) continue;
+            assertArrayEquals(new Class<?>[]{com.visitor.card.Card.class, String.class, String.class},
+                    method.getParameterTypes());
+        }
+    }
+
     @Test public void linksAreImmutableAndUnknownSourcesCannotTransform() {
         assertNull(TransformCatalog.destinationFor("base.Stormtrooper"));
         assertNull(TransformCatalog.destinationFor("base.PredictiveDrone"));
