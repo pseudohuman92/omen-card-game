@@ -1,6 +1,6 @@
 {
-  "run_id": "47589829658",
-  "revision": "348f465ec456190e044b10af83dd80efbbe12ae1e1da5f596e896d8fa177915d",
+  "run_id": "47590016464",
+  "revision": "0c54dd789e0710ab434a6c8788250aad5c999fd64dc1f5981deeb2d91b25d932",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38177,
+  "swap_free_mib": 38178,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699535,
+  "free_disk_mib": 699533,
   "tools": {
     "git": {
       "available": true,
@@ -66,24 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 280,
       "failures": 0,
-      "errors": 1,
+      "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.TransformCombatStateTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.TransformCombatStateTest",
-        "method": "transformPreservesLastingShieldBonusAndSpentCapacity",
-        "kind": "error"
-      }
-    ]
+    "failed_classes": [],
+    "failed_cases": []
   },
   "selected_tests": [],
   "coverage": "full"
