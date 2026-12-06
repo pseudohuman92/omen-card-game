@@ -21,6 +21,30 @@ public class TransformCatalogTest {
         }
     }
 
+    @Test public void transformEventDescribesOneIdentityPreservingFormChange() {
+        com.visitor.sets.base.Stormtrooper card = new com.visitor.sets.base.Stormtrooper(
+                new com.visitor.game.parts.Game(), java.util.UUID.randomUUID());
+        java.util.UUID id = card.getId();
+        Event event = Event.transform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
+        assertEquals(Event.EventType.Transform, event.type);
+        assertSame(card, event.getTransformedCard());
+        assertEquals(id, event.getTransformedCard().getId());
+        assertEquals("base.ExperimentalDrone", event.getTransformSourceId());
+        assertEquals("base.PredictiveDrone", event.getTransformDestinationId());
+        assertEquals(3, event.data.size());
+        assertSame(card, event.data.get(0));
+        assertEquals("base.ExperimentalDrone", event.data.get(1));
+        assertEquals("base.PredictiveDrone", event.data.get(2));
+    }
+
+    @Test public void transformEventRejectsInvalidFormIdentifiers() {
+        com.visitor.sets.base.Stormtrooper card = new com.visitor.sets.base.Stormtrooper(
+                new com.visitor.game.parts.Game(), java.util.UUID.randomUUID());
+        assertThrows(IllegalArgumentException.class, () -> Event.transform(card, "Stormtrooper", "base.PredictiveDrone"));
+        assertThrows(IllegalArgumentException.class, () -> Event.transform(card, "base.ExperimentalDrone", "base.ExperimentalDrone"));
+        assertThrows(IllegalArgumentException.class, () -> Event.transform(card, "base.ExperimentalDrone", null));
+    }
+
     @Test public void linksAreImmutableAndUnknownSourcesCannotTransform() {
         assertNull(TransformCatalog.destinationFor("base.Stormtrooper"));
         assertNull(TransformCatalog.destinationFor("base.PredictiveDrone"));

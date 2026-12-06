@@ -26,6 +26,9 @@ public class Event {
     private UUID knowledgeSourceId;
     private final EnumSet<Keyword> combatAbilitiesAtDeath = EnumSet.noneOf(Keyword.class);
     private UUID combatKillerId;
+    private Card transformedCard;
+    private String transformSourceId;
+    private String transformDestinationId;
 
     private Event(EventType l) {
         type = l;
@@ -136,6 +139,26 @@ public class Event {
     public boolean isStudyKnowledgeGain() {
         return type == Knowledge_Gained && Boolean.TRUE.equals(data.get(2));
     }
+
+    /** Identity-preserving Transform event: one live card instance changes form. */
+    public static Event transform(Card card, String sourceId, String destinationId) {
+        if (card == null || sourceId == null || destinationId == null
+                || !sourceId.startsWith("base.") || !destinationId.startsWith("base.")
+                || sourceId.equals(destinationId))
+            throw new IllegalArgumentException("Invalid Transform event");
+        Event event = new Event(Transform);
+        event.transformedCard = card;
+        event.transformSourceId = sourceId;
+        event.transformDestinationId = destinationId;
+        event.data.add(card);
+        event.data.add(sourceId);
+        event.data.add(destinationId);
+        return event;
+    }
+
+    public Card getTransformedCard() { return transformedCard; }
+    public String getTransformSourceId() { return transformSourceId; }
+    public String getTransformDestinationId() { return transformDestinationId; }
 
     public static Event transform(Card transformingCard, Card transformedFrom, Card transformedTo) {
         Event e = new Event(Transform);

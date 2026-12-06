@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Approved lifecycle contract recorded in commit abd1fded. The latest matching server report available is 47592575668 at 19f0f9cd (291/291 passed); no report exists yet for the documentation-only approval commit abd1fded. Runtime inspection found the old commented replacement helper models Transform with three Card references and object replacement, contrary to the approved single-instance identity contract. This milestone introduces an identity-preserving Transform event payload (one live Card reference plus source/destination stable IDs), with validation and regressions; it does not yet execute a safe checkpoint or replace abilities/attachments. Expected 293 tests; verification pending.
+
+
 Approved 2026-12-06 Transform lifecycle contract recorded in the Unified Implementation Guide: automatic queue at next safe checkpoint before new actions; swap intrinsic abilities/handlers once while preserving external grants; emit only one Transform event; retain legal attachments and remove illegal ones by normal rules; check lethal after the full form/attachment transition at the same checkpoint (normal pre-checkpoint death resolution still applies). Server run 47592575668 at 19f0f9cd passed full 291/291 tests, zero failures/errors/skips. This documentation milestone does not claim live Transform execution. Next runtime batch must inspect event/handler and attachment lifecycle before implementing a transactional safe-checkpoint transition, with regression coverage and revision-matched CI.
 
 
