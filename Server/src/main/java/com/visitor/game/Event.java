@@ -144,7 +144,7 @@ public class Event {
     public static Event transform(Card card, String sourceId, String destinationId) {
         if (card == null || sourceId == null || destinationId == null
                 || !sourceId.startsWith("base.") || !destinationId.startsWith("base.")
-                || sourceId.equals(destinationId))
+                || !destinationId.equals(TransformCatalog.destinationFor(sourceId)))
             throw new IllegalArgumentException("Invalid Transform event");
         Event event = new Event(Transform);
         event.transformedCard = card;

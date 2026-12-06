@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47596014791 at 7c6d686f passed full 293/293 tests, zero failures/errors/skips. Next identity-preserving Transform event invariant: reject unapproved source/destination pairs against TransformCatalog, not merely base-prefixed IDs. Regression validates the approved link, preserved live Card identity and rejection of mismatched/unknown sources. Expected 294 tests; verification pending. This does not yet execute Transform lifecycle checkpoints.
+
+
 Approved lifecycle contract recorded in commit abd1fded. The latest matching server report available is 47592575668 at 19f0f9cd (291/291 passed); no report exists yet for the documentation-only approval commit abd1fded. Runtime inspection found the old commented replacement helper models Transform with three Card references and object replacement, contrary to the approved single-instance identity contract. This milestone introduces an identity-preserving Transform event payload (one live Card reference plus source/destination stable IDs), with validation and regressions; it does not yet execute a safe checkpoint or replace abilities/attachments. Expected 293 tests; verification pending.
 
 
