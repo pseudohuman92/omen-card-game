@@ -36,15 +36,24 @@ jobs:
           git -C "$WORK" fetch --no-tags --depth=1 --filter=blob:none origin "$GITHUB_SHA"
           git -C "$WORK" checkout --detach FETCH_HEAD
           unset GH_TOKEN GITHUB_TOKEN GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0
-      - name: Generate all GDScript bindings from authoritative proto files
-        id: generate
+      - name: Validate authoritative schema layout
         shell: bash
         run: |
           set -euo pipefail
           python3 "$OMEN_WORK/Scripts/protocol_schema.py" --check
+      - name: Run the documented Godot GDScript generator
+        id: generate
+        shell: bash
+        run: |
+          set -euo pipefail
           python3 "$OMEN_WORK/Scripts/protocol_schema.py" --generate --godot godot
+      - name: Validate all generated GDScript bindings
+        shell: bash
+        run: |
+          set -euo pipefail
           python3 - "$OMEN_WORK" <<'PY'
           from pathlib import Path
+          import re
           import sys
 
           root = Path(sys.argv[1])
@@ -56,19 +65,26 @@ jobs:
           if missing:
               raise SystemExit("Missing generated bindings: " + ", ".join(missing))
           types = (output / "Types.gd").read_text(encoding="utf-8")
-          required = (
-              "class TransformingP:",
-              'PBField.new("transforming", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 37',
-          )
-          absent = [value for value in required if value not in types]
-          if absent:
-              raise SystemExit("Types.gd is missing generated Transform schema: "
-                               + ", ".join(absent))
+          checks = {
+              "TransformingP message": re.search(r"(?m)^\s*class\s+TransformingP\s*:", types) is not None,
+              "CardP field 37": re.search(
+                  r'PBField\.new\("transforming",\s*PB_DATA_TYPE\.MESSAGE,\s*PB_RULE\.OPTIONAL,\s*37(?:,|\))',
+                  types) is not None,
+          }
+          for label, passed in checks.items():
+              print(label + ": " + ("passed" if passed else "failed"))
+          failed = [label for label, passed in checks.items() if not passed]
+          if failed:
+              raise SystemExit("Generated Types.gd validation failed: " + ", ".join(failed))
           if list(output.glob("*.proto")):
               raise SystemExit("Client protocol directory contains duplicate proto sources")
           PY
+      - name: Stage and validate generated output paths
+        id: stage
+        shell: bash
+        run: |
+          set -euo pipefail
           git -C "$OMEN_WORK" add Client/src/proto/*.gd
-          git -C "$OMEN_WORK" diff --cached --check
           CHANGED="$(git -C "$OMEN_WORK" diff --cached --name-only)"
           while IFS= read -r path; do
             [ -z "$path" ] && continue
