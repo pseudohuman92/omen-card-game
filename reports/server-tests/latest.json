@@ -1,6 +1,6 @@
 {
-  "run_id": "47590732461",
-  "revision": "51796acecf7c920a5329dc3f8c74bbbba80262ae8735a4db1afc3525a60efd3d",
+  "run_id": "47590935337",
+  "revision": "67d2c417297df70c7d2e1640c8b6936c8b06b1856e97548274929859b61b75da",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38181,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699531,
+  "free_disk_mib": 699529,
   "tools": {
     "git": {
       "available": true,
@@ -66,24 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 283,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.TransformCombatStateTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.TransformCombatStateTest",
-        "method": "transformPreservesMarkedDamageUntilFreshBattlefieldEntry",
-        "kind": "failure"
-      }
-    ]
+    "failed_classes": [],
+    "failed_cases": []
   },
   "selected_tests": [],
   "coverage": "full"
