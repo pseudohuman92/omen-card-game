@@ -115,6 +115,8 @@ ENGINE-001 possession entry verified at 2662e8ba: full server 47477632638 passed
 
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
+User-directed repository consolidation: disconnect `Server/src/main/proto` from the `visitor-proto` Git submodule and track the existing seven protocol-directory files directly in OMEN; remove `Server/.gitmodules` and update server/client/protocol instructions. Preserve five schema blobs byte-for-byte and regenerate Java/GDScript from the single tracked directory. This is a repository-layout change only; full regression and revision-matched protocol report are pending. No separate repository push or deployment.
+
 User-directed reporting batch: protocol-schema workflow now publishes an allowlisted report at reports/protocol-schema/latest.json and a protocol:schema result in runner-reports/Test Results.md, including failures. Workflow push triggers provide retest at the new revision. Full cross-system acceptance remains pending; no visitor-proto push or deployment.
 
 Verification update: runner-reports ledger records server:full passed for 64fd80f53fbf586b6d1404c41a03af131443817f535b757697858537343e4712 (run 47659287287); full test counts and protocol-schema workflow report were not retrieved. Client and standalone integration evidence remains historical. Follow-up strengthens protocol CI to regenerate Godot bindings from the pinned authoritative schema and reject drift against committed generated files. Full clean-checkout and cross-system acceptance remain pending.

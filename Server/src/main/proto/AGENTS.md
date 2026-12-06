@@ -2,7 +2,7 @@
 
 ## Purpose and ownership
 
-This repository defines the wire contract shared by the Visitor rules engine and Godot client. It is mounted as a Git submodule at `visitor-rules-engine/src/main/proto`. The schema files here are authoritative; the engine generates Java protocol classes from them, while the client mirrors the `.proto` files and generates GDScript classes.
+This directory defines the wire contract shared by the OMEN rules engine and Godot client. Its schemas are tracked directly in the OMEN repository, not mounted as a Git submodule. The server generates Java protocol classes from these files; the client generates GDScript from the same authoritative files.
 
 ## Schema files
 
@@ -24,16 +24,16 @@ Keep messages focused on the direction and lifecycle they represent. Prefer exis
 
 ## Coordinated update workflow
 
-1. Inspect status in this repository, the rules-engine superproject, and the client before editing.
-2. Change the schema here and review every message that consumes the affected type.
-3. In the rules engine, build so Maven regenerates the Java protocol classes, then update serialization/deserialization and server tests as needed.
-4. Copy the matching `.proto` changes to `visitor-godot-client/src/proto`, regenerate affected GDScript with the protobuf addon as described in that directory’s `README.md`, and run `tools/sync_card_property_accessors.py` when card accessors are involved.
-5. Check both sides for compatibility and serialization behavior. For requested integration verification, exercise a representative AI-vs-AI match and inspect state round-trips.
-6. Commit schema changes in this repository first; then update and review the submodule pointer in the rules engine. Keep the client changes in its own repository.
+1. Inspect OMEN repository status and current branch before editing.
+2. Change authoritative schemas here and review every consumer of affected types.
+3. Run the server Maven build to regenerate Java classes and update server tests as needed.
+4. Regenerate GDScript from this directory with `python3 Scripts/protocol_schema.py --generate`, including the card accessor synchronization.
+5. Check both consumers for compatibility and serialization behavior; verify a representative AI-vs-AI match when integration verification is requested.
+6. Commit schema and generated-binding changes together in OMEN; no separate protocol submodule publication is required.
 
 ## Review and safety
 
-- Check all three worktrees and submodule pointers before and after protocol work. Do not discard unrelated changes.
+- Check the OMEN worktree and affected schema/generated files before and after protocol work. Do not discard unrelated changes.
 - Run schema/build/integration checks only when the user asks for tests or verification.
 - Do not commit or push unless explicitly requested.
 - Keep changes limited to the wire contract; make generated outputs and application changes in their respective repositories.

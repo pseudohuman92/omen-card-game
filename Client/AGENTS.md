@@ -20,7 +20,7 @@ Prefer extending shared card and UI helpers over adding a parallel scene impleme
 
 ## Protocol and server integration
 
-The rules engine’s `src/main/proto` submodule is the schema source of truth. The client keeps corresponding `.proto` files and generated `.gd` classes in `src/proto`; coordinate schema changes across all three locations rather than editing generated GDScript by hand. Follow `src/proto/README.md` to regenerate the affected GDScript and run `tools/sync_card_property_accessors.py` when card-property accessors change. Preserve the protocol field numbers and semantics defined by the shared schema.
+The directly tracked `Server/src/main/proto` directory is the schema source of truth. The client keeps generated `.gd` classes in `src/proto` but no duplicate `.proto` sources; regenerate bindings from the authoritative directory rather than editing generated GDScript by hand. Follow `src/proto/README.md` to regenerate the affected GDScript and run `tools/sync_card_property_accessors.py` when card-property accessors change. Preserve the protocol field numbers and semantics defined by the shared schema.
 
 The client uses separate profile, game, and draft WebSocket flows (`src/GlobalScripts/`, `src/ServerSocket.gd`, `src/GameSocket.gd`, and `src/Draft/DraftSocket.gd`). For any live client inspection or flow that depends on game services, start the rules engine first and keep it running while inspecting the client.
 

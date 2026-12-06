@@ -2,7 +2,7 @@
 
 ## Project overview
 
-This is the Java server and rules engine for Visitor. It is a Maven WAR project (`com.ccg:Visitor`) targeting Java 9, with JUnit 4 tests and Jetty endpoints. The protobuf schema is maintained in the `src/main/proto` Git submodule; Maven generates Java protocol classes during the build.
+This is the Java server and rules engine for Visitor. It is a Maven WAR project (`com.ccg:Visitor`) targeting Java 9, with JUnit 4 tests and Jetty endpoints. The authoritative protobuf schemas are tracked directly in `src/main/proto` in this repository; Maven generates Java protocol classes during the build.
 
 ## Source layout
 
@@ -12,7 +12,7 @@ This is the Java server and rules engine for Visitor. It is a Maven WAR project 
 - `src/main/java/com/visitor/server/` — WebSocket endpoints, queues, and server coordination.
 - `src/main/java/com/visitor/sets/` — card definitions, grouped into `base`, `test`, and `token` sets.
 - `src/main/java/com/visitor/helpers/` — shared utility code.
-- `src/main/proto/` — protocol schema submodule. Read its `AGENTS.md` before schema work.
+- `src/main/proto/` — tracked authoritative protocol schemas. Read its `AGENTS.md` before schema work.
 - `src/test/java/com/visitor/` — rules, AI, draft, legality, ordering, routing, and serialization tests.
 - `docs/` — rules-engine guide, match execution notes, and implementation plans.
 - `scripts/deploy-ec2.sh` — release deployment helper; deployment is an external operation and must only be run when requested.
@@ -36,7 +36,7 @@ Cards are referenced by set-qualified IDs such as `base.CardName`. Keep set iden
 
 ## Protocol workflow
 
-The protocol submodule is the shared schema source of truth. Make schema changes in that repository, preserve all existing field tags, regenerate Java through Maven, and coordinate corresponding copies/generated GDScript in `visitor-godot-client/src/proto`. Never reuse a removed protobuf field number. When a submodule commit changes, update the engine’s submodule pointer deliberately and review both repository statuses.
+The tracked `src/main/proto` directory is the shared schema source of truth. Make schema changes here, preserve existing field tags, regenerate Java through Maven, and regenerate the client GDScript from this same source using `Scripts/protocol_schema.py`. Never reuse a removed protobuf field number. No protocol submodule or duplicate client schema sources are used.
 
 ## Build, run, and tests
 

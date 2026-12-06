@@ -1,6 +1,6 @@
 # Protocol generation
 
-The only maintained protobuf schema source is `Server/src/main/proto/`, pinned
+The only maintained protobuf schema source is `Server/src/main/proto/`, tracked
 in this repository. The Java server's Maven build generates Java bindings from
 that directory. The Godot client keeps generated `*.gd` bindings in this
 directory, **not** another set of `*.proto` sources.
@@ -19,6 +19,5 @@ getters. Run it whenever authoritative schema files change, review generated
 GDScript, and commit generated bindings when necessary. Do not hand-edit
 generated bindings or recreate client-local schema copies.
 
-For clean checkouts, ensure the server protocol submodule is initialized at
-the pinned revision before generating. The source is required for regeneration,
+For clean checkouts, ensure the authoritative `Server/src/main/proto` directory is present in the checkout before generating. The source is required for regeneration,
 not for running an exported Godot client with its committed bindings.
