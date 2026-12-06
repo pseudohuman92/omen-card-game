@@ -77,6 +77,19 @@ public class TransformCombatStateTest {
         assertEquals(4, card.damagable.transformCombatSnapshot().maxShield());
     }
 
+    @Test public void shieldCapacityReductionToZeroPreservesValidLargeSpentState() {
+        Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
+        int attack = card.damagable.getPrintedAttack();
+        int health = card.damagable.getPrintedHealth();
+        card.damagable.applyTransformedPrintedStats(attack, health, Integer.MAX_VALUE);
+        card.damagable.removeShield(Integer.MAX_VALUE);
+        card.damagable.applyTransformedPrintedStats(attack, health, 0);
+        assertEquals(0, card.getShields());
+        assertEquals(0, card.damagable.transformCombatSnapshot().maxShield());
+        card.damagable.applyTransformedPrintedStats(attack, health, 3);
+        assertEquals(3, card.getShields());
+    }
+
     @Test public void invalidPrintedStatsLeaveCombatStateUnchanged() {
         Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
         int attack = card.getAttack(), health = card.getHealth(), shields = card.getShields();
