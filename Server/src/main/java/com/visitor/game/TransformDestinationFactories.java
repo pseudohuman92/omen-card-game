@@ -45,18 +45,30 @@ public final class TransformDestinationFactories {
     /** Register the destination-specific factories completed in this batch. */
     public static void registerImplemented(TransformFormRegistry registry) {
         if (registry == null) throw new IllegalArgumentException("Missing Transform registry");
-        registry.register("base.DiscardedSpecimen", live -> new TransformFormDefinition(
-                "base.RecoveredAberration", live.createTransformDestination(),
-                Collections.emptyList(), Collections.emptyList()));
-        registry.register("base.PatientZero", live -> new TransformFormDefinition(
-                "base.PatientOmega", live.createTransformDestination(),
-                Collections.emptyList(), Collections.emptyList()));
-        registry.register("base.RapidRegenerator", live -> new TransformFormDefinition(
-                "base.ImmortalMutant", live.createTransformDestination(),
-                Collections.emptyList(), Collections.emptyList()));
-        registry.register("base.Assassin", live -> new TransformFormDefinition(
-                "base.Deathbringer", live.createTransformDestination(),
-                Collections.emptyList(), Collections.emptyList()));
+        registry.register("base.DiscardedSpecimen", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.RecoveredAberration", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
+        registry.register("base.PatientZero", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.PatientOmega", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
+        registry.register("base.RapidRegenerator", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.ImmortalMutant", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
+        registry.register("base.Assassin", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.Deathbringer", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
 
         registry.register("base.BlitzRobbers", live -> {
             Game game = live.gameForTransform();
