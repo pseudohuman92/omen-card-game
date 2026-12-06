@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47588384697 at 9c50278b passed full 273/273 tests with zero failures/errors/skips. Add a Transform checkpoint regression covering an already-active controller-turn combat lock, ensuring printed-stat replacement does not reset it or deployment/attack history. Expected 274 server tests; verification pending. Live Transform event integration and destination abilities remain open.
+
+
 Server run 47588191216 at 65389ab3 passed 272/272 full server tests, zero failures/errors/skips. Next Transform snapshot batch extends immutable Java 9 combat checkpoint evidence to controller-turn lock state and deadly-damage history; adds a regression that verifies these fields survive in-place printed-stat replacement. Expected 273 tests; verification pending. Full Transform runtime remains outstanding.
 
 
