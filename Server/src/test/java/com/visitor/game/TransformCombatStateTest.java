@@ -214,6 +214,8 @@ public class TransformCombatStateTest {
         int attack = card.damagable.getPrintedAttack();
         int health = card.damagable.getPrintedHealth();
         card.damagable.applyTransformedPrintedStats(attack, health, 2);
+        // Lasting shield grants in Play must not alter the printed baseline.
+        card.zone = com.visitor.game.parts.Base.Zone.Play;
         card.damagable.addShield(3, false);
         card.damagable.removeShield(2);
         com.visitor.card.properties.Damagable.TransformCombatSnapshot before = card.damagable.transformCombatSnapshot();
