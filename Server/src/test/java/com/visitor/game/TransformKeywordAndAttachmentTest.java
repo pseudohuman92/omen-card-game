@@ -47,4 +47,35 @@ public class TransformKeywordAndAttachmentTest {
             assertEquals(1, removed.get());
         }
     }
+    @Test public void hostedAttachmentCleanupContinuesAndClearsPointersWhenCallbacksThrow() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Stormtrooper host = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            Stormtrooper first = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            Stormtrooper second = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            AtomicBoolean legal = new AtomicBoolean(true);
+            AtomicInteger firstRemoved = new AtomicInteger();
+            AtomicInteger secondRemoved = new AtomicInteger();
+            first.setAttachable(candidate -> legal.get() && candidate.getId().equals(host.getId()),
+                    ignored -> {}, ignored -> { firstRemoved.incrementAndGet(); throw new IllegalStateException("cleanup failed"); });
+            second.setAttachable(candidate -> legal.get() && candidate.getId().equals(host.getId()),
+                    ignored -> {}, ignored -> secondRemoved.incrementAndGet());
+            first.setAttachmentTarget(host.getId());
+            second.setAttachmentTarget(host.getId());
+            first.attachToSelectedTarget();
+            second.attachToSelectedTarget();
+            assertEquals(2, host.attachments.size());
+
+            legal.set(false);
+            assertThrows(IllegalStateException.class, host::reconcileHostedAttachmentsAfterTransform);
+            assertTrue(host.attachments.isEmpty());
+            assertNull(first.getAttachmentTarget());
+            assertNull(second.getAttachmentTarget());
+            assertEquals(1, firstRemoved.get());
+            assertEquals(1, secondRemoved.get());
+            host.reconcileHostedAttachmentsAfterTransform();
+            assertEquals(1, firstRemoved.get());
+            assertEquals(1, secondRemoved.get());
+        }
+    }
+
 }

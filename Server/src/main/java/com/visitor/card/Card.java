@@ -748,10 +748,18 @@ public abstract class Card implements Targetable {
 
     /** Reconcile each attachment currently hosted by this card using its ordinary removal callback. */
     public void reconcileHostedAttachmentsAfterTransform() {
+        RuntimeException failure = null;
         for (UUID attachmentId : new Arraylist<>(attachments)) {
             Card attachment = game.getCard(attachmentId);
-            if (attachment != null) attachment.reconcileAttachmentAfterTransform();
+            if (attachment == null) continue;
+            try {
+                attachment.reconcileAttachmentAfterTransform();
+            } catch (RuntimeException callbackFailure) {
+                if (failure == null) failure = callbackFailure;
+                else failure.addSuppressed(callbackFailure);
+            }
         }
+        if (failure != null) throw failure;
     }
 
     public void setAttachable(Predicate<Targetable> validTarget, Consumer<UUID> afterAttachEffect, Consumer<UUID> afterRemoveEffect) {

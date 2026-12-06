@@ -69,9 +69,15 @@ public class Attachable {
     public final UUID getAttachedTo() { return attachedTo; }
 
     public final void removeFromAttached() {
-        game.removeAttachmentFrom(attachedTo, card.getId());
-        afterRemoved.accept(attachedTo);
-        attachedTo = null;
+        UUID previousTarget = attachedTo;
+        if (previousTarget == null) return;
+        try {
+            game.removeAttachmentFrom(previousTarget, card.getId());
+            afterRemoved.accept(previousTarget);
+        } finally {
+            // A throwing cleanup callback must not leave a stale attachment pointer.
+            attachedTo = null;
+        }
     }
 
 
