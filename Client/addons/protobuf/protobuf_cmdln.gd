@@ -36,17 +36,18 @@ var Util = preload("res://addons/protobuf/protobuf_util.gd")
 
 func error(msg : String):
 	push_error(msg)
-	quit()
+	quit(1)
 
 func _init():
 	var arguments = {}
-	for argument in OS.get_cmdline_args():
+	for argument in OS.get_cmdline_user_args():
 		if argument.find("=") > -1:
 			var key_value = argument.split("=")
 			arguments[key_value[0].lstrip("--")] = key_value[1]
 
 	if !arguments.has("input") || !arguments.has("output"):
 		error("Expected 2 Parameters: input and output")
+		return
 
 	var input_file_name = arguments["input"]
 	var output_file_name = arguments["output"]
@@ -54,6 +55,7 @@ func _init():
 	var file = FileAccess.open(input_file_name, FileAccess.READ)
 	if file == null:
 		error("File: '" + input_file_name + "' not found.")
+		return
 
 	var parser = Parser.new()
 
@@ -62,5 +64,6 @@ func _init():
 		print("Compiled '", input_file_name, "' to '", output_file_name, "'.")
 	else:
 		error("Compilation failed.")
+		return
 
 	quit()

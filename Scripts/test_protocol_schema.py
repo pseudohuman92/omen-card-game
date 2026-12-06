@@ -14,6 +14,12 @@ class ProtocolSchemaTest(unittest.TestCase):
     def test_repository_has_no_client_schema_copies(self):
         self.assertTrue(protocol_schema.validate())
 
+    def test_godot_cli_reads_user_arguments_and_propagates_failures(self):
+        cli = (protocol_schema.CLIENT / "addons" / "protobuf" / "protobuf_cmdln.gd").read_text()
+        self.assertIn("OS.get_cmdline_user_args()", cli)
+        self.assertNotIn("OS.get_cmdline_args()", cli)
+        self.assertIn("func error(msg : String):\\n\\tpush_error(msg)\\n\\tquit(1)", cli)
+
     def test_duplicate_and_missing_schemas_are_rejected(self):
         original_source, original_output = protocol_schema.SOURCE, protocol_schema.OUTPUT
         with tempfile.TemporaryDirectory() as directory:
