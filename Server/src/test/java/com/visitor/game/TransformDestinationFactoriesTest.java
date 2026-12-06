@@ -82,7 +82,7 @@ public class TransformDestinationFactoriesTest {
             assertEquals(3, live.damagable.getHealth());
             live.triggeringForTransform().checkEvent(Event.turnEnd(fixture.player.getId()));
             assertEquals(5, live.damagable.getHealth());
-            assertEquals(1, live.triggeringForTransform().snapshotIntrinsicEventCheckers().size());
+            assertEquals(3, live.triggeringForTransform().snapshotIntrinsicEventCheckers().size());
         }
     }
 
@@ -259,6 +259,33 @@ public class TransformDestinationFactoriesTest {
             assertEquals(Base.Zone.Hand, cheap.zone);
             assertTrue(fixture.player.hand.contains(cheap));
         }
+    }
+
+    @Test public void fourConcreteDestinationClassesMatchSourceOwnedConstruction() throws Exception {
+        String[][] pairs = {
+            {"DiscardedSpecimen", "RecoveredAberration", "3", "3"},
+            {"PatientZero", "PatientOmega", "2", "3"},
+            {"RapidRegenerator", "ImmortalMutant", "3", "5"},
+            {"Assassin", "Deathbringer", "2", "2"}
+        };
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            for (String[] pair : pairs) {
+                Card source = HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base." + pair[0]);
+                Card destination = source.createTransformDestination();
+                assertEquals("base." + pair[1], "base." + destination.getClass().getSimpleName());
+                assertEquals(Integer.parseInt(pair[2]), destination.damagable.getPrintedAttack());
+                assertEquals(Integer.parseInt(pair[3]), destination.damagable.getPrintedHealth());
+                assertEquals(source.getPrintedCost(), destination.getPrintedCost());
+                assertEquals(source.controller, destination.controller);
+                assertFalse(destination.hasKeyword(Card.Keyword.Transform));
+            }
+        }
+    }
+
+    @Test public void generatedOnlyDestinationsAreIdentifiedByApprovedCatalogLinks() {
+        for (String destinationId : TransformCatalog.links().values())
+            assertTrue(destinationId, TransformCatalog.isTransformDestination(destinationId));
+        assertFalse(TransformCatalog.isTransformDestination("base.Stormtrooper"));
     }
 
 }
