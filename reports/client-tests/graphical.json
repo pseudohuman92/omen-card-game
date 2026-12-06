@@ -1,6 +1,6 @@
 {
-  "run_id": "47673977182",
-  "revision": "9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d",
+  "run_id": "47674322297",
+  "revision": "71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39227,
+  "swap_free_mib": 39229,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699532,
+  "free_disk_mib": 698484,
   "tools": {
     "git": {
       "available": true,
@@ -87,7 +87,7 @@
           "ERROR: Received a nullptr VCS extension instance during construction.",
           "   at: _load_plugin (editor/version_control/version_control_editor_plugin.cpp:188)"
         ],
-        "duration_seconds": 24,
+        "duration_seconds": 27,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -176,18 +176,18 @@
           "}",
           "with buffer size 1048576",
           "[REDACTED USER] disconnected!",
-          "[INFO] Stopped ServerConnector@693ebcbd{HTTP/1.1, (http/1.1)}{[REDACTED IP]:40287}",
+          "[INFO] Stopped ServerConnector@713e37a7{HTTP/1.1, (http/1.1)}{[REDACTED IP]:60313}",
           "[INFO] node0 Stopped scavenging",
-          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@7bee3e91{[REDACTED PATH] FILE URI]",
+          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@471c02b7{[REDACTED PATH] FILE URI]",
           "[INFO] Jetty server exiting.",
           "[INFO] ------------------------------------------------------------------------",
           "[INFO] BUILD SUCCESS",
           "[INFO] ------------------------------------------------------------------------",
-          "[INFO] Total time:  01:14 min",
-          "[INFO] Finished at: 2026-12-06T16:39:26Z",
+          "[INFO] Total time:  01:25 min",
+          "[INFO] Finished at: 2026-12-06T16:45:26Z",
           "[INFO] ------------------------------------------------------------------------"
         ],
-        "duration_seconds": 7,
+        "duration_seconds": 10,
         "assertion_failures": null,
         "checks": null,
         "summary_failures": null,
@@ -394,7 +394,7 @@
           "Orphan StringName: ProgressBar (static: 0, total: 2)",
           "StringName: 877 unclaimed string names at exit."
         ],
-        "duration_seconds": 10,
+        "duration_seconds": 11,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -585,7 +585,7 @@
           "Regression checks: 60; failures: 0",
           "OMEN_PHASE: shutdown_requested"
         ],
-        "duration_seconds": 7,
+        "duration_seconds": 11,
         "assertion_failures": 0,
         "checks": 60,
         "summary_failures": 0,
@@ -617,7 +617,7 @@
           "Regression checks: 12; failures: 0",
           "OMEN_PHASE: shutdown_requested"
         ],
-        "duration_seconds": 4,
+        "duration_seconds": 8,
         "assertion_failures": 0,
         "checks": 12,
         "summary_failures": 0,
@@ -645,94 +645,94 @@
   ],
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/board_hand.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/board_hand.png",
       "checkpoint": "board_hand",
       "bytes": 804515
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/card_drag.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/card_drag.png",
       "checkpoint": "card_drag",
       "bytes": 799382
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/card_hover.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/card_hover.png",
       "checkpoint": "card_hover",
       "bytes": 803220
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/draft.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/draft.png",
       "checkpoint": "draft",
       "bytes": 412947
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/menu.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/tutorial_start.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817531
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 837901
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 832131
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/tutorial_step_17.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/tutorial_step_17.png",
       "checkpoint": "tutorial_step_17",
       "bytes": 840325
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/tutorial_transition.gif",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/tutorial_transition.gif",
       "checkpoint": "tutorial_transition",
-      "bytes": 784470
+      "bytes": 784177
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/tutorial_transition_decoded_00.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/tutorial_transition_decoded_00.png",
       "checkpoint": "tutorial_transition_decoded_00",
-      "bytes": 127020
+      "bytes": 127158
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/tutorial_transition_decoded_01.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/tutorial_transition_decoded_01.png",
       "checkpoint": "tutorial_transition_decoded_01",
-      "bytes": 126783
+      "bytes": 126446
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/tutorial_transition_decoded_02.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/tutorial_transition_decoded_02.png",
       "checkpoint": "tutorial_transition_decoded_02",
-      "bytes": 126378
+      "bytes": 126513
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/tutorial_transition_decoded_03.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/tutorial_transition_decoded_03.png",
       "checkpoint": "tutorial_transition_decoded_03",
-      "bytes": 126728
+      "bytes": 126339
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/tutorial_transition_decoded_04.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/tutorial_transition_decoded_04.png",
       "checkpoint": "tutorial_transition_decoded_04",
-      "bytes": 126588
+      "bytes": 126662
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/tutorial_transition_decoded_05.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/tutorial_transition_decoded_05.png",
       "checkpoint": "tutorial_transition_decoded_05",
-      "bytes": 126738
+      "bytes": 126750
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/tutorial_transition_decoded_06.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/tutorial_transition_decoded_06.png",
       "checkpoint": "tutorial_transition_decoded_06",
-      "bytes": 126626
+      "bytes": 126891
     },
     {
-      "path": "reports/client-tests/evidence/9a9b66a780bcd9ee9f4cb2b00964056d21fb2003a27177f68a9faa531496c30d/tutorial_transition_decoded_07.png",
+      "path": "reports/client-tests/evidence/71c8773a1dc78898c4b761fd57ab463c8252b713e2d63a15fcb78d98ccb205c5/tutorial_transition_decoded_07.png",
       "checkpoint": "tutorial_transition_decoded_07",
-      "bytes": 126845
+      "bytes": 126985
     }
   ]
 }
