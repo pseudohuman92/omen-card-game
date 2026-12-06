@@ -115,6 +115,8 @@ ENGINE-001 possession entry verified at 2662e8ba: full server 47477632638 passed
 
 ## Goal OMEN-PROTO-001 — Deduplicate shared protocol schemas
 
+Implementation batch prepared: remove the five redundant Client/src/proto/*.proto files and use Server/src/main/proto as the sole schema source; introduce Scripts/protocol_schema.py for source-layout checking and Godot regeneration, and update client generation documentation. Schema message/field/enum definitions remain unchanged. Verification of generated bindings, CI integration and final regression remains pending; no protocol submodule push or deployment.
+
 Status: active by user direction as the next implementation milestone after the verified CARDS-001 baseline. Priority: P1.
 Dependency order: QA-001 and CLIENT-003 (complete); ENGINE-001 is paused by user direction and does not block this independent schema-consolidation goal.
 Scope: eliminate independently maintained duplicate .proto definitions across the Godot client and Java server. Use one authoritative schema source, respecting the existing protocol submodule and generation workflow. Generated language-specific bindings may remain separate; do not conflate generated code with duplicate schema sources. Preserve wire compatibility, field numbers, message and enum definitions, and runtime behavior.

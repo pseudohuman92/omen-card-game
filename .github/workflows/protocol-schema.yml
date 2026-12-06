@@ -1,0 +1,36 @@
+name: OMEN shared protocol schema integrity
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - 'Server/src/main/proto/**'
+      - 'Client/src/proto/**'
+      - 'Scripts/protocol_schema.py'
+      - 'Scripts/test_protocol_schema.py'
+      - '.github/workflows/protocol-schema.yml'
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: [self-hosted, linux, omen-local]
+    timeout-minutes: 15
+    steps:
+      - name: Validate authoritative protocol source and duplicate prevention
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          WORK="$(mktemp -d)"
+          trap 'rm -rf "$WORK"' EXIT
+          git -C "$WORK" init --object-format=sha256
+          git -C "$WORK" remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH"
+          git -C "$WORK" sparse-checkout set --cone Server Client Scripts
+          git -C "$WORK" fetch --no-tags --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git -C "$WORK" checkout --detach FETCH_HEAD
+          python3 "$WORK/Scripts/protocol_schema.py" --check
+          python3 "$WORK/Scripts/test_protocol_schema.py"
