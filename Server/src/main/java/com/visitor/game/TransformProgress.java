@@ -36,6 +36,18 @@ public final class TransformProgress {
         transformedDestination = destinationId;
     }
 
+    /**
+     * Validate a queued source/destination pair before a safe-checkpoint commit.
+     * This is metadata validation only; the caller must finish the form, ability,
+     * attachment, and lethal-state transition before marking the card evolved.
+     */
+    public void validatePendingTransform(String sourceId, String destinationId) {
+        requireUntransformed();
+        if (sourceId == null || destinationId == null
+                || !destinationId.equals(TransformCatalog.destinationFor(sourceId)))
+            throw new IllegalArgumentException("Unapproved Transform source/destination");
+    }
+
     public int total() { return total; }
 
     /** Prevent progress mutation after this instance has evolved. */

@@ -173,6 +173,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Server run 47596395627 at d2ac0ccb passed full 295/295 tests, zero failures/errors/skips. Next approved Transform checkpoint preparation: validate queued source/destination metadata against the immutable catalogue without consuming progress or marking the instance transformed; reject stale completed instances. Regression covers valid, mismatched, unknown and already-evolved cases. Expected 296 tests; verification pending. This does not yet apply abilities, attachments, or lethal-state checkpoints.
+
+
 Server run 47592575668 at 19f0f9cd passed 291/291 tests. Approved Transform lifecycle contract is already recorded in the Unified Implementation Guide (abd1fded), with identity-preserving Event.transform(Card, sourceId, destinationId) and approved link validation introduced in 7c6d686f and 9115d1a6. Remove obsolete public Event.transform(Card, Card, Card) replacement-style event constructor to prevent accidental use of an incompatible three-card payload; regression enforces the single identity-preserving Transform API. Expected 295 tests following 294-test predecessor, verification pending. This does not yet execute lifecycle checkpoints.
 
 

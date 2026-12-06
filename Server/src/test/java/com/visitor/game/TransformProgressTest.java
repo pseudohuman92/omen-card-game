@@ -93,6 +93,22 @@ public class TransformProgressTest {
         assertEquals(1, progress.total());
     }
 
+    @Test public void pendingTransformValidationIsNonMutatingAndCatalogueBound() {
+        TransformProgress progress = new TransformProgress();
+        progress.creditTurn(4);
+        progress.validatePendingTransform("base.ExperimentalDrone", "base.PredictiveDrone");
+        assertEquals(1, progress.total());
+        assertFalse(progress.isTransformed());
+        assertThrows(IllegalArgumentException.class, () ->
+                progress.validatePendingTransform("base.ExperimentalDrone", "base.NeuralAscendant"));
+        assertThrows(IllegalArgumentException.class, () ->
+                progress.validatePendingTransform("base.Stormtrooper", "base.PredictiveDrone"));
+        assertEquals(1, progress.total());
+        progress.markTransformedFrom("base.ExperimentalDrone");
+        assertThrows(IllegalStateException.class, () ->
+                progress.validatePendingTransform("base.ExperimentalDrone", "base.PredictiveDrone"));
+    }
+
     private static final class CardFixture {
         final Stormtrooper card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
     }
