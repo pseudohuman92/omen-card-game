@@ -206,7 +206,35 @@ jobs:
           echo "OMEN_PROTO_PUBLISH_STAGE=push_main"
           PUBLISH_STAGE=push_main
           git push origin HEAD:refs/heads/main
-      - name: Publish sanitized failure stage
+      - name: Publish sanitized failure stage to runner reports
+        if: failure()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          import os, pathlib, json, base64, urllib.request, urllib.error
+          path = pathlib.Path(os.environ["RUNNER_TEMP"]) / "omen-proto-publish-diagnostic.txt"
+          parts = dict(x.split("=",1) for x in path.read_text().split()) if path.exists() else {}
+          stage = parts.get("stage", "unknown")
+          if stage not in ("setup", "fetch_main", "validate_ancestry", "validate_inputs", "checkout_current", "validate_artifact", "copy_bindings", "diff_check", "stage_bindings", "create_commit", "push_main"):
+              stage = "unknown"
+          report = {"run_id": os.environ["GITHUB_RUN_ID"], "revision": os.environ["GITHUB_SHA"], "stage": stage, "exit_code": int(parts.get("exit", "0"))}
+          url = "https://api.github.com/repos/" + os.environ["GITHUB_REPOSITORY"] + "/contents/reports/protocol-bindings/publish-diagnostic.json"
+          headers = {"Authorization": "Bearer " + os.environ["GH_TOKEN"], "Accept": "application/vnd.github+json"}
+          prior = None
+          try:
+              with urllib.request.urlopen(urllib.request.Request(url+"?ref=runner-reports", headers=headers), timeout=20) as response:
+                  prior = json.load(response).get("sha")
+          except urllib.error.HTTPError as e:
+              if e.code != 404: raise
+          body = {"branch": "runner-reports", "message": "Record sanitized protocol publish stage", "content": base64.b64encode((json.dumps(report)+"\\n").encode()).decode()}
+          if prior: body["sha"] = prior
+          request = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
+          with urllib.request.urlopen(request, timeout=20): pass
+          PY
+      - name: Upload sanitized failure stage
         if: failure()
         uses: actions/upload-artifact@v4
         with:
