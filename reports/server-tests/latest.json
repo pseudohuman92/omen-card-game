@@ -1,6 +1,6 @@
 {
-  "run_id": "47882121484",
-  "revision": "f6487da7d6d91afb2bca7cbe2d9945fc60853e2be179c6505067f4c206d16f61",
+  "run_id": "47883434978",
+  "revision": "ca4b59d3d34f1719c181648f20d503f52eabe3cf932dee477746a8066239a1a7",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38731,
+  "swap_free_mib": 38660,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 701616,
+  "free_disk_mib": 702662,
   "tools": {
     "git": {
       "available": true,
@@ -75,12 +75,12 @@
       "skipped": 0
     },
     "failed_classes": [
-      "com.visitor.game.parts.MulticolorCardsTest"
+      "com.visitor.game.parts.DebtCardBatchTest"
     ],
     "failed_cases": [
       {
-        "class": "com.visitor.game.parts.MulticolorCardsTest",
-        "method": "allCardsLoadAndRequireBothKnowledgeColors",
+        "class": "com.visitor.game.parts.DebtCardBatchTest",
+        "method": "unitEntryPayoffsAndDebtAreNotAppliedOnDirectCreation",
         "kind": "failure",
         "file": "Assert.java",
         "line": 89,
@@ -102,8 +102,8 @@
             "line": 633
           },
           {
-            "file": "MulticolorCardsTest.java",
-            "line": 181
+            "file": "DebtCardBatchTest.java",
+            "line": 64
           }
         ]
       }
