@@ -1,6 +1,6 @@
 {
-  "run_id": "47863120273",
-  "revision": "2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52",
+  "run_id": "47876843016",
+  "revision": "8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39478,
+  "swap_free_mib": 39815,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 698500,
+  "free_disk_mib": 702661,
   "tools": {
     "git": {
       "available": true,
@@ -87,7 +87,7 @@
           "ERROR: Received a nullptr VCS extension instance during construction.",
           "   at: _load_plugin (editor/version_control/version_control_editor_plugin.cpp:188)"
         ],
-        "duration_seconds": 23,
+        "duration_seconds": 28,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -106,9 +106,9 @@
         "status": "passed",
         "error_category": null,
         "log": [
-          "Card Name: TissueTransplant",
+          "Card Name: ImprovisedDemolitions",
           "CARDS",
-          "[com.visitor.sets.base.BastionEvolution@bf2946c, com.visitor.sets.base.EvolutionaryCrucible@cb810fc, com.visitor.sets.base.TissueTransplant@3ab31a1a]",
+          "[com.visitor.sets.base.OccultSciences@439296b6, com.visitor.sets.base.MemorialWard@cae1e57, com.visitor.sets.base.ImprovisedDemolitions@721bb0bb]",
           "Sending first picks",
           "End Draft Pick",
           "Start Draft Pick",
@@ -120,20 +120,20 @@
           "Starting draft round 19",
           "Class Count 195",
           "INDEXES",
-          "[21, 137, 158]",
+          "[15, 185, 21]",
+          "Card Name: BiologicalFortification",
+          "Card Name: Barracks",
           "Card Name: LastingTribute",
-          "Card Name: GravefrontRecruiter",
-          "Card Name: CitadelConstructionSite",
           "CARDS",
-          "[com.visitor.sets.base.LastingTribute@3d02db8c, com.visitor.sets.base.GravefrontRecruiter@33c5225c, com.visitor.sets.base.CitadelConstructionSite@37fab0fc]",
+          "[com.visitor.sets.base.BiologicalFortification@77264d14, com.visitor.sets.base.Barracks@79e1bd80, com.visitor.sets.base.LastingTribute@7dde2664]",
           "Class Count 195",
           "INDEXES",
-          "[145, 75, 119]",
-          "Card Name: EvolutionaryCrucible",
-          "Card Name: FrenziedMutation",
-          "Card Name: ExperimentalBreakthrough",
+          "[84, 179, 63]",
+          "Card Name: CoveringFire",
+          "Card Name: JustWar",
+          "Card Name: LastStand",
           "CARDS",
-          "[com.visitor.sets.base.EvolutionaryCrucible@72f82867, com.visitor.sets.base.FrenziedMutation@590d530f, com.visitor.sets.base.ExperimentalBreakthrough@43405db0]",
+          "[com.visitor.sets.base.CoveringFire@38dcb7bb, com.visitor.sets.base.JustWar@7dd70359, com.visitor.sets.base.LastStand@92eacde]",
           "Sending first picks",
           "End Draft Pick",
           "Start Draft Pick",
@@ -145,20 +145,20 @@
           "Starting draft round 20",
           "Class Count 195",
           "INDEXES",
-          "[123, 131, 26]",
-          "Card Name: EternalLaw",
-          "Card Name: ParallaxEntity",
-          "Card Name: FleshboundColossus",
+          "[23, 148, 65]",
+          "Card Name: UniversalCompendium",
+          "Card Name: SoulResearchFacility",
+          "Card Name: FlameSweep",
           "CARDS",
-          "[com.visitor.sets.base.EternalLaw@1ddbb873, com.visitor.sets.base.ParallaxEntity@131c45b8, com.visitor.sets.base.FleshboundColossus@1723d303]",
+          "[com.visitor.sets.base.UniversalCompendium@1512ef8e, com.visitor.sets.base.SoulResearchFacility@1bd5035c, com.visitor.sets.base.FlameSweep@1fea84fe]",
           "Class Count 195",
           "INDEXES",
-          "[172, 186, 134]",
-          "Card Name: QuantumReactor",
-          "Card Name: UrbanWarfareManual",
-          "Card Name: FeralAssault",
+          "[91, 69, 21]",
+          "Card Name: VanguardCaptain",
+          "Card Name: OverclockedRaider",
+          "Card Name: LastingTribute",
           "CARDS",
-          "[com.visitor.sets.base.QuantumReactor@52214f83, com.visitor.sets.base.UrbanWarfareManual@12f96d94, com.visitor.sets.base.FeralAssault@63b9dbf6]",
+          "[com.visitor.sets.base.VanguardCaptain@5ae80967, com.visitor.sets.base.OverclockedRaider@5884f32b, com.visitor.sets.base.LastingTribute@6bf8d484]",
           "Sending first picks",
           "End Draft Pick",
           "Start Draft Pick",
@@ -170,24 +170,24 @@
           "[REDACTED ID] Connection not found!",
           "End Draft Pick",
           "Profile request: bytes=42, payload=JOINQUEUE",
-          "Profile request: bytes=71, payload=JOINQUEUE",
-          "Profile request: bytes=931, payload=JOINQUEUE",
+          "Profile request: bytes=68, payload=JOINQUEUE",
+          "Profile request: bytes=856, payload=JOINQUEUE",
           "Updating players from Game addPlayers. AP: [REDACTED ID]",
-          "Profile response: bytes=1916, payload=NEWGAME",
-          "omen-integration-draft-40208008 disconnected!",
+          "Profile response: bytes=1412, payload=NEWGAME",
+          "omen-integration-draft-43548059 disconnected!",
           "[REDACTED USER] disconnected!",
-          "[INFO] Stopped ServerConnector@10447f2f{HTTP/1.1, (http/1.1)}{[REDACTED IP]:57011}",
+          "[INFO] Stopped ServerConnector@71be30e6{HTTP/1.1, (http/1.1)}{[REDACTED IP]:55583}",
           "[INFO] node0 Stopped scavenging",
-          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@5cc937ff{[REDACTED PATH] FILE URI]",
+          "[INFO] Stopped o.e.j.m.p.JettyWebAppContext@69494105{[REDACTED PATH] FILE URI]",
           "[INFO] Jetty server exiting.",
           "[INFO] ------------------------------------------------------------------------",
           "[INFO] BUILD SUCCESS",
           "[INFO] ------------------------------------------------------------------------",
-          "[INFO] Total time:  01:34 min",
-          "[INFO] Finished at: 2026-12-07T16:14:55Z",
+          "[INFO] Total time:  01:40 min",
+          "[INFO] Finished at: 2026-12-07T17:23:01Z",
           "[INFO] ------------------------------------------------------------------------"
         ],
-        "duration_seconds": 7,
+        "duration_seconds": 8,
         "assertion_failures": null,
         "checks": null,
         "summary_failures": null,
@@ -221,13 +221,11 @@
           "Getting Collection",
           "Got Collection: ",
           "New Game: ",
-          "ERROR: Lambda capture at index 0 was freed. Passed \"null\" instead.",
-          "   at: call (modules/gdscript/gdscript_lambda_callable.cpp:110)",
           "New Game: ",
           "OMEN_INTEGRATION_CHECKS=130;FAILURES=0",
           "OMEN_INTEGRATION_FAILED_CHECKS="
         ],
-        "duration_seconds": 44,
+        "duration_seconds": 47,
         "assertion_failures": 0,
         "checks": 130,
         "summary_failures": null,
@@ -286,7 +284,11 @@
           "\tPlayerId: fixture-player",
           "OMEN_PHASE: teardown",
           "Regression checks: 108; failures: 0",
-          "OMEN_PHASE: shutdown_requested"
+          "OMEN_PHASE: shutdown_requested",
+          "WARNING: 2 ObjectDB instances were leaked at exit (run with `--verbose` for details).",
+          "   at: cleanup (core/object/object.cpp:2536)",
+          "ERROR: 1 resources still in use at exit (run with --verbose for details).",
+          "   at: clear (core/io/resource.cpp:822)"
         ],
         "duration_seconds": 7,
         "assertion_failures": 0,
@@ -327,7 +329,7 @@
           "",
           "Sound checks: 44; failures: 0"
         ],
-        "duration_seconds": 6,
+        "duration_seconds": 7,
         "assertion_failures": 0,
         "checks": 44,
         "summary_failures": 0,
@@ -387,7 +389,7 @@
           "Orphan StringName: ProgressBar (static: 0, total: 2)",
           "StringName: 877 unclaimed string names at exit."
         ],
-        "duration_seconds": 10,
+        "duration_seconds": 11,
         "assertion_failures": 0,
         "checks": null,
         "summary_failures": null,
@@ -504,7 +506,7 @@
           "ERROR: 4 resources still in use at exit (run with --verbose for details).",
           "   at: clear (core/io/resource.cpp:822)"
         ],
-        "duration_seconds": 4,
+        "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": 41,
         "summary_failures": 0,
@@ -610,7 +612,7 @@
           "Regression checks: 12; failures: 0",
           "OMEN_PHASE: shutdown_requested"
         ],
-        "duration_seconds": 4,
+        "duration_seconds": 5,
         "assertion_failures": 0,
         "checks": 12,
         "summary_failures": 0,
@@ -638,184 +640,184 @@
   ],
   "evidence": [
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/board_hand.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/board_hand.png",
       "checkpoint": "board_hand",
       "bytes": 804515
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/card_drag.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/card_drag.png",
       "checkpoint": "card_drag",
       "bytes": 799382
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/card_hover.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/card_hover.png",
       "checkpoint": "card_hover",
       "bytes": 803220
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/draft.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/draft.png",
       "checkpoint": "draft",
       "bytes": 412947
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_board_hand.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_board_hand.png",
       "checkpoint": "live_board_hand",
-      "bytes": 823909
+      "bytes": 822365
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_board_turn.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_board_turn.png",
       "checkpoint": "live_board_turn",
-      "bytes": 839266
+      "bytes": 842691
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_card_drag.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_card_drag.png",
       "checkpoint": "live_card_drag",
-      "bytes": 832119
+      "bytes": 830136
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_card_hover.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_card_hover.png",
       "checkpoint": "live_card_hover",
-      "bytes": 822495
+      "bytes": 820983
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_card_play.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_card_play.png",
       "checkpoint": "live_card_play",
-      "bytes": 830546
+      "bytes": 829196
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_card_restore.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_card_restore.png",
       "checkpoint": "live_card_restore",
-      "bytes": 823909
+      "bytes": 822365
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_combat.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_combat.png",
       "checkpoint": "live_combat",
-      "bytes": 830288
+      "bytes": 828959
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_draft.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_draft.png",
       "checkpoint": "live_draft",
-      "bytes": 419590
+      "bytes": 409206
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_hover_transition.gif",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_hover_transition.gif",
       "checkpoint": "live_hover_transition",
-      "bytes": 768675
+      "bytes": 769554
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_hover_transition_decoded_00.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_hover_transition_decoded_00.png",
       "checkpoint": "live_hover_transition_decoded_00",
-      "bytes": 124447
+      "bytes": 124401
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_hover_transition_decoded_01.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_hover_transition_decoded_01.png",
       "checkpoint": "live_hover_transition_decoded_01",
-      "bytes": 124258
+      "bytes": 124305
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_hover_transition_decoded_02.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_hover_transition_decoded_02.png",
       "checkpoint": "live_hover_transition_decoded_02",
-      "bytes": 124393
+      "bytes": 124427
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_hover_transition_decoded_03.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_hover_transition_decoded_03.png",
       "checkpoint": "live_hover_transition_decoded_03",
-      "bytes": 124446
+      "bytes": 124627
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_hover_transition_decoded_04.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_hover_transition_decoded_04.png",
       "checkpoint": "live_hover_transition_decoded_04",
-      "bytes": 124413
+      "bytes": 124267
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_hover_transition_decoded_05.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_hover_transition_decoded_05.png",
       "checkpoint": "live_hover_transition_decoded_05",
-      "bytes": 124546
+      "bytes": 124578
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_hover_transition_decoded_06.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_hover_transition_decoded_06.png",
       "checkpoint": "live_hover_transition_decoded_06",
-      "bytes": 124449
+      "bytes": 124287
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_hover_transition_decoded_07.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_hover_transition_decoded_07.png",
       "checkpoint": "live_hover_transition_decoded_07",
-      "bytes": 124636
+      "bytes": 124119
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/live_terminal.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/live_terminal.png",
       "checkpoint": "live_terminal",
-      "bytes": 844585
+      "bytes": 827475
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/menu.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/menu.png",
       "checkpoint": "menu",
       "bytes": 484310
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/tutorial_start.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/tutorial_start.png",
       "checkpoint": "tutorial_start",
       "bytes": 817531
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/tutorial_step_11.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/tutorial_step_11.png",
       "checkpoint": "tutorial_step_11",
       "bytes": 837901
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/tutorial_step_14.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/tutorial_step_14.png",
       "checkpoint": "tutorial_step_14",
       "bytes": 832131
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/tutorial_step_17.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/tutorial_step_17.png",
       "checkpoint": "tutorial_step_17",
       "bytes": 840325
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/tutorial_transition.gif",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/tutorial_transition.gif",
       "checkpoint": "tutorial_transition",
-      "bytes": 784662
+      "bytes": 784125
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/tutorial_transition_decoded_00.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/tutorial_transition_decoded_00.png",
       "checkpoint": "tutorial_transition_decoded_00",
-      "bytes": 126996
+      "bytes": 127024
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/tutorial_transition_decoded_01.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/tutorial_transition_decoded_01.png",
       "checkpoint": "tutorial_transition_decoded_01",
-      "bytes": 126630
+      "bytes": 126578
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/tutorial_transition_decoded_02.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/tutorial_transition_decoded_02.png",
       "checkpoint": "tutorial_transition_decoded_02",
-      "bytes": 126622
+      "bytes": 126441
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/tutorial_transition_decoded_03.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/tutorial_transition_decoded_03.png",
       "checkpoint": "tutorial_transition_decoded_03",
-      "bytes": 126472
+      "bytes": 126671
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/tutorial_transition_decoded_04.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/tutorial_transition_decoded_04.png",
       "checkpoint": "tutorial_transition_decoded_04",
-      "bytes": 126903
+      "bytes": 126618
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/tutorial_transition_decoded_05.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/tutorial_transition_decoded_05.png",
       "checkpoint": "tutorial_transition_decoded_05",
-      "bytes": 127039
+      "bytes": 126687
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/tutorial_transition_decoded_06.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/tutorial_transition_decoded_06.png",
       "checkpoint": "tutorial_transition_decoded_06",
-      "bytes": 126856
+      "bytes": 126731
     },
     {
-      "path": "reports/client-tests/evidence/2415dd789784751681e3d20b74979e8c8189e4c5cd30a16ebc7b5f6ffb244b52/tutorial_transition_decoded_07.png",
+      "path": "reports/client-tests/evidence/8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4/tutorial_transition_decoded_07.png",
       "checkpoint": "tutorial_transition_decoded_07",
-      "bytes": 126845
+      "bytes": 126386
     }
   ]
 }
