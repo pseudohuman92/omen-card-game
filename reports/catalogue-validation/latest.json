@@ -1,6 +1,6 @@
 {
-  "run_id": "47909061864",
-  "revision": "3d0ad5b3bf645b38fcdf114fdae7552da4ee014de1860928e29b65dbac1e655f",
+  "run_id": "47910049872",
+  "revision": "b23518c125b18ab2019d65e29225c4fdabae5f79ca26d692f9e93739427c73c2",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 37691,
+  "swap_free_mib": 37704,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699272,
+  "free_disk_mib": 699270,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 15,
+      "missing_classes": 12,
       "extra_classes": 1,
       "artwork_matches": 257
     },
@@ -79,17 +79,14 @@
       "base.ChainReaction",
       "base.DirectorateHeadquarters",
       "base.EvolutionaryOverseer",
-      "base.InsurgentCommander",
       "base.LivingEcosystem",
       "base.LogisticsCoordinator",
       "base.SingularityProtocol",
-      "base.SymbioticColony",
       "base.TheEndlessFuneral",
       "base.TheFinalEvolution",
       "base.TheGreatOffering",
       "base.TheTheoryofEverything",
-      "base.TotalWar",
-      "base.WarEconomy"
+      "base.TotalWar"
     ],
     "extra_classes": [
       "base.SkyMarcher"
