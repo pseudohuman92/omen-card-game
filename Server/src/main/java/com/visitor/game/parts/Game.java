@@ -20,6 +20,12 @@ public class Game extends ClientActions {
 
     private java.util.function.BiFunction<Card, String, com.visitor.game.TransformFormDefinition> transformCopyFactory;
 
+    /** Production games use source-owned destination constructors by default. */
+    public Game() {
+        super();
+        installSourceOwnedTransforms();
+    }
+
     /** Rebuild a transformed form on a fresh identity; ordinary copy rules do not copy modifiers. */
     public Card copyTransformedCard(Card original, Card copy) {
         if (original == null || copy == null || original == copy
