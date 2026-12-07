@@ -72,6 +72,13 @@ public final class TransformProgress {
         return true;
     }
 
+    /** Credit a qualifying event once per turn; unqualified events never mutate progress. */
+    public boolean creditQualifiedTurn(int turn, boolean qualifies) {
+        requireUntransformed();
+        if (turn < 0) throw new IllegalArgumentException("Invalid global turn");
+        return qualifies && creditTurn(turn);
+    }
+
     public boolean reached(int threshold) {
         if (threshold <= 0) throw new IllegalArgumentException("Invalid threshold");
         return total >= threshold;

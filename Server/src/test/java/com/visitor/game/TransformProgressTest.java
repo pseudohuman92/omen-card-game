@@ -24,6 +24,21 @@ public class TransformProgressTest {
         assertTrue(progress.creditTurn(3));
     }
 
+    @Test public void qualifiedTurnCreditsOnlyMatchingEventsAndNeverDuplicates() {
+        TransformProgress progress = new TransformProgress();
+        assertFalse(progress.creditQualifiedTurn(2, false));
+        assertEquals(0, progress.total());
+        assertTrue(progress.creditQualifiedTurn(2, true));
+        assertFalse(progress.creditQualifiedTurn(2, true));
+        assertFalse(progress.creditQualifiedTurn(3, false));
+        assertTrue(progress.creditQualifiedTurn(3, true));
+        assertEquals(2, progress.total());
+        assertThrows(IllegalArgumentException.class, () -> progress.creditQualifiedTurn(-1, false));
+        assertEquals(2, progress.total());
+        progress.markTransformedFrom("base.ExperimentalDrone");
+        assertThrows(IllegalStateException.class, () -> progress.creditQualifiedTurn(4, false));
+    }
+
     @Test public void completedFormPersistsAcrossZonesAndCannotTransformTwice() {
         CardFixture f = new CardFixture();
         TransformProgress progress = f.card.getTransformProgress();
