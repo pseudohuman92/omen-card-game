@@ -49,6 +49,14 @@ Preserve the existing hardcoded EC2 deployment host and SSH private-key path in 
 - For non-implementation tasks, prepare changes and wait for approval before publication unless explicitly authorized.
 - Never expose credentials, SSH keys, tokens, keystores or environment secrets in code, logs or commits. Use a dedicated unprivileged development account and isolated workspace on the local runner.
 
+## Mandatory workflow artifact publication
+
+For **every GitHub Actions workflow**, publish workflow-generated artifacts, logs, reports, diagnostics, screenshots, decoded GIF frames, manifests, checksums, and other retained build or test outputs to the repository's `runner-reports` branch instead of uploading them as GitHub Actions run artifacts. Do not use `actions/upload-artifact`, `actions/download-artifact`, or equivalent workflow artifact-storage actions for these outputs. Apply this requirement to new workflows and to existing workflows when they are modified; migrate any remaining run-artifact upload/download steps as part of the relevant workflow work.
+
+Use bounded, allowlisted, sanitized files and revision/run-scoped paths; validate content, size, and expected formats before publication. Retain failure diagnostics, test gating, evidence manifests, and independently retrievable revision-matched reports. Publish to `runner-reports` with authenticated, guarded non-force fast-forward updates that preserve concurrent changes; never overwrite unrelated reports or weaken assertions to make publication succeed. Keep generated reports out of `main` unless a separate approved source-of-truth change requires otherwise.
+
+**Distinction:** This rule governs GitHub Actions *run artifacts*. Explicitly authorized GitHub Release assets remain release assets and must not be silently replaced or republished; any workflow producing them should still send its verification reports and diagnostics to `runner-reports`. Do not create releases, deploy, or modify existing release assets merely to satisfy this rule.
+
 ## Autonomous implementation and verification
 
 Approved implementation authorizes scoped implementation, regression tests, commits and guarded fast-forward pushes to main without intermediate approval. Check deployment triggers before pushing. After each push verify publication and retrieve revision-matched sanitized runner-reports on manual continuation. Correct failures iteratively; preserve assertions. Pending, stale or missing reports are neither passes nor failures. Do not push speculative fixes while waiting or schedule automatic continuations. Stop only for completion, explicit stop/no-push, verification wait, unresolved design, unrelated changes/conflicts or demonstrated external blockers. Authorization excludes unrelated work, design-only implementation, other repositories, submodule pushes, force pushes, merges, deployment, infrastructure and destructive operations. Report actual outcomes and remaining issues.
