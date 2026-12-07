@@ -52,7 +52,7 @@ public class GeneralEndpoint {
     @OnMessage
     public void onMessage(Session session, byte[] message) throws IOException {
         ClientMessage cm = ClientMessage.parseFrom(message);
-        out.println(playerName + " sent a message: " + cm + "with buffersize" + session.getMaxBinaryMessageBufferSize());
+        out.println("Profile request: bytes=" + message.length + ", payload=" + cm.getPayloadCase());
         handleMessage(cm);
     }
 
@@ -71,13 +71,13 @@ public class GeneralEndpoint {
     }
 
     public void send(ServerMessage message) throws IOException, EncodeException {
-        out.println("Server sending a message to " + playerName + ": " + message + "with buffer size " + session.getMaxBinaryMessageBufferSize());
+        out.println("Profile response: bytes=" + message.getSerializedSize() + ", payload=" + message.getPayloadCase());
         session.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
     }
 
     public void send(ServerMessage.Builder builder) throws IOException, EncodeException {
         ServerMessage message = builder.build();
-        out.println("Server sending a message to " + playerName + ": " + message + "with buffer size " + session.getMaxBinaryMessageBufferSize());
+        out.println("Profile response: bytes=" + message.getSerializedSize() + ", payload=" + message.getPayloadCase());
         session.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
     }
 
