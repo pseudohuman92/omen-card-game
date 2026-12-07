@@ -20,6 +20,25 @@ class ProtocolSchemaTest(unittest.TestCase):
         self.assertNotIn("OS.get_cmdline_args()", cli)
         self.assertIn("quit(1)", cli)
 
+    def test_generated_whitespace_normalization_is_deterministic(self):
+        original = protocol_schema.OUTPUT
+        with tempfile.TemporaryDirectory() as directory:
+            protocol_schema.OUTPUT = Path(directory)
+            try:
+                for name in protocol_schema.NAMES:
+                    (protocol_schema.OUTPUT / (name + ".gd")).write_bytes(
+                        b"class Example:  \\n\\tpass\\t\\nvalue = 1\\r\\n")
+                protocol_schema.normalize_generated_whitespace()
+                expected = b"class Example:\\n\\tpass\\nvalue = 1\\r\\n"
+                for name in protocol_schema.NAMES:
+                    path = protocol_schema.OUTPUT / (name + ".gd")
+                    self.assertEqual(path.read_bytes(), expected)
+                protocol_schema.normalize_generated_whitespace()
+                for name in protocol_schema.NAMES:
+                    self.assertEqual((protocol_schema.OUTPUT / (name + ".gd")).read_bytes(), expected)
+            finally:
+                protocol_schema.OUTPUT = original
+
     def test_duplicate_and_missing_schemas_are_rejected(self):
         original_source, original_output = protocol_schema.SOURCE, protocol_schema.OUTPUT
         with tempfile.TemporaryDirectory() as directory:

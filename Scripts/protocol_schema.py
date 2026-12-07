@@ -30,6 +30,20 @@ def validate():
     return True
 
 
+def normalize_generated_whitespace():
+    """Remove generator-emitted trailing horizontal whitespace deterministically."""
+    for name in NAMES:
+        path = OUTPUT / (name + ".gd")
+        source = path.read_bytes()
+        lines = source.splitlines(keepends=True)
+        normalized = b"".join(
+            line.rstrip(b" \\t\\r\\n") + (b"\\r\\n" if line.endswith(b"\\r\\n") else b"\\n" if line.endswith(b"\\n") else b"")
+            for line in lines
+        )
+        if normalized != source:
+            path.write_bytes(normalized)
+
+
 def generate(godot):
     for name in NAMES:
         subprocess.run([
@@ -41,6 +55,7 @@ def generate(godot):
     subprocess.run([sys.executable, str(CLIENT / "tools" /
                                         "sync_card_property_accessors.py")],
                    cwd=CLIENT, check=True)
+    normalize_generated_whitespace()
 
 
 def main():
