@@ -377,6 +377,31 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void assassinCountsEnemyCombatKillsByAlliedDeadlyUnits() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.Assassin assassin = f.play(new com.visitor.sets.base.Assassin(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.Assassin ally = f.play(new com.visitor.sets.base.Assassin(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.Assassin enemy = f.play(new com.visitor.sets.base.Assassin(f.game, f.opponent.getId()), f.opponent);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            assertTrue(assassin.hasKeyword(com.visitor.card.Card.Keyword.Transform));
+            assassin.triggeringForTransform().checkEvent(com.visitor.game.Event.death(enemy));
+            assassin.triggeringForTransform().checkEvent(com.visitor.game.Event.death(ally, enemy.getId()));
+            assertEquals(0, assassin.getTransformProgress().total());
+            assassin.triggeringForTransform().checkEvent(com.visitor.game.Event.death(enemy, ally.getId()));
+            assertEquals(1, assassin.getTransformProgress().total());
+            assertEquals(0, f.game.pendingTransformCount());
+            assassin.triggeringForTransform().checkEvent(com.visitor.game.Event.death(enemy, ally.getId()));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            com.visitor.card.Card evolved = f.game.getCard(assassin.getId());
+            assertTrue(evolved instanceof com.visitor.sets.base.Deathbringer);
+            assertNotSame(assassin, evolved);
+            assertEquals(assassin.getId(), evolved.getId());
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
