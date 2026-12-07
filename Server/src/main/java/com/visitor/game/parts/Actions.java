@@ -114,7 +114,30 @@ public class Actions extends PlayerDelegators {
     }
 
     public void ready(UUID id) {
-        getCard(id).newTurn();
+        Card card = getCard(id);
+        if (card != null) card.readyIndependently();
+    }
+
+    /** Select up to count distinct depleted allied units, excluding the source. */
+    public void mobilize(UUID controller, UUID sourceId, int count) {
+        if (ended || count <= 0 || getPlayer(controller) == null) return;
+        java.util.function.Predicate<com.visitor.card.properties.Targetable> eligible = target ->
+                target instanceof Card && ((Card) target).zone == Play
+                        && ((Card) target).controller.equals(controller)
+                        && ((Card) target).hasType(Card.CardType.Unit)
+                        && ((Card) target).isDepleted()
+                        && !((Card) target).getId().equals(sourceId);
+        int available = getAllFrom(controller, Play, eligible).size();
+        if (available == 0) return;
+        Arraylist<UUID> selected = selectFromZone(controller, Play, eligible,
+                0, Math.min(count, available), "Choose up to " + count + " depleted allied units to Mobilize.");
+        java.util.Set<UUID> seen = new java.util.HashSet<>();
+        for (UUID id : selected) {
+            if (!seen.add(id)) continue;
+            Card card = getCard(id);
+            if (card != null && eligible.test(card) && card.readyByMobilize())
+                addEvent(Event.mobilized(sourceId, card), true);
+        }
     }
 
     public void donate(UUID donatedCardId, UUID newController, Zone newZone) {

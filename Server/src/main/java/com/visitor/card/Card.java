@@ -150,28 +150,9 @@ public abstract class Card implements Targetable {
         depleted = true;
     }
 
-    /** Ready without performing the start-of-turn cleanup. Suppression consumes one counter. */
-    public boolean readyIndependently() {
-        if (zone != Play || !depleted || hasCounters("suppression", 1)) return false;
-        depleted = false;
-        return true;
-    }
-
-    /** Mobilize consumes suppression first, otherwise readies without resetting combat state. */
-    public boolean readyByMobilize() {
-        if (zone != Play || !depleted) return false;
-        if (hasCounters("suppression", 1)) {
-            removeCounters("suppression", 1);
-            return false;
-        }
-        depleted = false;
-        return true;
-    }
-
     public void newTurn() {
         // Ready the card and reset per-turn property state without removing lasting bonuses.
-        if (hasCounters("suppression", 1)) removeCounters("suppression", 1);
-        else depleted = false;
+        depleted = false;
         adaptedThisTurn = false;
         if (damagable != null)
             damagable.newTurn();
@@ -1036,11 +1017,11 @@ public abstract class Card implements Targetable {
 
     public enum Keyword {
         Deadly, Defender, FirstStrike, Trample, Evasive, Vigilance, Lifelink, Reach,
-        Drain, Unblockable, Blitz, Decay, Regenerate, Research, Killer, Adapt, Graft, Harvest, Forecast, Transform, Debt, Insight;
+        Drain, Unblockable, Blitz, Decay, Regenerate, Research, Killer, Adapt, Graft, Harvest, Forecast, Transform, Debt, Insight, Mobilize, Command;
 
         /** These abilities are printed with a value (for example, "Adapt 2"). */
         public boolean isNumbered() {
-            return this == Regenerate || this == Research || this == Adapt || this == Forecast || this == Debt;
+            return this == Regenerate || this == Research || this == Adapt || this == Forecast || this == Debt || this == Mobilize;
         }
     }
 

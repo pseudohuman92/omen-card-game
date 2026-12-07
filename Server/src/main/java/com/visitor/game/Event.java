@@ -261,10 +261,17 @@ public class Event {
         return event;
     }
 
+    public static Event mobilized(UUID sourceId, Card target) {
+        Event event = new Event(Mobilized);
+        event.data.add(sourceId);
+        event.data.add(target);
+        return event;
+    }
+
     public enum EventType {
         Turn_Start, Turn_End,
         Draw, Discard, Study, Knowledge_Gained, Sacrifice, Forecast_Completed, Debt_Incurred, Debt_Repaid,
-        Transform,
+        Transform, Mobilized,
         Play_Card, Enter_Play, Damage, Death, Attack, Health_Damage_Survived, Health_Healed, Shield_Damage_Absorbed, Blocker_Combat_Survived
     }
 
