@@ -8,6 +8,19 @@ import static org.junit.Assert.*;
 
 /** Approved Mobilize and Command behavior at threshold boundaries. */
 public class MobilizeCommandCardsTest {
+    @Test public void approvedCardMetadataAndStructuredKeywords() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            DirectorateHeadquarters headquarters = new DirectorateHeadquarters(f.game, f.player.getId());
+            LogisticsCoordinator coordinator = new LogisticsCoordinator(f.game, f.player.getId());
+            assertEquals(4, headquarters.getCost());
+            assertEquals(3, coordinator.getCost());
+            assertTrue(headquarters.hasKeyword(Card.Keyword.Command));
+            assertTrue(coordinator.hasKeyword(Card.Keyword.Command));
+            assertEquals(1, coordinator.getKeywordValue(Card.Keyword.Mobilize));
+            assertTrue(coordinator.subtypes.contains(Card.CardSubtype.Officer));
+        }
+    }
+
     @Test public void headquartersCommandSixAuraRecalculates() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             DirectorateHeadquarters h = f.play(new DirectorateHeadquarters(f.game, f.player.getId()), f.player);
