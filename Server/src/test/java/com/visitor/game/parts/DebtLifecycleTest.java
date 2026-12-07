@@ -72,6 +72,29 @@ public class DebtLifecycleTest {
         }
     }
 
+    @Test public void cancelledAndInvalidatedStackEntriesNeverIncurDebt() throws Exception {
+        DebtGame game = new DebtGame();
+        try (GameTestFixture fixture = new GameTestFixture(game)) {
+            UUID player = fixture.player.getId();
+            com.visitor.card.Card cancelled = new com.visitor.sets.base.Stormtrooper(game, player);
+            cancelled.addKeyword(com.visitor.card.Card.Keyword.Debt, 2, false);
+            game.addToStack(cancelled);
+            assertEquals(1, game.stack.size());
+            game.stack.remove(cancelled);
+            cancelled.zone = Base.Zone.Discard_Pile;
+            assertEquals(0, game.getDebtDue(player));
+
+            com.visitor.card.Card invalidated = new com.visitor.sets.base.Stormtrooper(game, player);
+            invalidated.addKeyword(com.visitor.card.Card.Keyword.Debt, 4, false);
+            game.addToStack(invalidated);
+            invalidated.zone = Base.Zone.None;
+            game.passCount = 2;
+            game.resolveStack();
+            assertEquals(0, game.getDebtDue(player));
+            assertTrue(game.stack.isEmpty());
+        }
+    }
+
     @Test public void pactKeeperIncurrenceHealsControllerButNotOpponent() throws Exception {
         DebtGame game = new DebtGame();
         try (GameTestFixture fixture = new GameTestFixture(game)) {
