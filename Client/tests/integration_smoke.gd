@@ -773,7 +773,7 @@ func _run() -> void:
 					for candidate in current.get_player().get_hand():
 						if not candidate.get_canStudy():
 							continue
-						for offered in candidate.get_knowledge():
+						for offered in candidate.get_knowledgeCost():
 							if offered.get_count() > 0:
 								study_candidate = candidate
 								study_knowledge = offered.get_knowledge()
