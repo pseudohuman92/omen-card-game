@@ -2,6 +2,11 @@ extends RefCounted
 ## Isolated assertions; shared fixtures and reporting remain in regression.gd.
 
 static func run(ctx):
+	var hud_frame := load("res://assets/ui/kit/surfaces/panels/ui_panel_standard.tres") as StyleBoxTexture
+	ctx.expect(hud_frame != null and hud_frame.texture != null, "Player HUD frame and its texture remain available")
+	for name in ["health", "energy", "study"]:
+		var hud_icon := load("res://assets/ui/kit/icons/png_64/ui_icon_%s_64.png" % name) as Texture2D
+		ctx.expect(hud_icon != null and hud_icon.get_width() > 0, "Player HUD %s icon remains available" % name)
 	ctx.expect(CursorTheme.registered_shapes.size() == (0 if DisplayServer.get_name() == "headless" else 6), "Native cursor registration covers all six shapes on graphical displays")
 	for shape in CursorTheme.CURSORS:
 		var entry: Array = CursorTheme.CURSORS[shape]
