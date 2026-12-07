@@ -1,12 +1,12 @@
 # Website validation
 
-Run: https://github.com/pseudohuman92/omen-card-game/actions/runs/47905886481
+Run: https://github.com/pseudohuman92/omen-card-game/actions/runs/47917749274
 Attempt: 1
-Trigger commit: c22e00d0d6445f1e2bd00b104c5c6bbe28467859d79090ec33b9bf022f91c9f5
-Checked commit: 87302576da9cbed0093219136d4c04eb045f94b8eb14ef63306d4bc5c4fca53e
-UTC: 2026-12-07T20:04:38Z
-Job status: success
-Static validation: success
-JavaScript syntax: success
-Browser diagnostics and smoke tests: success
-Artwork inventory: success
+Trigger commit: 52a964b9e8212cf9a6dde159a9b90b355e929c412112f6f1dc6c4930fa63da22
+Checked commit: 52a964b9e8212cf9a6dde159a9b90b355e929c412112f6f1dc6c4930fa63da22
+UTC: 2026-12-07T21:04:16Z
+Job status: failure
+Static validation: skipped
+JavaScript syntax: skipped
+Browser diagnostics and smoke tests: skipped
+Artwork inventory: skipped
