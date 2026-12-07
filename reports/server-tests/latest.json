@@ -1,6 +1,6 @@
 {
-  "run_id": "47909061958",
-  "revision": "3d0ad5b3bf645b38fcdf114fdae7552da4ee014de1860928e29b65dbac1e655f",
+  "run_id": "47910049718",
+  "revision": "b23518c125b18ab2019d65e29225c4fdabae5f79ca26d692f9e93739427c73c2",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 37691,
+  "swap_free_mib": 37704,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 698202,
+  "free_disk_mib": 699269,
   "tools": {
     "git": {
       "available": true,
@@ -66,17 +66,30 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "compilation",
     "counts": {
-      "tests": 404,
+      "tests": 0,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
     "failed_classes": [],
     "failed_cases": [],
-    "compiler_locations": [],
+    "compiler_locations": [
+      {
+        "file": "EngineSupportCardBatchTest.java",
+        "line": 33
+      },
+      {
+        "file": "EngineSupportCardBatchTest.java",
+        "line": 35
+      },
+      {
+        "file": "EngineSupportCardBatchTest.java",
+        "line": 37
+      }
+    ],
     "diagnostic_type": null,
     "diagnostic_line": null
   },
