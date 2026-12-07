@@ -50,6 +50,8 @@ jobs:
           fi
   verify:
     needs: impact_gate
+    permissions:
+      contents: write
     if: ${{ always() && needs.impact_gate.outputs.reuse != 'true' }}
     # Dedicated integration runner; may execute concurrently with server and client jobs.
     runs-on: [self-hosted, linux, omen-local-3]
@@ -125,69 +127,8 @@ jobs:
           path = pathlib.Path(os.environ["REPORT"])
           path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
           PY
-      - name: Upload sanitized integration report
-        if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: omen-integration-report-${{ github.run_id }}
-          path: ${{ runner.temp }}/omen-integration-report-${{ github.run_id }}.json
-          retention-days: 7
-          if-no-files-found: error
-
-  publish:
-    needs: verify
-    if: ${{ always() && needs.verify.result != 'skipped' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/omen-cards-001-transform-completion') }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    timeout-minutes: 5
-    steps:
-      - name: Download sanitized report
-        uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: omen-integration-report-${{ github.run_id }}
-          path: report
-      - name: Expose sanitized staging failure diagnostics
-        if: ${{ github.ref == 'refs/heads/work/omen-cards-001-transform-completion' }}
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import json, pathlib
-          files = list(pathlib.Path('report').glob('*.json'))
-          if not files:
-              print('OMEN_STAGING_REPORT=missing')
-          else:
-              data = json.loads(files[0].read_text(encoding='utf-8'))
-              print('OMEN_STAGING_REPORT=' + json.dumps({
-                  'revision': data.get('revision'),
-                  'status': data.get('status'),
-                  'error_category': data.get('error_category'),
-                  'integration': data.get('integration'),
-                  'client_log_tail': data.get('client_log', [])[-12:]
-              }, ensure_ascii=True))
-          PY
-      - name: Publish bounded staging diagnostic to job summary
-        if: ${{ github.ref == 'refs/heads/work/omen-cards-001-transform-completion' }}
-        shell: bash
-        run: |
-          python3 - <<'PY'
-          import json, pathlib, os
-          files = list(pathlib.Path('report').glob('*.json'))
-          data = json.loads(files[0].read_text(encoding='utf-8')) if files else {}
-          details = {
-              'revision': data.get('revision'),
-              'status': data.get('status'),
-              'error_category': data.get('error_category'),
-              'integration': data.get('integration'),
-              'client_log_tail': data.get('client_log', [])[-12:],
-          }
-          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as out:
-              out.write('### OMEN staging integration diagnostics\\n\\n')
-              out.write('\\x60\\x60\\x60json\\n' + json.dumps(details, ensure_ascii=True, indent=2) + '\\n\\x60\\x60\\x60\\n')
-          PY
-      - name: Publish allowlisted report to runner-reports
-        if: ${{ github.ref == 'refs/heads/main' }}
+      - name: Publish allowlisted integration report directly to runner-reports
+        if: ${{ always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/omen-cards-001-transform-completion') }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -195,7 +136,7 @@ jobs:
           set -eu
           python3 - <<'PY'
           import base64, json, os, pathlib, re, urllib.error, urllib.request
-          files = list(pathlib.Path("report").glob("*.json"))
+          files = [pathlib.Path(os.environ["RUNNER_TEMP"]) / ("omen-integration-report-" + os.environ["GITHUB_RUN_ID"] + ".json")]
           if not files:
               raise SystemExit("No sanitized integration report was produced")
           raw = json.loads(files[0].read_text(encoding="utf-8"))

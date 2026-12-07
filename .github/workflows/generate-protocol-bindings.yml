@@ -13,6 +13,8 @@ permissions:
   contents: read
 jobs:
   generate:
+    permissions:
+      contents: write
     runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 15
     outputs:
@@ -97,23 +99,44 @@ jobs:
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
           fi
-      - name: Upload generated GDScript files
-        if: steps.stage.outputs.changed == 'true'
-        uses: actions/upload-artifact@v4
-        with:
-          name: omen-generated-protobuf-gdscript
-          path: ${{ env.OMEN_WORK }}/Client/src/proto/*.gd
-          if-no-files-found: error
-          retention-days: 3
-  publish:
-    needs: generate
-    if: ${{ needs.generate.outputs.changed == 'true' && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    timeout-minutes: 5
-    steps:
-      - name: Checkout the exact source revision
+      - name: Preserve revision-scoped generated bindings on runner-reports
+        if: ${{ steps.stage.outputs.changed == 'true' && github.ref == 'refs/heads/main' }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p generated-proto
+          cp "$OMEN_WORK"/Client/src/proto/*.gd generated-proto/
+          python3 - <<'PY'
+          import os, pathlib, base64, json, urllib.request, urllib.error, re, time
+          root="https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/"
+          sha=os.environ["GITHUB_SHA"]
+          run=os.environ["GITHUB_RUN_ID"]
+          assert re.fullmatch(r"[0-9a-f]{64}",sha) and run.isdigit()
+          expected={"Types.gd","ClientMessages.gd","ServerMessages.gd","ClientGameMessages.gd","ServerGameMessages.gd"}
+          files=list(pathlib.Path("generated-proto").glob("*.gd"))
+          if {f.name for f in files}!=expected: raise SystemExit("Unexpected generated binding set")
+          headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"}
+          for file in files:
+              data=file.read_bytes()
+              if not 0<len(data)<1000000: raise SystemExit("Invalid generated binding size")
+              path=f"reports/protocol-bindings/generated/{sha}/{run}/{file.name}"
+              body={"branch":"runner-reports","message":"Preserve revision-matched generated protocol binding","content":base64.b64encode(data).decode()}
+              for attempt in range(6):
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(root+path+"?ref=runner-reports",headers=headers),timeout=30) as response:
+                          body["sha"]=json.load(response)["sha"]
+                  except urllib.error.HTTPError as error:
+                      if error.code!=404: raise
+                  try:
+                      with urllib.request.urlopen(urllib.request.Request(root+path,data=json.dumps(body).encode(),headers=headers,method="PUT"),timeout=30): break
+                  except urllib.error.HTTPError as error:
+                      if error.code not in (409,422) or attempt==5: raise
+                      time.sleep(attempt+1)
+          PY
+      - name: Checkout the exact source revision for generated binding publication
+        if: ${{ steps.stage.outputs.changed == 'true' && github.ref == 'refs/heads/main' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -127,12 +150,8 @@ jobs:
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH"
           git fetch --no-tags --depth=1 --filter=blob:none origin "$GITHUB_SHA"
           git checkout --detach FETCH_HEAD
-      - name: Download generated GDScript files
-        uses: actions/download-artifact@v4
-        with:
-          name: omen-generated-protobuf-gdscript
-          path: generated-proto
       - name: Validate and fast-forward publish generated bindings
+        if: ${{ steps.stage.outputs.changed == 'true' && github.ref == 'refs/heads/main' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -207,7 +226,7 @@ jobs:
           PUBLISH_STAGE=push_main
           git push origin HEAD:refs/heads/main
       - name: Publish sanitized failure stage to runner reports
-        if: failure()
+        if: ${{ failure() && github.ref == 'refs/heads/main' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -234,11 +253,3 @@ jobs:
           request = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
           with urllib.request.urlopen(request, timeout=20): pass
           PY
-      - name: Upload sanitized failure stage
-        if: failure()
-        uses: actions/upload-artifact@v4
-        with:
-          name: omen-proto-publish-diagnostic
-          path: ${{ runner.temp }}/omen-proto-publish-diagnostic.txt
-          if-no-files-found: warn
-          retention-days: 3

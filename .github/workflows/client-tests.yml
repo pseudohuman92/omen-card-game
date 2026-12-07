@@ -357,6 +357,8 @@ jobs:
           PY
   verify_graphical:
     needs: impact_gate
+    permissions:
+      contents: write
     # Dedicated client runner; renderer jobs share this queue.
     runs-on: [self-hosted, linux, omen-local-2]
     if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.graphical && needs.impact_gate.outputs.reuse != 'true' }}
@@ -686,13 +688,154 @@ jobs:
               ffmpeg -v error -y -i "$EVIDENCE/${checkpoint}.gif" -vsync 0 -start_number 0 "$EVIDENCE/${checkpoint}_decoded_%02d.png"
             fi
           done
-      - uses: actions/upload-artifact@v4
-        if: always()
-        with:
-          name: omen-visual-${{ github.run_id }}-${{ github.run_attempt }}
-          path: ${{ runner.temp }}/omen-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          retention-days: 7
-          if-no-files-found: error
+      - name: Publish sanitized graphical results and evidence directly to runner-reports
+        if: ${{ always() && steps.inspect.outputs.report != '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/omen-cards-001-transform-completion') }}
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          EVIDENCE_DIR: ${{ runner.temp }}/omen-evidence-${{ github.run_id }}-${{ github.run_attempt }}
+          REPORT: ${{ needs.verify_graphical.outputs.report }}
+        run: |
+          set -eu
+          python3 - <<'PY'
+          import os, json, urllib.request, urllib.error, base64
+          raw = json.loads(os.environ["REPORT"])
+          # Reconstruct an allowlisted report on the hosted runner; never publish raw logs.
+          def number(v):
+              return v if type(v) is int and 0 <= v <= 10**12 else None
+          import re
+          def redact_log(text, limit=1000):
+              # Redact before truncating, including multiline private keys.
+              text = re.sub(r"-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-]*PRIVATE KEY-----|$)", "[REDACTED KEY]", text)
+              text = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", text)
+              text = re.sub(r"(?im)(authorization\s*[:=]\s*).*", r"\1[REDACTED]", text)
+              text = re.sub(r"(?im)((?:cookie|set-cookie)\s*[:=]\s*).*", r"\1[REDACTED]", text)
+              text = re.sub(r"""(?i)(["']?(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|session[_-]?id|credential|private[_-]?key)["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)""", r"\1[REDACTED]", text)
+              text = re.sub(r"(?i)\b(?:bearer|basic)\s+[A-Za-z0-9+/=_\-.]+", "[REDACTED AUTH]", text)
+              text = re.sub(r"\b(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|AKIA[A-Z0-9]{16}|ASIA[A-Z0-9]{16}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\b", "[REDACTED TOKEN]", text)
+              text = re.sub(r"(?i)\b(?:file|jar:file):[^\s\"'<>]+", "[REDACTED FILE URI]", text)
+              text = re.sub(r"(?i)\b(?:https?|wss?|ssh|jdbc:[a-z]+)://[^\s\"'<>]+", "[REDACTED URL]", text)
+              text = re.sub(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", "[REDACTED EMAIL]", text)
+              text = re.sub(r"\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b", "[REDACTED IP]", text)
+              text = re.sub(r"(?i)(?<![\w:])(?:[0-9a-f]{0,4}:){2,}[0-9a-f:.%]+", "[REDACTED IP]", text)
+              text = re.sub(r"(?i)\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b", "[REDACTED ID]", text)
+              text = re.sub(r"\bomen-integration-[0-9]+\b", "[REDACTED USER]", text)
+              text = re.sub(r"(?i)(?<![\w:/])(?:[a-z]:[\\/]|/)(?:[^\s\"'<>:]+)", "[REDACTED PATH]", text)
+              text = re.sub(r"(?im)((?:hostname|username|user\.name|user\.home|host)\s*[:=]\s*)[^\s,;]+", r"\1[REDACTED]", text)
+              text = re.sub(r"(?m)^(?!(?:OMEN_INTEGRATION_CHECKS=[0-9]+;FAILURES=[0-9]+|OMEN_TERMINAL_DIAGNOSTIC=(?:protocol_decode|socket_closed|unsupported_payload|other)|OMEN_INTEGRATION_FAILED_CHECKS=[a-z_,]*)$)(?:export\s+)?[A-Z_][A-Z0-9_]*=.*$", "[REDACTED ENV]", text)
+              text = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", text)
+              return [line[:500] for line in text.splitlines()[-limit:]]
+          
+          def sanitize_server_log(raw):
+              return redact_log(raw, 1000)
+          def sanitize_client_log(output):
+              return redact_log(output, 80)
+          def validate_client_log(lines):
+              return redact_log("\n".join(x for x in lines if isinstance(x, str)), 80) if isinstance(lines, list) else []
+          def safe_log(lines):
+              return redact_log("\n".join(x for x in lines if isinstance(x, str)), 1000) if isinstance(lines, list) else []
+          def safe(v, pattern):
+              return v if isinstance(v,str) and re.fullmatch(pattern,v) else None
+          tools = {}
+          for name in ("git","java","mvn","godot","godot4","protoc","Xvfb","xvfb-run","python3"):
+              item = raw.get("tools",{}).get(name,{})
+              tools[name] = {"available": item.get("available") is True, "version": safe(item.get("version"),r"[0-9]+(?:\.[0-9]+){1,3}")}
+          checkout = raw.get("checkout",{})
+          report = {"run_id":os.environ["GITHUB_RUN_ID"],"revision":os.environ["GITHUB_SHA"],
+                    "architecture":safe(raw.get("architecture"),r"(?:x86_64|aarch64|arm64|i[3-6]86)"),
+                    "os":{"ID":safe(raw.get("os",{}).get("ID"),r"(?:ubuntu|debian|amzn|linux)"),"VERSION_ID":safe(raw.get("os",{}).get("VERSION_ID"),r"[0-9.]{1,16}")},
+                    "java21_selected":raw.get("java21_selected") is True,"swap_total_mib":number(raw.get("swap_total_mib")),"swap_free_mib":number(raw.get("swap_free_mib")),
+                    "cpu_count":number(raw.get("cpu_count")),"ram_mib":number(raw.get("ram_mib")),"free_disk_mib":number(raw.get("free_disk_mib")),
+                    "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Client","Guides","Card Art","Server","Scripts")}}}
+          raw_result = raw.get("result",{})
+          report["result"] = {"status":safe(raw_result.get("status"),r"(?:passed|failed|not_run)"),"renderer":"forward_plus" if raw.get("mode") == "graphical" else "headless","cache":safe(raw.get("cache"),r"(?:disabled|hit|miss|unavailable)"),"cache_saved":raw.get("cache_saved") is True,"scenes":{}}
+          allowed = ("regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder")
+          selected = [name for name in allowed if name in raw.get("selected",allowed)]
+          report["selected"] = selected
+          for name in ("import","backend","live_integration")+tuple(selected):
+              item = raw_result.get("scenes",{}).get(name,{})
+              report["result"]["scenes"][name] = {"status":safe(item.get("status"),r"(?:passed|failed)") or "not_run","error_category":safe(item.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|other|assertion_or_incomplete)")}
+              scene = report["result"]["scenes"][name]
+              scene["log"] = validate_client_log(item.get("log", []))
+              for key in ("duration_seconds","assertion_failures","checks","summary_failures","tutorial_steps"):
+                  scene[key] = number(item.get(key))
+              scene["error_kinds"] = [v for v in item.get("error_kinds",[])[:12] if v in ("invalid_property","invalid_call","null_instance","freed_instance","invalid_signal","invalid_index","headless_display","parse_error","resource_error")]
+              scene["last_phase"] = safe(item.get("last_phase"),r"(?:socket_transport|incremental_updates|zone_movement|card_ui_controls|card_ui_icons|card_ui_hover|card_ui_drag|card_ui_collection|card_ui_badges|card_ui_text|draft_builder|teardown|shutdown_requested)")
+              scene["assertion_ids"] = [number(v) for v in item.get("assertion_ids",[])[:100] if number(v) is not None]
+              scene["exit_code"] = item.get("exit_code") if type(item.get("exit_code")) is int and -255 <= item["exit_code"] <= 255 else None
+              scene["diagnostics"] = [v for v in item.get("diagnostics",[])[:10] if v in ("script_error","missing_resource","audio_device","damage_assertion","mixer_assertion","loopback_assertion")]
+              scene["locations"] = [{"file":v["file"],"line":number(v.get("line"))} for v in item.get("locations",[])[:20] if isinstance(v,dict) and safe(v.get("file"),r"(?:src|tests)/[A-Za-z0-9_./-]+\.gd") and ".." not in v["file"].split("/")]
+              scene["parser_locations"] = [{"file":v["file"],"line":number(v.get("line"))} for v in item.get("parser_locations",[])[:20] if isinstance(v,dict) and safe(v.get("file"),r"(?:src|tests)/[A-Za-z0-9_./-]+\.gd") and ".." not in v["file"].split("/")]
+              scene["parser_reasons"] = [v for v in item.get("parser_reasons",[]) if v in ("unknown_identifier","type_inference","missing_member","signature_mismatch","syntax","dependency")]
+              scene["parser_scenes"] = [v for v in item.get("parser_scenes",[])[:20] if safe(v,r"(?:src|tests)/[A-Za-z0-9_./-]+\.tscn") and ".." not in v.split("/")]
+          root="https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/"
+          def request(path, method="GET", body=None):
+              req=urllib.request.Request(root+path,data=None if body is None else json.dumps(body).encode(),method=method,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=30) as r: return json.load(r)
+          path="reports/client-tests/graphical.json" if raw.get("mode") == "graphical" else "reports/client-tests/latest.json"
+          import pathlib
+          evidence = []
+          for file in sorted(pathlib.Path(os.environ["EVIDENCE_DIR"]).glob("*")):
+              if not file.is_file() or file.is_symlink() or not re.fullmatch(r"(?:menu|draft|board_hand|card_hover|card_drag|live_board_hand|live_board_turn|live_card_hover|live_card_drag|live_card_restore|live_draft|live_card_play|live_combat|live_terminal|(?:tutorial_transition|live_hover_transition)_decoded_[0-9]{2}|tutorial_start|tutorial_step_[0-9]{2})\.png|(?:tutorial_transition|live_hover_transition)\.gif",file.name): continue
+              data = file.read_bytes()
+              if not 0 < len(data) <= 2000000: continue
+              if not (data.startswith(b"\x89PNG\r\n\x1a\n") if file.suffix == ".png" else data.startswith((b"GIF87a",b"GIF89a"))): continue
+              dest = "reports/client-tests/evidence/"+report["revision"]+"/"+file.name
+              payload = {"message":"Publish graphical test evidence","branch":"runner-reports","content":base64.b64encode(data).decode()}
+              try: payload["sha"]=request(dest+"?ref=runner-reports")["sha"]
+              except urllib.error.HTTPError as e:
+                  if e.code != 404: raise
+              request(dest,"PUT",payload)
+              evidence.append({"path":dest,"checkpoint":file.stem,"bytes":len(data)})
+          report["evidence"] = evidence
+          required = {"live_board_hand", "live_board_turn", "live_card_hover", "live_card_drag", "live_card_restore", "live_draft", "live_card_play", "live_combat", "live_terminal", "live_hover_transition"}
+          for suite, checkpoints in {"regression":{"menu"},"draft_builder":{"draft"},"card_ui_controls":{"board_hand","card_hover","card_drag"},"tutorial_flow":{"tutorial_start","tutorial_transition"}}.items():
+              if suite in selected: required.update(checkpoints)
+          for checkpoint in ("tutorial_transition", "live_hover_transition"):
+              if checkpoint in required:
+                  required.update(f"{checkpoint}_decoded_{i:02d}" for i in range(8))
+          if not required.issubset({v["checkpoint"] for v in evidence}):
+              report["result"]["status"]="failed"
+          body={"message":"Publish sanitized OMEN client-tests report","branch":"runner-reports","content":base64.b64encode((json.dumps(report,indent=2)+"\n").encode()).decode()}
+          try: body["sha"]=request(path+"?ref=runner-reports")["sha"]
+          except urllib.error.HTTPError as e:
+              if e.code != 404: raise
+          request(path,"PUT",body)
+          # Merge allowlisted results using optimistic concurrency on runner-reports.
+          import time
+          ledger_url = root + "Test%20Results.md"
+          def ledger_request(method, body=None):
+              req = urllib.request.Request(ledger_url + ("?ref=runner-reports" if method == "GET" else ""), data=None if body is None else json.dumps(body).encode(), method=method, headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
+              with urllib.request.urlopen(req,timeout=30) as response: return json.load(response)
+          fingerprint = raw.get("environment_fingerprint")
+          fingerprint = fingerprint if isinstance(fingerprint,str) and re.fullmatch(r"[0-9a-f]{64}",fingerprint) else "None"
+          updates = [("graphical:"+name,item["status"],report["revision"],report["run_id"],item.get("duration_seconds")) for name,item in report["result"]["scenes"].items()]
+          for attempt in range(6):
+              rows = {}
+              prior = {}
+              try:
+                  prior = ledger_request("GET")
+                  for line in base64.b64decode(prior["content"]).decode().splitlines():
+                      cells = [v.strip() for v in line.strip("|").split("|")]
+                      if len(cells) in (5,6) and re.fullmatch(r"[A-Za-z0-9_.:-]{1,200}",cells[0]) and cells[1] in ("passed","failed","not_run") and re.fullmatch(r"[0-9a-f]{64}",cells[2]) and cells[3].isdigit() and re.fullmatch(r"(?:[0-9]+|None)",cells[4]):
+                          rows[cells[0]] = cells if len(cells)==6 and re.fullmatch(r'(?:[0-9a-f]{64}|None)',cells[5]) else cells[:5]+['None']
+              except urllib.error.HTTPError as e:
+                  if e.code != 404: raise
+              for name,status,revision,run_id,duration in updates:
+                  if name not in rows or int(run_id) >= int(rows[name][3]):
+                      rows[name] = [name,status,revision,run_id,str(duration),fingerprint]
+              ledger = "# Test Results\n\nLatest executed component results. Older revisions are historical, not current passes.\n\n| Component | Result | Tested revision | Run ID | Seconds | Environment |\n|---|---|---|---|---|---|\n"+"\n".join("| "+" | ".join(rows[k])+" |" for k in sorted(rows))+"\n"
+              payload = {"message":"Update test results ledger","branch":"runner-reports","content":base64.b64encode(ledger.encode()).decode()}
+              if prior: payload["sha"] = prior["sha"]
+              try:
+                  ledger_request("PUT",payload)
+                  break
+              except urllib.error.HTTPError as e:
+                  if e.code not in (409,422) or attempt == 5: raise
+                  time.sleep(attempt+1)
+          print("Published sanitized environment report to runner-reports")
+          if not report["checkout"]["success"] or report["result"]["status"] != "passed": raise SystemExit("Verification failed; report published")
+          PY
   publish:
     needs: verify
     if: ${{ always() && needs.verify.outputs.report != '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/omen-cards-001-transform-completion') }}
@@ -789,165 +932,6 @@ jobs:
           except urllib.error.HTTPError as e:
               if e.code != 404: raise
           request(path,"PUT",body)
-          print("Published sanitized environment report to runner-reports")
-          if not report["checkout"]["success"] or report["result"]["status"] != "passed": raise SystemExit("Verification failed; report published")
-          PY
-  publish_graphical:
-    needs: verify_graphical
-    if: ${{ always() && needs.verify_graphical.outputs.report != '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/omen-cards-001-transform-completion') }}
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write
-    timeout-minutes: 5
-    steps:
-      - uses: actions/download-artifact@v4
-        continue-on-error: true
-        with:
-          name: omen-visual-${{ github.run_id }}-${{ github.run_attempt }}
-          path: evidence
-      - name: Publish selected diagnostics to runner-reports
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          REPORT: ${{ needs.verify_graphical.outputs.report }}
-        run: |
-          set -eu
-          python3 - <<'PY'
-          import os, json, urllib.request, urllib.error, base64
-          raw = json.loads(os.environ["REPORT"])
-          # Reconstruct an allowlisted report on the hosted runner; never publish raw logs.
-          def number(v):
-              return v if type(v) is int and 0 <= v <= 10**12 else None
-          import re
-          def redact_log(text, limit=1000):
-              # Redact before truncating, including multiline private keys.
-              text = re.sub(r"-----BEGIN [^-]*PRIVATE KEY-----[\s\S]*?(?:-----END [^-]*PRIVATE KEY-----|$)", "[REDACTED KEY]", text)
-              text = re.sub(r"\x1b\[[0-?]*[ -/]*[@-~]", "", text)
-              text = re.sub(r"(?im)(authorization\s*[:=]\s*).*", r"\1[REDACTED]", text)
-              text = re.sub(r"(?im)((?:cookie|set-cookie)\s*[:=]\s*).*", r"\1[REDACTED]", text)
-              text = re.sub(r"""(?i)(["']?(?:password|passwd|pwd|secret|token|api[_-]?key|access[_-]?key|session[_-]?id|credential|private[_-]?key)["']?\s*[:=]\s*)(?:"[^"]*"|'[^']*'|[^\s,;]+)""", r"\1[REDACTED]", text)
-              text = re.sub(r"(?i)\b(?:bearer|basic)\s+[A-Za-z0-9+/=_\-.]+", "[REDACTED AUTH]", text)
-              text = re.sub(r"\b(?:gh[pousr]_[A-Za-z0-9_]+|github_pat_[A-Za-z0-9_]+|AKIA[A-Z0-9]{16}|ASIA[A-Z0-9]{16}|eyJ[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+)\b", "[REDACTED TOKEN]", text)
-              text = re.sub(r"(?i)\b(?:file|jar:file):[^\s\"'<>]+", "[REDACTED FILE URI]", text)
-              text = re.sub(r"(?i)\b(?:https?|wss?|ssh|jdbc:[a-z]+)://[^\s\"'<>]+", "[REDACTED URL]", text)
-              text = re.sub(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b", "[REDACTED EMAIL]", text)
-              text = re.sub(r"\b(?:[0-9]{1,3}\.){3}[0-9]{1,3}\b", "[REDACTED IP]", text)
-              text = re.sub(r"(?i)(?<![\w:])(?:[0-9a-f]{0,4}:){2,}[0-9a-f:.%]+", "[REDACTED IP]", text)
-              text = re.sub(r"(?i)\b[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}\b", "[REDACTED ID]", text)
-              text = re.sub(r"\bomen-integration-[0-9]+\b", "[REDACTED USER]", text)
-              text = re.sub(r"(?i)(?<![\w:/])(?:[a-z]:[\\/]|/)(?:[^\s\"'<>:]+)", "[REDACTED PATH]", text)
-              text = re.sub(r"(?im)((?:hostname|username|user\.name|user\.home|host)\s*[:=]\s*)[^\s,;]+", r"\1[REDACTED]", text)
-              text = re.sub(r"(?m)^(?!(?:OMEN_INTEGRATION_CHECKS=[0-9]+;FAILURES=[0-9]+|OMEN_TERMINAL_DIAGNOSTIC=(?:protocol_decode|socket_closed|unsupported_payload|other)|OMEN_INTEGRATION_FAILED_CHECKS=[a-z_,]*)$)(?:export\s+)?[A-Z_][A-Z0-9_]*=.*$", "[REDACTED ENV]", text)
-              text = re.sub(r"[\x00-\x08\x0b-\x1f\x7f]", "", text)
-              return [line[:500] for line in text.splitlines()[-limit:]]
-          
-          def sanitize_server_log(raw):
-              return redact_log(raw, 1000)
-          def sanitize_client_log(output):
-              return redact_log(output, 80)
-          def validate_client_log(lines):
-              return redact_log("\n".join(x for x in lines if isinstance(x, str)), 80) if isinstance(lines, list) else []
-          def safe_log(lines):
-              return redact_log("\n".join(x for x in lines if isinstance(x, str)), 1000) if isinstance(lines, list) else []
-          def safe(v, pattern):
-              return v if isinstance(v,str) and re.fullmatch(pattern,v) else None
-          tools = {}
-          for name in ("git","java","mvn","godot","godot4","protoc","Xvfb","xvfb-run","python3"):
-              item = raw.get("tools",{}).get(name,{})
-              tools[name] = {"available": item.get("available") is True, "version": safe(item.get("version"),r"[0-9]+(?:\.[0-9]+){1,3}")}
-          checkout = raw.get("checkout",{})
-          report = {"run_id":os.environ["GITHUB_RUN_ID"],"revision":os.environ["GITHUB_SHA"],
-                    "architecture":safe(raw.get("architecture"),r"(?:x86_64|aarch64|arm64|i[3-6]86)"),
-                    "os":{"ID":safe(raw.get("os",{}).get("ID"),r"(?:ubuntu|debian|amzn|linux)"),"VERSION_ID":safe(raw.get("os",{}).get("VERSION_ID"),r"[0-9.]{1,16}")},
-                    "java21_selected":raw.get("java21_selected") is True,"swap_total_mib":number(raw.get("swap_total_mib")),"swap_free_mib":number(raw.get("swap_free_mib")),
-                    "cpu_count":number(raw.get("cpu_count")),"ram_mib":number(raw.get("ram_mib")),"free_disk_mib":number(raw.get("free_disk_mib")),
-                    "tools":tools,"checkout":{"success":checkout.get("success") is True,"stage":safe(checkout.get("stage"),r"(?:init|remote|promisor|filter|sparse|fetch|checkout|complete)"),"mode":"sparse","error_category":safe(checkout.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|missing_directory|other)"),"directories":{d:checkout.get("directories",{}).get(d) is True for d in ("Client","Guides","Card Art","Server","Scripts")}}}
-          raw_result = raw.get("result",{})
-          report["result"] = {"status":safe(raw_result.get("status"),r"(?:passed|failed|not_run)"),"renderer":"forward_plus" if raw.get("mode") == "graphical" else "headless","cache":safe(raw.get("cache"),r"(?:disabled|hit|miss|unavailable)"),"cache_saved":raw.get("cache_saved") is True,"scenes":{}}
-          allowed = ("regression","sound_effects","tutorial_flow","incremental_updates","zone_movement","card_ui_controls","draft_builder")
-          selected = [name for name in allowed if name in raw.get("selected",allowed)]
-          report["selected"] = selected
-          for name in ("import","backend","live_integration")+tuple(selected):
-              item = raw_result.get("scenes",{}).get(name,{})
-              report["result"]["scenes"][name] = {"status":safe(item.get("status"),r"(?:passed|failed)") or "not_run","error_category":safe(item.get("error_category"),r"(?:none|timeout|execution_error|storage|authentication|network|object_format|memory|permission|missing_object|other|assertion_or_incomplete)")}
-              scene = report["result"]["scenes"][name]
-              scene["log"] = validate_client_log(item.get("log", []))
-              for key in ("duration_seconds","assertion_failures","checks","summary_failures","tutorial_steps"):
-                  scene[key] = number(item.get(key))
-              scene["error_kinds"] = [v for v in item.get("error_kinds",[])[:12] if v in ("invalid_property","invalid_call","null_instance","freed_instance","invalid_signal","invalid_index","headless_display","parse_error","resource_error")]
-              scene["last_phase"] = safe(item.get("last_phase"),r"(?:socket_transport|incremental_updates|zone_movement|card_ui_controls|card_ui_icons|card_ui_hover|card_ui_drag|card_ui_collection|card_ui_badges|card_ui_text|draft_builder|teardown|shutdown_requested)")
-              scene["assertion_ids"] = [number(v) for v in item.get("assertion_ids",[])[:100] if number(v) is not None]
-              scene["exit_code"] = item.get("exit_code") if type(item.get("exit_code")) is int and -255 <= item["exit_code"] <= 255 else None
-              scene["diagnostics"] = [v for v in item.get("diagnostics",[])[:10] if v in ("script_error","missing_resource","audio_device","damage_assertion","mixer_assertion","loopback_assertion")]
-              scene["locations"] = [{"file":v["file"],"line":number(v.get("line"))} for v in item.get("locations",[])[:20] if isinstance(v,dict) and safe(v.get("file"),r"(?:src|tests)/[A-Za-z0-9_./-]+\.gd") and ".." not in v["file"].split("/")]
-              scene["parser_locations"] = [{"file":v["file"],"line":number(v.get("line"))} for v in item.get("parser_locations",[])[:20] if isinstance(v,dict) and safe(v.get("file"),r"(?:src|tests)/[A-Za-z0-9_./-]+\.gd") and ".." not in v["file"].split("/")]
-              scene["parser_reasons"] = [v for v in item.get("parser_reasons",[]) if v in ("unknown_identifier","type_inference","missing_member","signature_mismatch","syntax","dependency")]
-              scene["parser_scenes"] = [v for v in item.get("parser_scenes",[])[:20] if safe(v,r"(?:src|tests)/[A-Za-z0-9_./-]+\.tscn") and ".." not in v.split("/")]
-          root="https://api.github.com/repos/"+os.environ["GITHUB_REPOSITORY"]+"/contents/"
-          def request(path, method="GET", body=None):
-              req=urllib.request.Request(root+path,data=None if body is None else json.dumps(body).encode(),method=method,headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
-              with urllib.request.urlopen(req,timeout=30) as r: return json.load(r)
-          path="reports/client-tests/graphical.json" if raw.get("mode") == "graphical" else "reports/client-tests/latest.json"
-          import pathlib
-          evidence = []
-          for file in sorted(pathlib.Path("evidence").glob("*")):
-              if not file.is_file() or file.is_symlink() or not re.fullmatch(r"(?:menu|draft|board_hand|card_hover|card_drag|live_board_hand|live_board_turn|live_card_hover|live_card_drag|live_card_restore|live_draft|live_card_play|live_combat|live_terminal|(?:tutorial_transition|live_hover_transition)_decoded_[0-9]{2}|tutorial_start|tutorial_step_[0-9]{2})\.png|(?:tutorial_transition|live_hover_transition)\.gif",file.name): continue
-              data = file.read_bytes()
-              if not 0 < len(data) <= 2000000: continue
-              if not (data.startswith(b"\x89PNG\r\n\x1a\n") if file.suffix == ".png" else data.startswith((b"GIF87a",b"GIF89a"))): continue
-              dest = "reports/client-tests/evidence/"+report["revision"]+"/"+file.name
-              payload = {"message":"Publish graphical test evidence","branch":"runner-reports","content":base64.b64encode(data).decode()}
-              try: payload["sha"]=request(dest+"?ref=runner-reports")["sha"]
-              except urllib.error.HTTPError as e:
-                  if e.code != 404: raise
-              request(dest,"PUT",payload)
-              evidence.append({"path":dest,"checkpoint":file.stem,"bytes":len(data)})
-          report["evidence"] = evidence
-          required = {"live_board_hand", "live_board_turn", "live_card_hover", "live_card_drag", "live_card_restore", "live_draft", "live_card_play", "live_combat", "live_terminal", "live_hover_transition"}
-          for suite, checkpoints in {"regression":{"menu"},"draft_builder":{"draft"},"card_ui_controls":{"board_hand","card_hover","card_drag"},"tutorial_flow":{"tutorial_start","tutorial_transition"}}.items():
-              if suite in selected: required.update(checkpoints)
-          for checkpoint in ("tutorial_transition", "live_hover_transition"):
-              if checkpoint in required:
-                  required.update(f"{checkpoint}_decoded_{i:02d}" for i in range(8))
-          if not required.issubset({v["checkpoint"] for v in evidence}):
-              report["result"]["status"]="failed"
-          body={"message":"Publish sanitized OMEN client-tests report","branch":"runner-reports","content":base64.b64encode((json.dumps(report,indent=2)+"\n").encode()).decode()}
-          try: body["sha"]=request(path+"?ref=runner-reports")["sha"]
-          except urllib.error.HTTPError as e:
-              if e.code != 404: raise
-          request(path,"PUT",body)
-          # Merge allowlisted results using optimistic concurrency on runner-reports.
-          import time
-          ledger_url = root + "Test%20Results.md"
-          def ledger_request(method, body=None):
-              req = urllib.request.Request(ledger_url + ("?ref=runner-reports" if method == "GET" else ""), data=None if body is None else json.dumps(body).encode(), method=method, headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
-              with urllib.request.urlopen(req,timeout=30) as response: return json.load(response)
-          fingerprint = raw.get("environment_fingerprint")
-          fingerprint = fingerprint if isinstance(fingerprint,str) and re.fullmatch(r"[0-9a-f]{64}",fingerprint) else "None"
-          updates = [("graphical:"+name,item["status"],report["revision"],report["run_id"],item.get("duration_seconds")) for name,item in report["result"]["scenes"].items()]
-          for attempt in range(6):
-              rows = {}
-              prior = {}
-              try:
-                  prior = ledger_request("GET")
-                  for line in base64.b64decode(prior["content"]).decode().splitlines():
-                      cells = [v.strip() for v in line.strip("|").split("|")]
-                      if len(cells) in (5,6) and re.fullmatch(r"[A-Za-z0-9_.:-]{1,200}",cells[0]) and cells[1] in ("passed","failed","not_run") and re.fullmatch(r"[0-9a-f]{64}",cells[2]) and cells[3].isdigit() and re.fullmatch(r"(?:[0-9]+|None)",cells[4]):
-                          rows[cells[0]] = cells if len(cells)==6 and re.fullmatch(r'(?:[0-9a-f]{64}|None)',cells[5]) else cells[:5]+['None']
-              except urllib.error.HTTPError as e:
-                  if e.code != 404: raise
-              for name,status,revision,run_id,duration in updates:
-                  if name not in rows or int(run_id) >= int(rows[name][3]):
-                      rows[name] = [name,status,revision,run_id,str(duration),fingerprint]
-              ledger = "# Test Results\n\nLatest executed component results. Older revisions are historical, not current passes.\n\n| Component | Result | Tested revision | Run ID | Seconds | Environment |\n|---|---|---|---|---|---|\n"+"\n".join("| "+" | ".join(rows[k])+" |" for k in sorted(rows))+"\n"
-              payload = {"message":"Update test results ledger","branch":"runner-reports","content":base64.b64encode(ledger.encode()).decode()}
-              if prior: payload["sha"] = prior["sha"]
-              try:
-                  ledger_request("PUT",payload)
-                  break
-              except urllib.error.HTTPError as e:
-                  if e.code not in (409,422) or attempt == 5: raise
-                  time.sleep(attempt+1)
           print("Published sanitized environment report to runner-reports")
           if not report["checkout"]["success"] or report["result"]["status"] != "passed": raise SystemExit("Verification failed; report published")
           PY
