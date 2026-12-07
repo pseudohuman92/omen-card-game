@@ -739,10 +739,27 @@ func _run() -> void:
 			GS.Types.Phase.REDRAW:
 				command.new_keep()
 			GS.Types.Phase.ATTACK:
-				command.new_selectAttackers()
+				var attack_request = command.new_selectAttackers()
+				for attacker in current.get_player().get_play():
+					if attacker.get_canAttack():
+						var assignment = attack_request.add_attackers()
+						assignment.set_attackerId(attacker.get_id())
+						assignment.set_attacksTo(current.get_opponent().get_id())
 			GS.Types.Phase.BLOCK:
 				command.new_selectBlockers()
-			GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER, GS.Types.Phase.ATTACK_PLAY, GS.Types.Phase.BLOCK_PLAY:
+			GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER:
+				var playable = null
+				for candidate in current.get_player().get_hand():
+					if candidate.get_canPlay():
+						playable = candidate
+						break
+				if playable != null:
+					var play_request = command.new_playCard()
+					play_request.set_cardId(playable.get_id())
+					play_request.set_useFreePlay(false)
+				else:
+					command.new_pass()
+			GS.Types.Phase.ATTACK_PLAY, GS.Types.Phase.BLOCK_PLAY:
 				command.new_pass()
 			_:
 				print("Natural driver unsupported phase: ", current.get_phase())
