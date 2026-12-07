@@ -248,7 +248,7 @@ jobs:
                   prior = json.load(response).get("sha")
           except urllib.error.HTTPError as e:
               if e.code != 404: raise
-          body = {"branch": "runner-reports", "message": "Record sanitized protocol publish stage", "content": base64.b64encode((json.dumps(report)+"\\n").encode()).decode()}
+          body = {"branch": "runner-reports", "message": "Record sanitized protocol publish stage", "content": base64.b64encode((json.dumps(report)+"\n").encode()).decode()}
           if prior: body["sha"] = prior
           request = urllib.request.Request(url, data=json.dumps(body).encode(), headers=headers, method="PUT")
           with urllib.request.urlopen(request, timeout=20): pass
