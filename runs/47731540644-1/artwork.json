@@ -1,0 +1,278 @@
+{
+  "total": 257,
+  "missingCount": 68,
+  "missing": [
+    {
+      "id": "base.EnergyConversion",
+      "name": "Cognitive Transduction"
+    },
+    {
+      "id": "base.ShieldStation",
+      "name": "Shield Station"
+    },
+    {
+      "id": "base.AdvancedCognitiveTheory",
+      "name": "Advanced Cognitive Theory"
+    },
+    {
+      "id": "base.EncyclopediaofMutations",
+      "name": "Encyclopedia of Mutations"
+    },
+    {
+      "id": "base.TheForbiddenTestament",
+      "name": "The Forbidden Testament"
+    },
+    {
+      "id": "base.ImprovisedDemolitions",
+      "name": "Improvised Demolitions"
+    },
+    {
+      "id": "base.ProtectiveEngineering",
+      "name": "Protective Engineering"
+    },
+    {
+      "id": "base.Bioinformatics",
+      "name": "Bioinformatics"
+    },
+    {
+      "id": "base.OccultSciences",
+      "name": "Occult Sciences"
+    },
+    {
+      "id": "base.BallisticTheory",
+      "name": "Ballistic Theory"
+    },
+    {
+      "id": "base.PredictiveDefense",
+      "name": "Predictive Defense"
+    },
+    {
+      "id": "base.Necrobiology",
+      "name": "Necrobiology"
+    },
+    {
+      "id": "base.CombatEvolution",
+      "name": "Combat Evolution"
+    },
+    {
+      "id": "base.BiologicalFortification",
+      "name": "Biological Fortification"
+    },
+    {
+      "id": "base.RitesofRuin",
+      "name": "Rites of Ruin"
+    },
+    {
+      "id": "base.FuneralRites",
+      "name": "Funeral Rites"
+    },
+    {
+      "id": "base.CombinedArms",
+      "name": "Combined Arms"
+    },
+    {
+      "id": "base.NeuralAscendant",
+      "name": "Neural Ascendant"
+    },
+    {
+      "id": "base.RecoveredAberration",
+      "name": "Reconstituted Specimen"
+    },
+    {
+      "id": "base.ThePerfectOrganism",
+      "name": "The Perfect Organism"
+    },
+    {
+      "id": "base.PactAscendant",
+      "name": "Exalted Pactkeeper"
+    },
+    {
+      "id": "base.VeteranHitTeam",
+      "name": "Veteran Hit Team"
+    },
+    {
+      "id": "base.AegisMarshal",
+      "name": "Aegis Marshal"
+    },
+    {
+      "id": "base.PredictiveDrone",
+      "name": "Predictive Drone"
+    },
+    {
+      "id": "base.QuantumEngineer",
+      "name": "Quantum Engineer"
+    },
+    {
+      "id": "base.RealityShaper",
+      "name": "Reality Shaper"
+    },
+    {
+      "id": "base.PatientOmega",
+      "name": "Patient Omega"
+    },
+    {
+      "id": "base.ApexPredator",
+      "name": "Apex Predator"
+    },
+    {
+      "id": "base.ImmortalMutant",
+      "name": "Undying Mutant"
+    },
+    {
+      "id": "base.Deathbringer",
+      "name": "Deathbringer"
+    },
+    {
+      "id": "base.SoulPainter",
+      "name": "Soul Sculptor"
+    },
+    {
+      "id": "base.KeeperoftheDead",
+      "name": "Keeper of the Dead"
+    },
+    {
+      "id": "base.NotoriousRaiders",
+      "name": "Notorious Raiders"
+    },
+    {
+      "id": "base.WarStrategist",
+      "name": "War Strategist"
+    },
+    {
+      "id": "base.InfamousMercenary",
+      "name": "Infamous Mercenary"
+    },
+    {
+      "id": "base.BarrierEngineer",
+      "name": "Barrier Engineer"
+    },
+    {
+      "id": "base.Citadel",
+      "name": "Mobile Citadel"
+    },
+    {
+      "id": "base.AegisHighCommander",
+      "name": "Aegis High Commander"
+    },
+    {
+      "id": "base.ProbabilityEngine",
+      "name": "Probability Engine"
+    },
+    {
+      "id": "base.OracleofSingularity",
+      "name": "Oracle of Singularity"
+    },
+    {
+      "id": "base.EvolutionaryIncubator",
+      "name": "Evolutionary Incubator"
+    },
+    {
+      "id": "base.TheProgenitor",
+      "name": "The Progenitor"
+    },
+    {
+      "id": "base.AltarofAscension",
+      "name": "Altar of Ascension"
+    },
+    {
+      "id": "base.TheUnhallowed",
+      "name": "The Unhallowed"
+    },
+    {
+      "id": "base.WeaponsDevelopmentFacility",
+      "name": "Weapons Development Facility"
+    },
+    {
+      "id": "base.DoomsdayArsenal",
+      "name": "Doomsday Arsenal"
+    },
+    {
+      "id": "base.CitadelConstructionSite",
+      "name": "Citadel Construction Site"
+    },
+    {
+      "id": "base.TheIronCitadel",
+      "name": "The Iron Citadel"
+    },
+    {
+      "id": "base.RecursivePrediction",
+      "name": "Recursive Prediction"
+    },
+    {
+      "id": "base.NeuralCollective",
+      "name": "Neural Collective"
+    },
+    {
+      "id": "base.SingularityProtocol",
+      "name": "Singularity Protocol"
+    },
+    {
+      "id": "base.SymbioticColony",
+      "name": "Symbiotic Colony"
+    },
+    {
+      "id": "base.EvolutionaryOverseer",
+      "name": "Evolutionary Overseer"
+    },
+    {
+      "id": "base.LivingEcosystem",
+      "name": "Living Ecosystem"
+    },
+    {
+      "id": "base.EconomyofSouls",
+      "name": "Economy of Souls"
+    },
+    {
+      "id": "base.InfernalAccountant",
+      "name": "Infernal Accountant"
+    },
+    {
+      "id": "base.TheEndlessFuneral",
+      "name": "The Endless Funeral"
+    },
+    {
+      "id": "base.WarEconomy",
+      "name": "War Economy"
+    },
+    {
+      "id": "base.InsurgentCommander",
+      "name": "Insurgent Commander"
+    },
+    {
+      "id": "base.ChainReaction",
+      "name": "Chain Reaction"
+    },
+    {
+      "id": "base.BarrierRecyclingSystem",
+      "name": "Barrier Recycling System"
+    },
+    {
+      "id": "base.LogisticsCoordinator",
+      "name": "Logistics Coordinator"
+    },
+    {
+      "id": "base.DirectorateHeadquarters",
+      "name": "Directorate Headquarters"
+    },
+    {
+      "id": "base.TheTheoryofEverything",
+      "name": "The Theory of Everything"
+    },
+    {
+      "id": "base.TheFinalEvolution",
+      "name": "The Final Evolution"
+    },
+    {
+      "id": "base.TheGreatOffering",
+      "name": "The Great Offering"
+    },
+    {
+      "id": "base.TotalWar",
+      "name": "Total War"
+    },
+    {
+      "id": "base.AbsoluteDominion",
+      "name": "Absolute Dominion"
+    }
+  ]
+}
