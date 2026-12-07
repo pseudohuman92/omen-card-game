@@ -14,7 +14,6 @@ import com.visitor.card.containers.EventChecker;
 import com.visitor.protocol.Types;
 import com.visitor.game.parts.Base;
 import com.visitor.helpers.Predicates;
-import com.visitor.protocol.Types.Counter;
 import com.visitor.protocol.Types.CounterGroup;
 import com.visitor.protocol.Types.Knowledge;
 import com.visitor.protocol.Types.KnowledgeGroup;
@@ -66,7 +65,7 @@ public abstract class Card implements Targetable {
     public UUID controller;
     public Game.Zone zone;
     protected boolean depleted;
-    protected CounterMap<Counter> counters;
+    protected CounterMap<String> counters;
     public Arraylist<UUID> attachments;
 
     protected Activatable activatable;
@@ -135,15 +134,15 @@ public abstract class Card implements Targetable {
             attachable.copyRuntimeStateFrom(source.attachable);
     }
 
-    public void addCounters(Counter name, int count) {
+    public void addCounters(String name, int count) {
         counters.add(name, count);
     }
 
-    public void removeCounters(Counter name, int count) {
+    public void removeCounters(String name, int count) {
         counters.decrease(name, count);
     }
 
-    public boolean hasCounters(Counter name, int i) {
+    public boolean hasCounters(String name, int i) {
         return counters.getOrDefault(name, 0) >= i;
     }
 
@@ -908,7 +907,7 @@ public abstract class Card implements Targetable {
                 .addAllTargets(getAllTargets().transformToStringList());
 
         counters.forEach((k, i) -> builder.addCounters(CounterGroup.newBuilder()
-                .setCounter(k)
+                .setName(k)
                 .setCount(i).build()));
 
         getKeywords().forEach((keyword, value) -> {

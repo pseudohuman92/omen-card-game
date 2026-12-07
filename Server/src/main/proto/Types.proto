@@ -59,14 +59,10 @@ message KnowledgeGroup {
     int32 count = 2;
 }
 
-enum Counter {
-    NOCOUNTER = 0;
-    CHARGE = 1;
-}
-
 message CounterGroup {
-    Counter counter = 1;
+    reserved 1;
     int32 count = 2;
+    string name = 3;
 }
 
 message KeywordP {
