@@ -703,6 +703,11 @@ func _run() -> void:
 	var deadline = Time.get_ticks_msec() + 60000
 	var actions_ok := true
 	var natural_steps := 0
+	var natural_plays := 0
+	var natural_attacks := 0
+	var natural_passes := 0
+	var natural_turns := 0
+	var last_natural_turn = null
 	for step in range(600):
 		natural_steps = step + 1
 		if Time.get_ticks_msec() >= deadline or natural["ended"] > 0 or natural["failed"]:
@@ -717,6 +722,9 @@ func _run() -> void:
 				actions_ok = false
 			break
 		var current = natural["state"]
+		if last_natural_turn != current.get_turnPlayer():
+			natural_turns += 1
+			last_natural_turn = current.get_turnPlayer()
 		if not GS.pending_decision.is_empty():
 			print("Natural driver unsupported decision: ", GS.pending_decision)
 			actions_ok = false
@@ -745,6 +753,7 @@ func _run() -> void:
 						var assignment = attack_request.add_attackers()
 						assignment.set_attackerId(attacker.get_id())
 						assignment.set_attacksTo(current.get_opponent().get_id())
+						natural_attacks += 1
 			GS.Types.Phase.BLOCK:
 				command.new_selectBlockers()
 			GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER:
@@ -757,10 +766,13 @@ func _run() -> void:
 					var play_request = command.new_playCard()
 					play_request.set_cardId(playable.get_id())
 					play_request.set_useFreePlay(false)
+					natural_plays += 1
 				else:
 					command.new_pass()
+					natural_passes += 1
 			GS.Types.Phase.ATTACK_PLAY, GS.Types.Phase.BLOCK_PLAY:
 				command.new_pass()
+				natural_passes += 1
 			_:
 				print("Natural driver unsupported phase: ", current.get_phase())
 				actions_ok = false
@@ -784,6 +796,8 @@ func _run() -> void:
 			reason = "driver_action"
 		print("OMEN_NATURAL_DIAGNOSTIC reason=", reason,
 			"; steps=", natural_steps,
+			"; turns=", natural_turns, "; plays=", natural_plays,
+			"; attackers=", natural_attacks, "; passes=", natural_passes,
 			"; phase=", state.get_phase() if state != null else -1,
 			"; own_priority=", state != null and state.get_activePlayer() == GS.playerId,
 			"; pending_decision=", not GS.pending_decision.is_empty(),
