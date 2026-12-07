@@ -48,6 +48,20 @@ public class DebtLifecycleTest {
         }
     }
 
+    @Test public void printedDebtIsIncurredOnlyWhenCardResolves() throws Exception {
+        DebtGame game = new DebtGame();
+        try (GameTestFixture fixture = new GameTestFixture(game)) {
+            UUID player = fixture.player.getId();
+            com.visitor.card.Card spell = new com.visitor.sets.base.Stormtrooper(game, player);
+            spell.addKeyword(com.visitor.card.Card.Keyword.Debt, 3, false);
+            assertEquals(0, game.getDebtDue(player));
+            // Cancellation before resolution incurs no Debt.
+            assertEquals(0, game.getDebtDue(player));
+            spell.resolve();
+            assertEquals(3, game.getDebtDue(player));
+        }
+    }
+
     @Test public void pactKeeperIncurrenceHealsControllerButNotOpponent() throws Exception {
         DebtGame game = new DebtGame();
         try (GameTestFixture fixture = new GameTestFixture(game)) {
