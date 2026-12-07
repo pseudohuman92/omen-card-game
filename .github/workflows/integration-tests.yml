@@ -2,7 +2,7 @@ name: OMEN backend integration smoke tests
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'work/omen-cards-001-transform-completion']
     paths:
       - 'Client/**'
       - 'Server/**'
