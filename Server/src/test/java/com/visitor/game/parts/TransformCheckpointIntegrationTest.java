@@ -583,17 +583,13 @@ public class TransformCheckpointIntegrationTest {
             assertEquals(1, f.game.pendingTransformCount());
         }
     }
-    @Test public void gameInstallsCompleteRegistryBackedExecutorAndProcessesRealTransactionAtPhaseCheckpoint() throws Exception {
+    @Test public void gameExecutesInjectedFormDefinitionAtPhaseCheckpoint() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            for (String source : com.visitor.game.TransformCatalog.links().keySet()) {
-                String destination = com.visitor.game.TransformCatalog.destinationFor(source);
-                registry.register(source, live -> new com.visitor.game.TransformFormDefinition(destination,
-                        new Stormtrooper(f.game, live.controller),
-                        java.util.Collections.emptyList(), java.util.Collections.emptyList()));
-            }
-            f.game.installTransformFormRegistry(registry);
+            f.game.setTransformCheckpointExecutor(new com.visitor.game.TransformCheckpointTransaction(
+                    f.game, pending -> new com.visitor.game.TransformFormDefinition(
+                            pending.destinationId(), new Stormtrooper(f.game, pending.card().controller),
+                            java.util.Collections.emptyList(), java.util.Collections.emptyList()))::execute);
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
                     card, "base.ExperimentalDrone", "base.PredictiveDrone")));
             f.game.changePhase();
