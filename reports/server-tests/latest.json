@@ -1,6 +1,6 @@
 {
-  "run_id": "47740808644",
-  "revision": "9685f310e945bd6eca741e222ca88e29f36228a753b7da0a4d9849d48967fe35",
+  "run_id": "47741127386",
+  "revision": "5808ef3844b3729d5d89497008a7489af7d9a6f24b6fedea5614ec78b991d244",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39675,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 697766,
+  "free_disk_mib": 698541,
   "tools": {
     "git": {
       "available": true,
@@ -66,48 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 358,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.DebtLifecycleTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.DebtLifecycleTest",
-        "method": "insufficientEssenceDoesNotPartiallyRepay",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 87,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 87
-          },
-          {
-            "file": "Assert.java",
-            "line": 42
-          },
-          {
-            "file": "Assert.java",
-            "line": 53
-          },
-          {
-            "file": "DebtLifecycleTest.java",
-            "line": 42
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
