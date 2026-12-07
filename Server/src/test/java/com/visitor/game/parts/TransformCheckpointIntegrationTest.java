@@ -494,6 +494,26 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void realityArchitectCountsOtherAlliedInsightCardsAtCheckpoint() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.RealityArchitect architect = f.play(new com.visitor.sets.base.RealityArchitect(f.game, f.player.getId()), f.player);
+            Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            ally.addKeyword(com.visitor.card.Card.Keyword.Insight, false);
+            enemy.addKeyword(com.visitor.card.Card.Keyword.Insight, false);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            architect.triggeringForTransform().checkEvent(com.visitor.game.Event.playCard(enemy));
+            architect.triggeringForTransform().checkEvent(com.visitor.game.Event.playCard(architect));
+            assertEquals(0, architect.getTransformProgress().total());
+            for (int i = 0; i < 3; i++) architect.triggeringForTransform().checkEvent(com.visitor.game.Event.playCard(ally));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            assertTrue(f.game.getCard(architect.getId()) instanceof com.visitor.sets.base.RealityShaper);
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
