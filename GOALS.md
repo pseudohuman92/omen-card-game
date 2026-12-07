@@ -190,6 +190,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 - [ ] Verify full server, client headless/graphical and standalone integration acceptance, including visual evidence and hidden-information checks. No unrelated gameplay redesign or deployment.
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
+Verified at aa1bb07f: server run 47886184126 passed 392/392, catalogue 47886184144 passed with 23 missing classes, integration 47886184330 passed 120/120. Main subsequently advanced by an unrelated .gitignore commit ae2f12f1; preserved it. Next Purple utility batch adds Death Warrant (Fast removal, printed Debt 4) and Economy of Souls (uncapped allied sacrifice temporary essence), with two new JUnit regressions. Expected 394 server tests and 21 missing classes. No deployment; revision-matched verification pending.
+
+
 Revision-matched verification at 4e1e0002: catalogue 47885190396 passed with 23 missing classes, integration 47885190651 passed 120/120, server 47885190402 ran 392 tests with two failures. Forbidden Testament incorrectly doubled Purple knowledge via its explicit callback and normal study; remove explicit grant and declare Purple as offered knowledge, preserving single-grant regression. Update ordinary class inventory from 206 to 209 for three newly added Tomes, preserving class inventory assertion. Expected 392/392 after correction; no deployment.
 
 
