@@ -1,6 +1,6 @@
 {
-  "run_id": "47948037214",
-  "revision": "d7d31102e27ee5628e6b5614adce4e5979ad6fec07550f06d21f3ba70bd03c12",
+  "run_id": "47948303373",
+  "revision": "8dc91927788fd908ad5b3c892147dfc3db58db5d2127a127daf83d243a802bdf",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38308,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 696795,
+  "free_disk_mib": 696793,
   "tools": {
     "git": {
       "available": true,
@@ -70,13 +70,11 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 1,
+      "missing_classes": 0,
       "extra_classes": 1,
       "artwork_matches": 257
     },
-    "missing_classes": [
-      "base.ChainReaction"
-    ],
+    "missing_classes": [],
     "extra_classes": [
       "base.SkyMarcher"
     ],
