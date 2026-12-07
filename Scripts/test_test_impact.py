@@ -98,6 +98,22 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(compatible_rows(rows,"same"), {"a": ("passed","old")})
         self.assertEqual(compatible_rows(rows,None), {})
 
+    def test_lore_does_not_impact_server(self):
+        from test_impact import workflow_reusable, server_relevant_paths
+        lore = ["Lore/README.md", "Lore/factions/aegis-directorate.md"]
+        rows = {"server:full": ("passed", "old")}
+        self.assertEqual(server_relevant_paths(lore), [])
+        self.assertTrue(workflow_reusable("server", rows, lambda rev: lore))
+        self.assertFalse(workflow_reusable("server", {}, lambda rev: lore))
+        self.assertFalse(workflow_reusable("server", rows, lambda rev: lore + ["Server/pom.xml"]))
+        with tempfile.TemporaryDirectory() as root:
+            self.assertEqual(server_selection(lore, root), [])
+            path = "Server/src/test/java/com/visitor/game/DeckTest.java"
+            target = Path(root) / path
+            target.parent.mkdir(parents=True)
+            target.touch()
+            self.assertEqual(server_selection(lore + [path], root), ["com.visitor.game.DeckTest"])
+
     def test_website_server_gate(self):
         from test_impact import workflow_reusable, server_relevant_paths
         paths = ["Website/app.js", "Website/styles.css", ".github/workflows/pages.yml",

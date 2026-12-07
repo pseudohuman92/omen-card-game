@@ -56,7 +56,7 @@ SERVER_IMPACT = {
 def server_relevant_paths(paths):
     return [p for p in relevant_paths(paths) if not server_unrelated(p)]
 
-SERVER_UNRELATED = ("Client/tests/", "Client/assets/", "Client/src/Tutorial/", "Website/")
+SERVER_UNRELATED = ("Client/tests/", "Client/assets/", "Client/src/Tutorial/", "Website/", "Lore/")
 SERVER_UNRELATED_EXACT = frozenset((".github/workflows/pages.yml", ".github/workflows/website-validation.yml"))
 
 def server_unrelated(path):
