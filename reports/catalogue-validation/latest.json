@@ -1,6 +1,6 @@
 {
-  "run_id": "47882121466",
-  "revision": "f6487da7d6d91afb2bca7cbe2d9945fc60853e2be179c6505067f4c206d16f61",
+  "run_id": "47885190396",
+  "revision": "4e1e00028421f26ecf938e4390e2ff6930c7c836065619dfdf51f3e74eef42ff",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38765,
+  "swap_free_mib": 36825,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 702665,
+  "free_disk_mib": 700958,
   "tools": {
     "git": {
       "available": true,
@@ -70,13 +70,12 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 26,
+      "missing_classes": 23,
       "extra_classes": 1,
       "artwork_matches": 238
     },
     "missing_classes": [
       "base.AbsoluteDominion",
-      "base.BallisticTheory",
       "base.BarrierRecyclingSystem",
       "base.ChainReaction",
       "base.DeathWarrant",
@@ -91,12 +90,10 @@
       "base.LogisticsCoordinator",
       "base.NeuralCollective",
       "base.RecursivePrediction",
-      "base.RitesofRuin",
       "base.SingularityProtocol",
       "base.SymbioticColony",
       "base.TheEndlessFuneral",
       "base.TheFinalEvolution",
-      "base.TheForbiddenTestament",
       "base.TheGreatOffering",
       "base.TheTheoryofEverything",
       "base.TotalWar",
