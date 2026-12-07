@@ -2,9 +2,19 @@ name: OMEN desktop exports (Windows, Linux, macOS)
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: 'Release version (for example v0.1.0-alpha.1); must be new'
+        required: true
+        type: string
+      prerelease:
+        description: 'Mark as prerelease (recommended for unsigned builds)'
+        required: true
+        type: boolean
+        default: true
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: omen-desktop-exports
@@ -99,15 +109,34 @@ jobs:
           unzip -tq dist/OMEN-macOS.zip
           sha256sum dist/* > dist/SHA256SUMS.txt
 
-      - name: Upload downloadable desktop builds
-        uses: actions/upload-artifact@v4
-        with:
-          name: omen-desktop-${{ github.sha }}
-          path: |
-            dist/OMEN-Windows.exe
-            dist/OMEN-Linux.x86_64
-            dist/OMEN-macOS.zip
-            dist/SHA256SUMS.txt
-          if-no-files-found: error
-          retention-days: 14
-          compression-level: 0
+      - name: Publish versioned GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+          IS_PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          # Never overwrite an existing tag or release, even on workflow retries.
+          if [[ ! "$RELEASE_VERSION" =~ ^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
+            echo "Version must be a semantic version such as v0.1.0-alpha.1" >&2
+            exit 1
+          fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_VERSION" >/dev/null 2>&1; then
+            echo "Tag already exists; refusing to overwrite: $RELEASE_VERSION" >&2
+            exit 1
+          fi
+          if gh release view "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists; refusing to overwrite: $RELEASE_VERSION" >&2
+            exit 1
+          fi
+          args=(--repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "OMEN $RELEASE_VERSION" --generate-notes)
+          if [ "$IS_PRERELEASE" = "true" ]; then args+=(--prerelease); fi
+          gh release create "$RELEASE_VERSION" \
+            dist/OMEN-Windows.exe \
+            dist/OMEN-Linux.x86_64 \
+            dist/OMEN-macOS.zip \
+            dist/SHA256SUMS.txt \
+            "${args[@]}"
+          gh release view "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" \
+            --json tagName,url,assets,isPrerelease
