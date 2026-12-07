@@ -345,7 +345,7 @@ public class TransformDestinationFactoriesTest {
     @Test public void progenitorDamageSurvivalAndUnhallowedActivationAreIntrinsic() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card progenitor = new com.visitor.sets.base.TheProgenitor(fixture.game, fixture.player.getId());
-            assertEquals(3, progenitor.triggeringForTransform().snapshotIntrinsicEventCheckers().size());
+            assertEquals(2, progenitor.triggeringForTransform().snapshotIntrinsicEventCheckers().size());
             Card unhallowed = new com.visitor.sets.base.TheUnhallowed(fixture.game, fixture.player.getId());
             assertEquals(1, unhallowed.activatableForTransform().snapshotIntrinsicAbilities().size());
             assertTrue(unhallowed.hasKeyword(Card.Keyword.Deadly));

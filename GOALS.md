@@ -191,6 +191,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+At c0fb5fbf: server run 47729285868 compiled and ran 336 tests with one failed fixture assertion at TransformDestinationFactoriesTest.java:348; integration 47729285877 passed 120/120 and catalogue 47729285856 passed. Unit installs one intrinsic turn-end Regenerate checker; Progenitor adds one damage-survival checker, so expected count is two, not three. Correct fixture assertion without removing behavioral coverage; full server rerun pending. No deployment.
+
+
 After revision a4c3a908, full server CI 47729000022 passed 335/335 and integration 47728999992 passed 120/120. Next batch implements Progenitor damage-survival trigger and Unhallowed sacrifice/draw activation with intrinsic handler regression. Remaining Transform mechanics still incomplete; verify new revision before acceptance. No deployment.
 
 
