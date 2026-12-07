@@ -306,6 +306,36 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void experimentalDroneForecastsOnThreeDistinctTurnsBeforeCheckpoint() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.ExperimentalDrone drone = f.play(
+                    new com.visitor.sets.base.ExperimentalDrone(f.game, f.player.getId()), f.player);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            assertTrue(drone.hasKeyword(com.visitor.card.Card.Keyword.Transform));
+            drone.triggeringForTransform().checkEvent(com.visitor.game.Event.forecastCompleted(f.opponent.getId(), 1));
+            drone.triggeringForTransform().checkEvent(com.visitor.game.Event.forecastCompleted(f.player.getId(), 1));
+            drone.triggeringForTransform().checkEvent(com.visitor.game.Event.forecastCompleted(f.player.getId(), 2));
+            assertEquals(1, drone.getTransformProgress().total());
+            assertEquals(0, f.game.pendingTransformCount());
+            java.lang.reflect.Field turn = Base.class.getDeclaredField("turnCount");
+            turn.setAccessible(true);
+            turn.setInt(f.game, f.game.currentGlobalTurn() + 1);
+            drone.triggeringForTransform().checkEvent(com.visitor.game.Event.forecastCompleted(f.player.getId(), 1));
+            assertEquals(0, f.game.pendingTransformCount());
+            turn.setInt(f.game, f.game.currentGlobalTurn() + 1);
+            drone.triggeringForTransform().checkEvent(com.visitor.game.Event.forecastCompleted(f.player.getId(), 1));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            com.visitor.card.Card evolved = f.game.getCard(drone.getId());
+            assertTrue(evolved instanceof com.visitor.sets.base.PredictiveDrone);
+            assertNotSame(drone, evolved);
+            assertEquals(drone.getId(), evolved.getId());
+            assertEquals("base.PredictiveDrone", evolved.getTransformProgress().transformedDestination());
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
