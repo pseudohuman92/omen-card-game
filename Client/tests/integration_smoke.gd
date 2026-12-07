@@ -702,7 +702,9 @@ func _run() -> void:
 	_expect(_match_socket.connect_to_server() == OK, "Second match transport connects", "ai_rematch_connect")
 	var deadline = Time.get_ticks_msec() + 60000
 	var actions_ok := true
+	var natural_steps := 0
 	for step in range(600):
+		natural_steps = step + 1
 		if Time.get_ticks_msec() >= deadline or natural["ended"] > 0 or natural["failed"]:
 			break
 		var ready = await _wait_until(func():
@@ -756,7 +758,7 @@ func _run() -> void:
 	# Bounded, non-identifying diagnostics for natural-match terminal stalls.
 	if natural["ended"] != 1:
 		var state = natural["state"]
-		var reason := "driver_stopped"
+		var reason := "step_limit" if natural_steps >= 600 else "driver_stopped"
 		if natural["failed"]:
 			reason = "transport_failed"
 		elif Time.get_ticks_msec() >= deadline:
@@ -764,6 +766,7 @@ func _run() -> void:
 		elif not actions_ok:
 			reason = "driver_action"
 		print("OMEN_NATURAL_DIAGNOSTIC reason=", reason,
+			"; steps=", natural_steps,
 			"; phase=", state.get_phase() if state != null else -1,
 			"; own_priority=", state != null and state.get_activePlayer() == GS.playerId,
 			"; pending_decision=", not GS.pending_decision.is_empty(),
