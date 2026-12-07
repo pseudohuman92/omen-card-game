@@ -76,6 +76,33 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void weaponsFacilityCheckpointInstallsDoomsdayArsenal() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.WeaponsDevelopmentFacility facility = f.play(
+                    new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            com.visitor.game.TransformDestinationFactories.registerImplemented(registry);
+            f.game.installTransformFormRegistry(registry);
+            java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
+            field.setAccessible(true);
+            for (int turn = 0; turn < 3; turn++) {
+                field.setInt(f.game, turn);
+                facility.getTransformProgress().creditQualifiedTurn(f.game.currentGlobalTurn(), true);
+            }
+            facility.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            assertEquals(0, f.game.pendingTransformCount());
+            com.visitor.card.Card evolved = f.game.getCard(facility.getId());
+            assertNotNull(evolved);
+            assertNotSame(facility, evolved);
+            assertTrue(evolved instanceof com.visitor.sets.base.DoomsdayArsenal);
+            assertEquals(facility.getId(), evolved.getId());
+            assertEquals("base.DoomsdayArsenal", evolved.getTransformProgress().transformedDestination());
+            assertEquals(com.visitor.protocol.Types.Phase.ATTACK, f.game.phase);
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
