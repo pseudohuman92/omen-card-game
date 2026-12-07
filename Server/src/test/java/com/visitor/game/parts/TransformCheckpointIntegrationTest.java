@@ -574,6 +574,9 @@ public class TransformCheckpointIntegrationTest {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
             PendingTransform request = new PendingTransform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
             f.game.enqueuePendingTransform(request);
+            // Production installs the source-owned executor by default; explicitly
+            // remove it to exercise the missing-executor checkpoint contract.
+            f.game.setTransformCheckpointExecutor(null);
             f.game.changePhase();
             assertEquals(com.visitor.protocol.Types.Phase.MAIN_BEFORE, f.game.phase);
             assertEquals(1, f.game.pendingTransformCount());
