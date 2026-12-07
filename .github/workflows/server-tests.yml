@@ -3,11 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
-    paths-ignore:
-      - 'Lore/**'
-      - 'Website/**'
-      - '.github/workflows/pages.yml'
-      - '.github/workflows/website-validation.yml'
+    paths:
+      - 'Server/**'
 permissions:
   contents: read
 concurrency:
