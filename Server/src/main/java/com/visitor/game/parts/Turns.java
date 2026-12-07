@@ -73,6 +73,20 @@ public class Turns extends Actions {
         changePhase();
     }
 
+    /** Repay the complete due obligation after refresh, before draw or begin triggers. */
+    protected final boolean repayDebtAtTurnStart(UUID player) {
+        int amount = getDebtDue(player);
+        if (amount == 0) return true;
+        if (getPlayer(player).getEnergy() < amount) {
+            gameEnd(player, false);
+            return false;
+        }
+        getPlayer(player).removeEnergy(amount);
+        clearDebtDue(player);
+        onDebtRepaid(player, amount);
+        return true;
+    }
+
     private void newTurn() {
         clearTurnHistory();
         boolean drawThisTurn = turnCount > 0;

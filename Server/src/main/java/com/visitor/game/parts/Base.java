@@ -75,19 +75,7 @@ public class Base implements AutoCloseable {
         return debtDue.getOrDefault(player, 0);
     }
 
-    /** Full repayment only; insufficient essence never consumes a partial payment. */
-    protected final boolean repayDebtAtTurnStart(UUID player) {
-        int amount = getDebtDue(player);
-        if (amount == 0) return true;
-        if (getPlayer(player).getEnergy() < amount) {
-            gameEnd(player, false);
-            return false;
-        }
-        getPlayer(player).removeEnergy(amount);
-        debtDue.remove(player);
-        onDebtRepaid(player, amount);
-        return true;
-    }
+    protected final void clearDebtDue(UUID player) { debtDue.remove(player); }
 
     protected void onDebtRepaid(UUID player, int amount) {}
 
