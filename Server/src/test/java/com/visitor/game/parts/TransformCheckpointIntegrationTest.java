@@ -22,6 +22,33 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void incubatorCheckpointInstallsProgenitorWithoutChangingIdentity() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.EvolutionaryIncubator incubator = f.play(
+                    new com.visitor.sets.base.EvolutionaryIncubator(f.game, f.player.getId()), f.player);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            com.visitor.game.TransformDestinationFactories.registerImplemented(registry);
+            f.game.installTransformFormRegistry(registry);
+            for (int turn = 0; turn < 3; turn++) {
+                java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
+                field.setAccessible(true);
+                field.setInt(f.game, turn);
+                incubator.getTransformProgress().creditQualifiedTurn(f.game.currentGlobalTurn(), true);
+            }
+            incubator.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            assertEquals(0, f.game.pendingTransformCount());
+            com.visitor.card.Card evolved = f.game.getCard(incubator.getId());
+            assertNotNull(evolved);
+            assertNotSame(incubator, evolved);
+            assertTrue(evolved instanceof com.visitor.sets.base.TheProgenitor);
+            assertEquals(incubator.getId(), evolved.getId());
+            assertEquals("base.TheProgenitor", evolved.getTransformProgress().transformedDestination());
+            assertEquals(com.visitor.protocol.Types.Phase.ATTACK, f.game.phase);
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
