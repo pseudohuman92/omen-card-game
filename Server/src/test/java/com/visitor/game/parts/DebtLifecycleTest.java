@@ -59,6 +59,16 @@ public class DebtLifecycleTest {
             assertEquals(0, game.getDebtDue(player));
             spell.resolve();
             assertEquals(3, game.getDebtDue(player));
+            com.visitor.card.Card cancelled = new com.visitor.sets.base.Stormtrooper(game, player);
+            cancelled.addKeyword(com.visitor.card.Card.Keyword.Debt, 4, false);
+            cancelled.zone = Base.Zone.Discard_Pile;
+            cancelled.resolve();
+            assertEquals(3, game.getDebtDue(player));
+            com.visitor.card.Card invalidated = new com.visitor.sets.base.Stormtrooper(game, player);
+            invalidated.addKeyword(com.visitor.card.Card.Keyword.Debt, 5, false);
+            invalidated.zone = Base.Zone.None;
+            invalidated.resolve();
+            assertEquals(3, game.getDebtDue(player));
         }
     }
 
