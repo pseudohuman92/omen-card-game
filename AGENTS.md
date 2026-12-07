@@ -55,6 +55,8 @@ For **every GitHub Actions workflow**, publish workflow-generated artifacts, log
 
 Use bounded, allowlisted, sanitized files and revision/run-scoped paths; validate content, size, and expected formats before publication. Retain failure diagnostics, test gating, evidence manifests, and independently retrievable revision-matched reports. Publish to `runner-reports` with authenticated, guarded non-force fast-forward updates that preserve concurrent changes; never overwrite unrelated reports or weaken assertions to make publication succeed. Keep generated reports out of `main` unless a separate approved source-of-truth change requires otherwise.
 
+**Narrow GitHub Pages exception:** `actions/upload-pages-artifact@v3` is permitted only in `.github/workflows/pages.yml` as the required transport into `actions/deploy-pages@v4`. It must not be used for general artifact retention. Preserve the Pages deployment mechanism, and publish separate sanitized build/deployment diagnostics to `runner-reports`. Do not trigger a deployment while migrating this exception.
+
 **Distinction:** This rule governs GitHub Actions *run artifacts*. Explicitly authorized GitHub Release assets remain release assets and must not be silently replaced or republished; any workflow producing them should still send its verification reports and diagnostics to `runner-reports`. Do not create releases, deploy, or modify existing release assets merely to satisfy this rule.
 
 ## Autonomous implementation and verification
