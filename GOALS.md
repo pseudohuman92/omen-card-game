@@ -189,6 +189,32 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 - [ ] Add server and client regressions for reveal persistence, shuffle concealment, identical-card ambiguity, mixed known/unknown hands, both player perspectives, reconnect and information leakage.
 - [ ] Verify full server, client headless/graphical and standalone integration acceptance, including visual evidence and hidden-information checks. No unrelated gameplay redesign or deployment.
 
+## Goal OMEN-CARD-TEST-001 — Client-driven card testing game mode
+
+**Status:** Proposed implementation backlog; not implemented or verified. Supports OMEN-CARDS-001 card-behavior acceptance. This goal records requested behavior but does not bypass existing implementation authorization or verification gates.
+
+**Objective:** Add a dedicated, explicitly selected testing game type in which the actual Godot client can exercise card implementations against the real server rules engine, with one human client player and one AI-controlled opponent.
+
+**Required behavior:**
+- The client exposes an intentional way to start a testing match and select a deck from the available valid decks. The server creates a separate test-mode match rather than modifying ordinary competitive game setup.
+- Both participants start with **999 current essence (energy)** and **99 knowledge of each supported color** (Blue, Green, Purple, Red and Yellow). Ensure any maximum-essence invariants permit the starting resources without immediately resetting or capping them.
+- Both participants use **the same selected deck definition**, instantiated independently so card identities, draw piles, hands, ownership and hidden information do not leak or become shared.
+- One participant is controlled through the Godot client; the other is driven by the existing server-side AI or a test-mode AI adapter that submits legal game actions through the ordinary action-validation path.
+- All card play, target selection, event processing, combat, Forecast, Debt, Transform and other rules execute through the production server engine; test mode changes starting conditions and opponent control, not card semantics.
+- Clearly identify the match as testing-only. Do not expose these starting resources or AI setup through ordinary matchmaking, ranked play or public multiplayer endpoints.
+
+**Acceptance criteria:**
+1. Client deck selection starts a testing match; both participants have independent copies of the same selected deck.
+2. At initial game state, both players have exactly 999 current essence and 99 knowledge in each of the five colors, with compatible maximum essence.
+3. The client can play, target, inspect and resolve representative cards while the AI takes valid turns without requiring a second human connection.
+4. Test-mode sessions preserve player isolation, ownership, zone transitions, hidden information and normal server-side validation.
+5. Automated server and client regression coverage includes initialization, deck parity, AI action legality, turn progression, and isolation from ordinary matchmaking; manual client-to-server acceptance verifies representative card mechanics.
+6. No production deployment or live-service changes without separate authorization.
+
+**Dependencies:** Inspect existing match-type selection, deck validation, server game initialization, AI controller and client startup/network flows before implementation. Follow applicable root, Server and Client instructions and publish revision-matched test evidence to `runner-reports`.
+
+---
+
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 Blue Forecast milestone: Recursive Prediction implemented with authoritative bottom-count Forecast event payload and first-trigger temporary essence, plus two regressions for event bounds, opponent isolation and once-per-turn. Neural Collective and Singularity Protocol remain outstanding because continuous allied Insight modifiers and accepted Action payment targeting require separate lifecycle review. Full revision-matched server tests pending. No deployment.
 
