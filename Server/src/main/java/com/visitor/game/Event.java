@@ -262,6 +262,15 @@ public class Event {
     }
 
     /** A permanent positive Attack gain on a battlefield unit. */
+    /** Lethal health damage from an Action, before the target leaves Play. */
+    public static Event actionUnitKilled(Card source, Card target) {
+        if (source == null || target == null) throw new IllegalArgumentException("Missing kill attribution");
+        Event event = new Event(Action_Unit_Killed);
+        event.data.add(source);
+        event.data.add(target);
+        return event;
+    }
+
     public static Event permanentAttackGained(Card target, int amount) {
         if (target == null || amount <= 0) throw new IllegalArgumentException("Invalid Attack gain");
         Event event = new Event(Permanent_Attack_Gained);
@@ -280,7 +289,7 @@ public class Event {
     public enum EventType {
         Turn_Start, Turn_End,
         Draw, Discard, Study, Knowledge_Gained, Sacrifice, Forecast_Completed, Debt_Incurred, Debt_Repaid,
-        Transform, Mobilized, Permanent_Attack_Gained,
+        Transform, Mobilized, Permanent_Attack_Gained, Action_Unit_Killed,
         Play_Card, Enter_Play, Damage, Death, Attack, Health_Damage_Survived, Health_Healed, Shield_Damage_Absorbed, Blocker_Combat_Survived
     }
 

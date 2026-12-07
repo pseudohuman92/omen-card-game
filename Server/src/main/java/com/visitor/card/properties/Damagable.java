@@ -233,6 +233,9 @@ public class Damagable {
         if (card != null && damage.mayKill
                 && (getHealth() <= 0 || (dealtDamageAmount > 0 && damage.combat
                 && source != null && source.hasCombatAbility(Deadly)))) {
+            if (!damage.combat && dealtDamageAmount > 0 && source != null
+                    && source.hasType(Card.CardType.Spell) && card.hasType(Card.CardType.Unit))
+                game.addEvent(Event.actionUnitKilled(source, card));
             if (damage.combat) game.destroyFromCombat(card.getId());
             else game.destroy(card.getId());
         }
