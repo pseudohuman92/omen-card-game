@@ -1,6 +1,6 @@
 {
-  "run_id": "47741417778",
-  "revision": "7a39846d79c04251ce6617987520e3d35a2d41ff7d469fd9366b86b106255c8d",
+  "run_id": "47741658888",
+  "revision": "cd23ab8349f6460a42c661c5c0857ad495291e9d3667223189ab64e3e5e5eeaf",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39675,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 698522,
+  "free_disk_mib": 698549,
   "tools": {
     "git": {
       "available": true,
@@ -66,16 +66,78 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 360,
-      "failures": 0,
+      "tests": 361,
+      "failures": 2,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": [],
+    "failed_classes": [
+      "com.visitor.game.parts.DebtLifecycleTest",
+      "com.visitor.game.parts.EffectOrderingTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.parts.DebtLifecycleTest",
+        "method": "printedDebtIsIncurredOnlyWhenCardResolves",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 647
+          },
+          {
+            "file": "Assert.java",
+            "line": 633
+          },
+          {
+            "file": "DebtLifecycleTest.java",
+            "line": 61
+          }
+        ]
+      },
+      {
+        "class": "com.visitor.game.parts.EffectOrderingTest",
+        "method": "debtRepaymentOccursAfterRefreshBeforeDrawAndTurnTriggers",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 120
+          },
+          {
+            "file": "Assert.java",
+            "line": 146
+          },
+          {
+            "file": "EffectOrderingTest.java",
+            "line": 75
+          }
+        ]
+      }
+    ],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
