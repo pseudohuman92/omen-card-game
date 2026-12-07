@@ -1,6 +1,6 @@
 {
-  "run_id": "47906780622",
-  "revision": "4a0f547f3ec30f3f21d134a79b130def6ccb8020ea0061ab9debfa62c786fec7",
+  "run_id": "47908169960",
+  "revision": "e1f6e4c821c59c0ca2a1b5528a13679e1db71d0e993c31110a2471b243c6a734",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 37789,
+  "swap_free_mib": 37794,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699272,
+  "free_disk_mib": 699274,
   "tools": {
     "git": {
       "available": true,
@@ -66,26 +66,17 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "compilation",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
-      "tests": 0,
+      "tests": 402,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
     "failed_classes": [],
     "failed_cases": [],
-    "compiler_locations": [
-      {
-        "file": "ForecastLifecycleTest.java",
-        "line": 23
-      },
-      {
-        "file": "ForecastLifecycleTest.java",
-        "line": 26
-      }
-    ],
+    "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
   },
