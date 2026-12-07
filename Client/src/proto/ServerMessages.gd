@@ -499,30 +499,52 @@ class PBPacker:
 					return PB_ERR.LENGTHDEL_SIZE_NOT_FOUND
 		return PB_ERR.UNDEFINED_STATE
 
-	static func unpack_message(data, bytes : PackedByteArray, offset : int, limit : int) -> int:
-		while true:
-			var tt : PBTypeTag = unpack_type_tag(bytes, offset)
-			if tt.ok:
-				offset += tt.offset
-				if data.has(tt.tag):
-					var service : PBServiceField = data[tt.tag]
-					var type : int = pb_type_from_data_type(service.field.type)
-					if type == tt.type || (tt.type == PB_TYPE.LENGTHDEL && service.field.rule == PB_RULE.REPEATED && service.field.option_packed):
-						var res : int = unpack_field(bytes, offset, service.field, type, service.func_ref)
-						if res > 0:
-							service.state = PB_SERVICE_STATE.FILLED
-							offset = res
-							if offset == limit:
-								return offset
-							elif offset > limit:
-								return PB_ERR.PACKAGE_SIZE_MISMATCH
-						elif res < 0:
-							return res
-						else:
-							break
-			else:
-				return offset
+	static func skip_unknown_field(bytes : PackedByteArray, offset : int, limit : int, wire_type : int) -> int:
+		# Proto3 receivers must skip unrecognized tags without interpreting their payload as tags.
+		if wire_type == PB_TYPE.VARINT:
+			var value = isolate_varint(bytes, offset)
+			if value.is_empty() or offset + value.size() > limit:
+				return PB_ERR.PACKAGE_SIZE_MISMATCH
+			return offset + value.size()
+		if wire_type == PB_TYPE.FIX64:
+			return offset + 8 if offset + 8 <= limit else PB_ERR.PACKAGE_SIZE_MISMATCH
+		if wire_type == PB_TYPE.FIX32:
+			return offset + 4 if offset + 4 <= limit else PB_ERR.PACKAGE_SIZE_MISMATCH
+		if wire_type == PB_TYPE.LENGTHDEL:
+			var length_bytes = isolate_varint(bytes, offset)
+			if length_bytes.is_empty() or offset + length_bytes.size() > limit:
+				return PB_ERR.PACKAGE_SIZE_MISMATCH
+			var size = unpack_varint(length_bytes)
+			var next = offset + length_bytes.size() + size
+			return next if size >= 0 and next <= limit else PB_ERR.PACKAGE_SIZE_MISMATCH
 		return PB_ERR.UNDEFINED_STATE
+
+	static func unpack_message(data, bytes : PackedByteArray, offset : int, limit : int) -> int:
+		while offset < limit:
+			var tt : PBTypeTag = unpack_type_tag(bytes, offset)
+			if not tt.ok or offset + tt.offset > limit:
+				return PB_ERR.PACKAGE_SIZE_MISMATCH
+			offset += tt.offset
+			var res : int
+			if data.has(tt.tag):
+				var service : PBServiceField = data[tt.tag]
+				var type : int = pb_type_from_data_type(service.field.type)
+				if type == tt.type || (tt.type == PB_TYPE.LENGTHDEL && service.field.rule == PB_RULE.REPEATED && service.field.option_packed):
+					res = unpack_field(bytes, offset, service.field, type, service.func_ref)
+					if res > 0 and res <= limit:
+						service.state = PB_SERVICE_STATE.FILLED
+					elif res > limit:
+						return PB_ERR.PACKAGE_SIZE_MISMATCH
+					else:
+						return res
+				else:
+					res = skip_unknown_field(bytes, offset, limit, tt.type)
+			else:
+				res = skip_unknown_field(bytes, offset, limit, tt.type)
+			if res <= offset or res > limit:
+				return PB_ERR.PACKAGE_SIZE_MISMATCH if res >= 0 else res
+			offset = res
+		return offset
 
 	static func pack_message(data) -> PackedByteArray:
 		var DEFAULT_VALUES
