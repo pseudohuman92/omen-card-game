@@ -275,6 +275,37 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void blitzRobbersCountsOnlyOpponentAttackDamageAndTransformsAtCheckpoint() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.BlitzRobbers robbers = f.play(
+                    new com.visitor.sets.base.BlitzRobbers(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.Stormtrooper enemy = f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            assertTrue(robbers.hasKeyword(com.visitor.card.Card.Keyword.Transform));
+            robbers.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(
+                    robbers, enemy.getId(), new com.visitor.card.containers.Damage(4, true, true)));
+            robbers.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(
+                    robbers, f.opponent.getId(), new com.visitor.card.containers.Damage(4)));
+            assertEquals(0, robbers.getTransformProgress().total());
+            robbers.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(
+                    robbers, f.opponent.getId(), new com.visitor.card.containers.Damage(1, true, true)));
+            assertEquals(1, robbers.getTransformProgress().total());
+            assertEquals(0, f.game.pendingTransformCount());
+            robbers.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(
+                    robbers, f.opponent.getId(), new com.visitor.card.containers.Damage(2, true, true)));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            com.visitor.card.Card evolved = f.game.getCard(robbers.getId());
+            assertTrue(evolved instanceof com.visitor.sets.base.NotoriousRaiders);
+            assertNotSame(robbers, evolved);
+            assertEquals(robbers.getId(), evolved.getId());
+            assertEquals("base.NotoriousRaiders", evolved.getTransformProgress().transformedDestination());
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
