@@ -20,6 +20,23 @@ public final class TransformFormRegistry {
             throw new IllegalStateException("Transform factory already registered: " + sourceId);
     }
 
+    /**
+     * Register a source-owned destination constructor. The catalogue supplies the
+     * canonical destination ID; the destination supplies its intrinsic handlers.
+     */
+    public void registerSourceOwned(String sourceId) {
+        final String destinationId = TransformCatalog.destinationFor(sourceId);
+        if (destinationId == null) throw new IllegalArgumentException("Unapproved Transform source");
+        register(sourceId, live -> {
+            Card destination = live.createTransformDestination();
+            if (destination == null)
+                throw new IllegalStateException("Source has no Transform destination: " + sourceId);
+            return new TransformFormDefinition(destinationId, destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
+    }
+
     public Set<String> missingSources() {
         Set<String> missing = new LinkedHashSet<>(TransformCatalog.links().keySet());
         missing.removeAll(factories.keySet());

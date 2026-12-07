@@ -215,12 +215,7 @@ public final class TransformDestinationFactories {
                     destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
 
-        registry.register("base.CitadelConstructionSite", live -> {
-            Card destination = live.createTransformDestination();
-            return new TransformFormDefinition("base.TheIronCitadel", destination,
-                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
-                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
-        });
+        registry.registerSourceOwned("base.CitadelConstructionSite");
     }
 
     private static CounterMap<Card.Keyword> keywords(Object... values) {

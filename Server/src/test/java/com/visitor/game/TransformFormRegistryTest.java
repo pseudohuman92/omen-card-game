@@ -28,6 +28,22 @@ public class TransformFormRegistryTest {
         }
     }
 
+    @Test public void sourceOwnedRegistrationUsesApprovedDestinationAndIntrinsicHandlers() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            TransformFormRegistry registry = new TransformFormRegistry();
+            registry.registerSourceOwned("base.CitadelConstructionSite");
+            assertThrows(IllegalStateException.class,
+                    () -> registry.registerSourceOwned("base.CitadelConstructionSite"));
+            assertThrows(IllegalArgumentException.class,
+                    () -> registry.registerSourceOwned("base.Unknown"));
+            com.visitor.sets.base.CitadelConstructionSite source =
+                    new com.visitor.sets.base.CitadelConstructionSite(fixture.game, fixture.player.getId());
+            TransformFormDefinition definition = registry.create(
+                    new PendingTransform(source, "base.CitadelConstructionSite", "base.TheIronCitadel"));
+            assertEquals("base.TheIronCitadel", definition.destinationId());
+        }
+    }
+
     @Test public void incompleteRegistryCannotConstructLiveCheckpointExecutor() {
         assertThrows(IllegalStateException.class, () -> new TransformCheckpointTransaction(
                 new com.visitor.game.parts.Game(), new TransformFormRegistry()));
