@@ -349,7 +349,12 @@ public abstract class Card implements Targetable {
     }
 
     public void heal(int healAmount) {
-        runIfNotNull(damagable, () -> damagable.heal(healAmount));
+        if (damagable == null || healAmount <= 0) return;
+        int before = getHealth();
+        damagable.heal(healAmount);
+        int restored = Math.max(0, getHealth() - before);
+        if (restored > 0 && zone == Base.Zone.Play)
+            game.addEvent(com.visitor.game.Event.healthHealed(this, restored));
     }
 
     public final int getAttack() {

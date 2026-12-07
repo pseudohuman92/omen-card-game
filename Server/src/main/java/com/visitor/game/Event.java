@@ -57,6 +57,20 @@ public class Event {
         return e;
     }
 
+    public static Event healthDamageSurvived(Card card, int amount) {
+        Event event = new Event(Health_Damage_Survived);
+        event.data.add(card);
+        event.data.add(amount);
+        return event;
+    }
+
+    public static Event healthHealed(Card card, int amount) {
+        Event event = new Event(Health_Healed);
+        event.data.add(card);
+        event.data.add(amount);
+        return event;
+    }
+
     public static Event attack(Arraylist<Card> attackers) {
         Event e = new Event(Attack);
         e.data.add(attackers);
@@ -219,7 +233,7 @@ public class Event {
         Turn_Start, Turn_End,
         Draw, Discard, Study, Knowledge_Gained, Sacrifice, Forecast_Completed, Debt_Incurred, Debt_Repaid,
         Transform,
-        Play_Card, Enter_Play, Damage, Death, Attack
+        Play_Card, Enter_Play, Damage, Death, Attack, Health_Damage_Survived, Health_Healed
     }
 
 }

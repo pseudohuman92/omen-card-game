@@ -514,6 +514,44 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void patientZeroNeedsActualHealthDamageOnDistinctTurns() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.PatientZero patient = f.play(new com.visitor.sets.base.PatientZero(f.game, f.player.getId()), f.player);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            patient.triggeringForTransform().checkEvent(com.visitor.game.Event.healthDamageSurvived(patient, 1));
+            patient.triggeringForTransform().checkEvent(com.visitor.game.Event.healthDamageSurvived(patient, 1));
+            assertEquals(1, patient.getTransformProgress().total());
+            java.lang.reflect.Field turn = Base.class.getDeclaredField("turnCount");
+            turn.setAccessible(true);
+            turn.setInt(f.game, f.game.currentGlobalTurn() + 1);
+            patient.triggeringForTransform().checkEvent(com.visitor.game.Event.healthDamageSurvived(patient, 1));
+            turn.setInt(f.game, f.game.currentGlobalTurn() + 1);
+            patient.triggeringForTransform().checkEvent(com.visitor.game.Event.healthDamageSurvived(patient, 1));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            assertTrue(f.game.getCard(patient.getId()) instanceof com.visitor.sets.base.PatientOmega);
+        }
+    }
+
+    @Test public void rapidRegeneratorCountsOnlyActualHealing() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.RapidRegenerator rapid = f.play(new com.visitor.sets.base.RapidRegenerator(f.game, f.player.getId()), f.player);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            rapid.triggeringForTransform().checkEvent(com.visitor.game.Event.healthHealed(rapid, 2));
+            rapid.triggeringForTransform().checkEvent(com.visitor.game.Event.healthHealed(rapid, 3));
+            assertEquals(5, rapid.getTransformProgress().total());
+            assertEquals(0, f.game.pendingTransformCount());
+            rapid.triggeringForTransform().checkEvent(com.visitor.game.Event.healthHealed(rapid, 1));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            assertTrue(f.game.getCard(rapid.getId()) instanceof com.visitor.sets.base.ImmortalMutant);
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
