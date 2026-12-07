@@ -1,20 +1,20 @@
 # The Unsealing — Central Conflict of Omen
 
-**Status: REVISED CANON PROPOSAL — AWAITING AUTHOR APPROVAL.** The ancient hidden reality and existing faction histories are already canon. The name *The Unsealing*, the unified conflict framework, the Meridian Discrepancy and the scenarios below remain proposals until explicitly approved. This revision does not alter existing canon or establish the ultimate nature of the hidden reality.
+**Status: CANON — author-approved 2026-12-07.** *The Unsealing* is the established name for the overarching conflict caused by accelerating exposure to the ancient hidden reality. The Meridian Discrepancy is an established historical flashpoint. The nature and cause of the hidden reality remain unknown. Future character arcs, possible faction operations and hypothetical scenarios remain provisional.
 
 ## Description
 
-*The Unsealing* is the proposed name for the accelerating exposure of an ancient, poorly understood layer of reality beneath the contemporary world. It is **not** a confirmed singular apocalypse, a literal broken seal, or proof of an ancient empire or deity. The name is a contested modern shorthand for a pattern of disturbances: buried sites become accessible; independent records disagree; anomalous bodies, memories and instruments respond to phenomena that ordinary institutions cannot explain.
+*The Unsealing* is the established name for the accelerating exposure of an ancient, poorly understood layer of reality beneath the contemporary world. It is **not** a confirmed singular apocalypse, a literal broken seal, or proof of an ancient empire or deity. The name is a contested modern shorthand for a pattern of disturbances: buried sites become accessible; independent records disagree; anomalous bodies, memories and instruments respond to phenomena that ordinary institutions cannot explain.
 
 Humanity did not create the hidden reality. It has, however, created new ways to encounter it. Deep excavation, clinical experimentation, networked sensors, surveillance, improvised weapons and ritual practice now intersect with places and processes once isolated by distance, custom or neglect. The result is an escalating struggle over access, interpretation, custody, consent and public disclosure.
 
 No faction understands the whole phenomenon. Each possesses observations that are useful and incomplete. Each has reasons to fear what the others might do with their evidence. The Unsealing transforms an epistemic crisis into a struggle over civil authority and human survival.
 
-## What is established, and what is proposed
+## Canon and unresolved narrative possibilities
 
 **Existing canon:** the hidden reality predates modern institutions; exposure is accelerating rather than beginning with one world-changing catastrophe; the five factions contest sites, records and witnesses; apparent anomalies are local, costly and materially consequential; their underlying metaphysics remain unresolved. Parallax, Strain, Covenant, Ash and Aegis retain the histories, institutions and moral contradictions described in their approved faction bibles.
 
-**Proposed for approval:** *The Unsealing* is adopted as a contested term among informed factions and, over time, civilians. The proposed overarching conflict links disputed incidents through competing claims about evidence, custody and public safety. The four historical phases below are an interpretive framework grounded in canon; the name, specific incidents, escalation sequence and cross-site campaigns are not established history.
+**Newly approved canon:** *The Unsealing* names the overarching conflict over evidence, custody, consent, public safety and the authority to respond to the ancient hidden reality. The Meridian Discrepancy is an actual historical flashpoint, though its observations have no confirmed supernatural explanation. The historical phases below organise established background without asserting exact dates. The escalation ladder, potential alliances, later incidents and character-centred story threads are narrative frameworks, not events already established as having occurred.
 
 ## Historical progression
 
@@ -34,15 +34,15 @@ Modern investigators, emergency authorities, private patrons and displaced survi
 
 More encounters are reported, but it is not known whether the phenomena themselves are increasing or whether detection, excavation and disclosure have improved. The factions begin treating control of witnesses, samples, records and infrastructure as a matter of survival. The public experiences evacuations, contested quarantines, missing-person cases, restricted districts, shortages and rumours rather than a universally acknowledged supernatural war.
 
-## Proposed flashpoint: The Meridian Discrepancy
+## Canonical flashpoint: The Meridian Discrepancy
 
-**Proposed scenario:** at a construction and utility interface near the **Meridian Annex**—an established Parallax site—workers could encounter a buried chamber whose dimensions disagree across independent surveys. Medical staff might report an unusual response in a surviving worker, while a municipal record could appear to reference the chamber before its excavation. Whether these accounts can be reconciled would remain open.
+The **Meridian Discrepancy** is an established incident at a construction and utility interface near the canonical **Meridian Annex**, a Parallax site. Workers encountered a buried chamber whose documented dimensions disagreed across independent surveys. Medical staff reported an unusual response in a surviving worker, and a municipal record appeared to reference the chamber before its excavation. These are established reports associated with the incident; their reliability, relationship and underlying cause remain unresolved.
 
-This candidate flashpoint is called **the Meridian Discrepancy**. Even if it occurred, it would not prove that the chamber is a gateway or that time has been altered. A possible response would pit Parallax's claim to evidence against an Aegis safety perimeter, Strain advocates' defence of the worker's autonomy, Covenant interest in older records, and Ash demands for public disclosure. These actions are scenario options, not recorded decisions by the factions.
+The incident became a flashpoint because the evidence raised competing claims over the safety of the site, custody of records, the affected worker's autonomy and public disclosure. Its significance is political and epistemic, not proof of a gateway, altered time, an ancient controlling intelligence or a literal broken seal.
 
-In this proposed scenario, an evacuation route could cross infrastructure supplying civilian clinics. A perimeter might protect some households while trapping others. The conflict would begin when incompatible claims of responsibility became mutually exclusive, not necessarily with a first shot.
+**Unconfirmed consequences and story options:** Parallax might seek exclusive access to instruments and testimony; Aegis might establish a safety perimeter; Strain advocates might contest custody of the worker; Covenant representatives might assert relevance of older obligations; Ash activists might demand public disclosure. A contested evacuation route, clinic disruption, sealed households, violence or negotiated settlement remain possible narrative developments, **not established historical outcomes**.
 
-**Continuity guard:** the Meridian Annex is canon; the Meridian Discrepancy, its precise location, affected individuals and outcomes are proposed. The event should not be treated as the definitive beginning of all anomalous activity.
+**Continuity guard:** the incident occurred, but its precise date, full casualty record, identities, specific institutional orders and eventual resolution are not established. It is not the origin of the ancient reality or necessarily the first anomaly ever discovered.
 
 ## Five incompatible responses
 
@@ -88,7 +88,7 @@ Its strongest argument is that reliable protection is a material necessity, not 
 
 ## Conflict geography
 
-The proposed conflict should be felt through overlapping **jurisdictions**, not a neat five-colour political map. The following are **separate canonical locations** and possible theatres; no proximity, shared utility grid, simultaneous incident or coordinated campaign between them is established.
+The conflict should be felt through overlapping **jurisdictions**, not a neat five-colour political map. The following are **separate canonical locations** and possible theatres; no proximity, shared utility grid, simultaneous incident or coordinated campaign between them is established.
 
 - **Meridian Annex:** a canonical Parallax research site; a possible flashpoint for Aegis security intervention or Ash disclosure campaigns.
 - **Weir Nests:** canonical Strain community networks; a possible theatre for disputes over care, quarantine and research consent.
@@ -96,7 +96,7 @@ The proposed conflict should be felt through overlapping **jurisdictions**, not 
 - **Cinder Row:** a canonical Ash industrial neighbourhood; a possible theatre for infrastructure shortages and contested sabotage.
 - **Bastion Nine:** a canonical Aegis protected district; a possible theatre for disputes over barriers, registration and movement.
 
-These locations are already canon, but their geographic relationships are unspecified. Any direct interaction, common supply chain or participation in a single Unsealing campaign requires separate story approval.
+These locations are already canon, but their geographic relationships are unspecified. The Meridian Discrepancy occurred near the Meridian Annex; participation by the other named sites in that event, any common supply chain or coordinated campaign remains unconfirmed.
 
 ## The material stakes
 
@@ -130,7 +130,7 @@ No alliance is permanent; every agreement should have a practical benefit, a mor
 
 ## Character-centred story threads
 
-**The witness (proposed):** if the Meridian Discrepancy occurs, an altered worker could reject competing custody claims. Their testimony might change depending on who records it; this would not prove deceit.
+**The witness (proposed arc):** the surviving worker associated with the canonical Meridian Discrepancy could reject competing custody claims. Their testimony might change depending on who records it; this would not prove deceit.
 
 **The audit (proposed):** Hana Saye could discover an Aegis restriction justified by a Parallax record disputed by the Archive of Discrepancies.
 
@@ -153,11 +153,11 @@ The decisive question is not **which faction is right about the ancient reality*
 ## Continuity
 
 - Preserve the approved ancient-hidden-reality premise and the five faction bibles.
-- The Unsealing is a name for accelerating exposure, not a confirmed literal seal-breaking or a single origin event.
+- The Unsealing is the canonical name for accelerating exposure and the resulting faction conflict, not a confirmed literal seal-breaking or a single origin event.
 - Do not confirm an ancient empire, deity, dimension, universal mechanism, prophecy or chosen protagonist.
 - Do not make all anomalies share one proven cause.
 - Do not invent precise dates, borders, proximity between canonical locations, shared infrastructure or global casualty counts without approval.
-- The term *The Unsealing*, the Meridian Discrepancy, proposed institutional actions, temporary alliances and all new plot events in this document remain **proposed**, not canon, until explicit approval.
+- *The Unsealing* and the occurrence of the Meridian Discrepancy are **canon**. The event's disputed reports do not establish their supernatural explanation. Specific subsequent institutional actions, temporary alliances, evacuations, battles, outcomes and character arcs remain **provisional** until separately approved.
 - Distinguish historical incidents already canon in the faction bibles (such as the Glass Ward Review, Floodline Evacuation, Unclaimed Vigil, Blackout Assembly and Seventh Gate Closure) from newly proposed Unsealing events.
 - Preserve the difference between narrative lore and gameplay rules. This document does not create cards, mechanics or engine behavior.
 
