@@ -130,6 +130,8 @@ func _run() -> void:
 		return
 
 	_profile = preload("res://src/ServerSocket.gd").new()
+	_expect(_profile.PROFILE_INBOUND_BUFFER_BYTES >= 8 * 1024 * 1024,
+		"Profile socket reserves capacity for full catalogue responses", "profile_receive_capacity")
 	add_child(_profile)
 	GS.socket = _profile
 	var login := {"received": false, "failed": false}

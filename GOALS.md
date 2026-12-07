@@ -191,6 +191,8 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Integration collection_timeout correction: the profile WebSocket previously used Godot's default receive buffer while the server sent the complete card collection as one binary protobuf message; repeated invalid UTF-8 diagnostics preceded the 20-second collection timeout. Configure an 8 MiB inbound buffer on the profile socket before connection and add an integration capacity assertion. Preserve the existing 20-second response timeout and all collection assertions; verify revision-matched integration before claiming resolution. Server run 47719645031 passed; integration run 47719645032 failed. No deployment.
+
 Latest server run 47719256408 at 790b3fc9 passed compilation and 334/334 tests. Catalogue at 1cd29412 passed; integration at 1cd29412 failed collection_timeout. This batch adds concrete WarStrategist, KeeperoftheDead and BarrierEngineer with intrinsic handlers, source-owned construction and temporary registry delegation; 16/26 destinations now have concrete classes. Ten remain, together with source conditions, Debt, factory/registry removal and copy/replay migration. Touchscreen remains planned. No deployment.
 
 Revision-matched baseline at 679142c5: server 334/334 tests passed, catalogue validation passed (26 links), integration failed collection_timeout (5 checks, one failure). Current batch adds concrete NeuralAscendant, SoulPainter, InfamousMercenary classes and source-owned construction, retaining temporary registry delegation. Total 13/26 concrete destinations. Remaining 13 plus conditions, Debt, factory/registry removal, and copy/replay verification. No deployment.

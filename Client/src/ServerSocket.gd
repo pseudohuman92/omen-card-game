@@ -7,6 +7,9 @@ const Transport = preload("res://src/GlobalScripts/SocketTransport.gd")
 # Profile/lobby connection, separate from the per-match and per-draft sockets.
 # It handles login, collection requests, and queue responses that name a game.
 
+## Collection responses can exceed Godot's default WebSocket receive buffer.
+## Configure the profile socket before connecting; match sockets retain their own limits.
+const PROFILE_INBOUND_BUFFER_BYTES = 8 * 1024 * 1024
 var _client = WebSocketPeer.new()
 var _write_mode = WebSocketPeer.WRITE_MODE_BINARY
 var _polling = false
@@ -79,6 +82,7 @@ func connect_to_server():
 	GS.is_waiting = true
 	if GS.userId.is_empty():
 		GS.userId = str(randi_range(1, 100000))
+	_client.inbound_buffer_size = PROFILE_INBOUND_BUFFER_BYTES
 	var error = Transport.connect_peer(_client, GS.get_profile_URL())
 	_polling = error == OK
 	if error != OK:
