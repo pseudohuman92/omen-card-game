@@ -1,6 +1,6 @@
 {
-  "run_id": "47946001904",
-  "revision": "d8f95ed0fcb3e2276c64b65ab96e1655d8fadf985ec25fa51429a5f475293b9c",
+  "run_id": "47946499152",
+  "revision": "1c5966f23fd038ff32dca1bdc39ac3596f384b2416fdcb0392a2dd9a69ef6f37",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38299,
+  "swap_free_mib": 38307,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 696803,
+  "free_disk_mib": 696804,
   "tools": {
     "git": {
       "available": true,
@@ -66,17 +66,22 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "compilation",
     "counts": {
-      "tests": 417,
+      "tests": 0,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
     "failed_classes": [],
     "failed_cases": [],
-    "compiler_locations": [],
+    "compiler_locations": [
+      {
+        "file": "AlternateVictoryAssetsTest.java",
+        "line": 51
+      }
+    ],
     "diagnostic_type": null,
     "diagnostic_line": null
   },
