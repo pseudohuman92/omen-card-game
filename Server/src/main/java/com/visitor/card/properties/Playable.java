@@ -155,8 +155,6 @@ public class Playable {
     public final void resolve() {
         // LinkedHashMap preserves card-definition registration order at each stage.
         try {
-            // Fully invalidated resolution must not incur a printed obligation.
-            if (game.isEnded() || card.zone != Base.Zone.Stack) return;
             int debt = card.getKeywordValue(Card.Keyword.Debt);
             if (debt > 0) game.incurDebt(card.controller, debt);
             int forecast = card.getKeywordValue(Card.Keyword.Forecast);
