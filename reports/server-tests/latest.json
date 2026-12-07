@@ -1,6 +1,6 @@
 {
-  "run_id": "47930159268",
-  "revision": "4d7d946f043c6cfbaf1144e1e8bf92b807efe14a91afb097e972a9afda46550e",
+  "run_id": "47931429790",
+  "revision": "027654a5eb3044c790220ac257010479c07841f328afed4e90907eacf65ddc8c",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38257,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 696827,
+  "free_disk_mib": 696826,
   "tools": {
     "git": {
       "available": true,
@@ -66,48 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 410,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.NewFactionCardsTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.NewFactionCardsTest",
-        "method": "aegisCommanderContinuouslyTracksCurrentShield",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 647
-          },
-          {
-            "file": "Assert.java",
-            "line": 633
-          },
-          {
-            "file": "NewFactionCardsTest.java",
-            "line": 526
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
