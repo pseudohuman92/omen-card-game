@@ -133,6 +133,9 @@ public class DebtLifecycleTest {
             UUID player = fixture.player.getId();
             PactKeeper keeper = fixture.play(new PactKeeper(game, player), fixture.player);
             keeper.triggeringForTransform().register();
+            // The incurrence trigger Forecasts; an empty deck avoids a remote
+            // choice while preserving real event dispatch and repayment checks.
+            fixture.player.deck.clear();
             fixture.player.addEnergy(6, false);
             game.incurDebt(player, 2);
             game.incurDebt(player, 4);
