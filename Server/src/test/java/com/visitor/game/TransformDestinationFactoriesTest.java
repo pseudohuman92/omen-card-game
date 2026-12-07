@@ -45,9 +45,7 @@ public class TransformDestinationFactoriesTest {
             {"Assassin", "Deathbringer", "Deathbringer", "2", "2", "Deadly", "1", "Evasive", "1"}
         };
         try (GameTestFixture fixture = new GameTestFixture()) {
-            TransformFormRegistry registry = new TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            assertEquals(0, registry.missingSources().size());
+            assertEquals(26, TransformCatalog.links().size());
             for (String[] row : cases) {
                 String sourceId = "base." + row[0];
                 String destinationId = "base." + row[1];
@@ -56,7 +54,7 @@ public class TransformDestinationFactoriesTest {
                 assertNotNull(sourceId, live);
                 live.addKeyword(Card.Keyword.Blitz, false);
                 PendingTransform request = new PendingTransform(live, sourceId, destinationId);
-                TransformFormDefinition definition = registry.create(request);
+                TransformFormDefinition definition = TransformCheckpointTransaction.sourceOwnedDefinition(request.card(), request.destinationId());
                 Card active = install(fixture, live, definition);
                 assertEquals(row[2], active.name);
                 assertEquals(Integer.parseInt(row[3]), active.damagable.getPrintedAttack());
@@ -73,10 +71,7 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card live = fixture.play(HelperFunctions.createCard(fixture.game,
                     fixture.player.getId(), "base.RapidRegenerator"), fixture.player);
-            TransformFormRegistry registry = new TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            TransformFormDefinition definition = registry.create(new PendingTransform(
-                    live, "base.RapidRegenerator", "base.ImmortalMutant"));
+            TransformFormDefinition definition = TransformCheckpointTransaction.sourceOwnedDefinition(live, "base.ImmortalMutant");
             live = install(fixture, live, definition);
             live.damagable.loseHealth(2);
             assertEquals(3, live.damagable.getHealth());
@@ -90,10 +85,7 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card hitTeam = fixture.play(HelperFunctions.createCard(fixture.game,
                     fixture.player.getId(), "base.HitTeam"), fixture.player);
-            TransformFormRegistry registry = new TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            TransformFormDefinition veteran = registry.create(new PendingTransform(
-                    hitTeam, "base.HitTeam", "base.VeteranHitTeam"));
+            TransformFormDefinition veteran = TransformCheckpointTransaction.sourceOwnedDefinition(hitTeam, "base.VeteranHitTeam");
             hitTeam = install(fixture, hitTeam, veteran);
             int opponentHealth = fixture.opponent.damagable.getHealth();
             hitTeam.triggeringForTransform().checkEvent(Event.attack(new Arraylist<>(hitTeam)));
@@ -101,8 +93,7 @@ public class TransformDestinationFactoriesTest {
 
             Card painter = fixture.play(HelperFunctions.createCard(fixture.game,
                     fixture.player.getId(), "base.Necropainter"), fixture.player);
-            TransformFormDefinition sculptor = registry.create(new PendingTransform(
-                    painter, "base.Necropainter", "base.SoulPainter"));
+            TransformFormDefinition sculptor = TransformCheckpointTransaction.sourceOwnedDefinition(painter, "base.SoulPainter");
             painter = install(fixture, painter, sculptor);
             Card dead = fixture.play(new com.visitor.sets.base.Stormtrooper(
                     fixture.game, fixture.player.getId()), fixture.player);
@@ -120,10 +111,7 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card analyst = fixture.play(HelperFunctions.createCard(fixture.game,
                     fixture.player.getId(), "base.NeuralAnalyst"), fixture.player);
-            TransformFormRegistry registry = new TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            TransformFormDefinition ascendant = registry.create(new PendingTransform(
-                    analyst, "base.NeuralAnalyst", "base.NeuralAscendant"));
+            TransformFormDefinition ascendant = TransformCheckpointTransaction.sourceOwnedDefinition(analyst, "base.NeuralAscendant");
             analyst = install(fixture, analyst, ascendant);
             int attack = analyst.damagable.getAttack();
             int health = analyst.damagable.getHealth();
@@ -151,12 +139,9 @@ public class TransformDestinationFactoriesTest {
 
     @Test public void additionalDestinationFactoriesReplaceFormAndKeepCardSpecificRuntimeHandlers() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            TransformFormRegistry registry = new TransformFormRegistry();
-            registry.registerAllSourceOwned();
             Card mercenary = fixture.play(HelperFunctions.createCard(fixture.game,
                     fixture.player.getId(), "base.RecklessMercenary"), fixture.player);
-            TransformFormDefinition infamous = registry.create(new PendingTransform(
-                    mercenary, "base.RecklessMercenary", "base.InfamousMercenary"));
+            TransformFormDefinition infamous = TransformCheckpointTransaction.sourceOwnedDefinition(mercenary, "base.InfamousMercenary");
             mercenary = install(fixture, mercenary, infamous);
             assertEquals("Infamous Mercenary", mercenary.name);
             assertEquals(5, mercenary.damagable.getPrintedAttack());
@@ -165,16 +150,14 @@ public class TransformDestinationFactoriesTest {
 
             Card predator = fixture.play(HelperFunctions.createCard(fixture.game,
                     fixture.player.getId(), "base.AlphaPredator"), fixture.player);
-            TransformFormDefinition apex = registry.create(new PendingTransform(
-                    predator, "base.AlphaPredator", "base.ApexPredator"));
+            TransformFormDefinition apex = TransformCheckpointTransaction.sourceOwnedDefinition(predator, "base.ApexPredator");
             predator = install(fixture, predator, apex);
             assertEquals(6, predator.damagable.getPrintedAttack());
             assertTrue(predator.hasKeyword(Card.Keyword.Killer));
 
             Card prime = fixture.play(HelperFunctions.createCard(fixture.game,
                     fixture.player.getId(), "base.ThePrimeOrganism"), fixture.player);
-            TransformFormDefinition perfect = registry.create(new PendingTransform(
-                    prime, "base.ThePrimeOrganism", "base.ThePerfectOrganism"));
+            TransformFormDefinition perfect = TransformCheckpointTransaction.sourceOwnedDefinition(prime, "base.ThePerfectOrganism");
             prime = install(fixture, prime, perfect);
             assertEquals(7, prime.damagable.getPrintedHealth());
         }
@@ -182,12 +165,9 @@ public class TransformDestinationFactoriesTest {
 
     @Test public void predictiveDroneAndQuantumEngineerInstallDestinationSpecificRuntimeAbilities() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            TransformFormRegistry registry = new TransformFormRegistry();
-            registry.registerAllSourceOwned();
             Card drone = fixture.play(HelperFunctions.createCard(fixture.game,
                     fixture.player.getId(), "base.ExperimentalDrone"), fixture.player);
-            TransformFormDefinition predictive = registry.create(new PendingTransform(
-                    drone, "base.ExperimentalDrone", "base.PredictiveDrone"));
+            TransformFormDefinition predictive = TransformCheckpointTransaction.sourceOwnedDefinition(drone, "base.PredictiveDrone");
             drone = install(fixture, drone, predictive);
             assertEquals("Predictive Drone", drone.name);
             assertTrue(drone.hasKeyword(Card.Keyword.Evasive));
@@ -196,8 +176,7 @@ public class TransformDestinationFactoriesTest {
 
             Card technician = fixture.play(HelperFunctions.createCard(fixture.game,
                     fixture.player.getId(), "base.QuantumTechnician"), fixture.player);
-            TransformFormDefinition engineer = registry.create(new PendingTransform(
-                    technician, "base.QuantumTechnician", "base.QuantumEngineer"));
+            TransformFormDefinition engineer = TransformCheckpointTransaction.sourceOwnedDefinition(technician, "base.QuantumEngineer");
             technician = install(fixture, technician, engineer);
             assertEquals("Quantum Engineer", technician.name);
             assertEquals(1, technician.activatableForTransform().snapshotIntrinsicAbilities().size());
@@ -224,10 +203,7 @@ public class TransformDestinationFactoriesTest {
                     fixture.player.getId(), "base.ShieldTechnician"), fixture.player);
             Card ally = fixture.play(new com.visitor.sets.base.Stormtrooper(
                     fixture.game, fixture.player.getId()), fixture.player);
-            TransformFormRegistry registry = new TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            TransformFormDefinition barrier = registry.create(new PendingTransform(
-                    live, "base.ShieldTechnician", "base.BarrierEngineer"));
+            TransformFormDefinition barrier = TransformCheckpointTransaction.sourceOwnedDefinition(live, "base.BarrierEngineer");
             live = install(fixture, live, barrier);
             live.triggeringForTransform().checkEvent(Event.enterPlay(live));
             assertEquals(1, ally.getShield());
@@ -241,10 +217,7 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture(new ChoosingGame())) {
             Card live = fixture.play(new com.visitor.sets.base.SoulArchivist(
                     fixture.game, fixture.player.getId()), fixture.player);
-            TransformFormRegistry registry = new TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            live = install(fixture, live, registry.create(new PendingTransform(live, "base.SoulArchivist",
-                    "base.KeeperoftheDead")));
+            live = install(fixture, live, TransformCheckpointTransaction.sourceOwnedDefinition(live, "base.KeeperoftheDead"));
             assertEquals("Keeper of the Dead", live.name);
             assertEquals(3, live.damagable.getPrintedAttack());
             assertEquals(5, live.damagable.getPrintedHealth());
@@ -326,9 +299,7 @@ public class TransformDestinationFactoriesTest {
             {"CitadelConstructionSite", "TheIronCitadel"}
         };
         try (GameTestFixture fixture = new GameTestFixture()) {
-            TransformFormRegistry registry = new TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            assertTrue(registry.missingSources().toString(), registry.isComplete());
+            assertEquals(26, TransformCatalog.links().size());
             for (String[] pair : pairs) {
                 Card source = HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base." + pair[0]);
                 assertNotNull(pair[0], source);
@@ -337,7 +308,7 @@ public class TransformDestinationFactoriesTest {
                 assertEquals(source.controller, destination.controller);
                 assertEquals(TransformCatalog.destinationFor("base." + pair[0]), "base." + pair[1]);
                 assertFalse(destination.hasKeyword(Card.Keyword.Transform));
-                assertEquals("base." + pair[1], registry.createCopy("base." + pair[0], "base." + pair[1], source).destinationId());
+                assertEquals("base." + pair[1], TransformCheckpointTransaction.sourceOwnedDefinition(source, "base." + pair[1]).destinationId());
             }
         }
     }
