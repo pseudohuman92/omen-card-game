@@ -1,13 +1,5 @@
 name: Website validation
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'Website/**'
-      - 'Guides/omen_cards.json'
-      - 'Client/assets/**'
-      - '.github/workflows/website-validation.yml'
-      - '.github/workflows/pages.yml'
   workflow_dispatch:
 permissions:
   contents: write
