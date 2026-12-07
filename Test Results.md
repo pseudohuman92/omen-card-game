@@ -15,7 +15,7 @@ Latest executed component results. Older revisions are historical, not current p
 | graphical:tutorial_flow | passed | 8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4 | 47876843016 | 11 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | graphical:zone_movement | passed | 8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4 | 47876843016 | 6 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | integration:draft | passed | 16e8db1de337f0a676f08946f55f3b4f734329049df129ce888259f8324918e5 | 47338625634 | 40 | None |
-| integration:full | passed | 4e1e00028421f26ecf938e4390e2ff6930c7c836065619dfdf51f3e74eef42ff | 47885190651 | 68 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
+| integration:full | passed | aa1bb07f4f653ab439498ee688805fe54a1924e2f889a5aca3124720c336e0c3 | 47886184330 | 68 | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | protocol:schema | passed | 36196e92cf7a44e46b26159b12d3f54b70668312705b2d0491a3dbb06d4bd972 | 47726045290 | None | None |
 | server:com.visitor.game.DraftAiTest | passed | 2cdbadb6ddc50fff0a77f740fcb798c222b698c917b3d8ecb31353a0a4295777 | 47353302880 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
 | server:com.visitor.game.parts.EffectOrderingTest | failed | 91edeae83242fcec75ccaafdf607358b5ecca35f7b31b33df31a03562197e69b | 47500898348 | None | 40987b2de93964eae0ba6fcddd44697ee90f07310174d0cec9e88427ab2f7613 |
