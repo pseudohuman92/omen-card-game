@@ -383,6 +383,44 @@ public class TransformDestinationFactoriesTest {
         }
     }
 
+    @Test public void altarCreditsAlliedSacrificeOncePerControllerTurnAndQueuesUnhallowed() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Card altar = fixture.play(new com.visitor.sets.base.AltarofAscension(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            Card ally = fixture.play(new com.visitor.sets.base.Stormtrooper(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            Card enemy = fixture.play(new com.visitor.sets.base.Stormtrooper(
+                    fixture.game, fixture.opponent.getId()), fixture.opponent);
+            altar.triggeringForTransform().checkEvent(Event.sacrifice(enemy));
+            assertEquals(0, altar.getTransformProgress().total());
+            altar.triggeringForTransform().checkEvent(Event.sacrifice(ally));
+            altar.triggeringForTransform().checkEvent(Event.sacrifice(ally));
+            assertEquals(1, altar.getTransformProgress().total());
+            altar.triggeringForTransform().checkEvent(Event.turnEnd(fixture.player.getId()));
+            assertEquals(0, fixture.game.pendingTransformCount());
+
+            java.lang.reflect.Field turnField = Base.class.getDeclaredField("turnCount");
+            turnField.setAccessible(true);
+            for (int turn = 1; turn <= 2; turn++) {
+                turnField.setInt(fixture.game, turn);
+                fixture.setPhase(com.visitor.protocol.Types.Phase.MAIN_BEFORE,
+                        fixture.opponent.getId(), fixture.opponent.getId());
+                altar.triggeringForTransform().checkEvent(Event.sacrifice(ally));
+                assertEquals(turn, altar.getTransformProgress().total());
+                fixture.setPhase(com.visitor.protocol.Types.Phase.MAIN_BEFORE,
+                        fixture.player.getId(), fixture.player.getId());
+                altar.triggeringForTransform().checkEvent(Event.sacrifice(ally));
+                assertEquals(turn + 1, altar.getTransformProgress().total());
+            }
+            altar.triggeringForTransform().checkEvent(Event.turnEnd(fixture.opponent.getId()));
+            assertEquals(0, fixture.game.pendingTransformCount());
+            altar.triggeringForTransform().checkEvent(Event.turnEnd(fixture.player.getId()));
+            assertEquals(1, fixture.game.pendingTransformCount());
+            altar.triggeringForTransform().checkEvent(Event.turnEnd(fixture.player.getId()));
+            assertEquals(1, fixture.game.pendingTransformCount());
+        }
+    }
+
     @Test public void progenitorAndUnhallowedIntrinsicTriggersAffectLiveAllies() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card progenitor = fixture.play(new com.visitor.sets.base.TheProgenitor(
