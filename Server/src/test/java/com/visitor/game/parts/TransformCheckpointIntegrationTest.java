@@ -599,6 +599,20 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void registryFreeFailedCheckpointRetainsSourceAndQueuedRequest() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            Stormtrooper source = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(source,
+                    "base.ExperimentalDrone", "base.PredictiveDrone")));
+            assertThrows(IllegalArgumentException.class, f.game::changePhase);
+            assertSame(source, f.game.getCard(source.getId()));
+            assertFalse(source.getTransformProgress().isTransformed());
+            assertEquals(1, f.game.pendingTransformCount());
+            assertEquals(com.visitor.protocol.Types.Phase.MAIN_BEFORE, f.game.phase);
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
