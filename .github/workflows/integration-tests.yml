@@ -168,6 +168,7 @@ jobs:
               }, ensure_ascii=True))
           PY
       - name: Publish allowlisted report to runner-reports
+        if: ${{ github.ref == 'refs/heads/main' }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
