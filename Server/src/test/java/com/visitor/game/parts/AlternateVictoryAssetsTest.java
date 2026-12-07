@@ -48,7 +48,11 @@ public class AlternateVictoryAssetsTest {
             Stormtrooper a = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
             Stormtrooper b = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
             Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            f.game.addEvent(Event.attack(new Arraylist<Card>(new Card[]{a, b, enemy})), true);
+            Arraylist<Card> attackers = new Arraylist<>();
+            attackers.add(a);
+            attackers.add(b);
+            attackers.add(enemy);
+            f.game.addEvent(Event.attack(attackers), true);
             assertTrue(war.hasCounters("assault", 2));
             assertFalse(war.hasCounters("assault", 3));
             war.moveToZone(Base.Zone.Hand);
