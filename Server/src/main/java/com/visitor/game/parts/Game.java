@@ -38,9 +38,14 @@ public class Game extends ClientActions {
             throw new IllegalStateException("Transformed card has incomplete form history");
 
         copy.getTransforming().bindSourceFormId(sourceId);
-        Card destinationPrototype = copy.freshCopy(copy.controller);
+        // The registry is source-owned: rebuild its prototype from the approved
+        // source class, not from the already transformed destination class.
+        Card sourcePrototype = com.visitor.helpers.HelperFunctions.createCard(
+                this, copy.controller, sourceId);
+        if (sourcePrototype == null)
+            throw new IllegalStateException("Cannot reconstruct Transform source " + sourceId);
         com.visitor.game.TransformFormDefinition definition =
-                transformFormRegistry.createCopy(sourceId, destinationId, destinationPrototype);
+                transformFormRegistry.createCopy(sourceId, destinationId, sourcePrototype);
         Card replacement = definition.applyTo(copy);
         replacement.getTransformProgress().markTransformedFrom(sourceId);
         replacement.getTransforming().setDestinationForm(replacement, destinationId);
