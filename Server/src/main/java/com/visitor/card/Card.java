@@ -1018,7 +1018,7 @@ public abstract class Card implements Targetable {
 
     public enum Keyword {
         Deadly, Defender, FirstStrike, Trample, Evasive, Vigilance, Lifelink, Reach,
-        Drain, Unblockable, Blitz, Decay, Regenerate, Research, Killer, Adapt, Graft, Harvest, Forecast, Transform, Debt;
+        Drain, Unblockable, Blitz, Decay, Regenerate, Research, Killer, Adapt, Graft, Harvest, Forecast, Transform, Debt, Insight;
 
         /** These abilities are printed with a value (for example, "Adapt 2"). */
         public boolean isNumbered() {
