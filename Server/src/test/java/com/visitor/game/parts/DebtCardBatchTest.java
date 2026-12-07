@@ -20,8 +20,8 @@ public class DebtCardBatchTest {
             int[] costs = {1, 2, 4, 1, 2, 3};
             int[] debts = {3, 3, 4, 3, 4, 4};
             for (int i = 0; i < cards.length; i++) {
-                assertEquals(cards[i].getName(), costs[i], cards[i].getCost());
-                assertEquals(cards[i].getName(), debts[i], cards[i].getKeywordValue(Card.Keyword.Debt));
+                assertEquals(cards[i].name, costs[i], cards[i].getCost());
+                assertEquals(cards[i].name, debts[i], cards[i].getKeywordValue(Card.Keyword.Debt));
             }
             assertEquals(1, cards[0].getKeywordValue(Card.Keyword.Forecast));
             assertEquals(1, cards[2].getKeywordValue(Card.Keyword.Drain));

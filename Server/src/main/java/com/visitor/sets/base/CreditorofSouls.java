@@ -11,7 +11,7 @@ public final class CreditorofSouls extends Unit {
                 5, 5, owner);
         subtypes.add(CardSubtype.Demon);
         subtypes.add(CardSubtype.Collector);
-        addIntrinsicKeyword(Keyword.Debt, 4, false);
+        addIntrinsicPrintedKeyword(Keyword.Debt, 4);
         addIntrinsicKeyword(Keyword.Drain, false);
         addIntrinsicKeyword(Keyword.Trample, false);
         playable.addAfterResolveEffect(() -> {

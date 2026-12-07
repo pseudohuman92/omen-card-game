@@ -10,7 +10,7 @@ public final class SoulBroker extends Unit {
                 "When this unit enters play, draw a card and lose 2{H}.", 3, 3, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Occultist);
-        addIntrinsicKeyword(Keyword.Debt, 3, false);
+        addIntrinsicPrintedKeyword(Keyword.Debt, 3);
         playable.addAfterResolveEffect(() -> {
             game.draw(controller, 1);
             game.loseHealth(controller, 2);

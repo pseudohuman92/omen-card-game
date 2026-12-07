@@ -11,7 +11,7 @@ public final class BorrowedVictory extends Ritual {
     public BorrowedVictory(Game game, UUID owner) {
         super(game, "All or Nothing", 3, new CounterMap<>(RED, 3),
                 "Each allied unit gains +2{A}/+0{H} and Blitz until end of turn.", owner);
-        addIntrinsicKeyword(Keyword.Debt, 4, false);
+        addIntrinsicPrintedKeyword(Keyword.Debt, 4);
         playable.addResolveEffect(() -> game.getAllFrom(controller, Base.Zone.Play,
                 Predicates.isAllyUnit(controller)).forEach(unit -> {
             game.addAttackAndHealth(unit.getId(), 2, 0, true);
