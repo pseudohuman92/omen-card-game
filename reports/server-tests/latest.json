@@ -1,6 +1,6 @@
 {
-  "run_id": "47885190402",
-  "revision": "4e1e00028421f26ecf938e4390e2ff6930c7c836065619dfdf51f3e74eef42ff",
+  "run_id": "47886184126",
+  "revision": "aa1bb07f4f653ab439498ee688805fe54a1924e2f889a5aca3124720c336e0c3",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38668,
+  "swap_free_mib": 36608,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 702677,
+  "free_disk_mib": 702333,
   "tools": {
     "git": {
       "available": true,
@@ -66,78 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 392,
-      "failures": 2,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.AcquisitionTomeBatchTest",
-      "com.visitor.game.parts.MulticolorCardsTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.AcquisitionTomeBatchTest",
-        "method": "forbiddenTestamentCreatesUnplayedContract",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 647
-          },
-          {
-            "file": "Assert.java",
-            "line": 633
-          },
-          {
-            "file": "AcquisitionTomeBatchTest.java",
-            "line": 53
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.MulticolorCardsTest",
-        "method": "allCardsLoadAndRequireBothKnowledgeColors",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 647
-          },
-          {
-            "file": "Assert.java",
-            "line": 633
-          },
-          {
-            "file": "MulticolorCardsTest.java",
-            "line": 182
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
