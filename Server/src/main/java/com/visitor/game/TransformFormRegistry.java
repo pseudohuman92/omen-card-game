@@ -37,6 +37,12 @@ public final class TransformFormRegistry {
         });
     }
 
+    /** Register every approved source using its own destination constructor. */
+    public void registerAllSourceOwned() {
+        for (String sourceId : TransformCatalog.links().keySet())
+            registerSourceOwned(sourceId);
+    }
+
     public Set<String> missingSources() {
         Set<String> missing = new LinkedHashSet<>(TransformCatalog.links().keySet());
         missing.removeAll(factories.keySet());
