@@ -476,6 +476,11 @@ public class TransformDestinationFactoriesTest {
             assertEquals(0, site.getTransformProgress().total());
             field.setInt(fixture.game, 1);
             site.triggeringForTransform().checkEvent(Event.damage(site,
+                    fixture.player.getId(), new com.visitor.card.containers.Damage(0)));
+            site.triggeringForTransform().checkEvent(Event.damage(site,
+                    fixture.opponent.getId(), new com.visitor.card.containers.Damage(1)));
+            assertEquals(0, site.getTransformProgress().total());
+            site.triggeringForTransform().checkEvent(Event.damage(site,
                     fixture.player.getId(), new com.visitor.card.containers.Damage(1)));
             site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
             assertEquals(0, site.getTransformProgress().total());
