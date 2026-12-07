@@ -1,10 +1,10 @@
 {
-  "run_id": "47724989388",
-  "revision": "faaab1d5331bd49324c3a02be743a3bc96e9a6941e55475b291fcf41463f8c23",
-  "status": "failed",
+  "run_id": "47726045290",
+  "revision": "36196e92cf7a44e46b26159b12d3f54b70668312705b2d0491a3dbb06d4bd972",
+  "status": "passed",
   "checkout": "passed",
   "schema": "passed",
   "tests": "passed",
   "generation": "passed",
-  "bindings": "failed"
+  "bindings": "passed"
 }
