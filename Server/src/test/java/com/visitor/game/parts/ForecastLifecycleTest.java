@@ -11,6 +11,7 @@ public class ForecastLifecycleTest {
     private static final class RecordingGame extends Game {
         int completions;
         int lastInspected;
+        int lastBottom;
         boolean failDecision;
 
         @Override protected Object awaitDecision(PendingDecision decision) {
@@ -20,10 +21,11 @@ public class ForecastLifecycleTest {
             return new String[][] {{deck.get(0).getId().toString()}, {}};
         }
 
-        @Override protected void onForecastCompleted(UUID player, int inspected) {
+        @Override protected void onForecastCompleted(UUID player, int inspected, int bottom) {
             completions++;
             lastInspected = inspected;
-            super.onForecastCompleted(player, inspected);
+            lastBottom = bottom;
+            super.onForecastCompleted(player, inspected, bottom);
         }
     }
 
@@ -43,6 +45,7 @@ public class ForecastLifecycleTest {
             game.forecast(fixture.player.getId(), 1);
             assertEquals(1, game.completions);
             assertEquals(1, game.lastInspected);
+            assertEquals(0, game.lastBottom);
             assertSame(top, fixture.player.deck.get(0));
             game.failDecision = true;
             assertThrows(IllegalStateException.class, () -> game.forecast(fixture.player.getId(), 1));

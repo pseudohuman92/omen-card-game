@@ -216,6 +216,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 ---
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
+Correction of server run 47906780622 at 4a0f547f: compilation failed because ForecastLifecycleTest's RecordingGame still overrides the former two-argument Forecast completion hook. Update the override to three arguments and assert zero cards moved to bottom in the existing retained-top test; preserve all original assertions. User-approved 5–10+ coherent batch rule added to AGENTS.md. Next server run required before dependent Blue engine implementation; no deployment.
+
+
 Blue Forecast milestone: Recursive Prediction implemented with authoritative bottom-count Forecast event payload and first-trigger temporary essence, plus two regressions for event bounds, opponent isolation and once-per-turn. Neural Collective and Singularity Protocol remain outstanding because continuous allied Insight modifiers and accepted Action payment targeting require separate lifecycle review. Full revision-matched server tests pending. No deployment.
 
 
