@@ -498,6 +498,42 @@ public class TransformDestinationFactoriesTest {
         }
     }
 
+    @Test public void probabilityEngineCreditsOnlyCompletedNonemptyControllerForecasts() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Card engine = fixture.play(new com.visitor.sets.base.ProbabilityEngine(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            assertThrows(IllegalArgumentException.class,
+                    () -> Event.forecastCompleted(fixture.player.getId(), 0));
+            engine.triggeringForTransform().checkEvent(
+                    Event.forecastCompleted(fixture.opponent.getId(), 1));
+            assertEquals(0, engine.getTransformProgress().total());
+            engine.triggeringForTransform().checkEvent(
+                    Event.forecastCompleted(fixture.player.getId(), 1));
+            engine.triggeringForTransform().checkEvent(
+                    Event.forecastCompleted(fixture.player.getId(), 2));
+            assertEquals(1, engine.getTransformProgress().total());
+            java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
+            field.setAccessible(true);
+            for (int turn = 1; turn <= 2; turn++) {
+                field.setInt(fixture.game, turn);
+                fixture.setPhase(com.visitor.protocol.Types.Phase.MAIN_BEFORE,
+                        fixture.opponent.getId(), fixture.opponent.getId());
+                engine.triggeringForTransform().checkEvent(
+                        Event.forecastCompleted(fixture.player.getId(), 1));
+                assertEquals(turn, engine.getTransformProgress().total());
+                fixture.setPhase(com.visitor.protocol.Types.Phase.MAIN_BEFORE,
+                        fixture.player.getId(), fixture.player.getId());
+                engine.triggeringForTransform().checkEvent(
+                        Event.forecastCompleted(fixture.player.getId(), 1));
+                assertEquals(turn + 1, engine.getTransformProgress().total());
+            }
+            engine.triggeringForTransform().checkEvent(Event.turnEnd(fixture.opponent.getId()));
+            assertEquals(0, fixture.game.pendingTransformCount());
+            engine.triggeringForTransform().checkEvent(Event.turnEnd(fixture.player.getId()));
+            assertEquals(1, fixture.game.pendingTransformCount());
+        }
+    }
+
     @Test public void progenitorAndUnhallowedIntrinsicTriggersAffectLiveAllies() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card progenitor = fixture.play(new com.visitor.sets.base.TheProgenitor(
