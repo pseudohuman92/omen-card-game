@@ -1170,35 +1170,21 @@ class KnowledgeGroup:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
-enum Counter {
-	NOCOUNTER = 0,
-	CHARGE = 1
-}
-
 class CounterGroup:
 	func _init():
 		var service
-
-		__counter = PBField.new("counter", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
-		service = PBServiceField.new()
-		service.field = __counter
-		data[__counter.tag] = service
 
 		__count = PBField.new("count", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
 		service = PBServiceField.new()
 		service.field = __count
 		data[__count.tag] = service
 
-	var data = {}
+		__name = PBField.new("name", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __name
+		data[__name.tag] = service
 
-	var __counter: PBField
-	func get_counter():
-		return __counter.value
-	func clear_counter() -> void:
-		data[1].state = PB_SERVICE_STATE.UNFILLED
-		__counter.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
-	func set_counter(value) -> void:
-		__counter.value = value
+	var data = {}
 
 	var __count: PBField
 	func get_count() -> int:
@@ -1208,6 +1194,15 @@ class CounterGroup:
 		__count.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
 	func set_count(value : int) -> void:
 		__count.value = value
+
+	var __name: PBField
+	func get_name() -> String:
+		return __name.value
+	func clear_name() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__name.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_name(value : String) -> void:
+		__name.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
