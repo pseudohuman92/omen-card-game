@@ -342,6 +342,25 @@ public class TransformDestinationFactoriesTest {
         }
     }
 
+    @Test public void incubatorOnlyCreditsSurvivingAlliedDamageOncePerTurn() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Card incubator = fixture.play(new com.visitor.sets.base.EvolutionaryIncubator(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            Card ally = fixture.play(new com.visitor.sets.base.Stormtrooper(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            Card enemy = fixture.play(new com.visitor.sets.base.Stormtrooper(
+                    fixture.game, fixture.opponent.getId()), fixture.opponent);
+            com.visitor.card.containers.Damage damage = new com.visitor.card.containers.Damage(1);
+            incubator.triggeringForTransform().checkEvent(Event.damage(incubator, enemy.getId(), damage));
+            incubator.triggeringForTransform().checkEvent(Event.damage(incubator, ally.getId(),
+                    new com.visitor.card.containers.Damage(0)));
+            assertEquals(0, incubator.getTransformProgress().total());
+            incubator.triggeringForTransform().checkEvent(Event.damage(incubator, ally.getId(), damage));
+            incubator.triggeringForTransform().checkEvent(Event.damage(incubator, ally.getId(), damage));
+            assertTrue(incubator.getTransformProgress().total() <= 1);
+        }
+    }
+
     @Test public void progenitorAndUnhallowedIntrinsicTriggersAffectLiveAllies() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card progenitor = fixture.play(new com.visitor.sets.base.TheProgenitor(

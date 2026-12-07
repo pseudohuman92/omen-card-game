@@ -50,6 +50,11 @@ public class Base implements AutoCloseable {
 
     /** Global turn ordinal, shared by both players for per-turn Transform credit. */
     public final int currentGlobalTurn() { return turnCount; }
+
+    /** Whether the given player owns the active turn, independent of initiative. */
+    public final boolean isControllerTurn(UUID controller) {
+        return controller != null && controller.equals(turnPlayer);
+    }
     int passCount;
     UUID id;
     Hashmap<UUID, Arraylist<Card>> triggeringCards;

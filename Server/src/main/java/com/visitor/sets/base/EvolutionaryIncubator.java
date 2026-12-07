@@ -4,6 +4,8 @@ import com.visitor.card.Card;
 import com.visitor.card.Card.Keyword;
 import com.visitor.card.Card.CardSubtype;
 import com.visitor.card.containers.ActivatedAbility;
+import com.visitor.card.containers.EventChecker;
+import com.visitor.game.parts.Base;
 import com.visitor.card.types.Asset;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -20,6 +22,16 @@ public final class EvolutionaryIncubator extends Asset {
    .addTargeting(Both_Play, Predicates.isAllyUnit(controller), 1, 1,
     "Choose an allied unit.", id -> game.dealDamage(getId(), id, 1), false)
    .setDepleting().setSlow());
+  triggering.addEventChecker(EventChecker.damageChecker(game, this,
+   (source, targetId, damage) -> zone == Base.Zone.Play && game.isControllerTurn(controller)
+    && damage.amount > 0 && game.getCard(targetId) != null
+    && game.getCard(targetId).zone == Base.Zone.Play
+    && game.getCard(targetId).hasType(CardType.Unit)
+    && game.getCard(targetId).controller.equals(controller)
+    && game.getCard(targetId).getHealth() > 0,
+   (source, targetId, damage) -> getTransformProgress().creditQualifiedTurn(
+    game.currentGlobalTurn(), true)));
+
  }
 
     @Override public Card createTransformDestination() {
