@@ -1,6 +1,6 @@
 {
-  "run_id": "47887406522",
-  "revision": "a0e93428ee42ba973a70d3fcb7dfb6c34ff0690376bd9f4733326570a92678b0",
+  "run_id": "47906369592",
+  "revision": "20f9fc1601c2cfe18ffd8f44c9b4c1aae3663d0cff443e68ab773fcad8f2fe93",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 36699,
+  "swap_free_mib": 37886,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 701017,
+  "free_disk_mib": 699076,
   "tools": {
     "git": {
       "available": true,
@@ -70,19 +70,15 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 21,
+      "missing_classes": 17,
       "extra_classes": 1,
-      "artwork_matches": 238
+      "artwork_matches": 257
     },
     "missing_classes": [
       "base.AbsoluteDominion",
-      "base.BarrierRecyclingSystem",
       "base.ChainReaction",
       "base.DirectorateHeadquarters",
-      "base.DoomsdayCultist",
       "base.EvolutionaryOverseer",
-      "base.ForbiddenResurrection",
-      "base.InfernalAccountant",
       "base.InsurgentCommander",
       "base.LivingEcosystem",
       "base.LogisticsCoordinator",
@@ -100,26 +96,6 @@
     "extra_classes": [
       "base.SkyMarcher"
     ],
-    "missing_artwork_ids": [
-      "base.NeuralCollective",
-      "base.SingularityProtocol",
-      "base.SymbioticColony",
-      "base.EvolutionaryOverseer",
-      "base.LivingEcosystem",
-      "base.EconomyofSouls",
-      "base.InfernalAccountant",
-      "base.TheEndlessFuneral",
-      "base.WarEconomy",
-      "base.InsurgentCommander",
-      "base.ChainReaction",
-      "base.BarrierRecyclingSystem",
-      "base.LogisticsCoordinator",
-      "base.DirectorateHeadquarters",
-      "base.TheTheoryofEverything",
-      "base.TheFinalEvolution",
-      "base.TheGreatOffering",
-      "base.TotalWar",
-      "base.AbsoluteDominion"
-    ]
+    "missing_artwork_ids": []
   }
 }
