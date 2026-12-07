@@ -111,6 +111,22 @@ public class DebtLifecycleTest {
         }
     }
 
+    @Test public void actualDebtIncurrenceDispatchesPactKeeperTrigger() throws Exception {
+        DebtGame game = new DebtGame();
+        try (GameTestFixture fixture = new GameTestFixture(game)) {
+            PactKeeper keeper = fixture.play(new PactKeeper(game, fixture.player.getId()), fixture.player);
+            keeper.triggeringForTransform().register();
+            fixture.player.deck.clear();
+            int health = fixture.player.damagable.getHealth();
+            game.incurDebt(fixture.opponent.getId(), 2);
+            assertEquals(health, fixture.player.damagable.getHealth());
+            game.incurDebt(fixture.player.getId(), 2);
+            assertEquals(health + 1, fixture.player.damagable.getHealth());
+            assertEquals(2, game.getDebtDue(fixture.player.getId()));
+            assertEquals(0, keeper.getTransformProgress().total());
+        }
+    }
+
     @Test public void pactKeeperCountsOnlyControllersSuccessfulRepayments() throws Exception {
         DebtGame game = new DebtGame();
         try (GameTestFixture fixture = new GameTestFixture(game)) {
