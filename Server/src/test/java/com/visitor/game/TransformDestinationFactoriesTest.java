@@ -465,6 +465,32 @@ public class TransformDestinationFactoriesTest {
         }
     }
 
+    @Test public void citadelRequiresThreeCompleteDamageFreeControllerIntervals() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Card site = fixture.play(new com.visitor.sets.base.CitadelConstructionSite(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
+            field.setAccessible(true);
+            site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+            assertEquals(0, site.getTransformProgress().total());
+            field.setInt(fixture.game, 1);
+            site.triggeringForTransform().checkEvent(Event.damage(site,
+                    fixture.player.getId(), new com.visitor.card.containers.Damage(1)));
+            site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+            assertEquals(0, site.getTransformProgress().total());
+            assertEquals(0, fixture.game.pendingTransformCount());
+            for (int turn = 2; turn <= 4; turn++) {
+                field.setInt(fixture.game, turn);
+                site.triggeringForTransform().checkEvent(Event.turnStart(fixture.opponent.getId()));
+                site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+                assertEquals(turn - 1, site.getTransformProgress().total());
+            }
+            assertEquals(1, fixture.game.pendingTransformCount());
+            site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+            assertEquals(1, fixture.game.pendingTransformCount());
+        }
+    }
+
     @Test public void progenitorAndUnhallowedIntrinsicTriggersAffectLiveAllies() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card progenitor = fixture.play(new com.visitor.sets.base.TheProgenitor(
