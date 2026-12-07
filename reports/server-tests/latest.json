@@ -1,6 +1,6 @@
 {
-  "run_id": "47738633753",
-  "revision": "7e4a31160363cf1ce77f88a41fc2f6c18a0e7e0d58a235e398fc0d2483d88abc",
+  "run_id": "47738793379",
+  "revision": "5dc894b08278794e600e4cb3f15126031900fcc98a31a7aa3dcecb0c4b822444",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39675,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 698279,
+  "free_disk_mib": 697518,
   "tools": {
     "git": {
       "available": true,
@@ -61,23 +61,18 @@
     }
   },
   "build": {
-    "status": "failed",
-    "error_category": "compilation",
-    "compiler_locations": [
-      {
-        "file": "Messaging.java",
-        "line": 115
-      }
-    ]
+    "status": "passed",
+    "error_category": "none",
+    "compiler_locations": []
   },
   "tests": {
-    "status": "not_run",
+    "status": "passed",
     "error_category": "none",
     "counts": {
-      "tests": null,
-      "failures": null,
-      "errors": null,
-      "skipped": null
+      "tests": 349,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
     },
     "failed_classes": [],
     "failed_cases": [],
