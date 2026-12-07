@@ -1,6 +1,6 @@
 {
-  "run_id": "47911857870",
-  "revision": "94491d701fe385ad22bd108e2c4a23d148939b61709f64fef5eaae7258f86182",
+  "run_id": "47913843644",
+  "revision": "2dc801f06f528fa567906595cb33b837edfa21858fcbbdd278ca740b27a5d1e4",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -70,7 +70,7 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 12,
+      "missing_classes": 11,
       "extra_classes": 1,
       "artwork_matches": 257
     },
@@ -81,7 +81,6 @@
       "base.EvolutionaryOverseer",
       "base.LivingEcosystem",
       "base.LogisticsCoordinator",
-      "base.SingularityProtocol",
       "base.TheEndlessFuneral",
       "base.TheFinalEvolution",
       "base.TheGreatOffering",
