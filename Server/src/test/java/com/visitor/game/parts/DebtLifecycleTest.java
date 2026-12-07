@@ -1,0 +1,61 @@
+package com.visitor.game.parts;
+
+import com.visitor.game.Event;
+import com.visitor.sets.base.PactKeeper;
+import org.junit.Test;
+import java.util.UUID;
+import static org.junit.Assert.*;
+
+/** Debt is owed by the player, never by the card that incurred it. */
+public class DebtLifecycleTest {
+    private static final class DebtGame extends Game {
+        boolean settle(UUID player) { return repayDebtAtTurnStart(player); }
+    }
+
+    @Test public void obligationsAccumulateAndRepayAtomically() throws Exception {
+        DebtGame game = new DebtGame();
+        try (GameTestFixture fixture = new GameTestFixture(game)) {
+            UUID player = fixture.player.getId();
+            game.incurDebt(player, 2);
+            game.incurDebt(player, 4);
+            assertEquals(6, game.getDebtDue(player));
+            fixture.player.addEnergy(6, false);
+            int before = fixture.player.getEnergy();
+            assertTrue(game.settle(player));
+            assertEquals(before - 6, fixture.player.getEnergy());
+            assertEquals(0, game.getDebtDue(player));
+            assertTrue(game.settle(player));
+            assertEquals(before - 6, fixture.player.getEnergy());
+            assertThrows(IllegalArgumentException.class, () -> game.incurDebt(player, 0));
+        }
+    }
+
+    @Test public void insufficientEssenceDoesNotPartiallyRepay() throws Exception {
+        DebtGame game = new DebtGame();
+        try (GameTestFixture fixture = new GameTestFixture(game)) {
+            UUID player = fixture.player.getId();
+            fixture.player.addEnergy(2, false);
+            game.incurDebt(player, 3);
+            assertFalse(game.settle(player));
+            assertEquals(3, game.getDebtDue(player));
+            assertEquals(2, fixture.player.getEnergy());
+            assertTrue(game.isEnded());
+        }
+    }
+
+    @Test public void pactKeeperCountsOnlyControllersSuccessfulRepayments() throws Exception {
+        DebtGame game = new DebtGame();
+        try (GameTestFixture fixture = new GameTestFixture(game)) {
+            PactKeeper keeper = fixture.play(new PactKeeper(game, fixture.player.getId()), fixture.player);
+            keeper.triggeringForTransform().checkEvent(Event.debtRepaid(fixture.opponent.getId(), 5));
+            assertEquals(0, keeper.getTransformProgress().total());
+            keeper.triggeringForTransform().checkEvent(Event.debtRepaid(fixture.player.getId(), 2));
+            assertEquals(2, keeper.getTransformProgress().total());
+            keeper.triggeringForTransform().checkEvent(Event.debtRepaid(fixture.player.getId(), 4));
+            assertEquals(6, keeper.getTransformProgress().total());
+            assertEquals(1, game.pendingTransformCount());
+            keeper.triggeringForTransform().checkEvent(Event.debtRepaid(fixture.player.getId(), 1));
+            assertEquals(1, game.pendingTransformCount());
+        }
+    }
+}
