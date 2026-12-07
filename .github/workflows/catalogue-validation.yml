@@ -16,7 +16,9 @@ concurrency:
 jobs:
   verify:
     # Catalogue validation shares the server runner queue.
-    runs-on: [self-hosted, linux, omen-local]
+    runs-on:
+      group: Omen-local
+      labels: [self-hosted, linux]
     timeout-minutes: 60
     outputs:
       report: ${{ steps.inspect.outputs.report }}

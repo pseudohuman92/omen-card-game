@@ -14,7 +14,9 @@ concurrency:
 jobs:
   impact_gate:
     if: ${{ always() }}
-    runs-on: [self-hosted, linux, omen-local-2]
+    runs-on:
+      group: Omen-local
+      labels: [self-hosted, linux]
     timeout-minutes: 10
     outputs:
       reuse: ${{ steps.check.outputs.reuse }}
@@ -44,7 +46,9 @@ jobs:
   verify:
     if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
     # Dedicated client runner; renderer jobs share this queue.
-    runs-on: [self-hosted, linux, omen-local-2]
+    runs-on:
+      group: Omen-local
+      labels: [self-hosted, linux]
     timeout-minutes: 60
     outputs:
       report: ${{ steps.inspect.outputs.report }}
@@ -360,7 +364,9 @@ jobs:
     permissions:
       contents: write
     # Dedicated client runner; renderer jobs share this queue.
-    runs-on: [self-hosted, linux, omen-local-2]
+    runs-on:
+      group: Omen-local
+      labels: [self-hosted, linux]
     if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.graphical && needs.impact_gate.outputs.reuse != 'true' }}
     timeout-minutes: 60
     outputs:

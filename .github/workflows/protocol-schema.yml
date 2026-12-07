@@ -16,7 +16,9 @@ permissions:
   contents: read
 jobs:
   verify:
-    runs-on: [self-hosted, linux, omen-local]
+    runs-on:
+      group: Omen-local
+      labels: [self-hosted, linux]
     timeout-minutes: 15
     outputs:
       report: ${{ steps.inspect.outputs.report }}

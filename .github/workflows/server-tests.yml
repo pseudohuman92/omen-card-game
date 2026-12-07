@@ -13,7 +13,9 @@ concurrency:
 jobs:
   impact_gate:
     if: ${{ github.event_name == 'workflow_dispatch' }}
-    runs-on: [self-hosted, linux, omen-local]
+    runs-on:
+      group: Omen-local
+      labels: [self-hosted, linux]
     timeout-minutes: 10
     outputs:
       reuse: ${{ steps.check.outputs.reuse }}
@@ -44,7 +46,9 @@ jobs:
     needs: impact_gate
     if: ${{ always() && needs.impact_gate.outputs.reuse != 'true' }}
     # Dedicated server runner; catalogue validation shares this queue.
-    runs-on: [self-hosted, linux, omen-local]
+    runs-on:
+      group: Omen-local
+      labels: [self-hosted, linux]
     timeout-minutes: 65
     outputs:
       report: ${{ steps.inspect.outputs.report }}
