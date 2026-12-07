@@ -1,6 +1,6 @@
 {
-  "run_id": "47742401568",
-  "revision": "15db0dc5a2d8d2242901c3b02045de0db9b57215945da667f77d2843569fce10",
+  "run_id": "47742548036",
+  "revision": "ab7cd13a7c8d5ef7877f5d7be120858436b796826e2d22bc4c6a6ec7b7ed5dfe",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39676,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 698544,
+  "free_disk_mib": 698543,
   "tools": {
     "git": {
       "available": true,
@@ -69,15 +69,45 @@
     "status": "failed",
     "error_category": "protobuf",
     "counts": {
-      "tests": 364,
+      "tests": 365,
       "failures": 0,
-      "errors": 1,
+      "errors": 2,
       "skipped": 0
     },
     "failed_classes": [
+      "com.visitor.game.parts.DebtLifecycleTest",
       "com.visitor.game.parts.TransformCheckpointIntegrationTest"
     ],
     "failed_cases": [
+      {
+        "class": "com.visitor.game.parts.DebtLifecycleTest",
+        "method": "realRepaymentDispatchCreditsPactKeeperAndQueuesTransform",
+        "kind": "error",
+        "file": "MatchExecutor.java",
+        "line": 81,
+        "locations": [
+          {
+            "file": "MatchExecutor.java",
+            "line": 81
+          },
+          {
+            "file": "Base.java",
+            "line": 200
+          },
+          {
+            "file": "Messaging.java",
+            "line": 61
+          },
+          {
+            "file": "Messaging.java",
+            "line": 108
+          },
+          {
+            "file": "PactKeeper.java",
+            "line": 24
+          }
+        ]
+      },
       {
         "class": "com.visitor.game.parts.TransformCheckpointIntegrationTest",
         "method": "pactKeeperDebtRepaymentCheckpointInstallsPactAscendant",
