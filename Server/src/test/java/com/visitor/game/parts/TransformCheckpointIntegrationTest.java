@@ -49,6 +49,33 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void altarCheckpointInstallsUnhallowedWithoutChangingIdentity() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.AltarofAscension altar = f.play(
+                    new com.visitor.sets.base.AltarofAscension(f.game, f.player.getId()), f.player);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            com.visitor.game.TransformDestinationFactories.registerImplemented(registry);
+            f.game.installTransformFormRegistry(registry);
+            java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
+            field.setAccessible(true);
+            for (int turn = 0; turn < 3; turn++) {
+                field.setInt(f.game, turn);
+                altar.getTransformProgress().creditQualifiedTurn(f.game.currentGlobalTurn(), true);
+            }
+            altar.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            assertEquals(0, f.game.pendingTransformCount());
+            com.visitor.card.Card evolved = f.game.getCard(altar.getId());
+            assertNotNull(evolved);
+            assertNotSame(altar, evolved);
+            assertTrue(evolved instanceof com.visitor.sets.base.TheUnhallowed);
+            assertEquals(altar.getId(), evolved.getId());
+            assertEquals("base.TheUnhallowed", evolved.getTransformProgress().transformedDestination());
+            assertEquals(com.visitor.protocol.Types.Phase.ATTACK, f.game.phase);
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
