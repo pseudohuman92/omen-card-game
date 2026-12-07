@@ -1,6 +1,6 @@
 {
-  "run_id": "47946499217",
-  "revision": "1c5966f23fd038ff32dca1bdc39ac3596f384b2416fdcb0392a2dd9a69ef6f37",
+  "run_id": "47947352769",
+  "revision": "9ba895ec4711cf9dc4c390bd3833cab875cac4dbe0b3b16d80876338f8b85045",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38307,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 696804,
+  "free_disk_mib": 696800,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 6,
+      "missing_classes": 4,
       "extra_classes": 1,
       "artwork_matches": 257
     },
@@ -78,9 +78,7 @@
       "base.ChainReaction",
       "base.EvolutionaryOverseer",
       "base.LivingEcosystem",
-      "base.TheEndlessFuneral",
-      "base.TheFinalEvolution",
-      "base.TheGreatOffering"
+      "base.TheFinalEvolution"
     ],
     "extra_classes": [
       "base.SkyMarcher"
