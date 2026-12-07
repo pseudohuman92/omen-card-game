@@ -19,8 +19,8 @@ Latest explicitly approved design decisions supersede historical specifications.
 When a new OMEN project conversation begins or the user requests continuation of autonomous implementation:
 
 1. Immediately discover and invoke the GitHub connector for `pseudohuman92/omen-card-game`.
-2. Retrieve the latest root `AGENTS.md`, `GOALS.md`, current `main` HEAD and applicable nested repository instructions.
-3. Identify the active authorized goal, latest implementation revision, verified milestones and outstanding acceptance criteria.
+2. Retrieve the latest root `AGENTS.md`, current-state `GOALS.md`, current `main` HEAD and applicable nested repository instructions. Read `GOALS_HISTORY.md` selectively for the active goal's prior milestones, unresolved decisions, verification provenance and dependencies; do not treat archived status as newer than the current-state register.
+3. Identify the active authorized goal from the current `GOALS.md` register; reconcile its open acceptance criteria and latest implementation revision against relevant `GOALS_HISTORY.md` entries and revision-matched reports. If a non-active goal is resumed, restore its actionable criteria to `GOALS.md` without silently changing scope or approval.
 4. Retrieve the relevant verification reports from `runner-reports` and inspect their revision, workflow status and actual results.
 5. Resume execution according to the observed state:
    - **Passed:** Record verified progress and implement the next actionable milestone.
@@ -84,7 +84,7 @@ Never fabricate tool discovery, calls, results, errors, repository state, tests,
 
 ### Goal and completion discipline
 
-Read GOALS.md at every implementation start and continuation. Maintain stable goal ID, approved scope, priority, measurable criteria, verified evidence, remaining actions, expected revision and genuine blockers. Update immediately after each verified milestone, before the next actionable batch; distinguish pending/failed evidence, reopen contradicted milestones and preserve completed history. Never expand authorization through bookkeeping or trigger unnecessary tests/deployment. Carry each actionable milestone through implementation, pre-test review, regression coverage, commit, guarded push and verification. Do not stop at planning or diagnosis; close only when every approved criterion is verified. Follow the stop conditions above.
+Read the streamlined `GOALS.md` at every implementation start and continuation as the authoritative current-state register. Consult the relevant sections of `GOALS_HISTORY.md` for historical evidence, detailed requirements, dependencies and approved decisions, without re-importing superseded progress as current status. Maintain stable goal ID, approved scope, priority, measurable criteria, verified evidence, remaining actions, expected revision and genuine blockers. Update immediately after each verified milestone, before the next actionable batch; distinguish pending/failed evidence, reopen contradicted milestones and preserve completed history. Never expand authorization through bookkeeping or trigger unnecessary tests/deployment. Carry each actionable milestone through implementation, pre-test review, regression coverage, commit, guarded push and verification. Do not stop at planning or diagnosis; close only when every approved criterion is verified. Follow the stop conditions above.
 
 ### Manual verification continuation
 
