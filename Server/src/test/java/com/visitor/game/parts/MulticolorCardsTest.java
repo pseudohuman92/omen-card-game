@@ -178,7 +178,8 @@ public class MulticolorCardsTest {
     long ordinaryClasses = HelperFunctions.getClassesInPackage("com.visitor.sets.base").stream()
         .filter(name -> !com.visitor.game.TransformCatalog.isTransformDestination("base." + name))
         .count();
-    assertEquals(200, ordinaryClasses);
+    // Six approved Debt card classes were added to the prior 200 ordinary classes.
+    assertEquals(206, ordinaryClasses);
     assertEquals(45, new HashSet<>(java.util.Arrays.asList(NEW_CARDS)).size());
     board(unit(f.player), f.player);
     board(unit(f.opponent), f.opponent);
