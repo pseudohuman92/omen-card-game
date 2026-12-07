@@ -5,6 +5,7 @@ import com.visitor.card.types.*;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.containers.*;
 import com.visitor.game.Event;
+import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.*;
@@ -22,6 +23,7 @@ public final class SoulArchivist extends Unit {
 
         subtypes.add(Human);
         subtypes.add(Necromancer);
+        addKeyword(Transform, false);
         triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this,
                 () -> usedThisTurn = false));
         triggering.addEventChecker(EventChecker.deathChecker(game, this, dead -> {
@@ -36,7 +38,18 @@ public final class SoulArchivist extends Unit {
                             && ((Card) target).getPrintedCost() <= 2,
                     0, 1, "You may return a unit card costing 2 or less to your hand.")
                     .getOrDefault(0, null);
-            if (chosen != null) game.getCard(chosen).moveToZone(Base.Zone.Hand);
+            if (chosen != null) {
+                Card returned = game.getCard(chosen);
+                if (returned != null && returned.zone == Base.Zone.Discard_Pile) {
+                    returned.moveToZone(Base.Zone.Hand);
+                    if (zone == Base.Zone.Play && !getTransformProgress().isTransformed()) {
+                        getTransformProgress().creditEvent(1);
+                        if (getTransformProgress().reached(3))
+                            game.enqueuePendingTransform(new PendingTransform(this,
+                                    "base.SoulArchivist", "base.KeeperoftheDead"));
+                    }
+                }
+            }
         }));
     }
 
