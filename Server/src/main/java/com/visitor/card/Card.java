@@ -150,9 +150,26 @@ public abstract class Card implements Targetable {
         depleted = true;
     }
 
-    public void newTurn() {
-        // Ready the card and reset per-turn property state without removing lasting bonuses.
+    public boolean readyIndependently() {
+        if (zone != Play || !depleted || hasCounters("suppression", 1)) return false;
         depleted = false;
+        return true;
+    }
+
+    public boolean readyByMobilize() {
+        if (zone != Play || !depleted) return false;
+        if (hasCounters("suppression", 1)) {
+            removeCounters("suppression", 1);
+            return false;
+        }
+        depleted = false;
+        return true;
+    }
+
+    public void newTurn() {
+        // Suppression consumes one counter instead of readying at the normal refresh.
+        if (hasCounters("suppression", 1)) removeCounters("suppression", 1);
+        else depleted = false;
         adaptedThisTurn = false;
         if (damagable != null)
             damagable.newTurn();
