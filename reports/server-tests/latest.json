@@ -1,6 +1,6 @@
 {
-  "run_id": "47730429595",
-  "revision": "cb77fadeca54c7258c364656a2e13cdfc8f4b652739bd1cc952f42394f6870a6",
+  "run_id": "47730728563",
+  "revision": "d2f1aac6aaf97e000203dbc9297debd43d3dc8874eb373cee9a235c697facf1b",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39671,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699445,
+  "free_disk_mib": 699443,
   "tools": {
     "git": {
       "available": true,
@@ -66,48 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 336,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.TransformDestinationFactoriesTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.TransformDestinationFactoriesTest",
-        "method": "progenitorDamageSurvivalAndUnhallowedActivationAreIntrinsic",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 647
-          },
-          {
-            "file": "TransformDestinationFactoriesTest.java",
-            "line": 348
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
