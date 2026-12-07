@@ -1,6 +1,6 @@
 {
-  "run_id": "47718941905",
-  "revision": "1cd2941225ae5d0a91934cb71d2586fcb38b29997e34196a6859fc8cbb72535d",
+  "run_id": "47719645067",
+  "revision": "4c06bd668b3cdaeb5584fd59d6609ffb43ce07396f322d642b38beb43be2bd81",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39669,
+  "swap_free_mib": 39672,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699468,
+  "free_disk_mib": 699462,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 45,
+      "missing_classes": 42,
       "extra_classes": 1,
       "artwork_matches": 238
     },
@@ -79,7 +79,6 @@
       "base.AegisHighCommander",
       "base.AegisMarshal",
       "base.BallisticTheory",
-      "base.BarrierEngineer",
       "base.BarrierRecyclingSystem",
       "base.BorrowedVictory",
       "base.ChainReaction",
@@ -96,7 +95,6 @@
       "base.InfernalAccountant",
       "base.InfernalContract",
       "base.InsurgentCommander",
-      "base.KeeperoftheDead",
       "base.LastCredit",
       "base.LivingEcosystem",
       "base.LogisticsCoordinator",
@@ -118,8 +116,7 @@
       "base.TheTheoryofEverything",
       "base.TheUnhallowed",
       "base.TotalWar",
-      "base.WarEconomy",
-      "base.WarStrategist"
+      "base.WarEconomy"
     ],
     "extra_classes": [
       "base.SkyMarcher"
