@@ -216,6 +216,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 ---
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
+Verified prior correction at e1f6e4c8: server run 47908169960 passed 402/402. Added Neural Collective as an independently implementable Blue engine card with accepted Insight play scaling and dynamic Blue-five aura, plus two regressions. Larger 5–10+ batch target remains active; Singularity Protocol and other dependent classes require accepted Action payment, targeting and continuous modifier review before safe batching. New server verification pending; no deployment.
+
+
 Correction of server run 47906780622 at 4a0f547f: compilation failed because ForecastLifecycleTest's RecordingGame still overrides the former two-argument Forecast completion hook. Update the override to three arguments and assert zero cards moved to bottom in the existing retained-top test; preserve all original assertions. User-approved 5–10+ coherent batch rule added to AGENTS.md. Next server run required before dependent Blue engine implementation; no deployment.
 
 
