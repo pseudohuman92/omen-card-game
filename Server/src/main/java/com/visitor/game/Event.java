@@ -175,9 +175,23 @@ public class Event {
     public String getTransformDestinationId() { return transformDestinationId; }
 
     public static Event playCard(Card card) {
+        return playCard(card, card.getCost());
+    }
+
+    /** Captures actual essence paid on accepted play, not mutable current cost. */
+    public static Event playCard(Card card, int essencePaid) {
+        if (card == null || essencePaid < 0)
+            throw new IllegalArgumentException("Invalid accepted play payment");
         Event e = new Event(Play_Card);
         e.data.add(card);
+        e.data.add(essencePaid);
         return e;
+    }
+
+    public int getEssencePaid() {
+        if (type != Play_Card || data.size() < 2)
+            throw new IllegalStateException("Accepted play payment is unavailable");
+        return (Integer) data.get(1);
     }
 
     public static Event enterPlay(Card card) {

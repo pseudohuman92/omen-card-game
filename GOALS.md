@@ -216,6 +216,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 ---
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
+Verified 94491d70: server 47911857702 passed 406/406, catalogue 47911857870 passed with 12 missing, integration 47911857703 passed 120/120. Implemented Singularity Protocol with accepted-play essence payment snapshot, Blue knowledge Forecast trigger, enemy-unit target selection and two regression methods. Other remaining cards require independent Command/counter/victory/attribution lifecycles; 5–10+ target not safely met. Expected missing 11; revision-matched verification pending; no deployment.
+
+
 Verified c4ad74d7 server run 47910851722 passed 406/406 and integration run 47910851785 passed 120/120. Catalogue baseline 12 missing. Rules audit identified Symbiotic Colony listening to generic Damage rather than the approved post-lethal Health_Damage_Survived event; corrected trigger and excluded damaged unit from eligible targets, preserving exact healing and opponent isolation. Next verification required before dependent large-batch work; Singularity Protocol needs accepted Action payment provenance and ordinary trigger targeting. No deployment.
 
 

@@ -61,11 +61,12 @@ public class ClientActions extends Turns {
         require(card.canPlay(withCost), "Card cannot be played now");
         card.validatePlayableTargets(targets);
         // All command validation precedes target storage, extraction, costs and events.
+        int essencePaid = withCost && !useFreePlay ? card.getCost() : 0;
         card.setPlayableTargets(targets);
         extractCard(cardId);
         card.play(withCost && !useFreePlay);
         if (useFreePlay) getPlayer(playerId).useFreePlayCredit();
-        addEvent(Event.playCard(card), true);
+        addEvent(Event.playCard(card, essencePaid), true);
         activePlayer = getOpponentId(playerId);
     }
 
