@@ -472,6 +472,7 @@ public class TransformDestinationFactoriesTest {
             java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
             field.setAccessible(true);
             site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+            site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
             assertEquals(0, site.getTransformProgress().total());
             field.setInt(fixture.game, 1);
             site.triggeringForTransform().checkEvent(Event.damage(site,
@@ -487,6 +488,7 @@ public class TransformDestinationFactoriesTest {
             }
             assertEquals(1, fixture.game.pendingTransformCount());
             site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+            assertEquals(3, site.getTransformProgress().total());
             assertEquals(1, fixture.game.pendingTransformCount());
         }
     }

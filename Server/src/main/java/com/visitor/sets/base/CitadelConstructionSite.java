@@ -14,6 +14,7 @@ import java.util.UUID;
 import static com.visitor.protocol.Types.Knowledge.YELLOW;
 public final class CitadelConstructionSite extends Asset {
  private boolean observedControllerStart;
+ private int lastControllerStartTurn = -1;
  private boolean controllerDamagedDuringInterval;
  public CitadelConstructionSite(Game game, UUID owner) {
   super(game, "Citadel Construction Site", 2, new CounterMap<>(YELLOW, 2),
@@ -27,6 +28,9 @@ public final class CitadelConstructionSite extends Asset {
    event -> zone == Base.Zone.Play && event.playersTurnStart(controller)
     && !getTransformProgress().isTransformed(),
    event -> {
+    int turn = game.currentGlobalTurn();
+    if (turn == lastControllerStartTurn) return;
+    lastControllerStartTurn = turn;
     if (observedControllerStart && !controllerDamagedDuringInterval)
      getTransformProgress().creditQualifiedTurn(game.currentGlobalTurn(), true);
     observedControllerStart = true;
