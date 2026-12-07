@@ -402,6 +402,32 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void alphaPredatorRequiresTwoDistinctEnemyCombatKills() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.AlphaPredator predator = f.play(new com.visitor.sets.base.AlphaPredator(f.game, f.player.getId()), f.player);
+            Stormtrooper first = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            Stormtrooper second = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            predator.triggeringForTransform().checkEvent(com.visitor.game.Event.death(first));
+            predator.triggeringForTransform().checkEvent(com.visitor.game.Event.death(ally, predator.getId()));
+            assertEquals(0, predator.getTransformProgress().total());
+            predator.triggeringForTransform().checkEvent(com.visitor.game.Event.death(first, predator.getId()));
+            predator.triggeringForTransform().checkEvent(com.visitor.game.Event.death(first, predator.getId()));
+            assertEquals(1, predator.getTransformProgress().total());
+            assertEquals(0, f.game.pendingTransformCount());
+            predator.triggeringForTransform().checkEvent(com.visitor.game.Event.death(second, predator.getId()));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            com.visitor.card.Card evolved = f.game.getCard(predator.getId());
+            assertTrue(evolved instanceof com.visitor.sets.base.ApexPredator);
+            assertNotSame(predator, evolved);
+            assertEquals(predator.getId(), evolved.getId());
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
