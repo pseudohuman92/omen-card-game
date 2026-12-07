@@ -70,6 +70,9 @@ public class EffectOrderingTest {
         try (GameTestFixture fixture = new GameTestFixture(observed)) {
             fixture.opponent.addMaxEnergy(5);
             observed.incurDebt(fixture.opponent.getId(), 3);
+            java.lang.reflect.Field turnCount = Base.class.getDeclaredField("turnCount");
+            turnCount.setAccessible(true);
+            turnCount.setInt(observed, 1);
             fixture.setPhase(Types.Phase.END, fixture.player.getId(), fixture.player.getId());
             observed.changePhase();
             assertEquals(Arrays.asList("repay:3:2", "draw:2:0"), order);

@@ -57,6 +57,7 @@ public class DebtLifecycleTest {
             assertEquals(0, game.getDebtDue(player));
             // Cancellation before resolution incurs no Debt.
             assertEquals(0, game.getDebtDue(player));
+            spell.zone = Base.Zone.Stack;
             spell.resolve();
             assertEquals(3, game.getDebtDue(player));
             com.visitor.card.Card cancelled = new com.visitor.sets.base.Stormtrooper(game, player);
