@@ -48,6 +48,21 @@ public class DebtLifecycleTest {
         }
     }
 
+    @Test public void pactKeeperIncurrenceHealsControllerButNotOpponent() throws Exception {
+        DebtGame game = new DebtGame();
+        try (GameTestFixture fixture = new GameTestFixture(game)) {
+            PactKeeper keeper = fixture.play(new PactKeeper(game, fixture.player.getId()), fixture.player);
+            fixture.player.deck.clear(); // Forecast on an empty deck requires no decision.
+            int health = fixture.player.damagable.getHealth();
+            keeper.triggeringForTransform().checkEvent(Event.debtIncurred(fixture.opponent.getId(), 2));
+            assertEquals(health, fixture.player.damagable.getHealth());
+            keeper.triggeringForTransform().checkEvent(Event.debtIncurred(fixture.player.getId(), 2));
+            assertEquals(health + 1, fixture.player.damagable.getHealth());
+            assertEquals(0, keeper.getTransformProgress().total());
+            assertEquals(0, game.pendingTransformCount());
+        }
+    }
+
     @Test public void pactKeeperCountsOnlyControllersSuccessfulRepayments() throws Exception {
         DebtGame game = new DebtGame();
         try (GameTestFixture fixture = new GameTestFixture(game)) {
