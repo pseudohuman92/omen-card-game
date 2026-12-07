@@ -155,6 +155,8 @@ public class Playable {
     public final void resolve() {
         // LinkedHashMap preserves card-definition registration order at each stage.
         try {
+            int debt = card.getKeywordValue(Card.Keyword.Debt);
+            if (debt > 0) game.incurDebt(card.controller, debt);
             int forecast = card.getKeywordValue(Card.Keyword.Forecast);
             if (forecast > 0) game.forecast(card.controller, forecast);
             for (Effect effect : resolveEffects.values()) {

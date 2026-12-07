@@ -62,6 +62,35 @@ public class Base implements AutoCloseable {
     private final Map<UUID, Integer> unitDeathsThisTurn = new HashMap<>();
     private final Map<UUID, Integer> attacksThisTurn = new HashMap<>();
     private final Map<UUID, Integer> healthLostThisTurn = new HashMap<>();
+    private final Map<UUID, Integer> debtDue = new HashMap<>();
+
+    /** Debt is a player obligation and persists independently of the source card. */
+    public final void incurDebt(UUID player, int amount) {
+        if (player == null || !players.containsKey(player) || amount <= 0)
+            throw new IllegalArgumentException("Invalid Debt incurrence");
+        debtDue.merge(player, amount, Math::addExact);
+    }
+
+    public final int getDebtDue(UUID player) {
+        return debtDue.getOrDefault(player, 0);
+    }
+
+    /** Full repayment only; insufficient essence never consumes a partial payment. */
+    protected final boolean repayDebtAtTurnStart(UUID player) {
+        int amount = getDebtDue(player);
+        if (amount == 0) return true;
+        if (getPlayer(player).getEnergy() < amount) {
+            gameEnd(player, false);
+            return false;
+        }
+        getPlayer(player).removeEnergy(amount);
+        debtDue.remove(player);
+        onDebtRepaid(player, amount);
+        return true;
+    }
+
+    protected void onDebtRepaid(UUID player, int amount) {}
+
 
     Arraylist<Card> toDeregister;
     private int costPaymentDepth;

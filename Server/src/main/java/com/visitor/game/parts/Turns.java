@@ -81,6 +81,7 @@ public class Turns extends Actions {
         passCount = 0;
         // Refresh precedes the normal draw, including on a turn that ends by deck exhaustion.
         getPlayer(turnPlayer).newTurn();
+        if (!repayDebtAtTurnStart(turnPlayer) || ended) return;
         if (drawThisTurn) {
             draw(turnPlayer, 1);
             if (ended) return;
