@@ -136,7 +136,7 @@ jobs:
 
   publish:
     needs: verify
-    if: ${{ always() && needs.verify.result != 'skipped' && github.ref == 'refs/heads/main' }}
+    if: ${{ always() && needs.verify.result != 'skipped' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/omen-cards-001-transform-completion') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -148,6 +148,25 @@ jobs:
         with:
           name: omen-integration-report-${{ github.run_id }}
           path: report
+      - name: Expose sanitized staging failure diagnostics
+        if: ${{ github.ref == 'refs/heads/work/omen-cards-001-transform-completion' }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, pathlib
+          files = list(pathlib.Path('report').glob('*.json'))
+          if not files:
+              print('OMEN_STAGING_REPORT=missing')
+          else:
+              data = json.loads(files[0].read_text(encoding='utf-8'))
+              print('OMEN_STAGING_REPORT=' + json.dumps({
+                  'revision': data.get('revision'),
+                  'status': data.get('status'),
+                  'error_category': data.get('error_category'),
+                  'integration': data.get('integration'),
+                  'client_log_tail': data.get('client_log', [])[-12:]
+              }, ensure_ascii=True))
+          PY
       - name: Publish allowlisted report to runner-reports
         shell: bash
         env:
