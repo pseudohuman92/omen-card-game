@@ -125,6 +125,9 @@ public class Damagable {
     }
 
     public final void unsetBlocking() {
+        if (card != null && blockedAttacker != null && card.zone == Base.Zone.Play && getHealth() > 0
+                && !receivedDeadlyCombatDamage)
+            game.addEvent(Event.blockerCombatSurvived(card));
         blockedAttacker = null;
         receivedDeadlyCombatDamage = false;
     }
@@ -175,6 +178,8 @@ public class Damagable {
         int absorbed = Math.min(Math.max(damage.amount, 0), getShield());
         boolean shieldedBefore = getShield() > 0;
         removeShield(absorbed, false);
+        if (card != null && card.zone == Base.Zone.Play && absorbed > 0)
+            game.addEvent(Event.shieldDamageAbsorbed(card, absorbed));
         int damageAmount = damage.amount - absorbed;
 
         if (damageAmount <= 0) {

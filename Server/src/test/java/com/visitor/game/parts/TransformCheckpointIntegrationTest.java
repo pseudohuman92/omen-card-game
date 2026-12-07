@@ -552,6 +552,21 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void securityOfficerShieldAbsorptionTriggersAtThree() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.SecurityOfficer officer = f.play(new com.visitor.sets.base.SecurityOfficer(f.game, f.player.getId()), f.player);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            officer.triggeringForTransform().checkEvent(com.visitor.game.Event.shieldDamageAbsorbed(officer, 2));
+            assertEquals(0, f.game.pendingTransformCount());
+            officer.triggeringForTransform().checkEvent(com.visitor.game.Event.shieldDamageAbsorbed(officer, 1));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            assertTrue(f.game.getCard(officer.getId()) instanceof com.visitor.sets.base.AegisMarshal);
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);

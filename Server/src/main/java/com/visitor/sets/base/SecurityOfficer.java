@@ -5,6 +5,7 @@ import com.visitor.card.types.*;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.containers.*;
 import com.visitor.game.Event;
+import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.*;
@@ -16,10 +17,33 @@ import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.game.IllegalGameActionException.require;
 
 public final class SecurityOfficer extends Unit {
+    private int shieldAbsorbed;
+
+    private void requestTransformIfQualified() {
+        if (shieldAbsorbed >= 3 || getTransformProgress().reached(2))
+            game.enqueuePendingTransform(new PendingTransform(this,
+                    "base.SecurityOfficer", "base.AegisMarshal"));
+    }
+
     public SecurityOfficer(Game game, UUID owner) {
         super(game, "Security Officer", 2, new CounterMap<>(YELLOW, 1), "", 1, 3, 1, owner, Vigilance);
         subtypes.add(Human);
         subtypes.add(Guardian);
+        addKeyword(Transform, false);
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Shield_Damage_Absorbed,
+                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                        && event.data.get(0) == this && (Integer) event.data.get(1) > 0,
+                event -> {
+                    shieldAbsorbed += (Integer) event.data.get(1);
+                    requestTransformIfQualified();
+                }));
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Blocker_Combat_Survived,
+                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                        && event.data.get(0) == this,
+                event -> {
+                    getTransformProgress().creditQualifiedTurn(game.currentGlobalTurn(), true);
+                    requestTransformIfQualified();
+                }));
     }
 
     @Override public Card createTransformDestination() {

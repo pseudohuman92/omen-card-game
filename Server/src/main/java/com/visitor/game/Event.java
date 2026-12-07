@@ -229,11 +229,24 @@ public class Event {
         return (type == Turn_End && data.get(0).equals(playerId));
     }
 
+    public static Event shieldDamageAbsorbed(Card card, int amount) {
+        Event event = new Event(Shield_Damage_Absorbed);
+        event.data.add(card);
+        event.data.add(amount);
+        return event;
+    }
+
+    public static Event blockerCombatSurvived(Card card) {
+        Event event = new Event(Blocker_Combat_Survived);
+        event.data.add(card);
+        return event;
+    }
+
     public enum EventType {
         Turn_Start, Turn_End,
         Draw, Discard, Study, Knowledge_Gained, Sacrifice, Forecast_Completed, Debt_Incurred, Debt_Repaid,
         Transform,
-        Play_Card, Enter_Play, Damage, Death, Attack, Health_Damage_Survived, Health_Healed
+        Play_Card, Enter_Play, Damage, Death, Attack, Health_Damage_Survived, Health_Healed, Shield_Damage_Absorbed, Blocker_Combat_Survived
     }
 
 }
