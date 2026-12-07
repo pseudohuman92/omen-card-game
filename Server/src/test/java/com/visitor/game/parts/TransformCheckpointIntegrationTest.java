@@ -153,6 +153,27 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void pactKeeperDebtRepaymentCheckpointInstallsPactAscendant() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.PactKeeper keeper = f.play(
+                    new com.visitor.sets.base.PactKeeper(f.game, f.player.getId()), f.player);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            keeper.triggeringForTransform().checkEvent(com.visitor.game.Event.debtRepaid(f.player.getId(), 2));
+            assertEquals(0, f.game.pendingTransformCount());
+            keeper.triggeringForTransform().checkEvent(com.visitor.game.Event.debtRepaid(f.player.getId(), 4));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            assertEquals(0, f.game.pendingTransformCount());
+            com.visitor.card.Card evolved = f.game.getCard(keeper.getId());
+            assertTrue(evolved instanceof com.visitor.sets.base.PactAscendant);
+            assertNotSame(keeper, evolved);
+            assertEquals(keeper.getId(), evolved.getId());
+            assertEquals("base.PactAscendant", evolved.getTransformProgress().transformedDestination());
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
