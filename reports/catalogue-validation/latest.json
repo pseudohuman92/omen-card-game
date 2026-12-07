@@ -1,6 +1,6 @@
 {
-  "run_id": "47947704933",
-  "revision": "ef6ef5ce4f216e50393a7d2d7fc296a208f8da891a6c9de9fb46f0417d62e734",
+  "run_id": "47948037214",
+  "revision": "d7d31102e27ee5628e6b5614adce4e5979ad6fec07550f06d21f3ba70bd03c12",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38307,
+  "swap_free_mib": 38308,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 696799,
+  "free_disk_mib": 696795,
   "tools": {
     "git": {
       "available": true,
@@ -70,13 +70,12 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 2,
+      "missing_classes": 1,
       "extra_classes": 1,
       "artwork_matches": 257
     },
     "missing_classes": [
-      "base.ChainReaction",
-      "base.LivingEcosystem"
+      "base.ChainReaction"
     ],
     "extra_classes": [
       "base.SkyMarcher"
