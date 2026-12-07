@@ -472,6 +472,28 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void tacticalGeniusNeedsThreeAlliedAttackersOnTwoTurns() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.TacticalGenius genius = f.play(new com.visitor.sets.base.TacticalGenius(f.game, f.player.getId()), f.player);
+            com.visitor.helpers.Arraylist<com.visitor.card.Card> attackers = new com.visitor.helpers.Arraylist<>();
+            for (int i = 0; i < 3; i++) attackers.add(f.play(new Stormtrooper(f.game, f.player.getId()), f.player));
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            genius.triggeringForTransform().checkEvent(com.visitor.game.Event.attack(attackers));
+            genius.triggeringForTransform().checkEvent(com.visitor.game.Event.attack(attackers));
+            assertEquals(1, genius.getTransformProgress().total());
+            assertEquals(0, f.game.pendingTransformCount());
+            java.lang.reflect.Field turn = Base.class.getDeclaredField("turnCount");
+            turn.setAccessible(true);
+            turn.setInt(f.game, f.game.currentGlobalTurn() + 1);
+            genius.triggeringForTransform().checkEvent(com.visitor.game.Event.attack(attackers));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            assertTrue(f.game.getCard(genius.getId()) instanceof com.visitor.sets.base.WarStrategist);
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);

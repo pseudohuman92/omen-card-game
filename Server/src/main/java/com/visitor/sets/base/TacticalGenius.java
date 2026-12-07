@@ -6,6 +6,10 @@
 package com.visitor.sets.base;
 
 import com.visitor.card.types.Unit;
+import com.visitor.card.Card;
+import com.visitor.card.containers.EventChecker;
+import com.visitor.game.Event;
+import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -28,6 +32,18 @@ public class TacticalGenius extends Unit {
                 owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Strategist);
+        addKeyword(Keyword.Transform, false);
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Attack,
+                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                        && ((com.visitor.helpers.Arraylist<?>) event.data.get(0)).stream()
+                                .filter(value -> value instanceof Card && ((Card) value).controller.equals(controller))
+                                .count() >= 3,
+                event -> {
+                    if (getTransformProgress().creditQualifiedTurn(game.currentGlobalTurn(), true)
+                            && getTransformProgress().reached(2))
+                        game.enqueuePendingTransform(new PendingTransform(this,
+                                "base.TacticalGenius", "base.WarStrategist"));
+                }));
         playable.addAfterResolveEffect(
             () -> game.getAllFrom(controller, Base.Zone.Play, Predicates.isAllyUnit(controller)).forEach(c -> {
                 game.addAttackAndHealth(c.getId(),1, 0, true);
