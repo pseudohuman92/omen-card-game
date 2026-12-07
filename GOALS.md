@@ -216,6 +216,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 ---
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
+Verified Neural Collective at 3d0ad5b3: server run 47909061958 passed 404/404; catalogue run 47909061864 passed with 15 missing. Independent engine-support batch adds Symbiotic Colony, War Economy and Insurgent Commander with catalogue and controller-trigger regressions. The 5–10+ target was not reached because the other 12 cards depend on unverified payment, damage-source, victory, counter or Command lifecycle hooks. Full revision-matched verification pending; no deployment.
+
+
 Verified prior correction at e1f6e4c8: server run 47908169960 passed 402/402. Added Neural Collective as an independently implementable Blue engine card with accepted Insight play scaling and dynamic Blue-five aura, plus two regressions. Larger 5–10+ batch target remains active; Singularity Protocol and other dependent classes require accepted Action payment, targeting and continuous modifier review before safe batching. New server verification pending; no deployment.
 
 
