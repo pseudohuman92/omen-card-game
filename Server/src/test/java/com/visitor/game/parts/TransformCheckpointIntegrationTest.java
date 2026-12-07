@@ -171,6 +171,12 @@ public class TransformCheckpointIntegrationTest {
             assertNotSame(keeper, evolved);
             assertEquals(keeper.getId(), evolved.getId());
             assertEquals("base.PactAscendant", evolved.getTransformProgress().transformedDestination());
+            com.visitor.card.Card copy = evolved.freshCopy(f.player.getId());
+            assertTrue(copy instanceof com.visitor.sets.base.PactAscendant);
+            assertNotEquals(evolved.getId(), copy.getId());
+            assertNotSame(evolved.getTransforming(), copy.getTransforming());
+            assertEquals("base.PactAscendant", copy.getTransformProgress().transformedDestination());
+            assertEquals("base.PactKeeper", copy.getTransforming().sourceFormId());
         }
     }
 
