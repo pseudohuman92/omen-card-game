@@ -1,0 +1,3025 @@
+[
+  {
+    "route": "cards.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 107.20000000001164,
+      "loadMs": 207.90000000002328,
+      "ttfbMs": 2.2000000000116415,
+      "transferBytes": 6568,
+      "resourceCount": 25,
+      "resourceTransferBytes": 11739866,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 27,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              ".search-box > span"
+            ],
+            [
+              "article[data-card-id=\"base.ASoulforASoul\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.ASoulforASoul\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.ASoulforASoul\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.ASoulforASoul\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.ASoulforASoul\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.ASoulforASoul\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.ASoulforASoul\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteDominion\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteDominion\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteDominion\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteDominion\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteDominion\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteDominion\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteDominion\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteUnderstanding\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteUnderstanding\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteUnderstanding\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteUnderstanding\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteUnderstanding\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteUnderstanding\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteUnderstanding\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedLearning\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedLearning\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedLearning\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedLearning\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedLearning\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedLearning\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedLearning\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedMutation\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedMutation\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedMutation\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedMutation\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedMutation\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedMutation\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedMutation\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AdaptiveBulwark\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AdaptiveBulwark\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AdaptiveBulwark\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AdaptiveBulwark\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AdaptiveBulwark\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AdaptiveBulwark\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AdaptiveBulwark\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AdvancedCognitiveTheory\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AdvancedCognitiveTheory\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AdvancedCognitiveTheory\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AdvancedCognitiveTheory\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AdvancedCognitiveTheory\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AdvancedCognitiveTheory\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .card-footer > .card-stats > span:nth-child(1)"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .card-footer > .card-stats > span:nth-child(1) > b"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .card-footer > .card-stats > span:nth-child(2)"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .card-footer > .card-stats > span:nth-child(2) > b"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .card-footer > .card-stats > span:nth-child(3)"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .card-footer > .card-stats > span:nth-child(3) > b"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .card-footer > .card-stats > span:nth-child(1)"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .card-footer > .card-stats > span:nth-child(1) > b"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .card-footer > .card-stats > span:nth-child(2)"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .card-footer > .card-stats > span:nth-child(2) > b"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .card-footer > .card-stats > span:nth-child(3)"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .card-footer > .card-stats > span:nth-child(3) > b"
+            ],
+            [
+              "article[data-card-id=\"base.BorrowedVictory\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.BorrowedVictory\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.BorrowedVictory\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.BorrowedVictory\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.BorrowedVictory\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.BorrowedVictory\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.BorrowedVictory\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .card-footer > .card-stats > span:nth-child(1)"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .card-footer > .card-stats > span:nth-child(1) > b"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .card-footer > .card-stats > span:nth-child(2)"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .card-footer > .card-stats > span:nth-child(2) > b"
+            ],
+            [
+              "article[data-card-id=\"base.AltarofAscension\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AltarofAscension\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AltarofAscension\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AltarofAscension\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AltarofAscension\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AltarofAscension\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AltarofAscension\"] > .card-footer > span"
+            ],
+            [
+              "#next-page"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "factions.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 81.70000000001164,
+      "loadMs": 147.10000000003492,
+      "ttfbMs": 1.5,
+      "transferBytes": 19886,
+      "resourceCount": 14,
+      "resourceTransferBytes": 8795084,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 18,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#parallax > .dossier-banner > div > h2"
+            ],
+            [
+              "#parallax > .dossier-banner > div > .dossier-motto"
+            ],
+            [
+              "#parallax > .dossier-banner > div > p:nth-child(4)"
+            ],
+            [
+              "#strain > .dossier-banner > div > h2"
+            ],
+            [
+              "#strain > .dossier-banner > div > .dossier-motto"
+            ],
+            [
+              "#strain > .dossier-banner > div > p:nth-child(4)"
+            ],
+            [
+              "#covenant > .dossier-banner > div > h2"
+            ],
+            [
+              "#covenant > .dossier-banner > div > .dossier-motto"
+            ],
+            [
+              "#covenant > .dossier-banner > div > p:nth-child(4)"
+            ],
+            [
+              "#ash > .dossier-banner > div > h2"
+            ],
+            [
+              "#ash > .dossier-banner > div > .dossier-motto"
+            ],
+            [
+              "#ash > .dossier-banner > div > p:nth-child(4)"
+            ],
+            [
+              "#aegis > .dossier-banner > div > h2"
+            ],
+            [
+              "#aegis > .dossier-banner > div > .dossier-motto"
+            ],
+            [
+              "#aegis > .dossier-banner > div > p:nth-child(4)"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "index.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 100.20000000001164,
+      "loadMs": 171.5,
+      "ttfbMs": 2,
+      "transferBytes": 10944,
+      "resourceCount": 16,
+      "resourceTransferBytes": 15825523,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "h1 > em"
+            ],
+            [
+              ".hero-description"
+            ],
+            [
+              ".free-promise:nth-child(3)"
+            ],
+            [
+              ".hero-benefits"
+            ],
+            [
+              ".button-quiet"
+            ],
+            [
+              ".button-quiet > span"
+            ],
+            [
+              ".hero-game > figcaption"
+            ],
+            [
+              "#advantages-title"
+            ],
+            [
+              "#advantages-title > em"
+            ],
+            [
+              ".advantages-heading > p"
+            ],
+            [
+              "#free-access > h3"
+            ],
+            [
+              "#free-access > p"
+            ],
+            [
+              "#free-access > .text-link[href$=\"cards.html\"]"
+            ],
+            [
+              "#resource-freedom > h3"
+            ],
+            [
+              "#resource-freedom > p"
+            ],
+            [
+              "a[href$=\"rules.html#study\"]"
+            ],
+            [
+              "#strategic-depth > h3"
+            ],
+            [
+              "#strategic-depth > p"
+            ],
+            [
+              "a[href$=\"rules.html#abilities\"]"
+            ],
+            [
+              "#digital-first > h3"
+            ],
+            [
+              "#digital-first > p"
+            ],
+            [
+              "#digital-first > .text-link[href$=\"cards.html\"]"
+            ],
+            [
+              "#practice > h3"
+            ],
+            [
+              "#practice > p"
+            ],
+            [
+              "a[href$=\"rules.html#practice\"]"
+            ],
+            [
+              "#customisation > h3"
+            ],
+            [
+              "#customisation > p"
+            ],
+            [
+              "figure:nth-child(1) > figcaption"
+            ],
+            [
+              "a[href$=\"tutorial.html#lesson-4\"]"
+            ],
+            [
+              "figure:nth-child(2) > figcaption"
+            ],
+            [
+              "a[href$=\"tutorial.html#lesson-6\"]"
+            ],
+            [
+              ".advantages-footer > strong"
+            ],
+            [
+              "article[data-faction=\"parallax\"] > .faction-content > .faction-no"
+            ],
+            [
+              "article[data-faction=\"parallax\"] > .faction-content > h3"
+            ],
+            [
+              "article[data-faction=\"parallax\"] > .faction-content > p"
+            ],
+            [
+              "article[data-faction=\"parallax\"] > .faction-content > .faction-motto"
+            ],
+            [
+              "a[href$=\"factions.html#parallax\"]"
+            ],
+            [
+              "article[data-faction=\"strain\"] > .faction-content > .faction-no"
+            ],
+            [
+              "article[data-faction=\"strain\"] > .faction-content > h3"
+            ],
+            [
+              "article[data-faction=\"strain\"] > .faction-content > p"
+            ],
+            [
+              "article[data-faction=\"strain\"] > .faction-content > .faction-motto"
+            ],
+            [
+              "a[href$=\"factions.html#strain\"]"
+            ],
+            [
+              "article[data-faction=\"covenant\"] > .faction-content > .faction-no"
+            ],
+            [
+              "article[data-faction=\"covenant\"] > .faction-content > h3"
+            ],
+            [
+              "article[data-faction=\"covenant\"] > .faction-content > p"
+            ],
+            [
+              "article[data-faction=\"covenant\"] > .faction-content > .faction-motto"
+            ],
+            [
+              "a[href$=\"factions.html#covenant\"]"
+            ],
+            [
+              "article[data-faction=\"ash\"] > .faction-content > .faction-no"
+            ],
+            [
+              "article[data-faction=\"ash\"] > .faction-content > h3"
+            ],
+            [
+              "article[data-faction=\"ash\"] > .faction-content > p"
+            ],
+            [
+              "article[data-faction=\"ash\"] > .faction-content > .faction-motto"
+            ],
+            [
+              "a[href$=\"factions.html#ash\"]"
+            ],
+            [
+              "article[data-faction=\"aegis\"] > .faction-content > .faction-no"
+            ],
+            [
+              "article[data-faction=\"aegis\"] > .faction-content > h3"
+            ],
+            [
+              "article[data-faction=\"aegis\"] > .faction-content > p"
+            ],
+            [
+              "article[data-faction=\"aegis\"] > .faction-content > .faction-motto"
+            ],
+            [
+              "a[href$=\"factions.html#aegis\"]"
+            ],
+            [
+              ".closing-content > h2"
+            ],
+            [
+              ".closing-content > h2 > em"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-eternal.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 81,
+      "loadMs": 203.29999999998836,
+      "ttfbMs": 3.599999999976717,
+      "transferBytes": 12048,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 18,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-flesh-and-blood.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 66.5,
+      "loadMs": 115.5,
+      "ttfbMs": 1.5,
+      "transferBytes": 9116,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 18,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-games.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 63.5,
+      "loadMs": 106.5,
+      "ttfbMs": 1.7000000000116415,
+      "transferBytes": 3515,
+      "resourceCount": 4,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 15,
+      "incomplete": [],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-hearthstone.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 72.39999999996508,
+      "loadMs": 117.19999999995343,
+      "ttfbMs": 1.599999999976717,
+      "transferBytes": 11890,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 18,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-lorcana.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 66.79999999998836,
+      "loadMs": 109.09999999997672,
+      "ttfbMs": 1.7000000000116415,
+      "transferBytes": 8950,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 18,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-magic.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 70.29999999998836,
+      "loadMs": 115.79999999998836,
+      "ttfbMs": 1.6999999999534339,
+      "transferBytes": 9607,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 18,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-one-piece.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 72.5,
+      "loadMs": 120.89999999996508,
+      "ttfbMs": 3.8999999999650754,
+      "transferBytes": 8877,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 18,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-pokemon.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 66.5,
+      "loadMs": 120.19999999995343,
+      "ttfbMs": 2,
+      "transferBytes": 8905,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 18,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-riftbound.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 68.79999999998836,
+      "loadMs": 110.70000000001164,
+      "ttfbMs": 1.8999999999650754,
+      "transferBytes": 8794,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 18,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-runeterra.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 74.60000000003492,
+      "loadMs": 115,
+      "ttfbMs": 2.5,
+      "transferBytes": 13271,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 18,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-star-wars.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 76.09999999997672,
+      "loadMs": 117.40000000002328,
+      "ttfbMs": 2.099999999976717,
+      "transferBytes": 12778,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 18,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-yugioh.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 72.09999999997672,
+      "loadMs": 118.5,
+      "ttfbMs": 1.8999999999650754,
+      "transferBytes": 8955,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 18,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 59.59999999997672,
+      "loadMs": 99,
+      "ttfbMs": 2.2999999999883585,
+      "transferBytes": 2534,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 15,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              "p"
+            ],
+            [
+              "a[href$=\"tutorial.html\"]"
+            ],
+            [
+              "a[href$=\"tutorial.html\"] > span"
+            ],
+            [
+              "a[href$=\"learn-games.html\"]"
+            ],
+            [
+              "a[href$=\"learn-games.html\"] > span"
+            ],
+            [
+              "a[href$=\"rules.html#setup\"]"
+            ],
+            [
+              "a[href$=\"rules.html#setup\"] > span"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "lore.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 75.20000000001164,
+      "loadMs": 117,
+      "ttfbMs": 2.599999999976717,
+      "transferBytes": 10502,
+      "resourceCount": 4,
+      "resourceTransferBytes": 842903,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 20,
+      "incomplete": [],
+      "violations": []
+    }
+  },
+  {
+    "route": "quiz.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 73.70000000001164,
+      "loadMs": 107.30000000004657,
+      "ttfbMs": 2.5,
+      "transferBytes": 2146,
+      "resourceCount": 11,
+      "resourceTransferBytes": 2740931,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 21,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              "p:nth-child(3)"
+            ],
+            [
+              ".quiz-small"
+            ],
+            [
+              ".quiz-status"
+            ],
+            [
+              "#question"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "rules.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 74.70000000001164,
+      "loadMs": 124,
+      "ttfbMs": 1.7999999999883585,
+      "transferBytes": 16828,
+      "resourceCount": 9,
+      "resourceTransferBytes": 2736016,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 23,
+      "incomplete": [],
+      "violations": []
+    }
+  },
+  {
+    "route": "tutorial.html",
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 68.89999999996508,
+      "loadMs": 115.59999999997672,
+      "ttfbMs": 2.7999999999883585,
+      "transferBytes": 5385,
+      "resourceCount": 12,
+      "resourceTransferBytes": 1890912,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 20,
+      "incomplete": [],
+      "violations": []
+    }
+  },
+  {
+    "route": "cards.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 75.10000000003492,
+      "loadMs": 149.40000000002328,
+      "ttfbMs": 1.7999999999883585,
+      "transferBytes": 6568,
+      "resourceCount": 19,
+      "resourceTransferBytes": 11523466,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 27,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              ".search-box > span"
+            ],
+            [
+              "article[data-card-id=\"base.ASoulforASoul\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.ASoulforASoul\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.ASoulforASoul\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.ASoulforASoul\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.ASoulforASoul\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.ASoulforASoul\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.ASoulforASoul\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteDominion\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteDominion\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteDominion\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteDominion\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteDominion\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteDominion\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteDominion\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteUnderstanding\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteUnderstanding\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteUnderstanding\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteUnderstanding\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteUnderstanding\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteUnderstanding\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AbsoluteUnderstanding\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedLearning\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedLearning\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedLearning\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedLearning\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedLearning\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedLearning\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedLearning\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedMutation\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedMutation\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedMutation\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedMutation\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedMutation\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedMutation\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AcceleratedMutation\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AdaptiveBulwark\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AdaptiveBulwark\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AdaptiveBulwark\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AdaptiveBulwark\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AdaptiveBulwark\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AdaptiveBulwark\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AdaptiveBulwark\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AdvancedCognitiveTheory\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AdvancedCognitiveTheory\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AdvancedCognitiveTheory\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AdvancedCognitiveTheory\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AdvancedCognitiveTheory\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AdvancedCognitiveTheory\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .card-footer > .card-stats > span:nth-child(1)"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .card-footer > .card-stats > span:nth-child(1) > b"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .card-footer > .card-stats > span:nth-child(2)"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .card-footer > .card-stats > span:nth-child(2) > b"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .card-footer > .card-stats > span:nth-child(3)"
+            ],
+            [
+              "article[data-card-id=\"base.AegisCommander\"] > .card-footer > .card-stats > span:nth-child(3) > b"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .card-footer > .card-stats > span:nth-child(1)"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .card-footer > .card-stats > span:nth-child(1) > b"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .card-footer > .card-stats > span:nth-child(2)"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .card-footer > .card-stats > span:nth-child(2) > b"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .card-footer > .card-stats > span:nth-child(3)"
+            ],
+            [
+              "article[data-card-id=\"base.OptimalPrimo\"] > .card-footer > .card-stats > span:nth-child(3) > b"
+            ],
+            [
+              "article[data-card-id=\"base.BorrowedVictory\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.BorrowedVictory\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.BorrowedVictory\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.BorrowedVictory\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.BorrowedVictory\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.BorrowedVictory\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.BorrowedVictory\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .card-footer > span"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .card-footer > .card-stats > span:nth-child(1)"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .card-footer > .card-stats > span:nth-child(1) > b"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .card-footer > .card-stats > span:nth-child(2)"
+            ],
+            [
+              "article[data-card-id=\"base.AlphaPredator\"] > .card-footer > .card-stats > span:nth-child(2) > b"
+            ],
+            [
+              "article[data-card-id=\"base.AltarofAscension\"] > .catalog-card-top > .cost-badge"
+            ],
+            [
+              "article[data-card-id=\"base.AltarofAscension\"] > .catalog-card-top > .faction-label"
+            ],
+            [
+              "article[data-card-id=\"base.AltarofAscension\"] > h3"
+            ],
+            [
+              "article[data-card-id=\"base.AltarofAscension\"] > .catalog-card-type"
+            ],
+            [
+              "article[data-card-id=\"base.AltarofAscension\"] > .catalog-card-text"
+            ],
+            [
+              "article[data-card-id=\"base.AltarofAscension\"] > .knowledge-preview"
+            ],
+            [
+              "article[data-card-id=\"base.AltarofAscension\"] > .card-footer > span"
+            ],
+            [
+              "#next-page"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "factions.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 76.70000000001164,
+      "loadMs": 125.40000000002328,
+      "ttfbMs": 1.7000000000116415,
+      "transferBytes": 19886,
+      "resourceCount": 11,
+      "resourceTransferBytes": 5463810,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "#parallax > .dossier-banner > div > h2"
+            ],
+            [
+              "#parallax > .dossier-banner > div > .dossier-motto"
+            ],
+            [
+              "#parallax > .dossier-banner > div > p:nth-child(4)"
+            ],
+            [
+              "#strain > .dossier-banner > div > h2"
+            ],
+            [
+              "#strain > .dossier-banner > div > .dossier-motto"
+            ],
+            [
+              "#strain > .dossier-banner > div > p:nth-child(4)"
+            ],
+            [
+              "#covenant > .dossier-banner > div > h2"
+            ],
+            [
+              "#covenant > .dossier-banner > div > .dossier-motto"
+            ],
+            [
+              "#covenant > .dossier-banner > div > p:nth-child(4)"
+            ],
+            [
+              "#ash > .dossier-banner > div > h2"
+            ],
+            [
+              "#ash > .dossier-banner > div > .dossier-motto"
+            ],
+            [
+              "#ash > .dossier-banner > div > p:nth-child(4)"
+            ],
+            [
+              "#aegis > .dossier-banner > div > h2"
+            ],
+            [
+              "#aegis > .dossier-banner > div > .dossier-motto"
+            ],
+            [
+              "#aegis > .dossier-banner > div > p:nth-child(4)"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "index.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 91.40000000002328,
+      "loadMs": 130.20000000001164,
+      "ttfbMs": 1.400000000023283,
+      "transferBytes": 10944,
+      "resourceCount": 11,
+      "resourceTransferBytes": 7368961,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 20,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "h1"
+            ],
+            [
+              "h1 > em"
+            ],
+            [
+              ".hero-description"
+            ],
+            [
+              ".free-promise:nth-child(3)"
+            ],
+            [
+              ".hero-benefits"
+            ],
+            [
+              ".button-quiet"
+            ],
+            [
+              ".button-quiet > span"
+            ],
+            [
+              ".hero-game > figcaption"
+            ],
+            [
+              "#advantages-title"
+            ],
+            [
+              "#advantages-title > em"
+            ],
+            [
+              ".advantages-heading > p"
+            ],
+            [
+              "#free-access > h3"
+            ],
+            [
+              "#free-access > p"
+            ],
+            [
+              "#free-access > .text-link[href$=\"cards.html\"]"
+            ],
+            [
+              "#resource-freedom > h3"
+            ],
+            [
+              "#resource-freedom > p"
+            ],
+            [
+              "a[href$=\"rules.html#study\"]"
+            ],
+            [
+              "#strategic-depth > h3"
+            ],
+            [
+              "#strategic-depth > p"
+            ],
+            [
+              "a[href$=\"rules.html#abilities\"]"
+            ],
+            [
+              "#digital-first > h3"
+            ],
+            [
+              "#digital-first > p"
+            ],
+            [
+              "#digital-first > .text-link[href$=\"cards.html\"]"
+            ],
+            [
+              "#practice > h3"
+            ],
+            [
+              "#practice > p"
+            ],
+            [
+              "a[href$=\"rules.html#practice\"]"
+            ],
+            [
+              "#customisation > h3"
+            ],
+            [
+              "#customisation > p"
+            ],
+            [
+              "figure:nth-child(1) > figcaption"
+            ],
+            [
+              "a[href$=\"tutorial.html#lesson-4\"]"
+            ],
+            [
+              "figure:nth-child(2) > figcaption"
+            ],
+            [
+              "a[href$=\"tutorial.html#lesson-6\"]"
+            ],
+            [
+              ".advantages-footer > strong"
+            ],
+            [
+              "article[data-faction=\"parallax\"] > .faction-content > .faction-no"
+            ],
+            [
+              "article[data-faction=\"parallax\"] > .faction-content > h3"
+            ],
+            [
+              "article[data-faction=\"parallax\"] > .faction-content > p"
+            ],
+            [
+              "article[data-faction=\"parallax\"] > .faction-content > .faction-motto"
+            ],
+            [
+              "a[href$=\"factions.html#parallax\"]"
+            ],
+            [
+              "article[data-faction=\"strain\"] > .faction-content > .faction-no"
+            ],
+            [
+              "article[data-faction=\"strain\"] > .faction-content > h3"
+            ],
+            [
+              "article[data-faction=\"strain\"] > .faction-content > p"
+            ],
+            [
+              "article[data-faction=\"strain\"] > .faction-content > .faction-motto"
+            ],
+            [
+              "a[href$=\"factions.html#strain\"]"
+            ],
+            [
+              "article[data-faction=\"covenant\"] > .faction-content > .faction-no"
+            ],
+            [
+              "article[data-faction=\"covenant\"] > .faction-content > h3"
+            ],
+            [
+              "article[data-faction=\"covenant\"] > .faction-content > p"
+            ],
+            [
+              "article[data-faction=\"covenant\"] > .faction-content > .faction-motto"
+            ],
+            [
+              "a[href$=\"factions.html#covenant\"]"
+            ],
+            [
+              "article[data-faction=\"ash\"] > .faction-content > .faction-no"
+            ],
+            [
+              "article[data-faction=\"ash\"] > .faction-content > h3"
+            ],
+            [
+              "article[data-faction=\"ash\"] > .faction-content > p"
+            ],
+            [
+              "article[data-faction=\"ash\"] > .faction-content > .faction-motto"
+            ],
+            [
+              "a[href$=\"factions.html#ash\"]"
+            ],
+            [
+              "article[data-faction=\"aegis\"] > .faction-content > .faction-no"
+            ],
+            [
+              "article[data-faction=\"aegis\"] > .faction-content > h3"
+            ],
+            [
+              "article[data-faction=\"aegis\"] > .faction-content > p"
+            ],
+            [
+              "article[data-faction=\"aegis\"] > .faction-content > .faction-motto"
+            ],
+            [
+              "a[href$=\"factions.html#aegis\"]"
+            ],
+            [
+              ".closing-content > h2"
+            ],
+            [
+              ".closing-content > h2 > em"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-eternal.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 84.5,
+      "loadMs": 312,
+      "ttfbMs": 2.099999999976717,
+      "transferBytes": 12048,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-flesh-and-blood.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 85.09999999997672,
+      "loadMs": 245.59999999997672,
+      "ttfbMs": 1.900000000023283,
+      "transferBytes": 9116,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-games.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 61.5,
+      "loadMs": 110.59999999997672,
+      "ttfbMs": 1.7000000000116415,
+      "transferBytes": 3515,
+      "resourceCount": 4,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 16,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-hearthstone.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 72.59999999997672,
+      "loadMs": 114.70000000001164,
+      "ttfbMs": 1.7999999999883585,
+      "transferBytes": 11890,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-lorcana.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 70.29999999998836,
+      "loadMs": 117,
+      "ttfbMs": 1.7000000000116415,
+      "transferBytes": 8950,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-magic.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 72.20000000001164,
+      "loadMs": 110.29999999998836,
+      "ttfbMs": 2.400000000023283,
+      "transferBytes": 9607,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-one-piece.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 74.70000000001164,
+      "loadMs": 114.29999999998836,
+      "ttfbMs": 1.7999999999883585,
+      "transferBytes": 8877,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-pokemon.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 72.29999999998836,
+      "loadMs": 114.20000000001164,
+      "ttfbMs": 1.7000000000116415,
+      "transferBytes": 8905,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-riftbound.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 65.59999999997672,
+      "loadMs": 111.89999999996508,
+      "ttfbMs": 2.3999999999650754,
+      "transferBytes": 8794,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-runeterra.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 75.09999999997672,
+      "loadMs": 120.40000000002328,
+      "ttfbMs": 1.7000000000116415,
+      "transferBytes": 13271,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-star-wars.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 71.90000000002328,
+      "loadMs": 131.70000000001164,
+      "ttfbMs": 1.7999999999883585,
+      "transferBytes": 12778,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn-yugioh.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 67.10000000003492,
+      "loadMs": 112.79999999998836,
+      "ttfbMs": 2.1000000000349246,
+      "transferBytes": 8955,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 19,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              ".learn-hero > p"
+            ],
+            [
+              ".button-quiet.button[href$=\"learn.html\"]"
+            ]
+          ]
+        },
+        {
+          "id": "link-in-text-block",
+          "description": "Ensure links are distinguished from surrounding text in a way that does not rely on color",
+          "nodes": [
+            [
+              "a[href$=\"rules.html#timing\"]"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "learn.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 63.100000000034925,
+      "loadMs": 98.70000000001164,
+      "ttfbMs": 1.7000000000116415,
+      "transferBytes": 2534,
+      "resourceCount": 5,
+      "resourceTransferBytes": 845982,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 16,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              "p"
+            ],
+            [
+              "a[href$=\"tutorial.html\"]"
+            ],
+            [
+              "a[href$=\"tutorial.html\"] > span"
+            ],
+            [
+              "a[href$=\"learn-games.html\"]"
+            ],
+            [
+              "a[href$=\"learn-games.html\"] > span"
+            ],
+            [
+              "a[href$=\"rules.html#setup\"]"
+            ],
+            [
+              "a[href$=\"rules.html#setup\"] > span"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "lore.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 65.90000000002328,
+      "loadMs": 108.70000000001164,
+      "ttfbMs": 1.900000000023283,
+      "transferBytes": 10502,
+      "resourceCount": 4,
+      "resourceTransferBytes": 842903,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 21,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "quiz.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [
+      {
+        "url": "https://raw.githubusercontent.com/pseudohuman92/visitor-godot-client/work/assets/backgrounds/omen_board_background.png",
+        "error": "net::ERR_BLOCKED_BY_ORB"
+      }
+    ],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 84.20000000001164,
+      "loadMs": 120.70000000001164,
+      "ttfbMs": 1.5,
+      "transferBytes": 2146,
+      "resourceCount": 11,
+      "resourceTransferBytes": 2740931,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 21,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ],
+            [
+              "h1"
+            ],
+            [
+              "em"
+            ],
+            [
+              "p:nth-child(3)"
+            ],
+            [
+              ".quiz-small"
+            ],
+            [
+              ".quiz-status"
+            ],
+            [
+              "#question"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "rules.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 78,
+      "loadMs": 119.79999999998836,
+      "ttfbMs": 1.7000000000116415,
+      "transferBytes": 16828,
+      "resourceCount": 9,
+      "resourceTransferBytes": 2736016,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 24,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  },
+  {
+    "route": "tutorial.html",
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "runtimeErrors": [],
+    "consoleErrors": [],
+    "failedRequests": [],
+    "httpErrors": [],
+    "performance": {
+      "domContentLoadedMs": 63.600000000034925,
+      "loadMs": 107.5,
+      "ttfbMs": 1.6000000000349246,
+      "transferBytes": 5385,
+      "resourceCount": 12,
+      "resourceTransferBytes": 1890912,
+      "horizontalOverflow": false
+    },
+    "accessibility": {
+      "passes": 20,
+      "incomplete": [
+        {
+          "id": "color-contrast",
+          "description": "Ensure the contrast between foreground and background colors meets WCAG 2 AA minimum contrast ratio thresholds",
+          "nodes": [
+            [
+              "#menu-toggle"
+            ]
+          ]
+        }
+      ],
+      "violations": []
+    }
+  }
+]
