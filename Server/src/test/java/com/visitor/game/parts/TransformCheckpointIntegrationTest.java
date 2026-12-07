@@ -428,6 +428,27 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void quantumTechnicianCreditsOnlySuccessfulActivationsAtCheckpoint() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.QuantumTechnician technician = f.play(new com.visitor.sets.base.QuantumTechnician(f.game, f.player.getId()), f.player);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            assertTrue(technician.hasKeyword(com.visitor.card.Card.Keyword.Transform));
+            com.visitor.card.containers.ActivatedAbility ability = technician.activatableForTransform().snapshotIntrinsicAbilities().iterator().next();
+            for (int i = 0; i < 3; i++) {
+                ability.activate();
+                assertEquals(i + 1, technician.getTransformProgress().total());
+            }
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            com.visitor.card.Card evolved = f.game.getCard(technician.getId());
+            assertTrue(evolved instanceof com.visitor.sets.base.QuantumEngineer);
+            assertNotSame(technician, evolved);
+            assertEquals(technician.getId(), evolved.getId());
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);

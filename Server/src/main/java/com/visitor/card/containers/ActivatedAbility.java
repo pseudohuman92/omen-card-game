@@ -33,6 +33,7 @@ public class ActivatedAbility {
     private boolean depleting;
     private boolean slow;
     private boolean selfDestroying;
+    private Runnable onSuccessfulActivation = () -> {};
     private final String text;
     private CounterMap<Types.Knowledge> knowledgeRequirement;
     private final Arraylist<Supplier<Boolean>> canActivateAdditional;
@@ -74,6 +75,13 @@ public class ActivatedAbility {
     }
 
 
+    /** Called only after costs are paid and the ability is successfully placed on the stack. */
+    public ActivatedAbility onSuccessfulActivation(Runnable callback) {
+        if (callback == null) throw new IllegalArgumentException("Missing activation callback");
+        onSuccessfulActivation = callback;
+        return this;
+    }
+
     public final boolean canActivate() {
         // Combine timing, resources, depletion, card-specific predicates, and
         // the availability of every mandatory target group.
@@ -108,6 +116,7 @@ public class ActivatedAbility {
                 game.payAdditionalCosts(() -> game.destroy(card.getId()));
             }
             game.addToStack(new AbilityCard(game, card, text, resolution, resolutionTargets));
+            onSuccessfulActivation.run();
         } finally {
             clear();
         }

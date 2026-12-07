@@ -1,6 +1,8 @@
 package com.visitor.sets.base;
 
 import com.visitor.card.containers.ActivatedAbility;
+import com.visitor.game.PendingTransform;
+import com.visitor.game.parts.Base;
 import com.visitor.card.types.Unit;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -14,9 +16,16 @@ public class QuantumTechnician extends Unit {
         super(game, "Quantum Technician", 3, new CounterMap<>(BLUE, 3), "{Use}: Gain {1} this turn.\n{B}{B}{B}{B}{B} - Gain {2} instead.", 2, 4, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Technician);
+        addKeyword(Keyword.Transform, false);
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 0, text,
                 () -> game.addEnergy(controller, game.getKnowledgeCount(controller, BLUE) >= 5 ? 2 : 1, true))
-                .setDepleting());
+                .setDepleting().onSuccessfulActivation(() -> {
+                    if (zone != Base.Zone.Play || getTransformProgress().isTransformed()) return;
+                    getTransformProgress().creditEvent(1);
+                    if (getTransformProgress().reached(3))
+                        game.enqueuePendingTransform(new PendingTransform(this,
+                                "base.QuantumTechnician", "base.QuantumEngineer"));
+                }));
     }
 
     @Override public com.visitor.card.Card createTransformDestination() {
