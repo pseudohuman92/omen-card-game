@@ -5,6 +5,7 @@ on:
     branches: [main, 'work/omen-cards-001-transform-completion', 'work/omen-cards-001-mobilize']
     paths:
       - 'Server/**'
+      - '.github/workflows/server-tests.yml'
 permissions:
   contents: read
 concurrency:
