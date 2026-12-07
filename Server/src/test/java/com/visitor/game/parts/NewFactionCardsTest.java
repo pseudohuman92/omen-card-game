@@ -518,22 +518,23 @@ public class NewFactionCardsTest {
         assertEquals(6, ally.getShield());
     }
 
-    @Test public void aegisCommanderContinuouslyTracksCurrentShield() {
+    @Test public void aegisCommanderContinuouslyTracksReadyAllies() {
         fund(YELLOW, 3);
         SecurityOfficer ally = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
         assertEquals(1, ally.getAttack());
         AegisCommander commander = board(new AegisCommander(f.game, f.player.getId()), f.player);
+        assertEquals(1, ally.getAttack());
+        SecurityOfficer second = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
         assertEquals(2, ally.getAttack());
         assertEquals(4, ally.getHealth());
-        ally.removeShields(1);
+        second.deplete();
         assertEquals(1, ally.getAttack());
-        ally.addShield(1, false);
+        assertEquals(3, ally.getHealth());
+        board(new SecurityOfficer(f.game, f.player.getId()), f.player);
         assertEquals(2, ally.getAttack());
-        ally.loseHealth(3);
-        assertEquals(Play, ally.zone);
-        assertEquals(1, ally.getHealth());
+        assertEquals(4, ally.getHealth());
         commander.returnToHand();
-        assertEquals(Discard_Pile, ally.zone);
         assertEquals(1, ally.getAttack());
+        assertEquals(3, ally.getHealth());
     }
 }
