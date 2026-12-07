@@ -43,9 +43,9 @@ After each verified milestone, update the active goal with the revision, report 
 
 **Scope:** Complete the approved 257-card catalogue and 26 Transform pairs against authoritative card JSON, rules and implementation guide. Do not invent mechanics. Shared lifecycle work and card-specific tests must be batched coherently.
 
-**Latest matching catalogue evidence:** run 47917749847, revision `52a964b9e8212cf9a6dde159a9b90b355e929c412112f6f1dc6c4930fa63da22`; passed: 257 records, 26 Transform pairs, 11 missing Java classes, 1 extra Java class, 257 artwork filename matches, 0 invalid Transform links. Latest matching integration run 47917749240 passed 120/120. Last full server report was 408/408 at preceding revision `2dc801f06f528fa567906595cb33b837edfa21858fcbbdd278ca740b27a5d1e4`; **not** a revision-matched server pass for the workflow-only HEAD.
+**Latest matching catalogue evidence:** run 47917749847, revision `52a964b9e8212cf9a6dde159a9b90b355e929c412112f6f1dc6c4930fa63da22`; passed: 257 records, 26 Transform pairs, 11 missing Java classes at the historical catalogue revision, 1 extra Java class, 257 artwork filename matches, 0 invalid Transform links. Latest matching integration run 47917749240 passed 120/120. Last full server report was 408/408 at preceding revision `2dc801f06f528fa567906595cb33b837edfa21858fcbbdd278ca740b27a5d1e4`; **not** a revision-matched server pass for the workflow-only HEAD.
 
-**Missing classes:** `base.AbsoluteDominion`, `base.ChainReaction`, `base.DirectorateHeadquarters`, `base.EvolutionaryOverseer`, `base.LivingEcosystem`, `base.LogisticsCoordinator`, `base.TheEndlessFuneral`, `base.TheFinalEvolution`, `base.TheGreatOffering`, `base.TheTheoryofEverything`, `base.TotalWar`.
+**Missing classes:** `base.AbsoluteDominion`, `base.ChainReaction`, `base.EvolutionaryOverseer`, `base.LivingEcosystem`, `base.TheEndlessFuneral`, `base.TheFinalEvolution`, `base.TheGreatOffering`, `base.TheTheoryofEverything`, `base.TotalWar`.
 
 **Extra class:** `base.SkyMarcher` (classification/removal requires review; do not delete solely from the inventory).
 
@@ -53,7 +53,9 @@ After each verified milestone, update the active goal with the revision, report 
 
 **Named counter protocol milestone:** Source revision `e7e5107c358200f2733525231d2ff5e7813dcc561bedf2f405e1ec1b48fbda55` changed server storage to `CounterMap<String>` and `CounterGroup` to `string name = 3`, retained `int32 count = 2`, and reserved field 1. Server run `47934379498` passed 411/411. CI-generated Godot bindings were published in `464e64a5f0a59d3adee9b9157623531b134ac44b2c37de09cb377d1644613f9a`; protocol schema run `47935171262` and integration run `47935171211` passed at that exact revision (120/120 checks). This milestone is verified. The 11 missing card classes remain outstanding.
 
-**Next batch:** Implement approved Mobilize selection, suppression-counter lifecycle, event attribution and Command-dependent cards with regressions, then address alternate-victory dependencies. Preserve CI selectors and manual-only website validation. No deployment.
+**Verified Mobilize/Command milestone:** `d8f95ed0fcb3e2276c64b65ab96e1655d8fadf985ec25fa51429a5f475293b9c` was guarded non-force fast-forwarded to `main` from `0d1dcc54`. Revision-matched `runner-reports` server run `47945490885` passed 417/417 (zero failures, errors or skips); integration run `47945490911` passed 120/120 with zero failures. Mobilize selects distinct depleted allied units excluding the source, consumes suppression without incorrectly readying, preserves attack history and emits a source-attributed event only on successful readying. Leaving Play clears named counters. Directorate Headquarters and Logistics Coordinator implement their Command thresholds and allied effects with regression coverage. These two previously missing classes reduce the expected missing catalogue inventory from 11 to 9, pending a fresh catalogue audit. The original branch-run report-publication omission was corrected by workflow changes. No deployment.
+
+**Next batch:** Recalculate the remaining nine missing classes and implement a coherent approved alternate-victory/Transform dependency batch with regressions. Preserve CI selectors, manual-only client and website validation, and no deployment.
 
 ### Open acceptance criteria
 
