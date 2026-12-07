@@ -191,6 +191,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Revision 7f34b0ef: catalogue passed 257 cards/26 Transform pairs; server compile and isolated integration startup failed because TheProgenitor references missing CardSubtype.Abomination. Correct by appending Abomination to enum (preserve existing ordinals). Full server and integration reruns pending; previous publisher jobs also failed but sanitized revision-matched reports were retrievable. Remaining printed abilities and source conditions remain incomplete; no deployment.
+
+
 Implementation batch staged: all ten remaining Transform destinations now have concrete generated-only classes, source-owned constructors and registry mappings; regression covers all 26 factory registrations and ten source/destination constructions. Printed metadata and supported intrinsic effects are included. Unsupported or not-yet-integrated abilities (notably Command, Mobilize, Suppress, Debt, Retaliate and some trigger semantics) remain open and must not be claimed complete. Full server CI is pending at the publication revision; do not close CARDS-001. No deployment.
 
 
