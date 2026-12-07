@@ -112,7 +112,12 @@ public class Messaging extends Connections {
         for (String id : result[0]) top.add(UUID.fromString(id));
         for (String id : result[1]) bottom.add(UUID.fromString(id));
         deck.reorderForecast(inspected.size(), top, bottom);
-        addEvent(com.visitor.game.Event.forecastCompleted(playerId, inspected.size()), true);
+        onForecastCompleted(playerId, inspected.size());
+    }
+
+    /** Hook invoked only after a nonempty Forecast has been committed. */
+    protected void onForecastCompleted(UUID playerId, int inspectedCount) {
+        // The event-dispatch layer overrides this hook.
     }
 
     /** Show temporarily visible cards to both players without changing their zones. */

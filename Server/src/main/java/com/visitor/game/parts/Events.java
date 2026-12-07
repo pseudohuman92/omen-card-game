@@ -13,6 +13,10 @@ import static java.lang.System.out;
 /** Queues trigger events and processes them in a stable order relative to the active turn. */
 public class Events extends Messaging {
     private int eventProcessingDepth;
+
+    @Override protected void onForecastCompleted(UUID playerId, int inspectedCount) {
+        addEvent(Event.forecastCompleted(playerId, inspectedCount), true);
+    }
     /**
      * Event Related Methods
      * These are the methods that implements event mechanism.
