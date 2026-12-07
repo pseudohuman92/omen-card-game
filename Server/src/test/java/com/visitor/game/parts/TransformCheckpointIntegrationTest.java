@@ -27,7 +27,7 @@ public class TransformCheckpointIntegrationTest {
             com.visitor.sets.base.EvolutionaryIncubator incubator = f.play(
                     new com.visitor.sets.base.EvolutionaryIncubator(f.game, f.player.getId()), f.player);
             com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            com.visitor.game.TransformDestinationFactories.registerImplemented(registry);
+            registry.registerAllSourceOwned();
             f.game.installTransformFormRegistry(registry);
             for (int turn = 0; turn < 3; turn++) {
                 java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
@@ -54,7 +54,7 @@ public class TransformCheckpointIntegrationTest {
             com.visitor.sets.base.AltarofAscension altar = f.play(
                     new com.visitor.sets.base.AltarofAscension(f.game, f.player.getId()), f.player);
             com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            com.visitor.game.TransformDestinationFactories.registerImplemented(registry);
+            registry.registerAllSourceOwned();
             f.game.installTransformFormRegistry(registry);
             java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
             field.setAccessible(true);
@@ -81,7 +81,7 @@ public class TransformCheckpointIntegrationTest {
             com.visitor.sets.base.WeaponsDevelopmentFacility facility = f.play(
                     new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
             com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            com.visitor.game.TransformDestinationFactories.registerImplemented(registry);
+            registry.registerAllSourceOwned();
             f.game.installTransformFormRegistry(registry);
             java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
             field.setAccessible(true);
@@ -108,7 +108,7 @@ public class TransformCheckpointIntegrationTest {
             com.visitor.sets.base.CitadelConstructionSite site = f.play(
                     new com.visitor.sets.base.CitadelConstructionSite(f.game, f.player.getId()), f.player);
             com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            com.visitor.game.TransformDestinationFactories.registerImplemented(registry);
+            registry.registerAllSourceOwned();
             f.game.installTransformFormRegistry(registry);
             java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
             field.setAccessible(true);
@@ -132,7 +132,7 @@ public class TransformCheckpointIntegrationTest {
             com.visitor.sets.base.ProbabilityEngine engine = f.play(
                     new com.visitor.sets.base.ProbabilityEngine(f.game, f.player.getId()), f.player);
             com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            com.visitor.game.TransformDestinationFactories.registerImplemented(registry);
+            registry.registerAllSourceOwned();
             f.game.installTransformFormRegistry(registry);
             java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
             field.setAccessible(true);

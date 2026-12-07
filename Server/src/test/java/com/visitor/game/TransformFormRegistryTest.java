@@ -47,7 +47,7 @@ public class TransformFormRegistryTest {
     @Test public void everyApprovedTransformUsesSourceOwnedRegistration() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
             TransformFormRegistry registry = new TransformFormRegistry();
-            TransformDestinationFactories.registerImplemented(registry);
+            registry.registerAllSourceOwned();
             assertTrue(registry.missingSources().toString(), registry.isComplete());
             for (String sourceId : TransformCatalog.links().keySet()) {
                 String className = "com.visitor.sets.base." + sourceId.substring("base.".length());
