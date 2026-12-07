@@ -55,6 +55,28 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void debtRepaymentOccursAfterRefreshBeforeDrawAndTurnTriggers() throws Exception {
+        final List<String> order = new ArrayList<>();
+        Game observed = new Game() {
+            @Override public Arraylist<UUID> draw(UUID playerId, int count) {
+                order.add("draw:" + getPlayerEnergy(playerId) + ":" + getDebtDue(playerId));
+                return super.draw(playerId, count);
+            }
+            @Override protected void onDebtRepaid(UUID playerId, int amount) {
+                order.add("repay:" + amount + ":" + getPlayerEnergy(playerId));
+                super.onDebtRepaid(playerId, amount);
+            }
+        };
+        try (GameTestFixture fixture = new GameTestFixture(observed)) {
+            fixture.opponent.addMaxEnergy(5);
+            observed.incurDebt(fixture.opponent.getId(), 3);
+            fixture.setPhase(Types.Phase.END, fixture.player.getId(), fixture.player.getId());
+            observed.changePhase();
+            assertEquals(Arrays.asList("repay:3:2", "draw:2:0"), order);
+            assertEquals(0, observed.getDebtDue(fixture.opponent.getId()));
+        }
+    }
+
     @Test public void multipleDeferredCleanupFailuresRetainOrderAndContinueCleanup() {
         Game game=f.game;
         UUID owner=f.player.getId();
