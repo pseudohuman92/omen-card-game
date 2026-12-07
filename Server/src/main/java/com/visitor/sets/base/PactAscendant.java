@@ -19,6 +19,12 @@ public final class PactAscendant extends Unit {
         subtypes.add(CardSubtype.Demon);
         subtypes.add(CardSubtype.Occultist);
         addIntrinsicKeyword(Keyword.Drain, false);
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Debt_Incurred,
+                event -> zone == Base.Zone.Play && controller.equals(event.data.get(0)),
+                event -> {
+                    game.forecast(controller, 2);
+                    game.gainHealth(controller, 2);
+                }));
 
     }
 }

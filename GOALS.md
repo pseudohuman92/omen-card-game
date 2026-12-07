@@ -190,7 +190,7 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 - [ ] Verify full server, client headless/graphical and standalone integration acceptance, including visual evidence and hidden-information checks. No unrelated gameplay redesign or deployment.
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
-
+\nVerification milestone: revision 475200e17a96d34e4336b99ab725444335e3a7383d4ac3072d1fdd971ebd85dd, server run 47743021856 passed 365/365 tests with zero failures/errors/skips and integration run 47743021964 succeeded at the same revision. Debt ledger, turn-start repayment, Pact Keeper source Transform and transformed copy behavior are covered. Integration latest.json was stale when inspected; Actions result was revision-matched. Next batch adds Pact Ascendant's approved Debt-incurrence Forecast 2/Health 2 trigger and regression; final acceptance remains pending. No deployment.\n\n
 At c0fb5fbf: server run 47729285868 compiled and ran 336 tests with one failed fixture assertion at TransformDestinationFactoriesTest.java:348; integration 47729285877 passed 120/120 and catalogue 47729285856 passed. Unit installs one intrinsic turn-end Regenerate checker; Progenitor adds one damage-survival checker, so expected count is two, not three. Correct fixture assertion without removing behavioral coverage; full server rerun pending. No deployment.
 
 

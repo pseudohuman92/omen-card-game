@@ -149,6 +149,22 @@ public class DebtLifecycleTest {
         }
     }
 
+    @Test public void pactAscendantIncurrenceTriggersOnlyForController() throws Exception {
+        DebtGame game = new DebtGame();
+        try (GameTestFixture fixture = new GameTestFixture(game)) {
+            com.visitor.sets.base.PactAscendant ascendant = fixture.play(
+                    new com.visitor.sets.base.PactAscendant(game, fixture.player.getId()), fixture.player);
+            ascendant.triggeringForTransform().register();
+            fixture.player.deck.clear();
+            int health = fixture.player.damagable.getHealth();
+            game.incurDebt(fixture.opponent.getId(), 2);
+            assertEquals(health, fixture.player.damagable.getHealth());
+            game.incurDebt(fixture.player.getId(), 1);
+            assertEquals(health + 2, fixture.player.damagable.getHealth());
+            assertEquals(1, game.getDebtDue(fixture.player.getId()));
+        }
+    }
+
     @Test public void pactKeeperCountsOnlyControllersSuccessfulRepayments() throws Exception {
         DebtGame game = new DebtGame();
         try (GameTestFixture fixture = new GameTestFixture(game)) {
