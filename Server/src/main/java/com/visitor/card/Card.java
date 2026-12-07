@@ -197,6 +197,7 @@ public abstract class Card implements Targetable {
         if (studiable != null)
             studiable.clear();
         turnlyKeywords.clear();
+        counters.clear();
     }
 
     /**
