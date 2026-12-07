@@ -148,14 +148,22 @@ func _run() -> void:
 		return
 	_expect(login["received"] and not login["failed"], "Profile endpoint returns its login response", "profile_login")
 
-	var collection := {"received": false, "count": 0}
+	var collection := {"received": false, "count": 0, "failed": false}
+	_profile.connection_failed.connect(func(_reason):
+		collection["failed"] = true
+	)
 	_profile.got_collection.connect(func(cards):
 		collection["count"] = cards.size()
 		collection["received"] = true
 	)
 	_profile.get_collection()
-	if not await _wait_until(func(): return collection["received"], 20.0):
+	if not await _wait_until(func(): return collection["received"] or collection["failed"], 20.0):
 		_expect(false, "Profile endpoint returns the card collection", "collection_timeout")
+		_finish()
+		return
+	_expect(collection["received"] and not collection["failed"],
+		"Profile collection response decodes without transport failure", "collection_decode")
+	if collection["failed"]:
 		_finish()
 		return
 	_expect(collection["count"] > 0, "Profile collection contains catalogue cards", "collection_nonempty")

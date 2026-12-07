@@ -42,7 +42,12 @@ func joinQueue(type):
 func decode_proto_message(data):
 	# A NewGame response hands the snapshot to the board, which opens GameSocket.
 	var message = GS.ServerMessages.ServerMessage.new()
+	var decode_started = Time.get_ticks_msec()
 	var result_code = message.from_bytes(data)
+	var decode_ms = Time.get_ticks_msec() - decode_started
+	# Bounded diagnostics: never print protobuf payloads, card contents or identities.
+	if decode_ms >= 1000 or result_code != GS.ServerMessages.PB_ERR.NO_ERRORS:
+		print("Profile protobuf decode: bytes=%d elapsed_ms=%d status=%d" % [data.size(), decode_ms, result_code])
 	if result_code != GS.ServerMessages.PB_ERR.NO_ERRORS:
 		_fail("Could not read server response (protocol error %d)." % result_code)
 		return
