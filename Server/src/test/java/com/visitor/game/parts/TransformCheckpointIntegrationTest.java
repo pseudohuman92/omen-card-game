@@ -103,6 +103,30 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void citadelCheckpointInstallsIronCitadelWithSharedIdentity() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.CitadelConstructionSite site = f.play(
+                    new com.visitor.sets.base.CitadelConstructionSite(f.game, f.player.getId()), f.player);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            com.visitor.game.TransformDestinationFactories.registerImplemented(registry);
+            f.game.installTransformFormRegistry(registry);
+            java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
+            field.setAccessible(true);
+            for (int turn = 0; turn <= 3; turn++) {
+                field.setInt(f.game, turn);
+                site.triggeringForTransform().checkEvent(com.visitor.game.Event.turnStart(f.player.getId()));
+            }
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            assertEquals(0, f.game.pendingTransformCount());
+            com.visitor.card.Card evolved = f.game.getCard(site.getId());
+            assertTrue(evolved instanceof com.visitor.sets.base.TheIronCitadel);
+            assertNotSame(site, evolved);
+            assertEquals(site.getId(), evolved.getId());
+            assertEquals("base.TheIronCitadel", evolved.getTransformProgress().transformedDestination());
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
