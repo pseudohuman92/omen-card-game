@@ -342,7 +342,7 @@ public class TransformDestinationFactoriesTest {
         }
     }
 
-    @Test public void incubatorOnlyCreditsSurvivingAlliedDamageOncePerTurn() throws Exception {
+    @Test public void incubatorCreditsOnlySurvivingAlliedHealthDamageAndQueuesAtControllerTurnEnd() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card incubator = fixture.play(new com.visitor.sets.base.EvolutionaryIncubator(
                     fixture.game, fixture.player.getId()), fixture.player);
@@ -357,7 +357,29 @@ public class TransformDestinationFactoriesTest {
             assertEquals(0, incubator.getTransformProgress().total());
             incubator.triggeringForTransform().checkEvent(Event.damage(incubator, ally.getId(), damage));
             incubator.triggeringForTransform().checkEvent(Event.damage(incubator, ally.getId(), damage));
-            assertTrue(incubator.getTransformProgress().total() <= 1);
+            assertEquals(1, incubator.getTransformProgress().total());
+            incubator.triggeringForTransform().checkEvent(Event.turnEnd(fixture.player.getId()));
+            assertEquals(0, fixture.game.pendingTransformCount());
+
+            java.lang.reflect.Field turnField = Base.class.getDeclaredField("turnCount");
+            turnField.setAccessible(true);
+            for (int turn = 1; turn <= 2; turn++) {
+                turnField.setInt(fixture.game, turn);
+                fixture.setPhase(com.visitor.protocol.Types.Phase.MAIN_BEFORE,
+                        fixture.opponent.getId(), fixture.opponent.getId());
+                incubator.triggeringForTransform().checkEvent(Event.damage(incubator, ally.getId(), damage));
+                assertEquals(turn, incubator.getTransformProgress().total());
+                fixture.setPhase(com.visitor.protocol.Types.Phase.MAIN_BEFORE,
+                        fixture.player.getId(), fixture.player.getId());
+                incubator.triggeringForTransform().checkEvent(Event.damage(incubator, ally.getId(), damage));
+                assertEquals(turn + 1, incubator.getTransformProgress().total());
+            }
+            incubator.triggeringForTransform().checkEvent(Event.turnEnd(fixture.opponent.getId()));
+            assertEquals(0, fixture.game.pendingTransformCount());
+            incubator.triggeringForTransform().checkEvent(Event.turnEnd(fixture.player.getId()));
+            assertEquals(1, fixture.game.pendingTransformCount());
+            incubator.triggeringForTransform().checkEvent(Event.turnEnd(fixture.player.getId()));
+            assertEquals(1, fixture.game.pendingTransformCount());
         }
     }
 
