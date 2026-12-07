@@ -212,6 +212,38 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void hitTeamRequiresOpponentAttackDamageOnDistinctTurnsAndTransformsAtCheckpoint() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.HitTeam team = f.play(
+                    new com.visitor.sets.base.HitTeam(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.Stormtrooper enemy = f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            assertTrue(team.hasKeyword(com.visitor.card.Card.Keyword.Transform));
+            com.visitor.card.containers.Damage combat = new com.visitor.card.containers.Damage(2, true, true);
+            team.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(team, enemy.getId(), combat));
+            team.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(team, f.opponent.getId(), new com.visitor.card.containers.Damage(2)));
+            assertEquals(0, f.game.pendingTransformCount());
+            team.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(team, f.opponent.getId(), combat));
+            team.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(team, f.opponent.getId(), combat));
+            assertEquals(1, team.getTransformProgress().total());
+            assertEquals(0, f.game.pendingTransformCount());
+            java.lang.reflect.Field turn = Base.class.getDeclaredField("turnCount");
+            turn.setAccessible(true);
+            turn.setInt(f.game, f.game.currentGlobalTurn() + 1);
+            team.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(team, f.opponent.getId(), combat));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            com.visitor.card.Card transformed = f.game.getCard(team.getId());
+            assertTrue(transformed instanceof com.visitor.sets.base.VeteranHitTeam);
+            assertNotSame(team, transformed);
+            assertEquals(team.getId(), transformed.getId());
+            assertEquals("base.VeteranHitTeam", transformed.getTransformProgress().transformedDestination());
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);

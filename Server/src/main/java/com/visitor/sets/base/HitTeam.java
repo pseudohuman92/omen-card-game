@@ -7,6 +7,8 @@ package com.visitor.sets.base;
 
 import com.visitor.card.types.Unit;
 import com.visitor.card.containers.EventChecker;
+import com.visitor.game.PendingTransform;
+import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 
@@ -21,7 +23,7 @@ public class HitTeam extends Unit {
 
     public HitTeam(Game game, UUID owner) {
         super(game, "Hit Team",
-                2, new CounterMap(RED, 1), "Whenever this unit attacks, deal 1 damage to your opponent.",
+                2, new CounterMap(RED, 1), "Whenever this unit attacks, deal 1 damage to your opponent.\nTransform: This unit deals attack damage to your opponent on two different turns. Transform into Veteran Hit Team.",
                 2, 2,
                 owner);
         subtypes.add(CardSubtype.Human);
@@ -29,6 +31,17 @@ public class HitTeam extends Unit {
         triggering.addEventChecker(EventChecker.attackChecker(game, this,
                 l -> l.hasOne(c-> c.getId().equals(getId())),
                 l -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
+        addKeyword(Keyword.Transform, false);
+        triggering.addEventChecker(EventChecker.dealCombatDamageChecker(game, this,
+                (source, targetId, damage) -> zone == Base.Zone.Play
+                        && !getTransformProgress().isTransformed()
+                        && game.getOpponentId(controller).equals(targetId) && damage.amount > 0,
+                (source, targetId, damage) -> {
+                    if (getTransformProgress().creditQualifiedTurn(game.currentGlobalTurn(), true)
+                            && getTransformProgress().reached(2))
+                        game.enqueuePendingTransform(new PendingTransform(this,
+                                "base.HitTeam", "base.VeteranHitTeam"));
+                }));
 
     }
 
