@@ -142,12 +142,22 @@ jobs:
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH"
           echo "OMEN_PROTO_PUBLISH_STAGE=fetch_main"
-          git fetch --no-tags --depth=1 origin main
+          git fetch --no-tags --unshallow origin main
           CURRENT="$(git rev-parse FETCH_HEAD)"
-          if [ "$CURRENT" != "$GITHUB_SHA" ]; then
-            echo "main advanced from $GITHUB_SHA to $CURRENT; refusing stale generated bindings" >&2
+          echo "OMEN_PROTO_PUBLISH_STAGE=validate_ancestry"
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" "$CURRENT"; then
+            echo "main is not a descendant of the generation revision; refusing publication" >&2
             exit 1
           fi
+          echo "OMEN_PROTO_PUBLISH_STAGE=validate_inputs"
+          INPUT_CHANGES="$(git diff --name-only "$GITHUB_SHA" "$CURRENT" -- Server/src/main/proto Scripts/protocol_schema.py Scripts/test_protocol_schema.py Client/tools/sync_card_property_accessors.py Client/addons/protobuf Client/src/proto)"
+          if [ -n "$INPUT_CHANGES" ]; then
+            echo "Protocol inputs or bindings changed since generation; refusing stale artifact:" >&2
+            printf '%s\\n' "$INPUT_CHANGES" >&2
+            exit 1
+          fi
+          echo "OMEN_PROTO_PUBLISH_STAGE=checkout_current"
+          git checkout --detach "$CURRENT"
           echo "OMEN_PROTO_PUBLISH_STAGE=validate_artifact"
           python3 - generated-proto <<'PY'
           from pathlib import Path
