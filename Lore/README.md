@@ -17,6 +17,23 @@ This directory contains the author-approved narrative canon of Omen, as approved
 | Ash Front | [History](factions/ash-front-history.md) | [Bible](factions/ash-front.md) |
 | Aegis Directorate | [History](factions/aegis-directorate-history.md) | [Bible](factions/aegis-directorate.md) |
 
+
+## Canonical characters
+
+The 15 author-approved character dossiers preserve biographies, psychology, vulnerabilities, secrets, relationships and dialogue style. Illustrative lines are voice references, not established spoken dialogue; future arcs and hypothetical cross-faction meetings remain provisional.
+
+| Faction | Character dossiers |
+| --- | --- |
+| Parallax Institute | [Mara Vey](characters/mara-vey.md), [Ilya Sorn](characters/ilya-sorn.md), [Nadi Rahal](characters/nadi-rahal.md) |
+| Primordial Strain | [Edda Vale](characters/edda-vale.md), [Sable Korr](characters/sable-korr.md), [Tomas Reed](characters/tomas-reed.md) |
+| Hollow Covenant | [Selene Voss](characters/selene-voss.md), [Corin Hale](characters/corin-hale.md), [Nera Quill](characters/nera-quill.md) |
+| Ash Front | [Rhea Calder](characters/rhea-calder.md), [Jax Orin](characters/jax-orin.md), [Mina Sol](characters/mina-sol.md) |
+| Aegis Directorate | [Elian Rusk](characters/elian-rusk.md), [Hana Saye](characters/hana-saye.md), [Oren Vale](characters/oren-vale.md) |
+
+## Canon synchronization policy
+
+When the author approves a new narrative canon change, update the relevant files under `Lore/`, commit and publish the scoped documentation change to `main`, and independently read back the published revision. Keep Novelist and repository canon aligned. Drafts and future arcs are not canon until explicitly approved. Do not change gameplay, cards, deployments or unrelated code as part of lore synchronization.
+
 ## Canon interpretation
 
 - The five faction bibles and earlier approved histories are canonical. The bibles add named people, places, institutions, customs and defining historical incidents.
