@@ -20,6 +20,15 @@ public final class TheUnhallowed extends Unit {
         subtypes.add(CardSubtype.Entity);
         addIntrinsicKeyword(Keyword.Deadly, false);
         addIntrinsicKeyword(Keyword.Drain, false);
+        activatable.addActivatedAbility(new ActivatedAbility(game, this, 0,
+                "{Use}, Sacrifice another allied unit: Draw a card.")
+                .addTargeting(Base.Zone.Both_Play,
+                        target -> Predicates.isAllyUnit(controller).test(target)
+                                && !target.getId().equals(getId()),
+                        1, 1, "Choose another allied unit to sacrifice.",
+                        id -> game.destroy(id), true)
+                .addAbility("Draw a card.", () -> game.draw(controller, 1), false)
+                .setDepleting().setSlow());
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Sacrifice, event -> event.data.get(0) instanceof Card && ((Card)event.data.get(0)).hasType(CardType.Unit) && ((Card)event.data.get(0)).controller.equals(controller) && !((Card)event.data.get(0)).getId().equals(getId()), event -> { game.dealDamage(getId(), game.getOpponentId(controller), 2); game.gainHealth(controller, 2); }));
     }
 }

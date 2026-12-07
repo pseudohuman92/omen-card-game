@@ -191,6 +191,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+After revision a4c3a908, full server CI 47729000022 passed 335/335 and integration 47728999992 passed 120/120. Next batch implements Progenitor damage-survival trigger and Unhallowed sacrifice/draw activation with intrinsic handler regression. Remaining Transform mechanics still incomplete; verify new revision before acceptance. No deployment.
+
+
 Revision 7f34b0ef: catalogue passed 257 cards/26 Transform pairs; server compile and isolated integration startup failed because TheProgenitor references missing CardSubtype.Abomination. Correct by appending Abomination to enum (preserve existing ordinals). Full server and integration reruns pending; previous publisher jobs also failed but sanitized revision-matched reports were retrievable. Remaining printed abilities and source conditions remain incomplete; no deployment.
 
 
