@@ -1,0 +1,2596 @@
+{
+  "total": 257,
+  "existing": 257,
+  "missing": [],
+  "orphaned": [
+    "base/Path of Enlightment.png",
+    "base/Sky Marcher.png"
+  ],
+  "images": [
+    {
+      "path": "base/A Soul for A Soul.png",
+      "id": "base.ASoulforASoul",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "0267986bebf602a698117efb19458274891eab525861525a5a4fdefe24aa027e",
+      "issues": []
+    },
+    {
+      "path": "base/Absolute Dominion.png",
+      "id": "base.AbsoluteDominion",
+      "size": [
+        595,
+        833
+      ],
+      "pixel_sha256": "271f0ff6aee7879b39411ac69e74b8ad23539dcea355180e72ae24c440c01772",
+      "issues": []
+    },
+    {
+      "path": "base/Absolute Understanding.png",
+      "id": "base.AbsoluteUnderstanding",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "7f879b0a534113501534db319d5b1933c83f16bb22993e1866fab080dc2fe7db",
+      "issues": []
+    },
+    {
+      "path": "base/Accelerated Learning.png",
+      "id": "base.AcceleratedLearning",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "163460c98e151e88766347ef9d85db24a45471ae22616661f320887336270a56",
+      "issues": []
+    },
+    {
+      "path": "base/Accelerated Mutation.png",
+      "id": "base.AcceleratedMutation",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "d095395f26932f0efba3f60caa27a1d74162ca06effd85c627a7873dd7393515",
+      "issues": [
+        "possible_black_border:bottom"
+      ]
+    },
+    {
+      "path": "base/Adaptive Bulwark.png",
+      "id": "base.AdaptiveBulwark",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "d917f7f912f22717f550fe46e00766db3f3d33ff63a04a276e62cc44e14e8541",
+      "issues": []
+    },
+    {
+      "path": "base/Advanced Cognitive Theory.png",
+      "id": "base.AdvancedCognitiveTheory",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "7ae103626d9258efee248d11b47aa2c9934f03c462ecc45767a8a98ad9b88a53",
+      "issues": []
+    },
+    {
+      "path": "base/Aegis Commander.png",
+      "id": "base.AegisCommander",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "8920e9913dbcac67c0f365166d36749fb48c6d915d586161d9fd343c3f079972",
+      "issues": []
+    },
+    {
+      "path": "base/Aegis High Commander.png",
+      "id": "base.AegisHighCommander",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "b675aedb1155fe019768ef7292430b55205e0608507304834b90d337443a3692",
+      "issues": []
+    },
+    {
+      "path": "base/Aegis Marshal.png",
+      "id": "base.AegisMarshal",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "65fadb04c9f5d2f88921b3040ffd457fb537ab777f0016a5f7f10e33dc6e9c7b",
+      "issues": []
+    },
+    {
+      "path": "base/Aegis Prime.png",
+      "id": "base.OptimalPrimo",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "e9930fd55ac503f7066f85a24b69c525067abeaf9fb6b437b5d5a8ac1353997e",
+      "issues": []
+    },
+    {
+      "path": "base/All or Nothing.png",
+      "id": "base.BorrowedVictory",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "7f4818b3850b5e66f1942941471b9c527c77e73c1d310edd59d68a1d6eb0f1ba",
+      "issues": []
+    },
+    {
+      "path": "base/Alpha Predator.png",
+      "id": "base.AlphaPredator",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "b9fb674aa6ef27c27f2daab75eac920fede9c968152fcafa69964839f36316ee",
+      "issues": []
+    },
+    {
+      "path": "base/Altar of Ascension.png",
+      "id": "base.AltarofAscension",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "42fe34a6868582a70ceb9f0e5f5f4453a47c3448f2aa5a816717a8a27af7bbdf",
+      "issues": []
+    },
+    {
+      "path": "base/Ammo Factory.png",
+      "id": "base.AmmoFactory",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "c1bfc0ee93945b2e6856dcd63429e48c9d7e84eed35af72cf268189c8f390c8f",
+      "issues": []
+    },
+    {
+      "path": "base/Ammunition Cache.png",
+      "id": "base.AmmunitionCache",
+      "size": [
+        240,
+        336
+      ],
+      "pixel_sha256": "4941abe8b4dc6d9ac8c18a6eb1d40bd09e7d0a8d80f21c49f626674c58eeddc8",
+      "issues": []
+    },
+    {
+      "path": "base/Anatomy of the Dead.png",
+      "id": "base.DarkPhonebook",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "59b26e906c871e59de3a9d6df2253484cd207781840a550266542b1dfab811d3",
+      "issues": []
+    },
+    {
+      "path": "base/Ancestral Tissue.png",
+      "id": "base.AncestralTissue",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "7343e712d9aef243c8a8975ad4901c1fb80919367df7fca6303ad504758247fe",
+      "issues": []
+    },
+    {
+      "path": "base/Apex Predation.png",
+      "id": "base.ApexPredation",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "b1f9ba88d0d9f90bc0ee169452f1feaf8be9d1e8b234426a741eb54ac1edd0fd",
+      "issues": []
+    },
+    {
+      "path": "base/Apex Predator.png",
+      "id": "base.ApexPredator",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "046bbef7fcaca7c799a1cca1350bb703cca2ac37bf036710912170ef5dfdcec0",
+      "issues": []
+    },
+    {
+      "path": "base/Applied Regeneration.png",
+      "id": "base.AppliedRegeneration",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "1e262e44c43f8685e7cc5794f8a6bd29b6a440eb7ad0827ea5167acc322050ca",
+      "issues": []
+    },
+    {
+      "path": "base/Armored Survivor.png",
+      "id": "base.ArmoredSurvivor",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "dd62bf7611adedd76d5852e24a047e4bb2eba6194ed10b638760fcbff545f07e",
+      "issues": []
+    },
+    {
+      "path": "base/Art of War.png",
+      "id": "base.ArtofWar",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "d65c589311925c783181e602198616302f7e660c17ea4943df73f04f1da1f65d",
+      "issues": []
+    },
+    {
+      "path": "base/Ashen Reclaimer.png",
+      "id": "base.AshenReclaimer",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "c54c64f0b979eab91c1d3c3b463025769ee790bbe1f787f623ded9d28019b286",
+      "issues": []
+    },
+    {
+      "path": "base/Assassin.png",
+      "id": "base.Assassin",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "ac2f6345c3a378c245f940daf2471fa18930b3bd94723191702e9ae341d85109",
+      "issues": []
+    },
+    {
+      "path": "base/Ballistic Analysis.png",
+      "id": "base.CalculatedAssault",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "9b160d24c9f7329464efdadf70de6952fc16842ab75af6ce2b8f10e6b319abe9",
+      "issues": []
+    },
+    {
+      "path": "base/Ballistic Theory.png",
+      "id": "base.BallisticTheory",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "a0eec0ae78a4b324f7b808d97abe4268751620d1ff5a65f53b45944dc8ecaee0",
+      "issues": []
+    },
+    {
+      "path": "base/Barracks.png",
+      "id": "base.Barracks",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "0c3423e4ded48ab25a7bbbaffb2b5b81d982760538bde8d0950036eed60d9758",
+      "issues": []
+    },
+    {
+      "path": "base/Barrier Discharge.png",
+      "id": "base.ShieldBarrage",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "511f61350d74890347dea70a1a615a3f71bdb42ea0a75efc4ccd1e5ea6c20028",
+      "issues": []
+    },
+    {
+      "path": "base/Barrier Engineer.png",
+      "id": "base.BarrierEngineer",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "33ad7f0207b0fb6597a28efd30574d233ba69c80204f0ecf4d5c5620c23c284f",
+      "issues": []
+    },
+    {
+      "path": "base/Barrier Recycling System.png",
+      "id": "base.BarrierRecyclingSystem",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "9284be2bdf8ee0b5626ae8d9cc9b8af398a58ee5b31ff32354f10d3d5c3a4aa6",
+      "issues": []
+    },
+    {
+      "path": "base/Bioinformatics.png",
+      "id": "base.Bioinformatics",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "ae10801d265c22095d1bdcb4931161869d6ca8d45bd209fcc910d349825009e0",
+      "issues": []
+    },
+    {
+      "path": "base/Biological Engineering.png",
+      "id": "base.Naturality",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "964615a510ab6f28c4ff3e04790ef2bda2f7ed8e7c41f87e3d71aeddf8cf7b0f",
+      "issues": [
+        "possible_black_border:bottom"
+      ]
+    },
+    {
+      "path": "base/Biological Fortification.png",
+      "id": "base.BiologicalFortification",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "7792ef692abd5cd2265d8efe7e50dccb83960e31f254765c225c30aaba2b7b35",
+      "issues": []
+    },
+    {
+      "path": "base/Biology of Warfare.png",
+      "id": "base.DestructiveLeadership",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "ec879aedad672299aa99316b2f3036fa3f8b4672e6485aab0837dac1837adbcb",
+      "issues": []
+    },
+    {
+      "path": "base/Blood Ammunition.png",
+      "id": "base.BloodAmmunition",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "3eb18ae1bd5a81cff1d417a58f076408e243584a12792d51b2f4667f73bf81b5",
+      "issues": []
+    },
+    {
+      "path": "base/Blood Communion.png",
+      "id": "base.InfuseLife",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "742cb9348f0c83b37110239647ccaf5dbcd0d9f653b57d73829264a7231ce137",
+      "issues": []
+    },
+    {
+      "path": "base/Blood Price.png",
+      "id": "base.BloodPrice",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "7b0d62ced3b6a02d4cd6cd14562859f381bf412416d073bdc0da763729602992",
+      "issues": []
+    },
+    {
+      "path": "base/Bloodfire Demolitionist.png",
+      "id": "base.BloodfireDemolitionist",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "f9e0c422b644d055675473f0e52a1e0fad3deea04b311a726323c5440a3ae34d",
+      "issues": []
+    },
+    {
+      "path": "base/Bloodrunner.png",
+      "id": "base.Bloodrunner",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "0b50950d9a8e76900e1f2f82e58f3bb1f7a5b9cf171cf9bd7497fb75038ae07f",
+      "issues": []
+    },
+    {
+      "path": "base/Bone Altar.png",
+      "id": "base.BoneAltar",
+      "size": [
+        190,
+        266
+      ],
+      "pixel_sha256": "c65924bc3a14002a3aa186d6e51bb176712e5516f29caa0672154b656be99c0a",
+      "issues": []
+    },
+    {
+      "path": "base/Bonebreaker.png",
+      "id": "base.Bonebreaker",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "2bf0ef4b559890861e6acf7704c4deac1260452a5c24bd4a3de55ff0b37facc3",
+      "issues": [
+        "possible_black_border:bottom"
+      ]
+    },
+    {
+      "path": "base/Carrion Feeder.png",
+      "id": "base.CarrionFeeder",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "65c0a21d50d00e37bfadb6a9d3bcf9a0831e270eeb65e70ccf34c1b86375e719",
+      "issues": []
+    },
+    {
+      "path": "base/Carrion Mutator.png",
+      "id": "base.CarrionMutator",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "d86cc70586236d092ab1c11c3227002ba226826c93870b21e56732d7b30d07c6",
+      "issues": []
+    },
+    {
+      "path": "base/Chain Reaction.png",
+      "id": "base.ChainReaction",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "e746f95f010bf7f65a1468f862dc60841e0910ca9944541b981f91f5c5d3cd85",
+      "issues": []
+    },
+    {
+      "path": "base/Cheap Shot.png",
+      "id": "base.Prick",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "cac175ba4863529ac19fe71c1da8679b9bf4de2420e82e363d855dec97b647eb",
+      "issues": []
+    },
+    {
+      "path": "base/Citadel Construction Site.png",
+      "id": "base.CitadelConstructionSite",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "c4a6a51d5c4ad907a3ea7366f6c4acbc2ee98cec121e378227bbe8398fe0b19f",
+      "issues": []
+    },
+    {
+      "path": "base/Civil Defense Protocol.png",
+      "id": "base.CivilDefenseProtocol",
+      "size": [
+        200,
+        280
+      ],
+      "pixel_sha256": "faa04adc688a8f4067e8bdd8c9cbc6520c59939534832cd889e10439e8373850",
+      "issues": []
+    },
+    {
+      "path": "base/Cognitive Converter.png",
+      "id": "base.KnowledgeHarvester",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "94b3143f71827beb4797c1f942713e89f4bb883cf18d75c71339447c9d7e1f13",
+      "issues": []
+    },
+    {
+      "path": "base/Cognitive Director.png",
+      "id": "base.CognitiveOverseer",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "649307415dab0873927e746929016d1285d120c67cdb01acbb9aff575486168d",
+      "issues": []
+    },
+    {
+      "path": "base/Cognitive Suppression.png",
+      "id": "base.CognitiveSuppression",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "08b0cbc7907c2f7b3dbc317db3e5961f013f16bbe1dc1d8693cd68d865005c93",
+      "issues": []
+    },
+    {
+      "path": "base/Cognitive Transduction.png",
+      "id": "base.EnergyConversion",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "0448b01f347bacef3a6f9c8748383ec837fbe3881fedef683da5c9720de2feb2",
+      "issues": []
+    },
+    {
+      "path": "base/Combat Adaptation.png",
+      "id": "base.WarbornEvolution",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "6ecadf695d7bb607e3e99521fdc4f291fbbc85c97b01a7f40b95f68af09d9621",
+      "issues": []
+    },
+    {
+      "path": "base/Combat Evolution.png",
+      "id": "base.CombatEvolution",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "4add5fc3b350146a05c92c52ff70df59c1e61d63b87711bb827147c4499cd619",
+      "issues": []
+    },
+    {
+      "path": "base/Combat Intelligence Center.png",
+      "id": "base.CommandCenter",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "51a15837b65feceb382ccdf9a373c9e88985a85a4aebd825f4584cd765dcd884",
+      "issues": []
+    },
+    {
+      "path": "base/Combat Retrofit.png",
+      "id": "base.MassUpgrade",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "7938f087788e45e94c9008dc1328d503ab01b00bcfd755e351060fded265ffec",
+      "issues": []
+    },
+    {
+      "path": "base/Combat Supplies.png",
+      "id": "base.CombatSupplies",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "44c5061d69ab0a6b694108884c84009997049cb4ed2211a51f7f6fc8a8fee32b",
+      "issues": []
+    },
+    {
+      "path": "base/Combined Arms.png",
+      "id": "base.CombinedArms",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "636c342f7273530343b1c59a1e3680caabccb595f669bfbe23df4ab06ac8285b",
+      "issues": []
+    },
+    {
+      "path": "base/Contingency Matrix.png",
+      "id": "base.ContingencyMatrix",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "92319deea2de1b959c2741eab2c8eec1eb3062e03d49157e9fc3b14c72b7ad47",
+      "issues": []
+    },
+    {
+      "path": "base/Coordinated Barrage.png",
+      "id": "base.CoordinatedBarrage",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "e2a7e63cc4da14323faf21528533055f3ab8d17d35203ab82ebaf417a2221db1",
+      "issues": []
+    },
+    {
+      "path": "base/Corpse Assimilator.png",
+      "id": "base.CorpseGrafter",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "27ad03ea42de03f231cf3355a4f3fe5e9713b1e54c283be496017e2efacaf8bf",
+      "issues": []
+    },
+    {
+      "path": "base/Covering Fire.png",
+      "id": "base.CoveringFire",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "89e329c483adcb860781c1965c008dd1332f2f64bab1149958af8e45508e6149",
+      "issues": []
+    },
+    {
+      "path": "base/Creditor of Souls.png",
+      "id": "base.CreditorofSouls",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "2a30cc2481f93bcda8ce62bfe9c0d8db6e65dbb2bb4fa5a9ba20d13d7fe245a5",
+      "issues": []
+    },
+    {
+      "path": "base/Crimson Warmonger.png",
+      "id": "base.CrimsonWarmonger",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "1683df274f3ef73e1e0df8a44c3894c73ee85bc944989d58843957a8631827b5",
+      "issues": []
+    },
+    {
+      "path": "base/Death Warrant.png",
+      "id": "base.DeathWarrant",
+      "size": [
+        505,
+        707
+      ],
+      "pixel_sha256": "98df797d07a683e768c79dd11ee23d89a934183796d7e65afbf0855f7af64b00",
+      "issues": []
+    },
+    {
+      "path": "base/Deathbringer.png",
+      "id": "base.Deathbringer",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "4e12a77b78d60090eeb32a493c77ae6584597c8b0025dbaa892e0e1d7d6422b7",
+      "issues": []
+    },
+    {
+      "path": "base/Deathless Spawn.png",
+      "id": "base.EternalSpawn",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "5ebac450c7e01dc796ca8ed35ae3c1fe968d50d542b3e0062926501efdd53805",
+      "issues": []
+    },
+    {
+      "path": "base/Defense Network.png",
+      "id": "base.DefenseNetwork",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "481d49eb8c7630881a76f29b63751494e13d3a5eeb84d199bd220261126a4257",
+      "issues": []
+    },
+    {
+      "path": "base/Defensive Calculation.png",
+      "id": "base.DefensiveCalculation",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "4e63c754a7deb53f4167ab3dbbe0a44be49d9c7cdaf8e2b637f4d3a89225c16e",
+      "issues": []
+    },
+    {
+      "path": "base/Desperate Bargain.png",
+      "id": "base.LastCredit",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "f0a4082a4d51b8d7589666c1a4078dec905d0130d72d52c65f2805e1612427dd",
+      "issues": []
+    },
+    {
+      "path": "base/Directed Evolution.png",
+      "id": "base.DirectedEvolution",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "00e44ceca00544b529d59a3ca70c3a5f209eb7e720b2af16ac0e8ffd3481da6d",
+      "issues": []
+    },
+    {
+      "path": "base/Directorate Headquarters.png",
+      "id": "base.DirectorateHeadquarters",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "80aefb89c4bb49c23939d87b70f4fff8140bc8f5bc334c9837395981c5bb1b8e",
+      "issues": []
+    },
+    {
+      "path": "base/Discarded Specimen.png",
+      "id": "base.DiscardedSpecimen",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "801cdfd8264c458ffd0938b72eed6c8c07afdf39a27ccba01bc7c31bb318dc6d",
+      "issues": []
+    },
+    {
+      "path": "base/Doctrine of Order.png",
+      "id": "base.PathofEnlightenment",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "be8990b2cc0713c08f6199dee62f9e987a0f844b4d1ebf6e9f66173d97b63bca",
+      "issues": []
+    },
+    {
+      "path": "base/Doomsday Arsenal.png",
+      "id": "base.DoomsdayArsenal",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "6bb8da70af5b1a0f50c48198d3e5b7301704d3a116845e366f5e6c8330de4184",
+      "issues": []
+    },
+    {
+      "path": "base/Doomsday Cultist.png",
+      "id": "base.DoomsdayCultist",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "c78e895bf8b707c916ac4d50f947cf1187221277603248e2d3b54fc9dc13bcf8",
+      "issues": []
+    },
+    {
+      "path": "base/Dropship.png",
+      "id": "base.Dropship",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "29ff39161e5e3f679ee3cbfe6191ec380b6aacd53554b930b9f18d530c21ebef",
+      "issues": []
+    },
+    {
+      "path": "base/Economy of Souls.png",
+      "id": "base.EconomyofSouls",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "9ce13c36523ad1bfcad79c493e464146e9eda3bf8ae49f6fc61ad5e56024e349",
+      "issues": []
+    },
+    {
+      "path": "base/Emergency Reserve.png",
+      "id": "base.EmergencyOverdrive",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "562f1436660e4c267fd86322dd2973a193bf4d507fed916ac339a71f2fcff8aa",
+      "issues": []
+    },
+    {
+      "path": "base/Emergency Resupply.png",
+      "id": "base.EmergencyResupply",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "10bea0647c08c5071ee0dd7389e22afd63b117a23bc73ca5efefa489d45f12cb",
+      "issues": []
+    },
+    {
+      "path": "base/Encyclopedia of Mutations.png",
+      "id": "base.EncyclopediaofMutations",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "8136321bb45ef5aebbe59e130dada26e1b1b43ad1aff20584521d86d369c2494",
+      "issues": []
+    },
+    {
+      "path": "base/Eternal Law.png",
+      "id": "base.EternalLaw",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "13bd5d63ce44f38a6b03dcb7d0a9ebf3a2577e216be32d8cc9ebe1555b124945",
+      "issues": [
+        "possible_black_border:top"
+      ]
+    },
+    {
+      "path": "base/Evolutionary Crucible.png",
+      "id": "base.EvolutionaryCrucible",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "434d5f4ba097ce3bd1c26e6c1461a6aec76374cad0f8812081132f68290925a9",
+      "issues": []
+    },
+    {
+      "path": "base/Evolutionary Incubator.png",
+      "id": "base.EvolutionaryIncubator",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "a7c2d91dfb940a1c15a9525573a51f5b9733827c78b1d15ecfc28dcc1ecacd23",
+      "issues": []
+    },
+    {
+      "path": "base/Evolutionary Insight.png",
+      "id": "base.EvolutionaryInsight",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "d0ea602dbb35aadef4147848fbc3a1a6b03761750fea191f55a5f7d79457a5d2",
+      "issues": []
+    },
+    {
+      "path": "base/Evolutionary Overseer.png",
+      "id": "base.EvolutionaryOverseer",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "37d6b1701599c8ae944aae9c65276d1a4ab11a8c913b01bf7c5ec46641b0ffc1",
+      "issues": []
+    },
+    {
+      "path": "base/Exalted Pactkeeper.png",
+      "id": "base.PactAscendant",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "ae347b149295391271fd25f6bee2916636b734d106a674c059d28cdad006a6f1",
+      "issues": []
+    },
+    {
+      "path": "base/Experimental Breakthrough.png",
+      "id": "base.ExperimentalBreakthrough",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "c73fdb230c316c066064496284c478d2495a5c1ded5f04eaa3344e164fb6a880",
+      "issues": []
+    },
+    {
+      "path": "base/Experimental Drone.png",
+      "id": "base.ExperimentalDrone",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "e938e4f23b928d18e2772e7ea9674f58d434711abea53c8fdb3eb43a36da9492",
+      "issues": []
+    },
+    {
+      "path": "base/Explosive Shot.png",
+      "id": "base.ExplosiveShot",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "568a2244f0440ae0fa8ee6293a8b13b7689f9fb538f9815ae3c4b447d5118333",
+      "issues": []
+    },
+    {
+      "path": "base/Fallen Guardian.png",
+      "id": "base.FallenGuardian",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "b6b25138c051b98691d173f3c6e867018589e7c54357c8c8494793e7471c2874",
+      "issues": []
+    },
+    {
+      "path": "base/Feral Assault.png",
+      "id": "base.FeralAssault",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "619bd711f7a15846dfd14e9da9fe88255254de4a2ebe7ac0dd461a80faf9d147",
+      "issues": []
+    },
+    {
+      "path": "base/Field Tactician.png",
+      "id": "base.TacticalGenius",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "0b4179dea76d2e228829d9f04fa2de9fa1cd18dd7a2666f999aad64a3a12ad2d",
+      "issues": []
+    },
+    {
+      "path": "base/Final Tribute.png",
+      "id": "base.LastingTribute",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "eaa6f6926f3f176160721273c1b905e72e73d7e0034f921b6574ded583332124",
+      "issues": []
+    },
+    {
+      "path": "base/Firing Line.png",
+      "id": "base.FireAtWill",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "f5516ef191e0c8f0d3d66e7797bf0c5389b2272662760f9a2f3e77b366f8a95b",
+      "issues": []
+    },
+    {
+      "path": "base/Flesh Harvester.png",
+      "id": "base.FleshHarvester",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "66a4078111e6c8056084032bc510310e7f26635ee280bf778fdbd5af857da4b0",
+      "issues": []
+    },
+    {
+      "path": "base/Fleshbound Colossus.png",
+      "id": "base.FleshboundColossus",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "314600c0e0b666e14596762822b985b888b3f6f30705d44d0ce726d3d8ad3991",
+      "issues": []
+    },
+    {
+      "path": "base/Forbidden Autopsy.png",
+      "id": "base.ForbiddenAutopsy",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "30dd0857d8921aa21832a83a4660fdcd068a62c75ea4e523111939f1db787927",
+      "issues": []
+    },
+    {
+      "path": "base/Forbidden Resurrection.png",
+      "id": "base.ForbiddenResurrection",
+      "size": [
+        505,
+        707
+      ],
+      "pixel_sha256": "2cfde13833a3771d5b20490a035a5feedcd561dbd5dc8969a2f1c9c311d6e53a",
+      "issues": []
+    },
+    {
+      "path": "base/Forced Withdrawal.png",
+      "id": "base.Disassemble",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "c84140af1d760d9f19ed618a67c0c5ad381b9a9a329f78517b3628b96b734f59",
+      "issues": []
+    },
+    {
+      "path": "base/Forward Command.png",
+      "id": "base.ForwardCommand",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "6336b398aedbe490196fbdb088721c51eaaba6ba62da8055691a11d76ead1c0f",
+      "issues": []
+    },
+    {
+      "path": "base/Frenzied Mutation.png",
+      "id": "base.FrenziedMutation",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "5c91ac081f3da7df7e23a54b789cfd2a930c79c83202ac565de83c185d25bb9e",
+      "issues": []
+    },
+    {
+      "path": "base/Funeral Rites.png",
+      "id": "base.FuneralRites",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "5680e8650f9b2644e5ae82ac4e5bf7f48c7b2df3b8c7aeb63fd89e8e74c294fb",
+      "issues": []
+    },
+    {
+      "path": "base/Funeral Sentinel.png",
+      "id": "base.FuneralSentinel",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "5e5bd8631bd8a15a8d8ec946f9468732e802a507e3da99a984158b4d0b2e612e",
+      "issues": []
+    },
+    {
+      "path": "base/Genetic Reconstruction.png",
+      "id": "base.GeneticMemory",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "918e10d6ef161841ad5eab44e6908641cbc9b062b92546ec987e4ff3ce2131cc",
+      "issues": []
+    },
+    {
+      "path": "base/Genome Archive.png",
+      "id": "base.GenomeArchive",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "aa1411769da022f540f88d1608b701fc558c64968cf99dda48b80d13e5806bd4",
+      "issues": []
+    },
+    {
+      "path": "base/Grave Retrieval.png",
+      "id": "base.GraveRetrieval",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "8757c78186652497c0f1d05139a373af547efc96550b211a4f373f4f64bc5dcb",
+      "issues": []
+    },
+    {
+      "path": "base/Grave Scholar.png",
+      "id": "base.GraveScholar",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "b204d5cb61840c4eca5d2a20889e5accd23d7bcb72fcd10b8139ed60d4584894",
+      "issues": []
+    },
+    {
+      "path": "base/Gravefront Summoner.png",
+      "id": "base.GravefrontRecruiter",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "55107447ee72f3483dc55cf7c85bf8fd242ecdc8e35f899d0e484c97085eb763",
+      "issues": []
+    },
+    {
+      "path": "base/Guardian Drone.png",
+      "id": "base.AirBlaster",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "e258ef1989b03c0d6bd33586fbc549603473591fa612e775b3638a09a9e74863",
+      "issues": []
+    },
+    {
+      "path": "base/Hit Team.png",
+      "id": "base.HitTeam",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "089b11dd93bf009d220964d6729e8bf2fc3612317b8a76d701abd5a64a7da429",
+      "issues": []
+    },
+    {
+      "path": "base/Horrors in Battle.png",
+      "id": "base.HorrorsinBattle",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "2a519997bd13a0a8e47a952b654cd7fc18d11b0370516d592a50dff9589c0585",
+      "issues": []
+    },
+    {
+      "path": "base/Improvised Demolitions.png",
+      "id": "base.ImprovisedDemolitions",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "befb1453b1a3a873cd030239cc034ec26de9779c580ad20fdd0d7e74de9f351e",
+      "issues": []
+    },
+    {
+      "path": "base/Incendiary Doctrine.png",
+      "id": "base.Prefire",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "d242a376e629c1104b6dac0fdb1df249aca56881abff8d68634ae9b1dc20489d",
+      "issues": []
+    },
+    {
+      "path": "base/Incendiary Strike.png",
+      "id": "base.FlameStrike",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "1a338302b5f3d1f348479fbd2203f3c373d7dfbc32acd390b7eb99c56ba497bf",
+      "issues": []
+    },
+    {
+      "path": "base/Incubation Pod.png",
+      "id": "base.IncubationPod",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "3ef15b1c830172eb48cea9f4f01e11bbb12231b90be604c817502035dc30074c",
+      "issues": []
+    },
+    {
+      "path": "base/Infamous Mercenary.png",
+      "id": "base.InfamousMercenary",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "d81efbd3c5bafbeb67428f477d6cd0630bb28cd23ad8329bd1295d416e738b52",
+      "issues": []
+    },
+    {
+      "path": "base/Infernal Accountant.png",
+      "id": "base.InfernalAccountant",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "3375e9a0cd6169a8822bb9ff7659e3f7f06b5b195ea09132e2e9aafe6dbd11d8",
+      "issues": []
+    },
+    {
+      "path": "base/Infernal Contract.png",
+      "id": "base.InfernalContract",
+      "size": [
+        505,
+        707
+      ],
+      "pixel_sha256": "10a40cb588b0332a4dff8933580e7943c3bd737d534006b3395fca564d17c18e",
+      "issues": []
+    },
+    {
+      "path": "base/Insurgent Commander.png",
+      "id": "base.InsurgentCommander",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "630d4cf0f40d8fe19dc67fd1f33b6f03584f75479d612ad25c9f28663028c0d1",
+      "issues": []
+    },
+    {
+      "path": "base/Interdiction.png",
+      "id": "base.Banish",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "0b5c2942fe088b9fe0e5aedbafe5e98161072211d5b87495317666ff1a4b94f7",
+      "issues": []
+    },
+    {
+      "path": "base/Junior Researcher.png",
+      "id": "base.JuniorResearcher",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "d90599182d1f5f64d5f108b90e758b336687a918ba241b3e5a2f02de22da70b9",
+      "issues": []
+    },
+    {
+      "path": "base/Just War.png",
+      "id": "base.JustWar",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "6921afa603bb6757b54a1a96bd23f3698884b783e5e796e2a0708c65a65367ca",
+      "issues": []
+    },
+    {
+      "path": "base/Keeper of the Dead.png",
+      "id": "base.KeeperoftheDead",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "b93372db9cf41669eba6d21ee1be29ac32501364476976a8ce0bbac9e8959fae",
+      "issues": []
+    },
+    {
+      "path": "base/Last Stand.png",
+      "id": "base.LastStand",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "79090962b92d4f010907b61af60d3122fee7aced196bf815f2bb7672a8f1fd9e",
+      "issues": []
+    },
+    {
+      "path": "base/Living Ecosystem.png",
+      "id": "base.LivingEcosystem",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "2b57db5e82e4ef3e3cdaed1c1550b9b3e08fb6061eb6cdfb48c4ddab29ebaf4f",
+      "issues": []
+    },
+    {
+      "path": "base/Living Rampart.png",
+      "id": "base.LivingRampart",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "351f651d46b695d7daf068dec7dce91bfe249c2d39cc7e7afa295e9f5658e6bb",
+      "issues": []
+    },
+    {
+      "path": "base/Logistics Coordinator.png",
+      "id": "base.LogisticsCoordinator",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "930612c4509539be024ee06c8c5403d9a5b4708b82ffd598412849b715dbf349",
+      "issues": []
+    },
+    {
+      "path": "base/Marked for Death.png",
+      "id": "base.OutofCommision",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "fd61daea03f07d8f1a7c55ab9bf663d43d612d1ea89f2bd8fdcda17afae677ce",
+      "issues": []
+    },
+    {
+      "path": "base/Mass Execution.png",
+      "id": "base.MassExecution",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "06e60438a7190030799a35f81d2f95c439c269b1b6c4f0bf4513ee7a8e30b9da",
+      "issues": []
+    },
+    {
+      "path": "base/Mass Extinction.png",
+      "id": "base.Contagion",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "022e0c077ff8c7389d132a3bb08dedb377704a0ff7e809ab0646bcd602c5d002",
+      "issues": []
+    },
+    {
+      "path": "base/Memorial Ward.png",
+      "id": "base.MemorialWard",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "afdc98c4f5f0cebb266e0538a1b669c8477441563374f7d93623a1705a670af8",
+      "issues": []
+    },
+    {
+      "path": "base/Mnemonic Reclaimer.png",
+      "id": "base.MnemonicReclaimer",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "bde0627952cacd126b4db18418bd441e4094552d7c008418e9dcf44592b2cb74",
+      "issues": []
+    },
+    {
+      "path": "base/Mobile Citadel.png",
+      "id": "base.Citadel",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "4bd36fe0b778b99d9e16887cd0f762a74e7906ace361283b0c99e6cf3b407964",
+      "issues": []
+    },
+    {
+      "path": "base/Mobile Fortress.png",
+      "id": "base.Fortress",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "e669b794adb5da7877262ec051677d7bee2be89bf7da46a509cc54b139e7a958",
+      "issues": []
+    },
+    {
+      "path": "base/Mortuary Artist.png",
+      "id": "base.Necropainter",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "24378f2db592bc9d804dcac1219e21e4413c84ed440ed85e648fd8f13bdae85d",
+      "issues": []
+    },
+    {
+      "path": "base/Mortuary Reanimator.png",
+      "id": "base.Ressurrector",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "7277367ba1863421eb27f844876f1dee42c9715a3e82b90c671b6a20ac0a7d15",
+      "issues": []
+    },
+    {
+      "path": "base/Mutagenic Serum.png",
+      "id": "base.ExperimentalSerum",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "518082bc7a3913901e404ceecf29c3cab3b8f0c3320c7af73535a1c7250c8b71",
+      "issues": [
+        "possible_black_border:bottom"
+      ]
+    },
+    {
+      "path": "base/Mutation Inducer.png",
+      "id": "base.MutationCatalyst",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "8677cd7cf563f8478707447e9086591a7431a7c0ec1cd80a78da909c43024679",
+      "issues": []
+    },
+    {
+      "path": "base/Natural Selection.png",
+      "id": "base.NaturalSelection",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "1587f397e339822a593dd68d0858dd9f74d7b5ff3cc10c87d9dd5dad52c6092e",
+      "issues": []
+    },
+    {
+      "path": "base/Necrobiology.png",
+      "id": "base.Necrobiology",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "7db356e6cbe7178936b308fc803705f71a044460eeae457bace04313ba3a4d06",
+      "issues": []
+    },
+    {
+      "path": "base/Necrobiotic Reactor.png",
+      "id": "base.DeathfedGrowth",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "b84d534610b2f15ac99557b6d32b499a463ba91820ae0ce0570948a110c19940",
+      "issues": []
+    },
+    {
+      "path": "base/Neural Analyst.png",
+      "id": "base.NeuralAnalyst",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "4a31276d8ee6899bee82585bd371ca4a57dce78cd736f1704940b11867dbeb65",
+      "issues": []
+    },
+    {
+      "path": "base/Neural Ascendant.png",
+      "id": "base.NeuralAscendant",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "28571510ec35f3d1a59237bd3bc12668bb3597a891e7a13485e05230f5cb2acb",
+      "issues": []
+    },
+    {
+      "path": "base/Neural Collective.png",
+      "id": "base.NeuralCollective",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "89d97dd020662c11160ee005700d8a618a5a712baf256d27d40a812e8cda50d9",
+      "issues": []
+    },
+    {
+      "path": "base/Neural Overload.png",
+      "id": "base.KnowledgeOverload",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "615de443e034b5e72c01e331f6a00ccac87db40a78e997163e5834b210af6a59",
+      "issues": []
+    },
+    {
+      "path": "base/Neural Shutdown.png",
+      "id": "base.NeuralShutdown",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "8da6f55939e312e18560b4059b00dbe8b522826269b196f87f236eda378dda04",
+      "issues": []
+    },
+    {
+      "path": "base/Neurogenetic Cultivator.png",
+      "id": "base.NeurogeneticCultivator",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "f6770b45b7a1d3cb99a49489d53cb5b91e432f1b18af0c6e6e6c6210e102fd1b",
+      "issues": []
+    },
+    {
+      "path": "base/Neuromancy Vol. I.png",
+      "id": "base.NeuromancyVolI",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "631fca7b703dc7411f29b658c377c3dd7e1f43f25247b2026c8220225d22db34",
+      "issues": []
+    },
+    {
+      "path": "base/Notorious Raiders.png",
+      "id": "base.NotoriousRaiders",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "94f9f2c3dd374013244e159fde3b2f3766487830af212fdb68aba4029bf4df75",
+      "issues": []
+    },
+    {
+      "path": "base/Nuclear Blast.png",
+      "id": "base.NuclearBlast",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "d36d4ccc7f4adac33c1e60b926643fe680941c3f38d120113fdb81c768c12859",
+      "issues": []
+    },
+    {
+      "path": "base/Occult Sciences.png",
+      "id": "base.OccultSciences",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "9bfa85258cd57570ba58d0f601a18cfb5ddc15d8b5c9841915dadf0051be769f",
+      "issues": []
+    },
+    {
+      "path": "base/Oracle of Singularity.png",
+      "id": "base.OracleofSingularity",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "513db39e4310c9bdafc6354ccb159e75adfc34f913ab074a3488efa840103643",
+      "issues": []
+    },
+    {
+      "path": "base/Orbital Strike.png",
+      "id": "base.OrbitalStrike",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "2eefe567a2d913855c70e1f7501dce5256cd6147c2d6499c5b6addc7bdd5c2ed",
+      "issues": []
+    },
+    {
+      "path": "base/Overclocked Raider.png",
+      "id": "base.OverclockedRaider",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "21c1b19fb5db43e5a1fd121a323859d8bd6095419c5259f77437d921fbc0cafb",
+      "issues": []
+    },
+    {
+      "path": "base/Pact Keeper.png",
+      "id": "base.PactKeeper",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "a5f83c0f19b0de6eea12adf8bb677b1cb24a794a7166e9fadd7e70fa89d5875e",
+      "issues": []
+    },
+    {
+      "path": "base/Parallax Entity.png",
+      "id": "base.ParallaxEntity",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "7c7cd01d3c61e6a8238271922701280daec5e3d737b959ce8d3169d7daca6e0a",
+      "issues": []
+    },
+    {
+      "path": "base/Patient Omega.png",
+      "id": "base.PatientOmega",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "20b180e2e561d9a50a2e71556a335fd75c2e036339c92d719312c41a263e63f2",
+      "issues": []
+    },
+    {
+      "path": "base/Patient Zero.png",
+      "id": "base.PatientZero",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "0ac3889307531031a4415bc228ce155df211c994e86d1c3395fac63426b0e4f1",
+      "issues": [
+        "possible_black_border:bottom"
+      ]
+    },
+    {
+      "path": "base/Phase Disruptor.png",
+      "id": "base.PhaseInterceptor",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "6b7b38c393e3b0dcfd9962bcc0a67dcc5543276edba78f091bd5c7b447d9b17d",
+      "issues": []
+    },
+    {
+      "path": "base/Pitborn Bruiser.png",
+      "id": "base.PitbornBruiser",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "d31879a71e4702f1466d5ed15c0966cebe578c31e8f7071f0131ec26d1464931",
+      "issues": [
+        "possible_black_border:bottom"
+      ]
+    },
+    {
+      "path": "base/Postmortem Analysis.png",
+      "id": "base.NecroticInquiry",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "5136af42fa51cfe26ed51d52fe41fe61e4f77431df138a51011bcd0041e13492",
+      "issues": []
+    },
+    {
+      "path": "base/Precision Detonation.png",
+      "id": "base.CombustionFormula",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "7cf05c6131343b861fee753993efdd6ecf0c48f7e98994c735c4089af0a1f801",
+      "issues": []
+    },
+    {
+      "path": "base/Predatory Instinct.png",
+      "id": "base.PredatoryInstinct",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "b6cdd4e53c21870191693f3f1d363c1b4f1494ad29b678427812d9a578aa7480",
+      "issues": []
+    },
+    {
+      "path": "base/Prediction Terminal.png",
+      "id": "base.PredictionTerminal",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "a23ca0dae7bb61f075c06aa932e7e83dcddffa577f9d03e75fddaf9b91f85f38",
+      "issues": []
+    },
+    {
+      "path": "base/Predictive Defense Grid.png",
+      "id": "base.KnowledgeBastion",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "87288f88cf5c887c4c8977b33c4b6e6b52464bda7339bea733939de951c87aea",
+      "issues": []
+    },
+    {
+      "path": "base/Predictive Defense.png",
+      "id": "base.PredictiveDefense",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "dadbe688a439aec1805cd4f6a2c5951cefcd40b59706f9814f84e5a274096585",
+      "issues": []
+    },
+    {
+      "path": "base/Predictive Drone.png",
+      "id": "base.PredictiveDrone",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "c6d913eb16a871b9bdb3b55fbf6f7f33df39b32d96aab740ffe5ff58a22b8fa0",
+      "issues": []
+    },
+    {
+      "path": "base/Predictive Research Lab.png",
+      "id": "base.ResearchLaboratory",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "1b23cd7c2d752f2964511f0ecbd2c6b2242e5a82f9ce6fe335bbb54645a16bc9",
+      "issues": []
+    },
+    {
+      "path": "base/Predictive Shielding.png",
+      "id": "base.PredictiveShielding",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "1de655d104036e1e3282d38fa1c7219dff906bbda42c6d095fb0fe08e494ae96",
+      "issues": []
+    },
+    {
+      "path": "base/Principles of Adaptation.png",
+      "id": "base.PersonalRelations",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "38ed135054bb3cd0d4c143c0885e4fbb9e4276fbed283a2d2178e28b5ba59a1f",
+      "issues": []
+    },
+    {
+      "path": "base/Principles of Prediction.png",
+      "id": "base.PrinciplesofPrediction",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "25ecf72eaaff696de2b989eafa097a8d7bbf56e48d581ff70f11c9319552c8dc",
+      "issues": []
+    },
+    {
+      "path": "base/Probability Engine.png",
+      "id": "base.ProbabilityEngine",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "721ad352861aec2d6bd8bc31c98a29d679726f80be509ad0c75f6fcac1f60730",
+      "issues": []
+    },
+    {
+      "path": "base/Prohibit.png",
+      "id": "base.Prohibit",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "a8e8bfcc7a3f4b8812329cc6098873d2367acaded7fbab911dc7d0cfde422816",
+      "issues": []
+    },
+    {
+      "path": "base/Protective Engineering.png",
+      "id": "base.ProtectiveEngineering",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "129a0d851b3f3d35557dcd0574e89745075e9ddf29d80d260e0c09c9f537479e",
+      "issues": []
+    },
+    {
+      "path": "base/Protective Field.png",
+      "id": "base.ProtectiveField",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "45e0d01037c4da037f83be966855fcb3f36b23ee1f9196dd197853a10413150b",
+      "issues": []
+    },
+    {
+      "path": "base/Puncturing Rounds.png",
+      "id": "base.PuncturingRounds",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "a4384bc38ef5bbefa4e52e0e703873f91f14587374814ab35a83c8c565cb1b1f",
+      "issues": []
+    },
+    {
+      "path": "base/Quantum Engineer.png",
+      "id": "base.QuantumEngineer",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "b1492b034a143f45a20f0cff0983c93aabe144d124705c5613b67972fa36bde0",
+      "issues": []
+    },
+    {
+      "path": "base/Quantum Reactor.png",
+      "id": "base.QuantumReactor",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "7ff5ca265eeb8fdb4805264fcb552b499500b882995027943b116e1b4c5bba38",
+      "issues": []
+    },
+    {
+      "path": "base/Quantum Technician.png",
+      "id": "base.QuantumTechnician",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "63dd421e765dff7a1c21e36c6c76d49406e20d07fa5974c7fbf8ba29f9199e45",
+      "issues": []
+    },
+    {
+      "path": "base/Rageborn Mutant.png",
+      "id": "base.RiotMutant",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "bd6dbf3b21e0464d9b4c867b61bcb9f89899e9cf0b89d6e6594a607172b68ac1",
+      "issues": []
+    },
+    {
+      "path": "base/Ravenous Vampire.png",
+      "id": "base.RavenousVampire",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "768230f8bc2137ab482721ce54e892489cf5a9663b746e1469c2b29cd0057ad5",
+      "issues": []
+    },
+    {
+      "path": "base/Reactive Bioarmor.png",
+      "id": "base.BastionEvolution",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "30c841ad0a1368162884fe203e08793dbccc47f2f6d842a447fd7617f66f046c",
+      "issues": []
+    },
+    {
+      "path": "base/Reality Architect.png",
+      "id": "base.RealityArchitect",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "6e236d2ee8a8e488322b7350d9838026233ca39069b7e8b04cc402b74defef3e",
+      "issues": []
+    },
+    {
+      "path": "base/Reality Rejection.png",
+      "id": "base.RealityRejection",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "89c565f3ca1aefcdd86ab38e55a9c0404e7848cab6b9320ec075cc7b4dc50d3b",
+      "issues": []
+    },
+    {
+      "path": "base/Reality Shaper.png",
+      "id": "base.RealityShaper",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "776ee63c911a2ab5064ce7cd69c7fab964e83e3d8dc11e351170022147129cd9",
+      "issues": []
+    },
+    {
+      "path": "base/Reanimation Chamber.png",
+      "id": "base.Reanimator",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "a28900922e28c2e94e1e9ca056e0059b60597cec43fca90673971d41e7f9945c",
+      "issues": []
+    },
+    {
+      "path": "base/Reckless Mercenary.png",
+      "id": "base.RecklessMercenary",
+      "size": [
+        200,
+        280
+      ],
+      "pixel_sha256": "1fa1ce9f2c1da17f4ec0637d2da137e71e6c99b7cd171a0ae5a6c870cb1d911c",
+      "issues": []
+    },
+    {
+      "path": "base/Recon Drone.png",
+      "id": "base.Drone",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "2735e9f4ecc58a79a4b274a27dad6ab38d4a45dc9312737615cf5220f7c3a525",
+      "issues": []
+    },
+    {
+      "path": "base/Reconstituted Specimen.png",
+      "id": "base.RecoveredAberration",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "2cc455ba678d23f08f75c30bf44fc67e6857893dec4644a0be798479d9f57b75",
+      "issues": []
+    },
+    {
+      "path": "base/Recursive Prediction.png",
+      "id": "base.RecursivePrediction",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "e58ae7647cd8d39f06ee4c3a24285ef0d7e1e9aa77bfe8651c6a49594e621652",
+      "issues": []
+    },
+    {
+      "path": "base/Recycled Biomass.png",
+      "id": "base.RecycledBiomass",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "eeb197b41e118a21de55c80e0408c2f13c9c620c6f92724f0628df2f771f9a3d",
+      "issues": []
+    },
+    {
+      "path": "base/Regenerative Chamber.png",
+      "id": "base.RegenerativeChamber",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "111133e9c9b69a3bf8cc7a1f6e29cdaac7e8d1df58e8669323789b9616019472",
+      "issues": []
+    },
+    {
+      "path": "base/Regenerative Mutant.png",
+      "id": "base.RapidRegenerator",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "a601a8a5b40b4b901d1ddc4e8c9c18745550fcb66fcbc369dcb4efce35e31ef2",
+      "issues": []
+    },
+    {
+      "path": "base/Reinforced Tissue.png",
+      "id": "base.ReinforcedTissue",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "cee79c9aaf52b6a6f6705da400223042737b5c38a9d810eeba8ce7ad30d69225",
+      "issues": []
+    },
+    {
+      "path": "base/Reliquary of the Fallen.png",
+      "id": "base.SanctuaryofRemains",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "89fefc36378b4363e1f254f73d160a51817a5a4f1cc85d3b3383f1cdf5c11c09",
+      "issues": []
+    },
+    {
+      "path": "base/Riotborn Predator.png",
+      "id": "base.RiotbornPredator",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "a50907e53ca017e6a2861ce7d2d8eef009b29aa40f2c3372e4569ac61fa45191",
+      "issues": []
+    },
+    {
+      "path": "base/Rite of Revelation.png",
+      "id": "base.GreaterSacrifice",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "ab7bab3676c65096390136f38de3cbd1c4a363549e7194ea39404bb17a7a9344",
+      "issues": []
+    },
+    {
+      "path": "base/Rites of Ruin.png",
+      "id": "base.RitesofRuin",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "6feddf69341aba4955eea24e11dcd40ae50f5781c5181285c7197882fe552741",
+      "issues": []
+    },
+    {
+      "path": "base/Savage Pounce.png",
+      "id": "base.SavagePounce",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "f7b26a1e90beabc8168329e406f817da9d149f387e55cc22f92adf0b64c9e6e4",
+      "issues": []
+    },
+    {
+      "path": "base/Scorched Earth.png",
+      "id": "base.FlameSweep",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "2b2d1894bbf6478de027a3972f29191a1ba1444783905419d5eba3db16c0052e",
+      "issues": []
+    },
+    {
+      "path": "base/Scripture of the Departed.png",
+      "id": "base.ScriptureoftheDeparted",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "e1cff791d4b2d4fb56e9e3ce33c073111b615a83d460a23697e17751b4528877",
+      "issues": []
+    },
+    {
+      "path": "base/Security Officer.png",
+      "id": "base.SecurityOfficer",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "0bced46b41ca1a188f4ae1cb1ccd9ce520882aae56c7a7376225b264d333bf34",
+      "issues": []
+    },
+    {
+      "path": "base/Sentry.png",
+      "id": "base.Sentry",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "cb24686d2c739b49db0471bc0f9b20b009e7f5f8fd3647b008a4429e26d5b830",
+      "issues": []
+    },
+    {
+      "path": "base/Shield Dome.png",
+      "id": "base.ShieldDome",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "264b1bcbb7082e73836d4b575c34159da4562fa470ac2307e75d418b7703c2c9",
+      "issues": []
+    },
+    {
+      "path": "base/Shield Station.png",
+      "id": "base.ShieldStation",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "c05f00a91ef3970cdf2bc397040207e0a9c751394b4836b80d33e9004b9f2d4b",
+      "issues": []
+    },
+    {
+      "path": "base/Shield Systems Analyst.png",
+      "id": "base.ShieldSystemsAnalyst",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "f9f182c106255801c196a83f056ecf7e957479cdda825abf3f15de61227a9a47",
+      "issues": []
+    },
+    {
+      "path": "base/Shield Technician.png",
+      "id": "base.ShieldTechnician",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "6067b7a421443dee12fd39136133d6f013c6cdfee0f1e4d670c6c8ac5b83e3da",
+      "issues": []
+    },
+    {
+      "path": "base/Shielded Skirmisher.png",
+      "id": "base.ShieldedSkirmisher",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "07944dfacff8e41889a0fe277d7ea99a1bc45b89adad1c8ae3cff93792f6ad37",
+      "issues": []
+    },
+    {
+      "path": "base/Shock Raiders.png",
+      "id": "base.BlitzRobbers",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "f2e2983204505feed3b83d664e8ce9ec07227c5231e514ec157d086a5efe13fc",
+      "issues": []
+    },
+    {
+      "path": "base/Singularity Manifestation.png",
+      "id": "base.SingularityManifestation",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "d3e27ada9323017930202f350c64a69a43b431e9f575916c9a8ad09c5f7e01b7",
+      "issues": []
+    },
+    {
+      "path": "base/Singularity Protocol.png",
+      "id": "base.SingularityProtocol",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "4d0433ec76dbd8720685a1ec52df59fa8993e0b21f81021d9fc895c1b7a843f1",
+      "issues": []
+    },
+    {
+      "path": "base/Siphon Life.png",
+      "id": "base.SiphonLife",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "27540f1fe0af6248cb4625a0d38045ebf1c4c5e4a7ddb46987f81cafd860d59b",
+      "issues": []
+    },
+    {
+      "path": "base/Soul Archivist.png",
+      "id": "base.SoulArchivist",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "686a53dcbae219ce6fcbe963aba55185b00c0aad2a1f27705f76c919ce03ec76",
+      "issues": []
+    },
+    {
+      "path": "base/Soul Broker.png",
+      "id": "base.SoulBroker",
+      "size": [
+        505,
+        707
+      ],
+      "pixel_sha256": "a81f7d55b24ec406f997746b2f65f8272d6e90782fb295a80592a05c13146d85",
+      "issues": []
+    },
+    {
+      "path": "base/Soul Sculptor.png",
+      "id": "base.SoulPainter",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "72314ef8bb7f6eae33546318438cc1276e08b7822d399546569ae935d58a01a0",
+      "issues": []
+    },
+    {
+      "path": "base/Spatial Displacement.png",
+      "id": "base.CalculatedErasure",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "28dafd1c55423e0710549f176b5fd285e1fc788728845a1ab2602d1870bbd6fc",
+      "issues": []
+    },
+    {
+      "path": "base/Spoils of War.png",
+      "id": "base.SpoilsofWar",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "aae5700df359f2740ab9e441ac2a4c4e4546f8056b24ea79419f84078634a394",
+      "issues": []
+    },
+    {
+      "path": "base/Stormtrooper.png",
+      "id": "base.Stormtrooper",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "e396f34f7815b4ed6d86665a0ccf28d1d5a63eb67d36e09e46cc0c9c7748f0e5",
+      "issues": []
+    },
+    {
+      "path": "base/Strategic Reinforcements.png",
+      "id": "base.StrategicReinforcements",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "d83c65ca0ab9e730af4f848b3fe830f0bbceab0e6529c36643f8d5f3af713432",
+      "issues": []
+    },
+    {
+      "path": "base/Survival of the Fittest.png",
+      "id": "base.SurvivaloftheFittest",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "00465bcb99983f1ee47118974369b0b2516ac10f71aaedf09d7969840f8f12ca",
+      "issues": []
+    },
+    {
+      "path": "base/Symbiotic Colony.png",
+      "id": "base.SymbioticColony",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "50e511824f29c8fe459741e34f9eaa21db8321d1ffe2bce404792501a338d676",
+      "issues": []
+    },
+    {
+      "path": "base/Synaptic Symbiote.png",
+      "id": "base.SynapticSymbiote",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "7b90cbd9e81d6bdc0c5c372eb958f9464b7a15883a8c5a4ef98f16acc16ba270",
+      "issues": []
+    },
+    {
+      "path": "base/Systems Engineering.png",
+      "id": "base.EndlessSkies",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "e48bac078adaf7138eb0b39cfcfd23c1abf5a8f204d4f8de3a0989e398bf1b60",
+      "issues": []
+    },
+    {
+      "path": "base/Tactical Briefing.png",
+      "id": "base.TacticalBriefing",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "558231b0e75c6b74605577195d5ae457b5a106e06635e32ffe83b754611063bd",
+      "issues": []
+    },
+    {
+      "path": "base/Tactical Data Runner.png",
+      "id": "base.TacticalDataRunner",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "1f20971745d7ce9a023339c5a45fe9fff53ebd041bcf61113ee4c7d0335e4ec9",
+      "issues": []
+    },
+    {
+      "path": "base/Thanatology Laboratory.png",
+      "id": "base.SoulResearchFacility",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "9669ccf5691c0a28e2e6fb8b5d3ea603c12c760dabf52367101c6086c346e923",
+      "issues": []
+    },
+    {
+      "path": "base/The Bloodworks.png",
+      "id": "base.TheBloodworks",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "b9e5d871c5623184d8ea23580c1726a118e31ecb0cbcb2b15a81459f1fabac51",
+      "issues": []
+    },
+    {
+      "path": "base/The Book of Blood.png",
+      "id": "base.MysticalMixology",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "b429d1d57ede5eb04732c654bed07b48548cde180b8a4cfda1bbafbc407f2a4e",
+      "issues": []
+    },
+    {
+      "path": "base/The Endless Funeral.png",
+      "id": "base.TheEndlessFuneral",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "722f2068b28e5223b3304785ce757eb3c09479ae4617677f32af439e00993d7d",
+      "issues": []
+    },
+    {
+      "path": "base/The Final Evolution.png",
+      "id": "base.TheFinalEvolution",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "3040dd664c38ab272e91edfd2fd2e59cea77ce9b40885a41b44dfa11f662bcad",
+      "issues": []
+    },
+    {
+      "path": "base/The Forbidden Testament.png",
+      "id": "base.TheForbiddenTestament",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "4964f25835e5774ac8d2283283b9ceb930b74729a05ff51a97cd0b9652e4100d",
+      "issues": []
+    },
+    {
+      "path": "base/The Great Offering.png",
+      "id": "base.TheGreatOffering",
+      "size": [
+        595,
+        833
+      ],
+      "pixel_sha256": "65e39b6153a1eb0931799ad6ef2803b3c9f678d273431f581fbc8049013d0595",
+      "issues": []
+    },
+    {
+      "path": "base/The Iron Citadel.png",
+      "id": "base.TheIronCitadel",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "4a66c9d97e6277c336422edaa1baba380a253ff6fdd3d2f2f0ab15c5d8b5c9fa",
+      "issues": []
+    },
+    {
+      "path": "base/The Perfect Organism.png",
+      "id": "base.ThePerfectOrganism",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "9b4cb157db25e41f01487adbd63ff616aa499886da22b96f901142e6dd3c298c",
+      "issues": []
+    },
+    {
+      "path": "base/The Prime Organism.png",
+      "id": "base.ThePrimeOrganism",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "b9e2d2bfc28dbf10ffce0675937e4db416db9dc8f486ba9206dea3e1440a7636",
+      "issues": []
+    },
+    {
+      "path": "base/The Progenitor.png",
+      "id": "base.TheProgenitor",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "05a26fc6f8c9c150f38f836d2c7c8eea38a28c7d9dbaaf4542689a0d6eaef1d4",
+      "issues": []
+    },
+    {
+      "path": "base/The Theory of Everything.png",
+      "id": "base.TheTheoryofEverything",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "dfc038512a7af4f60c4c817ba42f975141738ec9f20f887d2ccc5cee77e33f9f",
+      "issues": []
+    },
+    {
+      "path": "base/The Unhallowed.png",
+      "id": "base.TheUnhallowed",
+      "size": [
+        245,
+        343
+      ],
+      "pixel_sha256": "bfbb32fb70606d66c210c7bc31d7365a7e63a34027f67a7adc89378c42161b24",
+      "issues": []
+    },
+    {
+      "path": "base/Theories of Mutation.png",
+      "id": "base.TransformYourself",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "ac16926348cb78740a67cdb72a3ae8b2f36bf5eb574419583147fb84cf96f861",
+      "issues": []
+    },
+    {
+      "path": "base/Tissue Transplant.png",
+      "id": "base.TissueTransplant",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "7e528fc0062cdcd9b93a6dc5db794de9eb0e2188fa54daac0d85fd5d0604469d",
+      "issues": []
+    },
+    {
+      "path": "base/Total War.png",
+      "id": "base.TotalWar",
+      "size": [
+        595,
+        833
+      ],
+      "pixel_sha256": "30a39e3909bf09ce51bee9ba607a6c77a0eabbc75ef11fc289b25b056c3fd073",
+      "issues": []
+    },
+    {
+      "path": "base/Troop Carrier.png",
+      "id": "base.DeploymentTruck",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "4518643bdd9a585ca091ef00bc4b8ec0e4cc220719df38d0e9906b87ddfee490",
+      "issues": []
+    },
+    {
+      "path": "base/Undying Mutant.png",
+      "id": "base.ImmortalMutant",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "91eec984f8cd5223d9d53bb041896353e4b171f0c35355d2f8a5d98c43c1f03b",
+      "issues": []
+    },
+    {
+      "path": "base/Universal Compendium.png",
+      "id": "base.UniversalCompendium",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "ed581020fbbc8f13f291658473cc092b563909fbcfa1f9a578adfe492cde5c98",
+      "issues": []
+    },
+    {
+      "path": "base/Unstable Chimera.png",
+      "id": "base.UnstableChimera",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "d72c57f34b5f473dd87c6a4e3a752a99d421ebd56dc798064500e238e0ef1701",
+      "issues": []
+    },
+    {
+      "path": "base/Urban Warfare Manual.png",
+      "id": "base.UrbanWarfareManual",
+      "size": [
+        225,
+        315
+      ],
+      "pixel_sha256": "9332a08dfb5437ad3c643bacea05fdd05bb0ab03121d62514d4d57443d858ddb",
+      "issues": []
+    },
+    {
+      "path": "base/Vampireling.png",
+      "id": "base.Vampireling",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "3b535960a92a885557e5d7df5d426c376abb797d6dcf721845a328e78c9f323f",
+      "issues": []
+    },
+    {
+      "path": "base/Vanguard Captain.png",
+      "id": "base.VanguardCaptain",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "98f4afbe2266bde011f75cdd7d8f45da2e388bdf7875d51dfde050222a449161",
+      "issues": []
+    },
+    {
+      "path": "base/Veteran Hit Team.png",
+      "id": "base.VeteranHitTeam",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "5c05e4e7a9bc25580643d4f46b6f747e2d8b29bd7a6d1fc4d36ac9e0e74121c8",
+      "issues": []
+    },
+    {
+      "path": "base/Violent Resurrection.png",
+      "id": "base.ViolentResurrection",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "cba1e12eca00ba5992c4339a373f543e8d1b05e45ab5040ee2606c3ee2963483",
+      "issues": []
+    },
+    {
+      "path": "base/War Economy.png",
+      "id": "base.WarEconomy",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "a4fd847d19bd92301c6df531ac4b1d5d60b5c102ef6844f8a963494749c53140",
+      "issues": []
+    },
+    {
+      "path": "base/War Strategist.png",
+      "id": "base.WarStrategist",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "41a32cf46eee8d8d43a0a3ed506bd588e1432325155cb033369abaa542b7008e",
+      "issues": []
+    },
+    {
+      "path": "base/Warhead Drone.png",
+      "id": "base.AcceleratedWarhead",
+      "size": [
+        700,
+        980
+      ],
+      "pixel_sha256": "4f7b61b75600e9416f250e76978db1b109ce4429f8eba202b5396098c1387999",
+      "issues": []
+    },
+    {
+      "path": "base/Weapons Development Facility.png",
+      "id": "base.WeaponsDevelopmentFacility",
+      "size": [
+        250,
+        350
+      ],
+      "pixel_sha256": "47f61ba530d63eccc38c6a65fd91a091c0b9d4041ae7163b68fe3fa3ee2ccf70",
+      "issues": []
+    },
+    {
+      "path": "base/Xenoengineering.png",
+      "id": "base.Xenoengineering",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "735f76ee6bc957613b8cbdd0c23e90a2c4abf9e1447a34619e5e84a60f9c69dc",
+      "issues": []
+    },
+    {
+      "path": "base/Zombie Amalgam.png",
+      "id": "base.ZombieAmalgam",
+      "size": [
+        750,
+        1050
+      ],
+      "pixel_sha256": "d4d9d47b00f5b05f7b191d71ec2d52b8a27dbbbffc1c6bde85da1ff6fa56edf8",
+      "issues": []
+    }
+  ],
+  "exact_duplicates": []
+}
