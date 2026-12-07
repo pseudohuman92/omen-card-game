@@ -345,10 +345,10 @@ public class TransformDestinationFactoriesTest {
     @Test public void progenitorDamageSurvivalAndUnhallowedActivationAreIntrinsic() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card progenitor = new com.visitor.sets.base.TheProgenitor(fixture.game, fixture.player.getId());
-            assertEquals("Progenitor must retain both its regeneration and damage-survival checkers; "
-                    + "actual intrinsic checkers: "
+            assertEquals("Progenitor must retain its regeneration, Adapt turn reset, "
+                    + "Adapt damage response, and allied damage-survival checkers; actual: "
                     + progenitor.triggeringForTransform().snapshotIntrinsicEventCheckers(),
-                    2, progenitor.triggeringForTransform().snapshotIntrinsicEventCheckers().size());
+                    4, progenitor.triggeringForTransform().snapshotIntrinsicEventCheckers().size());
             Card unhallowed = new com.visitor.sets.base.TheUnhallowed(fixture.game, fixture.player.getId());
             assertEquals(1, unhallowed.activatableForTransform().snapshotIntrinsicAbilities().size());
             assertTrue(unhallowed.hasKeyword(Card.Keyword.Deadly));
