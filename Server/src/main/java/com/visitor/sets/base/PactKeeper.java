@@ -18,6 +18,12 @@ public final class PactKeeper extends Unit {
    2, 4, owner);
   subtypes.add(CardSubtype.Demon); subtypes.add(CardSubtype.Occultist);
   addKeyword(Keyword.Transform, false);
+  triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Debt_Incurred,
+   event -> zone == Base.Zone.Play && controller.equals(event.data.get(0)),
+   event -> {
+    game.forecast(controller, 1);
+    game.gainHealth(controller, 1);
+   }));
   triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Debt_Repaid,
    event -> zone == Base.Zone.Play && controller.equals(event.data.get(0))
     && !getTransformProgress().isTransformed(),

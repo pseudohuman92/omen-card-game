@@ -14,6 +14,10 @@ import static java.lang.System.out;
 public class Events extends Messaging {
     private int eventProcessingDepth;
 
+    @Override protected void onDebtIncurred(UUID player, int amount) {
+        addEvent(Event.debtIncurred(player, amount), true);
+    }
+
     @Override protected void onDebtRepaid(UUID player, int amount) {
         addEvent(Event.debtRepaid(player, amount), true);
     }

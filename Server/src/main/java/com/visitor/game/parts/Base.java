@@ -69,6 +69,7 @@ public class Base implements AutoCloseable {
         if (player == null || !players.containsKey(player) || amount <= 0)
             throw new IllegalArgumentException("Invalid Debt incurrence");
         debtDue.merge(player, amount, Math::addExact);
+        onDebtIncurred(player, amount);
     }
 
     public final int getDebtDue(UUID player) {
@@ -78,6 +79,7 @@ public class Base implements AutoCloseable {
     protected final void clearDebtDue(UUID player) { debtDue.remove(player); }
 
     protected void onDebtRepaid(UUID player, int amount) {}
+    protected void onDebtIncurred(UUID player, int amount) {}
 
 
     Arraylist<Card> toDeregister;

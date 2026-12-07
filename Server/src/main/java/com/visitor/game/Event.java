@@ -190,6 +190,14 @@ public class Event {
         return event;
     }
 
+    public static Event debtIncurred(UUID player, int amount) {
+        if (player == null || amount <= 0) throw new IllegalArgumentException("Invalid Debt incurrence");
+        Event event = new Event(Debt_Incurred);
+        event.data.add(player);
+        event.data.add(amount);
+        return event;
+    }
+
     public static Event debtRepaid(UUID player, int amount) {
         if (player == null || amount <= 0) throw new IllegalArgumentException("Invalid Debt repayment");
         Event event = new Event(Debt_Repaid);
@@ -209,7 +217,7 @@ public class Event {
 
     public enum EventType {
         Turn_Start, Turn_End,
-        Draw, Discard, Study, Knowledge_Gained, Sacrifice, Forecast_Completed, Debt_Repaid,
+        Draw, Discard, Study, Knowledge_Gained, Sacrifice, Forecast_Completed, Debt_Incurred, Debt_Repaid,
         Transform,
         Play_Card, Enter_Play, Damage, Death, Attack
     }
