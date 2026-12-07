@@ -1057,7 +1057,7 @@ public abstract class Card implements Targetable {
         Human, Mutant, Beast, Scavenger, Experiment, Predator, Aberration, Scientist, Chimera, Demon, Occultist, Mercenary,
         Alien, Amalgam, Analyst, Architect, Artillerist, Assassin, Brawler, Champion,
         Colossus, Defender, Demolitionist, Enforcer, Entity, Machine, Necromancer,
-        Operative, Overseer, Raider, Reclaimer, Recruiter, Regenerator, Researcher,
+        Officer, Operative, Overseer, Raider, Reclaimer, Recruiter, Regenerator, Researcher,
         Robber, Scholar, Scout, Sentry, Soldier, Spawn, Strategist, Survivor,
         Technician, Transport, Undead, Vampire, Warmonger,
         Sentinel, Anomaly, Guardian, Engineer, Commander, Berserker, Oracle, Abomination, Collector, Cultist;

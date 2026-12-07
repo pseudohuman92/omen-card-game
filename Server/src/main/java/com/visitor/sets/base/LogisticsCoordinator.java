@@ -17,6 +17,7 @@ public final class LogisticsCoordinator extends Unit {
                 "Whenever another allied unit is readied by Mobilize, give it 1{S} until end of turn.\n" +
                 "Command 3: Other allied units gain +0{A}/+1{H}.", 2, 3, 1, owner);
         subtypes.add(CardSubtype.Human);
+        subtypes.add(CardSubtype.Officer);
         addKeyword(Card.Keyword.Command, false);
         addKeyword(Card.Keyword.Mobilize, 1, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
