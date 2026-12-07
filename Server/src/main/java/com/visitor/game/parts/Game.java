@@ -51,8 +51,8 @@ public class Game extends ClientActions {
                 : transformFormRegistry.createCopy(sourceId, destinationId, sourcePrototype);
         if (!destinationId.equals(definition.destinationId()))
             throw new IllegalStateException("Transform copy destination mismatch");
-        copy.getTransforming().bindSourceFormId(sourceId);
         Card replacement = definition.applyTo(copy);
+        replacement.getTransforming().bindSourceFormId(sourceId);
         replacement.getTransformProgress().markTransformedFrom(sourceId);
         replacement.getTransforming().setDestinationForm(replacement, destinationId);
         return replacement;
