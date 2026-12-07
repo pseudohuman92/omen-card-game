@@ -1,87 +1,10 @@
 {
-  "revision": "8df2e990942125c4907bd75489c9c460582211592c9def3c6f624e6376ee08f4",
-  "run_id": "47875877518",
+  "revision": "52a964b9e8212cf9a6dde159a9b90b355e929c412112f6f1dc6c4930fa63da22",
+  "run_id": "47917749997",
   "audit": {
     "total": 257,
-    "existing": 238,
-    "missing": [
-      {
-        "path": "base/Absolute Dominion.png",
-        "id": "base.AbsoluteDominion"
-      },
-      {
-        "path": "base/Barrier Recycling System.png",
-        "id": "base.BarrierRecyclingSystem"
-      },
-      {
-        "path": "base/Chain Reaction.png",
-        "id": "base.ChainReaction"
-      },
-      {
-        "path": "base/Directorate Headquarters.png",
-        "id": "base.DirectorateHeadquarters"
-      },
-      {
-        "path": "base/Economy of Souls.png",
-        "id": "base.EconomyofSouls"
-      },
-      {
-        "path": "base/Evolutionary Overseer.png",
-        "id": "base.EvolutionaryOverseer"
-      },
-      {
-        "path": "base/Infernal Accountant.png",
-        "id": "base.InfernalAccountant"
-      },
-      {
-        "path": "base/Insurgent Commander.png",
-        "id": "base.InsurgentCommander"
-      },
-      {
-        "path": "base/Living Ecosystem.png",
-        "id": "base.LivingEcosystem"
-      },
-      {
-        "path": "base/Logistics Coordinator.png",
-        "id": "base.LogisticsCoordinator"
-      },
-      {
-        "path": "base/Neural Collective.png",
-        "id": "base.NeuralCollective"
-      },
-      {
-        "path": "base/Singularity Protocol.png",
-        "id": "base.SingularityProtocol"
-      },
-      {
-        "path": "base/Symbiotic Colony.png",
-        "id": "base.SymbioticColony"
-      },
-      {
-        "path": "base/The Endless Funeral.png",
-        "id": "base.TheEndlessFuneral"
-      },
-      {
-        "path": "base/The Final Evolution.png",
-        "id": "base.TheFinalEvolution"
-      },
-      {
-        "path": "base/The Great Offering.png",
-        "id": "base.TheGreatOffering"
-      },
-      {
-        "path": "base/The Theory of Everything.png",
-        "id": "base.TheTheoryofEverything"
-      },
-      {
-        "path": "base/Total War.png",
-        "id": "base.TotalWar"
-      },
-      {
-        "path": "base/War Economy.png",
-        "id": "base.WarEconomy"
-      }
-    ],
+    "existing": 257,
+    "missing": [],
     "orphaned": [
       "base/Path of Enlightment.png",
       "base/Sky Marcher.png"
@@ -95,6 +18,16 @@
           1050
         ],
         "pixel_sha256": "0267986bebf602a698117efb19458274891eab525861525a5a4fdefe24aa027e",
+        "issues": []
+      },
+      {
+        "path": "base/Absolute Dominion.png",
+        "id": "base.AbsoluteDominion",
+        "size": [
+          595,
+          833
+        ],
+        "pixel_sha256": "271f0ff6aee7879b39411ac69e74b8ad23539dcea355180e72ae24c440c01772",
         "issues": []
       },
       {
@@ -380,6 +313,16 @@
         "issues": []
       },
       {
+        "path": "base/Barrier Recycling System.png",
+        "id": "base.BarrierRecyclingSystem",
+        "size": [
+          250,
+          350
+        ],
+        "pixel_sha256": "9284be2bdf8ee0b5626ae8d9cc9b8af398a58ee5b31ff32354f10d3d5c3a4aa6",
+        "issues": []
+      },
+      {
         "path": "base/Bioinformatics.png",
         "id": "base.Bioinformatics",
         "size": [
@@ -511,6 +454,16 @@
           980
         ],
         "pixel_sha256": "d86cc70586236d092ab1c11c3227002ba226826c93870b21e56732d7b30d07c6",
+        "issues": []
+      },
+      {
+        "path": "base/Chain Reaction.png",
+        "id": "base.ChainReaction",
+        "size": [
+          245,
+          343
+        ],
+        "pixel_sha256": "e746f95f010bf7f65a1468f862dc60841e0910ca9944541b981f91f5c5d3cd85",
         "issues": []
       },
       {
@@ -774,6 +727,16 @@
         "issues": []
       },
       {
+        "path": "base/Directorate Headquarters.png",
+        "id": "base.DirectorateHeadquarters",
+        "size": [
+          245,
+          343
+        ],
+        "pixel_sha256": "80aefb89c4bb49c23939d87b70f4fff8140bc8f5bc334c9837395981c5bb1b8e",
+        "issues": []
+      },
+      {
         "path": "base/Discarded Specimen.png",
         "id": "base.DiscardedSpecimen",
         "size": [
@@ -821,6 +784,16 @@
           1050
         ],
         "pixel_sha256": "29ff39161e5e3f679ee3cbfe6191ec380b6aacd53554b930b9f18d530c21ebef",
+        "issues": []
+      },
+      {
+        "path": "base/Economy of Souls.png",
+        "id": "base.EconomyofSouls",
+        "size": [
+          245,
+          343
+        ],
+        "pixel_sha256": "9ce13c36523ad1bfcad79c493e464146e9eda3bf8ae49f6fc61ad5e56024e349",
         "issues": []
       },
       {
@@ -893,6 +866,16 @@
           980
         ],
         "pixel_sha256": "d0ea602dbb35aadef4147848fbc3a1a6b03761750fea191f55a5f7d79457a5d2",
+        "issues": []
+      },
+      {
+        "path": "base/Evolutionary Overseer.png",
+        "id": "base.EvolutionaryOverseer",
+        "size": [
+          250,
+          350
+        ],
+        "pixel_sha256": "37d6b1701599c8ae944aae9c65276d1a4ab11a8c913b01bf7c5ec46641b0ffc1",
         "issues": []
       },
       {
@@ -1206,6 +1189,16 @@
         "issues": []
       },
       {
+        "path": "base/Infernal Accountant.png",
+        "id": "base.InfernalAccountant",
+        "size": [
+          245,
+          343
+        ],
+        "pixel_sha256": "3375e9a0cd6169a8822bb9ff7659e3f7f06b5b195ea09132e2e9aafe6dbd11d8",
+        "issues": []
+      },
+      {
         "path": "base/Infernal Contract.png",
         "id": "base.InfernalContract",
         "size": [
@@ -1213,6 +1206,16 @@
           707
         ],
         "pixel_sha256": "10a40cb588b0332a4dff8933580e7943c3bd737d534006b3395fca564d17c18e",
+        "issues": []
+      },
+      {
+        "path": "base/Insurgent Commander.png",
+        "id": "base.InsurgentCommander",
+        "size": [
+          245,
+          343
+        ],
+        "pixel_sha256": "630d4cf0f40d8fe19dc67fd1f33b6f03584f75479d612ad25c9f28663028c0d1",
         "issues": []
       },
       {
@@ -1266,6 +1269,16 @@
         "issues": []
       },
       {
+        "path": "base/Living Ecosystem.png",
+        "id": "base.LivingEcosystem",
+        "size": [
+          250,
+          350
+        ],
+        "pixel_sha256": "2b57db5e82e4ef3e3cdaed1c1550b9b3e08fb6061eb6cdfb48c4ddab29ebaf4f",
+        "issues": []
+      },
+      {
         "path": "base/Living Rampart.png",
         "id": "base.LivingRampart",
         "size": [
@@ -1273,6 +1286,16 @@
           980
         ],
         "pixel_sha256": "351f651d46b695d7daf068dec7dce91bfe249c2d39cc7e7afa295e9f5658e6bb",
+        "issues": []
+      },
+      {
+        "path": "base/Logistics Coordinator.png",
+        "id": "base.LogisticsCoordinator",
+        "size": [
+          250,
+          350
+        ],
+        "pixel_sha256": "930612c4509539be024ee06c8c5403d9a5b4708b82ffd598412849b715dbf349",
         "issues": []
       },
       {
@@ -1435,6 +1458,16 @@
           350
         ],
         "pixel_sha256": "28571510ec35f3d1a59237bd3bc12668bb3597a891e7a13485e05230f5cb2acb",
+        "issues": []
+      },
+      {
+        "path": "base/Neural Collective.png",
+        "id": "base.NeuralCollective",
+        "size": [
+          250,
+          350
+        ],
+        "pixel_sha256": "89d97dd020662c11160ee005700d8a618a5a712baf256d27d40a812e8cda50d9",
         "issues": []
       },
       {
@@ -2102,6 +2135,16 @@
         "issues": []
       },
       {
+        "path": "base/Singularity Protocol.png",
+        "id": "base.SingularityProtocol",
+        "size": [
+          245,
+          343
+        ],
+        "pixel_sha256": "4d0433ec76dbd8720685a1ec52df59fa8993e0b21f81021d9fc895c1b7a843f1",
+        "issues": []
+      },
+      {
         "path": "base/Siphon Life.png",
         "id": "base.SiphonLife",
         "size": [
@@ -2192,6 +2235,16 @@
         "issues": []
       },
       {
+        "path": "base/Symbiotic Colony.png",
+        "id": "base.SymbioticColony",
+        "size": [
+          245,
+          343
+        ],
+        "pixel_sha256": "50e511824f29c8fe459741e34f9eaa21db8321d1ffe2bce404792501a338d676",
+        "issues": []
+      },
+      {
         "path": "base/Synaptic Symbiote.png",
         "id": "base.SynapticSymbiote",
         "size": [
@@ -2262,6 +2315,26 @@
         "issues": []
       },
       {
+        "path": "base/The Endless Funeral.png",
+        "id": "base.TheEndlessFuneral",
+        "size": [
+          250,
+          350
+        ],
+        "pixel_sha256": "722f2068b28e5223b3304785ce757eb3c09479ae4617677f32af439e00993d7d",
+        "issues": []
+      },
+      {
+        "path": "base/The Final Evolution.png",
+        "id": "base.TheFinalEvolution",
+        "size": [
+          250,
+          350
+        ],
+        "pixel_sha256": "3040dd664c38ab272e91edfd2fd2e59cea77ce9b40885a41b44dfa11f662bcad",
+        "issues": []
+      },
+      {
         "path": "base/The Forbidden Testament.png",
         "id": "base.TheForbiddenTestament",
         "size": [
@@ -2269,6 +2342,16 @@
           350
         ],
         "pixel_sha256": "4964f25835e5774ac8d2283283b9ceb930b74729a05ff51a97cd0b9652e4100d",
+        "issues": []
+      },
+      {
+        "path": "base/The Great Offering.png",
+        "id": "base.TheGreatOffering",
+        "size": [
+          595,
+          833
+        ],
+        "pixel_sha256": "65e39b6153a1eb0931799ad6ef2803b3c9f678d273431f581fbc8049013d0595",
         "issues": []
       },
       {
@@ -2312,6 +2395,16 @@
         "issues": []
       },
       {
+        "path": "base/The Theory of Everything.png",
+        "id": "base.TheTheoryofEverything",
+        "size": [
+          245,
+          343
+        ],
+        "pixel_sha256": "dfc038512a7af4f60c4c817ba42f975141738ec9f20f887d2ccc5cee77e33f9f",
+        "issues": []
+      },
+      {
         "path": "base/The Unhallowed.png",
         "id": "base.TheUnhallowed",
         "size": [
@@ -2339,6 +2432,16 @@
           1050
         ],
         "pixel_sha256": "7e528fc0062cdcd9b93a6dc5db794de9eb0e2188fa54daac0d85fd5d0604469d",
+        "issues": []
+      },
+      {
+        "path": "base/Total War.png",
+        "id": "base.TotalWar",
+        "size": [
+          595,
+          833
+        ],
+        "pixel_sha256": "30a39e3909bf09ce51bee9ba607a6c77a0eabbc75ef11fc289b25b056c3fd073",
         "issues": []
       },
       {
@@ -2429,6 +2532,16 @@
           980
         ],
         "pixel_sha256": "cba1e12eca00ba5992c4339a373f543e8d1b05e45ab5040ee2606c3ee2963483",
+        "issues": []
+      },
+      {
+        "path": "base/War Economy.png",
+        "id": "base.WarEconomy",
+        "size": [
+          250,
+          350
+        ],
+        "pixel_sha256": "a4fd847d19bd92301c6df531ac4b1d5d60b5c102ef6844f8a963494749c53140",
         "issues": []
       },
       {
