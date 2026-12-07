@@ -354,12 +354,25 @@ public class TransformDestinationFactoriesTest {
                     Event.damage(progenitor, ally.getId(), new com.visitor.card.containers.Damage(1)));
             assertEquals(allyAttack + 1, ally.damagable.getAttack());
             assertEquals(allyHealth + 1, ally.damagable.getHealth());
+            int unchangedAttack = ally.damagable.getAttack();
+            int unchangedHealth = ally.damagable.getHealth();
+            progenitor.triggeringForTransform().checkEvent(
+                    Event.damage(progenitor, progenitor.getId(),
+                            new com.visitor.card.containers.Damage(1)));
+            progenitor.triggeringForTransform().checkEvent(
+                    Event.damage(progenitor, ally.getId(),
+                            new com.visitor.card.containers.Damage(0)));
+            assertEquals(unchangedAttack, ally.damagable.getAttack());
+            assertEquals(unchangedHealth, ally.damagable.getHealth());
 
             Card unhallowed = fixture.play(new com.visitor.sets.base.TheUnhallowed(
                     fixture.game, fixture.player.getId()), fixture.player);
             int ownHealth = fixture.player.damagable.getHealth();
             int enemyHealth = fixture.opponent.damagable.getHealth();
             unhallowed.triggeringForTransform().checkEvent(Event.sacrifice(ally));
+            assertEquals(ownHealth + 2, fixture.player.damagable.getHealth());
+            assertEquals(enemyHealth - 2, fixture.opponent.damagable.getHealth());
+            unhallowed.triggeringForTransform().checkEvent(Event.sacrifice(unhallowed));
             assertEquals(ownHealth + 2, fixture.player.damagable.getHealth());
             assertEquals(enemyHealth - 2, fixture.opponent.damagable.getHealth());
         }
