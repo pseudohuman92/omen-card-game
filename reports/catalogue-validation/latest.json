@@ -1,6 +1,6 @@
 {
-  "run_id": "47886184144",
-  "revision": "aa1bb07f4f653ab439498ee688805fe54a1924e2f889a5aca3124720c336e0c3",
+  "run_id": "47887406522",
+  "revision": "a0e93428ee42ba973a70d3fcb7dfb6c34ff0690376bd9f4733326570a92678b0",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 36604,
+  "swap_free_mib": 36699,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 702333,
+  "free_disk_mib": 701017,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 23,
+      "missing_classes": 21,
       "extra_classes": 1,
       "artwork_matches": 238
     },
@@ -78,10 +78,8 @@
       "base.AbsoluteDominion",
       "base.BarrierRecyclingSystem",
       "base.ChainReaction",
-      "base.DeathWarrant",
       "base.DirectorateHeadquarters",
       "base.DoomsdayCultist",
-      "base.EconomyofSouls",
       "base.EvolutionaryOverseer",
       "base.ForbiddenResurrection",
       "base.InfernalAccountant",
