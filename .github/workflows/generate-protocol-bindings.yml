@@ -114,10 +114,19 @@ jobs:
     timeout-minutes: 5
     steps:
       - name: Checkout the exact source revision
-        uses: actions/checkout@v4
-        with:
-          ref: ${{ github.sha }}
-          fetch-depth: 0
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          git sparse-checkout set --cone Client
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH"
+          git fetch --no-tags --depth=1 --filter=blob:none origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
       - name: Download generated GDScript files
         uses: actions/download-artifact@v4
         with:
@@ -125,9 +134,14 @@ jobs:
           path: generated-proto
       - name: Validate and fast-forward publish generated bindings
         shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          git fetch --no-tags origin main
+          AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
+          export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH"
+          git fetch --no-tags --depth=1 origin main
           CURRENT="$(git rev-parse FETCH_HEAD)"
           if [ "$CURRENT" != "$GITHUB_SHA" ]; then
             echo "main advanced from $GITHUB_SHA to $CURRENT; refusing stale generated bindings" >&2
