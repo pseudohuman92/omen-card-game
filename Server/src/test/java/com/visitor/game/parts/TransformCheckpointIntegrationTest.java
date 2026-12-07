@@ -655,4 +655,27 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+
+    @Test public void everyApprovedSourceBuildsItsDestinationThroughProductionOwnedConstructor() throws Exception {
+        assertEquals(26, com.visitor.game.TransformCatalog.links().size());
+        for (java.util.Map.Entry<String, String> pair :
+                com.visitor.game.TransformCatalog.links().entrySet()) {
+            try (GameTestFixture f = new GameTestFixture()) {
+                String sourceId = pair.getKey();
+                String destinationId = pair.getValue();
+                Class<?> sourceType = Class.forName("com.visitor.sets.base."
+                        + sourceId.substring("base.".length()));
+                com.visitor.card.Card source = (com.visitor.card.Card) sourceType
+                        .getConstructor(Game.class, java.util.UUID.class)
+                        .newInstance(f.game, f.player.getId());
+                com.visitor.game.TransformFormDefinition definition =
+                        com.visitor.game.TransformCheckpointTransaction.sourceOwnedDefinition(
+                                source, destinationId);
+                assertEquals(sourceId, destinationId, definition.destinationId());
+                assertNotNull(sourceId, definition);
+                assertFalse(sourceId, source.getTransformProgress().isTransformed());
+            }
+        }
+    }
+
 }
