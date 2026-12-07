@@ -2,7 +2,7 @@ name: OMEN server compilation and regression tests
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'work/omen-cards-001-transform-completion']
+    branches: [main, 'work/omen-cards-001-transform-completion', 'work/omen-cards-001-mobilize']
     paths:
       - 'Server/**'
 permissions:
