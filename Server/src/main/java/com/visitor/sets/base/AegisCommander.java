@@ -5,6 +5,7 @@ import com.visitor.card.types.*;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.containers.*;
 import com.visitor.game.Event;
+import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.*;
@@ -17,9 +18,22 @@ import static com.visitor.game.IllegalGameActionException.require;
 
 public final class AegisCommander extends Unit {
     public AegisCommander(Game game, UUID owner) {
-        super(game, "Aegis Commander", 5, new CounterMap<>(YELLOW, 3), "Other allied units with Shield gain +1{A}/+1{H}.", 3, 5, 2, owner, Vigilance);
+        super(game, "Aegis Commander", 5, new CounterMap<>(YELLOW, 3), "Command 2: Other allied units gain +1{A}/+1{H}.\nTransform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis High Commander.", 3, 5, 2, owner, Vigilance);
+        addKeyword(Transform, false);
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
+                event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
+                        && !getTransformProgress().isTransformed() && hasFourOtherReadyAllies(),
+                event -> game.enqueuePendingTransform(new PendingTransform(this,
+                        "base.AegisCommander", "base.AegisHighCommander"))));
         subtypes.add(Human);
         subtypes.add(Commander);
+    }
+
+    private boolean hasFourOtherReadyAllies() {
+        return game.getAllFrom(controller, Base.Zone.Play, target ->
+                target instanceof Card && target != this
+                        && ((Card) target).hasType(CardType.Unit)
+                        && !((Card) target).isDepleted()).size() >= 4;
     }
 
     private boolean protects(Card target) {

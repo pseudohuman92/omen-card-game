@@ -180,6 +180,38 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void aegisCommanderRequiresFourOtherReadyAlliesAndTransformsAtCheckpoint() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.AegisCommander commander = f.play(
+                    new com.visitor.sets.base.AegisCommander(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.Stormtrooper[] allies = new com.visitor.sets.base.Stormtrooper[4];
+            for (int i = 0; i < allies.length; i++)
+                allies[i] = f.play(new com.visitor.sets.base.Stormtrooper(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.Stormtrooper enemy = f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            assertTrue(commander.hasKeyword(com.visitor.card.Card.Keyword.Transform));
+            allies[3].deplete();
+            commander.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            assertEquals(0, f.game.pendingTransformCount());
+            allies[3].newTurn();
+            commander.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.opponent.getId()));
+            assertEquals(0, f.game.pendingTransformCount());
+            enemy.deplete();
+            commander.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            assertEquals(1, f.game.pendingTransformCount());
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            f.game.changePhase();
+            assertEquals(0, f.game.pendingTransformCount());
+            com.visitor.card.Card transformed = f.game.getCard(commander.getId());
+            assertTrue(transformed instanceof com.visitor.sets.base.AegisHighCommander);
+            assertNotSame(commander, transformed);
+            assertEquals(commander.getId(), transformed.getId());
+            assertEquals("base.AegisHighCommander", transformed.getTransformProgress().transformedDestination());
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
