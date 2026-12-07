@@ -28,6 +28,24 @@ jobs:
     env:
       GODOT_VERSION: "4.7.2"
     steps:
+      - name: Validate release request before building
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          if [[ ! "$RELEASE_VERSION" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
+            echo "Invalid release version: expected vMAJOR.MINOR.PATCH[-prerelease]" >&2
+            exit 1
+          fi
+          # Refuse to rebuild over an existing version; do not mutate existing tags.
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_VERSION" >/dev/null 2>&1 ||
+             gh release view "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release version already exists: $RELEASE_VERSION" >&2
+            exit 1
+          fi
+
       - name: Checkout SHA-256 repository
         shell: bash
         env:
@@ -60,6 +78,7 @@ jobs:
             "$HOME/.local/share/godot/export_templates/${version}.stable/"
           test -f "$HOME/.local/share/godot/export_templates/${version}.stable/windows_release_x86_64.exe"
           test -f "$HOME/.local/share/godot/export_templates/${version}.stable/linux_release.x86_64"
+          test -f "$HOME/.local/share/godot/export_templates/${version}.stable/macos.zip"
           printf '%s\n' "$editor" > "$RUNNER_TEMP/godot-executable"
           "$editor" --headless --version
 
@@ -107,7 +126,8 @@ jobs:
           test -s dist/OMEN-macOS.zip
           file dist/*
           unzip -tq dist/OMEN-macOS.zip
-          sha256sum dist/* > dist/SHA256SUMS.txt
+          sha256sum dist/OMEN-Windows.exe dist/OMEN-Linux.x86_64 dist/OMEN-macOS.zip > dist/SHA256SUMS.txt
+          (cd dist && sha256sum --check SHA256SUMS.txt)
 
       - name: Publish versioned GitHub Release
         shell: bash
@@ -132,11 +152,19 @@ jobs:
           fi
           args=(--repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "OMEN $RELEASE_VERSION" --generate-notes)
           if [ "$IS_PRERELEASE" = "true" ]; then args+=(--prerelease); fi
-          gh release create "$RELEASE_VERSION" \
+          # Create a draft first so failed uploads cannot expose a partial release.
+          gh release create "$RELEASE_VERSION" --draft \
             dist/OMEN-Windows.exe \
             dist/OMEN-Linux.x86_64 \
             dist/OMEN-macOS.zip \
             dist/SHA256SUMS.txt \
             "${args[@]}"
+          # Verify all assets before making the release public.
+          gh release view "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" \
+            --json assets --jq '.assets[].name' | sort > "$RUNNER_TEMP/release-assets.txt"
+          printf '%s\n' OMEN-Windows.exe OMEN-Linux.x86_64 OMEN-macOS.zip SHA256SUMS.txt | sort \
+            > "$RUNNER_TEMP/expected-assets.txt"
+          diff -u "$RUNNER_TEMP/expected-assets.txt" "$RUNNER_TEMP/release-assets.txt"
+          gh release edit "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" --draft=false
           gh release view "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" \
             --json tagName,url,assets,isPrerelease
