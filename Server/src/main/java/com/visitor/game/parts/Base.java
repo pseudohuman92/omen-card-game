@@ -47,6 +47,9 @@ public class Base implements AutoCloseable {
     Card currentlyResolving;
     Phase phase;
     int turnCount;
+
+    /** Global turn ordinal, shared by both players for per-turn Transform credit. */
+    public final int currentGlobalTurn() { return turnCount; }
     int passCount;
     UUID id;
     Hashmap<UUID, Arraylist<Card>> triggeringCards;

@@ -6,6 +6,17 @@ import java.util.UUID;
 import static org.junit.Assert.*;
 
 public class TransformProgressTest {
+    @Test public void qualifiedProgressUsesAuthoritativeGlobalTurnOrdinal() {
+        CardFixture fixture = new CardFixture();
+        int turn = fixture.card.gameForTransform().currentGlobalTurn();
+        assertTrue(turn >= 0);
+        TransformProgress progress = fixture.card.getTransformProgress();
+        assertFalse(progress.creditQualifiedTurn(turn, false));
+        assertTrue(progress.creditQualifiedTurn(turn, true));
+        assertFalse(progress.creditQualifiedTurn(turn, true));
+        assertEquals(1, progress.total());
+    }
+
     @Test public void distinctTurnProgressCreditsOnceAndPersistsWithCard() {
         CardFixture f = new CardFixture();
         TransformProgress progress = f.card.getTransformProgress();
