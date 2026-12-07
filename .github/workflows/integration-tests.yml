@@ -167,6 +167,25 @@ jobs:
                   'client_log_tail': data.get('client_log', [])[-12:]
               }, ensure_ascii=True))
           PY
+      - name: Publish bounded staging diagnostic to job summary
+        if: ${{ github.ref == 'refs/heads/work/omen-cards-001-transform-completion' }}
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, os
+          files = list(pathlib.Path('report').glob('*.json'))
+          data = json.loads(files[0].read_text(encoding='utf-8')) if files else {}
+          details = {
+              'revision': data.get('revision'),
+              'status': data.get('status'),
+              'error_category': data.get('error_category'),
+              'integration': data.get('integration'),
+              'client_log_tail': data.get('client_log', [])[-12:],
+          }
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a', encoding='utf-8') as out:
+              out.write('### OMEN staging integration diagnostics\\n\\n')
+              out.write('\\x60\\x60\\x60json\\n' + json.dumps(details, ensure_ascii=True, indent=2) + '\\n\\x60\\x60\\x60\\n')
+          PY
       - name: Publish allowlisted report to runner-reports
         if: ${{ github.ref == 'refs/heads/main' }}
         shell: bash
