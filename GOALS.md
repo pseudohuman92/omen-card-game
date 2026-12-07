@@ -190,6 +190,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 - [ ] Verify full server, client headless/graphical and standalone integration acceptance, including visual evidence and hidden-information checks. No unrelated gameplay redesign or deployment.
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
+CI correction after ca4b59d3d34f1719c181648f20d503f52eabe3cf932dee477746a8066239a1a7: integration workflow 47883435106 passed; server workflow 47883434978 ran 389 tests with one failure in DebtCardBatchTest.java:64. The fixture emptied the deck before Soul Broker's mandatory draw, potentially triggering terminal deck exhaustion and suppressing the subsequent Creditor of Souls entry effect. Preserve a populated deck in this test while retaining all Debt, health and opponent isolation assertions. Full server rerun pending; no deployment.
+
+
 Verification of six-card Debt batch at f6487da7d6d91afb2bca7cbe2d9945fc60853e2be179c6505067f4c206d16f61: catalogue run 47882121466 passed 257 records, 26 valid Transform pairs and missing classes reduced 32 to 26; integration run 47882121317 passed 120/120. Server run 47882121484 ran 389 tests, one failed legacy ordinary-class inventory assertion in MulticolorCardsTest.java:181 (expected 200 before the six new concrete classes). Correct the expected count to 206 while preserving all 45 multicolor construction, knowledge gate and speed checks; rerun full server regression. No deployment.
 
 

@@ -48,7 +48,8 @@ public class DebtCardBatchTest {
 
     @Test public void unitEntryPayoffsAndDebtAreNotAppliedOnDirectCreation() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
-            f.player.deck.clear();
+            // Keep the deck populated: an empty-deck draw ends the match and
+            // suppresses subsequent entry effects, unrelated to Debt behavior.
             int before = f.player.damagable.getHealth();
             SoulBroker broker = new SoulBroker(f.game, f.player.getId());
             assertEquals(0, f.game.getDebtDue(f.player.getId()));
