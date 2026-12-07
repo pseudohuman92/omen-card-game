@@ -1,6 +1,6 @@
 {
-  "run_id": "47726045401",
-  "revision": "36196e92cf7a44e46b26159b12d3f54b70668312705b2d0491a3dbb06d4bd972",
+  "run_id": "47728518152",
+  "revision": "7f34b0eff20f86aa1367ad0046eaf65cb6bd8e471a125f1cfa1a68212a40584e",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39668,
+  "swap_free_mib": 39671,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699439,
+  "free_disk_mib": 699441,
   "tools": {
     "git": {
       "available": true,
@@ -61,18 +61,23 @@
     }
   },
   "build": {
-    "status": "passed",
-    "error_category": "none",
-    "compiler_locations": []
+    "status": "failed",
+    "error_category": "compilation",
+    "compiler_locations": [
+      {
+        "file": "TheProgenitor.java",
+        "line": 20
+      }
+    ]
   },
   "tests": {
-    "status": "passed",
+    "status": "not_run",
     "error_category": "none",
     "counts": {
-      "tests": 334,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
+      "tests": null,
+      "failures": null,
+      "errors": null,
+      "skipped": null
     },
     "failed_classes": [],
     "failed_cases": [],
