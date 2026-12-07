@@ -1,6 +1,6 @@
 {
-  "run_id": "47737451738",
-  "revision": "f1fe912fef229de31f5c735cf22537b928ef852f227a267f1326cc865f786bc8",
+  "run_id": "47737664910",
+  "revision": "ed965847eff8bfbb57e631127a1e0402cd080824fc98788d99a612a2cc02c60c",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39675,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 698555,
+  "free_disk_mib": 697469,
   "tools": {
     "git": {
       "available": true,
