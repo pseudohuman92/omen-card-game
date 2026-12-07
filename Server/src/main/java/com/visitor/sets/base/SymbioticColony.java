@@ -14,18 +14,22 @@ public final class SymbioticColony extends Asset {
     public SymbioticColony(Game game, UUID owner) {
         super(game, "Symbiotic Colony", 2, new CounterMap<>(GREEN, 2),
                 "Whenever an allied unit survives damage, heal 1{H} from another target allied unit.", owner);
-        triggering.addEventChecker(EventChecker.damageChecker(game, this,
-                (source, target, damage) -> {
-                    Card unit = game.getCard(target);
-                    return zone == Base.Zone.Play && damage.amount > 0
-                            && unit != null && unit.zone == Base.Zone.Play
-                            && unit.hasType(Card.CardType.Unit)
-                            && controller.equals(unit.controller) && unit.getHealth() > 0
+        triggering.addEventChecker(EventChecker.of(game, this, com.visitor.game.Event.EventType.Health_Damage_Survived,
+                event -> {
+                    if (zone != Base.Zone.Play || !(event.data.get(0) instanceof Card)
+                            || !(event.data.get(1) instanceof Integer)
+                            || (Integer) event.data.get(1) <= 0) return false;
+                    Card damaged = (Card) event.data.get(0);
+                    return damaged.zone == Base.Zone.Play
+                            && damaged.hasType(Card.CardType.Unit)
+                            && controller.equals(damaged.controller)
+                            && damaged.getHealth() > 0
                             && !game.getAllFrom(controller, Base.Zone.Play,
                                 c -> c instanceof Card && ((Card)c).hasType(Card.CardType.Unit)
-                                    && !c.getId().equals(unit.getId())).isEmpty();
-                }, (source, target, damage) -> {
-                    Card damaged = game.getCard(target);
+                                    && controller.equals(((Card)c).controller)
+                                    && !c.getId().equals(damaged.getId())).isEmpty();
+                }, event -> {
+                    Card damaged = (Card) event.data.get(0);
                     java.util.UUID selected = game.selectFromZone(controller, Base.Zone.Play,
                             c -> c instanceof Card && ((Card)c).hasType(Card.CardType.Unit)
                                     && controller.equals(((Card)c).controller)

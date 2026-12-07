@@ -216,6 +216,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 ---
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
+Verified c4ad74d7 server run 47910851722 passed 406/406 and integration run 47910851785 passed 120/120. Catalogue baseline 12 missing. Rules audit identified Symbiotic Colony listening to generic Damage rather than the approved post-lethal Health_Damage_Survived event; corrected trigger and excluded damaged unit from eligible targets, preserving exact healing and opponent isolation. Next verification required before dependent large-batch work; Singularity Protocol needs accepted Action payment provenance and ordinary trigger targeting. No deployment.
+
+
 Revision-matched server report 47910090642 at 13a0313d: compilation failed at EngineSupportCardBatchTest.java lines 33, 35 and 37 because Player does not expose getHealth(); replace with Player.damagable.getHealth(), preserving all three health assertions. Catalogue report 47910090534 passed, 257 records and 12 missing classes. Await corrected server gate before dependent implementation; no deployment.
 
 
