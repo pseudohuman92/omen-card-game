@@ -208,6 +208,13 @@ public class Event {
         return e;
     }
 
+    /** Preserve the actual unit target even if lethal damage moves it out of Play. */
+    public static Event damage(Card source, UUID targetId, com.visitor.card.containers.Damage damage, Card targetSnapshot) {
+        Event event = damage(source, targetId, damage);
+        event.data.add(targetSnapshot);
+        return event;
+    }
+
     /** Emitted only after a nonempty Forecast choice has been committed. */
     public static Event forecastCompleted(UUID playerId, int inspectedCount) {
         return forecastCompleted(playerId, inspectedCount, 0);

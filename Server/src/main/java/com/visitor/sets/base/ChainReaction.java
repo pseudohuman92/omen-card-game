@@ -24,10 +24,9 @@ public final class ChainReaction extends Asset {
                         && ((Card) event.data.get(0)).hasType(Card.CardType.Spell)
                         && controller.equals(((Card) event.data.get(0)).controller)
                         && event.data.get(1) instanceof UUID
-                        && game.getCard((UUID) event.data.get(1)) instanceof Card
-                        && game.getOpponentId(controller).equals(
-                                game.getCard((UUID) event.data.get(1)).controller)
-                        && game.getCard((UUID) event.data.get(1)).hasType(Card.CardType.Unit),
+                        && event.data.size() > 3 && event.data.get(3) instanceof Card
+                        && game.getOpponentId(controller).equals(((Card) event.data.get(3)).controller)
+                        && ((Card) event.data.get(3)).hasType(Card.CardType.Unit),
                 event -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Action_Unit_Killed,
                 event -> zone == Base.Zone.Play && event.data.get(0) instanceof Card

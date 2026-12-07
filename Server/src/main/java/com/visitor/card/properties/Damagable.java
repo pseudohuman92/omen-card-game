@@ -243,7 +243,7 @@ public class Damagable {
         if (card != null && card.zone == Base.Zone.Play && dealtDamageAmount > 0 && getHealth() > 0)
             game.addEvent(Event.healthDamageSurvived(card, dealtDamageAmount));
         game.addEvent(Event.damage(source, playerId != null ? playerId : card.getId(),
-                new Damage(dealtDamageAmount, damage.mayKill, damage.combat).withShieldedBefore(shieldedBefore)));
+                new Damage(dealtDamageAmount, damage.mayKill, damage.combat).withShieldedBefore(shieldedBefore), card));
     }
 
     public final void clearTurnly() {

@@ -1,0 +1,30 @@
+package com.visitor.game.parts;
+
+import com.visitor.card.Card;
+import com.visitor.card.containers.Damage;
+import com.visitor.game.Event;
+import com.visitor.sets.base.*;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+/** Damage snapshots preserve target attribution after lethal zone changes. */
+public class ActionDamageAttributionRegressionTest {
+    @Test public void damageEventRetainsActualTargetAndPositiveHealthDamage() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            ExplosiveShot action = f.hand(new ExplosiveShot(f.game, f.player.getId()), f.player);
+            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            Event damage = Event.damage(action, enemy.getId(), new Damage(2), enemy);
+            assertSame(action, damage.data.get(0));
+            assertEquals(enemy.getId(), damage.data.get(1));
+            assertEquals(2, ((Damage) damage.data.get(2)).amount);
+            assertSame(enemy, damage.data.get(3));
+            enemy.moveToZone(Base.Zone.Discard_Pile);
+            assertSame(enemy, damage.data.get(3));
+        }
+    }
+
+    @Test public void fullyShieldedHitHasNoPositiveHealthDamage() {
+        Damage hit = new Damage(0);
+        assertEquals(0, hit.amount);
+    }
+}
