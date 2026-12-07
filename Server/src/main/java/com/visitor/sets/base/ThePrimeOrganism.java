@@ -9,6 +9,8 @@ import static com.visitor.card.Card.CardSubtype.*;
 import com.visitor.card.Card;
 import com.visitor.card.containers.EventChecker;
 import com.visitor.game.Event;
+import com.visitor.game.PendingTransform;
+import com.visitor.game.parts.Base;
 
 public final class ThePrimeOrganism extends Unit {
     public ThePrimeOrganism(Game game, UUID owner) {
@@ -24,6 +26,12 @@ public final class ThePrimeOrganism extends Unit {
                     addAttackAndHealth(bonus, bonus, false);
                 }));
         graft(3, 3);
+        addKeyword(Keyword.Transform, false);
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
+                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                        && damagable.getNonTemporaryAttack() >= 10,
+                event -> game.enqueuePendingTransform(new PendingTransform(this,
+                        "base.ThePrimeOrganism", "base.ThePerfectOrganism"))));
     }
 
     @Override public com.visitor.card.Card createTransformDestination() {

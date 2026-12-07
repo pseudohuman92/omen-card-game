@@ -449,6 +449,29 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void permanentAttackThresholdsIgnoreTurnOnlyBonuses() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.DiscardedSpecimen specimen = f.play(new com.visitor.sets.base.DiscardedSpecimen(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.ThePrimeOrganism prime = f.play(new com.visitor.sets.base.ThePrimeOrganism(f.game, f.player.getId()), f.player);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            specimen.addAttackAndHealth(4, 0, true);
+            prime.addAttackAndHealth(5, 0, true);
+            specimen.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            prime.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            assertEquals(0, f.game.pendingTransformCount());
+            specimen.addAttackAndHealth(2, 0, false);
+            prime.addAttackAndHealth(4, 0, false);
+            specimen.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            prime.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            assertEquals(2, f.game.pendingTransformCount());
+            f.game.changePhase();
+            assertTrue(f.game.getCard(specimen.getId()) instanceof com.visitor.sets.base.RecoveredAberration);
+            assertTrue(f.game.getCard(prime.getId()) instanceof com.visitor.sets.base.ThePerfectOrganism);
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
