@@ -421,6 +421,50 @@ public class TransformDestinationFactoriesTest {
         }
     }
 
+    @Test public void weaponsFacilityCreditsOnlyControllerTurnOpponentDamageAndQueuesArsenal() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Card facility = fixture.play(new com.visitor.sets.base.WeaponsDevelopmentFacility(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            Card ally = fixture.play(new com.visitor.sets.base.Stormtrooper(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            Card enemy = fixture.play(new com.visitor.sets.base.Stormtrooper(
+                    fixture.game, fixture.opponent.getId()), fixture.opponent);
+            com.visitor.card.containers.Damage damage = new com.visitor.card.containers.Damage(1);
+            facility.triggeringForTransform().checkEvent(Event.damage(enemy,
+                    fixture.opponent.getId(), damage));
+            facility.triggeringForTransform().checkEvent(Event.damage(ally, ally.getId(), damage));
+            facility.triggeringForTransform().checkEvent(Event.damage(ally,
+                    fixture.opponent.getId(), new com.visitor.card.containers.Damage(0)));
+            assertEquals(0, facility.getTransformProgress().total());
+            facility.triggeringForTransform().checkEvent(Event.damage(ally,
+                    fixture.opponent.getId(), damage));
+            facility.triggeringForTransform().checkEvent(Event.damage(ally,
+                    fixture.opponent.getId(), damage));
+            assertEquals(1, facility.getTransformProgress().total());
+            facility.triggeringForTransform().checkEvent(Event.turnEnd(fixture.player.getId()));
+            assertEquals(0, fixture.game.pendingTransformCount());
+            java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
+            field.setAccessible(true);
+            for (int turn = 1; turn <= 2; turn++) {
+                field.setInt(fixture.game, turn);
+                fixture.setPhase(com.visitor.protocol.Types.Phase.MAIN_BEFORE,
+                        fixture.opponent.getId(), fixture.opponent.getId());
+                facility.triggeringForTransform().checkEvent(Event.damage(ally,
+                        fixture.opponent.getId(), damage));
+                assertEquals(turn, facility.getTransformProgress().total());
+                fixture.setPhase(com.visitor.protocol.Types.Phase.MAIN_BEFORE,
+                        fixture.player.getId(), fixture.player.getId());
+                facility.triggeringForTransform().checkEvent(Event.damage(ally,
+                        fixture.opponent.getId(), damage));
+                assertEquals(turn + 1, facility.getTransformProgress().total());
+            }
+            facility.triggeringForTransform().checkEvent(Event.turnEnd(fixture.opponent.getId()));
+            assertEquals(0, fixture.game.pendingTransformCount());
+            facility.triggeringForTransform().checkEvent(Event.turnEnd(fixture.player.getId()));
+            assertEquals(1, fixture.game.pendingTransformCount());
+        }
+    }
+
     @Test public void progenitorAndUnhallowedIntrinsicTriggersAffectLiveAllies() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card progenitor = fixture.play(new com.visitor.sets.base.TheProgenitor(
