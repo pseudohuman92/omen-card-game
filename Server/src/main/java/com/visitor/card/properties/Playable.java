@@ -156,7 +156,10 @@ public class Playable {
         // LinkedHashMap preserves card-definition registration order at each stage.
         try {
             int debt = card.getKeywordValue(Card.Keyword.Debt);
-            if (debt > 0) game.incurDebt(card.controller, debt);
+            // A card removed from the stack before resolution cannot incur printed Debt.
+            // Direct resolution of ordinary card instances remains supported.
+            if (debt > 0 && card.zone != Base.Zone.None && card.zone != Base.Zone.Discard_Pile)
+                game.incurDebt(card.controller, debt);
             int forecast = card.getKeywordValue(Card.Keyword.Forecast);
             if (forecast > 0) game.forecast(card.controller, forecast);
             for (Effect effect : resolveEffects.values()) {
