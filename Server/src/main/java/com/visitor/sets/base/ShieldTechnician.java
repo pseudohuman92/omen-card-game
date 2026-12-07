@@ -5,6 +5,7 @@ import com.visitor.card.types.*;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.containers.*;
 import com.visitor.game.Event;
+import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.*;
@@ -20,12 +21,22 @@ public final class ShieldTechnician extends Unit {
         super(game, "Shield Technician", 3, new CounterMap<>(YELLOW, 2), "When this unit enters play, give another allied unit 1{S}.", 2, 3, 1, owner);
         subtypes.add(Human);
         subtypes.add(Engineer);
+        addKeyword(Transform, false);
         playable.addAfterResolveEffect(() -> {
             if (game.getAllFrom(controller, Base.Zone.Play, this::anotherFriendlyUnit).isEmpty()) return;
             UUID chosen = game.selectFromZone(controller, Base.Zone.Play, this::anotherFriendlyUnit,
                     1, 1, "Choose another allied unit to gain Shield 1.").get(0);
             Card target = game.getCard(chosen);
-            if (target != null && target.zone == Base.Zone.Play) target.addShield(1, false);
+            if (target != null && target.zone == Base.Zone.Play) {
+                target.addShield(1, false);
+                if (zone == Base.Zone.Play && target != this && target.controller.equals(controller)
+                        && !getTransformProgress().isTransformed()) {
+                    getTransformProgress().creditEvent(1);
+                    if (getTransformProgress().reached(5))
+                        game.enqueuePendingTransform(new PendingTransform(this,
+                                "base.ShieldTechnician", "base.BarrierEngineer"));
+                }
+            }
         });
     }
 
