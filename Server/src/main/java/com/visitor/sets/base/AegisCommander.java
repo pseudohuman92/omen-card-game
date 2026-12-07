@@ -18,7 +18,7 @@ import static com.visitor.game.IllegalGameActionException.require;
 
 public final class AegisCommander extends Unit {
     public AegisCommander(Game game, UUID owner) {
-        super(game, "Aegis Commander", 5, new CounterMap<>(YELLOW, 3), "Command 2: Other allied units gain +1{A}/+1{H}.\nTransform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis High Commander.", 3, 5, 2, owner, Vigilance);
+        super(game, "Aegis Commander", 5, new CounterMap<>(YELLOW, 3), "Command 2: Other allied units gain +1{A}/+1{H}.\nTransform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis High Commander.", 3, 5, 2, owner);
         addKeyword(Transform, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
                 event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
@@ -29,6 +29,15 @@ public final class AegisCommander extends Unit {
         subtypes.add(Commander);
     }
 
+    private boolean commands(Card target) {
+        return zone == Base.Zone.Play && target != this && target.zone == Base.Zone.Play
+                && controller.equals(target.controller) && target.hasType(CardType.Unit)
+                && game.getAllFrom(controller, Base.Zone.Play, candidate ->
+                    candidate instanceof Card && candidate != this
+                        && ((Card) candidate).hasType(CardType.Unit)
+                        && !((Card) candidate).isDepleted()).size() >= 2;
+    }
+
     private boolean hasFourOtherReadyAllies() {
         return game.getAllFrom(controller, Base.Zone.Play, target ->
                 target instanceof Card && target != this
@@ -36,13 +45,8 @@ public final class AegisCommander extends Unit {
                         && !((Card) target).isDepleted()).size() >= 4;
     }
 
-    private boolean protects(Card target) {
-        return zone == Base.Zone.Play && target != this && target.zone == Base.Zone.Play
-                && target.controller.equals(controller) && target.hasType(CardType.Unit)
-                && target.getShield() > 0;
-    }
-    @Override public int getContinuousAttackBonusFor(Card target) { return protects(target) ? 1 : 0; }
-    @Override public int getContinuousHealthBonusFor(Card target) { return protects(target) ? 1 : 0; }
+    @Override public int getContinuousAttackBonusFor(Card target) { return commands(target) ? 1 : 0; }
+    @Override public int getContinuousHealthBonusFor(Card target) { return commands(target) ? 1 : 0; }
 
     @Override public Card createTransformDestination() {
         return new AegisHighCommander(game, controller);

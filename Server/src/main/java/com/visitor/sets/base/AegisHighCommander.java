@@ -19,6 +19,19 @@ public final class AegisHighCommander extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Commander);
 
-
     }
+
+    private int activeCommandAuras(Card target) {
+        if (zone != Base.Zone.Play || target == this || target.zone != Base.Zone.Play
+                || !controller.equals(target.controller) || !target.hasType(Card.CardType.Unit)) return 0;
+        long ready = game.getAllFrom(controller, Base.Zone.Play,
+                candidate -> candidate instanceof Card && candidate != this
+                        && ((Card) candidate).hasType(Card.CardType.Unit)
+                        && !((Card) candidate).isDepleted()).size();
+        return (ready >= 2 ? 1 : 0) + (ready >= 3 ? 1 : 0);
+    }
+
+    @Override public int getContinuousAttackBonusFor(Card target) { return activeCommandAuras(target); }
+    @Override public int getContinuousHealthBonusFor(Card target) { return activeCommandAuras(target); }
 }
+
