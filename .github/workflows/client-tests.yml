@@ -694,7 +694,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           EVIDENCE_DIR: ${{ runner.temp }}/omen-evidence-${{ github.run_id }}-${{ github.run_attempt }}
-          REPORT: ${{ needs.verify_graphical.outputs.report }}
+          REPORT: ${{ steps.inspect.outputs.report }}
         run: |
           set -eu
           python3 - <<'PY'
