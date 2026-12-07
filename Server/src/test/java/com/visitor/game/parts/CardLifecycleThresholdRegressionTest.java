@@ -13,6 +13,7 @@ public class CardLifecycleThresholdRegressionTest {
             observer.enterPlay();
             Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
             Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            ally.addAttackAndHealth(0, 2, false);
             f.game.dealDamage(enemy.getId(), ally.getId(), 1);
             f.game.processEvents();
             int wounded = ally.getHealth();
