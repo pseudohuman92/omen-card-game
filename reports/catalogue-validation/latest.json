@@ -1,6 +1,6 @@
 {
-  "run_id": "47930159381",
-  "revision": "4d7d946f043c6cfbaf1144e1e8bf92b807efe14a91afb097e972a9afda46550e",
+  "run_id": "47946001890",
+  "revision": "d8f95ed0fcb3e2276c64b65ab96e1655d8fadf985ec25fa51429a5f475293b9c",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38257,
+  "swap_free_mib": 38299,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 696827,
+  "free_disk_mib": 696804,
   "tools": {
     "git": {
       "available": true,
@@ -70,17 +70,15 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 11,
+      "missing_classes": 9,
       "extra_classes": 1,
       "artwork_matches": 257
     },
     "missing_classes": [
       "base.AbsoluteDominion",
       "base.ChainReaction",
-      "base.DirectorateHeadquarters",
       "base.EvolutionaryOverseer",
       "base.LivingEcosystem",
-      "base.LogisticsCoordinator",
       "base.TheEndlessFuneral",
       "base.TheFinalEvolution",
       "base.TheGreatOffering",
