@@ -678,4 +678,36 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+
+    @Test public void allApprovedSourcesCompleteRegistryFreeProductionCheckpoints() throws Exception {
+        assertEquals(26, com.visitor.game.TransformCatalog.links().size());
+        for (java.util.Map.Entry<String, String> pair :
+                com.visitor.game.TransformCatalog.links().entrySet()) {
+            try (GameTestFixture f = new GameTestFixture()) {
+                String sourceId = pair.getKey();
+                String destinationId = pair.getValue();
+                Class<?> sourceType = Class.forName("com.visitor.sets.base."
+                        + sourceId.substring("base.".length()));
+                com.visitor.card.Card source = (com.visitor.card.Card) sourceType
+                        .getConstructor(Game.class, java.util.UUID.class)
+                        .newInstance(f.game, f.player.getId());
+                f.play(source, f.player);
+                java.util.UUID identity = source.getId();
+                assertTrue(sourceId, f.game.enqueuePendingTransform(
+                        new PendingTransform(source, sourceId, destinationId)));
+                f.game.changePhase();
+                com.visitor.card.Card active = f.game.getCard(identity);
+                assertNotNull(sourceId, active);
+                assertNotSame(sourceId, source, active);
+                assertEquals(sourceId, identity, active.getId());
+                assertEquals(sourceId, destinationId,
+                        "base." + active.getClass().getSimpleName());
+                assertEquals(sourceId, destinationId,
+                        active.getTransformProgress().transformedDestination());
+                assertSame(sourceId, active, active.getTransforming().activeForm());
+                assertEquals(sourceId, 0, f.game.pendingTransformCount());
+            }
+        }
+    }
+
 }
