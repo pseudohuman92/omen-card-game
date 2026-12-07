@@ -38,7 +38,7 @@ public class Game extends ClientActions {
                 || !destinationId.equals(com.visitor.game.TransformCatalog.destinationFor(sourceId)))
             throw new IllegalStateException("Transformed card has incomplete form history");
 
-        copy.getTransforming().bindSourceFormId(sourceId);
+        // Build and validate the destination before mutating the copy's Transform history.
         // The registry is source-owned: rebuild its prototype from the approved
         // source class, not from the already transformed destination class.
         Card sourcePrototype = com.visitor.helpers.HelperFunctions.createCard(
@@ -49,6 +49,9 @@ public class Game extends ClientActions {
                 ? com.visitor.game.TransformCheckpointTransaction.sourceOwnedDefinition(
                         sourcePrototype, destinationId)
                 : transformFormRegistry.createCopy(sourceId, destinationId, sourcePrototype);
+        if (!destinationId.equals(definition.destinationId()))
+            throw new IllegalStateException("Transform copy destination mismatch");
+        copy.getTransforming().bindSourceFormId(sourceId);
         Card replacement = definition.applyTo(copy);
         replacement.getTransformProgress().markTransformedFrom(sourceId);
         replacement.getTransforming().setDestinationForm(replacement, destinationId);
