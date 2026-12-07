@@ -53,13 +53,6 @@ public final class TransformCheckpointTransaction {
                 destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
     }
 
-    /** Require a complete approved catalogue before any queued request can execute. */
-    public TransformCheckpointTransaction(Game game, TransformFormRegistry registry) {
-        this(game, request -> registry.create(request));
-        if (registry == null) throw new IllegalArgumentException("Missing Transform form registry");
-        registry.requireComplete();
-    }
-
     /** Build destination-bound ability/checker instances against a distinct replacement form. */
     public TransformCheckpointTransaction(Game game,
             Function<PendingTransform, TransformFormDefinition> formFactory) {

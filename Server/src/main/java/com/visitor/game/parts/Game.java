@@ -44,7 +44,7 @@ public class Game extends ClientActions {
             throw new IllegalStateException("Transformed card has incomplete form history");
 
         // Build and validate the destination before mutating the copy's Transform history.
-        // The registry is source-owned: rebuild its prototype from the approved
+        // The destination is source-owned: rebuild its prototype from the approved
         // source class, not from the already transformed destination class.
         Card sourcePrototype = com.visitor.helpers.HelperFunctions.createCard(
                 this, copy.controller, sourceId);
@@ -75,14 +75,15 @@ public class Game extends ClientActions {
         replaceTriggeringCard(oldCard, newCard);
     }
 
-    /** Install the complete rules-owned registry-backed safe-checkpoint executor. */
-    public void installTransformFormRegistry(com.visitor.game.TransformFormRegistry registry) {
-        if (registry == null) throw new IllegalArgumentException("Missing Transform form registry");
-        registry.requireComplete();
+    /** Explicit factory injection for isolated tests; production remains source-owned. */
+    public void installTransformFactories(
+            java.util.function.Function<com.visitor.game.PendingTransform, com.visitor.game.TransformFormDefinition> checkpointFactory,
+            java.util.function.BiFunction<Card, String, com.visitor.game.TransformFormDefinition> copyFactory) {
+        if (checkpointFactory == null || copyFactory == null)
+            throw new IllegalArgumentException("Missing Transform factory dependency");
         com.visitor.game.TransformCheckpointTransaction transaction =
-                new com.visitor.game.TransformCheckpointTransaction(this, registry);
-        transformCopyFactory = (source, destination) -> registry.createCopy(
-                "base." + source.getClass().getSimpleName(), destination, source);
+                new com.visitor.game.TransformCheckpointTransaction(this, checkpointFactory);
+        transformCopyFactory = copyFactory;
         setTransformCheckpointExecutor(transaction::execute);
     }
 

@@ -104,23 +104,21 @@ public class TransformFormDefinitionTest {
 
     @Test public void transformedCopiesRebuildDestinationFormWithIndependentIdentityAndHandlers() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
-            TransformFormRegistry registry = new TransformFormRegistry();
             java.util.concurrent.atomic.AtomicInteger transformTriggers = new java.util.concurrent.atomic.AtomicInteger();
-            for (java.util.Map.Entry<String, String> link : TransformCatalog.links().entrySet()) {
-                String sourceId = link.getKey();
-                String destinationId = link.getValue();
-                registry.register(sourceId, prototype -> {
-                    prototype.name = destinationId.substring("base.".length());
-                    prototype.text = "Destination form";
-                    if (prototype.damagable != null)
-                        prototype.damagable.applyTransformedPrintedStats(2, 3, 0);
-                    EventChecker handler = EventChecker.of(fixture.game, prototype, Event.EventType.Transform,
-                            event -> true, event -> transformTriggers.incrementAndGet());
-                    return new TransformFormDefinition(destinationId, prototype,
-                            Collections.emptyList(), Collections.singletonList(handler));
-                });
-            }
-            fixture.game.installTransformFormRegistry(registry);
+            java.util.function.BiFunction<Card, String, TransformFormDefinition> buildForm =
+                    (prototype, destinationId) -> {
+                        Stormtrooper destination = new Stormtrooper(fixture.game, prototype.controller);
+                        destination.name = destinationId.substring("base.".length());
+                        destination.text = "Destination form";
+                        if (destination.damagable != null)
+                            destination.damagable.applyTransformedPrintedStats(2, 3, 0);
+                        EventChecker handler = EventChecker.of(fixture.game, destination, Event.EventType.Transform,
+                                event -> true, event -> transformTriggers.incrementAndGet());
+                        return new TransformFormDefinition(destinationId, destination,
+                                Collections.emptyList(), Collections.singletonList(handler));
+                    };
+            fixture.game.installTransformFactories(
+                    pending -> buildForm.apply(pending.card(), pending.destinationId()), buildForm);
             Stormtrooper source = new Stormtrooper(fixture.game, fixture.player.getId());
             source.name = "Experimental Drone";
             source = fixture.play(source, fixture.player);
@@ -128,7 +126,8 @@ public class TransformFormDefinitionTest {
             String sourceId = "base.ExperimentalDrone";
             String destinationId = "base.PredictiveDrone";
             PendingTransform pending = new PendingTransform(source, sourceId, destinationId);
-            new TransformCheckpointTransaction(fixture.game, registry).execute(pending);
+            new TransformCheckpointTransaction(fixture.game,
+                    request -> buildForm.apply(request.card(), request.destinationId())).execute(pending);
 
             Card active = fixture.game.getCard(source.getId());
             assertNotSame(source, active);
