@@ -41,15 +41,15 @@
     "[INFO]     java: [REDACTED PATH] USER][REDACTED PATH] (add: main, clean: false, plugin: null, outputOptions: null)",
     "[INFO] [REDACTED PATH] USER][REDACTED PATH] does not exist. Creating...",
     "[INFO]     Processing (java): ServerMessages.proto",
-    "protoc-jar: executing: [[REDACTED PATH] -I/tmp/protocjar8005877733674817834/include, -I/home/ataeri/actions-runner3/_work/_temp/[REDACTED USER][REDACTED PATH] --java_out=[REDACTED PATH] USER][REDACTED PATH] [REDACTED PATH] USER][REDACTED PATH]",
+    "protoc-jar: executing: [[REDACTED PATH] -I/tmp/protocjar12650418416737266316/include, -I/home/ataeri/actions-runner3/_work/_temp/[REDACTED USER][REDACTED PATH] --java_out=[REDACTED PATH] USER][REDACTED PATH] [REDACTED PATH] USER][REDACTED PATH]",
     "[INFO]     Processing (java): ClientMessages.proto",
-    "protoc-jar: executing: [[REDACTED PATH] -I/tmp/protocjar8005877733674817834/include, -I/home/ataeri/actions-runner3/_work/_temp/[REDACTED USER][REDACTED PATH] --java_out=[REDACTED PATH] USER][REDACTED PATH] [REDACTED PATH] USER][REDACTED PATH]",
+    "protoc-jar: executing: [[REDACTED PATH] -I/tmp/protocjar12650418416737266316/include, -I/home/ataeri/actions-runner3/_work/_temp/[REDACTED USER][REDACTED PATH] --java_out=[REDACTED PATH] USER][REDACTED PATH] [REDACTED PATH] USER][REDACTED PATH]",
     "[INFO]     Processing (java): ServerGameMessages.proto",
-    "protoc-jar: executing: [[REDACTED PATH] -I/tmp/protocjar8005877733674817834/include, -I/home/ataeri/actions-runner3/_work/_temp/[REDACTED USER][REDACTED PATH] --java_out=[REDACTED PATH] USER][REDACTED PATH] [REDACTED PATH] USER][REDACTED PATH]",
+    "protoc-jar: executing: [[REDACTED PATH] -I/tmp/protocjar12650418416737266316/include, -I/home/ataeri/actions-runner3/_work/_temp/[REDACTED USER][REDACTED PATH] --java_out=[REDACTED PATH] USER][REDACTED PATH] [REDACTED PATH] USER][REDACTED PATH]",
     "[INFO]     Processing (java): Types.proto",
-    "protoc-jar: executing: [[REDACTED PATH] -I/tmp/protocjar8005877733674817834/include, -I/home/ataeri/actions-runner3/_work/_temp/[REDACTED USER][REDACTED PATH] --java_out=[REDACTED PATH] USER][REDACTED PATH] [REDACTED PATH] USER][REDACTED PATH]",
+    "protoc-jar: executing: [[REDACTED PATH] -I/tmp/protocjar12650418416737266316/include, -I/home/ataeri/actions-runner3/_work/_temp/[REDACTED USER][REDACTED PATH] --java_out=[REDACTED PATH] USER][REDACTED PATH] [REDACTED PATH] USER][REDACTED PATH]",
     "[INFO]     Processing (java): ClientGameMessages.proto",
-    "protoc-jar: executing: [[REDACTED PATH] -I/tmp/protocjar8005877733674817834/include, -I/home/ataeri/actions-runner3/_work/_temp/[REDACTED USER][REDACTED PATH] --java_out=[REDACTED PATH] USER][REDACTED PATH] [REDACTED PATH] USER][REDACTED PATH]",
+    "protoc-jar: executing: [[REDACTED PATH] -I/tmp/protocjar12650418416737266316/include, -I/home/ataeri/actions-runner3/_work/_temp/[REDACTED USER][REDACTED PATH] --java_out=[REDACTED PATH] USER][REDACTED PATH] [REDACTED PATH] USER][REDACTED PATH]",
     "[INFO] Adding generated sources (java): [REDACTED PATH] USER][REDACTED PATH]",
     "[INFO] ",
     "[INFO] --- maven-resources-plugin:2.6:resources (default-resources) @ Visitor ---",
@@ -80,8 +80,8 @@
     "[INFO] ------------------------------------------------------------------------",
     "[INFO] BUILD FAILURE",
     "[INFO] ------------------------------------------------------------------------",
-    "[INFO] Total time:  3.795 s",
-    "[INFO] Finished at: 2026-12-07T02:54:09Z",
+    "[INFO] Total time:  5.781 s",
+    "[INFO] Finished at: 2026-12-07T02:55:26Z",
     "[INFO] ------------------------------------------------------------------------",
     "[ERROR] Failed to execute goal org.apache.maven.plugins:maven-compiler-plugin:3.13.0:compile (default-compile) on project Visitor: Compilation failure",
     "[ERROR] [REDACTED PATH] USER][REDACTED PATH]:[115,9] cannot find symbol",
@@ -97,11 +97,11 @@
     "[ERROR] [Help 1] [REDACTED URL]"
   ],
   "server_exception_log": [],
-  "run_id": "47738590671",
-  "revision": "901021bc3a851d05abbf092079a134e9892a6a7a637d6dab14ea9aec667b38de",
+  "run_id": "47738633701",
+  "revision": "7e4a31160363cf1ce77f88a41fc2f6c18a0e7e0d58a235e398fc0d2483d88abc",
   "status": "failed",
   "error_category": "server_startup",
-  "duration_seconds": 20,
+  "duration_seconds": 26,
   "tools": {
     "java": "21.0.13.1",
     "maven": "3.8.7",
@@ -112,11 +112,11 @@
   },
   "client_import": {
     "status": "passed",
-    "duration_seconds": 15
+    "duration_seconds": 19
   },
   "server": {
     "status": "failed",
-    "duration_seconds": 5
+    "duration_seconds": 7
   },
   "integration": {
     "status": "not_run",
