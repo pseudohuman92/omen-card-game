@@ -768,8 +768,25 @@ func _run() -> void:
 					play_request.set_useFreePlay(false)
 					natural_plays += 1
 				else:
-					command.new_pass()
-					natural_passes += 1
+					var study_candidate = null
+					var study_knowledge = -1
+					for candidate in current.get_player().get_hand():
+						if not candidate.get_canStudy():
+							continue
+						for offered in candidate.get_knowledge():
+							if offered.get_count() > 0:
+								study_candidate = candidate
+								study_knowledge = offered.get_knowledge()
+								break
+						if study_candidate != null:
+							break
+					if study_candidate != null:
+						var study_request = command.new_studyCard()
+						study_request.set_cardId(study_candidate.get_id())
+						study_request.set_selectedKnowledge(study_knowledge)
+					else:
+						command.new_pass()
+						natural_passes += 1
 			GS.Types.Phase.ATTACK_PLAY, GS.Types.Phase.BLOCK_PLAY:
 				command.new_pass()
 				natural_passes += 1
