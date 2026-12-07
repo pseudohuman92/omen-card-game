@@ -1,6 +1,6 @@
 {
-  "run_id": "47906780516",
-  "revision": "4a0f547f3ec30f3f21d134a79b130def6ccb8020ea0061ab9debfa62c786fec7",
+  "run_id": "47909061864",
+  "revision": "3d0ad5b3bf645b38fcdf114fdae7552da4ee014de1860928e29b65dbac1e655f",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 37789,
+  "swap_free_mib": 37691,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699273,
+  "free_disk_mib": 699272,
   "tools": {
     "git": {
       "available": true,
@@ -70,7 +70,7 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 16,
+      "missing_classes": 15,
       "extra_classes": 1,
       "artwork_matches": 257
     },
@@ -82,7 +82,6 @@
       "base.InsurgentCommander",
       "base.LivingEcosystem",
       "base.LogisticsCoordinator",
-      "base.NeuralCollective",
       "base.SingularityProtocol",
       "base.SymbioticColony",
       "base.TheEndlessFuneral",
