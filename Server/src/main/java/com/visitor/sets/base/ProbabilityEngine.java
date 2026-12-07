@@ -4,6 +4,10 @@ import com.visitor.card.Card;
 import com.visitor.card.Card.Keyword;
 import com.visitor.card.Card.CardSubtype;
 import com.visitor.card.containers.ActivatedAbility;
+import com.visitor.card.containers.EventChecker;
+import com.visitor.game.Event;
+import com.visitor.game.PendingTransform;
+import com.visitor.game.parts.Base;
 import com.visitor.card.types.Asset;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -16,6 +20,15 @@ public final class ProbabilityEngine extends Asset {
   addKeyword(Keyword.Transform, false);
   activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, text,
    () -> game.forecast(controller, 1)).setDepleting().setSlow());
+  triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Forecast_Completed,
+   event -> zone == Base.Zone.Play && game.isControllerTurn(controller)
+    && controller.equals(event.data.get(0)) && (Integer) event.data.get(1) > 0,
+   event -> getTransformProgress().creditQualifiedTurn(game.currentGlobalTurn(), true)));
+  triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
+   event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
+    && !getTransformProgress().isTransformed() && getTransformProgress().reached(3),
+   event -> game.enqueuePendingTransform(new PendingTransform(this,
+    "base.ProbabilityEngine", "base.OracleofSingularity"))));
  }
 
     @Override public Card createTransformDestination() {

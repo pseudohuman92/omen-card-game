@@ -180,6 +180,16 @@ public class Event {
         return e;
     }
 
+    /** Emitted only after a nonempty Forecast choice has been committed. */
+    public static Event forecastCompleted(UUID playerId, int inspectedCount) {
+        if (playerId == null || inspectedCount <= 0)
+            throw new IllegalArgumentException("Forecast completion requires inspected cards");
+        Event event = new Event(Forecast_Completed);
+        event.data.add(playerId);
+        event.data.add(inspectedCount);
+        return event;
+    }
+
     //Checkers
     public boolean playersTurnStart(UUID playerId) {
         return (type == Turn_Start && data.get(0).equals(playerId));
@@ -191,7 +201,7 @@ public class Event {
 
     public enum EventType {
         Turn_Start, Turn_End,
-        Draw, Discard, Study, Knowledge_Gained, Sacrifice,
+        Draw, Discard, Study, Knowledge_Gained, Sacrifice, Forecast_Completed,
         Transform,
         Play_Card, Enter_Play, Damage, Death, Attack
     }

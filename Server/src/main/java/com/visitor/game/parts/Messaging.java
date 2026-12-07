@@ -112,6 +112,7 @@ public class Messaging extends Connections {
         for (String id : result[0]) top.add(UUID.fromString(id));
         for (String id : result[1]) bottom.add(UUID.fromString(id));
         deck.reorderForecast(inspected.size(), top, bottom);
+        addEvent(com.visitor.game.Event.forecastCompleted(playerId, inspected.size()), true);
     }
 
     /** Show temporarily visible cards to both players without changing their zones. */
