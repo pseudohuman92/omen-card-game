@@ -342,6 +342,29 @@ public class TransformDestinationFactoriesTest {
         }
     }
 
+    @Test public void progenitorAndUnhallowedIntrinsicTriggersAffectLiveAllies() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Card progenitor = fixture.play(new com.visitor.sets.base.TheProgenitor(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            Card ally = fixture.play(new com.visitor.sets.base.Stormtrooper(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            int allyAttack = ally.damagable.getAttack();
+            int allyHealth = ally.damagable.getHealth();
+            progenitor.triggeringForTransform().checkEvent(
+                    Event.damage(progenitor, ally.getId(), new com.visitor.card.containers.Damage(1)));
+            assertEquals(allyAttack + 1, ally.damagable.getAttack());
+            assertEquals(allyHealth + 1, ally.damagable.getHealth());
+
+            Card unhallowed = fixture.play(new com.visitor.sets.base.TheUnhallowed(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            int ownHealth = fixture.player.damagable.getHealth();
+            int enemyHealth = fixture.opponent.damagable.getHealth();
+            unhallowed.triggeringForTransform().checkEvent(Event.sacrifice(ally));
+            assertEquals(ownHealth + 2, fixture.player.damagable.getHealth());
+            assertEquals(enemyHealth - 2, fixture.opponent.damagable.getHealth());
+        }
+    }
+
     @Test public void progenitorDamageSurvivalAndUnhallowedActivationAreIntrinsic() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card progenitor = new com.visitor.sets.base.TheProgenitor(fixture.game, fixture.player.getId());
