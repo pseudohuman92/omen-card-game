@@ -44,6 +44,25 @@ public class TransformFormRegistryTest {
         }
     }
 
+    @Test public void everyApprovedTransformUsesSourceOwnedRegistration() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            TransformFormRegistry registry = new TransformFormRegistry();
+            TransformDestinationFactories.registerImplemented(registry);
+            assertTrue(registry.missingSources().toString(), registry.isComplete());
+            for (String sourceId : TransformCatalog.links().keySet()) {
+                String className = "com.visitor.sets.base." + sourceId.substring("base.".length());
+                Class<?> type = Class.forName(className);
+                Card source = (Card) type.getConstructor(com.visitor.game.parts.Game.class, UUID.class)
+                        .newInstance(fixture.game, fixture.player.getId());
+                PendingTransform pending = new PendingTransform(source, sourceId,
+                        TransformCatalog.destinationFor(sourceId));
+                TransformFormDefinition definition = registry.create(pending);
+                assertEquals(TransformCatalog.destinationFor(sourceId),
+                        definition.destinationId());
+            }
+        }
+    }
+
     @Test public void incompleteRegistryCannotConstructLiveCheckpointExecutor() {
         assertThrows(IllegalStateException.class, () -> new TransformCheckpointTransaction(
                 new com.visitor.game.parts.Game(), new TransformFormRegistry()));
