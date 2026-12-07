@@ -30,11 +30,11 @@ public class EngineSupportCardBatchTest {
             commander.enterPlay();
             Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
             ally.addKeyword(Card.Keyword.Blitz, false);
-            int before = f.opponent.getHealth();
+            int before = f.opponent.damagable.getHealth();
             f.game.addEvent(Event.enterPlay(ally), true);
-            assertEquals(before - 1, f.opponent.getHealth());
+            assertEquals(before - 1, f.opponent.damagable.getHealth());
             f.game.addEvent(Event.enterPlay(new Stormtrooper(f.game, f.opponent.getId())), true);
-            assertEquals(before - 1, f.opponent.getHealth());
+            assertEquals(before - 1, f.opponent.damagable.getHealth());
         }
     }
 }

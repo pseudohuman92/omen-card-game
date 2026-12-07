@@ -216,6 +216,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 ---
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
+Revision-matched server report 47910090642 at 13a0313d: compilation failed at EngineSupportCardBatchTest.java lines 33, 35 and 37 because Player does not expose getHealth(); replace with Player.damagable.getHealth(), preserving all three health assertions. Catalogue report 47910090534 passed, 257 records and 12 missing classes. Await corrected server gate before dependent implementation; no deployment.
+
+
 Verified Neural Collective at 3d0ad5b3: server run 47909061958 passed 404/404; catalogue run 47909061864 passed with 15 missing. Independent engine-support batch adds Symbiotic Colony, War Economy and Insurgent Commander with catalogue and controller-trigger regressions. The 5–10+ target was not reached because the other 12 cards depend on unverified payment, damage-source, victory, counter or Command lifecycle hooks. Full revision-matched verification pending; no deployment.
 
 
