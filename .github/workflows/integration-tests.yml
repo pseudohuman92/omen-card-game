@@ -6,6 +6,8 @@ on:
     paths:
       - 'Client/**'
       - 'Server/**'
+      - '.github/workflows/server-tests.yml'
+      - '.github/workflows/integration-tests.yml'
       - 'Guides/omen_cards.json'
       - 'Scripts/run_backend_integration.py'
       - '.github/workflows/integration-tests.yml'

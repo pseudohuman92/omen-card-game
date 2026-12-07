@@ -6,6 +6,7 @@ on:
     paths:
       - 'Server/**'
       - '.github/workflows/server-tests.yml'
+      - '.github/workflows/integration-tests.yml'
 permissions:
   contents: read
 concurrency:
