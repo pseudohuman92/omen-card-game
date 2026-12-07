@@ -1,6 +1,6 @@
 {
-  "run_id": "47742151177",
-  "revision": "68848eec2fcb21125ecf761d08fb1779f56b42ed9ee6adde137da1c1c7019a4a",
+  "run_id": "47742401568",
+  "revision": "15db0dc5a2d8d2242901c3b02045de0db9b57215945da667f77d2843569fce10",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39676,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 698546,
+  "free_disk_mib": 698544,
   "tools": {
     "git": {
       "available": true,
@@ -66,16 +66,48 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 363,
+      "tests": 364,
       "failures": 0,
-      "errors": 0,
+      "errors": 1,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": [],
+    "failed_classes": [
+      "com.visitor.game.parts.TransformCheckpointIntegrationTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.parts.TransformCheckpointIntegrationTest",
+        "method": "pactKeeperDebtRepaymentCheckpointInstallsPactAscendant",
+        "kind": "error",
+        "file": "Card.java",
+        "line": 63,
+        "locations": [
+          {
+            "file": "Card.java",
+            "line": 63
+          },
+          {
+            "file": "TransformFormRegistry.java",
+            "line": 31
+          },
+          {
+            "file": "TransformFormRegistry.java",
+            "line": 71
+          },
+          {
+            "file": "Game.java",
+            "line": 43
+          },
+          {
+            "file": "Card.java",
+            "line": 799
+          }
+        ]
+      }
+    ],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
