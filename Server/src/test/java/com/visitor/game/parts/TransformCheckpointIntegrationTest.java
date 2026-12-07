@@ -336,6 +336,47 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void neuralAnalystRequiresThreeNonStudyBlueKnowledgeEvents() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.NeuralAnalyst analyst = f.play(new com.visitor.sets.base.NeuralAnalyst(f.game, f.player.getId()), f.player);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            assertTrue(analyst.hasKeyword(com.visitor.card.Card.Keyword.Transform));
+            com.visitor.helpers.CounterMap<com.visitor.protocol.Types.Knowledge> blue = new com.visitor.helpers.CounterMap<>(com.visitor.protocol.Types.Knowledge.BLUE, 1);
+            analyst.triggeringForTransform().checkEvent(com.visitor.game.Event.knowledgeGained(f.player.getId(), blue, true));
+            analyst.triggeringForTransform().checkEvent(com.visitor.game.Event.knowledgeGained(f.opponent.getId(), blue, false));
+            assertEquals(0, analyst.getTransformProgress().total());
+            for (int i = 0; i < 3; i++) analyst.triggeringForTransform().checkEvent(com.visitor.game.Event.knowledgeGained(f.player.getId(), blue, false));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            com.visitor.card.Card evolved = f.game.getCard(analyst.getId());
+            assertTrue(evolved instanceof com.visitor.sets.base.NeuralAscendant);
+            assertNotSame(analyst, evolved);
+            assertEquals(analyst.getId(), evolved.getId());
+        }
+    }
+
+    @Test public void necropainterCountsAlliedSacrificesBeforeCheckpoint() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.Necropainter painter = f.play(new com.visitor.sets.base.Necropainter(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.Stormtrooper ally = f.play(new com.visitor.sets.base.Stormtrooper(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.Stormtrooper enemy = f.play(new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
+            registry.registerAllSourceOwned();
+            f.game.installTransformFormRegistry(registry);
+            painter.triggeringForTransform().checkEvent(com.visitor.game.Event.sacrifice(enemy));
+            assertEquals(0, painter.getTransformProgress().total());
+            for (int i = 0; i < 3; i++) painter.triggeringForTransform().checkEvent(com.visitor.game.Event.sacrifice(ally));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            com.visitor.card.Card evolved = f.game.getCard(painter.getId());
+            assertTrue(evolved instanceof com.visitor.sets.base.SoulPainter);
+            assertNotSame(painter, evolved);
+            assertEquals(painter.getId(), evolved.getId());
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);

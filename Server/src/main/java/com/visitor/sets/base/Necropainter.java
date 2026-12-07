@@ -7,6 +7,9 @@ package com.visitor.sets.base;
 
 import com.visitor.card.types.Unit;
 import com.visitor.card.containers.EventChecker;
+import com.visitor.game.Event;
+import com.visitor.game.PendingTransform;
+import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 import com.visitor.helpers.Predicates;
@@ -23,11 +26,22 @@ public class Necropainter extends Unit {
     public Necropainter(Game game, UUID owner) {
         super(game, "Necropainter",
                 1, new CounterMap(PURPLE, 1),
-                "Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.",
+                "Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.\nTransform: You sacrifice three allied units while this unit is in play. Transform into Soul Sculptor.",
                 1, 1,
                 owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Necromancer);
+        addKeyword(Keyword.Transform, false);
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Sacrifice,
+                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                        && ((com.visitor.card.Card) event.data.get(0)).controller.equals(controller)
+                        && ((com.visitor.card.Card) event.data.get(0)).hasType(CardType.Unit),
+                event -> {
+                    getTransformProgress().creditEvent(1);
+                    if (getTransformProgress().reached(3))
+                        game.enqueuePendingTransform(new PendingTransform(this,
+                                "base.Necropainter", "base.SoulPainter"));
+                }));
         triggering.addEventChecker(EventChecker.deathChecker(game, this, c ->
         {
             if (Predicates.isUnit(c)) {
