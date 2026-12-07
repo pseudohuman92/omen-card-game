@@ -39,12 +39,21 @@ jobs:
             echo "Invalid release version: expected vMAJOR.MINOR.PATCH[-prerelease]" >&2
             exit 1
           fi
-          # Refuse to rebuild over an existing version; do not mutate existing tags.
-          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_VERSION" >/dev/null 2>&1 ||
-             gh release view "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
-            echo "Release version already exists: $RELEASE_VERSION" >&2
+          # Explicitly distinguish a missing tag from authentication/API errors.
+          echo "Release version syntax accepted; checking existing tags and releases."
+          if ! gh api "repos/$GITHUB_REPOSITORY" --jq '.full_name' >/dev/null; then
+            echo "GitHub API authentication or repository access failed" >&2
             exit 1
           fi
+          if gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$RELEASE_VERSION" >/dev/null 2>&1; then
+            echo "Release tag already exists: $RELEASE_VERSION" >&2
+            exit 1
+          fi
+          if gh release view "$RELEASE_VERSION" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            echo "Release already exists: $RELEASE_VERSION" >&2
+            exit 1
+          fi
+          echo "Release preflight passed; no tag or release has been created."
 
       - name: Checkout SHA-256 repository
         shell: bash
