@@ -9,7 +9,12 @@ import static org.junit.Assert.*;
 /** Debt is owed by the player, never by the card that incurred it. */
 public class DebtLifecycleTest {
     private static final class DebtGame extends Game {
+        UUID defeatedPlayer;
         boolean settle(UUID player) { return repayDebtAtTurnStart(player); }
+        @Override public void gameEnd(UUID player, boolean win) {
+            if (win) throw new AssertionError("Insufficient Debt payment cannot win");
+            defeatedPlayer = player;
+        }
     }
 
     @Test public void obligationsAccumulateAndRepayAtomically() throws Exception {
@@ -39,7 +44,7 @@ public class DebtLifecycleTest {
             assertFalse(game.settle(player));
             assertEquals(3, game.getDebtDue(player));
             assertEquals(2, fixture.player.getEnergy());
-            assertTrue(game.isEnded());
+            assertEquals(player, game.defeatedPlayer);
         }
     }
 
