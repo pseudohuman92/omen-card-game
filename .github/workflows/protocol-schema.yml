@@ -1,5 +1,6 @@
 name: OMEN shared protocol schema integrity
 # Full PROTO-001 acceptance: rerun on workflow changes.
+# Recheck generated binding drift after the publication bot commits its outputs.
 on:
   workflow_dispatch:
   push:
