@@ -190,6 +190,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 - [ ] Verify full server, client headless/graphical and standalone integration acceptance, including visual evidence and hidden-information checks. No unrelated gameplay redesign or deployment.
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
+Pending verification batch at d0ef51981413ca4fc19de98a5f46613d343f911e190b684c5f7391541c1f55a5: implement three approved acquisition Tomes (The Forbidden Testament, Ballistic Theory, Rites of Ruin), with five choice-path regressions across three JUnit methods covering creation, controller, hand zone, essence, knowledge, no draw and no premature Debt. Expected missing classes 26 to 23 and server tests 389 to 392. Full server/catalogue verification required; no deployment.
+
+
 CI correction after ca4b59d3d34f1719c181648f20d503f52eabe3cf932dee477746a8066239a1a7: integration workflow 47883435106 passed; server workflow 47883434978 ran 389 tests with one failure in DebtCardBatchTest.java:64. The fixture emptied the deck before Soul Broker's mandatory draw, potentially triggering terminal deck exhaustion and suppressing the subsequent Creditor of Souls entry effect. Preserve a populated deck in this test while retaining all Debt, health and opponent isolation assertions. Full server rerun pending; no deployment.
 
 
