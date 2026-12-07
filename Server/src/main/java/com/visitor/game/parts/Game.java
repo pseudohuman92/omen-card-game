@@ -25,7 +25,7 @@ public class Game extends ClientActions {
         if (original == null || copy == null || original == copy
                 || original.gameForTransform() != this || copy.gameForTransform() != this)
             throw new IllegalArgumentException("Invalid transformed-card copy");
-        if (transformCopyFactory == null
+        if (transformCopyFactory == null)
             throw new IllegalStateException("Transform executor is not installed");
         com.visitor.game.Transforming originalState = original.getTransforming();
         if (originalState == null || !original.getTransformProgress().isTransformed()
