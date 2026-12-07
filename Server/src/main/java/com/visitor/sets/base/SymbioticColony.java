@@ -6,7 +6,6 @@ import com.visitor.card.types.Asset;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
-import com.visitor.sets.MulticolorEffects;
 import java.util.UUID;
 import static com.visitor.protocol.Types.Knowledge.GREEN;
 
@@ -27,9 +26,15 @@ public final class SymbioticColony extends Asset {
                                     && !c.getId().equals(unit.getId())).isEmpty();
                 }, (source, target, damage) -> {
                     Card damaged = game.getCard(target);
-                    Card other = MulticolorEffects.chooseAlly(game, this, false,
-                            "Choose another allied unit to heal.");
-                    if (other != null && !other.getId().equals(damaged.getId()))
+                    java.util.UUID selected = game.selectFromZone(controller, Base.Zone.Play,
+                            c -> c instanceof Card && ((Card)c).hasType(Card.CardType.Unit)
+                                    && controller.equals(((Card)c).controller)
+                                    && !c.getId().equals(damaged.getId()),
+                            1, 1, "Choose another allied unit to heal.").get(0);
+                    Card other = game.getCard(selected);
+                    if (other != null && other.zone == Base.Zone.Play
+                            && controller.equals(other.controller)
+                            && !other.getId().equals(damaged.getId()))
                         other.heal(1);
                 }));
     }
