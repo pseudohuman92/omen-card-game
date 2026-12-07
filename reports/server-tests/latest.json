@@ -1,6 +1,6 @@
 {
-  "run_id": "47740699869",
-  "revision": "7faa3769c60c75da6d58de5a77ed84d6063e91f20ef057f91ee53c41720c4b84",
+  "run_id": "47740808644",
+  "revision": "9685f310e945bd6eca741e222ca88e29f36228a753b7da0a4d9849d48967fe35",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39675,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 698540,
+  "free_disk_mib": 697766,
   "tools": {
     "git": {
       "available": true,
@@ -61,34 +61,53 @@
     }
   },
   "build": {
-    "status": "failed",
-    "error_category": "compilation",
-    "compiler_locations": [
-      {
-        "file": "Base.java",
-        "line": 82
-      },
-      {
-        "file": "Base.java",
-        "line": 83
-      },
-      {
-        "file": "Base.java",
-        "line": 86
-      }
-    ]
+    "status": "passed",
+    "error_category": "none",
+    "compiler_locations": []
   },
   "tests": {
-    "status": "not_run",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": null,
-      "failures": null,
-      "errors": null,
-      "skipped": null
+      "tests": 358,
+      "failures": 1,
+      "errors": 0,
+      "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": [],
+    "failed_classes": [
+      "com.visitor.game.parts.DebtLifecycleTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.parts.DebtLifecycleTest",
+        "method": "insufficientEssenceDoesNotPartiallyRepay",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 87,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 87
+          },
+          {
+            "file": "Assert.java",
+            "line": 42
+          },
+          {
+            "file": "Assert.java",
+            "line": 53
+          },
+          {
+            "file": "DebtLifecycleTest.java",
+            "line": 42
+          },
+          {
+            "file": "DirectMethodHandleAccessor.java",
+            "line": 103
+          }
+        ]
+      }
+    ],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
