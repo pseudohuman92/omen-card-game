@@ -1,6 +1,6 @@
 {
-  "run_id": "47741866430",
-  "revision": "8415a656f5fac317a867dc4a70a499615acd1467fa6a4a4f81ad837b646bab04",
+  "run_id": "47742104722",
+  "revision": "094b8c628a8770840c1772e25bed219918ce2974f3a8f409890b9317a4da2b4e",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39675,
+  "swap_free_mib": 39676,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 698536,
+  "free_disk_mib": 697450,
   "tools": {
     "git": {
       "available": true,
@@ -66,78 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 362,
-      "failures": 2,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.DebtLifecycleTest",
-      "com.visitor.game.parts.EffectOrderingTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.DebtLifecycleTest",
-        "method": "printedDebtIsIncurredOnlyWhenCardResolves",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 647
-          },
-          {
-            "file": "Assert.java",
-            "line": 633
-          },
-          {
-            "file": "DebtLifecycleTest.java",
-            "line": 61
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.EffectOrderingTest",
-        "method": "debtRepaymentOccursAfterRefreshBeforeDrawAndTurnTriggers",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 120
-          },
-          {
-            "file": "Assert.java",
-            "line": 146
-          },
-          {
-            "file": "EffectOrderingTest.java",
-            "line": 75
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
