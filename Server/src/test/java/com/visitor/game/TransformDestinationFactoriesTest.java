@@ -47,7 +47,7 @@ public class TransformDestinationFactoriesTest {
         try (GameTestFixture fixture = new GameTestFixture()) {
             TransformFormRegistry registry = new TransformFormRegistry();
             TransformDestinationFactories.registerImplemented(registry);
-            assertEquals(10, registry.missingSources().size());
+            assertEquals(0, registry.missingSources().size());
             for (String[] row : cases) {
                 String sourceId = "base." + row[0];
                 String destinationId = "base." + row[1];
@@ -311,4 +311,34 @@ public class TransformDestinationFactoriesTest {
         }
     }
 
+
+    @Test public void remainingTenSourcesConstructCataloguedConcreteDestinationForms() throws Exception {
+        String[][] pairs = {
+            {"Fortress", "Citadel"},
+            {"RealityArchitect", "RealityShaper"},
+            {"SecurityOfficer", "AegisMarshal"},
+            {"AegisCommander", "AegisHighCommander"},
+            {"PactKeeper", "PactAscendant"},
+            {"ProbabilityEngine", "OracleofSingularity"},
+            {"EvolutionaryIncubator", "TheProgenitor"},
+            {"AltarofAscension", "TheUnhallowed"},
+            {"WeaponsDevelopmentFacility", "DoomsdayArsenal"},
+            {"CitadelConstructionSite", "TheIronCitadel"}
+        };
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            TransformFormRegistry registry = new TransformFormRegistry();
+            TransformDestinationFactories.registerImplemented(registry);
+            assertTrue(registry.missingSources().toString(), registry.isComplete());
+            for (String[] pair : pairs) {
+                Card source = HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base." + pair[0]);
+                assertNotNull(pair[0], source);
+                Card destination = source.createTransformDestination();
+                assertEquals("base." + pair[1], "base." + destination.getClass().getSimpleName());
+                assertEquals(source.controller, destination.controller);
+                assertEquals(TransformCatalog.destinationFor("base." + pair[0]), "base." + pair[1]);
+                assertFalse(destination.hasKeyword(Card.Keyword.Transform));
+                assertEquals("base." + pair[1], registry.createCopy("base." + pair[0], "base." + pair[1], source).destinationId());
+            }
+        }
+    }
 }

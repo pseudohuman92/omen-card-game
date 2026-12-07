@@ -1,4 +1,6 @@
 package com.visitor.sets.base;
+
+import com.visitor.card.Card;
 import com.visitor.card.Card.Keyword;
 import com.visitor.card.Card.CardSubtype;
 import com.visitor.card.containers.ActivatedAbility;
@@ -15,4 +17,8 @@ public final class WeaponsDevelopmentFacility extends Asset {
   activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, text,
    () -> game.dealDamage(getId(), game.getOpponentId(controller), 1)).setDepleting().setSlow());
  }
+
+    @Override public Card createTransformDestination() {
+        return new DoomsdayArsenal(game, controller);
+    }
 }

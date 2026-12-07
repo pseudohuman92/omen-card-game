@@ -29,4 +29,8 @@ public final class AegisCommander extends Unit {
     }
     @Override public int getContinuousAttackBonusFor(Card target) { return protects(target) ? 1 : 0; }
     @Override public int getContinuousHealthBonusFor(Card target) { return protects(target) ? 1 : 0; }
+
+    @Override public Card createTransformDestination() {
+        return new AegisHighCommander(game, controller);
+    }
 }

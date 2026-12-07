@@ -35,6 +35,16 @@ public final class TransformDestinationFactories {
         sources.add("base.QuantumTechnician");
         sources.add("base.ShieldTechnician");
         sources.add("base.SoulArchivist");
+        sources.add("base.Fortress");
+        sources.add("base.RealityArchitect");
+        sources.add("base.SecurityOfficer");
+        sources.add("base.AegisCommander");
+        sources.add("base.PactKeeper");
+        sources.add("base.ProbabilityEngine");
+        sources.add("base.EvolutionaryIncubator");
+        sources.add("base.AltarofAscension");
+        sources.add("base.WeaponsDevelopmentFacility");
+        sources.add("base.CitadelConstructionSite");
         IMPLEMENTED = Collections.unmodifiableSet(sources);
     }
 
@@ -139,6 +149,75 @@ public final class TransformDestinationFactories {
         registry.register("base.NeuralAnalyst", live -> {
             Card destination = live.createTransformDestination();
             return new TransformFormDefinition("base.NeuralAscendant", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
+        registry.register("base.Fortress", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.Citadel", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
+
+        registry.register("base.RealityArchitect", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.RealityShaper", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
+
+        registry.register("base.SecurityOfficer", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.AegisMarshal", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
+
+        registry.register("base.AegisCommander", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.AegisHighCommander", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
+
+        registry.register("base.PactKeeper", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.PactAscendant", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
+
+        registry.register("base.ProbabilityEngine", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.OracleofSingularity", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
+
+        registry.register("base.EvolutionaryIncubator", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.TheProgenitor", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
+
+        registry.register("base.AltarofAscension", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.TheUnhallowed", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
+
+        registry.register("base.WeaponsDevelopmentFacility", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.DoomsdayArsenal", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+        });
+
+        registry.register("base.CitadelConstructionSite", live -> {
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.TheIronCitadel", destination,
                     destination.activatableForTransform().snapshotIntrinsicAbilities(),
                     destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });

@@ -5,6 +5,8 @@
  */
 package com.visitor.sets.base;
 
+
+import com.visitor.card.Card;
 import com.visitor.card.types.Unit;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -35,5 +37,9 @@ public class Fortress extends Unit {
                 .addTargeting(Both_Play, Predicates.isAllyUnit(controller), 1, 1, "Choose a unit to add Shield 2", t -> {
                     game.addShield(t, 2, false);
                 }, false));
+    }
+
+    @Override public Card createTransformDestination() {
+        return new Citadel(game, controller);
     }
 }

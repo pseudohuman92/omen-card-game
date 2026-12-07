@@ -21,4 +21,8 @@ public final class SecurityOfficer extends Unit {
         subtypes.add(Human);
         subtypes.add(Guardian);
     }
+
+    @Override public Card createTransformDestination() {
+        return new AegisMarshal(game, controller);
+    }
 }

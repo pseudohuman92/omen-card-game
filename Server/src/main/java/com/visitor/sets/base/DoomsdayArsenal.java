@@ -1,0 +1,23 @@
+package com.visitor.sets.base;
+
+import com.visitor.card.Card;
+import com.visitor.card.types.Asset;
+import com.visitor.card.containers.ActivatedAbility;
+import com.visitor.card.containers.EventChecker;
+import com.visitor.game.Event;
+import com.visitor.game.parts.Base;
+import com.visitor.game.parts.Game;
+import com.visitor.helpers.CounterMap;
+import com.visitor.helpers.Predicates;
+import java.util.UUID;
+import static com.visitor.protocol.Types.Knowledge.RED;
+
+/** Generated-only Transform destination. */
+public final class DoomsdayArsenal extends Asset {
+    public DoomsdayArsenal(Game game, UUID owner) {
+        super(game, "Doomsday Arsenal", 2, new CounterMap<>(RED, 2), "At the start of your turn, create an Explosive Shot in your hand.\nWhenever an allied unit attacks, deal 1 damage to your opponent.\n{2}, {Use}: Deal 3 damage to any enemy.", owner);
+
+
+        triggering.addEventChecker(EventChecker.attackChecker(game, this, attackers -> attackers.stream().anyMatch(card -> card.controller.equals(controller)), attackers -> { for (Card attacker : attackers) if (attacker.controller.equals(controller)) game.dealDamage(getId(), game.getOpponentId(controller), 1); }));
+    }
+}

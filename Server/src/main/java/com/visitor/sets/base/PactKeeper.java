@@ -15,4 +15,8 @@ public final class PactKeeper extends Unit {
   subtypes.add(CardSubtype.Demon); subtypes.add(CardSubtype.Occultist);
   addKeyword(Keyword.Transform, false);
  }
+
+    @Override public Card createTransformDestination() {
+        return new PactAscendant(game, controller);
+    }
 }

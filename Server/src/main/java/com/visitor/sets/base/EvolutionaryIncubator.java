@@ -1,4 +1,6 @@
 package com.visitor.sets.base;
+
+import com.visitor.card.Card;
 import com.visitor.card.Card.Keyword;
 import com.visitor.card.Card.CardSubtype;
 import com.visitor.card.containers.ActivatedAbility;
@@ -19,4 +21,8 @@ public final class EvolutionaryIncubator extends Asset {
     "Choose an allied unit.", id -> game.dealDamage(getId(), id, 1), false)
    .setDepleting().setSlow());
  }
+
+    @Override public Card createTransformDestination() {
+        return new TheProgenitor(game, controller);
+    }
 }

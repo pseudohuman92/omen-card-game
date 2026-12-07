@@ -1,5 +1,7 @@
 package com.visitor.sets.base;
 
+
+import com.visitor.card.Card;
 import com.visitor.card.types.Unit;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -22,5 +24,9 @@ public class RealityArchitect extends Unit {
             if (game.getKnowledgeCount(controller, BLUE) >= 5)
                 game.addEnergy(controller, 2, true);
         });
+    }
+
+    @Override public Card createTransformDestination() {
+        return new RealityShaper(game, controller);
     }
 }
