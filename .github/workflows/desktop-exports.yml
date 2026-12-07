@@ -1,0 +1,113 @@
+name: OMEN desktop exports (Windows, Linux, macOS)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: omen-desktop-exports
+  cancel-in-progress: false
+
+jobs:
+  export:
+    name: Export desktop builds
+    runs-on: ubuntu-24.04
+    timeout-minutes: 60
+    env:
+      GODOT_VERSION: "4.7.2"
+    steps:
+      - name: Checkout SHA-256 repository
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git init --object-format=sha256 .
+          git remote add origin "https://github.com/$GITHUB_REPOSITORY.git"
+          auth="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
+          git -c "http.extraHeader=AUTHORIZATION: basic $auth" fetch --depth=1 --no-tags origin "$GITHUB_SHA"
+          git checkout --detach FETCH_HEAD
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+
+      - name: Install pinned Godot editor and export templates
+        shell: bash
+        run: |
+          set -euo pipefail
+          version="$GODOT_VERSION"
+          base="https://github.com/godotengine/godot/releases/download/${version}-stable"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/editor.zip" \
+            "$base/Godot_v${version}-stable_linux.x86_64.zip"
+          curl --fail --location --retry 3 --output "$RUNNER_TEMP/templates.tpz" \
+            "$base/Godot_v${version}-stable_export_templates.tpz"
+          unzip -q "$RUNNER_TEMP/editor.zip" -d "$RUNNER_TEMP"
+          editor="$RUNNER_TEMP/Godot_v${version}-stable_linux.x86_64"
+          test -x "$editor"
+          mkdir -p "$HOME/.local/share/godot/export_templates/${version}.stable"
+          unzip -q "$RUNNER_TEMP/templates.tpz" -d "$RUNNER_TEMP/omen-templates"
+          cp -a "$RUNNER_TEMP/omen-templates/templates/." \
+            "$HOME/.local/share/godot/export_templates/${version}.stable/"
+          test -f "$HOME/.local/share/godot/export_templates/${version}.stable/windows_release_x86_64.exe"
+          test -f "$HOME/.local/share/godot/export_templates/${version}.stable/linux_release.x86_64"
+          printf '%s\n' "$editor" > "$RUNNER_TEMP/godot-executable"
+          "$editor" --headless --version
+
+      - name: Stage authoritative catalogue and artwork
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p Client/assets/card-data Client/assets/card-images
+          cp Guides/omen_cards.json Client/assets/card-data/omen_cards.json
+          cp -a "Card Art/base/." Client/assets/card-images/
+          cp -a "Card Art/placeholders/." Client/assets/card-images/
+          test -s Client/assets/card-data/omen_cards.json
+
+      - name: Import project and export all three desktop targets
+        shell: bash
+        run: |
+          set -euo pipefail
+          godot="$(cat "$RUNNER_TEMP/godot-executable")"
+          mkdir -p "$RUNNER_TEMP/omen-desktop" "$GITHUB_WORKSPACE/dist"
+          cd Client
+          # The repository presets are authoritative. Redirect output paths
+          # into the job workspace without modifying tracked preset settings.
+          python3 - <<'PY'
+          from pathlib import Path
+          p=Path("export_presets.cfg")
+          data=p.read_text()
+          replacements={
+              '../visitor-client-export/visitor-windows-client.exe':'../dist/OMEN-Windows.exe',
+              '../visitor-client-desktop/visitor-client.x86_64':'../dist/OMEN-Linux.x86_64',
+              '../visitor-client-export/macOs/visitor-macos-client.zip':'../dist/OMEN-macOS.zip',
+          }
+          for old,new in replacements.items():
+              if data.count(old)!=1:
+                  raise SystemExit(f"Expected one export path: {old}")
+              data=data.replace(old,new)
+          p.write_text(data)
+          PY
+          "$godot" --headless --editor --path . --import --quit
+          "$godot" --headless --path . --export-release "Windows Desktop" ../dist/OMEN-Windows.exe
+          "$godot" --headless --path . --export-release "Linux Desktop" ../dist/OMEN-Linux.x86_64
+          "$godot" --headless --path . --export-release "macOS" ../dist/OMEN-macOS.zip
+          cd ..
+          test -s dist/OMEN-Windows.exe
+          test -s dist/OMEN-Linux.x86_64
+          test -s dist/OMEN-macOS.zip
+          file dist/*
+          unzip -tq dist/OMEN-macOS.zip
+          sha256sum dist/* > dist/SHA256SUMS.txt
+
+      - name: Upload downloadable desktop builds
+        uses: actions/upload-artifact@v4
+        with:
+          name: omen-desktop-${{ github.sha }}
+          path: |
+            dist/OMEN-Windows.exe
+            dist/OMEN-Linux.x86_64
+            dist/OMEN-macOS.zip
+            dist/SHA256SUMS.txt
+          if-no-files-found: error
+          retention-days: 14
+          compression-level: 0
