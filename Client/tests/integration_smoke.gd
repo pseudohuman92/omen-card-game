@@ -753,6 +753,22 @@ func _run() -> void:
 			print("Natural driver action response timeout")
 			actions_ok = false
 			break
+	# Bounded, non-identifying diagnostics for natural-match terminal stalls.
+	if natural["ended"] != 1:
+		var state = natural["state"]
+		var reason := "driver_stopped"
+		if natural["failed"]:
+			reason = "transport_failed"
+		elif Time.get_ticks_msec() >= deadline:
+			reason = "deadline"
+		elif not actions_ok:
+			reason = "driver_action"
+		print("OMEN_NATURAL_DIAGNOSTIC reason=", reason,
+			"; phase=", state.get_phase() if state != null else -1,
+			"; own_priority=", state != null and state.get_activePlayer() == GS.playerId,
+			"; pending_decision=", not GS.pending_decision.is_empty(),
+			"; selection_pending=", SS.callback is Callable and SS.callback.is_valid() and SS.select_from_type != null,
+			"; socket_state=", _match_socket._client.get_ready_state())
 	_expect(actions_ok and not natural["failed"], "Second match driver remains operational", "ai_natural_commands")
 	_expect(natural["ended"] == 1, "Second match reaches terminal result without concession", "ai_natural_terminal")
 	var natural_closed = await _wait_until(func(): return _match_socket._client.get_ready_state() == WebSocketPeer.STATE_CLOSED, 5.0)
