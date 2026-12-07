@@ -37,6 +37,22 @@ public final class TransformCheckpointTransaction {
         this.lethalCheck = lethalCheck;
     }
 
+    /** Source-owned destination construction, preserving fresh intrinsic handler closures. */
+    public static TransformFormDefinition sourceOwnedDefinition(Card source, String destinationId) {
+        if (source == null || destinationId == null) throw new IllegalArgumentException("Missing Transform form");
+        String sourceId = "base." + source.getClass().getSimpleName();
+        if (!destinationId.equals(TransformCatalog.destinationFor(sourceId)))
+            throw new IllegalArgumentException("Unapproved Transform destination");
+        Card destination = source.createTransformDestination();
+        if (destination == null || destination == source
+                || destination.gameForTransform() != source.gameForTransform()
+                || !destination.controller.equals(source.controller))
+            throw new IllegalStateException("Invalid source-owned destination");
+        return new TransformFormDefinition(destinationId, destination,
+                destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+    }
+
     /** Require a complete approved catalogue before any queued request can execute. */
     public TransformCheckpointTransaction(Game game, TransformFormRegistry registry) {
         this(game, request -> registry.create(request));
