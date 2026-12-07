@@ -1,6 +1,6 @@
 {
-  "run_id": "47742781330",
-  "revision": "ed85268d3adc2060d39ce8de4e47ff4deb519c8a673ec5614445dd81040491a2",
+  "run_id": "47743021856",
+  "revision": "475200e17a96d34e4336b99ab725444335e3a7383d4ac3072d1fdd971ebd85dd",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39676,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 698419,
+  "free_disk_mib": 698540,
   "tools": {
     "git": {
       "available": true,
@@ -66,48 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 365,
       "failures": 0,
-      "errors": 1,
+      "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.DebtLifecycleTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.DebtLifecycleTest",
-        "method": "realRepaymentDispatchCreditsPactKeeperAndQueuesTransform",
-        "kind": "error",
-        "file": "MatchExecutor.java",
-        "line": 81,
-        "locations": [
-          {
-            "file": "MatchExecutor.java",
-            "line": 81
-          },
-          {
-            "file": "Base.java",
-            "line": 200
-          },
-          {
-            "file": "Messaging.java",
-            "line": 61
-          },
-          {
-            "file": "Messaging.java",
-            "line": 108
-          },
-          {
-            "file": "PactKeeper.java",
-            "line": 24
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
