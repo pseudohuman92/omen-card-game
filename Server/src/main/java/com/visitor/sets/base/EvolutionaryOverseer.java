@@ -19,6 +19,13 @@ public final class EvolutionaryOverseer extends Unit {
                 "The first time each turn another allied unit Transforms, draw a card.", 2, 4, 0, owner);
         subtypes.add(CardSubtype.Mutant);
         subtypes.add(CardSubtype.Scientist);
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Permanent_Attack_Gained,
+                event -> zone == Base.Zone.Play && event.data.get(0) instanceof Card
+                        && event.data.get(0) != this
+                        && ((Card) event.data.get(0)).zone == Base.Zone.Play
+                        && ((Card) event.data.get(0)).hasType(Card.CardType.Unit)
+                        && controller.equals(((Card) event.data.get(0)).controller),
+                event -> ((Card) event.data.get(0)).heal(1)));
         triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, () -> drewForTransform = false));
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Transform,
                 event -> zone == Base.Zone.Play && !drewForTransform

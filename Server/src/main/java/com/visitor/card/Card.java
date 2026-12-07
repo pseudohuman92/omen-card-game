@@ -380,6 +380,8 @@ public abstract class Card implements Targetable {
 
     public void addAttackAndHealth(int attack, int health, boolean turnly) {
         runIfNotNull(damagable, () -> damagable.addAttackAndHealth(attack, health, turnly));
+        if (!turnly && attack > 0 && zone == Base.Zone.Play && hasType(CardType.Unit))
+            game.addEvent(com.visitor.game.Event.permanentAttackGained(this, attack));
     }
 
     //TODO: Refactor these like above
