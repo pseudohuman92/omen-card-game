@@ -534,6 +534,34 @@ public class TransformDestinationFactoriesTest {
         }
     }
 
+    @Test public void citadelCountsShieldAbsorptionButRejectsRealPlayerHealthDamage() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Card site = fixture.play(new com.visitor.sets.base.CitadelConstructionSite(
+                    fixture.game, fixture.player.getId()), fixture.player);
+            Card attacker = fixture.play(new com.visitor.sets.base.Stormtrooper(
+                    fixture.game, fixture.opponent.getId()), fixture.opponent);
+            site.enterPlay();
+            java.lang.reflect.Field turnField = Base.class.getDeclaredField("turnCount");
+            turnField.setAccessible(true);
+            site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+            fixture.game.addShield(fixture.player.getId(), 2, false);
+            int health = fixture.player.damagable.getHealth();
+            fixture.game.dealDamage(attacker.getId(), fixture.player.getId(), 2);
+            fixture.game.processEvents();
+            assertEquals(health, fixture.player.damagable.getHealth());
+            turnField.setInt(fixture.game, 1);
+            site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+            assertEquals(1, site.getTransformProgress().total());
+            fixture.game.dealDamage(attacker.getId(), fixture.player.getId(), 1);
+            fixture.game.processEvents();
+            assertEquals(health - 1, fixture.player.damagable.getHealth());
+            turnField.setInt(fixture.game, 2);
+            site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+            assertEquals(1, site.getTransformProgress().total());
+            assertEquals(0, fixture.game.pendingTransformCount());
+        }
+    }
+
     @Test public void progenitorAndUnhallowedIntrinsicTriggersAffectLiveAllies() throws Exception {
         try (GameTestFixture fixture = new GameTestFixture()) {
             Card progenitor = fixture.play(new com.visitor.sets.base.TheProgenitor(
