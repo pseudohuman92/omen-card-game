@@ -7,6 +7,8 @@ package com.visitor.sets.base;
 
 
 import com.visitor.card.Card;
+import com.visitor.game.PendingTransform;
+import com.visitor.game.parts.Base;
 import com.visitor.card.types.Unit;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -33,9 +35,19 @@ public class Fortress extends Unit {
         subtypes.add(CardSubtype.Machine);
         subtypes.add(CardSubtype.Defender);
         addShield(5, false);
+        addKeyword(Keyword.Transform, false);
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 0, text).setDepleting()
                 .addTargeting(Both_Play, Predicates.isAllyUnit(controller), 1, 1, "Choose a unit to add Shield 2", t -> {
                     game.addShield(t, 2, false);
+                    Card target = game.getCard(t);
+                    if (zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                            && target != null && target.zone == Base.Zone.Play
+                            && target != this && target.controller.equals(controller)) {
+                        getTransformProgress().creditEvent(2);
+                        if (getTransformProgress().reached(6))
+                            game.enqueuePendingTransform(new PendingTransform(this,
+                                    "base.Fortress", "base.Citadel"));
+                    }
                 }, false));
     }
 
