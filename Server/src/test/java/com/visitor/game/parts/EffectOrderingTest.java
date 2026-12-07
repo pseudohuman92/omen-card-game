@@ -80,6 +80,33 @@ public class EffectOrderingTest {
         }
     }
 
+    @Test public void failedDebtRepaymentDefeatsBeforeDrawOrBeginEvents() throws Exception {
+        final List<String> trace = new ArrayList<>();
+        Game observed = new Game() {
+            @Override public Arraylist<UUID> draw(UUID playerId, int count) {
+                trace.add("draw");
+                return super.draw(playerId, count);
+            }
+            @Override public void gameEnd(UUID playerId, boolean win) {
+                assertFalse(win);
+                trace.add("defeat:" + playerId);
+            }
+        };
+        try (GameTestFixture fixture = new GameTestFixture(observed)) {
+            fixture.opponent.addMaxEnergy(2);
+            observed.incurDebt(fixture.opponent.getId(), 3);
+            java.lang.reflect.Field turnCount = Base.class.getDeclaredField("turnCount");
+            turnCount.setAccessible(true);
+            turnCount.setInt(observed, 1);
+            fixture.setPhase(Types.Phase.END, fixture.player.getId(), fixture.player.getId());
+            observed.changePhase();
+            assertEquals(Arrays.asList("defeat:" + fixture.opponent.getId()), trace);
+            assertEquals(3, observed.getDebtDue(fixture.opponent.getId()));
+            assertEquals(2, fixture.opponent.getEnergy());
+            assertEquals(Types.Phase.BEGIN, observed.phase);
+        }
+    }
+
     @Test public void multipleDeferredCleanupFailuresRetainOrderAndContinueCleanup() {
         Game game=f.game;
         UUID owner=f.player.getId();
