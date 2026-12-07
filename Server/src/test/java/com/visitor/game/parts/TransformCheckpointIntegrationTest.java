@@ -567,6 +567,25 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void registryFreeSourceOwnedCheckpointAndCopyPreserveFormIdentity() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.ExperimentalDrone source = f.play(
+                    new com.visitor.sets.base.ExperimentalDrone(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(source,
+                    "base.ExperimentalDrone", "base.PredictiveDrone")));
+            f.game.changePhase();
+            com.visitor.card.Card transformed = f.game.getCard(source.getId());
+            assertTrue(transformed instanceof com.visitor.sets.base.PredictiveDrone);
+            assertEquals(source.getId(), transformed.getId());
+            com.visitor.card.Card copy = new com.visitor.sets.base.ExperimentalDrone(f.game, f.player.getId());
+            com.visitor.card.Card transformedCopy = f.game.copyTransformedCard(transformed, copy);
+            assertTrue(transformedCopy instanceof com.visitor.sets.base.PredictiveDrone);
+            assertNotSame(transformed, transformedCopy);
+            assertEquals(copy.getId(), transformedCopy.getId());
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
