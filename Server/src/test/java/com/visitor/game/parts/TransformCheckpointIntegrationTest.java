@@ -26,9 +26,7 @@ public class TransformCheckpointIntegrationTest {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.EvolutionaryIncubator incubator = f.play(
                     new com.visitor.sets.base.EvolutionaryIncubator(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             for (int turn = 0; turn < 3; turn++) {
                 java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
                 field.setAccessible(true);
@@ -53,9 +51,7 @@ public class TransformCheckpointIntegrationTest {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.AltarofAscension altar = f.play(
                     new com.visitor.sets.base.AltarofAscension(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
             field.setAccessible(true);
             for (int turn = 0; turn < 3; turn++) {
@@ -80,9 +76,7 @@ public class TransformCheckpointIntegrationTest {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.WeaponsDevelopmentFacility facility = f.play(
                     new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
             field.setAccessible(true);
             for (int turn = 0; turn < 3; turn++) {
@@ -107,9 +101,7 @@ public class TransformCheckpointIntegrationTest {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.CitadelConstructionSite site = f.play(
                     new com.visitor.sets.base.CitadelConstructionSite(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
             field.setAccessible(true);
             for (int turn = 0; turn <= 3; turn++) {
@@ -131,9 +123,7 @@ public class TransformCheckpointIntegrationTest {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.ProbabilityEngine engine = f.play(
                     new com.visitor.sets.base.ProbabilityEngine(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
             field.setAccessible(true);
             for (int turn = 0; turn < 3; turn++) {
@@ -157,9 +147,7 @@ public class TransformCheckpointIntegrationTest {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.PactKeeper keeper = f.play(
                     new com.visitor.sets.base.PactKeeper(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             keeper.triggeringForTransform().checkEvent(com.visitor.game.Event.debtRepaid(f.player.getId(), 2));
             assertEquals(0, f.game.pendingTransformCount());
             keeper.triggeringForTransform().checkEvent(com.visitor.game.Event.debtRepaid(f.player.getId(), 4));
@@ -199,9 +187,7 @@ public class TransformCheckpointIntegrationTest {
             enemy.deplete();
             commander.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
             assertEquals(1, f.game.pendingTransformCount());
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             f.game.changePhase();
             assertEquals(0, f.game.pendingTransformCount());
             com.visitor.card.Card transformed = f.game.getCard(commander.getId());
@@ -218,9 +204,7 @@ public class TransformCheckpointIntegrationTest {
                     new com.visitor.sets.base.HitTeam(f.game, f.player.getId()), f.player);
             com.visitor.sets.base.Stormtrooper enemy = f.play(
                     new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             assertTrue(team.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             com.visitor.card.containers.Damage combat = new com.visitor.card.containers.Damage(2, true, true);
             team.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(team, enemy.getId(), combat));
@@ -250,9 +234,7 @@ public class TransformCheckpointIntegrationTest {
                     new com.visitor.sets.base.RecklessMercenary(f.game, f.player.getId()), f.player);
             com.visitor.sets.base.Stormtrooper enemy = f.play(
                     new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             assertTrue(mercenary.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             mercenary.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(
                     mercenary, enemy.getId(), new com.visitor.card.containers.Damage(5, true, true)));
@@ -281,9 +263,7 @@ public class TransformCheckpointIntegrationTest {
                     new com.visitor.sets.base.BlitzRobbers(f.game, f.player.getId()), f.player);
             com.visitor.sets.base.Stormtrooper enemy = f.play(
                     new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             assertTrue(robbers.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             robbers.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(
                     robbers, enemy.getId(), new com.visitor.card.containers.Damage(4, true, true)));
@@ -310,9 +290,7 @@ public class TransformCheckpointIntegrationTest {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.ExperimentalDrone drone = f.play(
                     new com.visitor.sets.base.ExperimentalDrone(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             assertTrue(drone.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             drone.triggeringForTransform().checkEvent(com.visitor.game.Event.forecastCompleted(f.opponent.getId(), 1));
             drone.triggeringForTransform().checkEvent(com.visitor.game.Event.forecastCompleted(f.player.getId(), 1));
@@ -339,9 +317,7 @@ public class TransformCheckpointIntegrationTest {
     @Test public void neuralAnalystRequiresThreeNonStudyBlueKnowledgeEvents() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.NeuralAnalyst analyst = f.play(new com.visitor.sets.base.NeuralAnalyst(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             assertTrue(analyst.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             com.visitor.helpers.CounterMap<com.visitor.protocol.Types.Knowledge> blue = new com.visitor.helpers.CounterMap<>(com.visitor.protocol.Types.Knowledge.BLUE, 1);
             analyst.triggeringForTransform().checkEvent(com.visitor.game.Event.knowledgeGained(f.player.getId(), blue, true));
@@ -362,9 +338,7 @@ public class TransformCheckpointIntegrationTest {
             com.visitor.sets.base.Necropainter painter = f.play(new com.visitor.sets.base.Necropainter(f.game, f.player.getId()), f.player);
             com.visitor.sets.base.Stormtrooper ally = f.play(new com.visitor.sets.base.Stormtrooper(f.game, f.player.getId()), f.player);
             com.visitor.sets.base.Stormtrooper enemy = f.play(new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             painter.triggeringForTransform().checkEvent(com.visitor.game.Event.sacrifice(enemy));
             assertEquals(0, painter.getTransformProgress().total());
             for (int i = 0; i < 3; i++) painter.triggeringForTransform().checkEvent(com.visitor.game.Event.sacrifice(ally));
@@ -382,9 +356,7 @@ public class TransformCheckpointIntegrationTest {
             com.visitor.sets.base.Assassin assassin = f.play(new com.visitor.sets.base.Assassin(f.game, f.player.getId()), f.player);
             com.visitor.sets.base.Assassin ally = f.play(new com.visitor.sets.base.Assassin(f.game, f.player.getId()), f.player);
             com.visitor.sets.base.Assassin enemy = f.play(new com.visitor.sets.base.Assassin(f.game, f.opponent.getId()), f.opponent);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             assertTrue(assassin.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             assassin.triggeringForTransform().checkEvent(com.visitor.game.Event.death(enemy));
             assassin.triggeringForTransform().checkEvent(com.visitor.game.Event.death(ally, enemy.getId()));
@@ -408,9 +380,7 @@ public class TransformCheckpointIntegrationTest {
             Stormtrooper first = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             Stormtrooper second = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             predator.triggeringForTransform().checkEvent(com.visitor.game.Event.death(first));
             predator.triggeringForTransform().checkEvent(com.visitor.game.Event.death(ally, predator.getId()));
             assertEquals(0, predator.getTransformProgress().total());
@@ -431,9 +401,7 @@ public class TransformCheckpointIntegrationTest {
     @Test public void quantumTechnicianCreditsOnlySuccessfulActivationsAtCheckpoint() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.QuantumTechnician technician = f.play(new com.visitor.sets.base.QuantumTechnician(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             assertTrue(technician.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             com.visitor.card.containers.ActivatedAbility ability = technician.activatableForTransform().snapshotIntrinsicAbilities().iterator().next();
             for (int i = 0; i < 3; i++) {
@@ -453,9 +421,7 @@ public class TransformCheckpointIntegrationTest {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.DiscardedSpecimen specimen = f.play(new com.visitor.sets.base.DiscardedSpecimen(f.game, f.player.getId()), f.player);
             com.visitor.sets.base.ThePrimeOrganism prime = f.play(new com.visitor.sets.base.ThePrimeOrganism(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             specimen.addAttackAndHealth(4, 0, true);
             prime.addAttackAndHealth(5, 0, true);
             specimen.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
@@ -477,9 +443,7 @@ public class TransformCheckpointIntegrationTest {
             com.visitor.sets.base.TacticalGenius genius = f.play(new com.visitor.sets.base.TacticalGenius(f.game, f.player.getId()), f.player);
             com.visitor.helpers.Arraylist<com.visitor.card.Card> attackers = new com.visitor.helpers.Arraylist<>();
             for (int i = 0; i < 3; i++) attackers.add(f.play(new Stormtrooper(f.game, f.player.getId()), f.player));
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             genius.triggeringForTransform().checkEvent(com.visitor.game.Event.attack(attackers));
             genius.triggeringForTransform().checkEvent(com.visitor.game.Event.attack(attackers));
             assertEquals(1, genius.getTransformProgress().total());
@@ -501,9 +465,7 @@ public class TransformCheckpointIntegrationTest {
             Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             ally.addKeyword(com.visitor.card.Card.Keyword.Insight, false);
             enemy.addKeyword(com.visitor.card.Card.Keyword.Insight, false);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             architect.triggeringForTransform().checkEvent(com.visitor.game.Event.playCard(enemy));
             architect.triggeringForTransform().checkEvent(com.visitor.game.Event.playCard(architect));
             assertEquals(0, architect.getTransformProgress().total());
@@ -517,9 +479,7 @@ public class TransformCheckpointIntegrationTest {
     @Test public void patientZeroNeedsActualHealthDamageOnDistinctTurns() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.PatientZero patient = f.play(new com.visitor.sets.base.PatientZero(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             patient.triggeringForTransform().checkEvent(com.visitor.game.Event.healthDamageSurvived(patient, 1));
             patient.triggeringForTransform().checkEvent(com.visitor.game.Event.healthDamageSurvived(patient, 1));
             assertEquals(1, patient.getTransformProgress().total());
@@ -538,9 +498,7 @@ public class TransformCheckpointIntegrationTest {
     @Test public void rapidRegeneratorCountsOnlyActualHealing() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.RapidRegenerator rapid = f.play(new com.visitor.sets.base.RapidRegenerator(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             rapid.triggeringForTransform().checkEvent(com.visitor.game.Event.healthHealed(rapid, 2));
             rapid.triggeringForTransform().checkEvent(com.visitor.game.Event.healthHealed(rapid, 3));
             assertEquals(5, rapid.getTransformProgress().total());
@@ -555,9 +513,7 @@ public class TransformCheckpointIntegrationTest {
     @Test public void securityOfficerShieldAbsorptionTriggersAtThree() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.SecurityOfficer officer = f.play(new com.visitor.sets.base.SecurityOfficer(f.game, f.player.getId()), f.player);
-            com.visitor.game.TransformFormRegistry registry = new com.visitor.game.TransformFormRegistry();
-            registry.registerAllSourceOwned();
-            f.game.installTransformFormRegistry(registry);
+            f.game.installSourceOwnedTransforms();
             officer.triggeringForTransform().checkEvent(com.visitor.game.Event.shieldDamageAbsorbed(officer, 2));
             assertEquals(0, f.game.pendingTransformCount());
             officer.triggeringForTransform().checkEvent(com.visitor.game.Event.shieldDamageAbsorbed(officer, 1));
