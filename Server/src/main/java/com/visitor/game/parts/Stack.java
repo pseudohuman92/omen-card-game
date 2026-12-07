@@ -27,7 +27,9 @@ public class Stack extends Events {
             currentlyResolving = stack.remove(0);
             int prevSize = stack.size();
             try {
-                currentlyResolving.resolve();
+                // A stack object moved to another zone is fully invalidated.
+                if (currentlyResolving.zone == Zone.Stack)
+                    currentlyResolving.resolve();
                 if (!ended) processEvents();
             } finally {
                 currentlyResolving = null;
