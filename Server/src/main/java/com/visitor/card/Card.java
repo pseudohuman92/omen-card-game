@@ -1056,7 +1056,7 @@ public abstract class Card implements Targetable {
         Operative, Overseer, Raider, Reclaimer, Recruiter, Regenerator, Researcher,
         Robber, Scholar, Scout, Sentry, Soldier, Spawn, Strategist, Survivor,
         Technician, Transport, Undead, Vampire, Warmonger,
-        Sentinel, Anomaly, Guardian, Engineer, Commander, Berserker;
+        Sentinel, Anomaly, Guardian, Engineer, Commander, Berserker, Oracle;
     }
 
 }

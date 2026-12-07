@@ -191,6 +191,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Implementation batch staged: all ten remaining Transform destinations now have concrete generated-only classes, source-owned constructors and registry mappings; regression covers all 26 factory registrations and ten source/destination constructions. Printed metadata and supported intrinsic effects are included. Unsupported or not-yet-integrated abilities (notably Command, Mobilize, Suppress, Debt, Retaliate and some trigger semantics) remain open and must not be claimed complete. Full server CI is pending at the publication revision; do not close CARDS-001. No deployment.
+
+
 Protocol generation run 47722233439 at d7f72b06 generated and uploaded all five bindings, but failed in the final publish step after checkout and artifact download. The failure location inside that composite shell step is not available from the GitHub job summary. Add bounded non-sensitive publication-stage markers (fetch, validate, copy, diff, stage, commit, push) while preserving all existing validation and stale-main guards; use the next revision-matched run to identify and correct the exact failing operation. Server run 47722233371 passed 334/334. No deployment.
 
 Protocol publication recovery: run 47721865539 generated all five bindings successfully and uploaded the artifact but publish failed at actions/checkout on the repository's SHA-256 Git object format; server run 47721865495 passed 334/334. This batch uses explicit SHA-256 sparse checkout and authenticated fast-forward fetch/push for the generated binding publisher, preserving the stale-main guard and output allowlist. Revision-matched regeneration and schema validation remain pending. No deployment.
