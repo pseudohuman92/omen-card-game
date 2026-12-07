@@ -141,12 +141,14 @@ jobs:
           AUTH="$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)"
           export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.extraHeader
           export GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $AUTH"
+          echo "OMEN_PROTO_PUBLISH_STAGE=fetch_main"
           git fetch --no-tags --depth=1 origin main
           CURRENT="$(git rev-parse FETCH_HEAD)"
           if [ "$CURRENT" != "$GITHUB_SHA" ]; then
             echo "main advanced from $GITHUB_SHA to $CURRENT; refusing stale generated bindings" >&2
             exit 1
           fi
+          echo "OMEN_PROTO_PUBLISH_STAGE=validate_artifact"
           python3 - generated-proto <<'PY'
           from pathlib import Path
           import sys
@@ -160,8 +162,11 @@ jobs:
           if actual != expected:
               raise SystemExit("Unexpected generated file set: " + repr(sorted(actual)))
           PY
+          echo "OMEN_PROTO_PUBLISH_STAGE=copy_bindings"
           cp generated-proto/*.gd Client/src/proto/
+          echo "OMEN_PROTO_PUBLISH_STAGE=diff_check"
           git diff --check
+          echo "OMEN_PROTO_PUBLISH_STAGE=stage_bindings"
           git add Client/src/proto/*.gd
           CHANGED="$(git diff --cached --name-only)"
           while IFS= read -r path; do
@@ -175,5 +180,7 @@ jobs:
             echo "Generated bindings already match main."
             exit 0
           fi
+          echo "OMEN_PROTO_PUBLISH_STAGE=create_commit"
           git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" commit -m "Generate client GDScript protocol bindings"
+          echo "OMEN_PROTO_PUBLISH_STAGE=push_main"
           git push origin HEAD:refs/heads/main
