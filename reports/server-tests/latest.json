@@ -1,6 +1,6 @@
 {
-  "run_id": "47740187815",
-  "revision": "b1f2e226e3f4e5977eaab9c6d05b2c6e2699f281719ade718d27b33fe9e948a9",
+  "run_id": "47740699869",
+  "revision": "7faa3769c60c75da6d58de5a77ed84d6063e91f20ef057f91ee53c41720c4b84",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 39675,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 697448,
+  "free_disk_mib": 698540,
   "tools": {
     "git": {
       "available": true,
@@ -61,18 +61,31 @@
     }
   },
   "build": {
-    "status": "passed",
-    "error_category": "none",
-    "compiler_locations": []
+    "status": "failed",
+    "error_category": "compilation",
+    "compiler_locations": [
+      {
+        "file": "Base.java",
+        "line": 82
+      },
+      {
+        "file": "Base.java",
+        "line": 83
+      },
+      {
+        "file": "Base.java",
+        "line": 86
+      }
+    ]
   },
   "tests": {
-    "status": "passed",
+    "status": "not_run",
     "error_category": "none",
     "counts": {
-      "tests": 354,
-      "failures": 0,
-      "errors": 0,
-      "skipped": 0
+      "tests": null,
+      "failures": null,
+      "errors": null,
+      "skipped": null
     },
     "failed_classes": [],
     "failed_cases": [],
