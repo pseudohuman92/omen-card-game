@@ -21,9 +21,7 @@ concurrency:
 jobs:
   impact_gate:
     if: ${{ always() }}
-    runs-on:
-      group: Omen-local
-      labels: [self-hosted, linux]
+    runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 10
     outputs:
       reuse: ${{ steps.check.outputs.reuse }}
@@ -56,9 +54,7 @@ jobs:
       contents: write
     if: ${{ always() && needs.impact_gate.outputs.reuse != 'true' }}
     # Dedicated integration runner; may execute concurrently with server and client jobs.
-    runs-on:
-      group: Omen-local
-      labels: [self-hosted, linux]
+    runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 60
     steps:
       - name: Sparse SHA-256 checkout

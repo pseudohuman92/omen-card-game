@@ -8,9 +8,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   verify:
-    runs-on:
-      group: Omen-local
-      labels: [self-hosted, linux]
+    runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 25
     outputs:
       report: ${{ steps.inspect.outputs.report }}
@@ -108,7 +106,7 @@ jobs:
   publish:
     needs: verify
     if: ${{ always() && needs.verify.outputs.report != '' && github.ref == 'refs/heads/main' }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, omen-local]
     permissions:
       contents: write
     timeout-minutes: 5

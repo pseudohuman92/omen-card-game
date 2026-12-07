@@ -15,9 +15,7 @@ jobs:
   generate:
     permissions:
       contents: write
-    runs-on:
-      group: Omen-local
-      labels: [self-hosted, linux]
+    runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 15
     outputs:
       changed: ${{ steps.stage.outputs.changed }}

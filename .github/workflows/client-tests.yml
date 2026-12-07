@@ -14,9 +14,7 @@ concurrency:
 jobs:
   impact_gate:
     if: ${{ always() }}
-    runs-on:
-      group: Omen-local
-      labels: [self-hosted, linux]
+    runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 10
     outputs:
       reuse: ${{ steps.check.outputs.reuse }}
@@ -46,9 +44,7 @@ jobs:
   verify:
     if: ${{ github.event_name == 'push' || github.event_name == 'workflow_dispatch' }}
     # Dedicated client runner; renderer jobs share this queue.
-    runs-on:
-      group: Omen-local
-      labels: [self-hosted, linux]
+    runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 60
     outputs:
       report: ${{ steps.inspect.outputs.report }}
@@ -364,9 +360,7 @@ jobs:
     permissions:
       contents: write
     # Dedicated client runner; renderer jobs share this queue.
-    runs-on:
-      group: Omen-local
-      labels: [self-hosted, linux]
+    runs-on: [self-hosted, linux, omen-local]
     if: ${{ !cancelled() && github.event_name == 'workflow_dispatch' && inputs.graphical && needs.impact_gate.outputs.reuse != 'true' }}
     timeout-minutes: 60
     outputs:
@@ -845,7 +839,7 @@ jobs:
   publish:
     needs: verify
     if: ${{ always() && needs.verify.outputs.report != '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/omen-cards-001-transform-completion') }}
-    runs-on: ubuntu-latest
+    runs-on: [self-hosted, linux, omen-local]
     permissions:
       contents: write
     timeout-minutes: 5

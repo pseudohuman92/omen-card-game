@@ -32,7 +32,7 @@ jobs:
           - platform: macOS
             runner: macos-15
             asset: OMEN-macOS.zip
-    runs-on: ${{ matrix.runner }}
+    runs-on: ${{ matrix.platform == 'Linux' && 'omen-local' || matrix.runner }}
     timeout-minutes: 25
     env:
       GH_TOKEN: ${{ github.token }}

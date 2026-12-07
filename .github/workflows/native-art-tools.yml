@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   audit:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 20
     permissions:
       contents: write

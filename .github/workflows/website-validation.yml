@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   validate:
-    runs-on: ubuntu-24.04
+    runs-on: [self-hosted, linux, omen-local]
     timeout-minutes: 45
     steps:
       - name: Check out source
