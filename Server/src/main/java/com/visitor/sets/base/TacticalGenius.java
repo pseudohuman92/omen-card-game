@@ -34,4 +34,9 @@ public class TacticalGenius extends Unit {
                 game.addCombatAbility(c.getId(), Blitz, true);
         }));
     }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new WarStrategist(game, controller);
+    }
+
 }

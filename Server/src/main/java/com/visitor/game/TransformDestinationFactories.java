@@ -101,15 +101,10 @@ public final class TransformDestinationFactories {
                     destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
         registry.register("base.TacticalGenius", live -> {
-            Game game = live.gameForTransform();
-            EventChecker attack = EventChecker.attackChecker(game, live,
-                    attackers -> attackers.size() >= 3,
-                    attackers -> attackers.stream().filter(c -> c.controller.equals(live.controller)
-                            && c.zone == Base.Zone.Play).forEach(c -> c.addAttackAndHealth(1, 0, true)));
-            return form(live, "base.WarStrategist", "War Strategist",
-                    "When this unit enters play, each allied unit gains +1{A}/+0{H} and Blitz until end of turn.\nWhenever you declare an attack with at least three allied units, each attacking allied unit gains +1{A}/+0{H} until end of turn.",
-                    2, 3, 0, new String[]{"Human", "Strategist"}, keywords(),
-                    Collections.singletonList(attack));
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.WarStrategist", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
         registry.register("base.ThePrimeOrganism", live -> {
             Card destination = live.createTransformDestination();
@@ -130,54 +125,16 @@ public final class TransformDestinationFactories {
                     destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
         registry.register("base.ShieldTechnician", live -> {
-            Game game = live.gameForTransform();
-            EventChecker entry = EventChecker.of(game, live, Event.EventType.Enter_Play,
-                    event -> event.data.get(0) instanceof Card
-                            && ((Card) event.data.get(0)).getId().equals(live.getId()),
-                    event -> {
-                        if (game.getAllFrom(live.controller, Base.Zone.Play,
-                                target -> com.visitor.helpers.Predicates.isAllyUnit(live.controller).test(target)
-                                        && !target.getId().equals(live.getId())).isEmpty()) return;
-                        java.util.UUID target = game.selectFromZone(live.controller, Base.Zone.Play,
-                                candidate -> com.visitor.helpers.Predicates.isAllyUnit(live.controller).test(candidate)
-                                        && !candidate.getId().equals(live.getId()),
-                                1, 1, "Choose another allied unit to gain Shield 1.").get(0);
-                        game.addShield(target, 1, false);
-                    });
-            ActivatedAbility ability = new ActivatedAbility(game, live, 1,
-                    "{1}, {Use}: Give another allied unit 1{S}.")
-                    .addTargeting(Base.Zone.Both_Play,
-                            target -> com.visitor.helpers.Predicates.isAllyUnit(live.controller).test(target)
-                                    && !target.getId().equals(live.getId()),
-                            1, 1, "Choose another allied unit.", id -> game.addShield(id, 1, false), false)
-                    .setDepleting().setSlow();
-            return form(live, "base.BarrierEngineer", "Barrier Engineer",
-                    "When this unit enters play, give another allied unit 1{S}.\\n{1}, {Use}: Give another allied unit 1{S}.",
-                    3, 4, 2, new String[]{"Human", "Engineer"}, keywords(),
-                    Collections.singletonList(ability), Collections.singletonList(entry));
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.BarrierEngineer", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
         registry.register("base.SoulArchivist", live -> {
-            Game game = live.gameForTransform();
-            java.util.concurrent.atomic.AtomicBoolean used = new java.util.concurrent.atomic.AtomicBoolean(false);
-            EventChecker reset = EventChecker.startOfTurnChecker(game, live, () -> used.set(false));
-            EventChecker death = EventChecker.deathChecker(game, live, dead -> {
-                if (live.zone != Base.Zone.Play || used.get() || !dead.hasType(Card.CardType.Unit)
-                        || !dead.controller.equals(live.controller) || dead.getId().equals(live.getId())) return;
-                used.set(true);
-                game.forecast(live.controller, 1);
-                java.util.function.Predicate<com.visitor.card.properties.Targetable> eligible = target ->
-                        target instanceof Card && ((Card) target).hasType(Card.CardType.Unit)
-                                && ((Card) target).getPrintedCost() <= 3;
-                if (game.getAllFrom(live.controller, Base.Zone.Discard_Pile, eligible).isEmpty()) return;
-                java.util.UUID chosen = game.selectFromZone(live.controller, Base.Zone.Discard_Pile,
-                        eligible, 0, 1, "You may return a unit costing 3 or less to your hand.")
-                        .getOrDefault(0, null);
-                if (chosen != null) game.getCard(chosen).moveToZone(Base.Zone.Hand);
-            });
-            return form(live, "base.KeeperoftheDead", "Keeper of the Dead",
-                    "The first time each turn another allied unit dies, Forecast 1. You may return a unit card with cost {3} or less from your discard pile to your hand.",
-                    3, 5, 0, new String[]{"Human", "Necromancer"},
-                    keywords(Card.Keyword.Deadly, 1), java.util.Arrays.asList(reset, death));
+            Card destination = live.createTransformDestination();
+            return new TransformFormDefinition("base.KeeperoftheDead", destination,
+                    destination.activatableForTransform().snapshotIntrinsicAbilities(),
+                    destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
         });
         registry.register("base.NeuralAnalyst", live -> {
             Card destination = live.createTransformDestination();

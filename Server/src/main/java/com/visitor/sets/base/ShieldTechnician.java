@@ -28,4 +28,9 @@ public final class ShieldTechnician extends Unit {
             if (target != null && target.zone == Base.Zone.Play) target.addShield(1, false);
         });
     }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new BarrierEngineer(game, controller);
+    }
+
 }

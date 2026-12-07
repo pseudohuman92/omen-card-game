@@ -1,0 +1,38 @@
+package com.visitor.sets.base;
+
+import com.visitor.card.Card;
+import com.visitor.card.types.Unit;
+import com.visitor.card.containers.EventChecker;
+import com.visitor.card.containers.ActivatedAbility;
+import com.visitor.game.Event;
+import com.visitor.game.parts.Base;
+import com.visitor.game.parts.Game;
+import com.visitor.helpers.CounterMap;
+import com.visitor.helpers.Predicates;
+import java.util.UUID;
+import static com.visitor.protocol.Types.Knowledge.PURPLE;
+
+/** Generated-only concrete Transform destination. */
+public final class KeeperoftheDead extends Unit {
+    public KeeperoftheDead(Game game, UUID owner) {
+        super(game, "Keeper of the Dead", 4, new CounterMap<>(PURPLE, 2), "The first time each turn another allied unit dies, Forecast 1. You may return a unit card with cost {3} or less from your discard pile to your hand.", 3, 5, 0, owner);
+        subtypes.add(CardSubtype.Human);
+        subtypes.add(CardSubtype.Necromancer);
+        addIntrinsicKeyword(Keyword.Deadly, false);
+        java.util.concurrent.atomic.AtomicBoolean used = new java.util.concurrent.atomic.AtomicBoolean(false);
+        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, () -> used.set(false)));
+        triggering.addEventChecker(EventChecker.deathChecker(game, this, dead -> {
+            if (zone != Base.Zone.Play || used.get() || !dead.hasType(CardType.Unit)
+                    || !dead.controller.equals(controller) || dead.getId().equals(getId())) return;
+            used.set(true);
+            game.forecast(controller, 1);
+            java.util.function.Predicate<com.visitor.card.properties.Targetable> eligible = target ->
+                    target instanceof Card && ((Card) target).hasType(CardType.Unit)
+                            && ((Card) target).getPrintedCost() <= 3;
+            if (game.getAllFrom(controller, Base.Zone.Discard_Pile, eligible).isEmpty()) return;
+            UUID chosen = game.selectFromZone(controller, Base.Zone.Discard_Pile, eligible,
+                    0, 1, "You may return a unit costing 3 or less to your hand.").getOrDefault(0, null);
+            if (chosen != null) game.getCard(chosen).moveToZone(Base.Zone.Hand);
+        }));
+    }
+}

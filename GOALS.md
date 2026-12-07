@@ -191,6 +191,8 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
 
+Latest server run 47719256408 at 790b3fc9 passed compilation and 334/334 tests. Catalogue at 1cd29412 passed; integration at 1cd29412 failed collection_timeout. This batch adds concrete WarStrategist, KeeperoftheDead and BarrierEngineer with intrinsic handlers, source-owned construction and temporary registry delegation; 16/26 destinations now have concrete classes. Ten remain, together with source conditions, Debt, factory/registry removal and copy/replay migration. Touchscreen remains planned. No deployment.
+
 Revision-matched baseline at 679142c5: server 334/334 tests passed, catalogue validation passed (26 links), integration failed collection_timeout (5 checks, one failure). Current batch adds concrete NeuralAscendant, SoulPainter, InfamousMercenary classes and source-owned construction, retaining temporary registry delegation. Total 13/26 concrete destinations. Remaining 13 plus conditions, Debt, factory/registry removal, and copy/replay verification. No deployment.
 
 Latest verified server run 47718247543 at 7dfbdef1 passed 334/334 tests; integration run 47718247495 failed collection_timeout (5 checks, one failure). This batch adds concrete ThePerfectOrganism and ApexPredator classes with source-owned destination construction and intrinsic triggers. Total 10/26 concrete destinations; 16 remain, plus conditions and registry/factory removal. No deployment.

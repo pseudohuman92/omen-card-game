@@ -41,4 +41,9 @@ public final class SoulArchivist extends Unit {
     }
 
     @Override public void leavePlay() { usedThisTurn = false; super.leavePlay(); }
+
+    @Override public com.visitor.card.Card createTransformDestination() {
+        return new KeeperoftheDead(game, controller);
+    }
+
 }
