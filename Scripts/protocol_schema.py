@@ -37,7 +37,7 @@ def normalize_generated_whitespace():
         source = path.read_bytes()
         lines = source.splitlines(keepends=True)
         normalized = b"".join(
-            line.rstrip(b" \\t\\r\\n") + (b"\\r\\n" if line.endswith(b"\\r\\n") else b"\\n" if line.endswith(b"\\n") else b"")
+            line.rstrip(b" \t\r\n") + (b"\r\n" if line.endswith(b"\r\n") else b"\n" if line.endswith(b"\n") else b"")
             for line in lines
         )
         if normalized != source:

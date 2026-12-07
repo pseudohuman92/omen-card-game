@@ -27,9 +27,9 @@ class ProtocolSchemaTest(unittest.TestCase):
             try:
                 for name in protocol_schema.NAMES:
                     (protocol_schema.OUTPUT / (name + ".gd")).write_bytes(
-                        b"class Example:  \\n\\tpass\\t\\nvalue = 1\\r\\n")
+                        b"class Example:  \n\tpass\t\nvalue = 1\r\n")
                 protocol_schema.normalize_generated_whitespace()
-                expected = b"class Example:\\n\\tpass\\nvalue = 1\\r\\n"
+                expected = b"class Example:\n\tpass\nvalue = 1\r\n"
                 for name in protocol_schema.NAMES:
                     path = protocol_schema.OUTPUT / (name + ".gd")
                     self.assertEqual(path.read_bytes(), expected)
