@@ -1,6 +1,6 @@
 {
-  "run_id": "47946001890",
-  "revision": "d8f95ed0fcb3e2276c64b65ab96e1655d8fadf985ec25fa51429a5f475293b9c",
+  "run_id": "47946499217",
+  "revision": "1c5966f23fd038ff32dca1bdc39ac3596f384b2416fdcb0392a2dd9a69ef6f37",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,7 +8,7 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38299,
+  "swap_free_mib": 38307,
   "cpu_count": 16,
   "ram_mib": 15661,
   "free_disk_mib": 696804,
@@ -70,20 +70,17 @@
       "long_icon_sequences": 0,
       "red_trample": 0,
       "yellow_vigilance_cancel": 0,
-      "missing_classes": 9,
+      "missing_classes": 6,
       "extra_classes": 1,
       "artwork_matches": 257
     },
     "missing_classes": [
-      "base.AbsoluteDominion",
       "base.ChainReaction",
       "base.EvolutionaryOverseer",
       "base.LivingEcosystem",
       "base.TheEndlessFuneral",
       "base.TheFinalEvolution",
-      "base.TheGreatOffering",
-      "base.TheTheoryofEverything",
-      "base.TotalWar"
+      "base.TheGreatOffering"
     ],
     "extra_classes": [
       "base.SkyMarcher"
