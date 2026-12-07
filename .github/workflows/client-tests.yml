@@ -695,7 +695,7 @@ jobs:
           if-no-files-found: error
   publish:
     needs: verify
-    if: ${{ always() && needs.verify.outputs.report != '' && github.ref == 'refs/heads/main' }}
+    if: ${{ always() && needs.verify.outputs.report != '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/omen-cards-001-transform-completion') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -794,7 +794,7 @@ jobs:
           PY
   publish_graphical:
     needs: verify_graphical
-    if: ${{ always() && needs.verify_graphical.outputs.report != '' && github.ref == 'refs/heads/main' }}
+    if: ${{ always() && needs.verify_graphical.outputs.report != '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/omen-cards-001-transform-completion') }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
