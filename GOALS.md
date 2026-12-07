@@ -190,6 +190,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 - [ ] Verify full server, client headless/graphical and standalone integration acceptance, including visual evidence and hidden-information checks. No unrelated gameplay redesign or deployment.
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
+Revision-matched verification at 4e1e0002: catalogue 47885190396 passed with 23 missing classes, integration 47885190651 passed 120/120, server 47885190402 ran 392 tests with two failures. Forbidden Testament incorrectly doubled Purple knowledge via its explicit callback and normal study; remove explicit grant and declare Purple as offered knowledge, preserving single-grant regression. Update ordinary class inventory from 206 to 209 for three newly added Tomes, preserving class inventory assertion. Expected 392/392 after correction; no deployment.
+
+
 Pending verification batch at d0ef51981413ca4fc19de98a5f46613d343f911e190b684c5f7391541c1f55a5: implement three approved acquisition Tomes (The Forbidden Testament, Ballistic Theory, Rites of Ruin), with five choice-path regressions across three JUnit methods covering creation, controller, hand zone, essence, knowledge, no draw and no premature Debt. Expected missing classes 26 to 23 and server tests 389 to 392. Full server/catalogue verification required; no deployment.
 
 

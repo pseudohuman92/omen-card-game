@@ -11,8 +11,8 @@ public final class TheForbiddenTestament extends Tome {
     public TheForbiddenTestament(Game game, UUID owner) {
         super(game, "The Forbidden Testament", "Study: Gain {P}. Create an Infernal Contract in your hand.", owner,
                 (player, regular, knowledge) -> {
-                    game.addKnowledge(player.getId(), new CounterMap<>(PURPLE, 1), true);
                     game.putTo(player.getId(), new InfernalContract(game, player.getId()), Game.Zone.Hand);
                 });
+        this.knowledge = new CounterMap<>(PURPLE, 1);
     }
 }
