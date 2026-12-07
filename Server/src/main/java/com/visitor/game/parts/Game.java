@@ -18,15 +18,14 @@ import static java.lang.System.out;
  */
 public class Game extends ClientActions {
 
-    private com.visitor.game.TransformFormRegistry transformFormRegistry;
-    private boolean sourceOwnedTransformInstalled;
+    private java.util.function.BiFunction<Card, String, com.visitor.game.TransformFormDefinition> transformCopyFactory;
 
     /** Rebuild a transformed form on a fresh identity; ordinary copy rules do not copy modifiers. */
     public Card copyTransformedCard(Card original, Card copy) {
         if (original == null || copy == null || original == copy
                 || original.gameForTransform() != this || copy.gameForTransform() != this)
             throw new IllegalArgumentException("Invalid transformed-card copy");
-        if (!sourceOwnedTransformInstalled && transformFormRegistry == null)
+        if (transformCopyFactory == null
             throw new IllegalStateException("Transform executor is not installed");
         com.visitor.game.Transforming originalState = original.getTransforming();
         if (originalState == null || !original.getTransformProgress().isTransformed()
@@ -45,10 +44,8 @@ public class Game extends ClientActions {
                 this, copy.controller, sourceId);
         if (sourcePrototype == null)
             throw new IllegalStateException("Cannot reconstruct Transform source " + sourceId);
-        com.visitor.game.TransformFormDefinition definition = sourceOwnedTransformInstalled
-                ? com.visitor.game.TransformCheckpointTransaction.sourceOwnedDefinition(
-                        sourcePrototype, destinationId)
-                : transformFormRegistry.createCopy(sourceId, destinationId, sourcePrototype);
+        com.visitor.game.TransformFormDefinition definition =
+                transformCopyFactory.apply(sourcePrototype, destinationId);
         if (!destinationId.equals(definition.destinationId()))
             throw new IllegalStateException("Transform copy destination mismatch");
         Card replacement = definition.applyTo(copy);
@@ -78,8 +75,8 @@ public class Game extends ClientActions {
         registry.requireComplete();
         com.visitor.game.TransformCheckpointTransaction transaction =
                 new com.visitor.game.TransformCheckpointTransaction(this, registry);
-        transformFormRegistry = registry;
-        sourceOwnedTransformInstalled = false;
+        transformCopyFactory = (source, destination) -> registry.createCopy(
+                "base." + source.getClass().getSimpleName(), destination, source);
         setTransformCheckpointExecutor(transaction::execute);
     }
 
@@ -89,8 +86,7 @@ public class Game extends ClientActions {
                 new com.visitor.game.TransformCheckpointTransaction(this,
                         request -> com.visitor.game.TransformCheckpointTransaction.sourceOwnedDefinition(
                                 request.card(), request.destinationId()));
-        transformFormRegistry = null;
-        sourceOwnedTransformInstalled = true;
+        transformCopyFactory = com.visitor.game.TransformCheckpointTransaction::sourceOwnedDefinition;
         setTransformCheckpointExecutor(transaction::execute);
     }
 
