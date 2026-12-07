@@ -1,6 +1,6 @@
 {
-  "run_id": "47883434978",
-  "revision": "ca4b59d3d34f1719c181648f20d503f52eabe3cf932dee477746a8066239a1a7",
+  "run_id": "47884188795",
+  "revision": "d0ef51981413ca4fc19de98a5f46613d343f911e190b684c5f7391541c1f55a5",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38660,
+  "swap_free_mib": 38661,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 702662,
+  "free_disk_mib": 702661,
   "tools": {
     "git": {
       "available": true,
@@ -66,48 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 389,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.DebtCardBatchTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.DebtCardBatchTest",
-        "method": "unitEntryPayoffsAndDebtAreNotAppliedOnDirectCreation",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 647
-          },
-          {
-            "file": "Assert.java",
-            "line": 633
-          },
-          {
-            "file": "DebtCardBatchTest.java",
-            "line": 64
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
