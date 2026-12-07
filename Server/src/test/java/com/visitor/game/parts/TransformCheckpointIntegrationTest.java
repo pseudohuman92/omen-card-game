@@ -586,6 +586,19 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+    @Test public void sourceOwnedDefinitionRejectsUnapprovedDestinationWithoutMutatingSource() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.ExperimentalDrone source = f.play(
+                    new com.visitor.sets.base.ExperimentalDrone(f.game, f.player.getId()), f.player);
+            assertThrows(IllegalArgumentException.class,
+                    () -> com.visitor.game.TransformCheckpointTransaction.sourceOwnedDefinition(
+                            source, "base.ApexPredator"));
+            assertSame(source, f.game.getCard(source.getId()));
+            assertFalse(source.getTransformProgress().isTransformed());
+            assertEquals(0, f.game.pendingTransformCount());
+        }
+    }
+
     @Test public void missingOrFailingTransformExecutorBlocksPhaseAndRetainsRequest() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
