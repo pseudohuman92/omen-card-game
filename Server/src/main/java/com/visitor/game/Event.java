@@ -196,11 +196,16 @@ public class Event {
 
     /** Emitted only after a nonempty Forecast choice has been committed. */
     public static Event forecastCompleted(UUID playerId, int inspectedCount) {
-        if (playerId == null || inspectedCount <= 0)
-            throw new IllegalArgumentException("Forecast completion requires inspected cards");
+        return forecastCompleted(playerId, inspectedCount, 0);
+    }
+
+    public static Event forecastCompleted(UUID playerId, int inspectedCount, int bottomCount) {
+        if (playerId == null || inspectedCount <= 0 || bottomCount < 0 || bottomCount > inspectedCount)
+            throw new IllegalArgumentException("Invalid Forecast completion counts");
         Event event = new Event(Forecast_Completed);
         event.data.add(playerId);
         event.data.add(inspectedCount);
+        event.data.add(bottomCount);
         return event;
     }
 

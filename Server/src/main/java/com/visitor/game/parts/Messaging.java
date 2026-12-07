@@ -112,11 +112,11 @@ public class Messaging extends Connections {
         for (String id : result[0]) top.add(UUID.fromString(id));
         for (String id : result[1]) bottom.add(UUID.fromString(id));
         deck.reorderForecast(inspected.size(), top, bottom);
-        onForecastCompleted(playerId, inspected.size());
+        onForecastCompleted(playerId, inspected.size(), bottom.size());
     }
 
     /** Hook invoked only after a nonempty Forecast has been committed. */
-    protected void onForecastCompleted(UUID playerId, int inspectedCount) {
+    protected void onForecastCompleted(UUID playerId, int inspectedCount, int bottomCount) {
         // The event-dispatch layer overrides this hook.
     }
 

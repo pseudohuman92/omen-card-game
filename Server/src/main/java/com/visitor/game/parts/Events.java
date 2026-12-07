@@ -22,8 +22,8 @@ public class Events extends Messaging {
         addEvent(Event.debtRepaid(player, amount), true);
     }
 
-    @Override protected void onForecastCompleted(UUID playerId, int inspectedCount) {
-        addEvent(Event.forecastCompleted(playerId, inspectedCount), true);
+    @Override protected void onForecastCompleted(UUID playerId, int inspectedCount, int bottomCount) {
+        addEvent(Event.forecastCompleted(playerId, inspectedCount, bottomCount), true);
     }
     /**
      * Event Related Methods

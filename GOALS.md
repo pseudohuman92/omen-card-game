@@ -190,6 +190,9 @@ Expected revision: implementation commit. Blockers: define precise ambiguity and
 - [ ] Verify full server, client headless/graphical and standalone integration acceptance, including visual evidence and hidden-information checks. No unrelated gameplay redesign or deployment.
 
 ## Goal OMEN-CARDS-001 — Card implementation completeness
+Blue Forecast milestone: Recursive Prediction implemented with authoritative bottom-count Forecast event payload and first-trigger temporary essence, plus two regressions for event bounds, opponent isolation and once-per-turn. Neural Collective and Singularity Protocol remain outstanding because continuous allied Insight modifiers and accepted Action payment targeting require separate lifecycle review. Full revision-matched server tests pending. No deployment.
+
+
 Additional independent Yellow infrastructure batch: Barrier Recycling System implements first allied Shield absorption per turn, temporary essence and draw, with printed metadata and opponent/once-per-turn regressions. Verification deliberately deferred at user request; do not treat this as a passing test run. Remaining catalogue classes expected 17, subject to next catalogue audit. Blue engine batch remains next major dependency-ordered milestone. No deployment.
 
 
