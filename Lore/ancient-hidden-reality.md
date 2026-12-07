@@ -1,0 +1,31 @@
+# Ancient Hidden Reality World Origin
+
+**Status: CANON — author-approved on 2026-12-07.** The ancient hidden reality and the historical framework below are established Omen setting lore. Unresolved metaphysical questions remain intentionally unresolved.
+
+## Description
+
+Beneath ordinary human history lies a persistent, poorly understood layer of reality. Its traces appear in burial customs, anomalous anatomy, recurring geometric marks, and accounts of places that seem to remember events differently from their witnesses. None of these clues proves a single origin or a unified supernatural intelligence. Modern imaging, industrial excavation and mass surveillance make the traces harder to dismiss, but not necessarily easier to understand.
+
+rather than a single world-changing catastrophe, the present crisis is an acceleration of exposure. Excavations, medical interventions, networked sensors and illicit rituals encounter things that were previously isolated by geography, secrecy or disbelief. Each faction mistakes one aspect of the hidden reality for the whole.
+
+## Historical framework
+
+**Deep past (unverified):** scattered communities leave warnings disguised as rituals, architecture and funerary practices. Whether these were coordinated is unknown.
+
+**Industrial age (established historical framework):** tunnels, mines and urban construction repeatedly disturb sealed sites. Official accounts describe accidents, contamination and equipment failures.
+
+**Modern institutional era (established historical framework):** clandestine researchers collect anomalies; security agencies classify them; private intermediaries profit from them; survivors organise around altered bodies.
+
+**Present (established historical framework):** the factions compete over records, sites, witnesses and the right to define what humanity is facing. No public consensus exists.
+
+## Rules of the mystery
+
+The hidden reality is not confirmed to be a deity, dimension, species, energy source or single event. Apparent supernatural effects remain local, costly and materially consequential. Different factions can observe the same phenomenon and produce mutually incompatible but internally persuasive explanations. Ancient texts and testimony may be mistaken, fraudulent or incomplete.
+
+## Story pressure
+
+A newly exposed subterranean chamber contains an object independently recognised by all five factions, but each insists it means something different. A civilian witness remembers entering the chamber before its construction. A medical sample seems to belong to several unrelated people.
+
+## Continuity
+
+Do not introduce a confirmed ancient empire, pantheon, apocalypse, chosen one or omniscient faction without further approval. No definite chronology or universal metaphysical mechanism is established. Preserve the contemporary grounded tone and the five factions' existing promises and costs.
