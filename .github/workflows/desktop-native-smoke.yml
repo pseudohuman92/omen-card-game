@@ -1,0 +1,122 @@
+name: OMEN released desktop native smoke tests
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Existing GitHub Release tag (no releases are created)
+        required: true
+        default: v0.1.0-prerelease
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: omen-native-smoke-${{ inputs.release_tag }}
+  cancel-in-progress: false
+
+jobs:
+  native-smoke:
+    name: ${{ matrix.platform }} native startup and menu
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - platform: Windows
+            runner: windows-2025
+            asset: OMEN-Windows.exe
+          - platform: Linux
+            runner: ubuntu-24.04
+            asset: OMEN-Linux.x86_64
+          - platform: macOS
+            runner: macos-15
+            asset: OMEN-macOS.zip
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 25
+    env:
+      GH_TOKEN: ${{ github.token }}
+      RELEASE_TAG: ${{ inputs.release_tag }}
+      ASSET_NAME: ${{ matrix.asset }}
+    steps:
+      - name: Download existing release assets only
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ($env:RELEASE_TAG -notmatch '^v[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$') { throw 'Invalid release tag' }
+          gh release view $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --json tagName,isDraft,assets | Out-Null
+          New-Item -ItemType Directory -Force -Path dist | Out-Null
+          gh release download $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --dir dist --pattern $env:ASSET_NAME
+          if ($LASTEXITCODE -ne 0) { throw 'Release binary download failed' }
+          gh release download $env:RELEASE_TAG --repo $env:GITHUB_REPOSITORY --dir dist --pattern SHA256SUMS.txt
+          if ($LASTEXITCODE -ne 0) { throw 'Release checksum download failed' }
+          $asset = Join-Path dist $env:ASSET_NAME
+          if (-not (Test-Path $asset) -or (Get-Item $asset).Length -lt 1000000) { throw 'Missing or unexpectedly small release binary' }
+          $entry = Get-Content dist/SHA256SUMS.txt | Where-Object { $_ -match ('\s' + [regex]::Escape($env:ASSET_NAME) + '$') }
+          if (@($entry).Count -ne 1) { throw 'Missing or duplicate checksum entry' }
+          $expected = ($entry -split '\s+')[0].ToLowerInvariant()
+          $actual = (Get-FileHash -Algorithm SHA256 $asset).Hash.ToLowerInvariant()
+          if ($actual -ne $expected) { throw 'Release binary SHA-256 mismatch' }
+          Write-Host "Release binary checksum verified for $env:ASSET_NAME"
+
+      - name: Prepare macOS application
+        if: matrix.platform == 'macOS'
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p extracted
+          ditto -x -k dist/OMEN-macOS.zip extracted
+          find extracted -name '*.app' -maxdepth 4 -type d -print
+          test "$(find extracted -name '*.app' -maxdepth 4 -type d | wc -l | tr -d ' ')" = 1
+
+      - name: Linux executable permission
+        if: matrix.platform == 'Linux'
+        shell: bash
+        run: chmod +x dist/OMEN-Linux.x86_64
+
+      - name: Smoke test startup and direct main-menu scene
+        shell: pwsh
+        run: |
+          $ErrorActionPreference = 'Stop'
+          if ('${{ matrix.platform }}' -eq 'Windows') {
+            $binary = (Resolve-Path dist/OMEN-Windows.exe).Path
+          } elseif ('${{ matrix.platform }}' -eq 'Linux') {
+            $binary = (Resolve-Path dist/OMEN-Linux.x86_64).Path
+          } else {
+            $app = Get-ChildItem extracted -Filter '*.app' -Directory -Recurse | Select-Object -First 1
+            if (-not $app) { throw 'macOS app bundle not found' }
+            $plist = Join-Path $app.FullName 'Contents/Info.plist'
+            $name = (& /usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' $plist).Trim()
+            $binary = Join-Path $app.FullName "Contents/MacOS/$name"
+          }
+          if (-not (Test-Path $binary)) { throw 'Native executable not found' }
+          foreach ($scene in @('startup','menu')) {
+            $log = Join-Path $env:RUNNER_TEMP "omen-$scene.log"
+            $arguments = @('--headless','--quit-after','180','--verbose')
+            if ($scene -eq 'menu') { $arguments += @('--scene','res://src/MainMenu/MainMenu.tscn') }
+            $process = Start-Process -FilePath $binary -ArgumentList $arguments -NoNewWindow -PassThru -RedirectStandardOutput $log -RedirectStandardError "$log.stderr"
+            try {
+              if (-not $process.WaitForExit(90000)) {
+                $process.Kill()
+                throw "$scene smoke timed out"
+              }
+              if ($process.ExitCode -ne 0) { throw "$scene exited with code $($process.ExitCode)" }
+              $output = (Get-Content $log -Raw -ErrorAction SilentlyContinue) + (Get-Content "$log.stderr" -Raw -ErrorAction SilentlyContinue)
+              if ($output -match '(?im)^\s*(ERROR|FATAL|SCRIPT ERROR):') { throw "$scene reported a Godot error" }
+              if ($output -notmatch 'Godot Engine') { throw "$scene did not identify the Godot runtime" }
+              Write-Host "$scene: native process started and completed without reported errors"
+            } finally {
+              if (-not $process.HasExited) { $process.Kill() }
+            }
+          }
+      - name: Record smoke-test scope
+        if: always()
+        shell: pwsh
+        run: |
+          @"
+          Native platform: ${{ matrix.platform }}
+          Release tag: $env:RELEASE_TAG
+          Asset: $env:ASSET_NAME
+          Checks: checksum, native process startup, default startup scene, direct main-menu scene, bounded exit, Godot runtime errors.
+          Limitation: headless scene smoke is not a graphical interaction or network-connectivity test.
+          "@ >> $env:GITHUB_STEP_SUMMARY
