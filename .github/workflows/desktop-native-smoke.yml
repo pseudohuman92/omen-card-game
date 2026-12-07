@@ -104,7 +104,7 @@ jobs:
               $output = (Get-Content $log -Raw -ErrorAction SilentlyContinue) + (Get-Content "$log.stderr" -Raw -ErrorAction SilentlyContinue)
               if ($output -match '(?im)^\s*(ERROR|FATAL|SCRIPT ERROR):') { throw "$scene reported a Godot error" }
               if ($output -notmatch 'Godot Engine') { throw "$scene did not identify the Godot runtime" }
-              Write-Host "$scene: native process started and completed without reported errors"
+              Write-Host "${scene}: native process started and completed without reported errors"
             } finally {
               if (-not $process.HasExited) { $process.Kill() }
             }
