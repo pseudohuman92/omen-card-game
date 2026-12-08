@@ -1,6 +1,6 @@
 {
-  "run_id": "48176283658",
-  "revision": "f93726e76a131c5ad3694255fddc48cbab1304dbf3c2785bc6e78bfe226ee28c",
+  "run_id": "48176703454",
+  "revision": "7a7f60405e8930050fcc112c0a7a6539d0b2039da08b32c20fe85be44b974875",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38032,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699223,
+  "free_disk_mib": 699219,
   "tools": {
     "git": {
       "available": true,
@@ -67,25 +67,49 @@
   },
   "tests": {
     "status": "failed",
-    "error_category": "compilation",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 0,
-      "failures": 0,
+      "tests": 951,
+      "failures": 1,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": [],
-    "compiler_locations": [
+    "failed_classes": [
+      "com.visitor.game.parts.NewFactionCardsTest"
+    ],
+    "failed_cases": [
       {
-        "file": "NewCardsIntegrationTest.java",
-        "line": 682
-      },
-      {
-        "file": "NewCardsIntegrationTest.java",
-        "line": 687
+        "class": "com.visitor.game.parts.NewFactionCardsTest",
+        "method": "greenDamageSpellsApplySimultaneouslyAndRewardOnlyTheirOwnKill",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "pair": null,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 120
+          },
+          {
+            "file": "Assert.java",
+            "line": 146
+          },
+          {
+            "file": "NewFactionCardsTest.java",
+            "line": 244
+          }
+        ]
       }
     ],
+    "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
   },
