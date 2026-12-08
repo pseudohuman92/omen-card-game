@@ -760,4 +760,50 @@ public class TransformCheckpointIntegrationTest {
             assertEquals(6, after.printedHealth());
         }
     }
+
+    @Test public void unitTransformReconcilesIllegalHostedAttachmentOnce() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.AlphaPredator source = f.play(
+                    new com.visitor.sets.base.AlphaPredator(f.game, f.player.getId()), f.player);
+            com.visitor.sets.base.Stormtrooper attachment = f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game, f.player.getId()), f.player);
+            java.util.concurrent.atomic.AtomicBoolean legal = new java.util.concurrent.atomic.AtomicBoolean(true);
+            java.util.concurrent.atomic.AtomicInteger removed = new java.util.concurrent.atomic.AtomicInteger();
+            attachment.setAttachable(target -> legal.get() && target.getId().equals(source.getId()),
+                    ignored -> {}, ignored -> removed.incrementAndGet());
+            attachment.setAttachmentTarget(source.getId());
+            attachment.attachToSelectedTarget();
+            assertEquals(1, source.attachments.size());
+            legal.set(false);
+            java.util.UUID id = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new com.visitor.game.PendingTransform(
+                    source, "base.AlphaPredator", "base.ApexPredator")));
+            f.game.changePhase();
+            com.visitor.card.Card evolved = f.game.getCard(id);
+            assertTrue(evolved instanceof com.visitor.sets.base.ApexPredator);
+            assertTrue(evolved.attachments.isEmpty());
+            assertNull(attachment.getAttachmentTarget());
+            assertEquals(1, removed.get());
+            evolved.reconcileHostedAttachmentsAfterTransform();
+            assertEquals(1, removed.get());
+        }
+    }
+
+    @Test public void transformedUnitLeavingPlayClearsCountersAndCannotRemainInPlay() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.AlphaPredator source = f.play(
+                    new com.visitor.sets.base.AlphaPredator(f.game, f.player.getId()), f.player);
+            source.addCounters("suppression", 2);
+            java.util.UUID id = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new com.visitor.game.PendingTransform(
+                    source, "base.AlphaPredator", "base.ApexPredator")));
+            f.game.changePhase();
+            com.visitor.card.Card evolved = f.game.getCard(id);
+            assertTrue(evolved.hasCounters("suppression", 2));
+            evolved.moveToZone(Base.Zone.Hand);
+            assertEquals(Base.Zone.Hand, evolved.zone);
+            assertFalse(evolved.hasCounters("suppression", 1));
+            assertSame(evolved, f.game.getCard(id));
+        }
+    }
 }
