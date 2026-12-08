@@ -181,4 +181,107 @@ public class AllTransformPairsPriorityLifecycleTest {
         }
     }
 
+
+    @Test public void productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance() throws Exception {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+            Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
+            assertNotNull(sourceId, source);
+            f.play(source, f.player);
+            f.game.installSourceOwnedTransforms();
+            UUID originalId = source.getId();
+            assertTrue(sourceId, f.game.enqueuePendingTransform(
+                    new PendingTransform(source, sourceId, destinationId)));
+            f.game.pass(f.player.getId());
+            assertSame(sourceId, source, f.game.getCard(originalId));
+            f.game.pass(f.opponent.getId());
+            Card evolved = f.game.getCard(originalId);
+            assertNotNull(sourceId, evolved);
+            assertNotSame(sourceId, source, evolved);
+            assertEquals(sourceId, originalId, evolved.getId());
+            assertEquals(sourceId, f.player.getId(), evolved.controller);
+            assertTrue(sourceId, evolved.getTransformProgress().isTransformed());
+            assertEquals(sourceId, destinationId,
+                    evolved.getTransformProgress().transformedDestination());
+            evolved.moveToZone(Base.Zone.Deck);
+            assertSame(sourceId, evolved, f.game.getCard(originalId));
+            assertEquals(sourceId, Base.Zone.Deck, evolved.zone);
+            com.visitor.protocol.Types.CardP originalSnapshot = evolved.toCardMessage().build();
+            assertEquals(sourceId, originalId.toString(), originalSnapshot.getId());
+            assertEquals(sourceId, Base.Zone.Deck.toString(), originalSnapshot.getZone());
+            assertTrue(sourceId, originalSnapshot.hasTransforming());
+            assertTrue(sourceId, originalSnapshot.getTransforming().getTransformed());
+            assertEquals(sourceId, sourceId, originalSnapshot.getTransforming().getSourceFormId());
+            assertEquals(sourceId, destinationId, originalSnapshot.getTransforming().getDestinationFormId());
+
+            Card copy = evolved.freshCopy(f.opponent.getId());
+            assertNotSame(sourceId, evolved, copy);
+            assertNotEquals(sourceId, originalId, copy.getId());
+            assertEquals(sourceId, f.opponent.getId(), copy.controller);
+            assertEquals(sourceId, f.player.getId(), evolved.controller);
+            assertTrue(sourceId, copy.getTransformProgress().isTransformed());
+            assertEquals(sourceId, evolved.getPrintedCost(), copy.getPrintedCost());
+            assertEquals(sourceId, evolved.knowledge, copy.knowledge);
+            com.visitor.protocol.Types.CardP copySnapshot = copy.toCardMessage().build();
+            assertEquals(sourceId, copy.getId().toString(), copySnapshot.getId());
+            assertTrue(sourceId, copySnapshot.hasTransforming());
+            assertTrue(sourceId, copySnapshot.getTransforming().getTransformed());
+            assertEquals(sourceId, sourceId, copySnapshot.getTransforming().getSourceFormId());
+            assertEquals(sourceId, destinationId, copySnapshot.getTransforming().getDestinationFormId());
+            assertSame(sourceId, evolved, f.game.getCard(originalId));
+            assertEquals(sourceId, Base.Zone.Deck, evolved.zone);
+            assertEquals(sourceId, 0, f.game.pendingTransformCount());
+        }
+    }
+
+    @Test public void productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance() throws Exception {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+            Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
+            assertNotNull(sourceId, source);
+            f.play(source, f.player);
+            f.game.installSourceOwnedTransforms();
+            UUID originalId = source.getId();
+            assertTrue(sourceId, f.game.enqueuePendingTransform(
+                    new PendingTransform(source, sourceId, destinationId)));
+            f.game.pass(f.player.getId());
+            assertSame(sourceId, source, f.game.getCard(originalId));
+            f.game.pass(f.opponent.getId());
+            Card evolved = f.game.getCard(originalId);
+            assertNotNull(sourceId, evolved);
+            assertNotSame(sourceId, source, evolved);
+            assertEquals(sourceId, originalId, evolved.getId());
+            assertEquals(sourceId, f.player.getId(), evolved.controller);
+            assertTrue(sourceId, evolved.getTransformProgress().isTransformed());
+            assertEquals(sourceId, destinationId,
+                    evolved.getTransformProgress().transformedDestination());
+            evolved.moveToZone(Base.Zone.Discard_Pile);
+            assertSame(sourceId, evolved, f.game.getCard(originalId));
+            assertEquals(sourceId, Base.Zone.Discard_Pile, evolved.zone);
+            com.visitor.protocol.Types.CardP originalSnapshot = evolved.toCardMessage().build();
+            assertEquals(sourceId, originalId.toString(), originalSnapshot.getId());
+            assertEquals(sourceId, Base.Zone.Discard_Pile.toString(), originalSnapshot.getZone());
+            assertTrue(sourceId, originalSnapshot.hasTransforming());
+            assertTrue(sourceId, originalSnapshot.getTransforming().getTransformed());
+            assertEquals(sourceId, sourceId, originalSnapshot.getTransforming().getSourceFormId());
+            assertEquals(sourceId, destinationId, originalSnapshot.getTransforming().getDestinationFormId());
+
+            Card copy = evolved.freshCopy(f.opponent.getId());
+            assertNotSame(sourceId, evolved, copy);
+            assertNotEquals(sourceId, originalId, copy.getId());
+            assertEquals(sourceId, f.opponent.getId(), copy.controller);
+            assertEquals(sourceId, f.player.getId(), evolved.controller);
+            assertTrue(sourceId, copy.getTransformProgress().isTransformed());
+            assertEquals(sourceId, evolved.getPrintedCost(), copy.getPrintedCost());
+            assertEquals(sourceId, evolved.knowledge, copy.knowledge);
+            com.visitor.protocol.Types.CardP copySnapshot = copy.toCardMessage().build();
+            assertEquals(sourceId, copy.getId().toString(), copySnapshot.getId());
+            assertTrue(sourceId, copySnapshot.hasTransforming());
+            assertTrue(sourceId, copySnapshot.getTransforming().getTransformed());
+            assertEquals(sourceId, sourceId, copySnapshot.getTransforming().getSourceFormId());
+            assertEquals(sourceId, destinationId, copySnapshot.getTransforming().getDestinationFormId());
+            assertSame(sourceId, evolved, f.game.getCard(originalId));
+            assertEquals(sourceId, Base.Zone.Discard_Pile, evolved.zone);
+            assertEquals(sourceId, 0, f.game.pendingTransformCount());
+        }
+    }
+
 }
