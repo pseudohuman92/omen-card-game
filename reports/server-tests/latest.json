@@ -1,6 +1,6 @@
 {
-  "run_id": "48122301860",
-  "revision": "9ac4140cef4d73fb0b8770eaf678b00fadeb18fd888f6f81ffcd34edf50e2a2c",
+  "run_id": "48129233097",
+  "revision": "0d4d051b02ee26695daaef09df5ddaa7c2ac4dc65791751df4f7f3f31a5e3ce3",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 31493,
+  "swap_free_mib": 31538,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699482,
+  "free_disk_mib": 699478,
   "tools": {
     "git": {
       "available": true,
@@ -66,16 +66,48 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 510,
+      "tests": 515,
       "failures": 0,
-      "errors": 0,
+      "errors": 1,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": [],
+    "failed_classes": [
+      "com.visitor.game.parts.TransformCheckpointIntegrationTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.parts.TransformCheckpointIntegrationTest",
+        "method": "secondPriorityPassExecutesTransformBeforeAdvancingPhase",
+        "kind": "error",
+        "file": "PendingTransformQueue.java",
+        "line": 53,
+        "locations": [
+          {
+            "file": "PendingTransformQueue.java",
+            "line": 53
+          },
+          {
+            "file": "Base.java",
+            "line": 172
+          },
+          {
+            "file": "Turns.java",
+            "line": 15
+          },
+          {
+            "file": "ClientActions.java",
+            "line": 137
+          },
+          {
+            "file": "TransformCheckpointIntegrationTest.java",
+            "line": 879
+          }
+        ]
+      }
+    ],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
