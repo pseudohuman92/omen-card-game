@@ -1,6 +1,6 @@
 {
-  "run_id": "48172150392",
-  "revision": "be14e6b5bf8aa230238b5b8c4788faec75291a23ed4658e8be946577a0863b7c",
+  "run_id": "48172881098",
+  "revision": "8d80ba5e4671aeea852223503bfb8aa044ab02188c387228e37db13492e2e75b",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38000,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699229,
+  "free_disk_mib": 699228,
   "tools": {
     "git": {
       "available": true,
@@ -66,79 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 950,
-      "failures": 2,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.NewCardsIntegrationTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.NewCardsIntegrationTest",
-        "method": "allTwentyFiveCardsAreLoadableWithPrintedCostsAndTypes",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 120
-          },
-          {
-            "file": "Assert.java",
-            "line": 146
-          },
-          {
-            "file": "NewCardsIntegrationTest.java",
-            "line": 281
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.NewCardsIntegrationTest",
-        "method": "typedCardPropertiesSurviveWireRoundTrip",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 117,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 117
-          },
-          {
-            "file": "Assert.java",
-            "line": 146
-          },
-          {
-            "file": "NewCardsIntegrationTest.java",
-            "line": 343
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          },
-          {
-            "file": "Method.java",
-            "line": 580
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
