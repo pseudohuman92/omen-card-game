@@ -2347,4 +2347,35 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+
+    @Test public void soulSculptorForecastsOnlyWhenAlliedUnitIsSacrificed() throws Exception {
+        class ForecastRecordingGame extends Game {
+            int forecastCalls;
+            java.util.UUID lastForecastPlayer;
+            @Override public void forecast(java.util.UUID playerId, int count) {
+                assertEquals(1, count);
+                forecastCalls++;
+                lastForecastPlayer = playerId;
+            }
+        }
+        ForecastRecordingGame game = new ForecastRecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            com.visitor.sets.base.SoulPainter sculptor = f.play(
+                    new com.visitor.sets.base.SoulPainter(game, f.player.getId()), f.player);
+            com.visitor.sets.base.Stormtrooper ally = f.play(
+                    new com.visitor.sets.base.Stormtrooper(game, f.player.getId()), f.player);
+            com.visitor.sets.base.Stormtrooper enemy = f.play(
+                    new com.visitor.sets.base.Stormtrooper(game, f.opponent.getId()), f.opponent);
+            com.visitor.sets.base.Fortress alliedAsset = f.play(
+                    new com.visitor.sets.base.Fortress(game, f.player.getId()), f.player);
+            sculptor.triggeringForTransform().checkEvent(com.visitor.game.Event.sacrifice(alliedAsset));
+            sculptor.triggeringForTransform().checkEvent(com.visitor.game.Event.sacrifice(enemy));
+            assertEquals("Neither an Asset nor an enemy Unit qualifies", 0, game.forecastCalls);
+            sculptor.triggeringForTransform().checkEvent(com.visitor.game.Event.sacrifice(ally));
+            assertEquals("Exactly one Forecast for an allied sacrificed Unit", 1, game.forecastCalls);
+            assertEquals(f.player.getId(), game.lastForecastPlayer);
+            assertEquals(0, game.pendingTransformCount());
+        }
+    }
+
 }

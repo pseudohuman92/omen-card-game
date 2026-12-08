@@ -23,6 +23,7 @@ public final class SoulPainter extends Unit {
         }));
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Sacrifice,
                 event -> event.data.get(0) instanceof com.visitor.card.Card
+                        && ((com.visitor.card.Card) event.data.get(0)).hasType(CardType.Unit)
                         && ((com.visitor.card.Card) event.data.get(0)).controller.equals(controller),
                 event -> game.forecast(controller, 1)));
     }
