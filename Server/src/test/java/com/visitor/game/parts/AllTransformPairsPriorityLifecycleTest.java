@@ -542,4 +542,49 @@ public class AllTransformPairsPriorityLifecycleTest {
         }
     }
 
+
+    @Test public void repeatedFirstPassPlayerCannotStealSecondPriorityTransformWindow() throws Exception {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+            Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
+            assertNotNull(sourceId, source);
+            f.play(source, f.player);
+            f.game.installSourceOwnedTransforms();
+            UUID identity = source.getId();
+            assertTrue(sourceId, f.game.enqueuePendingTransform(
+                    new PendingTransform(source, sourceId, destinationId)));
+            f.game.pass(f.player.getId());
+            assertEquals(sourceId, f.opponent.getId(), f.game.activePlayer);
+            assertSame(sourceId, source, f.game.getCard(identity));
+            assertEquals(sourceId, 1, f.game.pendingTransformCount());
+            assertThrows(sourceId, com.visitor.game.IllegalGameActionException.class,
+                    () -> f.game.pass(f.player.getId()));
+            assertSame(sourceId, source, f.game.getCard(identity));
+            assertEquals(sourceId, f.opponent.getId(), f.game.activePlayer);
+            assertEquals(sourceId, 1, f.game.pendingTransformCount());
+            assertEquals(sourceId, com.visitor.protocol.Types.Phase.MAIN_BEFORE, f.game.phase);
+            assertFalse(sourceId, source.getTransformProgress().isTransformed());
+            com.visitor.protocol.Types.CardP pending = source.toCardMessage().build();
+            assertEquals(sourceId, identity.toString(), pending.getId());
+            assertEquals(sourceId, Base.Zone.Play.toString(), pending.getZone());
+            f.game.pass(f.opponent.getId());
+            Card evolved = f.game.getCard(identity);
+            assertNotNull(sourceId, evolved);
+            assertNotSame(sourceId, source, evolved);
+            assertEquals(sourceId, identity, evolved.getId());
+            assertEquals(sourceId, f.player.getId(), evolved.controller);
+            assertEquals(sourceId, Base.Zone.Play, evolved.zone);
+            assertTrue(sourceId, evolved.getTransformProgress().isTransformed());
+            assertEquals(sourceId, destinationId,
+                    evolved.getTransformProgress().transformedDestination());
+            assertEquals(sourceId, 0, f.game.pendingTransformCount());
+            assertEquals(sourceId, com.visitor.protocol.Types.Phase.ATTACK, f.game.phase);
+            com.visitor.protocol.Types.CardP snapshot = evolved.toCardMessage().build();
+            assertEquals(sourceId, identity.toString(), snapshot.getId());
+            assertTrue(sourceId, snapshot.hasTransforming());
+            assertTrue(sourceId, snapshot.getTransforming().getTransformed());
+            assertEquals(sourceId, sourceId, snapshot.getTransforming().getSourceFormId());
+            assertEquals(sourceId, destinationId, snapshot.getTransforming().getDestinationFormId());
+        }
+    }
+
 }
