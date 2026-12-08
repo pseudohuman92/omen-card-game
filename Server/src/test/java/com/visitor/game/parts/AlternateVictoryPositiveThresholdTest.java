@@ -258,4 +258,22 @@ public class AlternateVictoryPositiveThresholdTest {
             assertNull("Removed assault source cannot claim victory", game.losingPlayer);
         }
     }
+    @Test public void acceptedKillerAttackCountsOnceAndRejectedTargetsDoNotCount() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 23);
+            Stormtrooper attacker = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper defender = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            defender.addAttackAndHealth(0, 20, false);
+            game.killerAttack(attacker.getId(), attacker.getId());
+            assertTrue("Same-controller target rejected", war.hasCounters("assault", 23));
+            game.killerAttack(attacker.getId(), defender.getId());
+            assertTrue("Accepted Killer attack counts once, not once per damage wave",
+                    war.hasCounters("assault", 24));
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull(game.losingPlayer);
+        }
+    }
 }

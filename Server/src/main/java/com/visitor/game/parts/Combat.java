@@ -49,7 +49,13 @@ public class Combat extends Stack {
         Card attacker = getCard(attackerId);
         Card defender = getCard(defenderId);
         if (attacker == null || defender == null || attacker.zone != Play || defender.zone != Play
+                || !attacker.hasType(Card.CardType.Unit) || !defender.hasType(Card.CardType.Unit)
                 || attacker.controller.equals(defender.controller)) return;
+        // A resolved Killer attack is one accepted attack, not one event per damage wave.
+        Arraylist<Card> acceptedAttackers = new Arraylist<>();
+        acceptedAttackers.add(attacker);
+        addEvent(com.visitor.game.Event.attack(acceptedAttackers), true);
+        if (isEnded() || attacker.zone != Play || defender.zone != Play) return;
         boolean attackerFirst = attacker.hasCombatAbility(Card.Keyword.FirstStrike);
         boolean defenderFirst = defender.hasCombatAbility(Card.Keyword.FirstStrike);
         if (attackerFirst) dealDamage(attackerId, defenderId, new Damage(attacker.getAttack(), false, true));
