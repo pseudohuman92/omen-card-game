@@ -121,6 +121,7 @@ public class Player implements Targetable {
         numOfStudiesLeft = 1;
         studiesThisTurn = 0;
         freePlayCredits = 0;
+        damagable.replenishPermanentShield();
         playArea.forEach(Card::newTurn);
     }
 

@@ -183,8 +183,10 @@ public abstract class Card implements Targetable {
         if (hasCounters("suppression", 1)) removeCounters("suppression", 1);
         else depleted = false;
         adaptedThisTurn = false;
-        if (damagable != null)
+        if (damagable != null) {
+            damagable.replenishPermanentShield();
             damagable.newTurn();
+        }
         if (activatable != null)
             activatable.newTurn();
         if (studiable != null)

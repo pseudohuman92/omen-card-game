@@ -279,12 +279,15 @@ public class Damagable {
         maxShield = printedShield;
     }
 
+    /** Refresh permanent Shield only at the start of this controller's turn. */
+    public final void replenishPermanentShield() {
+        if (card == null || card.zone == Base.Zone.Play) shield = maxShield;
+    }
+
     public final void endTurn() {
-        // Shield regenerates to its lasting capacity at turn end; temporary
-        // attack, health, and shield bonuses are removed first.
+        // End-turn cleanup expires temporary combat modifiers without replenishing Shield.
         clearTurnly();
         if (card != null && game.isTurnPlayer(card.controller)) lockedThisControllerTurn = false;
-        if (card == null || card.zone == Base.Zone.Play) shield = maxShield;
         clearCombatTargetData();
         clearAttackHistory();
     }

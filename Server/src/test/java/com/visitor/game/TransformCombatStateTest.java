@@ -257,9 +257,11 @@ public class TransformCombatStateTest {
         card.damagable.removeShield(3);
         card.damagable.applyTransformedPrintedStats(attack + 1, health + 1, 7);
         assertEquals(4, card.getShields());
-        // End-turn shield refresh applies to cards in Play, not unplaced cards.
+        // The controller's next turn replenishes Shield; end-turn cleanup does not.
         card.zone = com.visitor.game.parts.Base.Zone.Play;
         card.damagable.endTurn();
+        assertEquals(4, card.getShields());
+        card.newTurn();
         assertEquals(7, card.getShields());
         assertEquals(7, card.damagable.transformCombatSnapshot().maxShield());
     }
@@ -420,4 +422,29 @@ public class TransformCombatStateTest {
         assertEquals(health, card.getHealth());
         assertEquals(shields, card.getShields());
     }
+    @Test public void shieldRefreshIsControllerTurnOnlyAndDoesNotRestoreTemporaryShield() throws Exception {
+        try (com.visitor.game.parts.GameTestFixture f = new com.visitor.game.parts.GameTestFixture()) {
+            Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            ally.addShield(3, false);
+            enemy.addShield(3, false);
+            ally.damagable.removeShield(2);
+            enemy.damagable.removeShield(2);
+            int allySpent = ally.getShield();
+            int enemySpent = enemy.getShield();
+            f.player.endTurn();
+            f.opponent.endTurn();
+            assertEquals(allySpent, ally.getShield());
+            assertEquals(enemySpent, enemy.getShield());
+            f.player.newTurn();
+            assertEquals(ally.damagable.transformCombatSnapshot().maxShield(), ally.getShield());
+            assertEquals(enemySpent, enemy.getShield());
+            ally.addShield(2, true);
+            f.player.endTurn();
+            assertEquals(ally.damagable.transformCombatSnapshot().maxShield(), ally.getShield());
+            f.opponent.newTurn();
+            assertEquals(enemy.damagable.transformCombatSnapshot().maxShield(), enemy.getShield());
+        }
+    }
+
 }
