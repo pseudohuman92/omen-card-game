@@ -48,7 +48,7 @@ public class Combat extends Stack {
     public void killerAttack(UUID attackerId, UUID defenderId) {
         Card attacker = getCard(attackerId);
         Card defender = getCard(defenderId);
-        if (attacker == null || defender == null || attacker.zone != Play || defender.zone != Play
+        if (isEnded() || attacker == null || defender == null || attacker.zone != Play || defender.zone != Play
                 || !attacker.hasType(Card.CardType.Unit) || !defender.hasType(Card.CardType.Unit)
                 || attacker.controller.equals(defender.controller)) return;
         // A resolved Killer attack is one accepted attack, not one event per damage wave.

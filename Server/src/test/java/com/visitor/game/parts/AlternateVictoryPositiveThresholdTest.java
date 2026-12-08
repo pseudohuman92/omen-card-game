@@ -317,4 +317,20 @@ public class AlternateVictoryPositiveThresholdTest {
             assertNull("Qualifying evolved units cannot win after source Asset leaves Play", game.losingPlayer);
         }
     }
+    @Test public void terminalKillerAttackDoesNotAwardAssaultOrDealDamage() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            TotalWar war = f.play(new TotalWar(f.game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 23);
+            Stormtrooper attacker = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            Stormtrooper defender = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            int beforeHealth = defender.getHealth();
+            java.lang.reflect.Field ended = Base.class.getDeclaredField("ended");
+            ended.setAccessible(true);
+            ended.setBoolean(f.game, true);
+            f.game.killerAttack(attacker.getId(), defender.getId());
+            assertTrue("Terminal match cannot earn an assault counter", war.hasCounters("assault", 23));
+            assertEquals("Terminal match cannot deal Killer damage", beforeHealth, defender.getHealth());
+        }
+    }
 }
