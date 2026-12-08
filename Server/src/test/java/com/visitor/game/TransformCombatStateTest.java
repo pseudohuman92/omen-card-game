@@ -261,7 +261,8 @@ public class TransformCombatStateTest {
         card.zone = com.visitor.game.parts.Base.Zone.Play;
         card.damagable.endTurn();
         assertEquals(4, card.getShields());
-        card.newTurn();
+        // Standalone combat-state fixture has no registered players; refresh the stat layer directly.
+        card.damagable.replenishPermanentShield();
         assertEquals(7, card.getShields());
         assertEquals(7, card.damagable.transformCombatSnapshot().maxShield());
     }

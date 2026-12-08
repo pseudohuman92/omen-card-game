@@ -521,7 +521,9 @@ public class NewFactionCardsTest {
         int spentShield = ally.getShield();
         assertTrue(spentShield < 6);
         f.player.endTurn();
-        assertEquals(6, ally.getShield());
+        assertEquals("End-turn cleanup must preserve spent Shield", spentShield, ally.getShield());
+        f.player.newTurn();
+        assertEquals("Controller refresh restores permanent Shield", 6, ally.getShield());
     }
 
     @Test public void aegisCommanderContinuouslyTracksReadyAllies() {
