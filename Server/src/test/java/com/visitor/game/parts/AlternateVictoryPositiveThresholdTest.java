@@ -178,4 +178,32 @@ public class AlternateVictoryPositiveThresholdTest {
             assertNull("Opponent transformed copies must not complete allied victory", game.losingPlayer);
         }
     }
+    @Test public void destroyedSoulAssetCannotWinWithStoredThreshold() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
+            offering.enterPlay();
+            offering.addCounters("soul", 20);
+            game.destroy(offering.getId());
+            game.processEvents();
+            assertNotEquals(Base.Zone.Play, offering.zone);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Destroyed victory source cannot win", game.losingPlayer);
+        }
+    }
+
+    @Test public void destroyedKnowledgeAssetCannotWinWithSufficientKnowledge() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheTheoryofEverything theory = f.play(new TheTheoryofEverything(game, f.player.getId()), f.player);
+            theory.enterPlay();
+            game.addKnowledge(f.player.getId(), new com.visitor.helpers.CounterMap<>(
+                    com.visitor.protocol.Types.Knowledge.BLUE, 15));
+            game.destroy(theory.getId());
+            game.processEvents();
+            assertNotEquals(Base.Zone.Play, theory.zone);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Knowledge alone cannot win without its source Asset", game.losingPlayer);
+        }
+    }
 }
