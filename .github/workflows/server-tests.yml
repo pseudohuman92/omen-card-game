@@ -220,8 +220,13 @@ jobs:
                                           for case in suite.findall("testcase"):
                                               issue = case.find("failure")
                                               if issue is None: issue = case.find("error")
-                                              method = case.get("name", "")
-                                              if issue is not None and re.fullmatch(r"[A-Za-z_$][A-Za-z0-9_$]{0,120}", method):
+                                              raw_method = case.get("name", "")
+                                              # Surefire parameterized names carry [index: source -> destination].
+                                              # Allowlist only method and pair IDs; never expose raw stack traces.
+                                              parsed = re.fullmatch(r"([A-Za-z_$][A-Za-z0-9_$]{0,120})(?:\[([0-9]{1,3}): (base\.[A-Za-z0-9_]{1,80}) -> (base\.[A-Za-z0-9_]{1,80})\])?", raw_method)
+                                              if issue is not None and parsed:
+                                                  method = parsed.group(1)
+                                                  pair = {"index":int(parsed.group(2)),"source":parsed.group(3),"destination":parsed.group(4)} if parsed.group(2) is not None else None
                                                   trace_locations = [
                                                       {"file": match.group(1), "line": int(match.group(2))}
                                                       for match in re.finditer(r"\(([A-Za-z][A-Za-z0-9_]{0,100}\.java):([0-9]{1,6})\)", issue.text or "")
@@ -229,7 +234,7 @@ jobs:
                                                   failed_cases.append({"class":name,"method":method,"kind":issue.tag,
                                                                       "file":trace_locations[0]["file"] if trace_locations else None,
                                                                       "line":trace_locations[0]["line"] if trace_locations else None,
-                                                                      "locations":trace_locations})
+                                                                      "locations":trace_locations,"pair":pair})
                               except (ET.ParseError, ValueError, OSError):
                                   continue
                           passed = selector_code == 0 and code == 0 and counts["tests"] > 0 and counts["failures"] == 0 and counts["errors"] == 0 and counts["tests"] > counts["skipped"]
@@ -382,6 +387,7 @@ jobs:
               "class":v.get("class"),"method":v.get("method"),"kind":v.get("kind"),
               "file":safe(v.get("file"),r"[A-Za-z][A-Za-z0-9_]{0,100}\.java"),
               "line":number(v.get("line")),
+              "pair":({"index":number(v.get("pair",{}).get("index")),"source":safe(v.get("pair",{}).get("source"),r"base\.[A-Za-z0-9_]{1,80}"),"destination":safe(v.get("pair",{}).get("destination"),r"base\.[A-Za-z0-9_]{1,80}")} if isinstance(v.get("pair"),dict) else None),
               "locations":[
                   {"file":safe(location.get("file"),r"[A-Za-z][A-Za-z0-9_]{0,100}\.java"),"line":number(location.get("line"))}
                   for location in (v.get("locations",[]) if isinstance(v.get("locations",[]),list) else [])[:5]
