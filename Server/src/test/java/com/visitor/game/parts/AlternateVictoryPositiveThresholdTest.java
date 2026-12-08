@@ -495,4 +495,41 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals(Boolean.FALSE, game.winningFlag);
         }
     }
+    @Test public void removedSourceInvalidatesPendingAssaultVictoryAtCheckpoint() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            Stormtrooper remover = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            remover.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, remover, Event.EventType.Turn_End, e -> true,
+                    e -> game.destroy(war.getId())));
+            remover.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNotEquals(Base.Zone.Play, war.zone);
+            assertNull("Source removed after claim cannot win at resolution", game.losingPlayer);
+        }
+    }
+
+    @Test public void invalidatedOpponentClaimDoesNotStealTurnPlayerTiebreak() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            java.util.concurrent.atomic.AtomicBoolean valid = new java.util.concurrent.atomic.AtomicBoolean(true);
+            Stormtrooper first = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper second = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            first.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, first, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.player.getId(), () -> false)));
+            second.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, second, Event.EventType.Turn_End, e -> true, e -> {
+                        game.claimAlternateVictory(f.opponent.getId(), valid::get);
+                        valid.set(false);
+                    }));
+            first.enterPlay();
+            second.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("No qualifying claimant survives checkpoint revalidation", game.losingPlayer);
+        }
+    }
 }

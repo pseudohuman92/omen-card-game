@@ -13,16 +13,22 @@ import static java.lang.System.out;
 /** Queues trigger events and processes them in a stable order relative to the active turn. */
 public class Events extends Messaging {
     private int eventProcessingDepth;
-    private final java.util.ArrayList<java.util.Set<UUID>> terminalClaims = new java.util.ArrayList<>();
+    private final java.util.ArrayList<java.util.Map<UUID, java.util.List<java.util.function.BooleanSupplier>>> terminalClaims = new java.util.ArrayList<>();
 
     /** Resolve competing alternate-win claims only after their shared event checkpoint. */
     public void claimAlternateVictory(UUID winner) {
-        if (ended || winner == null) return;
+        claimAlternateVictory(winner, () -> true);
+    }
+
+    /** A claim is provisional until the shared checkpoint settles. */
+    public void claimAlternateVictory(UUID winner, java.util.function.BooleanSupplier stillValid) {
+        if (ended || winner == null || stillValid == null) return;
         if (terminalClaims.isEmpty()) {
-            gameEnd(winner, true);
+            if (stillValid.getAsBoolean()) gameEnd(winner, true);
             return;
         }
-        terminalClaims.get(terminalClaims.size() - 1).add(winner);
+        terminalClaims.get(terminalClaims.size() - 1)
+                .computeIfAbsent(winner, ignored -> new java.util.ArrayList<>()).add(stillValid);
     }
 
     @Override protected void onDebtIncurred(UUID player, int amount) {
@@ -68,7 +74,7 @@ public class Events extends Messaging {
                     while (!ended && !tempQueue.isEmpty()) {
                     Event e = tempQueue.remove(0);
                     out.println("Processing Event: " + e.type);
-                    java.util.Set<UUID> claims = new java.util.LinkedHashSet<>();
+                    java.util.Map<UUID, java.util.List<java.util.function.BooleanSupplier>> claims = new java.util.LinkedHashMap<>();
                     terminalClaims.add(claims);
                     try {
                         java.util.Set<UUID> visited = new java.util.HashSet<>();
@@ -84,8 +90,15 @@ public class Events extends Messaging {
                         terminalClaims.remove(terminalClaims.size() - 1);
                     }
                     if (!ended && !claims.isEmpty()) {
-                        UUID winner = claims.size() > 1 ? turnPlayer : claims.iterator().next();
-                        gameEnd(winner, true);
+                        java.util.Set<UUID> qualified = new java.util.LinkedHashSet<>();
+                        claims.forEach((winner, conditions) -> {
+                            if (conditions.stream().anyMatch(java.util.function.BooleanSupplier::getAsBoolean))
+                                qualified.add(winner);
+                        });
+                        if (!qualified.isEmpty()) {
+                            UUID winner = qualified.size() > 1 ? turnPlayer : qualified.iterator().next();
+                            gameEnd(winner, true);
+                        }
                     }
                     }
                 } catch (RuntimeException | Error failure) {
