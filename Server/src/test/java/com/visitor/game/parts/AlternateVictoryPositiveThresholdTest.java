@@ -370,4 +370,50 @@ public class AlternateVictoryPositiveThresholdTest {
                     f.opponent.getId(), game.losingPlayer);
         }
     }
+    @Test public void nestedEventClaimsResolveInIndependentCheckpoints() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            java.util.ArrayList<UUID> winners = new java.util.ArrayList<>();
+            Stormtrooper outer = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper inner = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            outer.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, outer, Event.EventType.Turn_End, e -> true, e -> {
+                        game.claimAlternateVictory(f.player.getId());
+                        game.addEvent(Event.turnStart(f.opponent.getId()), true);
+                        winners.add(game.losingPlayer);
+                    }));
+            inner.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, inner, Event.EventType.Turn_Start, e -> true,
+                    e -> game.claimAlternateVictory(f.opponent.getId())));
+            outer.enterPlay();
+            inner.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("Nested event resolves its sole claim independently",
+                    f.opponent.getId(), winners.get(0));
+            assertEquals("Outer event then resolves its original claim",
+                    f.player.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void separateQueuedEventsDoNotCombineOpposingVictoryClaims() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            Stormtrooper first = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper second = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            first.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, first, Event.EventType.Turn_Start, e -> true,
+                    e -> game.claimAlternateVictory(f.player.getId())));
+            second.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, second, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.opponent.getId())));
+            first.enterPlay();
+            second.enterPlay();
+            game.addEvent(Event.turnStart(f.player.getId()), true);
+            assertEquals(f.player.getId(), game.losingPlayer);
+            game.losingPlayer = null;
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("A later separate event retains its sole opposing claimant",
+                    f.opponent.getId(), game.losingPlayer);
+        }
+    }
 }
