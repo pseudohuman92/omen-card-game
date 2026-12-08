@@ -76,4 +76,32 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals(f.opponent.getId(), game.losingPlayer);
         }
     }
+
+    @Test public void finalEvolutionWinsWithThreeActualTransformedSevenSevenUnits() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheFinalEvolution evolution = f.play(new TheFinalEvolution(game, f.player.getId()), f.player);
+            evolution.enterPlay();
+            java.util.ArrayList<com.visitor.card.Card> evolvedUnits = new java.util.ArrayList<>();
+            for (int i = 0; i < 3; i++) {
+                com.visitor.sets.base.EvolutionaryIncubator incubator = f.play(
+                        new com.visitor.sets.base.EvolutionaryIncubator(game, f.player.getId()), f.player);
+                for (int turn = 0; turn < 3; turn++)
+                    incubator.getTransformProgress().creditEvent(1);
+                assertTrue(game.enqueuePendingTransform(new com.visitor.game.PendingTransform(
+                        incubator, "base.EvolutionaryIncubator", "base.TheProgenitor")));
+                game.changePhase();
+                com.visitor.card.Card evolved = game.getCard(incubator.getId());
+                assertTrue(evolved instanceof com.visitor.sets.base.TheProgenitor);
+                assertTrue(evolved.getTransformProgress().isTransformed());
+                evolved.addAttackAndHealth(2, 1, false);
+                evolvedUnits.add(evolved);
+            }
+            assertEquals(3, evolvedUnits.size());
+            game.addEvent(Event.turnEnd(f.opponent.getId()), true);
+            assertNull(game.losingPlayer);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(f.opponent.getId(), game.losingPlayer);
+        }
+    }
 }
