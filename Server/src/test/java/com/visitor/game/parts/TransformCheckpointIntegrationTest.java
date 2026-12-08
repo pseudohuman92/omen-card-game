@@ -873,6 +873,7 @@ public class TransformCheckpointIntegrationTest {
             f.game.setTransformCheckpointExecutor(pending -> {
                 assertSame(source, pending.card());
                 assertEquals(com.visitor.protocol.Types.Phase.MAIN_BEFORE, f.game.phase);
+                pending.card().getTransformProgress().markTransformedFrom(pending.sourceId());
                 executed.incrementAndGet();
             });
             f.game.pass(f.player.getId());
