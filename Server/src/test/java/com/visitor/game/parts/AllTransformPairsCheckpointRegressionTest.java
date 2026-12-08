@@ -46,6 +46,14 @@ public class AllTransformPairsCheckpointRegressionTest {
                 assertTrue(pair.getKey(), evolved.getTransformProgress().isTransformed());
                 assertEquals(pair.getKey(), pair.getValue(),
                         evolved.getTransformProgress().transformedDestination());
+                assertTrue(pair.getKey(), com.visitor.game.Deck.isGeneratedOnly(pair.getValue()));
+                Card copy = evolved.freshCopy(controller);
+                assertNotNull(pair.getKey(), copy);
+                assertNotSame(pair.getKey(), evolved, copy);
+                assertNotEquals(pair.getKey(), evolved.getId(), copy.getId());
+                assertTrue(pair.getKey(), copy.getTransformProgress().isTransformed());
+                assertEquals(pair.getKey(), pair.getValue(),
+                        copy.getTransformProgress().transformedDestination());
             }
         }
     }
