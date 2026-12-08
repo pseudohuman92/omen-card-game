@@ -665,4 +665,31 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+
+    @Test public void transformedProgenitorPreservesIdentityAndControllerAcrossCheckpoint() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.EvolutionaryIncubator incubator = f.play(
+                    new com.visitor.sets.base.EvolutionaryIncubator(f.game, f.player.getId()), f.player);
+            java.util.UUID identity = incubator.getId();
+            java.util.UUID controller = incubator.controller;
+            f.game.installSourceOwnedTransforms();
+            java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
+            field.setAccessible(true);
+            for (int turn = 0; turn < 3; turn++) {
+                field.setInt(f.game, turn);
+                incubator.getTransformProgress().creditQualifiedTurn(f.game.currentGlobalTurn(), true);
+            }
+            incubator.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(controller));
+            assertEquals(1, f.game.pendingTransformCount());
+            f.game.changePhase();
+            com.visitor.card.Card evolved = f.game.getCard(identity);
+            assertNotNull(evolved);
+            assertNotSame(incubator, evolved);
+            assertEquals(identity, evolved.getId());
+            assertEquals(controller, evolved.controller);
+            assertEquals(Base.Zone.Play, evolved.zone);
+            assertSame(incubator.getTransformProgress(), evolved.getTransformProgress());
+            assertEquals("base.TheProgenitor", evolved.getTransformProgress().transformedDestination());
+        }
+    }
 }
