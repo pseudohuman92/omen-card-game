@@ -2366,8 +2366,10 @@ public class TransformCheckpointIntegrationTest {
                     new com.visitor.sets.base.Stormtrooper(game, f.player.getId()), f.player);
             com.visitor.sets.base.Stormtrooper enemy = f.play(
                     new com.visitor.sets.base.Stormtrooper(game, f.opponent.getId()), f.opponent);
-            com.visitor.sets.base.Fortress alliedAsset = f.play(
-                    new com.visitor.sets.base.Fortress(game, f.player.getId()), f.player);
+            com.visitor.sets.base.Barracks alliedAsset = f.play(
+                    new com.visitor.sets.base.Barracks(game, f.player.getId()), f.player);
+            assertTrue(alliedAsset.hasType(com.visitor.card.Card.CardType.Asset));
+            assertFalse(alliedAsset.hasType(com.visitor.card.Card.CardType.Unit));
             sculptor.triggeringForTransform().checkEvent(com.visitor.game.Event.sacrifice(alliedAsset));
             sculptor.triggeringForTransform().checkEvent(com.visitor.game.Event.sacrifice(enemy));
             assertEquals("Neither an Asset nor an enemy Unit qualifies", 0, game.forecastCalls);
