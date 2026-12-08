@@ -572,4 +572,23 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals(Boolean.TRUE, game.winningFlag);
         }
     }
+    @Test public void oneValidClaimSurvivesAnotherInvalidClaimFromSamePlayer() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            Stormtrooper first = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            Stormtrooper second = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            first.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, first, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.opponent.getId(), () -> false)));
+            second.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, second, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.opponent.getId(), () -> true)));
+            first.enterPlay();
+            second.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("A valid independent claim survives another invalid claim from its owner",
+                    f.opponent.getId(), game.losingPlayer);
+            assertEquals(Boolean.TRUE, game.winningFlag);
+        }
+    }
 }
