@@ -333,4 +333,39 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals("Terminal match cannot deal Killer damage", beforeHealth, defender.getHealth());
         }
     }
+    @Test public void simultaneousAlternateClaimsAwardCurrentTurnPlayer() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            Stormtrooper first = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper second = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            first.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, first, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.player.getId())));
+            second.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, second, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.opponent.getId())));
+            first.enterPlay();
+            second.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(f.player.getId(), game.losingPlayer);
+            assertEquals(Boolean.TRUE, game.winningFlag);
+            game.losingPlayer = null;
+            game.addEvent(Event.turnEnd(f.opponent.getId()), true);
+            assertEquals(f.opponent.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void singleAlternateClaimRetainsItsWinner() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            Stormtrooper claimant = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            claimant.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, claimant, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.opponent.getId())));
+            claimant.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("A sole claim wins even on the other player's turn",
+                    f.opponent.getId(), game.losingPlayer);
+        }
+    }
 }

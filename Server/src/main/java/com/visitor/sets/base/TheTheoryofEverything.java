@@ -21,6 +21,6 @@ public final class TheTheoryofEverything extends Asset {
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
                 event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
                         && game.getKnowledgeCount(controller, BLUE) >= 15,
-                event -> game.gameEnd(game.getOpponentId(controller), false)));
+                event -> game.claimAlternateVictory(controller)));
     }
 }

@@ -33,6 +33,6 @@ public final class TheGreatOffering extends Asset {
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
                 event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
                         && hasCounters("soul", 20),
-                event -> game.gameEnd(game.getOpponentId(controller), false)));
+                event -> game.claimAlternateVictory(controller)));
     }
 }

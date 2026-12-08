@@ -29,6 +29,6 @@ public final class TheFinalEvolution extends Asset {
                                 && ((Card) target).getTransformProgress().isTransformed()
                                 && ((Card) target).getAttack() >= 7
                                 && ((Card) target).getHealth() >= 7).size() >= 3,
-                event -> game.gameEnd(game.getOpponentId(controller), false)));
+                event -> game.claimAlternateVictory(controller)));
     }
 }

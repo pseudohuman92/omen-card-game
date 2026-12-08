@@ -13,6 +13,17 @@ import static java.lang.System.out;
 /** Queues trigger events and processes them in a stable order relative to the active turn. */
 public class Events extends Messaging {
     private int eventProcessingDepth;
+    private final java.util.ArrayList<java.util.Set<UUID>> terminalClaims = new java.util.ArrayList<>();
+
+    /** Resolve competing alternate-win claims only after their shared event checkpoint. */
+    public void claimAlternateVictory(UUID winner) {
+        if (ended || winner == null) return;
+        if (terminalClaims.isEmpty()) {
+            gameEnd(winner, true);
+            return;
+        }
+        terminalClaims.get(terminalClaims.size() - 1).add(winner);
+    }
 
     @Override protected void onDebtIncurred(UUID player, int amount) {
         addEvent(Event.debtIncurred(player, amount), true);
@@ -57,14 +68,24 @@ public class Events extends Messaging {
                     while (!ended && !tempQueue.isEmpty()) {
                     Event e = tempQueue.remove(0);
                     out.println("Processing Event: " + e.type);
-                    java.util.Set<UUID> visited = new java.util.HashSet<>();
-                    for (Card card : new Arraylist<>(triggeringCards.get(turnPlayer))) {
-                        if (ended) break;
-                        if (visited.add(card.getId())) card.checkEvent(e);
+                    java.util.Set<UUID> claims = new java.util.LinkedHashSet<>();
+                    terminalClaims.add(claims);
+                    try {
+                        java.util.Set<UUID> visited = new java.util.HashSet<>();
+                        for (Card card : new Arraylist<>(triggeringCards.get(turnPlayer))) {
+                            if (ended) break;
+                            if (visited.add(card.getId())) card.checkEvent(e);
+                        }
+                        for (Card card : new Arraylist<>(triggeringCards.get(getOpponentId(turnPlayer)))) {
+                            if (ended) break;
+                            if (visited.add(card.getId())) card.checkEvent(e);
+                        }
+                    } finally {
+                        terminalClaims.remove(terminalClaims.size() - 1);
                     }
-                    for (Card card : new Arraylist<>(triggeringCards.get(getOpponentId(turnPlayer)))) {
-                        if (ended) break;
-                        if (visited.add(card.getId())) card.checkEvent(e);
+                    if (!ended && !claims.isEmpty()) {
+                        UUID winner = claims.size() > 1 ? turnPlayer : claims.iterator().next();
+                        gameEnd(winner, true);
                     }
                     }
                 } catch (RuntimeException | Error failure) {
