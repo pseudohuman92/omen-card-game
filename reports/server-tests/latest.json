@@ -1,6 +1,6 @@
 {
-  "run_id": "48168203008",
-  "revision": "db904a258d949bf34b8829f8400d1e4ecd030c546491e0cee4266e9a27c66596",
+  "run_id": "48168828366",
+  "revision": "18a0e182c69e3659861d062034f69f9c3c39d5f463f1dbb4efc62d30f3c58463",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 37983,
+  "swap_free_mib": 37995,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699238,
+  "free_disk_mib": 699236,
   "tools": {
     "git": {
       "available": true,
@@ -77,7 +77,68 @@
     "failed_classes": [
       "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest"
     ],
-    "failed_cases": [],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
+        "method": "allApprovedSourcesConstructConcreteDestinationWithPrintedCostAndKnowledgeParity",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "pair": null,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 647
+          },
+          {
+            "file": "AllTransformPairsPriorityLifecycleTest.java",
+            "line": 703
+          },
+          {
+            "file": "DirectMethodHandleAccessor.java",
+            "line": 103
+          }
+        ]
+      },
+      {
+        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
+        "method": "allApprovedSourcesConstructConcreteDestinationWithPrintedCostAndKnowledgeParity",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "pair": null,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 647
+          },
+          {
+            "file": "AllTransformPairsPriorityLifecycleTest.java",
+            "line": 703
+          },
+          {
+            "file": "DirectMethodHandleAccessor.java",
+            "line": 103
+          }
+        ]
+      }
+    ],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
