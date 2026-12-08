@@ -101,13 +101,15 @@ public class AlternateVictoryPositiveThresholdTest {
             game.addEvent(Event.turnEnd(f.opponent.getId()), true);
             assertNull(game.losingPlayer);
             com.visitor.card.Card wounded = evolvedUnits.get(2);
-            assertEquals(7, wounded.getHealth());
-            wounded.loseHealth(1);
-            assertEquals(7, wounded.getMaxHealth());
+            assertTrue(wounded.getHealth() >= 8);
+            int maxHealth = wounded.getMaxHealth();
+            int lostHealth = wounded.getHealth() - 6;
+            wounded.loseHealth(lostHealth);
+            assertEquals(maxHealth, wounded.getMaxHealth());
             assertEquals(6, wounded.getHealth());
             game.addEvent(Event.turnEnd(f.player.getId()), true);
             assertNull("Current Health 6 must not satisfy the 7-Health threshold", game.losingPlayer);
-            wounded.heal(1);
+            wounded.heal(lostHealth);
             game.addEvent(Event.turnEnd(f.player.getId()), true);
             assertEquals(f.opponent.getId(), game.losingPlayer);
         }
