@@ -1,6 +1,6 @@
 {
-  "run_id": "48062946373",
-  "revision": "ba084619d98f5fece16032c8ec74e4cad82daff0f2d8bd7acdd48f38ea2bd5b3",
+  "run_id": "48063791656",
+  "revision": "f2f81a3d450f905916aa45efe273434e119cdfa860c994477937feff845d51dd",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 37943,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 696775,
+  "free_disk_mib": 696791,
   "tools": {
     "git": {
       "available": true,
@@ -66,16 +66,251 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 457,
-      "failures": 0,
+      "tests": 459,
+      "failures": 8,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": [],
+    "failed_classes": [
+      "com.visitor.game.parts.AlternateVictoryPositiveThresholdTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.parts.AlternateVictoryPositiveThresholdTest",
+        "method": "soulVictoryRequiresTwentyCounters",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 120
+          },
+          {
+            "file": "Assert.java",
+            "line": 146
+          },
+          {
+            "file": "AlternateVictoryPositiveThresholdTest.java",
+            "line": 58
+          }
+        ]
+      },
+      {
+        "class": "com.visitor.game.parts.AlternateVictoryPositiveThresholdTest",
+        "method": "simultaneousAlternateClaimsAwardCurrentTurnPlayer",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 120
+          },
+          {
+            "file": "Assert.java",
+            "line": 146
+          },
+          {
+            "file": "AlternateVictoryPositiveThresholdTest.java",
+            "line": 354
+          }
+        ]
+      },
+      {
+        "class": "com.visitor.game.parts.AlternateVictoryPositiveThresholdTest",
+        "method": "copiedTransformedFormsCountAsDistinctEligibleUnits",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 120
+          },
+          {
+            "file": "AlternateVictoryPositiveThresholdTest.java",
+            "line": 139
+          },
+          {
+            "file": "DirectMethodHandleAccessor.java",
+            "line": 103
+          }
+        ]
+      },
+      {
+        "class": "com.visitor.game.parts.AlternateVictoryPositiveThresholdTest",
+        "method": "assaultVictoryRequiresTwentyFiveCounters",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 120
+          },
+          {
+            "file": "Assert.java",
+            "line": 146
+          },
+          {
+            "file": "AlternateVictoryPositiveThresholdTest.java",
+            "line": 44
+          }
+        ]
+      },
+      {
+        "class": "com.visitor.game.parts.AlternateVictoryPositiveThresholdTest",
+        "method": "finalEvolutionWinsWithThreeActualTransformedSevenSevenUnits",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 120
+          },
+          {
+            "file": "Assert.java",
+            "line": 146
+          },
+          {
+            "file": "AlternateVictoryPositiveThresholdTest.java",
+            "line": 114
+          }
+        ]
+      },
+      {
+        "class": "com.visitor.game.parts.AlternateVictoryPositiveThresholdTest",
+        "method": "dominionWinsAtFiveCountersOnlyOnOwnersEnd",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 120
+          },
+          {
+            "file": "Assert.java",
+            "line": 146
+          },
+          {
+            "file": "AlternateVictoryPositiveThresholdTest.java",
+            "line": 29
+          }
+        ]
+      },
+      {
+        "class": "com.visitor.game.parts.AlternateVictoryPositiveThresholdTest",
+        "method": "blueKnowledgeVictoryRequiresFifteenAndOwnersTurn",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 120
+          },
+          {
+            "file": "Assert.java",
+            "line": 146
+          },
+          {
+            "file": "AlternateVictoryPositiveThresholdTest.java",
+            "line": 76
+          }
+        ]
+      },
+      {
+        "class": "com.visitor.game.parts.AlternateVictoryPositiveThresholdTest",
+        "method": "totalWarCountsOnlyAlliedAttackersAndRequiresTwentyFive",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 120
+          },
+          {
+            "file": "Assert.java",
+            "line": 146
+          },
+          {
+            "file": "AlternateVictoryPositiveThresholdTest.java",
+            "line": 231
+          }
+        ]
+      }
+    ],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
