@@ -1210,4 +1210,155 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+
+    @Test public void evolutionaryIncubatorPriorityTransformCopyRetainsFormWithoutIdentityAliasing() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.EvolutionaryIncubator source = f.play(
+                    new com.visitor.sets.base.EvolutionaryIncubator(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID originalId = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.EvolutionaryIncubator", "base.TheProgenitor")));
+            f.game.pass(f.player.getId());
+            assertSame(source, f.game.getCard(originalId));
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(originalId);
+            assertTrue(evolved instanceof com.visitor.sets.base.TheProgenitor);
+            assertTrue(evolved.getTransformProgress().isTransformed());
+            com.visitor.card.Card copy = evolved.freshCopy(f.player.getId());
+            assertNotSame(evolved, copy);
+            assertNotEquals(originalId, copy.getId());
+            assertEquals(f.player.getId(), copy.controller);
+            assertTrue(copy.getTransformProgress().isTransformed());
+            com.visitor.protocol.Types.CardP copySnapshot = copy.toCardMessage().build();
+            assertEquals(copy.getId().toString(), copySnapshot.getId());
+            assertTrue(copySnapshot.hasTransforming());
+            assertTrue(copySnapshot.getTransforming().getTransformed());
+            assertEquals("base.EvolutionaryIncubator", copySnapshot.getTransforming().getSourceFormId());
+            assertEquals("base.TheProgenitor", copySnapshot.getTransforming().getDestinationFormId());
+            assertSame(evolved, f.game.getCard(originalId));
+            assertEquals(0, f.game.pendingTransformCount());
+        }
+    }
+
+    @Test public void altarofAscensionPriorityTransformCopyRetainsFormWithoutIdentityAliasing() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.AltarofAscension source = f.play(
+                    new com.visitor.sets.base.AltarofAscension(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID originalId = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.AltarofAscension", "base.TheUnhallowed")));
+            f.game.pass(f.player.getId());
+            assertSame(source, f.game.getCard(originalId));
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(originalId);
+            assertTrue(evolved instanceof com.visitor.sets.base.TheUnhallowed);
+            assertTrue(evolved.getTransformProgress().isTransformed());
+            com.visitor.card.Card copy = evolved.freshCopy(f.player.getId());
+            assertNotSame(evolved, copy);
+            assertNotEquals(originalId, copy.getId());
+            assertEquals(f.player.getId(), copy.controller);
+            assertTrue(copy.getTransformProgress().isTransformed());
+            com.visitor.protocol.Types.CardP copySnapshot = copy.toCardMessage().build();
+            assertEquals(copy.getId().toString(), copySnapshot.getId());
+            assertTrue(copySnapshot.hasTransforming());
+            assertTrue(copySnapshot.getTransforming().getTransformed());
+            assertEquals("base.AltarofAscension", copySnapshot.getTransforming().getSourceFormId());
+            assertEquals("base.TheUnhallowed", copySnapshot.getTransforming().getDestinationFormId());
+            assertSame(evolved, f.game.getCard(originalId));
+            assertEquals(0, f.game.pendingTransformCount());
+        }
+    }
+
+    @Test public void weaponsDevelopmentFacilityPriorityTransformCopyRetainsFormWithoutIdentityAliasing() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.WeaponsDevelopmentFacility source = f.play(
+                    new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID originalId = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.WeaponsDevelopmentFacility", "base.DoomsdayArsenal")));
+            f.game.pass(f.player.getId());
+            assertSame(source, f.game.getCard(originalId));
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(originalId);
+            assertTrue(evolved instanceof com.visitor.sets.base.DoomsdayArsenal);
+            assertTrue(evolved.getTransformProgress().isTransformed());
+            com.visitor.card.Card copy = evolved.freshCopy(f.player.getId());
+            assertNotSame(evolved, copy);
+            assertNotEquals(originalId, copy.getId());
+            assertEquals(f.player.getId(), copy.controller);
+            assertTrue(copy.getTransformProgress().isTransformed());
+            com.visitor.protocol.Types.CardP copySnapshot = copy.toCardMessage().build();
+            assertEquals(copy.getId().toString(), copySnapshot.getId());
+            assertTrue(copySnapshot.hasTransforming());
+            assertTrue(copySnapshot.getTransforming().getTransformed());
+            assertEquals("base.WeaponsDevelopmentFacility", copySnapshot.getTransforming().getSourceFormId());
+            assertEquals("base.DoomsdayArsenal", copySnapshot.getTransforming().getDestinationFormId());
+            assertSame(evolved, f.game.getCard(originalId));
+            assertEquals(0, f.game.pendingTransformCount());
+        }
+    }
+
+    @Test public void citadelConstructionSitePriorityTransformCopyRetainsFormWithoutIdentityAliasing() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.CitadelConstructionSite source = f.play(
+                    new com.visitor.sets.base.CitadelConstructionSite(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID originalId = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.CitadelConstructionSite", "base.TheIronCitadel")));
+            f.game.pass(f.player.getId());
+            assertSame(source, f.game.getCard(originalId));
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(originalId);
+            assertTrue(evolved instanceof com.visitor.sets.base.TheIronCitadel);
+            assertTrue(evolved.getTransformProgress().isTransformed());
+            com.visitor.card.Card copy = evolved.freshCopy(f.player.getId());
+            assertNotSame(evolved, copy);
+            assertNotEquals(originalId, copy.getId());
+            assertEquals(f.player.getId(), copy.controller);
+            assertTrue(copy.getTransformProgress().isTransformed());
+            com.visitor.protocol.Types.CardP copySnapshot = copy.toCardMessage().build();
+            assertEquals(copy.getId().toString(), copySnapshot.getId());
+            assertTrue(copySnapshot.hasTransforming());
+            assertTrue(copySnapshot.getTransforming().getTransformed());
+            assertEquals("base.CitadelConstructionSite", copySnapshot.getTransforming().getSourceFormId());
+            assertEquals("base.TheIronCitadel", copySnapshot.getTransforming().getDestinationFormId());
+            assertSame(evolved, f.game.getCard(originalId));
+            assertEquals(0, f.game.pendingTransformCount());
+        }
+    }
+
+    @Test public void probabilityEnginePriorityTransformCopyRetainsFormWithoutIdentityAliasing() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.ProbabilityEngine source = f.play(
+                    new com.visitor.sets.base.ProbabilityEngine(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID originalId = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.ProbabilityEngine", "base.OracleofSingularity")));
+            f.game.pass(f.player.getId());
+            assertSame(source, f.game.getCard(originalId));
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(originalId);
+            assertTrue(evolved instanceof com.visitor.sets.base.OracleofSingularity);
+            assertTrue(evolved.getTransformProgress().isTransformed());
+            com.visitor.card.Card copy = evolved.freshCopy(f.player.getId());
+            assertNotSame(evolved, copy);
+            assertNotEquals(originalId, copy.getId());
+            assertEquals(f.player.getId(), copy.controller);
+            assertTrue(copy.getTransformProgress().isTransformed());
+            com.visitor.protocol.Types.CardP copySnapshot = copy.toCardMessage().build();
+            assertEquals(copy.getId().toString(), copySnapshot.getId());
+            assertTrue(copySnapshot.hasTransforming());
+            assertTrue(copySnapshot.getTransforming().getTransformed());
+            assertEquals("base.ProbabilityEngine", copySnapshot.getTransforming().getSourceFormId());
+            assertEquals("base.OracleofSingularity", copySnapshot.getTransforming().getDestinationFormId());
+            assertSame(evolved, f.game.getCard(originalId));
+            assertEquals(0, f.game.pendingTransformCount());
+        }
+    }
+
 }
