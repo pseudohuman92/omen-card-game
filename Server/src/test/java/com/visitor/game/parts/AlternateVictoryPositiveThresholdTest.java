@@ -710,4 +710,94 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals(f.player.getId(), game.losingPlayer);
         }
     }
+    @Test public void warThresholdRemovedDuringCheckpointPreventsVictory() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> war.removeCounters("assault", 1)));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertTrue(war.hasCounters("assault", 24));
+            assertFalse(war.hasCounters("assault", 25));
+            assertNull("Threshold reduced after claim prevents victory", game.losingPlayer);
+        }
+    }
+
+    @Test public void offeringThresholdRemovedDuringCheckpointPreventsVictory() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
+            offering.enterPlay();
+            offering.addCounters("soul", 20);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> offering.removeCounters("soul", 1)));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertTrue(offering.hasCounters("soul", 19));
+            assertFalse(offering.hasCounters("soul", 20));
+            assertNull("Threshold reduced after claim prevents victory", game.losingPlayer);
+        }
+    }
+
+    @Test public void dominionThresholdRemovedDuringCheckpointPreventsVictory() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            dominion.enterPlay();
+            dominion.addCounters("dominion", 5);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> dominion.removeCounters("dominion", 1)));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertTrue(dominion.hasCounters("dominion", 4));
+            assertFalse(dominion.hasCounters("dominion", 5));
+            assertNull("Threshold reduced after claim prevents victory", game.losingPlayer);
+        }
+    }
+
+    @Test public void pendingClaimSurvivesUnrelatedSourceRemoval() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            Stormtrooper unrelated = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> game.destroy(unrelated.getId())));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(f.player.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void sourceRemovedAfterClaimDoesNotTransferToReplacement() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar original = f.play(new TotalWar(game, f.player.getId()), f.player);
+            original.enterPlay();
+            original.addCounters("assault", 25);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true, e -> {
+                        game.destroy(original.getId());
+                        TotalWar replacement = f.play(new TotalWar(game, f.player.getId()), f.player);
+                        replacement.enterPlay();
+                        replacement.addCounters("assault", 25);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Replacement cannot inherit removed source's pending claim", game.losingPlayer);
+        }
+    }
 }
