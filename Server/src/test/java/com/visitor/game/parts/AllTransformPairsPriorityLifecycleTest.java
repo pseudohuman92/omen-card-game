@@ -690,4 +690,43 @@ public class AllTransformPairsPriorityLifecycleTest {
         }
     }
 
+
+    @Test public void allApprovedSourcesConstructConcreteDestinationWithPrintedCostAndKnowledgeParity() throws Exception {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+            Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
+            Card expected = HelperFunctions.createCard(f.game, f.player.getId(), destinationId);
+            assertNotNull(sourceId, source);
+            assertNotNull(destinationId, expected);
+            assertEquals(sourceId, destinationId, TransformCatalog.destinationFor(sourceId));
+            assertTrue(destinationId, com.visitor.game.Deck.isGeneratedOnly(destinationId));
+            assertFalse(sourceId, com.visitor.game.Deck.isGeneratedOnly(sourceId));
+            assertEquals(sourceId, source.getPrintedCost(), expected.getPrintedCost());
+            assertEquals(sourceId, source.knowledge, expected.knowledge);
+            f.play(source, f.player);
+            f.game.installSourceOwnedTransforms();
+            UUID identity = source.getId();
+            assertTrue(sourceId, f.game.enqueuePendingTransform(
+                    new PendingTransform(source, sourceId, destinationId)));
+            f.game.pass(f.player.getId());
+            f.game.pass(f.opponent.getId());
+            Card evolved = f.game.getCard(identity);
+            assertNotNull(sourceId, evolved);
+            assertEquals(sourceId, expected.getClass(), evolved.getClass());
+            assertEquals(sourceId, identity, evolved.getId());
+            assertEquals(sourceId, f.player.getId(), evolved.controller);
+            assertEquals(sourceId, expected.getPrintedCost(), evolved.getPrintedCost());
+            assertEquals(sourceId, expected.knowledge, evolved.knowledge);
+            assertEquals(sourceId, expected.name, evolved.name);
+            assertEquals(sourceId, expected.text, evolved.text);
+            assertEquals(sourceId, expected.subtypes, evolved.subtypes);
+            assertEquals(sourceId, destinationId,
+                    evolved.getTransformProgress().transformedDestination());
+            com.visitor.protocol.Types.CardP snapshot = evolved.toCardMessage().build();
+            assertEquals(sourceId, identity.toString(), snapshot.getId());
+            assertEquals(sourceId, sourceId, snapshot.getTransforming().getSourceFormId());
+            assertEquals(sourceId, destinationId, snapshot.getTransforming().getDestinationFormId());
+            assertEquals(sourceId, 0, f.game.pendingTransformCount());
+        }
+    }
+
 }
