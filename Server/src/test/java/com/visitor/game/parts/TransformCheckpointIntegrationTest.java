@@ -730,6 +730,7 @@ public class TransformCheckpointIntegrationTest {
             source.addAttackAndHealth(1, 1, true);
             source.addShield(3, false);
             source.damagable.removeShield(1);
+            source.damagable.receiveDamage(new com.visitor.card.containers.Damage(1), null);
             source.deplete();
             java.util.UUID attackTarget = java.util.UUID.randomUUID();
             source.damagable.setAttacking(attackTarget);
@@ -751,6 +752,7 @@ public class TransformCheckpointIntegrationTest {
             assertEquals(before.temporaryAttack(), after.temporaryAttack());
             assertEquals(before.temporaryHealth(), after.temporaryHealth());
             assertEquals(before.shield(), after.shield());
+            assertEquals(before.maxHealth() - before.health(), after.maxHealth() - after.health());
             assertEquals(before.attackTarget(), after.attackTarget());
             assertEquals(attackTarget, after.attackTarget());
             assertEquals(before.attackedThisTurn(), after.attackedThisTurn());
