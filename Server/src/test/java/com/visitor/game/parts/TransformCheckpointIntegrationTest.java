@@ -848,4 +848,85 @@ public class TransformCheckpointIntegrationTest {
             assertEquals(1, temporary.get());
         }
     }
+    @Test public void firstPriorityPassDefersQueuedTransformUntilCheckpoint() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            Stormtrooper source = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(source,
+                    "base.ExperimentalDrone", "base.PredictiveDrone")));
+            java.util.concurrent.atomic.AtomicInteger executed = new java.util.concurrent.atomic.AtomicInteger();
+            f.game.setTransformCheckpointExecutor(pending -> executed.incrementAndGet());
+            f.game.pass(f.player.getId());
+            assertEquals(1, f.game.passCount);
+            assertEquals(f.opponent.getId(), f.game.activePlayer);
+            assertEquals(1, f.game.pendingTransformCount());
+            assertEquals(0, executed.get());
+            assertEquals(com.visitor.protocol.Types.Phase.MAIN_BEFORE, f.game.phase);
+        }
+    }
+
+    @Test public void secondPriorityPassExecutesTransformBeforeAdvancingPhase() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            Stormtrooper source = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(source,
+                    "base.ExperimentalDrone", "base.PredictiveDrone")));
+            java.util.concurrent.atomic.AtomicInteger executed = new java.util.concurrent.atomic.AtomicInteger();
+            f.game.setTransformCheckpointExecutor(pending -> {
+                assertSame(source, pending.card());
+                assertEquals(com.visitor.protocol.Types.Phase.MAIN_BEFORE, f.game.phase);
+                executed.incrementAndGet();
+            });
+            f.game.pass(f.player.getId());
+            f.game.pass(f.opponent.getId());
+            assertEquals(1, executed.get());
+            assertEquals(0, f.game.pendingTransformCount());
+            assertEquals(com.visitor.protocol.Types.Phase.ATTACK, f.game.phase);
+        }
+    }
+
+    @Test public void wrongPriorityPassCannotAdvancePendingTransform() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            Stormtrooper source = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(source,
+                    "base.ExperimentalDrone", "base.PredictiveDrone")));
+            java.util.concurrent.atomic.AtomicInteger executed = new java.util.concurrent.atomic.AtomicInteger();
+            f.game.setTransformCheckpointExecutor(pending -> executed.incrementAndGet());
+            assertThrows(com.visitor.game.IllegalGameActionException.class,
+                    () -> f.game.pass(f.opponent.getId()));
+            assertEquals(0, f.game.passCount);
+            assertEquals(1, f.game.pendingTransformCount());
+            assertEquals(0, executed.get());
+            assertEquals(f.player.getId(), f.game.activePlayer);
+        }
+    }
+
+    @Test public void missingTransformExecutorBlocksSecondPriorityPassPhaseAdvance() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            Stormtrooper source = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(source,
+                    "base.ExperimentalDrone", "base.PredictiveDrone")));
+            f.game.setTransformCheckpointExecutor(null);
+            f.game.pass(f.player.getId());
+            f.game.pass(f.opponent.getId());
+            assertEquals(com.visitor.protocol.Types.Phase.MAIN_BEFORE, f.game.phase);
+            assertEquals(1, f.game.pendingTransformCount());
+            assertSame(source, f.game.getCard(source.getId()));
+        }
+    }
+
+    @Test public void failingTransformExecutorOnSecondPriorityPassRetainsSourceAndRequest() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            Stormtrooper source = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(source,
+                    "base.ExperimentalDrone", "base.PredictiveDrone")));
+            f.game.setTransformCheckpointExecutor(pending -> {
+                throw new IllegalStateException("Transform resolution failed");
+            });
+            f.game.pass(f.player.getId());
+            assertThrows(IllegalStateException.class, () -> f.game.pass(f.opponent.getId()));
+            assertEquals(com.visitor.protocol.Types.Phase.MAIN_BEFORE, f.game.phase);
+            assertEquals(1, f.game.pendingTransformCount());
+            assertSame(source, f.game.getCard(source.getId()));
+            assertFalse(source.getTransformProgress().isTransformed());
+        }
+    }
 }
