@@ -1,6 +1,6 @@
 {
-  "run_id": "47952196132",
-  "revision": "64c5a86c9d18079ec4c8a7ab392fda9834c0df0830d03b6f671ceb9ee52a65bb",
+  "run_id": "47952374779",
+  "revision": "9ff10f8a1aa9724342829e0f9415eb06f3223023e867ea400e89a87693cdca02",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -69,7 +69,7 @@
     "status": "failed",
     "error_category": "protobuf",
     "counts": {
-      "tests": 442,
+      "tests": 444,
       "failures": 1,
       "errors": 0,
       "skipped": 0
