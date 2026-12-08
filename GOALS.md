@@ -63,6 +63,8 @@ For **every active goal**, target **5–10 related regression tests per implemen
 
 **Verified five-form priority serialization milestone:** At `ad21e7f8211c0d362091823181dc9e554689921abfd976d2ac39350f9f037c76`, server run `48139239444` passed **525/525** (zero failures/errors/skips) and integration run `48139239355` passed **120/120** (zero failures), exact revision-matched `runner-reports`. The next coherent five-test batch verifies production priority-pass Transform fresh-copy form provenance and non-aliasing for Evolutionary Incubator, Altar of Ascension, Weapons Development Facility, Citadel Construction Site and Probability Engine. Expected **530** server tests pending CI. Manual-only client/website validation; no deployment.
 
+**Verified transformed-copy milestone:** At `3aef9d4f2614eb87d772f16d081497592d7d6b2806744f10e29a57b2344a1a52`, server run `48139864725` passed **530/530** with zero failures/errors/skips and integration run `48139864837` passed **120/120**, exact revision-matched `runner-reports`. Next five-test production priority batch checks cross-controller copies of transformed forms, independent original ownership, destination provenance and printed cost/knowledge preservation for the same five Asset pairs. Expected **535** server tests pending CI; client/website manual-only and no deployment.
+
 **Following batch:** Verify new revision-matched server/integration results, correct failures, then continue generated-card/client lifecycle and manual-only website acceptance without deployment. Preserve CI selectors, manual-only client and website validation, and no deployment.
 
 ### Open acceptance criteria
