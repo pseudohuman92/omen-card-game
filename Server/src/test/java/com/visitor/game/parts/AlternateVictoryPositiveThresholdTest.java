@@ -100,8 +100,42 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals(3, evolvedUnits.size());
             game.addEvent(Event.turnEnd(f.opponent.getId()), true);
             assertNull(game.losingPlayer);
+            com.visitor.card.Card wounded = evolvedUnits.get(2);
+            assertEquals(7, wounded.getHealth());
+            wounded.loseHealth(1);
+            assertEquals(7, wounded.getMaxHealth());
+            assertEquals(6, wounded.getHealth());
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Current Health 6 must not satisfy the 7-Health threshold", game.losingPlayer);
+            wounded.heal(1);
             game.addEvent(Event.turnEnd(f.player.getId()), true);
             assertEquals(f.opponent.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void copiedTransformedFormsCountAsDistinctEligibleUnits() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheFinalEvolution evolution = f.play(new TheFinalEvolution(game, f.player.getId()), f.player);
+            evolution.enterPlay();
+            EvolutionaryIncubator incubator = f.play(new EvolutionaryIncubator(game, f.player.getId()), f.player);
+            assertTrue(game.enqueuePendingTransform(new com.visitor.game.PendingTransform(
+                    incubator, "base.EvolutionaryIncubator", "base.TheProgenitor")));
+            game.changePhase();
+            com.visitor.card.Card evolved = game.getCard(incubator.getId());
+            assertTrue(evolved.getTransformProgress().isTransformed());
+            evolved.addAttackAndHealth(2, 1, false);
+            com.visitor.card.Card copyOne = f.play(evolved.freshCopy(f.player.getId()), f.player);
+            com.visitor.card.Card copyTwo = f.play(evolved.freshCopy(f.player.getId()), f.player);
+            assertNotEquals(evolved.getId(), copyOne.getId());
+            assertNotEquals(copyOne.getId(), copyTwo.getId());
+            assertTrue(copyOne.getTransformProgress().isTransformed());
+            assertTrue(copyTwo.getTransformProgress().isTransformed());
+            copyOne.addAttackAndHealth(2, 1, false);
+            copyTwo.addAttackAndHealth(2, 1, false);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("Copies of evolved forms count without transforming themselves",
+                    f.opponent.getId(), game.losingPlayer);
         }
     }
 }
