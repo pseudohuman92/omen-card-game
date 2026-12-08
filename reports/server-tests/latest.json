@@ -1,6 +1,6 @@
 {
-  "run_id": "47952374779",
-  "revision": "9ff10f8a1aa9724342829e0f9415eb06f3223023e867ea400e89a87693cdca02",
+  "run_id": "47952680898",
+  "revision": "2f73671c9ebf290a2559df2484a08cddec51706b84a2892f2bbb1b7fc624c8a3",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38313,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 696792,
+  "free_disk_mib": 696791,
   "tools": {
     "git": {
       "available": true,
@@ -66,48 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 444,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.TransformCheckpointIntegrationTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.TransformCheckpointIntegrationTest",
-        "method": "evolvedUnitRetainsPermanentTemporaryCombatStateAndDepletion",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 647
-          },
-          {
-            "file": "Assert.java",
-            "line": 633
-          },
-          {
-            "file": "TransformCheckpointIntegrationTest.java",
-            "line": 718
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
