@@ -930,4 +930,123 @@ public class TransformCheckpointIntegrationTest {
             assertFalse(source.getTransformProgress().isTransformed());
         }
     }
+    @Test public void evolutionaryIncubatorProductionTransformResolvesAfterBothPriorityPasses() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.EvolutionaryIncubator source = f.play(
+                    new com.visitor.sets.base.EvolutionaryIncubator(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID identity = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.EvolutionaryIncubator", "base.TheProgenitor")));
+            f.game.pass(f.player.getId());
+            assertSame("First pass cannot transform the source", source, f.game.getCard(identity));
+            assertEquals(1, f.game.pendingTransformCount());
+            assertEquals(f.opponent.getId(), f.game.activePlayer);
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(identity);
+            assertTrue(evolved instanceof com.visitor.sets.base.TheProgenitor);
+            assertNotSame(source, evolved);
+            assertEquals(identity, evolved.getId());
+            assertEquals(f.player.getId(), evolved.controller);
+            assertEquals(0, f.game.pendingTransformCount());
+            assertEquals(com.visitor.protocol.Types.Phase.ATTACK, f.game.phase);
+            assertTrue(evolved.getTransformProgress().isTransformed());
+        }
+    }
+
+    @Test public void altarofAscensionProductionTransformResolvesAfterBothPriorityPasses() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.AltarofAscension source = f.play(
+                    new com.visitor.sets.base.AltarofAscension(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID identity = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.AltarofAscension", "base.TheUnhallowed")));
+            f.game.pass(f.player.getId());
+            assertSame("First pass cannot transform the source", source, f.game.getCard(identity));
+            assertEquals(1, f.game.pendingTransformCount());
+            assertEquals(f.opponent.getId(), f.game.activePlayer);
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(identity);
+            assertTrue(evolved instanceof com.visitor.sets.base.TheUnhallowed);
+            assertNotSame(source, evolved);
+            assertEquals(identity, evolved.getId());
+            assertEquals(f.player.getId(), evolved.controller);
+            assertEquals(0, f.game.pendingTransformCount());
+            assertEquals(com.visitor.protocol.Types.Phase.ATTACK, f.game.phase);
+            assertTrue(evolved.getTransformProgress().isTransformed());
+        }
+    }
+
+    @Test public void weaponsDevelopmentFacilityProductionTransformResolvesAfterBothPriorityPasses() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.WeaponsDevelopmentFacility source = f.play(
+                    new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID identity = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.WeaponsDevelopmentFacility", "base.DoomsdayArsenal")));
+            f.game.pass(f.player.getId());
+            assertSame("First pass cannot transform the source", source, f.game.getCard(identity));
+            assertEquals(1, f.game.pendingTransformCount());
+            assertEquals(f.opponent.getId(), f.game.activePlayer);
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(identity);
+            assertTrue(evolved instanceof com.visitor.sets.base.DoomsdayArsenal);
+            assertNotSame(source, evolved);
+            assertEquals(identity, evolved.getId());
+            assertEquals(f.player.getId(), evolved.controller);
+            assertEquals(0, f.game.pendingTransformCount());
+            assertEquals(com.visitor.protocol.Types.Phase.ATTACK, f.game.phase);
+            assertTrue(evolved.getTransformProgress().isTransformed());
+        }
+    }
+
+    @Test public void citadelConstructionSiteProductionTransformResolvesAfterBothPriorityPasses() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.CitadelConstructionSite source = f.play(
+                    new com.visitor.sets.base.CitadelConstructionSite(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID identity = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.CitadelConstructionSite", "base.IronCitadel")));
+            f.game.pass(f.player.getId());
+            assertSame("First pass cannot transform the source", source, f.game.getCard(identity));
+            assertEquals(1, f.game.pendingTransformCount());
+            assertEquals(f.opponent.getId(), f.game.activePlayer);
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(identity);
+            assertTrue(evolved instanceof com.visitor.sets.base.IronCitadel);
+            assertNotSame(source, evolved);
+            assertEquals(identity, evolved.getId());
+            assertEquals(f.player.getId(), evolved.controller);
+            assertEquals(0, f.game.pendingTransformCount());
+            assertEquals(com.visitor.protocol.Types.Phase.ATTACK, f.game.phase);
+            assertTrue(evolved.getTransformProgress().isTransformed());
+        }
+    }
+
+    @Test public void probabilityEngineProductionTransformResolvesAfterBothPriorityPasses() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.ProbabilityEngine source = f.play(
+                    new com.visitor.sets.base.ProbabilityEngine(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID identity = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.ProbabilityEngine", "base.OracleOfSingularity")));
+            f.game.pass(f.player.getId());
+            assertSame("First pass cannot transform the source", source, f.game.getCard(identity));
+            assertEquals(1, f.game.pendingTransformCount());
+            assertEquals(f.opponent.getId(), f.game.activePlayer);
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(identity);
+            assertTrue(evolved instanceof com.visitor.sets.base.OracleOfSingularity);
+            assertNotSame(source, evolved);
+            assertEquals(identity, evolved.getId());
+            assertEquals(f.player.getId(), evolved.controller);
+            assertEquals(0, f.game.pendingTransformCount());
+            assertEquals(com.visitor.protocol.Types.Phase.ATTACK, f.game.phase);
+            assertTrue(evolved.getTransformProgress().isTransformed());
+        }
+    }
 }
