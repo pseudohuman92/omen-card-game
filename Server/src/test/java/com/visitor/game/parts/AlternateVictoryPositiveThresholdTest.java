@@ -1117,4 +1117,126 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals("Restored threshold at shared checkpoint still wins", f.player.getId(), game.losingPlayer);
         }
     }
+    @Test public void dominionNestedResponseReentryInvalidatesPriorClaim() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            dominion.enterPlay();
+            dominion.addCounters("dominion", 5);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true, e -> {
+                        dominion.moveToZone(Base.Zone.Hand);
+                        dominion.moveToZone(Base.Zone.Play);
+                        dominion.enterPlay();
+                        dominion.addCounters("dominion", 5);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(Base.Zone.Play, dominion.zone);
+            assertTrue(dominion.hasCounters("dominion", 5));
+            assertNull("Nested response reentry invalidates original battlefield claim", game.losingPlayer);
+        }
+    }
+
+    @Test public void warNestedResponseReentryInvalidatesPriorClaim() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true, e -> {
+                        war.moveToZone(Base.Zone.Hand);
+                        war.moveToZone(Base.Zone.Play);
+                        war.enterPlay();
+                        war.addCounters("assault", 25);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(Base.Zone.Play, war.zone);
+            assertTrue(war.hasCounters("assault", 25));
+            assertNull("Nested response reentry invalidates original battlefield claim", game.losingPlayer);
+        }
+    }
+
+    @Test public void offeringNestedResponseReentryInvalidatesPriorClaim() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
+            offering.enterPlay();
+            offering.addCounters("soul", 20);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true, e -> {
+                        offering.moveToZone(Base.Zone.Hand);
+                        offering.moveToZone(Base.Zone.Play);
+                        offering.enterPlay();
+                        offering.addCounters("soul", 20);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(Base.Zone.Play, offering.zone);
+            assertTrue(offering.hasCounters("soul", 20));
+            assertNull("Nested response reentry invalidates original battlefield claim", game.losingPlayer);
+        }
+    }
+
+    @Test public void dominionNestedResponseUnrelatedReentryPreservesClaim() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            dominion.enterPlay();
+            dominion.addCounters("dominion", 5);
+            Stormtrooper unrelated = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true, e -> {
+                        unrelated.moveToZone(Base.Zone.Hand);
+                        unrelated.moveToZone(Base.Zone.Play);
+                        unrelated.enterPlay();
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("Unrelated nested reentry cannot invalidate a winning source",
+                    f.player.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void warNestedResponseUnrelatedReentryPreservesClaim() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            Stormtrooper unrelated = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true, e -> {
+                        unrelated.moveToZone(Base.Zone.Hand);
+                        unrelated.moveToZone(Base.Zone.Play);
+                        unrelated.enterPlay();
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("Unrelated nested reentry cannot invalidate a winning source",
+                    f.player.getId(), game.losingPlayer);
+        }
+    }
 }
