@@ -1,6 +1,6 @@
 {
-  "run_id": "48166331613",
-  "revision": "a98ddd42ba69f6465981767e76f21f1c3e315ee7a6a2206b359f5a2f49fdfa19",
+  "run_id": "48167384713",
+  "revision": "3da37dcd0c3a31dfaf89c2c6c886819e3dfd51d8c750cc98ea41b976485f3d6a",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 37981,
+  "swap_free_mib": 37983,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699241,
+  "free_disk_mib": 699238,
   "tools": {
     "git": {
       "available": true,
@@ -66,15 +66,17 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 924,
-      "failures": 0,
+      "tests": 950,
+      "failures": 2,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [],
+    "failed_classes": [
+      "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest"
+    ],
     "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
