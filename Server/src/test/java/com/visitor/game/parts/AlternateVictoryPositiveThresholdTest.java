@@ -416,4 +416,23 @@ public class AlternateVictoryPositiveThresholdTest {
                     f.opponent.getId(), game.losingPlayer);
         }
     }
+    @Test public void duplicateSamePlayerClaimsDoNotCreateFalseSimultaneousVictory() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            Stormtrooper first = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            Stormtrooper second = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            first.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, first, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.opponent.getId())));
+            second.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, second, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.opponent.getId())));
+            first.enterPlay();
+            second.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("Repeated claims from one player remain a sole claimant",
+                    f.opponent.getId(), game.losingPlayer);
+            assertEquals(Boolean.TRUE, game.winningFlag);
+        }
+    }
 }
