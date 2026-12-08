@@ -715,7 +715,8 @@ public class TransformCheckpointIntegrationTest {
             assertEquals(printedAttack + 3, evolved.getAttack());
             com.visitor.card.properties.Damagable.TransformCombatSnapshot state =
                     evolved.damagable.transformCombatSnapshot();
-            assertEquals(2, state.persistentAttackBonus());
+            assertEquals(0, state.persistentAttackBonus()); // Ordinary non-turnly bonus is in attack, not the persistent-after-leaving-Play field.
+            assertEquals(printedAttack + 2, state.attack());
             assertEquals(1, state.temporaryAttack());
             assertTrue(evolved.getTransformProgress().isTransformed());
         }
