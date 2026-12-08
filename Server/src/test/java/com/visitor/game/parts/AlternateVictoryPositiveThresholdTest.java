@@ -8,7 +8,7 @@ import static org.junit.Assert.*;
 
 /** Observe actual alternate-win callbacks without closing the test match. */
 public class AlternateVictoryPositiveThresholdTest {
-    private static final class RecordingGame extends Game {
+    private static class RecordingGame extends Game {
         UUID losingPlayer;
         Boolean winningFlag;
         @Override public void gameEnd(UUID playerId, boolean win) {
@@ -436,7 +436,18 @@ public class AlternateVictoryPositiveThresholdTest {
         }
     }
     @Test public void ordinaryDefeatPreemptsLaterAlternateVictoryClaim() throws Exception {
-        RecordingGame game = new RecordingGame();
+        RecordingGame game = new RecordingGame() {
+            @Override public void gameEnd(UUID playerId, boolean win) {
+                super.gameEnd(playerId, win);
+                try {
+                    java.lang.reflect.Field ended = Base.class.getDeclaredField("ended");
+                    ended.setAccessible(true);
+                    ended.setBoolean(this, true);
+                } catch (ReflectiveOperationException failure) {
+                    throw new AssertionError(failure);
+                }
+            }
+        };
         try (GameTestFixture f = new GameTestFixture(game)) {
             Stormtrooper first = f.play(new Stormtrooper(game, f.player.getId()), f.player);
             Stormtrooper later = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
