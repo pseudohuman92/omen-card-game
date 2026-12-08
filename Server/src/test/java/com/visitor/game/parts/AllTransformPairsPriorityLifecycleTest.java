@@ -587,4 +587,39 @@ public class AllTransformPairsPriorityLifecycleTest {
         }
     }
 
+
+    @Test public void completedTransformCannotBeQueuedAgainAcrossAllApprovedPairs() throws Exception {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+            Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
+            assertNotNull(sourceId, source);
+            f.play(source, f.player);
+            f.game.installSourceOwnedTransforms();
+            UUID identity = source.getId();
+            assertTrue(sourceId, f.game.enqueuePendingTransform(
+                    new PendingTransform(source, sourceId, destinationId)));
+            f.game.pass(f.player.getId());
+            f.game.pass(f.opponent.getId());
+            Card evolved = f.game.getCard(identity);
+            assertNotNull(sourceId, evolved);
+            assertNotSame(sourceId, source, evolved);
+            assertEquals(sourceId, identity, evolved.getId());
+            assertEquals(sourceId, f.player.getId(), evolved.controller);
+            assertTrue(sourceId, evolved.getTransformProgress().isTransformed());
+            assertEquals(sourceId, destinationId,
+                    evolved.getTransformProgress().transformedDestination());
+            assertEquals(sourceId, 0, f.game.pendingTransformCount());
+            assertThrows(sourceId, IllegalStateException.class,
+                    () -> new PendingTransform(evolved, sourceId, destinationId));
+            assertEquals(sourceId, 0, f.game.pendingTransformCount());
+            assertSame(sourceId, evolved, f.game.getCard(identity));
+            assertEquals(sourceId, Base.Zone.Play, evolved.zone);
+            com.visitor.protocol.Types.CardP snapshot = evolved.toCardMessage().build();
+            assertEquals(sourceId, identity.toString(), snapshot.getId());
+            assertTrue(sourceId, snapshot.hasTransforming());
+            assertTrue(sourceId, snapshot.getTransforming().getTransformed());
+            assertEquals(sourceId, sourceId, snapshot.getTransforming().getSourceFormId());
+            assertEquals(sourceId, destinationId, snapshot.getTransforming().getDestinationFormId());
+        }
+    }
+
 }
