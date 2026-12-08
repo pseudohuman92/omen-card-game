@@ -1,6 +1,6 @@
 {
-  "run_id": "48172881098",
-  "revision": "8d80ba5e4671aeea852223503bfb8aa044ab02188c387228e37db13492e2e75b",
+  "run_id": "48175977168",
+  "revision": "f30489e988a566f95a328b5722cf4c83370984fa8a8deb9c6a154f98bc46f430",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38000,
+  "swap_free_mib": 38032,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699228,
+  "free_disk_mib": 699224,
   "tools": {
     "git": {
       "available": true,
@@ -66,17 +66,26 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "compilation",
     "counts": {
-      "tests": 950,
+      "tests": 0,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
     "failed_classes": [],
     "failed_cases": [],
-    "compiler_locations": [],
+    "compiler_locations": [
+      {
+        "file": "NewCardsIntegrationTest.java",
+        "line": 682
+      },
+      {
+        "file": "NewCardsIntegrationTest.java",
+        "line": 687
+      }
+    ],
     "diagnostic_type": null,
     "diagnostic_line": null
   },
