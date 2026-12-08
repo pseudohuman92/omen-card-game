@@ -71,6 +71,8 @@ For **every active goal**, target **5–10 related regression tests per implemen
 
 **Verified transformed Deck/Hand lifecycle milestone:** At `abcacb47db18cbce8a8d1689dc6cf7a6a9e3d3e15f6cf400f09230ef7a1c7a06`, server run `48141718839` passed **545/545** (zero failures/errors/skips) and integration run `48141719023` passed **120/120**, exact revision-matched `runner-reports`. Next five-test production batch checks copies of transformed forms after Play → Deck → Hand, including cross-controller copy identity isolation, printed cost/knowledge and source/destination provenance for the five Asset pairs. Expected **550** server tests pending CI. Manual-only client/website validation; no deployment.
 
+**Verified transformed-copy Deck/Hand milestone:** At `1343283efaa3a8ced7d408cd58f427b70729c69d9184027cbc461809955b3075`, server run `48142300365` passed **550/550** with zero failures/errors/skips and integration run `48142300279` passed **120/120**, exact revision-matched `runner-reports`. Next five-test production batch checks cross-controller copies after Play → Discard_Pile → Hand, retaining independent identity, printed cost/knowledge and Transform provenance for the five Asset pairs. Expected **555** server tests pending CI. Client/website validation remains manual-only; no deployment.
+
 **Following batch:** Verify new revision-matched server/integration results, correct failures, then continue generated-card/client lifecycle and manual-only website acceptance without deployment. Preserve CI selectors, manual-only client and website validation, and no deployment.
 
 ### Open acceptance criteria
