@@ -1,6 +1,6 @@
 {
-  "run_id": "48190722920",
-  "revision": "ccead005375c331b08c8ba75aa544a183ab66af6f9fecfdf78319f9b169605ba",
+  "run_id": "48191143515",
+  "revision": "96342e6bbb36267a60dd3936698f95b456cffdf7f0d5b11712f648f4aca7e6b2",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 37348,
+  "swap_free_mib": 37358,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699192,
+  "free_disk_mib": 699190,
   "tools": {
     "git": {
       "available": true,
@@ -66,80 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 954,
-      "failures": 1,
-      "errors": 1,
+      "failures": 0,
+      "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.TransformCombatStateTest",
-      "com.visitor.game.parts.NewFactionCardsTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.TransformCombatStateTest",
-        "method": "transformShieldCapacityRemainsReadyForTurnEndRegeneration",
-        "kind": "error",
-        "file": "Getters.java",
-        "line": 32,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Getters.java",
-            "line": 32
-          },
-          {
-            "file": "Getters.java",
-            "line": 150
-          },
-          {
-            "file": "Card.java",
-            "line": 627
-          },
-          {
-            "file": "Card.java",
-            "line": 617
-          },
-          {
-            "file": "Damagable.java",
-            "line": 308
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.NewFactionCardsTest",
-        "method": "yellowShieldAssetsAndDrawIgnoreFullyAbsorbedHits",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 647
-          },
-          {
-            "file": "Assert.java",
-            "line": 633
-          },
-          {
-            "file": "NewFactionCardsTest.java",
-            "line": 524
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
