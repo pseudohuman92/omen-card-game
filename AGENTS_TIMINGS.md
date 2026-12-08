@@ -4,8 +4,8 @@ Update existing rows in place, never append duplicate workflow/mode rows. Histor
 
 | Workflow / mode | Run ID | Revision | Seconds | Measurement scope / outcome |
 | --- | --- | --- | ---: | --- |
-| Server | 48189712892 | 44b12a0d4ce15b5b4732896d03355f14283451798388f267f32a50fd9a295ffb | 95 | Full 953/953 passed, zero failures/errors/skips; Actions 23:45:28Z–23:47:03Z, including report publication. |
-| Standalone integration | 48189712824 | 44b12a0d4ce15b5b4732896d03355f14283451798388f267f32a50fd9a295ffb | 101 | Full 120/120 executed and passed, zero failures; Actions 23:45:28Z–23:47:09Z, including report publication. |
+| Server | 48191143515 | 96342e6bbb36267a60dd3936698f95b456cffdf7f0d5b11712f648f4aca7e6b2 | 95 | Full 954/954 passed, zero failures/errors/skips; Actions 23:54:40Z–23:56:15Z, including successful report publication. |
+| Standalone integration | 48190722684 | ccead005375c331b08c8ba75aa544a183ab66af6f9fecfdf78319f9b169605ba | 110 | Full 120/120 executed and passed; Actions 23:51:55Z–23:53:45Z. Later run 48191143502 at 96342e6bbb36267a60dd3936698f95b456cffdf7f0d5b11712f648f4aca7e6b2 skipped verify via impact gate; no new 120-check report. |
 | Client graphical | 47447437032 | 25589a78 | 212 | Last representative pass: creation through final update; passed. Latest run 47678246973 at 042ea145 completed after 720s but did not publish a revision-matched report; latest available report remains 47675469859 at 8b1147ba with live-integration collection_timeout. Retain the last usable passing duration |
 | Client headless | — | — | — | No representative standalone measurement established here; five-minute fallback |
 | Client combined dual-renderer | 47660735885 | 4b6e096faee57c774a91575f629ac833140cdf810da2265f8245c192d9941822 | 448 | Workflow creation through report publication; headless and Forward Plus graphical full suites passed |
