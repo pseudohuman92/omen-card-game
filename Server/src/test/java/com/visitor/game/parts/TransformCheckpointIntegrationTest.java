@@ -807,4 +807,33 @@ public class TransformCheckpointIntegrationTest {
             assertSame(evolved, f.game.getCard(id));
         }
     }
+
+    @Test public void transformedUnitRetainsExternalAndTurnScopedTriggerOwnership() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.AlphaPredator source = f.play(
+                    new com.visitor.sets.base.AlphaPredator(f.game, f.player.getId()), f.player);
+            java.util.concurrent.atomic.AtomicInteger external = new java.util.concurrent.atomic.AtomicInteger();
+            java.util.concurrent.atomic.AtomicInteger temporary = new java.util.concurrent.atomic.AtomicInteger();
+            source.triggeringForTransform().addExternallyGrantedEventChecker(
+                    com.visitor.card.containers.EventChecker.of(f.game, source,
+                            com.visitor.game.Event.EventType.Turn_End, event -> true,
+                            event -> external.incrementAndGet()));
+            source.triggeringForTransform().addEventCheckerUntilTurnEnd(
+                    com.visitor.card.containers.EventChecker.of(f.game, source,
+                            com.visitor.game.Event.EventType.Turn_End, event -> true,
+                            event -> temporary.incrementAndGet()));
+            java.util.UUID id = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new com.visitor.game.PendingTransform(
+                    source, "base.AlphaPredator", "base.ApexPredator")));
+            f.game.changePhase();
+            com.visitor.card.Card evolved = f.game.getCard(id);
+            assertTrue(evolved instanceof com.visitor.sets.base.ApexPredator);
+            evolved.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            assertEquals(1, external.get());
+            assertEquals(1, temporary.get());
+            evolved.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            assertEquals(2, external.get());
+            assertEquals(1, temporary.get());
+        }
+    }
 }
