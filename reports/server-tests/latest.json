@@ -1,6 +1,6 @@
 {
-  "run_id": "48182335557",
-  "revision": "8837cde86e12737d8ae489a4bd0420959da0fa5b013f3daa5f6cbd7a7a7f2f3a",
+  "run_id": "48183212567",
+  "revision": "bbb97d473add8495aef8ff8fd837fb91d9ae4d9b9a2998e224cb705a89f0305d",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 37855,
+  "swap_free_mib": 37258,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699210,
+  "free_disk_mib": 699214,
   "tools": {
     "git": {
       "available": true,
@@ -66,49 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 952,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.TransformCheckpointIntegrationTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.TransformCheckpointIntegrationTest",
-        "method": "soulSculptorForecastsOnlyWhenAlliedUnitIsSacrificed",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 647
-          },
-          {
-            "file": "TransformCheckpointIntegrationTest.java",
-            "line": 2373
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
