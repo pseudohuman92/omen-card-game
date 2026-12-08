@@ -1,0 +1,118 @@
+package com.visitor.game.parts;
+
+import com.visitor.card.Card;
+import com.visitor.game.PendingTransform;
+import com.visitor.game.TransformCatalog;
+import com.visitor.helpers.HelperFunctions;
+import java.util.ArrayList;
+import java.util.Collection;
+import java.util.Map;
+import java.util.UUID;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.junit.runners.Parameterized;
+import static org.junit.Assert.*;
+
+/**
+ * Isolated, production priority-pass and post-zone lifecycle acceptance for
+ * each approved Transform pair. JUnit executes one case per catalogue link.
+ */
+@RunWith(Parameterized.class)
+public class AllTransformPairsPriorityLifecycleTest {
+    @Parameterized.Parameters(name = "{0} -> {1}")
+    public static Collection<Object[]> approvedPairs() {
+        Collection<Object[]> cases = new ArrayList<>();
+        for (Map.Entry<String, String> pair : TransformCatalog.links().entrySet())
+            cases.add(new Object[]{pair.getKey(), pair.getValue()});
+        assertEquals(26, cases.size());
+        return cases;
+    }
+
+    private static final class DeterministicGame extends Game {
+        @Override public com.visitor.helpers.Arraylist<UUID> selectFromZone(
+                UUID player, Base.Zone zone,
+                java.util.function.Predicate<com.visitor.card.properties.Targetable> valid,
+                int min, int max, String message) {
+            com.visitor.helpers.Arraylist<UUID> selected = new com.visitor.helpers.Arraylist<>();
+            for (com.visitor.card.properties.Targetable target : getAllFrom(player, zone, valid)) {
+                if (selected.size() >= max) break;
+                selected.add(target.getId());
+            }
+            if (selected.size() < min)
+                throw new AssertionError("Insufficient legal targets: " + message);
+            return selected;
+        }
+    }
+
+    private final String sourceId;
+    private final String destinationId;
+
+    public AllTransformPairsPriorityLifecycleTest(String sourceId, String destinationId) {
+        this.sourceId = sourceId;
+        this.destinationId = destinationId;
+    }
+
+    @Test public void productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy() throws Exception {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+            Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
+            assertNotNull(sourceId, source);
+            f.play(source, f.player);
+            f.game.installSourceOwnedTransforms();
+            UUID identity = source.getId();
+            assertTrue(sourceId, f.game.enqueuePendingTransform(
+                    new PendingTransform(source, sourceId, destinationId)));
+            f.game.pass(f.player.getId());
+            assertSame(sourceId, source, f.game.getCard(identity));
+            assertEquals(sourceId, 1, f.game.pendingTransformCount());
+            assertEquals(sourceId, f.opponent.getId(), f.game.activePlayer);
+            f.game.pass(f.opponent.getId());
+            Card evolved = f.game.getCard(identity);
+            assertNotNull(sourceId, evolved);
+            assertNotSame(sourceId, source, evolved);
+            assertEquals(sourceId, identity, evolved.getId());
+            assertEquals(sourceId, f.player.getId(), evolved.controller);
+            assertEquals(sourceId, Base.Zone.Play, evolved.zone);
+            assertTrue(sourceId, evolved.getTransformProgress().isTransformed());
+            assertEquals(sourceId, destinationId,
+                    evolved.getTransformProgress().transformedDestination());
+            assertEquals(sourceId, 0, f.game.pendingTransformCount());
+            assertEquals(sourceId, com.visitor.protocol.Types.Phase.ATTACK, f.game.phase);
+            assertTrue(sourceId, com.visitor.game.Deck.isGeneratedOnly(destinationId));
+
+            evolved.moveToZone(Base.Zone.Discard_Pile);
+            assertSame(sourceId, evolved, f.game.getCard(identity));
+            assertEquals(sourceId, Base.Zone.Discard_Pile, evolved.zone);
+            com.visitor.protocol.Types.CardP discarded = evolved.toCardMessage().build();
+            assertEquals(sourceId, identity.toString(), discarded.getId());
+            assertEquals(sourceId, Base.Zone.Discard_Pile.toString(), discarded.getZone());
+            assertTrue(sourceId, discarded.getTransforming().getTransformed());
+            assertEquals(sourceId, sourceId, discarded.getTransforming().getSourceFormId());
+            assertEquals(sourceId, destinationId, discarded.getTransforming().getDestinationFormId());
+
+            evolved.moveToZone(Base.Zone.Hand);
+            assertSame(sourceId, evolved, f.game.getCard(identity));
+            assertEquals(sourceId, Base.Zone.Hand, evolved.zone);
+            com.visitor.protocol.Types.CardP hand = evolved.toCardMessage().build();
+            assertEquals(sourceId, identity.toString(), hand.getId());
+            assertEquals(sourceId, Base.Zone.Hand.toString(), hand.getZone());
+            assertTrue(sourceId, hand.getTransforming().getTransformed());
+            assertEquals(sourceId, destinationId, hand.getTransforming().getDestinationFormId());
+
+            Card copy = evolved.freshCopy(f.opponent.getId());
+            assertNotSame(sourceId, evolved, copy);
+            assertNotEquals(sourceId, identity, copy.getId());
+            assertEquals(sourceId, f.opponent.getId(), copy.controller);
+            assertEquals(sourceId, f.player.getId(), evolved.controller);
+            assertTrue(sourceId, copy.getTransformProgress().isTransformed());
+            assertEquals(sourceId, evolved.getPrintedCost(), copy.getPrintedCost());
+            assertEquals(sourceId, evolved.knowledge, copy.knowledge);
+            com.visitor.protocol.Types.CardP copied = copy.toCardMessage().build();
+            assertEquals(sourceId, copy.getId().toString(), copied.getId());
+            assertTrue(sourceId, copied.getTransforming().getTransformed());
+            assertEquals(sourceId, sourceId, copied.getTransforming().getSourceFormId());
+            assertEquals(sourceId, destinationId, copied.getTransforming().getDestinationFormId());
+            assertSame(sourceId, evolved, f.game.getCard(identity));
+            assertEquals(sourceId, 0, f.game.pendingTransformCount());
+        }
+    }
+}
