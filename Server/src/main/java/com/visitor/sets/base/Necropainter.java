@@ -24,7 +24,7 @@ import static com.visitor.protocol.Types.Knowledge.PURPLE;
 public class Necropainter extends Unit {
 
     public Necropainter(Game game, UUID owner) {
-        super(game, "Necropainter",
+        super(game, "Mortuary Artist",
                 2, new CounterMap(PURPLE, 1),
                 "Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.\nTransform: You sacrifice three allied units while this unit is in play. Transform into Soul Sculptor.",
                 1, 1,

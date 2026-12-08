@@ -259,7 +259,7 @@ public class NewCardsIntegrationTest {
                 {"TheBloodworks", 3, 0, 0, Card.CardType.Asset, 1, 2, 0},
                 {"JuniorResearcher", 1, 1, 2, Card.CardType.Unit, 0, 0, 1},
                 {"KnowledgeHarvester", 2, 1, 3, Card.CardType.Unit, 0, 0, 2},
-                {"ExperimentalDrone", 3, 2, 2, Card.CardType.Unit, 0, 0, 1},
+                {"ExperimentalDrone", 3, 1, 2, Card.CardType.Unit, 0, 0, 1},
                 {"NeuralAnalyst", 3, 2, 3, Card.CardType.Unit, 0, 0, 2},
                 {"QuantumTechnician", 3, 2, 4, Card.CardType.Unit, 0, 0, 3},
                 {"RealityArchitect", 4, 3, 4, Card.CardType.Unit, 0, 0, 2},
@@ -670,5 +670,22 @@ public class NewCardsIntegrationTest {
         resolveWithForecast();
         assertEquals(energy - 3, f.player.getEnergy()); // Printed cost; no retired Research essence.
         assertEquals(deckBefore - (blueBefore + 1 >= 5 ? 2 : 1), f.player.deck.size());
+    }
+
+    @Test public void approvedTransformSourcePrintedCharacteristicsAndProtocolRemainConsistent() {
+        ExperimentalDrone drone = new ExperimentalDrone(f.game, f.player.getId());
+        Necropainter artist = new Necropainter(f.game, f.player.getId());
+        assertEquals("Experimental Drone", drone.name);
+        assertEquals(3, drone.getPrintedCost());
+        assertEquals(1, drone.damagable.getPrintedAttack());
+        assertEquals(2, drone.damagable.getPrintedHealth());
+        assertEquals(1, drone.knowledge.getOrDefault(BLUE, 0));
+        assertEquals("Mortuary Artist", artist.name);
+        assertEquals(2, artist.getPrintedCost());
+        assertEquals(1, artist.damagable.getPrintedAttack());
+        assertEquals(1, artist.damagable.getPrintedHealth());
+        assertEquals(1, artist.knowledge.getOrDefault(PURPLE, 0));
+        assertEquals("3", drone.toCardMessage().getPlayable().getCost());
+        assertEquals("2", artist.toCardMessage().getPlayable().getCost());
     }
 }

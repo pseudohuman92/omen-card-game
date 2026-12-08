@@ -16,7 +16,7 @@ public class ExperimentalDrone extends Unit {
     public ExperimentalDrone(Game game, UUID owner) {
         super(game, "Experimental Drone", 3, new CounterMap<>(BLUE, 1),
                 "When this unit enters play, if you have less than {B}{B}{B}{B}, gain {B}. Otherwise, draw a " +
-                "card.\nTransform: You Forecast on three different turns while this unit is in play. Transform into Predictive Drone.", 2, 2, owner);
+                "card.\nTransform: You Forecast on three different turns while this unit is in play. Transform into Predictive Drone.", 1, 2, owner);
         subtypes.add(CardSubtype.Machine);
         subtypes.add(CardSubtype.Researcher);
         addKeyword(Keyword.Forecast, 1, false);
