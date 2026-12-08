@@ -1,6 +1,6 @@
 {
-  "run_id": "48136794050",
-  "revision": "b3ffecb2013341b70645315132f44fba168e8d6b11c057fced83681e068bceb7",
+  "run_id": "48137750029",
+  "revision": "5848cb82e0a9cfd404a14abfc6cd664bb1572a20ec6453906a4ad10d401e28af",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 30950,
+  "swap_free_mib": 31483,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699165,
+  "free_disk_mib": 699163,
   "tools": {
     "git": {
       "available": true,
@@ -66,17 +66,26 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "compilation",
     "counts": {
-      "tests": 515,
+      "tests": 0,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
     "failed_classes": [],
     "failed_cases": [],
-    "compiler_locations": [],
+    "compiler_locations": [
+      {
+        "file": "TransformCheckpointIntegrationTest.java",
+        "line": 1019
+      },
+      {
+        "file": "TransformCheckpointIntegrationTest.java",
+        "line": 1043
+      }
+    ],
     "diagnostic_type": null,
     "diagnostic_line": null
   },
