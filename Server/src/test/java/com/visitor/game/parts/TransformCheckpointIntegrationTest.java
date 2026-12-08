@@ -1009,14 +1009,14 @@ public class TransformCheckpointIntegrationTest {
             f.game.installSourceOwnedTransforms();
             java.util.UUID identity = source.getId();
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
-                    source, "base.CitadelConstructionSite", "base.IronCitadel")));
+                    source, "base.CitadelConstructionSite", "base.TheIronCitadel")));
             f.game.pass(f.player.getId());
             assertSame("First pass cannot transform the source", source, f.game.getCard(identity));
             assertEquals(1, f.game.pendingTransformCount());
             assertEquals(f.opponent.getId(), f.game.activePlayer);
             f.game.pass(f.opponent.getId());
             com.visitor.card.Card evolved = f.game.getCard(identity);
-            assertTrue(evolved instanceof com.visitor.sets.base.IronCitadel);
+            assertTrue(evolved instanceof com.visitor.sets.base.TheIronCitadel);
             assertNotSame(source, evolved);
             assertEquals(identity, evolved.getId());
             assertEquals(f.player.getId(), evolved.controller);
@@ -1033,14 +1033,14 @@ public class TransformCheckpointIntegrationTest {
             f.game.installSourceOwnedTransforms();
             java.util.UUID identity = source.getId();
             assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
-                    source, "base.ProbabilityEngine", "base.OracleOfSingularity")));
+                    source, "base.ProbabilityEngine", "base.OracleofSingularity")));
             f.game.pass(f.player.getId());
             assertSame("First pass cannot transform the source", source, f.game.getCard(identity));
             assertEquals(1, f.game.pendingTransformCount());
             assertEquals(f.opponent.getId(), f.game.activePlayer);
             f.game.pass(f.opponent.getId());
             com.visitor.card.Card evolved = f.game.getCard(identity);
-            assertTrue(evolved instanceof com.visitor.sets.base.OracleOfSingularity);
+            assertTrue(evolved instanceof com.visitor.sets.base.OracleofSingularity);
             assertNotSame(source, evolved);
             assertEquals(identity, evolved.getId());
             assertEquals(f.player.getId(), evolved.controller);
