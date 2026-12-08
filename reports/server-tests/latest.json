@@ -1,6 +1,6 @@
 {
-  "run_id": "48168828366",
-  "revision": "18a0e182c69e3659861d062034f69f9c3c39d5f463f1dbb4efc62d30f3c58463",
+  "run_id": "48172150392",
+  "revision": "be14e6b5bf8aa230238b5b8c4788faec75291a23ed4658e8be946577a0863b7c",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 37995,
+  "swap_free_mib": 38000,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699236,
+  "free_disk_mib": 699229,
   "tools": {
     "git": {
       "available": true,
@@ -75,12 +75,12 @@
       "skipped": 0
     },
     "failed_classes": [
-      "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest"
+      "com.visitor.game.parts.NewCardsIntegrationTest"
     ],
     "failed_cases": [
       {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "allApprovedSourcesConstructConcreteDestinationWithPrintedCostAndKnowledgeParity",
+        "class": "com.visitor.game.parts.NewCardsIntegrationTest",
+        "method": "allTwentyFiveCardsAreLoadableWithPrintedCostsAndTypes",
         "kind": "failure",
         "file": "Assert.java",
         "line": 89,
@@ -96,45 +96,45 @@
           },
           {
             "file": "Assert.java",
-            "line": 647
+            "line": 120
           },
           {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 703
+            "file": "Assert.java",
+            "line": 146
           },
           {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
+            "file": "NewCardsIntegrationTest.java",
+            "line": 281
           }
         ]
       },
       {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "allApprovedSourcesConstructConcreteDestinationWithPrintedCostAndKnowledgeParity",
+        "class": "com.visitor.game.parts.NewCardsIntegrationTest",
+        "method": "typedCardPropertiesSurviveWireRoundTrip",
         "kind": "failure",
         "file": "Assert.java",
-        "line": 89,
+        "line": 117,
         "pair": null,
         "locations": [
           {
             "file": "Assert.java",
-            "line": 89
+            "line": 117
           },
           {
             "file": "Assert.java",
-            "line": 835
+            "line": 146
           },
           {
-            "file": "Assert.java",
-            "line": 647
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 703
+            "file": "NewCardsIntegrationTest.java",
+            "line": 343
           },
           {
             "file": "DirectMethodHandleAccessor.java",
             "line": 103
+          },
+          {
+            "file": "Method.java",
+            "line": 580
           }
         ]
       }
