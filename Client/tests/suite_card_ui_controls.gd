@@ -228,6 +228,39 @@ static func run(ctx):
 	ctx.expect(not spell_view.find_child("Stats", true, false).visible,
 		"Non-Unit cards hide their combat icon and stat fields")
 	spell_view.queue_free()
+	print("OMEN_PHASE: transform_snapshot_rebind")
+	var source_snapshot = ctx.sample_card()
+	source_snapshot.set_id("transform-identity")
+	source_snapshot.set_set("base")
+	source_snapshot.set_name("Alpha Predator")
+	source_snapshot.set_Zone("Play")
+	var transformed_snapshot = ctx.sample_card()
+	transformed_snapshot.set_id("transform-identity")
+	transformed_snapshot.set_set("base")
+	transformed_snapshot.set_name("Apex Predator")
+	transformed_snapshot.set_Zone("Play")
+	var transform_state = transformed_snapshot.new_transforming()
+	transform_state.set_sourceFormId("base.AlphaPredator")
+	transform_state.set_destinationFormId("base.ApexPredator")
+	transform_state.set_transformed(true)
+	var evolved_view = GS.CardScene.instantiate()
+	evolved_view.setup(source_snapshot)
+	ctx.add_child(evolved_view)
+	ctx.expect(evolved_view.card.get_name() == "Alpha Predator", "Pre-Transform snapshot displays source form")
+	evolved_view.setup(transformed_snapshot)
+	ctx.expect(evolved_view.card.get_id() == "transform-identity"
+		and evolved_view.card.get_name() == "Apex Predator"
+		and evolved_view.find_child("Name").text == "Apex Predator",
+		"Same-identity Transform snapshot refreshes evolved card title")
+	ctx.expect(evolved_view.card.get_transforming().get_transformed()
+		and evolved_view.card.get_transforming().get_destinationFormId() == "base.ApexPredator",
+		"Client snapshot preserves approved evolved destination")
+	transformed_snapshot.set_Zone("Hand")
+	evolved_view.setup(transformed_snapshot)
+	ctx.expect(evolved_view.card.get_Zone() == "Hand"
+		and evolved_view.card.get_transforming().get_transformed(),
+		"Transformed Hand snapshot retains evolved form state")
+	evolved_view.queue_free()
 	print("OMEN_PHASE: card_ui_text")
 	var text_card = GS.CardScene.instantiate()
 	text_card.setup(ctx.sample_card())
