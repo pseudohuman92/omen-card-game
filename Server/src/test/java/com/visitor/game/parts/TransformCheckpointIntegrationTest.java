@@ -805,6 +805,18 @@ public class TransformCheckpointIntegrationTest {
             assertEquals(Base.Zone.Hand, evolved.zone);
             assertFalse(evolved.hasCounters("suppression", 1));
             assertSame(evolved, f.game.getCard(id));
+            com.visitor.protocol.Types.CardP handSnapshot = evolved.toCardMessage().build();
+            assertEquals(id.toString(), handSnapshot.getId());
+            assertEquals(Base.Zone.Hand.toString(), handSnapshot.getZone());
+            assertTrue(handSnapshot.hasTransforming());
+            assertTrue(handSnapshot.getTransforming().getTransformed());
+            assertEquals("base.AlphaPredator", handSnapshot.getTransforming().getSourceFormId());
+            assertEquals("base.ApexPredator", handSnapshot.getTransforming().getDestinationFormId());
+            com.visitor.card.Card copy = evolved.freshCopy(f.player.getId());
+            assertNotEquals(evolved.getId(), copy.getId());
+            assertTrue(copy.getTransformProgress().isTransformed());
+            assertEquals("base.ApexPredator", copy.toCardMessage().build()
+                    .getTransforming().getDestinationFormId());
         }
     }
 
