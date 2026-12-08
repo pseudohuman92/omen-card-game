@@ -1014,4 +1014,107 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals("New presence can claim at a later checkpoint", f.player.getId(), game.losingPlayer);
         }
     }
+    @Test public void warNestedResponseRemovesCounterBeforeVictorySettlement() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true,
+                    e -> war.removeCounters("assault", 1)));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertFalse(war.hasCounters("assault", 25));
+            assertNull("Nested response invalidates a pending threshold claim", game.losingPlayer);
+        }
+    }
+
+    @Test public void offeringNestedResponseRemovesCounterBeforeVictorySettlement() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
+            offering.enterPlay();
+            offering.addCounters("soul", 20);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true,
+                    e -> offering.removeCounters("soul", 1)));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertFalse(offering.hasCounters("soul", 20));
+            assertNull("Nested response invalidates a pending threshold claim", game.losingPlayer);
+        }
+    }
+
+    @Test public void dominionNestedResponseRemovesCounterBeforeVictorySettlement() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            dominion.enterPlay();
+            dominion.addCounters("dominion", 5);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true,
+                    e -> dominion.removeCounters("dominion", 1)));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertFalse(dominion.hasCounters("dominion", 5));
+            assertNull("Nested response invalidates a pending threshold claim", game.losingPlayer);
+        }
+    }
+
+    @Test public void warNestedResponseRestoresThresholdBeforeSettlement() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true, e -> {
+                        war.removeCounters("assault", 1);
+                        war.addCounters("assault", 1);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertTrue(war.hasCounters("assault", 25));
+            assertEquals("Restored threshold at shared checkpoint still wins", f.player.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void offeringNestedResponseRestoresThresholdBeforeSettlement() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
+            offering.enterPlay();
+            offering.addCounters("soul", 20);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true, e -> {
+                        offering.removeCounters("soul", 1);
+                        offering.addCounters("soul", 1);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertTrue(offering.hasCounters("soul", 20));
+            assertEquals("Restored threshold at shared checkpoint still wins", f.player.getId(), game.losingPlayer);
+        }
+    }
 }
