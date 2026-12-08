@@ -532,4 +532,22 @@ public class AlternateVictoryPositiveThresholdTest {
             assertNull("No qualifying claimant survives checkpoint revalidation", game.losingPlayer);
         }
     }
+    @Test public void nestedRemovalInvalidatesPendingAlternateVictoryClaim() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true, e -> {
+                        game.destroy(war.getId());
+                        game.processEvents();
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNotEquals(Base.Zone.Play, war.zone);
+            assertNull("A pending claim cannot survive nested source removal", game.losingPlayer);
+        }
+    }
 }
