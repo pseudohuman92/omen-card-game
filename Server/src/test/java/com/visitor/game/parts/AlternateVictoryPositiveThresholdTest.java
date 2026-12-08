@@ -58,4 +58,22 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals(f.opponent.getId(), game.losingPlayer);
         }
     }
+
+    @Test public void blueKnowledgeVictoryRequiresFifteenAndOwnersTurn() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheTheoryofEverything theory = f.play(new TheTheoryofEverything(game, f.player.getId()), f.player);
+            theory.enterPlay();
+            game.addKnowledge(f.player.getId(), new com.visitor.helpers.CounterMap<>(
+                    com.visitor.protocol.Types.Knowledge.BLUE, 14));
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull(game.losingPlayer);
+            game.addKnowledge(f.player.getId(), new com.visitor.helpers.CounterMap<>(
+                    com.visitor.protocol.Types.Knowledge.BLUE, 1));
+            game.addEvent(Event.turnEnd(f.opponent.getId()), true);
+            assertNull(game.losingPlayer);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(f.opponent.getId(), game.losingPlayer);
+        }
+    }
 }
