@@ -89,4 +89,31 @@ public class CardLifecycleThresholdRegressionTest {
         }
     }
 
+    @Test public void barrierRecyclingRewardsFirstAlliedUnitShieldAbsorptionPerGlobalTurn() throws Exception {
+        final int[] draws = {0};
+        Game recording = new Game() {
+            @Override public com.visitor.helpers.Arraylist<java.util.UUID> draw(java.util.UUID playerId, int count) {
+                draws[0] += count;
+                return new com.visitor.helpers.Arraylist<>();
+            }
+        };
+        try (GameTestFixture f = new GameTestFixture(recording)) {
+            BarrierRecyclingSystem system = f.play(new BarrierRecyclingSystem(f.game, f.player.getId()), f.player);
+            system.enterPlay();
+            Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            f.game.addEvent(Event.shieldDamageAbsorbed(enemy, 1), true);
+            assertEquals(0, draws[0]);
+            f.game.addEvent(Event.shieldDamageAbsorbed(ally, 1), true);
+            f.game.addEvent(Event.shieldDamageAbsorbed(ally, 1), true);
+            assertEquals(1, draws[0]);
+            // The opponent's turn is still a new global turn, even without a controller Turn_Start event.
+            java.lang.reflect.Field turnCount = Base.class.getDeclaredField("turnCount");
+            turnCount.setAccessible(true);
+            turnCount.setInt(f.game, f.game.currentGlobalTurn() + 1);
+            f.game.addEvent(Event.shieldDamageAbsorbed(ally, 1), true);
+            assertEquals(2, draws[0]);
+        }
+    }
+
 }
