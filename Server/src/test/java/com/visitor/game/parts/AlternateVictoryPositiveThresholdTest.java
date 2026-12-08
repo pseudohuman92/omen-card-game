@@ -1239,4 +1239,127 @@ public class AlternateVictoryPositiveThresholdTest {
                     f.player.getId(), game.losingPlayer);
         }
     }
+    @Test public void dominionNestedResponseDiscardReentryCannotReviveClaim() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            dominion.enterPlay();
+            dominion.addCounters("dominion", 5);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true, e -> {
+                        dominion.moveToZone(Base.Zone.Discard_Pile);
+                        dominion.moveToZone(Base.Zone.Play);
+                        dominion.enterPlay();
+                        dominion.addCounters("dominion", 5);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(Base.Zone.Play, dominion.zone);
+            assertNull("Discard reentry during nested response cannot revive stale claim", game.losingPlayer);
+        }
+    }
+
+    @Test public void warNestedResponseDiscardReentryCannotReviveClaim() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true, e -> {
+                        war.moveToZone(Base.Zone.Discard_Pile);
+                        war.moveToZone(Base.Zone.Play);
+                        war.enterPlay();
+                        war.addCounters("assault", 25);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(Base.Zone.Play, war.zone);
+            assertNull("Discard reentry during nested response cannot revive stale claim", game.losingPlayer);
+        }
+    }
+
+    @Test public void offeringNestedResponseDiscardReentryCannotReviveClaim() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
+            offering.enterPlay();
+            offering.addCounters("soul", 20);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true,
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true, e -> {
+                        offering.moveToZone(Base.Zone.Discard_Pile);
+                        offering.moveToZone(Base.Zone.Play);
+                        offering.enterPlay();
+                        offering.addCounters("soul", 20);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(Base.Zone.Play, offering.zone);
+            assertNull("Discard reentry during nested response cannot revive stale claim", game.losingPlayer);
+        }
+    }
+
+    @Test public void dominionNestedResponseDiscardReentryCanWinAtNextCheckpoint() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            dominion.enterPlay();
+            dominion.addCounters("dominion", 5);
+            java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> once.compareAndSet(false, true),
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true, e -> {
+                        dominion.moveToZone(Base.Zone.Discard_Pile);
+                        dominion.moveToZone(Base.Zone.Play);
+                        dominion.enterPlay();
+                        dominion.addCounters("dominion", 5);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull(game.losingPlayer);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("Fresh claim from returned Asset wins at next checkpoint", f.player.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void warNestedResponseDiscardReentryCanWinAtNextCheckpoint() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> once.compareAndSet(false, true),
+                    e -> game.addEvent(Event.turnStart(f.opponent.getId()), true)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_Start, e -> true, e -> {
+                        war.moveToZone(Base.Zone.Discard_Pile);
+                        war.moveToZone(Base.Zone.Play);
+                        war.enterPlay();
+                        war.addCounters("assault", 25);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull(game.losingPlayer);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("Fresh claim from returned Asset wins at next checkpoint", f.player.getId(), game.losingPlayer);
+        }
+    }
 }
