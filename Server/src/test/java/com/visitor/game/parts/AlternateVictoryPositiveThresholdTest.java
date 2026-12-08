@@ -550,4 +550,26 @@ public class AlternateVictoryPositiveThresholdTest {
             assertNull("A pending claim cannot survive nested source removal", game.losingPlayer);
         }
     }
+    @Test public void restoredConditionBeforeCheckpointAllowsOriginalClaim() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            java.util.concurrent.atomic.AtomicBoolean valid = new java.util.concurrent.atomic.AtomicBoolean(true);
+            Stormtrooper claimant = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            claimant.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, claimant, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.player.getId(), valid::get)));
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> true, e -> {
+                        valid.set(false);
+                        valid.set(true);
+                    }));
+            claimant.enterPlay();
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("Condition restored before resolution remains eligible",
+                    f.player.getId(), game.losingPlayer);
+            assertEquals(Boolean.TRUE, game.winningFlag);
+        }
+    }
 }
