@@ -472,6 +472,6 @@ Five mono-faction Assets introduce alternate victory through 15 Blue knowledge, 
 
 - The Final Evolution checks current remaining Health (not maximum Health) and current Attack, each at least 7, for three distinct allied transformed units in Play. Copies of transformed forms qualify even if the copy itself never underwent Transform. Generated-only status alone does not establish eligibility.
 - Total War counts accepted Killer attacks as well as ordinary attacking unit declarations, once per attacking allied unit per accepted attack. Damage packets and rejected attacks do not count.
-- If both players simultaneously satisfy terminal victory conditions at the same rules checkpoint, the game ends in a draw. Sequentially resolved terminal outcomes are not simultaneous; stop processing after a terminal result. Preserve ordinary defeat conditions and existing response windows.
+- If both players simultaneously satisfy terminal victory conditions at the same rules checkpoint, the player whose turn it is wins. Sequentially resolved terminal outcomes are not simultaneous; stop processing after the first terminal result. Preserve ordinary defeat conditions and existing response windows. This turn-player tiebreaker supersedes the previously approved simultaneous-draw ruling; it requires no draw outcome in the wire protocol.
 
 These rulings supersede earlier open questions. No printed card text, costs, thresholds or other card definitions change.
