@@ -231,4 +231,31 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals(f.opponent.getId(), game.losingPlayer);
         }
     }
+    @Test public void destroyedDominionCannotWinWithFiveCounters() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            dominion.enterPlay();
+            dominion.addCounters("dominion", 5);
+            game.destroy(dominion.getId());
+            game.processEvents();
+            assertNotEquals(Base.Zone.Play, dominion.zone);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Removed dominion source cannot claim victory", game.losingPlayer);
+        }
+    }
+
+    @Test public void destroyedTotalWarCannotWinWithTwentyFiveCounters() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            game.destroy(war.getId());
+            game.processEvents();
+            assertNotEquals(Base.Zone.Play, war.zone);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Removed assault source cannot claim victory", game.losingPlayer);
+        }
+    }
 }
