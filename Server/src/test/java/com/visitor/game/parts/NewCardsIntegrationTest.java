@@ -259,7 +259,7 @@ public class NewCardsIntegrationTest {
                 {"TheBloodworks", 3, 0, 0, Card.CardType.Asset, 1, 2, 0},
                 {"JuniorResearcher", 1, 1, 2, Card.CardType.Unit, 0, 0, 1},
                 {"KnowledgeHarvester", 2, 1, 3, Card.CardType.Unit, 0, 0, 2},
-                {"ExperimentalDrone", 2, 2, 2, Card.CardType.Unit, 0, 0, 1},
+                {"ExperimentalDrone", 3, 2, 2, Card.CardType.Unit, 0, 0, 1},
                 {"NeuralAnalyst", 3, 2, 3, Card.CardType.Unit, 0, 0, 2},
                 {"QuantumTechnician", 3, 2, 4, Card.CardType.Unit, 0, 0, 3},
                 {"RealityArchitect", 4, 3, 4, Card.CardType.Unit, 0, 0, 2},
@@ -340,7 +340,7 @@ public class NewCardsIntegrationTest {
         assertTrue(snapshot.hasPlayable());
         assertTrue(snapshot.hasStudiable());
         assertTrue(snapshot.hasDamagable());
-        assertEquals("2", snapshot.getPlayable().getCost());
+        assertEquals("3", snapshot.getPlayable().getCost());
         assertEquals(drone.canPlay(true), snapshot.getPlayable().getCanPlay());
         assertEquals(1, snapshot.getAbilityKeywordsCount());
         assertTrue(snapshot.getAbilityKeywordsList().contains("Transform"));
