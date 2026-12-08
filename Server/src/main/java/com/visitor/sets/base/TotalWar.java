@@ -36,7 +36,7 @@ public final class TotalWar extends Asset {
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
                 event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
                         && hasCounters("assault", 25),
-                event -> game.claimAlternateVictory(controller, () ->
+                event -> claimBattlefieldVictory(() ->
                         zone == Base.Zone.Play && hasCounters("assault", 25))));
     }
 }

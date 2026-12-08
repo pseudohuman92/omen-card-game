@@ -64,6 +64,18 @@ public abstract class Card implements Targetable {
 
     public UUID controller;
     public Game.Zone zone;
+    /** Increments whenever this physical card leaves Play; distinguishes re-entry from its old presence. */
+    private long battlefieldGeneration;
+
+    public final long getBattlefieldGeneration() { return battlefieldGeneration; }
+
+    /** Submit a provisional win tied to this exact battlefield presence. */
+    protected final void claimBattlefieldVictory(java.util.function.BooleanSupplier condition) {
+        long claimedGeneration = battlefieldGeneration;
+        game.claimAlternateVictory(controller, () -> zone == Base.Zone.Play
+                && battlefieldGeneration == claimedGeneration && condition.getAsBoolean());
+    }
+
     protected boolean depleted;
     protected CounterMap<String> counters;
     public Arraylist<UUID> attachments;
@@ -231,6 +243,7 @@ public abstract class Card implements Targetable {
     }
 
     public void leavePlay() {
+        battlefieldGeneration++;
         adaptedThisTurn = false;
         game.resetKiller(getId());
         if (damagable != null) damagable.clearAttackHistory();

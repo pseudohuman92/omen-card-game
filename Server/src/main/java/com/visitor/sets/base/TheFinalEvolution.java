@@ -29,7 +29,7 @@ public final class TheFinalEvolution extends Asset {
                                 && ((Card) target).getTransformProgress().isTransformed()
                                 && ((Card) target).getAttack() >= 7
                                 && ((Card) target).getHealth() >= 7).size() >= 3,
-                event -> game.claimAlternateVictory(controller, () ->
+                event -> claimBattlefieldVictory(() ->
                         zone == Base.Zone.Play && game.getAllFrom(controller, Base.Zone.Play, target ->
                             target instanceof Card && ((Card) target).hasType(Card.CardType.Unit)
                                 && ((Card) target).getTransformProgress().isTransformed()
