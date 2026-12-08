@@ -65,6 +65,8 @@ For **every active goal**, target **5–10 related regression tests per implemen
 
 **Verified transformed-copy milestone:** At `3aef9d4f2614eb87d772f16d081497592d7d6b2806744f10e29a57b2344a1a52`, server run `48139864725` passed **530/530** with zero failures/errors/skips and integration run `48139864837` passed **120/120**, exact revision-matched `runner-reports`. Next five-test production priority batch checks cross-controller copies of transformed forms, independent original ownership, destination provenance and printed cost/knowledge preservation for the same five Asset pairs. Expected **535** server tests pending CI; client/website manual-only and no deployment.
 
+**Verified cross-controller Transform-copy milestone:** At `0130b773e9abf7e60e1fce2ba93ce3be9dc421003f5ee9b5e82e4b056995b5cd`, server run `48140472480` passed **535/535** (zero failures/errors/skips), integration run `48140472011` passed **120/120**, exact revision-matched `runner-reports`. The next five-test batch checks production priority-pass transformed forms moving Play → Discard_Pile → Hand, preserving identity and serialized form provenance across both zone changes for the five Asset pairs. Expected **540** server tests pending CI. Manual-only client/website validation; no deployment.
+
 **Following batch:** Verify new revision-matched server/integration results, correct failures, then continue generated-card/client lifecycle and manual-only website acceptance without deployment. Preserve CI selectors, manual-only client and website validation, and no deployment.
 
 ### Open acceptance criteria
