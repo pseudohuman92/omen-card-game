@@ -707,7 +707,7 @@ public class TransformCheckpointIntegrationTest {
             f.game.changePhase();
             com.visitor.card.Card evolved = f.game.getCard(id);
             assertNotNull(evolved);
-            assertTrue(evolved.isDepleted());
+            assertFalse(evolved.isDepleted()); // Approved Asset-to-Unit readying exception.
             assertEquals(id, evolved.getId());
             assertEquals(2, evolved.getShields());
             int printedAttack = evolved.damagable.getPrintedAttack();
