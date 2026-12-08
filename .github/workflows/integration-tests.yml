@@ -242,14 +242,35 @@ jobs:
               "branch": "runner-reports",
               "content": base64.b64encode((json.dumps(safe, indent=2) + "\n").encode()).decode()
           }
-          try:
-              body["sha"] = request("GET")["sha"]
-          except urllib.error.HTTPError as error:
-              if error.code != 404:
-                  raise
-          request("PUT", body)
-          # Merge allowlisted results using optimistic concurrency on runner-reports.
+          # Concurrent report publishers may race on the contents API's blob SHA.
+          # Retry only known conflicts/transient failures and never overwrite a newer run.
           import time
+          for attempt in range(8):
+              prior_report = None
+              try:
+                  prior_report = request("GET")
+                  prior_raw = json.loads(base64.b64decode(prior_report["content"]))
+                  prior_id = int(prior_raw.get("run_id", 0))
+                  if prior_id > int(safe["run_id"]):
+                      print("A newer integration report is already published; preserving latest.json")
+                      break
+              except urllib.error.HTTPError as error:
+                  if error.code != 404:
+                      if error.code in (409, 429, 500, 502, 503, 504) and attempt < 7:
+                          time.sleep(attempt + 1)
+                          continue
+                      raise
+              payload = dict(body)
+              if prior_report is not None:
+                  payload["sha"] = prior_report["sha"]
+              try:
+                  request("PUT", payload)
+                  break
+              except urllib.error.HTTPError as error:
+                  if error.code not in (409, 422, 429, 500, 502, 503, 504) or attempt == 7:
+                      raise
+                  time.sleep(attempt + 1)
+          # Merge allowlisted results using optimistic concurrency on runner-reports.
           ledger_url = root + "Test%20Results.md"
           def ledger_request(method, body=None):
               req = urllib.request.Request(ledger_url + ("?ref=runner-reports" if method == "GET" else ""), data=None if body is None else json.dumps(body).encode(), method=method, headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json","Content-Type":"application/json"})
