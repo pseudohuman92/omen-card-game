@@ -6,6 +6,10 @@ This is the current-state goal register. The complete preceding GOALS.md, includ
 
 After each verified milestone, update the active goal with the revision, report IDs, actual counts, remaining acceptance criteria, next coherent batch, and blockers. Never turn pending or stale verification into a pass. Maximize coherent authorized batches (normally 5–10+ related card classes for CARDS-001); retain pre-test review, guarded non-force publication, and no deployment.
 
+## General implementation and regression batching guideline
+
+For **every active goal**, target **5–10 related regression tests per implementation iteration** when there are enough independently meaningful authorized scenarios. Batch by coherent subsystem or invariant family, together with associated production fixes and shared mechanics, before a guarded non-force push and revision-matched verification. Avoid one-test-per-commit cadence and unnecessary repeated CI cycles. This is a flexible target: do not pad test counts, weaken assertions, combine unrelated risks, or cross approval boundaries. If a smaller batch is warranted by an actual dependency, risk, missing design decision, or verification blocker, document the concrete reason in the active goal. This general test-batching guideline is separate from the existing CARDS-001 target of 5–10+ related card classes per card-implementation batch.
+
 ## Execution order
 
 **OMEN-CARDS-001 is the active implementation goal.** OMEN-ENGINE-001 is paused, not completed. Independent approved card batches may proceed; dependent mechanics must satisfy their prerequisites. PROTO-001 is complete; PROTO-002, REVEAL-001, replay, and AI goals retain their existing dependencies. Security is deferred and agent goals are cancelled. See the archived dependency roadmap for full sequencing and approval boundaries.
