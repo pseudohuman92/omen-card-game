@@ -1362,4 +1362,97 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals("Fresh claim from returned Asset wins at next checkpoint", f.player.getId(), game.losingPlayer);
         }
     }
+    @Test public void warPriorityPasscounterDropResolvesCorrectly() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            f.setPhase(com.visitor.protocol.Types.Phase.MAIN_AFTER,
+                    f.player.getId(), f.player.getId());
+            game.pass(f.player.getId());
+            assertEquals("First pass transfers initiative", f.opponent.getId(), game.activePlayer);
+            assertEquals(1, game.passCount);
+            assertNull(game.losingPlayer);
+            war.removeCounters("assault", 1);
+            game.pass(f.opponent.getId());
+            assertNull(game.losingPlayer);
+        }
+    }
+
+    @Test public void offeringPriorityPasscounterDropResolvesCorrectly() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
+            offering.enterPlay();
+            offering.addCounters("soul", 20);
+            f.setPhase(com.visitor.protocol.Types.Phase.MAIN_AFTER,
+                    f.player.getId(), f.player.getId());
+            game.pass(f.player.getId());
+            assertEquals("First pass transfers initiative", f.opponent.getId(), game.activePlayer);
+            assertEquals(1, game.passCount);
+            assertNull(game.losingPlayer);
+            offering.removeCounters("soul", 1);
+            game.pass(f.opponent.getId());
+            assertNull(game.losingPlayer);
+        }
+    }
+
+    @Test public void dominionPriorityPasscounterRestoreResolvesCorrectly() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            dominion.enterPlay();
+            dominion.addCounters("dominion", 5);
+            f.setPhase(com.visitor.protocol.Types.Phase.MAIN_AFTER,
+                    f.player.getId(), f.player.getId());
+            game.pass(f.player.getId());
+            assertEquals("First pass transfers initiative", f.opponent.getId(), game.activePlayer);
+            assertEquals(1, game.passCount);
+            assertNull(game.losingPlayer);
+            dominion.removeCounters("dominion", 1);
+            dominion.addCounters("dominion", 1);
+            game.pass(f.opponent.getId());
+            assertEquals(f.player.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void warPriorityPasssourceLeaveResolvesCorrectly() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            f.setPhase(com.visitor.protocol.Types.Phase.MAIN_AFTER,
+                    f.player.getId(), f.player.getId());
+            game.pass(f.player.getId());
+            assertEquals("First pass transfers initiative", f.opponent.getId(), game.activePlayer);
+            assertEquals(1, game.passCount);
+            assertNull(game.losingPlayer);
+            war.moveToZone(Base.Zone.Hand);
+            game.pass(f.opponent.getId());
+            assertNull(game.losingPlayer);
+        }
+    }
+
+    @Test public void offeringPriorityPasssourceReenterResolvesCorrectly() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
+            offering.enterPlay();
+            offering.addCounters("soul", 20);
+            f.setPhase(com.visitor.protocol.Types.Phase.MAIN_AFTER,
+                    f.player.getId(), f.player.getId());
+            game.pass(f.player.getId());
+            assertEquals("First pass transfers initiative", f.opponent.getId(), game.activePlayer);
+            assertEquals(1, game.passCount);
+            assertNull(game.losingPlayer);
+            offering.moveToZone(Base.Zone.Hand);
+            offering.moveToZone(Base.Zone.Play);
+            offering.enterPlay();
+            offering.addCounters("soul", 20);
+            game.pass(f.opponent.getId());
+            assertEquals(f.player.getId(), game.losingPlayer);
+        }
+    }
 }
