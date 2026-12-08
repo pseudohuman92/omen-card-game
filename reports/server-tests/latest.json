@@ -1,6 +1,6 @@
 {
-  "run_id": "48176703454",
-  "revision": "7a7f60405e8930050fcc112c0a7a6539d0b2039da08b32c20fe85be44b974875",
+  "run_id": "48177453476",
+  "revision": "ef8e1ddc68c357c8faaaee768a96a305a3426bc8633ce56ed7ced56abcc621d4",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38032,
+  "swap_free_mib": 37958,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699219,
+  "free_disk_mib": 699217,
   "tools": {
     "git": {
       "available": true,
@@ -66,49 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 951,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.NewFactionCardsTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.NewFactionCardsTest",
-        "method": "greenDamageSpellsApplySimultaneouslyAndRewardOnlyTheirOwnKill",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 120
-          },
-          {
-            "file": "Assert.java",
-            "line": 146
-          },
-          {
-            "file": "NewFactionCardsTest.java",
-            "line": 244
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
