@@ -60,4 +60,33 @@ public class CardLifecycleThresholdRegressionTest {
             assertFalse(f.game.isEnded());
         }
     }
+    @Test public void overseerDrawsOnlyForOtherAlliedUnitTransformOncePerGlobalTurn() throws Exception {
+        final int[] draws = {0};
+        Game recording = new Game() {
+            @Override public com.visitor.helpers.Arraylist<java.util.UUID> draw(java.util.UUID playerId, int count) {
+                draws[0] += count;
+                return new com.visitor.helpers.Arraylist<>();
+            }
+        };
+        try (GameTestFixture f = new GameTestFixture(recording)) {
+            EvolutionaryOverseer observer = f.play(new EvolutionaryOverseer(f.game, f.player.getId()), f.player);
+            observer.enterPlay();
+            TheIronCitadel asset = f.play(new TheIronCitadel(f.game, f.player.getId()), f.player);
+            ApexPredator ally = f.play(new ApexPredator(f.game, f.player.getId()), f.player);
+            ApexPredator enemy = f.play(new ApexPredator(f.game, f.opponent.getId()), f.opponent);
+            f.game.addEvent(Event.transform(asset, "base.CitadelConstructionSite", "base.TheIronCitadel"), true);
+            f.game.addEvent(Event.transform(enemy, "base.AlphaPredator", "base.ApexPredator"), true);
+            assertEquals("Asset and enemy Transform must not consume the draw", 0, draws[0]);
+            Event alliedTransform = Event.transform(ally, "base.AlphaPredator", "base.ApexPredator");
+            f.game.addEvent(alliedTransform, true);
+            f.game.addEvent(alliedTransform, true);
+            assertEquals("Only the first allied unit Transform draws", 1, draws[0]);
+            java.lang.reflect.Field turnCount = Base.class.getDeclaredField("turnCount");
+            turnCount.setAccessible(true);
+            turnCount.setInt(f.game, f.game.currentGlobalTurn() + 1);
+            f.game.addEvent(alliedTransform, true);
+            assertEquals("Next global turn permits a new draw", 2, draws[0]);
+        }
+    }
+
 }
