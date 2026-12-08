@@ -698,7 +698,6 @@ public class TransformCheckpointIntegrationTest {
             com.visitor.sets.base.EvolutionaryIncubator incubator = f.play(
                     new com.visitor.sets.base.EvolutionaryIncubator(f.game, f.player.getId()), f.player);
             incubator.deplete();
-            incubator.addShield(2, false);
             java.util.UUID id = incubator.getId();
             for (int turn = 0; turn < 3; turn++)
                 incubator.getTransformProgress().creditEvent(1);
@@ -709,7 +708,7 @@ public class TransformCheckpointIntegrationTest {
             assertNotNull(evolved);
             assertFalse(evolved.isDepleted()); // Approved Asset-to-Unit readying exception.
             assertEquals(id, evolved.getId());
-            assertEquals(2, evolved.getShields());
+            assertEquals(0, evolved.getShields()); // Asset has no Shield pool; do not invent Shield on Transform.
             int printedAttack = evolved.damagable.getPrintedAttack();
             evolved.addAttackAndHealth(2, 1, false);
             evolved.addAttackAndHealth(1, 1, true);
