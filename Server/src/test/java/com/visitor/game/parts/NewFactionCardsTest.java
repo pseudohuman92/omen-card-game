@@ -240,6 +240,12 @@ public class NewFactionCardsTest {
         fund(GREEN, 3);
         ExperimentalDrone ally = board(new ExperimentalDrone(f.game, f.player.getId()), f.player);
         ExperimentalDrone enemy = board(new ExperimentalDrone(f.game, f.opponent.getId()), f.opponent);
+        // Catalogue-approved Drone is 1/2; grant each +1 Attack so both take
+        // lethal damage simultaneously. Keep the mutual-destruction assertion.
+        ally.addAttackAndHealth(1, 0, false);
+        enemy.addAttackAndHealth(1, 0, false);
+        assertEquals(2, ally.getAttack());
+        assertEquals(2, enemy.getAttack());
         play(new PredatoryInstinct(f.game, f.player.getId()), ids(ally), ids(enemy));
         assertEquals(Discard_Pile, ally.zone);
         assertEquals(Discard_Pile, enemy.zone);

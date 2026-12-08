@@ -4,8 +4,8 @@ Update existing rows in place, never append duplicate workflow/mode rows. Histor
 
 | Workflow / mode | Run ID | Revision | Seconds | Measurement scope / outcome |
 | --- | --- | --- | ---: | --- |
-| Server | 48176283658 | f93726e76a131c5ad3694255fddc48cbab1304dbf3c2785bc6e78bfe226ee28c | 33 | Compilation failure in test assertions; zero tests executed. Actions 22:25:54Z–22:26:27Z. |
-| Standalone integration | 48176283671 | f93726e76a131c5ad3694255fddc48cbab1304dbf3c2785bc6e78bfe226ee28c | 69 | Failed with zero checks executed; Actions 22:25:54Z–22:27:03Z. |
+| Server | 48176703454 | 7a7f60405e8930050fcc112c0a7a6539d0b2039da08b32c20fe85be44b974875 | 102 | 951 executed, one failure at NewFactionCardsTest.java:244; Actions 22:28:16Z–22:29:58Z. |
+| Standalone integration | 48176703406 | 7a7f60405e8930050fcc112c0a7a6539d0b2039da08b32c20fe85be44b974875 | 122 | Full 120/120 executed and passed; Actions 22:28:16Z–22:30:18Z. |
 | Client graphical | 47447437032 | 25589a78 | 212 | Last representative pass: creation through final update; passed. Latest run 47678246973 at 042ea145 completed after 720s but did not publish a revision-matched report; latest available report remains 47675469859 at 8b1147ba with live-integration collection_timeout. Retain the last usable passing duration |
 | Client headless | — | — | — | No representative standalone measurement established here; five-minute fallback |
 | Client combined dual-renderer | 47660735885 | 4b6e096faee57c774a91575f629ac833140cdf810da2265f8245c192d9941822 | 448 | Workflow creation through report publication; headless and Forward Plus graphical full suites passed |
