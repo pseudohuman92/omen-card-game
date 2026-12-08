@@ -1,6 +1,6 @@
 {
-  "run_id": "47950155706",
-  "revision": "657f37cd96cf7149f8adbf1b5db399de4ff4810ce7c474e97018f7814cb8764c",
+  "run_id": "47950489453",
+  "revision": "0b4305862d3676fb366bb4d203797896b04b97ab1f50275313574b779060946e",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38313,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 696781,
+  "free_disk_mib": 696780,
   "tools": {
     "git": {
       "available": true,
@@ -66,16 +66,48 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 439,
+      "tests": 440,
       "failures": 0,
-      "errors": 0,
+      "errors": 1,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": [],
+    "failed_classes": [
+      "com.visitor.game.parts.AllTransformPairsCheckpointRegressionTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.parts.AllTransformPairsCheckpointRegressionTest",
+        "method": "allTwentySixPairsPreserveIdentityControllerZoneAndProgress",
+        "kind": "error",
+        "file": "MatchExecutor.java",
+        "line": 81,
+        "locations": [
+          {
+            "file": "MatchExecutor.java",
+            "line": 81
+          },
+          {
+            "file": "Base.java",
+            "line": 200
+          },
+          {
+            "file": "Messaging.java",
+            "line": 61
+          },
+          {
+            "file": "Messaging.java",
+            "line": 93
+          },
+          {
+            "file": "Messaging.java",
+            "line": 157
+          }
+        ]
+      }
+    ],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
