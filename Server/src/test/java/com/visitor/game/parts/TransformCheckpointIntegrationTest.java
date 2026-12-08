@@ -692,4 +692,33 @@ public class TransformCheckpointIntegrationTest {
             assertEquals("base.TheProgenitor", evolved.getTransformProgress().transformedDestination());
         }
     }
+
+    @Test public void evolvedUnitRetainsPermanentTemporaryCombatStateAndDepletion() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.EvolutionaryIncubator incubator = f.play(
+                    new com.visitor.sets.base.EvolutionaryIncubator(f.game, f.player.getId()), f.player);
+            incubator.deplete();
+            incubator.addShield(2, false);
+            java.util.UUID id = incubator.getId();
+            for (int turn = 0; turn < 3; turn++)
+                incubator.getTransformProgress().creditEvent(1);
+            assertTrue(f.game.enqueuePendingTransform(new com.visitor.game.PendingTransform(
+                    incubator, "base.EvolutionaryIncubator", "base.TheProgenitor")));
+            f.game.changePhase();
+            com.visitor.card.Card evolved = f.game.getCard(id);
+            assertNotNull(evolved);
+            assertTrue(evolved.isDepleted());
+            assertEquals(id, evolved.getId());
+            assertEquals(2, evolved.getShields());
+            int printedAttack = evolved.damagable.getPrintedAttack();
+            evolved.addAttackAndHealth(2, 1, false);
+            evolved.addAttackAndHealth(1, 1, true);
+            assertEquals(printedAttack + 3, evolved.getAttack());
+            com.visitor.card.properties.Damagable.TransformCombatSnapshot state =
+                    evolved.damagable.transformCombatSnapshot();
+            assertEquals(2, state.persistentAttackBonus());
+            assertEquals(1, state.temporaryAttack());
+            assertTrue(evolved.getTransformProgress().isTransformed());
+        }
+    }
 }
