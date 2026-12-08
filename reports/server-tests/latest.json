@@ -1,6 +1,6 @@
 {
-  "run_id": "48089088311",
-  "revision": "4247911202fdf0c6b0a8ce7634afc59fda898d588311a687fa3ac6f293d38cd6",
+  "run_id": "48089913453",
+  "revision": "2a6b126a42cd7b14833fc990fcc9f4b22922225876d95cafa6ff008233a179d2",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 37759,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 696789,
+  "free_disk_mib": 696788,
   "tools": {
     "git": {
       "available": true,
@@ -66,48 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 463,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.AlternateVictoryPositiveThresholdTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.AlternateVictoryPositiveThresholdTest",
-        "method": "ordinaryDefeatPreemptsLaterAlternateVictoryClaim",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 89,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 89
-          },
-          {
-            "file": "Assert.java",
-            "line": 835
-          },
-          {
-            "file": "Assert.java",
-            "line": 120
-          },
-          {
-            "file": "AlternateVictoryPositiveThresholdTest.java",
-            "line": 452
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
