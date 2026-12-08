@@ -7,7 +7,7 @@ import com.visitor.protocol.Types;
 import com.visitor.server.DraftEndpoint;
 import com.visitor.sets.base.HitTeam;
 import com.visitor.sets.base.NeuralAnalyst;
-import com.visitor.sets.base.SkyMarcher;
+import com.visitor.sets.base.CrimsonWarmonger;
 import com.visitor.sets.base.PatientZero;
 import com.visitor.sets.base.ArtofWar;
 import com.visitor.sets.base.Naturality;
@@ -36,7 +36,7 @@ public class DraftAiTest {
             List<Card> drafted = new ArrayList<>();
             for (int round = 0; round < 5; round++) {
                 List<Card> pack = Arrays.asList(new HitTeam(game, owner),
-                        new NeuralAnalyst(game, owner), new SkyMarcher(game, owner));
+                        new NeuralAnalyst(game, owner), new CrimsonWarmonger(game, owner));
                 drafted.add(ai.choose(pack, drafted, round));
                 drafted.add(ai.choose(Arrays.asList(new HitTeam(game, owner),
                         new NeuralAnalyst(game, owner)), drafted, round));
