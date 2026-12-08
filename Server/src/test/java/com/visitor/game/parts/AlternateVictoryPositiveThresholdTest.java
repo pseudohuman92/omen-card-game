@@ -435,4 +435,23 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals(Boolean.TRUE, game.winningFlag);
         }
     }
+    @Test public void ordinaryDefeatPreemptsLaterAlternateVictoryClaim() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            Stormtrooper first = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper later = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            first.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, first, Event.EventType.Turn_End, e -> true,
+                    e -> game.gameEnd(f.player.getId(), false)));
+            later.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, later, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.opponent.getId())));
+            first.enterPlay();
+            later.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("Ordinary defeat resolves without becoming an alternate-win claim",
+                    f.player.getId(), game.losingPlayer);
+            assertEquals(Boolean.FALSE, game.winningFlag);
+        }
+    }
 }
