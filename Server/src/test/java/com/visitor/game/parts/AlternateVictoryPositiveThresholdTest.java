@@ -465,4 +465,34 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals(Boolean.FALSE, game.winningFlag);
         }
     }
+    @Test public void ordinaryDefeatPreemptsEarlierPendingAlternateClaim() throws Exception {
+        RecordingGame game = new RecordingGame() {
+            @Override public void gameEnd(UUID playerId, boolean win) {
+                super.gameEnd(playerId, win);
+                try {
+                    java.lang.reflect.Field ended = Base.class.getDeclaredField("ended");
+                    ended.setAccessible(true);
+                    ended.setBoolean(this, true);
+                } catch (ReflectiveOperationException failure) {
+                    throw new AssertionError(failure);
+                }
+            }
+        };
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            Stormtrooper claimant = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper defeat = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            claimant.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, claimant, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.player.getId())));
+            defeat.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, defeat, Event.EventType.Turn_End, e -> true,
+                    e -> game.gameEnd(f.player.getId(), false)));
+            claimant.enterPlay();
+            defeat.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("Immediate ordinary defeat overrides an unresolved alternate claim",
+                    f.player.getId(), game.losingPlayer);
+            assertEquals(Boolean.FALSE, game.winningFlag);
+        }
+    }
 }
