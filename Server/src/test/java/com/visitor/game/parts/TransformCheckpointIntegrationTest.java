@@ -721,4 +721,35 @@ public class TransformCheckpointIntegrationTest {
             assertTrue(evolved.getTransformProgress().isTransformed());
         }
     }
+
+    @Test public void predatorCheckpointRetainsPermanentTemporaryBonusesAndSpentShields() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.AlphaPredator source = f.play(
+                    new com.visitor.sets.base.AlphaPredator(f.game, f.player.getId()), f.player);
+            source.addAttackAndHealth(2, 2, false);
+            source.addAttackAndHealth(1, 1, true);
+            source.addShield(3, false);
+            source.damagable.removeShield(1);
+            source.deplete();
+            java.util.UUID id = source.getId();
+            com.visitor.card.properties.Damagable.TransformCombatSnapshot before =
+                    source.damagable.transformCombatSnapshot();
+            assertTrue(f.game.enqueuePendingTransform(new com.visitor.game.PendingTransform(
+                    source, "base.AlphaPredator", "base.ApexPredator")));
+            f.game.changePhase();
+            com.visitor.card.Card evolved = f.game.getCard(id);
+            assertTrue(evolved instanceof com.visitor.sets.base.ApexPredator);
+            com.visitor.card.properties.Damagable.TransformCombatSnapshot after =
+                    evolved.damagable.transformCombatSnapshot();
+            assertEquals(id, evolved.getId());
+            assertTrue(evolved.isDepleted());
+            assertEquals(before.persistentAttackBonus(), after.persistentAttackBonus());
+            assertEquals(before.persistentHealthBonus(), after.persistentHealthBonus());
+            assertEquals(before.temporaryAttack(), after.temporaryAttack());
+            assertEquals(before.temporaryHealth(), after.temporaryHealth());
+            assertEquals(before.shield(), after.shield());
+            assertEquals(6, after.printedAttack());
+            assertEquals(6, after.printedHealth());
+        }
+    }
 }
