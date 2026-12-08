@@ -1,6 +1,6 @@
 {
-  "run_id": "47949219389",
-  "revision": "30b63451c73237a100505b6ae159b3462f54e5ec2e5f4f705a371f6e8e569b4d",
+  "run_id": "47949518578",
+  "revision": "31fb313a8c37c723b75ee7d0bb7e435593f8450374a05056fbdd60abffc1f115",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38308,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 696788,
+  "free_disk_mib": 696785,
   "tools": {
     "git": {
       "available": true,
@@ -66,48 +66,16 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "protobuf",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
       "tests": 433,
-      "failures": 1,
+      "failures": 0,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [
-      "com.visitor.game.parts.CardLifecycleThresholdRegressionTest"
-    ],
-    "failed_cases": [
-      {
-        "class": "com.visitor.game.parts.CardLifecycleThresholdRegressionTest",
-        "method": "overseerHealsOnlyOtherAlliedPermanentAttackGains",
-        "kind": "failure",
-        "file": "Assert.java",
-        "line": 87,
-        "locations": [
-          {
-            "file": "Assert.java",
-            "line": 87
-          },
-          {
-            "file": "Assert.java",
-            "line": 42
-          },
-          {
-            "file": "Assert.java",
-            "line": 53
-          },
-          {
-            "file": "CardLifecycleThresholdRegressionTest.java",
-            "line": 19
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      }
-    ],
+    "failed_classes": [],
+    "failed_cases": [],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
