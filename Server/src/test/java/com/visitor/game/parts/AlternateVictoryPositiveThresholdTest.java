@@ -206,4 +206,29 @@ public class AlternateVictoryPositiveThresholdTest {
             assertNull("Knowledge alone cannot win without its source Asset", game.losingPlayer);
         }
     }
+    @Test public void totalWarCountsOnlyAlliedAttackersAndRequiresTwentyFive() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 23);
+            Stormtrooper ally = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper enemy = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            com.visitor.helpers.Arraylist<com.visitor.card.Card> attackers = new com.visitor.helpers.Arraylist<>();
+            attackers.add(ally);
+            attackers.add(enemy);
+            game.addEvent(Event.attack(attackers), true);
+            assertTrue("Only allied attacker earns an assault counter", war.hasCounters("assault", 24));
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull(game.losingPlayer);
+            com.visitor.helpers.Arraylist<com.visitor.card.Card> alliedAttack = new com.visitor.helpers.Arraylist<>();
+            alliedAttack.add(ally);
+            game.addEvent(Event.attack(alliedAttack), true);
+            assertTrue(war.hasCounters("assault", 25));
+            game.addEvent(Event.turnEnd(f.opponent.getId()), true);
+            assertNull(game.losingPlayer);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(f.opponent.getId(), game.losingPlayer);
+        }
+    }
 }
