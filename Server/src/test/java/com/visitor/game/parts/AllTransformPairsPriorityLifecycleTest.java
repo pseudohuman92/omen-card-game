@@ -622,4 +622,72 @@ public class AllTransformPairsPriorityLifecycleTest {
         }
     }
 
+
+    @Test public void transformedInstanceRejectsFurtherProgressCreditsAfterPriorityResolution() throws Exception {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+            Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
+            assertNotNull(sourceId, source);
+            f.play(source, f.player);
+            f.game.installSourceOwnedTransforms();
+            UUID identity = source.getId();
+            assertTrue(sourceId, f.game.enqueuePendingTransform(
+                    new PendingTransform(source, sourceId, destinationId)));
+            f.game.pass(f.player.getId());
+            f.game.pass(f.opponent.getId());
+            Card evolved = f.game.getCard(identity);
+            assertNotNull(sourceId, evolved);
+            assertTrue(sourceId, evolved.getTransformProgress().isTransformed());
+            assertEquals(sourceId, 0, evolved.getTransformProgress().total());
+            assertThrows(sourceId, IllegalStateException.class,
+                    () -> evolved.getTransformProgress().creditEvent(1));
+            assertThrows(sourceId, IllegalStateException.class,
+                    () -> evolved.getTransformProgress().creditTurn(1));
+            assertThrows(sourceId, IllegalStateException.class,
+                    () -> evolved.getTransformProgress().creditQualifiedTurn(2, true));
+            assertThrows(sourceId, IllegalStateException.class,
+                    () -> evolved.getTransformProgress().clearAfterTransform());
+            assertEquals(sourceId, 0, evolved.getTransformProgress().total());
+            assertEquals(sourceId, destinationId,
+                    evolved.getTransformProgress().transformedDestination());
+            assertSame(sourceId, evolved, f.game.getCard(identity));
+            assertEquals(sourceId, 0, f.game.pendingTransformCount());
+        }
+    }
+
+    @Test public void transformedOpponentCopyRejectsProgressMutationWithoutAffectingOriginal() throws Exception {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+            Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
+            assertNotNull(sourceId, source);
+            f.play(source, f.player);
+            f.game.installSourceOwnedTransforms();
+            UUID identity = source.getId();
+            assertTrue(sourceId, f.game.enqueuePendingTransform(
+                    new PendingTransform(source, sourceId, destinationId)));
+            f.game.pass(f.player.getId());
+            f.game.pass(f.opponent.getId());
+            Card evolved = f.game.getCard(identity);
+            assertNotNull(sourceId, evolved);
+            Card copy = evolved.freshCopy(f.opponent.getId());
+            assertNotSame(sourceId, evolved, copy);
+            assertNotEquals(sourceId, identity, copy.getId());
+            assertEquals(sourceId, f.opponent.getId(), copy.controller);
+            assertTrue(sourceId, copy.getTransformProgress().isTransformed());
+            assertEquals(sourceId, 0, copy.getTransformProgress().total());
+            assertThrows(sourceId, IllegalStateException.class,
+                    () -> copy.getTransformProgress().creditEvent(1));
+            assertThrows(sourceId, IllegalStateException.class,
+                    () -> copy.getTransformProgress().creditTurn(1));
+            assertThrows(sourceId, IllegalStateException.class,
+                    () -> copy.getTransformProgress().markTransformedFrom(sourceId));
+            assertEquals(sourceId, 0, copy.getTransformProgress().total());
+            assertEquals(sourceId, destinationId,
+                    copy.getTransformProgress().transformedDestination());
+            assertEquals(sourceId, destinationId,
+                    evolved.getTransformProgress().transformedDestination());
+            assertSame(sourceId, evolved, f.game.getCard(identity));
+            assertEquals(sourceId, f.player.getId(), evolved.controller);
+            assertEquals(sourceId, 0, f.game.pendingTransformCount());
+        }
+    }
+
 }
