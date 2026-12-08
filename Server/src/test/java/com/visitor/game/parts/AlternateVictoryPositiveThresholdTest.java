@@ -26,8 +26,8 @@ public class AlternateVictoryPositiveThresholdTest {
             game.addEvent(Event.turnEnd(f.opponent.getId()), true);
             assertNull(game.losingPlayer);
             game.addEvent(Event.turnEnd(f.player.getId()), true);
-            assertEquals(f.opponent.getId(), game.losingPlayer);
-            assertEquals(Boolean.FALSE, game.winningFlag);
+            assertEquals(f.player.getId(), game.losingPlayer);
+            assertEquals(Boolean.TRUE, game.winningFlag);
         }
     }
 
@@ -41,7 +41,7 @@ public class AlternateVictoryPositiveThresholdTest {
             assertNull(game.losingPlayer);
             war.addCounters("assault", 1);
             game.addEvent(Event.turnEnd(f.player.getId()), true);
-            assertEquals(f.opponent.getId(), game.losingPlayer);
+            assertEquals(f.player.getId(), game.losingPlayer);
         }
     }
 
@@ -55,7 +55,7 @@ public class AlternateVictoryPositiveThresholdTest {
             assertNull(game.losingPlayer);
             offering.addCounters("soul", 1);
             game.addEvent(Event.turnEnd(f.player.getId()), true);
-            assertEquals(f.opponent.getId(), game.losingPlayer);
+            assertEquals(f.player.getId(), game.losingPlayer);
         }
     }
 
@@ -73,7 +73,7 @@ public class AlternateVictoryPositiveThresholdTest {
             game.addEvent(Event.turnEnd(f.opponent.getId()), true);
             assertNull(game.losingPlayer);
             game.addEvent(Event.turnEnd(f.player.getId()), true);
-            assertEquals(f.opponent.getId(), game.losingPlayer);
+            assertEquals(f.player.getId(), game.losingPlayer);
         }
     }
 
@@ -111,7 +111,7 @@ public class AlternateVictoryPositiveThresholdTest {
             assertNull("Current Health 6 must not satisfy the 7-Health threshold", game.losingPlayer);
             wounded.heal(lostHealth);
             game.addEvent(Event.turnEnd(f.player.getId()), true);
-            assertEquals(f.opponent.getId(), game.losingPlayer);
+            assertEquals(f.player.getId(), game.losingPlayer);
         }
     }
 
@@ -137,7 +137,7 @@ public class AlternateVictoryPositiveThresholdTest {
             copyTwo.addAttackAndHealth(2, 1, false);
             game.addEvent(Event.turnEnd(f.player.getId()), true);
             assertEquals("Copies of evolved forms count without transforming themselves",
-                    f.opponent.getId(), game.losingPlayer);
+                    f.player.getId(), game.losingPlayer);
         }
     }
     @Test public void generatedOnlyUnitsWithoutTransformHistoryDoNotQualify() throws Exception {
@@ -228,7 +228,7 @@ public class AlternateVictoryPositiveThresholdTest {
             game.addEvent(Event.turnEnd(f.opponent.getId()), true);
             assertNull(game.losingPlayer);
             game.addEvent(Event.turnEnd(f.player.getId()), true);
-            assertEquals(f.opponent.getId(), game.losingPlayer);
+            assertEquals(f.player.getId(), game.losingPlayer);
         }
     }
     @Test public void destroyedDominionCannotWinWithFiveCounters() throws Exception {
@@ -350,6 +350,8 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals(f.player.getId(), game.losingPlayer);
             assertEquals(Boolean.TRUE, game.winningFlag);
             game.losingPlayer = null;
+            f.setPhase(com.visitor.protocol.Types.Phase.MAIN_BEFORE,
+                    f.opponent.getId(), f.opponent.getId());
             game.addEvent(Event.turnEnd(f.opponent.getId()), true);
             assertEquals(f.opponent.getId(), game.losingPlayer);
         }
