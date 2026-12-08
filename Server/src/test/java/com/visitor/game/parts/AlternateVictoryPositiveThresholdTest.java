@@ -140,4 +140,42 @@ public class AlternateVictoryPositiveThresholdTest {
                     f.opponent.getId(), game.losingPlayer);
         }
     }
+    @Test public void generatedOnlyUnitsWithoutTransformHistoryDoNotQualify() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheFinalEvolution evolution = f.play(new TheFinalEvolution(game, f.player.getId()), f.player);
+            evolution.enterPlay();
+            for (int i = 0; i < 3; i++) {
+                TheProgenitor generated = f.play(new TheProgenitor(game, f.player.getId()), f.player);
+                generated.addAttackAndHealth(2, 1, false);
+                assertFalse(generated.getTransformProgress().isTransformed());
+                assertTrue(generated.getAttack() >= 7 && generated.getHealth() >= 7);
+            }
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Generated-only form without transformed provenance is ineligible", game.losingPlayer);
+        }
+    }
+
+    @Test public void transformedOpponentCopyDoesNotCountForAlliedVictory() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheFinalEvolution evolution = f.play(new TheFinalEvolution(game, f.player.getId()), f.player);
+            evolution.enterPlay();
+            EvolutionaryIncubator incubator = f.play(new EvolutionaryIncubator(game, f.player.getId()), f.player);
+            assertTrue(game.enqueuePendingTransform(new com.visitor.game.PendingTransform(
+                    incubator, "base.EvolutionaryIncubator", "base.TheProgenitor")));
+            game.changePhase();
+            com.visitor.card.Card evolved = game.getCard(incubator.getId());
+            assertTrue(evolved.getTransformProgress().isTransformed());
+            evolved.addAttackAndHealth(2, 1, false);
+            com.visitor.card.Card ally = f.play(evolved.freshCopy(f.player.getId()), f.player);
+            com.visitor.card.Card enemy = f.play(evolved.freshCopy(f.opponent.getId()), f.opponent);
+            ally.addAttackAndHealth(2, 1, false);
+            enemy.addAttackAndHealth(2, 1, false);
+            assertTrue(enemy.getTransformProgress().isTransformed());
+            assertTrue(enemy.getAttack() >= 7 && enemy.getHealth() >= 7);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Opponent transformed copies must not complete allied victory", game.losingPlayer);
+        }
+    }
 }

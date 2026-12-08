@@ -4,7 +4,7 @@ Update existing rows in place, never append duplicate workflow/mode rows. Histor
 
 | Workflow / mode | Run ID | Revision | Seconds | Measurement scope / outcome |
 | --- | --- | --- | ---: | --- |
-| Server | 47953003920 | 542b91c95edc55d3d772ba107415a82217a2efeb31bde0c37c03797dba613 | 107 | Full 445/445 passed; GitHub Actions creation through final update (including report publication). |
+| Server | 48017416974 | e119495e0425dacb1cc4a12548bdf3439556a248311c5a05e446ea2c5ae6294c | 162 | Full 446/446 passed, zero failures/errors/skips; GitHub Actions creation 08:12:35Z through final update 08:15:17Z including report publication. |
 | Standalone integration | 47948037175 | d7d31102e27ee5628e6b5614adce4e5979ad6fec07550f06d21f3ba70bd03c12 | 99 | Full 120/120 passed; Actions created-to-updated elapsed time. |
 | Client graphical | 47447437032 | 25589a78 | 212 | Last representative pass: creation through final update; passed. Latest run 47678246973 at 042ea145 completed after 720s but did not publish a revision-matched report; latest available report remains 47675469859 at 8b1147ba with live-integration collection_timeout. Retain the last usable passing duration |
 | Client headless | — | — | — | No representative standalone measurement established here; five-minute fallback |
