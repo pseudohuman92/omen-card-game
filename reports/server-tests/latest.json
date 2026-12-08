@@ -1,6 +1,6 @@
 {
-  "run_id": "47951443437",
-  "revision": "5578e14fa170ca0b1b000995c842f1534993a78ef22150a3b34e57263e837e95",
+  "run_id": "47951746852",
+  "revision": "0b06369aec54839585ee984ed41a4ed9d9163a31adc02265e3681f6fd8073aac",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 38313,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 696779,
+  "free_disk_mib": 696778,
   "tools": {
     "git": {
       "available": true,
@@ -83,27 +83,27 @@
         "method": "evolvedUnitRetainsPermanentTemporaryCombatStateAndDepletion",
         "kind": "failure",
         "file": "Assert.java",
-        "line": 87,
+        "line": 89,
         "locations": [
           {
             "file": "Assert.java",
-            "line": 87
+            "line": 89
           },
           {
             "file": "Assert.java",
-            "line": 42
+            "line": 835
           },
           {
             "file": "Assert.java",
-            "line": 53
+            "line": 647
+          },
+          {
+            "file": "Assert.java",
+            "line": 633
           },
           {
             "file": "TransformCheckpointIntegrationTest.java",
-            "line": 710
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
+            "line": 712
           }
         ]
       }
