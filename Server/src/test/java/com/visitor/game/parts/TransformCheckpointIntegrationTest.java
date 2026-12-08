@@ -1668,4 +1668,165 @@ public class TransformCheckpointIntegrationTest {
         }
     }
 
+
+    @Test public void evolutionaryIncubatorPriorityTransformDeckAndHandRoundTripPreservesForm() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.EvolutionaryIncubator source = f.play(
+                    new com.visitor.sets.base.EvolutionaryIncubator(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID identity = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.EvolutionaryIncubator", "base.TheProgenitor")));
+            f.game.pass(f.player.getId());
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(identity);
+            assertTrue(evolved instanceof com.visitor.sets.base.TheProgenitor);
+            evolved.moveToZone(Base.Zone.Deck);
+            assertSame(evolved, f.game.getCard(identity));
+            assertEquals(Base.Zone.Deck, evolved.zone);
+            com.visitor.protocol.Types.CardP deckSnapshot = evolved.toCardMessage().build();
+            assertEquals(identity.toString(), deckSnapshot.getId());
+            assertEquals(Base.Zone.Deck.toString(), deckSnapshot.getZone());
+            assertTrue(deckSnapshot.getTransforming().getTransformed());
+            assertEquals("base.EvolutionaryIncubator", deckSnapshot.getTransforming().getSourceFormId());
+            assertEquals("base.TheProgenitor", deckSnapshot.getTransforming().getDestinationFormId());
+            evolved.moveToZone(Base.Zone.Hand);
+            assertSame(evolved, f.game.getCard(identity));
+            assertEquals(Base.Zone.Hand, evolved.zone);
+            com.visitor.protocol.Types.CardP handSnapshot = evolved.toCardMessage().build();
+            assertEquals(identity.toString(), handSnapshot.getId());
+            assertTrue(handSnapshot.getTransforming().getTransformed());
+            assertEquals("base.TheProgenitor", handSnapshot.getTransforming().getDestinationFormId());
+            assertEquals(0, f.game.pendingTransformCount());
+        }
+    }
+
+    @Test public void altarofAscensionPriorityTransformDeckAndHandRoundTripPreservesForm() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.AltarofAscension source = f.play(
+                    new com.visitor.sets.base.AltarofAscension(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID identity = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.AltarofAscension", "base.TheUnhallowed")));
+            f.game.pass(f.player.getId());
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(identity);
+            assertTrue(evolved instanceof com.visitor.sets.base.TheUnhallowed);
+            evolved.moveToZone(Base.Zone.Deck);
+            assertSame(evolved, f.game.getCard(identity));
+            assertEquals(Base.Zone.Deck, evolved.zone);
+            com.visitor.protocol.Types.CardP deckSnapshot = evolved.toCardMessage().build();
+            assertEquals(identity.toString(), deckSnapshot.getId());
+            assertEquals(Base.Zone.Deck.toString(), deckSnapshot.getZone());
+            assertTrue(deckSnapshot.getTransforming().getTransformed());
+            assertEquals("base.AltarofAscension", deckSnapshot.getTransforming().getSourceFormId());
+            assertEquals("base.TheUnhallowed", deckSnapshot.getTransforming().getDestinationFormId());
+            evolved.moveToZone(Base.Zone.Hand);
+            assertSame(evolved, f.game.getCard(identity));
+            assertEquals(Base.Zone.Hand, evolved.zone);
+            com.visitor.protocol.Types.CardP handSnapshot = evolved.toCardMessage().build();
+            assertEquals(identity.toString(), handSnapshot.getId());
+            assertTrue(handSnapshot.getTransforming().getTransformed());
+            assertEquals("base.TheUnhallowed", handSnapshot.getTransforming().getDestinationFormId());
+            assertEquals(0, f.game.pendingTransformCount());
+        }
+    }
+
+    @Test public void weaponsDevelopmentFacilityPriorityTransformDeckAndHandRoundTripPreservesForm() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.WeaponsDevelopmentFacility source = f.play(
+                    new com.visitor.sets.base.WeaponsDevelopmentFacility(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID identity = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.WeaponsDevelopmentFacility", "base.DoomsdayArsenal")));
+            f.game.pass(f.player.getId());
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(identity);
+            assertTrue(evolved instanceof com.visitor.sets.base.DoomsdayArsenal);
+            evolved.moveToZone(Base.Zone.Deck);
+            assertSame(evolved, f.game.getCard(identity));
+            assertEquals(Base.Zone.Deck, evolved.zone);
+            com.visitor.protocol.Types.CardP deckSnapshot = evolved.toCardMessage().build();
+            assertEquals(identity.toString(), deckSnapshot.getId());
+            assertEquals(Base.Zone.Deck.toString(), deckSnapshot.getZone());
+            assertTrue(deckSnapshot.getTransforming().getTransformed());
+            assertEquals("base.WeaponsDevelopmentFacility", deckSnapshot.getTransforming().getSourceFormId());
+            assertEquals("base.DoomsdayArsenal", deckSnapshot.getTransforming().getDestinationFormId());
+            evolved.moveToZone(Base.Zone.Hand);
+            assertSame(evolved, f.game.getCard(identity));
+            assertEquals(Base.Zone.Hand, evolved.zone);
+            com.visitor.protocol.Types.CardP handSnapshot = evolved.toCardMessage().build();
+            assertEquals(identity.toString(), handSnapshot.getId());
+            assertTrue(handSnapshot.getTransforming().getTransformed());
+            assertEquals("base.DoomsdayArsenal", handSnapshot.getTransforming().getDestinationFormId());
+            assertEquals(0, f.game.pendingTransformCount());
+        }
+    }
+
+    @Test public void citadelConstructionSitePriorityTransformDeckAndHandRoundTripPreservesForm() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.CitadelConstructionSite source = f.play(
+                    new com.visitor.sets.base.CitadelConstructionSite(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID identity = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.CitadelConstructionSite", "base.TheIronCitadel")));
+            f.game.pass(f.player.getId());
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(identity);
+            assertTrue(evolved instanceof com.visitor.sets.base.TheIronCitadel);
+            evolved.moveToZone(Base.Zone.Deck);
+            assertSame(evolved, f.game.getCard(identity));
+            assertEquals(Base.Zone.Deck, evolved.zone);
+            com.visitor.protocol.Types.CardP deckSnapshot = evolved.toCardMessage().build();
+            assertEquals(identity.toString(), deckSnapshot.getId());
+            assertEquals(Base.Zone.Deck.toString(), deckSnapshot.getZone());
+            assertTrue(deckSnapshot.getTransforming().getTransformed());
+            assertEquals("base.CitadelConstructionSite", deckSnapshot.getTransforming().getSourceFormId());
+            assertEquals("base.TheIronCitadel", deckSnapshot.getTransforming().getDestinationFormId());
+            evolved.moveToZone(Base.Zone.Hand);
+            assertSame(evolved, f.game.getCard(identity));
+            assertEquals(Base.Zone.Hand, evolved.zone);
+            com.visitor.protocol.Types.CardP handSnapshot = evolved.toCardMessage().build();
+            assertEquals(identity.toString(), handSnapshot.getId());
+            assertTrue(handSnapshot.getTransforming().getTransformed());
+            assertEquals("base.TheIronCitadel", handSnapshot.getTransforming().getDestinationFormId());
+            assertEquals(0, f.game.pendingTransformCount());
+        }
+    }
+
+    @Test public void probabilityEnginePriorityTransformDeckAndHandRoundTripPreservesForm() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            com.visitor.sets.base.ProbabilityEngine source = f.play(
+                    new com.visitor.sets.base.ProbabilityEngine(f.game, f.player.getId()), f.player);
+            f.game.installSourceOwnedTransforms();
+            java.util.UUID identity = source.getId();
+            assertTrue(f.game.enqueuePendingTransform(new PendingTransform(
+                    source, "base.ProbabilityEngine", "base.OracleofSingularity")));
+            f.game.pass(f.player.getId());
+            f.game.pass(f.opponent.getId());
+            com.visitor.card.Card evolved = f.game.getCard(identity);
+            assertTrue(evolved instanceof com.visitor.sets.base.OracleofSingularity);
+            evolved.moveToZone(Base.Zone.Deck);
+            assertSame(evolved, f.game.getCard(identity));
+            assertEquals(Base.Zone.Deck, evolved.zone);
+            com.visitor.protocol.Types.CardP deckSnapshot = evolved.toCardMessage().build();
+            assertEquals(identity.toString(), deckSnapshot.getId());
+            assertEquals(Base.Zone.Deck.toString(), deckSnapshot.getZone());
+            assertTrue(deckSnapshot.getTransforming().getTransformed());
+            assertEquals("base.ProbabilityEngine", deckSnapshot.getTransforming().getSourceFormId());
+            assertEquals("base.OracleofSingularity", deckSnapshot.getTransforming().getDestinationFormId());
+            evolved.moveToZone(Base.Zone.Hand);
+            assertSame(evolved, f.game.getCard(identity));
+            assertEquals(Base.Zone.Hand, evolved.zone);
+            com.visitor.protocol.Types.CardP handSnapshot = evolved.toCardMessage().build();
+            assertEquals(identity.toString(), handSnapshot.getId());
+            assertTrue(handSnapshot.getTransforming().getTransformed());
+            assertEquals("base.OracleofSingularity", handSnapshot.getTransforming().getDestinationFormId());
+            assertEquals(0, f.game.pendingTransformCount());
+        }
+    }
+
 }
