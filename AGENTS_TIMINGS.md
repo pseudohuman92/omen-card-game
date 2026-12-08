@@ -4,8 +4,8 @@ Update existing rows in place, never append duplicate workflow/mode rows. Histor
 
 | Workflow / mode | Run ID | Revision | Seconds | Measurement scope / outcome |
 | --- | --- | --- | ---: | --- |
-| Server | 48057602202 | 8f558196ad383dff90e0da11adea9f90fe83480f1ae49d32a85dd702550cf2ce | 93 | Full 453/453 passed, zero failures/errors/skips; Actions creation 12:14:29Z through updated 12:16:02Z including report publication. |
-| Standalone integration | 48057602234 | 8f558196ad383dff90e0da11adea9f90fe83480f1ae49d32a85dd702550cf2ce | 102 | Full 120/120 passed, zero failures; Actions creation 12:14:29Z through updated 12:16:11Z including report publication. |
+| Server | 48058139291 | 203682b37b9432f30ef413e2a0bc1438f7c5b62a5ce33190b3a105711a0e7853 | 93 | Full 454/454 passed, zero failures/errors/skips; Actions creation 12:17:38Z through updated 12:19:11Z including report publication. |
+| Standalone integration | 48058139224 | 203682b37b9432f30ef413e2a0bc1438f7c5b62a5ce33190b3a105711a0e7853 | 99 | Full 120/120 passed, zero failures; Actions creation 12:17:38Z through updated 12:19:17Z including report publication. |
 | Client graphical | 47447437032 | 25589a78 | 212 | Last representative pass: creation through final update; passed. Latest run 47678246973 at 042ea145 completed after 720s but did not publish a revision-matched report; latest available report remains 47675469859 at 8b1147ba with live-integration collection_timeout. Retain the last usable passing duration |
 | Client headless | — | — | — | No representative standalone measurement established here; five-minute fallback |
 | Client combined dual-renderer | 47660735885 | 4b6e096faee57c774a91575f629ac833140cdf810da2265f8245c192d9941822 | 448 | Workflow creation through report publication; headless and Forward Plus graphical full suites passed |

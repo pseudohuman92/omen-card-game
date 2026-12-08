@@ -276,4 +276,45 @@ public class AlternateVictoryPositiveThresholdTest {
             assertNull(game.losingPlayer);
         }
     }
+    @Test public void killerRejectsOffPlayAndNonUnitTargetsWithoutAssault() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 23);
+            Stormtrooper attacker = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper offPlay = f.hand(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            TheGreatOffering enemyAsset = f.play(new TheGreatOffering(game, f.opponent.getId()), f.opponent);
+            enemyAsset.enterPlay();
+            game.killerAttack(attacker.getId(), offPlay.getId());
+            game.killerAttack(attacker.getId(), enemyAsset.getId());
+            assertTrue("Neither an off-Play unit nor an enemy Asset is a legal Killer target",
+                    war.hasCounters("assault", 23));
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull(game.losingPlayer);
+        }
+    }
+
+    @Test public void removedFinalEvolutionCannotWinWithThreeQualifiedUnits() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheFinalEvolution evolution = f.play(new TheFinalEvolution(game, f.player.getId()), f.player);
+            evolution.enterPlay();
+            for (int i = 0; i < 3; i++) {
+                EvolutionaryIncubator incubator = f.play(new EvolutionaryIncubator(game, f.player.getId()), f.player);
+                assertTrue(game.enqueuePendingTransform(new com.visitor.game.PendingTransform(
+                        incubator, "base.EvolutionaryIncubator", "base.TheProgenitor")));
+                game.changePhase();
+                com.visitor.card.Card evolved = game.getCard(incubator.getId());
+                assertTrue(evolved.getTransformProgress().isTransformed());
+                evolved.addAttackAndHealth(2, 1, false);
+                assertTrue(evolved.getAttack() >= 7 && evolved.getHealth() >= 7);
+            }
+            game.destroy(evolution.getId());
+            game.processEvents();
+            assertNotEquals(Base.Zone.Play, evolution.zone);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Qualifying evolved units cannot win after source Asset leaves Play", game.losingPlayer);
+        }
+    }
 }
