@@ -679,12 +679,12 @@ public class NewCardsIntegrationTest {
         assertEquals(3, drone.getPrintedCost());
         assertEquals(1, drone.damagable.getPrintedAttack());
         assertEquals(2, drone.damagable.getPrintedHealth());
-        assertEquals(1, drone.knowledge.getOrDefault(BLUE, 0));
+        assertEquals(1, drone.knowledge.getOrDefault(BLUE, 0).intValue());
         assertEquals("Mortuary Artist", artist.name);
         assertEquals(2, artist.getPrintedCost());
         assertEquals(1, artist.damagable.getPrintedAttack());
         assertEquals(1, artist.damagable.getPrintedHealth());
-        assertEquals(1, artist.knowledge.getOrDefault(PURPLE, 0));
+        assertEquals(1, artist.knowledge.getOrDefault(PURPLE, 0).intValue());
         assertEquals("3", drone.toCardMessage().getPlayable().getCost());
         assertEquals("2", artist.toCardMessage().getPlayable().getCost());
     }
