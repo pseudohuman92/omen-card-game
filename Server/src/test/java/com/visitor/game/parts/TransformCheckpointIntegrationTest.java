@@ -731,6 +731,9 @@ public class TransformCheckpointIntegrationTest {
             source.addShield(3, false);
             source.damagable.removeShield(1);
             source.deplete();
+            java.util.UUID attackTarget = java.util.UUID.randomUUID();
+            source.damagable.setAttacking(attackTarget);
+            source.damagable.markAttackedThisTurn();
             java.util.UUID id = source.getId();
             com.visitor.card.properties.Damagable.TransformCombatSnapshot before =
                     source.damagable.transformCombatSnapshot();
@@ -748,6 +751,10 @@ public class TransformCheckpointIntegrationTest {
             assertEquals(before.temporaryAttack(), after.temporaryAttack());
             assertEquals(before.temporaryHealth(), after.temporaryHealth());
             assertEquals(before.shield(), after.shield());
+            assertEquals(before.attackTarget(), after.attackTarget());
+            assertEquals(attackTarget, after.attackTarget());
+            assertEquals(before.attackedThisTurn(), after.attackedThisTurn());
+            assertTrue(after.attackedThisTurn());
             assertEquals(6, after.printedAttack());
             assertEquals(6, after.printedHealth());
         }
