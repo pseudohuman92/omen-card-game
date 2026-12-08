@@ -900,4 +900,118 @@ public class AlternateVictoryPositiveThresholdTest {
             assertNull("Leaving Play invalidates an earlier claim even if source returns", game.losingPlayer);
         }
     }
+    @Test public void dominionHandReentryRequiresFreshCheckpoint() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            AbsoluteDominion dominion = f.play(new AbsoluteDominion(game, f.player.getId()), f.player);
+            dominion.enterPlay();
+            dominion.addCounters("dominion", 5);
+            java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> once.compareAndSet(false, true), e -> {
+                        dominion.moveToZone(Base.Zone.Hand);
+                        dominion.moveToZone(Base.Zone.Play);
+                        dominion.enterPlay();
+                        dominion.addCounters("dominion", 5);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Old presence cannot win after reentry", game.losingPlayer);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("New presence can claim at a later checkpoint", f.player.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void warHandReentryRequiresFreshCheckpoint() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> once.compareAndSet(false, true), e -> {
+                        war.moveToZone(Base.Zone.Hand);
+                        war.moveToZone(Base.Zone.Play);
+                        war.enterPlay();
+                        war.addCounters("assault", 25);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Old presence cannot win after reentry", game.losingPlayer);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("New presence can claim at a later checkpoint", f.player.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void offeringHandReentryRequiresFreshCheckpoint() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
+            offering.enterPlay();
+            offering.addCounters("soul", 20);
+            java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> once.compareAndSet(false, true), e -> {
+                        offering.moveToZone(Base.Zone.Hand);
+                        offering.moveToZone(Base.Zone.Play);
+                        offering.enterPlay();
+                        offering.addCounters("soul", 20);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Old presence cannot win after reentry", game.losingPlayer);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("New presence can claim at a later checkpoint", f.player.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void warDiscard_PileReentryRequiresFreshCheckpoint() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
+            war.enterPlay();
+            war.addCounters("assault", 25);
+            java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> once.compareAndSet(false, true), e -> {
+                        war.moveToZone(Base.Zone.Discard_Pile);
+                        war.moveToZone(Base.Zone.Play);
+                        war.enterPlay();
+                        war.addCounters("assault", 25);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Old presence cannot win after reentry", game.losingPlayer);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("New presence can claim at a later checkpoint", f.player.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void offeringDiscard_PileReentryRequiresFreshCheckpoint() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
+            offering.enterPlay();
+            offering.addCounters("soul", 20);
+            java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
+            Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            responder.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, responder, Event.EventType.Turn_End, e -> once.compareAndSet(false, true), e -> {
+                        offering.moveToZone(Base.Zone.Discard_Pile);
+                        offering.moveToZone(Base.Zone.Play);
+                        offering.enterPlay();
+                        offering.addCounters("soul", 20);
+                    }));
+            responder.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Old presence cannot win after reentry", game.losingPlayer);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("New presence can claim at a later checkpoint", f.player.getId(), game.losingPlayer);
+        }
+    }
 }
