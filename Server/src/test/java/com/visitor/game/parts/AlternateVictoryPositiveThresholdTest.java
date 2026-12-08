@@ -610,4 +610,104 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals(Boolean.TRUE, game.winningFlag);
         }
     }
+    @Test public void twoInvalidClaimsCannotProduceVictory() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            Stormtrooper a = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper b = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            a.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, a, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.player.getId(), () -> false)));
+            b.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, b, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.opponent.getId(), () -> false)));
+            a.enterPlay();
+            b.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("Neither invalid claimant can win", game.losingPlayer);
+        }
+    }
+
+    @Test public void restoredTurnPlayerClaimWinsSimultaneousCheckpoint() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            java.util.concurrent.atomic.AtomicBoolean valid = new java.util.concurrent.atomic.AtomicBoolean(true);
+            Stormtrooper a = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper b = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            a.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, a, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.player.getId(), valid::get)));
+            b.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, b, Event.EventType.Turn_End, e -> true, e -> {
+                        valid.set(false);
+                        game.claimAlternateVictory(f.opponent.getId(), () -> true);
+                        valid.set(true);
+                    }));
+            a.enterPlay();
+            b.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(f.player.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void opponentWinsIfTurnPlayerClaimBecomesInvalid() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            java.util.concurrent.atomic.AtomicBoolean valid = new java.util.concurrent.atomic.AtomicBoolean(true);
+            Stormtrooper a = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper b = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            a.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, a, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.player.getId(), valid::get)));
+            b.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, b, Event.EventType.Turn_End, e -> true, e -> {
+                        game.claimAlternateVictory(f.opponent.getId(), () -> true);
+                        valid.set(false);
+                    }));
+            a.enterPlay();
+            b.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(f.opponent.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void duplicateInvalidClaimsDoNotDisplaceValidOpponent() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            Stormtrooper a = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper b = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            a.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, a, Event.EventType.Turn_End, e -> true, e -> {
+                        game.claimAlternateVictory(f.player.getId(), () -> false);
+                        game.claimAlternateVictory(f.player.getId(), () -> false);
+                    }));
+            b.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, b, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.opponent.getId(), () -> true)));
+            a.enterPlay();
+            b.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(f.opponent.getId(), game.losingPlayer);
+        }
+    }
+
+    @Test public void claimsOnDifferentEventsDoNotShareInvalidation() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            java.util.concurrent.atomic.AtomicBoolean valid = new java.util.concurrent.atomic.AtomicBoolean(false);
+            Stormtrooper a = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            a.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, a, Event.EventType.Turn_Start, e -> true,
+                    e -> game.claimAlternateVictory(f.player.getId(), valid::get)));
+            a.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, a, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.player.getId(), valid::get)));
+            a.enterPlay();
+            game.addEvent(Event.turnStart(f.player.getId()), true);
+            assertNull(game.losingPlayer);
+            valid.set(true);
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals(f.player.getId(), game.losingPlayer);
+        }
+    }
 }
