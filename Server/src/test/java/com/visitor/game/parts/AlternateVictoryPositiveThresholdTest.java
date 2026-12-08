@@ -591,4 +591,23 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals(Boolean.TRUE, game.winningFlag);
         }
     }
+    @Test public void invalidTurnPlayerClaimDoesNotOverrideValidOpponentClaim() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            Stormtrooper turnClaimant = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            Stormtrooper opponentClaimant = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
+            turnClaimant.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, turnClaimant, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.player.getId(), () -> false)));
+            opponentClaimant.triggeringForTransform().addEventChecker(com.visitor.card.containers.EventChecker.of(
+                    game, opponentClaimant, Event.EventType.Turn_End, e -> true,
+                    e -> game.claimAlternateVictory(f.opponent.getId(), () -> true)));
+            turnClaimant.enterPlay();
+            opponentClaimant.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertEquals("Tiebreaker applies only to still-valid competing claimants",
+                    f.opponent.getId(), game.losingPlayer);
+            assertEquals(Boolean.TRUE, game.winningFlag);
+        }
+    }
 }
