@@ -17,6 +17,11 @@ propose an attempt
 
 Keep activated abilities and continuously evaluated modifiers as separate rules concepts. They may share source identity and registry utilities, but neither is a replacement or a trigger.
 
+
+## Approved ruling — atomic failure for replacement-generated children (2026-12-09)
+
+**User-approved policy A:** Evaluate the entire parent operation, including generated children and nested descendants in approved sequential depth-first order, against transactionally isolated game state. Validate all child commits and required state checks before publishing any mutation to the authoritative match state. If a later child fails validation, abort the **entire** parent operation: no earlier sibling, ancestor, descendant, resource payment or triggered fact from that operation may remain committed. A pending optional child suspends the whole operation without publishing partial state. This policy does not permit skipping a failed child or silently re-evaluating it with new optional prompts; any retry must be a separately authorized legal command. Preserve mixed registration ordering, controller authority, future-only preference edits, source-incarnation validation, nonrespondable alternate-victory checkpoints and existing Fast/stack priority rules. Record transactional failure and cancellation in replay/serialization without exposing intermediate mutations. This ruling authorizes dependent implementation, not a claim that live atomic commits already exist.
+
 ## Read and inventory before editing
 
 - Read `AGENTS.md`, `docs/MATCH_EXECUTION.md`, and the current `docs/RULES_ENGINE_GUIDE.md`. If a protocol change becomes necessary, read `src/main/proto/AGENTS.md` before editing the schema.

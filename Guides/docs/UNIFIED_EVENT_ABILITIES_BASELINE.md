@@ -151,3 +151,7 @@ Confirmed isolated continuation accepted forged lineage roots, forgotten consume
 ## Pending evaluator and single-instance duplicate-resume guard (verification pending)
 
 Reject evaluator-generated PENDING outcomes that forge lineage roots, discard consumed effects or change the attempt ID before suspension. A continuation instance rejects a second successful resume of the same suspended state, while invalid answers remain retryable. Seven isolated regressions cover these boundaries. This is an in-memory guard, not durable replay protection or live match-executor integration. Expected server 1101; revision-matched verification pending.
+
+## Approved atomic generated-child commit policy A (2026-12-09)
+
+The user approved all-or-nothing publication of the complete sequential depth-first child operation after validation in transactionally isolated state. A later invalid child aborts every earlier child mutation and fact, including costs; no partial salvage or implicit replay. Production match-executor integration and real-engine rollback tests remain outstanding. Previous pending-lineage batch passed server 1101/1101 (48220449884), integration 120/120 (48220449830) and catalogue 257 records (48220449847) at 075f6bc0d26c558aa181665ac09f3d59ce792051387178de25e383a89628bfa1.
