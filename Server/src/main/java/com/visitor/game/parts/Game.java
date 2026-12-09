@@ -437,6 +437,15 @@ public class Game extends ClientActions {
     }
 
     @Override
+    protected void afterStackItemResolved() {
+        if(!isMatchThread() || isEnded() || hasSuspendedParentOperation()
+                || hasActiveRecordedActionTransaction() || isDispatchingLegacyEvents())
+            return;
+        if(!pendingTypedDrawTriggers.isEmpty())
+            placePendingTypedDrawTriggersAtCheckpoint();
+    }
+
+    @Override
     public java.util.concurrent.CompletableFuture<Void> executeAction(Runnable action) {
         java.util.Objects.requireNonNull(action,"action");
         return super.executeAction(() -> {

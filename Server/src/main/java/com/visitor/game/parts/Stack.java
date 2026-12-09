@@ -8,6 +8,9 @@ import static java.lang.System.out;
 
 /** Stack storage and resolution; index zero is the topmost card or ability. */
 public class Stack extends Events {
+    /** Enclosing stack-item boundary after all legacy callbacks have returned. */
+    protected void afterStackItemResolved() {}
+
     /** Subclasses may suspend all ordinary priority/stack mutations for a parent. */
     protected boolean hasSuspendedParentOperation() { return false; }
 
@@ -213,7 +216,10 @@ public class Stack extends Events {
         Object top=stackOrder.get(0);
         if(top instanceof com.visitor.game.events.EventAbilities.CapturedTrigger) {
             resolveTopTypedTriggerAtCheckpoint();
-            if(!ended)processEvents();
+            if(!ended) {
+                processEvents();
+                if(!ended)afterStackItemResolved();
+            }
             return;
         }
         if(!(top instanceof Card) || stack.isEmpty() || stack.get(0)!=top)
@@ -231,6 +237,7 @@ public class Stack extends Events {
                 activePlayer=turnPlayer;
             }
         }
+        if(!ended)afterStackItemResolved();
     }
     /*
     // This is stop after each resolution version.
