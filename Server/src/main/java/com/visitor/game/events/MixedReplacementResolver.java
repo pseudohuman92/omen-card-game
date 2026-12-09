@@ -26,16 +26,19 @@ public final class MixedReplacementResolver {
         private final UUID pendingAbility;
         private final UUID pendingController;
         private final boolean prevented;
+        private final SourceSnapshot pendingSource;
         private Step(EventAttempt attempt, EventFoundation.Lineage lineage, UUID pendingAbility,
-                UUID pendingController, boolean prevented) {
+                UUID pendingController, SourceSnapshot pendingSource, boolean prevented) {
             this.attempt = attempt; this.lineage = lineage;
             this.pendingAbility = pendingAbility; this.pendingController = pendingController;
+            this.pendingSource = pendingSource;
             this.prevented = prevented;
         }
         public EventAttempt attempt() { return attempt; }
         public EventFoundation.Lineage lineage() { return lineage; }
         public UUID pendingAbility() { return pendingAbility; }
         public UUID pendingController() { return pendingController; }
+        public SourceSnapshot pendingSource() { return pendingSource; }
         public boolean awaitingChoice() { return pendingAbility != null; }
         public boolean prevented() { return prevented; }
     }
@@ -67,11 +70,11 @@ public final class MixedReplacementResolver {
                 }
                 if (selected != null) break;
             }
-            if (selected == null) return new Step(current, state, null, null, false);
+            if (selected == null) return new Step(current, state, null, null, null, false);
             if (selected.optional) {
                 OptionalReplacementPreferences.Choice choice = preferences.get(selected.ability.id());
                 if (choice == OptionalReplacementPreferences.Choice.ASK_EVERY_TIME)
-                    return new Step(current, state, selected.ability.id(), source.source().controllerId(), false);
+                    return new Step(current, state, selected.ability.id(), source.source().controllerId(), source.source(), false);
                 if (choice == OptionalReplacementPreferences.Choice.AUTO_NO) {
                     state = state.mark(selected.ability.id());
                     continue;
@@ -81,7 +84,7 @@ public final class MixedReplacementResolver {
             ReplacementResult result = propose(selected.ability, current, view);
             if (result == null) throw new IllegalStateException("Null replacement result");
             if (result.kind() == ReplacementResult.Kind.PREVENT)
-                return new Step(null, state, null, null, true);
+                return new Step(null, state, null, null, null, true);
             if (result.kind() == ReplacementResult.Kind.EXPAND)
                 throw new UnsupportedOperationException("Child expansion requires explicit lineage frames");
             current = Objects.requireNonNull(result.rewritten(), "rewritten attempt");
@@ -103,21 +106,26 @@ public final class MixedReplacementResolver {
         EventFoundation.Registration active = null;
         for (EventFoundation.Registration r : registry.snapshot())
             if (r.abilityId().equals(abilityId)) { active=r; break; }
-        if (active == null || !active.source().controllerId().equals(actor)
+        if (active == null || !active.replacement()
+                || pending.pendingSource() == null
+                || !active.source().cardId().equals(pending.pendingSource().cardId())
+                || active.source().battlefieldGeneration() != pending.pendingSource().battlefieldGeneration()
+                || !active.source().zone().equals(pending.pendingSource().zone())
+                || !active.source().controllerId().equals(actor)
                 || !active.source().cardId().equals(binding.ability.sourceCardId())
                 || !binding.ability.attemptType().isInstance(pending.attempt())
                 || !applies(binding.ability, pending.attempt(), view))
             throw new IllegalStateException("Pending ability no longer applicable");
         EventFoundation.Lineage state = pending.lineage().mark(abilityId);
         if (answer == PendingOptionalReplacement.Answer.DECLINE)
-            return new Step(pending.attempt(), state, null, null, false);
+            return new Step(pending.attempt(), state, null, null, null, false);
         ReplacementResult result = propose(binding.ability, pending.attempt(), view);
         if (result == null) throw new IllegalStateException("Null replacement result");
         if (result.kind() == ReplacementResult.Kind.PREVENT)
-            return new Step(null, state, null, null, true);
+            return new Step(null, state, null, null, null, true);
         if (result.kind() == ReplacementResult.Kind.EXPAND)
             throw new UnsupportedOperationException("Child expansion requires explicit lineage frames");
-        return new Step(Objects.requireNonNull(result.rewritten()), state, null, null, false);
+        return new Step(Objects.requireNonNull(result.rewritten()), state, null, null, null, false);
     }
     private static <A extends EventAttempt> boolean applies(EventAbilities.Replacement<A> a,
             EventAttempt attempt, EventAbilities.RulesView view) {
