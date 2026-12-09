@@ -87,3 +87,7 @@ Reviewed 18 authoritative core Java files through GitHub at this revision. The f
 | `card/properties/Triggering.java` | 1 | Registration. |
 
 Total: **92 matching source lines**. Search regex was `Event.<factory>(`, `addEvent(`, `processEvents(`, `addEventChecker(`, `watchUntilTurnEnd(`, `receiveDamage(`, `moveToZone(`, `extractCard(`, `putTo(`, or `draw(`. This is **not** a semantic classification of the 259 card-definition files or every direct mutation. Before any production routing, complete the remaining per-call inventory, including the entire card set and direct writes, and approve the ordering/priority contract. Do not treat this scoped census as closure of the first acceptance criterion.
+
+## Typed ability declarations and occurrence capture (verification pending)
+
+New `EventAbility` and `EventAbilities` declarations provide typed replacement and triggered ability interfaces, source policies, read-only source lookup and immutable captured-trigger facts. Six isolated tests exercise occurrence snapshots and type contracts. These are definitions only, not live registrations or stack dispatch. Projected server total 1037, pending CI. The first acceptance criterion remains open until the 342 production Java files and their direct mutation sites have been semantically classified.
