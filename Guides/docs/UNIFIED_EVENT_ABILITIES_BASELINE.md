@@ -99,3 +99,7 @@ User explicitly selected deterministic automatic registration order (option C) f
 ## Verified mandatory replacement evaluator
 
 The isolated `MandatoryReplacementResolver` implements the approved deterministic mandatory registration-order rule with applicability re-evaluation, once-per-lineage consumption and ordered expansion. Ten pure tests cover ordering, prevention and generated child lineage. This evaluator is not connected to gameplay, cannot commit mutations, and does not decide optional replacement policy or trigger timing. Exact revision-matched server run 48214804468 passed 1047/1047, integration run 48214804424 passed 120/120 and catalogue run 48214804532 passed 257 records, 26 Transform pairs, zero missing/extra classes at 2abcafd6f2bd004624193215e0c5320318cb275a87213bb8030853c446f5bfc9. Production routing remains unimplemented.
+
+## Approved optional replacement choice (2026-12-09)
+
+User selected controller Apply/Decline for applicable optional replacements. Decline consumes the ability for the event lineage, including generated children; Apply consumes and executes its replacement. Mandatory replacements retain approved deterministic registration order. Pending choices must be validated and must not partially commit gameplay. Relative optional/mandatory ordering, unavailable-controller fallback, trigger placement and simultaneous-event timing remain open for explicit rulings. This records design approval, not production implementation.
