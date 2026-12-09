@@ -373,6 +373,8 @@ public class Game extends ClientActions {
     public java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
             placePendingTypedDrawTriggersAtCheckpoint() {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        if(hasActiveRecordedActionTransaction())
+            throw new IllegalStateException("Typed trigger placement during staged transaction");
         java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> placed=
                 java.util.Collections.unmodifiableList(
                         new java.util.ArrayList<>(pendingTypedDrawTriggers));

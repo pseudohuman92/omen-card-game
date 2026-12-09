@@ -37,6 +37,28 @@ public class Stack extends Events {
         if(!triggers.isEmpty())passCount=0;
     }
 
+    /**
+     * A typed ability can leave the stack only at an owner-controlled
+     * resolution checkpoint. No legacy Card is synthesized or resolved here.
+     * The caller must dispatch the captured ability through the typed engine.
+     */
+    protected final com.visitor.game.events.EventAbilities.CapturedTrigger
+            takeTopTypedTriggerAtCheckpoint() {
+        if(!isMatchThread() || ended)throw new IllegalStateException("Active match owner required");
+        if(hasActiveRecordedActionTransaction())
+            throw new IllegalStateException("Typed resolution during staged transaction");
+        if(passCount!=2 || typedAbilityStack.isEmpty())
+            throw new IllegalStateException("Typed stack is not ready to resolve");
+        com.visitor.game.events.EventAbilities.CapturedTrigger next=typedAbilityStack.remove(0);
+        passCount=0;
+        activePlayer=turnPlayer;
+        return next;
+    }
+
+    protected final boolean hasPendingTypedStackItems() {
+        return !typedAbilityStack.isEmpty();
+    }
+
     public final java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
             typedAbilityStackSnapshot() {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
