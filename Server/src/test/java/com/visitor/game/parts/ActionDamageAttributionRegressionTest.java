@@ -213,4 +213,63 @@ public class ActionDamageAttributionRegressionTest {
         }
     }
 
+    @Test public void trampleDualOutboxRejectsUnknownRecipientBeforeDamage() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            attacker.addKeyword(Card.Keyword.Trample,false);
+            attacker.setAttacking(f.opponent.getId());
+            int blockerHealth=blocker.getHealth(),playerHealth=f.opponent.damagable.getHealth();
+            java.util.UUID unknown=java.util.UUID.randomUUID();
+            f.game.executeAction(()->{
+                int events=f.game.eventQueue.size();
+                assertThrows(IllegalArgumentException.class,()->f.game.dealNonterminalTrampleWithBufferedEffects(
+                        attacker.getId(),blocker.getId(),3,
+                        java.util.Collections.singletonMap(unknown,
+                                com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build())));
+                assertEquals(events,f.game.eventQueue.size());
+            }).join();
+            assertEquals(blockerHealth,blocker.getHealth());
+            assertEquals(playerHealth,f.opponent.damagable.getHealth());
+            assertNull(f.game.getLastMessage(unknown));
+        }
+    }
+
+    @Test public void trampleDualOutboxCommitsDamageAndMessage() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            attacker.addKeyword(Card.Keyword.Trample,false);
+            attacker.setAttacking(f.opponent.getId());
+            int playerHealth=f.opponent.damagable.getHealth();
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
+                    com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build();
+            f.game.executeAction(()->f.game.dealNonterminalTrampleWithBufferedEffects(
+                    attacker.getId(),blocker.getId(),3,
+                    java.util.Collections.singletonMap(f.player.getId(),message))).join();
+            assertEquals(0,blocker.getHealth());
+            assertEquals(playerHealth-2,f.opponent.damagable.getHealth());
+            assertEquals(message,f.game.getLastMessage(f.player.getId()));
+        }
+    }
+
+    @Test public void trampleDualOutboxRejectsTerminalOverflowWithoutMessage() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            attacker.addKeyword(Card.Keyword.Trample,false);
+            attacker.setAttacking(f.opponent.getId());
+            int before=blocker.getHealth();
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage previous=f.game.getLastMessage(f.player.getId());
+            f.game.executeAction(()->assertThrows(IllegalArgumentException.class,
+                    ()->f.game.dealNonterminalTrampleWithBufferedEffects(
+                            attacker.getId(),blocker.getId(),100,
+                            java.util.Collections.singletonMap(f.player.getId(),
+                                    com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build())))).join();
+            assertEquals(before,blocker.getHealth());
+            assertEquals(previous,f.game.getLastMessage(f.player.getId()));
+            assertFalse(f.game.isEnded());
+        }
+    }
+
 }

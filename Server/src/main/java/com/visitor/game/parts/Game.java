@@ -626,9 +626,22 @@ public class Game extends ClientActions {
      * is permitted in this boundary.
      */
     public void dealNonterminalTrampleAtomically(UUID sourceId,UUID blockerId,int amount) {
+        dealNonterminalTrampleWithBufferedEffects(sourceId,blockerId,amount,java.util.Collections.emptyMap());
+    }
+
+    /** Restricted Trample parent rollback with immutable postcommit outbound messages. */
+    public void dealNonterminalTrampleWithBufferedEffects(UUID sourceId,UUID blockerId,int amount,
+            java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         if(amount<=0 || sourceId==null || blockerId==null || sourceId.equals(blockerId))
             throw new IllegalArgumentException("Invalid Trample packet");
+        java.util.Objects.requireNonNull(messages,"messages");
+        java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messageCopy=
+                new java.util.LinkedHashMap<>(messages);
+        if(messageCopy.containsKey(null) || messageCopy.containsValue(null))
+            throw new IllegalArgumentException("Invalid outbound effect");
+        for(UUID recipient:messageCopy.keySet())
+            if(!players.containsKey(recipient))throw new IllegalArgumentException("Unknown message recipient");
         Card source=getCard(sourceId),blocker=getCard(blockerId);
         if(source==null || blocker==null || source.zone!=Zone.Play || blocker.zone!=Zone.Play
                 || source.damagable==null || blocker.damagable==null
@@ -653,6 +666,12 @@ public class Game extends ClientActions {
                 defendingPlayer.damagable.transformCombatSnapshot();
         java.util.Map<UUID,Integer> historyBefore=snapshotPlayerHealthLossHistory();
         beginBufferedEventPublication();
+        try {
+            beginBufferedOutboundMessages();
+        } catch(RuntimeException | Error failure) {
+            abortBufferedEventPublication();
+            throw failure;
+        }
         boolean success=false;
         try {
             // Bypass an overriding outer dispatch while nested Trample uses the
@@ -667,9 +686,13 @@ public class Game extends ClientActions {
                 defendingPlayer.damagable.restoreTransformCombatSnapshot(playerBefore);
                 restorePlayerHealthLossHistory(historyBefore);
                 abortBufferedEventPublication();
+                abortBufferedOutboundMessages();
             }
         }
         commitBufferedEventPublication();
+        for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
+                messageCopy.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
+        commitBufferedOutboundMessages();
     }
 
     /** Owner-only isolated card-value staging, separate from live legacy cards. */

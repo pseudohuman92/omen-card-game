@@ -75,6 +75,11 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Restricted Trample dual-outbox integration (new CI pending):** `Game.dealNonterminalTrampleWithBufferedEffects` now stages immutable outbound messages alongside the restricted authoritative nonterminal Trample rollback and buffered legacy events, rejecting unknown recipients before damage and publishing after successful state commit. Three real-Game regressions cover unknown recipient abort, successful overflow/message publication and terminal-overflow rejection. Full lethal Trample, recorder effects, typed trigger placement and general damage transactions remain open. Crash consistency deferred.
+
+**Latest executed baseline:** `b33323cd83975a4017ca7cbb45e39b7d1d5e015763945a121b4f36bad6b6b276` server `48348648903` executed and passed 1220/1220; integration `48348648783` executed and passed 120/120, revision-matched reports.
+
+
 **Trample parent snapshot expansion and boundary regressions (new CI pending):** The restricted authoritative nonterminal Trample transaction now snapshots/restores the attacking source's mutable combat state as well as the blocker, defending player and health-loss turn history when a nested child fails. Three real-Game regressions cover detached blocker, duplicate battlefield blocker and no-overflow rejection. This remains a restricted rollback boundary, not general lethal/terminal/recorder transaction acceptance. Prior `1eb613fe` server `48347850324` executed and passed 1217/1217; integration `48347850260` executed and passed 120/120, both revision-matched. Crash consistency deferred.
 
 
