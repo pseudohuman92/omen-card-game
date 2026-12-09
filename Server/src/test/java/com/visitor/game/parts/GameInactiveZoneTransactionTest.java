@@ -251,4 +251,35 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void replayedExpandedChildCannotCommitUnderNewRoot() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                    com.visitor.game.events.EventCause.Kind.RULE,null,null);
+            UUID owner=f.player.getId();
+            com.visitor.game.events.TypedAttempts.DrawOne root1=new com.visitor.game.events.TypedAttempts.DrawOne(
+                    com.visitor.game.events.EventId.fresh(),null,cause,owner);
+            com.visitor.game.events.TypedAttempts.DrawOne root2=new com.visitor.game.events.TypedAttempts.DrawOne(
+                    com.visitor.game.events.EventId.fresh(),null,cause,owner);
+            com.visitor.game.events.EventId reused=com.visitor.game.events.EventId.fresh();
+            f.game.executeAction(()->{
+                f.game.executeExpandedDrawAtomically(root1,(attempt,lineage)->{
+                    if(attempt==root1)return com.visitor.game.events.ReplacementChildContinuation.Outcome.expand(
+                            java.util.Collections.singletonList(new com.visitor.game.events.TypedAttempts.DrawOne(
+                                    reused,root1.id(),cause,owner)),lineage);
+                    return com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(attempt,lineage);
+                });
+                int deckBefore=f.player.deck.size(),factsBefore=f.game.committedDrawFacts().size();
+                assertThrows(IllegalStateException.class,()->f.game.executeExpandedDrawAtomically(
+                        root2,(attempt,lineage)->{
+                            if(attempt==root2)return com.visitor.game.events.ReplacementChildContinuation.Outcome.expand(
+                                    java.util.Collections.singletonList(new com.visitor.game.events.TypedAttempts.DrawOne(
+                                            reused,root2.id(),cause,owner)),lineage);
+                            return com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(attempt,lineage);
+                        }));
+                assertEquals(deckBefore,f.player.deck.size());
+                assertEquals(factsBefore,f.game.committedDrawFacts().size());
+            }).join();
+        }
+    }
+
 }

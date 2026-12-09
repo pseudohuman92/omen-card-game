@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Expanded-draw descendant replay gate (CI pending):** Match-owned expanded draw operations now validate the root and every committed child identity against the match-lifetime replay set before live Deck/Hand publication; successful transactions reserve all IDs together, while failures reserve none. Real-Game regression rejects reuse of an earlier committed child under a new root without mutating zones or facts. This is a restricted draw-only replay/rollback guard; general event operations, trigger checkpoints and outward effect buffering remain open. Prior `e279dac9` server `48309063804` passed 1178/1178 and integration `48309063653` passed 120/120. Crash consistency remains deferred.
+
+
 **Registered mandatory replacement expansion (CI pending):** `MixedReplacementResolver.Step` now carries immutable `EXPAND` children and consumed lineage; the draw-only authoritative bridge passes those children into `ReplacementChildContinuation` for depth-first evaluation before any live mutation. Existing optional prompt authentication and trigger checkpoints are unchanged. Unit regression covers mandatory expansion and consumed lineage. This does not close general Game atomicity, damage, typed trigger dispatch, or buffered outward effects. Crash consistency remains deferred.
 
 
