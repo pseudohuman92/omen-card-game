@@ -143,3 +143,7 @@ User approved sequential generated-child resolution, depth-first nested descenda
 ## Verified sequential child continuation foundation
 
 New isolated `ReplacementChildContinuation` evaluates generated children in depth-first generated order, suspends the parent for pending optional choices and exposes committed attempts only after the entire operation completes. Eight focused regressions cover ordering, suspension, continuation, prevention and consumed-effect lineage. This is not live Game or MatchExecutor integration; external response validation is still required. Exact revision-matched server run 48219623545 passed 1089/1089, integration run 48219623564 passed 120/120 and catalogue run 48219623571 passed 257 records, 26 Transform pairs, zero missing/extra classes at 44706b58e0f63071c0d022bd2d97a0cdf36cc76166b9c45573dc4b88822ef26f.
+
+## Child continuation lineage integrity (verification pending)
+
+Confirmed isolated continuation accepted forged lineage roots, forgotten consumed effects and swapped pending attempt identities. Added validation of root continuity, monotonic consumed-effect sets and pending attempt identity before recording outcomes. Five regressions added. Projected server 1094 pending CI; real match-executor integration remains open.

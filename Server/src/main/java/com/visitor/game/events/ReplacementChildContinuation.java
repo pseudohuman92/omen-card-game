@@ -80,6 +80,10 @@ public final class ReplacementChildContinuation {
         Objects.requireNonNull(resolved,"resolved");
         if(!suspended.awaitingChoice())throw new IllegalStateException("No pending choice");
         if(resolved.kind==Outcome.Kind.PENDING)throw new IllegalArgumentException("Choice not resolved");
+        Work pendingWork=suspended.remaining.get(0);
+        validateLineage(pendingWork.lineage,resolved.lineage);
+        if(resolved.kind==Outcome.Kind.COMMIT && !pendingWork.attempt.id().equals(resolved.attempt.id()))
+            throw new IllegalArgumentException("Different pending attempt identity");
         List<Work> rest=new ArrayList<>(suspended.remaining);
         rest.remove(0);
         List<EventAttempt> complete=new ArrayList<>(suspended.completed);
@@ -96,9 +100,21 @@ public final class ReplacementChildContinuation {
                 remaining.add(0,new Work(result.attempt,result.lineage));
                 return new State(remaining,completed,result.pendingAbility);
             }
+            validateLineage(work.lineage,result.lineage);
             prependOutcome(result,remaining,completed);
         }
         return new State(remaining,completed,null);
+    }
+    private static void validateLineage(EventFoundation.Lineage original,
+            EventFoundation.Lineage updated) {
+        if (!original.root().equals(updated.root()))
+            throw new IllegalArgumentException("Different event lineage root");
+        // A continuation may consume more effects, never forget previously consumed ones.
+        // The lineage contract currently exposes membership only; track all consumed IDs
+        // through an explicit snapshot before accepting external outcomes.
+        for (UUID id : original.consumedIds())
+            if (!updated.consumed(id))
+                throw new IllegalArgumentException("Consumed effect lost");
     }
     private static void prependOutcome(Outcome result,List<Work> remaining,List<EventAttempt> completed){
         switch(result.kind){

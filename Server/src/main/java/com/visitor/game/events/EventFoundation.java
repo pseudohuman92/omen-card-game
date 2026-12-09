@@ -101,6 +101,7 @@ public final class EventFoundation {
         }
         public EventId root() { return root; }
         public boolean consumed(UUID abilityId) { return consumed.contains(abilityId); }
+        public Set<UUID> consumedIds() { return consumed; }
         public Lineage mark(UUID abilityId) {
             Objects.requireNonNull(abilityId, "ability");
             if (consumed.contains(abilityId)) throw new IllegalArgumentException("Already applied or declined");
