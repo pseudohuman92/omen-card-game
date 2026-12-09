@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Restricted real-engine nonlethal card damage batch (new CI pending):** `Game.dealNonlethalCardDamageAtomically` prevalidates all distinct battlefield targets, excludes lethal damage and source-derived Lifelink/Drain, snapshots mutable combat fields, and buffers legacy damage events until successful publication; failed validation leaves Health, Shield and event queue unchanged. Two real-Game regressions cover invalid later-target abort and successful damage. This is intentionally **not** general nested-damage rollback, Trample, terminal isolation, recorder/network buffering or complete EVENT-001 damage acceptance. The approved parent-abort ruling remains the required design for the full coordinator. Crash consistency deferred.
+
+
 **Revision-matched recipient-guard verification (2026-12-09):** At `95b6cbe10d443ce60fc68e81f4941d364cfff6115b5b2331ea35a1986b884954`, server run `48331720517` executed and passed 1202/1202 (zero failures/errors/skips), and integration run `48331720609` executed and passed 120/120 checks. Both `runner-reports` match the source revision. This verifies precommit unknown-recipient rejection for restricted dual-outbox draw and inactive-zone transfers; it does not establish general damage rollback, battlefield/stack transactionality, typed-trigger placement, terminal isolation or recorder/network delivery guarantees. Crash consistency deferred.
 
 

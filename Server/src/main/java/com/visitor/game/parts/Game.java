@@ -548,6 +548,49 @@ public class Game extends ClientActions {
         commitBufferedOutboundMessages();
     }
 
+    /**
+     * Restricted authoritative nonlethal, noncombat card-damage batch. Validate
+     * every target before touching live Health/Shield; do not permit nested
+     * Trample, lethal, source-derived healing or terminal side effects here.
+     * The general recursive damage transaction remains a separate acceptance gate.
+     */
+    public void dealNonlethalCardDamageAtomically(UUID sourceId,java.util.List<UUID> targets,int amount) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(targets,"targets");
+        if(amount<=0 || sourceId==null)throw new IllegalArgumentException("Invalid damage");
+        Card source=getCard(sourceId);
+        if(source==null || source.zone!=Zone.Play || source.hasCombatAbility(Card.Keyword.Lifelink)
+                || source.hasCombatAbility(Card.Keyword.Drain))
+            throw new IllegalArgumentException("Unsupported damage source");
+        java.util.Set<UUID> seen=new java.util.HashSet<>();
+        java.util.List<Card> cards=new java.util.ArrayList<>();
+        java.util.List<com.visitor.card.properties.Damagable.TransformCombatSnapshot> snapshots=
+                new java.util.ArrayList<>();
+        for(UUID id:targets) {
+            if(id==null || !seen.add(id))throw new IllegalArgumentException("Duplicate/null target");
+            Card target=getCard(id);
+            if(target==null || target.zone!=Zone.Play || target.damagable==null
+                    || target.getHealth()<=amount)
+                throw new IllegalArgumentException("Invalid or potentially lethal target");
+            cards.add(target);
+            snapshots.add(target.damagable.transformCombatSnapshot());
+        }
+        beginBufferedEventPublication();
+        boolean success=false;
+        try {
+            for(Card target:cards)
+                dealDamage(sourceId,target.getId(),new com.visitor.card.containers.Damage(amount,false,false));
+            success=true;
+        } finally {
+            if(!success) {
+                for(int i=0;i<cards.size();i++)
+                    cards.get(i).damagable.restoreTransformCombatSnapshot(snapshots.get(i));
+                abortBufferedEventPublication();
+            }
+        }
+        commitBufferedEventPublication();
+    }
+
     /** Owner-only isolated card-value staging, separate from live legacy cards. */
     public com.visitor.game.events.StagedCardState beginCardStaging() {
         if(!isMatchThread()||isEnded())throw new IllegalStateException("Active match owner required");
