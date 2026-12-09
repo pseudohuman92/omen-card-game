@@ -49,6 +49,30 @@ public final class OptionalReplacementPreferences {
         if (choice == Choice.ASK_EVERY_TIME) entries.remove(abilityId);
         else entries.put(abilityId, new Entry(source, choice));
     }
+    /**
+     * Authorize an automatic optional choice against the actual live source,
+     * not merely a stale registry entry. This mutation affects future
+     * evaluations only; pending manual decisions retain their issued policy.
+     */
+    public void setValidated(UUID actor, UUID abilityId, Choice choice,
+            EventAbilities.RulesView view) {
+        Objects.requireNonNull(view, "view");
+        Objects.requireNonNull(actor, "actor");
+        Objects.requireNonNull(choice, "choice");
+        EventFoundation.Registration registration = active(abilityId);
+        if (registration == null) throw new IllegalArgumentException("Inactive replacement ability");
+        SourceSnapshot registered = registration.source();
+        SourceSnapshot live = view.source(registered.cardId());
+        if (live == null || !live.cardId().equals(registered.cardId())
+                || !live.controllerId().equals(registered.controllerId())
+                || live.battlefieldGeneration() != registered.battlefieldGeneration()
+                || !live.zone().equals(registered.zone()))
+            throw new IllegalStateException("Stale optional replacement source");
+        if (!actor.equals(live.controllerId()))
+            throw new SecurityException("Not current controller");
+        set(actor, abilityId, choice);
+    }
+
     public Choice get(UUID abilityId) {
         EventFoundation.Registration registration = active(abilityId);
         Entry entry = entries.get(abilityId);
