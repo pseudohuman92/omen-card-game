@@ -430,6 +430,21 @@ public class Game extends ClientActions {
      * suspends the complete operation without transferring a single card.
      * Only the completed ordered transcript is committed to live Deck/Hand.
      */
+    @Override
+    protected boolean hasSuspendedParentOperation() {
+        return pendingDrawOperation!=null;
+    }
+
+    @Override
+    public java.util.concurrent.CompletableFuture<Void> executeAction(Runnable action) {
+        java.util.Objects.requireNonNull(action,"action");
+        return super.executeAction(() -> {
+            if(hasSuspendedParentOperation())
+                throw new IllegalStateException("Parent draw replacement is suspended");
+            action.run();
+        });
+    }
+
     private com.visitor.game.events.MixedReplacementOperation pendingDrawOperation;
     private com.visitor.game.events.TypedAttempts.DrawOne pendingDrawRoot;
     private com.visitor.game.events.StagedCardState.Snapshot pendingDrawPreState;
@@ -700,6 +715,33 @@ public class Game extends ClientActions {
             pendingTypedDrawTriggers = new java.util.ArrayList<>();
     private final java.util.ArrayList<com.visitor.game.events.EventAbilities.CapturedTrigger>
             placedTypedDrawTriggers = new java.util.ArrayList<>();
+
+    // Preserve effect resolvers for already-captured last-known-source triggers.
+    private final java.util.Map<UUID,java.util.function.Consumer<
+            com.visitor.game.events.EventAbilities.CapturedTrigger>>
+            typedDrawTriggerResolvers = new java.util.HashMap<>();
+    private boolean typedDrawExecutorBound;
+
+    public void registerTypedDrawTriggerResolver(UUID abilityId,
+            java.util.function.Consumer<com.visitor.game.events.EventAbilities.CapturedTrigger> resolver) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(abilityId,"abilityId");
+        java.util.Objects.requireNonNull(resolver,"resolver");
+        if(!typedDrawTriggerBindings.containsKey(abilityId))
+            throw new IllegalArgumentException("Unknown typed draw ability");
+        if(typedDrawTriggerResolvers.containsKey(abilityId))
+            throw new IllegalArgumentException("Duplicate typed draw resolver");
+        if(!typedDrawExecutorBound) {
+            bindTypedTriggerExecutor(trigger -> {
+                java.util.function.Consumer<com.visitor.game.events.EventAbilities.CapturedTrigger>
+                        effect=typedDrawTriggerResolvers.get(trigger.abilityId());
+                if(effect==null)throw new IllegalStateException("Missing typed draw effect resolver");
+                effect.accept(trigger);
+            });
+            typedDrawExecutorBound=true;
+        }
+        typedDrawTriggerResolvers.put(abilityId,resolver);
+    }
 
     public void registerTypedDrawTrigger(com.visitor.game.events.EventAbilities.Trigger<?> ability,
             com.visitor.game.events.SourceSnapshot source) {

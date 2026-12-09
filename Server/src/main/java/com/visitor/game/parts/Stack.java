@@ -8,6 +8,9 @@ import static java.lang.System.out;
 
 /** Stack storage and resolution; index zero is the topmost card or ability. */
 public class Stack extends Events {
+    /** Subclasses may suspend all ordinary priority/stack mutations for a parent. */
+    protected boolean hasSuspendedParentOperation() { return false; }
+
     // One LIFO ordering ledger for typed captures and legacy stack cards.
     // Existing card storage is retained for serialization and compatibility.
     private final java.util.ArrayList<Object> stackOrder = new java.util.ArrayList<>();
@@ -41,8 +44,8 @@ public class Stack extends Events {
     /** Adding an effect restarts the consecutive-pass count and processes its immediate events. */
     public void addToStack(Card c) {
         if (ended) return;
-        if(hasActiveRecordedActionTransaction())
-            throw new IllegalStateException("Stack insertion during staged event transaction");
+        if(hasActiveRecordedActionTransaction() || hasSuspendedParentOperation())
+            throw new IllegalStateException("Stack insertion during staged or suspended parent");
         if(!isMatchThread())
             throw new IllegalStateException("Match owner required for stack insertion");
         java.util.Objects.requireNonNull(c,"stack card");
@@ -76,6 +79,7 @@ public class Stack extends Events {
     protected final void placeTypedTriggersOnStack(
             java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> triggers) {
         if(!isMatchThread() || ended)throw new IllegalStateException("Active match owner required");
+        if(hasSuspendedParentOperation())throw new IllegalStateException("Parent operation suspended");
         java.util.Objects.requireNonNull(triggers,"triggers");
         if(triggers.contains(null))throw new IllegalArgumentException("Null typed trigger");
         if(isDispatchingLegacyEvents() || currentlyResolving != null)
@@ -172,8 +176,8 @@ public class Stack extends Events {
      */
     void resolveStack() {
         if(!isMatchThread() || ended) return;
-        if(hasActiveRecordedActionTransaction() || isDispatchingLegacyEvents()
-                || currentlyResolving!=null)
+        if(hasActiveRecordedActionTransaction() || hasSuspendedParentOperation()
+                || isDispatchingLegacyEvents() || currentlyResolving!=null)
             throw new IllegalStateException("Stack resolution during enclosing operation");
         if(passCount!=2)return;
         if(typedAbilityStack.isEmpty()) {
