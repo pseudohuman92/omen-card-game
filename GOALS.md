@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Trample parent snapshot expansion and boundary regressions (new CI pending):** The restricted authoritative nonterminal Trample transaction now snapshots/restores the attacking source's mutable combat state as well as the blocker, defending player and health-loss turn history when a nested child fails. Three real-Game regressions cover detached blocker, duplicate battlefield blocker and no-overflow rejection. This remains a restricted rollback boundary, not general lethal/terminal/recorder transaction acceptance. Prior `1eb613fe` server `48347850324` executed and passed 1217/1217; integration `48347850260` executed and passed 120/120, both revision-matched. Crash consistency deferred.
+
+
 **Restricted authoritative Trample rollback boundary (new CI pending):** Added match-owned `Game.dealNonterminalTrampleAtomically`, snapshotting the live blocker, defending player's Health/Shield, and health-loss turn history before a combat Trample packet; buffered legacy events and all those state fields are restored on a failed nested damage child. Prevalidation excludes terminal player overflow, Lifelink/Drain and unsupported source/zone memberships. Three real-engine regressions exercise injected nested rejection, successful overflow and terminal overflow rejection. This is a substantive bounded production rollback slice, **not** full general parent rollback for lethal deaths, recorder writes, arbitrary damage, trigger placement or terminal effects. Approved Option A remains open for the general coordinator. Crash consistency deferred.
 
 **Verified prior propagation baseline:** `f97721cd848e271409fe4ff423b12bdc444e3b1fba5866e914995a2670da9f94` server `48347087698` executed and passed 1214/1214; integration `48347087553` executed and passed 120/120, both revision-matched reports.

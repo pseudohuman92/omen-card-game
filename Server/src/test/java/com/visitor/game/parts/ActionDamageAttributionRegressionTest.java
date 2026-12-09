@@ -159,4 +159,58 @@ public class ActionDamageAttributionRegressionTest {
         }
     }
 
+    @Test public void restrictedTrampleRejectsMissingBattlefieldBlockerBeforeDamage() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            attacker.addKeyword(Card.Keyword.Trample,false);
+            attacker.setAttacking(f.opponent.getId());
+            int health=blocker.getHealth();
+            f.opponent.playArea.remove(blocker);
+            try {
+                f.game.executeAction(()->{
+                    int events=f.game.eventQueue.size();
+                    assertThrows(IllegalArgumentException.class,()->f.game.dealNonterminalTrampleAtomically(
+                            attacker.getId(),blocker.getId(),3));
+                    assertEquals(events,f.game.eventQueue.size());
+                }).join();
+                assertEquals(health,blocker.getHealth());
+            } finally {f.opponent.playArea.add(blocker);}
+        }
+    }
+
+    @Test public void restrictedTrampleRejectsDuplicateBlockerBeforeDamage() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            attacker.addKeyword(Card.Keyword.Trample,false);
+            attacker.setAttacking(f.opponent.getId());
+            int health=blocker.getHealth();
+            f.opponent.playArea.add(blocker);
+            try {
+                f.game.executeAction(()->assertThrows(IllegalArgumentException.class,
+                        ()->f.game.dealNonterminalTrampleAtomically(attacker.getId(),blocker.getId(),3))).join();
+                assertEquals(health,blocker.getHealth());
+            } finally {f.opponent.playArea.remove(f.opponent.playArea.size()-1);}
+        }
+    }
+
+    @Test public void restrictedTrampleRejectsNoOverflowWithoutEvents() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            attacker.addKeyword(Card.Keyword.Trample,false);
+            attacker.setAttacking(f.opponent.getId());
+            blocker.addAttackAndHealth(0,4,false);
+            int health=blocker.getHealth();
+            f.game.executeAction(()->{
+                int events=f.game.eventQueue.size();
+                assertThrows(IllegalArgumentException.class,()->f.game.dealNonterminalTrampleAtomically(
+                        attacker.getId(),blocker.getId(),2));
+                assertEquals(events,f.game.eventQueue.size());
+            }).join();
+            assertEquals(health,blocker.getHealth());
+        }
+    }
+
 }

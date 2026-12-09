@@ -644,6 +644,9 @@ public class Game extends ClientActions {
         if(overflow<=0 || players.get(blocker.controller).damagable.getHealth()<=overflow)
             throw new IllegalArgumentException("Trample requires nonterminal overflow");
         com.visitor.game.Player defendingPlayer=players.get(blocker.controller);
+        // Snapshot every mutable participant before the parent damage packet.
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot sourceBefore=
+                source.damagable.transformCombatSnapshot();
         com.visitor.card.properties.Damagable.TransformCombatSnapshot blockerBefore=
                 blocker.damagable.transformCombatSnapshot();
         com.visitor.card.properties.Damagable.TransformCombatSnapshot playerBefore=
@@ -659,6 +662,7 @@ public class Game extends ClientActions {
             success=true;
         } finally {
             if(!success) {
+                source.damagable.restoreTransformCombatSnapshot(sourceBefore);
                 blocker.damagable.restoreTransformCombatSnapshot(blockerBefore);
                 defendingPlayer.damagable.restoreTransformCombatSnapshot(playerBefore);
                 restorePlayerHealthLossHistory(historyBefore);
