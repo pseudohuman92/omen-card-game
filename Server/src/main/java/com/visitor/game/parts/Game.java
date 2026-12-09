@@ -1496,6 +1496,7 @@ public class Game extends ClientActions {
     }
 
     private boolean suppressNestedInactiveCapture;
+    private java.util.Map<UUID,com.visitor.game.events.TypedFacts.CardMoved> plannedInactiveMoveFacts;
 
     /** Capture typed observers before an inactive-zone parent publishes. */
     private java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
@@ -1554,13 +1555,23 @@ public class Game extends ClientActions {
                 com.visitor.game.events.EventCause.Kind.RULE,null,null);
         for(int i=0;i<selected.size();i++) {
             Card card=selected.get(i);
-            moveFacts.add(new com.visitor.game.events.TypedFacts.CardMoved(
-                    com.visitor.game.events.EventId.fresh(),cause,
-                    committedInactiveMoveSequence+i,card.getId(),
-                    sourceZone.name(),destinationZone.name(),
-                    new com.visitor.game.events.SourceSnapshot(
-                            card.getId(),card.controller,sourceZone.name(),
-                            card.getBattlefieldGeneration())));
+            com.visitor.game.events.TypedFacts.CardMoved planned=
+                    plannedInactiveMoveFacts==null?null:plannedInactiveMoveFacts.get(card.getId());
+            if(planned!=null) {
+                if(planned.sequence()!=committedInactiveMoveSequence+i
+                        || !sourceZone.name().equals(planned.fromZone())
+                        || !destinationZone.name().equals(planned.toZone()))
+                    throw new IllegalStateException("Planned simultaneous fact mismatch");
+                moveFacts.add(planned);
+            } else {
+                moveFacts.add(new com.visitor.game.events.TypedFacts.CardMoved(
+                        com.visitor.game.events.EventId.fresh(),cause,
+                        committedInactiveMoveSequence+i,card.getId(),
+                        sourceZone.name(),destinationZone.name(),
+                        new com.visitor.game.events.SourceSnapshot(
+                                card.getId(),card.controller,sourceZone.name(),
+                                card.getBattlefieldGeneration())));
+            }
         }
         com.visitor.game.events.EventCoordinator.ActionFrame moveFrame =
                 new com.visitor.game.events.EventCoordinator().newFrame();
@@ -2108,6 +2119,8 @@ public class Game extends ClientActions {
         com.visitor.game.events.EventCause groupCause=
                 new com.visitor.game.events.EventCause(
                         com.visitor.game.events.EventCause.Kind.RULE,null,null);
+        java.util.Map<UUID,com.visitor.game.events.TypedFacts.CardMoved> plannedFacts=
+                new java.util.LinkedHashMap<>();
         int groupIndex=0;
         for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches)
             for(UUID cardId:batch.getValue()) {
@@ -2116,12 +2129,18 @@ public class Game extends ClientActions {
                         com.visitor.game.events.EventId.fresh();
                 com.visitor.game.events.TypedFacts.CardMoved fact=
                         new com.visitor.game.events.TypedFacts.CardMoved(
-                                factId,groupCause,groupIndex++,cardId,from.name(),to.name(),
+                                factId,groupCause,committedInactiveMoveSequence+groupIndex++,
+                                cardId,from.name(),to.name(),
                                 new com.visitor.game.events.SourceSnapshot(
                                         cardId,card.controller,from.name(),
                                         card.getBattlefieldGeneration()));
+                plannedFacts.put(cardId,fact);
+                com.visitor.game.events.TypedFacts.CardMoved localFact=
+                        new com.visitor.game.events.TypedFacts.CardMoved(
+                                factId,groupCause,groupIndex-1,cardId,from.name(),to.name(),
+                                fact.before());
                 groupFrame.record(com.visitor.game.events.CommittedOutcome.committed(
-                        factId,java.util.Collections.singletonList(fact)));
+                        factId,java.util.Collections.singletonList(localFact)));
             }
         groupFrame.close();
         java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> groupCaptures=
@@ -2138,6 +2157,7 @@ public class Game extends ClientActions {
         if(suppressNestedInactiveCapture)
             throw new IllegalStateException("Nested simultaneous zone parent");
         suppressNestedInactiveCapture=true;
+        plannedInactiveMoveFacts=plannedFacts;
         try {
             for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches)
                 transferInactiveCardsAtomically(batch.getKey(),batch.getValue(),from,to);
@@ -2166,6 +2186,7 @@ public class Game extends ClientActions {
             }
             throw failure;
         } finally {
+            plannedInactiveMoveFacts=null;
             suppressNestedInactiveCapture=false;
         }
     }
