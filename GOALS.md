@@ -22,34 +22,42 @@ For **every active goal**, target **at least 20 related regression tests per imp
 
 **OMEN-CARDS-001 is the active implementation goal.** OMEN-ENGINE-001 is paused, not completed. Independent approved card batches may proceed; dependent mechanics must satisfy their prerequisites. PROTO-001 is complete; PROTO-002, REVEAL-001, replay, and AI goals retain their existing dependencies. Security is deferred and agent goals are cancelled. See the archived dependency roadmap for full sequencing and approval boundaries.
 
+## Dependency-derived priority assignment (2026-12-09)
+
+Priorities reflect **critical-path dependency and risk**, not permission to start work. P0 is verification gating, P1 is foundational correctness and dependent feature prerequisites, P2 is downstream functionality, maintainability and independently scoped quality, and P3 is infrastructure modernization. Existing approved priorities and lifecycle states are preserved; previously unassigned goals now have priorities. The proposed CARD-TEST-001 ranking is provisional only. A high-priority blocked goal does **not** preempt an authorized active goal or override a pause, deferral, design decision, manual-only acceptance, or deployment boundary.
+
+**Critical path:** completed CLIENT-003 / QA-001 and PROTO-001 → paused ENGINE-001 (P1) → ENGINE-002 deterministic replay (P1) → AI-001 simulations (P2) → AI-002 tuning (P2). PROTO-002 (P1) and REVEAL-001 (P1) also depend on ENGINE-001; REVEAL-001 additionally requires approved ambiguity/visibility semantics. Active CARDS-001 (P1) can advance independent approved batches now; adequate card coverage gates ENGINE-003 (P2) and improves AI-002. Deferred SEC-001 (P1) blocks NET-001 (P2). ART-001 (P2) and CLIENT-004 (P2) have completed client/QA foundations but ART-001 has a separate deployment-triggering publication approval boundary. CLIENT-TOUCH-001 (P2) is independently scoped; ART-QA-002 (P2) is active read-only. INFRA-001 (P3) follows verified foundations and higher-impact gameplay acceptance. Completed and cancelled goals have no new execution priority.
+
+**Execution gate:** Continue CARDS-001 as the currently authorized P1 goal. Do not resume ENGINE-001 or SEC-001, implement proposed CARD-TEST-001, deploy ART-001, or start other planned goals without the applicable authorization. Dependency order must be reevaluated after a prerequisite is verified or a paused/deferred goal is explicitly resumed. Preserve all historical scope and status evidence in GOALS_HISTORY.md.
+
 ## Goal register
 
 | Goal | Current status |
 | --- | --- |
 | OMEN-ENGINE-001 | Paused by user (P1) |
 | OMEN-PROTO-001 | complete. All PROTO-001 acceptance criteria are verified at the revision above. Trans |
-| OMEN-PROTO-002 | planned. Priority: unassigned; do not interrupt ENGINE-001. |
-| OMEN-ENGINE-002 | planned. Priority: P1. |
-| OMEN-REVEAL-001 | planned. Priority: unassigned; do not interrupt active ENGINE-001. |
-| OMEN-CARD-TEST-001 | Proposed, not approved for implementation |
+| OMEN-PROTO-002 | Planned (P1); blocked by paused ENGINE-001; PROTO-001 complete. |
+| OMEN-ENGINE-002 | Planned (P1); blocked by paused ENGINE-001. |
+| OMEN-REVEAL-001 | Planned (P1); blocked by ENGINE-001 and unresolved visibility rules; PROTO-001 complete. |
+| OMEN-CARD-TEST-001 | Proposed (provisional P2); not approved for implementation; supports CARDS-001 acceptance. |
 | OMEN-CARDS-001 | Active (P1) |
-| OMEN-AI-001 | planned. Priority: P2. |
-| OMEN-AI-002 | planned. Priority: unassigned; do not interrupt active ENGINE-001. |
-| OMEN-ENGINE-003 | planned. Priority: P2. |
-| OMEN-ART-001 | planned. Priority: unassigned; do not interrupt active ENGINE-001. |
-| OMEN-INFRA-001 | planned. Priority: P3. |
-| OMEN-SEC-001 | Deferred by user (P1) |
-| OMEN-NET-001 | planned. Priority: P2. |
-| OMEN-CLIENT-TOUCH-001 | planned. Scope: add touchscreen input support for mobile devices in the Godot client, |
+| OMEN-AI-001 | Planned (P2); blocked by ENGINE-001 and ENGINE-002 replay. |
+| OMEN-AI-002 | Planned (P2); depends on AI-001 benchmark, ENGINE-001 and representative card coverage. |
+| OMEN-ENGINE-003 | Planned (P2); depends on ENGINE-001 and adequate CARDS-001 coverage; QA-001 complete. |
+| OMEN-ART-001 | Planned (P2); client/QA prerequisites complete; deployment-triggering publication requires separate approval. |
+| OMEN-INFRA-001 | Planned (P3); QA-001, CLIENT-003 and PROTO-001 complete; defer disruptive modernization until higher-priority acceptance. |
+| OMEN-SEC-001 | Deferred by user (P1); requires explicit resumption and authentication design. |
+| OMEN-NET-001 | Planned (P2); blocked by deferred SEC-001; QA-001 complete. |
+| OMEN-CLIENT-TOUCH-001 | Planned (P2); independent client feature; device/emulator acceptance needed. |
 | OMEN-CLIENT-001 | completed (headless regression baseline verified). |
 | OMEN-CLIENT-002 | completed (scoped behavior-preserving cleanup; headless verified). Scope: client main |
 | OMEN-CLIENT-003 | complete — approved scope verified; final independent visual inspection explicitly wa |
 | OMEN-QA-001 | complete. Priority: P0. |
-| OMEN-CLIENT-004 | planned. Priority: unassigned; do not interrupt ENGINE-001. |
+| OMEN-CLIENT-004 | Planned (P2); CLIENT-003 and QA-001 complete; behavior-preserving client cleanup. |
 | OMEN-AGENT-001 | Cancelled |
 | OMEN-AGENT-002 | Cancelled |
 | OMEN-CLIENT-CURSORS-001 | complete — automated graphical/integration acceptance verified and user confirmed all |
-| OMEN-ART-QA-002 | Active (read-only QA) |
+| OMEN-ART-QA-002 | Active (read-only QA, P2); real matching graphical evidence still required. |
 
 ## OMEN-CARDS-001 — Active implementation (P1)
 
