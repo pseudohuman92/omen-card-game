@@ -433,7 +433,7 @@ public class Game extends ClientActions {
      */
     @Override
     protected boolean hasSuspendedParentOperation() {
-        return pendingDrawOperation!=null || pendingZoneParent!=null;
+        return pendingDrawOperation!=null || pendingZoneParent!=null || pendingDamageParent!=null;
     }
 
     @Override
@@ -445,6 +445,131 @@ public class Game extends ClientActions {
             action.run();
         });
     }
+
+    private com.visitor.game.events.ReplacementBatchSession pendingDamageParent;
+    private UUID pendingDamageSource;
+    private int pendingDamageAmount;
+    private com.visitor.game.events.StagedCardState.Snapshot pendingDamageBefore;
+    private java.util.List<UUID> pendingDamageTargets;
+
+    public com.visitor.game.events.PendingOptionalReplacement beginRegisteredDamageParent(
+            UUID sourceId,java.util.List<UUID> targetIds,int amount,
+            com.visitor.game.events.EventFoundation.Registry registry,
+            java.util.List<com.visitor.game.events.MixedReplacementResolver.Binding> bindings,
+            com.visitor.game.events.OptionalReplacementPreferences preferences,
+            com.visitor.game.events.EventAbilities.RulesView view) {
+        if(!isMatchThread() || isEnded() || hasSuspendedParentOperation()
+                || hasActiveRecordedActionTransaction() || isDispatchingLegacyEvents())
+            throw new IllegalStateException("Active unsuspended match owner required");
+        java.util.Objects.requireNonNull(targetIds,"targets");
+        if(sourceId==null || amount<=0 || targetIds.contains(null)
+                || new java.util.HashSet<>(targetIds).size()!=targetIds.size())
+            throw new IllegalArgumentException("Invalid damage parent");
+        Card source=getCard(sourceId);
+        if(source==null)throw new IllegalArgumentException("Unknown damage source");
+        java.util.List<UUID> targets=new java.util.ArrayList<>(targetIds);
+        com.visitor.game.events.StagedCardState.Snapshot before=snapshotLiveCardPreState();
+        java.util.List<com.visitor.game.events.EventAttempt> roots=new java.util.ArrayList<>();
+        com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                com.visitor.game.events.EventCause.Kind.ACTION,sourceId,null);
+        for(UUID target:targets)roots.add(new com.visitor.game.events.TypedAttempts.DealDamage(
+                com.visitor.game.events.EventId.fresh(),null,cause,null,
+                sourceId,target,amount,false));
+        com.visitor.game.events.ReplacementBatchSession parent=
+                new com.visitor.game.events.ReplacementBatchSession(
+                        roots,registry,bindings,preferences,view);
+        parent.start();
+        if(!sameLiveCardState(before,snapshotLiveCardPreState()))
+            throw new IllegalStateException("Damage evaluation changed authoritative pre-state");
+        pendingDamageParent=parent;
+        pendingDamageSource=sourceId;
+        pendingDamageAmount=amount;
+        pendingDamageBefore=before;
+        pendingDamageTargets=targets;
+        if(parent.complete()) {
+            try { commitPendingDamageParent(); }
+            catch(RuntimeException | Error failure) {
+                cancelRegisteredDamageParent();
+                throw failure;
+            }
+            return null;
+        }
+        return parent.pendingDecision();
+    }
+
+    private void commitPendingDamageParent() {
+        if(pendingDamageParent==null || !pendingDamageParent.complete())
+            throw new IllegalStateException("Damage parent incomplete");
+        if(!sameLiveCardState(pendingDamageBefore,snapshotLiveCardPreState()))
+            throw new IllegalStateException("Stale damage parent");
+        java.util.List<UUID> targets=new java.util.ArrayList<>();
+        java.util.Set<UUID> seen=new java.util.HashSet<>();
+        for(com.visitor.game.events.EventAttempt child:pendingDamageParent.committedAttempts()) {
+            if(!(child instanceof com.visitor.game.events.TypedAttempts.DealDamage))
+                throw new IllegalStateException("Unsupported damage child");
+            com.visitor.game.events.TypedAttempts.DealDamage damage=
+                    (com.visitor.game.events.TypedAttempts.DealDamage)child;
+            if(damage.combat() || damage.amount()!=pendingDamageAmount
+                    || !pendingDamageSource.equals(damage.sourceId())
+                    || !seen.add(damage.targetId()))
+                throw new IllegalStateException("Damage child requires general committer");
+            targets.add(damage.targetId());
+        }
+        com.visitor.game.events.StagedCardState staged=
+                new com.visitor.game.events.StagedCardState(
+                        eventStagingExecutor(),pendingDamageBefore);
+        try {
+            for(UUID id:targets) {
+                Card card=getCard(id);
+                if(card==null || card.zone!=Zone.Play)
+                    throw new IllegalStateException("Damage target left battlefield");
+                staged.damage(id,Math.max(0,pendingDamageAmount-card.getShield()));
+            }
+            staged.preview();
+        } finally { staged.abort(); }
+        committingSuspendedDamage=true;
+        try {
+            if(!targets.isEmpty())
+                dealNonlethalCardDamageAtomically(pendingDamageSource,targets,pendingDamageAmount);
+            cancelRegisteredDamageParent();
+        } finally { committingSuspendedDamage=false; }
+    }
+
+    public com.visitor.game.events.PendingOptionalReplacement answerRegisteredDamageParent(
+            UUID actor,UUID decisionId,com.visitor.game.events.PendingOptionalReplacement.Answer answer) {
+        if(!isMatchThread() || isEnded() || pendingDamageParent==null)
+            throw new IllegalStateException("No pending damage parent");
+        com.visitor.game.events.PendingOptionalReplacement pending=pendingDamageParent.pendingDecision();
+        if(pending==null || !pending.decisionId().equals(decisionId))
+            throw new IllegalArgumentException("Unknown damage decision");
+        if(!pending.controllerId().equals(actor))throw new SecurityException("Wrong controller");
+        if(!sameLiveCardState(pendingDamageBefore,snapshotLiveCardPreState())) {
+            cancelRegisteredDamageParent();
+            throw new IllegalStateException("Suspended damage pre-state changed");
+        }
+        try {
+            pendingDamageParent.answer(actor,decisionId,answer);
+            if(!pendingDamageParent.complete())return pendingDamageParent.pendingDecision();
+            commitPendingDamageParent();
+            return null;
+        } catch(RuntimeException | Error failure) {
+            if(pendingDamageParent!=null && (pendingDamageParent.pendingAnswerConsumed()
+                    || pendingDamageParent.complete()))
+                cancelRegisteredDamageParent();
+            throw failure;
+        }
+    }
+
+    public void cancelRegisteredDamageParent() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        pendingDamageParent=null;
+        pendingDamageSource=null;
+        pendingDamageBefore=null;
+        pendingDamageTargets=null;
+        pendingDamageAmount=0;
+    }
+
+    private boolean committingSuspendedDamage;
 
     private com.visitor.game.events.ReplacementBatchSession pendingZoneParent;
     private UUID pendingZonePlayer;
@@ -660,7 +785,8 @@ public class Game extends ClientActions {
     private boolean committingSuspendedDraw;
     private void requireNoSuspendedParentMutation() {
         if((pendingDrawOperation!=null && !committingSuspendedDraw)
-                || (pendingZoneParent!=null && !committingSuspendedZone))
+                || (pendingZoneParent!=null && !committingSuspendedZone)
+                || (pendingDamageParent!=null && !committingSuspendedDamage))
             throw new IllegalStateException("Authoritative parent draw operation suspended");
     }
     private com.visitor.game.events.MixedReplacementOperation pendingDrawOperation;

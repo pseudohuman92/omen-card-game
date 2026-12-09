@@ -279,6 +279,7 @@ public class Messaging extends Connections {
         // inventing Apply/Decline outcomes or committing suspended draw children.
         ((Game)this).cancelRegisteredDrawOperation();
         ((Game)this).cancelRegisteredZoneParent();
+        ((Game)this).cancelRegisteredDamageParent();
         ((Game)this).cancelPendingOptionalReplacements();
         ended = true;
         if (matchRecorder != null) {
