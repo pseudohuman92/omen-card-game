@@ -111,3 +111,7 @@ User approved per-ability Auto-Yes, Auto-No, Ask Every Time, controller-only cha
 ## Approved optional preference lifecycle A (2026-12-09)
 
 Preferences are per ability, per controller and per battlefield incarnation; reset on control changes, battlefield departure/reentry, Transform into a new identity and copying. Copies start unset. The current controller alone may mutate an active preference. Pending-prompt edit behavior is not yet approved. See the authoritative guide; no production gameplay routing is claimed.
+
+## Optional preference store foundation (verification pending)
+
+Added match-owned `OptionalReplacementPreferences` for per-ability automatic choices with active registration and controller validation, explicit source reset, and stale generation/controller invalidation. Twelve isolated regressions cover preference changes, revocation, authorization, source expiry, Transform reset and copy noninheritance. Production lifecycle hooks and pending-prompt edits are not wired. Expected server 1059 is unverified.
