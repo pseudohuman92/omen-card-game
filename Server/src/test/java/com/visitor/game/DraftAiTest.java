@@ -115,4 +115,17 @@ public class DraftAiTest {
             for (Player player : draft.players.values()) player.clock.join(1000);
         }
     }
+    @Test public void oversizedDraftPackFailsBeforeRandomSelectionInsteadOfLoopingForever() throws Exception {
+        Draft draft = new Draft("first", "second");
+        java.lang.reflect.Method randomCards = Draft.class.getDeclaredMethod(
+                "getRandomCards", UUID.class, int.class);
+        randomCards.setAccessible(true);
+        for (int invalid : new int[]{-1, Draft.cardClasses.size() + 1}) {
+            java.lang.reflect.InvocationTargetException error = assertThrows(
+                    java.lang.reflect.InvocationTargetException.class,
+                    () -> randomCards.invoke(draft, UUID.randomUUID(), invalid));
+            assertTrue(error.getCause() instanceof IllegalArgumentException);
+        }
+    }
+
 }

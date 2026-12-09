@@ -97,6 +97,8 @@ public class Draft {
     }
 
     private Arraylist<Card> getRandomCards(UUID playerId, int count) {
+        if (count < 0 || count > cardClasses.size())
+            throw new IllegalArgumentException("Draft pack size exceeds available unique legal cards: " + count);
         Arraylist<Card> cards = new Arraylist<>();
         Arraylist<Integer> indexes = new Arraylist<>();
         System.out.println("Class Count " + cardClasses.size());
