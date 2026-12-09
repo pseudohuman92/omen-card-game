@@ -454,13 +454,14 @@ public class Game extends ClientActions {
             commitCompletedDrawOperation(root,operation);
             return null;
         }
+        com.visitor.game.Player drawPlayer=players.get(root.playerId());
+        if(drawPlayer==null)throw new IllegalArgumentException("Unknown draw player");
+        java.util.List<UUID> deckOrder=new java.util.ArrayList<>();
+        for(Card card:drawPlayer.deck)deckOrder.add(card.getId());
         pendingDrawOperation=operation;
         pendingDrawRoot=root;
         pendingDrawPreState=preState;
-        com.visitor.game.Player drawPlayer=players.get(root.playerId());
-        if(drawPlayer==null)throw new IllegalArgumentException("Unknown draw player");
-        pendingDrawDeckOrder=new java.util.ArrayList<>();
-        for(Card card:drawPlayer.deck)pendingDrawDeckOrder.add(card.getId());
+        pendingDrawDeckOrder=deckOrder;
         return operation.pendingDecision();
     }
 
@@ -480,6 +481,10 @@ public class Game extends ClientActions {
         pendingDrawOperation.answer(actor,decisionId,answer);
         if(!sameLiveCardState(pendingDrawPreState,snapshotLiveCardPreState()))
             throw new IllegalStateException("Optional response mutated authoritative pre-state");
+        currentDeckOrder.clear();
+        for(Card card:drawPlayer.deck)currentDeckOrder.add(card.getId());
+        if(!currentDeckOrder.equals(pendingDrawDeckOrder))
+            throw new IllegalStateException("Optional response changed pending deck order");
         if(!pendingDrawOperation.complete())return pendingDrawOperation.pendingDecision();
         commitCompletedDrawOperation(pendingDrawRoot,pendingDrawOperation);
         pendingDrawOperation=null;
