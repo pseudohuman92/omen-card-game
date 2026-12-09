@@ -74,7 +74,7 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
-**Game-owned typed card operation bridge (verification pending):** Added `Game.executeStagedCardAttempts`, a match-worker-serialized batch applying typed move/damage to the isolated card root with all-or-nothing publication and six real Game regressions. Expected server 1142, revision-matched CI pending. The live legacy Game, zone collections, replay and outward effects are still not routed; do not claim full production gameplay transactionality. Sets census advanced to 125/259. Latest `e8e01f9` CI still in progress at drafting; catalogue 48223918389 passed.
+**Verified typed card-attempt staging:** At `e8e01f9e2aeab6b15d8ca10461c9ad70fc4f93915328a83d251f6164d297f908`, server `48223918305` passed 1136/1136, integration `48223918406` passed 120/120, and catalogue `48223918389` passed 257 records/26 Transform pairs/257 artwork matches. Latest match-worker typed card batch awaits CI. Full live gameplay state and replay integration remain open.
 
 
 **Typed card-attempt staging (verification pending):** `StagedCardState.apply` now stages typed `MoveCard` and `DealDamage` in the isolated Game card root with controller checks for movement; unsupported attempt families fail closed. Three real Game tests added (expected server 1136). This remains isolated from legacy live cards and replay. Latest published `ba5bc478` server/integration CI still in progress at time of this record; catalogue run `48223693724` passed 257 records/26 Transform pairs/257 artwork matches. Sets census advanced to 105/259; full inventory and live routing remain open.
