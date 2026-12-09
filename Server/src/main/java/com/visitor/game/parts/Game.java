@@ -1066,6 +1066,15 @@ public class Game extends ClientActions {
         }
         if(!sameLiveCardState(beforeEvaluation,snapshotLiveCardPreState()))
             throw new IllegalStateException("Zone replacement evaluation mutated parent pre-state");
+        com.visitor.game.events.StagedCardState stagedZone=
+                new com.visitor.game.events.StagedCardState(
+                        eventStagingExecutor(),beforeEvaluation);
+        try {
+            for(UUID cardId:committed)stagedZone.move(cardId,from.name(),to.name());
+            stagedZone.preview();
+        } finally {
+            stagedZone.abort();
+        }
         if(!committed.isEmpty())transferInactiveCardsAtomically(playerId,committed,from,to);
     }
 
@@ -1315,6 +1324,20 @@ public class Game extends ClientActions {
         }
         if(!sameLiveCardState(beforeEvaluation,snapshotLiveCardPreState()))
             throw new IllegalStateException("Damage replacement evaluation mutated parent pre-state");
+        com.visitor.game.events.StagedCardState stagedDamage=
+                new com.visitor.game.events.StagedCardState(
+                        eventStagingExecutor(),beforeEvaluation);
+        try {
+            for(UUID targetId:committedTargets) {
+                Card target=getCard(targetId);
+                if(target==null || target.zone!=Zone.Play)
+                    throw new IllegalStateException("Resolved damage target is no longer live");
+                stagedDamage.damage(targetId,Math.max(0,amount-target.getShield()));
+            }
+            stagedDamage.preview();
+        } finally {
+            stagedDamage.abort();
+        }
         if(!committedTargets.isEmpty())
             dealNonlethalCardDamageAtomically(sourceId,committedTargets,amount);
     }
