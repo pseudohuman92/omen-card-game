@@ -299,8 +299,8 @@ public class Messaging extends Connections {
             matchRecorder.end(win ? playerId : getOpponentId(playerId));
         }
         try {
-            send(playerId,winnerView);
-            send(opponentId,opponentView);
+            send(playerId,winnerView.toBuilder());
+            send(opponentId,opponentView.toBuilder());
         } finally {
             try {
                 connections.values().stream().distinct().forEach(GameEndpointInterface::close);
