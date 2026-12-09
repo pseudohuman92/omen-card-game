@@ -17,7 +17,7 @@ public final class EventCoordinator {
         private final EventFoundation.Frame frame = new EventFoundation.Frame();
         private final List<CommittedOutcome> outcomes = new ArrayList<>();
         private boolean closed;
-        private final java.util.Set<EventId> recordedAttemptIds = new java.util.HashSet<>();
+        private java.util.Set<EventId> recordedAttemptIds = new java.util.HashSet<>();
 
         public long nextSequence() { return frame.nextSequence(); }
 
@@ -46,6 +46,32 @@ public final class EventCoordinator {
                 recordedAttemptIds.remove(outcome.attemptId());
                 throw failure;
             }
+        }
+        /** Validate the entire parent transcript before publishing any child. */
+        public void recordAll(List<CommittedOutcome> batch) {
+            if(closed)throw new IllegalStateException("Frame closed");
+            Objects.requireNonNull(batch,"batch");
+            java.util.Set<EventId> nextIds=new java.util.HashSet<>(recordedAttemptIds);
+            java.util.List<EventFact> nextFacts=new ArrayList<>();
+            long expected=frame.nextSequence();
+            for(CommittedOutcome outcome:batch) {
+                Objects.requireNonNull(outcome,"outcome");
+                if(!nextIds.add(outcome.attemptId()))
+                    throw new IllegalArgumentException("Duplicate parent attempt");
+                if(outcome.isPrevented() && !outcome.facts().isEmpty())
+                    throw new IllegalArgumentException("Prevented outcome has facts");
+                for(EventFact fact:outcome.facts()) {
+                    Objects.requireNonNull(fact,"fact");
+                    if(fact.sequence()!=expected++)
+                        throw new IllegalArgumentException("Noncontiguous parent fact sequence");
+                    nextFacts.add(fact);
+                }
+            }
+            ((ArrayList<CommittedOutcome>)outcomes).ensureCapacity(outcomes.size()+batch.size());
+            frame.reserve(nextFacts.size());
+            frame.recordAll(nextFacts);
+            outcomes.addAll(batch);
+            recordedAttemptIds=nextIds;
         }
         public void close() { closed = true; }
         public boolean isClosed() { return closed; }

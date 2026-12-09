@@ -136,6 +136,8 @@ public class Stack extends Events {
         typedTriggerExecutor=java.util.Objects.requireNonNull(executor,"executor");
     }
 
+    private boolean resolvingTypedTrigger;
+
     /** Resolve one typed item at an ordinary two-pass priority checkpoint. */
     protected final void resolveTopTypedTriggerAtCheckpoint() {
         if(!isMatchThread() || ended)throw new IllegalStateException("Active match owner required");
@@ -147,16 +149,36 @@ public class Stack extends Events {
         validateStackOrder();
         if(stackOrder.isEmpty() || stackOrder.get(0)!=typedAbilityStack.get(0))
             throw new IllegalStateException("Typed item is not topmost");
+        if(resolvingTypedTrigger)
+            throw new IllegalStateException("Nested typed trigger resolution");
         com.visitor.game.events.EventAbilities.CapturedTrigger next=typedAbilityStack.get(0);
-        // Keep the item on the stack if its executor rejects the operation.
-        typedTriggerExecutor.accept(next);
-        if(typedAbilityStack.isEmpty() || typedAbilityStack.get(0)!=next
-                || stackOrder.isEmpty() || stackOrder.get(0)!=next)
-            throw new IllegalStateException("Typed executor modified the pending stack item");
-        typedAbilityStack.remove(0);
-        stackOrder.remove(0);
-        passCount=0;
-        activePlayer=turnPlayer;
+        // A resolving trigger may legitimately place a newer stack item.
+        // Remove only the original capture by identity, preserving new entries
+        // and their priority order. An exception retains the capture for retry.
+        resolvingTypedTrigger=true;
+        try {
+            typedTriggerExecutor.accept(next);
+            validateStackOrder();
+            int typedIndex=-1, orderIndex=-1;
+            for(int i=0;i<typedAbilityStack.size();i++)
+                if(typedAbilityStack.get(i)==next) {
+                    if(typedIndex!=-1)throw new IllegalStateException("Duplicate resolving trigger");
+                    typedIndex=i;
+                }
+            for(int i=0;i<stackOrder.size();i++)
+                if(stackOrder.get(i)==next) {
+                    if(orderIndex!=-1)throw new IllegalStateException("Duplicate stack ledger trigger");
+                    orderIndex=i;
+                }
+            if(typedIndex<0 || orderIndex<0)
+                throw new IllegalStateException("Typed executor consumed its own stack item");
+            typedAbilityStack.remove(typedIndex);
+            stackOrder.remove(orderIndex);
+            passCount=0;
+            activePlayer=turnPlayer;
+        } finally {
+            resolvingTypedTrigger=false;
+        }
     }
 
     protected final boolean hasPendingTypedStackItems() {

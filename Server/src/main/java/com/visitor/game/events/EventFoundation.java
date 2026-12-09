@@ -121,6 +121,10 @@ public final class EventFoundation {
                 throw new IllegalArgumentException("Noncontiguous fact sequence");
             facts.add(fact);
         }
+        public void reserve(int additional) {
+            if(additional<0)throw new IllegalArgumentException("Negative fact reservation");
+            ((ArrayList<EventFact>)facts).ensureCapacity(facts.size()+additional);
+        }
         /** Validate and reserve a complete fact batch before publication. */
         public void recordAll(java.util.List<? extends EventFact> batch) {
             Objects.requireNonNull(batch,"batch");
