@@ -14,9 +14,9 @@ const AbilityCardScene = preload("res://src/Cards/AbilityCard.tscn")
 const CollectionCardScene = preload("res://src/Cards/CollectionCard.tscn")
 const DecklistCardScene = preload("res://src/Cards/DecklistCard.tscn")
 const CardPreview = preload("res://src/Cards/CardPreview.gd")
-const server_name = "ec2-13-61-34-38.eu-north-1.compute.amazonaws.com:8080"
+const server_name = "omen.atalaymertileri.com"
 #const server_name = "localhost:8080"
-const websocket_url = "ws://"+server_name+"/profiles/"
+const websocket_url = "wss://"+server_name+"/profiles/"
 const card_back_path = "res://assets/card-backs/Visitor_All_Factions_Card_Back(2).png"
 
 var ai_vs_ai_demo_decklist = [
@@ -114,15 +114,15 @@ func get_server_base():
 	if OS.has_environment("OMEN_TEST_PORT"):
 		var port = OS.get_environment("OMEN_TEST_PORT")
 		if port.is_valid_int() and int(port) > 0 and int(port) <= 65535:
-			return "ws://127.0.0.1:%d" % int(port)
-		return "ws://127.0.0.1:0"
+			return "wss://127.0.0.1:%d" % int(port)
+		return "wss://127.0.0.1:0"
 	# Web exports may supply their endpoint through the hosting page.
 	if OS.has_feature("web") and Engine.has_singleton("JavaScriptBridge"):
 		var bridge = Engine.get_singleton("JavaScriptBridge")
 		var configured = bridge.eval("window.VISITOR_SERVER_URL || ''", true)
 		if configured is String and (configured.begins_with("ws://") or configured.begins_with("wss://")):
 			return configured.trim_suffix("/")
-	return "ws://" + server_name
+	return "wss://" + server_name
 
 func get_profile_URL():
 	return get_server_base() + "/profiles/" + userId.uri_encode()

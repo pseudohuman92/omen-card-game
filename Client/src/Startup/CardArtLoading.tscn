@@ -1,23 +1,24 @@
-[gd_scene load_steps=8 format=3]
+[gd_scene format=3 uid="uid://cknenoxel1xfc"]
 
-[ext_resource type="Script" path="res://src/Startup/CardArtLoading.gd" id="1_script"]
-[ext_resource type="Script" path="res://src/Startup/CardArtDownloader.gd" id="2_downloader"]
-[ext_resource type="Theme" path="res://src/Themes/MainTheme.tres" id="3_theme"]
-[ext_resource type="Texture2D" path="res://assets/backgrounds/omen_board_background.png" id="4_background"]
-[ext_resource type="Texture2D" path="res://assets/ui/omen_components/logo/omen_nav_logo.png" id="5_logo"]
+[ext_resource type="Script" uid="uid://b3o1ebdc24qrq" path="res://src/Startup/CardArtLoading.gd" id="1_script"]
+[ext_resource type="Script" uid="uid://b57jdbe431a8j" path="res://src/Startup/CardArtDownloader.gd" id="2_downloader"]
+[ext_resource type="Theme" uid="uid://y7aot7vogdr6" path="res://src/Themes/MainTheme.tres" id="3_theme"]
+[ext_resource type="Texture2D" uid="uid://bij2elpga8pt3" path="res://assets/backgrounds/omen_board_background.png" id="4_background"]
+[ext_resource type="Texture2D" uid="uid://yiewfd1uc166" path="res://assets/ui/omen_components/logo/omen_nav_logo.png" id="5_logo"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_background"]
 bg_color = Color(0.065, 0.08, 0.09, 1)
-border_color = Color(0.42, 0.48, 0.5, 1)
 border_width_left = 2
 border_width_top = 2
 border_width_right = 2
 border_width_bottom = 2
+border_color = Color(0.42, 0.48, 0.5, 1)
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_fill"]
 bg_color = Color(0.2, 0.68, 0.78, 1)
 
-[node name="CardArtLoading" type="Control"]
+[node name="CardArtLoading" type="Control" unique_id=822833317]
+layout_mode = 3
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -26,9 +27,9 @@ grow_vertical = 2
 theme = ExtResource("3_theme")
 script = ExtResource("1_script")
 
-[node name="Background" type="TextureRect" parent="."]
+[node name="Background" type="TextureRect" parent="." unique_id=1701286929]
 modulate = Color(0.31, 0.34, 0.36, 1)
-anchors_preset = 15
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
@@ -37,8 +38,8 @@ mouse_filter = 2
 texture = ExtResource("4_background")
 expand_mode = 3
 
-[node name="Veil" type="ColorRect" parent="."]
-anchors_preset = 15
+[node name="Veil" type="ColorRect" parent="." unique_id=990300717]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
@@ -46,8 +47,8 @@ grow_vertical = 2
 mouse_filter = 2
 color = Color(0.03, 0.04, 0.05, 0.72)
 
-[node name="Logo" type="TextureRect" parent="."]
-anchors_preset = 5
+[node name="Logo" type="TextureRect" parent="." unique_id=1445328978]
+layout_mode = 0
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -260.0
@@ -60,72 +61,72 @@ texture = ExtResource("5_logo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="Center" type="CenterContainer" parent="."]
-anchors_preset = 15
+[node name="Center" type="CenterContainer" parent="." unique_id=2055539071]
+layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
+offset_top = 190.0
 grow_horizontal = 2
 grow_vertical = 2
-offset_top = 190.0
 
-[node name="Panel" type="PanelContainer" parent="Center"]
+[node name="Panel" type="PanelContainer" parent="Center" unique_id=387298914]
 custom_minimum_size = Vector2(760, 300)
 layout_mode = 2
 
-[node name="Margin" type="MarginContainer" parent="Center/Panel"]
+[node name="Margin" type="MarginContainer" parent="Center/Panel" unique_id=1838701050]
 layout_mode = 2
 theme_override_constants/margin_left = 44
 theme_override_constants/margin_top = 34
 theme_override_constants/margin_right = 44
 theme_override_constants/margin_bottom = 34
 
-[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin"]
+[node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin" unique_id=1937621145]
 layout_mode = 2
 theme_override_constants/separation = 18
 
-[node name="Heading" type="Label" parent="Center/Panel/Margin/VBox"]
+[node name="Heading" type="Label" parent="Center/Panel/Margin/VBox" unique_id=2030380532]
 layout_mode = 2
 theme_override_font_sizes/font_size = 26
 text = "PREPARING CARD ART"
 horizontal_alignment = 1
 
-[node name="Status" type="Label" parent="Center/Panel/Margin/VBox"]
+[node name="Status" type="Label" parent="Center/Panel/Margin/VBox" unique_id=637305872]
 layout_mode = 2
 text = "Checking card art..."
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Progress" type="ProgressBar" parent="Center/Panel/Margin/VBox"]
+[node name="Progress" type="ProgressBar" parent="Center/Panel/Margin/VBox" unique_id=754184691]
 custom_minimum_size = Vector2(0, 28)
 layout_mode = 2
-max_value = 1.0
-show_percentage = false
 theme_override_styles/background = SubResource("StyleBoxFlat_progress_background")
 theme_override_styles/fill = SubResource("StyleBoxFlat_progress_fill")
+max_value = 1.0
+show_percentage = false
 
-[node name="Detail" type="Label" parent="Center/Panel/Margin/VBox"]
+[node name="Detail" type="Label" parent="Center/Panel/Margin/VBox" unique_id=619939497]
 layout_mode = 2
 text = "Reading card database..."
 horizontal_alignment = 1
 autowrap_mode = 3
 
-[node name="Actions" type="HBoxContainer" parent="Center/Panel/Margin/VBox"]
+[node name="Actions" type="HBoxContainer" parent="Center/Panel/Margin/VBox" unique_id=1774614187]
 visible = false
 layout_mode = 2
-alignment = 1
 theme_override_constants/separation = 18
+alignment = 1
 
-[node name="Retry" type="Button" parent="Center/Panel/Margin/VBox/Actions"]
+[node name="Retry" type="Button" parent="Center/Panel/Margin/VBox/Actions" unique_id=1229083963]
 custom_minimum_size = Vector2(180, 48)
 layout_mode = 2
 text = "RETRY DOWNLOAD"
 
-[node name="Continue" type="Button" parent="Center/Panel/Margin/VBox/Actions"]
+[node name="Continue" type="Button" parent="Center/Panel/Margin/VBox/Actions" unique_id=1085740685]
 custom_minimum_size = Vector2(220, 48)
 layout_mode = 2
 text = "CONTINUE TO GAME"
 
-[node name="CardArtDownloader" type="Node" parent="."]
+[node name="CardArtDownloader" type="Node" parent="." unique_id=1152743886]
 script = ExtResource("2_downloader")
 
 [connection signal="pressed" from="Center/Panel/Margin/VBox/Actions/Retry" to="." method="_on_retry_pressed"]

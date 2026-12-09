@@ -30,6 +30,8 @@ hs_err_pid*
 /game-logs/
 /match-logs/
 *.gamestate
+*.uid
+*.import
 
 # IDE files
 /.idea/

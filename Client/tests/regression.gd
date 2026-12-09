@@ -524,7 +524,7 @@ func check_socket_transport():
 	var client = GameSocket.new()
 	var received = []
 	client.update_game_state.connect(func(state): received.append(state))
-	error = client._client.connect_to_url("ws://127.0.0.1:%d/test" % listener.get_local_port())
+	error = client._client.connect_to_url("wss://127.0.0.1:%d/test" % listener.get_local_port())
 	client._polling = error == OK
 	var remote = null
 	for i in range(100):
@@ -605,7 +605,7 @@ func check_profile_draft_transport():
 			client.got_login_response.connect(func(): received.append("login"))
 		else:
 			client.pick_requested.connect(func(_state, _cards, _message): received.append("offer"))
-		error = client._client.connect_to_url("ws://127.0.0.1:%d/test" % listener.get_local_port())
+		error = client._client.connect_to_url("wss://127.0.0.1:%d/test" % listener.get_local_port())
 		client._polling = error == OK
 		var remote = null
 		for i in range(100):
@@ -669,10 +669,10 @@ func check_integration_endpoint():
 	var existed = OS.has_environment("OMEN_TEST_PORT")
 	var previous = OS.get_environment("OMEN_TEST_PORT")
 	OS.set_environment("OMEN_TEST_PORT", "18080")
-	expect(GS.get_server_base() == "ws://127.0.0.1:18080", "Integration endpoint is loopback only")
+	expect(GS.get_server_base() == "wss://127.0.0.1:18080", "Integration endpoint is loopback only")
 	for invalid in ["", "remote.example", "0", "65536"]:
 		OS.set_environment("OMEN_TEST_PORT", invalid)
-		expect(GS.get_server_base() == "ws://127.0.0.1:0", "Invalid integration endpoint cannot fall back to production")
+		expect(GS.get_server_base() == "wss://127.0.0.1:0", "Invalid integration endpoint cannot fall back to production")
 	if existed:
 		OS.set_environment("OMEN_TEST_PORT", previous)
 	else:
