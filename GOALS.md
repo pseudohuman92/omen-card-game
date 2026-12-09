@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Restricted authoritative inactive-zone transaction (CI pending):** New match-owner-only `Game.transferInactiveCardsAtomically` validates all requested distinct cards and their source membership before applying a multi-card zone transfer across Deck/Hand/Discard. On a failed transfer it reverses completed moves, including original source indices. Battlefield/stack/control-changing moves are excluded because they require registration, continuous-effect and trigger checkpoint handling. No outward effects are emitted. This is a real authoritative in-memory transaction slice but is not yet routed from all legacy actions, and does not close generated-child replacement, damage, committed facts or buffered messaging acceptance. Crash recovery remains deferred.
+
+
 **Generated-card authoritative hand insertion hardening (CI pending):** `Actions.draw(UUID, Card)` now rejects attached/zone-owned cards and invalid player IDs, commits new generated-card membership before updating its zone, and rolls back both on insertion failure. Two real-engine regressions cover duplicate suppression and rejection of an already deck-owned card. The prior `0f9e0f` server run `48303396553` passed 1163/1163 and integration run `48303396847` passed 120/120, both revision-matched. This closes only a narrow production insertion hazard, not complete EVENT-001 transaction acceptance. Full match-state isolation, generated-child atomicity, committed facts and buffered outward effects remain open. Crash consistency remains deferred.
 
 

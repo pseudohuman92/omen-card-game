@@ -120,6 +120,45 @@ public class Game extends ClientActions {
         }
     }
 
+    /**
+     * Restricted authoritative Deck-to-Hand transaction. Validate every child
+     * against real membership before changing any card; rollback on failure.
+     * No trigger or outward effect is emitted by this internal transfer.
+     */
+    public void transferDeckCardsAtomically(UUID playerId, java.util.List<UUID> ids) {
+        if (!isMatchThread() || isEnded()) throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(ids,"ids");
+        com.visitor.game.Player player=players.get(playerId);
+        if(player==null)throw new IllegalArgumentException("Unknown player");
+        java.util.List<Card> cards=new java.util.ArrayList<>();
+        java.util.Set<UUID> seen=new java.util.HashSet<>();
+        for(UUID id:ids) {
+            if(id==null || !seen.add(id))throw new IllegalArgumentException("Duplicate/null card");
+            Card card=getCard(id);
+            if(card==null || card.zone!=Zone.Deck || !playerId.equals(card.controller)
+                    || !player.deck.contains(card) || player.hand.contains(card))
+                throw new IllegalArgumentException("Invalid draw child");
+            cards.add(card);
+        }
+        java.util.List<Integer> positions=new java.util.ArrayList<>();
+        for(Card card:cards)positions.add(player.deck.indexOf(card));
+        int handSize=player.hand.size(),removed=0;
+        try {
+            for(Card card:cards) {
+                if(!player.deck.remove(card))throw new IllegalStateException("Stale deck child");
+                removed++;
+            }
+            player.hand.addAll(cards);
+            for(Card card:cards)card.zone=Zone.Hand;
+        } catch(RuntimeException | Error failure) {
+            while(player.hand.size()>handSize)player.hand.remove(player.hand.size()-1);
+            for(int i=removed-1;i>=0;i--)player.deck.add(
+                    Math.min(positions.get(i),player.deck.size()),cards.get(i));
+            for(Card card:cards)card.zone=Zone.Deck;
+            throw failure;
+        }
+    }
+
     /** Owner-only isolated card-value staging, separate from live legacy cards. */
     public com.visitor.game.events.StagedCardState beginCardStaging() {
         if(!isMatchThread()||isEnded())throw new IllegalStateException("Active match owner required");
