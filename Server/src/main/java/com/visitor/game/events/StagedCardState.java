@@ -1,0 +1,83 @@
+package com.visitor.game.events;
+
+import com.visitor.game.MatchExecutor;
+import java.util.Collections;
+import java.util.LinkedHashMap;
+import java.util.Map;
+import java.util.Objects;
+import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
+
+/**
+ * Immutable, isolated card zone/health representation. This is a transaction
+ * model, not a live Card mutation adapter. No callbacks, replay or prompts.
+ */
+public final class StagedCardState {
+    public static final class CardValue {
+        public final UUID controller;
+        public final String zone;
+        public final int health;
+        public CardValue(UUID controller, String zone, int health) {
+            this.controller=Objects.requireNonNull(controller,"controller");
+            this.zone=Objects.requireNonNull(zone,"zone");
+            if (health<0) throw new IllegalArgumentException("Negative health");
+            this.health=health;
+        }
+    }
+    public static final class Snapshot {
+        private final Map<UUID,CardValue> cards;
+        public Snapshot(Map<UUID,CardValue> cards) {
+            Objects.requireNonNull(cards,"cards");
+            if(cards.containsKey(null)||cards.containsValue(null))
+                throw new IllegalArgumentException("Null card");
+            this.cards=Collections.unmodifiableMap(new LinkedHashMap<>(cards));
+        }
+        public Map<UUID,CardValue> cards(){return cards;}
+    }
+    private final MatchExecutor owner;
+    private final Snapshot expected;
+    private final Map<UUID,CardValue> staged;
+    private boolean closed;
+    public StagedCardState(MatchExecutor owner,Snapshot original) {
+        this.owner=Objects.requireNonNull(owner,"owner");
+        if(!owner.isOwnerThread())throw new IllegalStateException("Match owner required");
+        expected=Objects.requireNonNull(original,"original");
+        staged=new LinkedHashMap<>(expected.cards());
+    }
+    private void open() {
+        if(!owner.isOwnerThread())throw new IllegalStateException("Match owner required");
+        if(closed)throw new IllegalStateException("Transaction closed");
+    }
+    public CardValue card(UUID id) {
+        open();
+        CardValue c=staged.get(Objects.requireNonNull(id,"id"));
+        if(c==null)throw new IllegalArgumentException("Unknown card");
+        return c;
+    }
+    public void move(UUID id,String from,String to) {
+        CardValue c=card(id);
+        if(!c.zone.equals(Objects.requireNonNull(from,"from")))
+            throw new IllegalArgumentException("Stale source zone");
+        if(from.equals(Objects.requireNonNull(to,"to")))
+            throw new IllegalArgumentException("No-op zone transition");
+        staged.put(id,new CardValue(c.controller,to,c.health));
+    }
+    public void damage(UUID id,int amount) {
+        CardValue c=card(id);
+        if(amount<0||amount>c.health)throw new IllegalArgumentException("Invalid damage");
+        staged.put(id,new CardValue(c.controller,c.zone,c.health-amount));
+    }
+    public Snapshot preview(){open();return new Snapshot(staged);}
+    public void abort(){open();closed=true;staged.clear();}
+    public Snapshot publish(AtomicReference<Snapshot> root,java.util.function.Consumer<Snapshot> validate) {
+        open();
+        Objects.requireNonNull(root,"root");Objects.requireNonNull(validate,"validate");
+        Snapshot next=new Snapshot(staged);
+        closed=true;
+        try {validate.accept(next);}catch(RuntimeException|Error e){staged.clear();throw e;}
+        if(!root.compareAndSet(expected,next)){
+            staged.clear();throw new IllegalStateException("Stale card-state root");
+        }
+        return next;
+    }
+}

@@ -74,6 +74,31 @@ public class Game extends ClientActions {
         });
     }
 
+
+    /** Owner-only isolated card-value staging, separate from live legacy cards. */
+    public com.visitor.game.events.StagedCardState beginCardStaging() {
+        if(!isMatchThread()||isEnded())throw new IllegalStateException("Active match owner required");
+        return new com.visitor.game.events.StagedCardState(eventStagingExecutor(),stagedCardsRoot().get());
+    }
+    public com.visitor.game.events.StagedCardState.Snapshot cardStagingSnapshot() {
+        return stagedCardsRoot().get();
+    }
+    /** Publishes an isolated immutable card-value root, never live Card fields. */
+    public com.visitor.game.events.StagedCardState.Snapshot publishCardStaging(
+            com.visitor.game.events.StagedCardState staged,
+            java.util.function.Consumer<com.visitor.game.events.StagedCardState.Snapshot> validator) {
+        if(!isMatchThread()||isEnded())throw new IllegalStateException("Active match owner required");
+        return java.util.Objects.requireNonNull(staged,"staged").publish(stagedCardsRoot(),
+                java.util.Objects.requireNonNull(validator,"validator"));
+    }
+    /** Seed isolated card values for staging tests or a future validated snapshot adapter. */
+    public void initializeCardStaging(com.visitor.game.events.StagedCardState.Snapshot initial) {
+        if(!isMatchThread()||isEnded())throw new IllegalStateException("Active match owner required");
+        if(!stagedCardsRoot().compareAndSet(cardStagingInitialRoot,java.util.Objects.requireNonNull(initial,"initial")))
+            throw new IllegalStateException("Card staging already initialized or modified");
+    }
+    private final com.visitor.game.events.StagedCardState.Snapshot cardStagingInitialRoot = cardStagingSnapshot();
+
     /** Production games use source-owned destination constructors by default. */
     public Game() {
         super();

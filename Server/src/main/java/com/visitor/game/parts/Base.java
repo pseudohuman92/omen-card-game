@@ -38,6 +38,11 @@ public class Base implements AutoCloseable {
     public UUID activePlayer;
     protected PendingDecision pendingDecision;
     private final MatchExecutor executor;
+    // Isolated typed card-state root; legacy live Card objects remain unchanged.
+    private final java.util.concurrent.atomic.AtomicReference<com.visitor.game.events.StagedCardState.Snapshot> stagedCards =
+            new java.util.concurrent.atomic.AtomicReference<>(new com.visitor.game.events.StagedCardState.Snapshot(java.util.Collections.emptyMap()));
+    protected final java.util.concurrent.atomic.AtomicReference<com.visitor.game.events.StagedCardState.Snapshot> stagedCardsRoot(){return stagedCards;}
+
     // Isolated typed-event staging root. Not yet authoritative for legacy card/zone state.
     private final java.util.concurrent.atomic.AtomicReference<com.visitor.game.events.StagedMatchTransaction.Snapshot> eventStagingRoot =
             new java.util.concurrent.atomic.AtomicReference<>(new com.visitor.game.events.StagedMatchTransaction.Snapshot(java.util.Collections.emptyMap()));
