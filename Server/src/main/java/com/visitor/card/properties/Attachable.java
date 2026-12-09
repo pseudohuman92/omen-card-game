@@ -81,7 +81,7 @@ public class Attachable {
     public final boolean isLegalTargetForCurrentForm() {
         if (attachedTo == null) return true;
         Targetable target = game.getCard(attachedTo);
-        return target != null && validTarget.test(target);
+        return target instanceof Card && ((Card) target).zone == Game.Zone.Play && validTarget.test(target);
     }
 
     /** Detach through the ordinary callback when the evolved form rejects its target. */

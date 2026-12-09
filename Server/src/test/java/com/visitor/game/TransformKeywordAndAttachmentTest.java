@@ -180,4 +180,21 @@ public class TransformKeywordAndAttachmentTest {
         }
     }
 
+    @Test public void attachmentCannotRegisterOnHostThatHasLeftPlay() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Stormtrooper host = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            Stormtrooper attachment = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            AtomicInteger applied = new AtomicInteger();
+            attachment.setAttachable(target -> target.getId().equals(host.getId()),
+                    ignored -> applied.incrementAndGet(), ignored -> {});
+            attachment.setAttachmentTarget(host.getId());
+            host.returnToHand();
+            assertThrows(IllegalStateException.class, attachment::attachToSelectedTarget);
+            assertEquals(0, applied.get());
+            assertTrue(host.attachments.isEmpty());
+            assertTrue(attachment.reconcileAttachmentAfterTransform());
+            assertNull(attachment.getAttachmentTarget());
+        }
+    }
+
 }
