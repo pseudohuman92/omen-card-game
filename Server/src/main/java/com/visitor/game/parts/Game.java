@@ -181,6 +181,7 @@ public class Game extends ClientActions {
                 Card liveObserver=getCard(observer.cardId());
                 com.visitor.game.Player observerController=players.get(observer.controllerId());
                 if(liveObserver==null || observerController==null
+                        || !Zone.Play.name().equals(observer.zone())
                         || liveObserver.zone!=Zone.Play
                         || liveObserver.getBattlefieldGeneration()!=observer.battlefieldGeneration()
                         || !observer.controllerId().equals(liveObserver.controller)
@@ -373,6 +374,7 @@ public class Game extends ClientActions {
         Card card=getCard(source.cardId());
         com.visitor.game.Player controller=players.get(source.controllerId());
         if(card==null || controller==null || card.zone!=Zone.Play
+                || !Zone.Play.name().equals(source.zone())
                 || !source.controllerId().equals(card.controller)
                 || source.battlefieldGeneration()!=card.getBattlefieldGeneration()
                 || java.util.Collections.frequency(controller.playArea,card)!=1)
