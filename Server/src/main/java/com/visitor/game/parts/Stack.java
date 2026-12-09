@@ -50,6 +50,13 @@ public class Stack extends Events {
         // An allocation failure cannot leave the ordering ledger behind the
         // legacy card stack.
         stack.ensureCapacity(stack.size()+1);
+        if(typedAbilityStack.isEmpty()) {
+            // Direct legacy callers may have changed the card-only lane.
+            stackOrder.clear();
+            stackOrder.addAll(stack);
+        } else {
+            validateStackOrder();
+        }
         stackOrder.ensureCapacity(stackOrder.size()+1);
         passCount = 0;
         c.zone = Zone.Stack;
