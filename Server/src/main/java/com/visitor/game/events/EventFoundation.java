@@ -66,6 +66,25 @@ public final class EventFoundation {
                 if (registration.source().cardId().equals(cardId)) result.add(registration);
             return Collections.unmodifiableList(result);
         }
+        /** Rebind only one live incarnation on controller change, preserving ability IDs.
+         * Re-registration order is explicit and never changes unrelated sources. */
+        public int rebindController(UUID cardId, long generation, UUID controllerId) {
+            Objects.requireNonNull(cardId, "card");
+            Objects.requireNonNull(controllerId, "controller");
+            if (generation < 0) throw new IllegalArgumentException("Negative generation");
+            List<Registration> selected = new ArrayList<>();
+            for (Registration registration : snapshot())
+                if (registration.source().cardId().equals(cardId)
+                        && registration.source().battlefieldGeneration() == generation)
+                    selected.add(registration);
+            for (Registration registration : selected) {
+                SourceSnapshot prior = registration.source();
+                registrations.put(registration.abilityId(), new Registration(registration.abilityId(),
+                        new SourceSnapshot(prior.cardId(), controllerId, prior.zone(),
+                                prior.battlefieldGeneration()), nextOrder++, registration.replacement()));
+            }
+            return selected.size();
+        }
         public int size() { return registrations.size(); }
     }
 

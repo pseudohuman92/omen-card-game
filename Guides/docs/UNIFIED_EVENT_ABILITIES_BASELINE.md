@@ -56,3 +56,34 @@ New `EventCoordinator.ActionFrame` collects caller-supplied `CommittedOutcome` i
 ## Pinned-tree scope inventory — initial classification
 
 At revision `f21ab96826239399769c03b7d8af4ca417dcc89c64fda88a69d366aa4fc3649b`, the GitHub recursive tree was complete (`truncated=false`), with 2,621 entries and 341 Java files under `Server/src/main/java`. Of those, 259 paths are card definitions under `sets/`. Core event/mutation ownership includes `game/Event.java`, `game/TransformCheckpointTransaction.java`, `game/parts/{Events,Actions,ClientActions,Combat,Extractors,Game,Putters,Stack,Turns}.java`, `game/Player.java`, `card/Card.java`, `card/containers/EventChecker.java` and `card/properties/{Damagable,Playable,Studiable,Triggering}.java`. This is a **complete pinned-tree path inventory**, not yet a complete per-call classification: search counts and representative owners cannot establish every call's semantics. The full per-call migration matrix remains open and must not be marked complete.
+
+## Source controller rebind and duplicate attempt guard (verification pending)
+
+Registry now supports generation-scoped `rebindController` with stable ability IDs, new registration order, and no changes to other incarnations. Isolated frames reject repeated outcome IDs after a successful record, retaining atomic failure behavior. Nine focused regressions added; projected server total 1031, not verified. Production routing and legacy event dispatch remain unchanged.
+
+## Core call-site inventory, pinned to `d075c47727550df562d187ad1b7968e0e775562fb8d3709b0dc5903ac53f424c`
+
+Reviewed 18 authoritative core Java files through GitHub at this revision. The following is a **line-level call-site census of matching source lines in these 18 files**, not a complete 342-file production inventory. It uses method names/factory calls as syntactic signals and does not claim that every occurrence has approved trigger timing.
+
+| File | Matching source lines | Observed responsibilities |
+| --- | ---: | --- |
+| `game/Event.java` | 1 | Legacy draw event factory and other event constructors. |
+| `game/Player.java` | 7 | Draw, direct damage, knowledge events, card extraction. |
+| `game/TransformCheckpointTransaction.java` | 3 | Terminal-checkpoint Transform event emission. |
+| `game/parts/Actions.java` | 19 | Draw, destroy/death, discard, possession, extraction and event checkpoints. |
+| `game/parts/ClientActions.java` | 4 | Play, study, attack and card extraction. |
+| `game/parts/Combat.java` | 7 | Attack event, damage application and first/ordinary wave event checkpoints. |
+| `game/parts/Events.java` | 10 | Legacy enqueue, process and turn events. |
+| `game/parts/Extractors.java` | 2 | Card extraction. |
+| `game/parts/Game.java` | 4 | Setup draw, extraction and Transform events. |
+| `game/parts/Putters.java` | 5 | Zone insertion and extraction. |
+| `game/parts/Stack.java` | 2 | Stack/event processing boundaries. |
+| `game/parts/Turns.java` | 2 | Turn/event boundary and draw. |
+| `card/Card.java` | 17 | Entry, exit, zone move, intrinsic watchers, damage and healing. |
+| `card/containers/EventChecker.java` | 0 | Factory/accept implementation; no counted target-call syntax. |
+| `card/properties/Damagable.java` | 6 | Damage, shield, lethal, survived-damage events. |
+| `card/properties/Playable.java` | 1 | Placement. |
+| `card/properties/Studiable.java` | 1 | Extraction. |
+| `card/properties/Triggering.java` | 1 | Registration. |
+
+Total: **92 matching source lines**. Search regex was `Event.<factory>(`, `addEvent(`, `processEvents(`, `addEventChecker(`, `watchUntilTurnEnd(`, `receiveDamage(`, `moveToZone(`, `extractCard(`, `putTo(`, or `draw(`. This is **not** a semantic classification of the 259 card-definition files or every direct mutation. Before any production routing, complete the remaining per-call inventory, including the entire card set and direct writes, and approve the ordering/priority contract. Do not treat this scoped census as closure of the first acceptance criterion.

@@ -17,6 +17,7 @@ public final class EventCoordinator {
         private final EventFoundation.Frame frame = new EventFoundation.Frame();
         private final List<CommittedOutcome> outcomes = new ArrayList<>();
         private boolean closed;
+        private final java.util.Set<EventId> recordedAttemptIds = new java.util.HashSet<>();
 
         public long nextSequence() { return frame.nextSequence(); }
 
@@ -24,6 +25,8 @@ public final class EventCoordinator {
         public void record(CommittedOutcome outcome) {
             if (closed) throw new IllegalStateException("Frame closed");
             Objects.requireNonNull(outcome, "outcome");
+            if (recordedAttemptIds.contains(outcome.attemptId()))
+                throw new IllegalArgumentException("Attempt already recorded in this frame");
             if (outcome.isPrevented() && !outcome.facts().isEmpty())
                 throw new IllegalArgumentException("Prevented outcome has facts");
             long expected = frame.nextSequence();
@@ -33,6 +36,7 @@ public final class EventCoordinator {
             }
             for (EventFact fact : outcome.facts()) frame.record(fact);
             outcomes.add(outcome);
+            recordedAttemptIds.add(outcome.attemptId());
         }
         public void close() { closed = true; }
         public boolean isClosed() { return closed; }
