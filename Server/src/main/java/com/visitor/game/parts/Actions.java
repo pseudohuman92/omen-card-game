@@ -48,22 +48,29 @@ public class Actions extends PlayerDelegators {
         Card card = getCard(cardID);
         if (card != null && card.zone == Deck && playerId.equals(card.controller)
                 && getPlayer(playerId).deck.contains(card)) {
-            // This selected-card draw has no legacy draw event or deck-out
-            // checkpoint. Preserve that behavior while committing the two
-            // authoritative containers and card zone as one reversible move.
-            com.visitor.game.Player player = getPlayer(playerId);
-            int sourceIndex = player.deck.indexOf(card);
-            if (sourceIndex < 0) return;
-            int handSize = player.hand.size();
-            if (!player.deck.remove(card)) return;
-            try {
-                player.hand.add(card);
-                card.zone = Hand;
-            } catch (RuntimeException | Error failure) {
-                while (player.hand.size() > handSize) player.hand.remove(player.hand.size() - 1);
-                player.deck.add(sourceIndex, card);
-                card.zone = Deck;
-                throw failure;
+            // Selected-card draws use the same authoritative zone transaction
+            // and typed committed-fact capture as ordinary draws. Preserve the
+            // legacy selected-draw behavior of no deck-out terminal checkpoint.
+            if (isMatchThread()) {
+                ((Game)this).transferDeckCardsAtomically(
+                        playerId,java.util.Collections.singletonList(cardID));
+            } else {
+                // Legacy synchronous fixtures cannot enter the match-owner
+                // transaction; retain their existing reversible transfer.
+                com.visitor.game.Player player = getPlayer(playerId);
+                int sourceIndex = player.deck.indexOf(card);
+                if (sourceIndex < 0) return;
+                int handSize = player.hand.size();
+                if (!player.deck.remove(card)) return;
+                try {
+                    player.hand.add(card);
+                    card.zone = Hand;
+                } catch (RuntimeException | Error failure) {
+                    while (player.hand.size() > handSize) player.hand.remove(player.hand.size() - 1);
+                    player.deck.add(sourceIndex, card);
+                    card.zone = Deck;
+                    throw failure;
+                }
             }
         }
     }
