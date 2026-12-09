@@ -1495,6 +1495,8 @@ public class Game extends ClientActions {
         if(!committed.isEmpty())transferInactiveCardsAtomically(playerId,committed,from,to);
     }
 
+    private boolean suppressNestedInactiveCapture;
+
     /** Capture typed observers before an inactive-zone parent publishes. */
     private java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
             captureRegisteredTypedFacts(com.visitor.game.events.EventCoordinator.ActionFrame frame) {
@@ -1572,7 +1574,9 @@ public class Game extends ClientActions {
         }
         moveFrame.close();
         java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> captures=
-                captureRegisteredTypedFacts(moveFrame);
+                suppressNestedInactiveCapture
+                        ? java.util.Collections.emptyList()
+                        : captureRegisteredTypedFacts(moveFrame);
         pendingTypedDrawTriggers.ensureCapacity(pendingTypedDrawTriggers.size()+captures.size());
         committedDrawTriggerCaptures.ensureCapacity(
                 committedDrawTriggerCaptures.size()+captures.size());
@@ -2096,14 +2100,49 @@ public class Game extends ClientActions {
             sourceBefore.put(batch.getKey(),new java.util.ArrayList<>(inactiveZone(player,from)));
             destinationBefore.put(batch.getKey(),new java.util.ArrayList<>(inactiveZone(player,to)));
         }
+        // Simultaneous cross-player children share one pre-exit observation
+        // checkpoint. Capture all eligible triggers before any player's zone
+        // changes; the inner transfer publishes facts but not trigger captures.
+        com.visitor.game.events.EventCoordinator.ActionFrame groupFrame=
+                new com.visitor.game.events.EventCoordinator().newFrame();
+        com.visitor.game.events.EventCause groupCause=
+                new com.visitor.game.events.EventCause(
+                        com.visitor.game.events.EventCause.Kind.RULE,null,null);
+        int groupIndex=0;
+        for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches)
+            for(UUID cardId:batch.getValue()) {
+                Card card=getCard(cardId);
+                com.visitor.game.events.EventId factId=
+                        com.visitor.game.events.EventId.fresh();
+                com.visitor.game.events.TypedFacts.CardMoved fact=
+                        new com.visitor.game.events.TypedFacts.CardMoved(
+                                factId,groupCause,groupIndex++,cardId,from.name(),to.name(),
+                                new com.visitor.game.events.SourceSnapshot(
+                                        cardId,card.controller,from.name(),
+                                        card.getBattlefieldGeneration()));
+                groupFrame.record(com.visitor.game.events.CommittedOutcome.committed(
+                        factId,java.util.Collections.singletonList(fact)));
+            }
+        groupFrame.close();
+        java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> groupCaptures=
+                captureRegisteredTypedFacts(groupFrame);
+        pendingTypedDrawTriggers.ensureCapacity(
+                pendingTypedDrawTriggers.size()+groupCaptures.size());
+        committedDrawTriggerCaptures.ensureCapacity(
+                committedDrawTriggerCaptures.size()+groupCaptures.size());
         int priorCrossPendingCaptures=pendingTypedDrawTriggers.size();
         int priorCrossCommittedCaptures=committedDrawTriggerCaptures.size();
         int priorMoveFactCount=committedInactiveMoveFacts.size();
         int priorMoveFrameCount=committedInactiveMoveFrames.size();
         long priorMoveSequence=committedInactiveMoveSequence;
+        if(suppressNestedInactiveCapture)
+            throw new IllegalStateException("Nested simultaneous zone parent");
+        suppressNestedInactiveCapture=true;
         try {
             for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches)
                 transferInactiveCardsAtomically(batch.getKey(),batch.getValue(),from,to);
+            committedDrawTriggerCaptures.addAll(groupCaptures);
+            pendingTypedDrawTriggers.addAll(groupCaptures);
         } catch(RuntimeException | Error failure) {
             while(pendingTypedDrawTriggers.size()>priorCrossPendingCaptures)
                 pendingTypedDrawTriggers.remove(pendingTypedDrawTriggers.size()-1);
@@ -2126,6 +2165,8 @@ public class Game extends ClientActions {
                 for(Card card:destination)card.zone=to;
             }
             throw failure;
+        } finally {
+            suppressNestedInactiveCapture=false;
         }
     }
 
