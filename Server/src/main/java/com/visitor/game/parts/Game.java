@@ -614,6 +614,38 @@ public class Game extends ClientActions {
         return pendingZoneParent==null?null:pendingZoneParent.pendingDecision();
     }
 
+    /** Timeout/disconnect cancellation never fabricates an Apply/Decline. */
+    public java.util.concurrent.CompletableFuture<Boolean> cancelRegisteredZoneDecision(
+            UUID controller,UUID decisionId) {
+        java.util.Objects.requireNonNull(controller,"controller");
+        java.util.Objects.requireNonNull(decisionId,"decisionId");
+        java.util.concurrent.CompletableFuture<Boolean> result=
+                new java.util.concurrent.CompletableFuture<>();
+        java.util.concurrent.CompletableFuture<Void> scheduled=executeControl(() -> {
+            try {
+                if(pendingZoneParent==null) {
+                    result.complete(false);
+                    return;
+                }
+                com.visitor.game.events.PendingOptionalReplacement pending=
+                        pendingZoneParent.pendingDecision();
+                if(pending==null || !pending.decisionId().equals(decisionId))
+                    throw new IllegalArgumentException("Unknown pending zone decision");
+                if(!pending.controllerId().equals(controller))
+                    throw new SecurityException("Wrong pending decision controller");
+                cancelRegisteredZoneParent();
+                result.complete(true);
+            } catch(RuntimeException | Error failure) {
+                result.completeExceptionally(failure);
+                throw failure;
+            }
+        });
+        scheduled.whenComplete((ignored,failure) -> {
+            if(failure!=null)result.completeExceptionally(failure);
+        });
+        return result;
+    }
+
     public void cancelRegisteredZoneParent() {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
         pendingZoneParent=null;
