@@ -135,3 +135,7 @@ Added `MixedReplacementResolver` with combined mandatory/optional registration o
 ## Verified pending source incarnation validation
 
 The isolated mixed resolver now snapshots the source at manual-choice suspension and validates original card ID, battlefield generation, zone and controller before accepting a response. Five focused regressions cover same-ID reentry, zone change, controller rebind and valid response. This closes an isolated stale-choice safety gap; live match executor integration remains open. Exact revision-matched server run 48218721151 passed 1081/1081, integration run 48218721226 passed 120/120 and catalogue run 48218721202 passed 257 records, 26 Transform pairs, zero missing/extra classes at 8216b28567922be244ba09e0e80d5a1044145f2749641b3a675258a937619a0d.
+
+## Approved sequential replacement child continuation (2026-12-09)
+
+User approved sequential generated-child resolution, depth-first nested descendants, whole-parent suspension for a pending child choice, and inherited consumed-effect lineage. No partial gameplay commits during a pending choice. Trigger placement and simultaneous-event grouping remain unresolved. See authoritative guide.

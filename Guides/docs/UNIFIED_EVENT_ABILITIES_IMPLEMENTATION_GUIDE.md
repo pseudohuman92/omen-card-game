@@ -73,6 +73,12 @@ Current hazards to account for:
 
 **Safety:** No partial gameplay mutation while a manual optional choice is pending. The match executor remains authoritative; pending decisions must validate ability identity, controller and event attempt. Do not introduce new response windows at nonrespondable alternate-victory checkpoints. Trigger placement and simultaneous-event timing remain separate unresolved decisions; request user rulings before dependent behavior.
 
+## Approved ruling — sequential replacement-generated child attempts (2026-12-09)
+
+**User-approved option A:** Replacement-generated child attempts are processed **sequentially in their generated order**. Each child inherits its parent's consumed replacement-effect lineage, and an ability already applied or declined for that lineage cannot be applied again to that child. Finish resolving one child (including any nested descendants) before advancing to its next sibling. If a child requires an optional controller Apply/Decline decision, **suspend the entire parent operation** until the existing pending choice is answered and validated, then resume that child before moving on. Preserve approved combined deterministic mandatory/optional registration order and per-ability automation.
+
+**Commit boundary:** No partial gameplay commits while a generated child's decision is pending. The isolated coordinator may calculate immutable results and suspend continuation, but production gameplay commits must obey the match executor's atomicity, terminal-state and nonrespondable alternate-victory checkpoint rules. The separate question of how simultaneous game events are grouped and when triggers enter the stack remains unresolved and must be asked before dependent implementation.
+
 ## Rules contract to settle and encode in tests
 
 Write these decisions down before migrating a card family. Do not let container iteration or method call placement decide rules implicitly.
