@@ -504,7 +504,12 @@ public class Game extends ClientActions {
         pendingZoneSourceOrder=sourceOrder;
         pendingZoneDestinationOrder=destinationOrder;
         if(parent.complete()) {
-            commitPendingZoneParent();
+            try {
+                commitPendingZoneParent();
+            } catch(RuntimeException | Error failure) {
+                cancelRegisteredZoneParent();
+                throw failure;
+            }
             return null;
         }
         return parent.pendingDecision();
@@ -558,6 +563,13 @@ public class Game extends ClientActions {
         if(pending==null || !pending.decisionId().equals(decisionId))
             throw new IllegalArgumentException("Unknown zone decision");
         if(!pending.controllerId().equals(actor))throw new SecurityException("Wrong controller");
+        com.visitor.game.Player zonePlayer=players.get(pendingZonePlayer);
+        if(zonePlayer==null || !sameLiveCardState(pendingZoneBefore,snapshotLiveCardPreState())
+                || !pendingZoneSourceOrder.equals(zoneOrder(inactiveZone(zonePlayer,pendingZoneFrom)))
+                || !pendingZoneDestinationOrder.equals(zoneOrder(inactiveZone(zonePlayer,pendingZoneTo)))) {
+            cancelRegisteredZoneParent();
+            throw new IllegalStateException("Suspended zone pre-state changed");
+        }
         try {
             pendingZoneParent.answer(actor,decisionId,answer);
             if(!pendingZoneParent.complete())return pendingZoneParent.pendingDecision();
@@ -569,6 +581,36 @@ public class Game extends ClientActions {
                 cancelRegisteredZoneParent();
             throw failure;
         }
+    }
+
+    /** Route authenticated zone-choice responses onto the match control lane. */
+    public java.util.concurrent.CompletableFuture<
+            com.visitor.game.events.PendingOptionalReplacement>
+            submitRegisteredZoneDecision(UUID actor,UUID decisionId,
+                    com.visitor.game.events.PendingOptionalReplacement.Answer answer) {
+        java.util.Objects.requireNonNull(actor,"actor");
+        java.util.Objects.requireNonNull(decisionId,"decisionId");
+        java.util.Objects.requireNonNull(answer,"answer");
+        java.util.concurrent.CompletableFuture<
+                com.visitor.game.events.PendingOptionalReplacement> result=
+                new java.util.concurrent.CompletableFuture<>();
+        java.util.concurrent.CompletableFuture<Void> scheduled=executeControl(() -> {
+            try {
+                result.complete(answerRegisteredZoneParent(actor,decisionId,answer));
+            } catch(RuntimeException | Error failure) {
+                result.completeExceptionally(failure);
+                throw failure;
+            }
+        });
+        scheduled.whenComplete((ignored,failure) -> {
+            if(failure!=null)result.completeExceptionally(failure);
+        });
+        return result;
+    }
+
+    public com.visitor.game.events.PendingOptionalReplacement pendingRegisteredZoneDecision() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        return pendingZoneParent==null?null:pendingZoneParent.pendingDecision();
     }
 
     public void cancelRegisteredZoneParent() {
