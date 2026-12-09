@@ -310,3 +310,34 @@ This is a **source-level semantic inspection of ten critical non-sets owners**, 
 
 **Revision-matched CI:** `ea0970bb9bea` server run `48232548954` passed 1149/1149 and integration `48232548970` passed 120/120, confirmed against independently retrieved `runner-reports` JSON. Catalogue workflow `48225274651` and its independently retrieved report passed at earlier `02c9186e` (257 records, 26 Transform pairs, 257 artwork matches); no catalogue run at `ea0970bb9bea` was found. These results do not verify live transactional routing.
 
+
+## Non-sets production direct-expression sweep — pinned `fe70d1567158` (2026-12-09)
+
+The complete GitHub recursive tree was retrieved and all **92/92 non-sets production Java files** were fetched individually at this revision. A source-line direct-expression sweep searched `Event.*(`, `addEvent(`, `processEvents(`, `addEventChecker(`, `watchUntilTurnEnd(`, `receiveDamage(`, `moveToZone(`, `extractCard(`, `putTo(`, `draw(`, and `destroy(`. This is a **direct-expression sweep, not a complete semantic classification of every indirect call, inherited dispatch, mutable alias or generated effect**. The earlier 259/259 sets direct-expression sweep is separate. The repository currently has 351 production Java files: 259 sets and 92 non-sets.
+
+Direct-expression hits in notable owners (1-based line numbers at pinned revision):
+
+| Owner | Matching source lines | Interpretation / follow-up |
+| --- | --- | --- |
+| `card/Card.java` | 230,234,243,261,266,272,273,280,281,295,302,326,332,333,337,382,383,392,402 | Entry/exit, watchers, card zone transfer, damage and legacy events; inspect indirect registration and attachment mutations. |
+| `card/properties/Damagable.java` | 130,177,184,189,240,242,246,247,572,619,643 | Damage/shield, destruction and callbacks; direct-field writes and secondary effects are not exhaustively counted. |
+| `card/properties/Playable.java` | 103 | Placement and resource semantics via indirect helpers. |
+| `card/properties/Studiable.java` | 46 | Extraction and study effects. |
+| `card/properties/Triggering.java` | 79 | Registration; lifecycle, expiry and dispatch are mostly indirect. |
+| `game/Player.java` | 69,76,77,114,149,196,354 | Player draw/damage/extraction; direct list and health mutation also present. |
+| `game/TransformCheckpointTransaction.java` | 22,64,119 | Transform event emission and callback lifecycle. |
+| `game/parts/Actions.java` | 26,29,36,41,47,55,68,70,72,76,85,96,109,139,170,182,190,198,200,236,239,265,268,269,285,286,287 | Draw, discard, death, ownership and nested event checkpoints. |
+| `game/parts/ClientActions.java` | 66,69,125,184 | Accepted play/study/attack dispatch; payment/stack behavior requires indirect tracing. |
+| `game/parts/Combat.java` | 60,75,90,103,107,146,158 | Attack and damage waves, nested event checkpoints. |
+| `game/parts/Events.java` | 35,39,43,50,54,57,58,66,137,143 | Legacy queue and dispatch. |
+| `game/parts/Extractors.java` | 16,18 | Removal; hidden helper and stack-list mutations. |
+| `game/parts/Game.java` | 245,246,275,296 | Setup/Transform direct signals; typed staging is a separate isolated root. |
+| `game/parts/Putters.java` | 17,27,38,48,54,60 | Zone insertions and lethal checks. |
+| `game/parts/Stack.java` | 17,33 | Resolution and event processing boundaries. |
+| `game/parts/Turns.java` | 72,100 | Turn checkpoint and draw. |
+
+Other non-sets owners were fetched and had no matching direct-expression lines under this narrow search, including `Deck`, `MatchExecutor`, `PendingDecision`, `MatchRecorder`, `Messaging`, `Base`, `EventFoundation`, `MixedReplacementResolver`, `StagedCardState`, `StagedMatchTransaction`, `GameServer` and the endpoint classes. **Zero syntactic hits is not evidence of no mutation or no event ownership**: for example `Deck.extractFromTop`, `MatchRecorder.snapshot`, `Messaging`'s snapshot calls and `Base`'s replay/action bookkeeping are consequential indirect paths.
+
+**Remaining gate:** Classify all indirect calls and state writes across these 92 owners and the 259 sets classes, with actual lifecycle/trigger semantics, source identity, nested checkpoints and replay/message behavior. Do not claim the full 351-file semantic inventory or live transactionality from this direct-expression coverage. Before live routing, implement a complete isolated state adapter covering card mutable fields, player zone/deck order, clocks/randomness, trigger registrations, terminal state and replay/outward buffers; ensure failure can discard all effects without modifying the authoritative Game. The current isolated typed card-value root is insufficient.
+
+**Revision-matched catalogue:** `48297026838` passed at `fe70d1567158`; independently retrieved `runner-reports` confirms 257 records, 26 Transform pairs, 257 artwork matches, zero missing/extra classes. No server/integration workflow for the documentation-only `fe70d156` revision was observed; latest verified server/integration evidence remains `ea0970bb9bea` (1149/1149 and 120/120).
