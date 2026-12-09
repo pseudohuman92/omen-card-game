@@ -118,6 +118,38 @@ public class Actions extends PlayerDelegators {
         if(prepared!=null)((Game)this).publishDeathObservation(prepared);
     }
 
+    /**
+     * Pre-exit observation boundary for simultaneous lethal checks. Capture
+     * every participant before any departure can deregister its observers.
+     * This is not yet a whole-parent rollback transaction: legacy destruction
+     * and nested attachment effects still require staged Game integration.
+     */
+    private void destroySimultaneousLethal(java.util.List<UUID> victims) {
+        if (victims.isEmpty()) return;
+        java.util.Set<UUID> unique = new java.util.LinkedHashSet<>(victims);
+        if (unique.size() != victims.size())
+            throw new IllegalArgumentException("Duplicate simultaneous victim");
+        java.util.List<Card> live = new java.util.ArrayList<>();
+        java.util.List<Game.PreparedDeath> prepared = new java.util.ArrayList<>();
+        for (UUID id : unique) {
+            Card card = getCard(id);
+            if (card == null || card.zone != Play)
+                throw new IllegalStateException("Simultaneous victim departed before checkpoint");
+            live.add(card);
+            prepared.add(((Game)this).prepareDeathObservation(id, null));
+        }
+        // No victim has left Play during preparation. Keep legacy event order,
+        // but do not recapture an already-departed source.
+        for (Card card : live) {
+            if (isPayingAdditionalCost()) addEvent(Event.sacrifice(card));
+            if (card.hasType(Card.CardType.Unit)) recordUnitDeath(card.controller);
+            addEvent(Event.death(card, null));
+        }
+        for (Card card : live) card.destroy();
+        for (Game.PreparedDeath death : prepared)
+            ((Game)this).publishDeathObservation(death);
+    }
+
     public void loot(UUID playerId, int x) {
         this.draw(playerId, x);
         if (!ended) discard(playerId, x);
@@ -317,12 +349,14 @@ public class Actions extends PlayerDelegators {
         int secondHealth = second.getHealth();
         dealDamage(cardId, targetId, new Damage(firstAttack, false, false));
         dealDamage(targetId, cardId, new Damage(secondAttack, false, false));
+        java.util.List<UUID> lethal = new java.util.ArrayList<>();
         if (second.zone == Play && (second.getHealth() <= 0
                 || (firstDeadly && firstAttack > 0 && second.getHealth() < secondHealth)))
-            destroy(targetId);
+            lethal.add(targetId);
         if (first.zone == Play && (first.getHealth() <= 0
                 || (secondDeadly && secondAttack > 0 && first.getHealth() < firstHealth)))
-            destroy(cardId);
+            lethal.add(cardId);
+        destroySimultaneousLethal(lethal);
         processEvents();
     }
 
@@ -339,8 +373,10 @@ public class Actions extends PlayerDelegators {
         int secondAttack = second.getAttack();
         dealDamage(firstId, secondId, new Damage(firstAttack, false, false));
         dealDamage(secondId, firstId, new Damage(secondAttack, false, false));
-        if (first.zone == Play && first.getHealth() <= 0) destroy(firstId);
-        if (second.zone == Play && second.getHealth() <= 0) destroy(secondId);
+        java.util.List<UUID> lethal = new java.util.ArrayList<>();
+        if (first.zone == Play && first.getHealth() <= 0) lethal.add(firstId);
+        if (second.zone == Play && second.getHealth() <= 0) lethal.add(secondId);
+        destroySimultaneousLethal(lethal);
         processEvents();
     }
 
