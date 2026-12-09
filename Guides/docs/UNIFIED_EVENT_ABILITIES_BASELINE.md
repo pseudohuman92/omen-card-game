@@ -1,0 +1,42 @@
+# OMEN-EVENT-001 — Baseline inventory and migration gates
+
+Status: **initial audit, not runtime migration**. Repository baseline: `04a11dd12e35834aa1213f69689c590348fb1369d22d13351950eea9bdd2a9ad`. Source: [Unified Event Abilities Implementation Guide](UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md). Search evidence below comes from GitHub code search of the named repository at audit time; counts are **matching files across the repository**, not call-site counts or an exhaustive pinned-tree census. Repeat against the publication revision before modifying code.
+
+## First-pass migration inventory
+
+| Search expression | Matching files | Initial production owners / examples | Audit implication |
+| --- | ---: | --- | --- |
+| `Event.` | 170 | `game/Event.java`, `game/parts/Events.java`, many `sets/base` classes | Positional legacy event payloads and direct event factories remain widespread. |
+| `addEvent(` | 25 | `Events`, `Actions`, `ClientActions`, `Card`, `Player`, `Combat`, `Damagable`, `TransformCheckpointTransaction` | Inventory each emission and distinguish attempted from committed changes. |
+| `processEvents(` | 17 | `Stack`, `Combat`, `Turns`, `Events`, `Actions` | Identify nested dispatch and explicit placement boundaries. |
+| `addEventChecker(` | 119 | `Triggering`, `Card`, `Unit`, many card classes | Classify immediate bookkeeping versus actual triggered abilities. |
+| `watchUntilTurnEnd(` | 3 | `Card`, `FrenziedMutation` | Preserve expiry and battlefield-generation ownership. |
+| `receiveDamage(` | 11 | `Combat`, `Player`, `Card`, `Damagable` | Preserve shield absorption, actual damage and lethal checks. |
+| `moveToZone(` | 19 | `Card`, several card classes | Direct zone changes may bypass future replacement coordinator. |
+| `extractCard(` | 17 | `Extractors`, `Putters`, `Actions`, `Player`, `Studiable`, `ClientActions` | Track ownership, zone membership and atomic moves. |
+| `putTo(` | 44 | `Putters`, `Actions`, `Card`, `Playable`, numerous card classes | Separate internal placement from replaceable game actions. |
+
+Searches include tests, docs and nonproduction matches; the path lists are representative rather than a complete per-call classification. Before a production migration, perform a pinned-tree, call-site-level inventory of each family and record its existing semantics.
+
+## Observed current behavior and baseline tests
+
+- `Event` uses event kinds and positional payloads; `EventChecker` binds a predicate and callback to a card. `Triggering` snapshots intrinsic, external and temporary checkers, invokes callbacks in order, and expires turn-scoped checkers at turn end.
+- `Events.processEvents()` processes a FIFO event batch, checking turn-player registered cards before opponent cards. It also settles provisional alternate-victory claims at their event checkpoint. This is **not** equivalent to post-commit stack-trigger placement.
+- `Card.enterPlay()` and `leavePlay()` manage registration and deferred cleanup. `Actions.destroy()` queues death before removal. `Damagable.receiveDamage()` applies shield and Health effects before damage notification. `Actions.draw()` and `Player.draw()` require per-path inspection; do not assume every actual draw emits `Event.draw()`.
+- Preserve the existing server regressions for `EffectOrderingTest`, `ZoneAndDeckRoutingTest`, `MatchSerializationTest`, and card integration tests. Prior server evidence 983/983 (run 48208040400 at 93991fc7) and integration 120/120 (run 48208039857 at 93991fc7) predate this goal and **do not verify a new event engine**.
+- Latest CARDS-001 production revision may have pending CI; do not infer verification from the historical baselines.
+
+## Contract questions before behavior-changing migration
+
+1. Confirm exact granularity of draw, damage, zone change, and replacement-generated child attempts, including inherited applied-effect lineage.
+2. Confirm replacement ordering when multiple effects apply, optional-decline consumption, affected-player choice, and deterministic no-affected-player fallback.
+3. Confirm trigger capture and placement boundaries for cost payment, stack resolution, combat waves and nested events; distinguish current immediate lifecycle callbacks.
+4. Confirm last-known source/controller snapshots, self-death, simultaneous exits, Transform replacement and reentry registrations.
+5. Confirm redirection semantics for death/sacrifice, deck-out after prevented draws, and replacement/prevention versus shield and damage-survived facts.
+6. Preserve nonrespondable alternate-victory settlement at the current event checkpoint; do not insert an ordinary priority window.
+
+The guide supplies proposed defaults, but proposed timing/chooser policies must not be silently treated as approved gameplay changes. Record approved answers and regression expectations before migrating an event family.
+
+## Next coherent implementation gate
+
+Produce the complete pinned-tree call-site matrix and focused behavioral baselines, then implement typed immutable attempt/fact identities, source snapshots and an isolated coordinator **without rerouting production mutations** until rules choices are settled. When approved, migrate a coherent zone-change slice with a nonduplicating compatibility bridge, followed by damage, draws and trigger families. Do not retire the legacy path until all callers and client/AI/replay acceptance are verified. No protocol changes, client/website validation or deployment in this baseline batch.

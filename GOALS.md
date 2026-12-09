@@ -48,7 +48,7 @@ Following the user's explicit request to continue implementation immediately aft
 | OMEN-AI-001 | Planned (P2); blocked by ENGINE-001 and ENGINE-002 replay. |
 | OMEN-AI-002 | Planned (P2); depends on AI-001 benchmark, ENGINE-001 and representative card coverage. |
 | OMEN-ENGINE-003 | Planned (P2); depends on ENGINE-001, EVENT-001 and adequate CARDS-001 coverage; QA-001 complete. |
-| OMEN-EVENT-001 | Planned (P1 foundational); unified typed event abilities, replacements and triggers; rules contract decisions and baseline audit required before implementation. |
+| OMEN-EVENT-001 | Active (P1 foundational); baseline inventory and rules-contract phase started; behavior-changing migration gated on approved decisions. |
 | OMEN-ART-001 | Planned (P2); client/QA prerequisites complete; deployment-triggering publication requires separate approval. |
 | OMEN-INFRA-001 | Planned (P3); QA-001, CLIENT-003 and PROTO-001 complete; defer disruptive modernization until higher-priority acceptance. |
 | OMEN-SEC-001 | Deferred by user (P1); requires explicit resumption and authentication design. |
@@ -64,7 +64,7 @@ Following the user's explicit request to continue implementation immediately aft
 | OMEN-CLIENT-CURSORS-001 | complete — automated graphical/integration acceptance verified and user confirmed all |
 | OMEN-ART-QA-002 | Active (read-only QA, P2); real matching graphical evidence still required. |
 
-## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, planned)
+## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
 **Purpose:** Replace the legacy `Event` / `EventChecker` path with one typed, source-lifetime-aware event infrastructure for **replacement/prevention effects before mutation** and **triggered abilities after committed facts**. This is a new explicit goal, not a claim that the framework exists or that migration is complete. The authoritative migration specification is [Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md](Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md). Preserve activated abilities and continuous modifiers as separate concepts.
 
@@ -83,7 +83,7 @@ Following the user's explicit request to continue implementation immediately aft
 - [ ] Verify no replacement, multiple and optional replacements, redirected death, simultaneous self-death, fully prevented/shielded damage, partial/lethal damage, draw doubling/redirecting, nested triggers and priority boundaries with meaningful real-engine regressions.
 - [ ] Obtain revision-matched full server, relevant AI, headless and graphical client, and standalone integration acceptance; review event ordering and serialization/replay evidence. Manual-only client/website verification and no deployment remain in force where directed.
 
-**Initial state:** Design and migration guide exists; production still uses legacy event/checker infrastructure. No implementation or verification is claimed for this goal. Record each approved rule decision and verified migration slice before advancing; do not collapse this into general ENGINE-003 refactoring.
+**Current state:** Goal started at the baseline-inventory and contract stage. The legacy event/checker infrastructure remains in production. The first inventory is in [Guides/docs/UNIFIED_EVENT_ABILITIES_BASELINE.md](Guides/docs/UNIFIED_EVENT_ABILITIES_BASELINE.md); no replacement coordinator, card migration, or CI verification is claimed. Behavior-changing migration remains gated on rules decisions and focused real-engine baselines. Preserve the distinct ENGINE-001 and CARDS-001 scopes.
 
 ## OMEN-CARDS-001 — Active implementation (P1)
 
