@@ -131,7 +131,10 @@ public final class MixedReplacementResolver {
             throw new IllegalArgumentException("Missing optional ability");
         EventFoundation.Registration active = null;
         for (EventFoundation.Registration r : registry.snapshot())
-            if (r.abilityId().equals(abilityId)) { active=r; break; }
+            if (r.abilityId().equals(abilityId)) {
+                if (active != null) throw new IllegalStateException("Duplicate active ability registration");
+                active=r;
+            }
         SourceSnapshot live=pending.pendingSource()==null ? null
                 : view.source(pending.pendingSource().cardId());
         if (active == null || !active.replacement()
