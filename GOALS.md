@@ -74,6 +74,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Approved isolated staged transaction architecture A (2026-12-09):** Stage the entire parent and sequential depth-first descendants against isolated match state; validate all children and state checks before one match-owner-controlled authoritative commit. Buffer event facts, replay, outward messages and terminal effects until the appropriate committed checkpoints. Failure discards all staged mutations and effects. Preserve optional prompt authority and source identity, future-only preference edits, mixed registration order, and nonrespondable alternate-victory checkpoints. The authoritative guide records the ruling. Implementation, exhaustive per-call audit and real-engine transactional regressions remain open.
+
+
 **Approved atomic child failure policy A (2026-12-09):** Validate the complete parent and all sequential depth-first generated descendants against transactionally isolated state; publish all commits together or none. Any invalid later child aborts the whole parent without preserving earlier mutations, costs or facts. No implicit re-evaluation or partial-child salvage. Authoritative ruling recorded in `Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md`; production match-executor integration and real-engine rollback/replay tests remain open.
 
 **Verified pending-child safety batch:** At `075f6bc0d26c558aa181665ac09f3d59ce792051387178de25e383a89628bfa1`, server run `48220449884` passed 1101/1101 with zero failures/errors/skips, integration `48220449830` passed 120/120 and catalogue `48220449847` passed 257 records, 26 Transform pairs and 257 artwork matches. Pending evaluator lineage/identity and single-instance duplicate resume are verified; durable replay and real-engine transactionality remain open.
