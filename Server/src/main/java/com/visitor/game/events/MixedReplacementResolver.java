@@ -75,14 +75,20 @@ public final class MixedReplacementResolver {
                         || !live.controllerId().equals(r.source().controllerId())
                         || !live.zone().equals(r.source().zone()))
                     continue;
+                Binding matching = null;
                 for (Binding binding : bindings) {
                     if (binding == null) throw new IllegalArgumentException("Null binding");
-                    if (binding.ability.id().equals(r.abilityId())
-                            && binding.ability.sourceCardId().equals(r.source().cardId())
-                            && binding.ability.attemptType().isInstance(current)
-                            && applies(binding.ability, current, view)) {
-                        selected = binding; source = r; break;
+                    if (binding.ability.id().equals(r.abilityId())) {
+                        if (matching != null)
+                            throw new IllegalArgumentException("Duplicate replacement binding");
+                        matching = binding;
                     }
+                }
+                if (matching != null
+                        && matching.ability.sourceCardId().equals(r.source().cardId())
+                        && matching.ability.attemptType().isInstance(current)
+                        && applies(matching.ability, current, view)) {
+                    selected = matching; source = r;
                 }
                 if (selected != null) break;
             }
