@@ -40,3 +40,7 @@ The guide supplies proposed defaults, but proposed timing/chooser policies must 
 ## Next coherent implementation gate
 
 Produce the complete pinned-tree call-site matrix and focused behavioral baselines, then implement typed immutable attempt/fact identities, source snapshots and an isolated coordinator **without rerouting production mutations** until rules choices are settled. When approved, migrate a coherent zone-change slice with a nonduplicating compatibility bridge, followed by damage, draws and trigger families. Do not retire the legacy path until all callers and client/AI/replay acceptance are verified. No protocol changes, client/website validation or deployment in this baseline batch.
+
+## Typed foundation implementation batch (verification pending)
+
+Added `com.visitor.game.events` isolated Java-9-compatible immutable event IDs, cause attribution, typed attempts and committed facts, last-known source snapshots, a match-owned ordered ability registration index, replacement lineage bookkeeping and an ordered fact frame. Twelve focused unit regressions cover identity, invalid input, immutable snapshots, registration order and lineage isolation. No existing gameplay method invokes this foundation yet; it cannot duplicate legacy triggers or change alternate-win checkpoints. Production routing and the exhaustive pinned-tree per-call inventory remain open pending approved contract decisions. Expected server total 1000 is unverified.
