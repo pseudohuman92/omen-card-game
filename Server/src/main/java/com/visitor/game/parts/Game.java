@@ -257,16 +257,35 @@ public class Game extends ClientActions {
             for(Card card:cards)card.zone=Zone.Deck;
             throw failure;
         }
-        // This append is match-owner-only and occurs after all child moves
-        // succeeded. No legacy events or player messages are emitted here.
-        // Reserve all three observer histories before exposing any new entry.
-        // These are match-owner-only ArrayLists: no user callback is invoked
-        // between the first append and the final sequence publication.
-        committedDrawFacts.addAll(pendingFacts);
-        committedDrawFrames.add(frame);
-        committedDrawTriggerCaptures.addAll(captures);
-        pendingTypedDrawTriggers.addAll(captures);
-        committedDrawSequence+=pendingFacts.size();
+        // Keep the authoritative zone move and its committed observation
+        // histories inside one rollback boundary. A failed history publication
+        // must not leave the Deck/Hand mutation visible without its facts.
+        int factCount=committedDrawFacts.size();
+        int frameCount=committedDrawFrames.size();
+        int captureCount=committedDrawTriggerCaptures.size();
+        int pendingCount=pendingTypedDrawTriggers.size();
+        try {
+            committedDrawFacts.addAll(pendingFacts);
+            committedDrawFrames.add(frame);
+            committedDrawTriggerCaptures.addAll(captures);
+            pendingTypedDrawTriggers.addAll(captures);
+            committedDrawSequence+=pendingFacts.size();
+        } catch(RuntimeException | Error failure) {
+            while(committedDrawFacts.size()>factCount)
+                committedDrawFacts.remove(committedDrawFacts.size()-1);
+            while(committedDrawFrames.size()>frameCount)
+                committedDrawFrames.remove(committedDrawFrames.size()-1);
+            while(committedDrawTriggerCaptures.size()>captureCount)
+                committedDrawTriggerCaptures.remove(committedDrawTriggerCaptures.size()-1);
+            while(pendingTypedDrawTriggers.size()>pendingCount)
+                pendingTypedDrawTriggers.remove(pendingTypedDrawTriggers.size()-1);
+            player.deck.clear();
+            player.deck.addAll(deckBefore);
+            player.hand.clear();
+            player.hand.addAll(handBefore);
+            for(Card card:cards)card.zone=Zone.Deck;
+            throw failure;
+        }
     }
 
     // Match-lifetime committed facts for the restricted authoritative draw batch.
