@@ -177,6 +177,15 @@ public class Game extends ClientActions {
             for(com.visitor.game.events.EventFoundation.Registration registration:
                     typedDrawTriggerRegistry.snapshot()) {
                 if(registration.replacement())continue;
+                com.visitor.game.events.SourceSnapshot observer=registration.source();
+                Card liveObserver=getCard(observer.cardId());
+                com.visitor.game.Player observerController=players.get(observer.controllerId());
+                if(liveObserver==null || observerController==null
+                        || liveObserver.zone!=Zone.Play
+                        || liveObserver.getBattlefieldGeneration()!=observer.battlefieldGeneration()
+                        || !observer.controllerId().equals(liveObserver.controller)
+                        || java.util.Collections.frequency(observerController.playArea,liveObserver)!=1)
+                    continue;
                 com.visitor.game.events.EventAbilities.Trigger<?> ability=
                         typedDrawTriggerBindings.get(registration.abilityId());
                 if(ability==null || !ability.factType().isInstance(fact))continue;
