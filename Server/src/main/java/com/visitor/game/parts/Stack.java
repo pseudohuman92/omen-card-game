@@ -46,6 +46,11 @@ public class Stack extends Events {
         if(!isMatchThread())
             throw new IllegalStateException("Match owner required for stack insertion");
         java.util.Objects.requireNonNull(c,"stack card");
+        // Prepare both storage lanes before publishing the new topmost card.
+        // An allocation failure cannot leave the ordering ledger behind the
+        // legacy card stack.
+        stack.ensureCapacity(stack.size()+1);
+        stackOrder.ensureCapacity(stackOrder.size()+1);
         passCount = 0;
         c.zone = Zone.Stack;
         stack.add(0, c);
@@ -73,6 +78,7 @@ public class Stack extends Events {
             stackOrder.addAll(stack);
         }
         typedAbilityStack.ensureCapacity(typedAbilityStack.size()+triggers.size());
+        stackOrder.ensureCapacity(stackOrder.size()+triggers.size());
         // The first capture is placed first, so the last capture is topmost.
         for(com.visitor.game.events.EventAbilities.CapturedTrigger trigger:triggers)
             { typedAbilityStack.add(0,trigger); stackOrder.add(0,trigger); }

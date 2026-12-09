@@ -555,6 +555,13 @@ public class Game extends ClientActions {
         return result;
     }
 
+    /** Reconnect-safe read of the currently issued draw choice on its owner. */
+    public com.visitor.game.events.PendingOptionalReplacement
+            pendingRegisteredDrawDecision() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        return pendingDrawOperation==null?null:pendingDrawOperation.pendingDecision();
+    }
+
     public void cancelRegisteredDrawOperation() {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
         pendingDrawOperation=null;

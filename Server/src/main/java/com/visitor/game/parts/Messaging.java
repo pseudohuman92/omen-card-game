@@ -273,6 +273,8 @@ public class Messaging extends Connections {
         if (ended) return;
         if (hasActiveRecordedActionTransaction())
             throw new IllegalStateException("Terminal outcome during staged transaction");
+        if (bufferedOutboundMessages!=null)
+            throw new IllegalStateException("Terminal outcome during staged outbound publication");
         // Terminal settlement cancels unanswered replacement prompts without
         // inventing Apply/Decline outcomes or committing suspended draw children.
         ((Game)this).cancelRegisteredDrawOperation();
