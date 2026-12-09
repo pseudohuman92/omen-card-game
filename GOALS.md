@@ -26,7 +26,7 @@ For **every active goal**, target **at least 20 related regression tests per imp
 
 Priorities reflect **critical-path dependency and risk**, not permission to start work. P0 is verification gating, P1 is foundational correctness and dependent feature prerequisites, P2 is downstream functionality, maintainability and independently scoped quality, and P3 is infrastructure modernization. Existing approved priorities and lifecycle states are preserved; previously unassigned goals now have priorities. The proposed CARD-TEST-001 ranking is provisional only. A high-priority blocked goal does **not** preempt an authorized active goal or override a pause, deferral, design decision, manual-only acceptance, or deployment boundary.
 
-**Critical path:** completed CLIENT-003 / QA-001 and PROTO-001 → paused ENGINE-001 (P1) → ENGINE-002 deterministic replay (P1) → AI-001 simulations (P2) → AI-002 tuning (P2). PROTO-002 (P1) and REVEAL-001 (P1) also depend on ENGINE-001; REVEAL-001 additionally requires approved ambiguity/visibility semantics. Active CARDS-001 (P1) can advance independent approved batches now; adequate card coverage gates ENGINE-003 (P2) and improves AI-002. Deferred SEC-001 (P1) blocks NET-001 (P2). ART-001 (P2) and CLIENT-004 (P2) have completed client/QA foundations but ART-001 has a separate deployment-triggering publication approval boundary. CLIENT-TOUCH-001 (P2) is independently scoped; ART-QA-002 (P2) is active read-only. INFRA-001 (P3) follows verified foundations and higher-impact gameplay acceptance. Completed and cancelled goals have no new execution priority.
+**Critical path:** completed CLIENT-003 / QA-001 and PROTO-001 → paused ENGINE-001 (P1) → ENGINE-002 deterministic replay (P1) → AI-001 simulations (P2) → AI-002 tuning (P2). PROTO-002 (P1) and REVEAL-001 (P1) also depend on ENGINE-001; REVEAL-001 additionally requires approved ambiguity/visibility semantics. EVENT-001 (P1) is the newly registered typed event/replacement prerequisite for broad mechanics and ENGINE-003 architecture cleanup; contract decisions must precede behavior-changing migration. Active CARDS-001 (P1) can advance independent approved batches now; adequate card coverage gates ENGINE-003 (P2) and improves AI-002. Deferred SEC-001 (P1) blocks NET-001 (P2). ART-001 (P2) and CLIENT-004 (P2) have completed client/QA foundations but ART-001 has a separate deployment-triggering publication approval boundary. CLIENT-TOUCH-001 (P2) is independently scoped; ART-QA-002 (P2) is active read-only. INFRA-001 (P3) follows verified foundations and higher-impact gameplay acceptance. Completed and cancelled goals have no new execution priority.
 
 **Execution gate:** Continue the explicitly resumed ENGINE-001 invariant scope while preserving active CARDS-001 work and its independent batches. Do not resume SEC-001, implement proposed CARD-TEST-001, deploy ART-001, or start other planned goals without the applicable authorization. Dependency order must be reevaluated after a prerequisite is verified or a paused/deferred goal is explicitly resumed. Preserve all historical scope and status evidence in GOALS_HISTORY.md.
 
@@ -47,7 +47,8 @@ Following the user's explicit request to continue implementation immediately aft
 | OMEN-CARDS-001 | Active (P1) |
 | OMEN-AI-001 | Planned (P2); blocked by ENGINE-001 and ENGINE-002 replay. |
 | OMEN-AI-002 | Planned (P2); depends on AI-001 benchmark, ENGINE-001 and representative card coverage. |
-| OMEN-ENGINE-003 | Planned (P2); depends on ENGINE-001 and adequate CARDS-001 coverage; QA-001 complete. |
+| OMEN-ENGINE-003 | Planned (P2); depends on ENGINE-001, EVENT-001 and adequate CARDS-001 coverage; QA-001 complete. |
+| OMEN-EVENT-001 | Planned (P1 foundational); unified typed event abilities, replacements and triggers; rules contract decisions and baseline audit required before implementation. |
 | OMEN-ART-001 | Planned (P2); client/QA prerequisites complete; deployment-triggering publication requires separate approval. |
 | OMEN-INFRA-001 | Planned (P3); QA-001, CLIENT-003 and PROTO-001 complete; defer disruptive modernization until higher-priority acceptance. |
 | OMEN-SEC-001 | Deferred by user (P1); requires explicit resumption and authentication design. |
@@ -62,6 +63,27 @@ Following the user's explicit request to continue implementation immediately aft
 | OMEN-AGENT-002 | Cancelled |
 | OMEN-CLIENT-CURSORS-001 | complete — automated graphical/integration acceptance verified and user confirmed all |
 | OMEN-ART-QA-002 | Active (read-only QA, P2); real matching graphical evidence still required. |
+
+## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, planned)
+
+**Purpose:** Replace the legacy `Event` / `EventChecker` path with one typed, source-lifetime-aware event infrastructure for **replacement/prevention effects before mutation** and **triggered abilities after committed facts**. This is a new explicit goal, not a claim that the framework exists or that migration is complete. The authoritative migration specification is [Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md](Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md). Preserve activated abilities and continuous modifiers as separate concepts.
+
+**Dependency and execution order:** QA-001 and PROTO-001 are complete. Coordinate with resumed ENGINE-001 invariants, CARDS-001 card-specific mechanics and eventual ENGINE-003 architecture cleanup. This goal is P1 because event identity, ordering, prevention and trigger source lifetimes are prerequisites for reliable broad card mechanics; ENGINE-003 should consume its verified abstractions rather than independently redesign event dispatch. Baseline inventory and contract/test design may proceed within this goal, but unresolved replacement ordering, optional choices, trigger priority, source snapshots and event granularity must be settled against approved rules before behavior-changing migration. A protocol change additionally requires protocol-specific instructions, generation and client/AI compatibility review. Goal registration authorizes planning and scoped work within existing repository boundaries, not invented gameplay rules or deployment.
+
+**Required event pipeline:** propose a typed attempt → resolve applicable replacement/prevention abilities without partial mutation → commit action and required state checks → capture immutable committed facts and last-known source/cause information → collect eligible triggers → place pending triggers on the existing stack at defined boundaries. Preserve nonrespondable alternate-victory claims and their existing terminal event checkpoints; do not introduce a response window for alternate-win settlement. Do not silently change ordinary Fast/stack timing.
+
+**Acceptance criteria:**
+- [ ] Inventory all `Event.*` factories, `addEvent`, `processEvents`, `addEventChecker`, `watchUntilTurnEnd`, draw, damage and zone mutation paths; establish current behavior and intentional migration changes with real-engine baselines.
+- [ ] Approve and test the rules contract for event granularity, replacement ordering and once-per-lineage application, optional effects and choice timing, committed facts, last-known source/controller identity, simultaneous events, trigger placement and nested events.
+- [ ] Implement typed attempts/facts, stable event/ability identities, source lifetime snapshots, registry and coordinator with a nonduplicating compatibility bridge for unmigrated cards.
+- [ ] Route every replaceable zone transition, damage application and draw (including setup and generated child attempts) through the coordinator; preserve shield, trample, lifelink, death, sacrifice, deck-out and lethal semantics.
+- [ ] Migrate intrinsic, externally granted and turn-scoped triggers by event family; distinguish immediate lifecycle bookkeeping from stack triggers; retain Transform state and attachment/registration correctness.
+- [ ] Implement validated replacement choices through the match executor, pending decisions and client/AI bindings only when required by approved cards, preserving reconnect, timeout and terminal behavior.
+- [ ] Retire legacy `Event`, `EventChecker`, `Triggering`, `Events.processEvents`, positional payload casts and redundant registries only after complete caller audit and full parity tests.
+- [ ] Verify no replacement, multiple and optional replacements, redirected death, simultaneous self-death, fully prevented/shielded damage, partial/lethal damage, draw doubling/redirecting, nested triggers and priority boundaries with meaningful real-engine regressions.
+- [ ] Obtain revision-matched full server, relevant AI, headless and graphical client, and standalone integration acceptance; review event ordering and serialization/replay evidence. Manual-only client/website verification and no deployment remain in force where directed.
+
+**Initial state:** Design and migration guide exists; production still uses legacy event/checker infrastructure. No implementation or verification is claimed for this goal. Record each approved rule decision and verified migration slice before advancing; do not collapse this into general ENGINE-003 refactoring.
 
 ## OMEN-CARDS-001 — Active implementation (P1)
 
