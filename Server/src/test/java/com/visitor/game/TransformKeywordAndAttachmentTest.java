@@ -78,4 +78,36 @@ public class TransformKeywordAndAttachmentTest {
         }
     }
 
+    @Test public void attachmentEntryRejectsInvalidTargetWithoutRegisteringOrRunningCallback() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Stormtrooper host = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            Stormtrooper attachment = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            AtomicBoolean legal = new AtomicBoolean(false);
+            AtomicInteger attached = new AtomicInteger();
+            attachment.setAttachable(candidate -> legal.get() && candidate.getId().equals(host.getId()),
+                    ignored -> attached.incrementAndGet(), ignored -> {});
+            attachment.setAttachmentTarget(host.getId());
+            assertThrows(IllegalStateException.class, attachment::attachToSelectedTarget);
+            assertFalse(host.attachments.contains(attachment.getId()));
+            assertEquals(0, attached.get());
+            legal.set(true);
+            attachment.attachToSelectedTarget();
+            assertTrue(host.attachments.contains(attachment.getId()));
+            assertEquals(1, attached.get());
+        }
+    }
+
+    @Test public void attachmentCallbackFailureRollsBackHostRegistration() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Stormtrooper host = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            Stormtrooper attachment = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            attachment.setAttachable(candidate -> candidate.getId().equals(host.getId()),
+                    ignored -> { throw new IllegalStateException("attachment failed"); }, ignored -> {});
+            attachment.setAttachmentTarget(host.getId());
+            assertThrows(IllegalStateException.class, attachment::attachToSelectedTarget);
+            assertFalse("Failed attachment must not leave a stale host reference",
+                    host.attachments.contains(attachment.getId()));
+        }
+    }
+
 }

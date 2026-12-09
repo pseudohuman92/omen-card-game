@@ -51,8 +51,19 @@ public class Attachable {
      * Gets automatically called from Card's enterPlay().
      */
     public final void attach() {
+        if (attachedTo == null || !isLegalTargetForCurrentForm())
+            throw new IllegalStateException("Attachment target is missing or no longer legal");
         game.addAttachmentTo(attachedTo, card.getId());
-        afterAttached.accept(attachedTo);
+        try {
+            afterAttached.accept(attachedTo);
+        } catch (RuntimeException | Error failure) {
+            try {
+                game.removeAttachmentFrom(attachedTo, card.getId());
+            } catch (RuntimeException | Error cleanupFailure) {
+                failure.addSuppressed(cleanupFailure);
+            }
+            throw failure;
+        }
     }
 
     /**
