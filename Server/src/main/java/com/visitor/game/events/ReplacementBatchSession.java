@@ -69,6 +69,9 @@ public final class ReplacementBatchSession {
     }
 
     public boolean complete(){return started && current==null && nextRoot==roots.size();}
+    public boolean pendingAnswerConsumed(){
+        return current!=null && current.pendingAnswerConsumed();
+    }
     public PendingOptionalReplacement pendingDecision(){
         return current==null?null:current.pendingDecision();
     }

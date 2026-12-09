@@ -433,7 +433,7 @@ public class Game extends ClientActions {
      */
     @Override
     protected boolean hasSuspendedParentOperation() {
-        return pendingDrawOperation!=null;
+        return pendingDrawOperation!=null || pendingZoneParent!=null;
     }
 
     @Override
@@ -446,9 +446,146 @@ public class Game extends ClientActions {
         });
     }
 
+    private com.visitor.game.events.ReplacementBatchSession pendingZoneParent;
+    private UUID pendingZonePlayer;
+    private Zone pendingZoneFrom, pendingZoneTo;
+    private com.visitor.game.events.StagedCardState.Snapshot pendingZoneBefore;
+    private java.util.List<UUID> pendingZoneSourceOrder, pendingZoneDestinationOrder;
+    private boolean committingSuspendedZone;
+
+    private static java.util.List<UUID> zoneOrder(java.util.List<Card> zone) {
+        java.util.List<UUID> result=new java.util.ArrayList<>();
+        for(Card card:zone)result.add(card.getId());
+        return result;
+    }
+
+    public com.visitor.game.events.PendingOptionalReplacement beginRegisteredZoneParent(
+            UUID playerId,java.util.List<UUID> ids,Zone from,Zone to,
+            com.visitor.game.events.EventFoundation.Registry registry,
+            java.util.List<com.visitor.game.events.MixedReplacementResolver.Binding> bindings,
+            com.visitor.game.events.OptionalReplacementPreferences preferences,
+            com.visitor.game.events.EventAbilities.RulesView view) {
+        if(!isMatchThread() || isEnded() || hasSuspendedParentOperation())
+            throw new IllegalStateException("Active unsuspended match owner required");
+        java.util.Objects.requireNonNull(ids,"ids");
+        if(playerId==null || from==null || to==null || from==to)
+            throw new IllegalArgumentException("Invalid zone parent");
+        if(from!=Zone.Deck && from!=Zone.Hand && from!=Zone.Discard_Pile)
+            throw new IllegalArgumentException("Active source zone");
+        if(to!=Zone.Deck && to!=Zone.Hand && to!=Zone.Discard_Pile)
+            throw new IllegalArgumentException("Active destination zone");
+        com.visitor.game.Player player=players.get(playerId);
+        if(player==null)throw new IllegalArgumentException("Unknown player");
+        java.util.List<UUID> selected=new java.util.ArrayList<>(ids);
+        if(selected.contains(null) || new java.util.HashSet<>(selected).size()!=selected.size())
+            throw new IllegalArgumentException("Duplicate zone child");
+        com.visitor.game.events.StagedCardState.Snapshot before=snapshotLiveCardPreState();
+        java.util.List<UUID> sourceOrder=zoneOrder(inactiveZone(player,from));
+        java.util.List<UUID> destinationOrder=zoneOrder(inactiveZone(player,to));
+        java.util.List<com.visitor.game.events.EventAttempt> roots=new java.util.ArrayList<>();
+        com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                com.visitor.game.events.EventCause.Kind.RULE,null,null);
+        for(UUID cardId:selected)roots.add(new com.visitor.game.events.TypedAttempts.MoveCard(
+                com.visitor.game.events.EventId.fresh(),null,cause,playerId,
+                cardId,from.name(),to.name()));
+        com.visitor.game.events.ReplacementBatchSession parent=
+                new com.visitor.game.events.ReplacementBatchSession(
+                        roots,registry,bindings,preferences,view);
+        parent.start();
+        if(!sameLiveCardState(before,snapshotLiveCardPreState())
+                || !sourceOrder.equals(zoneOrder(inactiveZone(player,from)))
+                || !destinationOrder.equals(zoneOrder(inactiveZone(player,to))))
+            throw new IllegalStateException("Replacement callback changed zone pre-state");
+        pendingZoneParent=parent;
+        pendingZonePlayer=playerId;
+        pendingZoneFrom=from;
+        pendingZoneTo=to;
+        pendingZoneBefore=before;
+        pendingZoneSourceOrder=sourceOrder;
+        pendingZoneDestinationOrder=destinationOrder;
+        if(parent.complete()) {
+            commitPendingZoneParent();
+            return null;
+        }
+        return parent.pendingDecision();
+    }
+
+    private void commitPendingZoneParent() {
+        if(pendingZoneParent==null || !pendingZoneParent.complete())
+            throw new IllegalStateException("Zone parent incomplete");
+        com.visitor.game.Player player=players.get(pendingZonePlayer);
+        if(player==null || !sameLiveCardState(pendingZoneBefore,snapshotLiveCardPreState())
+                || !pendingZoneSourceOrder.equals(zoneOrder(inactiveZone(player,pendingZoneFrom)))
+                || !pendingZoneDestinationOrder.equals(zoneOrder(inactiveZone(player,pendingZoneTo))))
+            throw new IllegalStateException("Stale suspended zone parent");
+        java.util.List<UUID> cards=new java.util.ArrayList<>();
+        java.util.Set<UUID> seen=new java.util.HashSet<>();
+        for(com.visitor.game.events.EventAttempt attempt:pendingZoneParent.committedAttempts()) {
+            if(!(attempt instanceof com.visitor.game.events.TypedAttempts.MoveCard))
+                throw new IllegalStateException("Unsupported replacement child");
+            com.visitor.game.events.TypedAttempts.MoveCard move=
+                    (com.visitor.game.events.TypedAttempts.MoveCard)attempt;
+            if(!pendingZonePlayer.equals(move.affectedPlayer())
+                    || !pendingZoneFrom.name().equals(move.fromZone())
+                    || !pendingZoneTo.name().equals(move.toZone())
+                    || !seen.add(move.cardId()))
+                throw new IllegalStateException("Unsupported redirected zone child");
+            cards.add(move.cardId());
+        }
+        com.visitor.game.events.StagedCardState staged=
+                new com.visitor.game.events.StagedCardState(eventStagingExecutor(),pendingZoneBefore);
+        try {
+            for(UUID id:cards)staged.move(id,pendingZoneFrom.name(),pendingZoneTo.name());
+            staged.preview();
+        } finally {
+            staged.abort();
+        }
+        committingSuspendedZone=true;
+        try {
+            if(!cards.isEmpty())
+                transferInactiveCardsAtomically(pendingZonePlayer,cards,pendingZoneFrom,pendingZoneTo);
+            cancelRegisteredZoneParent();
+        } finally {
+            committingSuspendedZone=false;
+        }
+    }
+
+    public com.visitor.game.events.PendingOptionalReplacement answerRegisteredZoneParent(
+            UUID actor,UUID decisionId,com.visitor.game.events.PendingOptionalReplacement.Answer answer) {
+        if(!isMatchThread() || isEnded() || pendingZoneParent==null)
+            throw new IllegalStateException("No pending zone parent");
+        com.visitor.game.events.PendingOptionalReplacement pending=pendingZoneParent.pendingDecision();
+        if(pending==null || !pending.decisionId().equals(decisionId))
+            throw new IllegalArgumentException("Unknown zone decision");
+        if(!pending.controllerId().equals(actor))throw new SecurityException("Wrong controller");
+        try {
+            pendingZoneParent.answer(actor,decisionId,answer);
+            if(!pendingZoneParent.complete())return pendingZoneParent.pendingDecision();
+            commitPendingZoneParent();
+            return null;
+        } catch(RuntimeException | Error failure) {
+            if(pendingZoneParent!=null && (pendingZoneParent.pendingAnswerConsumed()
+                    || pendingZoneParent.complete()))
+                cancelRegisteredZoneParent();
+            throw failure;
+        }
+    }
+
+    public void cancelRegisteredZoneParent() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        pendingZoneParent=null;
+        pendingZonePlayer=null;
+        pendingZoneFrom=null;
+        pendingZoneTo=null;
+        pendingZoneBefore=null;
+        pendingZoneSourceOrder=null;
+        pendingZoneDestinationOrder=null;
+    }
+
     private boolean committingSuspendedDraw;
     private void requireNoSuspendedParentMutation() {
-        if(pendingDrawOperation!=null && !committingSuspendedDraw)
+        if((pendingDrawOperation!=null && !committingSuspendedDraw)
+                || (pendingZoneParent!=null && !committingSuspendedZone))
             throw new IllegalStateException("Authoritative parent draw operation suspended");
     }
     private com.visitor.game.events.MixedReplacementOperation pendingDrawOperation;

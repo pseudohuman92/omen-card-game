@@ -278,6 +278,7 @@ public class Messaging extends Connections {
         // Terminal settlement cancels unanswered replacement prompts without
         // inventing Apply/Decline outcomes or committing suspended draw children.
         ((Game)this).cancelRegisteredDrawOperation();
+        ((Game)this).cancelRegisteredZoneParent();
         ((Game)this).cancelPendingOptionalReplacements();
         ended = true;
         if (matchRecorder != null) {
