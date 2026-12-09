@@ -168,6 +168,10 @@ public class Game extends ClientActions {
                     attemptId,java.util.Collections.singletonList(localFact)));
         }
         frame.close();
+        // Snapshot the complete authoritative card pre-state before invoking
+        // user-defined trigger predicates/capture callbacks.
+        com.visitor.game.events.StagedCardState.Snapshot capturePreState =
+                snapshotLiveCardPreState();
         // Capture matching observers before live mutation. A rejected capture
         // must not publish a partial frame, fact, or zone transition.
         // Captures are buffered match-lifetime values, not legacy stack entries.
@@ -206,6 +210,19 @@ public class Game extends ClientActions {
                     captures.add(captured);
                 }
             }
+        }
+        com.visitor.game.events.StagedCardState.Snapshot capturePostState =
+                snapshotLiveCardPreState();
+        if(capturePreState.cards().size()!=capturePostState.cards().size())
+            throw new IllegalStateException("Typed capture changed live card inventory");
+        for(java.util.Map.Entry<UUID,com.visitor.game.events.StagedCardState.CardValue> entry:
+                capturePreState.cards().entrySet()) {
+            com.visitor.game.events.StagedCardState.CardValue after =
+                    capturePostState.cards().get(entry.getKey());
+            com.visitor.game.events.StagedCardState.CardValue before = entry.getValue();
+            if(after==null || !before.controller.equals(after.controller)
+                    || !before.zone.equals(after.zone) || before.health!=after.health)
+                throw new IllegalStateException("Typed capture changed live card state");
         }
         // Pure trigger capture must not change the draw pre-state. A callback
         // that removes, duplicates, or relocates a child invalidates the whole
