@@ -155,3 +155,26 @@ Reject evaluator-generated PENDING outcomes that forge lineage roots, discard co
 ## Approved atomic generated-child commit policy A (2026-12-09)
 
 The user approved all-or-nothing publication of the complete sequential depth-first child operation after validation in transactionally isolated state. A later invalid child aborts every earlier child mutation and fact, including costs; no partial salvage or implicit replay. Production match-executor integration and real-engine rollback tests remain outstanding. Previous pending-lineage batch passed server 1101/1101 (48220449884), integration 120/120 (48220449830) and catalogue 257 records (48220449847) at 075f6bc0d26c558aa181665ac09f3d59ce792051387178de25e383a89628bfa1.
+
+## Current pinned core call-site audit — 21fa7e95 (partial, not exhaustive)
+
+The GitHub recursive tree at `21fa7e95a96a94215cafdf7a9e9bd97b417851854e1174ec7a47810fe92c2077` contains 349 production Java files (90 outside `sets/`). The following named production files were read and matching source lines classified. This is a partial source-line census, **not** the required complete per-call inventory across all card classes; lines may contain more than one call and indirect calls remain to be traced.
+
+| Owner | Matching source lines and current semantic boundary |
+| --- | --- |
+| `parts/Actions.java` | 29 direct draw; 41,170,198,236 extract; 68 sacrifice and 70 death queued around destroy; 85,96,109 discard; 139 immediate mobilize; 200,239 placement; 269,287 event flush. Audit pre/post-mutation ordering and costs. |
+| `parts/Events.java` | 35,39,43 immediate debt/forecast facts; 50,57 enqueue and 54,66 process; 137,143 turn boundaries. Legacy FIFO and alternate-victory checkpoint ownership. |
+| `game/Player.java` | 76–77 damage delegation; 149 knowledge event; 196,354 extraction. Setup draws are called from Game. |
+| `card/properties/Damagable.java` | 130 blocker survived; 177 damage entry; 184 shield absorbed; 240 action kill; 246–247 health survived and actual damage fact. Do not conflate prevented damage and shield absorption. |
+| `parts/ClientActions.java` | 66 extraction; 69 play-card event; 125 study; 184 attack. User-command authority and event checkpoint boundary. |
+| `parts/Extractors.java` | 16,18 extraction delegates; must preserve zone identity and reject invalid participants. |
+| `parts/Putters.java` | 27,38 extraction; 48,54,60 placements. Multiple overloads may bypass replaceable transition attempts. |
+| `parts/Combat.java` | 60 attack; 75,90,146,158 event flush; 103,107 player/card damage. Combat wave and lethal boundaries. |
+| `parts/Stack.java` | 17,33 event flush. Existing response and trigger placement boundary. |
+| `parts/Turns.java` | 72 event flush. Turn checkpoint. |
+| `parts/Game.java` | 117–118 setup draws; 147 extraction; 168 Transform event. Setup, Transform and terminal checkpoint semantics. |
+| `card/Card.java` | 230 enter-play event; 243 temporary watcher; 266,272–273 zone change; 280–326 event-checker registrations; 333,337 zone helpers; 382–383 damage; 392 heal; 402 attack gain. Source generation and lifecycle bookkeeping. |
+| `card/properties/Playable.java` | 103 placement. Distinguish casting cost/stack resolution from final zone mutation. |
+| `game/MatchExecutor.java`, `game/PendingDecision.java` | No direct calls matching these legacy mutation/event patterns in inspected source; inspect executor ownership, pending response authorization and replay independently. |
+
+**Remaining census:** inspect all 259 `sets/` classes plus remaining core production classes and classify every actual call by attempted action, mutation commit, fact emission, immediate bookkeeping, trigger registration, and terminal/stack boundary. Reconcile dynamic dispatch, direct `draw`/`putTo`/`extractCard` and the baseline's search-file counts before rerouting a production event family. The approved atomic child policy does not by itself supply a safe transaction implementation or protocol contract.
