@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Restricted authoritative committed draw facts (CI pending):** `Game.transferDeckCardsAtomically` now prepares immutable `CardDrawn` facts for every validated child and appends them to a match-lifetime owner-only sequence only after the real Deck→Hand batch succeeds. A failed later child leaves both live zones and committed fact history unchanged. One real-engine regression verifies absence on failure, order and sequence after success. This is not typed-trigger dispatch, buffered outward messages, general replacement resolution, or durable replay. Full EVENT-001 acceptance remains open; crash consistency is deferred. Prior `270457bb` server `48305799396` passed 1170/1170 and integration `48305799465` passed 120/120.
+
+
 **Production owner-path routing (CI pending):** `Actions.draw(UUID,int)` now invokes the real match-owned `Game.transferDeckCardsAtomically` boundary when executing on the match worker, retaining the pre-existing deck exhaustion terminal checkpoint. Existing synchronous non-owner callers retain the prior `Player.draw` compatibility path. Two real-engine regressions exercise actual `Game.draw` successful batch and invalid later-card rollback. This is the first production call-site routing to the restricted authoritative batch; it does not cover replacement-generated descendants, damage, trigger registrations, committed facts or buffered messages. Crash recovery deferred.
 
 

@@ -76,4 +76,24 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void committedFactsAppearOnlyAfterSuccessfulAuthoritativeBatch() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0),second=f.player.deck.get(1);
+            f.game.executeAction(()->{
+                assertTrue(f.game.committedDrawFacts().isEmpty());
+                assertThrows(IllegalArgumentException.class,()->f.game.transferDeckCardsAtomically(
+                        f.player.getId(),Arrays.asList(first.getId(),UUID.randomUUID())));
+                assertTrue(f.game.committedDrawFacts().isEmpty());
+                f.game.transferDeckCardsAtomically(f.player.getId(),
+                        Arrays.asList(first.getId(),second.getId()));
+                java.util.List<com.visitor.game.events.EventFact> facts=f.game.committedDrawFacts();
+                assertEquals(2,facts.size());
+                assertEquals(0,facts.get(0).sequence());
+                assertEquals(1,facts.get(1).sequence());
+                assertEquals(first.getId(),((com.visitor.game.events.TypedFacts.CardDrawn)facts.get(0)).cardId());
+                assertEquals(second.getId(),((com.visitor.game.events.TypedFacts.CardDrawn)facts.get(1)).cardId());
+            }).join();
+        }
+    }
+
 }

@@ -142,6 +142,16 @@ public class Game extends ClientActions {
         }
         java.util.List<Integer> positions=new java.util.ArrayList<>();
         for(Card card:cards)positions.add(player.deck.indexOf(card));
+        // Prepare immutable facts before changing authoritative containers.
+        // Failed children never advance the sequence or publish observations.
+        java.util.List<com.visitor.game.events.EventFact> pendingFacts =
+                new java.util.ArrayList<>();
+        com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                com.visitor.game.events.EventCause.Kind.RULE,null,null);
+        for(int i=0;i<cards.size();i++)pendingFacts.add(
+                new com.visitor.game.events.TypedFacts.CardDrawn(
+                        com.visitor.game.events.EventId.fresh(),cause,
+                        committedDrawSequence+i,playerId,cards.get(i).getId()));
         int handSize=player.hand.size(),removed=0;
         try {
             for(Card card:cards) {
@@ -157,6 +167,22 @@ public class Game extends ClientActions {
             for(Card card:cards)card.zone=Zone.Deck;
             throw failure;
         }
+        // This append is match-owner-only and occurs after all child moves
+        // succeeded. No legacy events or player messages are emitted here.
+        committedDrawFacts.addAll(pendingFacts);
+        committedDrawSequence+=pendingFacts.size();
+    }
+
+    // Match-lifetime committed facts for the restricted authoritative draw batch.
+    // Not a durable replay journal and not yet dispatched to typed triggers.
+    private final java.util.List<com.visitor.game.events.EventFact> committedDrawFacts =
+            new java.util.ArrayList<>();
+    private long committedDrawSequence;
+
+    public java.util.List<com.visitor.game.events.EventFact> committedDrawFacts() {
+        if (!isMatchThread()) throw new IllegalStateException("Match owner required");
+        return java.util.Collections.unmodifiableList(
+                new java.util.ArrayList<>(committedDrawFacts));
     }
 
     /** Owner-only isolated card-value staging, separate from live legacy cards. */
