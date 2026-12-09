@@ -481,6 +481,29 @@ public class Game extends ClientActions {
         throw new IllegalArgumentException("Active zone requires trigger checkpoints");
     }
 
+    /**
+     * Commit an inactive-zone transfer and its predeclared legacy events as
+     * one restricted authoritative publication. No callbacks are invoked
+     * before the live container transaction succeeds.
+     */
+    public void transferInactiveCardsWithBufferedEvents(UUID playerId,java.util.List<UUID> ids,
+            Zone from,Zone to,java.util.List<com.visitor.game.Event> events) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(events,"events");
+        java.util.List<com.visitor.game.Event> copied=new java.util.ArrayList<>(events);
+        if(copied.contains(null))throw new IllegalArgumentException("Null event");
+        beginBufferedEventPublication();
+        boolean committed=false;
+        try {
+            for(com.visitor.game.Event event:copied)addEvent(event,false);
+            transferInactiveCardsAtomically(playerId,ids,from,to);
+            committed=true;
+        } finally {
+            if(!committed)abortBufferedEventPublication();
+        }
+        commitBufferedEventPublication();
+    }
+
     /** Owner-only isolated card-value staging, separate from live legacy cards. */
     public com.visitor.game.events.StagedCardState beginCardStaging() {
         if(!isMatchThread()||isEnded())throw new IllegalStateException("Active match owner required");

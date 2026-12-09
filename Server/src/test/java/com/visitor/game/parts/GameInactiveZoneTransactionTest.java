@@ -503,4 +503,40 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void inactiveZoneEventBatchRejectsLaterChildWithoutLeakingEvent() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            int deckBefore=f.player.deck.size(),discardBefore=f.player.discardPile.size();
+            f.game.executeAction(()->{
+                int queueBefore=f.game.eventQueue.size();
+                assertThrows(IllegalArgumentException.class,()->f.game.transferInactiveCardsWithBufferedEvents(
+                        f.player.getId(),Arrays.asList(first.getId(),UUID.randomUUID()),
+                        Base.Zone.Deck,Base.Zone.Discard_Pile,
+                        java.util.Collections.singletonList(com.visitor.game.Event.turnStart(f.player.getId()))));
+                assertEquals(queueBefore,f.game.eventQueue.size());
+                f.game.beginBufferedEventPublication();
+                f.game.abortBufferedEventPublication();
+            }).join();
+            assertEquals(deckBefore,f.player.deck.size());
+            assertEquals(discardBefore,f.player.discardPile.size());
+            assertEquals(Base.Zone.Deck,first.zone);
+        }
+    }
+
+    @Test public void inactiveZoneEventBatchPublishesAfterActualCardTransfer() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            com.visitor.game.Event event=com.visitor.game.Event.turnStart(f.player.getId());
+            f.game.executeAction(()->{
+                int before=f.game.eventQueue.size();
+                f.game.transferInactiveCardsWithBufferedEvents(f.player.getId(),
+                        java.util.Collections.singletonList(first.getId()),
+                        Base.Zone.Deck,Base.Zone.Discard_Pile,java.util.Collections.singletonList(event));
+                assertEquals(before+1,f.game.eventQueue.size());
+                assertSame(event,f.game.eventQueue.get(before));
+            }).join();
+            assertEquals(Base.Zone.Discard_Pile,first.zone);
+        }
+    }
+
 }

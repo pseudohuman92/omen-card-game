@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Inactive-zone event outbox production routing (new CI pending):** `Game.transferInactiveCardsWithBufferedEvents` combines a real Deck/Hand/Discard transaction with staged legacy events, aborting event publication when any child is invalid. The non-health production single-card discard path now uses this boundary, preserving its existing post-transfer discard event. Two real-engine regressions verify failed later-child isolation and successful publication. `2077aba8` server run `48317762781` passed 1194/1194; integration `48317762784` succeeded via impact-gate historical reuse with `verify` skipped, so no new revision-matched integration execution/report exists. Damage rollback, trigger placement, terminal and recorder effects remain open. Crash consistency deferred.
+
+
 **Production discard routing slice (new CI pending):** `Actions.discard(UUID,UUID)` now uses the match-owned authoritative inactive-zone transfer for cards without mutable `Damagable` health, retaining the existing post-transfer discard event. Health-bearing cards retain legacy discard/health restoration until those effects can be atomically coordinated. This does not close damage rollback, typed-trigger placement, terminal isolation or recorder/network effects. Prior `f6705a` server `48316271281` passed 1193/1193 and integration `48316271269` passed 120/120. Crash consistency deferred.
 
 

@@ -128,9 +128,9 @@ public class Actions extends PlayerDelegators {
                 // The owner-only inactive-zone transaction is safe for cards
                 // without mutable health restoration. Preserve the legacy
                 // discard event at the existing post-transfer checkpoint.
-                ((Game)this).transferInactiveCardsAtomically(playerId,
-                        java.util.Collections.singletonList(cardID),Hand,Discard_Pile);
-                addEvent(Event.discard(playerId, card));
+                ((Game)this).transferInactiveCardsWithBufferedEvents(playerId,
+                        java.util.Collections.singletonList(cardID),Hand,Discard_Pile,
+                        java.util.Collections.singletonList(Event.discard(playerId, card)));
             } else {
                 // Health-bearing cards retain their approved restoration path
                 // until health and zone mutation share one transaction.
