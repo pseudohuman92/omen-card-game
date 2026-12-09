@@ -188,3 +188,7 @@ The approved all-or-nothing failure *rule* does not choose the underlying transa
 ## Approved isolated staged transaction architecture A (2026-12-09)
 
 The user selected architecture A. A transactionally isolated staged match-state model must validate the complete sequential depth-first operation before one match-owner-controlled commit; failure discards all staged mutations and buffered facts, replay and outward effects. No shallow aliasing of live Game, cards, zones or registries may masquerade as isolation. This resolves the prior architecture decision gate, but not the outstanding exhaustive per-call census, concrete state-model coverage, real-engine integration, rollback/replay acceptance or other material gameplay ambiguities.
+
+## Isolated match-owner value staging foundation (verification pending)
+
+Added `StagedMatchTransaction` with immutable defensive value snapshots, match-worker ownership checks, staged writes, buffered fact labels, validation-before-publication and one-shot close/abort. Six focused real `MatchExecutor` regressions exercise worker serialization, invalid later-child abort, no early publication, immutable snapshots and duplicate commit rejection. **This is not production Game integration:** the publisher interface requires a prevalidated nonthrowing atomic state swap, no arbitrary live mutations; no card/zone/damage/draw routing, replay buffering, prompt transport or full per-call census is claimed. The required complete Game state representation and event publication remain open. Expected server 1107; CI pending.

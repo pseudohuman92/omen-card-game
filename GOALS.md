@@ -74,6 +74,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Isolated match-owner value staging foundation (verification pending):** Added `StagedMatchTransaction` and six `MatchExecutor`-driven regressions for isolation, later-child validation failure, abort, immutable snapshots and one-shot commit. This is a value-state foundation only; no production Game mutation, pending prompt or replay routing. Expected server 1107; revision-matched CI pending. Full 349-file call-site census and production transaction acceptance remain open.
+
+
 **Approved isolated staged transaction architecture A (2026-12-09):** Stage the entire parent and sequential depth-first descendants against isolated match state; validate all children and state checks before one match-owner-controlled authoritative commit. Buffer event facts, replay, outward messages and terminal effects until the appropriate committed checkpoints. Failure discards all staged mutations and effects. Preserve optional prompt authority and source identity, future-only preference edits, mixed registration order, and nonrespondable alternate-victory checkpoints. The authoritative guide records the ruling. Implementation, exhaustive per-call audit and real-engine transactional regressions remain open.
 
 
