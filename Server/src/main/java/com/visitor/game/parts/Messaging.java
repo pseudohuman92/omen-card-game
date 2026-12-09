@@ -266,6 +266,10 @@ public class Messaging extends Connections {
         if (ended) return;
         if (hasActiveRecordedActionTransaction())
             throw new IllegalStateException("Terminal outcome during staged transaction");
+        // Terminal settlement cancels unanswered replacement prompts without
+        // inventing Apply/Decline outcomes or committing suspended draw children.
+        ((Game)this).cancelRegisteredDrawOperation();
+        ((Game)this).cancelPendingOptionalReplacements();
         ended = true;
         if (matchRecorder != null) {
             matchRecorder.snapshot((Game) this);
