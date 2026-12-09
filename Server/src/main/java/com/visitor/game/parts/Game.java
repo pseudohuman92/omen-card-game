@@ -516,11 +516,15 @@ public class Game extends ClientActions {
             throw new IllegalStateException("Optional response changed pending deck order");
         }
         if(!pendingDrawOperation.complete())return pendingDrawOperation.pendingDecision();
-        commitCompletedDrawOperation(pendingDrawRoot,pendingDrawOperation);
-        pendingDrawOperation=null;
-        pendingDrawRoot=null;
-        pendingDrawPreState=null;
-        pendingDrawDeckOrder=null;
+        try {
+            commitCompletedDrawOperation(pendingDrawRoot,pendingDrawOperation);
+        } catch(RuntimeException | Error failure) {
+            // The response has been consumed. Do not leave a completed parent
+            // eligible for a duplicate commit on a replayed decision.
+            cancelRegisteredDrawOperation();
+            throw failure;
+        }
+        cancelRegisteredDrawOperation();
         return null;
     }
 
