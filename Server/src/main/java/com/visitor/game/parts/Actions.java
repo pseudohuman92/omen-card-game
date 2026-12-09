@@ -271,9 +271,13 @@ public class Actions extends PlayerDelegators {
 
     /** Apply both noncombat hits using pre-hit attack, then process lethal damage. */
     public void exchangeSpellDamage(UUID firstId, UUID secondId) {
+        // An exchange requires two distinct battlefield Units. A repeated UUID
+        // would otherwise damage one card twice and misrepresent mutual damage.
+        if (ended || firstId == null || secondId == null || firstId.equals(secondId)) return;
         Card first = getCard(firstId);
         Card second = getCard(secondId);
-        if (first == null || second == null || first.zone != Play || second.zone != Play) return;
+        if (first == null || second == null || first.zone != Play || second.zone != Play
+                || !first.hasType(Card.CardType.Unit) || !second.hasType(Card.CardType.Unit)) return;
         int firstAttack = first.getAttack();
         int secondAttack = second.getAttack();
         dealDamage(firstId, secondId, new Damage(firstAttack, false, false));

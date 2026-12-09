@@ -169,6 +169,8 @@ For **every active goal**, target **at least 20 related regression tests per imp
 
 **Verified fight damage and lethal ordering:** Corrected `Actions.fight` to reject invalid/departed/same-card participants, snapshot both attacks and Deadly before simultaneous noncombat damage, require actual Health damage for Deadly lethality, and process resulting events after both hits and deaths. Three real-engine regressions cover invalid targets, zero-damage Deadly and mutual lethal exchange. Exact revision-matched server run `48206805831` passed 978/978 (zero failures/errors/skips), and integration run `48206806151` passed 120/120 at `b84e5155ac7c335ab24909a6559d0713c475fe004608548a5924ba78e2b1ce79`. Other generated-card and Transform acceptance remains open; preserve nonrespondable alternate-win checkpoints. No local tests, client/website validation or deployment.
 
+**Noncombat exchange participant legality (verification pending):** `Actions.exchangeSpellDamage` accepted identical UUIDs and non-Unit battlefield participants, risking duplicate self-damage or invalid Unit exchange. Production now rejects ended matches, null/repeated identities, departed cards and non-Unit participants before mutation. Three real-engine regressions cover self-exchange, missing/departed targets and Asset exclusion; expected full server count 981, revision-matched verification pending. This narrowly confirmed correction does not close generated-card or Transform acceptance. Preserve nonrespondable alternate victories and terminal checkpoints. No local tests, client/website validation or deployment.
+
 ### Open acceptance criteria
 
 - [ ] Recalculate current catalogue coverage and classify missing, obsolete and generated-only implementations.
