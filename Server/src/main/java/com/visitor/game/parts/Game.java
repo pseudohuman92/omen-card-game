@@ -241,18 +241,21 @@ public class Game extends ClientActions {
         committedDrawTriggerCaptures.ensureCapacity(
                 committedDrawTriggerCaptures.size()+captures.size());
         pendingTypedDrawTriggers.ensureCapacity(pendingTypedDrawTriggers.size()+captures.size());
-        int handSize=player.hand.size(),removed=0;
+        // Preserve complete ordered zone containers, not only the removed
+        // children: a failure in a later transfer step restores the exact
+        // pre-transaction Deck and Hand ordering.
+        java.util.List<Card> deckBefore=new java.util.ArrayList<>(player.deck);
+        java.util.List<Card> handBefore=new java.util.ArrayList<>(player.hand);
         try {
-            for(Card card:cards) {
+            for(Card card:cards)
                 if(!player.deck.remove(card))throw new IllegalStateException("Stale deck child");
-                removed++;
-            }
             player.hand.addAll(cards);
             for(Card card:cards)card.zone=Zone.Hand;
         } catch(RuntimeException | Error failure) {
-            while(player.hand.size()>handSize)player.hand.remove(player.hand.size()-1);
-            for(int i=removed-1;i>=0;i--)player.deck.add(
-                    Math.min(positions.get(i),player.deck.size()),cards.get(i));
+            player.deck.clear();
+            player.deck.addAll(deckBefore);
+            player.hand.clear();
+            player.hand.addAll(handBefore);
             for(Card card:cards)card.zone=Zone.Deck;
             throw failure;
         }
