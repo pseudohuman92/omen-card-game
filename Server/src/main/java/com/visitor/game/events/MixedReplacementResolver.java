@@ -67,6 +67,14 @@ public final class MixedReplacementResolver {
             EventFoundation.Registration source = null;
             for (EventFoundation.Registration r : registry.snapshot()) {
                 if (!r.replacement() || state.consumed(r.abilityId())) continue;
+                // Never offer a replacement from an expired battlefield incarnation.
+                SourceSnapshot live=view.source(r.source().cardId());
+                if(live==null
+                        || !live.cardId().equals(r.source().cardId())
+                        || live.battlefieldGeneration()!=r.source().battlefieldGeneration()
+                        || !live.controllerId().equals(r.source().controllerId())
+                        || !live.zone().equals(r.source().zone()))
+                    continue;
                 for (Binding binding : bindings) {
                     if (binding == null) throw new IllegalArgumentException("Null binding");
                     if (binding.ability.id().equals(r.abilityId())
@@ -114,8 +122,14 @@ public final class MixedReplacementResolver {
         EventFoundation.Registration active = null;
         for (EventFoundation.Registration r : registry.snapshot())
             if (r.abilityId().equals(abilityId)) { active=r; break; }
+        SourceSnapshot live=pending.pendingSource()==null ? null
+                : view.source(pending.pendingSource().cardId());
         if (active == null || !active.replacement()
-                || pending.pendingSource() == null
+                || live==null || pending.pendingSource()==null
+                || !live.cardId().equals(pending.pendingSource().cardId())
+                || live.battlefieldGeneration()!=pending.pendingSource().battlefieldGeneration()
+                || !live.controllerId().equals(actor)
+                || !live.zone().equals(pending.pendingSource().zone())
                 || !active.source().cardId().equals(pending.pendingSource().cardId())
                 || active.source().battlefieldGeneration() != pending.pendingSource().battlefieldGeneration()
                 || !active.source().zone().equals(pending.pendingSource().zone())
