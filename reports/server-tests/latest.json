@@ -1,6 +1,6 @@
 {
-  "run_id": "48298987453",
-  "revision": "57a993538ae97b143def9571f977a58c6ca5c5a68f39835a7ccf782905b46cb5",
+  "run_id": "48301330946",
+  "revision": "ded6bd73fc82b19a5199d16a757545df3eb2c5bfa4f8a12d862bb66950d95fe4",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 38790,
+  "swap_free_mib": 38979,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699860,
+  "free_disk_mib": 699859,
   "tools": {
     "git": {
       "available": true,
@@ -66,38 +66,17 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "failed",
-    "error_category": "compilation",
+    "status": "passed",
+    "error_category": "none",
     "counts": {
-      "tests": 0,
+      "tests": 1154,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
     "failed_classes": [],
     "failed_cases": [],
-    "compiler_locations": [
-      {
-        "file": "StagedMatchTransactionTest.java",
-        "line": 26
-      },
-      {
-        "file": "StagedMatchTransactionTest.java",
-        "line": 40
-      },
-      {
-        "file": "StagedMatchTransactionTest.java",
-        "line": 82
-      },
-      {
-        "file": "StagedMatchTransactionTest.java",
-        "line": 83
-      },
-      {
-        "file": "GameSelectedDrawSafetyTest.java",
-        "line": 14
-      }
-    ],
+    "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
   },
