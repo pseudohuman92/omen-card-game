@@ -175,6 +175,8 @@ public class Deck extends Arraylist<Card> {
         TreeMap<String, Integer> counts = new TreeMap<>();
         for (Card c : this) {
             String identifier = c.getClass().getName().substring("com.visitor.sets.".length());
+            if (isGeneratedOnly(identifier))
+                throw new IllegalStateException("Generated-only card cannot be exported into a decklist: " + identifier);
             counts.merge(identifier, 1, Integer::sum);
         }
         counts.forEach((identifier, count) -> decklist.add(count + ";" + identifier));

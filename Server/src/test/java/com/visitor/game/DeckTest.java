@@ -158,4 +158,16 @@ public class DeckTest {
         assertEquals(3,restored.size());
         assertEquals(deck.toDeckList(),restored.toDeckList());
     }
+    @Test public void generatedOnlyCardsCannotBeExportedAsImportableDecklists() {
+        Deck deck = new Deck(owner);
+        Card generated = new com.visitor.sets.base.ApexPredator(game, owner);
+        deck.putToBottom(generated);
+        assertThrows(IllegalStateException.class, deck::toDeckList);
+        assertEquals(1, deck.size());
+        assertSame(generated, deck.get(0));
+        deck.clear();
+        deck.putToBottom(new com.visitor.sets.base.PredictionTerminal(game, owner));
+        assertThrows(IllegalStateException.class, deck::toDeckList);
+    }
+
 }
