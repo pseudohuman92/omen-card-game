@@ -1545,6 +1545,11 @@ public class Game extends ClientActions {
         Card card=getCard(cardId);
         if(card==null || card.zone!=Zone.Play)
             throw new IllegalArgumentException("Death source not on battlefield");
+        com.visitor.game.Player owner=players.get(card.controller);
+        if(owner==null || java.util.Collections.frequency(owner.playArea,card)!=1)
+            throw new IllegalStateException("Invalid death source membership");
+        if(committedDeathIncarnations.contains(cardId+":"+card.getBattlefieldGeneration()))
+            throw new IllegalStateException("Death incarnation already published");
         com.visitor.game.events.SourceSnapshot before=
                 new com.visitor.game.events.SourceSnapshot(cardId,card.controller,
                         Zone.Play.name(),card.getBattlefieldGeneration());
@@ -1578,12 +1583,17 @@ public class Game extends ClientActions {
                 || card.getBattlefieldGeneration()<=before.battlefieldGeneration()))
             throw new IllegalStateException("Death departure did not commit");
         String incarnation=before.cardId()+":"+before.battlefieldGeneration();
-        if(!committedDeathIncarnations.add(incarnation))
+        if(committedDeathIncarnations.contains(incarnation))
             throw new IllegalStateException("Death incarnation already published");
+        // All allocations and pre-exit captures were completed in prepareDeathObservation.
+        // Keep last-known-source captures and their resolvers alive on the stack,
+        // but retire active registrations for the departed incarnation exactly once.
         committedDeathFacts.add(prepared.fact);
         committedDeathFrames.add(prepared.frame);
         committedDrawTriggerCaptures.addAll(prepared.captures);
         pendingTypedDrawTriggers.addAll(prepared.captures);
+        committedDeathIncarnations.add(incarnation);
+        unregisterTypedDrawTriggersForSource(before.cardId(),before.battlefieldGeneration());
     }
 
     /** Capture typed observers before an inactive-zone parent publishes. */
