@@ -196,3 +196,22 @@ Added `StagedMatchTransaction` with immutable defensive value snapshots, match-w
 ## Atomic immutable-root publication hardening (verification pending)
 
 Revision `ca97fd1e` was verified by server 48221838667 (1107/1107), integration 48221838560 (120/120) and catalogue 48221838489 (257 records, 26 Transform pairs, 257 artwork matches). Added `StagedMatchTransaction.commitAtomic` for one indivisible `AtomicReference<Snapshot>` compare-and-set publication, validating before publication and rejecting stale roots, validation failure and repeated publication. Four focused MatchExecutor regressions added; expected server 1111. Existing callback publisher is explicitly deprecated and cannot guarantee rollback on partial callback failure. The atomic root currently represents only isolated integer values, not the complete live Game, event facts, replay or client messages. No production mutation family is routed yet.
+
+## Pinned catalogue call-site audit, bounded batch 1 (2026-12-09)
+
+At `997eb77323fc2daa172636d48a621f747b8182eddc2e52cb9a984d25fd08cf66`, the recursive Git tree is complete (`truncated=false`), with **350** production Java files: 91 core/non-sets and 259 under `sets/` (including `MulticolorEffects`). The previously stated 349-file count predates `StagedMatchTransaction` and must not be treated as the current denominator. The first 10 sorted `sets/` files were retrieved and scanned for legacy event/mutation expressions, with the following line-level results:
+
+| File | Lines / semantic classification |
+| --- | --- |
+| `sets/MulticolorEffects.java` | 63, 67 `addEventChecker`: shared external trigger registration; classify callback timing before migration. |
+| `base/ASoulforASoul.java` | No matching expression; inspect indirect effects during final census. |
+| `base/AbsoluteDominion.java` | 21, 24, 27 `addEventChecker`: Turn_Start/Turn_End registrations; trigger versus immediate bookkeeping review required. |
+| `base/AbsoluteUnderstanding.java` | 21 `game.draw`: direct card draw; typed draw attempt and deck-out checkpoint required. |
+| `base/AcceleratedLearning.java` | 16 `game.draw`: direct card draw; same draw/deck-out migration boundary. |
+| `base/AcceleratedMutation.java` | No matching expression; indirect effects remain to inspect. |
+| `base/AcceleratedWarhead.java` | No matching expression; indirect effects remain to inspect. |
+| `base/AdaptiveBulwark.java` | 23 `addEventChecker`: card-owned trigger registration. |
+| `base/AdvancedCognitiveTheory.java` | 15 `game.putTo`: creates a new card directly in Hand; generated-card ownership and replaceable zone entry require classification. |
+| `base/AegisCommander.java` | 23 `addEventChecker`: Turn_End trigger registration. |
+
+This is 10/259 `sets/` files inspected in the new pinned batch, **not** a complete semantic inventory. Full production migration remains blocked on classifying all direct and indirect mutation paths and safely representing the full Game state; no live routing is claimed.

@@ -74,6 +74,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Verified atomic-root staging and pinned census progress:** At `997eb77323fc2daa172636d48a621f747b8182eddc2e52cb9a984d25fd08cf66`, server `48222215728` passed 1111/1111 (zero failures/errors/skips), integration `48222215732` passed 120/120, and catalogue `48222215690` passed 257 records, 26 Transform pairs and 257 artwork matches. The pinned tree now contains 350 production Java files (91 non-sets, 259 sets); first 10 sorted sets files classified in the baseline. Full per-call inventory, production Game state staging, replay and atomic outward effects remain open.
+
+
 **Verified value staging and atomic-root hardening (new CI pending):** At `ca97fd1e208c1e1d07e0a2082360fc120f289a1c970460b5254e29d7d0dffa2a`, server `48221838667` passed 1107/1107, integration `48221838560` passed 120/120 and catalogue `48221838489` passed 257 records/26 Transform pairs/257 artwork matches. New `commitAtomic` uses immutable state-root CAS and rejects stale or repeated publication; four focused regressions added (expected 1111). The callback publisher remains deprecated and unsafe for failure-atomic Game mutation. Full Game routing and 349-file census remain open.
 
 
