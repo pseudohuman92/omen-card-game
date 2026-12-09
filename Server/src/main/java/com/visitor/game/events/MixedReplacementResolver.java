@@ -60,6 +60,7 @@ public final class MixedReplacementResolver {
         Objects.requireNonNull(bindings, "bindings");
         Objects.requireNonNull(preferences, "preferences");
         Objects.requireNonNull(view, "view");
+        if (bindings.contains(null)) throw new IllegalArgumentException("Null replacement binding");
         EventAttempt current = attempt;
         EventFoundation.Lineage state = lineage;
         while (true) {
