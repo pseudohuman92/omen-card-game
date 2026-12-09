@@ -1869,6 +1869,8 @@ public class Game extends ClientActions {
         committedNonlethalDamageFacts.ensureCapacity(
                 committedNonlethalDamageFacts.size()+cards.size());
         committedNonlethalDamageFrames.ensureCapacity(committedNonlethalDamageFrames.size()+1);
+        int priorDamagePendingCaptures=pendingTypedDrawTriggers.size();
+        int priorDamageCommittedCaptures=committedDrawTriggerCaptures.size();
         int priorDamageFrameCount=committedNonlethalDamageFrames.size();
         int priorDamageFactCount=committedNonlethalDamageFacts.size();
         long priorDamageSequence=committedNonlethalDamageSequence;
@@ -1915,12 +1917,23 @@ public class Game extends ClientActions {
                         fact.id(),java.util.Collections.singletonList(local)));
             }
             damageFrame.close();
+            java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> captures=
+                    captureRegisteredTypedFacts(damageFrame);
+            pendingTypedDrawTriggers.ensureCapacity(pendingTypedDrawTriggers.size()+captures.size());
+            committedDrawTriggerCaptures.ensureCapacity(
+                    committedDrawTriggerCaptures.size()+captures.size());
             committedNonlethalDamageFacts.addAll(facts);
             committedNonlethalDamageFrames.add(damageFrame);
+            committedDrawTriggerCaptures.addAll(captures);
+            pendingTypedDrawTriggers.addAll(captures);
             committedNonlethalDamageSequence+=facts.size();
             success=true;
         } finally {
             if(!success) {
+                while(pendingTypedDrawTriggers.size()>priorDamagePendingCaptures)
+                    pendingTypedDrawTriggers.remove(pendingTypedDrawTriggers.size()-1);
+                while(committedDrawTriggerCaptures.size()>priorDamageCommittedCaptures)
+                    committedDrawTriggerCaptures.remove(committedDrawTriggerCaptures.size()-1);
                 while(committedNonlethalDamageFacts.size()>priorDamageFactCount)
                     committedNonlethalDamageFacts.remove(committedNonlethalDamageFacts.size()-1);
                 while(committedNonlethalDamageFrames.size()>priorDamageFrameCount)
