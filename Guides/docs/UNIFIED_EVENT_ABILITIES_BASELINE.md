@@ -115,3 +115,7 @@ Preferences are per ability, per controller and per battlefield incarnation; res
 ## Optional preference store foundation (verification pending)
 
 Added match-owned `OptionalReplacementPreferences` for per-ability automatic choices with active registration and controller validation, explicit source reset, and stale generation/controller invalidation. Twelve isolated regressions cover preference changes, revocation, authorization, source expiry, Transform reset and copy noninheritance. Production lifecycle hooks and pending-prompt edits are not wired. Expected server 1059 is unverified.
+
+## Approved pending-prompt edit policy A (2026-12-09)
+
+Preference edits and revocation affect future optional replacement decisions only. Existing pending Apply/Decline prompts retain their original choice and must be answered independently; edits never auto-resolve or cancel them. Pending choices require separate validation at response/commit. See authoritative guide.

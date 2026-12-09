@@ -61,6 +61,12 @@ Current hazards to account for:
 
 **Separate unresolved decision:** If a manual optional-replacement decision is already pending while the controller edits the preference, the interaction (whether the edit affects the in-flight prompt) remains unapproved. Do not implement that interaction until the user decides. Existing terminal checkpoint and no-partial-commit semantics remain authoritative.
 
+## Approved ruling — edits while an optional decision is pending (2026-12-09)
+
+**User-approved policy A:** A change or revocation of an optional replacement ability's Auto-Yes/Auto-No preference affects **future optional replacement decisions only**. If an Apply/Decline prompt has already been issued, that pending prompt retains its original decision identity, legal Apply/Decline options and response path; the preference edit does **not** resolve, cancel, reinterpret or automatically answer that prompt. The pending response must still be validated against the original decision and current match/terminal authorization before committing any action. The preference update is separately authorized to the current controller and must not partially mutate the pending event.
+
+**Implementation boundary:** Capture the decision's policy at issuance and keep its pending choice immutable; subsequent preference edits may update the per-ability store but cannot retroactively change the captured decision. Preserve controller-only mutation, lifecycle-A reset rules, mandatory deterministic ordering and nonrespondable alternate-victory checkpoints. No new response window or gameplay mutation may be introduced at a terminal checkpoint.
+
 ## Rules contract to settle and encode in tests
 
 Write these decisions down before migrating a card family. Do not let container iteration or method call placement decide rules implicitly.
