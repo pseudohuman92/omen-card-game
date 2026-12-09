@@ -402,6 +402,9 @@ public class Game extends ClientActions {
         java.util.List<com.visitor.game.Event> eventCopy=new java.util.ArrayList<>(events);
         if(eventCopy.contains(null) || messages.containsKey(null) || messages.containsValue(null))
             throw new IllegalArgumentException("Invalid buffered effect");
+        // Reject unknown recipients before authoritative zone/fact publication.
+        for(UUID recipient:messages.keySet())
+            if(!players.containsKey(recipient))throw new IllegalArgumentException("Unknown message recipient");
         beginBufferedEventPublication();
         try {
             beginBufferedOutboundMessages();
@@ -518,6 +521,9 @@ public class Game extends ClientActions {
         java.util.List<com.visitor.game.Event> eventCopy=new java.util.ArrayList<>(events);
         if(eventCopy.contains(null) || messages.containsKey(null) || messages.containsValue(null))
             throw new IllegalArgumentException("Invalid buffered effect");
+        // Reject unknown recipients before authoritative zone/fact publication.
+        for(UUID recipient:messages.keySet())
+            if(!players.containsKey(recipient))throw new IllegalArgumentException("Unknown message recipient");
         beginBufferedEventPublication();
         try {
             beginBufferedOutboundMessages();

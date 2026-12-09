@@ -631,4 +631,53 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void inactiveZoneDualOutboxRejectsUnknownRecipientBeforeMutation() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            java.util.List<Card> before=new java.util.ArrayList<>(f.player.deck);
+            int discardBefore=f.player.discardPile.size();
+            UUID unknown=UUID.randomUUID();
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
+                    com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build();
+            f.game.executeAction(()->{
+                int queued=f.game.eventQueue.size();
+                assertThrows(IllegalArgumentException.class,()->f.game.transferInactiveCardsWithBufferedEffects(
+                        f.player.getId(),java.util.Collections.singletonList(first.getId()),
+                        Base.Zone.Deck,Base.Zone.Discard_Pile,
+                        java.util.Collections.singletonList(com.visitor.game.Event.turnStart(f.player.getId())),
+                        java.util.Collections.singletonMap(unknown,message)));
+                assertEquals(queued,f.game.eventQueue.size());
+                assertNull(f.game.getLastMessage(unknown));
+            }).join();
+            assertEquals(before,new java.util.ArrayList<>(f.player.deck));
+            assertEquals(discardBefore,f.player.discardPile.size());
+            assertEquals(Base.Zone.Deck,first.zone);
+        }
+    }
+
+    @Test public void drawDualOutboxRejectsUnknownRecipientBeforeCommittedFacts() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            java.util.List<Card> before=new java.util.ArrayList<>(f.player.deck);
+            int handBefore=f.player.hand.size();
+            UUID unknown=UUID.randomUUID();
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
+                    com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build();
+            f.game.executeAction(()->{
+                int queued=f.game.eventQueue.size();
+                int facts=f.game.committedDrawFacts().size();
+                assertThrows(IllegalArgumentException.class,()->f.game.transferDeckCardsWithBufferedEffects(
+                        f.player.getId(),java.util.Collections.singletonList(first.getId()),
+                        java.util.Collections.singletonList(com.visitor.game.Event.turnStart(f.player.getId())),
+                        java.util.Collections.singletonMap(unknown,message)));
+                assertEquals(queued,f.game.eventQueue.size());
+                assertEquals(facts,f.game.committedDrawFacts().size());
+                assertNull(f.game.getLastMessage(unknown));
+            }).join();
+            assertEquals(before,new java.util.ArrayList<>(f.player.deck));
+            assertEquals(handBefore,f.player.hand.size());
+            assertEquals(Base.Zone.Deck,first.zone);
+        }
+    }
+
 }

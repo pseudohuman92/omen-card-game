@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Outward-recipient atomicity hardening (new CI pending):** Both authoritative draw and inactive-zone dual-outbox transactions now reject unknown message recipients before any live transfer, committed draw facts or buffered event publication. Two real-Game regressions cover invalid recipient isolation across both paths. This closes a concrete precommit validation gap, not general network delivery failure atomicity, recorder effects, damage rollback, battlefield transactions or trigger/terminal checkpoints. Crash consistency deferred.
+
+
 **Latest executed verification (2026-12-09):** `258add9d77593534928ad5c41c10d9adffafe840dfdeb787eb8dbf0359ced496` server run `48330591404` executed and passed 1200/1200 (zero failures/errors/skips); integration run `48330591197` executed and passed 120/120 checks. Both independently retrieved `runner-reports` match this revision. Earlier `bed965f5` server `48329740055` executed and passed 1198/1198; integration `48329740300` executed and passed 120/120. These results establish the existing restricted inactive-zone dual-outbox boundary, not the open damage, battlefield, typed-trigger checkpoint, terminal or recorder/network acceptance criteria. Crash consistency deferred.
 
 
