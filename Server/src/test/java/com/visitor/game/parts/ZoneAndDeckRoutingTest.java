@@ -679,8 +679,10 @@ public class ZoneAndDeckRoutingTest {
     }
 
     @Test public void productionDiscardRoutesNonHealthCardThroughOwnerTransaction() {
-        Card card=f.player.deck.stream().filter(c->c.damagable==null).findFirst().orElse(null);
-        assertNotNull("Fixture must include a non-health card",card);
+        // Fixture decks contain only health-bearing Stormtroopers. Convert one
+        // fixture-owned card into the non-health branch explicitly.
+        Card card=f.player.deck.get(0);
+        card.damagable=null;
         f.player.deck.remove(card);
         card.zone=Base.Zone.Hand;
         f.player.hand.add(card);
