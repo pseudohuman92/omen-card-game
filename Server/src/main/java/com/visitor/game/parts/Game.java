@@ -995,6 +995,14 @@ public class Game extends ClientActions {
     private final java.util.ArrayList<com.visitor.game.events.TypedFacts.CardMoved>
             committedInactiveMoveFacts = new java.util.ArrayList<>();
     private long committedInactiveMoveSequence;
+    private final java.util.ArrayList<com.visitor.game.events.EventCoordinator.ActionFrame>
+            committedInactiveMoveFrames = new java.util.ArrayList<>();
+    public java.util.List<com.visitor.game.events.EventCoordinator.ActionFrame>
+            committedInactiveMoveFrames() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        return java.util.Collections.unmodifiableList(
+                new java.util.ArrayList<>(committedInactiveMoveFrames));
+    }
 
     public java.util.List<com.visitor.game.events.TypedFacts.CardMoved> committedInactiveMoveFacts() {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
@@ -1036,8 +1044,21 @@ public class Game extends ClientActions {
                             card.getId(),card.controller,sourceZone.name(),
                             card.getBattlefieldGeneration())));
         }
+        com.visitor.game.events.EventCoordinator.ActionFrame moveFrame =
+                new com.visitor.game.events.EventCoordinator().newFrame();
+        for(int i=0;i<moveFacts.size();i++) {
+            com.visitor.game.events.TypedFacts.CardMoved fact=moveFacts.get(i);
+            com.visitor.game.events.TypedFacts.CardMoved local=
+                    new com.visitor.game.events.TypedFacts.CardMoved(
+                            fact.id(),cause,i,fact.cardId(),fact.fromZone(),fact.toZone(),fact.before());
+            moveFrame.record(com.visitor.game.events.CommittedOutcome.committed(
+                    fact.id(),java.util.Collections.singletonList(local)));
+        }
+        moveFrame.close();
+        committedInactiveMoveFrames.ensureCapacity(committedInactiveMoveFrames.size()+1);
         committedInactiveMoveFacts.ensureCapacity(committedInactiveMoveFacts.size()+moveFacts.size());
         int priorFactCount=committedInactiveMoveFacts.size();
+        int priorFrameCount=committedInactiveMoveFrames.size();
         // Preserve both complete ordered containers, not only the selected
         // children. Prepare all storage before the first live zone mutation.
         java.util.List<Card> sourceBefore=new java.util.ArrayList<>(source);
@@ -1050,10 +1071,13 @@ public class Game extends ClientActions {
             destination.addAll(selected);
             for(Card card:selected)card.zone=destinationZone;
             committedInactiveMoveFacts.addAll(moveFacts);
+            committedInactiveMoveFrames.add(moveFrame);
             committedInactiveMoveSequence+=moveFacts.size();
         } catch(RuntimeException | Error failure) {
             while(committedInactiveMoveFacts.size()>priorFactCount)
                 committedInactiveMoveFacts.remove(committedInactiveMoveFacts.size()-1);
+            while(committedInactiveMoveFrames.size()>priorFrameCount)
+                committedInactiveMoveFrames.remove(committedInactiveMoveFrames.size()-1);
             source.clear();
             source.addAll(sourceBefore);
             destination.clear();
@@ -1364,6 +1388,7 @@ public class Game extends ClientActions {
             destinationBefore.put(batch.getKey(),new java.util.ArrayList<>(inactiveZone(player,to)));
         }
         int priorMoveFactCount=committedInactiveMoveFacts.size();
+        int priorMoveFrameCount=committedInactiveMoveFrames.size();
         long priorMoveSequence=committedInactiveMoveSequence;
         try {
             for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches)
@@ -1371,6 +1396,8 @@ public class Game extends ClientActions {
         } catch(RuntimeException | Error failure) {
             while(committedInactiveMoveFacts.size()>priorMoveFactCount)
                 committedInactiveMoveFacts.remove(committedInactiveMoveFacts.size()-1);
+            while(committedInactiveMoveFrames.size()>priorMoveFrameCount)
+                committedInactiveMoveFrames.remove(committedInactiveMoveFrames.size()-1);
             committedInactiveMoveSequence=priorMoveSequence;
             for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches) {
                 com.visitor.game.Player player=players.get(batch.getKey());
