@@ -74,6 +74,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Completed pinned sets direct-expression scan (2026-12-09):** Retrieved and inspected the remaining 74 sorted `sets/` Java files (186–259), reaching 259/259 direct-expression file inspection at `c8b4ad0522b23d52a39dd5c4c4a3f6c707c2b591252fc20e6f22954002381e56`. The baseline records source lines and semantic categories. This is not the complete 351-production-file per-call semantic inventory: indirect helpers, dynamic dispatch and non-sets owners remain open. No live authoritative mutation routing or durable replay was introduced. Revision-matched server/integration CI for `c87f1083` previously passed 1145/1145 and 120/120; catalogue 257 records, 26 Transform pairs and 257 artwork matches. The `c8b4ad` catalogue-only workflow also passed; no server/integration run for that documentation-only revision was observed.
+
+
 **Authoritative mutation routing gate / census progress:** At `c87f10836db01749fc104768192866bfb3b745b2471ceb334670cece1e9e02dd`, the pinned sets source-line audit reached 185/259. Direct live card-zone and damage mutation methods remain separate from the immutable staged card root; there is no safe atomic publication for live `Card` fields, player zone lists, triggered callbacks, replay and external messages yet. Do not switch live mutation routing to the isolated value-only model or claim gameplay rollback. The latest replay-guard CI is still in progress at the time of this entry; catalogue 48224715535 passed. Production integration remains P1 active.
 
 
