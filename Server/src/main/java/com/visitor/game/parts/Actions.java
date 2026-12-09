@@ -297,9 +297,13 @@ public class Actions extends PlayerDelegators {
     }
 
     public void drain(UUID sourceId, UUID targetId, int amount) {
-        if (getCard(targetId).zone == Play) {
-            int drained = getCard(targetId).drain(amount);
-            getPlayer(sourceId).addHealth(drained);
-        }
+        // Validate both participants before mutating health. A resolved target may
+        // have left Play or a player may have become unavailable meanwhile.
+        if (ended || amount <= 0 || sourceId == null || targetId == null
+                || getPlayer(sourceId) == null) return;
+        Card target = getCard(targetId);
+        if (target == null || target.zone != Play || target.damagable == null) return;
+        int drained = target.drain(amount);
+        if (drained > 0 && !ended) getPlayer(sourceId).addHealth(drained);
     }
 }

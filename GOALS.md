@@ -20,7 +20,7 @@ For **every active goal**, target **at least 20 related regression tests per imp
 
 ## Execution order
 
-**OMEN-CARDS-001 is the active implementation goal.** OMEN-ENGINE-001 is paused, not completed. Independent approved card batches may proceed; dependent mechanics must satisfy their prerequisites. PROTO-001 is complete; PROTO-002, REVEAL-001, replay, and AI goals retain their existing dependencies. Security is deferred and agent goals are cancelled. See the archived dependency roadmap for full sequencing and approval boundaries.
+**OMEN-ENGINE-001 was explicitly resumed by the user after asking about ENGINE-001; CARDS-001 remains active but ENGINE-001 now has authorized invariant implementation priority.** ENGINE-001 is not completed. Independent approved card batches may proceed; dependent mechanics must satisfy their prerequisites. PROTO-001 is complete; PROTO-002, REVEAL-001, replay, and AI goals retain their existing dependencies. Security is deferred and agent goals are cancelled. See the archived dependency roadmap for full sequencing and approval boundaries.
 
 ## Dependency-derived priority assignment (2026-12-09)
 
@@ -28,13 +28,17 @@ Priorities reflect **critical-path dependency and risk**, not permission to star
 
 **Critical path:** completed CLIENT-003 / QA-001 and PROTO-001 → paused ENGINE-001 (P1) → ENGINE-002 deterministic replay (P1) → AI-001 simulations (P2) → AI-002 tuning (P2). PROTO-002 (P1) and REVEAL-001 (P1) also depend on ENGINE-001; REVEAL-001 additionally requires approved ambiguity/visibility semantics. Active CARDS-001 (P1) can advance independent approved batches now; adequate card coverage gates ENGINE-003 (P2) and improves AI-002. Deferred SEC-001 (P1) blocks NET-001 (P2). ART-001 (P2) and CLIENT-004 (P2) have completed client/QA foundations but ART-001 has a separate deployment-triggering publication approval boundary. CLIENT-TOUCH-001 (P2) is independently scoped; ART-QA-002 (P2) is active read-only. INFRA-001 (P3) follows verified foundations and higher-impact gameplay acceptance. Completed and cancelled goals have no new execution priority.
 
-**Execution gate:** Continue CARDS-001 as the currently authorized P1 goal. Do not resume ENGINE-001 or SEC-001, implement proposed CARD-TEST-001, deploy ART-001, or start other planned goals without the applicable authorization. Dependency order must be reevaluated after a prerequisite is verified or a paused/deferred goal is explicitly resumed. Preserve all historical scope and status evidence in GOALS_HISTORY.md.
+**Execution gate:** Continue the explicitly resumed ENGINE-001 invariant scope while preserving active CARDS-001 work and its independent batches. Do not resume SEC-001, implement proposed CARD-TEST-001, deploy ART-001, or start other planned goals without the applicable authorization. Dependency order must be reevaluated after a prerequisite is verified or a paused/deferred goal is explicitly resumed. Preserve all historical scope and status evidence in GOALS_HISTORY.md.
+
+## ENGINE-001 resumption and invariant batch (verification pending)
+
+Following the user's explicit request to continue implementation immediately after the ENGINE-001 scope discussion, resume ENGINE-001 without claiming completion. The historical ENGINE-001 checklist in GOALS_HISTORY.md remains authoritative for outstanding identity, zone, resource, initiative, exception, and terminal-state invariants. Preserve the temporary server-only intermediate CI policy and manual-only client/integration verification until final acceptance; do not change unrelated gameplay or deployment. First confirmed new invariant: `Actions.drain` dereferenced missing targets and unknown player IDs before validation, allowing invalid action paths to throw instead of preserving state. Guard both identities, active Play zone, damageable target and positive amount before mutation, credit only actual drained Health. Three real-engine regressions cover invalid participants, departed/zero/negative requests and valid lethal drain credit. Expected server count 988; revision-matched verification pending. This is a scoped prerequisite safety correction, not global invariant closure. Remaining work: model-based invariants, rejected-command atomicity, unexpected exception consistency, full final server/client/integration acceptance and restoration of original CI triggers.
 
 ## Goal register
 
 | Goal | Current status |
 | --- | --- |
-| OMEN-ENGINE-001 | Paused by user (P1) |
+| OMEN-ENGINE-001 | Resumed by explicit user direction (P1); invariant implementation in progress; final cross-system acceptance open. |
 | OMEN-PROTO-001 | complete. All PROTO-001 acceptance criteria are verified at the revision above. Trans |
 | OMEN-PROTO-002 | Planned (P1); blocked by paused ENGINE-001; PROTO-001 complete. |
 | OMEN-ENGINE-002 | Planned (P1); blocked by paused ENGINE-001. |
