@@ -992,6 +992,16 @@ public class Game extends ClientActions {
      * outward-effect dispatch. Battlefield and Stack are excluded because
      * they require registration and terminal checkpoint handling.
      */
+    private final java.util.ArrayList<com.visitor.game.events.TypedFacts.CardMoved>
+            committedInactiveMoveFacts = new java.util.ArrayList<>();
+    private long committedInactiveMoveSequence;
+
+    public java.util.List<com.visitor.game.events.TypedFacts.CardMoved> committedInactiveMoveFacts() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        return java.util.Collections.unmodifiableList(
+                new java.util.ArrayList<>(committedInactiveMoveFacts));
+    }
+
     public void transferInactiveCardsAtomically(UUID playerId, java.util.List<UUID> ids,
             Zone sourceZone, Zone destinationZone) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
@@ -1012,6 +1022,22 @@ public class Game extends ClientActions {
                 throw new IllegalArgumentException("Invalid inactive-zone child");
             selected.add(card);
         }
+        java.util.List<com.visitor.game.events.TypedFacts.CardMoved> moveFacts=
+                new java.util.ArrayList<>();
+        com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                com.visitor.game.events.EventCause.Kind.RULE,null,null);
+        for(int i=0;i<selected.size();i++) {
+            Card card=selected.get(i);
+            moveFacts.add(new com.visitor.game.events.TypedFacts.CardMoved(
+                    com.visitor.game.events.EventId.fresh(),cause,
+                    committedInactiveMoveSequence+i,card.getId(),
+                    sourceZone.name(),destinationZone.name(),
+                    new com.visitor.game.events.SourceSnapshot(
+                            card.getId(),card.controller,sourceZone.name(),
+                            card.getBattlefieldGeneration())));
+        }
+        committedInactiveMoveFacts.ensureCapacity(committedInactiveMoveFacts.size()+moveFacts.size());
+        int priorFactCount=committedInactiveMoveFacts.size();
         // Preserve both complete ordered containers, not only the selected
         // children. Prepare all storage before the first live zone mutation.
         java.util.List<Card> sourceBefore=new java.util.ArrayList<>(source);
@@ -1023,7 +1049,11 @@ public class Game extends ClientActions {
                 if(!source.remove(card))throw new IllegalStateException("Stale source membership");
             destination.addAll(selected);
             for(Card card:selected)card.zone=destinationZone;
+            committedInactiveMoveFacts.addAll(moveFacts);
+            committedInactiveMoveSequence+=moveFacts.size();
         } catch(RuntimeException | Error failure) {
+            while(committedInactiveMoveFacts.size()>priorFactCount)
+                committedInactiveMoveFacts.remove(committedInactiveMoveFacts.size()-1);
             source.clear();
             source.addAll(sourceBefore);
             destination.clear();
@@ -1333,10 +1363,15 @@ public class Game extends ClientActions {
             sourceBefore.put(batch.getKey(),new java.util.ArrayList<>(inactiveZone(player,from)));
             destinationBefore.put(batch.getKey(),new java.util.ArrayList<>(inactiveZone(player,to)));
         }
+        int priorMoveFactCount=committedInactiveMoveFacts.size();
+        long priorMoveSequence=committedInactiveMoveSequence;
         try {
             for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches)
                 transferInactiveCardsAtomically(batch.getKey(),batch.getValue(),from,to);
         } catch(RuntimeException | Error failure) {
+            while(committedInactiveMoveFacts.size()>priorMoveFactCount)
+                committedInactiveMoveFacts.remove(committedInactiveMoveFacts.size()-1);
+            committedInactiveMoveSequence=priorMoveSequence;
             for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches) {
                 com.visitor.game.Player player=players.get(batch.getKey());
                 java.util.List<Card> source=inactiveZone(player,from);
