@@ -120,6 +120,6 @@ Added match-owned `OptionalReplacementPreferences` for per-ability automatic cho
 
 Preference edits and revocation affect future optional replacement decisions only. Existing pending Apply/Decline prompts retain their original choice and must be answered independently; edits never auto-resolve or cancel them. Pending choices require separate validation at response/commit. See authoritative guide.
 
-## Pending optional-decision snapshot contract (verification pending)
+## Verified pending optional-decision snapshot contract
 
-Added immutable `PendingOptionalReplacement` to preserve issued prompt identity, original preference and controller/source snapshot across later preference edits. Ten isolated regressions validate independent response identity and future-only edits. Live match pending-decision integration and terminal cancellation remain unimplemented. Projected server 1069 is unverified.
+Added immutable `PendingOptionalReplacement` to preserve issued prompt identity, original preference and controller/source snapshot across later preference edits. Ten isolated regressions validate independent response identity and future-only edits. Live match pending-decision integration and terminal cancellation remain unimplemented. Exact revision-matched server run 48217443805 passed 1069/1069, integration 48217443817 passed 120/120 and catalogue 48217443982 passed 257 records, 26 Transform pairs, zero missing/extra classes at 59dc2ccfeb530a072b5ad0155738403ec8ba36e673333e41e795d78455238b42.
