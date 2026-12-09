@@ -73,6 +73,10 @@ Following the user's explicit request to continue implementation immediately aft
 | OMEN-CLIENT-CURSORS-001 | complete — automated graphical/integration acceptance verified and user confirmed all |
 | OMEN-ART-QA-002 | Active (read-only QA, P2); real matching graphical evidence still required. |
 
+
+
+**Approved trigger-placement ruling A (2026-12-09):** Capture typed triggers only from committed facts; accumulate captures through the enclosing command, cost payment or stack-item resolution, including nested events. At that enclosing boundary, place captures on the existing LIFO stack in deterministic turn-player-first, then ability-registration order. Nested events do not create intermediate priority windows. Preserve ordinary Fast/stack priority and nonrespondable alternate-victory checkpoints. This does not approve other simultaneous-event grouping semantics. Production implementation and verification remain open.
+
 ## OMEN-EVENT-001
 
 **Approved consolidated EVENT-001 design ruling (2026-12-09):** The user approved seven defaults: atomic simultaneous-event groups with ordered facts and one trigger checkpoint; trigger placement after enclosing commands/costs, combat steps and resolving stack items; turn-player-first/opponent/registration trigger collection with deliberate LIFO resolution; unified typed/legacy stack priority and resolution (legacy compatibility adapters permitted); suspension rather than invented Apply/Decline for unavailable optional-choice controllers; ability-controller choice when no affected player exists; and pre-exit snapshots with once-per-incarnation cleanup for simultaneous deaths. Preserve all earlier approved replacement/parent-abort and nonrespondable terminal rules. Production implementation and CI acceptance remain pending; crash consistency deferred.

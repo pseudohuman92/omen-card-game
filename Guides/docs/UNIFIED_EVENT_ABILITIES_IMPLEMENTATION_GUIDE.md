@@ -102,6 +102,12 @@ Current hazards to account for:
 
 **Commit boundary:** No partial gameplay commits while a generated child's decision is pending. The isolated coordinator may calculate immutable results and suspend continuation, but production gameplay commits must obey the match executor's atomicity, terminal-state and nonrespondable alternate-victory checkpoint rules. The separate question of how simultaneous game events are grouped and when triggers enter the stack remains unresolved and must be asked before dependent implementation.
 
+
+
+## Approved ruling — enclosing-boundary trigger placement (2026-12-09)
+
+**User-approved option A:** Capture typed triggers exclusively from committed event facts, accumulating them through the enclosing command, cost payment or stack-item resolution, including nested events. Place the collected triggers on the existing stack only at the enclosing boundary, in deterministic turn-player-first, then ability-registration order. Explicitly account for LIFO placement versus resolution order. Do not resolve triggers inline or open priority windows inside nested event processing. Preserve ordinary Fast-card priority and nonrespondable alternate-victory settlement at its existing checkpoint. A failed parent operation discards its captured triggers. This approval does not decide unrelated simultaneous-event grouping or change source-lifetime and terminal semantics.
+
 ## Rules contract to settle and encode in tests
 
 Write these decisions down before migrating a card family. Do not let container iteration or method call placement decide rules implicitly.
