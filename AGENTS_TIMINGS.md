@@ -4,8 +4,8 @@ Update existing rows in place, never append duplicate workflow/mode rows. Histor
 
 | Workflow / mode | Run ID | Revision | Seconds | Measurement scope / outcome |
 | --- | --- | --- | ---: | --- |
-| Server | 48317762781 | 2077aba8f1b8a40d2ef751190e91814a3db78bcc2ba47ff4b47f83cab6ddca8e | 95 | Revision-matched runner-reports 1194/1194 passed; Actions 13:55:37Z–13:57:12Z. |
-| Standalone integration | 48317762784 | 2077aba8f1b8a40d2ef751190e91814a3db78bcc2ba47ff4b47f83cab6ddca8e | 11 | GitHub impact_gate succeeded, verify job skipped under historical reuse; no new integration report or new 120-check execution. |
+| Server | 48318725067 | 1f10db7cef392179a68183d1c6e3deca9a5f7ca35cf35d21d52ea10b992da8d9 | 97 | Revision-matched runner-reports 1196/1196 passed; Actions 14:00:42Z–14:02:19Z, including report publication. |
+| Standalone integration | 48318725274 | 1f10db7cef392179a68183d1c6e3deca9a5f7ca35cf35d21d52ea10b992da8d9 | 102 | Revision-matched runner-reports 120/120 passed; verify job executed (not historical reuse); Actions 14:00:42Z–14:02:24Z. |
 | Client graphical | 47447437032 | 25589a78 | 212 | Last representative pass: creation through final update; passed. Latest run 47678246973 at 042ea145 completed after 720s but did not publish a revision-matched report; latest available report remains 47675469859 at 8b1147ba with live-integration collection_timeout. Retain the last usable passing duration |
 | Client headless | — | — | — | No representative standalone measurement established here; five-minute fallback |
 | Client combined dual-renderer | 47660735885 | 4b6e096faee57c774a91575f629ac833140cdf810da2265f8245c192d9941822 | 448 | Workflow creation through report publication; headless and Forward Plus graphical full suites passed |

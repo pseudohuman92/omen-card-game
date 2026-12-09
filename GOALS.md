@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Revision-matched verification reconciled (2026-12-09):** At `1f10db7cef392179a68183d1c6e3deca9a5f7ca35cf35d21d52ea10b992da8d9`, server Actions run `48318725067` executed its `verify` job and published `runner-reports/reports/server-tests/latest.json`: 1196/1196 tests passed, zero failures/errors/skips. Standalone integration run `48318725274` executed its `verify` job (not impact-gate historical reuse) and published `runner-reports/reports/integration-tests/latest.json`: 120/120 checks passed, zero failures. Both reports match the source revision. These results verify the existing inactive-zone event/outbound work only; authoritative damage rollback, battlefield/stack zone transactions, typed-trigger placement checkpoints, terminal-state isolation and buffered recorder/network effects remain open. Crash consistency remains deferred. No newly implemented behavior or additional test execution is claimed by this bookkeeping update.
+
+
 **Inactive-zone event outbox production routing (new CI pending):** `Game.transferInactiveCardsWithBufferedEvents` combines a real Deck/Hand/Discard transaction with staged legacy events, aborting event publication when any child is invalid. The non-health production single-card discard path now uses this boundary, preserving its existing post-transfer discard event. Two real-engine regressions verify failed later-child isolation and successful publication. `2077aba8` server run `48317762781` passed 1194/1194; integration `48317762784` succeeded via impact-gate historical reuse with `verify` skipped, so no new revision-matched integration execution/report exists. Damage rollback, trigger placement, terminal and recorder effects remain open. Crash consistency deferred.
 
 
