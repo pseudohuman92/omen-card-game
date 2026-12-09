@@ -215,3 +215,7 @@ At `997eb77323fc2daa172636d48a621f747b8182eddc2e52cb9a984d25fd08cf66`, the recur
 | `base/AegisCommander.java` | 23 `addEventChecker`: Turn_End trigger registration. |
 
 This is 10/259 `sets/` files inspected in the new pinned batch, **not** a complete semantic inventory. Full production migration remains blocked on classifying all direct and indirect mutation paths and safely representing the full Game state; no live routing is claimed.
+
+## Match-owned isolated event root (verification pending)
+
+`Base` now owns a private atomic immutable event value root and exposes protected owner-only staging dependencies; `Game` begins and publishes isolated value transactions through the existing `MatchExecutor` owner. Eight real-Game regressions verify worker authorization, all-or-nothing value validation, duplicate/stale publication, abort, immutable snapshots and per-match isolation. Expected server 1119. This is **not** a full Game transaction or live replacement routing: card/zone/health/stack state, outbound messages, terminal claims and replay are not included in this value root. No existing gameplay mutation path is rerouted. The 350-file census remains incomplete.

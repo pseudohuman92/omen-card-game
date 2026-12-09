@@ -20,6 +20,30 @@ public class Game extends ClientActions {
 
     private java.util.function.BiFunction<Card, String, com.visitor.game.TransformFormDefinition> transformCopyFactory;
 
+    /** Begin an isolated event value transaction on this match's owner worker.
+     * This does not yet stage or commit legacy mutable Game fields. */
+    public com.visitor.game.events.StagedMatchTransaction beginEventStaging() {
+        if (!isMatchThread()) throw new IllegalStateException("Match owner required");
+        if (isEnded()) throw new IllegalStateException("Ended match");
+        return new com.visitor.game.events.StagedMatchTransaction(eventStagingExecutor(), eventStagingRoot().get());
+    }
+
+    /** Publish only the isolated immutable event value root, not live gameplay state. */
+    public com.visitor.game.events.StagedMatchTransaction.Snapshot publishEventStaging(
+            com.visitor.game.events.StagedMatchTransaction transaction,
+            com.visitor.game.events.StagedMatchTransaction.Validator validator) {
+        if (!isMatchThread()) throw new IllegalStateException("Match owner required");
+        if (isEnded()) throw new IllegalStateException("Ended match");
+        return java.util.Objects.requireNonNull(transaction, "transaction").commitAtomic(
+                java.util.Objects.requireNonNull(validator, "validator"), eventStagingRoot());
+    }
+
+    /** Immutable event staging view for diagnostics; not a gameplay snapshot. */
+    public com.visitor.game.events.StagedMatchTransaction.Snapshot eventStagingSnapshot() {
+        return eventStagingRoot().get();
+    }
+
+
     /** Production games use source-owned destination constructors by default. */
     public Game() {
         super();

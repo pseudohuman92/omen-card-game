@@ -74,6 +74,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Game-owned staging root and match-worker regressions (verification pending):** `Game` now owns an isolated immutable event value root via `Base`, with match-worker-only begin/publish and eight real `Game.executeAction` regressions for validation abort, stale transaction, duplicate publication, immutable snapshots and per-match isolation. Expected server 1119; CI pending. This does not yet stage mutable legacy cards/zones or emit event facts/replay, and production event mutation routing remains open.
+
+
 **Verified atomic-root staging and pinned census progress:** At `997eb77323fc2daa172636d48a621f747b8182eddc2e52cb9a984d25fd08cf66`, server `48222215728` passed 1111/1111 (zero failures/errors/skips), integration `48222215732` passed 120/120, and catalogue `48222215690` passed 257 records, 26 Transform pairs and 257 artwork matches. The pinned tree now contains 350 production Java files (91 non-sets, 259 sets); first 10 sorted sets files classified in the baseline. Full per-call inventory, production Game state staging, replay and atomic outward effects remain open.
 
 
