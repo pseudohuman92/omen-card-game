@@ -74,6 +74,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Authoritative mutation routing gate / census progress:** At `c87f10836db01749fc104768192866bfb3b745b2471ceb334670cece1e9e02dd`, the pinned sets source-line audit reached 185/259. Direct live card-zone and damage mutation methods remain separate from the immutable staged card root; there is no safe atomic publication for live `Card` fields, player zone lists, triggered callbacks, replay and external messages yet. Do not switch live mutation routing to the isolated value-only model or claim gameplay rollback. The latest replay-guard CI is still in progress at the time of this entry; catalogue 48224715535 passed. Production integration remains P1 active.
+
+
 **Verified duplicate-identity batch:** At `ff9206a9fd0665d09e4ddd5e6138e078b718ec9040718ac7adc0043a521b7bbb`, server `48224443371` passed 1143/1143, integration `48224443819` passed 120/120 and catalogue `48224443317` passed 257 records/26 Transform pairs/257 artwork matches. The new match-owned replay gate is pending its own CI. Production authoritative Game mutations and durable replay remain open.
 
 
