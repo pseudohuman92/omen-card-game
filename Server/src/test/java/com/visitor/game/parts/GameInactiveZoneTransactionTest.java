@@ -686,6 +686,7 @@ public class GameInactiveZoneTransactionTest {
                     new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
             com.visitor.sets.base.Stormtrooper target=f.play(
                     new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            target.addAttackAndHealth(0,3,false);
             int health=target.getHealth(),shield=target.getShield();
             f.game.executeAction(()->{
                 int queue=f.game.eventQueue.size();
@@ -704,6 +705,7 @@ public class GameInactiveZoneTransactionTest {
                     new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
             com.visitor.sets.base.Stormtrooper target=f.play(
                     new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            target.addAttackAndHealth(0,3,false);
             int health=target.getHealth(),shield=target.getShield();
             // One point is safely nonlethal only when the unit has spare Health.
             assertTrue(health>1);
