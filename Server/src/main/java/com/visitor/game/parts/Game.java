@@ -402,6 +402,26 @@ public class Game extends ClientActions {
         });
     }
 
+    /**
+     * Match-owner optional replacement preference mutation. Source identity,
+     * controller, zone and battlefield generation are checked against live
+     * cards before the preference is changed. Pending manual choices are
+     * independent and are never answered by this operation.
+     */
+    public void setLiveOptionalReplacementPreference(UUID actor, UUID abilityId,
+            com.visitor.game.events.OptionalReplacementPreferences.Choice choice,
+            com.visitor.game.events.OptionalReplacementPreferences preferences) {
+        if(!isMatchThread() || isEnded())
+            throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(preferences,"preferences");
+        preferences.setValidated(actor,abilityId,choice,cardId -> {
+            Card card=getCard(cardId);
+            if(card==null || card.controller==null)return null;
+            return new com.visitor.game.events.SourceSnapshot(
+                    card.getId(),card.controller,card.zone.name(),card.getBattlefieldGeneration());
+        });
+    }
+
     private final com.visitor.game.events.EventFoundation.Registry typedDrawTriggerRegistry =
             new com.visitor.game.events.EventFoundation.Registry();
     private final java.util.Map<UUID,com.visitor.game.events.EventAbilities.Trigger<?>>
