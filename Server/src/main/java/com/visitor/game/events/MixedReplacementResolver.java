@@ -61,6 +61,12 @@ public final class MixedReplacementResolver {
         Objects.requireNonNull(preferences, "preferences");
         Objects.requireNonNull(view, "view");
         if (bindings.contains(null)) throw new IllegalArgumentException("Null replacement binding");
+        // Ambiguous IDs are invalid even if the duplicate would be reached
+        // only after a prior replacement proposal has already run.
+        java.util.Set<UUID> bindingIds = new java.util.HashSet<>();
+        for (Binding binding : bindings)
+            if (!bindingIds.add(binding.ability.id()))
+                throw new IllegalArgumentException("Duplicate replacement binding");
         EventAttempt current = attempt;
         EventFoundation.Lineage state = lineage;
         while (true) {
