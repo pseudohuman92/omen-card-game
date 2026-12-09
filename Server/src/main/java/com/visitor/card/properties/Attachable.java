@@ -53,6 +53,8 @@ public class Attachable {
     public final void attach() {
         if (attachedTo == null || !isLegalTargetForCurrentForm())
             throw new IllegalStateException("Attachment target is missing or no longer legal");
+        Card host = game.getCard(attachedTo);
+        if (host.attachments.contains(card.getId())) return;
         game.addAttachmentTo(attachedTo, card.getId());
         try {
             afterAttached.accept(attachedTo);

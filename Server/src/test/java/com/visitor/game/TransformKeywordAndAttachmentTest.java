@@ -136,4 +136,23 @@ public class TransformKeywordAndAttachmentTest {
         }
     }
 
+    @Test public void repeatedAttachmentRegistrationDoesNotDuplicateHostLinkOrEffects() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Stormtrooper host = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            Stormtrooper attachment = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            AtomicInteger applied = new AtomicInteger();
+            AtomicInteger removed = new AtomicInteger();
+            attachment.setAttachable(target -> target.getId().equals(host.getId()),
+                    ignored -> applied.incrementAndGet(), ignored -> removed.incrementAndGet());
+            attachment.setAttachmentTarget(host.getId());
+            attachment.attachToSelectedTarget();
+            attachment.attachToSelectedTarget();
+            assertEquals(1, host.attachments.size());
+            assertEquals(1, applied.get());
+            attachment.returnToHand();
+            assertEquals(1, removed.get());
+            assertTrue(host.attachments.isEmpty());
+        }
+    }
+
 }
