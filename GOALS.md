@@ -74,6 +74,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Verified value staging and atomic-root hardening (new CI pending):** At `ca97fd1e208c1e1d07e0a2082360fc120f289a1c970460b5254e29d7d0dffa2a`, server `48221838667` passed 1107/1107, integration `48221838560` passed 120/120 and catalogue `48221838489` passed 257 records/26 Transform pairs/257 artwork matches. New `commitAtomic` uses immutable state-root CAS and rejects stale or repeated publication; four focused regressions added (expected 1111). The callback publisher remains deprecated and unsafe for failure-atomic Game mutation. Full Game routing and 349-file census remain open.
+
+
 **Isolated match-owner value staging foundation (verification pending):** Added `StagedMatchTransaction` and six `MatchExecutor`-driven regressions for isolation, later-child validation failure, abort, immutable snapshots and one-shot commit. This is a value-state foundation only; no production Game mutation, pending prompt or replay routing. Expected server 1107; revision-matched CI pending. Full 349-file call-site census and production transaction acceptance remain open.
 
 

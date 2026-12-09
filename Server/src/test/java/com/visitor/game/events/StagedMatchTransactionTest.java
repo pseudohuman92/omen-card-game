@@ -85,4 +85,69 @@ public class StagedMatchTransactionTest {
             }).join();
         }
     }
+    @Test public void atomicCommitPublishesOnlyOneImmutableRoot() {
+        try (MatchExecutor executor=new MatchExecutor("atomic-root")) {
+            UUID id=UUID.randomUUID();
+            StagedMatchTransaction.Snapshot initial=new StagedMatchTransaction.Snapshot(Collections.singletonMap(id,1));
+            java.util.concurrent.atomic.AtomicReference<StagedMatchTransaction.Snapshot> root=
+                    new java.util.concurrent.atomic.AtomicReference<>(initial);
+            executor.action(() -> {
+                StagedMatchTransaction tx=new StagedMatchTransaction(executor,root.get());
+                tx.put(id,5);
+                assertSame(initial,root.get());
+                tx.commitAtomic(s -> assertEquals(Integer.valueOf(5),s.values().get(id)),root);
+                assertEquals(Integer.valueOf(5),root.get().values().get(id));
+                assertEquals(Integer.valueOf(1),initial.values().get(id));
+            }).join();
+        }
+    }
+    @Test public void staleRootRejectsWithoutOverwritingConcurrentChange() {
+        try (MatchExecutor executor=new MatchExecutor("atomic-stale")) {
+            UUID id=UUID.randomUUID();
+            StagedMatchTransaction.Snapshot initial=new StagedMatchTransaction.Snapshot(Collections.singletonMap(id,1));
+            java.util.concurrent.atomic.AtomicReference<StagedMatchTransaction.Snapshot> root=
+                    new java.util.concurrent.atomic.AtomicReference<>(initial);
+            executor.action(() -> {
+                StagedMatchTransaction tx=new StagedMatchTransaction(executor,initial);
+                tx.put(id,9);
+                StagedMatchTransaction.Snapshot changed=new StagedMatchTransaction.Snapshot(Collections.singletonMap(id,3));
+                root.set(changed);
+                assertThrows(IllegalStateException.class,()->tx.commitAtomic(s -> {},root));
+                assertSame(changed,root.get());
+                assertThrows(IllegalStateException.class,tx::preview);
+            }).join();
+        }
+    }
+    @Test public void failedAtomicValidationNeverPublishes() {
+        try (MatchExecutor executor=new MatchExecutor("atomic-validation")) {
+            UUID id=UUID.randomUUID();
+            StagedMatchTransaction.Snapshot initial=new StagedMatchTransaction.Snapshot(Collections.singletonMap(id,1));
+            java.util.concurrent.atomic.AtomicReference<StagedMatchTransaction.Snapshot> root=
+                    new java.util.concurrent.atomic.AtomicReference<>(initial);
+            executor.action(() -> {
+                StagedMatchTransaction tx=new StagedMatchTransaction(executor,initial);
+                tx.put(id,9);
+                assertThrows(IllegalArgumentException.class,()->tx.commitAtomic(s -> {
+                    throw new IllegalArgumentException("invalid child");
+                },root));
+                assertSame(initial,root.get());
+            }).join();
+        }
+    }
+    @Test public void atomicPublicationCannotBeReplayed() {
+        try (MatchExecutor executor=new MatchExecutor("atomic-replay")) {
+            UUID id=UUID.randomUUID();
+            StagedMatchTransaction.Snapshot initial=new StagedMatchTransaction.Snapshot(Collections.singletonMap(id,1));
+            java.util.concurrent.atomic.AtomicReference<StagedMatchTransaction.Snapshot> root=
+                    new java.util.concurrent.atomic.AtomicReference<>(initial);
+            executor.action(() -> {
+                StagedMatchTransaction tx=new StagedMatchTransaction(executor,initial);
+                tx.put(id,2);
+                tx.commitAtomic(s -> {},root);
+                assertThrows(IllegalStateException.class,()->tx.commitAtomic(s -> {},root));
+                assertEquals(Integer.valueOf(2),root.get().values().get(id));
+            }).join();
+        }
+    }
+
 }

@@ -8,6 +8,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
+import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * Isolated value-state transaction for an approved subset of match state.
@@ -79,11 +80,40 @@ public final class StagedMatchTransaction {
         bufferedFacts.clear();
         return original;
     }
+
+    /**
+     * Safe publication for an isolated immutable state root. The expected root must
+     * still be current; compare-and-set is the single indivisible publication.
+     * No externally visible facts are emitted here.
+     */
+    public Snapshot commitAtomic(Validator validator, AtomicReference<Snapshot> liveRoot) {
+        requireOpen();
+        Objects.requireNonNull(validator, "validator");
+        Objects.requireNonNull(liveRoot, "liveRoot");
+        Snapshot next = new Snapshot(staged);
+        try {
+            validator.validate(next);
+        } catch (RuntimeException | Error failure) {
+            finished = true;
+            bufferedFacts.clear();
+            throw failure;
+        }
+        finished = true;
+        if (!liveRoot.compareAndSet(original, next)) {
+            bufferedFacts.clear();
+            throw new IllegalStateException("Stale staged transaction root");
+        }
+        return next;
+    }
+
     /**
      * Validates before publication. Publisher must be a prevalidated, nonthrowing,
      * single-owner atomic state swap; arbitrary Game mutations are not permitted.
      * No buffered fact is published by this value-state foundation.
+     * Legacy callback-based publication is NOT failure-atomic. Use commitAtomic
+     * with an immutable AtomicReference state root for safe publication.
      */
+    @Deprecated
     public Snapshot commit(Validator validator, Publisher publisher) {
         requireOpen();
         Objects.requireNonNull(validator, "validator");
