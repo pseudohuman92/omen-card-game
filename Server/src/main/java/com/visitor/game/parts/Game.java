@@ -564,9 +564,12 @@ public class Game extends ClientActions {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         java.util.Objects.requireNonNull(messages,"messages");
         java.util.Objects.requireNonNull(targets,"targets");
-        if(messages.containsKey(null) || messages.containsValue(null))
+        // Freeze the caller's effect transcript before any authoritative mutation.
+        java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messageCopy=
+                new java.util.LinkedHashMap<>(messages);
+        if(messageCopy.containsKey(null) || messageCopy.containsValue(null))
             throw new IllegalArgumentException("Invalid outbound effect");
-        for(UUID recipient:messages.keySet())
+        for(UUID recipient:messageCopy.keySet())
             if(!players.containsKey(recipient))throw new IllegalArgumentException("Unknown message recipient");
         if(amount<=0 || sourceId==null)throw new IllegalArgumentException("Invalid damage");
         Card source=getCard(sourceId);
@@ -612,7 +615,7 @@ public class Game extends ClientActions {
         }
         commitBufferedEventPublication();
         for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
-                messages.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
+                messageCopy.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
         commitBufferedOutboundMessages();
     }
 

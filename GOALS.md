@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Restricted damage outward-transcript snapshot (new CI pending):** The nonlethal damage dual-outbox now defensively copies caller-supplied message mappings in insertion order before validating recipients or touching live state, so caller mutations cannot alter the staged effect transcript during the transaction. One real-Game regression checks publication and caller-map independence. This is a narrow effect-input isolation correction, not complete nested damage rollback, recorder atomicity or network delivery guarantees. Latest `ed1efb6f` server `48339168322` executed and passed 1212/1212; integration `48339168477` executed and passed 120/120, both revision-matched reports. Crash consistency deferred.
+
+
 **Damage owner-boundary ordering hardening (new CI pending):** Restricted damage dual-outbox now verifies match-owner and live-match status before examining recipient maps or targets. A real-Game regression proves non-owner calls are rejected before unknown-recipient validation and without Health mutation. This enforces transaction authorization, not recursive damage rollback. The latest `1005839b` server run `48338219026` executed and passed 1211/1211; integration `48338219079` executed and passed 120/120, both revision-matched reports. Full parent-abort Trample, terminal and recorder acceptance remain open.
 
 

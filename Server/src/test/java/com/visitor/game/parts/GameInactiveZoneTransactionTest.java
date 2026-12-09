@@ -880,4 +880,24 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void damageDualOutboxCopiesCallerMessagesBeforeCommit() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            com.visitor.sets.base.Stormtrooper source=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.Stormtrooper target=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            target.addAttackAndHealth(0,3,false);
+            java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages=
+                    new java.util.LinkedHashMap<>();
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage first=
+                    com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build();
+            messages.put(f.player.getId(),first);
+            f.game.executeAction(()->f.game.dealNonlethalCardDamageWithBufferedEffects(
+                    source.getId(),java.util.Collections.singletonList(target.getId()),1,messages)).join();
+            messages.clear();
+            assertEquals(first,f.game.getLastMessage(f.player.getId()));
+            assertEquals(3,target.getHealth());
+        }
+    }
+
 }
