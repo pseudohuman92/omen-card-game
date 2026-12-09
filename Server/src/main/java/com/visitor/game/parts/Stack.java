@@ -77,6 +77,8 @@ public class Stack extends Events {
         // rather than silently resolving the wrong stack item.
         if (!typedAbilityStack.isEmpty())
             throw new IllegalStateException("Typed stack item requires unified resolution");
+        if(hasActiveRecordedActionTransaction() || isDispatchingLegacyEvents())
+            throw new IllegalStateException("Legacy stack resolution during event transaction");
         activePlayer = UUID.randomUUID();
         out.println("Updating players from resolveStack beginning. AP: " + activePlayer);
         updatePlayers();
