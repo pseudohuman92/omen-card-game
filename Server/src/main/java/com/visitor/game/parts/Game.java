@@ -1602,15 +1602,14 @@ public class Game extends ClientActions {
         String incarnation=before.cardId()+":"+before.battlefieldGeneration();
         if(committedDeathIncarnations.contains(incarnation))
             throw new IllegalStateException("Death incarnation already published");
-        // All allocations and pre-exit captures were completed in prepareDeathObservation.
-        // Keep last-known-source captures and their resolvers alive on the stack,
-        // but retire active registrations for the departed incarnation exactly once.
+        // Card.leavePlay owns once-per-incarnation registration retirement.
+        // Preserve the captured last-known-source trigger and resolver here;
+        // publication must not repeat lifecycle cleanup after the zone change.
         committedDeathFacts.add(prepared.fact);
         committedDeathFrames.add(prepared.frame);
         committedDrawTriggerCaptures.addAll(prepared.captures);
         pendingTypedDrawTriggers.addAll(prepared.captures);
         committedDeathIncarnations.add(incarnation);
-        unregisterTypedDrawTriggersForSource(before.cardId(),before.battlefieldGeneration());
     }
 
     /** Capture typed observers before an inactive-zone parent publishes. */
