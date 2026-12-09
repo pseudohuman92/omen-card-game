@@ -391,4 +391,34 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void combinedEffectOutboxAbortsBothBuffersOnInvalidLaterDraw() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            int deckBefore=f.player.deck.size(),handBefore=f.player.hand.size();
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
+                    com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder()
+                            .setUpdateGameStateP(com.visitor.protocol.ServerGameMessages.UpdateGameStateP
+                                    .newBuilder().setGame(f.game.toGameState(f.player.getId(),false))).build();
+            f.game.executeAction(()->{
+                int queueBefore=f.game.eventQueue.size();
+                com.visitor.protocol.ServerGameMessages.ServerGameMessage previous=
+                        f.game.getLastMessage(f.player.getId());
+                assertThrows(IllegalArgumentException.class,()->f.game.transferDeckCardsWithBufferedEffects(
+                        f.player.getId(),Arrays.asList(first.getId(),UUID.randomUUID()),
+                        java.util.Collections.singletonList(com.visitor.game.Event.turnStart(f.player.getId())),
+                        java.util.Collections.singletonMap(f.player.getId(),message)));
+                assertEquals(queueBefore,f.game.eventQueue.size());
+                assertEquals(previous,f.game.getLastMessage(f.player.getId()));
+                assertTrue(f.game.committedDrawFacts().isEmpty());
+                f.game.beginBufferedEventPublication();
+                f.game.abortBufferedEventPublication();
+                f.game.beginBufferedOutboundMessages();
+                f.game.abortBufferedOutboundMessages();
+            }).join();
+            assertEquals(deckBefore,f.player.deck.size());
+            assertEquals(handBefore,f.player.hand.size());
+            assertEquals(Base.Zone.Deck,first.zone);
+        }
+    }
+
 }

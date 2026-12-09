@@ -53,6 +53,16 @@ public class Messaging extends Connections {
         bufferedOutboundMessages=null;
     }
 
+    /** Queue an already-built immutable message without network delivery. */
+    protected void bufferCommittedOutboundMessage(UUID playerId,
+            ServerGameMessages.ServerGameMessage message) {
+        if(!isMatchThread() || bufferedOutboundMessages==null)
+            throw new IllegalStateException("Match-owned outbound buffer required");
+        bufferedOutboundMessages.add(new java.util.AbstractMap.SimpleImmutableEntry<>(
+                java.util.Objects.requireNonNull(playerId,"playerId"),
+                java.util.Objects.requireNonNull(message,"message")));
+    }
+
     public void commitBufferedOutboundMessages() {
         if(!isMatchThread() || bufferedOutboundMessages==null)
             throw new IllegalStateException("No match-owned outbound buffer");

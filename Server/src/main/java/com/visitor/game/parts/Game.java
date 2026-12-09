@@ -372,6 +372,50 @@ public class Game extends ClientActions {
         commitBufferedEventPublication();
     }
 
+    /**
+     * Restricted draw transaction with both legacy event and outward message
+     * buffers. A failed child discards both before any publication. Messages
+     * are supplied as immutable protocol values and only delivered after the
+     * authoritative batch and event-queue publication succeed.
+     */
+    public void transferDeckCardsWithBufferedEffects(UUID playerId, java.util.List<UUID> ids,
+            java.util.List<com.visitor.game.Event> events,
+            java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(events,"events");
+        java.util.Objects.requireNonNull(messages,"messages");
+        java.util.List<com.visitor.game.Event> eventCopy=new java.util.ArrayList<>(events);
+        if(eventCopy.contains(null) || messages.containsKey(null) || messages.containsValue(null))
+            throw new IllegalArgumentException("Invalid buffered effect");
+        beginBufferedEventPublication();
+        try {
+            beginBufferedOutboundMessages();
+        } catch(RuntimeException | Error failure) {
+            abortBufferedEventPublication();
+            throw failure;
+        }
+        boolean committed=false;
+        try {
+            for(com.visitor.game.Event event:eventCopy)addEvent(event,false);
+            transferDeckCardsAtomically(playerId,ids);
+            committed=true;
+        } finally {
+            if(!committed) {
+                abortBufferedEventPublication();
+                abortBufferedOutboundMessages();
+            }
+        }
+        // No callback is executed during the live transfer. The event queue is
+        // published first; no legacy dispatch is requested by this restricted
+        // boundary. Outbound messages are released after event publication.
+        commitBufferedEventPublication();
+        for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
+                messages.entrySet()) {
+            bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
+        }
+        commitBufferedOutboundMessages();
+    }
+
     /** Owner-only isolated card-value staging, separate from live legacy cards. */
     public com.visitor.game.events.StagedCardState beginCardStaging() {
         if(!isMatchThread()||isEnded())throw new IllegalStateException("Active match owner required");
