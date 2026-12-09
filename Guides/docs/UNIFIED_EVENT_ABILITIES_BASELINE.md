@@ -119,3 +119,7 @@ Added match-owned `OptionalReplacementPreferences` for per-ability automatic cho
 ## Approved pending-prompt edit policy A (2026-12-09)
 
 Preference edits and revocation affect future optional replacement decisions only. Existing pending Apply/Decline prompts retain their original choice and must be answered independently; edits never auto-resolve or cancel them. Pending choices require separate validation at response/commit. See authoritative guide.
+
+## Pending optional-decision snapshot contract (verification pending)
+
+Added immutable `PendingOptionalReplacement` to preserve issued prompt identity, original preference and controller/source snapshot across later preference edits. Ten isolated regressions validate independent response identity and future-only edits. Live match pending-decision integration and terminal cancellation remain unimplemented. Projected server 1069 is unverified.
