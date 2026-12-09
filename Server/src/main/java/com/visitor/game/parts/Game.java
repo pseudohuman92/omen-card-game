@@ -1679,12 +1679,31 @@ public class Game extends ClientActions {
         nextIncarnations.addAll(incarnations);
         // Publication contains no callbacks or additional validation. Preserve
         // one shared frame and one ordered capture batch for this parent.
-        committedDeathFacts.addAll(facts);
-        committedDeathFrames.add(frame);
-        committedDrawTriggerCaptures.addAll(captures);
-        pendingTypedDrawTriggers.addAll(captures);
-        committedDeathIncarnations.clear();
-        committedDeathIncarnations.addAll(nextIncarnations);
+        java.util.Set<String> priorIncarnations=new java.util.HashSet<>(committedDeathIncarnations);
+        int factStart=committedDeathFacts.size();
+        int frameStart=committedDeathFrames.size();
+        int captureStart=committedDrawTriggerCaptures.size();
+        int pendingStart=pendingTypedDrawTriggers.size();
+        try {
+            committedDeathFacts.addAll(facts);
+            committedDeathFrames.add(frame);
+            committedDrawTriggerCaptures.addAll(captures);
+            pendingTypedDrawTriggers.addAll(captures);
+            committedDeathIncarnations.clear();
+            committedDeathIncarnations.addAll(nextIncarnations);
+        } catch(RuntimeException | Error failure) {
+            while(committedDeathFacts.size()>factStart)
+                committedDeathFacts.remove(committedDeathFacts.size()-1);
+            while(committedDeathFrames.size()>frameStart)
+                committedDeathFrames.remove(committedDeathFrames.size()-1);
+            while(committedDrawTriggerCaptures.size()>captureStart)
+                committedDrawTriggerCaptures.remove(committedDrawTriggerCaptures.size()-1);
+            while(pendingTypedDrawTriggers.size()>pendingStart)
+                pendingTypedDrawTriggers.remove(pendingTypedDrawTriggers.size()-1);
+            committedDeathIncarnations.clear();
+            committedDeathIncarnations.addAll(priorIncarnations);
+            throw failure;
+        }
     }
 
     /** Publish only after the legacy departure has actually completed. */
