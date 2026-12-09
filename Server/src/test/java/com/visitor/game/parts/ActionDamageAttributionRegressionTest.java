@@ -69,7 +69,7 @@ public class ActionDamageAttributionRegressionTest {
             assertEquals("A departed blocker must not deal deferred damage", before, attacker.getHealth());
             blocker.moveToZone(Base.Zone.Play);
             blocker.damagable.setBlocking(attacker.getId());
-            blocker.damagable.removeHealth(blocker.getHealth());
+            blocker.receiveDamage(new Damage(blocker.getHealth(), false, false), attacker);
             blocker.dealBlockDamage();
             assertEquals("A lethal blocker must not deal a later combat wave", before, attacker.getHealth());
         }
