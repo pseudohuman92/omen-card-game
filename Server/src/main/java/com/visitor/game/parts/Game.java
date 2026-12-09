@@ -368,6 +368,16 @@ public class Game extends ClientActions {
     /** Preserve registration IDs while explicitly rebinding an incarnation's controller. */
     public int rebindTypedDrawTriggerController(UUID cardId,long battlefieldGeneration,UUID controllerId) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(cardId,"cardId");
+        java.util.Objects.requireNonNull(controllerId,"controllerId");
+        if(battlefieldGeneration<0)throw new IllegalArgumentException("Negative generation");
+        Card source=getCard(cardId);
+        com.visitor.game.Player controller=players.get(controllerId);
+        if(source==null || source.zone!=Zone.Play
+                || source.getBattlefieldGeneration()!=battlefieldGeneration
+                || !controllerId.equals(source.controller) || controller==null
+                || java.util.Collections.frequency(controller.playArea,source)!=1)
+            throw new IllegalArgumentException("Stale or unauthorized typed trigger controller");
         return typedDrawTriggerRegistry.rebindController(cardId,battlefieldGeneration,controllerId);
     }
 
@@ -426,10 +436,12 @@ public class Game extends ClientActions {
         java.util.Objects.requireNonNull(events,"events");
         java.util.Objects.requireNonNull(messages,"messages");
         java.util.List<com.visitor.game.Event> eventCopy=new java.util.ArrayList<>(events);
-        if(eventCopy.contains(null) || messages.containsKey(null) || messages.containsValue(null))
+        java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messageCopy=
+                new java.util.LinkedHashMap<>(messages);
+        if(eventCopy.contains(null) || messageCopy.containsKey(null) || messageCopy.containsValue(null))
             throw new IllegalArgumentException("Invalid buffered effect");
         // Reject unknown recipients before authoritative zone/fact publication.
-        for(UUID recipient:messages.keySet())
+        for(UUID recipient:messageCopy.keySet())
             if(!players.containsKey(recipient))throw new IllegalArgumentException("Unknown message recipient");
         beginBufferedEventPublication();
         try {
@@ -462,7 +474,7 @@ public class Game extends ClientActions {
         commitBufferedEventPublication();
         commitRecordedActionTransaction();
         for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
-                messages.entrySet()) {
+                messageCopy.entrySet()) {
             bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
         }
         commitBufferedOutboundMessages();
@@ -553,10 +565,12 @@ public class Game extends ClientActions {
         java.util.Objects.requireNonNull(events,"events");
         java.util.Objects.requireNonNull(messages,"messages");
         java.util.List<com.visitor.game.Event> eventCopy=new java.util.ArrayList<>(events);
-        if(eventCopy.contains(null) || messages.containsKey(null) || messages.containsValue(null))
+        java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messageCopy=
+                new java.util.LinkedHashMap<>(messages);
+        if(eventCopy.contains(null) || messageCopy.containsKey(null) || messageCopy.containsValue(null))
             throw new IllegalArgumentException("Invalid buffered effect");
         // Reject unknown recipients before authoritative zone/fact publication.
-        for(UUID recipient:messages.keySet())
+        for(UUID recipient:messageCopy.keySet())
             if(!players.containsKey(recipient))throw new IllegalArgumentException("Unknown message recipient");
         beginBufferedEventPublication();
         try {
@@ -586,7 +600,7 @@ public class Game extends ClientActions {
         commitBufferedEventPublication();
         commitRecordedActionTransaction();
         for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
-                messages.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
+                messageCopy.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
         commitBufferedOutboundMessages();
     }
 
