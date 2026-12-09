@@ -73,15 +73,26 @@ public class Combat extends Stack {
         defender.maybeDieFromAttack();
         attacker.maybeDieFromBlock();
         processEvents();
-        if (attacker.zone == Play && defender.zone == Play) {
-            if (!attackerFirst) dealDamage(attackerId, defenderId, new Damage(attacker.getAttack(), false, true));
-            if (!defenderFirst) dealDamage(defenderId, attackerId, new Damage(defender.getAttack(), false, true));
-            defender.maybeDieFromAttack();
-            attacker.maybeDieFromBlock();
+        // First-wave events may bounce, reenter or Transform either participant.
+        // Never direct deferred combat damage at a different battlefield entry.
+        Card currentAttacker = getCard(attackerId);
+        Card currentDefender = getCard(defenderId);
+        if (!isEnded() && currentAttacker != null && currentDefender != null
+                && currentAttacker.zone == Play && currentDefender.zone == Play
+                && currentAttacker.getBattlefieldGeneration() == attackerEntry
+                && currentDefender.getBattlefieldGeneration() == defenderEntry
+                && currentAttacker.hasType(Card.CardType.Unit) && currentDefender.hasType(Card.CardType.Unit)
+                && !currentAttacker.controller.equals(currentDefender.controller)) {
+            if (!attackerFirst) dealDamage(attackerId, defenderId, new Damage(currentAttacker.getAttack(), false, true));
+            if (!defenderFirst) dealDamage(defenderId, attackerId, new Damage(currentDefender.getAttack(), false, true));
+            currentDefender.maybeDieFromAttack();
+            currentAttacker.maybeDieFromBlock();
             processEvents();
         }
-        attacker.damagable.clearCombatTargetData();
-        defender.damagable.clearCombatTargetData();
+        if (currentAttacker != null && currentAttacker.damagable != null)
+            currentAttacker.damagable.clearCombatTargetData();
+        if (currentDefender != null && currentDefender.damagable != null)
+            currentDefender.damagable.clearCombatTargetData();
     }
 
     // Does nothing if called with non-positive amount of damage
