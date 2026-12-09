@@ -58,4 +58,21 @@ public class ActionDamageAttributionRegressionTest {
         }
     }
 
+    @Test public void departedOrLethalBlockerCannotDealDeferredCombatDamage() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            Stormtrooper attacker = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            Stormtrooper blocker = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            blocker.damagable.setBlocking(attacker.getId());
+            int before = attacker.getHealth();
+            blocker.moveToZone(Base.Zone.Discard_Pile);
+            blocker.dealBlockDamage();
+            assertEquals("A departed blocker must not deal deferred damage", before, attacker.getHealth());
+            blocker.moveToZone(Base.Zone.Play);
+            blocker.damagable.setBlocking(attacker.getId());
+            blocker.damagable.removeHealth(blocker.getHealth());
+            blocker.dealBlockDamage();
+            assertEquals("A lethal blocker must not deal a later combat wave", before, attacker.getHealth());
+        }
+    }
+
 }

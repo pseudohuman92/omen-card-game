@@ -152,6 +152,7 @@ public class Damagable {
     public void clearAttackHistory() { attackedThisTurn = false; }
 
     public final void dealAttackDamage() {
+        if (card.zone != Base.Zone.Play || getHealth() <= 0) return;
         UUID id = card.getId();
         if (blockedBy == null) {
             game.dealDamage(id, attackTarget, new Damage(getAttack(), false, true));
@@ -166,6 +167,7 @@ public class Damagable {
     }
 
     public final void dealBlockDamage() {
+        if (card.zone != Base.Zone.Play || getHealth() <= 0) return;
         UUID id = card.getId();
         Card attacker = game.getCard(blockedAttacker);
         if (blockedAttacker != null && attacker != null && attacker.zone == Base.Zone.Play)
