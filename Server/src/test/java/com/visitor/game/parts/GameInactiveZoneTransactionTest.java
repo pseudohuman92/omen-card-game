@@ -539,4 +539,42 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void corruptDuplicateSourceMembershipRejectsWithoutPartialTransfer() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0),second=f.player.deck.get(1);
+            f.player.deck.add(second);
+            try {
+                java.util.List<Card> before=new java.util.ArrayList<>(f.player.deck);
+                int discardBefore=f.player.discardPile.size();
+                assertThrows(java.util.concurrent.CompletionException.class,()->f.game.executeAction(
+                        ()->f.game.transferInactiveCardsAtomically(f.player.getId(),
+                                Arrays.asList(first.getId(),second.getId()),
+                                Base.Zone.Deck,Base.Zone.Discard_Pile)).join());
+                assertEquals(before,new java.util.ArrayList<>(f.player.deck));
+                assertEquals(discardBefore,f.player.discardPile.size());
+                assertEquals(Base.Zone.Deck,first.zone);
+                assertEquals(Base.Zone.Deck,second.zone);
+            } finally { f.player.deck.remove(f.player.deck.size()-1); }
+        }
+    }
+
+    @Test public void duplicateSourceMembershipCannotLeakBufferedLegacyEvent() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            f.player.deck.add(first);
+            try {
+                f.game.executeAction(()->{
+                    int queueBefore=f.game.eventQueue.size();
+                    assertThrows(IllegalArgumentException.class,()->f.game.transferInactiveCardsWithBufferedEvents(
+                            f.player.getId(),java.util.Collections.singletonList(first.getId()),
+                            Base.Zone.Deck,Base.Zone.Discard_Pile,
+                            java.util.Collections.singletonList(com.visitor.game.Event.turnStart(f.player.getId()))));
+                    assertEquals(queueBefore,f.game.eventQueue.size());
+                    assertTrue(f.player.discardPile.stream().noneMatch(c->c==first));
+                }).join();
+                assertEquals(Base.Zone.Deck,first.zone);
+            } finally { f.player.deck.remove(f.player.deck.size()-1); }
+        }
+    }
+
 }

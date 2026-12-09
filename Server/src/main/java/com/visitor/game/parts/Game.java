@@ -452,7 +452,7 @@ public class Game extends ClientActions {
             if(id==null || !seen.add(id))throw new IllegalArgumentException("Duplicate/null card");
             Card card=getCard(id);
             if(card==null || card.zone!=sourceZone || !playerId.equals(card.controller)
-                    || !source.contains(card) || destination.contains(card))
+                    || java.util.Collections.frequency(source,card)!=1 || destination.contains(card))
                 throw new IllegalArgumentException("Invalid inactive-zone child");
             selected.add(card);
             positions.add(source.indexOf(card));

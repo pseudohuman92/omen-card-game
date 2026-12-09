@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Inactive-zone source-membership corruption guard (verification pending):** Before any authoritative Deck/Hand/Discard batch mutation, reject a card occurring more than once in its source container. This prevents a successful move from leaving a duplicate card behind in the original zone while changing its declared zone, and prevents a buffered legacy event from publishing for that invalid transaction. Two real-Game regressions cover later-child isolation and event-outbox abort. This closes only this identified corruption path, not damage, battlefield, typed-trigger, terminal or recorder/network acceptance. Crash consistency deferred.
+
+
 **Revision-matched verification reconciled (2026-12-09):** At `1f10db7cef392179a68183d1c6e3deca9a5f7ca35cf35d21d52ea10b992da8d9`, server Actions run `48318725067` executed its `verify` job and published `runner-reports/reports/server-tests/latest.json`: 1196/1196 tests passed, zero failures/errors/skips. Standalone integration run `48318725274` executed its `verify` job (not impact-gate historical reuse) and published `runner-reports/reports/integration-tests/latest.json`: 120/120 checks passed, zero failures. Both reports match the source revision. These results verify the existing inactive-zone event/outbound work only; authoritative damage rollback, battlefield/stack zone transactions, typed-trigger placement checkpoints, terminal-state isolation and buffered recorder/network effects remain open. Crash consistency remains deferred. No newly implemented behavior or additional test execution is claimed by this bookkeeping update.
 
 
