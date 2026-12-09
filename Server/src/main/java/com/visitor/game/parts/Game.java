@@ -166,7 +166,8 @@ public class Game extends ClientActions {
                     attemptId,java.util.Collections.singletonList(localFact)));
         }
         frame.close();
-        // Prepare typed observer captures before live mutation; publish only after commit.
+        // Capture matching observers before live mutation. A rejected capture
+        // must not publish a partial frame, fact, or zone transition.
         // Captures are buffered match-lifetime values, not legacy stack entries.
         java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> captures =
                 new java.util.ArrayList<>();
@@ -199,6 +200,13 @@ public class Game extends ClientActions {
         }
         // This append is match-owner-only and occurs after all child moves
         // succeeded. No legacy events or player messages are emitted here.
+        // Reserve all three observer histories before exposing any new entry.
+        // These are match-owner-only ArrayLists: no user callback is invoked
+        // between the first append and the final sequence publication.
+        committedDrawFacts.ensureCapacity(committedDrawFacts.size()+pendingFacts.size());
+        committedDrawFrames.ensureCapacity(committedDrawFrames.size()+1);
+        committedDrawTriggerCaptures.ensureCapacity(
+                committedDrawTriggerCaptures.size()+captures.size());
         committedDrawFacts.addAll(pendingFacts);
         committedDrawFrames.add(frame);
         committedDrawTriggerCaptures.addAll(captures);
@@ -207,10 +215,10 @@ public class Game extends ClientActions {
 
     // Match-lifetime committed facts for the restricted authoritative draw batch.
     // Not a durable replay journal and not yet dispatched to typed triggers.
-    private final java.util.List<com.visitor.game.events.EventFact> committedDrawFacts =
+    private final java.util.ArrayList<com.visitor.game.events.EventFact> committedDrawFacts =
             new java.util.ArrayList<>();
     private long committedDrawSequence;
-    private final java.util.List<com.visitor.game.events.EventCoordinator.ActionFrame>
+    private final java.util.ArrayList<com.visitor.game.events.EventCoordinator.ActionFrame>
             committedDrawFrames = new java.util.ArrayList<>();
 
     /** Complete committed batch frames, never speculative replacement proposals. */
@@ -308,7 +316,7 @@ public class Game extends ClientActions {
             new com.visitor.game.events.EventFoundation.Registry();
     private final java.util.Map<UUID,com.visitor.game.events.EventAbilities.Trigger<?>>
             typedDrawTriggerBindings = new java.util.HashMap<>();
-    private final java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
+    private final java.util.ArrayList<com.visitor.game.events.EventAbilities.CapturedTrigger>
             committedDrawTriggerCaptures = new java.util.ArrayList<>();
 
     public void registerTypedDrawTrigger(com.visitor.game.events.EventAbilities.Trigger<?> ability,

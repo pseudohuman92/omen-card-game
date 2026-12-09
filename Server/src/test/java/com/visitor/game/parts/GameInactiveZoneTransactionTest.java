@@ -317,4 +317,41 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void rejectedTriggerCaptureCannotPublishLiveDrawOrFacts() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            UUID abilityId=UUID.randomUUID(),sourceId=UUID.randomUUID();
+            com.visitor.game.events.SourceSnapshot source=
+                    new com.visitor.game.events.SourceSnapshot(sourceId,f.player.getId(),"Play",1);
+            com.visitor.game.events.EventAbilities.Trigger<com.visitor.game.events.TypedFacts.CardDrawn> rejecting=
+                    new com.visitor.game.events.EventAbilities.Trigger<com.visitor.game.events.TypedFacts.CardDrawn>() {
+                public UUID id(){return abilityId;}
+                public UUID sourceCardId(){return sourceId;}
+                public com.visitor.game.events.EventAbility.SourcePolicy sourcePolicy(){
+                    return com.visitor.game.events.EventAbility.SourcePolicy.WHILE_IN_PLAY;}
+                public Class<com.visitor.game.events.TypedFacts.CardDrawn> factType(){
+                    return com.visitor.game.events.TypedFacts.CardDrawn.class;}
+                public boolean matches(com.visitor.game.events.TypedFacts.CardDrawn fact,
+                        com.visitor.game.events.SourceSnapshot s){return true;}
+                public com.visitor.game.events.EventAbilities.CapturedTrigger capture(
+                        com.visitor.game.events.TypedFacts.CardDrawn fact,
+                        com.visitor.game.events.SourceSnapshot s){
+                    throw new IllegalStateException("Capture rejected");
+                }
+            };
+            int handBefore=f.player.hand.size(),deckBefore=f.player.deck.size();
+            f.game.executeAction(()->{
+                f.game.registerTypedDrawTrigger(rejecting,source);
+                assertThrows(IllegalStateException.class,()->f.game.transferDeckCardsAtomically(
+                        f.player.getId(),java.util.Collections.singletonList(first.getId())));
+                assertTrue(f.game.committedDrawFacts().isEmpty());
+                assertTrue(f.game.committedDrawFrames().isEmpty());
+                assertTrue(f.game.committedDrawTriggerCaptures().isEmpty());
+            }).join();
+            assertEquals(deckBefore,f.player.deck.size());
+            assertEquals(handBefore,f.player.hand.size());
+            assertEquals(Base.Zone.Deck,first.zone);
+        }
+    }
+
 }

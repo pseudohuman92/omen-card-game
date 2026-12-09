@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Typed capture rejection and committed-history publication guard (CI pending):** Restricted authoritative draw transactions prepare all matching typed captures before live Deck/Hand mutation; a capture rejection aborts without zones, committed facts, frames or captures. Committed history lists reserve capacity before publication, with no callbacks between appends. A real-Game regression covers capture failure atomicity. This does not close general Game rollback, legacy stack placement or buffered network effects; crash consistency remains deferred. Prior `46df728` server `48310997671` passed 1180/1180 and integration `48310997698` passed 120/120.
+
+
 **Restricted typed draw-trigger capture (new CI pending):** `Game.transferDeckCardsAtomically` now captures matching registered typed draw observers only after successful live Deck/Hand commit and buffers their immutable `CapturedTrigger` values in match-lifetime owner state. Failed validation emits neither facts nor captures. One real-engine regression covers failed-then-successful draw capture. This does not dispatch captured triggers onto the legacy stack or define their approved priority checkpoint; capture callbacks must remain pure, and full Game rollback/outward-effect buffering remain open. Crash consistency deferred.
 
 
