@@ -422,6 +422,77 @@ public class Game extends ClientActions {
         });
     }
 
+    /**
+     * Full depth-first draw replacement continuation. A manual decision
+     * suspends the complete operation without transferring a single card.
+     * Only the completed ordered transcript is committed to live Deck/Hand.
+     */
+    private com.visitor.game.events.MixedReplacementOperation pendingDrawOperation;
+    private com.visitor.game.events.TypedAttempts.DrawOne pendingDrawRoot;
+
+    public com.visitor.game.events.PendingOptionalReplacement beginRegisteredDrawOperation(
+            com.visitor.game.events.TypedAttempts.DrawOne root,
+            com.visitor.game.events.EventFoundation.Registry registry,
+            java.util.List<com.visitor.game.events.MixedReplacementResolver.Binding> bindings,
+            com.visitor.game.events.OptionalReplacementPreferences preferences,
+            com.visitor.game.events.EventAbilities.RulesView view) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        if(pendingDrawOperation!=null)throw new IllegalStateException("Draw decision already pending");
+        java.util.Objects.requireNonNull(root,"root");
+        com.visitor.game.events.MixedReplacementOperation operation =
+                new com.visitor.game.events.MixedReplacementOperation(registry,bindings,preferences,view);
+        operation.start(root);
+        if(operation.complete()) {
+            commitCompletedDrawOperation(root,operation);
+            return null;
+        }
+        pendingDrawOperation=operation;
+        pendingDrawRoot=root;
+        return operation.pendingDecision();
+    }
+
+    public com.visitor.game.events.PendingOptionalReplacement answerRegisteredDrawOperation(
+            UUID actor,UUID decisionId,
+            com.visitor.game.events.PendingOptionalReplacement.Answer answer) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        if(pendingDrawOperation==null)throw new IllegalStateException("No pending draw operation");
+        pendingDrawOperation.answer(actor,decisionId,answer);
+        if(!pendingDrawOperation.complete())return pendingDrawOperation.pendingDecision();
+        commitCompletedDrawOperation(pendingDrawRoot,pendingDrawOperation);
+        pendingDrawOperation=null;
+        pendingDrawRoot=null;
+        return null;
+    }
+
+    public void cancelRegisteredDrawOperation() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        pendingDrawOperation=null;
+        pendingDrawRoot=null;
+    }
+
+    private void commitCompletedDrawOperation(
+            com.visitor.game.events.TypedAttempts.DrawOne root,
+            com.visitor.game.events.MixedReplacementOperation operation) {
+        java.util.List<com.visitor.game.events.EventAttempt> attempts=operation.committedAttempts();
+        java.util.Set<com.visitor.game.events.EventId> seen=new java.util.HashSet<>();
+        for(com.visitor.game.events.EventAttempt attempt:attempts)
+            if(!(attempt instanceof com.visitor.game.events.TypedAttempts.DrawOne)
+                    || !root.playerId().equals(attempt.affectedPlayer())
+                    || !seen.add(attempt.id()))
+                throw new IllegalArgumentException("Invalid replacement draw transcript");
+        if(committedExpandedDrawIds.contains(root.id())
+                || !java.util.Collections.disjoint(committedExpandedDrawIds,seen))
+            throw new IllegalStateException("Draw replacement already committed");
+        com.visitor.game.Player player=players.get(root.playerId());
+        if(player==null || attempts.size()>player.deck.size())
+            throw new IllegalArgumentException("Insufficient deck for draw replacement");
+        java.util.List<UUID> ids=new java.util.ArrayList<>();
+        for(int i=0;i<attempts.size();i++)ids.add(player.deck.get(i).getId());
+        if(!ids.isEmpty())transferDeckCardsAtomically(root.playerId(),ids);
+        committedExpandedDrawIds.add(root.id());
+        committedExpandedDrawIds.addAll(seen);
+    }
+
     // Match-owned optional decision suspension. This does not authorize a
     // gameplay commit while the enclosing replacement operation is pending.
     private final java.util.Map<UUID,com.visitor.game.events.OptionalReplacementSession>
