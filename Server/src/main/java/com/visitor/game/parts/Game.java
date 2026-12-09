@@ -387,6 +387,14 @@ public class Game extends ClientActions {
         return placed;
     }
 
+    /** Pending immutable captures are observable without triggering placement. */
+    public java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
+            pendingTypedDrawTriggersSnapshot() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        return java.util.Collections.unmodifiableList(
+                new java.util.ArrayList<>(pendingTypedDrawTriggers));
+    }
+
     /** Typed placement history, separate from legacy card stack entries. */
     public java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
             placedTypedDrawTriggers() {
