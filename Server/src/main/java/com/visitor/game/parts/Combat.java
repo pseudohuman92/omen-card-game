@@ -51,11 +51,21 @@ public class Combat extends Stack {
         if (isEnded() || attacker == null || defender == null || attacker.zone != Play || defender.zone != Play
                 || !attacker.hasType(Card.CardType.Unit) || !defender.hasType(Card.CardType.Unit)
                 || attacker.controller.equals(defender.controller)) return;
-        // A resolved Killer attack is one accepted attack, not one event per damage wave.
+        // An accepted Killer attack belongs to the current battlefield entries.
+        // Attack triggers can move or replace either participant before damage.
+        long attackerEntry = attacker.getBattlefieldGeneration();
+        long defenderEntry = defender.getBattlefieldGeneration();
         Arraylist<Card> acceptedAttackers = new Arraylist<>();
         acceptedAttackers.add(attacker);
         addEvent(com.visitor.game.Event.attack(acceptedAttackers), true);
-        if (isEnded() || attacker.zone != Play || defender.zone != Play) return;
+        attacker = getCard(attackerId);
+        defender = getCard(defenderId);
+        if (isEnded() || attacker == null || defender == null
+                || attacker.zone != Play || defender.zone != Play
+                || attacker.getBattlefieldGeneration() != attackerEntry
+                || defender.getBattlefieldGeneration() != defenderEntry
+                || !attacker.hasType(Card.CardType.Unit) || !defender.hasType(Card.CardType.Unit)
+                || attacker.controller.equals(defender.controller)) return;
         boolean attackerFirst = attacker.hasCombatAbility(Card.Keyword.FirstStrike);
         boolean defenderFirst = defender.hasCombatAbility(Card.Keyword.FirstStrike);
         if (attackerFirst) dealDamage(attackerId, defenderId, new Damage(attacker.getAttack(), false, true));
