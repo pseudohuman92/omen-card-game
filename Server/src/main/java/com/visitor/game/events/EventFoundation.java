@@ -49,6 +49,23 @@ public final class EventFoundation {
             result.sort((a, b) -> Long.compare(a.order(), b.order()));
             return Collections.unmodifiableList(result);
         }
+        /** Remove only registrations owned by this battlefield incarnation. */
+        public int unregisterSource(UUID cardId, long generation) {
+            Objects.requireNonNull(cardId, "card");
+            if (generation < 0) throw new IllegalArgumentException("Negative generation");
+            int before = registrations.size();
+            registrations.values().removeIf(r -> r.source().cardId().equals(cardId)
+                    && r.source().battlefieldGeneration() == generation);
+            return before - registrations.size();
+        }
+        /** Snapshot active registrations of one source without exposing the registry. */
+        public List<Registration> snapshotSource(UUID cardId) {
+            Objects.requireNonNull(cardId, "card");
+            List<Registration> result = new ArrayList<>();
+            for (Registration registration : snapshot())
+                if (registration.source().cardId().equals(cardId)) result.add(registration);
+            return Collections.unmodifiableList(result);
+        }
         public int size() { return registrations.size(); }
     }
 
