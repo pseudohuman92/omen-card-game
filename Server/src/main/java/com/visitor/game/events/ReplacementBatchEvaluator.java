@@ -25,25 +25,11 @@ public final class ReplacementBatchEvaluator {
         Objects.requireNonNull(bindings,"bindings");
         Objects.requireNonNull(preferences,"preferences");
         Objects.requireNonNull(view,"view");
-        List<EventAttempt> completed=new ArrayList<>();
-        java.util.Set<EventId> rootsSeen=new java.util.HashSet<>();
-        java.util.Set<EventId> committedSeen=new java.util.HashSet<>();
-        for(EventAttempt root:roots) {
-            Objects.requireNonNull(root,"root");
-            if(!rootsSeen.add(root.id()))
-                throw new IllegalArgumentException("Duplicate parent attempt");
-            MixedReplacementOperation operation=new MixedReplacementOperation(
-                    registry,bindings,preferences,view);
-            operation.start(root);
-            if(!operation.complete())
-                throw new IllegalStateException("Optional replacement requires suspended parent");
-            for(EventAttempt child:operation.committedAttempts()) {
-                Objects.requireNonNull(child,"child");
-                if(!committedSeen.add(child.id()))
-                    throw new IllegalArgumentException("Duplicate replacement child identity");
-                completed.add(child);
-            }
-        }
-        return Collections.unmodifiableList(completed);
+        ReplacementBatchSession parent=new ReplacementBatchSession(
+                roots,registry,bindings,preferences,view);
+        parent.start();
+        if(!parent.complete())
+            throw new IllegalStateException("Optional replacement requires suspended parent");
+        return parent.committedAttempts();
     }
 }
