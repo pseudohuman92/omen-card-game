@@ -467,6 +467,8 @@ public class Game extends ClientActions {
         if(!sameLiveCardState(pendingDrawPreState,snapshotLiveCardPreState()))
             throw new IllegalStateException("Pending draw pre-state changed");
         pendingDrawOperation.answer(actor,decisionId,answer);
+        if(!sameLiveCardState(pendingDrawPreState,snapshotLiveCardPreState()))
+            throw new IllegalStateException("Optional response mutated authoritative pre-state");
         if(!pendingDrawOperation.complete())return pendingDrawOperation.pendingDecision();
         commitCompletedDrawOperation(pendingDrawRoot,pendingDrawOperation);
         pendingDrawOperation=null;
