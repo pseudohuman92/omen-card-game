@@ -375,20 +375,24 @@ public class Game extends ClientActions {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         if(hasActiveRecordedActionTransaction())
             throw new IllegalStateException("Typed trigger placement during staged transaction");
-        java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> placed=
-                new java.util.ArrayList<>(pendingTypedDrawTriggers);
-        placed.sort(java.util.Comparator.comparingInt(trigger ->
-                java.util.Objects.equals(turnPlayer,trigger.source().controllerId()) ? 0 : 1));
-        placed=java.util.Collections.unmodifiableList(placed);
-        placedTypedDrawTriggers.ensureCapacity(
-                placedTypedDrawTriggers.size()+pendingTypedDrawTriggers.size());
-        // Approved collection order: turn player's captures, then opponent's;
-        // stable sorting retains registration/fact capture order within each.
+        // Keep committed captures immutable until the enclosing placement boundary.
+        // Registration order is stable within each controller's group; occurrence
+        // order remains stable when an ability observes several committed facts.
+        java.util.Map<UUID,Long> registrationOrder=new java.util.HashMap<>();
+        for(com.visitor.game.events.EventFoundation.Registration registration:
+                typedDrawTriggerRegistry.snapshot())
+            registrationOrder.put(registration.abilityId(),registration.order());
         java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> ordered=
                 new java.util.ArrayList<>(pendingTypedDrawTriggers);
-        ordered.sort(java.util.Comparator.comparingInt(trigger ->
-                java.util.Objects.equals(turnPlayer,trigger.source().controllerId()) ? 0 : 1));
-        // LIFO insertion deliberately reverses ordered capture placement.
+        ordered.sort(java.util.Comparator
+                .comparingInt((com.visitor.game.events.EventAbilities.CapturedTrigger trigger) ->
+                        java.util.Objects.equals(turnPlayer,trigger.source().controllerId()) ? 0 : 1)
+                .thenComparingLong(trigger -> registrationOrder.getOrDefault(
+                        trigger.abilityId(),Long.MAX_VALUE)));
+        java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> placed=
+                java.util.Collections.unmodifiableList(new java.util.ArrayList<>(ordered));
+        placedTypedDrawTriggers.ensureCapacity(placedTypedDrawTriggers.size()+ordered.size());
+        // Stack insertion is LIFO: last placed resolves first.
         placeTypedTriggersOnStack(ordered);
         placedTypedDrawTriggers.addAll(ordered);
         pendingTypedDrawTriggers.clear();
