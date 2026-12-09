@@ -57,9 +57,9 @@ New `EventCoordinator.ActionFrame` collects caller-supplied `CommittedOutcome` i
 
 At revision `f21ab96826239399769c03b7d8af4ca417dcc89c64fda88a69d366aa4fc3649b`, the GitHub recursive tree was complete (`truncated=false`), with 2,621 entries and 341 Java files under `Server/src/main/java`. Of those, 259 paths are card definitions under `sets/`. Core event/mutation ownership includes `game/Event.java`, `game/TransformCheckpointTransaction.java`, `game/parts/{Events,Actions,ClientActions,Combat,Extractors,Game,Putters,Stack,Turns}.java`, `game/Player.java`, `card/Card.java`, `card/containers/EventChecker.java` and `card/properties/{Damagable,Playable,Studiable,Triggering}.java`. This is a **complete pinned-tree path inventory**, not yet a complete per-call classification: search counts and representative owners cannot establish every call's semantics. The full per-call migration matrix remains open and must not be marked complete.
 
-## Source controller rebind and duplicate attempt guard (verification pending)
+## Verified source controller rebind and duplicate attempt guard
 
-Registry now supports generation-scoped `rebindController` with stable ability IDs, new registration order, and no changes to other incarnations. Isolated frames reject repeated outcome IDs after a successful record, retaining atomic failure behavior. Nine focused regressions added; projected server total 1031, not verified. Production routing and legacy event dispatch remain unchanged.
+Registry now supports generation-scoped `rebindController` with stable ability IDs, new registration order, and no changes to other incarnations. Isolated frames reject repeated outcome IDs after a successful record, retaining atomic failure behavior. Nine focused regressions added; exact revision-matched server run 48212412094 passed 1031/1031, integration 48212412220 passed 120/120, catalogue 48212412052 passed 257 records and 26 Transform pairs with zero missing/extra classes at f21bda08895fe7a20ce36c0dd4390f6f5e0b4413830a20ab3cda60be9bba4e48. Production routing and legacy event dispatch remain unchanged.
 
 ## Core call-site inventory, pinned to `d075c47727550df562d187ad1b7968e0e775562fb8d3709b0dc5903ac53f424c`
 
