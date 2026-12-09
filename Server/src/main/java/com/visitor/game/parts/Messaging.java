@@ -275,6 +275,18 @@ public class Messaging extends Connections {
             throw new IllegalStateException("Terminal outcome during staged transaction");
         if (bufferedOutboundMessages!=null)
             throw new IllegalStateException("Terminal outcome during staged outbound publication");
+        // Build both recipient-specific terminal payloads before changing
+        // terminal state, cancelling prompts, writing the recorder or sending.
+        // A serializer failure therefore cannot publish a one-sided outcome.
+        UUID opponentId=getOpponentId(playerId);
+        ServerGameMessages.ServerGameMessage winnerView=
+                ServerGameMessages.ServerGameMessage.newBuilder()
+                        .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
+                                .setGame(toGameState(playerId,true)).setWin(win)).build();
+        ServerGameMessages.ServerGameMessage opponentView=
+                ServerGameMessages.ServerGameMessage.newBuilder()
+                        .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
+                                .setGame(toGameState(opponentId,true)).setWin(!win)).build();
         // Terminal settlement cancels unanswered replacement prompts without
         // inventing Apply/Decline outcomes or committing suspended draw children.
         ((Game)this).cancelRegisteredDrawOperation();
@@ -287,12 +299,8 @@ public class Messaging extends Connections {
             matchRecorder.end(win ? playerId : getOpponentId(playerId));
         }
         try {
-            send(playerId, ServerGameMessages.ServerGameMessage.newBuilder()
-                    .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
-                            .setGame(toGameState(playerId, true)).setWin(win)));
-            send(getOpponentId(playerId), ServerGameMessages.ServerGameMessage.newBuilder()
-                    .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
-                            .setGame(toGameState(getOpponentId(playerId), true)).setWin(!win)));
+            send(playerId,winnerView);
+            send(opponentId,opponentView);
         } finally {
             try {
                 connections.values().stream().distinct().forEach(GameEndpointInterface::close);
