@@ -99,6 +99,34 @@ public class Game extends ClientActions {
     }
     private final com.visitor.game.events.StagedCardState.Snapshot cardStagingInitialRoot = cardStagingSnapshot();
 
+
+    /**
+     * Serializes an isolated typed card operation on the actual match worker.
+     * Every staged attempt must succeed before the card-value root is published.
+     * This does not mutate live legacy Card objects or emit replay/event facts.
+     */
+    public java.util.concurrent.CompletableFuture<Void> executeStagedCardAttempts(
+            java.util.List<? extends com.visitor.game.events.EventAttempt> attempts,
+            java.util.function.Consumer<com.visitor.game.events.StagedCardState.Snapshot> validator) {
+        java.util.Objects.requireNonNull(attempts,"attempts");
+        java.util.Objects.requireNonNull(validator,"validator");
+        java.util.List<com.visitor.game.events.EventAttempt> copy=new java.util.ArrayList<>(attempts);
+        if(copy.contains(null))throw new IllegalArgumentException("Null attempt");
+        return executeAction(()->{
+            com.visitor.game.events.StagedCardState tx=beginCardStaging();
+            try {
+                for(com.visitor.game.events.EventAttempt attempt:copy)tx.apply(attempt);
+                if(isEnded())throw new java.util.concurrent.CancellationException("Match ended");
+                publishCardStaging(tx,validator);
+            } catch(RuntimeException|Error failure) {
+                try {tx.abort();}catch(IllegalStateException closed) {
+                    // Failed publication or validation already closed the stage.
+                }
+                throw failure;
+            }
+        });
+    }
+
     /** Production games use source-owned destination constructors by default. */
     public Game() {
         super();

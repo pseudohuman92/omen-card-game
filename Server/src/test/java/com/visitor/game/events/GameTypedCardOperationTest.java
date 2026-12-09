@@ -1,0 +1,69 @@
+package com.visitor.game.events;
+
+import com.visitor.game.parts.Game;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.UUID;
+import java.util.concurrent.CompletionException;
+import java.util.concurrent.atomic.AtomicInteger;
+import org.junit.Test;
+import static org.junit.Assert.*;
+
+public class GameTypedCardOperationTest {
+    private final EventCause cause=new EventCause(EventCause.Kind.RULE,null,null);
+    @Test public void moveAndDamagePublishAsSingleRoot() {
+        try(Game game=new Game()) {
+            UUID card=UUID.randomUUID(),owner=UUID.randomUUID();
+            game.executeAction(()->game.initializeCardStaging(new StagedCardState.Snapshot(
+                    Collections.singletonMap(card,new StagedCardState.CardValue(owner,"Play",5))))).join();
+            game.executeStagedCardAttempts(Arrays.asList(
+                    new TypedAttempts.DealDamage(EventId.fresh(),null,cause,owner,null,card,2,false),
+                    new TypedAttempts.MoveCard(EventId.fresh(),null,cause,owner,card,"Play","Hand")),
+                    s->assertEquals(3,s.cards().get(card).health)).join();
+            assertEquals("Hand",game.cardStagingSnapshot().cards().get(card).zone);
+        }
+    }
+    @Test public void laterInvalidMoveAbortsEarlierDamage() {
+        try(Game game=new Game()) {
+            UUID card=UUID.randomUUID(),owner=UUID.randomUUID();
+            game.executeAction(()->game.initializeCardStaging(new StagedCardState.Snapshot(
+                    Collections.singletonMap(card,new StagedCardState.CardValue(owner,"Play",5))))).join();
+            assertThrows(CompletionException.class,()->game.executeStagedCardAttempts(Arrays.asList(
+                    new TypedAttempts.DealDamage(EventId.fresh(),null,cause,owner,null,card,2,false),
+                    new TypedAttempts.MoveCard(EventId.fresh(),null,cause,owner,card,"Deck","Hand")),
+                    s->{}).join());
+            assertEquals(5,game.cardStagingSnapshot().cards().get(card).health);
+            assertEquals("Play",game.cardStagingSnapshot().cards().get(card).zone);
+        }
+    }
+    @Test public void unsupportedDrawFailsClosedWithoutMutation() {
+        try(Game game=new Game()) {
+            UUID player=UUID.randomUUID();
+            assertThrows(CompletionException.class,()->game.executeStagedCardAttempts(
+                    Collections.singletonList(new TypedAttempts.DrawOne(EventId.fresh(),null,cause,player)),
+                    s->{}).join());
+            assertTrue(game.cardStagingSnapshot().cards().isEmpty());
+        }
+    }
+    @Test public void failedValidationNeverPublishes() {
+        try(Game game=new Game()) {
+            assertThrows(CompletionException.class,()->game.executeStagedCardAttempts(
+                    Collections.emptyList(),s->{throw new IllegalArgumentException("invalid");}).join());
+            assertTrue(game.cardStagingSnapshot().cards().isEmpty());
+        }
+    }
+    @Test public void typedOperationsSerializeOnMatchWorker() {
+        try(Game game=new Game()) {
+            AtomicInteger validated=new AtomicInteger();
+            game.executeStagedCardAttempts(Collections.emptyList(),s->validated.incrementAndGet()).join();
+            game.executeStagedCardAttempts(Collections.emptyList(),s->validated.incrementAndGet()).join();
+            assertEquals(2,validated.get());
+        }
+    }
+    @Test public void invalidAttemptListFailsBeforeQueueing() {
+        try(Game game=new Game()) {
+            assertThrows(IllegalArgumentException.class,()->game.executeStagedCardAttempts(
+                    Arrays.asList((EventAttempt)null),s->{}));
+        }
+    }
+}
