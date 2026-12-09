@@ -519,6 +519,42 @@ public class Game extends ClientActions {
         return result;
     }
 
+    /**
+     * Timeout/disconnect cancellation is not a replacement choice. It
+     * invalidates the suspended operation without applying any pending child.
+     * The decision identity and controller are checked on the match owner.
+     */
+    public java.util.concurrent.CompletableFuture<Boolean>
+            cancelRegisteredDrawDecision(UUID controller,UUID decisionId) {
+        java.util.Objects.requireNonNull(controller,"controller");
+        java.util.Objects.requireNonNull(decisionId,"decision");
+        java.util.concurrent.CompletableFuture<Boolean> result=
+                new java.util.concurrent.CompletableFuture<>();
+        java.util.concurrent.CompletableFuture<Void> scheduled=executeControl(() -> {
+            try {
+                if(pendingDrawOperation==null) {
+                    result.complete(false);
+                    return;
+                }
+                com.visitor.game.events.PendingOptionalReplacement pending=
+                        pendingDrawOperation.pendingDecision();
+                if(pending==null || !pending.decisionId().equals(decisionId))
+                    throw new IllegalArgumentException("Unknown pending draw decision");
+                if(!controller.equals(pending.controllerId()))
+                    throw new SecurityException("Wrong pending decision controller");
+                cancelRegisteredDrawOperation();
+                result.complete(true);
+            } catch(RuntimeException | Error failure) {
+                result.completeExceptionally(failure);
+                throw failure;
+            }
+        });
+        scheduled.whenComplete((ignored,failure) -> {
+            if(failure!=null)result.completeExceptionally(failure);
+        });
+        return result;
+    }
+
     public void cancelRegisteredDrawOperation() {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
         pendingDrawOperation=null;
