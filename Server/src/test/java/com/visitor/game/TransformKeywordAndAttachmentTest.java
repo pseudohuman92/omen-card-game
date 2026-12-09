@@ -155,4 +155,29 @@ public class TransformKeywordAndAttachmentTest {
         }
     }
 
+    @Test public void retargetingRegisteredAttachmentDetachesPreviousHostExactlyOnce() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Stormtrooper firstHost = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            Stormtrooper secondHost = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            Stormtrooper attachment = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            AtomicInteger applied = new AtomicInteger();
+            AtomicInteger removed = new AtomicInteger();
+            attachment.setAttachable(target -> target.getId().equals(firstHost.getId())
+                            || target.getId().equals(secondHost.getId()),
+                    ignored -> applied.incrementAndGet(), ignored -> removed.incrementAndGet());
+            attachment.setAttachmentTarget(firstHost.getId());
+            attachment.attachToSelectedTarget();
+            assertEquals(1, firstHost.attachments.size());
+            attachment.setAttachmentTarget(secondHost.getId());
+            assertTrue(firstHost.attachments.isEmpty());
+            assertEquals(1, removed.get());
+            attachment.attachToSelectedTarget();
+            assertEquals(1, secondHost.attachments.size());
+            assertEquals(2, applied.get());
+            attachment.returnToHand();
+            assertTrue(secondHost.attachments.isEmpty());
+            assertEquals(2, removed.get());
+        }
+    }
+
 }

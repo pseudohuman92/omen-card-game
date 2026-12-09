@@ -44,6 +44,12 @@ public class Attachable {
     }
 
     public final void setAttachTo(UUID attachedId) {
+        if (java.util.Objects.equals(attachedTo, attachedId)) return;
+        if (attachedTo != null) {
+            Card previousHost = game.getCard(attachedTo);
+            if (previousHost != null && previousHost.attachments.contains(card.getId()))
+                removeFromAttached();
+        }
         attachedTo = attachedId;
     }
 
