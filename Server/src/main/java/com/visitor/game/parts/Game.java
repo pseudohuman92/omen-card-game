@@ -1484,6 +1484,37 @@ public class Game extends ClientActions {
         if(!committed.isEmpty())transferInactiveCardsAtomically(playerId,committed,from,to);
     }
 
+    /** Capture typed observers before an inactive-zone parent publishes. */
+    private java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
+            captureRegisteredTypedFacts(com.visitor.game.events.EventCoordinator.ActionFrame frame) {
+        com.visitor.game.events.StagedCardState.Snapshot before=snapshotLiveCardPreState();
+        java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> captures=
+                new java.util.ArrayList<>();
+        for(com.visitor.game.events.EventFact fact:frame.facts())
+            for(com.visitor.game.events.EventFoundation.Registration registration:
+                    typedDrawTriggerRegistry.snapshot()) {
+                if(registration.replacement())continue;
+                com.visitor.game.events.SourceSnapshot observer=registration.source();
+                Card card=getCard(observer.cardId());
+                com.visitor.game.Player controller=players.get(observer.controllerId());
+                if(card==null || controller==null || card.zone!=Zone.Play
+                        || !Zone.Play.name().equals(observer.zone())
+                        || !observer.controllerId().equals(card.controller)
+                        || observer.battlefieldGeneration()!=card.getBattlefieldGeneration()
+                        || java.util.Collections.frequency(controller.playArea,card)!=1)
+                    continue;
+                com.visitor.game.events.EventAbilities.Trigger<?> ability=
+                        typedDrawTriggerBindings.get(registration.abilityId());
+                if(ability==null || !ability.factType().isInstance(fact))continue;
+                com.visitor.game.events.EventAbilities.CapturedTrigger capture=
+                        captureTypedDrawTrigger(ability,fact,observer);
+                if(capture!=null)captures.add(capture);
+            }
+        if(!sameLiveCardState(before,snapshotLiveCardPreState()))
+            throw new IllegalStateException("Typed observer changed parent pre-state");
+        return captures;
+    }
+
     public void transferInactiveCardsAtomically(UUID playerId, java.util.List<UUID> ids,
             Zone sourceZone, Zone destinationZone) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
@@ -1529,6 +1560,13 @@ public class Game extends ClientActions {
                     fact.id(),java.util.Collections.singletonList(local)));
         }
         moveFrame.close();
+        java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> captures=
+                captureRegisteredTypedFacts(moveFrame);
+        pendingTypedDrawTriggers.ensureCapacity(pendingTypedDrawTriggers.size()+captures.size());
+        committedDrawTriggerCaptures.ensureCapacity(
+                committedDrawTriggerCaptures.size()+captures.size());
+        int priorPendingCaptures=pendingTypedDrawTriggers.size();
+        int priorCommittedCaptures=committedDrawTriggerCaptures.size();
         committedInactiveMoveFrames.ensureCapacity(committedInactiveMoveFrames.size()+1);
         committedInactiveMoveFacts.ensureCapacity(committedInactiveMoveFacts.size()+moveFacts.size());
         int priorFactCount=committedInactiveMoveFacts.size();
@@ -1546,8 +1584,14 @@ public class Game extends ClientActions {
             for(Card card:selected)card.zone=destinationZone;
             committedInactiveMoveFacts.addAll(moveFacts);
             committedInactiveMoveFrames.add(moveFrame);
+            committedDrawTriggerCaptures.addAll(captures);
+            pendingTypedDrawTriggers.addAll(captures);
             committedInactiveMoveSequence+=moveFacts.size();
         } catch(RuntimeException | Error failure) {
+            while(pendingTypedDrawTriggers.size()>priorPendingCaptures)
+                pendingTypedDrawTriggers.remove(pendingTypedDrawTriggers.size()-1);
+            while(committedDrawTriggerCaptures.size()>priorCommittedCaptures)
+                committedDrawTriggerCaptures.remove(committedDrawTriggerCaptures.size()-1);
             while(committedInactiveMoveFacts.size()>priorFactCount)
                 committedInactiveMoveFacts.remove(committedInactiveMoveFacts.size()-1);
             while(committedInactiveMoveFrames.size()>priorFrameCount)
@@ -2028,6 +2072,8 @@ public class Game extends ClientActions {
             sourceBefore.put(batch.getKey(),new java.util.ArrayList<>(inactiveZone(player,from)));
             destinationBefore.put(batch.getKey(),new java.util.ArrayList<>(inactiveZone(player,to)));
         }
+        int priorCrossPendingCaptures=pendingTypedDrawTriggers.size();
+        int priorCrossCommittedCaptures=committedDrawTriggerCaptures.size();
         int priorMoveFactCount=committedInactiveMoveFacts.size();
         int priorMoveFrameCount=committedInactiveMoveFrames.size();
         long priorMoveSequence=committedInactiveMoveSequence;
@@ -2035,6 +2081,10 @@ public class Game extends ClientActions {
             for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches)
                 transferInactiveCardsAtomically(batch.getKey(),batch.getValue(),from,to);
         } catch(RuntimeException | Error failure) {
+            while(pendingTypedDrawTriggers.size()>priorCrossPendingCaptures)
+                pendingTypedDrawTriggers.remove(pendingTypedDrawTriggers.size()-1);
+            while(committedDrawTriggerCaptures.size()>priorCrossCommittedCaptures)
+                committedDrawTriggerCaptures.remove(committedDrawTriggerCaptures.size()-1);
             while(committedInactiveMoveFacts.size()>priorMoveFactCount)
                 committedInactiveMoveFacts.remove(committedInactiveMoveFacts.size()-1);
             while(committedInactiveMoveFrames.size()>priorMoveFrameCount)
