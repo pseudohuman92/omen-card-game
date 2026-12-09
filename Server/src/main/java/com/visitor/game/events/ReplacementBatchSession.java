@@ -46,11 +46,17 @@ public final class ReplacementBatchSession {
     }
 
     private void appendCompleted() {
-        for(EventAttempt attempt:current.committedAttempts()) {
-            if(!committedIds.add(attempt.id()))
+        List<EventAttempt> batch=current.committedAttempts();
+        java.util.Set<EventId> nextIds=new java.util.HashSet<>(committedIds);
+        for(EventAttempt attempt:batch) {
+            Objects.requireNonNull(attempt,"completed child");
+            if(!nextIds.add(attempt.id()))
                 throw new IllegalStateException("Duplicate committed replacement child");
-            completed.add(attempt);
         }
+        ((ArrayList<EventAttempt>)completed).ensureCapacity(completed.size()+batch.size());
+        completed.addAll(batch);
+        committedIds.clear();
+        committedIds.addAll(nextIds);
         current=null;
     }
 
