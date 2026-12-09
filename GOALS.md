@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Live authoritative pre-state adapter (new CI pending):** `Game.snapshotLiveCardPreState` now captures actual player-owned Deck/Hand/Play/Discard and stack membership on the match worker, rejects duplicate card identities and zone/controller mismatches, and returns detached immutable values. This is an incremental prerequisite to full authoritative in-memory transaction isolation; it does not stage or publish live card fields, preserve negative damage, deck ordering, triggers, clocks, terminal state, or outward effects. The old isolated value root is not wired into production mutations. Prior `ded6bd73` server run `48301330946` passed 1154/1154 and integration `48301330984` passed 120/120. New CI pending. Crash consistency remains deferred.
+
+
 **Crash-consistency scope ruling (user-directed):** Crash-safe journaling, restart recovery and disk-durable replay are **deferred to a separate future goal**, not an EVENT-001 implementation gate at this stage. This does **not** defer match-lifetime deterministic replay identity, committed event facts, rollback of rejected transactions, buffering outward messages until commit, or nonrespondable terminal checkpoints. The eventual crash-recovery architecture remains undecided; do not invent a WAL/snapshot policy. EVENT-001 remains active and acceptance-first on authoritative in-memory Game transactionality. A narrow production safety correction additionally validates player/card identity before the selected-card draw path dereferences the player; it does not establish atomic draw routing or replay. Server/integration verification for this change is pending.
 
 

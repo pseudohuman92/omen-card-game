@@ -80,6 +80,46 @@ public class Game extends ClientActions {
     }
 
 
+    /**
+     * Detached snapshot of actual match-owned card containers. This validates
+     * pre-state identity and membership but does not publish live mutations.
+     */
+    public com.visitor.game.events.StagedCardState.Snapshot snapshotLiveCardPreState() {
+        if (!isMatchThread() || isEnded()) throw new IllegalStateException("Active match owner required");
+        java.util.Map<UUID,com.visitor.game.events.StagedCardState.CardValue> values =
+                new java.util.LinkedHashMap<>();
+        for (com.visitor.game.Player player : players.values()) {
+            captureLiveZone(values, player, player.deck, Zone.Deck);
+            captureLiveZone(values, player, player.hand, Zone.Hand);
+            captureLiveZone(values, player, player.playArea, Zone.Play);
+            captureLiveZone(values, player, player.discardPile, Zone.Discard_Pile);
+        }
+        for (Card card : stack) {
+            if (card == null || card.getId() == null || card.zone != Zone.Stack
+                    || card.controller == null || !players.containsKey(card.controller))
+                throw new IllegalStateException("Invalid stack card membership");
+            if (values.putIfAbsent(card.getId(),new com.visitor.game.events.StagedCardState.CardValue(
+                    card.controller,Zone.Stack.name(),card.damagable == null ? 0 :
+                            Math.max(0,card.getHealth()))) != null)
+                throw new IllegalStateException("Duplicate live card identity");
+        }
+        return new com.visitor.game.events.StagedCardState.Snapshot(values);
+    }
+
+    private void captureLiveZone(
+            java.util.Map<UUID,com.visitor.game.events.StagedCardState.CardValue> values,
+            com.visitor.game.Player player, java.lang.Iterable<Card> cards, Zone zone) {
+        for (Card card : cards) {
+            if (card == null || card.getId() == null || !player.getId().equals(card.controller)
+                    || card.zone != zone)
+                throw new IllegalStateException("Invalid live card zone/controller");
+            if (values.putIfAbsent(card.getId(),new com.visitor.game.events.StagedCardState.CardValue(
+                    card.controller,zone.name(),card.damagable == null ? 0 :
+                            Math.max(0,card.getHealth()))) != null)
+                throw new IllegalStateException("Duplicate live card identity");
+        }
+    }
+
     /** Owner-only isolated card-value staging, separate from live legacy cards. */
     public com.visitor.game.events.StagedCardState beginCardStaging() {
         if(!isMatchThread()||isEnded())throw new IllegalStateException("Active match owner required");
