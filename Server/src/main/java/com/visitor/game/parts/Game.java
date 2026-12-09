@@ -1010,6 +1010,69 @@ public class Game extends ClientActions {
                 new java.util.ArrayList<>(committedInactiveMoveFacts));
     }
 
+    /**
+     * Restricted registered replacement bridge for inactive-zone movement.
+     * Resolve each ordered proposed child before any authoritative transfer.
+     * The committer supports prevention and identity-preserving rewrites;
+     * redirected/expanded moves require the general staged zone committer.
+     */
+    public void transferRegisteredInactiveCardsAtomically(
+            UUID playerId,java.util.List<UUID> ids,Zone from,Zone to,
+            com.visitor.game.events.EventFoundation.Registry registry,
+            java.util.List<com.visitor.game.events.MixedReplacementResolver.Binding> bindings,
+            com.visitor.game.events.OptionalReplacementPreferences preferences,
+            com.visitor.game.events.EventAbilities.RulesView view) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        requireNoSuspendedParentMutation();
+        java.util.Objects.requireNonNull(ids,"ids");
+        java.util.Objects.requireNonNull(registry,"registry");
+        java.util.Objects.requireNonNull(bindings,"bindings");
+        java.util.Objects.requireNonNull(preferences,"preferences");
+        java.util.Objects.requireNonNull(view,"view");
+        if(playerId==null || from==null || to==null || from==to)
+            throw new IllegalArgumentException("Invalid inactive-zone parent");
+        if(from!=Zone.Deck && from!=Zone.Hand && from!=Zone.Discard_Pile)
+            throw new IllegalArgumentException("Active source zone");
+        if(to!=Zone.Deck && to!=Zone.Hand && to!=Zone.Discard_Pile)
+            throw new IllegalArgumentException("Active destination zone");
+        java.util.List<UUID> selected=new java.util.ArrayList<>(ids);
+        if(selected.contains(null) || new java.util.HashSet<>(selected).size()!=selected.size())
+            throw new IllegalArgumentException("Duplicate/null zone child");
+        com.visitor.game.events.StagedCardState.Snapshot beforeEvaluation=
+                snapshotLiveCardPreState();
+        com.visitor.game.events.MixedReplacementResolver resolver=
+                new com.visitor.game.events.MixedReplacementResolver();
+        com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                com.visitor.game.events.EventCause.Kind.RULE,null,null);
+        java.util.List<UUID> committed=new java.util.ArrayList<>();
+        for(UUID cardId:selected) {
+            com.visitor.game.events.TypedAttempts.MoveCard attempt=
+                    new com.visitor.game.events.TypedAttempts.MoveCard(
+                            com.visitor.game.events.EventId.fresh(),null,cause,playerId,
+                            cardId,from.name(),to.name());
+            com.visitor.game.events.MixedReplacementResolver.Step step=resolver.evaluate(
+                    attempt,new com.visitor.game.events.EventFoundation.Lineage(attempt.id()),
+                    registry,bindings,preferences,view);
+            if(step.awaitingChoice())
+                throw new IllegalStateException("Optional zone choice requires suspended parent");
+            if(step.expanded())
+                throw new IllegalStateException("Expanded zone move requires general parent committer");
+            if(step.prevented())continue;
+            if(!(step.attempt() instanceof com.visitor.game.events.TypedAttempts.MoveCard))
+                throw new IllegalStateException("Replacement changed zone event family");
+            com.visitor.game.events.TypedAttempts.MoveCard move=
+                    (com.visitor.game.events.TypedAttempts.MoveCard)step.attempt();
+            if(!cardId.equals(move.cardId()) || !from.name().equals(move.fromZone())
+                    || !to.name().equals(move.toZone())
+                    || !playerId.equals(move.affectedPlayer()))
+                throw new IllegalStateException("Redirected zone move requires general committer");
+            committed.add(cardId);
+        }
+        if(!sameLiveCardState(beforeEvaluation,snapshotLiveCardPreState()))
+            throw new IllegalStateException("Zone replacement evaluation mutated parent pre-state");
+        if(!committed.isEmpty())transferInactiveCardsAtomically(playerId,committed,from,to);
+    }
+
     public void transferInactiveCardsAtomically(UUID playerId, java.util.List<UUID> ids,
             Zone sourceZone, Zone destinationZone) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
