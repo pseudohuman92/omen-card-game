@@ -164,8 +164,10 @@ public class Actions extends PlayerDelegators {
         if (ended) return null;
         Card original = getCard(cardId);
         if (original == null || original.zone != Discard_Pile) return null;
-        Card copy = createFreshCopy(original);
-        if (copy != null) extractCard(cardId);
+        // Restoring creates a fresh physical copy, but must retain the active printed
+        // Transform form and its provenance rather than reconstructing its Java class.
+        Card copy = original.freshCopy(original.controller);
+        extractCard(cardId);
         return copy;
     }
 
