@@ -74,6 +74,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Revision-matched catalogue workflow verification (2026-12-09):** GitHub Actions run `48225274651` for `02c9186e2b2dba6632b2942ce3a2d408c71d2d5aa6df358d6c13eb94235af624` completed successfully (04:01:25Z–04:01:42Z, 17 seconds). This confirms the workflow result and revision, not independently inspected `runner-reports` catalogue assertions, nor server/integration verification at this revision. The 259/259 sets direct-expression census remains distinct from the still-open indirect-helper/core-owner semantic inventory. No live authoritative routing, rollback, durable replay or buffered outward-effects acceptance is claimed.
+
+
 **Completed pinned sets direct-expression scan (2026-12-09):** Retrieved and inspected the remaining 74 sorted `sets/` Java files (186–259), reaching 259/259 direct-expression file inspection at `c8b4ad0522b23d52a39dd5c4c4a3f6c707c2b591252fc20e6f22954002381e56`. The baseline records source lines and semantic categories. This is not the complete 351-production-file per-call semantic inventory: indirect helpers, dynamic dispatch and non-sets owners remain open. No live authoritative mutation routing or durable replay was introduced. Revision-matched server/integration CI for `c87f1083` previously passed 1145/1145 and 120/120; catalogue 257 records, 26 Transform pairs and 257 artwork matches. The `c8b4ad` catalogue-only workflow also passed; no server/integration run for that documentation-only revision was observed.
 
 
