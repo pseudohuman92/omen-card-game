@@ -272,6 +272,8 @@ public class Game extends ClientActions {
                     resolver.evaluate(attempt,lineage,registry,bindings,preferences,view);
             if(step.awaitingChoice())return com.visitor.game.events.ReplacementChildContinuation.Outcome.pending(
                     step.attempt(),step.lineage(),step.pendingAbility());
+            if(step.expanded())return com.visitor.game.events.ReplacementChildContinuation.Outcome.expand(
+                    step.children(),step.lineage());
             if(step.prevented())return com.visitor.game.events.ReplacementChildContinuation.Outcome.prevent(
                     step.lineage());
             return com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(

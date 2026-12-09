@@ -26,9 +26,15 @@ public final class MixedReplacementResolver {
         private final UUID pendingAbility;
         private final UUID pendingController;
         private final boolean prevented;
+        private final List<EventAttempt> children;
         private final SourceSnapshot pendingSource;
         private Step(EventAttempt attempt, EventFoundation.Lineage lineage, UUID pendingAbility,
                 UUID pendingController, SourceSnapshot pendingSource, boolean prevented) {
+            this(attempt,lineage,pendingAbility,pendingController,pendingSource,prevented,Collections.emptyList());
+        }
+        private Step(EventAttempt attempt,EventFoundation.Lineage lineage,UUID pendingAbility,
+                UUID pendingController,SourceSnapshot pendingSource,boolean prevented,List<EventAttempt> children) {
+            this.children=Collections.unmodifiableList(new ArrayList<>(children));
             this.attempt = attempt; this.lineage = lineage;
             this.pendingAbility = pendingAbility; this.pendingController = pendingController;
             this.pendingSource = pendingSource;
@@ -41,6 +47,8 @@ public final class MixedReplacementResolver {
         public SourceSnapshot pendingSource() { return pendingSource; }
         public boolean awaitingChoice() { return pendingAbility != null; }
         public boolean prevented() { return prevented; }
+        public boolean expanded() { return !children.isEmpty(); }
+        public List<EventAttempt> children() { return children; }
     }
 
     public Step evaluate(EventAttempt attempt, EventFoundation.Lineage lineage,
@@ -86,7 +94,7 @@ public final class MixedReplacementResolver {
             if (result.kind() == ReplacementResult.Kind.PREVENT)
                 return new Step(null, state, null, null, null, true);
             if (result.kind() == ReplacementResult.Kind.EXPAND)
-                throw new UnsupportedOperationException("Child expansion requires explicit lineage frames");
+                return new Step(null,state,null,null,null,false,result.children());
             current = Objects.requireNonNull(result.rewritten(), "rewritten attempt");
         }
     }
@@ -124,7 +132,7 @@ public final class MixedReplacementResolver {
         if (result.kind() == ReplacementResult.Kind.PREVENT)
             return new Step(null, state, null, null, null, true);
         if (result.kind() == ReplacementResult.Kind.EXPAND)
-            throw new UnsupportedOperationException("Child expansion requires explicit lineage frames");
+            return new Step(null,state,null,null,null,false,result.children());
         return new Step(Objects.requireNonNull(result.rewritten()), state, null, null, null, false);
     }
     private static <A extends EventAttempt> boolean applies(EventAbilities.Replacement<A> a,

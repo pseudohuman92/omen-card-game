@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Registered mandatory replacement expansion (CI pending):** `MixedReplacementResolver.Step` now carries immutable `EXPAND` children and consumed lineage; the draw-only authoritative bridge passes those children into `ReplacementChildContinuation` for depth-first evaluation before any live mutation. Existing optional prompt authentication and trigger checkpoints are unchanged. Unit regression covers mandatory expansion and consumed lineage. This does not close general Game atomicity, damage, typed trigger dispatch, or buffered outward effects. Crash consistency remains deferred.
+
+
 **Restricted registered draw replacement bridge (new CI pending):** `Game.executeRegisteredDrawAtomically` evaluates registered draw replacements via `MixedReplacementResolver` in registration order and the depth-first continuation, then invokes the authoritative batch. Unresolved optional decisions fail closed; replayed committed root IDs are rejected, while rejected attempts do not consume identities. Two real-Game regressions cover accepted registered path idempotency and retry after rejection. This remains draw-only; `MixedReplacementResolver` still rejects EXPAND and the new bridge does not support authenticated optional prompt resume, typed trigger dispatch or outward effects. Full EVENT-001 acceptance remains open. Crash consistency deferred.
 
 

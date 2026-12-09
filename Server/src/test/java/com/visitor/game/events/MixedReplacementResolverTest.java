@@ -87,4 +87,25 @@ public class MixedReplacementResolverTest {
         assertThrows(IllegalStateException.class,()->resolver.answer(pending,controller,opt,
                 PendingOptionalReplacement.Answer.APPLY,registry,Arrays.asList(b),view));
     }
+    @Test public void mandatoryExpansionReturnsChildrenWithConsumedLineage() {
+        UUID id=UUID.randomUUID();register(id);
+        TypedAttempts.DealDamage original=damage(1);
+        EventAbilities.Replacement<TypedAttempts.DealDamage> expanding=new EventAbilities.Replacement<TypedAttempts.DealDamage>() {
+            public UUID id(){return id;}
+            public UUID sourceCardId(){return card;}
+            public EventAbility.SourcePolicy sourcePolicy(){return EventAbility.SourcePolicy.WHILE_IN_PLAY;}
+            public Class<TypedAttempts.DealDamage> attemptType(){return TypedAttempts.DealDamage.class;}
+            public boolean applies(TypedAttempts.DealDamage a,EventAbilities.RulesView v){return true;}
+            public ReplacementResult propose(TypedAttempts.DealDamage a,EventAbilities.RulesView v){
+                return ReplacementResult.expand(Arrays.asList(damage(2),damage(3)));
+            }
+        };
+        MixedReplacementResolver.Step result=eval(original,new MixedReplacementResolver.Binding(expanding,false));
+        assertTrue(result.expanded());
+        assertEquals(2,result.children().size());
+        assertTrue(result.lineage().consumed(id));
+        assertNull(result.attempt());
+        assertThrows(UnsupportedOperationException.class,()->result.children().clear());
+    }
+
 }

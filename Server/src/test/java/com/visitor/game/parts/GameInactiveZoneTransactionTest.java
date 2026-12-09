@@ -211,4 +211,44 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void registeredMandatoryExpansionCommitsTwoRealDraws() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0),second=f.player.deck.get(1);
+            com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                    com.visitor.game.events.EventCause.Kind.RULE,null,null);
+            com.visitor.game.events.TypedAttempts.DrawOne root=new com.visitor.game.events.TypedAttempts.DrawOne(
+                    com.visitor.game.events.EventId.fresh(),null,cause,f.player.getId());
+            UUID ability=UUID.randomUUID(),source=UUID.randomUUID();
+            com.visitor.game.events.EventFoundation.Registry registry=new com.visitor.game.events.EventFoundation.Registry();
+            registry.register(ability,new com.visitor.game.events.SourceSnapshot(source,f.player.getId(),"Play",1),true);
+            com.visitor.game.events.EventAbilities.Replacement<com.visitor.game.events.TypedAttempts.DrawOne> replacement=
+                    new com.visitor.game.events.EventAbilities.Replacement<com.visitor.game.events.TypedAttempts.DrawOne>() {
+                public UUID id(){return ability;}
+                public UUID sourceCardId(){return source;}
+                public com.visitor.game.events.EventAbility.SourcePolicy sourcePolicy(){
+                    return com.visitor.game.events.EventAbility.SourcePolicy.WHILE_IN_PLAY;}
+                public Class<com.visitor.game.events.TypedAttempts.DrawOne> attemptType(){
+                    return com.visitor.game.events.TypedAttempts.DrawOne.class;}
+                public boolean applies(com.visitor.game.events.TypedAttempts.DrawOne a,
+                        com.visitor.game.events.EventAbilities.RulesView v){return true;}
+                public com.visitor.game.events.ReplacementResult propose(
+                        com.visitor.game.events.TypedAttempts.DrawOne a,
+                        com.visitor.game.events.EventAbilities.RulesView v){
+                    return com.visitor.game.events.ReplacementResult.expand(Arrays.asList(
+                            new com.visitor.game.events.TypedAttempts.DrawOne(
+                                    com.visitor.game.events.EventId.fresh(),a.id(),cause,f.player.getId()),
+                            new com.visitor.game.events.TypedAttempts.DrawOne(
+                                    com.visitor.game.events.EventId.fresh(),a.id(),cause,f.player.getId())));
+                }
+            };
+            f.game.executeAction(()->f.game.executeRegisteredDrawAtomically(root,registry,
+                    java.util.Collections.singletonList(
+                            new com.visitor.game.events.MixedReplacementResolver.Binding(replacement,false)),
+                    new com.visitor.game.events.OptionalReplacementPreferences(registry),id->null)).join();
+            assertEquals(Base.Zone.Hand,first.zone);
+            assertEquals(Base.Zone.Hand,second.zone);
+            f.game.executeAction(()->assertEquals(2,f.game.committedDrawFacts().size())).join();
+        }
+    }
+
 }
