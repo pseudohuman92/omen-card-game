@@ -560,6 +560,61 @@ public class Game extends ClientActions {
         }
     }
 
+    public com.visitor.game.events.PendingOptionalReplacement pendingRegisteredDamageDecision() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        return pendingDamageParent==null?null:pendingDamageParent.pendingDecision();
+    }
+
+    public java.util.concurrent.CompletableFuture<
+            com.visitor.game.events.PendingOptionalReplacement> submitRegisteredDamageDecision(
+            UUID actor,UUID decisionId,com.visitor.game.events.PendingOptionalReplacement.Answer answer) {
+        java.util.Objects.requireNonNull(actor,"actor");
+        java.util.Objects.requireNonNull(decisionId,"decisionId");
+        java.util.Objects.requireNonNull(answer,"answer");
+        java.util.concurrent.CompletableFuture<
+                com.visitor.game.events.PendingOptionalReplacement> result=
+                new java.util.concurrent.CompletableFuture<>();
+        java.util.concurrent.CompletableFuture<Void> scheduled=executeControl(() -> {
+            try { result.complete(answerRegisteredDamageParent(actor,decisionId,answer)); }
+            catch(RuntimeException | Error failure) {
+                result.completeExceptionally(failure);
+                throw failure;
+            }
+        });
+        scheduled.whenComplete((ignored,failure) -> {
+            if(failure!=null)result.completeExceptionally(failure);
+        });
+        return result;
+    }
+
+    public java.util.concurrent.CompletableFuture<Boolean> cancelRegisteredDamageDecision(
+            UUID controller,UUID decisionId) {
+        java.util.Objects.requireNonNull(controller,"controller");
+        java.util.Objects.requireNonNull(decisionId,"decisionId");
+        java.util.concurrent.CompletableFuture<Boolean> result=
+                new java.util.concurrent.CompletableFuture<>();
+        java.util.concurrent.CompletableFuture<Void> scheduled=executeControl(() -> {
+            try {
+                if(pendingDamageParent==null) { result.complete(false); return; }
+                com.visitor.game.events.PendingOptionalReplacement pending=
+                        pendingDamageParent.pendingDecision();
+                if(pending==null || !pending.decisionId().equals(decisionId))
+                    throw new IllegalArgumentException("Unknown damage decision");
+                if(!pending.controllerId().equals(controller))
+                    throw new SecurityException("Wrong decision controller");
+                cancelRegisteredDamageParent();
+                result.complete(true);
+            } catch(RuntimeException | Error failure) {
+                result.completeExceptionally(failure);
+                throw failure;
+            }
+        });
+        scheduled.whenComplete((ignored,failure) -> {
+            if(failure!=null)result.completeExceptionally(failure);
+        });
+        return result;
+    }
+
     public void cancelRegisteredDamageParent() {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
         pendingDamageParent=null;
