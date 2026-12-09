@@ -79,6 +79,10 @@ public final class MixedReplacementOperation {
     }
 
     public boolean complete(){return state!=null && state.complete();}
+    /** Whether the current one-shot response token has been consumed. */
+    public boolean pendingAnswerConsumed(){
+        return pending!=null && pending.answered();
+    }
     public PendingOptionalReplacement pendingDecision(){
         return pending==null?null:pending.decision();
     }

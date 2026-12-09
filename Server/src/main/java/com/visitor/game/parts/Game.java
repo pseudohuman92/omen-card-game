@@ -478,13 +478,25 @@ public class Game extends ClientActions {
         for(Card card:drawPlayer.deck)currentDeckOrder.add(card.getId());
         if(!currentDeckOrder.equals(pendingDrawDeckOrder))
             throw new IllegalStateException("Pending draw deck order changed");
-        pendingDrawOperation.answer(actor,decisionId,answer);
-        if(!sameLiveCardState(pendingDrawPreState,snapshotLiveCardPreState()))
+        try {
+            pendingDrawOperation.answer(actor,decisionId,answer);
+        } catch(RuntimeException | Error failure) {
+            // Preserve the prompt for an invalid/unauthorized answer, but
+            // cancel a consumed one-shot token if continuation later fails.
+            if(pendingDrawOperation!=null && pendingDrawOperation.pendingAnswerConsumed())
+                cancelRegisteredDrawOperation();
+            throw failure;
+        }
+        if(!sameLiveCardState(pendingDrawPreState,snapshotLiveCardPreState())) {
+            cancelRegisteredDrawOperation();
             throw new IllegalStateException("Optional response mutated authoritative pre-state");
+        }
         currentDeckOrder.clear();
         for(Card card:drawPlayer.deck)currentDeckOrder.add(card.getId());
-        if(!currentDeckOrder.equals(pendingDrawDeckOrder))
+        if(!currentDeckOrder.equals(pendingDrawDeckOrder)) {
+            cancelRegisteredDrawOperation();
             throw new IllegalStateException("Optional response changed pending deck order");
+        }
         if(!pendingDrawOperation.complete())return pendingDrawOperation.pendingDecision();
         commitCompletedDrawOperation(pendingDrawRoot,pendingDrawOperation);
         pendingDrawOperation=null;
