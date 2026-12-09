@@ -57,17 +57,29 @@ public final class StagedCardState {
         return c;
     }
     public void move(UUID id,String from,String to) {
-        CardValue c=card(id);
-        if(!c.zone.equals(Objects.requireNonNull(from,"from")))
-            throw new IllegalArgumentException("Stale source zone");
-        if(from.equals(Objects.requireNonNull(to,"to")))
-            throw new IllegalArgumentException("No-op zone transition");
-        staged.put(id,new CardValue(c.controller,to,c.health));
+        open();
+        try {
+            CardValue c=card(id);
+            if(!c.zone.equals(Objects.requireNonNull(from,"from")))
+                throw new IllegalArgumentException("Stale source zone");
+            if(from.equals(Objects.requireNonNull(to,"to")))
+                throw new IllegalArgumentException("No-op zone transition");
+            staged.put(id,new CardValue(c.controller,to,c.health));
+        } catch(RuntimeException | Error failure) {
+            invalidated=true;
+            throw failure;
+        }
     }
     public void damage(UUID id,int amount) {
-        CardValue c=card(id);
-        if(amount<0||amount>c.health)throw new IllegalArgumentException("Invalid damage");
-        staged.put(id,new CardValue(c.controller,c.zone,c.health-amount));
+        open();
+        try {
+            CardValue c=card(id);
+            if(amount<0||amount>c.health)throw new IllegalArgumentException("Invalid damage");
+            staged.put(id,new CardValue(c.controller,c.zone,c.health-amount));
+        } catch(RuntimeException | Error failure) {
+            invalidated=true;
+            throw failure;
+        }
     }
 
     /** Stage only typed attempts supported by this isolated card model.

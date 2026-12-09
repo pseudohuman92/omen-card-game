@@ -74,6 +74,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Verified prior CI and isolated direct-operation atomicity hardening (new CI pending):** `c786968` server run `48297669671` passed 1151/1151, integration `48297669744` passed 120/120, and catalogue `48297669817` passed 257 records/26 Transform pairs/257 artwork matches; all runner-reports revision-matched. A remaining isolated value-root atomicity escape was identified: caught failures from direct `StagedCardState.move` or `damage` could permit earlier siblings to publish. Both direct methods now invalidate the transaction on failure; two real-Game regressions cover both directions. This remains isolated staging, **not** authoritative live Game rollback, replay or outward buffering. No claim of production routing acceptance; new CI pending.
+
+
 **Caught typed-child failure hardening (new CI pending):** The isolated `StagedCardState.apply` now invalidates the whole transaction on any failed typed child, preventing a caller from catching a later failure and publishing earlier staged siblings. `abort` remains available to discard the poisoned transaction. Two real-Game regression scenarios added; no production live Game mutation routing, durable replay or outward-effects publication is claimed. Independently verified catalogue run `48297423496` at `c4663c00` passed 257 records/26 Transform pairs/257 artwork matches. Server/integration CI for this new implementation must be checked before claiming its tests passed. Full indirect semantic census and authoritative transaction acceptance remain open.
 
 

@@ -163,4 +163,35 @@ public class GameCardStagingTest {
         }
     }
 
+    @Test public void caughtDirectMoveFailureCannotPublishEarlierDamage() {
+        try(Game game=new Game()) {
+            UUID id=UUID.randomUUID(),owner=UUID.randomUUID();
+            game.executeAction(()->{
+                game.initializeCardStaging(new StagedCardState.Snapshot(Collections.singletonMap(id,
+                        new StagedCardState.CardValue(owner,"Play",5))));
+                StagedCardState tx=game.beginCardStaging();
+                tx.damage(id,2);
+                assertThrows(IllegalArgumentException.class,()->tx.move(id,"Deck","Hand"));
+                assertThrows(IllegalStateException.class,()->game.publishCardStaging(tx,s->{}));
+                tx.abort();
+                assertEquals(5,game.cardStagingSnapshot().cards().get(id).health);
+            }).join();
+        }
+    }
+    @Test public void caughtDirectDamageFailureCannotPublishEarlierMove() {
+        try(Game game=new Game()) {
+            UUID id=UUID.randomUUID(),owner=UUID.randomUUID();
+            game.executeAction(()->{
+                game.initializeCardStaging(new StagedCardState.Snapshot(Collections.singletonMap(id,
+                        new StagedCardState.CardValue(owner,"Play",5))));
+                StagedCardState tx=game.beginCardStaging();
+                tx.move(id,"Play","Hand");
+                assertThrows(IllegalArgumentException.class,()->tx.damage(id,6));
+                assertThrows(IllegalStateException.class,tx::preview);
+                tx.abort();
+                assertEquals("Play",game.cardStagingSnapshot().cards().get(id).zone);
+            }).join();
+        }
+    }
+
 }
