@@ -1,6 +1,6 @@
 {
-  "run_id": "48389717916",
-  "revision": "bf7fecedccfc073ea383f2fda5ff875add2c57c86489483fda10a664540e96c2",
+  "run_id": "48389925603",
+  "revision": "f9f21c7411bdc6fd475c0fd7f6cffd53dab4e2ae1e46defc62c2f137b844cfc2",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 36343,
+  "swap_free_mib": 36273,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699687,
+  "free_disk_mib": 698629,
   "tools": {
     "git": {
       "available": true,
@@ -105,12 +105,12 @@
         "method": "transformedCopiesRebuildDestinationFormWithIndependentIdentityAndHandlers",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -135,12 +135,12 @@
         "method": "departingHostDestroysAllAttachmentsDespiteDetachListMutation",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -165,12 +165,12 @@
         "method": "attachmentCannotRegisterOnHostThatHasLeftPlay",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -195,12 +195,12 @@
         "method": "retargetingRegisteredAttachmentDetachesPreviousHostExactlyOnce",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -225,12 +225,12 @@
         "method": "repeatedAttachmentRegistrationDoesNotDuplicateHostLinkOrEffects",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -255,12 +255,12 @@
         "method": "departedOrLethalBlockerCannotDealDeferredCombatDamage",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -285,12 +285,12 @@
         "method": "damageEventRetainsActualTargetAndPositiveHealthDamage",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -315,12 +315,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -345,12 +345,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -375,12 +375,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -405,12 +405,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -435,12 +435,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -465,12 +465,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -495,12 +495,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -525,12 +525,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -555,12 +555,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -585,12 +585,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -615,12 +615,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -645,12 +645,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -675,12 +675,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -705,12 +705,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -735,12 +735,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -765,12 +765,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -795,12 +795,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -825,12 +825,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -855,12 +855,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -885,12 +885,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -915,12 +915,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -945,12 +945,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -975,12 +975,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -1005,12 +1005,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -1035,12 +1035,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -1065,12 +1065,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -1095,12 +1095,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -1125,12 +1125,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -1155,12 +1155,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -1185,12 +1185,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -1215,12 +1215,12 @@
         "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -1245,12 +1245,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
@@ -1275,12 +1275,12 @@
         "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
         "kind": "error",
         "file": "Game.java",
-        "line": 419,
+        "line": 421,
         "pair": null,
         "locations": [
           {
             "file": "Game.java",
-            "line": 419
+            "line": 421
           },
           {
             "file": "Card.java",
