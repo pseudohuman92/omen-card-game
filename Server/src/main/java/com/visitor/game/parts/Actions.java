@@ -244,18 +244,29 @@ public class Actions extends PlayerDelegators {
     }
 
     public void fight(UUID cardId, UUID targetId) {
-        Card c1 = getCard(cardId);
-        Card c2 = getCard(targetId);
+        if (ended || cardId == null || targetId == null || cardId.equals(targetId)) return;
+        Card first = getCard(cardId);
+        Card second = getCard(targetId);
+        if (first == null || second == null || first.zone != Play || second.zone != Play
+                || !first.hasType(Card.CardType.Unit) || !second.hasType(Card.CardType.Unit)) return;
 
-        if (c1.zone == Play && c2.zone == Play) {
-            dealDamage(c1.getId(), c2.getId(), new Damage(c1.getAttack(), false, false));
-            dealDamage(c2.getId(), c1.getId(), new Damage(c2.getAttack(), false, false));
-
-            if (c2.getHealth() == 0 || c1.hasCombatAbility(Deadly))
-                destroy(c2.getId());
-            if (c1.getHealth() == 0 || c2.hasCombatAbility(Deadly))
-                destroy(c1.getId());
-        }
+        // A fight is simultaneous noncombat damage: snapshot both attacks and
+        // Deadly before any hit can change the battlefield or continuous effects.
+        int firstAttack = first.getAttack();
+        int secondAttack = second.getAttack();
+        boolean firstDeadly = first.hasCombatAbility(Deadly);
+        boolean secondDeadly = second.hasCombatAbility(Deadly);
+        int firstHealth = first.getHealth();
+        int secondHealth = second.getHealth();
+        dealDamage(cardId, targetId, new Damage(firstAttack, false, false));
+        dealDamage(targetId, cardId, new Damage(secondAttack, false, false));
+        if (second.zone == Play && (second.getHealth() <= 0
+                || (firstDeadly && firstAttack > 0 && second.getHealth() < secondHealth)))
+            destroy(targetId);
+        if (first.zone == Play && (first.getHealth() <= 0
+                || (secondDeadly && secondAttack > 0 && first.getHealth() < firstHealth)))
+            destroy(cardId);
+        processEvents();
     }
 
     /** Apply both noncombat hits using pre-hit attack, then process lethal damage. */
