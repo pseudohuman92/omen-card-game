@@ -42,4 +42,20 @@ public class ActionDamageAttributionRegressionTest {
         }
     }
 
+    @Test public void chainReactionUsesQueuedKillSourceControllerNotMutableCardController() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            ChainReaction reaction = f.play(new ChainReaction(f.game, f.player.getId()), f.player);
+            reaction.enterPlay();
+            ExplosiveShot action = f.hand(new ExplosiveShot(f.game, f.player.getId()), f.player);
+            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            int before = f.player.hand.size();
+            Event kill = Event.actionUnitKilled(action, enemy);
+            action.controller = f.opponent.getId();
+            enemy.controller = f.player.getId();
+            f.game.addEvent(kill, true);
+            assertEquals("A queued allied Action kill must retain its event-time controller",
+                    before + 1, f.player.hand.size());
+        }
+    }
+
 }

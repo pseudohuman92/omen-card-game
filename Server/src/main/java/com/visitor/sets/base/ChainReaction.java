@@ -32,7 +32,7 @@ public final class ChainReaction extends Asset {
                 event -> zone == Base.Zone.Play && event.data.get(0) instanceof Card
                         && event.data.get(1) instanceof Card
                         && ((Card) event.data.get(0)).hasType(Card.CardType.Spell)
-                        && controller.equals(((Card) event.data.get(0)).controller)
+                        && controller.equals(event.getDamageSourceControllerAtEvent())
                         && ((Card) event.data.get(1)).hasType(Card.CardType.Unit)
                         && game.getOpponentId(controller).equals(event.getDamageTargetControllerAtEvent()),
                 event -> game.putTo(controller, new ExplosiveShot(game, controller), Base.Zone.Hand)));
