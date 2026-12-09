@@ -127,6 +127,7 @@ public class Game extends ClientActions {
      */
     public void transferDeckCardsAtomically(UUID playerId, java.util.List<UUID> ids) {
         if (!isMatchThread() || isEnded()) throw new IllegalStateException("Active match owner required");
+        requireNoSuspendedParentMutation();
         java.util.Objects.requireNonNull(ids,"ids");
         com.visitor.game.Player player=players.get(playerId);
         if(player==null)throw new IllegalArgumentException("Unknown player");
@@ -445,6 +446,11 @@ public class Game extends ClientActions {
         });
     }
 
+    private boolean committingSuspendedDraw;
+    private void requireNoSuspendedParentMutation() {
+        if(pendingDrawOperation!=null && !committingSuspendedDraw)
+            throw new IllegalStateException("Authoritative parent draw operation suspended");
+    }
     private com.visitor.game.events.MixedReplacementOperation pendingDrawOperation;
     private com.visitor.game.events.TypedAttempts.DrawOne pendingDrawRoot;
     private com.visitor.game.events.StagedCardState.Snapshot pendingDrawPreState;
@@ -646,8 +652,13 @@ public class Game extends ClientActions {
         java.util.Set<com.visitor.game.events.EventId> publishedIds =
                 new java.util.HashSet<>(committedExpandedDrawIds);
         publishedIds.addAll(reserved);
-        if(!ids.isEmpty())transferDeckCardsAtomically(root.playerId(),ids);
-        committedExpandedDrawIds=publishedIds;
+        committingSuspendedDraw=true;
+        try {
+            if(!ids.isEmpty())transferDeckCardsAtomically(root.playerId(),ids);
+            committedExpandedDrawIds=publishedIds;
+        } finally {
+            committingSuspendedDraw=false;
+        }
     }
 
     // Match-owned optional decision suspension. This does not authorize a
@@ -984,6 +995,7 @@ public class Game extends ClientActions {
     public void transferInactiveCardsAtomically(UUID playerId, java.util.List<UUID> ids,
             Zone sourceZone, Zone destinationZone) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        requireNoSuspendedParentMutation();
         java.util.Objects.requireNonNull(ids,"ids");
         com.visitor.game.Player player=players.get(playerId);
         if(player==null)throw new IllegalArgumentException("Unknown player");
@@ -1124,6 +1136,7 @@ public class Game extends ClientActions {
     public void dealNonlethalCardDamageWithBufferedEffects(UUID sourceId,java.util.List<UUID> targets,
             int amount,java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        requireNoSuspendedParentMutation();
         java.util.Objects.requireNonNull(messages,"messages");
         java.util.Objects.requireNonNull(targets,"targets");
         // Freeze the caller's effect transcript before any authoritative mutation.
@@ -1281,6 +1294,7 @@ public class Game extends ClientActions {
     public void transferInactiveCardsAcrossPlayersAtomically(
             java.util.Map<UUID,java.util.List<UUID>> byPlayer,Zone from,Zone to) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        requireNoSuspendedParentMutation();
         java.util.Objects.requireNonNull(byPlayer,"byPlayer");
         if(from==to)throw new IllegalArgumentException("Identical zones");
         // Reject active zones before iterating any participant or observing card state.
