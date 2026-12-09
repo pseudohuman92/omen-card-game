@@ -44,6 +44,36 @@ public class Game extends ClientActions {
     }
 
 
+
+    /**
+     * Execute a complete isolated typed value-operation on the real match worker.
+     * The caller stages children in approved depth-first order and validates all
+     * changes before one immutable-root publication. No legacy Game mutations,
+     * replay records or outward facts are emitted by this restricted bridge.
+     */
+    public java.util.concurrent.CompletableFuture<Void> executeStagedEvent(
+            java.util.function.Consumer<com.visitor.game.events.StagedMatchTransaction> stage,
+            com.visitor.game.events.StagedMatchTransaction.Validator validator) {
+        java.util.Objects.requireNonNull(stage, "stage");
+        java.util.Objects.requireNonNull(validator, "validator");
+        return executeAction(() -> {
+            com.visitor.game.events.StagedMatchTransaction tx = beginEventStaging();
+            try {
+                stage.accept(tx);
+                if (isEnded()) {
+                    tx.abort();
+                    throw new java.util.concurrent.CancellationException("Match ended during staging");
+                }
+                publishEventStaging(tx, validator);
+            } catch (RuntimeException | Error failure) {
+                try { tx.abort(); } catch (IllegalStateException alreadyClosed) {
+                    // Validation failure and failed publication close the transaction.
+                }
+                throw failure;
+            }
+        });
+    }
+
     /** Production games use source-owned destination constructors by default. */
     public Game() {
         super();
