@@ -582,4 +582,36 @@ public class ZoneAndDeckRoutingTest {
         f.game.putToBottomOfDeck(f.player.getId(),new Arraylist<>(f.game.extractCard(c.getId())));
         assertEquals(Arrays.asList(a,b,c),f.player.deck);
     }
+    @Test public void selectedDeckDrawCommitsAuthoritativeMembershipAndZone() {
+        Card selected=f.player.deck.get(0);
+        int deckSize=f.player.deck.size(),handSize=f.player.hand.size();
+        f.game.draw(f.player.getId(),selected.getId());
+        assertEquals(deckSize-1,f.player.deck.size());
+        assertEquals(handSize+1,f.player.hand.size());
+        assertFalse(f.player.deck.contains(selected));
+        assertTrue(f.player.hand.contains(selected));
+        assertEquals(Base.Zone.Hand,selected.zone);
+        assertStableZones();
+    }
+
+    @Test public void selectedDeckDrawRejectsForeignAndStaleIdentityWithoutMutation() {
+        Card foreign=f.opponent.deck.get(0);
+        Card selected=f.player.deck.get(0);
+        String before=f.snapshot();
+        f.game.draw(f.player.getId(),foreign.getId());
+        f.game.draw(f.player.getId(),java.util.UUID.randomUUID());
+        assertEquals(before,f.snapshot());
+        assertTrue(f.player.deck.contains(selected));
+        assertStableZones();
+    }
+
+    @Test public void selectedDeckDrawCannotRepeatCommittedTransfer() {
+        Card selected=f.player.deck.get(0);
+        f.game.draw(f.player.getId(),selected.getId());
+        String after=f.snapshot();
+        f.game.draw(f.player.getId(),selected.getId());
+        assertEquals(after,f.snapshot());
+        assertStableZones();
+    }
+
 }

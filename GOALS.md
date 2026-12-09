@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Production selected-deck-card transfer hardening (new CI pending):** The existing `Actions.draw(UUID, UUID)` authoritative Deck→Hand path now performs an indexed reversible container transfer, retaining its existing no-draw-event/no-deck-out behavior, and restores original deck membership and card zone if insertion fails. Three real-engine `ZoneAndDeckRoutingTest` scenarios cover successful transfer, foreign/missing rejection and duplicate transfer suppression. This is a narrow production path, not a general event-coordinator transaction or a guarantee of rollback across arbitrary callbacks, generated children, damage, or outward effects. No broader acceptance criterion is closed. Prior `867f02a0` server `48302119026` passed 1157/1157 and integration `48302119197` passed 120/120. Crash recovery remains deferred.
+
+
 **Live authoritative pre-state adapter (new CI pending):** `Game.snapshotLiveCardPreState` now captures actual player-owned Deck/Hand/Play/Discard and stack membership on the match worker, rejects duplicate card identities and zone/controller mismatches, and returns detached immutable values. This is an incremental prerequisite to full authoritative in-memory transaction isolation; it does not stage or publish live card fields, preserve negative damage, deck ordering, triggers, clocks, terminal state, or outward effects. The old isolated value root is not wired into production mutations. Prior `ded6bd73` server run `48301330946` passed 1154/1154 and integration `48301330984` passed 120/120. New CI pending. Crash consistency remains deferred.
 
 
