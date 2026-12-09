@@ -30,6 +30,8 @@ public class Stack extends Events {
         if(!isMatchThread() || ended)throw new IllegalStateException("Active match owner required");
         java.util.Objects.requireNonNull(triggers,"triggers");
         if(triggers.contains(null))throw new IllegalArgumentException("Null typed trigger");
+        if(isDispatchingLegacyEvents() || currentlyResolving != null)
+            throw new IllegalStateException("Typed placement inside an enclosing event or card");
         typedAbilityStack.ensureCapacity(typedAbilityStack.size()+triggers.size());
         // The first capture is placed first, so the last capture is topmost.
         for(com.visitor.game.events.EventAbilities.CapturedTrigger trigger:triggers)
