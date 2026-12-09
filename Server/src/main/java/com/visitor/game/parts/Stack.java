@@ -116,10 +116,15 @@ public class Stack extends Events {
         // The legacy card lane must not overtake a pending typed ability.
         // Until both lanes share an authoritative dispatcher, fail closed
         // rather than silently resolving the wrong stack item.
-        if (!typedAbilityStack.isEmpty())
-            throw new IllegalStateException("Typed stack item requires unified resolution");
         if(hasActiveRecordedActionTransaction() || isDispatchingLegacyEvents())
-            throw new IllegalStateException("Legacy stack resolution during event transaction");
+            throw new IllegalStateException("Stack resolution during event transaction");
+        if(!typedAbilityStack.isEmpty()) {
+            if(!stack.isEmpty())
+                throw new IllegalStateException("Mixed stack ordering requires unified dispatch");
+            resolveTopTypedTriggerAtCheckpoint();
+            if(!ended)processEvents();
+            return;
+        }
         activePlayer = UUID.randomUUID();
         out.println("Updating players from resolveStack beginning. AP: " + activePlayer);
         updatePlayers();
