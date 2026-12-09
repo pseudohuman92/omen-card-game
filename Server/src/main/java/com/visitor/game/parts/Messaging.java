@@ -264,6 +264,8 @@ public class Messaging extends Connections {
             return;
         }
         if (ended) return;
+        if (hasActiveRecordedActionTransaction())
+            throw new IllegalStateException("Terminal outcome during staged transaction");
         ended = true;
         if (matchRecorder != null) {
             matchRecorder.snapshot((Game) this);

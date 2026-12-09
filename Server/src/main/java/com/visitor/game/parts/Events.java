@@ -59,6 +59,8 @@ public class Events extends Messaging {
     /** A claim is provisional until the shared checkpoint settles. */
     public void claimAlternateVictory(UUID winner, java.util.function.BooleanSupplier stillValid) {
         if (ended || winner == null || stillValid == null) return;
+        if (hasActiveRecordedActionTransaction())
+            throw new IllegalStateException("Alternate victory during staged transaction");
         if (terminalClaims.isEmpty()) {
             if (stillValid.getAsBoolean()) gameEnd(winner, true);
             return;

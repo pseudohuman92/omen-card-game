@@ -123,6 +123,11 @@ public class Base implements AutoCloseable {
     }
 
     private java.util.ArrayList<String> pendingRecordedActions;
+    /** A restricted authoritative transaction must not settle terminal state. */
+    protected final boolean hasActiveRecordedActionTransaction() {
+        return pendingRecordedActions!=null;
+    }
+
 
     /** Stage history and replay actions together on the authoritative match owner. */
     protected final void beginRecordedActionTransaction() {
