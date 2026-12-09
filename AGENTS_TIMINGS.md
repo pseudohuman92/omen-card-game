@@ -4,12 +4,12 @@ Update existing rows in place, never append duplicate workflow/mode rows. Histor
 
 | Workflow / mode | Run ID | Revision | Seconds | Measurement scope / outcome |
 | --- | --- | --- | ---: | --- |
-| Server | 48194622749 | 9c8ee011834f19e4c2cc63e7337c6072022e9d09c857d113f32f5a28b7a03295 | 97 | Full 958/958 passed, zero failures/errors/skips; Actions 00:17:09Z–00:18:46Z, including report publication. |
-| Standalone integration | 48194622660 | 9c8ee011834f19e4c2cc63e7337c6072022e9d09c857d113f32f5a28b7a03295 | 102 | Full 120/120 executed and passed, zero failures; Actions 00:17:09Z–00:18:51Z, including report publication. |
+| Server | 48195521498 | a0a57a40936f6058d044a731ed057b2d168e26dc8646955d4cda13ad8ff5d92b | 98 | Full 959/959 passed, zero failures/errors/skips; Actions 00:23:05Z–00:24:43Z, including report publication. |
+| Standalone integration | 48195521503 | a0a57a40936f6058d044a731ed057b2d168e26dc8646955d4cda13ad8ff5d92b | 103 | Full 120/120 executed and passed, zero failures; Actions 00:23:05Z–00:24:48Z, including report publication. |
 | Client graphical | 47447437032 | 25589a78 | 212 | Last representative pass: creation through final update; passed. Latest run 47678246973 at 042ea145 completed after 720s but did not publish a revision-matched report; latest available report remains 47675469859 at 8b1147ba with live-integration collection_timeout. Retain the last usable passing duration |
 | Client headless | — | — | — | No representative standalone measurement established here; five-minute fallback |
 | Client combined dual-renderer | 47660735885 | 4b6e096faee57c774a91575f629ac833140cdf810da2265f8245c192d9941822 | 448 | Workflow creation through report publication; headless and Forward Plus graphical full suites passed |
-| Catalogue validation | 48194622581 | 9c8ee011834f19e4c2cc63e7337c6072022e9d09c857d113f32f5a28b7a03295 | 18 | 257 records, 26 valid Transform pairs, zero missing/extra Java classes, 257 artwork filename matches; Actions 00:17:09Z–00:17:27Z. |
+| Catalogue validation | 48195521421 | a0a57a40936f6058d044a731ed057b2d168e26dc8646955d4cda13ad8ff5d92b | 18 | 257 records, 26 valid Transform pairs, zero missing/extra Java classes, 257 artwork filename matches; Actions 00:23:05Z–00:23:23Z. |
 | Environment verification | — | — | — | No measured duration established here; five-minute fallback |
 | Protocol schema | 47726045290 | 36196e92cf7a44e46b26159b12d3f54b70668312705b2d0491a3dbb06d4bd972 | 32 | Actions creation to final update (00:59:45Z–01:00:17Z); schema, tests, regeneration, binding drift and report publication passed. |
 | Native artwork | 47599994287 | 52e78c632cb3ff68d6d71ab8e8e54aa18d6aee6c69c944eb0c08809e548bb264 | 27 | Creation through completion including publication; passed |
