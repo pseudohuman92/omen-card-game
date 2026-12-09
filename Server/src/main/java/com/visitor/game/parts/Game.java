@@ -505,7 +505,7 @@ public class Game extends ClientActions {
         java.util.concurrent.CompletableFuture<
                 com.visitor.game.events.PendingOptionalReplacement> result =
                 new java.util.concurrent.CompletableFuture<>();
-        java.util.concurrent.CompletableFuture<Void> scheduled=executeAction(() -> {
+        java.util.concurrent.CompletableFuture<Void> scheduled=executeControl(() -> {
             try {
                 result.complete(answerRegisteredDrawOperation(actor,decisionId,answer));
             } catch(RuntimeException | Error failure) {
