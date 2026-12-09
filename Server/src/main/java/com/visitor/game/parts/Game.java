@@ -515,6 +515,8 @@ public class Game extends ClientActions {
                 throw new IllegalStateException("Damage child requires general committer");
             targets.add(damage.targetId());
         }
+        Card source=getCard(pendingDamageSource);
+        if(source==null)throw new IllegalStateException("Damage source disappeared");
         com.visitor.game.events.StagedCardState staged=
                 new com.visitor.game.events.StagedCardState(
                         eventStagingExecutor(),pendingDamageBefore);
@@ -549,6 +551,10 @@ public class Game extends ClientActions {
         }
         try {
             pendingDamageParent.answer(actor,decisionId,answer);
+            if(!sameLiveCardState(pendingDamageBefore,snapshotLiveCardPreState())) {
+                cancelRegisteredDamageParent();
+                throw new IllegalStateException("Damage response mutated authoritative parent");
+            }
             if(!pendingDamageParent.complete())return pendingDamageParent.pendingDecision();
             commitPendingDamageParent();
             return null;
