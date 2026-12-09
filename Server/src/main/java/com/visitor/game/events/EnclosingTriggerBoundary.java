@@ -35,8 +35,9 @@ public final class EnclosingTriggerBoundary {
         this.turnPlayer = Objects.requireNonNull(turnPlayer, "turn player");
         Objects.requireNonNull(registry, "registry");
         for (EventFoundation.Registration registration : registry.snapshot()) {
-            if (!registration.replacement())
-                registrations.put(registration.abilityId(), registration);
+            if (!registration.replacement()
+                    && registrations.putIfAbsent(registration.abilityId(), registration) != null)
+                throw new IllegalArgumentException("Duplicate trigger registration");
         }
     }
 
