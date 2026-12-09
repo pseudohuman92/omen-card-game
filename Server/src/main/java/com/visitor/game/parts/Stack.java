@@ -133,7 +133,8 @@ public class Stack extends Events {
         com.visitor.game.events.EventAbilities.CapturedTrigger next=typedAbilityStack.get(0);
         // Keep the item on the stack if its executor rejects the operation.
         typedTriggerExecutor.accept(next);
-        if(typedAbilityStack.isEmpty() || typedAbilityStack.get(0)!=next)
+        if(typedAbilityStack.isEmpty() || typedAbilityStack.get(0)!=next
+                || stackOrder.isEmpty() || stackOrder.get(0)!=next)
             throw new IllegalStateException("Typed executor modified the pending stack item");
         typedAbilityStack.remove(0);
         stackOrder.remove(0);

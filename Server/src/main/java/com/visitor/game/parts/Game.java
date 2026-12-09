@@ -494,6 +494,31 @@ public class Game extends ClientActions {
         return null;
     }
 
+    /** Route authenticated optional responses onto the authoritative match worker. */
+    public java.util.concurrent.CompletableFuture<
+            com.visitor.game.events.PendingOptionalReplacement>
+            submitRegisteredDrawDecision(UUID actor,UUID decisionId,
+                    com.visitor.game.events.PendingOptionalReplacement.Answer answer) {
+        java.util.Objects.requireNonNull(actor,"actor");
+        java.util.Objects.requireNonNull(decisionId,"decision");
+        java.util.Objects.requireNonNull(answer,"answer");
+        java.util.concurrent.CompletableFuture<
+                com.visitor.game.events.PendingOptionalReplacement> result =
+                new java.util.concurrent.CompletableFuture<>();
+        java.util.concurrent.CompletableFuture<Void> scheduled=executeAction(() -> {
+            try {
+                result.complete(answerRegisteredDrawOperation(actor,decisionId,answer));
+            } catch(RuntimeException | Error failure) {
+                result.completeExceptionally(failure);
+                throw failure;
+            }
+        });
+        scheduled.whenComplete((ignored,failure) -> {
+            if(failure!=null)result.completeExceptionally(failure);
+        });
+        return result;
+    }
+
     public void cancelRegisteredDrawOperation() {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
         pendingDrawOperation=null;
@@ -536,9 +561,13 @@ public class Game extends ClientActions {
             throw new IllegalArgumentException("Insufficient deck for draw replacement");
         java.util.List<UUID> ids=new java.util.ArrayList<>();
         for(int i=0;i<attempts.size();i++)ids.add(player.deck.get(i).getId());
+        java.util.Set<com.visitor.game.events.EventId> reserved =
+                new java.util.HashSet<>(seen);
+        reserved.add(root.id());
+        if(!java.util.Collections.disjoint(committedExpandedDrawIds,reserved))
+            throw new IllegalStateException("Draw replacement already committed");
         if(!ids.isEmpty())transferDeckCardsAtomically(root.playerId(),ids);
-        committedExpandedDrawIds.add(root.id());
-        committedExpandedDrawIds.addAll(seen);
+        committedExpandedDrawIds.addAll(reserved);
     }
 
     // Match-owned optional decision suspension. This does not authorize a
