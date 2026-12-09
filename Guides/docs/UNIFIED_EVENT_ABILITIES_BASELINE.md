@@ -91,3 +91,7 @@ Total: **92 matching source lines**. Search regex was `Event.<factory>(`, `addEv
 ## Verified typed ability declarations and occurrence capture
 
 New `EventAbility` and `EventAbilities` declarations provide typed replacement and triggered ability interfaces, source policies, read-only source lookup and immutable captured-trigger facts. Six isolated tests exercise occurrence snapshots and type contracts. These are definitions only, not live registrations or stack dispatch. Exact revision-matched server run 48213093095 passed 1037/1037, integration 48213093172 passed 120/120 and catalogue 48213093175 passed 257 records, 26 Transform pairs, zero missing/extra classes at c82ed37b3a2589cac3fea05a3d8bc24e18214e8fb64d0019f53f9a25768dc9a8. The first acceptance criterion remains open until the 342 production Java files and their direct mutation sites have been semantically classified.
+
+## Approved mandatory replacement ordering (2026-12-09)
+
+User explicitly selected deterministic automatic registration order (option C) for multiple applicable mandatory replacement effects. Re-evaluate applicability after each replacement and prevent repeat application in one lineage, including generated children. Optional replacement decisions and trigger timing remain unapproved. See authoritative implementation guide for the ruling. No production routing or replacement execution is claimed by this record.
