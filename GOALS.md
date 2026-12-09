@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Revision-matched recipient-guard verification (2026-12-09):** At `95b6cbe10d443ce60fc68e81f4941d364cfff6115b5b2331ea35a1986b884954`, server run `48331720517` executed and passed 1202/1202 (zero failures/errors/skips), and integration run `48331720609` executed and passed 120/120 checks. Both `runner-reports` match the source revision. This verifies precommit unknown-recipient rejection for restricted dual-outbox draw and inactive-zone transfers; it does not establish general damage rollback, battlefield/stack transactionality, typed-trigger placement, terminal isolation or recorder/network delivery guarantees. Crash consistency deferred.
+
+
 **Outward-recipient atomicity hardening (new CI pending):** Both authoritative draw and inactive-zone dual-outbox transactions now reject unknown message recipients before any live transfer, committed draw facts or buffered event publication. Two real-Game regressions cover invalid recipient isolation across both paths. This closes a concrete precommit validation gap, not general network delivery failure atomicity, recorder effects, damage rollback, battlefield transactions or trigger/terminal checkpoints. Crash consistency deferred.
 
 
