@@ -1040,33 +1040,29 @@ public class Game extends ClientActions {
             throw new IllegalArgumentException("Duplicate/null zone child");
         com.visitor.game.events.StagedCardState.Snapshot beforeEvaluation=
                 snapshotLiveCardPreState();
-        com.visitor.game.events.MixedReplacementResolver resolver=
-                new com.visitor.game.events.MixedReplacementResolver();
+        java.util.List<com.visitor.game.events.EventAttempt> proposed=new java.util.ArrayList<>();
         com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
                 com.visitor.game.events.EventCause.Kind.RULE,null,null);
+        for(UUID cardId:selected)
+            proposed.add(new com.visitor.game.events.TypedAttempts.MoveCard(
+                    com.visitor.game.events.EventId.fresh(),null,cause,playerId,
+                    cardId,from.name(),to.name()));
+        java.util.List<com.visitor.game.events.EventAttempt> resolved=
+                com.visitor.game.events.ReplacementBatchEvaluator.evaluateComplete(
+                        proposed,registry,bindings,preferences,view);
         java.util.List<UUID> committed=new java.util.ArrayList<>();
-        for(UUID cardId:selected) {
-            com.visitor.game.events.TypedAttempts.MoveCard attempt=
-                    new com.visitor.game.events.TypedAttempts.MoveCard(
-                            com.visitor.game.events.EventId.fresh(),null,cause,playerId,
-                            cardId,from.name(),to.name());
-            com.visitor.game.events.MixedReplacementResolver.Step step=resolver.evaluate(
-                    attempt,new com.visitor.game.events.EventFoundation.Lineage(attempt.id()),
-                    registry,bindings,preferences,view);
-            if(step.awaitingChoice())
-                throw new IllegalStateException("Optional zone choice requires suspended parent");
-            if(step.expanded())
-                throw new IllegalStateException("Expanded zone move requires general parent committer");
-            if(step.prevented())continue;
-            if(!(step.attempt() instanceof com.visitor.game.events.TypedAttempts.MoveCard))
+        java.util.Set<UUID> uniqueCards=new java.util.HashSet<>();
+        for(com.visitor.game.events.EventAttempt outcome:resolved) {
+            if(!(outcome instanceof com.visitor.game.events.TypedAttempts.MoveCard))
                 throw new IllegalStateException("Replacement changed zone event family");
             com.visitor.game.events.TypedAttempts.MoveCard move=
-                    (com.visitor.game.events.TypedAttempts.MoveCard)step.attempt();
-            if(!cardId.equals(move.cardId()) || !from.name().equals(move.fromZone())
+                    (com.visitor.game.events.TypedAttempts.MoveCard)outcome;
+            if(!from.name().equals(move.fromZone())
                     || !to.name().equals(move.toZone())
-                    || !playerId.equals(move.affectedPlayer()))
+                    || !playerId.equals(move.affectedPlayer())
+                    || !uniqueCards.add(move.cardId()))
                 throw new IllegalStateException("Redirected zone move requires general committer");
-            committed.add(cardId);
+            committed.add(move.cardId());
         }
         if(!sameLiveCardState(beforeEvaluation,snapshotLiveCardPreState()))
             throw new IllegalStateException("Zone replacement evaluation mutated parent pre-state");
@@ -1294,33 +1290,28 @@ public class Game extends ClientActions {
         // parent. Capture the entire authoritative card pre-state first.
         com.visitor.game.events.StagedCardState.Snapshot beforeEvaluation=
                 snapshotLiveCardPreState();
-        com.visitor.game.events.MixedReplacementResolver resolver=
-                new com.visitor.game.events.MixedReplacementResolver();
-        java.util.List<UUID> committedTargets=new java.util.ArrayList<>();
+        java.util.List<com.visitor.game.events.EventAttempt> proposed=new java.util.ArrayList<>();
         com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
                 com.visitor.game.events.EventCause.Kind.ACTION,sourceId,null);
-        for(UUID targetId:targets) {
-            com.visitor.game.events.TypedAttempts.DealDamage attempt=
-                    new com.visitor.game.events.TypedAttempts.DealDamage(
-                            com.visitor.game.events.EventId.fresh(),null,cause,null,
-                            sourceId,targetId,amount,false);
-            com.visitor.game.events.MixedReplacementResolver.Step step=resolver.evaluate(
-                    attempt,new com.visitor.game.events.EventFoundation.Lineage(attempt.id()),
-                    registry,bindings,preferences,view);
-            if(step.awaitingChoice())
-                throw new IllegalStateException("Optional damage decision requires suspended parent");
-            if(step.expanded())
-                throw new IllegalStateException("Expanded damage requires general parent committer");
-            if(step.prevented())continue;
-            if(!(step.attempt() instanceof com.visitor.game.events.TypedAttempts.DealDamage))
+        for(UUID targetId:targets)
+            proposed.add(new com.visitor.game.events.TypedAttempts.DealDamage(
+                    com.visitor.game.events.EventId.fresh(),null,cause,null,
+                    sourceId,targetId,amount,false));
+        java.util.List<com.visitor.game.events.EventAttempt> resolved=
+                com.visitor.game.events.ReplacementBatchEvaluator.evaluateComplete(
+                        proposed,registry,bindings,preferences,view);
+        java.util.List<UUID> committedTargets=new java.util.ArrayList<>();
+        java.util.Set<UUID> uniqueTargets=new java.util.HashSet<>();
+        for(com.visitor.game.events.EventAttempt outcome:resolved) {
+            if(!(outcome instanceof com.visitor.game.events.TypedAttempts.DealDamage))
                 throw new IllegalStateException("Replacement changed damage event family");
-            com.visitor.game.events.TypedAttempts.DealDamage rewritten=
-                    (com.visitor.game.events.TypedAttempts.DealDamage)step.attempt();
-            if(rewritten.combat() || rewritten.amount()!=amount
-                    || !sourceId.equals(rewritten.sourceId())
-                    || !targetId.equals(rewritten.targetId()))
+            com.visitor.game.events.TypedAttempts.DealDamage damage=
+                    (com.visitor.game.events.TypedAttempts.DealDamage)outcome;
+            if(damage.combat() || damage.amount()!=amount
+                    || !sourceId.equals(damage.sourceId())
+                    || !uniqueTargets.add(damage.targetId()))
                 throw new IllegalStateException("Replacement requires general damage committer");
-            committedTargets.add(targetId);
+            committedTargets.add(damage.targetId());
         }
         if(!sameLiveCardState(beforeEvaluation,snapshotLiveCardPreState()))
             throw new IllegalStateException("Damage replacement evaluation mutated parent pre-state");
