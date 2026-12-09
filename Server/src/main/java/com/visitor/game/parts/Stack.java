@@ -68,6 +68,11 @@ public class Stack extends Events {
     // TODO: switch prevSize check to flag system
     /** Resolve while both players have passed; a newly added stack item restores initiative. */
     void resolveStack() {
+        // The legacy card lane must not overtake a pending typed ability.
+        // Until both lanes share an authoritative dispatcher, fail closed
+        // rather than silently resolving the wrong stack item.
+        if (!typedAbilityStack.isEmpty())
+            throw new IllegalStateException("Typed stack item requires unified resolution");
         activePlayer = UUID.randomUUID();
         out.println("Updating players from resolveStack beginning. AP: " + activePlayer);
         updatePlayers();
