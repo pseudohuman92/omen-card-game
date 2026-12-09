@@ -257,7 +257,8 @@ public abstract class Card implements Targetable {
         if (attachable != null) {
             attachable.removeFromAttached();
         }
-        attachments.forEach(game::destroy);
+        // Detaching each hosted card mutates this list; iterate a stable snapshot.
+        for (UUID attachmentId : new Arraylist<>(attachments)) game.destroy(attachmentId);
         clear();
     }
 

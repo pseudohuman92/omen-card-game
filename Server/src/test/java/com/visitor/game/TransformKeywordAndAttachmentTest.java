@@ -110,4 +110,30 @@ public class TransformKeywordAndAttachmentTest {
         }
     }
 
+    @Test public void departingHostDestroysAllAttachmentsDespiteDetachListMutation() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Stormtrooper host = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            Stormtrooper first = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            Stormtrooper second = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            AtomicInteger removed = new AtomicInteger();
+            first.setAttachable(target -> target.getId().equals(host.getId()),
+                    ignored -> {}, ignored -> removed.incrementAndGet());
+            second.setAttachable(target -> target.getId().equals(host.getId()),
+                    ignored -> {}, ignored -> removed.incrementAndGet());
+            first.setAttachmentTarget(host.getId());
+            second.setAttachmentTarget(host.getId());
+            first.attachToSelectedTarget();
+            second.attachToSelectedTarget();
+            assertEquals(2, host.attachments.size());
+            host.returnToHand();
+            assertEquals(com.visitor.game.parts.Base.Zone.Hand, host.zone);
+            assertEquals(com.visitor.game.parts.Base.Zone.Discard_Pile, first.zone);
+            assertEquals(com.visitor.game.parts.Base.Zone.Discard_Pile, second.zone);
+            assertNull(first.getAttachmentTarget());
+            assertNull(second.getAttachmentTarget());
+            assertEquals(2, removed.get());
+            assertTrue(host.attachments.isEmpty());
+        }
+    }
+
 }
