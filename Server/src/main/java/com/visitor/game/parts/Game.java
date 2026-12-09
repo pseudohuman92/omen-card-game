@@ -1232,6 +1232,11 @@ public class Game extends ClientActions {
                 new com.visitor.game.events.SourceSnapshot(
                         source.getId(),source.controller,source.zone.name(),
                         source.getBattlefieldGeneration());
+        // Source-side combat state can be changed by nested damage effects.
+        // Snapshot it alongside targets so a rejected child restores the
+        // complete restricted packet, including source-derived bookkeeping.
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot sourceCombatBefore=
+                source.damagable==null?null:source.damagable.transformCombatSnapshot();
         java.util.Set<UUID> seen=new java.util.HashSet<>();
         java.util.List<Card> cards=new java.util.ArrayList<>();
         java.util.List<com.visitor.card.properties.Damagable.TransformCombatSnapshot> snapshots=
@@ -1311,6 +1316,8 @@ public class Game extends ClientActions {
                     committedNonlethalDamageFrames.remove(committedNonlethalDamageFrames.size()-1);
                 committedNonlethalDamageSequence=priorDamageSequence;
                 restorePlayerHealthLossHistory(healthHistoryBefore);
+                if(sourceCombatBefore!=null)
+                    source.damagable.restoreTransformCombatSnapshot(sourceCombatBefore);
                 for(int i=0;i<cards.size();i++)
                     cards.get(i).damagable.restoreTransformCombatSnapshot(snapshots.get(i));
                 abortRecordedActionTransaction();
