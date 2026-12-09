@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Inactive-zone dual-outbox boundary (new CI pending):** `Game.transferInactiveCardsWithBufferedEffects` now combines authoritative Deck/Hand/Discard batch transfer with staged legacy events and immutable outbound messages, aborting both buffers on invalid later children. Two real-Game regressions cover abort isolation and successful ordered publication. This is a restricted callback-free boundary, not general damage rollback, battlefield transactions, typed-trigger placement, terminal isolation, recorder buffering or guaranteed network delivery. Crash consistency deferred.
+
+
 **Inactive-zone source-membership corruption guard (verified at `bed965f5`):** Before any authoritative Deck/Hand/Discard batch mutation, reject a card occurring more than once in its source container. This prevents a successful move from leaving a duplicate card behind in the original zone while changing its declared zone, and prevents a buffered legacy event from publishing for that invalid transaction. Two real-Game regressions cover later-child isolation and event-outbox abort. Server run `48329740055` executed and passed 1198/1198 (zero failures/errors/skips); integration run `48329740300` executed 120/120 checks (zero failures). Both `runner-reports` files match `bed965f5cf45eca2b5a8f413a52d854124381ead7aef3ef771de17c90a8957ec`. This closes only this identified corruption path, not damage, battlefield, typed-trigger, terminal or recorder/network acceptance. Crash consistency deferred.
 
 

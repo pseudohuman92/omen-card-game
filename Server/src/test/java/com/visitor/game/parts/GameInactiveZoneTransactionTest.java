@@ -577,4 +577,58 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void inactiveZoneDualOutboxRejectsLaterChildWithoutEffects() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            java.util.List<Card> before=new java.util.ArrayList<>(f.player.deck);
+            int discardBefore=f.player.discardPile.size();
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
+                    com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder()
+                    .setUpdateGameStateP(com.visitor.protocol.ServerGameMessages.UpdateGameStateP
+                    .newBuilder().setGame(f.game.toGameState(f.player.getId(),false))).build();
+            f.game.executeAction(()->{
+                int queueBefore=f.game.eventQueue.size();
+                com.visitor.protocol.ServerGameMessages.ServerGameMessage previous=
+                        f.game.getLastMessage(f.player.getId());
+                assertThrows(IllegalArgumentException.class,()->f.game.transferInactiveCardsWithBufferedEffects(
+                        f.player.getId(),Arrays.asList(first.getId(),UUID.randomUUID()),
+                        Base.Zone.Deck,Base.Zone.Discard_Pile,
+                        java.util.Collections.singletonList(com.visitor.game.Event.turnStart(f.player.getId())),
+                        java.util.Collections.singletonMap(f.player.getId(),message)));
+                assertEquals(queueBefore,f.game.eventQueue.size());
+                assertEquals(previous,f.game.getLastMessage(f.player.getId()));
+                f.game.beginBufferedEventPublication();
+                f.game.abortBufferedEventPublication();
+                f.game.beginBufferedOutboundMessages();
+                f.game.abortBufferedOutboundMessages();
+            }).join();
+            assertEquals(before,new java.util.ArrayList<>(f.player.deck));
+            assertEquals(discardBefore,f.player.discardPile.size());
+            assertEquals(Base.Zone.Deck,first.zone);
+        }
+    }
+
+    @Test public void inactiveZoneDualOutboxPublishesOnlyAfterRealTransfer() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            com.visitor.game.Event event=com.visitor.game.Event.turnStart(f.player.getId());
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
+                    com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder()
+                    .setUpdateGameStateP(com.visitor.protocol.ServerGameMessages.UpdateGameStateP
+                    .newBuilder().setGame(f.game.toGameState(f.player.getId(),false))).build();
+            f.game.executeAction(()->{
+                int before=f.game.eventQueue.size();
+                f.game.transferInactiveCardsWithBufferedEffects(f.player.getId(),
+                        java.util.Collections.singletonList(first.getId()),
+                        Base.Zone.Deck,Base.Zone.Discard_Pile,
+                        java.util.Collections.singletonList(event),
+                        java.util.Collections.singletonMap(f.player.getId(),message));
+                assertEquals(before+1,f.game.eventQueue.size());
+                assertSame(event,f.game.eventQueue.get(before));
+                assertEquals(message,f.game.getLastMessage(f.player.getId()));
+                assertEquals(Base.Zone.Discard_Pile,first.zone);
+            }).join();
+        }
+    }
+
 }

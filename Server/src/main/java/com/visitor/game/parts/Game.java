@@ -504,6 +504,44 @@ public class Game extends ClientActions {
         commitBufferedEventPublication();
     }
 
+    /**
+     * Restricted authoritative inactive-zone transfer with both legacy event
+     * and immutable outbound-message outboxes. No legacy dispatch or callbacks
+     * occur before the actual container transaction commits.
+     */
+    public void transferInactiveCardsWithBufferedEffects(UUID playerId,java.util.List<UUID> ids,
+            Zone from,Zone to,java.util.List<com.visitor.game.Event> events,
+            java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(events,"events");
+        java.util.Objects.requireNonNull(messages,"messages");
+        java.util.List<com.visitor.game.Event> eventCopy=new java.util.ArrayList<>(events);
+        if(eventCopy.contains(null) || messages.containsKey(null) || messages.containsValue(null))
+            throw new IllegalArgumentException("Invalid buffered effect");
+        beginBufferedEventPublication();
+        try {
+            beginBufferedOutboundMessages();
+        } catch(RuntimeException | Error failure) {
+            abortBufferedEventPublication();
+            throw failure;
+        }
+        boolean transferred=false;
+        try {
+            for(com.visitor.game.Event event:eventCopy)addEvent(event,false);
+            transferInactiveCardsAtomically(playerId,ids,from,to);
+            transferred=true;
+        } finally {
+            if(!transferred) {
+                abortBufferedEventPublication();
+                abortBufferedOutboundMessages();
+            }
+        }
+        commitBufferedEventPublication();
+        for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
+                messages.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
+        commitBufferedOutboundMessages();
+    }
+
     /** Owner-only isolated card-value staging, separate from live legacy cards. */
     public com.visitor.game.events.StagedCardState beginCardStaging() {
         if(!isMatchThread()||isEnded())throw new IllegalStateException("Active match owner required");
