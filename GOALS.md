@@ -57,6 +57,7 @@ Following the user's explicit request to continue implementation immediately aft
 | OMEN-AI-002 | Planned (P2); depends on AI-001 benchmark, ENGINE-001 and representative card coverage. |
 | OMEN-ENGINE-003 | Planned (P2); depends on ENGINE-001, EVENT-001 and adequate CARDS-001 coverage; QA-001 complete. |
 | OMEN-EVENT-001 | Active (P1 foundational); baseline inventory and rules-contract phase started; behavior-changing migration gated on approved decisions. |
+| OMEN-REPLAY-RECOVERY-001 | Future (unprioritized, not authorized for implementation): crash-consistent transaction journal/snapshot, restart recovery and disk-durable replay. Deferred explicitly by user; separate from EVENT-001 match-lifetime replay and atomicity. |
 | OMEN-ART-001 | Planned (P2); client/QA prerequisites complete; deployment-triggering publication requires separate approval. |
 | OMEN-INFRA-001 | Planned (P3); QA-001, CLIENT-003 and PROTO-001 complete; defer disruptive modernization until higher-priority acceptance. |
 | OMEN-SEC-001 | Deferred by user (P1); requires explicit resumption and authentication design. |
@@ -73,6 +74,10 @@ Following the user's explicit request to continue implementation immediately aft
 | OMEN-ART-QA-002 | Active (read-only QA, P2); real matching graphical evidence still required. |
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
+
+**Crash-consistency scope ruling (user-directed):** Crash-safe journaling, restart recovery and disk-durable replay are **deferred to a separate future goal**, not an EVENT-001 implementation gate at this stage. This does **not** defer match-lifetime deterministic replay identity, committed event facts, rollback of rejected transactions, buffering outward messages until commit, or nonrespondable terminal checkpoints. The eventual crash-recovery architecture remains undecided; do not invent a WAL/snapshot policy. EVENT-001 remains active and acceptance-first on authoritative in-memory Game transactionality. A narrow production safety correction additionally validates player/card identity before the selected-card draw path dereferences the player; it does not establish atomic draw routing or replay. Server/integration verification for this change is pending.
+
+
 
 **Verified prior CI and isolated direct-operation atomicity hardening (new CI pending):** `c786968` server run `48297669671` passed 1151/1151, integration `48297669744` passed 120/120, and catalogue `48297669817` passed 257 records/26 Transform pairs/257 artwork matches; all runner-reports revision-matched. A remaining isolated value-root atomicity escape was identified: caught failures from direct `StagedCardState.move` or `damage` could permit earlier siblings to publish. Both direct methods now invalidate the transaction on failure; two real-Game regressions cover both directions. This remains isolated staging, **not** authoritative live Game rollback, replay or outward buffering. No claim of production routing acceptance; new CI pending.
 
@@ -307,3 +312,7 @@ Do not resume without user direction. Preserve its invariant backlog, tests, ver
 ## Other goals
 
 All completed, planned, deferred and cancelled goals retain their original scopes, checklists, evidence, prerequisites, and stop conditions in [GOALS_HISTORY.md](GOALS_HISTORY.md). Before resuming any such goal, restore its active acceptance criteria into this current-state register without silently changing authorization.
+
+## OMEN-REPLAY-RECOVERY-001 — Future, deferred
+
+**User ruling:** Crash consistency is not required at this point. Do not implement a write-ahead journal, crash recovery, durable snapshot protocol or restart replay as part of EVENT-001. Revisit as a separately authorized future goal. Select its crash-consistency architecture only when the goal is resumed. EVENT-001 still requires match-lifetime replay determinism, failure-atomic Game mutation, committed facts and buffered outward effects; the deferral must not be used to waive those acceptance criteria.
