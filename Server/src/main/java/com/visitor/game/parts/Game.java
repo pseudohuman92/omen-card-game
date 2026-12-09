@@ -1514,6 +1514,78 @@ public class Game extends ClientActions {
     private boolean suppressNestedInactiveCapture;
     private java.util.Map<UUID,com.visitor.game.events.TypedFacts.CardMoved> plannedInactiveMoveFacts;
 
+    /** Prepared pre-exit death observation; no authoritative mutation occurs here. */
+    public static final class PreparedDeath {
+        private final com.visitor.game.events.TypedFacts.CardDied fact;
+        private final com.visitor.game.events.EventCoordinator.ActionFrame frame;
+        private final java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> captures;
+        private PreparedDeath(com.visitor.game.events.TypedFacts.CardDied fact,
+                com.visitor.game.events.EventCoordinator.ActionFrame frame,
+                java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> captures) {
+            this.fact=fact;
+            this.frame=frame;
+            this.captures=captures;
+        }
+    }
+
+    private final java.util.ArrayList<com.visitor.game.events.TypedFacts.CardDied>
+            committedDeathFacts=new java.util.ArrayList<>();
+    private final java.util.ArrayList<com.visitor.game.events.EventCoordinator.ActionFrame>
+            committedDeathFrames=new java.util.ArrayList<>();
+    private final java.util.Set<String> committedDeathIncarnations=new java.util.HashSet<>();
+
+    public java.util.List<com.visitor.game.events.TypedFacts.CardDied> committedDeathFacts() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        return java.util.Collections.unmodifiableList(new java.util.ArrayList<>(committedDeathFacts));
+    }
+
+    /** Capture self-death observers while the departing incarnation is live. */
+    public PreparedDeath prepareDeathObservation(UUID cardId,UUID combatKillerId) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        Card card=getCard(cardId);
+        if(card==null || card.zone!=Zone.Play)
+            throw new IllegalArgumentException("Death source not on battlefield");
+        com.visitor.game.events.SourceSnapshot before=
+                new com.visitor.game.events.SourceSnapshot(cardId,card.controller,
+                        Zone.Play.name(),card.getBattlefieldGeneration());
+        com.visitor.game.events.EventId factId=com.visitor.game.events.EventId.fresh();
+        com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                com.visitor.game.events.EventCause.Kind.RULE,combatKillerId,null);
+        com.visitor.game.events.TypedFacts.CardDied fact=
+                new com.visitor.game.events.TypedFacts.CardDied(
+                        factId,cause,0,cardId,before,combatKillerId);
+        com.visitor.game.events.EventCoordinator.ActionFrame frame=
+                new com.visitor.game.events.EventCoordinator().newFrame();
+        frame.record(com.visitor.game.events.CommittedOutcome.committed(
+                factId,java.util.Collections.singletonList(fact)));
+        frame.close();
+        java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> captures=
+                captureRegisteredTypedFacts(frame);
+        committedDeathFacts.ensureCapacity(committedDeathFacts.size()+1);
+        committedDeathFrames.ensureCapacity(committedDeathFrames.size()+1);
+        committedDrawTriggerCaptures.ensureCapacity(committedDrawTriggerCaptures.size()+captures.size());
+        pendingTypedDrawTriggers.ensureCapacity(pendingTypedDrawTriggers.size()+captures.size());
+        return new PreparedDeath(fact,frame,captures);
+    }
+
+    /** Publish only after the legacy departure has actually completed. */
+    public void publishDeathObservation(PreparedDeath prepared) {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        java.util.Objects.requireNonNull(prepared,"prepared");
+        com.visitor.game.events.SourceSnapshot before=prepared.fact.before();
+        Card card=getCard(before.cardId());
+        if(card==null || card.zone==Zone.Play
+                || card.getBattlefieldGeneration()<=before.battlefieldGeneration())
+            throw new IllegalStateException("Death departure did not commit");
+        String incarnation=before.cardId()+":"+before.battlefieldGeneration();
+        if(!committedDeathIncarnations.add(incarnation))
+            throw new IllegalStateException("Death incarnation already published");
+        committedDeathFacts.add(prepared.fact);
+        committedDeathFrames.add(prepared.frame);
+        committedDrawTriggerCaptures.addAll(prepared.captures);
+        pendingTypedDrawTriggers.addAll(prepared.captures);
+    }
+
     /** Capture typed observers before an inactive-zone parent publishes. */
     private java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
             captureRegisteredTypedFacts(com.visitor.game.events.EventCoordinator.ActionFrame frame) {

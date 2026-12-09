@@ -50,6 +50,25 @@ public final class TypedFacts {
         public boolean combat() { return combat; }
         public SourceSnapshot sourceAtOccurrence() { return sourceAtOccurrence; }
     }
+    /** Actual battlefield departure, never a proposed or prevented death. */
+    public static final class CardDied extends EventFact {
+        private final UUID cardId;
+        private final SourceSnapshot before;
+        private final UUID combatKillerId;
+        public CardDied(EventId id,EventCause cause,long sequence,UUID cardId,
+                SourceSnapshot before,UUID combatKillerId) {
+            super(id,cause,sequence);
+            this.cardId=Objects.requireNonNull(cardId,"card");
+            this.before=Objects.requireNonNull(before,"before");
+            if(!cardId.equals(before.cardId()) || !"Play".equals(before.zone()))
+                throw new IllegalArgumentException("Death must reference pre-exit battlefield incarnation");
+            this.combatKillerId=combatKillerId;
+        }
+        public UUID cardId(){return cardId;}
+        public SourceSnapshot before(){return before;}
+        public UUID combatKillerId(){return combatKillerId;}
+    }
+
     public static final class CardDrawn extends EventFact {
         private final UUID playerId;
         private final UUID cardId;

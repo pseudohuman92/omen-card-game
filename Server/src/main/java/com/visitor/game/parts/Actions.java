@@ -105,11 +105,17 @@ public class Actions extends PlayerDelegators {
         // and distinguishing a sacrifice paid as an additional cost.
         Card c = getCard(targetId);
         if (c == null || c.zone != Play) return;
+        UUID combatKiller=combat && c.damagable!=null
+                ? c.damagable.getLastCombatDamageSource() : null;
+        // Capture the pre-exit incarnation and eligible self-death observers
+        // before legacy leavePlay deregisters the source.
+        Game.PreparedDeath prepared=isMatchThread()
+                ? ((Game)this).prepareDeathObservation(targetId,combatKiller) : null;
         if (isPayingAdditionalCost()) addEvent(Event.sacrifice(c));
         if (c.hasType(Card.CardType.Unit)) recordUnitDeath(c.controller);
-        addEvent(Event.death(c, combat && c.damagable != null
-                ? c.damagable.getLastCombatDamageSource() : null));
+        addEvent(Event.death(c,combatKiller));
         c.destroy();
+        if(prepared!=null)((Game)this).publishDeathObservation(prepared);
     }
 
     public void loot(UUID playerId, int x) {
