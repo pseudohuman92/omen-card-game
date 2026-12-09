@@ -361,12 +361,15 @@ public class Game extends ClientActions {
             throw new IllegalArgumentException("Insufficient deck for expanded draw");
         java.util.List<UUID> cards=new java.util.ArrayList<>();
         for(int i=0;i<attempts.size();i++)cards.add(player.deck.get(i).getId());
+        java.util.Set<com.visitor.game.events.EventId> publishedIds =
+                new java.util.HashSet<>(committedExpandedDrawIds);
+        publishedIds.addAll(identities);
         transferDeckCardsWithBufferedEffects(root.playerId(),cards,events,messages);
-        committedExpandedDrawIds.addAll(identities);
+        committedExpandedDrawIds=publishedIds;
     }
 
     // Match-lifetime idempotency for accepted expanded draw attempts.
-    private final java.util.Set<com.visitor.game.events.EventId> committedExpandedDrawIds =
+    private java.util.Set<com.visitor.game.events.EventId> committedExpandedDrawIds =
             new java.util.HashSet<>();
 
     /**
@@ -621,8 +624,11 @@ public class Game extends ClientActions {
         reserved.add(root.id());
         if(!java.util.Collections.disjoint(committedExpandedDrawIds,reserved))
             throw new IllegalStateException("Draw replacement already committed");
+        java.util.Set<com.visitor.game.events.EventId> publishedIds =
+                new java.util.HashSet<>(committedExpandedDrawIds);
+        publishedIds.addAll(reserved);
         if(!ids.isEmpty())transferDeckCardsAtomically(root.playerId(),ids);
-        committedExpandedDrawIds.addAll(reserved);
+        committedExpandedDrawIds=publishedIds;
     }
 
     // Match-owned optional decision suspension. This does not authorize a
