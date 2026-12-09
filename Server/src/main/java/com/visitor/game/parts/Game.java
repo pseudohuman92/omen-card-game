@@ -408,6 +408,12 @@ public class Game extends ClientActions {
         beginBufferedEventPublication();
         try {
             beginBufferedOutboundMessages();
+            try {
+                beginRecordedActionTransaction();
+            } catch(RuntimeException | Error failure) {
+                abortBufferedOutboundMessages();
+                throw failure;
+            }
         } catch(RuntimeException | Error failure) {
             abortBufferedEventPublication();
             throw failure;
@@ -419,6 +425,7 @@ public class Game extends ClientActions {
             committed=true;
         } finally {
             if(!committed) {
+                abortRecordedActionTransaction();
                 abortBufferedEventPublication();
                 abortBufferedOutboundMessages();
             }
@@ -427,6 +434,7 @@ public class Game extends ClientActions {
         // published first; no legacy dispatch is requested by this restricted
         // boundary. Outbound messages are released after event publication.
         commitBufferedEventPublication();
+        commitRecordedActionTransaction();
         for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
                 messages.entrySet()) {
             bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
@@ -527,6 +535,12 @@ public class Game extends ClientActions {
         beginBufferedEventPublication();
         try {
             beginBufferedOutboundMessages();
+            try {
+                beginRecordedActionTransaction();
+            } catch(RuntimeException | Error failure) {
+                abortBufferedOutboundMessages();
+                throw failure;
+            }
         } catch(RuntimeException | Error failure) {
             abortBufferedEventPublication();
             throw failure;
@@ -538,11 +552,13 @@ public class Game extends ClientActions {
             transferred=true;
         } finally {
             if(!transferred) {
+                abortRecordedActionTransaction();
                 abortBufferedEventPublication();
                 abortBufferedOutboundMessages();
             }
         }
         commitBufferedEventPublication();
+        commitRecordedActionTransaction();
         for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
                 messages.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
         commitBufferedOutboundMessages();
@@ -596,6 +612,12 @@ public class Game extends ClientActions {
         beginBufferedEventPublication();
         try {
             beginBufferedOutboundMessages();
+            try {
+                beginRecordedActionTransaction();
+            } catch(RuntimeException | Error failure) {
+                abortBufferedOutboundMessages();
+                throw failure;
+            }
         } catch(RuntimeException | Error failure) {
             abortBufferedEventPublication();
             throw failure;
@@ -609,11 +631,13 @@ public class Game extends ClientActions {
             if(!success) {
                 for(int i=0;i<cards.size();i++)
                     cards.get(i).damagable.restoreTransformCombatSnapshot(snapshots.get(i));
+                abortRecordedActionTransaction();
                 abortBufferedEventPublication();
                 abortBufferedOutboundMessages();
             }
         }
         commitBufferedEventPublication();
+        commitRecordedActionTransaction();
         for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
                 messageCopy.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
         commitBufferedOutboundMessages();
@@ -668,6 +692,12 @@ public class Game extends ClientActions {
         beginBufferedEventPublication();
         try {
             beginBufferedOutboundMessages();
+            try {
+                beginRecordedActionTransaction();
+            } catch(RuntimeException | Error failure) {
+                abortBufferedOutboundMessages();
+                throw failure;
+            }
         } catch(RuntimeException | Error failure) {
             abortBufferedEventPublication();
             throw failure;
@@ -685,11 +715,13 @@ public class Game extends ClientActions {
                 blocker.damagable.restoreTransformCombatSnapshot(blockerBefore);
                 defendingPlayer.damagable.restoreTransformCombatSnapshot(playerBefore);
                 restorePlayerHealthLossHistory(historyBefore);
+                abortRecordedActionTransaction();
                 abortBufferedEventPublication();
                 abortBufferedOutboundMessages();
             }
         }
         commitBufferedEventPublication();
+        commitRecordedActionTransaction();
         for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
                 messageCopy.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
         commitBufferedOutboundMessages();

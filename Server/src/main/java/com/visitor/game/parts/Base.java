@@ -122,7 +122,41 @@ public class Base implements AutoCloseable {
         blockers = new Arraylist<>();
     }
 
+    private java.util.ArrayList<Object> pendingRecordedActions;
+
+    /** Stage history and replay actions together on the authoritative match owner. */
+    protected final void beginRecordedActionTransaction() {
+        if(!isMatchThread() || ended || pendingRecordedActions!=null)
+            throw new IllegalStateException("Active match owner and no recorder transaction required");
+        if(matchRecorder!=null)matchRecorder.beginTransaction();
+        pendingRecordedActions=new java.util.ArrayList<>();
+    }
+
+    protected final void abortRecordedActionTransaction() {
+        if(!isMatchThread() || pendingRecordedActions==null)
+            throw new IllegalStateException("No active recorded-action transaction");
+        pendingRecordedActions=null;
+        if(matchRecorder!=null)matchRecorder.abortTransaction();
+    }
+
+    protected final void commitRecordedActionTransaction() {
+        if(!isMatchThread() || pendingRecordedActions==null)
+            throw new IllegalStateException("No active recorded-action transaction");
+        java.util.ArrayList<Object> actions=pendingRecordedActions;
+        pendingRecordedActions=null;
+        for(Object action:actions)history.add(action.toString());
+        if(matchRecorder!=null) {
+            for(Object action:actions)matchRecorder.action(action);
+            matchRecorder.commitTransaction();
+        }
+    }
+
     public void addToHistory(Object message) {
+        if(pendingRecordedActions!=null) {
+            if(!isMatchThread())throw new IllegalStateException("Match owner required");
+            pendingRecordedActions.add(java.util.Objects.requireNonNull(message,"message"));
+            return;
+        }
         history.add(message.toString());
         if (matchRecorder != null) matchRecorder.action(message);
     }

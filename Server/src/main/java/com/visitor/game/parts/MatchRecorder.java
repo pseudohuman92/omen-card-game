@@ -33,6 +33,35 @@ final class MatchRecorder implements AutoCloseable {
     private UUID firstPlayerId;
     private UUID secondPlayerId;
     private long sequence;
+    // Match-owner transaction buffer: no replay line escapes an aborted operation.
+    private List<String> pendingLines;
+    private long pendingSequenceStart;
+
+    void beginTransaction() {
+        if(pendingLines!=null)throw new IllegalStateException("Recorder transaction already active");
+        pendingSequenceStart=sequence;
+        pendingLines=new ArrayList<>();
+    }
+
+    void abortTransaction() {
+        if(pendingLines==null)throw new IllegalStateException("No recorder transaction");
+        pendingLines=null;
+        sequence=pendingSequenceStart;
+    }
+
+    void commitTransaction() {
+        if(pendingLines==null)throw new IllegalStateException("No recorder transaction");
+        List<String> committed=pendingLines;
+        pendingLines=null;
+        for(String line:committed) {
+            try { write(line); }
+            catch(IOException e) { fail(e); }
+        }
+    }
+
+    boolean isTransactionOpen() { return pendingLines != null; }
+
+
 
     private MatchRecorder(BufferedWriter writer) { this.writer = writer; }
 
@@ -100,6 +129,10 @@ final class MatchRecorder implements AutoCloseable {
     }
 
     private void write(String line) throws IOException {
+        if(pendingLines!=null) {
+            pendingLines.add(line);
+            return;
+        }
         // A crash may truncate the last record, but completed records remain replayable.
         writer.write(line);
         writer.newLine();
