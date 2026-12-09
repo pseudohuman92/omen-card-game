@@ -73,7 +73,11 @@ Following the user's explicit request to continue implementation immediately aft
 | OMEN-CLIENT-CURSORS-001 | complete — automated graphical/integration acceptance verified and user confirmed all |
 | OMEN-ART-QA-002 | Active (read-only QA, P2); real matching graphical evidence still required. |
 
-## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
+## OMEN-EVENT-001
+
+**Approved consolidated EVENT-001 design ruling (2026-12-09):** The user approved seven defaults: atomic simultaneous-event groups with ordered facts and one trigger checkpoint; trigger placement after enclosing commands/costs, combat steps and resolving stack items; turn-player-first/opponent/registration trigger collection with deliberate LIFO resolution; unified typed/legacy stack priority and resolution (legacy compatibility adapters permitted); suspension rather than invented Apply/Decline for unavailable optional-choice controllers; ability-controller choice when no affected player exists; and pre-exit snapshots with once-per-incarnation cleanup for simultaneous deaths. Preserve all earlier approved replacement/parent-abort and nonrespondable terminal rules. Production implementation and CI acceptance remain pending; crash consistency deferred.
+
+ — Unified event abilities and replacement effects (P1, active)
 
 **Restricted Trample dual-outbox integration (new CI pending):** `Game.dealNonterminalTrampleWithBufferedEffects` now stages immutable outbound messages alongside the restricted authoritative nonterminal Trample rollback and buffered legacy events, rejecting unknown recipients before damage and publishing after successful state commit. Three real-Game regressions cover unknown recipient abort, successful overflow/message publication and terminal-overflow rejection. Full lethal Trample, recorder effects, typed trigger placement and general damage transactions remain open. Crash consistency deferred.
 
