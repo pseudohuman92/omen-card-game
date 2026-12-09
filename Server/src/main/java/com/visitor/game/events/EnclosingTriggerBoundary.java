@@ -63,15 +63,21 @@ public final class EnclosingTriggerBoundary {
      */
     public List<EventAbilities.CapturedTrigger> commit() {
         if (closed) throw new IllegalStateException("Trigger boundary closed");
-        closed = true;
-        pending.sort(Comparator
+        // Construct the immutable publication transcript before closing the
+        // boundary. Allocation or sorting failures cannot consume pending
+        // captures or leave a partially published result.
+        List<Entry> ordered = new ArrayList<>(pending);
+        ordered.sort(Comparator
                 .comparingInt((Entry entry) -> entry.capture.source().controllerId().equals(turnPlayer) ? 0 : 1)
                 .thenComparingLong(entry -> entry.registrationOrder)
                 .thenComparingLong(entry -> entry.occurrenceOrder));
         List<EventAbilities.CapturedTrigger> result = new ArrayList<>();
-        for (Entry entry : pending) result.add(entry.capture);
+        for (Entry entry : ordered) result.add(entry.capture);
+        List<EventAbilities.CapturedTrigger> immutable =
+                Collections.unmodifiableList(result);
+        closed = true;
         pending.clear();
-        return Collections.unmodifiableList(result);
+        return immutable;
     }
 
     /** Aborted enclosing operations publish no captured triggers. */
