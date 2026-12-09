@@ -58,9 +58,10 @@ public class Messaging extends Connections {
             ServerGameMessages.ServerGameMessage message) {
         if(!isMatchThread() || bufferedOutboundMessages==null)
             throw new IllegalStateException("Match-owned outbound buffer required");
-        bufferedOutboundMessages.add(new java.util.AbstractMap.SimpleImmutableEntry<>(
-                java.util.Objects.requireNonNull(playerId,"playerId"),
-                java.util.Objects.requireNonNull(message,"message")));
+        java.util.Objects.requireNonNull(playerId,"playerId");
+        java.util.Objects.requireNonNull(message,"message");
+        if(!players.containsKey(playerId))throw new IllegalArgumentException("Unknown message recipient");
+        bufferedOutboundMessages.add(new java.util.AbstractMap.SimpleImmutableEntry<>(playerId,message));
     }
 
     public void commitBufferedOutboundMessages() {
@@ -68,6 +69,12 @@ public class Messaging extends Connections {
             throw new IllegalStateException("No match-owned outbound buffer");
         java.util.ArrayList<java.util.Map.Entry<UUID,ServerGameMessages.ServerGameMessage>>
                 pending=bufferedOutboundMessages;
+        // Validate the complete immutable publication transcript before
+        // exposing even the first message to a network endpoint.
+        for(java.util.Map.Entry<UUID,ServerGameMessages.ServerGameMessage> entry:pending)
+            if(entry==null || entry.getKey()==null || entry.getValue()==null
+                    || !players.containsKey(entry.getKey()))
+                throw new IllegalStateException("Invalid outbound recipient or message");
         bufferedOutboundMessages=null;
         for(java.util.Map.Entry<UUID,ServerGameMessages.ServerGameMessage> entry:pending)
             deliverBuiltMessage(entry.getKey(),entry.getValue());

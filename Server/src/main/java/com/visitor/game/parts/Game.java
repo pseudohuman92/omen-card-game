@@ -430,6 +430,7 @@ public class Game extends ClientActions {
     private com.visitor.game.events.MixedReplacementOperation pendingDrawOperation;
     private com.visitor.game.events.TypedAttempts.DrawOne pendingDrawRoot;
     private com.visitor.game.events.StagedCardState.Snapshot pendingDrawPreState;
+    private java.util.List<UUID> pendingDrawDeckOrder;
 
     public com.visitor.game.events.PendingOptionalReplacement beginRegisteredDrawOperation(
             com.visitor.game.events.TypedAttempts.DrawOne root,
@@ -456,6 +457,10 @@ public class Game extends ClientActions {
         pendingDrawOperation=operation;
         pendingDrawRoot=root;
         pendingDrawPreState=preState;
+        com.visitor.game.Player drawPlayer=players.get(root.playerId());
+        if(drawPlayer==null)throw new IllegalArgumentException("Unknown draw player");
+        pendingDrawDeckOrder=new java.util.ArrayList<>();
+        for(Card card:drawPlayer.deck)pendingDrawDeckOrder.add(card.getId());
         return operation.pendingDecision();
     }
 
@@ -466,6 +471,12 @@ public class Game extends ClientActions {
         if(pendingDrawOperation==null)throw new IllegalStateException("No pending draw operation");
         if(!sameLiveCardState(pendingDrawPreState,snapshotLiveCardPreState()))
             throw new IllegalStateException("Pending draw pre-state changed");
+        com.visitor.game.Player drawPlayer=players.get(pendingDrawRoot.playerId());
+        java.util.List<UUID> currentDeckOrder=new java.util.ArrayList<>();
+        if(drawPlayer==null)throw new IllegalStateException("Draw player disappeared");
+        for(Card card:drawPlayer.deck)currentDeckOrder.add(card.getId());
+        if(!currentDeckOrder.equals(pendingDrawDeckOrder))
+            throw new IllegalStateException("Pending draw deck order changed");
         pendingDrawOperation.answer(actor,decisionId,answer);
         if(!sameLiveCardState(pendingDrawPreState,snapshotLiveCardPreState()))
             throw new IllegalStateException("Optional response mutated authoritative pre-state");
@@ -474,6 +485,7 @@ public class Game extends ClientActions {
         pendingDrawOperation=null;
         pendingDrawRoot=null;
         pendingDrawPreState=null;
+        pendingDrawDeckOrder=null;
         return null;
     }
 
@@ -482,6 +494,7 @@ public class Game extends ClientActions {
         pendingDrawOperation=null;
         pendingDrawRoot=null;
         pendingDrawPreState=null;
+        pendingDrawDeckOrder=null;
     }
 
     private static boolean sameLiveCardState(

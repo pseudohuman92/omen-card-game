@@ -151,73 +151,44 @@ public class Stack extends Events {
         return java.util.Collections.unmodifiableList(new java.util.ArrayList<>(typedAbilityStack));
     }
 
-    // TODO: switch prevSize check to flag system
-    /** Resolve while both players have passed; a newly added stack item restores initiative. */
+    /**
+     * Unified priority checkpoint: resolve exactly one topmost card or typed
+     * ability after two passes. Any new stack entries wait for a fresh pass
+     * cycle. The shared order ledger is authoritative when typed items exist.
+     */
     void resolveStack() {
-        // The legacy card lane must not overtake a pending typed ability.
-        // Until both lanes share an authoritative dispatcher, fail closed
-        // rather than silently resolving the wrong stack item.
-        if(hasActiveRecordedActionTransaction() || isDispatchingLegacyEvents())
-            throw new IllegalStateException("Stack resolution during event transaction");
-        if(!typedAbilityStack.isEmpty()) {
+        if(!isMatchThread() || ended) return;
+        if(hasActiveRecordedActionTransaction() || isDispatchingLegacyEvents()
+                || currentlyResolving!=null)
+            throw new IllegalStateException("Stack resolution during enclosing operation");
+        if(passCount!=2)return;
+        if(typedAbilityStack.isEmpty()) {
+            // Legacy callers can still mutate the card-only lane directly.
+            stackOrder.clear();
+            stackOrder.addAll(stack);
+        } else {
             validateStackOrder();
-            if(stackOrder.get(0) instanceof com.visitor.game.events.EventAbilities.CapturedTrigger) {
-                resolveTopTypedTriggerAtCheckpoint();
-                if(!ended)processEvents();
-                return;
-            }
-            // The topmost legacy card resolves before an older typed trigger.
-            if(passCount!=2 || stack.isEmpty() || stackOrder.get(0)!=stack.get(0))
-                throw new IllegalStateException("Mixed stack not ready");
-            currentlyResolving=stack.remove(0);
-            stackOrder.remove(0);
-            try {
-                if(currentlyResolving.zone==Zone.Stack)currentlyResolving.resolve();
-                if(!ended)processEvents();
-            } finally {
-                currentlyResolving=null;
-            }
+        }
+        if(stackOrder.isEmpty())return;
+        Object top=stackOrder.get(0);
+        if(top instanceof com.visitor.game.events.EventAbilities.CapturedTrigger) {
+            resolveTopTypedTriggerAtCheckpoint();
+            if(!ended)processEvents();
+            return;
+        }
+        if(!(top instanceof Card) || stack.isEmpty() || stack.get(0)!=top)
+            throw new IllegalStateException("Unified stack top mismatch");
+        Card resolving=stack.remove(0);
+        stackOrder.remove(0);
+        currentlyResolving=resolving;
+        try {
+            if(resolving.zone==Zone.Stack)resolving.resolve();
+            if(!ended)processEvents();
+        } finally {
+            currentlyResolving=null;
             if(!ended) {
                 passCount=0;
                 activePlayer=turnPlayer;
-            }
-            return;
-        }
-        // Preserve legacy-only stack behavior when older direct callers have
-        // not yet migrated to the shared placement API.
-        if(!stackOrder.isEmpty()) {
-            stackOrder.clear();
-            stackOrder.addAll(stack);
-        }
-        activePlayer = UUID.randomUUID();
-        out.println("Updating players from resolveStack beginning. AP: " + activePlayer);
-        updatePlayers();
-        while (!ended && !stack.isEmpty() && passCount == 2) {
-            currentlyResolving = stack.remove(0);
-            if(!stackOrder.isEmpty() && stackOrder.get(0)==currentlyResolving)stackOrder.remove(0);
-            int prevSize = stack.size();
-            try {
-                // A stack object moved to another zone is fully invalidated.
-                if (currentlyResolving.zone == Zone.Stack)
-                    currentlyResolving.resolve();
-                if (!ended) processEvents();
-            } finally {
-                currentlyResolving = null;
-            }
-            if (ended) {
-                return;
-            }
-            if (passCount != 2 || stack.isEmpty() || prevSize != stack.size()) {
-                passCount = 0;
-                activePlayer = turnPlayer;
-            } else {
-                out.println("Updating players from resolveStack loop. AP: " + activePlayer);
-                updatePlayers();
-            }
-            try {
-                Thread.sleep(500);
-            } catch (InterruptedException e) {
-                throw new RuntimeException(e);
             }
         }
     }
