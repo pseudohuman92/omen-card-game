@@ -34,9 +34,18 @@ public final class EventCoordinator {
                 if (fact.sequence() != expected++)
                     throw new IllegalArgumentException("Noncontiguous fact sequence");
             }
-            for (EventFact fact : outcome.facts()) frame.record(fact);
-            outcomes.add(outcome);
-            recordedAttemptIds.add(outcome.attemptId());
+            ((ArrayList<CommittedOutcome>)outcomes).ensureCapacity(outcomes.size()+1);
+            // Reserve the identity first; if fact publication fails, remove
+            // it so the caller can safely retry the rejected frame entry.
+            if(!recordedAttemptIds.add(outcome.attemptId()))
+                throw new IllegalArgumentException("Attempt already recorded in this frame");
+            try {
+                frame.recordAll(outcome.facts());
+                outcomes.add(outcome);
+            } catch(RuntimeException | Error failure) {
+                recordedAttemptIds.remove(outcome.attemptId());
+                throw failure;
+            }
         }
         public void close() { closed = true; }
         public boolean isClosed() { return closed; }

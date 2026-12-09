@@ -121,6 +121,19 @@ public final class EventFoundation {
                 throw new IllegalArgumentException("Noncontiguous fact sequence");
             facts.add(fact);
         }
+        /** Validate and reserve a complete fact batch before publication. */
+        public void recordAll(java.util.List<? extends EventFact> batch) {
+            Objects.requireNonNull(batch,"batch");
+            long expected=facts.size();
+            for(EventFact fact:batch) {
+                Objects.requireNonNull(fact,"fact");
+                if(fact.sequence()!=expected++)
+                    throw new IllegalArgumentException("Noncontiguous fact sequence");
+            }
+            if(facts instanceof ArrayList)
+                ((ArrayList<EventFact>)facts).ensureCapacity(facts.size()+batch.size());
+            facts.addAll(batch);
+        }
         public long nextSequence() { return facts.size(); }
         public List<EventFact> facts() {
             return Collections.unmodifiableList(new ArrayList<>(facts));
