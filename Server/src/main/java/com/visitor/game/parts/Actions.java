@@ -124,9 +124,20 @@ public class Actions extends PlayerDelegators {
         Card card = getCard(cardID);
         if (card != null && card.zone == Hand && playerId.equals(card.controller)
                 && getPlayer(playerId).hand.contains(card)) {
-            Card discarded = getPlayer(playerId).discard(cardID);
-            if (discarded.damagable != null) discarded.damagable.restoreHealthToMax();
-            addEvent(Event.discard(playerId, discarded));
+            if (isMatchThread() && card.damagable == null) {
+                // The owner-only inactive-zone transaction is safe for cards
+                // without mutable health restoration. Preserve the legacy
+                // discard event at the existing post-transfer checkpoint.
+                ((Game)this).transferInactiveCardsAtomically(playerId,
+                        java.util.Collections.singletonList(cardID),Hand,Discard_Pile);
+                addEvent(Event.discard(playerId, card));
+            } else {
+                // Health-bearing cards retain their approved restoration path
+                // until health and zone mutation share one transaction.
+                Card discarded = getPlayer(playerId).discard(cardID);
+                if (discarded.damagable != null) discarded.damagable.restoreHealthToMax();
+                addEvent(Event.discard(playerId, discarded));
+            }
         }
     }
 

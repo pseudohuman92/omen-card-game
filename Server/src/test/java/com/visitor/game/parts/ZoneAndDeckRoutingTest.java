@@ -678,4 +678,18 @@ public class ZoneAndDeckRoutingTest {
         assertStableZones();
     }
 
+    @Test public void productionDiscardRoutesNonHealthCardThroughOwnerTransaction() {
+        Card card=f.player.deck.stream().filter(c->c.damagable==null).findFirst().orElse(null);
+        assertNotNull("Fixture must include a non-health card",card);
+        f.player.deck.remove(card);
+        card.zone=Base.Zone.Hand;
+        f.player.hand.add(card);
+        int handBefore=f.player.hand.size(),discardBefore=f.player.discardPile.size();
+        f.game.executeAction(()->f.game.discard(f.player.getId(),card.getId())).join();
+        assertEquals(handBefore-1,f.player.hand.size());
+        assertEquals(discardBefore+1,f.player.discardPile.size());
+        assertEquals(Base.Zone.Discard_Pile,card.zone);
+        assertStableZones();
+    }
+
 }
