@@ -192,7 +192,19 @@ public class Game extends ClientActions {
                 if(ability==null || !ability.factType().isInstance(fact))continue;
                 com.visitor.game.events.EventAbilities.CapturedTrigger captured =
                         captureTypedDrawTrigger(ability,fact,registration.source());
-                if(captured!=null)captures.add(captured);
+                if(captured!=null) {
+                    // A callback may not invalidate its own source while
+                    // observations are prepared for an authoritative commit.
+                    Card afterCapture=getCard(observer.cardId());
+                    com.visitor.game.Player currentController=players.get(observer.controllerId());
+                    if(afterCapture!=liveObserver || currentController==null
+                            || afterCapture.zone!=Zone.Play
+                            || afterCapture.getBattlefieldGeneration()!=observer.battlefieldGeneration()
+                            || !observer.controllerId().equals(afterCapture.controller)
+                            || java.util.Collections.frequency(currentController.playArea,afterCapture)!=1)
+                        throw new IllegalStateException("Typed trigger capture changed its source");
+                    captures.add(captured);
+                }
             }
         }
         int handSize=player.hand.size(),removed=0;
