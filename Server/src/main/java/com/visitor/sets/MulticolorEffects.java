@@ -58,9 +58,12 @@ public final class MulticolorEffects {
       Event.EventType type,
       Predicate<Event> condition,
       Consumer<Event> effect) {
-    // A printed first-time-each-turn limit is global, not tied to this
-    // source's controller turn or to re-entry during the same turn.
+    // Global-turn limit; a fresh battlefield entry resets this source's trigger window.
     final int[] lastTriggeredTurn = {Integer.MIN_VALUE};
+    triggering.addEventChecker(
+        EventChecker.of(game, source, Event.EventType.Enter_Play,
+            event -> event.data.get(0) == source,
+            event -> lastTriggeredTurn[0] = Integer.MIN_VALUE));
     triggering.addEventChecker(
         EventChecker.of(
             game,

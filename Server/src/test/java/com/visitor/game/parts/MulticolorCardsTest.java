@@ -148,6 +148,15 @@ public class MulticolorCardsTest {
   }
 
   private void newTurn() {
+    // Advance the real global-turn identifier as well as dispatching the trigger.
+    // A synthetic Turn_Start event alone does not advance the engine's turn counter.
+    try {
+      java.lang.reflect.Field turnCount = Base.class.getDeclaredField("turnCount");
+      turnCount.setAccessible(true);
+      turnCount.setInt(f.game, f.game.currentGlobalTurn() + 1);
+    } catch (ReflectiveOperationException error) {
+      throw new AssertionError("Unable to advance fixture turn", error);
+    }
     f.game.addEvent(Event.turnStart(f.player.getId()), true);
   }
 
