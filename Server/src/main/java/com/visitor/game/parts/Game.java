@@ -166,6 +166,22 @@ public class Game extends ClientActions {
                     attemptId,java.util.Collections.singletonList(localFact)));
         }
         frame.close();
+        // Prepare typed observer captures before live mutation; publish only after commit.
+        // Captures are buffered match-lifetime values, not legacy stack entries.
+        java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> captures =
+                new java.util.ArrayList<>();
+        for(com.visitor.game.events.EventFact fact:frame.facts()) {
+            for(com.visitor.game.events.EventFoundation.Registration registration:
+                    typedDrawTriggerRegistry.snapshot()) {
+                if(registration.replacement())continue;
+                com.visitor.game.events.EventAbilities.Trigger<?> ability=
+                        typedDrawTriggerBindings.get(registration.abilityId());
+                if(ability==null || !ability.factType().isInstance(fact))continue;
+                com.visitor.game.events.EventAbilities.CapturedTrigger captured =
+                        captureTypedDrawTrigger(ability,fact,registration.source());
+                if(captured!=null)captures.add(captured);
+            }
+        }
         int handSize=player.hand.size(),removed=0;
         try {
             for(Card card:cards) {
@@ -185,6 +201,7 @@ public class Game extends ClientActions {
         // succeeded. No legacy events or player messages are emitted here.
         committedDrawFacts.addAll(pendingFacts);
         committedDrawFrames.add(frame);
+        committedDrawTriggerCaptures.addAll(captures);
         committedDrawSequence+=pendingFacts.size();
     }
 
@@ -285,6 +302,41 @@ public class Game extends ClientActions {
             return com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(
                     step.attempt(),step.lineage());
         });
+    }
+
+    private final com.visitor.game.events.EventFoundation.Registry typedDrawTriggerRegistry =
+            new com.visitor.game.events.EventFoundation.Registry();
+    private final java.util.Map<UUID,com.visitor.game.events.EventAbilities.Trigger<?>>
+            typedDrawTriggerBindings = new java.util.HashMap<>();
+    private final java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
+            committedDrawTriggerCaptures = new java.util.ArrayList<>();
+
+    public void registerTypedDrawTrigger(com.visitor.game.events.EventAbilities.Trigger<?> ability,
+            com.visitor.game.events.SourceSnapshot source) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        com.visitor.game.events.EventAbility.validate(ability);
+        java.util.Objects.requireNonNull(source,"source");
+        if(!ability.sourceCardId().equals(source.cardId()))
+            throw new IllegalArgumentException("Source mismatch");
+        typedDrawTriggerRegistry.register(ability.id(),source,false);
+        typedDrawTriggerBindings.put(ability.id(),ability);
+    }
+
+    public java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
+            committedDrawTriggerCaptures() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        return java.util.Collections.unmodifiableList(
+                new java.util.ArrayList<>(committedDrawTriggerCaptures));
+    }
+
+    private static <F extends com.visitor.game.events.EventFact>
+            com.visitor.game.events.EventAbilities.CapturedTrigger captureTypedDrawTrigger(
+            com.visitor.game.events.EventAbilities.Trigger<F> ability,
+            com.visitor.game.events.EventFact fact,
+            com.visitor.game.events.SourceSnapshot source) {
+        F typed=ability.factType().cast(fact);
+        if(!ability.matches(typed,source))return null;
+        return java.util.Objects.requireNonNull(ability.capture(typed,source),"trigger capture");
     }
 
     /** Owner-only isolated card-value staging, separate from live legacy cards. */

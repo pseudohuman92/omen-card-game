@@ -282,4 +282,39 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void typedDrawTriggerCapturesOnlyAfterCommittedFacts() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            UUID abilityId=UUID.randomUUID(),sourceId=UUID.randomUUID();
+            com.visitor.game.events.SourceSnapshot source=
+                    new com.visitor.game.events.SourceSnapshot(sourceId,f.player.getId(),"Play",1);
+            com.visitor.game.events.EventAbilities.Trigger<com.visitor.game.events.TypedFacts.CardDrawn> trigger=
+                    new com.visitor.game.events.EventAbilities.Trigger<com.visitor.game.events.TypedFacts.CardDrawn>() {
+                public UUID id(){return abilityId;}
+                public UUID sourceCardId(){return sourceId;}
+                public com.visitor.game.events.EventAbility.SourcePolicy sourcePolicy(){
+                    return com.visitor.game.events.EventAbility.SourcePolicy.WHILE_IN_PLAY;}
+                public Class<com.visitor.game.events.TypedFacts.CardDrawn> factType(){
+                    return com.visitor.game.events.TypedFacts.CardDrawn.class;}
+                public boolean matches(com.visitor.game.events.TypedFacts.CardDrawn fact,
+                        com.visitor.game.events.SourceSnapshot s){return true;}
+                public com.visitor.game.events.EventAbilities.CapturedTrigger capture(
+                        com.visitor.game.events.TypedFacts.CardDrawn fact,
+                        com.visitor.game.events.SourceSnapshot s){
+                    return new com.visitor.game.events.EventAbilities.CapturedTrigger(abilityId,s,fact);
+                }
+            };
+            f.game.executeAction(()->{
+                f.game.registerTypedDrawTrigger(trigger,source);
+                assertThrows(IllegalArgumentException.class,()->f.game.transferDeckCardsAtomically(
+                        f.player.getId(),Arrays.asList(first.getId(),UUID.randomUUID())));
+                assertTrue(f.game.committedDrawTriggerCaptures().isEmpty());
+                f.game.transferDeckCardsAtomically(f.player.getId(),
+                        java.util.Collections.singletonList(first.getId()));
+                assertEquals(1,f.game.committedDrawTriggerCaptures().size());
+                assertEquals(abilityId,f.game.committedDrawTriggerCaptures().get(0).abilityId());
+            }).join();
+        }
+    }
+
 }

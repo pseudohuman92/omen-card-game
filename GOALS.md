@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Restricted typed draw-trigger capture (new CI pending):** `Game.transferDeckCardsAtomically` now captures matching registered typed draw observers only after successful live Deck/Hand commit and buffers their immutable `CapturedTrigger` values in match-lifetime owner state. Failed validation emits neither facts nor captures. One real-engine regression covers failed-then-successful draw capture. This does not dispatch captured triggers onto the legacy stack or define their approved priority checkpoint; capture callbacks must remain pure, and full Game rollback/outward-effect buffering remain open. Crash consistency deferred.
+
+
 **Expanded-draw descendant replay gate (CI pending):** Match-owned expanded draw operations now validate the root and every committed child identity against the match-lifetime replay set before live Deck/Hand publication; successful transactions reserve all IDs together, while failures reserve none. Real-Game regression rejects reuse of an earlier committed child under a new root without mutating zones or facts. This is a restricted draw-only replay/rollback guard; general event operations, trigger checkpoints and outward effect buffering remain open. Prior `e279dac9` server `48309063804` passed 1178/1178 and integration `48309063653` passed 120/120. Crash consistency remains deferred.
 
 
