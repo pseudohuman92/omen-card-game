@@ -66,6 +66,40 @@ public class Stack extends Events {
         return next;
     }
 
+    /**
+     * Bind the match-owned typed trigger executor. A captured trigger is not
+     * executable until a concrete ability resolver has been installed.
+     * The resolver must preserve source snapshots and own its effect transaction.
+     */
+    private java.util.function.Consumer<com.visitor.game.events.EventAbilities.CapturedTrigger>
+            typedTriggerExecutor;
+
+    protected final void bindTypedTriggerExecutor(
+            java.util.function.Consumer<com.visitor.game.events.EventAbilities.CapturedTrigger> executor) {
+        if(!isMatchThread() || ended)throw new IllegalStateException("Active match owner required");
+        if(hasActiveRecordedActionTransaction() || currentlyResolving!=null || isDispatchingLegacyEvents())
+            throw new IllegalStateException("Cannot rebind typed executor during resolution");
+        typedTriggerExecutor=java.util.Objects.requireNonNull(executor,"executor");
+    }
+
+    /** Resolve one typed item at an ordinary two-pass priority checkpoint. */
+    protected final void resolveTopTypedTriggerAtCheckpoint() {
+        if(!isMatchThread() || ended)throw new IllegalStateException("Active match owner required");
+        if(typedTriggerExecutor==null)throw new IllegalStateException("No typed trigger executor");
+        if(hasActiveRecordedActionTransaction() || currentlyResolving!=null || isDispatchingLegacyEvents())
+            throw new IllegalStateException("Typed resolution during enclosing operation");
+        if(passCount!=2 || typedAbilityStack.isEmpty() || !stack.isEmpty())
+            throw new IllegalStateException("Typed stack not ready or ordering ambiguous");
+        com.visitor.game.events.EventAbilities.CapturedTrigger next=typedAbilityStack.get(0);
+        // Keep the item on the stack if its executor rejects the operation.
+        typedTriggerExecutor.accept(next);
+        if(typedAbilityStack.isEmpty() || typedAbilityStack.get(0)!=next)
+            throw new IllegalStateException("Typed executor modified the pending stack item");
+        typedAbilityStack.remove(0);
+        passCount=0;
+        activePlayer=turnPlayer;
+    }
+
     protected final boolean hasPendingTypedStackItems() {
         return !typedAbilityStack.isEmpty();
     }
