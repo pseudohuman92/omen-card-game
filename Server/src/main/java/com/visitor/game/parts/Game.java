@@ -136,7 +136,9 @@ public class Game extends ClientActions {
             if(id==null || !seen.add(id))throw new IllegalArgumentException("Duplicate/null card");
             Card card=getCard(id);
             if(card==null || card.zone!=Zone.Deck || !playerId.equals(card.controller)
-                    || !player.deck.contains(card) || player.hand.contains(card))
+                    || java.util.Collections.frequency(player.deck,card)!=1
+                    || player.hand.contains(card) || player.playArea.contains(card)
+                    || player.discardPile.contains(card) || stack.contains(card))
                 throw new IllegalArgumentException("Invalid draw child");
             cards.add(card);
         }
