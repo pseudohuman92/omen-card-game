@@ -123,3 +123,7 @@ Preference edits and revocation affect future optional replacement decisions onl
 ## Verified pending optional-decision snapshot contract
 
 Added immutable `PendingOptionalReplacement` to preserve issued prompt identity, original preference and controller/source snapshot across later preference edits. Ten isolated regressions validate independent response identity and future-only edits. Live match pending-decision integration and terminal cancellation remain unimplemented. Exact revision-matched server run 48217443805 passed 1069/1069, integration 48217443817 passed 120/120 and catalogue 48217443982 passed 257 records, 26 Transform pairs, zero missing/extra classes at 59dc2ccfeb530a072b5ad0155738403ec8ba36e673333e41e795d78455238b42.
+
+## Approved combined mandatory/optional replacement ordering (2026-12-09)
+
+User selected one deterministic registration order for mandatory and optional replacement abilities. Mandatory applies automatically; optional uses controller Auto-Yes, Auto-No or Ask Every Time with a validated prompt. Both Apply and Decline consume lineage; applicability is recalculated. Trigger placement and simultaneous-event timing remain unresolved. See authoritative guide.

@@ -67,6 +67,12 @@ Current hazards to account for:
 
 **Implementation boundary:** Capture the decision's policy at issuance and keep its pending choice immutable; subsequent preference edits may update the per-ability store but cannot retroactively change the captured decision. Preserve controller-only mutation, lifecycle-A reset rules, mandatory deterministic ordering and nonrespondable alternate-victory checkpoints. No new response window or gameplay mutation may be introduced at a terminal checkpoint.
 
+## Approved ruling — mixed mandatory and optional replacement ordering (2026-12-09)
+
+**User-approved option A:** Mandatory and optional replacement abilities share **one deterministic ability-registration order**. At each step, find the earliest currently applicable, unconsumed ability in that order. Mandatory effects apply automatically. Optional effects use their originating card's current controller's per-ability **Auto-Yes**, **Auto-No**, or **Ask Every Time** setting: Auto-Yes applies, Auto-No declines, and Ask Every Time requires the controller's validated Apply/Decline response. Apply or Decline consumes that ability for the event lineage, including generated descendants. Re-evaluate all remaining applicable abilities after each rewrite or decision. Preserve the approved controller-only preference lifecycle reset and future-only pending-prompt edit semantics.
+
+**Safety:** No partial gameplay mutation while a manual optional choice is pending. The match executor remains authoritative; pending decisions must validate ability identity, controller and event attempt. Do not introduce new response windows at nonrespondable alternate-victory checkpoints. Trigger placement and simultaneous-event timing remain separate unresolved decisions; request user rulings before dependent behavior.
+
 ## Rules contract to settle and encode in tests
 
 Write these decisions down before migrating a card family. Do not let container iteration or method call placement decide rules implicitly.
