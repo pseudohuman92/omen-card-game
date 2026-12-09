@@ -510,10 +510,12 @@ public class Game extends ClientActions {
                 throw new IllegalStateException("Unsupported damage child");
             com.visitor.game.events.TypedAttempts.DealDamage damage=
                     (com.visitor.game.events.TypedAttempts.DealDamage)child;
-            if(damage.combat() || damage.amount()<=0
-                    || !pendingDamageSource.equals(damage.sourceId())
+            if(damage.combat() || !pendingDamageSource.equals(damage.sourceId())
                     || !seen.add(damage.targetId()))
                 throw new IllegalStateException("Damage child requires general committer");
+            // Zero rewritten damage is a prevented mutation, not a damage
+            // occurrence, and must not generate a fact or a legacy callback.
+            if(damage.amount()==0)continue;
             targets.add(damage.targetId());
             amounts.add(damage.amount());
         }
@@ -1721,10 +1723,10 @@ public class Game extends ClientActions {
                 throw new IllegalStateException("Replacement changed damage event family");
             com.visitor.game.events.TypedAttempts.DealDamage damage=
                     (com.visitor.game.events.TypedAttempts.DealDamage)outcome;
-            if(damage.combat() || damage.amount()<=0
-                    || !sourceId.equals(damage.sourceId())
+            if(damage.combat() || !sourceId.equals(damage.sourceId())
                     || !uniqueTargets.add(damage.targetId()))
                 throw new IllegalStateException("Replacement requires general damage committer");
+            if(damage.amount()==0)continue;
             committedTargets.add(damage.targetId());
             committedAmounts.add(damage.amount());
         }
