@@ -142,8 +142,6 @@ public class Game extends ClientActions {
                 throw new IllegalArgumentException("Invalid draw child");
             cards.add(card);
         }
-        java.util.List<Integer> positions=new java.util.ArrayList<>();
-        for(Card card:cards)positions.add(player.deck.indexOf(card));
         // Prepare immutable facts before changing authoritative containers.
         // Failed children never advance the sequence or publish observations.
         java.util.List<com.visitor.game.events.EventFact> pendingFacts =
