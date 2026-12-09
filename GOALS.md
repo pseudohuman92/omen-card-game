@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Match-owner buffered legacy event publication (CI pending):** `Events` now exposes explicit owner-only begin/abort/commit for staging legacy event queue insertions, rejects nested publication and dispatch during staging, and flushes queued events in order at commit, preserving the existing immediate processing checkpoint when requested. Three real-Game regressions cover abort isolation, ordered commit and nested/restart guards. This is a reusable event-outbox primitive, not a general live Game transaction; callers must stage authoritative mutations separately and may not use it to claim arbitrary rollback. Outward network serialization and typed trigger placement remain open. Crash consistency deferred.
+
+
 **Typed capture rejection and committed-history publication guard (CI pending):** Restricted authoritative draw transactions prepare all matching typed captures before live Deck/Hand mutation; a capture rejection aborts without zones, committed facts, frames or captures. Committed history lists reserve capacity before publication, with no callbacks between appends. A real-Game regression covers capture failure atomicity. This does not close general Game rollback, legacy stack placement or buffered network effects; crash consistency remains deferred. Prior `46df728` server `48310997671` passed 1180/1180 and integration `48310997698` passed 120/120.
 
 

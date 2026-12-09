@@ -13,6 +13,42 @@ import static java.lang.System.out;
 /** Queues trigger events and processes them in a stable order relative to the active turn. */
 public class Events extends Messaging {
     private int eventProcessingDepth;
+    /**
+     * Explicit owner-only buffer for legacy event publication. This isolates
+     * event enqueueing, not arbitrary live Game mutations or callback effects.
+     */
+    private java.util.ArrayList<Event> bufferedTransactionEvents;
+    private boolean bufferedTransactionNeedsCheckpoint;
+
+    public void beginBufferedEventPublication() {
+        if (!isMatchThread() || ended) throw new IllegalStateException("Active match owner required");
+        if (bufferedTransactionEvents != null || eventProcessingDepth != 0)
+            throw new IllegalStateException("Event publication already active or dispatching");
+        bufferedTransactionEvents = new java.util.ArrayList<>();
+        bufferedTransactionNeedsCheckpoint = false;
+    }
+
+    public void abortBufferedEventPublication() {
+        if (!isMatchThread() || bufferedTransactionEvents == null)
+            throw new IllegalStateException("No owner event publication");
+        bufferedTransactionEvents = null;
+        bufferedTransactionNeedsCheckpoint = false;
+    }
+
+    public void commitBufferedEventPublication() {
+        if (!isMatchThread() || bufferedTransactionEvents == null)
+            throw new IllegalStateException("No owner event publication");
+        java.util.ArrayList<Event> staged = bufferedTransactionEvents;
+        boolean checkpoint = bufferedTransactionNeedsCheckpoint;
+        bufferedTransactionEvents = null;
+        bufferedTransactionNeedsCheckpoint = false;
+        // The legacy queue remains the only dispatcher. Enqueue in one batch
+        // before honoring the existing immediate-process checkpoint.
+        eventQueue.addAll(staged);
+        if (checkpoint) processEvents();
+    }
+
+
     private final java.util.ArrayList<java.util.Map<UUID, java.util.List<java.util.function.BooleanSupplier>>> terminalClaims = new java.util.ArrayList<>();
 
     /** Resolve competing alternate-win claims only after their shared event checkpoint. */
@@ -49,6 +85,12 @@ public class Events extends Messaging {
      */
     public void addEvent(Event e, boolean process) {
         if (ended || e == null) return;
+        if (bufferedTransactionEvents != null) {
+            if (!isMatchThread()) throw new IllegalStateException("Match owner required");
+            bufferedTransactionEvents.add(e);
+            bufferedTransactionNeedsCheckpoint |= process;
+            return;
+        }
         eventQueue.add(e);
         if (process)
             processEvents();
@@ -64,6 +106,8 @@ public class Events extends Messaging {
      * cards leaving play cannot remove checkers while this batch is iterating over them.
      */
     public void processEvents() {
+        if (bufferedTransactionEvents != null)
+            throw new IllegalStateException("Cannot dispatch while event publication is staged");
         eventProcessingDepth++;
         Throwable dispatchFailure = null;
         try {
