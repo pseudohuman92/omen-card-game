@@ -116,4 +116,25 @@ public class CardLifecycleThresholdRegressionTest {
         }
     }
 
+    @Test public void sharedFirstTimeEachTurnGateDoesNotResetAtControllerTurnStartOrReentry() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            WarEconomy economy = f.play(new WarEconomy(f.game, f.player.getId()), f.player);
+            economy.enterPlay();
+            Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
+            Event hit = Event.damage(ally, f.opponent.getId(), new com.visitor.card.containers.Damage(1, false, true));
+            int initial = f.player.getEnergy();
+            f.game.addEvent(hit, true);
+            int rewarded = f.player.getEnergy();
+            assertEquals(initial + 2, rewarded);
+            f.game.addEvent(Event.turnStart(f.player.getId()), true);
+            f.game.addEvent(hit, true);
+            assertEquals("Same global turn must not reward twice", rewarded, f.player.getEnergy());
+            java.lang.reflect.Field turnCount = Base.class.getDeclaredField("turnCount");
+            turnCount.setAccessible(true);
+            turnCount.setInt(f.game, f.game.currentGlobalTurn() + 1);
+            f.game.addEvent(hit, true);
+            assertEquals(rewarded + 2, f.player.getEnergy());
+        }
+    }
+
 }

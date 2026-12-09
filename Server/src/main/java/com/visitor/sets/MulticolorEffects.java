@@ -58,24 +58,19 @@ public final class MulticolorEffects {
       Event.EventType type,
       Predicate<Event> condition,
       Consumer<Event> effect) {
-    final boolean[] used = {false};
-    triggering.addEventChecker(
-        EventChecker.startOfTurnChecker(game, source, () -> used[0] = false));
-    triggering.addEventChecker(
-        EventChecker.of(
-            game,
-            source,
-            Event.EventType.Enter_Play,
-            event -> event.data.get(0) == source,
-            event -> used[0] = false));
+    // A printed first-time-each-turn limit is global, not tied to this
+    // source's controller turn or to re-entry during the same turn.
+    final int[] lastTriggeredTurn = {Integer.MIN_VALUE};
     triggering.addEventChecker(
         EventChecker.of(
             game,
             source,
             type,
-            event -> source.zone == Base.Zone.Play && !used[0] && condition.test(event),
+            event -> source.zone == Base.Zone.Play
+                && lastTriggeredTurn[0] != game.currentGlobalTurn()
+                && condition.test(event),
             event -> {
-              used[0] = true;
+              lastTriggeredTurn[0] = game.currentGlobalTurn();
               effect.accept(event);
             }));
   }
