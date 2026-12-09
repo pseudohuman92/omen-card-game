@@ -36,6 +36,7 @@ final class MatchRecorder implements AutoCloseable {
     // Match-owner transaction buffer: no replay line escapes an aborted operation.
     private List<String> pendingLines;
     private long pendingSequenceStart;
+    private boolean stagingTerminal;
 
     void beginTransaction() {
         if(pendingLines!=null)throw new IllegalStateException("Recorder transaction already active");
@@ -101,8 +102,26 @@ final class MatchRecorder implements AutoCloseable {
         return "[" + String.join(",", cards) + "]";
     }
 
+    /** Serialize snapshot and terminal record together before replay publication. */
+    void terminal(Game game,UUID winnerId) {
+        if(pendingLines!=null)throw new IllegalStateException("Terminal during staged recorder transaction");
+        beginTransaction();
+        stagingTerminal=true;
+        try {
+            snapshot(game);
+            end(winnerId);
+            stagingTerminal=false;
+            commitTransaction();
+        } catch(RuntimeException | Error failure) {
+            stagingTerminal=false;
+            if(pendingLines!=null)abortTransaction();
+            throw failure;
+        }
+    }
+
     void snapshot(Game game) {
-        if(pendingLines!=null)throw new IllegalStateException("Recorder snapshot during staged transaction");
+        if(pendingLines!=null && !stagingTerminal)
+            throw new IllegalStateException("Recorder snapshot during staged transaction");
         if (firstPlayerId == null || secondPlayerId == null) return;
         try {
             UUID firstId = firstPlayerId;
@@ -125,7 +144,8 @@ final class MatchRecorder implements AutoCloseable {
     }
 
     void end(UUID winnerId) {
-        if(pendingLines!=null)throw new IllegalStateException("Recorder terminal record during staged transaction");
+        if(pendingLines!=null && !stagingTerminal)
+            throw new IllegalStateException("Recorder terminal record during staged transaction");
         try { write("{\"type\":\"end\",\"winnerId\":" + quote(winnerId.toString()) + "}"); }
         catch (IOException e) { fail(e); }
     }
