@@ -761,4 +761,43 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void restrictedDamageAllowsShieldToPreventOtherwiseLethalAmount() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            com.visitor.sets.base.Stormtrooper source=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.Stormtrooper target=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            target.addShield(2,false);
+            int health=target.getHealth(),shield=target.getShield();
+            assertTrue(health<=2);
+            f.game.executeAction(()->f.game.dealNonlethalCardDamageAtomically(
+                    source.getId(),java.util.Collections.singletonList(target.getId()),2)).join();
+            assertEquals(health,target.getHealth());
+            assertEquals(shield-2,target.getShield());
+            assertEquals(Base.Zone.Play,target.zone);
+        }
+    }
+
+    @Test public void restrictedDamageRejectsShieldInsufficientForSurvivalBeforeAnyChild() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            com.visitor.sets.base.Stormtrooper source=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.Stormtrooper first=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.Stormtrooper second=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            first.addAttackAndHealth(0,3,false);
+            second.addShield(1,false);
+            int health=first.getHealth(),shield=second.getShield();
+            f.game.executeAction(()->{
+                int events=f.game.eventQueue.size();
+                assertThrows(IllegalArgumentException.class,()->f.game.dealNonlethalCardDamageAtomically(
+                        source.getId(),Arrays.asList(first.getId(),second.getId()),2));
+                assertEquals(events,f.game.eventQueue.size());
+            }).join();
+            assertEquals(health,first.getHealth());
+            assertEquals(shield,second.getShield());
+        }
+    }
+
 }

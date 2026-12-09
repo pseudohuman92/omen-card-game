@@ -574,7 +574,7 @@ public class Game extends ClientActions {
             if(target==null || target.zone!=Zone.Play || target.damagable==null
                     || players.get(target.controller)==null
                     || java.util.Collections.frequency(players.get(target.controller).playArea,target)!=1
-                    || target.getHealth()<=amount)
+                    || target.getHealth()<=Math.max(0,amount-target.getShield()))
                 throw new IllegalArgumentException("Invalid or potentially lethal target");
             cards.add(target);
             snapshots.add(target.damagable.transformCombatSnapshot());

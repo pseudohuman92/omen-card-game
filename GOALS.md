@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Shield-aware authoritative nonlethal damage prevalidation (new CI pending):** Restricted real-Game damage batches now calculate prospective Health damage after Shield absorption instead of rejecting based on raw damage. Two regressions cover fully shielded otherwise-lethal amounts and later-child lethal rejection without earlier mutation. This advances Shield/damage acceptance for the restricted noncombat boundary only; nested Trample, general damage rollback, recorder and terminal atomicity remain open. Prior `34f3fc1e` server `48336068519` executed and passed 1206/1206; integration `48336068469` executed and passed 120/120, both revision-matched runner-reports. Crash consistency deferred.
+
+
 **Restricted damage battlefield-membership guard (new CI pending):** The authoritative nonlethal damage batch now requires exactly one registered Play-area membership for the source and each target, rejecting detached sources and duplicate later-target membership before any Health/Shield or legacy-event publication. Two real-Game regressions cover both invalid source and later-child isolation. This closes a concrete restricted-boundary prevalidation gap, not full nested Trample rollback, terminal/recorder atomicity or general damage routing. Crash consistency deferred.
 
 
