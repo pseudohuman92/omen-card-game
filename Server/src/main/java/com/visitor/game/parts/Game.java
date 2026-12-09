@@ -2154,6 +2154,7 @@ public class Game extends ClientActions {
         int priorMoveFactCount=committedInactiveMoveFacts.size();
         int priorMoveFrameCount=committedInactiveMoveFrames.size();
         long priorMoveSequence=committedInactiveMoveSequence;
+        committedInactiveMoveFrames.ensureCapacity(committedInactiveMoveFrames.size()+batches.size()+1);
         if(suppressNestedInactiveCapture)
             throw new IllegalStateException("Nested simultaneous zone parent");
         suppressNestedInactiveCapture=true;
@@ -2161,6 +2162,11 @@ public class Game extends ClientActions {
         try {
             for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches)
                 transferInactiveCardsAtomically(batch.getKey(),batch.getValue(),from,to);
+            // One simultaneous parent frame replaces its individual child
+            // frames. Fact identities and ordered facts remain unchanged.
+            while(committedInactiveMoveFrames.size()>priorMoveFrameCount)
+                committedInactiveMoveFrames.remove(committedInactiveMoveFrames.size()-1);
+            committedInactiveMoveFrames.add(groupFrame);
             committedDrawTriggerCaptures.addAll(groupCaptures);
             pendingTypedDrawTriggers.addAll(groupCaptures);
         } catch(RuntimeException | Error failure) {
