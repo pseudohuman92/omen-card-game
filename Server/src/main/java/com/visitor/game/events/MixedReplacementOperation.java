@@ -96,8 +96,8 @@ public final class MixedReplacementOperation {
         if(step.prevented())outcome=ReplacementChildContinuation.Outcome.prevent(step.lineage());
         else if(step.expanded())outcome=ReplacementChildContinuation.Outcome.expand(
                 step.children(),step.lineage());
-        else outcome=ReplacementChildContinuation.Outcome.expand(
-                Collections.singletonList(step.attempt()),step.lineage());
+        else outcome=ReplacementChildContinuation.Outcome.reevaluate(
+                step.attempt(),step.lineage());
         state=continuation.resume(state,outcome,this::evaluate);
         capturePending();
     }

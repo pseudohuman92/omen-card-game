@@ -19,7 +19,7 @@ public final class ReplacementChildContinuation {
         Outcome evaluate(EventAttempt attempt, EventFoundation.Lineage lineage);
     }
     public static final class Outcome {
-        public enum Kind { COMMIT, PREVENT, EXPAND, PENDING }
+        public enum Kind { COMMIT, PREVENT, EXPAND, PENDING, REEVALUATE }
         private final Kind kind;
         private final EventAttempt attempt;
         private final List<EventAttempt> children;
@@ -40,6 +40,11 @@ public final class ReplacementChildContinuation {
             Objects.requireNonNull(children,"children");
             if(children.isEmpty()||children.contains(null))throw new IllegalArgumentException("Invalid children");
             return new Outcome(Kind.EXPAND,null,Collections.unmodifiableList(new ArrayList<>(children)),l,null);
+        }
+        /** Resume a rewritten/declined pending attempt in its existing lineage. */
+        public static Outcome reevaluate(EventAttempt a,EventFoundation.Lineage l) {
+            return new Outcome(Kind.REEVALUATE,Objects.requireNonNull(a),
+                    Collections.emptyList(),l,null);
         }
         public static Outcome pending(EventAttempt a,EventFoundation.Lineage l,UUID ability) {
             return new Outcome(Kind.PENDING,Objects.requireNonNull(a),Collections.emptyList(),l,
@@ -133,6 +138,7 @@ public final class ReplacementChildContinuation {
     private static void prependOutcome(Outcome result,List<Work> remaining,List<EventAttempt> completed){
         switch(result.kind){
             case COMMIT: completed.add(result.attempt); break;
+            case REEVALUATE: remaining.add(0,new Work(result.attempt,result.lineage)); break;
             case PREVENT: break;
             case EXPAND:
                 for(int i=result.children.size()-1;i>=0;i--)
