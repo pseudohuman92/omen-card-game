@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Depth-first replacement draw + dual-outbox integration (new CI pending):** `Game.executeExpandedDrawWithBufferedEffects` evaluates all replacement-generated draw descendants before invoking the authoritative Deck→Hand transaction with both staged legacy events and immutable outbound messages. Existing `executeExpandedDrawAtomically` now shares that path with empty effect transcripts. A real-engine regression verifies that an invalid later child cannot leak live zone changes, committed facts/frames, queued legacy events or reconnect-visible messages. This remains restricted to draw children and does not close general damage/zone rollback, typed-trigger placement, terminal isolation or recorder effects. Crash consistency deferred.
+
+
 **Restricted combined event/outbound outbox (CI pending):** `Game.transferDeckCardsWithBufferedEffects` stages both legacy event and immutable outward message buffers, commits actual Deck→Hand state before publishing the legacy queue and then releases player-visible messages. Invalid later children abort both buffers and preserve reconnect-visible messages. One real-Game regression covers failed-child dual-outbox isolation. This does not guarantee arbitrary Game rollback, typed trigger stack placement, or atomic network delivery on endpoint failure; no legacy dispatch occurs inside the restricted boundary. Crash consistency deferred.
 
 

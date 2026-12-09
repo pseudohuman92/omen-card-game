@@ -421,4 +421,43 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void expandedDrawFailureDiscardsBothOutwardBuffers() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            int deckBefore=f.player.deck.size(),handBefore=f.player.hand.size();
+            com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                    com.visitor.game.events.EventCause.Kind.RULE,null,null);
+            com.visitor.game.events.TypedAttempts.DrawOne root=new com.visitor.game.events.TypedAttempts.DrawOne(
+                    com.visitor.game.events.EventId.fresh(),null,cause,f.player.getId());
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
+                    com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder()
+                            .setUpdateGameStateP(com.visitor.protocol.ServerGameMessages.UpdateGameStateP
+                                    .newBuilder().setGame(f.game.toGameState(f.player.getId(),false))).build();
+            f.game.executeAction(()->{
+                int queueBefore=f.game.eventQueue.size();
+                com.visitor.protocol.ServerGameMessages.ServerGameMessage previous=
+                        f.game.getLastMessage(f.player.getId());
+                assertThrows(IllegalArgumentException.class,()->f.game.executeExpandedDrawWithBufferedEffects(
+                        root,(attempt,lineage)->{
+                            if(attempt==root)return com.visitor.game.events.ReplacementChildContinuation.Outcome.expand(
+                                    Arrays.asList(
+                                        new com.visitor.game.events.TypedAttempts.DrawOne(
+                                                com.visitor.game.events.EventId.fresh(),root.id(),cause,f.player.getId()),
+                                        new com.visitor.game.events.TypedAttempts.DrawOne(
+                                                com.visitor.game.events.EventId.fresh(),root.id(),cause,UUID.randomUUID())),
+                                    lineage);
+                            return com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(attempt,lineage);
+                        },java.util.Collections.singletonList(com.visitor.game.Event.turnStart(f.player.getId())),
+                        java.util.Collections.singletonMap(f.player.getId(),message)));
+                assertEquals(queueBefore,f.game.eventQueue.size());
+                assertEquals(previous,f.game.getLastMessage(f.player.getId()));
+                assertTrue(f.game.committedDrawFacts().isEmpty());
+                assertTrue(f.game.committedDrawFrames().isEmpty());
+            }).join();
+            assertEquals(deckBefore,f.player.deck.size());
+            assertEquals(handBefore,f.player.hand.size());
+            assertEquals(Base.Zone.Deck,first.zone);
+        }
+    }
+
 }

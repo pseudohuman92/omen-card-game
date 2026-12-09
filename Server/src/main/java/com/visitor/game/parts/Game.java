@@ -243,6 +243,21 @@ public class Game extends ClientActions {
     public void executeExpandedDrawAtomically(
             com.visitor.game.events.TypedAttempts.DrawOne root,
             com.visitor.game.events.ReplacementChildContinuation.Evaluator evaluator) {
+        executeExpandedDrawWithBufferedEffects(root,evaluator,
+                java.util.Collections.emptyList(),java.util.Collections.emptyMap());
+    }
+
+    /**
+     * Evaluate replacement descendants depth-first before staging outward
+     * effects. No event or player message is exposed for rejected descendants.
+     * Existing restricted Deck-to-Hand publication remains the only live
+     * mutation in this transaction.
+     */
+    public void executeExpandedDrawWithBufferedEffects(
+            com.visitor.game.events.TypedAttempts.DrawOne root,
+            com.visitor.game.events.ReplacementChildContinuation.Evaluator evaluator,
+            java.util.List<com.visitor.game.Event> events,
+            java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         java.util.Objects.requireNonNull(root,"root");
         java.util.Objects.requireNonNull(evaluator,"evaluator");
@@ -271,7 +286,7 @@ public class Game extends ClientActions {
             throw new IllegalArgumentException("Insufficient deck for expanded draw");
         java.util.List<UUID> cards=new java.util.ArrayList<>();
         for(int i=0;i<attempts.size();i++)cards.add(player.deck.get(i).getId());
-        transferDeckCardsAtomically(root.playerId(),cards);
+        transferDeckCardsWithBufferedEffects(root.playerId(),cards,events,messages);
         committedExpandedDrawIds.addAll(identities);
     }
 
