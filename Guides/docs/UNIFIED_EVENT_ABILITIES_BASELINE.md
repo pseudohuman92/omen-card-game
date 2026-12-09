@@ -128,6 +128,6 @@ Added immutable `PendingOptionalReplacement` to preserve issued prompt identity,
 
 User selected one deterministic registration order for mandatory and optional replacement abilities. Mandatory applies automatically; optional uses controller Auto-Yes, Auto-No or Ask Every Time with a validated prompt. Both Apply and Decline consume lineage; applicability is recalculated. Trigger placement and simultaneous-event timing remain unresolved. See authoritative guide.
 
-## Isolated mixed replacement evaluator (verification pending)
+## Verified isolated mixed replacement evaluator
 
-Added `MixedReplacementResolver` with combined mandatory/optional registration order, Auto-Yes/Auto-No and manual-choice suspension, plus validated continuation independent of later preference edits. Seven focused tests cover ordering, automation and invalid responses. This is not production gameplay routing; child expansion is explicitly unsupported pending dedicated lineage handling. Projected server 1076, CI pending.
+Added `MixedReplacementResolver` with combined mandatory/optional registration order, Auto-Yes/Auto-No and manual-choice suspension, plus validated continuation independent of later preference edits. Seven focused tests cover ordering, automation and invalid responses. This is not production gameplay routing; child expansion is explicitly unsupported pending dedicated lineage handling. Exact revision-matched server run 48218143230 passed 1076/1076, integration run 48218143067 passed 120/120 and catalogue run 48218143115 passed 257 records, 26 Transform pairs, zero missing/extra classes at 71a87a5368077d7052aa77ed076455bc58c0acd25eb7053603948e64ddf15cc5.
