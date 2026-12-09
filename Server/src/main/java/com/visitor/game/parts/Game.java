@@ -410,6 +410,12 @@ public class Game extends ClientActions {
         java.util.List<com.visitor.game.Event> copied=new java.util.ArrayList<>(events);
         if(copied.contains(null))throw new IllegalArgumentException("Null event");
         beginBufferedEventPublication();
+        try {
+            beginRecordedActionTransaction();
+        } catch(RuntimeException | Error failure) {
+            abortBufferedEventPublication();
+            throw failure;
+        }
         boolean transferred=false;
         try {
             for(int i=0;i<copied.size();i++)
@@ -417,10 +423,14 @@ public class Game extends ClientActions {
             transferDeckCardsAtomically(playerId,ids);
             transferred=true;
         } finally {
-            if(!transferred)abortBufferedEventPublication();
+            if(!transferred) {
+                abortRecordedActionTransaction();
+                abortBufferedEventPublication();
+            }
         }
         // Legacy dispatch runs only after the authoritative transfer committed.
         commitBufferedEventPublication();
+        commitRecordedActionTransaction();
     }
 
     /**
@@ -775,6 +785,63 @@ public class Game extends ClientActions {
         for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
                 messageCopy.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
         commitBufferedOutboundMessages();
+    }
+
+    /**
+     * Restricted authoritative cross-player inactive-zone transaction. Validate
+     * every child against its owner and zone before changing either container.
+     * The operation is deliberately nonbattlefield and does not dispatch triggers.
+     */
+    public void transferInactiveCardsAcrossPlayersAtomically(
+            java.util.Map<UUID,java.util.List<UUID>> byPlayer,Zone from,Zone to) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(byPlayer,"byPlayer");
+        if(from==to)throw new IllegalArgumentException("Identical zones");
+        java.util.List<java.util.Map.Entry<UUID,java.util.List<UUID>>> batches=
+                new java.util.ArrayList<>();
+        java.util.Set<UUID> allIds=new java.util.HashSet<>();
+        for(java.util.Map.Entry<UUID,java.util.List<UUID>> entry:byPlayer.entrySet()) {
+            UUID playerId=java.util.Objects.requireNonNull(entry.getKey(),"playerId");
+            com.visitor.game.Player player=players.get(playerId);
+            if(player==null)throw new IllegalArgumentException("Unknown player");
+            java.util.List<Card> source=inactiveZone(player,from),destination=inactiveZone(player,to);
+            java.util.List<UUID> ids=new java.util.ArrayList<>(
+                    java.util.Objects.requireNonNull(entry.getValue(),"ids"));
+            for(UUID id:ids) {
+                if(id==null || !allIds.add(id))throw new IllegalArgumentException("Duplicate/null child");
+                Card card=getCard(id);
+                if(card==null || !playerId.equals(card.controller) || card.zone!=from
+                        || java.util.Collections.frequency(source,card)!=1 || destination.contains(card))
+                    throw new IllegalArgumentException("Invalid cross-player child");
+            }
+            batches.add(new java.util.AbstractMap.SimpleImmutableEntry<>(playerId,ids));
+        }
+        // Prevalidation is complete. Preserve original container order on any
+        // failure by snapshotting both inactive zones for every participant.
+        java.util.Map<UUID,java.util.List<Card>> sourceBefore=new java.util.LinkedHashMap<>();
+        java.util.Map<UUID,java.util.List<Card>> destinationBefore=new java.util.LinkedHashMap<>();
+        for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches) {
+            com.visitor.game.Player player=players.get(batch.getKey());
+            sourceBefore.put(batch.getKey(),new java.util.ArrayList<>(inactiveZone(player,from)));
+            destinationBefore.put(batch.getKey(),new java.util.ArrayList<>(inactiveZone(player,to)));
+        }
+        try {
+            for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches)
+                transferInactiveCardsAtomically(batch.getKey(),batch.getValue(),from,to);
+        } catch(RuntimeException | Error failure) {
+            for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches) {
+                com.visitor.game.Player player=players.get(batch.getKey());
+                java.util.List<Card> source=inactiveZone(player,from);
+                java.util.List<Card> destination=inactiveZone(player,to);
+                source.clear();
+                source.addAll(sourceBefore.get(batch.getKey()));
+                destination.clear();
+                destination.addAll(destinationBefore.get(batch.getKey()));
+                for(Card card:source)card.zone=from;
+                for(Card card:destination)card.zone=to;
+            }
+            throw failure;
+        }
     }
 
     /** Owner-only isolated card-value staging, separate from live legacy cards. */
