@@ -1203,6 +1203,62 @@ public class Game extends ClientActions {
                 new java.util.ArrayList<>(committedNonlethalDamageFacts));
     }
 
+    /**
+     * Restricted replacement-aware nonlethal damage parent. Every target's
+     * attempt is evaluated before any damage is applied. The existing damage
+     * committer then processes the complete surviving group atomically.
+     * Interactive choices and rewritten/expanded packet shapes not representable
+     * by this restricted committer fail closed without a partial mutation.
+     */
+    public void dealRegisteredNonlethalCardDamageAtomically(
+            UUID sourceId,java.util.List<UUID> targetIds,int amount,
+            com.visitor.game.events.EventFoundation.Registry registry,
+            java.util.List<com.visitor.game.events.MixedReplacementResolver.Binding> bindings,
+            com.visitor.game.events.OptionalReplacementPreferences preferences,
+            com.visitor.game.events.EventAbilities.RulesView view) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        requireNoSuspendedParentMutation();
+        java.util.Objects.requireNonNull(targetIds,"targets");
+        java.util.Objects.requireNonNull(registry,"registry");
+        java.util.Objects.requireNonNull(bindings,"bindings");
+        java.util.Objects.requireNonNull(preferences,"preferences");
+        java.util.Objects.requireNonNull(view,"view");
+        if(amount<=0 || sourceId==null)throw new IllegalArgumentException("Invalid damage packet");
+        java.util.List<UUID> targets=new java.util.ArrayList<>(targetIds);
+        if(targets.contains(null) || new java.util.HashSet<>(targets).size()!=targets.size())
+            throw new IllegalArgumentException("Duplicate or null damage target");
+        com.visitor.game.events.MixedReplacementResolver resolver=
+                new com.visitor.game.events.MixedReplacementResolver();
+        java.util.List<UUID> committedTargets=new java.util.ArrayList<>();
+        com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                com.visitor.game.events.EventCause.Kind.ACTION,sourceId,null);
+        for(UUID targetId:targets) {
+            com.visitor.game.events.TypedAttempts.DealDamage attempt=
+                    new com.visitor.game.events.TypedAttempts.DealDamage(
+                            com.visitor.game.events.EventId.fresh(),null,cause,null,
+                            sourceId,targetId,amount,false);
+            com.visitor.game.events.MixedReplacementResolver.Step step=resolver.evaluate(
+                    attempt,new com.visitor.game.events.EventFoundation.Lineage(attempt.id()),
+                    registry,bindings,preferences,view);
+            if(step.awaitingChoice())
+                throw new IllegalStateException("Optional damage decision requires suspended parent");
+            if(step.expanded())
+                throw new IllegalStateException("Expanded damage requires general parent committer");
+            if(step.prevented())continue;
+            if(!(step.attempt() instanceof com.visitor.game.events.TypedAttempts.DealDamage))
+                throw new IllegalStateException("Replacement changed damage event family");
+            com.visitor.game.events.TypedAttempts.DealDamage rewritten=
+                    (com.visitor.game.events.TypedAttempts.DealDamage)step.attempt();
+            if(rewritten.combat() || rewritten.amount()!=amount
+                    || !sourceId.equals(rewritten.sourceId())
+                    || !targetId.equals(rewritten.targetId()))
+                throw new IllegalStateException("Replacement requires general damage committer");
+            committedTargets.add(targetId);
+        }
+        if(!committedTargets.isEmpty())
+            dealNonlethalCardDamageAtomically(sourceId,committedTargets,amount);
+    }
+
     public void dealNonlethalCardDamageAtomically(UUID sourceId,java.util.List<UUID> targets,int amount) {
         dealNonlethalCardDamageWithBufferedEffects(sourceId,targets,amount,java.util.Collections.emptyMap());
     }
