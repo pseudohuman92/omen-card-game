@@ -103,3 +103,7 @@ The isolated `MandatoryReplacementResolver` implements the approved deterministi
 ## Approved optional replacement choice (2026-12-09)
 
 User selected controller Apply/Decline for applicable optional replacements. Decline consumes the ability for the event lineage, including generated children; Apply consumes and executes its replacement. Mandatory replacements retain approved deterministic registration order. Pending choices must be validated and must not partially commit gameplay. Relative optional/mandatory ordering, unavailable-controller fallback, trigger placement and simultaneous-event timing remain open for explicit rulings. This records design approval, not production implementation.
+
+## Approved per-ability automatic optional replacement settings (2026-12-09)
+
+User approved per-ability Auto-Yes, Auto-No, Ask Every Time, controller-only changes and revocation, with automatic decisions consuming the event lineage as manual decisions do. Persistence across control/zone/Transform/copy transitions and pending-decision edits remain unresolved; do not implement lifecycle-dependent storage or runtime routing before asking. See authoritative guide.

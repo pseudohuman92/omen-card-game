@@ -49,6 +49,12 @@ Current hazards to account for:
 
 **Execution boundaries:** Use the authoritative match executor and pending-decision machinery for interactive choices, with the same legal options for human and AI controllers and correct reconnect, timeout, concession and terminal cancellation. Do not commit a partial action while a decision is pending. This ruling does not independently settle the ordering of optional prompts relative to mandatory replacements, trigger placement, simultaneous-event timing, or a fallback for an unavailable controller. Ask the user before implementing any behavior dependent on those unresolved details. Preserve nonrespondable alternate-victory checkpoints and existing priority rules.
 
+## Approved ruling — per-ability automatic optional replacement preference (2026-12-09)
+
+**User-approved scope A:** The **current controller** of the originating card may independently set, change, or revoke an automatic optional-replacement decision for **each optional replacement ability** on that card. The three settings are **Auto-Yes** (apply), **Auto-No** (decline), and **Ask Every Time** (no automation; use the already-approved controller Apply/Decline decision). Revocation returns the ability to Ask Every Time. Only the current controller may alter the preference. On each applicable event, the server must validate the current controller, active ability identity, applicability, and preference before resolving the decision; an automatic Apply or Decline consumes the ability for that event lineage exactly as the manual decision would. Mandatory replacement ordering remains deterministic registration order.
+
+**Lifecycle design gate:** The user has not yet approved whether preferences persist through control changes, zone exits/reentry, Transform, copying or card identity changes, nor how simultaneous preference edits interact with a pending prompt. These are material gameplay/authority decisions. Ask for an explicit ruling **before implementing lifecycle-dependent storage, expiry, serialization, gameplay routing, or client/AI controls**. Independent data contracts and pure validation may be implemented without assuming those policies. Preserve nonrespondable alternate-victory checkpoints, no partial commits, and existing priority boundaries.
+
 ## Rules contract to settle and encode in tests
 
 Write these decisions down before migrating a card family. Do not let container iteration or method call placement decide rules implicitly.
