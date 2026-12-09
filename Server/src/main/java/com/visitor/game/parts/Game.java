@@ -503,17 +503,19 @@ public class Game extends ClientActions {
         if(!sameLiveCardState(pendingDamageBefore,snapshotLiveCardPreState()))
             throw new IllegalStateException("Stale damage parent");
         java.util.List<UUID> targets=new java.util.ArrayList<>();
+        java.util.List<Integer> amounts=new java.util.ArrayList<>();
         java.util.Set<UUID> seen=new java.util.HashSet<>();
         for(com.visitor.game.events.EventAttempt child:pendingDamageParent.committedAttempts()) {
             if(!(child instanceof com.visitor.game.events.TypedAttempts.DealDamage))
                 throw new IllegalStateException("Unsupported damage child");
             com.visitor.game.events.TypedAttempts.DealDamage damage=
                     (com.visitor.game.events.TypedAttempts.DealDamage)child;
-            if(damage.combat() || damage.amount()!=pendingDamageAmount
+            if(damage.combat() || damage.amount()<=0
                     || !pendingDamageSource.equals(damage.sourceId())
                     || !seen.add(damage.targetId()))
                 throw new IllegalStateException("Damage child requires general committer");
             targets.add(damage.targetId());
+            amounts.add(damage.amount());
         }
         Card source=getCard(pendingDamageSource);
         if(source==null)throw new IllegalStateException("Damage source disappeared");
@@ -521,18 +523,20 @@ public class Game extends ClientActions {
                 new com.visitor.game.events.StagedCardState(
                         eventStagingExecutor(),pendingDamageBefore);
         try {
-            for(UUID id:targets) {
+            for(int packetIndex=0;packetIndex<targets.size();packetIndex++) {
+                UUID id=targets.get(packetIndex);
                 Card card=getCard(id);
                 if(card==null || card.zone!=Zone.Play)
                     throw new IllegalStateException("Damage target left battlefield");
-                staged.damage(id,Math.max(0,pendingDamageAmount-card.getShield()));
+                staged.damage(id,Math.max(0,amounts.get(packetIndex)-card.getShield()));
             }
             staged.preview();
         } finally { staged.abort(); }
         committingSuspendedDamage=true;
         try {
             if(!targets.isEmpty())
-                dealNonlethalCardDamageAtomically(pendingDamageSource,targets,pendingDamageAmount);
+                dealNonlethalDamagePacketsWithBufferedEffects(pendingDamageSource,targets,amounts,
+                        java.util.Collections.emptyMap());
             cancelRegisteredDamageParent();
         } finally { committingSuspendedDamage=false; }
     }
@@ -1710,17 +1714,19 @@ public class Game extends ClientActions {
                 com.visitor.game.events.ReplacementBatchEvaluator.evaluateComplete(
                         proposed,registry,bindings,preferences,view);
         java.util.List<UUID> committedTargets=new java.util.ArrayList<>();
+        java.util.List<Integer> committedAmounts=new java.util.ArrayList<>();
         java.util.Set<UUID> uniqueTargets=new java.util.HashSet<>();
         for(com.visitor.game.events.EventAttempt outcome:resolved) {
             if(!(outcome instanceof com.visitor.game.events.TypedAttempts.DealDamage))
                 throw new IllegalStateException("Replacement changed damage event family");
             com.visitor.game.events.TypedAttempts.DealDamage damage=
                     (com.visitor.game.events.TypedAttempts.DealDamage)outcome;
-            if(damage.combat() || damage.amount()!=amount
+            if(damage.combat() || damage.amount()<=0
                     || !sourceId.equals(damage.sourceId())
                     || !uniqueTargets.add(damage.targetId()))
                 throw new IllegalStateException("Replacement requires general damage committer");
             committedTargets.add(damage.targetId());
+            committedAmounts.add(damage.amount());
         }
         if(!sameLiveCardState(beforeEvaluation,snapshotLiveCardPreState()))
             throw new IllegalStateException("Damage replacement evaluation mutated parent pre-state");
@@ -1728,18 +1734,20 @@ public class Game extends ClientActions {
                 new com.visitor.game.events.StagedCardState(
                         eventStagingExecutor(),beforeEvaluation);
         try {
-            for(UUID targetId:committedTargets) {
+            for(int packetIndex=0;packetIndex<committedTargets.size();packetIndex++) {
+                UUID targetId=committedTargets.get(packetIndex);
                 Card target=getCard(targetId);
                 if(target==null || target.zone!=Zone.Play)
                     throw new IllegalStateException("Resolved damage target is no longer live");
-                stagedDamage.damage(targetId,Math.max(0,amount-target.getShield()));
+                stagedDamage.damage(targetId,Math.max(0,committedAmounts.get(packetIndex)-target.getShield()));
             }
             stagedDamage.preview();
         } finally {
             stagedDamage.abort();
         }
         if(!committedTargets.isEmpty())
-            dealNonlethalCardDamageAtomically(sourceId,committedTargets,amount);
+            dealNonlethalDamagePacketsWithBufferedEffects(sourceId,committedTargets,committedAmounts,
+                    java.util.Collections.emptyMap());
     }
 
     public void dealNonlethalCardDamageAtomically(UUID sourceId,java.util.List<UUID> targets,int amount) {
@@ -1749,10 +1757,24 @@ public class Game extends ClientActions {
     /** Restricted nonlethal card-damage transaction with a postcommit immutable message outbox. */
     public void dealNonlethalCardDamageWithBufferedEffects(UUID sourceId,java.util.List<UUID> targets,
             int amount,java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
+        java.util.Objects.requireNonNull(targets,"targets");
+        java.util.List<Integer> amounts=new java.util.ArrayList<>();
+        for(int i=0;i<targets.size();i++)amounts.add(amount);
+        dealNonlethalDamagePacketsWithBufferedEffects(sourceId,targets,amounts,messages);
+    }
+
+    /** One rollback boundary for independently rewritten nonlethal damage packets. */
+    public void dealNonlethalDamagePacketsWithBufferedEffects(UUID sourceId,java.util.List<UUID> targets,
+            java.util.List<Integer> amounts,
+            java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         requireNoSuspendedParentMutation();
         java.util.Objects.requireNonNull(messages,"messages");
         java.util.Objects.requireNonNull(targets,"targets");
+        java.util.Objects.requireNonNull(amounts,"amounts");
+        java.util.List<Integer> packetAmounts=new java.util.ArrayList<>(amounts);
+        if(packetAmounts.size()!=targets.size() || packetAmounts.contains(null))
+            throw new IllegalArgumentException("Damage packet cardinality mismatch");
         // Freeze the caller's effect transcript before any authoritative mutation.
         java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messageCopy=
                 new java.util.LinkedHashMap<>(messages);
@@ -1760,7 +1782,8 @@ public class Game extends ClientActions {
             throw new IllegalArgumentException("Invalid outbound effect");
         for(UUID recipient:messageCopy.keySet())
             if(!players.containsKey(recipient))throw new IllegalArgumentException("Unknown message recipient");
-        if(amount<=0 || sourceId==null)throw new IllegalArgumentException("Invalid damage");
+        if(sourceId==null || packetAmounts.stream().anyMatch(value -> value<=0))
+            throw new IllegalArgumentException("Invalid damage");
         Card source=getCard(sourceId);
         if(source==null || source.zone!=Zone.Play || players.get(source.controller)==null
                 || java.util.Collections.frequency(players.get(source.controller).playArea,source)!=1
@@ -1780,13 +1803,15 @@ public class Game extends ClientActions {
         java.util.List<Card> cards=new java.util.ArrayList<>();
         java.util.List<com.visitor.card.properties.Damagable.TransformCombatSnapshot> snapshots=
                 new java.util.ArrayList<>();
-        for(UUID id:targets) {
+        for(int packetIndex=0;packetIndex<targets.size();packetIndex++) {
+            UUID id=targets.get(packetIndex);
+            int packetAmount=packetAmounts.get(packetIndex);
             if(id==null || !seen.add(id))throw new IllegalArgumentException("Duplicate/null target");
             Card target=getCard(id);
             if(target==null || target.zone!=Zone.Play || target.damagable==null
                     || players.get(target.controller)==null
                     || java.util.Collections.frequency(players.get(target.controller).playArea,target)!=1
-                    || target.getHealth()<=Math.max(0,amount-target.getShield()))
+                    || target.getHealth()<=Math.max(0,packetAmount-target.getShield()))
                 throw new IllegalArgumentException("Invalid or potentially lethal target");
             cards.add(target);
             snapshots.add(target.damagable.transformCombatSnapshot());
@@ -1817,8 +1842,9 @@ public class Game extends ClientActions {
         }
         boolean success=false;
         try {
-            for(Card target:cards)
-                dealDamage(sourceId,target.getId(),new com.visitor.card.containers.Damage(amount,false,false));
+            for(int i=0;i<cards.size();i++)
+                dealDamage(sourceId,cards.get(i).getId(),
+                        new com.visitor.card.containers.Damage(packetAmounts.get(i),false,false));
             com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
                     com.visitor.game.events.EventCause.Kind.ACTION,sourceId,null);
             java.util.List<com.visitor.game.events.TypedFacts.DamageDealt> facts=
