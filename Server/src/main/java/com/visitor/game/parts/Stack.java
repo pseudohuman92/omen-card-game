@@ -17,6 +17,32 @@ public class Stack extends Events {
         processEvents();
     }
 
+    /**
+     * Typed ability stack lane. Captured facts have immutable source snapshots
+     * and are never converted to Card instances or executed during placement.
+     * The existing card stack keeps its legacy resolution protocol.
+     */
+    private final java.util.ArrayList<com.visitor.game.events.EventAbilities.CapturedTrigger>
+            typedAbilityStack = new java.util.ArrayList<>();
+
+    protected final void placeTypedTriggersOnStack(
+            java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> triggers) {
+        if(!isMatchThread() || ended)throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(triggers,"triggers");
+        if(triggers.contains(null))throw new IllegalArgumentException("Null typed trigger");
+        typedAbilityStack.ensureCapacity(typedAbilityStack.size()+triggers.size());
+        // The first capture is placed first, so the last capture is topmost.
+        for(com.visitor.game.events.EventAbilities.CapturedTrigger trigger:triggers)
+            typedAbilityStack.add(0,trigger);
+        if(!triggers.isEmpty())passCount=0;
+    }
+
+    public final java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
+            typedAbilityStackSnapshot() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        return java.util.Collections.unmodifiableList(new java.util.ArrayList<>(typedAbilityStack));
+    }
+
     // TODO: switch prevSize check to flag system
     /** Resolve while both players have passed; a newly added stack item restores initiative. */
     void resolveStack() {

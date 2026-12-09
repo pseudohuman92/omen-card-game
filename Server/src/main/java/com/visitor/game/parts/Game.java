@@ -378,6 +378,8 @@ public class Game extends ClientActions {
                         new java.util.ArrayList<>(pendingTypedDrawTriggers));
         placedTypedDrawTriggers.ensureCapacity(
                 placedTypedDrawTriggers.size()+pendingTypedDrawTriggers.size());
+        // The stack lane is populated before removing pending captures.
+        placeTypedTriggersOnStack(pendingTypedDrawTriggers);
         placedTypedDrawTriggers.addAll(pendingTypedDrawTriggers);
         pendingTypedDrawTriggers.clear();
         return placed;
