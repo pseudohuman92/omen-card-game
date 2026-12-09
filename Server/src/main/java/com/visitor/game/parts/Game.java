@@ -1227,6 +1227,10 @@ public class Game extends ClientActions {
         java.util.List<UUID> targets=new java.util.ArrayList<>(targetIds);
         if(targets.contains(null) || new java.util.HashSet<>(targets).size()!=targets.size())
             throw new IllegalArgumentException("Duplicate or null damage target");
+        // Pure replacement predicates may inspect but never mutate the live
+        // parent. Capture the entire authoritative card pre-state first.
+        com.visitor.game.events.StagedCardState.Snapshot beforeEvaluation=
+                snapshotLiveCardPreState();
         com.visitor.game.events.MixedReplacementResolver resolver=
                 new com.visitor.game.events.MixedReplacementResolver();
         java.util.List<UUID> committedTargets=new java.util.ArrayList<>();
@@ -1255,6 +1259,8 @@ public class Game extends ClientActions {
                 throw new IllegalStateException("Replacement requires general damage committer");
             committedTargets.add(targetId);
         }
+        if(!sameLiveCardState(beforeEvaluation,snapshotLiveCardPreState()))
+            throw new IllegalStateException("Damage replacement evaluation mutated parent pre-state");
         if(!committedTargets.isEmpty())
             dealNonlethalCardDamageAtomically(sourceId,committedTargets,amount);
     }
