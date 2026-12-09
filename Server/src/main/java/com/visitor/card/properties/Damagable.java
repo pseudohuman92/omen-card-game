@@ -200,12 +200,9 @@ public class Damagable {
             int leftoverDamage = damageAmount - getHealth();
             this.turnlyHealth = 0;
             this.health = card != null ? -card.getContinuousHealthBonus() : 0;
-            try {
-                game.dealDamage(source.getId(), card.controller, new Damage(leftoverDamage));
-            } catch (Exception e) {
-                System.out.println(e.getMessage());
-                e.printStackTrace();
-            }
+            // A failed descendant must reach the authoritative parent transaction.
+            // Never swallow recursive Trample failures and commit partial damage.
+            game.dealDamage(source.getId(), card.controller, new Damage(leftoverDamage));
         } else { //Normal damage
             if (turnlyHealth >= damageAmount) {
                 turnlyHealth -= damageAmount;

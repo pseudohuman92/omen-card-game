@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Nested Trample failure propagation (new CI pending):** Removed the legacy `Damagable.receiveDamage` catch-and-print around recursive Trample damage. A failing descendant now propagates to its caller rather than silently allowing a partially successful parent; one real-engine regression injects a failed nested player-damage call. **Important:** Propagation alone does not restore already-mutated Health/Shield, recorder, terminal or zone state. Approved Option A requires an enclosing authoritative rollback transaction and remains open; do not count this as full rollback acceptance. Prior `3dfdcfe8` server `48339969121` executed and passed 1213/1213; integration `48339969176` executed and passed 120/120, both revision-matched. Crash consistency deferred.
+
+
 **Restricted damage outward-transcript snapshot (new CI pending):** The nonlethal damage dual-outbox now defensively copies caller-supplied message mappings in insertion order before validating recipients or touching live state, so caller mutations cannot alter the staged effect transcript during the transaction. One real-Game regression checks publication and caller-map independence. This is a narrow effect-input isolation correction, not complete nested damage rollback, recorder atomicity or network delivery guarantees. Latest `ed1efb6f` server `48339168322` executed and passed 1212/1212; integration `48339168477` executed and passed 120/120, both revision-matched reports. Crash consistency deferred.
 
 

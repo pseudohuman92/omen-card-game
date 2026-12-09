@@ -75,4 +75,25 @@ public class ActionDamageAttributionRegressionTest {
         }
     }
 
+    @Test public void recursiveTrampleFailurePropagatesToParentInsteadOfBeingSwallowed() throws Exception {
+        class FailingNestedDamageGame extends Game {
+            java.util.UUID failingPlayer;
+            @Override public void dealDamage(java.util.UUID sourceId,java.util.UUID targetId,Damage damage) {
+                if(targetId.equals(failingPlayer))
+                    throw new IllegalStateException("Nested Trample damage rejected");
+                super.dealDamage(sourceId,targetId,damage);
+            }
+        }
+        FailingNestedDamageGame game=new FailingNestedDamageGame();
+        try(GameTestFixture f=new GameTestFixture(game)) {
+            Stormtrooper source=f.play(new Stormtrooper(game,f.player.getId()),f.player);
+            Stormtrooper blocker=f.play(new Stormtrooper(game,f.opponent.getId()),f.opponent);
+            source.addKeyword(Card.Keyword.Trample,false);
+            source.setAttacking(f.opponent.getId());
+            game.failingPlayer=f.opponent.getId();
+            assertThrows(IllegalStateException.class,()->game.dealDamage(
+                    source.getId(),blocker.getId(),new Damage(3,false,true)));
+        }
+    }
+
 }
