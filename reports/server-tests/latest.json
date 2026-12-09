@@ -1,6 +1,6 @@
 {
-  "run_id": "48191608041",
-  "revision": "95051287ad5019ee1d3e25bb6bba298f2c0f1836ad2b1139d0a9c8f0f0d3724c",
+  "run_id": "48192198780",
+  "revision": "f80bbac9cc094801c83db3c36883bdf815167142ad1d805c36b3a62fb4e8a225",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 37361,
+  "swap_free_mib": 37369,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699206,
+  "free_disk_mib": 699205,
   "tools": {
     "git": {
       "available": true,
@@ -66,16 +66,169 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 955,
-      "failures": 0,
+      "tests": 956,
+      "failures": 5,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": [],
+    "failed_classes": [
+      "com.visitor.game.parts.MulticolorCardsTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.parts.MulticolorCardsTest",
+        "method": "blueGreenEntryKnowledgeAndGrowth",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "pair": null,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 647
+          },
+          {
+            "file": "Assert.java",
+            "line": 633
+          },
+          {
+            "file": "MulticolorCardsTest.java",
+            "line": 217
+          }
+        ]
+      },
+      {
+        "class": "com.visitor.game.parts.MulticolorCardsTest",
+        "method": "firstDeathTriggerResetsOnZoneChangeAndDoesNotFireOutsidePlay",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "pair": null,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 647
+          },
+          {
+            "file": "Assert.java",
+            "line": 633
+          },
+          {
+            "file": "MulticolorCardsTest.java",
+            "line": 525
+          }
+        ]
+      },
+      {
+        "class": "com.visitor.game.parts.MulticolorCardsTest",
+        "method": "knowledgeShieldsAndDrawUpgrades",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "pair": null,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 647
+          },
+          {
+            "file": "Assert.java",
+            "line": 633
+          },
+          {
+            "file": "MulticolorCardsTest.java",
+            "line": 246
+          }
+        ]
+      },
+      {
+        "class": "com.visitor.game.parts.MulticolorCardsTest",
+        "method": "deathTriggersCapAndSelfDeathShields",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "pair": null,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 647
+          },
+          {
+            "file": "Assert.java",
+            "line": 633
+          },
+          {
+            "file": "MulticolorCardsTest.java",
+            "line": 330
+          }
+        ]
+      },
+      {
+        "class": "com.visitor.game.parts.MulticolorCardsTest",
+        "method": "healthDamageSurvivalIgnoresFullyShieldedHits",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "pair": null,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 835
+          },
+          {
+            "file": "Assert.java",
+            "line": 647
+          },
+          {
+            "file": "Assert.java",
+            "line": 633
+          },
+          {
+            "file": "MulticolorCardsTest.java",
+            "line": 365
+          }
+        ]
+      }
+    ],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
