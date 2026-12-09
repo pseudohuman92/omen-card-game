@@ -1629,8 +1629,14 @@ public class Game extends ClientActions {
                     factId,java.util.Collections.singletonList(fact)));
         }
         frame.close();
+        // The complete simultaneous pre-exit source state must survive
+        // observer evaluation unchanged. A callback may not alter a sibling
+        // victim, unrelated card or zone before the parent commits.
+        com.visitor.game.events.StagedCardState.Snapshot beforeCapture=snapshotLiveCardPreState();
         java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> captures=
                 captureRegisteredTypedFacts(frame);
+        if(!sameLiveCardState(beforeCapture,snapshotLiveCardPreState()))
+            throw new IllegalStateException("Simultaneous death capture mutated parent pre-state");
         committedDeathFacts.ensureCapacity(committedDeathFacts.size()+facts.size());
         committedDeathFrames.ensureCapacity(committedDeathFrames.size()+1);
         committedDrawTriggerCaptures.ensureCapacity(committedDrawTriggerCaptures.size()+captures.size());
@@ -1721,11 +1727,34 @@ public class Game extends ClientActions {
         // Card.leavePlay owns once-per-incarnation registration retirement.
         // Preserve the captured last-known-source trigger and resolver here;
         // publication must not repeat lifecycle cleanup after the zone change.
-        committedDeathFacts.add(prepared.fact);
-        committedDeathFrames.add(prepared.frame);
-        committedDrawTriggerCaptures.addAll(prepared.captures);
-        pendingTypedDrawTriggers.addAll(prepared.captures);
-        committedDeathIncarnations.add(incarnation);
+        committedDeathFacts.ensureCapacity(committedDeathFacts.size()+1);
+        committedDeathFrames.ensureCapacity(committedDeathFrames.size()+1);
+        committedDrawTriggerCaptures.ensureCapacity(
+                committedDrawTriggerCaptures.size()+prepared.captures.size());
+        pendingTypedDrawTriggers.ensureCapacity(
+                pendingTypedDrawTriggers.size()+prepared.captures.size());
+        int factsBefore=committedDeathFacts.size();
+        int framesBefore=committedDeathFrames.size();
+        int capturesBefore=committedDrawTriggerCaptures.size();
+        int pendingBefore=pendingTypedDrawTriggers.size();
+        try {
+            committedDeathFacts.add(prepared.fact);
+            committedDeathFrames.add(prepared.frame);
+            committedDrawTriggerCaptures.addAll(prepared.captures);
+            pendingTypedDrawTriggers.addAll(prepared.captures);
+            committedDeathIncarnations.add(incarnation);
+        } catch(RuntimeException | Error failure) {
+            while(committedDeathFacts.size()>factsBefore)
+                committedDeathFacts.remove(committedDeathFacts.size()-1);
+            while(committedDeathFrames.size()>framesBefore)
+                committedDeathFrames.remove(committedDeathFrames.size()-1);
+            while(committedDrawTriggerCaptures.size()>capturesBefore)
+                committedDrawTriggerCaptures.remove(committedDrawTriggerCaptures.size()-1);
+            while(pendingTypedDrawTriggers.size()>pendingBefore)
+                pendingTypedDrawTriggers.remove(pendingTypedDrawTriggers.size()-1);
+            committedDeathIncarnations.remove(incarnation);
+            throw failure;
+        }
     }
 
     /** Capture typed observers before an inactive-zone parent publishes. */
