@@ -429,6 +429,7 @@ public class Game extends ClientActions {
      */
     private com.visitor.game.events.MixedReplacementOperation pendingDrawOperation;
     private com.visitor.game.events.TypedAttempts.DrawOne pendingDrawRoot;
+    private com.visitor.game.events.StagedCardState.Snapshot pendingDrawPreState;
 
     public com.visitor.game.events.PendingOptionalReplacement beginRegisteredDrawOperation(
             com.visitor.game.events.TypedAttempts.DrawOne root,
@@ -446,8 +447,10 @@ public class Game extends ClientActions {
             commitCompletedDrawOperation(root,operation);
             return null;
         }
+        com.visitor.game.events.StagedCardState.Snapshot preState=snapshotLiveCardPreState();
         pendingDrawOperation=operation;
         pendingDrawRoot=root;
+        pendingDrawPreState=preState;
         return operation.pendingDecision();
     }
 
@@ -456,11 +459,14 @@ public class Game extends ClientActions {
             com.visitor.game.events.PendingOptionalReplacement.Answer answer) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         if(pendingDrawOperation==null)throw new IllegalStateException("No pending draw operation");
+        if(!sameLiveCardState(pendingDrawPreState,snapshotLiveCardPreState()))
+            throw new IllegalStateException("Pending draw pre-state changed");
         pendingDrawOperation.answer(actor,decisionId,answer);
         if(!pendingDrawOperation.complete())return pendingDrawOperation.pendingDecision();
         commitCompletedDrawOperation(pendingDrawRoot,pendingDrawOperation);
         pendingDrawOperation=null;
         pendingDrawRoot=null;
+        pendingDrawPreState=null;
         return null;
     }
 
@@ -468,6 +474,23 @@ public class Game extends ClientActions {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
         pendingDrawOperation=null;
         pendingDrawRoot=null;
+        pendingDrawPreState=null;
+    }
+
+    private static boolean sameLiveCardState(
+            com.visitor.game.events.StagedCardState.Snapshot before,
+            com.visitor.game.events.StagedCardState.Snapshot after) {
+        if(before==null || after==null || before.cards().size()!=after.cards().size())
+            return false;
+        for(java.util.Map.Entry<UUID,com.visitor.game.events.StagedCardState.CardValue> entry:
+                before.cards().entrySet()) {
+            com.visitor.game.events.StagedCardState.CardValue current=after.cards().get(entry.getKey());
+            com.visitor.game.events.StagedCardState.CardValue expected=entry.getValue();
+            if(current==null || !expected.controller.equals(current.controller)
+                    || !expected.zone.equals(current.zone) || expected.health!=current.health)
+                return false;
+        }
+        return true;
     }
 
     private void commitCompletedDrawOperation(
