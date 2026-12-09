@@ -844,6 +844,57 @@ public class Game extends ClientActions {
         }
     }
 
+    /**
+     * Restricted cross-player inactive-zone operation with a single event,
+     * recorder and immutable network outbox. All children prevalidate before
+     * any authoritative zone mutation. Battlefield and Stack are excluded.
+     */
+    public void transferInactiveCardsAcrossPlayersWithBufferedEffects(
+            java.util.Map<UUID,java.util.List<UUID>> byPlayer,Zone from,Zone to,
+            java.util.List<com.visitor.game.Event> events,
+            java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(events,"events");
+        java.util.Objects.requireNonNull(messages,"messages");
+        java.util.List<com.visitor.game.Event> eventCopy=new java.util.ArrayList<>(events);
+        java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messageCopy=
+                new java.util.LinkedHashMap<>(messages);
+        if(eventCopy.contains(null) || messageCopy.containsKey(null) || messageCopy.containsValue(null))
+            throw new IllegalArgumentException("Invalid buffered effect");
+        for(UUID recipient:messageCopy.keySet())
+            if(!players.containsKey(recipient))throw new IllegalArgumentException("Unknown message recipient");
+        beginBufferedEventPublication();
+        try {
+            beginBufferedOutboundMessages();
+            try {
+                beginRecordedActionTransaction();
+            } catch(RuntimeException | Error failure) {
+                abortBufferedOutboundMessages();
+                throw failure;
+            }
+        } catch(RuntimeException | Error failure) {
+            abortBufferedEventPublication();
+            throw failure;
+        }
+        boolean committed=false;
+        try {
+            for(com.visitor.game.Event event:eventCopy)addEvent(event,false);
+            transferInactiveCardsAcrossPlayersAtomically(byPlayer,from,to);
+            committed=true;
+        } finally {
+            if(!committed) {
+                abortRecordedActionTransaction();
+                abortBufferedEventPublication();
+                abortBufferedOutboundMessages();
+            }
+        }
+        commitBufferedEventPublication();
+        commitRecordedActionTransaction();
+        for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
+                messageCopy.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
+        commitBufferedOutboundMessages();
+    }
+
     /** Owner-only isolated card-value staging, separate from live legacy cards. */
     public com.visitor.game.events.StagedCardState beginCardStaging() {
         if(!isMatchThread()||isEnded())throw new IllegalStateException("Active match owner required");

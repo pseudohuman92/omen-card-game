@@ -102,6 +102,7 @@ final class MatchRecorder implements AutoCloseable {
     }
 
     void snapshot(Game game) {
+        if(pendingLines!=null)throw new IllegalStateException("Recorder snapshot during staged transaction");
         if (firstPlayerId == null || secondPlayerId == null) return;
         try {
             UUID firstId = firstPlayerId;
@@ -124,6 +125,7 @@ final class MatchRecorder implements AutoCloseable {
     }
 
     void end(UUID winnerId) {
+        if(pendingLines!=null)throw new IllegalStateException("Recorder terminal record during staged transaction");
         try { write("{\"type\":\"end\",\"winnerId\":" + quote(winnerId.toString()) + "}"); }
         catch (IOException e) { fail(e); }
     }
