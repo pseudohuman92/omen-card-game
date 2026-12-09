@@ -152,6 +152,20 @@ public class Game extends ClientActions {
                 new com.visitor.game.events.TypedFacts.CardDrawn(
                         com.visitor.game.events.EventId.fresh(),cause,
                         committedDrawSequence+i,playerId,cards.get(i).getId()));
+        // Prepare a complete coordinator frame before touching the live zones.
+        // It remains private until the entire batch has committed.
+        com.visitor.game.events.EventCoordinator.ActionFrame frame =
+                new com.visitor.game.events.EventCoordinator().newFrame();
+        for (int i=0;i<cards.size();i++) {
+            com.visitor.game.events.EventId attemptId =
+                    pendingFacts.get(i).id();
+            com.visitor.game.events.EventFact localFact =
+                    new com.visitor.game.events.TypedFacts.CardDrawn(
+                            attemptId,cause,i,playerId,cards.get(i).getId());
+            frame.record(com.visitor.game.events.CommittedOutcome.committed(
+                    attemptId,java.util.Collections.singletonList(localFact)));
+        }
+        frame.close();
         int handSize=player.hand.size(),removed=0;
         try {
             for(Card card:cards) {
@@ -170,6 +184,7 @@ public class Game extends ClientActions {
         // This append is match-owner-only and occurs after all child moves
         // succeeded. No legacy events or player messages are emitted here.
         committedDrawFacts.addAll(pendingFacts);
+        committedDrawFrames.add(frame);
         committedDrawSequence+=pendingFacts.size();
     }
 
@@ -178,6 +193,16 @@ public class Game extends ClientActions {
     private final java.util.List<com.visitor.game.events.EventFact> committedDrawFacts =
             new java.util.ArrayList<>();
     private long committedDrawSequence;
+    private final java.util.List<com.visitor.game.events.EventCoordinator.ActionFrame>
+            committedDrawFrames = new java.util.ArrayList<>();
+
+    /** Complete committed batch frames, never speculative replacement proposals. */
+    public java.util.List<com.visitor.game.events.EventCoordinator.ActionFrame> committedDrawFrames() {
+        if (!isMatchThread()) throw new IllegalStateException("Match owner required");
+        return java.util.Collections.unmodifiableList(
+                new java.util.ArrayList<>(committedDrawFrames));
+    }
+
 
     public java.util.List<com.visitor.game.events.EventFact> committedDrawFacts() {
         if (!isMatchThread()) throw new IllegalStateException("Match owner required");

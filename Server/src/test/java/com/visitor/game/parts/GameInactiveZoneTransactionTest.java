@@ -96,4 +96,27 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void coordinatorFrameIsInvisibleUntilCompleteBatchCommits() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0),second=f.player.deck.get(1);
+            f.game.executeAction(()->{
+                assertThrows(IllegalArgumentException.class,()->f.game.transferDeckCardsAtomically(
+                        f.player.getId(),Arrays.asList(first.getId(),UUID.randomUUID())));
+                assertTrue(f.game.committedDrawFrames().isEmpty());
+                f.game.transferDeckCardsAtomically(f.player.getId(),
+                        Arrays.asList(first.getId(),second.getId()));
+                java.util.List<com.visitor.game.events.EventCoordinator.ActionFrame> frames =
+                        f.game.committedDrawFrames();
+                assertEquals(1,frames.size());
+                assertTrue(frames.get(0).isClosed());
+                assertEquals(2,frames.get(0).outcomes().size());
+                assertEquals(2,frames.get(0).facts().size());
+                assertEquals(first.getId(),((com.visitor.game.events.TypedFacts.CardDrawn)
+                        frames.get(0).facts().get(0)).cardId());
+                assertEquals(second.getId(),((com.visitor.game.events.TypedFacts.CardDrawn)
+                        frames.get(0).facts().get(1)).cardId());
+            }).join();
+        }
+    }
+
 }

@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Restricted authoritative coordinator frame integration (new CI pending):** `Game.transferDeckCardsAtomically` now prepares a complete `EventCoordinator.ActionFrame` with one immutable `CardDrawn` outcome per validated card before mutating live Deck/Hand containers. It retains the private frame and publishes it to match-owner-only committed frame history only after the entire batch succeeds; invalid later children produce neither a committed frame nor committed facts. Real-engine regression verifies that checkpoint. This does **not** route arbitrary replacement-generated descendants, typed trigger dispatch, outward messaging or all Game state through the coordinator. Crash consistency remains deferred. Prior `26956c` server run `48306488211` passed 1171/1171 and integration `48306488285` passed 120/120.
+
+
 **Restricted authoritative committed draw facts (CI pending):** `Game.transferDeckCardsAtomically` now prepares immutable `CardDrawn` facts for every validated child and appends them to a match-lifetime owner-only sequence only after the real Deck→Hand batch succeeds. A failed later child leaves both live zones and committed fact history unchanged. One real-engine regression verifies absence on failure, order and sequence after success. This is not typed-trigger dispatch, buffered outward messages, general replacement resolution, or durable replay. Full EVENT-001 acceptance remains open; crash consistency is deferred. Prior `270457bb` server `48305799396` passed 1170/1170 and integration `48305799465` passed 120/120.
 
 
