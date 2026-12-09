@@ -67,6 +67,26 @@ public final class StagedCardState {
         if(amount<0||amount>c.health)throw new IllegalArgumentException("Invalid damage");
         staged.put(id,new CardValue(c.controller,c.zone,c.health-amount));
     }
+
+    /** Stage only typed attempts supported by this isolated card model.
+     * Unknown attempts fail closed rather than invoking legacy Game mutations. */
+    public void apply(EventAttempt attempt) {
+        open();
+        Objects.requireNonNull(attempt,"attempt");
+        if(attempt instanceof TypedAttempts.MoveCard) {
+            TypedAttempts.MoveCard move=(TypedAttempts.MoveCard)attempt;
+            CardValue value=card(move.cardId());
+            if(!value.controller.equals(move.affectedPlayer()))
+                throw new IllegalArgumentException("Controller mismatch");
+            move(move.cardId(),move.fromZone(),move.toZone());
+        } else if(attempt instanceof TypedAttempts.DealDamage) {
+            TypedAttempts.DealDamage damage=(TypedAttempts.DealDamage)attempt;
+            damage(damage.targetId(),damage.amount());
+        } else {
+            throw new IllegalArgumentException("Unsupported typed card attempt");
+        }
+    }
+
     public Snapshot preview(){open();return new Snapshot(staged);}
     public void abort(){open();closed=true;staged.clear();}
     public Snapshot publish(AtomicReference<Snapshot> root,java.util.function.Consumer<Snapshot> validate) {

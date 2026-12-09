@@ -88,4 +88,47 @@ public class GameCardStagingTest {
         assertThrows(UnsupportedOperationException.class,()->snap.cards().clear());
         assertEquals(4,snap.cards().get(id).health);
     }
+    @Test public void typedMoveAndDamageAreStagedBeforeAtomicPublication() {
+        try(Game game=new Game()) {
+            UUID id=UUID.randomUUID(),owner=UUID.randomUUID();
+            EventCause cause=new EventCause(EventCause.Kind.RULE,null,null);
+            game.executeAction(()->{
+                game.initializeCardStaging(new StagedCardState.Snapshot(Collections.singletonMap(id,
+                        new StagedCardState.CardValue(owner,"Play",6))));
+                StagedCardState tx=game.beginCardStaging();
+                tx.apply(new TypedAttempts.DealDamage(EventId.fresh(),null,cause,owner,null,id,2,false));
+                tx.apply(new TypedAttempts.MoveCard(EventId.fresh(),null,cause,owner,id,"Play","Hand"));
+                assertEquals(6,game.cardStagingSnapshot().cards().get(id).health);
+                game.publishCardStaging(tx,s->assertEquals(4,s.cards().get(id).health));
+                assertEquals("Hand",game.cardStagingSnapshot().cards().get(id).zone);
+            }).join();
+        }
+    }
+    @Test public void wrongControllerTypedMoveCannotPublish() {
+        try(Game game=new Game()) {
+            UUID id=UUID.randomUUID(),owner=UUID.randomUUID();
+            EventCause cause=new EventCause(EventCause.Kind.RULE,null,null);
+            game.executeAction(()->{
+                game.initializeCardStaging(new StagedCardState.Snapshot(Collections.singletonMap(id,
+                        new StagedCardState.CardValue(owner,"Play",6))));
+                StagedCardState tx=game.beginCardStaging();
+                assertThrows(IllegalArgumentException.class,()->tx.apply(new TypedAttempts.MoveCard(
+                        EventId.fresh(),null,cause,UUID.randomUUID(),id,"Play","Hand")));
+                tx.abort();
+                assertEquals("Play",game.cardStagingSnapshot().cards().get(id).zone);
+            }).join();
+        }
+    }
+    @Test public void unsupportedTypedAttemptFailsClosed() {
+        try(Game game=new Game()) {
+            EventCause cause=new EventCause(EventCause.Kind.RULE,null,null);
+            game.executeAction(()->{
+                StagedCardState tx=game.beginCardStaging();
+                assertThrows(IllegalArgumentException.class,()->tx.apply(new TypedAttempts.DrawOne(
+                        EventId.fresh(),null,cause,UUID.randomUUID())));
+                tx.abort();
+            }).join();
+        }
+    }
+
 }
