@@ -452,6 +452,13 @@ public class Game extends ClientActions {
             if(hasSuspendedParentOperation())
                 throw new IllegalStateException("Parent draw replacement is suspended");
             action.run();
+            // The complete enclosing command, including legacy callbacks,
+            // must finish before any committed typed capture is placed.
+            if(!isEnded() && !hasSuspendedParentOperation()
+                    && !hasActiveRecordedActionTransaction()
+                    && !isDispatchingLegacyEvents()
+                    && !pendingTypedDrawTriggers.isEmpty())
+                placePendingTypedDrawTriggersAtCheckpoint();
         });
     }
 
