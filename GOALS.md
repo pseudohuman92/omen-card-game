@@ -74,6 +74,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Caught typed-child failure hardening (new CI pending):** The isolated `StagedCardState.apply` now invalidates the whole transaction on any failed typed child, preventing a caller from catching a later failure and publishing earlier staged siblings. `abort` remains available to discard the poisoned transaction. Two real-Game regression scenarios added; no production live Game mutation routing, durable replay or outward-effects publication is claimed. Independently verified catalogue run `48297423496` at `c4663c00` passed 257 records/26 Transform pairs/257 artwork matches. Server/integration CI for this new implementation must be checked before claiming its tests passed. Full indirect semantic census and authoritative transaction acceptance remain open.
+
+
 **Full non-sets direct-expression sweep and catalogue verification (2026-12-09):** At `fe70d1567158bb74bcf8b28e39e00c0bfc1eb2633815e611474fec9facd1c966`, catalogue run `48297026838` and independently retrieved runner-reports passed: 257 records, 26 Transform pairs, 257 artwork matches, zero missing/extra classes. All 92/92 non-sets production Java files were fetched and direct-expression searched, alongside the prior 259/259 sets direct-expression sweep (351 total production Java files). This **does not complete** indirect-helper, dynamic-dispatch or per-call semantic classification, and does not authorize live mutation routing through the isolated value-only root. Prior server/integration `ea0970bb` remain verified at 1149/1149 and 120/120; no new server/integration tests were executed for this documentation-only milestone. Authoritative rollback, durable replay, buffered outward effects and real-engine transaction acceptance remain open.
 
 

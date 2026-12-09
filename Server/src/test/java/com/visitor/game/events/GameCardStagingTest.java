@@ -131,4 +131,36 @@ public class GameCardStagingTest {
         }
     }
 
+    @Test public void caughtInvalidLaterTypedChildCannotPublishEarlierSibling() {
+        try(Game game=new Game()) {
+            UUID id=UUID.randomUUID(),owner=UUID.randomUUID();
+            EventCause cause=new EventCause(EventCause.Kind.RULE,null,null);
+            game.executeAction(()->{
+                game.initializeCardStaging(new StagedCardState.Snapshot(Collections.singletonMap(id,
+                        new StagedCardState.CardValue(owner,"Play",5))));
+                StagedCardState tx=game.beginCardStaging();
+                tx.apply(new TypedAttempts.DealDamage(EventId.fresh(),null,cause,owner,null,id,2,false));
+                assertThrows(IllegalArgumentException.class,()->tx.apply(new TypedAttempts.MoveCard(
+                        EventId.fresh(),null,cause,owner,id,"Deck","Hand")));
+                assertThrows(IllegalStateException.class,tx::preview);
+                assertThrows(IllegalStateException.class,()->game.publishCardStaging(tx,s->{}));
+                tx.abort();
+                assertEquals(5,game.cardStagingSnapshot().cards().get(id).health);
+            }).join();
+        }
+    }
+    @Test public void unsupportedTypedChildPoisonsStagingEvenWhenCaught() {
+        try(Game game=new Game()) {
+            game.executeAction(()->{
+                StagedCardState tx=game.beginCardStaging();
+                EventCause cause=new EventCause(EventCause.Kind.RULE,null,null);
+                assertThrows(IllegalArgumentException.class,()->tx.apply(new TypedAttempts.DrawOne(
+                        EventId.fresh(),null,cause,UUID.randomUUID())));
+                assertThrows(IllegalStateException.class,()->game.publishCardStaging(tx,s->{}));
+                tx.abort();
+                assertTrue(game.cardStagingSnapshot().cards().isEmpty());
+            }).join();
+        }
+    }
+
 }

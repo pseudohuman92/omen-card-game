@@ -38,6 +38,7 @@ public final class StagedCardState {
     private final Snapshot expected;
     private final Map<UUID,CardValue> staged;
     private boolean closed;
+    private boolean invalidated;
     public StagedCardState(MatchExecutor owner,Snapshot original) {
         this.owner=Objects.requireNonNull(owner,"owner");
         if(!owner.isOwnerThread())throw new IllegalStateException("Match owner required");
@@ -47,6 +48,7 @@ public final class StagedCardState {
     private void open() {
         if(!owner.isOwnerThread())throw new IllegalStateException("Match owner required");
         if(closed)throw new IllegalStateException("Transaction closed");
+        if(invalidated)throw new IllegalStateException("Transaction invalidated by failed child");
     }
     public CardValue card(UUID id) {
         open();
@@ -72,23 +74,34 @@ public final class StagedCardState {
      * Unknown attempts fail closed rather than invoking legacy Game mutations. */
     public void apply(EventAttempt attempt) {
         open();
-        Objects.requireNonNull(attempt,"attempt");
-        if(attempt instanceof TypedAttempts.MoveCard) {
-            TypedAttempts.MoveCard move=(TypedAttempts.MoveCard)attempt;
-            CardValue value=card(move.cardId());
-            if(!value.controller.equals(move.affectedPlayer()))
-                throw new IllegalArgumentException("Controller mismatch");
-            move(move.cardId(),move.fromZone(),move.toZone());
-        } else if(attempt instanceof TypedAttempts.DealDamage) {
-            TypedAttempts.DealDamage damage=(TypedAttempts.DealDamage)attempt;
-            damage(damage.targetId(),damage.amount());
-        } else {
-            throw new IllegalArgumentException("Unsupported typed card attempt");
+        try {
+            Objects.requireNonNull(attempt,"attempt");
+            if(attempt instanceof TypedAttempts.MoveCard) {
+                TypedAttempts.MoveCard move=(TypedAttempts.MoveCard)attempt;
+                CardValue value=card(move.cardId());
+                if(!value.controller.equals(move.affectedPlayer()))
+                    throw new IllegalArgumentException("Controller mismatch");
+                move(move.cardId(),move.fromZone(),move.toZone());
+            } else if(attempt instanceof TypedAttempts.DealDamage) {
+                TypedAttempts.DealDamage damage=(TypedAttempts.DealDamage)attempt;
+                damage(damage.targetId(),damage.amount());
+            } else {
+                throw new IllegalArgumentException("Unsupported typed card attempt");
+            }
+        } catch(RuntimeException | Error failure) {
+            // A caller catching a later-child failure must not publish earlier
+            // staged siblings. Keep abort available for deterministic cleanup.
+            invalidated=true;
+            throw failure;
         }
     }
 
     public Snapshot preview(){open();return new Snapshot(staged);}
-    public void abort(){open();closed=true;staged.clear();}
+    public void abort(){
+        if(!owner.isOwnerThread())throw new IllegalStateException("Match owner required");
+        if(closed)throw new IllegalStateException("Transaction closed");
+        closed=true;staged.clear();
+    }
     public Snapshot publish(AtomicReference<Snapshot> root,java.util.function.Consumer<Snapshot> validate) {
         open();
         Objects.requireNonNull(root,"root");Objects.requireNonNull(validate,"validate");
