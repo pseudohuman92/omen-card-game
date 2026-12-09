@@ -431,6 +431,56 @@ public class Game extends ClientActions {
         commitBufferedOutboundMessages();
     }
 
+    /**
+     * Authoritative inactive-zone batch transaction, without trigger or
+     * outward-effect dispatch. Battlefield and Stack are excluded because
+     * they require registration and terminal checkpoint handling.
+     */
+    public void transferInactiveCardsAtomically(UUID playerId, java.util.List<UUID> ids,
+            Zone sourceZone, Zone destinationZone) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(ids,"ids");
+        com.visitor.game.Player player=players.get(playerId);
+        if(player==null)throw new IllegalArgumentException("Unknown player");
+        java.util.List<Card> source=inactiveZone(player,sourceZone);
+        java.util.List<Card> destination=inactiveZone(player,destinationZone);
+        if(sourceZone==destinationZone)throw new IllegalArgumentException("Identical zones");
+        java.util.Set<UUID> seen=new java.util.HashSet<>();
+        java.util.List<Card> selected=new java.util.ArrayList<>();
+        java.util.List<Integer> positions=new java.util.ArrayList<>();
+        for(UUID id:ids) {
+            if(id==null || !seen.add(id))throw new IllegalArgumentException("Duplicate/null card");
+            Card card=getCard(id);
+            if(card==null || card.zone!=sourceZone || !playerId.equals(card.controller)
+                    || !source.contains(card) || destination.contains(card))
+                throw new IllegalArgumentException("Invalid inactive-zone child");
+            selected.add(card);
+            positions.add(source.indexOf(card));
+        }
+        int destinationSize=destination.size(),removed=0;
+        try {
+            for(Card card:selected) {
+                if(!source.remove(card))throw new IllegalStateException("Stale source membership");
+                removed++;
+            }
+            destination.addAll(selected);
+            for(Card card:selected)card.zone=destinationZone;
+        } catch(RuntimeException | Error failure) {
+            while(destination.size()>destinationSize)destination.remove(destination.size()-1);
+            for(int i=removed-1;i>=0;i--)
+                source.add(Math.min(positions.get(i),source.size()),selected.get(i));
+            for(Card card:selected)card.zone=sourceZone;
+            throw failure;
+        }
+    }
+
+    private java.util.List<Card> inactiveZone(com.visitor.game.Player player,Zone zone) {
+        if(zone==Zone.Deck)return player.deck;
+        if(zone==Zone.Hand)return player.hand;
+        if(zone==Zone.Discard_Pile)return player.discardPile;
+        throw new IllegalArgumentException("Active zone requires trigger checkpoints");
+    }
+
     /** Owner-only isolated card-value staging, separate from live legacy cards. */
     public com.visitor.game.events.StagedCardState beginCardStaging() {
         if(!isMatchThread()||isEnded())throw new IllegalStateException("Active match owner required");

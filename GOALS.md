@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Authoritative inactive-zone transaction expansion (new CI pending):** `Game.transferInactiveCardsAtomically` now prevalidates and reversibly transfers a batch of real cards between Deck, Hand and Discard, preserving original source indices on failure. Battlefield/Stack are excluded pending registration and terminal-checkpoint semantics. Three real-engine regressions cover successful Deck→Discard, invalid later-child atomicity and rejection of Play. This is a bounded general zone mutation primitive, not routed legacy zone gameplay or full replacement/trigger/recorder transaction acceptance. Crash consistency remains deferred.
+
+
 **Depth-first replacement draw + dual-outbox integration (new CI pending):** `Game.executeExpandedDrawWithBufferedEffects` evaluates all replacement-generated draw descendants before invoking the authoritative Deck→Hand transaction with both staged legacy events and immutable outbound messages. Existing `executeExpandedDrawAtomically` now shares that path with empty effect transcripts. A real-engine regression verifies that an invalid later child cannot leak live zone changes, committed facts/frames, queued legacy events or reconnect-visible messages. This remains restricted to draw children and does not close general damage/zone rollback, typed-trigger placement, terminal isolation or recorder effects. Crash consistency deferred.
 
 

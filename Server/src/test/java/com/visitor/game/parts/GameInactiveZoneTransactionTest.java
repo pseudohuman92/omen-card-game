@@ -460,4 +460,47 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void inactiveZoneBatchTransfersActualCardsAndPreservesSourceOrder() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0),second=f.player.deck.get(1);
+            java.util.List<Card> remainder=new java.util.ArrayList<>(
+                    f.player.deck.subList(2,f.player.deck.size()));
+            int discardBefore=f.player.discardPile.size();
+            f.game.executeAction(()->f.game.transferInactiveCardsAtomically(f.player.getId(),
+                    Arrays.asList(first.getId(),second.getId()),
+                    Base.Zone.Deck,Base.Zone.Discard_Pile)).join();
+            assertEquals(remainder,new java.util.ArrayList<>(f.player.deck));
+            assertEquals(discardBefore+2,f.player.discardPile.size());
+            assertEquals(Base.Zone.Discard_Pile,first.zone);
+            assertEquals(Base.Zone.Discard_Pile,second.zone);
+        }
+    }
+
+    @Test public void invalidLaterInactiveZoneChildCannotMoveEarlierCard() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            java.util.List<Card> before=new java.util.ArrayList<>(f.player.deck);
+            int discardBefore=f.player.discardPile.size();
+            assertThrows(java.util.concurrent.CompletionException.class,()->f.game.executeAction(
+                    ()->f.game.transferInactiveCardsAtomically(f.player.getId(),
+                            Arrays.asList(first.getId(),UUID.randomUUID()),
+                            Base.Zone.Deck,Base.Zone.Discard_Pile)).join());
+            assertEquals(before,new java.util.ArrayList<>(f.player.deck));
+            assertEquals(discardBefore,f.player.discardPile.size());
+            assertEquals(Base.Zone.Deck,first.zone);
+        }
+    }
+
+    @Test public void inactiveZoneBoundaryRejectsBattlefieldWithoutMutation() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            assertThrows(java.util.concurrent.CompletionException.class,()->f.game.executeAction(
+                    ()->f.game.transferInactiveCardsAtomically(f.player.getId(),
+                            java.util.Collections.singletonList(first.getId()),
+                            Base.Zone.Deck,Base.Zone.Play)).join());
+            assertTrue(f.player.deck.contains(first));
+            assertEquals(Base.Zone.Deck,first.zone);
+        }
+    }
+
 }
