@@ -24,6 +24,7 @@ public class Extractors extends Getters {
         for (Card c : stack) {
             if (c.getId().equals(targetID)) {
                 stack.remove(c);
+                removeLegacyStackOrder(c);
                 c.zone = Zone.None;
                 return c;
             }

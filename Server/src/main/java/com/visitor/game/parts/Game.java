@@ -1440,6 +1440,7 @@ public class Game extends ClientActions {
      if (stack.get(i).equals(oldCard)) {
      stack.remove(i);
      stack.add(i, newCard);
+     replaceLegacyStackOrder(oldCard,newCard);
      }
      }
      }

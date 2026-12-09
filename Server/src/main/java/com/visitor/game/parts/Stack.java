@@ -12,6 +12,15 @@ public class Stack extends Events {
     // Existing card storage is retained for serialization and compatibility.
     private final java.util.ArrayList<Object> stackOrder = new java.util.ArrayList<>();
 
+    /** Keep legacy extraction and card substitution in the shared order. */
+    protected final void removeLegacyStackOrder(Card card) {
+        stackOrder.removeIf(item -> item==card);
+    }
+    protected final void replaceLegacyStackOrder(Card before,Card after) {
+        for(int i=0;i<stackOrder.size();i++)
+            if(stackOrder.get(i)==before)stackOrder.set(i,after);
+    }
+
     private void validateStackOrder() {
         int cards=0, abilities=0;
         for(Object item:stackOrder) {
@@ -59,6 +68,10 @@ public class Stack extends Events {
         if(triggers.contains(null))throw new IllegalArgumentException("Null typed trigger");
         if(isDispatchingLegacyEvents() || currentlyResolving != null)
             throw new IllegalStateException("Typed placement inside an enclosing event or card");
+        if(typedAbilityStack.isEmpty()) {
+            stackOrder.clear();
+            stackOrder.addAll(stack);
+        }
         typedAbilityStack.ensureCapacity(typedAbilityStack.size()+triggers.size());
         // The first capture is placed first, so the last capture is topmost.
         for(com.visitor.game.events.EventAbilities.CapturedTrigger trigger:triggers)
