@@ -74,6 +74,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Match-owned in-memory typed attempt replay gate (verification pending):** Track committed typed card attempt IDs in `Game` across successful isolated card batches and reject duplicate resubmission on the match worker; failed validation does not consume IDs. Two real Game regressions added; expected server 1145. This is not durable replay protection across restarts and does not route live legacy gameplay or external effects. Pinned sets audit advanced to 165/259. Prior `ff9206a` server/integration CI pending at drafting; catalogue 48224443317 passed.
+
+
 **Verified match-worker typed card batch:** At `3b555f91327de82c0cb19f072835956fff7b69dba7a95592cdfd888975b404ea`, server run `48224200865` passed 1142/1142, integration `48224200914` passed 120/120, and catalogue `48224200955` passed 257 records/26 Transform pairs/257 artwork matches. Latest duplicate-identity hardening remains CI pending. Full authoritative Game state and replay routing remain open.
 
 

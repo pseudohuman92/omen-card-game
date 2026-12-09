@@ -19,6 +19,11 @@ import static java.lang.System.out;
 public class Game extends ClientActions {
 
     private java.util.function.BiFunction<Card, String, com.visitor.game.TransformFormDefinition> transformCopyFactory;
+    // Match-owned replay identity gate for isolated typed card batches.
+    // This in-memory set is not persisted and does not authorize legacy gameplay.
+    private final java.util.Set<com.visitor.game.events.EventId> committedStagedCardAttemptIds =
+            new java.util.HashSet<>();
+
 
     /** Begin an isolated event value transaction on this match's owner worker.
      * This does not yet stage or commit legacy mutable Game fields. */
@@ -116,11 +121,14 @@ public class Game extends ClientActions {
         for(com.visitor.game.events.EventAttempt attempt:copy)
             if(!seen.add(attempt.id()))throw new IllegalArgumentException("Duplicate event attempt identity");
         return executeAction(()->{
+            if(!java.util.Collections.disjoint(committedStagedCardAttemptIds,seen))
+                throw new IllegalStateException("Previously committed typed card attempt");
             com.visitor.game.events.StagedCardState tx=beginCardStaging();
             try {
                 for(com.visitor.game.events.EventAttempt attempt:copy)tx.apply(attempt);
                 if(isEnded())throw new java.util.concurrent.CancellationException("Match ended");
                 publishCardStaging(tx,validator);
+                committedStagedCardAttemptIds.addAll(seen);
             } catch(RuntimeException|Error failure) {
                 try {tx.abort();}catch(IllegalStateException closed) {
                     // Failed publication or validation already closed the stage.

@@ -259,3 +259,11 @@ At `e8e01f9e2aeab6b15d8ca10461c9ad70fc4f93915328a83d251f6164d297f908`, inspected
 ## Pinned sets audit — batch 7 (files 126–145)
 
 At `3b555f91327de82c0cb19f072835956fff7b69dba7a95592cdfd888975b404ea`, scanned 20 more sorted `sets/` classes. Direct matches: `KeeperoftheDead:23,24` turn-start/death checker and `35` discard-to-Hand move; `KnowledgeHarvester:22,24` turn-start and Knowledge_Gained checkers; `LastCredit:15` draw; `LastingTribute:46` draw; `LivingEcosystem:20` death checker; `LogisticsCoordinator:23,26` Enter_Play and Mobilized checkers; `MutationCatalyst:19,20` turn-start and damage checkers. Other scanned classes had no matching direct expression, but indirect mutation analysis remains open. Pinned sets census 145/259; total production 351 Java files, not exhaustive.
+
+## Match-owned typed card replay identity gate (verification pending)
+
+`Game` now tracks successful isolated typed card attempt IDs across batches on its match worker; a repeated committed ID is rejected before staging. Failed staging or validation does not consume identity. Two real Game regressions added (expected server 1145). This is volatile, match-instance-local state and **not** persisted replay protection, nor live gameplay event routing. Do not treat it as a production idempotency guarantee.
+
+## Pinned sets audit — batch 8 (files 146–165)
+
+At `fa443733676f4f9c84b41677d7d3e2796e467ebf0d2da15177b845562ce8f057`, scanned 20 sorted `sets/` files. Direct matches: `Necrobiology:15` generated Hand insertion; `Necropainter:35,45` sacrifice/death checkers; `NecroticInquiry:27` discard-to-Hand move and `31` draw; `NeuralAnalyst:23,33` Knowledge_Gained checkers; `NeuralAscendant:19` turn-start, `20,23` knowledge checkers and `22` draw; `NeuralCollective:21` play checker; `NotoriousRaiders:18` combat-damage checker and `20` draw; `OccultSciences:15` generated Hand insertion; `OracleofSingularity:22` turn-start and `23` knowledge checker; `OverclockedRaider:29` checker; `PactAscendant:22` debt checker; `PactKeeper:21,27` debt incurred/repaid checkers; `ParallaxEntity:22` draw. Remaining scanned classes had no matching direct expression; indirect effects remain open. Pinned sets audit 165/259, production 351 Java files.

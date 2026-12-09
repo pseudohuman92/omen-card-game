@@ -78,4 +78,31 @@ public class GameTypedCardOperationTest {
         }
     }
 
+    @Test public void committedAttemptCannotReplayAcrossBatches() {
+        try(Game game=new Game()) {
+            UUID owner=UUID.randomUUID(),card=UUID.randomUUID();
+            game.executeAction(()->game.initializeCardStaging(new StagedCardState.Snapshot(
+                    Collections.singletonMap(card,new StagedCardState.CardValue(owner,"Play",5))))).join();
+            TypedAttempts.DealDamage attempt=new TypedAttempts.DealDamage(EventId.fresh(),null,cause,
+                    owner,null,card,1,false);
+            game.executeStagedCardAttempts(Collections.singletonList(attempt),s->{}).join();
+            assertThrows(CompletionException.class,()->game.executeStagedCardAttempts(
+                    Collections.singletonList(attempt),s->{}).join());
+            assertEquals(4,game.cardStagingSnapshot().cards().get(card).health);
+        }
+    }
+    @Test public void rejectedBatchDoesNotConsumeAttemptIdentity() {
+        try(Game game=new Game()) {
+            UUID owner=UUID.randomUUID(),card=UUID.randomUUID();
+            game.executeAction(()->game.initializeCardStaging(new StagedCardState.Snapshot(
+                    Collections.singletonMap(card,new StagedCardState.CardValue(owner,"Play",5))))).join();
+            TypedAttempts.DealDamage attempt=new TypedAttempts.DealDamage(EventId.fresh(),null,cause,
+                    owner,null,card,1,false);
+            assertThrows(CompletionException.class,()->game.executeStagedCardAttempts(
+                    Collections.singletonList(attempt),s->{throw new IllegalArgumentException("reject");}).join());
+            game.executeStagedCardAttempts(Collections.singletonList(attempt),s->{}).join();
+            assertEquals(4,game.cardStagingSnapshot().cards().get(card).health);
+        }
+    }
+
 }
