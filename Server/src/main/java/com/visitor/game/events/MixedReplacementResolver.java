@@ -116,8 +116,17 @@ public final class MixedReplacementResolver {
         if (!pending.awaitingChoice() || !pending.pendingAbility().equals(abilityId))
             throw new IllegalArgumentException("Not the pending ability");
         if (!pending.pendingController().equals(actor)) throw new SecurityException("Wrong controller");
+        Objects.requireNonNull(registry, "registry");
+        Objects.requireNonNull(bindings, "bindings");
+        Objects.requireNonNull(view, "view");
         Binding binding = null;
-        for (Binding b : bindings) if (b.ability.id().equals(abilityId) && b.optional) { binding=b; break; }
+        for (Binding b : bindings) {
+            Objects.requireNonNull(b, "binding");
+            if (b.ability.id().equals(abilityId) && b.optional) {
+                if (binding != null) throw new IllegalArgumentException("Duplicate pending optional binding");
+                binding = b;
+            }
+        }
         if (binding == null) throw new IllegalArgumentException("Missing optional ability");
         EventFoundation.Registration active = null;
         for (EventFoundation.Registration r : registry.snapshot())
