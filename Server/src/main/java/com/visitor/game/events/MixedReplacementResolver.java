@@ -122,12 +122,13 @@ public final class MixedReplacementResolver {
         Binding binding = null;
         for (Binding b : bindings) {
             Objects.requireNonNull(b, "binding");
-            if (b.ability.id().equals(abilityId) && b.optional) {
-                if (binding != null) throw new IllegalArgumentException("Duplicate pending optional binding");
+            if (b.ability.id().equals(abilityId)) {
+                if (binding != null) throw new IllegalArgumentException("Duplicate pending ability binding");
                 binding = b;
             }
         }
-        if (binding == null) throw new IllegalArgumentException("Missing optional ability");
+        if (binding == null || !binding.optional)
+            throw new IllegalArgumentException("Missing optional ability");
         EventFoundation.Registration active = null;
         for (EventFoundation.Registration r : registry.snapshot())
             if (r.abilityId().equals(abilityId)) { active=r; break; }
