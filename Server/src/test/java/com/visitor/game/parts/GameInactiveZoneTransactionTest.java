@@ -800,4 +800,68 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void damageDualOutboxRejectsInvalidLaterTargetWithoutMessages() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            com.visitor.sets.base.Stormtrooper source=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.Stormtrooper target=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            target.addAttackAndHealth(0,3,false);
+            int health=target.getHealth();
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
+                    com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build();
+            f.game.executeAction(()->{
+                int queued=f.game.eventQueue.size();
+                com.visitor.protocol.ServerGameMessages.ServerGameMessage previous=
+                        f.game.getLastMessage(f.player.getId());
+                assertThrows(IllegalArgumentException.class,()->f.game.dealNonlethalCardDamageWithBufferedEffects(
+                        source.getId(),Arrays.asList(target.getId(),UUID.randomUUID()),1,
+                        java.util.Collections.singletonMap(f.player.getId(),message)));
+                assertEquals(queued,f.game.eventQueue.size());
+                assertEquals(previous,f.game.getLastMessage(f.player.getId()));
+            }).join();
+            assertEquals(health,target.getHealth());
+        }
+    }
+
+    @Test public void damageDualOutboxRejectsUnknownRecipientBeforeMutation() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            com.visitor.sets.base.Stormtrooper source=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.Stormtrooper target=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            target.addAttackAndHealth(0,3,false);
+            int health=target.getHealth();
+            UUID unknown=UUID.randomUUID();
+            f.game.executeAction(()->{
+                int queued=f.game.eventQueue.size();
+                assertThrows(IllegalArgumentException.class,()->f.game.dealNonlethalCardDamageWithBufferedEffects(
+                        source.getId(),java.util.Collections.singletonList(target.getId()),1,
+                        java.util.Collections.singletonMap(unknown,
+                                com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build())));
+                assertEquals(queued,f.game.eventQueue.size());
+                assertNull(f.game.getLastMessage(unknown));
+            }).join();
+            assertEquals(health,target.getHealth());
+        }
+    }
+
+    @Test public void damageDualOutboxPublishesMessageAfterRealDamage() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            com.visitor.sets.base.Stormtrooper source=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.Stormtrooper target=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            target.addAttackAndHealth(0,3,false);
+            int health=target.getHealth();
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
+                    com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build();
+            f.game.executeAction(()->f.game.dealNonlethalCardDamageWithBufferedEffects(
+                    source.getId(),java.util.Collections.singletonList(target.getId()),1,
+                    java.util.Collections.singletonMap(f.player.getId(),message))).join();
+            assertEquals(health-1,target.getHealth());
+            assertEquals(message,f.game.getLastMessage(f.player.getId()));
+        }
+    }
+
 }

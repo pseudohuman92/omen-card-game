@@ -555,6 +555,17 @@ public class Game extends ClientActions {
      * The general recursive damage transaction remains a separate acceptance gate.
      */
     public void dealNonlethalCardDamageAtomically(UUID sourceId,java.util.List<UUID> targets,int amount) {
+        dealNonlethalCardDamageWithBufferedEffects(sourceId,targets,amount,java.util.Collections.emptyMap());
+    }
+
+    /** Restricted nonlethal card-damage transaction with a postcommit immutable message outbox. */
+    public void dealNonlethalCardDamageWithBufferedEffects(UUID sourceId,java.util.List<UUID> targets,
+            int amount,java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
+        java.util.Objects.requireNonNull(messages,"messages");
+        if(messages.containsKey(null) || messages.containsValue(null))
+            throw new IllegalArgumentException("Invalid outbound effect");
+        for(UUID recipient:messages.keySet())
+            if(!players.containsKey(recipient))throw new IllegalArgumentException("Unknown message recipient");
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         java.util.Objects.requireNonNull(targets,"targets");
         if(amount<=0 || sourceId==null)throw new IllegalArgumentException("Invalid damage");
@@ -580,6 +591,12 @@ public class Game extends ClientActions {
             snapshots.add(target.damagable.transformCombatSnapshot());
         }
         beginBufferedEventPublication();
+        try {
+            beginBufferedOutboundMessages();
+        } catch(RuntimeException | Error failure) {
+            abortBufferedEventPublication();
+            throw failure;
+        }
         boolean success=false;
         try {
             for(Card target:cards)
@@ -590,9 +607,13 @@ public class Game extends ClientActions {
                 for(int i=0;i<cards.size();i++)
                     cards.get(i).damagable.restoreTransformCombatSnapshot(snapshots.get(i));
                 abortBufferedEventPublication();
+                abortBufferedOutboundMessages();
             }
         }
         commitBufferedEventPublication();
+        for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
+                messages.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
+        commitBufferedOutboundMessages();
     }
 
     /** Owner-only isolated card-value staging, separate from live legacy cards. */

@@ -75,6 +75,11 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Restricted nonlethal damage dual-outbox integration (new CI pending):** The real-Game authoritative nonlethal damage batch now optionally stages immutable outbound messages alongside legacy damage events, rejects unknown recipients before damage, aborts both buffers on invalid later targets, and publishes messages only after successful Health/Shield mutation and legacy event-queue publication. Three real-engine regressions cover invalid later child, invalid recipient and successful commit. This remains a restricted noncombat/nonlethal boundary; nested Trample, Lifelink/Drain, terminal and recorder transaction acceptance are still open. Crash consistency deferred.
+
+**Latest executed verification (2026-12-09):** At `24e89ea6a6dc9cc8f5080da9e004748f83d21cb8d7fad91fda4ab5f4585f5b33`, server run `48337508164` executed and passed 1208/1208 (zero failures/errors/skips); integration `48337508324` executed and passed 120/120. Both runner-reports match the source revision. This verifies shield-aware restricted nonlethal damage, not full nested rollback.
+
+
 **Shield-aware authoritative nonlethal damage prevalidation (new CI pending):** Restricted real-Game damage batches now calculate prospective Health damage after Shield absorption instead of rejecting based on raw damage. Two regressions cover fully shielded otherwise-lethal amounts and later-child lethal rejection without earlier mutation. This advances Shield/damage acceptance for the restricted noncombat boundary only; nested Trample, general damage rollback, recorder and terminal atomicity remain open. Prior `34f3fc1e` server `48336068519` executed and passed 1206/1206; integration `48336068469` executed and passed 120/120, both revision-matched runner-reports. Crash consistency deferred.
 
 
