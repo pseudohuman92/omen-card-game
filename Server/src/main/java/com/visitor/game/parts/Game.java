@@ -465,7 +465,8 @@ public class Game extends ClientActions {
             java.util.List<com.visitor.game.events.MixedReplacementResolver.Binding> bindings,
             com.visitor.game.events.OptionalReplacementPreferences preferences,
             com.visitor.game.events.EventAbilities.RulesView view) {
-        if(!isMatchThread() || isEnded() || hasSuspendedParentOperation())
+        if(!isMatchThread() || isEnded() || hasSuspendedParentOperation()
+                || hasActiveRecordedActionTransaction() || isDispatchingLegacyEvents())
             throw new IllegalStateException("Active unsuspended match owner required");
         java.util.Objects.requireNonNull(ids,"ids");
         if(playerId==null || from==null || to==null || from==to)
@@ -642,7 +643,8 @@ public class Game extends ClientActions {
             com.visitor.game.events.OptionalReplacementPreferences preferences,
             com.visitor.game.events.EventAbilities.RulesView view) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
-        if(pendingDrawOperation!=null)throw new IllegalStateException("Draw decision already pending");
+        if(hasSuspendedParentOperation())
+            throw new IllegalStateException("Another authoritative parent is suspended");
         java.util.Objects.requireNonNull(root,"root");
         // The pre-state must be captured before replacement predicates run.
         // Predicates are read-only; a callback that changes authoritative
