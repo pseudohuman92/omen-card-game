@@ -207,9 +207,11 @@ public class Game extends ClientActions {
         committedDrawFrames.ensureCapacity(committedDrawFrames.size()+1);
         committedDrawTriggerCaptures.ensureCapacity(
                 committedDrawTriggerCaptures.size()+captures.size());
+        pendingTypedDrawTriggers.ensureCapacity(pendingTypedDrawTriggers.size()+captures.size());
         committedDrawFacts.addAll(pendingFacts);
         committedDrawFrames.add(frame);
         committedDrawTriggerCaptures.addAll(captures);
+        pendingTypedDrawTriggers.addAll(captures);
         committedDrawSequence+=pendingFacts.size();
     }
 
@@ -333,6 +335,12 @@ public class Game extends ClientActions {
             typedDrawTriggerBindings = new java.util.HashMap<>();
     private final java.util.ArrayList<com.visitor.game.events.EventAbilities.CapturedTrigger>
             committedDrawTriggerCaptures = new java.util.ArrayList<>();
+    // Typed captures remain immutable until an explicit placement checkpoint.
+    // This is a typed pending queue, not a legacy stack card or callback.
+    private final java.util.ArrayList<com.visitor.game.events.EventAbilities.CapturedTrigger>
+            pendingTypedDrawTriggers = new java.util.ArrayList<>();
+    private final java.util.ArrayList<com.visitor.game.events.EventAbilities.CapturedTrigger>
+            placedTypedDrawTriggers = new java.util.ArrayList<>();
 
     public void registerTypedDrawTrigger(com.visitor.game.events.EventAbilities.Trigger<?> ability,
             com.visitor.game.events.SourceSnapshot source) {
@@ -359,6 +367,27 @@ public class Game extends ClientActions {
                 || java.util.Collections.frequency(controller.playArea,card)!=1)
             throw new IllegalArgumentException("Stale typed draw source");
         registerTypedDrawTrigger(ability,source);
+    }
+
+    /** Capture-only typed trigger checkpoint; never invokes legacy event callbacks. */
+    public java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
+            placePendingTypedDrawTriggersAtCheckpoint() {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> placed=
+                java.util.Collections.unmodifiableList(
+                        new java.util.ArrayList<>(pendingTypedDrawTriggers));
+        placedTypedDrawTriggers.ensureCapacity(
+                placedTypedDrawTriggers.size()+pendingTypedDrawTriggers.size());
+        placedTypedDrawTriggers.addAll(pendingTypedDrawTriggers);
+        pendingTypedDrawTriggers.clear();
+        return placed;
+    }
+
+    /** Typed placement history, separate from legacy card stack entries. */
+    public java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
+            placedTypedDrawTriggers() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        return java.util.Collections.unmodifiableList(new java.util.ArrayList<>(placedTypedDrawTriggers));
     }
 
     /** Remove a typed draw observer when its source battlefield incarnation expires. */
