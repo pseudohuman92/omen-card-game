@@ -1455,4 +1455,23 @@ public class AlternateVictoryPositiveThresholdTest {
             assertEquals(f.player.getId(), game.losingPlayer);
         }
     }
+    @Test public void alternateVictoryClaimInvalidatesOnControllerChangeDuringCheckpoint() throws Exception {
+        RecordingGame game = new RecordingGame();
+        try (GameTestFixture f = new GameTestFixture(game)) {
+            TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
+            offering.enterPlay();
+            offering.addCounters("soul", 20);
+            Stormtrooper controllerChanger = f.play(new Stormtrooper(game, f.player.getId()), f.player);
+            controllerChanger.triggeringForTransform().addEventChecker(
+                    com.visitor.card.containers.EventChecker.of(game, controllerChanger,
+                            Event.EventType.Turn_End, event -> true,
+                            event -> offering.controller = f.opponent.getId()));
+            controllerChanger.enterPlay();
+            game.addEvent(Event.turnEnd(f.player.getId()), true);
+            assertNull("A claim from the previous controller cannot win after control changes",
+                    game.losingPlayer);
+            assertEquals(f.opponent.getId(), offering.controller);
+        }
+    }
+
 }

@@ -72,8 +72,10 @@ public abstract class Card implements Targetable {
     /** Submit a provisional win tied to this exact battlefield presence. */
     protected final void claimBattlefieldVictory(java.util.function.BooleanSupplier condition) {
         long claimedGeneration = battlefieldGeneration;
-        game.claimAlternateVictory(controller, () -> zone == Base.Zone.Play
-                && battlefieldGeneration == claimedGeneration && condition.getAsBoolean());
+        UUID claimedController = controller;
+        game.claimAlternateVictory(claimedController, () -> zone == Base.Zone.Play
+                && battlefieldGeneration == claimedGeneration
+                && claimedController.equals(controller) && condition.getAsBoolean());
     }
 
     protected boolean depleted;
