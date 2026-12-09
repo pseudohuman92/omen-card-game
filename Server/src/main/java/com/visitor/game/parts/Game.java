@@ -440,14 +440,19 @@ public class Game extends ClientActions {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         if(pendingDrawOperation!=null)throw new IllegalStateException("Draw decision already pending");
         java.util.Objects.requireNonNull(root,"root");
+        // The pre-state must be captured before replacement predicates run.
+        // Predicates are read-only; a callback that changes authoritative
+        // card membership or health cannot issue a pending prompt.
+        com.visitor.game.events.StagedCardState.Snapshot preState=snapshotLiveCardPreState();
         com.visitor.game.events.MixedReplacementOperation operation =
                 new com.visitor.game.events.MixedReplacementOperation(registry,bindings,preferences,view);
         operation.start(root);
+        if(!sameLiveCardState(preState,snapshotLiveCardPreState()))
+            throw new IllegalStateException("Replacement evaluation changed live card state");
         if(operation.complete()) {
             commitCompletedDrawOperation(root,operation);
             return null;
         }
-        com.visitor.game.events.StagedCardState.Snapshot preState=snapshotLiveCardPreState();
         pendingDrawOperation=operation;
         pendingDrawRoot=root;
         pendingDrawPreState=preState;
