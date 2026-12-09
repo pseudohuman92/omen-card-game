@@ -1004,7 +1004,6 @@ public class Game extends ClientActions {
         if(sourceZone==destinationZone)throw new IllegalArgumentException("Identical zones");
         java.util.Set<UUID> seen=new java.util.HashSet<>();
         java.util.List<Card> selected=new java.util.ArrayList<>();
-        java.util.List<Integer> positions=new java.util.ArrayList<>();
         for(UUID id:ids) {
             if(id==null || !seen.add(id))throw new IllegalArgumentException("Duplicate/null card");
             Card card=getCard(id);
@@ -1012,20 +1011,23 @@ public class Game extends ClientActions {
                     || java.util.Collections.frequency(source,card)!=1 || destination.contains(card))
                 throw new IllegalArgumentException("Invalid inactive-zone child");
             selected.add(card);
-            positions.add(source.indexOf(card));
         }
-        int destinationSize=destination.size(),removed=0;
+        // Preserve both complete ordered containers, not only the selected
+        // children. Prepare all storage before the first live zone mutation.
+        java.util.List<Card> sourceBefore=new java.util.ArrayList<>(source);
+        java.util.List<Card> destinationBefore=new java.util.ArrayList<>(destination);
+        if(destination instanceof java.util.ArrayList)
+            ((java.util.ArrayList<Card>)destination).ensureCapacity(destination.size()+selected.size());
         try {
-            for(Card card:selected) {
+            for(Card card:selected)
                 if(!source.remove(card))throw new IllegalStateException("Stale source membership");
-                removed++;
-            }
             destination.addAll(selected);
             for(Card card:selected)card.zone=destinationZone;
         } catch(RuntimeException | Error failure) {
-            while(destination.size()>destinationSize)destination.remove(destination.size()-1);
-            for(int i=removed-1;i>=0;i--)
-                source.add(Math.min(positions.get(i),source.size()),selected.get(i));
+            source.clear();
+            source.addAll(sourceBefore);
+            destination.clear();
+            destination.addAll(destinationBefore);
             for(Card card:selected)card.zone=sourceZone;
             throw failure;
         }
