@@ -147,3 +147,7 @@ New isolated `ReplacementChildContinuation` evaluates generated children in dept
 ## Child continuation lineage integrity (verification pending)
 
 Confirmed isolated continuation accepted forged lineage roots, forgotten consumed effects and swapped pending attempt identities. Added validation of root continuity, monotonic consumed-effect sets and pending attempt identity before recording outcomes. Five regressions added. Projected server 1094 pending CI; real match-executor integration remains open.
+
+## Pending evaluator and single-instance duplicate-resume guard (verification pending)
+
+Reject evaluator-generated PENDING outcomes that forge lineage roots, discard consumed effects or change the attempt ID before suspension. A continuation instance rejects a second successful resume of the same suspended state, while invalid answers remain retryable. Seven isolated regressions cover these boundaries. This is an in-memory guard, not durable replay protection or live match-executor integration. Expected server 1101; revision-matched verification pending.

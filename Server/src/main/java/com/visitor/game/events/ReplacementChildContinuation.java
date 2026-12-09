@@ -3,6 +3,8 @@ package com.visitor.game.events;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.IdentityHashMap;
+import java.util.Map;
 import java.util.Objects;
 import java.util.UUID;
 
@@ -11,6 +13,8 @@ import java.util.UUID;
  * No gameplay commits occur until the complete operation finishes.
  */
 public final class ReplacementChildContinuation {
+    // A suspended state may be resumed only once by this continuation instance.
+    private final Map<State, Boolean> resumedStates = new IdentityHashMap<>();
     public interface Evaluator {
         Outcome evaluate(EventAttempt attempt, EventFoundation.Lineage lineage);
     }
@@ -75,10 +79,11 @@ public final class ReplacementChildContinuation {
         work.add(new Work(Objects.requireNonNull(attempt),Objects.requireNonNull(lineage)));
         return advance(new State(work,Collections.emptyList(),null),Objects.requireNonNull(evaluator));
     }
-    public State resume(State suspended,Outcome resolved,Evaluator evaluator){
+    public synchronized State resume(State suspended,Outcome resolved,Evaluator evaluator){
         Objects.requireNonNull(suspended,"state");
         Objects.requireNonNull(resolved,"resolved");
         if(!suspended.awaitingChoice())throw new IllegalStateException("No pending choice");
+        if(resumedStates.containsKey(suspended))throw new IllegalStateException("Pending state already resumed");
         if(resolved.kind==Outcome.Kind.PENDING)throw new IllegalArgumentException("Choice not resolved");
         Work pendingWork=suspended.remaining.get(0);
         validateLineage(pendingWork.lineage,resolved.lineage);
@@ -88,7 +93,9 @@ public final class ReplacementChildContinuation {
         rest.remove(0);
         List<EventAttempt> complete=new ArrayList<>(suspended.completed);
         prependOutcome(resolved,rest,complete);
-        return advance(new State(rest,complete,null),Objects.requireNonNull(evaluator));
+        State next=advance(new State(rest,complete,null),Objects.requireNonNull(evaluator));
+        resumedStates.put(suspended,Boolean.TRUE);
+        return next;
     }
     private State advance(State state,Evaluator evaluator){
         List<Work> remaining=new ArrayList<>(state.remaining);
@@ -96,11 +103,13 @@ public final class ReplacementChildContinuation {
         while(!remaining.isEmpty()){
             Work work=remaining.remove(0);
             Outcome result=Objects.requireNonNull(evaluator.evaluate(work.attempt,work.lineage),"outcome");
+            validateLineage(work.lineage,result.lineage);
             if(result.kind==Outcome.Kind.PENDING){
+                if(!work.attempt.id().equals(result.attempt.id()))
+                    throw new IllegalArgumentException("Different pending attempt identity");
                 remaining.add(0,new Work(result.attempt,result.lineage));
                 return new State(remaining,completed,result.pendingAbility);
             }
-            validateLineage(work.lineage,result.lineage);
             prependOutcome(result,remaining,completed);
         }
         return new State(remaining,completed,null);
