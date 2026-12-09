@@ -376,13 +376,21 @@ public class Game extends ClientActions {
         if(hasActiveRecordedActionTransaction())
             throw new IllegalStateException("Typed trigger placement during staged transaction");
         java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> placed=
-                java.util.Collections.unmodifiableList(
-                        new java.util.ArrayList<>(pendingTypedDrawTriggers));
+                new java.util.ArrayList<>(pendingTypedDrawTriggers);
+        placed.sort(java.util.Comparator.comparingInt(trigger ->
+                java.util.Objects.equals(turnPlayer,trigger.source().controllerId()) ? 0 : 1));
+        placed=java.util.Collections.unmodifiableList(placed);
         placedTypedDrawTriggers.ensureCapacity(
                 placedTypedDrawTriggers.size()+pendingTypedDrawTriggers.size());
-        // The stack lane is populated before removing pending captures.
-        placeTypedTriggersOnStack(pendingTypedDrawTriggers);
-        placedTypedDrawTriggers.addAll(pendingTypedDrawTriggers);
+        // Approved collection order: turn player's captures, then opponent's;
+        // stable sorting retains registration/fact capture order within each.
+        java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> ordered=
+                new java.util.ArrayList<>(pendingTypedDrawTriggers);
+        ordered.sort(java.util.Comparator.comparingInt(trigger ->
+                java.util.Objects.equals(turnPlayer,trigger.source().controllerId()) ? 0 : 1));
+        // LIFO insertion deliberately reverses ordered capture placement.
+        placeTypedTriggersOnStack(ordered);
+        placedTypedDrawTriggers.addAll(ordered);
         pendingTypedDrawTriggers.clear();
         return placed;
     }
