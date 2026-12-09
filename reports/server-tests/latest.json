@@ -1,6 +1,6 @@
 {
-  "run_id": "48316271281",
-  "revision": "f6705a3559753a98022812b91ca2facdf80739ed7ff79c5821698d0343b95d7b",
+  "run_id": "48317043390",
+  "revision": "94185c3746e215fbe9ad2fe6e9148d601a09e7ca8aec3de5e99deb0f1a0ee4ea",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -11,7 +11,7 @@
   "swap_free_mib": 37823,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699828,
+  "free_disk_mib": 699830,
   "tools": {
     "git": {
       "available": true,
@@ -66,16 +66,49 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "protobuf",
     "counts": {
-      "tests": 1193,
-      "failures": 0,
+      "tests": 1194,
+      "failures": 1,
       "errors": 0,
       "skipped": 0
     },
-    "failed_classes": [],
-    "failed_cases": [],
+    "failed_classes": [
+      "com.visitor.game.parts.ZoneAndDeckRoutingTest"
+    ],
+    "failed_cases": [
+      {
+        "class": "com.visitor.game.parts.ZoneAndDeckRoutingTest",
+        "method": "productionDiscardRoutesNonHealthCardThroughOwnerTransaction",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
+        "pair": null,
+        "locations": [
+          {
+            "file": "Assert.java",
+            "line": 89
+          },
+          {
+            "file": "Assert.java",
+            "line": 42
+          },
+          {
+            "file": "Assert.java",
+            "line": 713
+          },
+          {
+            "file": "ZoneAndDeckRoutingTest.java",
+            "line": 683
+          },
+          {
+            "file": "DirectMethodHandleAccessor.java",
+            "line": 103
+          }
+        ]
+      }
+    ],
     "compiler_locations": [],
     "diagnostic_type": null,
     "diagnostic_line": null
