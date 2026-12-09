@@ -122,7 +122,7 @@ public class Base implements AutoCloseable {
         blockers = new Arraylist<>();
     }
 
-    private java.util.ArrayList<Object> pendingRecordedActions;
+    private java.util.ArrayList<String> pendingRecordedActions;
 
     /** Stage history and replay actions together on the authoritative match owner. */
     protected final void beginRecordedActionTransaction() {
@@ -142,19 +142,20 @@ public class Base implements AutoCloseable {
     protected final void commitRecordedActionTransaction() {
         if(!isMatchThread() || pendingRecordedActions==null)
             throw new IllegalStateException("No active recorded-action transaction");
-        java.util.ArrayList<Object> actions=pendingRecordedActions;
+        java.util.ArrayList<String> actions=pendingRecordedActions;
+        // Replay serialization occurred while staging, before authoritative publication.
+        if(matchRecorder!=null)matchRecorder.commitTransaction();
+        history.addAll(actions);
         pendingRecordedActions=null;
-        for(Object action:actions)history.add(action.toString());
-        if(matchRecorder!=null) {
-            for(Object action:actions)matchRecorder.action(action);
-            matchRecorder.commitTransaction();
-        }
     }
 
     public void addToHistory(Object message) {
         if(pendingRecordedActions!=null) {
             if(!isMatchThread())throw new IllegalStateException("Match owner required");
-            pendingRecordedActions.add(java.util.Objects.requireNonNull(message,"message"));
+            java.util.Objects.requireNonNull(message,"message");
+            String rendered=message.toString();
+            if(matchRecorder!=null)matchRecorder.action(message);
+            pendingRecordedActions.add(rendered);
             return;
         }
         history.add(message.toString());
