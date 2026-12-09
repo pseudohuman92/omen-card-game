@@ -22,10 +22,10 @@ public final class ChainReaction extends Asset {
                         && event.data.get(2) instanceof Damage
                         && ((Damage) event.data.get(2)).amount > 0
                         && ((Card) event.data.get(0)).hasType(Card.CardType.Spell)
-                        && controller.equals(((Card) event.data.get(0)).controller)
+                        && controller.equals(event.getDamageSourceControllerAtEvent())
                         && event.data.get(1) instanceof UUID
                         && event.data.size() > 3 && event.data.get(3) instanceof Card
-                        && game.getOpponentId(controller).equals(((Card) event.data.get(3)).controller)
+                        && game.getOpponentId(controller).equals(event.getDamageTargetControllerAtEvent())
                         && ((Card) event.data.get(3)).hasType(Card.CardType.Unit),
                 event -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Action_Unit_Killed,
@@ -34,7 +34,7 @@ public final class ChainReaction extends Asset {
                         && ((Card) event.data.get(0)).hasType(Card.CardType.Spell)
                         && controller.equals(((Card) event.data.get(0)).controller)
                         && ((Card) event.data.get(1)).hasType(Card.CardType.Unit)
-                        && game.getOpponentId(controller).equals(((Card) event.data.get(1)).controller),
+                        && game.getOpponentId(controller).equals(event.getDamageTargetControllerAtEvent()),
                 event -> game.putTo(controller, new ExplosiveShot(game, controller), Base.Zone.Hand)));
     }
 }

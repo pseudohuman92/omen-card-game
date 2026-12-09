@@ -27,4 +27,19 @@ public class ActionDamageAttributionRegressionTest {
         Damage hit = new Damage(0);
         assertEquals(0, hit.amount);
     }
+    @Test public void queuedActionDamageAndKillPreserveEventTimeControllers() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            ExplosiveShot action = f.hand(new ExplosiveShot(f.game, f.player.getId()), f.player);
+            Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
+            Event damage = Event.damage(action, enemy.getId(), new Damage(2), enemy);
+            Event kill = Event.actionUnitKilled(action, enemy);
+            action.controller = f.opponent.getId();
+            enemy.controller = f.player.getId();
+            assertEquals(f.player.getId(), damage.getDamageSourceControllerAtEvent());
+            assertEquals(f.opponent.getId(), damage.getDamageTargetControllerAtEvent());
+            assertEquals(f.player.getId(), kill.getDamageSourceControllerAtEvent());
+            assertEquals(f.opponent.getId(), kill.getDamageTargetControllerAtEvent());
+        }
+    }
+
 }

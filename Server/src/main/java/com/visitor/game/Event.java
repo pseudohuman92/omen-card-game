@@ -24,6 +24,8 @@ public class Event {
     public EventType type;
     public Arraylist<Object> data;
     private UUID knowledgeSourceId;
+    private UUID damageSourceControllerAtEvent;
+    private UUID damageTargetControllerAtEvent;
     private final EnumSet<Keyword> combatAbilitiesAtDeath = EnumSet.noneOf(Keyword.class);
     private UUID combatKillerId;
     private Card transformedCard;
@@ -205,6 +207,7 @@ public class Event {
         e.data.add(card);
         e.data.add(targetId);
         e.data.add(damage);
+        e.damageSourceControllerAtEvent = card == null ? null : card.controller;
         return e;
     }
 
@@ -212,8 +215,12 @@ public class Event {
     public static Event damage(Card source, UUID targetId, com.visitor.card.containers.Damage damage, Card targetSnapshot) {
         Event event = damage(source, targetId, damage);
         event.data.add(targetSnapshot);
+        event.damageTargetControllerAtEvent = targetSnapshot == null ? null : targetSnapshot.controller;
         return event;
     }
+
+    public UUID getDamageSourceControllerAtEvent() { return damageSourceControllerAtEvent; }
+    public UUID getDamageTargetControllerAtEvent() { return damageTargetControllerAtEvent; }
 
     /** Emitted only after a nonempty Forecast choice has been committed. */
     public static Event forecastCompleted(UUID playerId, int inspectedCount) {
@@ -275,6 +282,8 @@ public class Event {
         Event event = new Event(Action_Unit_Killed);
         event.data.add(source);
         event.data.add(target);
+        event.damageSourceControllerAtEvent = source.controller;
+        event.damageTargetControllerAtEvent = target.controller;
         return event;
     }
 
