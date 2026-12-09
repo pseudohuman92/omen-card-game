@@ -345,6 +345,32 @@ public class Game extends ClientActions {
         typedDrawTriggerBindings.put(ability.id(),ability);
     }
 
+    /** Remove a typed draw observer when its source battlefield incarnation expires. */
+    public int unregisterTypedDrawTriggersForSource(UUID cardId,long battlefieldGeneration) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(cardId,"cardId");
+        if(battlefieldGeneration<0)throw new IllegalArgumentException("Negative generation");
+        java.util.List<UUID> expired=new java.util.ArrayList<>();
+        for(com.visitor.game.events.EventFoundation.Registration registration:
+                typedDrawTriggerRegistry.snapshot()) {
+            com.visitor.game.events.SourceSnapshot source=registration.source();
+            if(source.cardId().equals(cardId)
+                    && source.battlefieldGeneration()==battlefieldGeneration)
+                expired.add(registration.abilityId());
+        }
+        for(UUID abilityId:expired) {
+            typedDrawTriggerRegistry.unregister(abilityId);
+            typedDrawTriggerBindings.remove(abilityId);
+        }
+        return expired.size();
+    }
+
+    /** Preserve registration IDs while explicitly rebinding an incarnation's controller. */
+    public int rebindTypedDrawTriggerController(UUID cardId,long battlefieldGeneration,UUID controllerId) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        return typedDrawTriggerRegistry.rebindController(cardId,battlefieldGeneration,controllerId);
+    }
+
     public java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>
             committedDrawTriggerCaptures() {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
