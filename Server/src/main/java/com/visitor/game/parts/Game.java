@@ -1253,6 +1253,7 @@ public class Game extends ClientActions {
         int priorDamageFrameCount=committedNonlethalDamageFrames.size();
         int priorDamageFactCount=committedNonlethalDamageFacts.size();
         long priorDamageSequence=committedNonlethalDamageSequence;
+        java.util.Map<UUID,Integer> healthHistoryBefore=snapshotPlayerHealthLossHistory();
         beginBufferedEventPublication();
         try {
             beginBufferedOutboundMessages();
@@ -1303,6 +1304,7 @@ public class Game extends ClientActions {
                 while(committedNonlethalDamageFrames.size()>priorDamageFrameCount)
                     committedNonlethalDamageFrames.remove(committedNonlethalDamageFrames.size()-1);
                 committedNonlethalDamageSequence=priorDamageSequence;
+                restorePlayerHealthLossHistory(healthHistoryBefore);
                 for(int i=0;i<cards.size();i++)
                     cards.get(i).damagable.restoreTransformCombatSnapshot(snapshots.get(i));
                 abortRecordedActionTransaction();
