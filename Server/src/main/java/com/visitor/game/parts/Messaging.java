@@ -35,21 +35,57 @@ public class Messaging extends Connections {
      * When you need client to do something.
      */
     //// Helpers
-    private void send(UUID playerId, ServerGameMessages.ServerGameMessage.Builder builder) {
-        try {
-            // Keep the last prompt or update for a player reconnecting to the same match.
-            setLastMessage(playerId, builder.build());
-            GameEndpointInterface e = connections.get(playerId);
+    // Explicit match-owner-only outward message buffer. This does not stage
+    // live Game mutations or recorder snapshots; callers must commit those
+    // independently before releasing messages.
+    private java.util.ArrayList<java.util.Map.Entry<UUID,ServerGameMessages.ServerGameMessage>>
+            bufferedOutboundMessages;
 
-            if (e != null) {
-                e.send(builder, playerId);
-            }
-        } catch (IOException | EncodeException ex) {
-            getLogger(Game.class.getName()).log(SEVERE, null, ex);
+    public void beginBufferedOutboundMessages() {
+        if(!isMatchThread() || ended || bufferedOutboundMessages!=null)
+            throw new IllegalStateException("Active match owner and no existing buffer required");
+        bufferedOutboundMessages=new java.util.ArrayList<>();
+    }
+
+    public void abortBufferedOutboundMessages() {
+        if(!isMatchThread() || bufferedOutboundMessages==null)
+            throw new IllegalStateException("No match-owned outbound buffer");
+        bufferedOutboundMessages=null;
+    }
+
+    public void commitBufferedOutboundMessages() {
+        if(!isMatchThread() || bufferedOutboundMessages==null)
+            throw new IllegalStateException("No match-owned outbound buffer");
+        java.util.ArrayList<java.util.Map.Entry<UUID,ServerGameMessages.ServerGameMessage>>
+                pending=bufferedOutboundMessages;
+        bufferedOutboundMessages=null;
+        for(java.util.Map.Entry<UUID,ServerGameMessages.ServerGameMessage> entry:pending)
+            deliverBuiltMessage(entry.getKey(),entry.getValue());
+    }
+
+    private void deliverBuiltMessage(UUID playerId,ServerGameMessages.ServerGameMessage message) {
+        try {
+            setLastMessage(playerId,message);
+            GameEndpointInterface endpoint=connections.get(playerId);
+            if(endpoint!=null)endpoint.send(message.toBuilder(),playerId);
+        } catch(IOException | EncodeException ex) {
+            getLogger(Game.class.getName()).log(SEVERE,null,ex);
         }
     }
 
+    private void send(UUID playerId, ServerGameMessages.ServerGameMessage.Builder builder) {
+        ServerGameMessages.ServerGameMessage message=builder.build();
+        if(bufferedOutboundMessages!=null) {
+            if(!isMatchThread())throw new IllegalStateException("Match owner required");
+            bufferedOutboundMessages.add(new java.util.AbstractMap.SimpleImmutableEntry<>(playerId,message));
+            return;
+        }
+        deliverBuiltMessage(playerId,message);
+    }
+
     private Object ask(UUID playerId, ServerGameMessages.ServerGameMessage.Builder builder) {
+        if(bufferedOutboundMessages!=null)
+            throw new IllegalStateException("Cannot prompt while outbound publication is staged");
         // Only one prompt may be outstanding because its reply is matched to this exact request.
         if (pendingDecision != null) throw new IllegalStateException("Another decision is already pending");
         PendingDecision decision = new PendingDecision(playerId, builder.build());
@@ -243,6 +279,8 @@ public class Messaging extends Connections {
 
     public final void updatePlayers() {
         if (ended) return;
+        if (bufferedOutboundMessages!=null)
+            throw new IllegalStateException("Recorder snapshot cannot run during outbound staging");
         // Record complete information once, then send each player their own filtered perspective.
         if (matchRecorder != null) matchRecorder.snapshot((Game) this);
         players.keySet().forEach(this::updatePlayer);

@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Explicit match-owned outward-message buffering (new CI pending):** `Messaging` now stages immutable built player-facing messages until an explicit commit; abort preserves reconnect-visible last messages, while prompts and recorder-backed `updatePlayers()` are rejected during staging. Two real-Game regressions cover abort, reconnect-message isolation, commit and nested-buffer rejection. This is a reusable outward-effect primitive, not yet automatically coupled to arbitrary authoritative Game transaction roots; direct `gameEnd`, recorder writes, endpoint closure and other side effects remain outside this buffer. Crash consistency remains deferred.
+
+
 **Authoritative draw/outbox integration (CI pending):** `Game.transferDeckCardsWithBufferedEvents` stages a predeclared legacy event transcript, executes the actual Deck→Hand authoritative batch, and publishes the legacy event queue only after successful commit; failed later children discard the event outbox and leave zones/facts unchanged. Two real-Game regressions cover successful ordered publication and abort isolation. This is a restricted, callback-free draw+event transaction slice, not arbitrary Game rollback, trigger placement or network-effect buffering. Crash consistency remains deferred.
 
 
