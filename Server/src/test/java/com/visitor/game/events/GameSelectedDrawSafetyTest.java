@@ -11,7 +11,7 @@ public class GameSelectedDrawSafetyTest {
         try (Game game=new Game()) {
             game.executeAction(() -> {
                 game.draw(null, UUID.randomUUID());
-                game.draw(UUID.randomUUID(), null);
+                game.draw(UUID.randomUUID(), (UUID) null);
                 game.draw(UUID.randomUUID(), UUID.randomUUID());
                 assertFalse(game.isEnded());
             }).join();
