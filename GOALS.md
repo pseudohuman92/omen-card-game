@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Restricted depth-first authoritative draw continuation (new CI pending):** `Game.executeExpandedDrawAtomically` now runs `ReplacementChildContinuation` on the match owner, fully evaluates depth-first replacement-generated `DrawOne` children before any live mutation, fails closed for pending optional decisions, unsupported child types or affected-player mismatches, then commits all accepted draws through the real Deck→Hand batch with buffered committed frames/facts. Two real-engine regressions cover successful expansion and failure of a later child without any zone or fact publication. This is a restricted draw-only bridge, not general replacement resolver registration, trigger dispatch or outward-effect buffering; all broad acceptance gates remain open. Crash consistency remains deferred.
+
+
 **Restricted authoritative coordinator frame integration (new CI pending):** `Game.transferDeckCardsAtomically` now prepares a complete `EventCoordinator.ActionFrame` with one immutable `CardDrawn` outcome per validated card before mutating live Deck/Hand containers. It retains the private frame and publishes it to match-owner-only committed frame history only after the entire batch succeeds; invalid later children produce neither a committed frame nor committed facts. Real-engine regression verifies that checkpoint. This does **not** route arbitrary replacement-generated descendants, typed trigger dispatch, outward messaging or all Game state through the coordinator. Crash consistency remains deferred. Prior `26956c` server run `48306488211` passed 1171/1171 and integration `48306488285` passed 120/120.
 
 

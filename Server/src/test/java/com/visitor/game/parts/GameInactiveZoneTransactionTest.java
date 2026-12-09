@@ -119,4 +119,53 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void depthFirstExpandedDrawCommitsAllChildrenTogether() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0),second=f.player.deck.get(1);
+            com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                    com.visitor.game.events.EventCause.Kind.RULE,null,null);
+            com.visitor.game.events.TypedAttempts.DrawOne root=new com.visitor.game.events.TypedAttempts.DrawOne(
+                    com.visitor.game.events.EventId.fresh(),null,cause,f.player.getId());
+            f.game.executeAction(()->f.game.executeExpandedDrawAtomically(root,(attempt,lineage)->{
+                if(attempt==root)return com.visitor.game.events.ReplacementChildContinuation.Outcome.expand(
+                        Arrays.asList(
+                            new com.visitor.game.events.TypedAttempts.DrawOne(
+                                com.visitor.game.events.EventId.fresh(),root.id(),cause,f.player.getId()),
+                            new com.visitor.game.events.TypedAttempts.DrawOne(
+                                com.visitor.game.events.EventId.fresh(),root.id(),cause,f.player.getId())),
+                        lineage);
+                return com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(attempt,lineage);
+            })).join();
+            assertEquals(Base.Zone.Hand,first.zone);
+            assertEquals(Base.Zone.Hand,second.zone);
+            f.game.executeAction(()->assertEquals(2,f.game.committedDrawFacts().size())).join();
+        }
+    }
+
+    @Test public void failedExpandedLaterChildCannotMutateLiveDeckOrPublishFacts() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            int handBefore=f.player.hand.size();
+            com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                    com.visitor.game.events.EventCause.Kind.RULE,null,null);
+            com.visitor.game.events.TypedAttempts.DrawOne root=new com.visitor.game.events.TypedAttempts.DrawOne(
+                    com.visitor.game.events.EventId.fresh(),null,cause,f.player.getId());
+            assertThrows(java.util.concurrent.CompletionException.class,()->f.game.executeAction(
+                    ()->f.game.executeExpandedDrawAtomically(root,(attempt,lineage)->{
+                        if(attempt==root)return com.visitor.game.events.ReplacementChildContinuation.Outcome.expand(
+                                Arrays.asList(
+                                    new com.visitor.game.events.TypedAttempts.DrawOne(
+                                        com.visitor.game.events.EventId.fresh(),root.id(),cause,f.player.getId()),
+                                    new com.visitor.game.events.TypedAttempts.DrawOne(
+                                        com.visitor.game.events.EventId.fresh(),root.id(),cause,UUID.randomUUID())),
+                                lineage);
+                        return com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(attempt,lineage);
+                    })).join());
+            assertTrue(f.player.deck.contains(first));
+            assertEquals(Base.Zone.Deck,first.zone);
+            assertEquals(handBefore,f.player.hand.size());
+            f.game.executeAction(()->assertTrue(f.game.committedDrawFacts().isEmpty())).join();
+        }
+    }
+
 }

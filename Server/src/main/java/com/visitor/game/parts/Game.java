@@ -210,6 +210,37 @@ public class Game extends ClientActions {
                 new java.util.ArrayList<>(committedDrawFacts));
     }
 
+    /**
+     * Restricted draw-only replacement continuation on the real match owner.
+     * Evaluates all descendants depth-first before any live Deck/Hand mutation.
+     * Pending optional choices and non-draw attempts fail closed.
+     */
+    public void executeExpandedDrawAtomically(
+            com.visitor.game.events.TypedAttempts.DrawOne root,
+            com.visitor.game.events.ReplacementChildContinuation.Evaluator evaluator) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(root,"root");
+        java.util.Objects.requireNonNull(evaluator,"evaluator");
+        com.visitor.game.events.ReplacementChildContinuation.State state =
+                new com.visitor.game.events.ReplacementChildContinuation().start(
+                        root,new com.visitor.game.events.EventFoundation.Lineage(root.id()),evaluator);
+        if(!state.complete())throw new IllegalStateException("Optional draw replacement is pending");
+        java.util.List<com.visitor.game.events.EventAttempt> attempts=state.committedAttempts();
+        java.util.Set<com.visitor.game.events.EventId> identities=new java.util.HashSet<>();
+        for(com.visitor.game.events.EventAttempt attempt:attempts) {
+            if(!(attempt instanceof com.visitor.game.events.TypedAttempts.DrawOne)
+                    || !root.playerId().equals(attempt.affectedPlayer())
+                    || !identities.add(attempt.id()))
+                throw new IllegalArgumentException("Unsupported expanded draw child");
+        }
+        com.visitor.game.Player player=players.get(root.playerId());
+        if(player==null || attempts.size()>player.deck.size())
+            throw new IllegalArgumentException("Insufficient deck for expanded draw");
+        java.util.List<UUID> cards=new java.util.ArrayList<>();
+        for(int i=0;i<attempts.size();i++)cards.add(player.deck.get(i).getId());
+        transferDeckCardsAtomically(root.playerId(),cards);
+    }
+
     /** Owner-only isolated card-value staging, separate from live legacy cards. */
     public com.visitor.game.events.StagedCardState beginCardStaging() {
         if(!isMatchThread()||isEnded())throw new IllegalStateException("Active match owner required");
