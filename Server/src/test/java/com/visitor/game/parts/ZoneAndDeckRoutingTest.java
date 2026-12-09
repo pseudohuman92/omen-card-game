@@ -657,4 +657,25 @@ public class ZoneAndDeckRoutingTest {
         assertStableZones();
     }
 
+    @Test public void generatedDrawRejectsCardStillOwnedByAnotherZone() {
+        Card existing=f.player.deck.get(0);
+        String before=f.snapshot();
+        f.game.draw(f.player.getId(),existing);
+        assertEquals(before,f.snapshot());
+        assertStableZones();
+    }
+
+    @Test public void generatedDrawCommitsNewCardOnlyOnce() {
+        Card generated=new Stormtrooper(f.game,f.player.getId());
+        generated.zone=Base.Zone.None;
+        int handBefore=f.player.hand.size();
+        f.game.draw(f.player.getId(),generated);
+        assertEquals(handBefore+1,f.player.hand.size());
+        assertTrue(f.player.hand.contains(generated));
+        assertEquals(Base.Zone.Hand,generated.zone);
+        f.game.draw(f.player.getId(),generated);
+        assertEquals(handBefore+1,f.player.hand.size());
+        assertStableZones();
+    }
+
 }

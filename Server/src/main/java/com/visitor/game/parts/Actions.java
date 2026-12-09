@@ -59,11 +59,20 @@ public class Actions extends PlayerDelegators {
     }
 
     public void draw(UUID playerId, Card card) {
-        if (ended) return;
-        if (card == null || getPlayer(playerId) == null || !playerId.equals(card.controller)
-                || getCard(card.getId()) != null) return;
-        card.zone = Hand;
-        getPlayer(playerId).hand.add(card);
+        if (ended || playerId == null || card == null || getPlayer(playerId) == null
+                || !playerId.equals(card.controller) || getCard(card.getId()) != null) return;
+        com.visitor.game.Player player = getPlayer(playerId);
+        Zone originalZone = card.zone;
+        int originalSize = player.hand.size();
+        try {
+            player.hand.add(card);
+            card.zone = Hand;
+        } catch (RuntimeException | Error failure) {
+            while (player.hand.size() > originalSize)
+                player.hand.remove(player.hand.size()-1);
+            card.zone = originalZone;
+            throw failure;
+        }
     }
 
     public void destroy(UUID targetId) {

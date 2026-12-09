@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Generated-card authoritative hand insertion hardening (CI pending):** `Actions.draw(UUID, Card)` now rejects attached/zone-owned cards and invalid player IDs, commits new generated-card membership before updating its zone, and rolls back both on insertion failure. Two real-engine regressions cover duplicate suppression and rejection of an already deck-owned card. The prior `0f9e0f` server run `48303396553` passed 1163/1163 and integration run `48303396847` passed 120/120, both revision-matched. This closes only a narrow production insertion hazard, not complete EVENT-001 transaction acceptance. Full match-state isolation, generated-child atomicity, committed facts and buffered outward effects remain open. Crash consistency remains deferred.
+
+
 **Production count-draw container atomicity (CI pending):** `Player.draw(int)` now prevalidates ordered top-N cards and moves them from authoritative Deck to Hand in one reversible batch, preserving the existing `Actions.draw` deck-out checkpoint. Three real-engine regressions cover ordered transfer, invalid later entry abort, and nonpositive no-op. This is a narrowly scoped production mutation correction, not the general replacement coordinator, full Game rollback, or outward-effect buffering. Prior `b01d181` server `48302851151` passed 1160/1160 and integration `48302851109` passed 120/120; new CI pending. Crash consistency remains deferred.
 
 
