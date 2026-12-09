@@ -1164,6 +1164,17 @@ public class Game extends ClientActions {
         typedDrawTriggerResolvers.put(abilityId,resolver);
     }
 
+    /** Event-family-neutral typed observer registration for draw, move and damage facts. */
+    public void registerTypedEventTrigger(com.visitor.game.events.EventAbilities.Trigger<?> ability,
+            com.visitor.game.events.SourceSnapshot source,
+            java.util.function.Consumer<com.visitor.game.events.EventAbilities.CapturedTrigger> effect) {
+        if(!isMatchThread() || isEnded() || hasSuspendedParentOperation())
+            throw new IllegalStateException("Active unsuspended match owner required");
+        java.util.Objects.requireNonNull(effect,"effect");
+        registerLiveTypedDrawTrigger(ability,source);
+        registerTypedDrawTriggerResolver(ability.id(),effect);
+    }
+
     public void registerTypedDrawTrigger(com.visitor.game.events.EventAbilities.Trigger<?> ability,
             com.visitor.game.events.SourceSnapshot source) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
