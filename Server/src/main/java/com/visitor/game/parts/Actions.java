@@ -26,7 +26,17 @@ public class Actions extends PlayerDelegators {
     public Arraylist<UUID> draw(UUID playerId, int count) {
         if (ended || count <= 0 || getPlayer(playerId) == null) return new Arraylist<>();
         com.visitor.game.Player player = getPlayer(playerId);
-        Arraylist<UUID> drawn = player.draw(count);
+        Arraylist<UUID> drawn;
+        if (isMatchThread()) {
+            // Real rules execution uses the match-owned atomic transfer.
+            // Preserve existing deck exhaustion and terminal timing below.
+            Arraylist<Card> selected = player.deck.getFromTop(count);
+            drawn = new Arraylist<>(selected.transform(Card::getId));
+            ((Game)this).transferDeckCardsAtomically(playerId,drawn);
+        } else {
+            // Compatibility for existing synchronous fixture/caller paths.
+            drawn = player.draw(count);
+        }
         if (player.deck.isEmpty()) {
             gameEnd(playerId, false);
         }

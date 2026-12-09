@@ -45,4 +45,35 @@ public class GameInactiveZoneTransactionTest {
             assertTrue(f.player.deck.contains(first));
         }
     }
+    @Test public void productionCountDrawRoutesThroughOwnerBatch() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0),second=f.player.deck.get(1);
+            int handBefore=f.player.hand.size();
+            f.game.executeAction(()->{
+                com.visitor.helpers.Arraylist<UUID> ids=f.game.draw(f.player.getId(),2);
+                assertEquals(Arrays.asList(first.getId(),second.getId()),ids);
+            }).join();
+            assertEquals(handBefore+2,f.player.hand.size());
+            assertEquals(Base.Zone.Hand,first.zone);
+            assertEquals(Base.Zone.Hand,second.zone);
+        }
+    }
+
+    @Test public void productionCountDrawInvalidLaterCardDoesNotMoveEarlier() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0),second=f.player.deck.get(1);
+            Base.Zone original=second.zone;
+            second.zone=Base.Zone.Hand;
+            java.util.List<Card> deckBefore=new java.util.ArrayList<>(f.player.deck);
+            int handBefore=f.player.hand.size();
+            try {
+                assertThrows(java.util.concurrent.CompletionException.class,()->f.game.executeAction(
+                        ()->f.game.draw(f.player.getId(),2)).join());
+                assertEquals(deckBefore,new java.util.ArrayList<>(f.player.deck));
+                assertEquals(handBefore,f.player.hand.size());
+                assertEquals(Base.Zone.Deck,first.zone);
+            } finally {second.zone=original;}
+        }
+    }
+
 }

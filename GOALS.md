@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Production owner-path routing (CI pending):** `Actions.draw(UUID,int)` now invokes the real match-owned `Game.transferDeckCardsAtomically` boundary when executing on the match worker, retaining the pre-existing deck exhaustion terminal checkpoint. Existing synchronous non-owner callers retain the prior `Player.draw` compatibility path. Two real-engine regressions exercise actual `Game.draw` successful batch and invalid later-card rollback. This is the first production call-site routing to the restricted authoritative batch; it does not cover replacement-generated descendants, damage, trigger registrations, committed facts or buffered messages. Crash recovery deferred.
+
+
 **Restricted authoritative inactive-zone transaction (CI pending):** New match-owner-only `Game.transferInactiveCardsAtomically` validates all requested distinct cards and their source membership before applying a multi-card zone transfer across Deck/Hand/Discard. On a failed transfer it reverses completed moves, including original source indices. Battlefield/stack/control-changing moves are excluded because they require registration, continuous-effect and trigger checkpoint handling. No outward effects are emitted. This is a real authoritative in-memory transaction slice but is not yet routed from all legacy actions, and does not close generated-child replacement, damage, committed facts or buffered messaging acceptance. Crash recovery remains deferred.
 
 
