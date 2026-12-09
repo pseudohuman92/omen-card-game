@@ -1575,8 +1575,14 @@ public class Game extends ClientActions {
         frame.record(com.visitor.game.events.CommittedOutcome.committed(
                 factId,java.util.Collections.singletonList(fact)));
         frame.close();
+        // Typed callbacks are observers, never permission to mutate the parent.
+        // Validate the complete pre-exit card state after capture, including
+        // unrelated battlefield sources and prospective simultaneous victims.
+        com.visitor.game.events.StagedCardState.Snapshot preCapture=snapshotLiveCardPreState();
         java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> captures=
                 captureRegisteredTypedFacts(frame);
+        if(!sameLiveCardState(preCapture,snapshotLiveCardPreState()))
+            throw new IllegalStateException("Death trigger capture mutated live match cards");
         committedDeathFacts.ensureCapacity(committedDeathFacts.size()+1);
         committedDeathFrames.ensureCapacity(committedDeathFrames.size()+1);
         committedDrawTriggerCaptures.ensureCapacity(committedDrawTriggerCaptures.size()+captures.size());
