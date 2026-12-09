@@ -207,6 +207,14 @@ public class Game extends ClientActions {
                 }
             }
         }
+        // Reserve every append-only observation buffer before mutating live zones.
+        // Allocation failure must not leave a committed draw with missing facts,
+        // captures, or replay-visible sequence history.
+        committedDrawFacts.ensureCapacity(committedDrawFacts.size()+pendingFacts.size());
+        committedDrawFrames.ensureCapacity(committedDrawFrames.size()+1);
+        committedDrawTriggerCaptures.ensureCapacity(
+                committedDrawTriggerCaptures.size()+captures.size());
+        pendingTypedDrawTriggers.ensureCapacity(pendingTypedDrawTriggers.size()+captures.size());
         int handSize=player.hand.size(),removed=0;
         try {
             for(Card card:cards) {
@@ -227,11 +235,6 @@ public class Game extends ClientActions {
         // Reserve all three observer histories before exposing any new entry.
         // These are match-owner-only ArrayLists: no user callback is invoked
         // between the first append and the final sequence publication.
-        committedDrawFacts.ensureCapacity(committedDrawFacts.size()+pendingFacts.size());
-        committedDrawFrames.ensureCapacity(committedDrawFrames.size()+1);
-        committedDrawTriggerCaptures.ensureCapacity(
-                committedDrawTriggerCaptures.size()+captures.size());
-        pendingTypedDrawTriggers.ensureCapacity(pendingTypedDrawTriggers.size()+captures.size());
         committedDrawFacts.addAll(pendingFacts);
         committedDrawFrames.add(frame);
         committedDrawTriggerCaptures.addAll(captures);
