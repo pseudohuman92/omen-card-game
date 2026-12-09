@@ -1187,6 +1187,14 @@ public class Game extends ClientActions {
     private final java.util.ArrayList<com.visitor.game.events.TypedFacts.DamageDealt>
             committedNonlethalDamageFacts=new java.util.ArrayList<>();
     private long committedNonlethalDamageSequence;
+    private final java.util.ArrayList<com.visitor.game.events.EventCoordinator.ActionFrame>
+            committedNonlethalDamageFrames=new java.util.ArrayList<>();
+    public java.util.List<com.visitor.game.events.EventCoordinator.ActionFrame>
+            committedNonlethalDamageFrames() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        return java.util.Collections.unmodifiableList(
+                new java.util.ArrayList<>(committedNonlethalDamageFrames));
+    }
 
     public java.util.List<com.visitor.game.events.TypedFacts.DamageDealt>
             committedNonlethalDamageFacts() {
@@ -1241,6 +1249,8 @@ public class Game extends ClientActions {
         for(Card target:cards)priorHealth.add(target.getHealth());
         committedNonlethalDamageFacts.ensureCapacity(
                 committedNonlethalDamageFacts.size()+cards.size());
+        committedNonlethalDamageFrames.ensureCapacity(committedNonlethalDamageFrames.size()+1);
+        int priorDamageFrameCount=committedNonlethalDamageFrames.size();
         int priorDamageFactCount=committedNonlethalDamageFacts.size();
         long priorDamageSequence=committedNonlethalDamageSequence;
         beginBufferedEventPublication();
@@ -1271,13 +1281,27 @@ public class Game extends ClientActions {
                         com.visitor.game.events.EventId.fresh(),cause,
                         priorDamageSequence+facts.size(),cards.get(i).getId(),actual,false));
             }
+            com.visitor.game.events.EventCoordinator.ActionFrame damageFrame=
+                    new com.visitor.game.events.EventCoordinator().newFrame();
+            for(int i=0;i<facts.size();i++) {
+                com.visitor.game.events.TypedFacts.DamageDealt fact=facts.get(i);
+                com.visitor.game.events.TypedFacts.DamageDealt local=
+                        new com.visitor.game.events.TypedFacts.DamageDealt(
+                                fact.id(),cause,i,fact.targetId(),fact.actualAmount(),fact.combat());
+                damageFrame.record(com.visitor.game.events.CommittedOutcome.committed(
+                        fact.id(),java.util.Collections.singletonList(local)));
+            }
+            damageFrame.close();
             committedNonlethalDamageFacts.addAll(facts);
+            committedNonlethalDamageFrames.add(damageFrame);
             committedNonlethalDamageSequence+=facts.size();
             success=true;
         } finally {
             if(!success) {
                 while(committedNonlethalDamageFacts.size()>priorDamageFactCount)
                     committedNonlethalDamageFacts.remove(committedNonlethalDamageFacts.size()-1);
+                while(committedNonlethalDamageFrames.size()>priorDamageFrameCount)
+                    committedNonlethalDamageFrames.remove(committedNonlethalDamageFrames.size()-1);
                 committedNonlethalDamageSequence=priorDamageSequence;
                 for(int i=0;i<cards.size();i++)
                     cards.get(i).damagable.restoreTransformCombatSnapshot(snapshots.get(i));
