@@ -47,6 +47,8 @@ public class Stack extends Events {
         if(!isMatchThread() || ended)throw new IllegalStateException("Active match owner required");
         if(hasActiveRecordedActionTransaction())
             throw new IllegalStateException("Typed resolution during staged transaction");
+        if(isDispatchingLegacyEvents() || currentlyResolving != null)
+            throw new IllegalStateException("Typed resolution inside an enclosing event or card");
         if(passCount!=2 || typedAbilityStack.isEmpty())
             throw new IllegalStateException("Typed stack is not ready to resolve");
         com.visitor.game.events.EventAbilities.CapturedTrigger next=typedAbilityStack.remove(0);
