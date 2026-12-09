@@ -716,4 +716,49 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void restrictedDamageRejectsDetachedSourceBeforeMutation() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            com.visitor.sets.base.Stormtrooper source=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.Stormtrooper target=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            target.addAttackAndHealth(0,3,false);
+            int before=target.getHealth();
+            f.player.playArea.remove(source);
+            try {
+                f.game.executeAction(()->{
+                    int events=f.game.eventQueue.size();
+                    assertThrows(IllegalArgumentException.class,()->f.game.dealNonlethalCardDamageAtomically(
+                            source.getId(),java.util.Collections.singletonList(target.getId()),1));
+                    assertEquals(events,f.game.eventQueue.size());
+                }).join();
+                assertEquals(before,target.getHealth());
+            } finally {f.player.playArea.add(source);}
+        }
+    }
+
+    @Test public void restrictedDamageRejectsDuplicateLaterTargetMembershipAtomically() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            com.visitor.sets.base.Stormtrooper source=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.Stormtrooper first=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            com.visitor.sets.base.Stormtrooper second=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            first.addAttackAndHealth(0,3,false);
+            second.addAttackAndHealth(0,3,false);
+            int before=first.getHealth();
+            f.opponent.playArea.add(second);
+            try {
+                f.game.executeAction(()->{
+                    int events=f.game.eventQueue.size();
+                    assertThrows(IllegalArgumentException.class,()->f.game.dealNonlethalCardDamageAtomically(
+                            source.getId(),Arrays.asList(first.getId(),second.getId()),1));
+                    assertEquals(events,f.game.eventQueue.size());
+                }).join();
+                assertEquals(before,first.getHealth());
+            } finally {f.opponent.playArea.remove(f.opponent.playArea.size()-1);}
+        }
+    }
+
 }

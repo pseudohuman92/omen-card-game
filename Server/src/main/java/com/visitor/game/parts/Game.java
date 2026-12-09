@@ -559,7 +559,9 @@ public class Game extends ClientActions {
         java.util.Objects.requireNonNull(targets,"targets");
         if(amount<=0 || sourceId==null)throw new IllegalArgumentException("Invalid damage");
         Card source=getCard(sourceId);
-        if(source==null || source.zone!=Zone.Play || source.hasCombatAbility(Card.Keyword.Lifelink)
+        if(source==null || source.zone!=Zone.Play || players.get(source.controller)==null
+                || java.util.Collections.frequency(players.get(source.controller).playArea,source)!=1
+                || source.hasCombatAbility(Card.Keyword.Lifelink)
                 || source.hasCombatAbility(Card.Keyword.Drain))
             throw new IllegalArgumentException("Unsupported damage source");
         java.util.Set<UUID> seen=new java.util.HashSet<>();
@@ -570,6 +572,8 @@ public class Game extends ClientActions {
             if(id==null || !seen.add(id))throw new IllegalArgumentException("Duplicate/null target");
             Card target=getCard(id);
             if(target==null || target.zone!=Zone.Play || target.damagable==null
+                    || players.get(target.controller)==null
+                    || java.util.Collections.frequency(players.get(target.controller).playArea,target)!=1
                     || target.getHealth()<=amount)
                 throw new IllegalArgumentException("Invalid or potentially lethal target");
             cards.add(target);

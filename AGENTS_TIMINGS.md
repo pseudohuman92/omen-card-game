@@ -4,12 +4,12 @@ Update existing rows in place, never append duplicate workflow/mode rows. Histor
 
 | Workflow / mode | Run ID | Revision | Seconds | Measurement scope / outcome |
 | --- | --- | --- | ---: | --- |
-| Server | 48331720517 | 95b6cbe10d443ce60fc68e81f4941d364cfff6115b5b2331ea35a1986b884954 | 97 | Revision-matched runner-reports 1202/1202 passed; Actions 15:04:40Z–15:06:17Z including publication. |
-| Standalone integration | 48331720609 | 95b6cbe10d443ce60fc68e81f4941d364cfff6115b5b2331ea35a1986b884954 | 103 | Revision-matched runner-reports 120/120 passed; Actions 15:04:40Z–15:06:23Z; verify executed, not historical reuse. |
+| Server | 48334765029 | beb4c77a6f081a73b7fb8001abc503d5fa45dda214ee566a0dd97a9f0fa98b3c | 98 | Revision-matched runner-reports 1204/1204 passed; Actions 15:19:08Z–15:20:46Z including publication. |
+| Standalone integration | 48334765379 | beb4c77a6f081a73b7fb8001abc503d5fa45dda214ee566a0dd97a9f0fa98b3c | 103 | Revision-matched runner-reports 120/120 passed; Actions 15:19:08Z–15:20:51Z; verify executed, not historical reuse. |
 | Client graphical | 47447437032 | 25589a78 | 212 | Last representative pass: creation through final update; passed. Latest run 47678246973 at 042ea145 completed after 720s but did not publish a revision-matched report; latest available report remains 47675469859 at 8b1147ba with live-integration collection_timeout. Retain the last usable passing duration |
 | Client headless | — | — | — | No representative standalone measurement established here; five-minute fallback |
 | Client combined dual-renderer | 47660735885 | 4b6e096faee57c774a91575f629ac833140cdf810da2265f8245c192d9941822 | 448 | Workflow creation through report publication; headless and Forward Plus graphical full suites passed |
-| Catalogue validation | 48297669817 | c78696839315d9f02eb6e75dfaf584c19ba7d44ee06a8edb6bc2e024f8927bf5 | 17 | Revision-matched runner-reports passed: 257 records, 26 Transform pairs, zero missing/extra classes, 257 artwork matches; Actions 12:03:34Z–12:03:51Z. |
+| Catalogue validation | 48334765701 | beb4c77a6f081a73b7fb8001abc503d5fa45dda214ee566a0dd97a9f0fa98b3c | 24 | Revision-matched catalogue workflow and runner-reports succeeded; Actions 15:19:08Z–15:19:32Z including publication. |
 | Environment verification | — | — | — | No measured duration established here; five-minute fallback |
 | Protocol schema | 47726045290 | 36196e92cf7a44e46b26159b12d3f54b70668312705b2d0491a3dbb06d4bd972 | 32 | Actions creation to final update (00:59:45Z–01:00:17Z); schema, tests, regeneration, binding drift and report publication passed. |
 | Native artwork | 47599994287 | 52e78c632cb3ff68d6d71ab8e8e54aa18d6aee6c69c944eb0c08809e548bb264 | 27 | Creation through completion including publication; passed |
