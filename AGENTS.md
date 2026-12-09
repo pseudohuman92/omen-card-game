@@ -14,6 +14,10 @@ Before work, read the relevant portions of:
 
 Latest explicitly approved design decisions supersede historical specifications. The unified guide retains historical patches and duplicated instructions; do not implement obsolete examples merely because they appear there. Resolve card metadata against the JSON and mechanics against the current rules. Source code describes actual runtime behavior, not necessarily approved design. If authoritative sources conflict or a material rule is unspecified, ask the user before inventing a resolution. Do not treat proposed designs as approved.
 
+## Current alternate-victory ruling
+
+**Latest approved alternate-victory ruling (2026-12-09):** Alternate-win triggers are **not respondable**. Resolve provisional claims at their existing event checkpoint without opening a Fast-card or other player-priority response window. Preserve condition revalidation at settlement, same battlefield source/controller, nested-event checkpoint semantics, simultaneous qualifying claims awarded to the turn player, and ordinary defeat ordering. This supersedes older guidance requiring alternate-victory response windows; it does not change ordinary Fast/stack timing for other effects.
+
 ## Mandatory session bootstrap
 
 When a new OMEN project conversation begins or the user requests continuation of autonomous implementation:
