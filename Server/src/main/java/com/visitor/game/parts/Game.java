@@ -422,6 +422,43 @@ public class Game extends ClientActions {
         });
     }
 
+    // Match-owned optional decision suspension. This does not authorize a
+    // gameplay commit while the enclosing replacement operation is pending.
+    private final java.util.Map<UUID,com.visitor.game.events.OptionalReplacementSession>
+            pendingOptionalReplacementSessions = new java.util.LinkedHashMap<>();
+
+    public com.visitor.game.events.PendingOptionalReplacement suspendOptionalReplacement(
+            com.visitor.game.events.MixedReplacementResolver resolver,
+            com.visitor.game.events.MixedReplacementResolver.Step step,
+            com.visitor.game.events.EventFoundation.Registry registry,
+            java.util.List<com.visitor.game.events.MixedReplacementResolver.Binding> bindings,
+            com.visitor.game.events.EventAbilities.RulesView view) {
+        if(!isMatchThread() || isEnded())
+            throw new IllegalStateException("Active match owner required");
+        com.visitor.game.events.OptionalReplacementSession session =
+                new com.visitor.game.events.OptionalReplacementSession(
+                        resolver,step,registry,bindings,view);
+        com.visitor.game.events.PendingOptionalReplacement decision=session.decision();
+        pendingOptionalReplacementSessions.put(decision.decisionId(),session);
+        return decision;
+    }
+
+    /** Authenticated match-owner response; the caller must resume the enclosing
+     * operation and commit only after all replacement children finish. */
+    public com.visitor.game.events.MixedReplacementResolver.Step answerOptionalReplacement(
+            UUID actor,UUID decisionId,
+            com.visitor.game.events.PendingOptionalReplacement.Answer answer) {
+        if(!isMatchThread() || isEnded())
+            throw new IllegalStateException("Active match owner required");
+        com.visitor.game.events.OptionalReplacementSession session =
+                pendingOptionalReplacementSessions.get(decisionId);
+        if(session==null)throw new IllegalArgumentException("Unknown optional decision");
+        com.visitor.game.events.MixedReplacementResolver.Step resolved =
+                session.answer(actor,decisionId,answer);
+        pendingOptionalReplacementSessions.remove(decisionId);
+        return resolved;
+    }
+
     private final com.visitor.game.events.EventFoundation.Registry typedDrawTriggerRegistry =
             new com.visitor.game.events.EventFoundation.Registry();
     private final java.util.Map<UUID,com.visitor.game.events.EventAbilities.Trigger<?>>
