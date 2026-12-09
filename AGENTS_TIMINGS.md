@@ -4,12 +4,12 @@ Update existing rows in place, never append duplicate workflow/mode rows. Histor
 
 | Workflow / mode | Run ID | Revision | Seconds | Measurement scope / outcome |
 | --- | --- | --- | ---: | --- |
-| Server | 48218721151 | 8216b28567922be244ba09e0e80d5a1044145f2749641b3a675258a937619a0d | 97 | Full 1081/1081 passed, zero failures/errors/skips; Actions 03:09:32Z–03:11:09Z including report publication. |
-| Standalone integration | 48218721226 | 8216b28567922be244ba09e0e80d5a1044145f2749641b3a675258a937619a0d | 101 | Full 120/120 passed, zero failures; Actions 03:09:32Z–03:11:13Z including report publication. |
+| Server | 48219623545 | 44706b58e0f63071c0d022bd2d97a0cdf36cc76166b9c45573dc4b88822ef26f | 97 | Full 1089/1089 passed, zero failures/errors/skips; Actions 03:16:29Z–03:18:06Z including report publication. |
+| Standalone integration | 48219623564 | 44706b58e0f63071c0d022bd2d97a0cdf36cc76166b9c45573dc4b88822ef26f | 100 | Full 120/120 passed, zero failures; Actions 03:16:29Z–03:18:09Z including report publication. |
 | Client graphical | 47447437032 | 25589a78 | 212 | Last representative pass: creation through final update; passed. Latest run 47678246973 at 042ea145 completed after 720s but did not publish a revision-matched report; latest available report remains 47675469859 at 8b1147ba with live-integration collection_timeout. Retain the last usable passing duration |
 | Client headless | — | — | — | No representative standalone measurement established here; five-minute fallback |
 | Client combined dual-renderer | 47660735885 | 4b6e096faee57c774a91575f629ac833140cdf810da2265f8245c192d9941822 | 448 | Workflow creation through report publication; headless and Forward Plus graphical full suites passed |
-| Catalogue validation | 48218721202 | 8216b28567922be244ba09e0e80d5a1044145f2749641b3a675258a937619a0d | 17 | 257 records, 26 Transform pairs, zero missing/extra classes, 257 artwork matches; Actions 03:09:32Z–03:09:49Z. |
+| Catalogue validation | 48219623571 | 44706b58e0f63071c0d022bd2d97a0cdf36cc76166b9c45573dc4b88822ef26f | 18 | 257 records, 26 Transform pairs, zero missing/extra classes, 257 artwork matches; Actions 03:16:29Z–03:16:47Z. |
 | Environment verification | — | — | — | No measured duration established here; five-minute fallback |
 | Protocol schema | 47726045290 | 36196e92cf7a44e46b26159b12d3f54b70668312705b2d0491a3dbb06d4bd972 | 32 | Actions creation to final update (00:59:45Z–01:00:17Z); schema, tests, regeneration, binding drift and report publication passed. |
 | Native artwork | 47599994287 | 52e78c632cb3ff68d6d71ab8e8e54aa18d6aee6c69c944eb0c08809e548bb264 | 27 | Creation through completion including publication; passed |

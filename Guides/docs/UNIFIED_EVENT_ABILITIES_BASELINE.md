@@ -140,6 +140,6 @@ The isolated mixed resolver now snapshots the source at manual-choice suspension
 
 User approved sequential generated-child resolution, depth-first nested descendants, whole-parent suspension for a pending child choice, and inherited consumed-effect lineage. No partial gameplay commits during a pending choice. Trigger placement and simultaneous-event grouping remain unresolved. See authoritative guide.
 
-## Sequential child continuation foundation (verification pending)
+## Verified sequential child continuation foundation
 
-New isolated `ReplacementChildContinuation` evaluates generated children in depth-first generated order, suspends the parent for pending optional choices and exposes committed attempts only after the entire operation completes. Eight focused regressions cover ordering, suspension, continuation, prevention and consumed-effect lineage. This is not live Game or MatchExecutor integration; external response validation is still required. Projected server 1089 is unverified.
+New isolated `ReplacementChildContinuation` evaluates generated children in depth-first generated order, suspends the parent for pending optional choices and exposes committed attempts only after the entire operation completes. Eight focused regressions cover ordering, suspension, continuation, prevention and consumed-effect lineage. This is not live Game or MatchExecutor integration; external response validation is still required. Exact revision-matched server run 48219623545 passed 1089/1089, integration run 48219623564 passed 120/120 and catalogue run 48219623571 passed 257 records, 26 Transform pairs, zero missing/extra classes at 44706b58e0f63071c0d022bd2d97a0cdf36cc76166b9c45573dc4b88822ef26f.
