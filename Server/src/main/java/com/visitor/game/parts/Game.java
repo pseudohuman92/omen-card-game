@@ -1574,8 +1574,8 @@ public class Game extends ClientActions {
         java.util.Objects.requireNonNull(prepared,"prepared");
         com.visitor.game.events.SourceSnapshot before=prepared.fact.before();
         Card card=getCard(before.cardId());
-        if(card==null || card.zone==Zone.Play
-                || card.getBattlefieldGeneration()<=before.battlefieldGeneration())
+        if(card!=null && (card.zone==Zone.Play
+                || card.getBattlefieldGeneration()<=before.battlefieldGeneration()))
             throw new IllegalStateException("Death departure did not commit");
         String incarnation=before.cardId()+":"+before.battlefieldGeneration();
         if(!committedDeathIncarnations.add(incarnation))
