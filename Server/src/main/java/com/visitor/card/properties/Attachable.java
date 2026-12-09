@@ -97,7 +97,8 @@ public class Attachable {
         UUID previousTarget = attachedTo;
         if (previousTarget == null) return;
         try {
-            game.removeAttachmentFrom(previousTarget, card.getId());
+            Card host = game.getCard(previousTarget);
+            if (host != null) game.removeAttachmentFrom(previousTarget, card.getId());
             afterRemoved.accept(previousTarget);
         } finally {
             // A throwing cleanup callback must not leave a stale attachment pointer.

@@ -197,4 +197,18 @@ public class TransformKeywordAndAttachmentTest {
         }
     }
 
+    @Test public void missingAttachmentHostStillRunsRemovalCallbackAndClearsPointer() throws Exception {
+        try (GameTestFixture fixture = new GameTestFixture()) {
+            Stormtrooper attachment = fixture.play(new Stormtrooper(fixture.game, fixture.player.getId()), fixture.player);
+            AtomicInteger removed = new AtomicInteger();
+            attachment.setAttachable(target -> true, ignored -> {}, ignored -> removed.incrementAndGet());
+            attachment.setAttachmentTarget(UUID.randomUUID());
+            assertTrue(attachment.reconcileAttachmentAfterTransform());
+            assertEquals(1, removed.get());
+            assertNull(attachment.getAttachmentTarget());
+            assertFalse(attachment.reconcileAttachmentAfterTransform());
+            assertEquals(1, removed.get());
+        }
+    }
+
 }
