@@ -148,7 +148,9 @@ public class Base implements AutoCloseable {
         if(!isMatchThread() || pendingRecordedActions==null)
             throw new IllegalStateException("No active recorded-action transaction");
         java.util.ArrayList<String> actions=pendingRecordedActions;
-        // Replay serialization occurred while staging, before authoritative publication.
+        // Reserve history publication before releasing the replay outbox.
+        // Allocation failure must leave the recorder transaction abortable.
+        history.ensureCapacity(history.size()+actions.size());
         if(matchRecorder!=null)matchRecorder.commitTransaction();
         history.addAll(actions);
         pendingRecordedActions=null;

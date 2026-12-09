@@ -8,6 +8,27 @@ import static java.lang.System.out;
 
 /** Stack storage and resolution; index zero is the topmost card or ability. */
 public class Stack extends Events {
+    // One LIFO ordering ledger for typed captures and legacy stack cards.
+    // Existing card storage is retained for serialization and compatibility.
+    private final java.util.ArrayList<Object> stackOrder = new java.util.ArrayList<>();
+
+    private void validateStackOrder() {
+        int cards=0, abilities=0;
+        for(Object item:stackOrder) {
+            if(item instanceof Card) {
+                if(cards>=stack.size() || stack.get(cards)!=item)
+                    throw new IllegalStateException("Untracked legacy stack mutation");
+                cards++;
+            } else {
+                if(abilities>=typedAbilityStack.size() || typedAbilityStack.get(abilities)!=item)
+                    throw new IllegalStateException("Untracked typed stack mutation");
+                abilities++;
+            }
+        }
+        if(cards!=stack.size() || abilities!=typedAbilityStack.size())
+            throw new IllegalStateException("Stack lanes and ordering ledger diverged");
+    }
+
     /** Adding an effect restarts the consecutive-pass count and processes its immediate events. */
     public void addToStack(Card c) {
         if (ended) return;
@@ -19,6 +40,7 @@ public class Stack extends Events {
         passCount = 0;
         c.zone = Zone.Stack;
         stack.add(0, c);
+        stackOrder.add(0,c);
         processEvents();
     }
 
@@ -40,7 +62,7 @@ public class Stack extends Events {
         typedAbilityStack.ensureCapacity(typedAbilityStack.size()+triggers.size());
         // The first capture is placed first, so the last capture is topmost.
         for(com.visitor.game.events.EventAbilities.CapturedTrigger trigger:triggers)
-            typedAbilityStack.add(0,trigger);
+            { typedAbilityStack.add(0,trigger); stackOrder.add(0,trigger); }
         if(!triggers.isEmpty())passCount=0;
     }
 
@@ -58,9 +80,11 @@ public class Stack extends Events {
             throw new IllegalStateException("Typed resolution inside an enclosing event or card");
         if(passCount!=2 || typedAbilityStack.isEmpty())
             throw new IllegalStateException("Typed stack is not ready to resolve");
-        if(!stack.isEmpty())
-            throw new IllegalStateException("Cannot select typed item without unified stack ordering");
+        validateStackOrder();
+        if(stackOrder.isEmpty() || stackOrder.get(0)!=typedAbilityStack.get(0))
+            throw new IllegalStateException("Typed item is not topmost");
         com.visitor.game.events.EventAbilities.CapturedTrigger next=typedAbilityStack.remove(0);
+        stackOrder.remove(0);
         passCount=0;
         activePlayer=turnPlayer;
         return next;
@@ -88,14 +112,18 @@ public class Stack extends Events {
         if(typedTriggerExecutor==null)throw new IllegalStateException("No typed trigger executor");
         if(hasActiveRecordedActionTransaction() || currentlyResolving!=null || isDispatchingLegacyEvents())
             throw new IllegalStateException("Typed resolution during enclosing operation");
-        if(passCount!=2 || typedAbilityStack.isEmpty() || !stack.isEmpty())
-            throw new IllegalStateException("Typed stack not ready or ordering ambiguous");
+        if(passCount!=2 || typedAbilityStack.isEmpty())
+            throw new IllegalStateException("Typed stack not ready");
+        validateStackOrder();
+        if(stackOrder.isEmpty() || stackOrder.get(0)!=typedAbilityStack.get(0))
+            throw new IllegalStateException("Typed item is not topmost");
         com.visitor.game.events.EventAbilities.CapturedTrigger next=typedAbilityStack.get(0);
         // Keep the item on the stack if its executor rejects the operation.
         typedTriggerExecutor.accept(next);
         if(typedAbilityStack.isEmpty() || typedAbilityStack.get(0)!=next)
             throw new IllegalStateException("Typed executor modified the pending stack item");
         typedAbilityStack.remove(0);
+        stackOrder.remove(0);
         passCount=0;
         activePlayer=turnPlayer;
     }
@@ -119,17 +147,41 @@ public class Stack extends Events {
         if(hasActiveRecordedActionTransaction() || isDispatchingLegacyEvents())
             throw new IllegalStateException("Stack resolution during event transaction");
         if(!typedAbilityStack.isEmpty()) {
-            if(!stack.isEmpty())
-                throw new IllegalStateException("Mixed stack ordering requires unified dispatch");
-            resolveTopTypedTriggerAtCheckpoint();
-            if(!ended)processEvents();
+            validateStackOrder();
+            if(stackOrder.get(0) instanceof com.visitor.game.events.EventAbilities.CapturedTrigger) {
+                resolveTopTypedTriggerAtCheckpoint();
+                if(!ended)processEvents();
+                return;
+            }
+            // The topmost legacy card resolves before an older typed trigger.
+            if(passCount!=2 || stack.isEmpty() || stackOrder.get(0)!=stack.get(0))
+                throw new IllegalStateException("Mixed stack not ready");
+            currentlyResolving=stack.remove(0);
+            stackOrder.remove(0);
+            try {
+                if(currentlyResolving.zone==Zone.Stack)currentlyResolving.resolve();
+                if(!ended)processEvents();
+            } finally {
+                currentlyResolving=null;
+            }
+            if(!ended) {
+                passCount=0;
+                activePlayer=turnPlayer;
+            }
             return;
+        }
+        // Preserve legacy-only stack behavior when older direct callers have
+        // not yet migrated to the shared placement API.
+        if(!stackOrder.isEmpty()) {
+            stackOrder.clear();
+            stackOrder.addAll(stack);
         }
         activePlayer = UUID.randomUUID();
         out.println("Updating players from resolveStack beginning. AP: " + activePlayer);
         updatePlayers();
         while (!ended && !stack.isEmpty() && passCount == 2) {
             currentlyResolving = stack.remove(0);
+            if(!stackOrder.isEmpty() && stackOrder.get(0)==currentlyResolving)stackOrder.remove(0);
             int prevSize = stack.size();
             try {
                 // A stack object moved to another zone is fully invalidated.
