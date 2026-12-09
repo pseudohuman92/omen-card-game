@@ -13,6 +13,12 @@ import static java.lang.System.out;
 /** Queues trigger events and processes them in a stable order relative to the active turn. */
 public class Events extends Messaging {
     private int eventProcessingDepth;
+
+    /** A nested legacy event dispatch is not an enclosing trigger-placement boundary. */
+    protected final boolean isDispatchingLegacyEvents() {
+        return eventProcessingDepth != 0;
+    }
+
     /**
      * Explicit owner-only buffer for legacy event publication. This isolates
      * event enqueueing, not arbitrary live Game mutations or callback effects.

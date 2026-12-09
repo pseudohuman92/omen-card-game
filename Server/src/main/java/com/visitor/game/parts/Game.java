@@ -375,6 +375,8 @@ public class Game extends ClientActions {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         if(hasActiveRecordedActionTransaction())
             throw new IllegalStateException("Typed trigger placement during staged transaction");
+        if(isDispatchingLegacyEvents())
+            throw new IllegalStateException("Typed trigger placement during nested legacy dispatch");
         // Keep committed captures immutable until the enclosing placement boundary.
         // Registration order is stable within each controller's group; occurrence
         // order remains stable when an ability observes several committed facts.
