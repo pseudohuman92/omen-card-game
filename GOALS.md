@@ -74,6 +74,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Ordered typed child-batch hardening (verification pending):** Reject child-before-parent and cyclic in-batch parent identities before match-worker queueing, preserving valid ordered parent/child and external-parent batches. Four real `Game` regression scenarios added. This guards only the isolated typed card-value bridge, not authoritative live mutations, replacement coordinator ordering, durable replay or buffered external effects. Full core/indirect semantic census and production transaction acceptance remain open. Server CI must verify this revision before treating the new tests as passed.
+
+
 **Revision-matched catalogue workflow verification (2026-12-09):** GitHub Actions run `48225274651` for `02c9186e2b2dba6632b2942ce3a2d408c71d2d5aa6df358d6c13eb94235af624` completed successfully (04:01:25Z–04:01:42Z, 17 seconds). This confirms the workflow result and revision, not independently inspected `runner-reports` catalogue assertions, nor server/integration verification at this revision. The 259/259 sets direct-expression census remains distinct from the still-open indirect-helper/core-owner semantic inventory. No live authoritative routing, rollback, durable replay or buffered outward-effects acceptance is claimed.
 
 

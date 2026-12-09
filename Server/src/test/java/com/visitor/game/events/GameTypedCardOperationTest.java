@@ -105,4 +105,50 @@ public class GameTypedCardOperationTest {
         }
     }
 
+    @Test public void childBeforeParentRejectedWithoutQueueing() {
+        try(Game game=new Game()) {
+            UUID owner=UUID.randomUUID(),card=UUID.randomUUID();
+            EventId parent=EventId.fresh(),child=EventId.fresh();
+            TypedAttempts.DealDamage first=new TypedAttempts.DealDamage(parent,null,cause,owner,null,card,1,false);
+            TypedAttempts.DealDamage second=new TypedAttempts.DealDamage(child,parent,cause,owner,null,card,1,false);
+            assertThrows(IllegalArgumentException.class,()->game.executeStagedCardAttempts(
+                    Arrays.asList(second,first),s->{}));
+            assertTrue(game.cardStagingSnapshot().cards().isEmpty());
+        }
+    }
+    @Test public void cyclicParentReferencesRejectedBeforeQueueing() {
+        try(Game game=new Game()) {
+            UUID owner=UUID.randomUUID(),card=UUID.randomUUID();
+            EventId a=EventId.fresh(),b=EventId.fresh();
+            TypedAttempts.DealDamage first=new TypedAttempts.DealDamage(a,b,cause,owner,null,card,1,false);
+            TypedAttempts.DealDamage second=new TypedAttempts.DealDamage(b,a,cause,owner,null,card,1,false);
+            assertThrows(IllegalArgumentException.class,()->game.executeStagedCardAttempts(
+                    Arrays.asList(first,second),s->{}));
+        }
+    }
+    @Test public void orderedParentChildStagesAndCommits() {
+        try(Game game=new Game()) {
+            UUID owner=UUID.randomUUID(),card=UUID.randomUUID();
+            game.executeAction(()->game.initializeCardStaging(new StagedCardState.Snapshot(
+                    Collections.singletonMap(card,new StagedCardState.CardValue(owner,"Play",5))))).join();
+            EventId parent=EventId.fresh();
+            game.executeStagedCardAttempts(Arrays.asList(
+                    new TypedAttempts.DealDamage(parent,null,cause,owner,null,card,1,false),
+                    new TypedAttempts.DealDamage(EventId.fresh(),parent,cause,owner,null,card,2,false)),
+                    s->assertEquals(2,s.cards().get(card).health)).join();
+            assertEquals(2,game.cardStagingSnapshot().cards().get(card).health);
+        }
+    }
+    @Test public void externalParentIdentityDoesNotRequireInBatchAncestor() {
+        try(Game game=new Game()) {
+            UUID owner=UUID.randomUUID(),card=UUID.randomUUID();
+            game.executeAction(()->game.initializeCardStaging(new StagedCardState.Snapshot(
+                    Collections.singletonMap(card,new StagedCardState.CardValue(owner,"Play",3))))).join();
+            game.executeStagedCardAttempts(Collections.singletonList(
+                    new TypedAttempts.DealDamage(EventId.fresh(),EventId.fresh(),cause,owner,null,card,1,false)),
+                    s->{}).join();
+            assertEquals(2,game.cardStagingSnapshot().cards().get(card).health);
+        }
+    }
+
 }

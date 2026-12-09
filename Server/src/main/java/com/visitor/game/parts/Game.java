@@ -120,6 +120,16 @@ public class Game extends ClientActions {
         java.util.Set<com.visitor.game.events.EventId> seen=new java.util.HashSet<>();
         for(com.visitor.game.events.EventAttempt attempt:copy)
             if(!seen.add(attempt.id()))throw new IllegalArgumentException("Duplicate event attempt identity");
+        // A batch is an ordered depth-first transcript, not a set of unrelated
+        // child identities. An in-batch parent must precede its descendants;
+        // an absent parent may belong to an already-established outer lineage.
+        java.util.Set<com.visitor.game.events.EventId> available=new java.util.HashSet<>();
+        for(com.visitor.game.events.EventAttempt attempt:copy) {
+            if(attempt.parentId()!=null && seen.contains(attempt.parentId())
+                    && !available.contains(attempt.parentId()))
+                throw new IllegalArgumentException("Child precedes in-batch parent");
+            available.add(attempt.id());
+        }
         return executeAction(()->{
             if(!java.util.Collections.disjoint(committedStagedCardAttemptIds,seen))
                 throw new IllegalStateException("Previously committed typed card attempt");
