@@ -28,17 +28,27 @@ public final class TypedFacts {
         private final UUID targetId;
         private final int actualAmount;
         private final boolean combat;
+        private final SourceSnapshot sourceAtOccurrence;
         public DamageDealt(EventId id, EventCause cause, long sequence, UUID targetId,
                 int actualAmount, boolean combat) {
+            this(id,cause,sequence,targetId,actualAmount,combat,null);
+        }
+        public DamageDealt(EventId id, EventCause cause, long sequence, UUID targetId,
+                int actualAmount, boolean combat, SourceSnapshot sourceAtOccurrence) {
             super(id, cause, sequence);
             this.targetId = Objects.requireNonNull(targetId, "target");
             if (actualAmount <= 0) throw new IllegalArgumentException("No actual damage fact for zero damage");
+            if(sourceAtOccurrence!=null && cause.sourceCardId()!=null
+                    && !sourceAtOccurrence.cardId().equals(cause.sourceCardId()))
+                throw new IllegalArgumentException("Damage source attribution mismatch");
             this.actualAmount = actualAmount;
             this.combat = combat;
+            this.sourceAtOccurrence=sourceAtOccurrence;
         }
         public UUID targetId() { return targetId; }
         public int actualAmount() { return actualAmount; }
         public boolean combat() { return combat; }
+        public SourceSnapshot sourceAtOccurrence() { return sourceAtOccurrence; }
     }
     public static final class CardDrawn extends EventFact {
         private final UUID playerId;

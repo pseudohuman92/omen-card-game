@@ -1228,6 +1228,10 @@ public class Game extends ClientActions {
                 || source.hasCombatAbility(Card.Keyword.Lifelink)
                 || source.hasCombatAbility(Card.Keyword.Drain))
             throw new IllegalArgumentException("Unsupported damage source");
+        com.visitor.game.events.SourceSnapshot damageSourceAtOccurrence=
+                new com.visitor.game.events.SourceSnapshot(
+                        source.getId(),source.controller,source.zone.name(),
+                        source.getBattlefieldGeneration());
         java.util.Set<UUID> seen=new java.util.HashSet<>();
         java.util.List<Card> cards=new java.util.ArrayList<>();
         java.util.List<com.visitor.card.properties.Damagable.TransformCombatSnapshot> snapshots=
@@ -1272,7 +1276,7 @@ public class Game extends ClientActions {
             for(Card target:cards)
                 dealDamage(sourceId,target.getId(),new com.visitor.card.containers.Damage(amount,false,false));
             com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
-                    com.visitor.game.events.EventCause.Kind.RULE,null,null);
+                    com.visitor.game.events.EventCause.Kind.ACTION,sourceId,null);
             java.util.List<com.visitor.game.events.TypedFacts.DamageDealt> facts=
                     new java.util.ArrayList<>();
             for(int i=0;i<cards.size();i++) {
@@ -1280,7 +1284,8 @@ public class Game extends ClientActions {
                 if(actual<0)throw new IllegalStateException("Damage increased target Health");
                 if(actual>0)facts.add(new com.visitor.game.events.TypedFacts.DamageDealt(
                         com.visitor.game.events.EventId.fresh(),cause,
-                        priorDamageSequence+facts.size(),cards.get(i).getId(),actual,false));
+                        priorDamageSequence+facts.size(),cards.get(i).getId(),actual,false,
+                        damageSourceAtOccurrence));
             }
             com.visitor.game.events.EventCoordinator.ActionFrame damageFrame=
                     new com.visitor.game.events.EventCoordinator().newFrame();
@@ -1288,7 +1293,8 @@ public class Game extends ClientActions {
                 com.visitor.game.events.TypedFacts.DamageDealt fact=facts.get(i);
                 com.visitor.game.events.TypedFacts.DamageDealt local=
                         new com.visitor.game.events.TypedFacts.DamageDealt(
-                                fact.id(),cause,i,fact.targetId(),fact.actualAmount(),fact.combat());
+                                fact.id(),cause,i,fact.targetId(),fact.actualAmount(),fact.combat(),
+                                fact.sourceAtOccurrence());
                 damageFrame.record(com.visitor.game.events.CommittedOutcome.committed(
                         fact.id(),java.util.Collections.singletonList(local)));
             }
