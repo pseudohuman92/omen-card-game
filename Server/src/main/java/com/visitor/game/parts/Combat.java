@@ -112,6 +112,11 @@ public class Combat extends Stack {
         firstStrikeAttackers.removeIf(a -> !a.hasCombatAbility(FirstStrike));
         ArrayList<Card> firstStrikeBlockers = new Arraylist<>(allBlockers);
         firstStrikeBlockers.removeIf(c -> !c.hasCombatAbility(FirstStrike));
+        // Wave membership is fixed before first-wave triggers can alter combat keywords.
+        java.util.Set<UUID> firstStrikeAttackerIds = new HashSet<>();
+        java.util.Set<UUID> firstStrikeBlockerIds = new HashSet<>();
+        firstStrikeAttackers.forEach(c -> firstStrikeAttackerIds.add(c.getId()));
+        firstStrikeBlockers.forEach(c -> firstStrikeBlockerIds.add(c.getId()));
         firstStrikeAttackers.forEach(Card::dealAttackDamage);
         firstStrikeBlockers.forEach(Card::dealBlockDamage);
         allAttackers.forEach(Card::maybeDieFromBlock);
@@ -120,9 +125,9 @@ public class Combat extends Stack {
         processEvents();
 
         ArrayList<Card> normalAttackers = new Arraylist<>(getAllCardsById(attackers));
-        normalAttackers.removeIf(a -> a.hasCombatAbility(FirstStrike));
+        normalAttackers.removeIf(a -> firstStrikeAttackerIds.contains(a.getId()));
         ArrayList<Card> normalBlockers = new Arraylist<>(getAllCardsById(blockers));
-        normalBlockers.removeIf(c -> c.hasCombatAbility(FirstStrike));
+        normalBlockers.removeIf(c -> firstStrikeBlockerIds.contains(c.getId()));
 
         normalAttackers.forEach(Card::dealAttackDamage);
         normalBlockers.forEach(Card::dealBlockDamage);
