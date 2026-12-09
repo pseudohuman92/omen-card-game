@@ -73,6 +73,11 @@ public final class ReplacementChildContinuation {
         public EventAttempt pendingAttempt(){
             return awaitingChoice()?remaining.get(0).attempt:null;
         }
+        /** Immutable consumed-effect lineage for the currently suspended child. */
+        public EventFoundation.Lineage pendingLineage() {
+            if(!awaitingChoice())throw new IllegalStateException("No pending child");
+            return remaining.get(0).lineage;
+        }
     }
     public State start(EventAttempt attempt,EventFoundation.Lineage lineage,Evaluator evaluator){
         List<Work> work=new ArrayList<>();
