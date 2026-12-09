@@ -1142,6 +1142,10 @@ public class Game extends ClientActions {
 
     private final com.visitor.game.events.EventFoundation.Registry typedDrawTriggerRegistry =
             new com.visitor.game.events.EventFoundation.Registry();
+    // Preserve registration order after source departure: already-captured
+    // death triggers must retain their original deterministic stack ordering.
+    private final java.util.Map<UUID,Long> typedTriggerHistoricalOrder =
+            new java.util.HashMap<>();
     private final java.util.Map<UUID,com.visitor.game.events.EventAbilities.Trigger<?>>
             typedDrawTriggerBindings = new java.util.HashMap<>();
     private final java.util.ArrayList<com.visitor.game.events.EventAbilities.CapturedTrigger>
@@ -1199,6 +1203,12 @@ public class Game extends ClientActions {
         if(!ability.sourceCardId().equals(source.cardId()))
             throw new IllegalArgumentException("Source mismatch");
         typedDrawTriggerRegistry.register(ability.id(),source,false);
+        for(com.visitor.game.events.EventFoundation.Registration registration:
+                typedDrawTriggerRegistry.snapshot())
+            if(registration.abilityId().equals(ability.id())) {
+                typedTriggerHistoricalOrder.put(ability.id(),registration.order());
+                break;
+            }
         typedDrawTriggerBindings.put(ability.id(),ability);
     }
 
@@ -1230,7 +1240,8 @@ public class Game extends ClientActions {
         // Keep committed captures immutable until the enclosing placement boundary.
         // Registration order is stable within each controller's group; occurrence
         // order remains stable when an ability observes several committed facts.
-        java.util.Map<UUID,Long> registrationOrder=new java.util.HashMap<>();
+        java.util.Map<UUID,Long> registrationOrder=
+                new java.util.HashMap<>(typedTriggerHistoricalOrder);
         for(com.visitor.game.events.EventFoundation.Registration registration:
                 typedDrawTriggerRegistry.snapshot())
             registrationOrder.put(registration.abilityId(),registration.order());
