@@ -1184,6 +1184,17 @@ public class Game extends ClientActions {
      * Trample, lethal, source-derived healing or terminal side effects here.
      * The general recursive damage transaction remains a separate acceptance gate.
      */
+    private final java.util.ArrayList<com.visitor.game.events.TypedFacts.DamageDealt>
+            committedNonlethalDamageFacts=new java.util.ArrayList<>();
+    private long committedNonlethalDamageSequence;
+
+    public java.util.List<com.visitor.game.events.TypedFacts.DamageDealt>
+            committedNonlethalDamageFacts() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        return java.util.Collections.unmodifiableList(
+                new java.util.ArrayList<>(committedNonlethalDamageFacts));
+    }
+
     public void dealNonlethalCardDamageAtomically(UUID sourceId,java.util.List<UUID> targets,int amount) {
         dealNonlethalCardDamageWithBufferedEffects(sourceId,targets,amount,java.util.Collections.emptyMap());
     }
@@ -1224,6 +1235,14 @@ public class Game extends ClientActions {
             cards.add(target);
             snapshots.add(target.damagable.transformCombatSnapshot());
         }
+        // The damage fact transcript is constructed from actual post-shield
+        // Health changes only. A completely shielded packet has no damage fact.
+        java.util.List<Integer> priorHealth=new java.util.ArrayList<>();
+        for(Card target:cards)priorHealth.add(target.getHealth());
+        committedNonlethalDamageFacts.ensureCapacity(
+                committedNonlethalDamageFacts.size()+cards.size());
+        int priorDamageFactCount=committedNonlethalDamageFacts.size();
+        long priorDamageSequence=committedNonlethalDamageSequence;
         beginBufferedEventPublication();
         try {
             beginBufferedOutboundMessages();
@@ -1241,9 +1260,25 @@ public class Game extends ClientActions {
         try {
             for(Card target:cards)
                 dealDamage(sourceId,target.getId(),new com.visitor.card.containers.Damage(amount,false,false));
+            com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                    com.visitor.game.events.EventCause.Kind.RULE,null,null);
+            java.util.List<com.visitor.game.events.TypedFacts.DamageDealt> facts=
+                    new java.util.ArrayList<>();
+            for(int i=0;i<cards.size();i++) {
+                int actual=priorHealth.get(i)-cards.get(i).getHealth();
+                if(actual<0)throw new IllegalStateException("Damage increased target Health");
+                if(actual>0)facts.add(new com.visitor.game.events.TypedFacts.DamageDealt(
+                        com.visitor.game.events.EventId.fresh(),cause,
+                        priorDamageSequence+facts.size(),cards.get(i).getId(),actual,false));
+            }
+            committedNonlethalDamageFacts.addAll(facts);
+            committedNonlethalDamageSequence+=facts.size();
             success=true;
         } finally {
             if(!success) {
+                while(committedNonlethalDamageFacts.size()>priorDamageFactCount)
+                    committedNonlethalDamageFacts.remove(committedNonlethalDamageFacts.size()-1);
+                committedNonlethalDamageSequence=priorDamageSequence;
                 for(int i=0;i<cards.size();i++)
                     cards.get(i).damagable.restoreTransformCombatSnapshot(snapshots.get(i));
                 abortRecordedActionTransaction();
