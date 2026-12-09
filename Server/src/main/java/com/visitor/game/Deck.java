@@ -33,8 +33,12 @@ public class Deck extends Arraylist<Card> {
 
     public Deck(Game game, UUID playerId, String[] decklist) {
         for (String s : decklist) {
-            String[] tokens = s.split(";");
+            if (s == null) throw new IllegalArgumentException("Null decklist entry");
+            String[] tokens = s.split(";", -1);
+            if (tokens.length != 2 || tokens[0].isBlank() || tokens[1].isBlank())
+                throw new IllegalArgumentException("Invalid decklist entry: " + s);
             int count = parseInt(tokens[0]);
+            if (count <= 0) throw new IllegalArgumentException("Decklist count must be positive: " + s);
             String name = tokens[1].replace(" ", "")
                     .replace("-", "")
                     .replace("'", "");
@@ -43,10 +47,9 @@ public class Deck extends Arraylist<Card> {
             }
             for (int j = 0; j < count; j++) {
                 Card c = HelperFunctions.createCard(game, playerId, name);
-                if (c != null) {
-                    c.zone = Game.Zone.Deck;
-                    add(c);
-                }
+                if (c == null) throw new IllegalArgumentException("Unknown card in decklist: " + name);
+                c.zone = Game.Zone.Deck;
+                add(c);
             }
         }
     }

@@ -170,4 +170,20 @@ public class DeckTest {
         assertThrows(IllegalStateException.class, deck::toDeckList);
     }
 
+    @Test public void importedDecklistRejectsMalformedOrNonpositiveEntries() {
+        for (String entry : new String[]{"0;base.Stormtrooper", "-2;base.Stormtrooper",
+                "1", "1;", ";base.Stormtrooper", "1;base.Stormtrooper;extra"}) {
+            assertThrows(entry, IllegalArgumentException.class,
+                    () -> new Deck(game, owner, new String[]{entry}));
+        }
+        assertThrows(IllegalArgumentException.class,
+                () -> new Deck(game, owner, new String[]{null}));
+        assertEquals(2, new Deck(game, owner, new String[]{"2;base.Stormtrooper"}).size());
+    }
+
+    @Test public void importedDecklistRejectsUnknownCardsInsteadOfSilentlyDroppingThem() {
+        assertThrows(IllegalArgumentException.class,
+                () -> new Deck(game, owner, new String[]{"1;base.ThisCardDoesNotExist"}));
+    }
+
 }
