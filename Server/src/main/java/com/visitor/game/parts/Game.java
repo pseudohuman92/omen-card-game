@@ -207,6 +207,15 @@ public class Game extends ClientActions {
                 }
             }
         }
+        // Pure trigger capture must not change the draw pre-state. A callback
+        // that removes, duplicates, or relocates a child invalidates the whole
+        // proposed batch before any authoritative transfer begins.
+        for(Card card:cards)
+            if(card.zone!=Zone.Deck || !playerId.equals(card.controller)
+                    || java.util.Collections.frequency(player.deck,card)!=1
+                    || player.hand.contains(card) || player.playArea.contains(card)
+                    || player.discardPile.contains(card) || stack.contains(card))
+                throw new IllegalStateException("Draw child changed during trigger capture");
         // Reserve every append-only observation buffer before mutating live zones.
         // Allocation failure must not leave a committed draw with missing facts,
         // captures, or replay-visible sequence history.
