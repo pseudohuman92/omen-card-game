@@ -13,6 +13,8 @@ public class Stack extends Events {
         if (ended) return;
         if(hasActiveRecordedActionTransaction())
             throw new IllegalStateException("Stack insertion during staged event transaction");
+        if(!isMatchThread())
+            throw new IllegalStateException("Match owner required for stack insertion");
         java.util.Objects.requireNonNull(c,"stack card");
         passCount = 0;
         c.zone = Zone.Stack;
