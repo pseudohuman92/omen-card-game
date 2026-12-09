@@ -11,6 +11,9 @@ public class Stack extends Events {
     /** Adding an effect restarts the consecutive-pass count and processes its immediate events. */
     public void addToStack(Card c) {
         if (ended) return;
+        if(hasActiveRecordedActionTransaction())
+            throw new IllegalStateException("Stack insertion during staged event transaction");
+        java.util.Objects.requireNonNull(c,"stack card");
         passCount = 0;
         c.zone = Zone.Stack;
         stack.add(0, c);
