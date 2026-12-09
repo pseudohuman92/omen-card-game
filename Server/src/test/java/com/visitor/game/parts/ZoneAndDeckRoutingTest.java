@@ -614,4 +614,47 @@ public class ZoneAndDeckRoutingTest {
         assertStableZones();
     }
 
+    @Test public void countDrawTransfersOrderedCardsWithoutReorderingDeck() {
+        int count=Math.min(2,f.player.deck.size());
+        assertTrue(count>0);
+        java.util.List<Card> chosen=new java.util.ArrayList<>(f.player.deck.subList(0,count));
+        java.util.List<Card> remainder=new java.util.ArrayList<>(f.player.deck.subList(count,f.player.deck.size()));
+        int handBefore=f.player.hand.size();
+        Arraylist<java.util.UUID> ids=f.player.draw(count);
+        assertEquals(count,ids.size());
+        for(int i=0;i<count;i++) {
+            assertEquals(chosen.get(i).getId(),ids.get(i));
+            assertSame(chosen.get(i),f.player.hand.get(handBefore+i));
+            assertEquals(Base.Zone.Hand,chosen.get(i).zone);
+        }
+        assertEquals(remainder,new java.util.ArrayList<>(f.player.deck));
+        assertStableZones();
+    }
+
+    @Test public void invalidLaterDrawChildPreservesEarlierDeckCard() {
+        assertTrue(f.player.deck.size()>1);
+        Card first=f.player.deck.get(0),later=f.player.deck.get(1);
+        Base.Zone previous=later.zone;
+        later.zone=Base.Zone.Hand;
+        java.util.List<Card> deckBefore=new java.util.ArrayList<>(f.player.deck);
+        java.util.List<Card> handBefore=new java.util.ArrayList<>(f.player.hand);
+        try {
+            assertThrows(IllegalStateException.class,()->f.player.draw(2));
+            assertEquals(deckBefore,new java.util.ArrayList<>(f.player.deck));
+            assertEquals(handBefore,new java.util.ArrayList<>(f.player.hand));
+            assertEquals(Base.Zone.Deck,first.zone);
+        } finally {
+            later.zone=previous;
+        }
+        assertStableZones();
+    }
+
+    @Test public void nonpositiveCountDrawPreservesLiveZones() {
+        String before=f.snapshot();
+        assertTrue(f.player.draw(0).isEmpty());
+        assertTrue(f.player.draw(-3).isEmpty());
+        assertEquals(before,f.snapshot());
+        assertStableZones();
+    }
+
 }

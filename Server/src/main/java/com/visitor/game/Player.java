@@ -67,10 +67,31 @@ public class Player implements Targetable {
     }
 
     public Arraylist<UUID> draw(int count) {
-        Arraylist<Card> cards = deck.extractFromTop(count);
-        cards.forEach(c -> c.zone = Base.Zone.Hand);
-        hand.addAll(cards);
-        return new Arraylist<>(cards.transform(Card::getId));
+        // Validate all selected deck entries before moving any authoritative card.
+        Arraylist<Card> selected = deck.getFromTop(Math.max(0,count));
+        java.util.Set<UUID> identities = new java.util.HashSet<>();
+        for (Card card : selected) {
+            if (card == null || card.zone != Base.Zone.Deck || !id.equals(card.controller)
+                    || !identities.add(card.getId()) || hand.contains(card))
+                throw new IllegalStateException("Invalid deck draw pre-state");
+        }
+        int handSize = hand.size(), removed = 0;
+        try {
+            for (Card card : selected) {
+                if (deck.isEmpty() || deck.get(0) != card)
+                    throw new IllegalStateException("Deck changed during draw");
+                deck.remove(0);
+                removed++;
+            }
+            hand.addAll(selected);
+            for (Card card : selected) card.zone = Base.Zone.Hand;
+        } catch (RuntimeException | Error failure) {
+            while (hand.size() > handSize) hand.remove(hand.size()-1);
+            for (int i=removed-1;i>=0;i--) deck.add(0,selected.get(i));
+            for (Card card : selected) card.zone = Base.Zone.Deck;
+            throw failure;
+        }
+        return new Arraylist<>(selected.transform(Card::getId));
     }
 
     public void receiveDamage(Damage damage, Card source) {

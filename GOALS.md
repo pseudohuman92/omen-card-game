@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Production count-draw container atomicity (CI pending):** `Player.draw(int)` now prevalidates ordered top-N cards and moves them from authoritative Deck to Hand in one reversible batch, preserving the existing `Actions.draw` deck-out checkpoint. Three real-engine regressions cover ordered transfer, invalid later entry abort, and nonpositive no-op. This is a narrowly scoped production mutation correction, not the general replacement coordinator, full Game rollback, or outward-effect buffering. Prior `b01d181` server `48302851151` passed 1160/1160 and integration `48302851109` passed 120/120; new CI pending. Crash consistency remains deferred.
+
+
 **Production selected-deck-card transfer hardening (new CI pending):** The existing `Actions.draw(UUID, UUID)` authoritative Deck→Hand path now performs an indexed reversible container transfer, retaining its existing no-draw-event/no-deck-out behavior, and restores original deck membership and card zone if insertion fails. Three real-engine `ZoneAndDeckRoutingTest` scenarios cover successful transfer, foreign/missing rejection and duplicate transfer suppression. This is a narrow production path, not a general event-coordinator transaction or a guarantee of rollback across arbitrary callbacks, generated children, damage, or outward effects. No broader acceptance criterion is closed. Prior `867f02a0` server `48302119026` passed 1157/1157 and integration `48302119197` passed 120/120. Crash recovery remains deferred.
 
 
