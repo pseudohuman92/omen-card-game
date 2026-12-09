@@ -107,3 +107,7 @@ User selected controller Apply/Decline for applicable optional replacements. Dec
 ## Approved per-ability automatic optional replacement settings (2026-12-09)
 
 User approved per-ability Auto-Yes, Auto-No, Ask Every Time, controller-only changes and revocation, with automatic decisions consuming the event lineage as manual decisions do. Persistence across control/zone/Transform/copy transitions and pending-decision edits remain unresolved; do not implement lifecycle-dependent storage or runtime routing before asking. See authoritative guide.
+
+## Approved optional preference lifecycle A (2026-12-09)
+
+Preferences are per ability, per controller and per battlefield incarnation; reset on control changes, battlefield departure/reentry, Transform into a new identity and copying. Copies start unset. The current controller alone may mutate an active preference. Pending-prompt edit behavior is not yet approved. See the authoritative guide; no production gameplay routing is claimed.

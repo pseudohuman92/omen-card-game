@@ -55,6 +55,12 @@ Current hazards to account for:
 
 **Lifecycle design gate:** The user has not yet approved whether preferences persist through control changes, zone exits/reentry, Transform, copying or card identity changes, nor how simultaneous preference edits interact with a pending prompt. These are material gameplay/authority decisions. Ask for an explicit ruling **before implementing lifecycle-dependent storage, expiry, serialization, gameplay routing, or client/AI controls**. Independent data contracts and pure validation may be implemented without assuming those policies. Preserve nonrespondable alternate-victory checkpoints, no partial commits, and existing priority boundaries.
 
+## Approved ruling — optional preference lifecycle reset (2026-12-09)
+
+**User-approved lifecycle A:** Each optional replacement ability's Auto-Yes/Auto-No preference is scoped to the **current controller and current battlefield incarnation** of its originating card. A change of controller, battlefield departure/reentry, Transform into a new card identity, or copying resets the preference to **Ask Every Time**. Copies never inherit automation settings. Re-registration must not restore a previous incarnation's preference. Only the current controller may set, change or revoke an active ability preference, and every mutation must validate current source identity, generation, controller and ability registration before updating server state. The approved controller Apply/Decline policy and deterministic mandatory replacement ordering remain unchanged.
+
+**Separate unresolved decision:** If a manual optional-replacement decision is already pending while the controller edits the preference, the interaction (whether the edit affects the in-flight prompt) remains unapproved. Do not implement that interaction until the user decides. Existing terminal checkpoint and no-partial-commit semantics remain authoritative.
+
 ## Rules contract to settle and encode in tests
 
 Write these decisions down before migrating a card family. Do not let container iteration or method call placement decide rules implicitly.
