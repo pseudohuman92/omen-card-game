@@ -96,4 +96,67 @@ public class ActionDamageAttributionRegressionTest {
         }
     }
 
+    @Test public void restrictedTrampleRestoresBlockerAndPlayerOnNestedFailure() throws Exception {
+        class FailingGame extends Game {
+            java.util.UUID rejected;
+            @Override public void dealDamage(java.util.UUID source,java.util.UUID target,Damage damage) {
+                if(target.equals(rejected))throw new IllegalStateException("Nested damage failed");
+                super.dealDamage(source,target,damage);
+            }
+        }
+        FailingGame game=new FailingGame();
+        try(GameTestFixture f=new GameTestFixture(game)) {
+            Stormtrooper attacker=f.play(new Stormtrooper(game,f.player.getId()),f.player);
+            Stormtrooper blocker=f.play(new Stormtrooper(game,f.opponent.getId()),f.opponent);
+            attacker.addKeyword(Card.Keyword.Trample,false);
+            attacker.setAttacking(f.opponent.getId());
+            game.rejected=f.opponent.getId();
+            int health=blocker.getHealth(),shield=blocker.getShield();
+            int playerHealth=f.opponent.damagable.getHealth();
+            game.executeAction(()->{
+                int events=game.eventQueue.size();
+                assertThrows(IllegalStateException.class,()->game.dealNonterminalTrampleAtomically(
+                        attacker.getId(),blocker.getId(),3));
+                assertEquals(events,game.eventQueue.size());
+            }).join();
+            assertEquals(health,blocker.getHealth());
+            assertEquals(shield,blocker.getShield());
+            assertEquals(playerHealth,f.opponent.damagable.getHealth());
+            assertFalse(game.hasLostHealthThisTurn(f.opponent.getId()));
+        }
+    }
+
+    @Test public void restrictedTrampleCommitsOverflowAndDamageEvents() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            attacker.addKeyword(Card.Keyword.Trample,false);
+            attacker.setAttacking(f.opponent.getId());
+            int playerHealth=f.opponent.damagable.getHealth();
+            f.game.executeAction(()->f.game.dealNonterminalTrampleAtomically(
+                    attacker.getId(),blocker.getId(),3)).join();
+            assertEquals(0,blocker.getHealth());
+            assertEquals(playerHealth-2,f.opponent.damagable.getHealth());
+            assertTrue(f.game.hasLostHealthThisTurn(f.opponent.getId()));
+        }
+    }
+
+    @Test public void restrictedTrampleRejectsTerminalOverflowBeforeMutation() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Stormtrooper attacker=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
+            Stormtrooper blocker=f.play(new Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            attacker.addKeyword(Card.Keyword.Trample,false);
+            attacker.setAttacking(f.opponent.getId());
+            int before=blocker.getHealth();
+            f.game.executeAction(()->{
+                int queued=f.game.eventQueue.size();
+                assertThrows(IllegalArgumentException.class,()->f.game.dealNonterminalTrampleAtomically(
+                        attacker.getId(),blocker.getId(),100));
+                assertEquals(queued,f.game.eventQueue.size());
+            }).join();
+            assertEquals(before,blocker.getHealth());
+            assertFalse(f.game.isEnded());
+        }
+    }
+
 }

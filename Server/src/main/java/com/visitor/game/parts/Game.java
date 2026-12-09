@@ -619,6 +619,55 @@ public class Game extends ClientActions {
         commitBufferedOutboundMessages();
     }
 
+    /**
+     * Restricted authoritative combat Trample packet. All affected Health/Shield
+     * values and health-loss bookkeeping are restored if a nested child rejects.
+     * No lethal player outcome, card destruction, recorder or trigger dispatch
+     * is permitted in this boundary.
+     */
+    public void dealNonterminalTrampleAtomically(UUID sourceId,UUID blockerId,int amount) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        if(amount<=0 || sourceId==null || blockerId==null || sourceId.equals(blockerId))
+            throw new IllegalArgumentException("Invalid Trample packet");
+        Card source=getCard(sourceId),blocker=getCard(blockerId);
+        if(source==null || blocker==null || source.zone!=Zone.Play || blocker.zone!=Zone.Play
+                || source.damagable==null || blocker.damagable==null
+                || !source.isAttacking() || !source.hasCombatAbility(Card.Keyword.Trample)
+                || source.hasCombatAbility(Card.Keyword.Lifelink)
+                || source.hasCombatAbility(Card.Keyword.Drain)
+                || players.get(source.controller)==null || players.get(blocker.controller)==null
+                || java.util.Collections.frequency(players.get(source.controller).playArea,source)!=1
+                || java.util.Collections.frequency(players.get(blocker.controller).playArea,blocker)!=1)
+            throw new IllegalArgumentException("Unsupported Trample participants");
+        int afterShield=Math.max(0,amount-blocker.getShield());
+        int overflow=Math.max(0,afterShield-blocker.getHealth());
+        if(overflow<=0 || players.get(blocker.controller).damagable.getHealth()<=overflow)
+            throw new IllegalArgumentException("Trample requires nonterminal overflow");
+        com.visitor.game.Player defendingPlayer=players.get(blocker.controller);
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot blockerBefore=
+                blocker.damagable.transformCombatSnapshot();
+        com.visitor.card.properties.Damagable.TransformCombatSnapshot playerBefore=
+                defendingPlayer.damagable.transformCombatSnapshot();
+        java.util.Map<UUID,Integer> historyBefore=snapshotPlayerHealthLossHistory();
+        beginBufferedEventPublication();
+        boolean success=false;
+        try {
+            // Bypass an overriding outer dispatch while nested Trample uses the
+            // normal virtual damage route, permitting rejection propagation.
+            super.dealDamage(sourceId,blockerId,
+                    new com.visitor.card.containers.Damage(amount,false,true));
+            success=true;
+        } finally {
+            if(!success) {
+                blocker.damagable.restoreTransformCombatSnapshot(blockerBefore);
+                defendingPlayer.damagable.restoreTransformCombatSnapshot(playerBefore);
+                restorePlayerHealthLossHistory(historyBefore);
+                abortBufferedEventPublication();
+            }
+        }
+        commitBufferedEventPublication();
+    }
+
     /** Owner-only isolated card-value staging, separate from live legacy cards. */
     public com.visitor.game.events.StagedCardState beginCardStaging() {
         if(!isMatchThread()||isEnded())throw new IllegalStateException("Active match owner required");

@@ -75,6 +75,11 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Restricted authoritative Trample rollback boundary (new CI pending):** Added match-owned `Game.dealNonterminalTrampleAtomically`, snapshotting the live blocker, defending player's Health/Shield, and health-loss turn history before a combat Trample packet; buffered legacy events and all those state fields are restored on a failed nested damage child. Prevalidation excludes terminal player overflow, Lifelink/Drain and unsupported source/zone memberships. Three real-engine regressions exercise injected nested rejection, successful overflow and terminal overflow rejection. This is a substantive bounded production rollback slice, **not** full general parent rollback for lethal deaths, recorder writes, arbitrary damage, trigger placement or terminal effects. Approved Option A remains open for the general coordinator. Crash consistency deferred.
+
+**Verified prior propagation baseline:** `f97721cd848e271409fe4ff423b12bdc444e3b1fba5866e914995a2670da9f94` server `48347087698` executed and passed 1214/1214; integration `48347087553` executed and passed 120/120, both revision-matched reports.
+
+
 **Nested Trample failure propagation (new CI pending):** Removed the legacy `Damagable.receiveDamage` catch-and-print around recursive Trample damage. A failing descendant now propagates to its caller rather than silently allowing a partially successful parent; one real-engine regression injects a failed nested player-damage call. **Important:** Propagation alone does not restore already-mutated Health/Shield, recorder, terminal or zone state. Approved Option A requires an enclosing authoritative rollback transaction and remains open; do not count this as full rollback acceptance. Prior `3dfdcfe8` server `48339969121` executed and passed 1213/1213; integration `48339969176` executed and passed 120/120, both revision-matched. Crash consistency deferred.
 
 

@@ -155,6 +155,15 @@ public class Base implements AutoCloseable {
     public boolean hasAttackedThisTurn(UUID controller) { return attacksThisTurn.getOrDefault(controller, 0) > 0; }
     public void recordPlayerHealthLoss(UUID player) { healthLostThisTurn.merge(player, 1, Integer::sum); }
     public boolean hasLostHealthThisTurn(UUID player) { return healthLostThisTurn.getOrDefault(player, 0) > 0; }
+    /** Restricted owner-transaction snapshot for damage-related turn history. */
+    protected final java.util.Map<UUID,Integer> snapshotPlayerHealthLossHistory() {
+        return new java.util.HashMap<>(healthLostThisTurn);
+    }
+    protected final void restorePlayerHealthLossHistory(java.util.Map<UUID,Integer> prior) {
+        healthLostThisTurn.clear();
+        healthLostThisTurn.putAll(prior);
+    }
+
     protected void clearTurnHistory() {
         unitDeathsThisTurn.clear();
         attacksThisTurn.clear();
