@@ -345,6 +345,22 @@ public class Game extends ClientActions {
         typedDrawTriggerBindings.put(ability.id(),ability);
     }
 
+    /** Strict live-source registration for migrated battlefield draw triggers. */
+    public void registerLiveTypedDrawTrigger(com.visitor.game.events.EventAbilities.Trigger<?> ability,
+            com.visitor.game.events.SourceSnapshot source) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(ability,"ability");
+        java.util.Objects.requireNonNull(source,"source");
+        Card card=getCard(source.cardId());
+        com.visitor.game.Player controller=players.get(source.controllerId());
+        if(card==null || controller==null || card.zone!=Zone.Play
+                || !source.controllerId().equals(card.controller)
+                || source.battlefieldGeneration()!=card.getBattlefieldGeneration()
+                || java.util.Collections.frequency(controller.playArea,card)!=1)
+            throw new IllegalArgumentException("Stale typed draw source");
+        registerTypedDrawTrigger(ability,source);
+    }
+
     /** Remove a typed draw observer when its source battlefield incarnation expires. */
     public int unregisterTypedDrawTriggersForSource(UUID cardId,long battlefieldGeneration) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
@@ -797,6 +813,11 @@ public class Game extends ClientActions {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         java.util.Objects.requireNonNull(byPlayer,"byPlayer");
         if(from==to)throw new IllegalArgumentException("Identical zones");
+        // Reject active zones before iterating any participant or observing card state.
+        if(from!=Zone.Deck && from!=Zone.Hand && from!=Zone.Discard_Pile)
+            throw new IllegalArgumentException("Active source zone");
+        if(to!=Zone.Deck && to!=Zone.Hand && to!=Zone.Discard_Pile)
+            throw new IllegalArgumentException("Active destination zone");
         java.util.List<java.util.Map.Entry<UUID,java.util.List<UUID>>> batches=
                 new java.util.ArrayList<>();
         java.util.Set<UUID> allIds=new java.util.HashSet<>();
@@ -811,7 +832,8 @@ public class Game extends ClientActions {
                 if(id==null || !allIds.add(id))throw new IllegalArgumentException("Duplicate/null child");
                 Card card=getCard(id);
                 if(card==null || !playerId.equals(card.controller) || card.zone!=from
-                        || java.util.Collections.frequency(source,card)!=1 || destination.contains(card))
+                        || java.util.Collections.frequency(source,card)!=1
+                        || java.util.Collections.frequency(destination,card)!=0)
                     throw new IllegalArgumentException("Invalid cross-player child");
             }
             batches.add(new java.util.AbstractMap.SimpleImmutableEntry<>(playerId,ids));
