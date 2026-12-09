@@ -168,4 +168,47 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void registeredDrawUsesCoordinatorAndRejectsReplay() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                    com.visitor.game.events.EventCause.Kind.RULE,null,null);
+            com.visitor.game.events.TypedAttempts.DrawOne root=new com.visitor.game.events.TypedAttempts.DrawOne(
+                    com.visitor.game.events.EventId.fresh(),null,cause,f.player.getId());
+            com.visitor.game.events.EventFoundation.Registry registry=new com.visitor.game.events.EventFoundation.Registry();
+            com.visitor.game.events.OptionalReplacementPreferences preferences=
+                    new com.visitor.game.events.OptionalReplacementPreferences(registry);
+            int deckBefore=f.player.deck.size();
+            f.game.executeAction(()->{
+                f.game.executeRegisteredDrawAtomically(root,registry,
+                        java.util.Collections.emptyList(),preferences,id->null);
+                assertEquals(1,f.game.committedDrawFacts().size());
+                assertThrows(IllegalStateException.class,()->f.game.executeRegisteredDrawAtomically(
+                        root,registry,java.util.Collections.emptyList(),preferences,id->null));
+            }).join();
+            assertEquals(deckBefore-1,f.player.deck.size());
+        }
+    }
+
+    @Test public void failedExpandedDrawCanRetrySameRoot() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
+                    com.visitor.game.events.EventCause.Kind.RULE,null,null);
+            com.visitor.game.events.TypedAttempts.DrawOne root=new com.visitor.game.events.TypedAttempts.DrawOne(
+                    com.visitor.game.events.EventId.fresh(),null,cause,f.player.getId());
+            f.game.executeAction(()->{
+                assertThrows(IllegalArgumentException.class,()->f.game.executeExpandedDrawAtomically(
+                        root,(attempt,lineage)->{
+                            if(attempt==root)return com.visitor.game.events.ReplacementChildContinuation.Outcome.expand(
+                                java.util.Collections.singletonList(new com.visitor.game.events.TypedAttempts.DrawOne(
+                                    com.visitor.game.events.EventId.fresh(),root.id(),cause,UUID.randomUUID())),
+                                lineage);
+                            return com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(attempt,lineage);
+                        }));
+                f.game.executeExpandedDrawAtomically(root,(attempt,lineage)->
+                        com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(attempt,lineage));
+                assertEquals(1,f.game.committedDrawFacts().size());
+            }).join();
+        }
+    }
+
 }

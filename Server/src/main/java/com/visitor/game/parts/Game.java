@@ -226,6 +226,8 @@ public class Game extends ClientActions {
                         root,new com.visitor.game.events.EventFoundation.Lineage(root.id()),evaluator);
         if(!state.complete())throw new IllegalStateException("Optional draw replacement is pending");
         java.util.List<com.visitor.game.events.EventAttempt> attempts=state.committedAttempts();
+        if(committedExpandedDrawIds.contains(root.id()))
+            throw new IllegalStateException("Expanded draw root already committed");
         java.util.Set<com.visitor.game.events.EventId> identities=new java.util.HashSet<>();
         for(com.visitor.game.events.EventAttempt attempt:attempts) {
             if(!(attempt instanceof com.visitor.game.events.TypedAttempts.DrawOne)
@@ -239,6 +241,42 @@ public class Game extends ClientActions {
         java.util.List<UUID> cards=new java.util.ArrayList<>();
         for(int i=0;i<attempts.size();i++)cards.add(player.deck.get(i).getId());
         transferDeckCardsAtomically(root.playerId(),cards);
+        committedExpandedDrawIds.add(root.id());
+    }
+
+    // Match-lifetime idempotency for accepted expanded draw attempts.
+    private final java.util.Set<com.visitor.game.events.EventId> committedExpandedDrawIds =
+            new java.util.HashSet<>();
+
+    /**
+     * Apply registered replacements in deterministic registration order before
+     * the restricted authoritative draw batch. Pending choices fail closed:
+     * they must be resolved through the approved authenticated decision path.
+     */
+    public void executeRegisteredDrawAtomically(
+            com.visitor.game.events.TypedAttempts.DrawOne root,
+            com.visitor.game.events.EventFoundation.Registry registry,
+            java.util.List<com.visitor.game.events.MixedReplacementResolver.Binding> bindings,
+            com.visitor.game.events.OptionalReplacementPreferences preferences,
+            com.visitor.game.events.EventAbilities.RulesView view) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(root,"root");
+        java.util.Objects.requireNonNull(registry,"registry");
+        java.util.Objects.requireNonNull(bindings,"bindings");
+        java.util.Objects.requireNonNull(preferences,"preferences");
+        java.util.Objects.requireNonNull(view,"view");
+        com.visitor.game.events.MixedReplacementResolver resolver =
+                new com.visitor.game.events.MixedReplacementResolver();
+        executeExpandedDrawAtomically(root,(attempt,lineage)->{
+            com.visitor.game.events.MixedReplacementResolver.Step step =
+                    resolver.evaluate(attempt,lineage,registry,bindings,preferences,view);
+            if(step.awaitingChoice())return com.visitor.game.events.ReplacementChildContinuation.Outcome.pending(
+                    step.attempt(),step.lineage(),step.pendingAbility());
+            if(step.prevented())return com.visitor.game.events.ReplacementChildContinuation.Outcome.prevent(
+                    step.lineage());
+            return com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(
+                    step.attempt(),step.lineage());
+        });
     }
 
     /** Owner-only isolated card-value staging, separate from live legacy cards. */

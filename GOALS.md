@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Restricted registered draw replacement bridge (new CI pending):** `Game.executeRegisteredDrawAtomically` evaluates registered draw replacements via `MixedReplacementResolver` in registration order and the depth-first continuation, then invokes the authoritative batch. Unresolved optional decisions fail closed; replayed committed root IDs are rejected, while rejected attempts do not consume identities. Two real-Game regressions cover accepted registered path idempotency and retry after rejection. This remains draw-only; `MixedReplacementResolver` still rejects EXPAND and the new bridge does not support authenticated optional prompt resume, typed trigger dispatch or outward effects. Full EVENT-001 acceptance remains open. Crash consistency deferred.
+
+
 **Restricted depth-first authoritative draw continuation (new CI pending):** `Game.executeExpandedDrawAtomically` now runs `ReplacementChildContinuation` on the match owner, fully evaluates depth-first replacement-generated `DrawOne` children before any live mutation, fails closed for pending optional decisions, unsupported child types or affected-player mismatches, then commits all accepted draws through the real Deck→Hand batch with buffered committed frames/facts. Two real-engine regressions cover successful expansion and failure of a later child without any zone or fact publication. This is a restricted draw-only bridge, not general replacement resolver registration, trigger dispatch or outward-effect buffering; all broad acceptance gates remain open. Crash consistency remains deferred.
 
 
