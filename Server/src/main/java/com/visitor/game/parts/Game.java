@@ -1661,16 +1661,30 @@ public class Game extends ClientActions {
             if(committedDeathIncarnations.contains(incarnation) || !incarnations.add(incarnation))
                 throw new IllegalStateException("Duplicate simultaneous death incarnation");
         }
+        // Preallocate the complete observation transcript before publishing any
+        // fact, frame or capture. All identities were validated above.
+        java.util.List<com.visitor.game.events.TypedFacts.CardDied> facts=
+                new java.util.ArrayList<>(prepared.size());
+        java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> captures=
+                new java.util.ArrayList<>();
         for(PreparedDeath death:prepared) {
-            committedDeathFacts.add(death.fact);
-            committedDeathIncarnations.add(
-                    death.fact.before().cardId()+":"+death.fact.before().battlefieldGeneration());
+            facts.add(death.fact);
+            captures.addAll(death.captures);
         }
+        committedDeathFacts.ensureCapacity(committedDeathFacts.size()+facts.size());
+        committedDeathFrames.ensureCapacity(committedDeathFrames.size()+1);
+        committedDrawTriggerCaptures.ensureCapacity(committedDrawTriggerCaptures.size()+captures.size());
+        pendingTypedDrawTriggers.ensureCapacity(pendingTypedDrawTriggers.size()+captures.size());
+        java.util.Set<String> nextIncarnations=new java.util.HashSet<>(committedDeathIncarnations);
+        nextIncarnations.addAll(incarnations);
+        // Publication contains no callbacks or additional validation. Preserve
+        // one shared frame and one ordered capture batch for this parent.
+        committedDeathFacts.addAll(facts);
         committedDeathFrames.add(frame);
-        for(PreparedDeath death:prepared) {
-            committedDrawTriggerCaptures.addAll(death.captures);
-            pendingTypedDrawTriggers.addAll(death.captures);
-        }
+        committedDrawTriggerCaptures.addAll(captures);
+        pendingTypedDrawTriggers.addAll(captures);
+        committedDeathIncarnations.clear();
+        committedDeathIncarnations.addAll(nextIncarnations);
     }
 
     /** Publish only after the legacy departure has actually completed. */
