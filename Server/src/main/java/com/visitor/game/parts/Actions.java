@@ -130,14 +130,14 @@ public class Actions extends PlayerDelegators {
         if (unique.size() != victims.size())
             throw new IllegalArgumentException("Duplicate simultaneous victim");
         java.util.List<Card> live = new java.util.ArrayList<>();
-        java.util.List<Game.PreparedDeath> prepared = new java.util.ArrayList<>();
         for (UUID id : unique) {
             Card card = getCard(id);
             if (card == null || card.zone != Play)
                 throw new IllegalStateException("Simultaneous victim departed before checkpoint");
             live.add(card);
-            prepared.add(((Game)this).prepareDeathObservation(id, null));
         }
+        java.util.List<Game.PreparedDeath> prepared =
+                ((Game)this).prepareSimultaneousDeathObservations(new java.util.ArrayList<>(unique));
         // No victim has left Play during preparation. Keep legacy event order,
         // but do not recapture an already-departed source.
         for (Card card : live) {
@@ -146,8 +146,7 @@ public class Actions extends PlayerDelegators {
             addEvent(Event.death(card, null));
         }
         for (Card card : live) card.destroy();
-        for (Game.PreparedDeath death : prepared)
-            ((Game)this).publishDeathObservation(death);
+        ((Game)this).publishSimultaneousDeathObservations(prepared);
     }
 
     public void loot(UUID playerId, int x) {

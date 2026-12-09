@@ -1590,6 +1590,89 @@ public class Game extends ClientActions {
         return new PreparedDeath(fact,frame,captures);
     }
 
+    /**
+     * One ordered pre-exit observation checkpoint for simultaneous deaths.
+     * All source incarnations and observers are captured before any departure.
+     * This stages observations only; legacy zone mutation still requires the
+     * separate whole-parent transaction coordinator.
+     */
+    public java.util.List<PreparedDeath> prepareSimultaneousDeathObservations(
+            java.util.List<UUID> victims) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(victims,"victims");
+        if(victims.contains(null) || new java.util.HashSet<>(victims).size()!=victims.size())
+            throw new IllegalArgumentException("Duplicate/null simultaneous victim");
+        com.visitor.game.events.EventCoordinator.ActionFrame frame=
+                new com.visitor.game.events.EventCoordinator().newFrame();
+        java.util.List<com.visitor.game.events.TypedFacts.CardDied> facts=new java.util.ArrayList<>();
+        java.util.Set<String> incarnations=new java.util.HashSet<>();
+        for(UUID id:victims) {
+            Card card=getCard(id);
+            com.visitor.game.Player controller=card==null?null:players.get(card.controller);
+            if(card==null || card.zone!=Zone.Play || controller==null
+                    || java.util.Collections.frequency(controller.playArea,card)!=1)
+                throw new IllegalArgumentException("Invalid simultaneous death source");
+            String incarnation=id+":"+card.getBattlefieldGeneration();
+            if(committedDeathIncarnations.contains(incarnation) || !incarnations.add(incarnation))
+                throw new IllegalStateException("Already committed death incarnation");
+            com.visitor.game.events.EventId factId=com.visitor.game.events.EventId.fresh();
+            com.visitor.game.events.TypedFacts.CardDied fact=
+                    new com.visitor.game.events.TypedFacts.CardDied(factId,
+                            new com.visitor.game.events.EventCause(
+                                    com.visitor.game.events.EventCause.Kind.RULE,null,null),
+                            facts.size(),id,
+                            new com.visitor.game.events.SourceSnapshot(
+                                    id,card.controller,Zone.Play.name(),card.getBattlefieldGeneration()),
+                            null);
+            facts.add(fact);
+            frame.record(com.visitor.game.events.CommittedOutcome.committed(
+                    factId,java.util.Collections.singletonList(fact)));
+        }
+        frame.close();
+        java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> captures=
+                captureRegisteredTypedFacts(frame);
+        committedDeathFacts.ensureCapacity(committedDeathFacts.size()+facts.size());
+        committedDeathFrames.ensureCapacity(committedDeathFrames.size()+1);
+        committedDrawTriggerCaptures.ensureCapacity(committedDrawTriggerCaptures.size()+captures.size());
+        pendingTypedDrawTriggers.ensureCapacity(pendingTypedDrawTriggers.size()+captures.size());
+        java.util.List<PreparedDeath> prepared=new java.util.ArrayList<>();
+        for(int i=0;i<facts.size();i++)
+            prepared.add(new PreparedDeath(facts.get(i),frame,
+                    i==0?captures:java.util.Collections.emptyList()));
+        return java.util.Collections.unmodifiableList(prepared);
+    }
+
+    /** Publish one shared frame and all death facts after every departure. */
+    public void publishSimultaneousDeathObservations(java.util.List<PreparedDeath> prepared) {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        java.util.Objects.requireNonNull(prepared,"prepared");
+        if(prepared.isEmpty())return;
+        com.visitor.game.events.EventCoordinator.ActionFrame frame=prepared.get(0).frame;
+        java.util.Set<String> incarnations=new java.util.HashSet<>();
+        for(PreparedDeath death:prepared) {
+            if(death==null || death.frame!=frame)
+                throw new IllegalArgumentException("Mixed simultaneous death frames");
+            com.visitor.game.events.SourceSnapshot before=death.fact.before();
+            Card card=getCard(before.cardId());
+            String incarnation=before.cardId()+":"+before.battlefieldGeneration();
+            if(card!=null && (card.zone==Zone.Play
+                    || card.getBattlefieldGeneration()<=before.battlefieldGeneration()))
+                throw new IllegalStateException("Simultaneous death departure not committed");
+            if(committedDeathIncarnations.contains(incarnation) || !incarnations.add(incarnation))
+                throw new IllegalStateException("Duplicate simultaneous death incarnation");
+        }
+        for(PreparedDeath death:prepared) {
+            committedDeathFacts.add(death.fact);
+            committedDeathIncarnations.add(
+                    death.fact.before().cardId()+":"+death.fact.before().battlefieldGeneration());
+        }
+        committedDeathFrames.add(frame);
+        for(PreparedDeath death:prepared) {
+            committedDrawTriggerCaptures.addAll(death.captures);
+            pendingTypedDrawTriggers.addAll(death.captures);
+        }
+    }
+
     /** Publish only after the legacy departure has actually completed. */
     public void publishDeathObservation(PreparedDeath prepared) {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
