@@ -1,6 +1,6 @@
 {
-  "run_id": "48202207346",
-  "revision": "a044bcba5726f840332892fb6bb62503974c6f6a953c8c079101cc3089be4acf",
+  "run_id": "48203824851",
+  "revision": "ed734c6e2f2acd2ba0451776d8680e0f79c2190aaaf0ac9f018f66ab9a837f0b",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 39346,
+  "swap_free_mib": 39347,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 699852,
+  "free_disk_mib": 699845,
   "tools": {
     "git": {
       "available": true,
@@ -66,17 +66,22 @@
     "compiler_locations": []
   },
   "tests": {
-    "status": "passed",
-    "error_category": "none",
+    "status": "failed",
+    "error_category": "compilation",
     "counts": {
-      "tests": 970,
+      "tests": 0,
       "failures": 0,
       "errors": 0,
       "skipped": 0
     },
     "failed_classes": [],
     "failed_cases": [],
-    "compiler_locations": [],
+    "compiler_locations": [
+      {
+        "file": "ActionDamageAttributionRegressionTest.java",
+        "line": 72
+      }
+    ],
     "diagnostic_type": null,
     "diagnostic_line": null
   },
