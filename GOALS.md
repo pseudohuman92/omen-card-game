@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Authoritative draw/outbox integration (CI pending):** `Game.transferDeckCardsWithBufferedEvents` stages a predeclared legacy event transcript, executes the actual Deck→Hand authoritative batch, and publishes the legacy event queue only after successful commit; failed later children discard the event outbox and leave zones/facts unchanged. Two real-Game regressions cover successful ordered publication and abort isolation. This is a restricted, callback-free draw+event transaction slice, not arbitrary Game rollback, trigger placement or network-effect buffering. Crash consistency remains deferred.
+
+
 **Match-owner buffered legacy event publication (CI pending):** `Events` now exposes explicit owner-only begin/abort/commit for staging legacy event queue insertions, rejects nested publication and dispatch during staging, and flushes queued events in order at commit, preserving the existing immediate processing checkpoint when requested. Three real-Game regressions cover abort isolation, ordered commit and nested/restart guards. This is a reusable event-outbox primitive, not a general live Game transaction; callers must stage authoritative mutations separately and may not use it to claim arbitrary rollback. Outward network serialization and typed trigger placement remain open. Crash consistency deferred.
 
 

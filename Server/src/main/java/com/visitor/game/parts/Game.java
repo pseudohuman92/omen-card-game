@@ -347,6 +347,31 @@ public class Game extends ClientActions {
         return java.util.Objects.requireNonNull(ability.capture(typed,source),"trigger capture");
     }
 
+    /**
+     * One authoritative draw batch with a caller-supplied immutable legacy event
+     * transcript. No callback is executed during staging; failed validation
+     * aborts the event outbox and cannot expose queued legacy events.
+     */
+    public void transferDeckCardsWithBufferedEvents(UUID playerId, java.util.List<UUID> ids,
+            java.util.List<com.visitor.game.Event> events, boolean processAtCommit) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(events,"events");
+        java.util.List<com.visitor.game.Event> copied=new java.util.ArrayList<>(events);
+        if(copied.contains(null))throw new IllegalArgumentException("Null event");
+        beginBufferedEventPublication();
+        boolean transferred=false;
+        try {
+            for(int i=0;i<copied.size();i++)
+                addEvent(copied.get(i),processAtCommit && i==copied.size()-1);
+            transferDeckCardsAtomically(playerId,ids);
+            transferred=true;
+        } finally {
+            if(!transferred)abortBufferedEventPublication();
+        }
+        // Legacy dispatch runs only after the authoritative transfer committed.
+        commitBufferedEventPublication();
+    }
+
     /** Owner-only isolated card-value staging, separate from live legacy cards. */
     public com.visitor.game.events.StagedCardState beginCardStaging() {
         if(!isMatchThread()||isEnded())throw new IllegalStateException("Active match owner required");

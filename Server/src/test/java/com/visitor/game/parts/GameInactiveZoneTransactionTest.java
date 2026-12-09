@@ -354,4 +354,41 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void authoritativeDrawAndLegacyEventsCommitTogether() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            com.visitor.game.Event event=com.visitor.game.Event.turnStart(f.player.getId());
+            f.game.executeAction(()->{
+                int queueBefore=f.game.eventQueue.size();
+                f.game.transferDeckCardsWithBufferedEvents(f.player.getId(),
+                        java.util.Collections.singletonList(first.getId()),
+                        java.util.Collections.singletonList(event),false);
+                assertEquals(queueBefore+1,f.game.eventQueue.size());
+                assertSame(event,f.game.eventQueue.get(queueBefore));
+            }).join();
+            assertEquals(Base.Zone.Hand,first.zone);
+        }
+    }
+
+    @Test public void invalidLaterChildAbortsBufferedLegacyEventsAndLiveDraw() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            Card first=f.player.deck.get(0);
+            int deckBefore=f.player.deck.size(),handBefore=f.player.hand.size();
+            f.game.executeAction(()->{
+                int queueBefore=f.game.eventQueue.size();
+                assertThrows(IllegalArgumentException.class,()->f.game.transferDeckCardsWithBufferedEvents(
+                        f.player.getId(),Arrays.asList(first.getId(),UUID.randomUUID()),
+                        java.util.Collections.singletonList(
+                                com.visitor.game.Event.turnStart(f.player.getId())),false));
+                assertEquals(queueBefore,f.game.eventQueue.size());
+                assertTrue(f.game.committedDrawFacts().isEmpty());
+                f.game.beginBufferedEventPublication();
+                f.game.abortBufferedEventPublication();
+            }).join();
+            assertEquals(deckBefore,f.player.deck.size());
+            assertEquals(handBefore,f.player.hand.size());
+            assertEquals(Base.Zone.Deck,first.zone);
+        }
+    }
+
 }
