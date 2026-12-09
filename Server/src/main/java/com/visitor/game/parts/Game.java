@@ -443,6 +443,26 @@ public class Game extends ClientActions {
         return decision;
     }
 
+    /** Terminal/concession cancellation does not apply a default answer. */
+    public int cancelPendingOptionalReplacements() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        int count=pendingOptionalReplacementSessions.size();
+        pendingOptionalReplacementSessions.clear();
+        return count;
+    }
+
+    /** Reconnect-safe immutable pending-decision snapshot, without live views. */
+    public java.util.List<com.visitor.game.events.PendingOptionalReplacement>
+            pendingOptionalReplacementDecisions() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        java.util.List<com.visitor.game.events.PendingOptionalReplacement> result =
+                new java.util.ArrayList<>();
+        for(com.visitor.game.events.OptionalReplacementSession session:
+                pendingOptionalReplacementSessions.values())
+            result.add(session.decision());
+        return java.util.Collections.unmodifiableList(result);
+    }
+
     /** Authenticated match-owner response; the caller must resume the enclosing
      * operation and commit only after all replacement children finish. */
     public com.visitor.game.events.MixedReplacementResolver.Step answerOptionalReplacement(
