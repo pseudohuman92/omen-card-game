@@ -53,6 +53,8 @@ public class Stack extends Events {
             throw new IllegalStateException("Typed resolution inside an enclosing event or card");
         if(passCount!=2 || typedAbilityStack.isEmpty())
             throw new IllegalStateException("Typed stack is not ready to resolve");
+        if(!stack.isEmpty())
+            throw new IllegalStateException("Cannot select typed item without unified stack ordering");
         com.visitor.game.events.EventAbilities.CapturedTrigger next=typedAbilityStack.remove(0);
         passCount=0;
         activePlayer=turnPlayer;
