@@ -74,6 +74,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Verified typed lineage hardening and core-owner routing inspection (2026-12-09):** At `ea0970bb9bea4f34cc8e681d52bec219a6cadd7e156bd6007920758e3052bb5d`, independently retrieved runner-reports show server `48232548954` passed 1149/1149 (zero failures/errors/skips), and standalone integration `48232548970` passed 120/120. Catalogue `48225274651` was independently retrieved and passed at preceding `02c9186e` (257 records, 26 Transform pairs, 257 artwork matches); no catalogue run matched `ea0970bb`. The baseline now records source-level semantic routing for ten critical non-sets owners and indirect call chains, including premature death emission, direct zone/list mutation, recursive trample and replay/message interleaving. This is partial progress within 92 non-sets production Java files, not the complete 351-file semantic census. No authoritative live routing, atomic rollback, durable replay or buffered outward-effects acceptance is claimed. Remaining work is substantive, and this documentation-only publication does not justify another server test pass claim.
+
+
 **Ordered typed child-batch hardening (verification pending):** Reject child-before-parent and cyclic in-batch parent identities before match-worker queueing, preserving valid ordered parent/child and external-parent batches. Four real `Game` regression scenarios added. This guards only the isolated typed card-value bridge, not authoritative live mutations, replacement coordinator ordering, durable replay or buffered external effects. Full core/indirect semantic census and production transaction acceptance remain open. Server CI must verify this revision before treating the new tests as passed.
 
 
