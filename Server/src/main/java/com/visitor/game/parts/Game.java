@@ -466,7 +466,16 @@ public class Game extends ClientActions {
             com.visitor.game.events.SourceSnapshot source) {
         F typed=ability.factType().cast(fact);
         if(!ability.matches(typed,source))return null;
-        return java.util.Objects.requireNonNull(ability.capture(typed,source),"trigger capture");
+        com.visitor.game.events.EventAbilities.CapturedTrigger captured=
+                java.util.Objects.requireNonNull(ability.capture(typed,source),"trigger capture");
+        if(!ability.id().equals(captured.abilityId())
+                || !source.cardId().equals(captured.source().cardId())
+                || !source.controllerId().equals(captured.source().controllerId())
+                || source.battlefieldGeneration()!=captured.source().battlefieldGeneration()
+                || !source.zone().equals(captured.source().zone())
+                || captured.fact()!=fact)
+            throw new IllegalStateException("Captured trigger attribution mismatch");
+        return captured;
     }
 
     /**
