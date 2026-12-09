@@ -542,15 +542,25 @@ public class Game extends ClientActions {
         java.util.List<com.visitor.game.Event> copied=new java.util.ArrayList<>(events);
         if(copied.contains(null))throw new IllegalArgumentException("Null event");
         beginBufferedEventPublication();
+        try {
+            beginRecordedActionTransaction();
+        } catch(RuntimeException | Error failure) {
+            abortBufferedEventPublication();
+            throw failure;
+        }
         boolean committed=false;
         try {
             for(com.visitor.game.Event event:copied)addEvent(event,false);
             transferInactiveCardsAtomically(playerId,ids,from,to);
             committed=true;
         } finally {
-            if(!committed)abortBufferedEventPublication();
+            if(!committed) {
+                abortRecordedActionTransaction();
+                abortBufferedEventPublication();
+            }
         }
         commitBufferedEventPublication();
+        commitRecordedActionTransaction();
     }
 
     /**
