@@ -251,3 +251,11 @@ At `ba5bc47803b1f72d607e9788dae9f015a4abad863a46cd07c4b127d70b33c44c`, 20 additi
 ## Pinned sets audit — batch 6 (files 106–125)
 
 At `e8e01f9e2aeab6b15d8ca10461c9ad70fc4f93915328a83d251f6164d297f908`, inspected the next 20 sorted `sets/` files. Direct matches: `FrenziedMutation:34` turn-scoped watcher; `FuneralRites:15` generated Hand insertion; `FuneralSentinel:27` checker; `GeneticMemory:26` zone move; `GraveRetrieval:25,31` discard-to-Hand moves; `GravefrontRecruiter:23` Death checker; `GreaterSacrifice:33` draw; `HitTeam:31` attack checker and `35` combat-damage checker; `ImprovisedDemolitions:15` generated Hand insertion; `InfernalAccountant:25,28` Debt_Incurred/Debt_Repaid checkers; `InfernalContract:13` draw; `InsurgentCommander:22` Enter_Play checker. Other scanned files had no direct pattern match, but indirect mutation analysis remains open. Pinned sets audit 125/259; total production 351 Java files.
+
+## Typed batch duplicate attempt identity (verification pending)
+
+`Game.executeStagedCardAttempts` now rejects repeated `EventId` values within a single queued typed card batch before executing, with one real Game regression. This is **not** persistent replay protection across batches or reconnects; authoritative legacy Game mutation, replay and external-effect routing remain outstanding. Expected server 1143.
+
+## Pinned sets audit — batch 7 (files 126–145)
+
+At `3b555f91327de82c0cb19f072835956fff7b69dba7a95592cdfd888975b404ea`, scanned 20 more sorted `sets/` classes. Direct matches: `KeeperoftheDead:23,24` turn-start/death checker and `35` discard-to-Hand move; `KnowledgeHarvester:22,24` turn-start and Knowledge_Gained checkers; `LastCredit:15` draw; `LastingTribute:46` draw; `LivingEcosystem:20` death checker; `LogisticsCoordinator:23,26` Enter_Play and Mobilized checkers; `MutationCatalyst:19,20` turn-start and damage checkers. Other scanned classes had no matching direct expression, but indirect mutation analysis remains open. Pinned sets census 145/259; total production 351 Java files, not exhaustive.

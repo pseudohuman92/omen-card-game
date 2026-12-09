@@ -66,4 +66,16 @@ public class GameTypedCardOperationTest {
                     Arrays.asList((EventAttempt)null),s->{}));
         }
     }
+    @Test public void duplicateAttemptIdentityFailsBeforeQueueing() {
+        try(Game game=new Game()) {
+            UUID owner=UUID.randomUUID(),card=UUID.randomUUID();
+            EventId id=EventId.fresh();
+            TypedAttempts.DealDamage first=new TypedAttempts.DealDamage(id,null,cause,owner,null,card,1,false);
+            TypedAttempts.DealDamage second=new TypedAttempts.DealDamage(id,null,cause,owner,null,card,1,false);
+            assertThrows(IllegalArgumentException.class,()->game.executeStagedCardAttempts(
+                    Arrays.asList(first,second),s->{}));
+            assertTrue(game.cardStagingSnapshot().cards().isEmpty());
+        }
+    }
+
 }

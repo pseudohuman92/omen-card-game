@@ -112,6 +112,9 @@ public class Game extends ClientActions {
         java.util.Objects.requireNonNull(validator,"validator");
         java.util.List<com.visitor.game.events.EventAttempt> copy=new java.util.ArrayList<>(attempts);
         if(copy.contains(null))throw new IllegalArgumentException("Null attempt");
+        java.util.Set<com.visitor.game.events.EventId> seen=new java.util.HashSet<>();
+        for(com.visitor.game.events.EventAttempt attempt:copy)
+            if(!seen.add(attempt.id()))throw new IllegalArgumentException("Duplicate event attempt identity");
         return executeAction(()->{
             com.visitor.game.events.StagedCardState tx=beginCardStaging();
             try {

@@ -74,6 +74,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Typed batch identity hardening (CI pending):** Reject duplicate EventId values in the same `Game.executeStagedCardAttempts` batch before queueing, with real-Game regression; expected server 1143. This does not establish cross-batch or durable replay protection, nor live legacy gameplay routing. The prior `3b555f9` server and integration CI are still pending at drafting; catalogue 48224200955 passed 257 records/26 Transform pairs/257 artwork. Pinned sets audit advanced to 145/259; full 351-file census and authoritative mutation integration remain open.
+
+
 **Verified typed card-attempt staging:** At `e8e01f9e2aeab6b15d8ca10461c9ad70fc4f93915328a83d251f6164d297f908`, server `48223918305` passed 1136/1136, integration `48223918406` passed 120/120, and catalogue `48223918389` passed 257 records/26 Transform pairs/257 artwork matches. Latest match-worker typed card batch awaits CI. Full live gameplay state and replay integration remain open.
 
 
