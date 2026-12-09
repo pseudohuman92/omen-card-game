@@ -95,3 +95,7 @@ New `EventAbility` and `EventAbilities` declarations provide typed replacement a
 ## Approved mandatory replacement ordering (2026-12-09)
 
 User explicitly selected deterministic automatic registration order (option C) for multiple applicable mandatory replacement effects. Re-evaluate applicability after each replacement and prevent repeat application in one lineage, including generated children. Optional replacement decisions and trigger timing remain unapproved. See authoritative implementation guide for the ruling. No production routing or replacement execution is claimed by this record.
+
+## Mandatory replacement evaluator (verification pending)
+
+The isolated `MandatoryReplacementResolver` implements the approved deterministic mandatory registration-order rule with applicability re-evaluation, once-per-lineage consumption and ordered expansion. Ten pure tests cover ordering, prevention and generated child lineage. This evaluator is not connected to gameplay, cannot commit mutations, and does not decide optional replacement policy or trigger timing. Expected server count 1047 remains unverified.
