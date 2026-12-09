@@ -75,6 +75,9 @@ Following the user's explicit request to continue implementation immediately aft
 
 ## OMEN-EVENT-001 — Unified event abilities and replacement effects (P1, active)
 
+**Damage owner-boundary ordering hardening (new CI pending):** Restricted damage dual-outbox now verifies match-owner and live-match status before examining recipient maps or targets. A real-Game regression proves non-owner calls are rejected before unknown-recipient validation and without Health mutation. This enforces transaction authorization, not recursive damage rollback. The latest `1005839b` server run `48338219026` executed and passed 1211/1211; integration `48338219079` executed and passed 120/120, both revision-matched reports. Full parent-abort Trample, terminal and recorder acceptance remain open.
+
+
 **Restricted nonlethal damage dual-outbox integration (new CI pending):** The real-Game authoritative nonlethal damage batch now optionally stages immutable outbound messages alongside legacy damage events, rejects unknown recipients before damage, aborts both buffers on invalid later targets, and publishes messages only after successful Health/Shield mutation and legacy event-queue publication. Three real-engine regressions cover invalid later child, invalid recipient and successful commit. This remains a restricted noncombat/nonlethal boundary; nested Trample, Lifelink/Drain, terminal and recorder transaction acceptance are still open. Crash consistency deferred.
 
 **Latest executed verification (2026-12-09):** At `24e89ea6a6dc9cc8f5080da9e004748f83d21cb8d7fad91fda4ab5f4585f5b33`, server run `48337508164` executed and passed 1208/1208 (zero failures/errors/skips); integration `48337508324` executed and passed 120/120. Both runner-reports match the source revision. This verifies shield-aware restricted nonlethal damage, not full nested rollback.

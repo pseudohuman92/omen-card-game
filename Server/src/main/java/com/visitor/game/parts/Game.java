@@ -561,13 +561,13 @@ public class Game extends ClientActions {
     /** Restricted nonlethal card-damage transaction with a postcommit immutable message outbox. */
     public void dealNonlethalCardDamageWithBufferedEffects(UUID sourceId,java.util.List<UUID> targets,
             int amount,java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         java.util.Objects.requireNonNull(messages,"messages");
+        java.util.Objects.requireNonNull(targets,"targets");
         if(messages.containsKey(null) || messages.containsValue(null))
             throw new IllegalArgumentException("Invalid outbound effect");
         for(UUID recipient:messages.keySet())
             if(!players.containsKey(recipient))throw new IllegalArgumentException("Unknown message recipient");
-        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
-        java.util.Objects.requireNonNull(targets,"targets");
         if(amount<=0 || sourceId==null)throw new IllegalArgumentException("Invalid damage");
         Card source=getCard(sourceId);
         if(source==null || source.zone!=Zone.Play || players.get(source.controller)==null

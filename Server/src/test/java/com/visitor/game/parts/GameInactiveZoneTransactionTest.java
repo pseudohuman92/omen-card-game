@@ -864,4 +864,20 @@ public class GameInactiveZoneTransactionTest {
         }
     }
 
+    @Test public void damageDualOutboxRejectsNonOwnerBeforeReadingMessages() throws Exception {
+        try(GameTestFixture f=new GameTestFixture()) {
+            com.visitor.sets.base.Stormtrooper source=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+            com.visitor.sets.base.Stormtrooper target=f.play(
+                    new com.visitor.sets.base.Stormtrooper(f.game,f.opponent.getId()),f.opponent);
+            target.addAttackAndHealth(0,3,false);
+            int before=target.getHealth();
+            assertThrows(IllegalStateException.class,()->f.game.dealNonlethalCardDamageWithBufferedEffects(
+                    source.getId(),java.util.Collections.singletonList(target.getId()),1,
+                    java.util.Collections.singletonMap(UUID.randomUUID(),
+                            com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build())));
+            assertEquals(before,target.getHealth());
+        }
+    }
+
 }
