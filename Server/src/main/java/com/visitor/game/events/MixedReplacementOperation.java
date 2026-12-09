@@ -18,6 +18,7 @@ public final class MixedReplacementOperation {
     private final EventAbilities.RulesView view;
     private ReplacementChildContinuation.State state;
     private OptionalReplacementSession pending;
+    private MixedReplacementResolver.Step evaluatedPending;
 
     public MixedReplacementOperation(EventFoundation.Registry registry,
             List<MixedReplacementResolver.Binding> bindings,
@@ -39,7 +40,9 @@ public final class MixedReplacementOperation {
 
     private ReplacementChildContinuation.Outcome evaluate(EventAttempt attempt,
             EventFoundation.Lineage lineage) {
-        return convert(resolver.evaluate(attempt,lineage,registry,bindings,preferences,view));
+        MixedReplacementResolver.Step step=resolver.evaluate(attempt,lineage,registry,bindings,preferences,view);
+        if(step.awaitingChoice())evaluatedPending=step;
+        return convert(step);
     }
 
     private static ReplacementChildContinuation.Outcome convert(MixedReplacementResolver.Step step) {
@@ -55,12 +58,17 @@ public final class MixedReplacementOperation {
     private void capturePending() {
         pending=null;
         if(state.awaitingChoice()) {
-            MixedReplacementResolver.Step step=resolver.evaluate(
-                    state.pendingAttempt(),pendingLineage(),registry,bindings,preferences,view);
-            if(!step.awaitingChoice() || !step.pendingAbility().equals(state.pendingAbility()))
-                throw new IllegalStateException("Pending replacement changed before issuance");
+            // Re-evaluating here could invoke replacement predicates twice and
+            // reinterpret an already-issued prompt after preference edits.
+            MixedReplacementResolver.Step step=evaluatedPending;
+            if(step==null || !step.awaitingChoice()
+                    || !step.pendingAbility().equals(state.pendingAbility())
+                    || !step.attempt().id().equals(state.pendingAttempt().id())
+                    || !step.lineage().root().equals(state.pendingLineage().root()))
+                throw new IllegalStateException("Pending replacement identity changed");
             pending=new OptionalReplacementSession(resolver,step,registry,bindings,view);
         }
+        evaluatedPending=null;
     }
 
     private EventFoundation.Lineage pendingLineage() {
