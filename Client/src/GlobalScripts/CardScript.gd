@@ -517,6 +517,14 @@ func _card_text_with_keywords(card) -> String:
 	return ", ".join(keywords) + "\n" + card.get_description()
 
 
+func _format_card_type_line(card) -> String:
+	var parts := PackedStringArray()
+	for group in [card.get_supertypes(), card.get_types(), card.get_subtypes()]:
+		if not group.is_empty():
+			parts.append(" ".join(group))
+	return " - ".join(parts)
+
+
 func setup_card(n, card=null):
 	# Configure one scene from a card snapshot, or show its back for hidden cards.
 	CS.set_card_frame(n, card)
@@ -527,6 +535,7 @@ func setup_card(n, card=null):
 		CS.load_card_image(n)
 		n.find_child("CostArea").update(card.get_cost(), card.get_knowledgeCost())
 		n.find_child("Name").set_text(card.get_name())
+		n.find_child("TypeLine").text = _format_card_type_line(card)
 		n.find_child("CardImage").refresh_title()
 		n.find_child("DepletePanel").hide()
 		var ability_text = ""
@@ -548,6 +557,7 @@ func setup_card(n, card=null):
 		ability_text = _card_text_with_keywords(card)
 		if n.find_child("Ability"):
 			var is_square = n.get_parent() is AspectRatioContainer and n.get_parent().ratio > 0.95
+			n.find_child("TypeLine").visible = not is_square
 			n.find_child("AbilityPanel").set_visible(not is_square)
 			if not is_square:
 				n.find_child("Ability").set_text_custom(ability_text, card.get_name())

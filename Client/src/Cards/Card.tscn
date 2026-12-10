@@ -287,6 +287,16 @@ vertical_alignment = 1
 clip_text = true
 text_overrun_behavior = 0
 
+[node name="TypeLine" type="Label" parent="InternalContainer/CardImage/Contents"]
+layout_mode = 2
+mouse_filter = 2
+theme_override_font_sizes/font_size = 12
+theme_override_colors/font_color = Color(0.94, 0.92, 0.87, 1)
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+text = "Type"
+
 [node name="AbilityPanel" type="PanelContainer" parent="InternalContainer/CardImage/Contents" unique_id=852062910]
 layout_mode = 2
 size_flags_vertical = 0
