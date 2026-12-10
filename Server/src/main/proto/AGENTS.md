@@ -34,6 +34,6 @@ Keep messages focused on the direction and lifecycle they represent. Prefer exis
 ## Review and safety
 
 - Check the OMEN worktree and affected schema/generated files before and after protocol work. Do not discard unrelated changes.
-- Run schema/build/integration checks only when the user asks for tests or verification.
-- Do not commit or push unless explicitly requested.
-- Keep changes limited to the wire contract; make generated outputs and application changes in their respective repositories.
+- Run local schema, build, and affected server/client regression checks during approved implementation or when requested, and act directly according to their results.
+- Follow the root autonomous implementation policy for dedicated per-goal branches, scoped commits, and guarded pushes; otherwise require explicit approval.
+- Keep schema edits focused on the wire contract and update generated bindings and consumers coherently in the same repository.
