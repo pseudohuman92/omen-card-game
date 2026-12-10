@@ -75,7 +75,7 @@ def audit_client(root):
             "exact_file_duplicates":[v for v in hashes.values() if len(v)>1],
             "exact_pixel_duplicates":[v for v in pixels.values() if len(v)>1],
             "near_duplicate_candidates":near,
-            "missing_keyword_icons":[k for k in keywords if prefix+snake(k)+".png" not in names],
+            "missing_keyword_icons":[k for k in keywords if prefix+"Keywords/"+snake(k)+".png" not in names],
             "missing_type_icons":[k for k in types if prefix+"Types/"+k+".png" not in names],
             "missing_nameplate_types":[k for k in types if not any(n.startswith("assets/card-components/Nameplates/"+k+"/") for n in names)],
             "missing_combat_text_icons":[k for k in ("Attack","Health","Shield","Use") if prefix+"Text/Combat/"+k+".png" not in names],

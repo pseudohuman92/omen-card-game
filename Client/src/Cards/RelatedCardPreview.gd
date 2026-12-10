@@ -165,7 +165,7 @@ static func to_card(entry: Dictionary):
 	for keyword in entry.get("keywords", {}):
 		var value = int(entry.keywords[keyword])
 		if value > 0:
-			if keyword in ["Regenerate","Adapt","Debt","Forecast","Insight","Mobilize"]:
+			if keyword in ["Regenerate", "Adapt", "Debt", "Forecast", "Insight", "Mobilize"]:
 				var numbered = card.add_numberedKeywords()
 				numbered.set_name(keyword)
 				numbered.set_value(value)

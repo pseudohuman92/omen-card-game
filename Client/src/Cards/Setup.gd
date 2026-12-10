@@ -1,6 +1,9 @@
 extends Container
 
+var card
+
 func setup(card=null, square=false, targeting_ability=null):
+	self.card = card
 	if square:
 		set_custom_minimum_size(Vector2(O.screen_size.y * O.square_card_height, O.screen_size.y * O.square_card_height))
 	else:
