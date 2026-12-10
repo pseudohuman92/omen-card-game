@@ -6,6 +6,8 @@ This is the current-state goal register. The complete preceding GOALS.md, includ
 
 After each verified milestone, update the active goal with the revision, report IDs, actual counts, remaining acceptance criteria, next coherent batch, and blockers. Never turn pending or stale verification into a pass. Maximize coherent authorized batches (normally at least 10 related card classes for CARDS-001 when feasible); retain pre-test review, guarded non-force publication, and no deployment.
 
+**Final-goal testing only (user-directed, 2026-12-10; all current and future goals):** Finish all independently actionable approved production implementation for a goal before authoring its consolidated regressions or initiating local tests or manual CI verification. Intermediate testing and revision-matched evidence are no longer required to continue between batches. Record any automatic or pending workflow results without using them as implementation gates or premature acceptance. Run the required full revision-matched acceptance checks in the final testing phase, preserving assertions, manual-only client restrictions, and no deployment. This ruling supersedes conflicting per-batch testing requirements in this register.
+
 ## Mandatory escalation of unresolved design decisions (2026-12-09)
 
 For **every OMEN goal and subsystem**, ask the user as soon as an unresolved material design decision arises. Do not silently decide gameplay semantics, replacement/prevention ordering, optional effects, trigger timing, simultaneous-event behavior, source lifetime, terminal checkpoint rules, protocol behavior, or architectural trade-offs that materially affect approved behavior.
