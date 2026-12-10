@@ -1,6 +1,6 @@
-# Current verification timings
+# Historical verification timings (retired)
 
-Update existing rows in place, never append duplicate workflow/mode rows. Historical evidence is in AGENTS_TIMING_HISTORY.md and historical AGENTS.md records. Values below are the latest identifiable representative measurements from the existing records, not newly executed tests. Refresh from newer matching reports when measured timing is available.
+**Retired (2026-12-10):** Remote CI / `runner-reports` verification and wait-timing polling are removed globally in `AGENTS.md`; verify changes by running tests locally and acting directly on their local results. Historical records below and in `AGENTS_TIMING_HISTORY.md` are retained for reference only; do not update or wait on these timings.
 
 | Workflow / mode | Run ID | Revision | Seconds | Measurement scope / outcome |
 | --- | --- | --- | ---: | --- |

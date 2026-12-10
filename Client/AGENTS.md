@@ -36,16 +36,16 @@ For clean verification checkouts, copy Guides/omen_cards.json into assets/card-d
 
 - Open the project: `godot --path .`
 - Import assets/headless editor scan: `godot --headless --editor --path . --import --quit`
-- The repository has regression scenes under `tests/`; run them when requested or during approved implementation under the root autonomous policy.
-- Run routine functional regression scenes headless. Use a virtual X display (for example, with `xvfb-run`) for separate graphical verification and screenshots. Graphical regression must capture screenshots and short GIFs at appropriate checkpoints and publish them with the report under the root graphical evidence policy. Outside graphical regression, capture only when explicitly requested.
-- When a client inspection needs server-backed state, start the rules engine first (`mvn jetty:run` from its repository) and leave it running during inspection.
+- Run the relevant regression scenes under `tests/` locally during approved implementation or when requested, and act directly according to their results (diagnosing and fixing failures iteratively while preserving assertions).
+- Run routine functional regression scenes headless. Use a virtual X display (for example, with `xvfb-run`) for separate local graphical verification and screenshots when visual presentation changes; inspect captured frames locally under the root graphical evidence policy.
+- When a client inspection or integration test needs server-backed state, start the local rules engine first (`mvn jetty:run` from `Server/`) and leave it running during inspection.
 
 ## Change discipline
 
 - Inspect `git status` before editing and preserve any existing user changes.
 - Keep diffs scoped to the requested behavior; avoid unrelated scene reformatting or asset cleanup.
-- Follow the root autonomous implementation policy for scoped commits and pushes; otherwise require explicit approval.
-- Add and run relevant tests during approved implementation or when requested. If verification is requested, report the exact command and outcome.
+- Follow the root autonomous implementation policy for dedicated per-goal branches, scoped commits, local test verification, and guarded pushes; otherwise require explicit approval.
+- Add and run relevant local tests during approved implementation or when requested, fix any confirmed failures before completion, and report the exact commands and outcomes.
 - Treat `TODO.md` as the planned backlog; mark items complete only after implementing them.
 
 ## Approved hand presentation

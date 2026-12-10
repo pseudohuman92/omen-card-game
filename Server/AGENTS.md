@@ -46,12 +46,12 @@ The tracked `src/main/proto` directory is the shared schema source of truth. Mak
 - Optional local WSS profile: see the root `README.md`; provide keystore settings at runtime and never commit keystores/passwords.
 - Deployment instructions and rollback behavior are documented in `README.md`; use `scripts/deploy-ec2.sh --help` before a requested deployment.
 
-Useful test areas include `DeckTest`, `CardCatalogTest`, `DraftAiTest`, `NewCardsIntegrationTest`, `ClientActionLegalityTest`, `EffectOrderingTest`, `ZoneAndDeckRoutingTest`, and `MatchSerializationTest`. Run tests when the user asks for tests or verification, or when implementing new cards. Do not deploy or alter a remote service as part of local verification.
+Useful test areas include `DeckTest`, `CardCatalogTest`, `DraftAiTest`, `NewCardsIntegrationTest`, `ClientActionLegalityTest`, `EffectOrderingTest`, `ZoneAndDeckRoutingTest`, and `MatchSerializationTest`. Run the relevant local server tests during approved implementation or when requested, and act directly according to their results by diagnosing and fixing failures iteratively before completion. Do not deploy or alter a remote service as part of local verification.
 
 ## Change discipline
 
-- Inspect `git status` and the submodule status before editing; preserve work already present.
-- This project commonly uses the `work` branch for development. Follow the current branch and user direction; do not silently switch branches or merge.
+- Inspect `git status` before editing; preserve work already present.
+- Follow the root per-goal branch policy (`work/<goal-id-lowercase>`) and user direction; do not silently overwrite work or perform unauthorized merges.
 - Keep rules changes focused and include server-side legality and serialization implications in review.
-- Follow the root autonomous implementation policy for scoped commits and pushes; otherwise require explicit approval.
-- Add and run relevant tests during approved implementation or when requested; report commands and results.
+- Follow the root autonomous implementation policy for scoped commits, local test verification, and guarded pushes; otherwise require explicit approval.
+- Add and run relevant local tests during approved implementation or when requested; report exact commands and results.
