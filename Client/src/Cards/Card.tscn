@@ -134,6 +134,7 @@ script = ExtResource("4_4yl3l")
 
 [node name="CostSlot" type="MarginContainer" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea" unique_id=800295812]
 layout_mode = 2
+z_index = 20
 size_flags_horizontal = 3
 mouse_filter = 2
 theme_override_constants/margin_left = 0
@@ -142,6 +143,7 @@ theme_override_constants/margin_right = 0
 theme_override_constants/margin_bottom = 0
 
 [node name="CostBG" type="TextureRect" parent="InternalContainer/CardImage/Contents/HBoxContainer/CostArea/CostSlot" unique_id=513410003]
+z_index = 1
 custom_minimum_size = Vector2(29, 29)
 layout_mode = 2
 size_flags_horizontal = 0
