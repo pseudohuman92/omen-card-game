@@ -70,8 +70,8 @@ static func collect(state, previous_state, damage_values: Dictionary, informatio
 			pair.sort()
 			var pair_key := "%s:%s" % [pair[0], pair[1]]
 			if not animated_collisions.has(pair_key):
-				damage_events.append({"kind": "card", "source": pair[0], "target": pair[1]})
-				damage_events.append({"kind": "card", "source": pair[1], "target": pair[0]})
+				# Both participants deal combat damage simultaneously.
+				damage_events.append({"kind": "collision", "source": pair[0], "target": pair[1]})
 				animated_collisions[pair_key] = true
 		else:
 			damage_events.append({"kind": "card", "source": "", "target": card_id})

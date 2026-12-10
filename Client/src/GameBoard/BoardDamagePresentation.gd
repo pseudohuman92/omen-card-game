@@ -13,6 +13,17 @@ static func schedule(board: Node, state, previous_state, values, panels, play_ev
 
 static func play(event: Dictionary, find_view: Callable, flash: Callable, impact: Callable, impact_at: Callable) -> void:
 	SFX.play(&"damage")
+	if event.kind == "collision":
+		var attacker: Control = find_view.call(event.source)
+		var blocker: Control = find_view.call(event.target)
+		if is_instance_valid(attacker) and is_instance_valid(blocker):
+			var attacker_target := blocker.get_global_rect().get_center()
+			var blocker_target := attacker.get_global_rect().get_center()
+			flash.call(attacker)
+			flash.call(blocker)
+			impact_at.call(attacker, attacker_target, 0.5)
+			impact_at.call(blocker, blocker_target, 0.5)
+		return
 	if event.kind == "player":
 		var panel: Control = event.panel
 		if is_instance_valid(panel):
