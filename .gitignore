@@ -48,3 +48,7 @@ nbactions.xml
 /Agent/*.sqlite*
 /.venv/
 Godot_v4.7.2-stable_linux (3).x86_64
+
+# Python bytecode caches
+__pycache__/
+*.py[cod]

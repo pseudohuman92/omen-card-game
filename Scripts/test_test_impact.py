@@ -227,5 +227,23 @@ class ImpactTests(unittest.TestCase):
         rows["graphical:tutorial_flow"] = ("failed", "old")
         self.assertEqual(result_aware_client(("draft_builder",), rows, lambda rev: ["Client/tests/suite_draft_builder.gd"]), ("tutorial_flow", "draft_builder"))
 
+    def test_sharded_goals_and_agent_infra_meta_paths(self):
+        from test_impact import workflow_reusable, server_relevant_paths
+        meta_paths = [
+            "AGENTS_HISTORY.md",
+            "GOALS_HISTORY.md",
+            "goals/OMEN-ENGINE-001.md",
+            "goals/OMEN-CARDS-001.md",
+            ".agents/hooks.json",
+            ".agents/scripts/goal_ctl.py",
+            ".agents/skills/omen-verify/SKILL.md",
+        ]
+        self.assertEqual(client_selection(meta_paths), ())
+        self.assertEqual(server_relevant_paths(meta_paths), [])
+        self.assertTrue(workflow_reusable("server", {"server:full": ("passed", "old")}, lambda rev: meta_paths))
+        self.assertTrue(workflow_reusable("integration", {"integration:full": ("passed", "old")}, lambda rev: meta_paths))
+        self.assertEqual(client_selection(meta_paths + ["Client/tests/sound_effects.gd"]), ("sound_effects",))
+        self.assertEqual(integration_selection(meta_paths + ["Client/src/Draft/DraftSocket.gd"]), "draft")
+
 if __name__ == "__main__":
     unittest.main()

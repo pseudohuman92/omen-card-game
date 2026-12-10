@@ -56,7 +56,7 @@ SERVER_IMPACT = {
 def server_relevant_paths(paths):
     return [p for p in relevant_paths(paths) if not server_unrelated(p)]
 
-SERVER_UNRELATED = ("Client/tests/", "Client/assets/", "Client/src/Tutorial/", "Website/", "Lore/")
+SERVER_UNRELATED = ("Client/tests/", "Client/assets/", "Client/src/Tutorial/", "Website/", "Lore/", "goals/", ".agents/")
 SERVER_UNRELATED_EXACT = frozenset((".github/workflows/pages.yml", ".github/workflows/website-validation.yml"))
 
 def server_unrelated(path):
@@ -122,10 +122,17 @@ def revision_changes(root, env):
         return cache[revision]
     return changes
 
-DOC_ONLY = frozenset(('AGENTS.md', 'GOALS.md', 'README.md'))
+DOC_ONLY = frozenset(('AGENTS.md', 'AGENTS_HISTORY.md', 'GOALS.md', 'GOALS_HISTORY.md', 'README.md'))
+
+def is_non_runtime_meta(path):
+    return (
+        path in DOC_ONLY
+        or (path.startswith("goals/") and path.endswith(".md"))
+        or path.startswith(".agents/")
+    )
 
 def relevant_paths(paths):
-    return [p for p in paths if p not in DOC_ONLY]
+    return [p for p in paths if not is_non_runtime_meta(p)]
 
 def reusable(rows, key, changes, unaffected):
     status, revision = rows.get(key, ("missing", ""))
@@ -204,7 +211,7 @@ def compatible_rows(rows, fingerprint):
 def workflow_reusable(kind, rows, changes):
     """Conservative no-op gate: only known unrelated paths may be ignored."""
     def unrelated(path):
-        if path in ("AGENTS.md", "GOALS.md", "README.md"):
+        if is_non_runtime_meta(path):
             return True
         if kind == "server":
             return server_unrelated(path)
