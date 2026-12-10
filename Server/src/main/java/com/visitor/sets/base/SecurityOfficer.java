@@ -26,10 +26,11 @@ public final class SecurityOfficer extends Unit {
     }
 
     public SecurityOfficer(Game game, UUID owner) {
-        super(game, "Security Officer", 2, new CounterMap<>(YELLOW, 1), "", 1, 3, 1, owner, Vigilance);
+        super(game, "Security Officer", 2, new CounterMap<>(YELLOW, 1),
+                "Retaliate: Whenever this unit survives combat as a blocker, Mobilize 1.\nTransform: This unit survives combat as a blocker on two different turns or its shields have absorbed a total of at least 3 damage. Transform into Aegis Marshal.",
+                1, 3, 1, owner);
         subtypes.add(Human);
         subtypes.add(Guardian);
-        addKeyword(Transform, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Shield_Damage_Absorbed,
                 event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
                         && event.data.get(0) == this && (Integer) event.data.get(1) > 0,
@@ -38,11 +39,13 @@ public final class SecurityOfficer extends Unit {
                     requestTransformIfQualified();
                 }));
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Blocker_Combat_Survived,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
-                        && event.data.get(0) == this,
+                event -> zone == Base.Zone.Play && event.data.get(0) == this,
                 event -> {
-                    getTransformProgress().creditQualifiedTurn(game.currentGlobalTurn(), true);
-                    requestTransformIfQualified();
+                    game.mobilize(controller, getId(), 1);
+                    if (zone == Base.Zone.Play && !getTransformProgress().isTransformed()) {
+                        getTransformProgress().creditQualifiedTurn(game.currentGlobalTurn(), true);
+                        requestTransformIfQualified();
+                    }
                 }));
     }
 

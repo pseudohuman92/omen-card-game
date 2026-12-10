@@ -17,19 +17,36 @@ public final class ProbabilityEngine extends Asset {
  public ProbabilityEngine(Game game, UUID owner) {
   super(game, "Probability Engine", 2, new CounterMap<>(BLUE, 2),
    "{1}, {Use}: Forecast 1.\nTransform: At the end of your turn, if you have completed a Forecast that inspected at least one card on three of your turns while this Asset is in play, transform into Oracle of Singularity.", owner);
-  addKeyword(Keyword.Transform, false);
-  activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, text,
+  activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, "{1}, {Use}: Forecast 1.",
    () -> game.forecast(controller, 1)).setDepleting().setSlow());
   triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Forecast_Completed,
-   event -> zone == Base.Zone.Play && game.isControllerTurn(controller)
+   event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+    && game.isControllerTurn(controller)
     && controller.equals(event.data.get(0)) && (Integer) event.data.get(1) > 0,
    event -> getTransformProgress().creditQualifiedTurn(game.currentGlobalTurn(), true)));
   triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
    event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-    && !getTransformProgress().isTransformed() && getTransformProgress().reached(3),
-   event -> game.enqueuePendingTransform(new PendingTransform(this,
-    "base.ProbabilityEngine", "base.OracleofSingularity"))));
+    && !getTransformProgress().isTransformed(),
+   event -> evaluateTurnEndTransformBeforeTriggers(controller)));
  }
+
+    @Override public void evaluateTurnEndTransformBeforeTriggers(UUID endingTurnPlayer) {
+        if (zone != Base.Zone.Play || !controller.equals(endingTurnPlayer) || getTransformProgress().isTransformed()) return;
+        getTransformProgress().bankTurn(game.currentGlobalTurn());
+        if (getTransformProgress().reached(3)) {
+            game.enqueuePendingTransform(new PendingTransform(this,
+                    "base.ProbabilityEngine", "base.OracleofSingularity"));
+        }
+    }
+
+    @Override public void onControllerChangedInPlay() {
+        getTransformProgress().discardUnbankedTurn(game.currentGlobalTurn());
+    }
+
+    @Override public void leavePlay() {
+        getTransformProgress().discardUnbankedTurn(game.currentGlobalTurn());
+        super.leavePlay();
+    }
 
     @Override public Card createTransformDestination() {
         return new OracleofSingularity(game, controller);

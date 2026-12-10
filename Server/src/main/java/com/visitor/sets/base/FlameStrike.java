@@ -11,12 +11,12 @@ import java.util.UUID;
 
 public class FlameStrike extends Ritual {
     public FlameStrike(Game game, UUID owner) {
-        super(game, "Flame Strike", 2,
+        super(game, "Incendiary Strike", 2,
                 new CounterMap<>(Types.Knowledge.RED, 1),
-                "Deal X damage to any enemy, where X is equal to {R} you have.",
+                "Deal damage to any enemy equal to the number of {R} you have.",
                 owner);
 
         playable.addTargetSingleUnitOrPlayer(Base.Zone.Both_Play_With_Players, Predicates.isEnemy(controller),
-                t -> game.dealDamage(getId(), t, game.getKnowledgeCount(controller, Types.Knowledge.RED)), false);
+                t -> game.dealDamage(getId(), t, getPreResolutionKnowledgeCount(Types.Knowledge.RED)), false);
     }
 }

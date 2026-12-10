@@ -19,8 +19,9 @@ public final class NaturalSelection extends Ritual {
     private UUID ally;
     private UUID enemy;
     public NaturalSelection(Game game, UUID owner) {
-        super(game, "Natural Selection", 4, new CounterMap<>(GREEN, 2), "Destroy target enemy unit with less Attack than target allied unit.\n" +
-                "{G}{G}{G}{G} - Give the allied unit +1{A}/+1{H}.", owner);
+        super(game, "Natural Selection", 4, new CounterMap<>(GREEN, 2),
+                "Destroy target enemy unit with less Attack than target allied unit.\n" +
+                "{G}{G}{G}{G} - If the enemy unit is destroyed this way, give the allied unit +1{A}/+1{H}.", owner);
 
         playable.addPlay(withCost -> { ally = null; enemy = null; });
         playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(controller),
@@ -35,10 +36,16 @@ public final class NaturalSelection extends Ritual {
             Card yourUnit = game.getCard(ally);
             Card theirUnit = game.getCard(enemy);
             if (yourUnit == null || yourUnit.zone != Base.Zone.Play) return;
+            boolean destroyed = false;
             if (theirUnit != null && theirUnit.zone == Base.Zone.Play
-                    && yourUnit.getAttack() > theirUnit.getAttack()) game.destroy(enemy);
-            if (game.getKnowledgeCount(controller, GREEN) >= 4)
+                    && yourUnit.getAttack() > theirUnit.getAttack()) {
+                game.destroy(enemy);
+                destroyed = theirUnit.zone != Base.Zone.Play;
+            }
+            if (destroyed && getPreResolutionKnowledgeCount(GREEN) >= 4
+                    && yourUnit.zone == Base.Zone.Play) {
                 yourUnit.addAttackAndHealth(1, 1, false);
+            }
         });
     }
 

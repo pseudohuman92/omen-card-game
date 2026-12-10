@@ -13,12 +13,13 @@ import static com.visitor.card.Card.CardSubtype.*;
 
 public final class RapidRegenerator extends Unit {
     public RapidRegenerator(Game game, UUID owner) {
-        super(game, "Rapid Regenerator", 3, new CounterMap<>(GREEN, 2), "", 2, 4, owner);
+        super(game, "Regenerative Mutant", 3, new CounterMap<>(GREEN, 2),
+                "Transform: This unit has healed a total of at least 6 damage while in play. Transform into Undying Mutant.",
+                2, 3, owner);
         subtypes.add(CardSubtype.Mutant);
         subtypes.add(CardSubtype.Regenerator);
         regenerate(2);
         adapt(1);
-        addKeyword(Keyword.Transform, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Health_Healed,
                 event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
                         && event.data.get(0) == this && (Integer) event.data.get(1) > 0,

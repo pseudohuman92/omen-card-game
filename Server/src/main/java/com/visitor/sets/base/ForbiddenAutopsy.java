@@ -29,8 +29,10 @@ public final class ForbiddenAutopsy extends Ritual {
         true);
     playable.addResolveEffect(
         () -> {
-          game.addKnowledge(controller, new CounterMap<>(BLUE, 1));
-          game.draw(controller, has(game, controller, BLUE, 2, PURPLE, 2) ? 2 : 1);
+          boolean upgraded = getPreResolutionKnowledgeCount(BLUE) >= 2
+              && getPreResolutionKnowledgeCount(PURPLE) >= 2;
+          game.addKnowledge(controller, new CounterMap<>(BLUE, 1), getId());
+          game.draw(controller, upgraded ? 2 : 1);
         });
   }
 }

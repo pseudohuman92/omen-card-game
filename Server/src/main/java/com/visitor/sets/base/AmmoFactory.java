@@ -21,10 +21,10 @@ public class AmmoFactory extends Asset {
 
     public AmmoFactory(Game game, UUID owner) {
         super(game, "Ammo Factory",
-                5, new CounterMap(RED, 3),
-                "At the start of each turn, create and draw an Explosive Shot.",
+                5, new CounterMap<>(RED, 3),
+                "At the start of your turn, create an Explosive Shot in your hand.",
                 owner);
-        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this,
+        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, true,
                 () -> game.draw(controller, new ExplosiveShot(game, controller))));
     }
 }

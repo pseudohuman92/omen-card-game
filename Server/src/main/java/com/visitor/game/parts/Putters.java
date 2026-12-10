@@ -12,9 +12,14 @@ import java.util.UUID;
 public class Putters extends Extractors {
     /** Recheck units after a continuous health source leaves the battlefield. */
     public void checkLethalUnits() {
-        for (Card unit : new Arraylist<>(getBothZones(Zone.Play))) {
-            if (unit.zone == Zone.Play && unit.hasType(Card.CardType.Unit) && unit.getHealth() <= 0)
-                ((Game) this).destroy(unit.getId());
+        enterLethalCheck();
+        try {
+            for (Card unit : new Arraylist<>(getBothZones(Zone.Play))) {
+                if (unit.zone == Zone.Play && unit.hasType(Card.CardType.Unit) && unit.getHealth() <= 0)
+                    ((Game) this).destroy(unit.getId());
+            }
+        } finally {
+            exitLethalCheck();
         }
     }
 

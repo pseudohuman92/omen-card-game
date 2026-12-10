@@ -12,13 +12,18 @@ import static com.visitor.protocol.Types.Knowledge.BLUE;
 
 public class KnowledgeOverload extends Ritual {
     public KnowledgeOverload(Game game, UUID owner) {
-        super(game, "Knowledge Overload", 4, new CounterMap<>(BLUE, 3),
-                "Deal damage to target enemy unit equal to your total knowledge.\n" +
-                "{B}{B}{B}{B}{B} - You may target a player instead.", owner);
-        playable.addTargetSingleCardOrPlayer(Base.Zone.Both_Play_With_Players,
-                target -> Predicates.isEnemyUnit(controller).test(target)
-                        || (game.getKnowledgeCount(controller, BLUE) >= 5 && Predicates.isPlayer(target)),
-                "Choose an enemy unit, or a player with {B}{B}{B}{B}{B}.",
-                target -> game.dealDamage(getId(), target, game.getTotalKnowledge(controller)), true, false);
+        super(game, "Neural Overload", 4, new CounterMap<>(BLUE, 3),
+                "Return target enemy unit to its controller's hand.\n" +
+                "{B}{B}{B}{B}{B} - Put that unit on top of its controller's deck instead.", owner);
+        addIntrinsicPrintedKeyword(Keyword.Forecast, 1);
+        playable.addTargetSingleUnit(Base.Zone.Both_Play,
+                Predicates.isEnemyUnit(controller),
+                target -> {
+                    if (getPreResolutionKnowledgeCount(BLUE) >= 5)
+                        game.putToTopOfDeck(target);
+                    else
+                        game.returnToHand(target);
+                },
+                "Choose an enemy unit.", false);
     }
 }

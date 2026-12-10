@@ -18,7 +18,7 @@ public final class AegisHighCommander extends Unit {
         super(game, "Aegis High Commander", 5, new CounterMap<>(YELLOW, 3), "Command 2: Other allied units gain +1{A}/+1{H}.\nCommand 3: Other allied units gain +1{A}/+1{H}.", 4, 6, 3, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Commander);
-
+        addIntrinsicKeyword(Keyword.Command, false);
     }
 
     private int activeCommandAuras(Card target) {

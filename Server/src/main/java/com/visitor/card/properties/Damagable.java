@@ -307,8 +307,10 @@ public class Damagable {
         return card.hasKeyword(keyword);
     }
 
-    /** Attack without turn-only or continuous bonuses, for printed Transform thresholds. */
-    public int getNonTemporaryAttack() { return Math.max(0, attack + persistentAttackBonus); }
+    /** Attack without turn-only bonuses, for non-temporary Attack Transform thresholds. */
+    public int getNonTemporaryAttack() {
+        return Math.max(0, attack + (card != null ? card.getNonTemporaryContinuousAttackBonus() : 0));
+    }
 
     public int getAttack() {
         return Math.max(0, attack + turnlyAttack + (card != null ? card.getContinuousAttackBonus() : 0));

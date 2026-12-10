@@ -21,14 +21,14 @@ import static com.visitor.protocol.Types.Knowledge.RED;
 public class DeploymentTruck extends Unit {
 
     public DeploymentTruck(Game game, UUID owner) {
-        super(game, "Deployment Truck",
-                3, new CounterMap(RED, 2), "When this unit dies, create 3 Stormtroopers.",
+        super(game, "Troop Carrier",
+                3, new CounterMap<>(RED, 2), "When this unit dies, create 2 Stormtroopers.",
                 3, 3,
                 owner, Blitz);
         subtypes.add(CardSubtype.Machine);
         subtypes.add(CardSubtype.Transport);
         triggering.addEventChecker(EventChecker.selfDeathChecker(game, this, () -> {
-            for (int i = 0; i < 3; i++){
+            for (int i = 0; i < 2; i++) {
                 new Stormtrooper(game, controller).resolve();
             }
         }));

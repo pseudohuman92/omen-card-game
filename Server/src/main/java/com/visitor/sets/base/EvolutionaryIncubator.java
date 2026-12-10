@@ -19,13 +19,22 @@ public final class EvolutionaryIncubator extends Asset {
  public EvolutionaryIncubator(Game game, UUID owner) {
   super(game, "Evolutionary Incubator", 2, new CounterMap<>(GREEN, 2),
    "{1}, {Use}: Deal 1 damage to target allied unit.\nTransform: At the end of your turn, if an allied unit has survived actual Health damage on three of your turns while this Asset is in play, transform into The Progenitor.", owner);
-  addKeyword(Keyword.Transform, false);
-  activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, text)
-   .addTargeting(Both_Play, Predicates.isAllyUnit(controller), 1, 1,
+  activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, "{1}, {Use}: Deal 1 damage to target allied unit.")
+   .addTargeting(Both_Play, target -> Predicates.isAllyUnit(controller).test(target), 1, 1,
     "Choose an allied unit.", id -> game.dealDamage(getId(), id, 1), false)
    .setDepleting().setSlow());
+  triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Health_Damage_Survived,
+   event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+    && game.isControllerTurn(controller)
+    && event.data.get(0) instanceof Card
+    && ((Card) event.data.get(0)).zone == Base.Zone.Play
+    && ((Card) event.data.get(0)).hasType(CardType.Unit)
+    && controller.equals(((Card) event.data.get(0)).controller)
+    && (Integer) event.data.get(1) > 0,
+   event -> getTransformProgress().creditQualifiedTurn(game.currentGlobalTurn(), true)));
   triggering.addEventChecker(EventChecker.damageChecker(game, this,
-   (source, targetId, damage) -> zone == Base.Zone.Play && game.isControllerTurn(controller)
+   (source, targetId, damage) -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+    && game.isControllerTurn(controller)
     && damage.amount > 0 && game.getCard(targetId) != null
     && game.getCard(targetId).zone == Base.Zone.Play
     && game.getCard(targetId).hasType(CardType.Unit)
@@ -35,11 +44,27 @@ public final class EvolutionaryIncubator extends Asset {
     game.currentGlobalTurn(), true)));
   triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
    event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-    && !getTransformProgress().isTransformed() && getTransformProgress().reached(3),
-   event -> game.enqueuePendingTransform(new PendingTransform(this,
-    "base.EvolutionaryIncubator", "base.TheProgenitor"))));
-
+    && !getTransformProgress().isTransformed(),
+   event -> evaluateTurnEndTransformBeforeTriggers(controller)));
  }
+
+    @Override public void evaluateTurnEndTransformBeforeTriggers(UUID endingTurnPlayer) {
+        if (zone != Base.Zone.Play || !controller.equals(endingTurnPlayer) || getTransformProgress().isTransformed()) return;
+        getTransformProgress().bankTurn(game.currentGlobalTurn());
+        if (getTransformProgress().reached(3)) {
+            game.enqueuePendingTransform(new PendingTransform(this,
+                    "base.EvolutionaryIncubator", "base.TheProgenitor"));
+        }
+    }
+
+    @Override public void onControllerChangedInPlay() {
+        getTransformProgress().discardUnbankedTurn(game.currentGlobalTurn());
+    }
+
+    @Override public void leavePlay() {
+        getTransformProgress().discardUnbankedTurn(game.currentGlobalTurn());
+        super.leavePlay();
+    }
 
     @Override public Card createTransformDestination() {
         return new TheProgenitor(game, controller);

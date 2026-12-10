@@ -19,7 +19,7 @@ import static com.visitor.protocol.Types.Knowledge.RED;
 public class DestructiveLeadership extends Tome {
 
     public DestructiveLeadership(Game game, UUID owner) {
-        super(game, "Destructive Leadership", "Study: Gain {G}{R}.", owner, new CounterMap<>(GREEN, 1).add(RED, 1));
+        super(game, "Biology of Warfare", "Study: Gain {G}{R}.", owner, new CounterMap<>(GREEN, 1).add(RED, 1));
     }
 
 }

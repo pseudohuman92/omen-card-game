@@ -32,15 +32,16 @@ public class Assassin extends Unit {
                 owner, Card.Keyword.Deadly);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Assassin);
-        addKeyword(Card.Keyword.Transform, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Death,
                 event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
                         && ((Card) event.data.get(0)).hasType(CardType.Unit)
-                        && !((Card) event.data.get(0)).controller.equals(controller)
+                        && !controller.equals(event.getControllerAtDeath() != null
+                                ? event.getControllerAtDeath() : ((Card) event.data.get(0)).controller)
                         && event.getCombatKillerId() != null
                         && game.getCard(event.getCombatKillerId()) != null
                         && game.getCard(event.getCombatKillerId()).controller.equals(controller)
-                        && game.getCard(event.getCombatKillerId()).hasKeyword(Card.Keyword.Deadly),
+                        && (event.didCombatKillerHaveDeadly()
+                                || game.getCard(event.getCombatKillerId()).hasKeyword(Card.Keyword.Deadly)),
                 event -> {
                     getTransformProgress().creditEvent(1);
                     if (getTransformProgress().reached(2))

@@ -25,8 +25,10 @@ public final class CoveringFire extends Cantrip {
         Predicates.isEnemyUnit(controller),
         id -> {
           Card unit = game.getCard(id);
+          boolean upgraded = getPreResolutionKnowledgeCount(RED) >= 2
+              && getPreResolutionKnowledgeCount(YELLOW) >= 2;
           if (unit != null && unit.zone == Base.Zone.Play)
-            game.dealDamage(getId(), id, has(game, controller, RED, 2, YELLOW, 2) ? 3 : 2);
+            game.dealDamage(getId(), id, upgraded ? 3 : 2);
         },
         "Choose an enemy unit.",
         false);

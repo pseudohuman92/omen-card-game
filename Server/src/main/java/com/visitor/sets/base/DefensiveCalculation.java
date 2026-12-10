@@ -25,8 +25,10 @@ public final class DefensiveCalculation extends Cantrip {
         Predicates.isAllyUnit(controller),
         id -> {
           Card unit = game.getCard(id);
+          boolean upgraded = getPreResolutionKnowledgeCount(BLUE) >= 2
+              && getPreResolutionKnowledgeCount(YELLOW) >= 2;
           if (unit != null && unit.zone == Base.Zone.Play)
-            unit.addShield(has(game, controller, BLUE, 2, YELLOW, 2) ? 3 : 2, true);
+            unit.addShield(upgraded ? 3 : 2, true);
         },
         "Choose an allied unit.",
         false);

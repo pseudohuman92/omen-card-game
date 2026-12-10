@@ -17,7 +17,7 @@ import static com.visitor.protocol.Types.Knowledge.RED;
 public class ViolentResurrection extends Ritual {
     public ViolentResurrection(Game game, UUID owner) {
         super(game, "Violent Resurrection", 2, new CounterMap<>(RED, 1).add(PURPLE, 2),
-                "Purge target unit from your discard pile. Create a copy of that unit. It gains Blitz and Decay.", owner);
+                "Purge target unit card from your discard pile. Create a copy of that card. Give it Blitz and Decay.", owner);
         playable.addTargetSingleCard(Base.Zone.Discard_Pile, Predicates::isUnit,
                 "Purge a unit from your discard pile.", id -> {
                     Card source = game.getCard(id);

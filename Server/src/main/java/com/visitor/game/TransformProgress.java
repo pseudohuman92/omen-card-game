@@ -11,6 +11,7 @@ import java.util.Set;
 public final class TransformProgress {
     private int total;
     private final Set<Integer> creditedTurns = new HashSet<>();
+    private final Set<Integer> bankedTurns = new HashSet<>();
     private String transformedDestination;
 
     /** The evolved form remains recorded even after leaving Play. */
@@ -79,6 +80,22 @@ public final class TransformProgress {
         return qualifies && creditTurn(turn);
     }
 
+    /** Seal a completed turn window so later departures preserve its banked credit. */
+    public void bankTurn(int turn) {
+        if (!isTransformed() && creditedTurns.contains(turn)) {
+            bankedTurns.add(turn);
+        }
+    }
+
+    /** Discard unbanked credit from the interrupted current turn observation window. */
+    public boolean discardUnbankedTurn(int turn) {
+        if (isTransformed() || bankedTurns.contains(turn) || !creditedTurns.remove(turn)) {
+            return false;
+        }
+        total = Math.max(0, total - 1);
+        return true;
+    }
+
     public boolean reached(int threshold) {
         if (threshold <= 0) throw new IllegalArgumentException("Invalid threshold");
         return total >= threshold;
@@ -88,5 +105,6 @@ public final class TransformProgress {
         requireUntransformed();
         total = 0;
         creditedTurns.clear();
+        bankedTurns.clear();
     }
 }

@@ -18,11 +18,11 @@ import static com.visitor.game.IllegalGameActionException.require;
 public final class GreaterSacrifice extends Ritual {
     private int sacrificedPrintedCost;
     public GreaterSacrifice(Game game, UUID owner) {
-        super(game, "Greater Sacrifice", 3, new CounterMap<>(PURPLE, 2), "Additional Cost — Sacrifice an allied unit.\n" +
+        super(game, "Rite of Revelation", 3, new CounterMap<>(PURPLE, 2), "Additional Cost — Sacrifice an allied unit.\n" +
                 "Draw cards equal to half the sacrificed unit's printed cost, rounded up, up to 3 cards.\n" +
                 "{P}{P}{P}{P} - Gain 2{H} for each card drawn this way.", owner);
 
-        addKeyword(Forecast, 2, false);
+        addIntrinsicPrintedKeyword(Forecast, 2);
         playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(controller), id -> {
             Card unit = game.getCard(id);
             sacrificedPrintedCost = unit.getPrintedCost();
@@ -31,7 +31,7 @@ public final class GreaterSacrifice extends Ritual {
         playable.addResolveEffect(() -> {
             int count = Math.min(3, (sacrificedPrintedCost + 1) / 2);
             int drawn = game.draw(controller, count).size();
-            if (game.getKnowledgeCount(controller, PURPLE) >= 4)
+            if (getPreResolutionKnowledgeCount(PURPLE) >= 4)
                 game.gainHealth(controller, 2 * drawn);
         });
     }

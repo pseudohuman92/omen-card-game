@@ -23,7 +23,14 @@ const DESCRIPTIONS = {
 	"Killer": "While ready, this unit may deplete during your main phase to attack an enemy unit directly. Both units deal combat damage. This ability can be used once per time in play.",
 	"Adapt": "The first time each turn this unit survives damage, it permanently gains attack and maximum health equal to its Adapt value.",
 	"Graft": "When this unit dies, its Graft effect gives another friendly unit a permanent bonus.",
-	"Harvest": "When another friendly unit dies, this unit's Harvest effect triggers.",
+	"Harvest": "Whenever another allied unit dies, this unit's Harvest effect triggers.",
+	"Insight": "Costs 1 less essence for each Blue knowledge you have above its Blue requirement, up to its Insight value.",
+	"Forecast": "Look at up to N cards from the top of your deck. Put any number on the bottom and the rest on top in any order.",
+	"Debt": "At the start of your next turn, after refresh, pay essence equal to your due Debt or lose the game.",
+	"Transform": "Transforms in place into its evolved form when its Transform condition is met.",
+	"Mobilize": "Ready up to N depleted allied units other than this source, or remove one suppression counter instead.",
+	"Command": "Active while you control at least the specified number of ready allied units (excluding this unit if it is a unit).",
+	"Retaliate": "Triggers when this unit survives combat as a blocker.",
 }
 
 const RELATED = preload("res://src/Cards/RelatedCardPreview.gd")

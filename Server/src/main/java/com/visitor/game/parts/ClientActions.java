@@ -63,6 +63,7 @@ public class ClientActions extends Turns {
         // All command validation precedes target storage, extraction, costs and events.
         int essencePaid = withCost && !useFreePlay ? card.getCost() : 0;
         card.setPlayableTargets(targets);
+        card.lockPlayCost(essencePaid);
         extractCard(cardId);
         card.play(withCost && !useFreePlay);
         if (useFreePlay) getPlayer(playerId).useFreePlayCredit();
@@ -181,6 +182,8 @@ public class ClientActions extends Turns {
             attackers.add(card.getId());
             attackingCards.add(card);
         });
+        recordAttackDeclaration(playerId, attackingCards.size());
+        if (!attackingCards.isEmpty()) checkLethalUnits();
         addEvent(Event.attack(attackingCards), true);
         changePhase();
     }
@@ -203,11 +206,14 @@ public class ClientActions extends Turns {
                     && blockedAttackers.add(attackerId), "Illegal or repeated blocker assignment");
             declared.put(blocker, attacker);
         }
+        Arraylist<Card> blockingCards = new Arraylist<>();
         declared.forEach((blocker, attacker) -> {
             attacker.addBlocker(blocker.getId());
             blocker.setBlocking(attacker.getId());
             blockers.add(blocker.getId());
+            blockingCards.add(blocker);
         });
+        if (!blockingCards.isEmpty()) addEvent(Event.block(blockingCards), true);
         changePhase();
     }
 }

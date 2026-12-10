@@ -15,13 +15,9 @@ public final class ApexPredator extends Unit {
         super(game, "Apex Predator", 4, new CounterMap<>(GREEN, 3), "Whenever this unit kills another unit in combat, heal all damage from it.", 6, 6, owner);
         subtypes.add(CardSubtype.Beast);
         subtypes.add(CardSubtype.Predator);
-        addIntrinsicKeyword(Keyword.Killer, false);
+        killer();
         addIntrinsicKeyword(Keyword.Trample, false);
         regenerate(2);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Death,
-                event -> event.getCombatKillerId() != null && event.getCombatKillerId().equals(getId())
-                        && event.data.get(0) instanceof com.visitor.card.Card
-                        && !((com.visitor.card.Card) event.data.get(0)).getId().equals(getId()),
-                event -> game.heal(getId(), damagable.getMaxHealth())));
+        onCombatKill(() -> game.heal(getId(), damagable.getMaxHealth()));
     }
 }

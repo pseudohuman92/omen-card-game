@@ -17,14 +17,18 @@ public final class ForbiddenResurrection extends Spell {
         playable.setSlow().setEphemeral();
         addIntrinsicPrintedKeyword(Keyword.Debt, 3);
         playable.addTargetSingleUnit(Base.Zone.Discard_Pile,
-                this::canReturn, id -> {
+                this::canReturnAtPlay, id -> {
                     Card target = game.getCard(id);
-                    if (target != null && target.zone == Base.Zone.Discard_Pile && canReturn(target))
+                    int maxCost = getPreResolutionKnowledgeCount(PURPLE) >= 4 ? 7 : 5;
+                    if (target != null && target.zone == Base.Zone.Discard_Pile
+                            && target.hasType(Card.CardType.Unit)
+                            && target.getPrintedCost() <= maxCost) {
                         game.possessTo(controller, id, Base.Zone.Play);
+                    }
                 }, "Choose a unit card from your discard pile to return to play.", false);
     }
 
-    private boolean canReturn(Targetable target) {
+    private boolean canReturnAtPlay(Targetable target) {
         return target instanceof Card && ((Card) target).hasType(Card.CardType.Unit)
                 && ((Card) target).getPrintedCost()
                         <= (game.getKnowledgeCount(controller, PURPLE) >= 4 ? 7 : 5);

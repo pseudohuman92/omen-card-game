@@ -24,16 +24,16 @@ public final class TheFinalEvolution extends Asset {
                 event -> event.getTransformedCard().addAttackAndHealth(1, 1, false)));
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
                 event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-                        && game.getAllFrom(controller, Base.Zone.Play, target ->
-                            target instanceof Card && ((Card) target).hasType(Card.CardType.Unit)
-                                && ((Card) target).getTransformProgress().isTransformed()
-                                && ((Card) target).getAttack() >= 7
-                                && ((Card) target).getHealth() >= 7).size() >= 3,
+                        && qualifyingTransformedUnits() >= 3,
                 event -> claimBattlefieldVictory(() ->
-                        zone == Base.Zone.Play && game.getAllFrom(controller, Base.Zone.Play, target ->
-                            target instanceof Card && ((Card) target).hasType(Card.CardType.Unit)
-                                && ((Card) target).getTransformProgress().isTransformed()
-                                && ((Card) target).getAttack() >= 7
-                                && ((Card) target).getHealth() >= 7).size() >= 3)));
+                        zone == Base.Zone.Play && qualifyingTransformedUnits() >= 3)));
+    }
+
+    private int qualifyingTransformedUnits() {
+        return game.getAllFrom(controller, Base.Zone.Play, target ->
+                target instanceof Card && ((Card) target).hasType(Card.CardType.Unit)
+                        && ((Card) target).getTransformProgress().isTransformed()
+                        && ((Card) target).getAttack() >= 7
+                        && ((Card) target).getHealth() >= 7).size();
     }
 }

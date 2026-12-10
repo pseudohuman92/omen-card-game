@@ -13,7 +13,7 @@ public final class SoulResearchFacility extends Asset {
   public SoulResearchFacility(Game game, UUID owner) {
     super(
         game,
-        "Soul Research Facility",
+        "Thanatology Laboratory",
         4,
         cost(BLUE, 2, PURPLE, 2),
         "The first time each turn another allied unit dies, draw a card.",

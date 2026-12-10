@@ -17,7 +17,7 @@ public final class DirectorateHeadquarters extends Asset {
                 "Command 2: At the start of your turn, draw a card.\n" +
                 "Command 4: At the end of your turn, Mobilize 2.\n" +
                 "Command 6: Allied units gain +2{A}/+2{H}.", owner);
-        addKeyword(Card.Keyword.Command, false);
+        addIntrinsicKeyword(Card.Keyword.Command, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_Start,
                 event -> zone == Base.Zone.Play && event.playersTurnStart(controller) && readyAllies() >= 2,
                 event -> game.draw(controller, 1)));

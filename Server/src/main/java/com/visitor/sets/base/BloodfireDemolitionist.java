@@ -14,7 +14,7 @@ import static com.visitor.protocol.Types.Knowledge.RED;
 
 public class BloodfireDemolitionist extends Unit {
     public BloodfireDemolitionist(Game game, UUID owner) {
-        super(game, "Bloodfire Demolitionist", 3, new CounterMap<>(RED, 2).add(PURPLE, 1), "{1}, Destroy another allied unit: Deal 2 damage to any enemy.", 3, 2, owner);
+        super(game, "Bloodfire Demolitionist", 3, new CounterMap<>(RED, 2).add(PURPLE, 1), "{1}, Sacrifice another allied unit: Deal 2 damage to any enemy.", 3, 2, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Demolitionist);
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, text)

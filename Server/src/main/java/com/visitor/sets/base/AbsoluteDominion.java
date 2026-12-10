@@ -17,7 +17,7 @@ public final class AbsoluteDominion extends Asset {
                 "Command 3: At the start of your turn, Mobilize 1.\n" +
                 "Command 5: At the end of your turn, give this Asset a dominion counter.\n" +
                 "At the end of your turn, if this Asset has at least 5 dominion counters, you win the game.", owner);
-        addKeyword(Card.Keyword.Command, false);
+        addIntrinsicKeyword(Card.Keyword.Command, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_Start,
                 event -> zone == Base.Zone.Play && event.playersTurnStart(controller) && readyAllies() >= 3,
                 event -> game.mobilize(controller, getId(), 1)));

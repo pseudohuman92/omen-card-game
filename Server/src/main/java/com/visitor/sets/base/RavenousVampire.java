@@ -24,14 +24,16 @@ public class RavenousVampire extends Unit {
 
     public RavenousVampire(Game game, UUID owner) {
         super(game, "Ravenous Vampire",
-                6, new CounterMap(PURPLE, 3), "When this unit deals damage to a player, create that many Bats.",
+                6, new CounterMap<>(PURPLE, 3), "Whenever this unit deals attack damage to your opponent, create 2 Bats.",
                 6, 6,
                 owner, Card.Keyword.Drain, Card.Keyword.Evasive);
         subtypes.add(CardSubtype.Vampire);
         subtypes.add(CardSubtype.Predator);
-        triggering.addEventChecker(EventChecker.dealDamageChecker(game, this, (c, tid, d) -> game.isPlayer(tid), (c, tid, d) ->  {
-            for (int i = 0; i < d.amount; i++)
-                UnitToken.Bat_1_1(game, controller).resolve();
-        }));
+        triggering.addEventChecker(EventChecker.dealCombatDamageChecker(game, this,
+                (c, tid, d) -> d.amount > 0 && tid.equals(game.getOpponentId(controller)),
+                (c, tid, d) -> {
+                    UnitToken.Bat_1_1(game, controller).resolve();
+                    UnitToken.Bat_1_1(game, controller).resolve();
+                }));
     }
 }

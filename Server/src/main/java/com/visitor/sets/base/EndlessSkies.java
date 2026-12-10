@@ -19,7 +19,7 @@ import static com.visitor.protocol.Types.Knowledge.YELLOW;
 public class EndlessSkies extends Tome {
 
     public EndlessSkies(Game game, UUID owner) {
-        super(game, "Endless Skies", "Study: Gain {B}{Y}.", owner, new CounterMap<>(BLUE, 1).add(YELLOW, 1));
+        super(game, "Systems Engineering", "Study: Gain {B}{Y}.", owner, new CounterMap<>(BLUE, 1).add(YELLOW, 1));
     }
 
 }

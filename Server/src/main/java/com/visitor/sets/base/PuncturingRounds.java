@@ -17,12 +17,10 @@ public class PuncturingRounds extends Cantrip {
     public PuncturingRounds(Game game, UUID owner) {
         super(game, "Puncturing Rounds", 1,
                 new CounterMap<>(RED, 1),
-                "Target ally unit you control gains +3{A}/+0{H} and Trample until end of turn.",
+                "Target allied unit gains +3{A}/+0{H} until end of turn.",
                 owner);
 
-        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAlly(controller), t -> {
-           game.addAttackAndHealth(t, 3, 0, true);
-           game.addCombatAbility(t, Card.Keyword.Trample, true);
-        }, "", false);
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAlly(controller), t ->
+                game.addAttackAndHealth(t, 3, 0, true), "", false);
     }
 }

@@ -66,6 +66,10 @@ public abstract class Card implements Targetable {
     public Game.Zone zone;
     /** Increments whenever this physical card leaves Play; distinguishes re-entry from its old presence. */
     private long battlefieldGeneration;
+    /** Tracks whether this card entered Play during the current turn, preserved across Asset-to-Unit Transform. */
+    private boolean deployingSinceEntry;
+    /** Shared once-per-global-turn trigger guard, preserved across Transform for shared once-per-turn lineages. */
+    protected int lastOncePerTurnTriggerGlobalTurn = Integer.MIN_VALUE;
 
     public final long getBattlefieldGeneration() { return battlefieldGeneration; }
 
@@ -113,6 +117,7 @@ public abstract class Card implements Targetable {
         this.text = text;
 		if (text.contains("Graft:")) intrinsicKeywords.add(Keyword.Graft);
 		if (text.contains("Harvest:")) intrinsicKeywords.add(Keyword.Harvest);
+		if (text.contains("Retaliate:")) intrinsicKeywords.add(Keyword.Retaliate);
 		if (com.visitor.game.TransformCatalog.destinationFor("base." + getClass().getSimpleName()) != null)
 			intrinsicKeywords.add(Keyword.Transform);
         this.controller = controller;
@@ -127,6 +132,9 @@ public abstract class Card implements Targetable {
         controller = source.controller;
         zone = source.zone;
         depleted = source.depleted;
+        battlefieldGeneration = source.battlefieldGeneration;
+        deployingSinceEntry = source.deployingSinceEntry;
+        lastOncePerTurnTriggerGlobalTurn = source.lastOncePerTurnTriggerGlobalTurn;
         transforming = source.transforming;
         counters = new CounterMap<>();
         counters.merge(source.counters);
@@ -138,14 +146,18 @@ public abstract class Card implements Targetable {
         turnlyNumberedKeywords.merge(source.turnlyNumberedKeywords);
         if (source.damagable != null && damagable != null)
             damagable.inheritTransformStateFrom(source.damagable);
-        else if (source.damagable == null && damagable != null)
+        else if (source.damagable == null && damagable != null) {
             depleted = false;
+            if (deployingSinceEntry) damagable.setDeploying();
+        }
         if (source.activatable != null && activatable != null)
             activatable.copyExternalRuntimeStateFrom(source.activatable);
         if (source.triggering != null && triggering != null)
             triggering.copyExternalRuntimeStateFrom(source.triggering);
         if (source.attachable != null && attachable != null)
             attachable.copyRuntimeStateFrom(source.attachable);
+        if (source.studiable != null && studiable != null)
+            studiable.copyRuntimeStateFrom(source.studiable);
     }
 
     public void addCounters(String name, int count) {
@@ -185,6 +197,7 @@ public abstract class Card implements Targetable {
         if (hasCounters("suppression", 1)) removeCounters("suppression", 1);
         else depleted = false;
         adaptedThisTurn = false;
+        deployingSinceEntry = false;
         if (damagable != null) {
             damagable.replenishPermanentShield();
             damagable.newTurn();
@@ -201,6 +214,7 @@ public abstract class Card implements Targetable {
      */
     public void clear() {
         depleted = false;
+        deployingSinceEntry = false;
         if (playable != null)
             playable.clear();
         if (activatable != null)
@@ -212,20 +226,52 @@ public abstract class Card implements Targetable {
             attachable.clear();
         if (studiable != null)
             studiable.clear();
-        turnlyKeywords.clear();
+        clearTurnlyKeywords();
         counters.clear();
+    }
+
+    public final void markDeployingFromEntry() {
+        deployingSinceEntry = true;
+        if (damagable != null) damagable.setDeploying();
+    }
+
+    public final void lockPlayCost(int essenceCost) {
+        if (playable != null) playable.lockPlayCost(essenceCost);
+    }
+
+    public final int getPreResolutionKnowledgeCount(Knowledge k) {
+        if (playable != null && playable.hasResolutionKnowledgeSnapshot())
+            return playable.getResolutionKnowledgeCount(k);
+        return game.getKnowledgeCount(controller, k);
+    }
+
+    public void onOwnPrintedForecastResolved() {}
+    public void onControllerChangedInPlay() {}
+    public void evaluateTurnStartTransformBeforeRefresh(int upcomingGlobalTurn) {}
+    public void evaluateTurnEndTransformBeforeTriggers(UUID endingTurnPlayer) {}
+    public boolean isTemporaryContinuousAttackAura() { return false; }
+
+    public final void resetOncePerTurnTriggerWindow() {
+        lastOncePerTurnTriggerGlobalTurn = Integer.MIN_VALUE;
     }
 
     /**
      * Gets added to Playable.resolvePlaceCard if Playable.resolveZone is Play.
      */
     public void enterPlay() {
-        if (damagable != null) damagable.resetForBattlefieldEntry();
+        lastOncePerTurnTriggerGlobalTurn = Integer.MIN_VALUE;
+        if (damagable != null) {
+            damagable.resetForBattlefieldEntry();
+        }
         if (triggering != null) {
             triggering.register();
         }
         if (attachable != null) {
             attachable.attach();
+        }
+        int mobilize = getKeywordValue(Keyword.Mobilize);
+        if (mobilize > 0) {
+            game.mobilize(controller, getId(), mobilize);
         }
         game.addEvent(Event.enterPlay(this), true);
     }
@@ -251,8 +297,10 @@ public abstract class Card implements Targetable {
         // Already captured facts retain their immutable last-known source snapshots.
         if (!game.isEnded())
             game.retireTypedDrawTriggersOnCardExit(getId(), battlefieldGeneration);
+        game.cancelPendingTransform(getId());
         battlefieldGeneration++;
         adaptedThisTurn = false;
+        deployingSinceEntry = false;
         game.resetKiller(getId());
         if (damagable != null) damagable.clearAttackHistory();
         if (triggering != null) {
@@ -269,12 +317,16 @@ public abstract class Card implements Targetable {
 
     public void moveToZone(Game.Zone zone) {
         // Leaving play runs detach/deregister cleanup before zone containers are changed.
-        boolean leftPlay = this.zone == Play && zone != Play;
+        Game.Zone previousZone = this.zone;
+        boolean leftPlay = previousZone == Play && zone != Play;
         if (leftPlay) {
             leavePlay();
         }
         game.extractCard(id);
         game.putTo(controller, this, zone);
+        if (previousZone == Discard_Pile && zone == Hand && hasType(CardType.Unit)) {
+            game.addEvent(Event.discardUnitReturnedToHand(controller, this), true);
+        }
         if (leftPlay) game.checkLethalUnits();
     }
 
@@ -318,7 +370,7 @@ public abstract class Card implements Targetable {
     }
 
     protected final void killer() {
-        addKeyword(Keyword.Killer, false);
+        addIntrinsicKeyword(Keyword.Killer, false);
         game.enableKiller(this);
     }
 
@@ -503,7 +555,7 @@ public abstract class Card implements Targetable {
             handlers = card.triggering == null ? java.util.Collections.emptyList() : card.triggering.snapshotIntrinsicEventCheckers();
             damagable = card.damagable;
             combat = card.damagable == null ? null : card.damagable.transformCombatSnapshot();
-            playableCost = card.playable == null ? -1 : card.playable.getCost();
+            playableCost = card.playable == null ? -1 : card.playable.getBaseCost();
         }
     }
 
@@ -551,6 +603,7 @@ public abstract class Card implements Targetable {
                 // Approved Asset-to-Unit Transform: create the new combat property ready, without entry effects.
                 damagable = new Damagable(game, this, attack, health, shield);
                 depleted = false;
+                if (deployingSinceEntry) damagable.setDeploying();
             } else {
                 damagable.applyTransformedPrintedStats(attack, health, shield);
             }
@@ -625,6 +678,9 @@ public abstract class Card implements Targetable {
     }
 
     public int getKeywordValue(Keyword keyword) {
+        if (keyword == Keyword.Killer && zone == Play && game != null && game.isKillerUsed(id)) {
+            return 0;
+        }
         // Continuous bonuses are recomputed from current allied battlefield cards.
         int value = keyword.isNumbered()
                 ? intrinsicNumberedKeywords.getOrDefault(keyword, 0) + numberedKeywords.getOrDefault(keyword, 0) + turnlyNumberedKeywords.getOrDefault(keyword, 0)
@@ -647,6 +703,18 @@ public abstract class Card implements Targetable {
         int bonus = 0;
         for (com.visitor.card.properties.Targetable source : game.getAllFrom(controller, Play, c -> c instanceof Card))
             bonus += ((Card) source).getContinuousAttackBonusFor(this);
+        return bonus;
+    }
+
+    public int getNonTemporaryContinuousAttackBonus() {
+        if (zone != Play) return 0;
+        int bonus = 0;
+        for (com.visitor.card.properties.Targetable source : game.getAllFrom(controller, Play, c -> c instanceof Card)) {
+            Card auraSource = (Card) source;
+            if (!auraSource.isTemporaryContinuousAttackAura()) {
+                bonus += auraSource.getContinuousAttackBonusFor(this);
+            }
+        }
         return bonus;
     }
 
@@ -678,6 +746,9 @@ public abstract class Card implements Targetable {
                     bonus += ((Card) source).getContinuousKeywordBonus(this, keyword);
                 if (bonus > 0) result.add(keyword, bonus);
             }
+            if (game != null && game.isKillerUsed(id)) {
+                result.remove(Keyword.Killer);
+            }
         }
         return result;
     }
@@ -685,7 +756,10 @@ public abstract class Card implements Targetable {
     public CounterMap<Keyword> getCombatKeywords() {
         CounterMap<Keyword> result = new CounterMap<>();
         getKeywords().forEach((keyword, count) -> {
-            if (keyword != Keyword.Research && keyword != Keyword.Graft && keyword != Keyword.Harvest && keyword != Keyword.Transform)
+            if (keyword != Keyword.Research && keyword != Keyword.Graft && keyword != Keyword.Harvest
+                    && keyword != Keyword.Transform && keyword != Keyword.Forecast && keyword != Keyword.Debt
+                    && keyword != Keyword.Insight && keyword != Keyword.Mobilize && keyword != Keyword.Command
+                    && keyword != Keyword.Retaliate)
                 result.put(keyword, count);
         });
         return result;
@@ -776,7 +850,7 @@ public abstract class Card implements Targetable {
     public void endTurn() {
         if (damagable != null)
             damagable.endTurn();
-        turnlyKeywords.clear();
+        clearTurnlyKeywords();
         if (activatable != null)
             activatable.endTurn();
         if (studiable != null)
@@ -786,6 +860,9 @@ public abstract class Card implements Targetable {
 
     public void addShield(int i, boolean turnly) {
         runIfNotNull(damagable, () -> damagable.addShield(i, turnly));
+        if (damagable != null && i > 0 && zone == Play && hasType(CardType.Unit)) {
+            game.addEvent(Event.shieldGranted(this, i), true);
+        }
     }
 
     public void setAttack(int i) {
@@ -856,10 +933,12 @@ public abstract class Card implements Targetable {
     }
 
     public int getCost() {
-        return playable.getCost();
+        return playable == null ? 0 : playable.getCost();
     }
 
-    public int getPrintedCost() { return playable.getPrintedCost(); }
+    public int getPrintedCost() {
+        return playable == null ? 0 : playable.getPrintedCost();
+    }
 
     public void addAttachment(UUID attachmentId) {
         attachments.add(attachmentId);
@@ -1059,11 +1138,11 @@ public abstract class Card implements Targetable {
 
     public enum Keyword {
         Deadly, Defender, FirstStrike, Trample, Evasive, Vigilance, Lifelink, Reach,
-        Drain, Unblockable, Blitz, Decay, Regenerate, Research, Killer, Adapt, Graft, Harvest, Forecast, Transform, Debt, Insight, Mobilize, Command;
+        Drain, Unblockable, Blitz, Decay, Regenerate, Research, Killer, Adapt, Graft, Harvest, Forecast, Transform, Debt, Insight, Mobilize, Command, Retaliate;
 
         /** These abilities are printed with a value (for example, "Adapt 2"). */
         public boolean isNumbered() {
-            return this == Regenerate || this == Research || this == Adapt || this == Forecast || this == Debt || this == Mobilize;
+            return this == Regenerate || this == Research || this == Adapt || this == Forecast || this == Debt || this == Insight || this == Mobilize;
         }
     }
 

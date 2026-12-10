@@ -25,14 +25,13 @@ import static com.visitor.protocol.Types.Knowledge.RED;
  */
 public class TacticalGenius extends Unit {
     public TacticalGenius(Game game, UUID owner) {
-        super(game, "Tactical Genius",
+        super(game, "Field Tactician",
                 2, new CounterMap(RED, 1),
-                "When this unit enters play, each allied unit gains +1{A}/+0{H} and Blitz until end of turn.",
+                "When this unit enters play, each allied unit gains +1{A}/+0{H} and Blitz until end of turn.\nTransform: You declare an attack with at least three allied units on two different turns while this unit is in play. Transform into War Strategist.",
                 1, 1,
                 owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Strategist);
-        addKeyword(Keyword.Transform, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Attack,
                 event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
                         && ((com.visitor.helpers.Arraylist<?>) event.data.get(0)).stream()
@@ -44,11 +43,12 @@ public class TacticalGenius extends Unit {
                         game.enqueuePendingTransform(new PendingTransform(this,
                                 "base.TacticalGenius", "base.WarStrategist"));
                 }));
-        playable.addAfterResolveEffect(
-            () -> game.getAllFrom(controller, Base.Zone.Play, Predicates.isAllyUnit(controller)).forEach(c -> {
-                game.addAttackAndHealth(c.getId(),1, 0, true);
-                game.addCombatAbility(c.getId(), Blitz, true);
-        }));
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
+                event -> zone == Base.Zone.Play && event.data.get(0) == this,
+                event -> game.getAllFrom(controller, Base.Zone.Play, Predicates.isAllyUnit(controller)).forEach(c -> {
+                    game.addAttackAndHealth(c.getId(), 1, 0, true);
+                    game.addCombatAbility(c.getId(), Blitz, true);
+                })));
     }
 
     @Override public com.visitor.card.Card createTransformDestination() {

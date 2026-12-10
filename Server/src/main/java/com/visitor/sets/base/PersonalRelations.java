@@ -18,7 +18,7 @@ import static com.visitor.protocol.Types.Knowledge.GREEN;
 public class PersonalRelations extends Tome {
 
     public PersonalRelations(Game game, UUID owner) {
-        super(game, "Personal Relations", "Study: Gain {G}{G}.", owner, new CounterMap<>(GREEN, 2));
+        super(game, "Principles of Adaptation", "Study: Gain {G}{G}.", owner, new CounterMap<>(GREEN, 2));
     }
 
 }

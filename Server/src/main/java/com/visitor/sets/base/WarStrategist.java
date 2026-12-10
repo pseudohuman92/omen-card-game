@@ -19,9 +19,16 @@ public final class WarStrategist extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Strategist);
 
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
+                event -> zone == Base.Zone.Play && event.data.get(0) == this,
+                event -> game.getAllFrom(controller, Base.Zone.Play, Predicates.isAllyUnit(controller)).forEach(c -> {
+                    game.addAttackAndHealth(c.getId(), 1, 0, true);
+                    game.addCombatAbility(c.getId(), Keyword.Blitz, true);
+                })));
         triggering.addEventChecker(EventChecker.attackChecker(game, this,
-                attackers -> attackers.size() >= 3,
-                attackers -> attackers.stream().filter(c -> c.controller.equals(controller)
+                attackers -> zone == Base.Zone.Play
+                        && attackers.stream().filter(c -> controller.equals(c.controller)).count() >= 3,
+                attackers -> attackers.stream().filter(c -> controller.equals(c.controller)
                         && c.zone == Base.Zone.Play).forEach(c -> c.addAttackAndHealth(1, 0, true))));
     }
 }

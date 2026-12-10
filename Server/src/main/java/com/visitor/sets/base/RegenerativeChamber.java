@@ -16,28 +16,24 @@ import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.game.IllegalGameActionException.require;
 
 public final class RegenerativeChamber extends Asset {
-    private boolean usedThisTurn;
     public RegenerativeChamber(Game game, UUID owner) {
-        super(game, "Regenerative Chamber", 3, new CounterMap<>(GREEN, 2), "The first time each turn an allied unit survives damage, heal 2 damage from it.\n" +
-                "{G}{G}{G} - Give that unit +1{A}/+1{H}.", owner);
+        super(game, "Regenerative Chamber", 3, new CounterMap<>(GREEN, 2),
+                "Whenever an allied unit survives damage, heal 1{H} from it.\n" +
+                "{G}{G}{G} - Give that unit +1{A}/+0{H}.", owner);
 
-        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this,
-                () -> usedThisTurn = false));
         triggering.addEventChecker(EventChecker.damageChecker(game, this,
                 (source, target, damage) -> {
                     Card unit = game.getCard(target);
-                    return zone == Base.Zone.Play && !usedThisTurn && damage.amount > 0
+                    return zone == Base.Zone.Play && damage.amount > 0
                             && unit != null && unit.zone == Base.Zone.Play
                             && unit.hasType(CardType.Unit) && unit.controller.equals(controller)
                             && unit.getHealth() > 0;
                 }, (source, target, damage) -> {
-                    usedThisTurn = true;
                     Card unit = game.getCard(target);
-                    unit.heal(2);
+                    if (unit == null || unit.zone != Base.Zone.Play) return;
+                    unit.heal(1);
                     if (game.getKnowledgeCount(controller, GREEN) >= 3)
-                        unit.addAttackAndHealth(1, 1, false);
+                        unit.addAttackAndHealth(1, 0, false);
                 }));
     }
-
-    @Override public void leavePlay() { usedThisTurn = false; super.leavePlay(); }
 }

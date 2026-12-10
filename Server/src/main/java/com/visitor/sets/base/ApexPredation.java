@@ -19,7 +19,7 @@ public final class ApexPredation extends Ritual {
     private UUID ally;
     private final Arraylist<UUID> enemies = new Arraylist<>();
     public ApexPredation(Game game, UUID owner) {
-        super(game, "Apex Predation", 5, new CounterMap<>(GREEN, 3), "Target allied unit deals damage equal to its Attack to up to two target enemy units.\nHeal all damage from the allied unit.", owner);
+        super(game, "Apex Predation", 6, new CounterMap<>(GREEN, 3), "Target allied unit deals damage equal to its Attack to up to two target enemy units.\nHeal all damage from the allied unit.", owner);
 
         playable.addPlay(withCost -> { ally = null; enemies.clear(); });
         playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(controller),

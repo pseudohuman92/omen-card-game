@@ -60,6 +60,26 @@ public class Turns extends Actions {
         }
     }
 
+    private void evaluateTurnStartTransformsBeforeRefresh(UUID turnOwner, int upcomingGlobalTurn) {
+        if (ended || turnOwner == null || getPlayer(turnOwner) == null) return;
+        for (com.visitor.card.Card card : new com.visitor.helpers.Arraylist<>(getPlayer(turnOwner).playArea)) {
+            if (ended) return;
+            if (card != null && card.zone == Zone.Play && turnOwner.equals(card.controller)) {
+                card.evaluateTurnStartTransformBeforeRefresh(upcomingGlobalTurn);
+            }
+        }
+    }
+
+    private void evaluateTurnEndTransformsBeforeTriggers(UUID endingTurnOwner) {
+        if (ended || endingTurnOwner == null) return;
+        for (com.visitor.card.Card card : new com.visitor.helpers.Arraylist<>(getBothZones(Zone.Play))) {
+            if (ended) return;
+            if (card != null && card.zone == Zone.Play) {
+                card.evaluateTurnEndTransformBeforeTriggers(endingTurnOwner);
+            }
+        }
+    }
+
     private void endTurn() {
         processEndEvents();
         if (ended) return;
@@ -93,6 +113,10 @@ public class Turns extends Actions {
         if (drawThisTurn) turnPlayer = this.getOpponentId(turnPlayer);
         activePlayer = turnPlayer;
         passCount = 0;
+        turnCount++;
+        // Approved turn-start order: Aegis Asset Transform checkpoint, refresh/Shield replenishment, Debt repayment, draw, begin triggers.
+        evaluateTurnStartTransformsBeforeRefresh(turnPlayer, turnCount);
+        if (!processPendingTransformsAtCheckpoint() || ended) return;
         // Refresh precedes the normal draw, including on a turn that ends by deck exhaustion.
         getPlayer(turnPlayer).newTurn();
         if (!repayDebtAtTurnStart(turnPlayer) || ended) return;
@@ -100,7 +124,6 @@ public class Turns extends Actions {
             draw(turnPlayer, 1);
             if (ended) return;
         }
-        turnCount++;
         processBeginEvents();
         changePhase();
     }

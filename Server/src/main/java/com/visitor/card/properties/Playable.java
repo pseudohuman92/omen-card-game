@@ -6,6 +6,7 @@ import com.visitor.card.Card;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.Arraylist;
+import com.visitor.helpers.CounterMap;
 import com.visitor.helpers.Predicates;
 import com.visitor.helpers.UUIDHelper;
 import com.visitor.protocol.Types;
@@ -45,6 +46,9 @@ public class Playable {
     private final Map<UUID, Effect> afterResolveEffects;   //Runs after card is placed into its resolve zone
 
     private final Map<UUID, Effect> resolveEffects;
+    private Integer lockedPlayCost;
+    private CounterMap<Types.Knowledge> resolutionKnowledgeSnapshot;
+
     public Playable(Game game, Card card, int cost) {
         this.card = card;
         this.game = game;
@@ -139,6 +143,18 @@ public class Playable {
     }
 
 
+    public final void lockPlayCost(int essenceCost) {
+        this.lockedPlayCost = Math.max(0, essenceCost);
+    }
+
+    public final boolean hasResolutionKnowledgeSnapshot() {
+        return resolutionKnowledgeSnapshot != null;
+    }
+
+    public final int getResolutionKnowledgeCount(Types.Knowledge knowledge) {
+        return resolutionKnowledgeSnapshot == null ? 0 : resolutionKnowledgeSnapshot.getOrDefault(knowledge, 0);
+    }
+
     /**
      * Called by server when this card is played.
      * Default behavior is that it deducts the energy cost of the card,
@@ -155,22 +171,51 @@ public class Playable {
     public final void resolve() {
         // LinkedHashMap preserves card-definition registration order at each stage.
         try {
-            int debt = card.getKeywordValue(Card.Keyword.Debt);
-            // A card removed from the stack before resolution cannot incur printed Debt.
-            // Direct resolution of ordinary card instances remains supported.
-            if (debt > 0 && card.zone != Base.Zone.None && card.zone != Base.Zone.Discard_Pile)
-                game.incurDebt(card.controller, debt);
-            int forecast = card.getKeywordValue(Card.Keyword.Forecast);
-            if (forecast > 0) game.forecast(card.controller, forecast);
-            for (Effect effect : resolveEffects.values()) {
-                if (game.isEnded()) return;
-                effect.runEffect();
+            resolutionKnowledgeSnapshot = new CounterMap<>();
+            if (game != null && card != null && card.controller != null && game.isPlayer(card.controller)) {
+                for (Types.Knowledge k : Types.Knowledge.values()) {
+                    if (k != Types.Knowledge.NONE && k != Types.Knowledge.UNRECOGNIZED) {
+                        int count = game.getKnowledgeCount(card.controller, k);
+                        if (count > 0) resolutionKnowledgeSnapshot.put(k, count);
+                    }
+                }
             }
-            if (game.isEnded()) return;
-            resolvePlaceCard.run();
-            for (Effect effect : afterResolveEffects.values()) {
+            boolean fullyInvalidatedAction = card != null
+                    && card.hasType(Card.CardType.Spell)
+                    && !resolveEffects.isEmpty()
+                    && resolveEffects.values().stream().allMatch(e -> !e.getTargets().isEmpty())
+                    && resolveEffects.values().stream().noneMatch(Effect::hasAnyTargetInSelectedZone);
+            if (!fullyInvalidatedAction) {
+                int debt = card.getKeywordValue(Card.Keyword.Debt);
+                // A card removed from the stack before resolution cannot incur printed Debt.
+                // Direct resolution of ordinary card instances remains supported.
+                if (debt > 0 && card.zone != Base.Zone.None && card.zone != Base.Zone.Discard_Pile)
+                    game.incurDebt(card.controller, debt);
+                int forecast = card.getKeywordValue(Card.Keyword.Forecast);
+                boolean ownPrintedForecastCompleted = false;
+                if (forecast > 0) {
+                    int inspected = game != null && card.controller != null && game.isPlayer(card.controller)
+                            ? Math.min(forecast, game.getDeckSize(card.controller))
+                            : 0;
+                    game.forecast(card.controller, forecast);
+                    ownPrintedForecastCompleted = inspected > 0;
+                }
+                for (Effect effect : resolveEffects.values()) {
+                    if (game.isEnded()) return;
+                    effect.runEffect();
+                }
                 if (game.isEnded()) return;
-                effect.runEffect();
+                resolvePlaceCard.run();
+                if (ownPrintedForecastCompleted && card.zone == Play) {
+                    card.onOwnPrintedForecastResolved();
+                }
+                for (Effect effect : afterResolveEffects.values()) {
+                    if (game.isEnded()) return;
+                    effect.runEffect();
+                }
+            } else {
+                if (game.isEnded()) return;
+                resolvePlaceCard.run();
             }
         } finally {
             clear();
@@ -194,6 +239,18 @@ public class Playable {
         String targetingMessage = message != null ? message : "Select " + (minCount < maxCount ? "between " + minCount + " and " + maxCount : minCount) + " cards" + (withPlayers ? " or players." : ".");
 
         Effect t = new Effect(game, card, zone, minCount, maxCount, predicate, targetingMessage, perTargetEffect);
+        if (forCost) {
+            costEffects.put(t.getId(), t);
+        } else {
+            resolveEffects.put(t.getId(), t);
+        }
+    }
+
+    public void addTargetDynamicCards(Game.Zone zone, Predicate<Targetable> cardPredicate,
+                                      java.util.function.IntSupplier minCount, java.util.function.IntSupplier maxCount,
+                                      String message, Consumer<UUID> perTargetEffect, boolean forCost) {
+        Effect t = new Effect(game, card, zone, minCount, maxCount, and(Predicates::isCard, cardPredicate),
+                message != null ? message : "Select target(s).", perTargetEffect);
         if (forCost) {
             costEffects.put(t.getId(), t);
         } else {
@@ -261,8 +318,10 @@ public class Playable {
     private void setDefaultPlay() {
         // Additional costs are evaluated before the card becomes a stack object.
         play.add((withCost) -> {
+            int toPay = lockedPlayCost != null ? lockedPlayCost : getCost();
+            lockedPlayCost = null;
             if (withCost) {
-                game.removeEnergy(card.controller, cost);
+                game.removeEnergy(card.controller, toPay);
             }
             game.payAdditionalCosts(() -> costEffects.values().forEach(Effect::runEffect));
             game.addToStack(card);
@@ -279,7 +338,7 @@ public class Playable {
 
     public void setDefaultPlayResourceCondition() {
         playResourceCondition =
-                () -> (game.hasEnergy(card.controller, cost) || game.hasFreePlayCredit(card.controller)) &&
+                () -> (game.hasEnergy(card.controller, getCost()) || game.hasFreePlayCredit(card.controller)) &&
                         game.hasKnowledge(card.controller, card.knowledge);
     }
 
@@ -337,9 +396,24 @@ public class Playable {
         this.cost = cost;
     }
 
+    public int getBaseCost() {
+        return cost;
+    }
 
     public int getCost() {
-        return cost;
+        int base = cost;
+        if (card == null || game == null || card.controller == null || !game.isPlayer(card.controller)) {
+            return Math.max(0, base);
+        }
+        int insight = card.getKeywordValue(Card.Keyword.Insight);
+        if (insight <= 0) {
+            return Math.max(0, base);
+        }
+        int currentBlue = game.getKnowledgeCount(card.controller, Types.Knowledge.BLUE);
+        int requiredBlue = card.knowledge == null ? 0 : card.knowledge.getOrDefault(Types.Knowledge.BLUE, 0);
+        int excessBlue = Math.max(0, currentBlue - requiredBlue);
+        int discount = Math.min(insight, excessBlue);
+        return Math.max(0, base - discount);
     }
 
     public int getPrintedCost() { return printedCost; }
@@ -356,6 +430,8 @@ public class Playable {
     }
 
     public void clear() {
+        lockedPlayCost = null;
+        resolutionKnowledgeSnapshot = null;
         for (Effect t : costEffects.values()){
             t.clear();
         }

@@ -18,7 +18,7 @@ import static com.visitor.protocol.Types.Knowledge.PURPLE;
 public class MysticalMixology extends Tome {
 
     public MysticalMixology(Game game, UUID owner) {
-        super(game, "Mystical Mixology", "Study: Gain {P}{P}.", owner, new CounterMap<>(PURPLE, 2));
+        super(game, "The Book of Blood", "Study: Gain {P}{P}.", owner, new CounterMap<>(PURPLE, 2));
     }
 
 }

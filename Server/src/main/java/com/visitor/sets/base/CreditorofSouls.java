@@ -1,5 +1,8 @@
 package com.visitor.sets.base;
+import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
+import com.visitor.game.Event;
+import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 import java.util.UUID;
@@ -14,9 +17,11 @@ public final class CreditorofSouls extends Unit {
         addIntrinsicPrintedKeyword(Keyword.Debt, 4);
         addIntrinsicKeyword(Keyword.Drain, false);
         addIntrinsicKeyword(Keyword.Trample, false);
-        playable.addAfterResolveEffect(() -> {
-            game.loseHealth(game.getOpponentId(controller), 3);
-            game.gainHealth(controller, 3);
-        });
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
+                event -> zone == Base.Zone.Play && event.data.get(0) == this,
+                event -> {
+                    game.loseHealth(game.getOpponentId(controller), 3);
+                    game.gainHealth(controller, 3);
+                }));
     }
 }

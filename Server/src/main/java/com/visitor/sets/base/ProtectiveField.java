@@ -14,11 +14,11 @@ public class ProtectiveField extends Cantrip {
     public ProtectiveField(Game game, UUID owner) {
         super(game, "Protective Field", 1,
                 new CounterMap<>(YELLOW, 1),
-                "Target ally unit gains 1{S} until end of turn.\n" +
-                "{Y}{Y} - Gains 1{S} instead.",
+                "Target allied unit gains 1{S} until end of turn.\n" +
+                "{Y}{Y} - That unit gains 1{S} instead.",
                 owner);
 
         playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAlly(controller),
-                t -> game.addShield(t, 1, true), "", false);
+                t -> game.addShield(t, 1, getPreResolutionKnowledgeCount(YELLOW) < 2), "", false);
     }
 }

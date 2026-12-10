@@ -14,7 +14,7 @@ import static com.visitor.protocol.Types.Knowledge.YELLOW;
 
 public class FlameSweep extends Ritual {
     public FlameSweep(Game game, UUID owner) {
-        super(game, "Flame Sweep", 3,
+        super(game, "Scorched Earth", 3,
                 new CounterMap<>(RED, 2),
                 "Deal 3 damage to each unit.",
                 owner);

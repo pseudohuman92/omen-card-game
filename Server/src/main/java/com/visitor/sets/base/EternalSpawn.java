@@ -22,13 +22,15 @@ import static com.visitor.protocol.Types.Knowledge.*;
 public class EternalSpawn extends Unit {
 
     public EternalSpawn(Game game, UUID owner) {
-        super(game, "Eternal Spawn",
-                2, new CounterMap(PURPLE, 2), "When this unit dies, create a copy of it in your hand.",
+        super(game, "Deathless Spawn",
+                2, new CounterMap<>(PURPLE, 2), "When this unit dies, Forecast 1. Create a copy of it in your hand.",
                 2, 2,
                 owner, Card.Keyword.Decay);
         subtypes.add(CardSubtype.Undead);
         subtypes.add(CardSubtype.Spawn);
-        triggering.addEventChecker(EventChecker.selfDeathChecker(game, this, () ->
-                game.draw(controller, new EternalSpawn(game, controller))));
+        triggering.addEventChecker(EventChecker.selfDeathChecker(game, this, () -> {
+            game.forecast(controller, 1);
+            game.draw(controller, new EternalSpawn(game, controller));
+        }));
     }
 }

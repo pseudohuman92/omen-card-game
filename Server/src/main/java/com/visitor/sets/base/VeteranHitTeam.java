@@ -16,7 +16,8 @@ public final class VeteranHitTeam extends Unit {
         subtypes.add(CardSubtype.Operative);
         addIntrinsicKeyword(Keyword.FirstStrike, false);
         triggering.addEventChecker(EventChecker.attackChecker(game, this,
-                attackers -> attackers.stream().anyMatch(attacker -> attacker.getId().equals(getId())),
-                attackers -> game.loseHealth(game.getOpponentId(controller), 2)));
+                attackers -> zone == com.visitor.game.parts.Base.Zone.Play
+                        && attackers.stream().anyMatch(attacker -> attacker.getId().equals(getId())),
+                attackers -> game.dealDamage(getId(), game.getOpponentId(controller), 2)));
     }
 }

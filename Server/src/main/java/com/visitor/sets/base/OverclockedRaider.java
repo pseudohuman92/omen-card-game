@@ -18,7 +18,7 @@ public final class OverclockedRaider extends Unit {
         "Overclocked Raider",
         3,
         cost(BLUE, 1, RED, 1),
-        "When this unit attacks, if you have at least {B}{B}, it gains +2{A}/+0{H} until end of turn.",
+        "Whenever this unit attacks, if you have at least {B}{B}, it gains +2{A}/+0{H} until end of turn.",
         3,
         2,
         0,

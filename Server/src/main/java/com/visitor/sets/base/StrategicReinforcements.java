@@ -17,10 +17,12 @@ import static com.visitor.game.IllegalGameActionException.require;
 
 public final class StrategicReinforcements extends Ritual {
     public StrategicReinforcements(Game game, UUID owner) {
-        super(game, "Strategic Reinforcements", 4, new CounterMap<>(YELLOW, 2), "Search your deck for a unit card with cost {3} or less, reveal it, and put it into your hand. " +
-                "Then shuffle your deck.\n" +
-                "Give up to two allied units 1{S}.", owner);
+        super(game, "Strategic Reinforcements", 4, new CounterMap<>(YELLOW, 2),
+                "Mobilize 2.\n" +
+                "Search your deck for a unit card with cost {3} or less, reveal it, and put it into your hand. Then shuffle your deck.",
+                owner);
         playable.addResolveEffect(() -> {
+            game.mobilize(controller, getId(), 2);
             if (!game.getAllFrom(controller, Base.Zone.Deck,
                     target -> target instanceof Card && ((Card) target).hasType(CardType.Unit)
                             && ((Card) target).getPrintedCost() <= 3).isEmpty()) {
@@ -32,13 +34,6 @@ public final class StrategicReinforcements extends Ritual {
                 game.draw(controller, chosen);
             }
             game.shuffleDeck(controller);
-            int available = game.getAllFrom(controller, Base.Zone.Play, Predicates.isAllyUnit(controller)).size();
-            if (available == 0) return;
-            for (UUID id : game.selectFromZone(controller, Base.Zone.Play, Predicates.isAllyUnit(controller),
-                    0, Math.min(2, available), "Choose up to two allied units to gain Shield 1.")) {
-                Card target = game.getCard(id);
-                if (target != null && target.zone == Base.Zone.Play) target.addShield(1, false);
-            }
         });
     }
 }

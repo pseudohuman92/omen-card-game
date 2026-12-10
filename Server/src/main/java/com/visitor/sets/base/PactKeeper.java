@@ -17,7 +17,6 @@ public final class PactKeeper extends Unit {
    "Whenever you incur Debt, Forecast 1. Gain 1{H}.\nTransform: You repay a total of at least {6} in Debt while this unit is in play. Transform into Exalted Pactkeeper.",
    2, 4, owner);
   subtypes.add(CardSubtype.Demon); subtypes.add(CardSubtype.Occultist);
-  addKeyword(Keyword.Transform, false);
   triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Debt_Incurred,
    event -> zone == Base.Zone.Play && controller.equals(event.data.get(0)),
    event -> {

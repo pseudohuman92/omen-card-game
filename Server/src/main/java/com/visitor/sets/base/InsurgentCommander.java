@@ -36,4 +36,8 @@ public final class InsurgentCommander extends Unit {
                 && target.hasKeyword(Card.Keyword.Blitz)
                 && game.isControllerTurn(controller) ? 1 : 0;
     }
+
+    @Override public boolean isTemporaryContinuousAttackAura() {
+        return true;
+    }
 }

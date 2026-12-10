@@ -19,24 +19,32 @@ public class ExperimentalDrone extends Unit {
                 "card.\nTransform: You Forecast on three different turns while this unit is in play. Transform into Predictive Drone.", 1, 2, owner);
         subtypes.add(CardSubtype.Machine);
         subtypes.add(CardSubtype.Researcher);
-        addKeyword(Keyword.Forecast, 1, false);
-        playable.setResearch(1);
-        addKeyword(Keyword.Transform, false);
+        addIntrinsicPrintedKeyword(Keyword.Forecast, 1);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Forecast_Completed,
                 event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
                         && controller.equals(event.data.get(0)) && (Integer) event.data.get(1) > 0,
+                event -> creditForecastTurn()));
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
+                event -> zone == Base.Zone.Play && event.data.get(0) == this,
                 event -> {
-                    if (getTransformProgress().creditQualifiedTurn(game.currentGlobalTurn(), true)
-                            && getTransformProgress().reached(3))
-                        game.enqueuePendingTransform(new PendingTransform(this,
-                                "base.ExperimentalDrone", "base.PredictiveDrone"));
+                    if (getPreResolutionKnowledgeCount(BLUE) < 4)
+                        game.addKnowledge(controller, new CounterMap<>(BLUE, 1), getId());
+                    else
+                        game.draw(controller, 1);
                 }));
-        playable.addAfterResolveEffect(() -> {
-            if (game.getKnowledgeCount(controller, BLUE) < 4)
-                game.addKnowledge(controller, new CounterMap<>(BLUE, 1));
-            else
-                game.draw(controller, 1);
-        });
+    }
+
+    private void creditForecastTurn() {
+        if (zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                && getTransformProgress().creditQualifiedTurn(game.currentGlobalTurn(), true)
+                && getTransformProgress().reached(3)) {
+            game.enqueuePendingTransform(new PendingTransform(this,
+                    "base.ExperimentalDrone", "base.PredictiveDrone"));
+        }
+    }
+
+    @Override public void onOwnPrintedForecastResolved() {
+        creditForecastTurn();
     }
 
     @Override public com.visitor.card.Card createTransformDestination() {

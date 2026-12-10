@@ -17,7 +17,7 @@ import static com.visitor.game.IllegalGameActionException.require;
 
 public final class SingularityManifestation extends Unit {
     public SingularityManifestation(Game game, UUID owner) {
-        super(game, "Singularity Manifestation", 6, new CounterMap<>(BLUE, 4), "{B}{B}{B}{B}{B}{B} - This unit gains +3{A}/+3{H} and Trample.", 5, 5, 0, owner, Evasive);
+        super(game, "Singularity Manifestation", 6, new CounterMap<>(BLUE, 4), "6{B} - This unit gains +3{A}/+3{H} and Trample.", 5, 5, 0, owner, Evasive);
         subtypes.add(Alien);
         subtypes.add(Anomaly);
     }

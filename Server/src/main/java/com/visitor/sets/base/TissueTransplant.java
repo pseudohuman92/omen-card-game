@@ -1,47 +1,27 @@
 package com.visitor.sets.base;
 
 import com.visitor.card.Card;
-import com.visitor.card.types.Spell;
+import com.visitor.card.types.Ritual;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
-import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
 import com.visitor.helpers.Predicates;
-import com.visitor.protocol.Types;
 import com.visitor.protocol.Types.Knowledge;
 import java.util.UUID;
 
-import static com.visitor.game.IllegalGameActionException.require;
-
-public final class TissueTransplant extends Spell {
-    private int donatedAttack;
-    private int donatedHealth;
-
+public final class TissueTransplant extends Ritual {
     public TissueTransplant(Game game, UUID owner) {
         super(game, "Tissue Transplant", 3, new CounterMap<>(Knowledge.GREEN, 2),
-                "Sacrifice an allied unit. Give another allied unit +Attack/+Health equal to the " +
-                        "sacrificed unit's printed Attack and Health.", owner);
-        playable.addPlayAdditionalConditions(() ->
-                game.getAllFrom(controller, Base.Zone.Play, Predicates.isAllyUnit(controller)).size() >= 2);
-        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(controller), id -> {
-            Card sacrificed = game.getCard(id);
-            if (sacrificed == null || sacrificed.zone != Base.Zone.Play || !sacrificed.controller.equals(controller)) return;
-            donatedAttack = sacrificed.damagable.getPrintedAttack();
-            donatedHealth = sacrificed.damagable.getPrintedHealth();
-            game.destroy(id);
-        }, "Choose a friendly unit to sacrifice.", true);
-        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(controller), id -> {
-            Card recipient = game.getCard(id);
-            if (recipient != null && recipient.zone == Base.Zone.Play && recipient.controller.equals(controller))
-                recipient.addAttackAndHealth(donatedAttack, donatedHealth, false);
-        }, "Choose a different friendly unit to receive its printed stats.", false);
-    }
-
-    @Override public void validatePlayableTargets(Arraylist<Types.TargetSelection> targets) {
-        super.validatePlayableTargets(targets);
-        require(targets.size() == 2 && targets.get(0).getTargetsCount() == 1
-                        && targets.get(1).getTargetsCount() == 1
-                        && !targets.get(0).getTargets(0).equals(targets.get(1).getTargets(0)),
-                "Sacrifice and recipient must be different units");
+                "Give target allied unit +2{A}/+2{H}. Heal all damage from it.\n" +
+                "{G}{G}{G}{G} - Give it Regenerate 1.", owner);
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(controller), id -> {
+            Card target = game.getCard(id);
+            if (target == null || target.zone != Base.Zone.Play || !target.controller.equals(controller)) return;
+            target.addAttackAndHealth(2, 2, false);
+            target.heal(target.damagable.getMaxHealth() - target.getHealth());
+            if (getPreResolutionKnowledgeCount(Knowledge.GREEN) >= 4) {
+                target.addKeyword(Card.Keyword.Regenerate, 1, false);
+            }
+        }, "Choose an allied unit.", false);
     }
 }

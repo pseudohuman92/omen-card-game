@@ -13,16 +13,35 @@ import static com.visitor.card.Card.CardSubtype.*;
 
 public final class DiscardedSpecimen extends Unit {
     public DiscardedSpecimen(Game game, UUID owner) {
-        super(game, "Discarded Specimen", 2, new CounterMap<>(GREEN, 1), "Graft: When this unit dies, give another allied unit +1{A}/+1{H}.", 2, 2, owner);
+        super(game, "Discarded Specimen", 2, new CounterMap<>(GREEN, 1),
+                "Transform: This unit has at least 4{A}, excluding temporary bonuses. Transform into Reconstituted Specimen.",
+                2, 2, owner);
         subtypes.add(CardSubtype.Mutant);
         subtypes.add(CardSubtype.Experiment);
-        graft(1, 1);
-        addKeyword(Keyword.Transform, false);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
-                        && damagable.getNonTemporaryAttack() >= 4,
-                event -> game.enqueuePendingTransform(new PendingTransform(this,
-                        "base.DiscardedSpecimen", "base.RecoveredAberration"))));
+        adapt(1);
+        for (Event.EventType eventType : new Event.EventType[]{
+                Event.EventType.Enter_Play, Event.EventType.Permanent_Attack_Gained,
+                Event.EventType.Death, Event.EventType.Mobilized, Event.EventType.Turn_End}) {
+            triggering.addEventChecker(EventChecker.of(game, this, eventType,
+                    event -> canRequestTransform(),
+                    event -> requestTransformIfQualified()));
+        }
+    }
+
+    private boolean canRequestTransform() {
+        return zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                && damagable != null && damagable.getNonTemporaryAttack() >= 4;
+    }
+
+    private void requestTransformIfQualified() {
+        if (canRequestTransform()) {
+            game.enqueuePendingTransform(new PendingTransform(this,
+                    "base.DiscardedSpecimen", "base.RecoveredAberration"));
+        }
+    }
+
+    @Override public void evaluateTurnEndTransformBeforeTriggers(UUID endingTurnPlayer) {
+        requestTransformIfQualified();
     }
 
     @Override public com.visitor.card.Card createTransformDestination() {

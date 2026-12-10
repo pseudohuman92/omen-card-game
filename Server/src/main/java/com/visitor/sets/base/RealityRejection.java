@@ -17,9 +17,10 @@ import static com.visitor.game.IllegalGameActionException.require;
 
 public final class RealityRejection extends Ritual {
     public RealityRejection(Game game, UUID owner) {
-        super(game, "Reality Rejection", 5, new CounterMap<>(BLUE, 4), "Return target enemy unit to its controller's hand.\n{B}{B}{B}{B}{B}{B} - Purge that unit instead.", owner);
+        super(game, "Reality Rejection", 5, new CounterMap<>(BLUE, 4),
+                "Return target enemy unit to its controller's hand.\n6{B} - Purge that unit instead.", owner);
         playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(controller), id -> {
-            if (game.getKnowledgeCount(controller, BLUE) >= 6) game.purge(id);
+            if (getPreResolutionKnowledgeCount(BLUE) >= 6) game.purge(id);
             else game.returnToHand(id);
         }, "Choose an enemy unit.", false);
     }

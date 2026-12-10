@@ -29,6 +29,15 @@ public final class TheUnhallowed extends Unit {
                         id -> game.destroy(id), true)
                 .addAbility("Draw a card.", () -> game.draw(controller, 1), false)
                 .setDepleting().setSlow());
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Sacrifice, event -> event.data.get(0) instanceof Card && ((Card)event.data.get(0)).hasType(CardType.Unit) && ((Card)event.data.get(0)).controller.equals(controller) && !((Card)event.data.get(0)).getId().equals(getId()), event -> { game.dealDamage(getId(), game.getOpponentId(controller), 2); game.gainHealth(controller, 2); }));
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Sacrifice,
+                event -> zone == Base.Zone.Play
+                        && event.data.get(0) instanceof Card
+                        && ((Card) event.data.get(0)).hasType(CardType.Unit)
+                        && ((Card) event.data.get(0)).controller.equals(controller)
+                        && !((Card) event.data.get(0)).getId().equals(getId()),
+                event -> {
+                    game.loseHealth(game.getOpponentId(controller), 2);
+                    game.gainHealth(controller, 2);
+                }));
     }
 }

@@ -19,7 +19,7 @@ public final class ShieldedSkirmisher extends Unit {
         "Shielded Skirmisher",
         2,
         cost(RED, 1, YELLOW, 1),
-        "When this unit attacks, give another attacking allied unit 1{S} until end of turn.",
+        "Whenever this unit attacks, give another attacking allied unit 1{S} until end of turn.",
         2,
         2,
         1,

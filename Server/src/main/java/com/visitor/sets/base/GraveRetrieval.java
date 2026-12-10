@@ -19,7 +19,7 @@ public final class GraveRetrieval extends Ritual {
     public GraveRetrieval(Game game, UUID owner) {
         super(game, "Grave Retrieval", 2, new CounterMap<>(PURPLE, 1), "Return target unit card from your discard pile to your hand. Lose 2{H}.\n" +
                 "{P}{P}{P} - Return up to two unit cards instead.", owner);
-        addKeyword(Forecast, 1, false);
+        addIntrinsicPrintedKeyword(Forecast, 1);
         playable.addTargetSingleCard(Base.Zone.Discard_Pile,
                 target -> Predicates.isAllyUnit(controller).test(target),
                 "Choose a unit card from your discard pile.", id -> game.getCard(id).moveToZone(Base.Zone.Hand), false);

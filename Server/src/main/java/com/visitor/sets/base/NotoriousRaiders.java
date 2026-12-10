@@ -14,9 +14,10 @@ public final class NotoriousRaiders extends Unit {
         super(game, "Notorious Raiders", 1, new CounterMap<>(RED, 2), "Whenever this unit deals attack damage to a player, draw a card.", 2, 2, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Robber);
+        playable.setFast();
         addIntrinsicKeyword(Keyword.Blitz, false);
         triggering.addEventChecker(EventChecker.dealCombatDamageChecker(game, this,
-                (source, target, dealt) -> target.equals(game.getOpponentId(controller)) && dealt.amount > 0,
+                (source, target, dealt) -> game.isPlayer(target) && dealt.amount > 0,
                 (source, target, dealt) -> game.draw(controller, 1)));
     }
 }

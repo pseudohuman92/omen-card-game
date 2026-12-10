@@ -17,12 +17,14 @@ import static com.visitor.game.IllegalGameActionException.require;
 
 public final class CognitiveSuppression extends Cantrip {
     public CognitiveSuppression(Game game, UUID owner) {
-        super(game, "Cognitive Suppression", 3, new CounterMap<>(BLUE, 2), "Target enemy unit gets -3{A} until end of turn.\n" +
+        super(game, "Cognitive Suppression", 3, new CounterMap<>(BLUE, 2),
+                "Give target enemy unit -3{A}/-0{H} until end of turn.\n" +
                 "{B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.", owner);
         playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(controller), id -> {
             Card unit = game.getCard(id);
+            if (unit == null || unit.zone != Base.Zone.Play) return;
             unit.damagable.reduceAttackUntilEndOfTurn(3);
-            if (game.getKnowledgeCount(controller, BLUE) >= 4)
+            if (getPreResolutionKnowledgeCount(BLUE) >= 4)
                 unit.damagable.lockDuringNextControllerTurn();
         }, "Choose an enemy unit.", false);
     }

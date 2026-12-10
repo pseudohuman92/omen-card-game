@@ -12,12 +12,11 @@ public class ExperimentalBreakthrough extends Ritual {
     public ExperimentalBreakthrough(Game game, UUID owner) {
         super(game, "Experimental Breakthrough", 3, new CounterMap<>(BLUE, 2), "Gain {B}. Draw a card.\n" +
                 "{B}{B}{B}{B}{B} - Draw an additional card.", owner);
-        addKeyword(Keyword.Forecast, 2, false);
+        addIntrinsicPrintedKeyword(Keyword.Forecast, 2);
         playable.addResolveEffect(() -> {
-            game.addKnowledge(controller, new CounterMap<>(BLUE, 1));
-            game.draw(controller, 1);
-            if (game.getKnowledgeCount(controller, BLUE) >= 5)
-                game.draw(controller, 1);
+            boolean fiveBlueBefore = getPreResolutionKnowledgeCount(BLUE) >= 5;
+            game.addKnowledge(controller, new CounterMap<>(BLUE, 1), getId());
+            game.draw(controller, fiveBlueBefore ? 2 : 1);
         });
     }
 }

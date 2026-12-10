@@ -12,19 +12,18 @@ import static com.visitor.protocol.Types.Knowledge.YELLOW;
 
 /** First allied shield absorption per turn grants temporary essence and a draw. */
 public final class BarrierRecyclingSystem extends Asset {
-    private int lastTriggeredGlobalTurn = Integer.MIN_VALUE;
 
     public BarrierRecyclingSystem(Game game, UUID owner) {
         super(game, "Barrier Recycling System", 2, new CounterMap<>(YELLOW, 2),
                 "The first time each turn an allied unit's Shield absorbs damage, gain {1} this turn. Draw a card.", owner);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Shield_Damage_Absorbed,
-                event -> zone == Base.Zone.Play && lastTriggeredGlobalTurn != game.currentGlobalTurn()
+                event -> zone == Base.Zone.Play && lastOncePerTurnTriggerGlobalTurn != game.currentGlobalTurn()
                         && event.data.get(0) instanceof Card
                         && ((Card) event.data.get(0)).hasType(Card.CardType.Unit)
                         && controller.equals(((Card) event.data.get(0)).controller)
                         && (int) event.data.get(1) > 0,
                 event -> {
-                    lastTriggeredGlobalTurn = game.currentGlobalTurn();
+                    lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
                     game.addEnergy(controller, 1, true);
                     game.draw(controller, 1);
                 }));

@@ -24,10 +24,11 @@ public class ZombieAmalgam extends Unit {
 
     public ZombieAmalgam(Game game, UUID owner) {
         super(game, "Zombie Amalgam",
-                3, new CounterMap(PURPLE, 2), "When this unit dies, create 2 Zombies with Decay.",
-                5, 5,
+                3, new CounterMap<>(PURPLE, 2), "When this unit dies, create 2 Zombies with Decay.",
+                4, 4,
                 owner, Card.Keyword.Trample, Card.Keyword.Decay);
         subtypes.add(CardSubtype.Undead);
+        subtypes.add(CardSubtype.Zombie);
         subtypes.add(CardSubtype.Amalgam);
         triggering.addEventChecker(EventChecker.selfDeathChecker(game, this, ()->
         {

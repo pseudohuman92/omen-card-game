@@ -12,7 +12,6 @@ import static com.visitor.protocol.Types.Knowledge.GREEN;
 
 /** Rewards allied permanent Attack development and the first allied Transform each turn. */
 public final class EvolutionaryOverseer extends Unit {
-    private int lastTransformDrawTurn = Integer.MIN_VALUE;
     public EvolutionaryOverseer(Game game, UUID owner) {
         super(game, "Evolutionary Overseer", 3, new CounterMap<>(GREEN, 2),
                 "Whenever another allied unit gains permanent Attack, heal 1{H} from it.\n" +
@@ -27,14 +26,14 @@ public final class EvolutionaryOverseer extends Unit {
                         && controller.equals(((Card) event.data.get(0)).controller),
                 event -> ((Card) event.data.get(0)).heal(1)));
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Transform,
-                event -> zone == Base.Zone.Play && lastTransformDrawTurn != game.currentGlobalTurn()
+                event -> zone == Base.Zone.Play && lastOncePerTurnTriggerGlobalTurn != game.currentGlobalTurn()
                         && event.getTransformedCard() != null
                         && event.getTransformedCard() != this
                         && event.getTransformedCard().zone == Base.Zone.Play
                         && event.getTransformedCard().hasType(Card.CardType.Unit)
                         && controller.equals(event.getTransformedCard().controller),
                 event -> {
-                    lastTransformDrawTurn = game.currentGlobalTurn();
+                    lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
                     game.draw(controller, 1);
                 }));
     }

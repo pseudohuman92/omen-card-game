@@ -109,13 +109,16 @@ public class Actions extends PlayerDelegators {
         if (c == null || c.zone != Play) return;
         UUID combatKiller=combat && c.damagable!=null
                 ? c.damagable.getLastCombatDamageSource() : null;
+        Card killerCard = combatKiller == null ? null : getCard(combatKiller);
+        boolean killerHadDeadly = combatKiller != null && (wasDeadlyCombatSource(combatKiller)
+                || (killerCard != null && killerCard.hasKeyword(Deadly)));
         // Capture the pre-exit incarnation and eligible self-death observers
         // before legacy leavePlay deregisters the source.
         Game.PreparedDeath prepared=isMatchThread()
                 ? ((Game)this).prepareDeathObservation(targetId,combatKiller) : null;
         if (isPayingAdditionalCost()) addEvent(Event.sacrifice(c));
         if (c.hasType(Card.CardType.Unit)) recordUnitDeath(c.controller);
-        addEvent(Event.death(c,combatKiller));
+        addEvent(Event.death(c,combatKiller,killerHadDeadly));
         c.destroy();
         if(prepared!=null)((Game)this).publishDeathObservation(prepared);
     }
@@ -219,7 +222,24 @@ public class Actions extends PlayerDelegators {
     }
 
     public void deplete(UUID id) {
-        getCard(id).deplete();
+        Card card = getCard(id);
+        if (card != null) {
+            card.deplete();
+            if (!ended && card.zone == Play) checkLethalUnits();
+        }
+    }
+
+    public void suppress(UUID targetId, int times) {
+        if (ended || times <= 0 || targetId == null) return;
+        Card target = getCard(targetId);
+        if (target == null || target.zone != Play || !target.hasType(Card.CardType.Unit)) return;
+        target.deplete();
+        target.addCounters("suppression", times);
+        checkLethalUnits();
+    }
+
+    public void suppress(UUID targetId) {
+        suppress(targetId, 1);
     }
 
     public void ready(UUID id) {
@@ -346,9 +366,15 @@ public class Actions extends PlayerDelegators {
         if (c == null) return;
         c.controller = newController;
         putTo(newController, c, zone);
-        if (changedControllerInPlay && triggeringCards.values().stream().anyMatch(cards -> cards.contains(c)))
-            addTriggeringCard(newController, c);
-        if (enteringPlay) c.enterPlay();
+        if (changedControllerInPlay) {
+            if (triggeringCards.values().stream().anyMatch(cards -> cards.contains(c)))
+                addTriggeringCard(newController, c);
+            c.onControllerChangedInPlay();
+        }
+        if (enteringPlay) {
+            c.markDeployingFromEntry();
+            c.enterPlay();
+        }
         if (leftPlay || changedControllerInPlay || enteringPlay) checkLethalUnits();
     }
 

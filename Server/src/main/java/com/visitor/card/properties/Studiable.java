@@ -95,6 +95,13 @@ public class Studiable {
         researchedThisTurn = false;
     }
 
+    public final void copyRuntimeStateFrom(Studiable source) {
+        if (source == null) return;
+        this.studied = source.studied;
+        this.studiedThisGame = source.studiedThisGame;
+        this.researchedThisTurn = source.researchedThisTurn;
+    }
+
 
     public Studiable addStudyEffect(TriConsumer<Player, Boolean, CounterMap<Types.Knowledge>> additionalStudyEffect) {
         studyEffects.add(additionalStudyEffect);

@@ -17,8 +17,7 @@ public final class AdaptiveBulwark extends Asset {
         "Adaptive Bulwark",
         3,
         cost(GREEN, 1, YELLOW, 1),
-        "At the start of your turn, give target allied unit 1{S} until end of turn.\n" +
-                "{G}{G}{Y}{Y} - Heal 2 damage from that unit.",
+        "At the start of your turn, give target allied unit 1{S} until end of turn.\n{G}{G}{Y}{Y} - Heal 2{H} from that unit.",
         owner);
     triggering.addEventChecker(
         EventChecker.startOfTurnChecker(

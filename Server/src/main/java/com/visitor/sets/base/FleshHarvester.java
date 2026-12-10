@@ -12,8 +12,9 @@ import com.visitor.game.parts.Base;
 
 public final class FleshHarvester extends Unit {
     public FleshHarvester(Game game, UUID owner) {
-        super(game, "Flesh Harvester", 3, new CounterMap<>(GREEN, 2), "Harvest: Whenever another allied unit dies, heal 2 damage from another allied unit. Give that " +
-                "unit +1{A}.", 2, 3, owner);
+        super(game, "Flesh Harvester", 3, new CounterMap<>(GREEN, 2),
+                "Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. Give that unit +1{A}/+0{H}.",
+                2, 3, owner);
         subtypes.add(Human);
         subtypes.add(Scavenger);
         harvest(dead -> game.addToStack(new AbilityCard(game, this, "Harvest", () -> {
@@ -22,7 +23,7 @@ public final class FleshHarvester extends Unit {
                     1, 1, "Choose a friendly unit for Harvest.").get(0);
             Card recipient = game.getCard(chosen);
             if (recipient != null && recipient.zone == Base.Zone.Play && anotherFriendlyUnit(recipient)) {
-                game.heal(chosen, 2);
+                game.heal(chosen, 1);
                 recipient.addAttackAndHealth(1, 0, false);
             }
         })));

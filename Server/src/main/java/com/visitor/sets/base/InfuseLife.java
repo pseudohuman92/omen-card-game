@@ -1,7 +1,7 @@
 package com.visitor.sets.base;
 
+import com.visitor.card.Card;
 import com.visitor.card.types.Cantrip;
-import com.visitor.card.types.Ritual;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -14,20 +14,28 @@ import static com.visitor.protocol.Types.Knowledge.PURPLE;
 
 
 public class InfuseLife extends Cantrip {
-    int x = 0;
+    private int sacrificedRemainingHealth = 0;
+
     public InfuseLife(Game game, UUID owner) {
-        super(game, "Infuse Life", 2,
+        super(game, "Blood Communion", 2,
                 new CounterMap<>(PURPLE, 1),
-                "Additional Cost — Destroy an allied unit.\nAll allied units gain +X/+X, where X is the " +
-                        "destroyed unit's Health.",
+                "Additional Cost — Sacrifice an allied unit.\n" +
+                "Gain {H} equal to the sacrificed unit's remaining Health. Draw 2 cards.",
                 owner);
 
-        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAlly(controller),
+        playable.addPlay(withCost -> sacrificedRemainingHealth = 0);
+        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(controller),
                 c -> {
-                    x = game.getCard(c).getHealth();
+                    Card unit = game.getCard(c);
+                    sacrificedRemainingHealth = unit != null ? Math.max(0, unit.getHealth()) : 0;
                     game.destroy(c);
-                }, "Select unit to sacrifice", true);
+                }, "Select an allied unit to sacrifice", true);
 
-        playable.addResolveEffect(() -> game.forEachInZone(controller, Base.Zone.Play, Predicates.isAllyUnit(controller), c -> game.addAttackAndHealth(c, x, x, false)));
+        playable.addResolveEffect(() -> {
+            if (sacrificedRemainingHealth > 0) {
+                game.gainHealth(controller, sacrificedRemainingHealth);
+            }
+            game.draw(controller, 2);
+        });
     }
 }

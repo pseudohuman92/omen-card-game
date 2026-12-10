@@ -18,11 +18,8 @@ public final class LogisticsCoordinator extends Unit {
                 "Command 3: Other allied units gain +0{A}/+1{H}.", 2, 3, 1, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Officer);
-        addKeyword(Card.Keyword.Command, false);
-        addKeyword(Card.Keyword.Mobilize, 1, false);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
-                event -> zone == Base.Zone.Play && event.data.get(0) == this,
-                event -> game.mobilize(controller, getId(), 1)));
+        addIntrinsicKeyword(Card.Keyword.Command, false);
+        addIntrinsicPrintedKeyword(Card.Keyword.Mobilize, 1);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Mobilized,
                 event -> zone == Base.Zone.Play && event.data.size() >= 2
                         && event.data.get(1) instanceof Card && event.data.get(1) != this

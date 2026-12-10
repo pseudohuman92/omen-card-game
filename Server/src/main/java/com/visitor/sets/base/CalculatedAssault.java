@@ -14,18 +14,22 @@ public final class CalculatedAssault extends Cantrip {
   public CalculatedAssault(Game game, UUID owner) {
     super(
         game,
-        "Calculated Assault",
+        "Ballistic Analysis",
         3,
         cost(BLUE, 1, RED, 2),
-        "Deal 2 damage to target enemy unit. Draw a card.\n{B}{B}{R}{R} - Deal 4 damage instead.",
+        "Deal 2 damage to target enemy unit.\n"
+            + "{B}{B}{R}{R} - Deal 4 damage instead.\n"
+            + "Draw a card.",
         owner);
     playable.addTargetSingleUnit(
         Base.Zone.Both_Play,
         Predicates.isEnemyUnit(controller),
         id -> {
           Card unit = game.getCard(id);
+          boolean upgraded = getPreResolutionKnowledgeCount(BLUE) >= 2
+              && getPreResolutionKnowledgeCount(RED) >= 2;
           if (unit != null && unit.zone == Base.Zone.Play)
-            game.dealDamage(getId(), id, has(game, controller, BLUE, 2, RED, 2) ? 4 : 2);
+            game.dealDamage(getId(), id, upgraded ? 4 : 2);
         },
         "Choose an enemy unit.",
         false);

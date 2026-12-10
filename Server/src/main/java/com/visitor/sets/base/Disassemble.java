@@ -1,6 +1,6 @@
 package com.visitor.sets.base;
 
-import com.visitor.card.types.Ritual;
+import com.visitor.card.types.Cantrip;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -10,15 +10,22 @@ import java.util.UUID;
 
 import static com.visitor.protocol.Types.Knowledge.YELLOW;
 
-public class Disassemble extends Ritual {
+public class Disassemble extends Cantrip {
 
     public Disassemble(Game game, UUID owner) {
-        super(game, "Disassemble", 1,
+        super(game, "Forced Withdrawal", 2,
                 new CounterMap<>(YELLOW, 1),
-                "Return target card to its controller's hand.",
+                "Return target allied unit to your hand. Draw a card.\n{Y}{Y}{Y} - Mobilize 1.",
                 owner);
 
-        playable.addTargetSingleCard(Base.Zone.Both_Play, Predicates::any, "Select a card to return.",
-                game::returnToHand, false);
+        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(controller),
+                target -> {
+                    game.returnToHand(target);
+                    game.draw(controller, 1);
+                    if (getPreResolutionKnowledgeCount(YELLOW) >= 3) {
+                        game.mobilize(controller, getId(), 1);
+                    }
+                },
+                "Select an allied unit to return.", false);
     }
 }

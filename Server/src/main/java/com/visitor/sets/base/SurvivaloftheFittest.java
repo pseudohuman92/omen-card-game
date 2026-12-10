@@ -27,8 +27,9 @@ public final class SurvivaloftheFittest extends Ritual {
             int eligible = 0;
             for (Card card : top) if (card.hasType(CardType.Unit)) eligible++;
             if (eligible > 0) {
-                int max = Math.min(eligible, game.getKnowledgeCount(controller, GREEN) >= 4 ? 2 : 1);
-                int min = game.getKnowledgeCount(controller, GREEN) >= 4 ? 0 : 1;
+                boolean upgraded = getPreResolutionKnowledgeCount(GREEN) >= 4;
+                int max = Math.min(eligible, upgraded ? 2 : 1);
+                int min = upgraded ? 0 : 1;
                 Arraylist<UUID> picks = game.selectFromList(controller, visible,
                         target -> target instanceof Card && ((Card) target).hasType(CardType.Unit),
                         min, max, "Choose unit cards to put into your hand.");

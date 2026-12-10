@@ -22,18 +22,13 @@ import static com.visitor.protocol.Types.Knowledge.YELLOW;
 public class AirBlaster extends Unit {
 
     public AirBlaster(Game game, UUID owner) {
-        super(game, "Air Blaster",
+        super(game, "Guardian Drone",
                 3, new CounterMap(YELLOW, 1),
-                "When this unit enters play, return up to one target unit to its controller's hand.",
-                2, 2,
-                owner, Vigilance);
+                "",
+                2, 2, 2,
+                owner);
         subtypes.add(CardSubtype.Machine);
         subtypes.add(CardSubtype.Artillerist);
-        addShield(2, false);
-        playable.addAfterResolveEffect(
-                () ->{
-            game.selectFromZone(controller, Base.Zone.Both_Play, Predicates::isUnit, 0, 1, "Return up to one target unit to its controller's hand.")
-                    .forEach(game::returnToHand);
-        });
+        addIntrinsicPrintedKeyword(Keyword.Mobilize, 1);
     }
 }

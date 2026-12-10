@@ -20,6 +20,17 @@ public final class OracleofSingularity extends Unit {
         subtypes.add(CardSubtype.Oracle);
         addIntrinsicKeyword(Keyword.Evasive, false);
         triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, true, () -> game.forecast(controller, 2)));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Knowledge_Gained, event -> event.data.get(0).equals(controller) && event.getGainedKnowledge(BLUE) > 0, event -> addAttackAndHealth(1, 1, true)));
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Knowledge_Gained,
+                event -> zone == Base.Zone.Play && event.data.get(0).equals(controller) && event.getGainedKnowledge(BLUE) > 0,
+                event -> addAttackAndHealth(1, 1, true)));
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Forecast_Completed,
+                event -> zone == Base.Zone.Play
+                        && lastOncePerTurnTriggerGlobalTurn != game.currentGlobalTurn()
+                        && controller.equals(event.data.get(0))
+                        && (Integer) event.data.get(1) > 0,
+                event -> {
+                    lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
+                    game.draw(controller, 1);
+                }));
     }
 }

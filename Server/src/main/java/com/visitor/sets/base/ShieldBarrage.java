@@ -20,18 +20,25 @@ import static com.visitor.protocol.Types.Knowledge.YELLOW;
  */
 public class ShieldBarrage extends Cantrip {
 
-    int shield_amount = 0;
+    private int shieldAmount = 0;
+
     public ShieldBarrage(Game game, UUID owner) {
-        super(game, "Shield Barrage",
+        super(game, "Barrier Discharge",
                 1, new CounterMap(YELLOW, 1),
-                "Remove all shields from target allied unit. Deal damage to any enemy equal to the number " +
-                        "of shields removed this way.",
+                "Remove all current shields from target allied unit. Deal damage to target enemy unit equal to the number of shields removed this way.",
                 owner);
+        playable.addPlay(withCost -> shieldAmount = 0);
         playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(controller), t -> {
-            shield_amount = game.getCard(t).getShields();
-            game.getCard(t).removeShields(shield_amount);
+            shieldAmount = 0;
+            com.visitor.card.Card ally = game.getCard(t);
+            if (ally != null && ally.zone == Base.Zone.Play) {
+                shieldAmount = ally.getShields();
+                if (shieldAmount > 0) ally.removeShields(shieldAmount);
+            }
         }, "Remove all shields from ally unit.", false);
-        playable.addTargetSingleUnitOrPlayer(Base.Zone.Both_Play_With_Players, Predicates.isEnemy(controller),
-                t -> game.dealDamage(getId(), t, shield_amount), false);
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
+                t -> {
+                    if (shieldAmount > 0) game.dealDamage(getId(), t, shieldAmount);
+                }, "Choose an enemy unit.", false);
     }
 }

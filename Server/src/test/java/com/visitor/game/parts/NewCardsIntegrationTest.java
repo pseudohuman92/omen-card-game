@@ -47,12 +47,13 @@ public class NewCardsIntegrationTest {
     /** Complete the real private Forecast prompt while stack resolution is suspended. */
     private void resolveWithForecast() {
         try {
+            com.visitor.protocol.ServerGameMessages.ServerGameMessage previous = f.game.getLastMessage(f.player.getId());
             java.util.concurrent.CompletableFuture<Void> pending = f.game.executeAction(() -> resolve());
             com.visitor.protocol.ServerGameMessages.ServerGameMessage prompt = null;
             long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
             while (System.nanoTime() < deadline) {
                 prompt = f.game.getLastMessage(f.player.getId());
-                if (prompt != null && prompt.hasOrderCards() && prompt.getOrderCards().getForecast()) break;
+                if (prompt != null && prompt != previous && prompt.hasOrderCards() && prompt.getOrderCards().getForecast()) break;
                 Thread.sleep(10);
             }
             assertNotNull("Forecast prompt", prompt);
@@ -257,28 +258,28 @@ public class NewCardsIntegrationTest {
                 {"LastStand", 3, 0, 0, Card.CardType.Spell, 2, 1, 0},
                 {"MassExecution", 4, 0, 0, Card.CardType.Spell, 2, 2, 0},
                 {"TheBloodworks", 3, 0, 0, Card.CardType.Asset, 1, 2, 0},
-                {"JuniorResearcher", 1, 1, 2, Card.CardType.Unit, 0, 0, 1},
+                {"JuniorResearcher", 1, 1, 1, Card.CardType.Unit, 0, 0, 1},
                 {"KnowledgeHarvester", 2, 1, 3, Card.CardType.Unit, 0, 0, 2},
                 {"ExperimentalDrone", 3, 1, 2, Card.CardType.Unit, 0, 0, 1},
                 {"NeuralAnalyst", 3, 2, 3, Card.CardType.Unit, 0, 0, 2},
                 {"QuantumTechnician", 3, 2, 4, Card.CardType.Unit, 0, 0, 3},
                 {"RealityArchitect", 4, 3, 4, Card.CardType.Unit, 0, 0, 2},
                 {"CognitiveOverseer", 5, 3, 5, Card.CardType.Unit, 0, 0, 4},
-                {"ParallaxEntity", 6, 6, 6, Card.CardType.Unit, 0, 0, 4},
+                {"ParallaxEntity", 7, 6, 6, Card.CardType.Unit, 0, 0, 4},
                 {"AcceleratedLearning", 1, 0, 0, Card.CardType.Spell, 0, 0, 1},
                 {"EnergyConversion", 2, 0, 0, Card.CardType.Spell, 0, 0, 2},
                 {"ExperimentalBreakthrough", 3, 0, 0, Card.CardType.Spell, 0, 0, 2},
                 {"KnowledgeOverload", 4, 0, 0, Card.CardType.Spell, 0, 0, 3},
-                {"AbsoluteUnderstanding", 6, 0, 0, Card.CardType.Spell, 0, 0, 4},
+                {"AbsoluteUnderstanding", 7, 0, 0, Card.CardType.Spell, 0, 0, 4},
                 {"ResearchLaboratory", 2, 0, 0, Card.CardType.Asset, 0, 0, 2},
-                {"QuantumReactor", 4, 0, 0, Card.CardType.Asset, 0, 0, 4}
+                {"QuantumReactor", 5, 0, 0, Card.CardType.Asset, 0, 0, 4}
         };
         int units = 0, spells = 0, assets = 0;
         for (Object[] spec : cards) {
             Card card = HelperFunctions.createCard(f.game, f.player.getId(), "base." + spec[0]);
             assertNotNull((String) spec[0], card);
             assertEquals(spec[0], card.getClass().getSimpleName());
-            assertEquals(spec[1], card.getCost());
+            assertEquals(spec[1], card.getPrintedCost());
             assertTrue(card.hasType((Card.CardType) spec[4]));
             assertEquals(spec[0] + " Red", spec[5], card.knowledge.getOrDefault(RED, 0));
             assertEquals(spec[0] + " Purple", spec[6], card.knowledge.getOrDefault(PURPLE, 0));
@@ -300,38 +301,26 @@ public class NewCardsIntegrationTest {
     @Test public void researchConsumesAKeywordWithoutResourcesAndCanBePlayedAfterCompletion() {
         fund(new CounterMap<>(BLUE, 1));
         ExperimentalDrone drone = f.hand(new ExperimentalDrone(f.game, f.player.getId()), f.player);
-        assertFalse(drone.canPlay(true));
-        assertEquals(1, drone.getKeywordValue(Card.Keyword.Research));
-        f.game.studyCard(f.player.getId(), drone.getId(), true, new CounterMap<>());
         assertEquals(0, drone.getKeywordValue(Card.Keyword.Research));
-        assertEquals(20, f.player.getEnergy());
-        assertEquals(20, f.player.getMaxEnergy());
-        assertEquals(1, f.player.getKnowledgeCount(BLUE));
-        assertTrue(drone.canPlay(true)); // Completing Research does not lock the card for the turn.
-        assertFalse(drone.canStudy());
-        f.player.endTurn();
-        f.player.newTurn();
+        assertEquals(1, drone.getKeywordValue(Card.Keyword.Forecast));
         assertTrue(drone.canPlay(true));
         int deckBefore = f.player.deck.size();
         f.game.playCard(f.player.getId(), drone.getId(), new Arraylist<>());
         resolveWithForecast();
         assertEquals(Play, drone.zone);
-        assertEquals(deckBefore, f.player.deck.size()); // Below four Blue, Drone grants knowledge instead of drawing.
+        assertEquals(2, f.player.getKnowledgeCount(BLUE));
+        assertEquals(deckBefore, f.player.deck.size()); // Below 5{B}, Drone grants {B} without drawing.
     }
 
     @Test public void researchCanBeStudiedAcrossTurnsAndOrdinaryStudyIsOncePerGame() {
         RealityArchitect architect = f.hand(new RealityArchitect(f.game, f.player.getId()), f.player);
+        assertEquals(1, architect.getKeywordValue(Card.Keyword.Insight));
         assertTrue(architect.canStudy());
-        f.game.studyCard(f.player.getId(), architect.getId(), true, new CounterMap<>());
-        assertEquals(1, architect.getKeywordValue(Card.Keyword.Research));
+        f.game.studyCard(f.player.getId(), architect.getId(), true, new CounterMap<>(BLUE, 1));
+        assertFalse("A card studied this turn cannot be studied again", architect.canStudy());
         f.player.endTurn();
         f.player.newTurn();
-        assertTrue("Remaining Research permits another study", architect.canStudy());
-        f.game.studyCard(f.player.getId(), architect.getId(), true, new CounterMap<>());
-        assertEquals(0, architect.getKeywordValue(Card.Keyword.Research));
-        f.player.endTurn();
-        f.player.newTurn();
-        assertFalse("A fully researched card cannot be studied again", architect.canStudy());
+        assertFalse("Ordinary study is once per game", architect.canStudy());
     }
 
     @Test public void typedCardPropertiesSurviveWireRoundTrip() throws Exception {
@@ -344,9 +333,7 @@ public class NewCardsIntegrationTest {
         assertEquals(drone.canPlay(true), snapshot.getPlayable().getCanPlay());
         assertEquals(1, snapshot.getAbilityKeywordsCount());
         assertTrue(snapshot.getAbilityKeywordsList().contains("Transform"));
-        assertEquals(2, snapshot.getNumberedKeywordsCount());
-        assertTrue(snapshot.getNumberedKeywordsList().stream().anyMatch(
-                keyword -> keyword.getName().equals("Research") && keyword.getValue() == 1));
+        assertEquals(1, snapshot.getNumberedKeywordsCount());
         assertTrue(snapshot.getNumberedKeywordsList().stream().anyMatch(
                 keyword -> keyword.getName().equals("Forecast") && keyword.getValue() == 1));
         assertTrue(snapshot.getStudiable().getCanStudy());
@@ -371,40 +358,45 @@ public class NewCardsIntegrationTest {
                 .anyMatch(keyword -> keyword.getName().equals("Adapt") && keyword.getValue() == 1));
         assertEquals(1, value.getAbilityKeywordsCount());
         assertTrue(value.getAbilityKeywordsList().contains("Transform"));
-        DiscardedSpecimen graft = new DiscardedSpecimen(f.game, f.player.getId());
-        assertTrue(graft.toCardMessage().getAbilityKeywordsList().contains("Graft"));
+        DiscardedSpecimen specimen = new DiscardedSpecimen(f.game, f.player.getId());
+        assertTrue(specimen.toCardMessage().getAbilityKeywordsList().contains("Transform"));
+        assertFalse(specimen.toCardMessage().getAbilityKeywordsList().contains("Graft"));
         FleshHarvester harvest = new FleshHarvester(f.game, f.player.getId());
         assertTrue(harvest.toCardMessage().getAbilityKeywordsList().contains("Harvest"));
     }
 
     @Test public void laboratoryAndStudyBothReduceRealityArchitectResearch() {
         fund(new CounterMap<>(BLUE, 2));
+        f.player.deck.clear(); // Empty deck allows synchronous Forecast 1 / Forecast 2 check.
         ResearchLaboratory laboratory = board(new ResearchLaboratory(f.game, f.player.getId()), f.player);
         RealityArchitect architect = f.hand(new RealityArchitect(f.game, f.player.getId()), f.player);
+        assertEquals(4, architect.getCost()); // Printed cost 4 at exact {B}{B}.
         Types.TargetingAbility ability = laboratory.toCardMessage().getActivatable().getActivateTargets(0);
         f.game.activateCard(f.player.getId(), laboratory.getId(), UUID.fromString(ability.getId()),
-                new Arraylist<>(select(ability.getTargets(0), architect.getId())));
+                new Arraylist<>());
         resolve();
-        assertEquals(1, architect.getKeywordValue(Card.Keyword.Research));
-        assertEquals(21, f.player.getEnergy()); // The Laboratory sees the queued Blue gain.
-        f.game.studyCard(f.player.getId(), architect.getId(), true, new CounterMap<>());
-        assertEquals(0, architect.getKeywordValue(Card.Keyword.Research));
-        assertTrue(architect.canPlay(true));
-        f.player.endTurn();
-        f.player.newTurn();
+        assertTrue(laboratory.isDepleted());
+        f.player.addKnowledge(new CounterMap<>(BLUE, 1)); // Now {B}3 -> Insight 1 discounts printed 4 to 3, and Lab grants +1 temporary energy.
+        assertEquals(3, architect.getCost());
+        int energyBefore = f.player.getEnergy();
         f.game.playCard(f.player.getId(), architect.getId(), new Arraylist<>());
         resolve();
-        assertEquals(16, f.player.getEnergy()); // Research grants no essence; four is paid after the new turn.
+        assertEquals(energyBefore - 3, f.player.getEnergy());
+        assertEquals(4, f.player.getKnowledgeCount(BLUE));
     }
 
     @Test public void freePlayIsExplicitAndStillChecksResearchAndKnowledge() {
-        fund(new CounterMap<>(BLUE, 4));
+        fund(new CounterMap<>(BLUE, 6)); // Insight 3 discounts Absolute Understanding from 7 to 5 at 6{B} ({B}{B}{B}{B} requirement).
         AbsoluteUnderstanding understanding = f.hand(new AbsoluteUnderstanding(f.game, f.player.getId()), f.player);
-        understanding.removeKeyword(Card.Keyword.Research, 3);
-        f.player.removeEnergy(14); // Six energy remains for Absolute Understanding.
+        assertEquals(5, understanding.getCost());
+        f.player.removeEnergy(15); // Five energy remains for Absolute Understanding.
+        int deckBeforeUnderstanding = f.player.deck.size();
         f.game.playCard(f.player.getId(), understanding.getId(), new Arraylist<>());
-        resolve();
-        assertEquals(0, f.player.getEnergy()); // The bonus requires six Blue knowledge.
+        resolveWithForecast();
+        assertEquals(0, f.player.getEnergy());
+        assertEquals(7, f.player.getKnowledgeCount(BLUE));
+        assertEquals(deckBeforeUnderstanding - 4, f.player.deck.size());
+        f.player.addFreePlayCredit();
         assertEquals(1, f.player.toPlayerMessage(true).getFreePlayCredits());
         CrimsonWarmonger wrongKnowledge = f.hand(new CrimsonWarmonger(f.game, f.player.getId()), f.player);
         try {
@@ -412,11 +404,6 @@ public class NewCardsIntegrationTest {
             fail("Free play must not waive knowledge");
         } catch (IllegalGameActionException expected) { /* expected */ }
         ParallaxEntity entity = f.hand(new ParallaxEntity(f.game, f.player.getId()), f.player);
-        try {
-            f.game.playCard(f.player.getId(), entity.getId(), true, new Arraylist<>());
-            fail("Research must still be completed");
-        } catch (IllegalGameActionException expected) { /* expected */ }
-        entity.removeKeyword(Card.Keyword.Research, 3);
         try {
             f.game.playCard(f.player.getId(), entity.getId(), new Arraylist<>());
             fail("Normal play must still pay energy");
@@ -426,7 +413,7 @@ public class NewCardsIntegrationTest {
         assertEquals(0, f.player.toPlayerMessage(true).getFreePlayCredits());
         assertEquals(0, f.player.getEnergy());
         resolve();
-        assertEquals(deckBefore - 2, f.player.deck.size());
+        assertEquals(deckBefore - 3, f.player.deck.size()); // At 7{B}, Parallax Entity draws min(3, 7/2) = 3 cards.
         assertTrue(entity.hasCombatAbility(Keyword.Evasive));
         assertEquals(Play, entity.zone);
         assertTrue(ClientGameMessages.PlayCard.newBuilder().setUseFreePlay(true).build().getUseFreePlay());
@@ -477,7 +464,7 @@ public class NewCardsIntegrationTest {
                 new Arraylist<>(select(group, warmonger.getId(), troop.getId())));
         resolve();
         assertEquals(health - 6, f.opponent.damagable.getHealth()); // Spell, Warmonger, Stormtrooper.
-        assertEquals(3, f.player.playArea.stream().filter(card -> card instanceof Stormtrooper).count());
+        assertEquals(2, f.player.playArea.stream().filter(card -> card instanceof Stormtrooper).count());
         assertEquals(Discard_Pile, warmonger.zone);
         assertEquals(Discard_Pile, troop.zone);
         MassExecution empty = f.hand(new MassExecution(f.game, f.player.getId()), f.player);
@@ -506,7 +493,7 @@ public class NewCardsIntegrationTest {
         assertEquals(troopsBefore + 1, f.player.playArea.size());
         f.game.destroy(copy.getId());
         f.game.processEvents();
-        assertEquals(troopsBefore + 3, f.player.playArea.size());
+        assertEquals(troopsBefore + 2, f.player.playArea.size());
     }
 
     @Test public void lastStandDestroysUnitsThatAttackedLaterThatTurn() {
@@ -566,32 +553,36 @@ public class NewCardsIntegrationTest {
         try {
             f.game.playCard(f.player.getId(), overload.getId(),
                     new Arraylist<>(select(overload.toCardMessage().getPlayable().getPlayTargets(0), f.opponent.getId())));
-            fail("A player needs four Blue knowledge to be a legal target");
+            fail("Players are never legal targets for Neural Overload");
         } catch (IllegalGameActionException expected) { /* expected */ }
-        f.player.addKnowledge(new CounterMap<>(BLUE, 2));
-        assertTrue(overload.toCardMessage().getPlayable().getPlayTargets(0).getPossibleTargetsList().contains(f.opponent.getId().toString()));
-        int health = f.opponent.damagable.getHealth();
         f.game.playCard(f.player.getId(), overload.getId(),
-                new Arraylist<>(select(overload.toCardMessage().getPlayable().getPlayTargets(0), f.opponent.getId())));
-        resolve();
-        assertEquals(health - 5, f.opponent.damagable.getHealth());
+                new Arraylist<>(select(overload.toCardMessage().getPlayable().getPlayTargets(0), enemy.getId())));
+        resolveWithForecast();
+        assertEquals(Hand, enemy.zone);
+        f.opponent.hand.remove(enemy);
+        board(enemy, f.opponent);
+        f.player.addKnowledge(new CounterMap<>(BLUE, 3)); // 6{B} >= 5{B} puts target enemy unit on top of deck instead.
+        KnowledgeOverload secondOverload = f.hand(new KnowledgeOverload(f.game, f.player.getId()), f.player);
+        f.game.playCard(f.player.getId(), secondOverload.getId(),
+                new Arraylist<>(select(secondOverload.toCardMessage().getPlayable().getPlayTargets(0), enemy.getId())));
+        resolveWithForecast();
+        assertEquals(Deck, enemy.zone);
+        assertSame(enemy, f.opponent.deck.get(0));
         EnergyConversion conversion = f.hand(new EnergyConversion(f.game, f.player.getId()), f.player);
         int energy = f.player.getEnergy();
         f.game.playCard(f.player.getId(), conversion.getId(), new Arraylist<>());
         resolve();
         assertEquals(energy + 2, f.player.getEnergy());
         QuantumReactor reactor = board(new QuantumReactor(f.game, f.player.getId()), f.player);
-        f.player.addKnowledge(new CounterMap<>(BLUE, 2));
         int beforeTurn = f.player.getEnergy();
         f.game.addEvent(Event.turnStart(f.player.getId()), true);
-        assertEquals(beforeTurn + 3, f.player.getEnergy());
-        ExperimentalDrone drone = f.hand(new ExperimentalDrone(f.game, f.player.getId()), f.player);
-        drone.removeKeyword(Card.Keyword.Research, 1);
+        assertEquals(beforeTurn + 2, f.player.getEnergy());
+        RealityArchitect architect = f.hand(new RealityArchitect(f.game, f.player.getId()), f.player);
+        assertEquals(3, architect.getCost()); // Insight 1 discounts printed 4 to 3 at 6{B}.
         int deckBefore = f.player.deck.size();
-        f.game.playCard(f.player.getId(), drone.getId(), new Arraylist<>());
-        assertEquals(deckBefore - 1, f.player.deck.size()); // Reactor draws when a Research card is played.
+        f.game.playCard(f.player.getId(), architect.getId(), new Arraylist<>());
+        assertEquals(deckBefore - 1, f.player.deck.size()); // Reactor draws when an Insight card is played.
         resolveWithForecast();
-        assertEquals(deckBefore - 2, f.player.deck.size()); // Drone draws on entry.
         assertSame(reactor, f.player.playArea.stream().filter(card -> card == reactor).findFirst().get());
     }
 
@@ -637,7 +628,7 @@ public class NewCardsIntegrationTest {
         Types.AttackerAssignment attack = Types.AttackerAssignment.newBuilder()
                 .setAttackerId(reclaimer.getId().toString()).setAttacksTo(f.opponent.getId().toString()).build();
         f.game.selectAttackers(f.player.getId(), new Types.AttackerAssignment[]{attack});
-        assertTrue(reclaimer.hasCombatAbility(Keyword.Trample));
+        assertFalse(reclaimer.hasCombatAbility(Keyword.Trample));
         f.player.endTurn();
         assertEquals(3, reclaimer.getAttack());
         assertFalse(reclaimer.hasCombatAbility(Keyword.Trample));
@@ -660,7 +651,7 @@ public class NewCardsIntegrationTest {
         int energy = f.player.getEnergy();
         f.game.activateCard(f.player.getId(), technician.getId(), UUID.fromString(ability.getId()), new Arraylist<>());
         resolve();
-        assertEquals(energy + 2, f.player.getEnergy());
+        assertEquals(energy + 2, f.player.getEnergy()); // 3 + JuniorResearcher + AcceleratedLearning = 5{B}, granting {2}.
         assertTrue(technician.isDepleted());
         ExperimentalBreakthrough breakthrough = f.hand(new ExperimentalBreakthrough(f.game, f.player.getId()), f.player);
         int blueBefore = f.game.getKnowledgeCount(f.player.getId(), BLUE);
@@ -669,7 +660,7 @@ public class NewCardsIntegrationTest {
         f.game.playCard(f.player.getId(), breakthrough.getId(), new Arraylist<>());
         resolveWithForecast();
         assertEquals(energy - 3, f.player.getEnergy()); // Printed cost; no retired Research essence.
-        assertEquals(deckBefore - (blueBefore + 1 >= 5 ? 2 : 1), f.player.deck.size());
+        assertEquals(deckBefore - (blueBefore >= 5 ? 2 : 1), f.player.deck.size());
     }
 
     @Test public void approvedTransformSourcePrintedCharacteristicsAndProtocolRemainConsistent() {

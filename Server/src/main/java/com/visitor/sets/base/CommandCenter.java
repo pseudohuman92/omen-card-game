@@ -16,23 +16,31 @@ import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.game.IllegalGameActionException.require;
 
 public final class CommandCenter extends Asset {
-    private boolean usedThisTurn;
     public CommandCenter(Game game, UUID owner) {
-        super(game, "Command Center", 4, new CounterMap<>(YELLOW, 3), "The first time each turn an allied unit with Shield is dealt damage, draw a card.", owner);
-
-        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this,
-                () -> usedThisTurn = false));
-        triggering.addEventChecker(EventChecker.damageChecker(game, this,
-                (source, target, damage) -> {
-                    Card unit = game.getCard(target);
-                    return zone == Base.Zone.Play && !usedThisTurn && damage.amount > 0
-                            && damage.shieldedBefore && unit != null
-                            && unit.hasType(CardType.Unit) && unit.controller.equals(controller);
-                }, (source, target, damage) -> {
-                    usedThisTurn = true;
-                    game.draw(controller, 1);
+        super(game, "Combat Intelligence Center", 4, new CounterMap<>(YELLOW, 3),
+                "The first time each turn an allied unit survives combat as a blocker, draw a card.\n" +
+                "Command 3: Whenever an allied unit survives combat as a blocker, give it 1{S} until end of turn.",
+                owner);
+        addIntrinsicKeyword(Command, false);
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Blocker_Combat_Survived,
+                event -> zone == Base.Zone.Play && !event.data.isEmpty() && event.data.get(0) instanceof Card
+                        && ((Card) event.data.get(0)).hasType(CardType.Unit)
+                        && controller.equals(((Card) event.data.get(0)).controller),
+                event -> {
+                    Card survivor = (Card) event.data.get(0);
+                    if (lastOncePerTurnTriggerGlobalTurn != game.currentGlobalTurn()) {
+                        lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
+                        game.draw(controller, 1);
+                    }
+                    if (zone == Base.Zone.Play && survivor.zone == Base.Zone.Play && hasCommandThree()) {
+                        survivor.addShield(1, true);
+                    }
                 }));
     }
 
-    @Override public void leavePlay() { usedThisTurn = false; super.leavePlay(); }
+    private boolean hasCommandThree() {
+        return game.getAllFrom(controller, Base.Zone.Play, candidate -> candidate instanceof Card
+                && ((Card) candidate).hasType(CardType.Unit)
+                && !((Card) candidate).isDepleted()).size() >= 3;
+    }
 }

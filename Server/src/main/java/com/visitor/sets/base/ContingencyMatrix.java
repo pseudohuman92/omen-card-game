@@ -30,6 +30,10 @@ public final class ContingencyMatrix extends Cantrip {
         "Choose an allied unit.",
         false);
     playable.addResolveEffect(
-        () -> game.draw(controller, has(game, controller, BLUE, 2, YELLOW, 2) ? 2 : 1));
+        () -> {
+          boolean upgraded = getPreResolutionKnowledgeCount(BLUE) >= 2
+              && getPreResolutionKnowledgeCount(YELLOW) >= 2;
+          game.draw(controller, upgraded ? 2 : 1);
+        });
   }
 }

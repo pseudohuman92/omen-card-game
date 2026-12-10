@@ -17,14 +17,11 @@ import static com.visitor.game.IllegalGameActionException.require;
 
 public final class DefenseNetwork extends Asset {
     public DefenseNetwork(Game game, UUID owner) {
-        super(game, "Defense Network", 3, new CounterMap<>(YELLOW, 2), "At the start of your turn, give an allied unit 1{S}.", owner);
-        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, true, () -> {
-            if (zone != Base.Zone.Play || game.getAllFrom(controller, Base.Zone.Play,
-                    Predicates.isAllyUnit(controller)).isEmpty()) return;
-            UUID chosen = game.selectFromZone(controller, Base.Zone.Play, Predicates.isAllyUnit(controller),
-                    1, 1, "Choose an allied unit to gain Shield 1.").get(0);
-            Card target = game.getCard(chosen);
-            if (target != null && target.zone == Base.Zone.Play) target.addShield(1, false);
-        }));
+        super(game, "Defense Network", 3, new CounterMap<>(YELLOW, 2),
+                "At the end of your turn, Mobilize 1.\n{Y}{Y}{Y}{Y} - Mobilize 2 instead.", owner);
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
+                event -> zone == Base.Zone.Play && event.playersTurnEnd(controller),
+                event -> game.mobilize(controller, getId(),
+                        game.getKnowledgeCount(controller, YELLOW) >= 4 ? 2 : 1)));
     }
 }

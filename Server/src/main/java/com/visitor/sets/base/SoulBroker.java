@@ -1,5 +1,8 @@
 package com.visitor.sets.base;
+import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
+import com.visitor.game.Event;
+import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 import java.util.UUID;
@@ -11,9 +14,11 @@ public final class SoulBroker extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Occultist);
         addIntrinsicPrintedKeyword(Keyword.Debt, 3);
-        playable.addAfterResolveEffect(() -> {
-            game.draw(controller, 1);
-            game.loseHealth(controller, 2);
-        });
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
+                event -> zone == Base.Zone.Play && event.data.get(0) == this,
+                event -> {
+                    game.draw(controller, 1);
+                    game.loseHealth(controller, 2);
+                }));
     }
 }

@@ -14,7 +14,7 @@ public final class LastingTribute extends Ritual {
   public LastingTribute(Game game, UUID owner) {
     super(
         game,
-        "Lasting Tribute",
+        "Final Tribute",
         3,
         cost(PURPLE, 2, YELLOW, 1),
         "Additional Cost — Sacrifice an allied unit.\n" +

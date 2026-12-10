@@ -20,7 +20,7 @@ public abstract class Unit extends Card {
 
     public Unit(Game game, String name, int cost, CounterMap<Knowledge> knowledge, String text, int attack, int health, int shield, UUID owner, Card.Keyword... combatAbilities) {
         super(game, name, knowledge, CardType.Unit, text, owner);
-        playable = new Playable(game, this, cost, () -> damagable.setDeploying()).setSlow().setPersistent();
+        playable = new Playable(game, this, cost, this::markDeployingFromEntry).setSlow().setPersistent();
         studiable = new Studiable(game, this);
         activatable = new Activatable(game, this);
         triggering = new Triggering(game, this);

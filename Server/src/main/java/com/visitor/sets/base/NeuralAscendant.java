@@ -15,13 +15,17 @@ public final class NeuralAscendant extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Analyst);
 
-        java.util.concurrent.atomic.AtomicBoolean blueDrawn = new java.util.concurrent.atomic.AtomicBoolean(false);
-        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, () -> blueDrawn.set(false)));
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Knowledge_Gained,
-                event -> event.data.get(0).equals(controller) && event.getGainedKnowledge(BLUE) > 0,
-                event -> { if (!blueDrawn.getAndSet(true)) game.draw(controller, 1); }));
+                event -> zone == com.visitor.game.parts.Base.Zone.Play
+                        && event.data.get(0).equals(controller)
+                        && event.getGainedKnowledge(BLUE) > 0
+                        && lastOncePerTurnTriggerGlobalTurn != game.currentGlobalTurn(),
+                event -> {
+                    lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
+                    game.draw(controller, 1);
+                }));
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Knowledge_Gained,
-                event -> event.data.get(0).equals(controller),
+                event -> zone == com.visitor.game.parts.Base.Zone.Play && event.data.get(0).equals(controller),
                 event -> addAttackAndHealth(2, 2, true)));
     }
 }

@@ -14,11 +14,11 @@ public final class CombustionFormula extends Cantrip {
   public CombustionFormula(Game game, UUID owner) {
     super(
         game,
-        "Combustion Formula",
+        "Precision Detonation",
         2,
         cost(BLUE, 1, RED, 1),
         "Deal 2 damage to target enemy unit.\n"
-            + "{B}{B}{R}{R} - Deal 4 damage instead. If that unit dies this turn, draw a card.",
+            + "{B}{B}{R}{R} - Deal 4 damage instead. If that damage kills the unit, draw a card.",
         owner);
     playable.addTargetSingleUnit(
         Base.Zone.Both_Play,
@@ -26,7 +26,8 @@ public final class CombustionFormula extends Cantrip {
         id -> {
           Card target = game.getCard(id);
           if (target == null || target.zone != Base.Zone.Play) return;
-          boolean upgraded = has(game, controller, BLUE, 2, RED, 2);
+          boolean upgraded = getPreResolutionKnowledgeCount(BLUE) >= 2
+              && getPreResolutionKnowledgeCount(RED) >= 2;
           game.dealDamage(getId(), id, upgraded ? 4 : 2);
           if (upgraded && target.zone == Base.Zone.Discard_Pile) game.draw(controller, 1);
         },

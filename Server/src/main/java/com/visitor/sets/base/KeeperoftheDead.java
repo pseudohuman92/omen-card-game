@@ -19,12 +19,11 @@ public final class KeeperoftheDead extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Necromancer);
         addIntrinsicKeyword(Keyword.Deadly, false);
-        java.util.concurrent.atomic.AtomicBoolean used = new java.util.concurrent.atomic.AtomicBoolean(false);
-        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, () -> used.set(false)));
         triggering.addEventChecker(EventChecker.deathChecker(game, this, dead -> {
-            if (zone != Base.Zone.Play || used.get() || !dead.hasType(CardType.Unit)
+            if (zone != Base.Zone.Play || lastOncePerTurnTriggerGlobalTurn == game.currentGlobalTurn()
+                    || !dead.hasType(CardType.Unit)
                     || !dead.controller.equals(controller) || dead.getId().equals(getId())) return;
-            used.set(true);
+            lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
             game.forecast(controller, 1);
             java.util.function.Predicate<com.visitor.card.properties.Targetable> eligible = target ->
                     target instanceof Card && ((Card) target).hasType(CardType.Unit)
@@ -32,7 +31,12 @@ public final class KeeperoftheDead extends Unit {
             if (game.getAllFrom(controller, Base.Zone.Discard_Pile, eligible).isEmpty()) return;
             UUID chosen = game.selectFromZone(controller, Base.Zone.Discard_Pile, eligible,
                     0, 1, "You may return a unit costing 3 or less to your hand.").getOrDefault(0, null);
-            if (chosen != null) game.getCard(chosen).moveToZone(Base.Zone.Hand);
+            if (chosen != null) {
+                Card returned = game.getCard(chosen);
+                if (returned != null && returned.zone == Base.Zone.Discard_Pile) {
+                    returned.moveToZone(Base.Zone.Hand);
+                }
+            }
         }));
     }
 }

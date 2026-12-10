@@ -11,7 +11,6 @@ import com.visitor.helpers.Predicates;
 import java.util.UUID;
 
 import static com.visitor.card.Card.Keyword.Blitz;
-import static com.visitor.card.Card.Keyword.Trample;
 import static com.visitor.protocol.Types.Knowledge.PURPLE;
 import static com.visitor.protocol.Types.Knowledge.RED;
 
@@ -19,7 +18,7 @@ public class CrimsonWarmonger extends Unit {
     public CrimsonWarmonger(Game game, UUID owner) {
         super(game, "Crimson Warmonger", 6, new CounterMap<>(RED, 3).add(PURPLE, 2),
                 "Whenever another allied unit dies, deal 1 damage to your opponent.\nWhen this unit dies, " +
-                        "create 3 Stormtroopers.", 5, 5, owner, Blitz, Trample);
+                        "create 2 Stormtroopers.", 5, 5, owner, Blitz);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Warmonger);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Death,
@@ -27,7 +26,7 @@ public class CrimsonWarmonger extends Unit {
                         && !((Card) e.data.get(0)).getId().equals(getId()),
                 e -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
         triggering.addEventChecker(EventChecker.selfDeathChecker(game, this, () -> {
-            for (int i = 0; i < 3; i++) new Stormtrooper(game, controller).resolve();
+            for (int i = 0; i < 2; i++) new Stormtrooper(game, controller).resolve();
         }));
     }
 }

@@ -14,7 +14,7 @@ public final class NecroticInquiry extends Ritual {
   public NecroticInquiry(Game game, UUID owner) {
     super(
         game,
-        "Necrotic Inquiry",
+        "Postmortem Analysis",
         3,
         cost(BLUE, 1, PURPLE, 2),
         "Return target unit card from your discard pile to your hand. Draw a card.\n"
@@ -29,7 +29,8 @@ public final class NecroticInquiry extends Ritual {
     playable.addResolveEffect(
         () -> {
           game.draw(controller, 1);
-          if (has(game, controller, BLUE, 2, PURPLE, 2))
+          if (getPreResolutionKnowledgeCount(BLUE) >= 2
+              && getPreResolutionKnowledgeCount(PURPLE) >= 2)
             game.addKnowledge(controller, new CounterMap<>(BLUE, 1));
         });
   }

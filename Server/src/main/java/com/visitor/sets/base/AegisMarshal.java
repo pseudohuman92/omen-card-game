@@ -19,6 +19,22 @@ public final class AegisMarshal extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Guardian);
         addIntrinsicKeyword(Keyword.Reach, false);
-
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Blocker_Combat_Survived,
+                event -> zone == Base.Zone.Play && event.data.get(0) == this,
+                event -> game.mobilize(controller, getId(), 2)));
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Block,
+                event -> zone == Base.Zone.Play && !event.data.isEmpty()
+                        && event.data.get(0) instanceof com.visitor.helpers.Arraylist,
+                event -> {
+                    @SuppressWarnings("unchecked")
+                    com.visitor.helpers.Arraylist<Card> blockingUnits =
+                            (com.visitor.helpers.Arraylist<Card>) event.data.get(0);
+                    for (Card blocker : blockingUnits) {
+                        if (blocker != null && blocker != this && blocker.zone == Base.Zone.Play
+                                && controller.equals(blocker.controller) && blocker.hasType(CardType.Unit)) {
+                            blocker.addShield(1, true);
+                        }
+                    }
+                }));
     }
 }

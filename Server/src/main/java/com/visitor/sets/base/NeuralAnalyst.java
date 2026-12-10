@@ -19,7 +19,6 @@ public class NeuralAnalyst extends Unit {
                 "{B}{B}{B}{B}{B} - It gains +2{A}/+2{H} instead.\nTransform: You gain {B} outside of studying three times while this unit is in play. Transform into Neural Ascendant.", 2, 3, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Analyst);
-        addKeyword(Keyword.Transform, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Knowledge_Gained,
                 event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
                         && controller.equals(event.data.get(0))
@@ -31,7 +30,7 @@ public class NeuralAnalyst extends Unit {
                                 "base.NeuralAnalyst", "base.NeuralAscendant"));
                 }));
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Knowledge_Gained,
-                e -> controller.equals(e.data.get(0)),
+                e -> zone == Base.Zone.Play && controller.equals(e.data.get(0)),
                 e -> {
                     int bonus = game.getKnowledgeCount(controller, BLUE) >= 5 ? 2 : 1;
                     game.addAttackAndHealth(getId(), bonus, bonus, true);

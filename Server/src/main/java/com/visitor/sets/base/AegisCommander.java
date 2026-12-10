@@ -17,16 +17,24 @@ import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.game.IllegalGameActionException.require;
 
 public final class AegisCommander extends Unit {
+
     public AegisCommander(Game game, UUID owner) {
         super(game, "Aegis Commander", 5, new CounterMap<>(YELLOW, 3), "Command 2: Other allied units gain +1{A}/+1{H}.\nTransform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis High Commander.", 3, 5, 2, owner);
-        addKeyword(Transform, false);
+        addIntrinsicKeyword(Command, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
                 event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-                        && !getTransformProgress().isTransformed() && hasFourOtherReadyAllies(),
-                event -> game.enqueuePendingTransform(new PendingTransform(this,
-                        "base.AegisCommander", "base.AegisHighCommander"))));
+                        && !game.isDispatchingEvents(),
+                event -> evaluateTurnEndTransformBeforeTriggers(controller)));
         subtypes.add(Human);
         subtypes.add(Commander);
+    }
+
+    @Override public void evaluateTurnEndTransformBeforeTriggers(UUID endingTurnPlayer) {
+        if (zone != Base.Zone.Play || !controller.equals(endingTurnPlayer) || getTransformProgress().isTransformed()) return;
+        if (hasFourOtherReadyAllies()) {
+            game.enqueuePendingTransform(new PendingTransform(this,
+                    "base.AegisCommander", "base.AegisHighCommander"));
+        }
     }
 
     private boolean commands(Card target) {

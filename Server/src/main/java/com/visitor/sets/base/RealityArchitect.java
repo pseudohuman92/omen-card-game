@@ -18,11 +18,12 @@ public class RealityArchitect extends Unit {
     public RealityArchitect(Game game, UUID owner) {
         super(game, "Reality Architect", 4, new CounterMap<>(BLUE, 2),
                 "When this unit enters play, gain {B}.\n" +
-                "{B}{B}{B}{B}{B} - Gain {2} this turn.",
+                "{B}{B}{B}{B}{B} - Forecast 1.\n" +
+                "Transform: You play three other cards with Insight while this unit is in play. Transform into Reality Shaper.",
                 3, 4, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Architect);
-        addKeyword(Keyword.Transform, false);
+        addIntrinsicPrintedKeyword(Keyword.Insight, 1);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Play_Card,
                 event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
                         && ((Card) event.data.get(0)).controller.equals(controller)
@@ -34,12 +35,14 @@ public class RealityArchitect extends Unit {
                         game.enqueuePendingTransform(new PendingTransform(this,
                                 "base.RealityArchitect", "base.RealityShaper"));
                 }));
-        playable.setResearch(2);
-        playable.addAfterResolveEffect(() -> {
-            game.addKnowledge(controller, new CounterMap<>(BLUE, 1));
-            if (game.getKnowledgeCount(controller, BLUE) >= 5)
-                game.addEnergy(controller, 2, true);
-        });
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
+                event -> zone == Base.Zone.Play && event.data.get(0) == this,
+                event -> {
+                    boolean fiveBlueBefore = getPreResolutionKnowledgeCount(BLUE) >= 5;
+                    game.addKnowledge(controller, new CounterMap<>(BLUE, 1), getId());
+                    if (fiveBlueBefore)
+                        game.forecast(controller, 1);
+                }));
     }
 
     @Override public Card createTransformDestination() {

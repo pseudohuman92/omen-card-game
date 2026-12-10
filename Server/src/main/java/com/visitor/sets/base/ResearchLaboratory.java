@@ -15,36 +15,18 @@ import java.util.UUID;
 import static com.visitor.protocol.Types.Knowledge.BLUE;
 
 public class ResearchLaboratory extends Asset {
-    private boolean gainedEssenceThisTurn;
-
     public ResearchLaboratory(Game game, UUID owner) {
-        super(game, "Research Laboratory", 2, new CounterMap<>(BLUE, 2),
-                "The first time each turn you gain {B}, gain {1} this turn.\n{Use}: Put a research counter " +
-                        "on a card in your hand.", owner);
-        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this,
-                () -> gainedEssenceThisTurn = false));
+        super(game, "Predictive Research Lab", 2, new CounterMap<>(BLUE, 2),
+                "The first time each turn you gain {B}, gain {1} this turn.\n{1}, {Use}: Forecast 1.", owner);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Knowledge_Gained,
-                e -> controller.equals(e.data.get(0)) && e.getGainedKnowledge(BLUE) > 0
-                        && !gainedEssenceThisTurn,
+                e -> zone == Base.Zone.Play && controller.equals(e.data.get(0)) && e.getGainedKnowledge(BLUE) > 0
+                        && lastOncePerTurnTriggerGlobalTurn != game.currentGlobalTurn(),
                 e -> {
-                    gainedEssenceThisTurn = true;
+                    lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
                     game.addEnergy(controller, 1, true);
                 }));
-        activatable.addActivatedAbility(new ActivatedAbility(game, this, 0,
-                "{Use}: Put a research counter on a card in your hand.")
-                .addTargeting(Base.Zone.Hand, target -> Predicates.controlledBy(controller).test(target)
-                                && ((Card) target).getKeywordValue(Card.Keyword.Research) > 0, 1, 1,
-                        "Choose a card in your hand.", id -> {
-                            Card card = game.getCard(id);
-                            if (card != null && card.zone == Base.Zone.Hand)
-                                // Research stores work remaining; removing one advances it.
-                                card.removeKeyword(Card.Keyword.Research, 1);
-                        }, false)
-                .setDepleting());
-    }
-
-    @Override public void leavePlay() {
-        gainedEssenceThisTurn = false;
-        super.leavePlay();
+        activatable.addActivatedAbility(new ActivatedAbility(game, this, 1,
+                "{1}, {Use}: Forecast 1.", () -> game.forecast(controller, 1))
+                .setDepleting().setSlow());
     }
 }

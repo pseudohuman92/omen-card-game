@@ -16,8 +16,22 @@ import static com.visitor.protocol.Types.Knowledge.RED;
 public final class DoomsdayArsenal extends Asset {
     public DoomsdayArsenal(Game game, UUID owner) {
         super(game, "Doomsday Arsenal", 2, new CounterMap<>(RED, 2), "At the start of your turn, create an Explosive Shot in your hand.\nWhenever an allied unit attacks, deal 1 damage to your opponent.\n{2}, {Use}: Deal 3 damage to any enemy.", owner);
-
-
-        triggering.addEventChecker(EventChecker.attackChecker(game, this, attackers -> attackers.stream().anyMatch(card -> card.controller.equals(controller)), attackers -> { for (Card attacker : attackers) if (attacker.controller.equals(controller)) game.dealDamage(getId(), game.getOpponentId(controller), 1); }));
+        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, true,
+                () -> game.draw(controller, new ExplosiveShot(game, controller))));
+        triggering.addEventChecker(EventChecker.attackChecker(game, this,
+                attackers -> zone == Base.Zone.Play && attackers.stream().anyMatch(card -> card.controller.equals(controller)),
+                attackers -> {
+                    for (Card attacker : attackers) {
+                        if (attacker.controller.equals(controller)) {
+                            game.dealDamage(getId(), game.getOpponentId(controller), 1);
+                        }
+                    }
+                }));
+        activatable.addActivatedAbility(new ActivatedAbility(game, this, 2, "{2}, {Use}: Deal 3 damage to any enemy.")
+                .addTargeting(Base.Zone.Both_Play_With_Players,
+                        target -> Predicates.isEnemyDamagable(controller).test(target),
+                        1, 1, "Choose an enemy unit or player.",
+                        id -> game.dealDamage(getId(), id, 3), false)
+                .setDepleting().setSlow());
     }
 }

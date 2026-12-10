@@ -12,7 +12,7 @@ import static com.visitor.protocol.Types.Knowledge.RED;
 
 public class FireAtWill extends Ritual {
     public FireAtWill(Game game, UUID owner) {
-        super(game, "Fire At Will", 2,
+        super(game, "Firing Line", 2,
                 new CounterMap<>(RED, 1),
                 "Deal 1 damage to your opponent for each unit you control.",
                 owner);

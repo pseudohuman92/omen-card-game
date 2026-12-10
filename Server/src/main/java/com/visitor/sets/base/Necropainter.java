@@ -31,7 +31,6 @@ public class Necropainter extends Unit {
                 owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Necromancer);
-        addKeyword(Keyword.Transform, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Sacrifice,
                 event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
                         && ((com.visitor.card.Card) event.data.get(0)).controller.equals(controller)

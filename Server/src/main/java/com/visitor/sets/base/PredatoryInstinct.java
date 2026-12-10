@@ -19,7 +19,7 @@ public final class PredatoryInstinct extends Cantrip {
     private UUID ally;
     private UUID enemy;
     public PredatoryInstinct(Game game, UUID owner) {
-        super(game, "Predatory Instinct", 2, new CounterMap<>(GREEN, 1), "Target allied unit and target enemy unit deal damage equal to their Attack to each other.\nIf your unit survives, heal 2 damage from it.", owner);
+        super(game, "Predatory Instinct", 2, new CounterMap<>(GREEN, 1), "Target allied unit and target enemy unit deal damage equal to their Attack to each other.\nIf your unit survives, heal 2{H} from it.", owner);
 
         playable.addPlay(withCost -> { ally = null; enemy = null; });
         playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(controller),

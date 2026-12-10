@@ -14,7 +14,7 @@ public class KnowledgeHarvester extends Unit {
     private boolean gainedEssenceThisTurn;
 
     public KnowledgeHarvester(Game game, UUID owner) {
-        super(game, "Knowledge Harvester", 2, new CounterMap<>(BLUE, 2),
+        super(game, "Cognitive Converter", 2, new CounterMap<>(BLUE, 2),
                 "The first time each turn you gain {B} outside of studying, gain {1} this turn.\n" +
                 "{B}{B}{B}{B}{B} - Gain {2} instead.", 1, 3, owner);
         subtypes.add(CardSubtype.Human);

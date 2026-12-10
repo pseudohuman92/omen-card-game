@@ -13,12 +13,12 @@ import static com.visitor.protocol.Types.Knowledge.YELLOW;
 
 public class MassUpgrade extends Ritual {
     public MassUpgrade(Game game, UUID owner) {
-        super(game, "Mass Upgrade", 2,
-                new CounterMap<>(YELLOW, 1), "Each ally unit gains +1{A}/+1{H}.",
+        super(game, "Combat Retrofit", 3,
+                new CounterMap<>(YELLOW, 1), "Each allied unit gains 1{S}.",
                 owner);
 
         playable.addResolveEffect(() -> {
-            game.forEachInZone(controller, Base.Zone.Play, Predicates.isAllyUnit(controller), c -> game.addAttackAndHealth(c, 1, 1, false));
+            game.forEachInZone(controller, Base.Zone.Play, Predicates.isAllyUnit(controller), c -> game.addShield(c, 1, false));
         });
     }
 }

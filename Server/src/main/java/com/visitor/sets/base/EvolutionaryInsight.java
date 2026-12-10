@@ -21,7 +21,11 @@ public final class EvolutionaryInsight extends Ritual {
                 "{B}{B}{G}{G} - Draw an additional card.",
         owner);
     playable.addResolveEffect(
-        () -> game.draw(controller, has(game, controller, BLUE, 2, GREEN, 2) ? 2 : 1));
+        () -> {
+          boolean upgraded = getPreResolutionKnowledgeCount(BLUE) >= 2
+              && getPreResolutionKnowledgeCount(GREEN) >= 2;
+          game.draw(controller, upgraded ? 2 : 1);
+        });
     playable.addTargetSingleUnit(
         Base.Zone.Play,
         Predicates.isAllyUnit(controller),

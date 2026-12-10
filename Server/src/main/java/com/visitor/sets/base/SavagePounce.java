@@ -19,8 +19,9 @@ public final class SavagePounce extends Cantrip {
     private UUID ally;
     private UUID enemy;
     public SavagePounce(Game game, UUID owner) {
-        super(game, "Savage Pounce", 3, new CounterMap<>(GREEN, 2), "Target allied unit deals damage equal to its Attack to target enemy unit.\n" +
-                "{G}{G}{G} - Give the allied unit +1{A}/+1{H} if the enemy unit dies this turn.", owner);
+        super(game, "Savage Pounce", 3, new CounterMap<>(GREEN, 2),
+                "Target allied unit deals damage equal to its Attack to target enemy unit.\n" +
+                "{G}{G}{G} - If that damage kills the enemy unit, give the allied unit +1{A}/+1{H}.", owner);
 
         playable.addPlay(withCost -> { ally = null; enemy = null; });
         playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(controller),
@@ -33,7 +34,7 @@ public final class SavagePounce extends Cantrip {
             if (yourUnit == null || theirUnit == null || yourUnit.zone != Base.Zone.Play
                     || theirUnit.zone != Base.Zone.Play) return;
             game.dealDamage(ally, enemy, new Damage(yourUnit.getAttack(), true, false));
-            if (game.getKnowledgeCount(controller, GREEN) >= 3
+            if (getPreResolutionKnowledgeCount(GREEN) >= 3
                     && yourUnit.zone == Base.Zone.Play && theirUnit.zone == Base.Zone.Discard_Pile)
                 yourUnit.addAttackAndHealth(1, 1, false);
         });

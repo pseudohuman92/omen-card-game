@@ -28,16 +28,15 @@ import static com.visitor.protocol.Types.Knowledge.YELLOW;
 public class Fortress extends Unit {
 
     public Fortress(Game game, UUID owner) {
-        super(game, "Fortress",
-                5, new CounterMap(YELLOW, 3), "{Use}: Target allied unit gains 2{S}.",
-                0, 5,
+        super(game, "Mobile Fortress",
+                5, new CounterMap(YELLOW, 3),
+                "{1}, {Use}: Target allied unit gains 2{S}.\nTransform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.",
+                0, 5, 5,
                 owner, Defender);
         subtypes.add(CardSubtype.Machine);
         subtypes.add(CardSubtype.Defender);
-        addShield(5, false);
-        addKeyword(Keyword.Transform, false);
-        activatable.addActivatedAbility(new ActivatedAbility(game, this, 0, text).setDepleting()
-                .addTargeting(Both_Play, Predicates.isAllyUnit(controller), 1, 1, "Choose a unit to add Shield 2", t -> {
+        activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, "{1}, {Use}: Target allied unit gains 2{S}.").setDepleting().setSlow()
+                .addTargeting(Both_Play, Predicates.isAllyUnit(controller), 1, 1, "Choose an allied unit.", t -> {
                     game.addShield(t, 2, false);
                     Card target = game.getCard(t);
                     if (zone == Base.Zone.Play && !getTransformProgress().isTransformed()

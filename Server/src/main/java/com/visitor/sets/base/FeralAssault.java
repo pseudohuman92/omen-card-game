@@ -50,7 +50,8 @@ public final class FeralAssault extends Cantrip {
               || enemyUnit == null
               || enemyUnit.zone != Base.Zone.Play) return;
           game.dealDamage(ally, enemy, new Damage(alliedUnit.getAttack(), true, false));
-          if (has(game, controller, GREEN, 2, RED, 2)
+          if (getPreResolutionKnowledgeCount(GREEN) >= 2
+              && getPreResolutionKnowledgeCount(RED) >= 2
               && alliedUnit.zone == Base.Zone.Play
               && enemyUnit.zone == Base.Zone.Discard_Pile)
             alliedUnit.addAttackAndHealth(1, 1, false);

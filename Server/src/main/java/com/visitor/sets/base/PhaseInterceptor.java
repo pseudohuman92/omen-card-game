@@ -17,15 +17,17 @@ import static com.visitor.game.IllegalGameActionException.require;
 
 public final class PhaseInterceptor extends Unit {
     public PhaseInterceptor(Game game, UUID owner) {
-        super(game, "Phase Interceptor", 3, new CounterMap<>(BLUE, 2), "When this unit enters play, exhaust target enemy unit.\n{B}{B}{B}{B} - Return that unit to its controller's hand instead.", 2, 3, 0, owner);
+        super(game, "Phase Disruptor", 3, new CounterMap<>(BLUE, 2), "When this unit enters play, deplete target enemy unit.\n{B}{B}{B}{B} - Return that unit to its controller's hand instead.", 2, 3, 0, owner);
         subtypes.add(Machine);
         subtypes.add(Sentinel);
-        playable.addAfterResolveEffect(() -> {
-            if (game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller)).isEmpty()) return;
-            UUID chosen = game.selectFromZone(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
-                    1, 1, "Choose an enemy unit for Phase Interceptor.").get(0);
-            if (game.getKnowledgeCount(controller, BLUE) >= 4) game.returnToHand(chosen);
-            else game.deplete(chosen);
-        });
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
+                event -> zone == Base.Zone.Play && event.data.get(0) == this,
+                event -> {
+                    if (game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller)).isEmpty()) return;
+                    UUID chosen = game.selectFromZone(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
+                            1, 1, "Choose an enemy unit for Phase Disruptor.").get(0);
+                    if (getPreResolutionKnowledgeCount(BLUE) >= 4) game.returnToHand(chosen);
+                    else game.deplete(chosen);
+                }));
     }
 }

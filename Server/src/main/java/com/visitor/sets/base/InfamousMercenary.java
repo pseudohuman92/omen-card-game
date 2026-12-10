@@ -14,6 +14,7 @@ public final class InfamousMercenary extends Unit {
         super(game, "Infamous Mercenary", 2, new CounterMap<>(RED, 1), "", 5, 4, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Mercenary);
+        addIntrinsicPrintedKeyword(Keyword.Debt, 3);
         addIntrinsicKeyword(Keyword.Blitz, false);
         addIntrinsicKeyword(Keyword.FirstStrike, false);
     }

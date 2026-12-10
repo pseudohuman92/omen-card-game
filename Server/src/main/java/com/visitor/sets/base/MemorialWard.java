@@ -4,8 +4,10 @@ import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.sets.MulticolorEffects.*;
 
 import com.visitor.card.Card;
+import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
 import com.visitor.game.Event;
+import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import java.util.UUID;
 
@@ -16,18 +18,23 @@ public final class MemorialWard extends Asset {
         "Memorial Ward",
         3,
         cost(PURPLE, 1, YELLOW, 1),
-        "The first time each turn another allied unit dies, give target allied unit 2{S} until end of " +
-                "turn.",
+        "Whenever an allied unit dies, heal 1{H} from target allied unit.",
         owner);
-    oncePerTurn(
-        game,
-        this,
-        triggering,
-        Event.EventType.Death,
-        event -> alliedDeath(this, (Card) event.data.get(0)),
-        event -> {
-          Card unit = chooseAlly(game, this, false, "Choose an allied unit to gain Shield 2.");
-          if (unit != null) unit.addShield(2, true);
-        });
+    triggering.addEventChecker(
+        EventChecker.of(
+            game,
+            this,
+            Event.EventType.Death,
+            event -> {
+              Card dead = (Card) event.data.get(0);
+              return zone == Base.Zone.Play
+                  && dead != null
+                  && dead.hasType(CardType.Unit)
+                  && controller.equals(event.getControllerAtDeath());
+            },
+            event -> {
+              Card unit = chooseAlly(game, this, false, "Choose an allied unit to heal 1.");
+              if (unit != null) unit.heal(1);
+            }));
   }
 }

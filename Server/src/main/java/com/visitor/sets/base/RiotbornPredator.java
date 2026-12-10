@@ -5,7 +5,9 @@ import static com.visitor.card.Card.Keyword.*;
 import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.sets.MulticolorEffects.*;
 
+import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
+import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import java.util.UUID;
 
@@ -16,7 +18,7 @@ public final class RiotbornPredator extends Unit {
         "Riotborn Predator",
         3,
         cost(GREEN, 1, RED, 2),
-        "When this unit enters play, if you attacked with a unit this turn, give it +1{A}/+1{H}.",
+        "Whenever this unit deals attack damage to your opponent, give it +1{A}/+1{H}.",
         3,
         2,
         0,
@@ -24,9 +26,17 @@ public final class RiotbornPredator extends Unit {
         Blitz);
     subtypes.add(Mutant);
     subtypes.add(Berserker);
-    playable.addAfterResolveEffect(
-        () -> {
-          if (game.hasAttackedThisTurn(controller)) addAttackAndHealth(1, 1, false);
-        });
+    triggering.addEventChecker(
+        EventChecker.dealCombatDamageChecker(
+            game,
+            this,
+            (c, tid, d) ->
+                zone == Base.Zone.Play
+                    && getHealth() > 0
+                    && d.amount > 0
+                    && tid.equals(game.getOpponentId(controller)),
+            (c, tid, d) -> {
+              if (zone == Base.Zone.Play && getHealth() > 0) addAttackAndHealth(1, 1, false);
+            }));
   }
 }

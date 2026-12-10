@@ -10,7 +10,7 @@ import java.util.UUID;
 
 public class Prick extends Cantrip {
     public Prick(Game game, UUID owner) {
-        super(game, "Prick", 0,
+        super(game, "Cheap Shot", 0,
                 new CounterMap<>(), "Deal 1 damage to any enemy.",
                 owner);
 

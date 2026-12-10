@@ -19,7 +19,7 @@ import static com.visitor.protocol.Types.Knowledge.PURPLE;
 public class DarkPhonebook extends Tome {
 
     public DarkPhonebook(Game game, UUID owner) {
-        super(game, "Dark Phonebook", "Study: Gain {G}{P}.", owner, new CounterMap<>(PURPLE, 1).add(GREEN, 1));
+        super(game, "Anatomy of the Dead", "Study: Gain {G}{P}.", owner, new CounterMap<>(PURPLE, 1).add(GREEN, 1));
     }
 
 }

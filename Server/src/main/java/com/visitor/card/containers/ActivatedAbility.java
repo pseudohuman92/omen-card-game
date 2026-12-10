@@ -50,7 +50,7 @@ public class ActivatedAbility {
         this.cost = cost;
         this.text = text;
         this.depleting = false;
-        this.slow = false;
+        this.slow = true;
         this.selfDestroying = false;
         this.knowledgeRequirement = new CounterMap<>();
         this.canActivateAdditional = new Arraylist<>();
@@ -65,7 +65,7 @@ public class ActivatedAbility {
         this.cost = cost;
         this.text = text;
         this.depleting = false;
-        this.slow = false;
+        this.slow = true;
         this.selfDestroying = false;
         this.knowledgeRequirement = new CounterMap<>();
         this.canActivateAdditional = new Arraylist<>();
@@ -142,6 +142,11 @@ public class ActivatedAbility {
 
     public ActivatedAbility setSlow() {
         this.slow = true;
+        return this;
+    }
+
+    public ActivatedAbility setFast() {
+        this.slow = false;
         return this;
     }
 

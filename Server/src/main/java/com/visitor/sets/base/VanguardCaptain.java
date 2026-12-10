@@ -19,12 +19,11 @@ public final class VanguardCaptain extends Unit {
         "Vanguard Captain",
         3,
         cost(RED, 1, YELLOW, 1),
-        "Whenever this unit attacks, give another attacking allied unit 1{S} until end of turn.",
+        "Whenever this unit attacks, give each other attacking allied unit +1{A}/+0{H} until end of turn.",
         3,
         3,
         0,
-        owner,
-        Vigilance);
+        owner);
     subtypes.add(Human);
     subtypes.add(Commander);
     triggering.addEventChecker(
@@ -33,14 +32,13 @@ public final class VanguardCaptain extends Unit {
             this,
             attackers -> zone == Base.Zone.Play && attackers.hasOne(c -> c.getId().equals(getId())),
             attackers -> {
-              Card unit =
-                  chooseOtherAttacker(
-                      game,
-                      controller,
-                      getId(),
-                      attackers,
-                      "Choose another attacking allied unit to gain Shield 1.");
-              if (unit != null) unit.addShield(1, true);
+              for (Card unit : attackers) {
+                if (unit != null && !unit.getId().equals(getId())
+                    && unit.zone == Base.Zone.Play && controller.equals(unit.controller)
+                    && unit.hasType(CardType.Unit)) {
+                  unit.addAttackAndHealth(1, 0, true);
+                }
+              }
             }));
   }
 }

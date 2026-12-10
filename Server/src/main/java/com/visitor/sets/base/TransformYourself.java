@@ -19,6 +19,6 @@ import static com.visitor.protocol.Types.Knowledge.GREEN;
 public class TransformYourself extends Tome {
 
     public TransformYourself(Game game, UUID owner) {
-        super(game, "Transform Yourself", "Study: Gain {B}{G}.", owner, new CounterMap<>(BLUE, 1).add(GREEN, 1));
+        super(game, "Theories of Mutation", "Study: Gain {B}{G}.", owner, new CounterMap<>(BLUE, 1).add(GREEN, 1));
     }
 }

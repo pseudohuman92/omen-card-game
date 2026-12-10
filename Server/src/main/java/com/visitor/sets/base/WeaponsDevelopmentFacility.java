@@ -17,11 +17,10 @@ public final class WeaponsDevelopmentFacility extends Asset {
  public WeaponsDevelopmentFacility(Game game, UUID owner) {
   super(game, "Weapons Development Facility", 2, new CounterMap<>(RED, 2),
    "{1}, {Use}: Deal 1 damage to your opponent.\nTransform: At the end of your turn, if you have dealt damage to your opponent on three of your turns while this Asset is in play, transform into Doomsday Arsenal.", owner);
-  addKeyword(Keyword.Transform, false);
-  activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, text,
+  activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, "{1}, {Use}: Deal 1 damage to your opponent.",
    () -> game.dealDamage(getId(), game.getOpponentId(controller), 1)).setDepleting().setSlow());
   triggering.addEventChecker(EventChecker.damageChecker(game, this,
-   (source, targetId, damage) -> zone == Base.Zone.Play
+   (source, targetId, damage) -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
     && game.isControllerTurn(controller) && source != null
     && source.controller.equals(controller)
     && targetId.equals(game.getOpponentId(controller)) && damage.amount > 0,
@@ -29,10 +28,27 @@ public final class WeaponsDevelopmentFacility extends Asset {
     game.currentGlobalTurn(), true)));
   triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
    event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-    && !getTransformProgress().isTransformed() && getTransformProgress().reached(3),
-   event -> game.enqueuePendingTransform(new PendingTransform(this,
-    "base.WeaponsDevelopmentFacility", "base.DoomsdayArsenal"))));
+    && !getTransformProgress().isTransformed(),
+   event -> evaluateTurnEndTransformBeforeTriggers(controller)));
  }
+
+    @Override public void evaluateTurnEndTransformBeforeTriggers(UUID endingTurnPlayer) {
+        if (zone != Base.Zone.Play || !controller.equals(endingTurnPlayer) || getTransformProgress().isTransformed()) return;
+        getTransformProgress().bankTurn(game.currentGlobalTurn());
+        if (getTransformProgress().reached(3)) {
+            game.enqueuePendingTransform(new PendingTransform(this,
+                    "base.WeaponsDevelopmentFacility", "base.DoomsdayArsenal"));
+        }
+    }
+
+    @Override public void onControllerChangedInPlay() {
+        getTransformProgress().discardUnbankedTurn(game.currentGlobalTurn());
+    }
+
+    @Override public void leavePlay() {
+        getTransformProgress().discardUnbankedTurn(game.currentGlobalTurn());
+        super.leavePlay();
+    }
 
     @Override public Card createTransformDestination() {
         return new DoomsdayArsenal(game, controller);

@@ -11,7 +11,7 @@ import com.visitor.game.parts.Base;
 
 public final class PitbornBruiser extends Unit {
     public PitbornBruiser(Game game, UUID owner) {
-        super(game, "Pitborn Bruiser", 2, new CounterMap<>(GREEN, 1), "When this unit survives combat damage, it gets +1{A}.", 2, 3, owner);
+        super(game, "Pitborn Bruiser", 2, new CounterMap<>(GREEN, 1), "Whenever this unit survives combat damage, give it +1{A}/+0{H}.", 2, 3, owner);
         subtypes.add(CardSubtype.Mutant);
         subtypes.add(CardSubtype.Brawler);
         triggering.addEventChecker(EventChecker.damageChecker(game, this,

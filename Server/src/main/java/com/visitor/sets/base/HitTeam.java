@@ -29,9 +29,8 @@ public class HitTeam extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Operative);
         triggering.addEventChecker(EventChecker.attackChecker(game, this,
-                l -> l.hasOne(c-> c.getId().equals(getId())),
+                l -> zone == Base.Zone.Play && l.hasOne(c-> c.getId().equals(getId())),
                 l -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
-        addKeyword(Keyword.Transform, false);
         triggering.addEventChecker(EventChecker.dealCombatDamageChecker(game, this,
                 (source, targetId, damage) -> zone == Base.Zone.Play
                         && !getTransformProgress().isTransformed()

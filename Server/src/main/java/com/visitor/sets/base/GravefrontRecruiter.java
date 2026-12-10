@@ -17,7 +17,7 @@ import static com.visitor.protocol.Types.Knowledge.RED;
 
 public class GravefrontRecruiter extends Unit {
     public GravefrontRecruiter(Game game, UUID owner) {
-        super(game, "Gravefront Recruiter", 2, new CounterMap<>(RED, 1).add(PURPLE, 2), "Whenever an allied unit with Blitz dies, create a Bat.", 2, 2, owner);
+        super(game, "Gravefront Summoner", 2, new CounterMap<>(RED, 1).add(PURPLE, 2), "Whenever an allied unit with Blitz dies, create a Bat.", 2, 2, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Recruiter);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Death,

@@ -17,9 +17,10 @@ import static com.visitor.game.IllegalGameActionException.require;
 
 public final class NeuralShutdown extends Cantrip {
     public NeuralShutdown(Game game, UUID owner) {
-        super(game, "Neural Shutdown", 2, new CounterMap<>(BLUE, 1), "Exhaust target enemy unit.\n{B}{B}{B} - Return it to its controller's hand instead.", owner);
+        super(game, "Neural Shutdown", 2, new CounterMap<>(BLUE, 1),
+                "Deplete target enemy unit.\n{B}{B}{B} - Return it to its controller's hand instead.", owner);
         playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(controller), id -> {
-            if (game.getKnowledgeCount(controller, BLUE) >= 3) game.returnToHand(id);
+            if (getPreResolutionKnowledgeCount(BLUE) >= 3) game.returnToHand(id);
             else game.deplete(id);
         }, "Choose an enemy unit.", false);
     }

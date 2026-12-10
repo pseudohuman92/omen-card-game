@@ -13,13 +13,14 @@ import static com.visitor.protocol.Types.Knowledge.BLUE;
 
 public class QuantumTechnician extends Unit {
     public QuantumTechnician(Game game, UUID owner) {
-        super(game, "Quantum Technician", 3, new CounterMap<>(BLUE, 3), "{Use}: Gain {1} this turn.\n{B}{B}{B}{B}{B} - Gain {2} instead.", 2, 4, owner);
+        super(game, "Quantum Technician", 3, new CounterMap<>(BLUE, 3),
+                "{Use}: Gain {1} this turn.\n{B}{B}{B}{B}{B} - Gain {2} instead.\nTransform: You activate this unit's ability three times. Transform into Quantum Engineer.",
+                2, 4, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Technician);
-        addKeyword(Keyword.Transform, false);
-        activatable.addActivatedAbility(new ActivatedAbility(game, this, 0, text,
+        activatable.addActivatedAbility(new ActivatedAbility(game, this, 0, "{Use}: Gain {1} this turn.",
                 () -> game.addEnergy(controller, game.getKnowledgeCount(controller, BLUE) >= 5 ? 2 : 1, true))
-                .setDepleting().onSuccessfulActivation(() -> {
+                .setDepleting().setSlow().onSuccessfulActivation(() -> {
                     if (zone != Base.Zone.Play || getTransformProgress().isTransformed()) return;
                     getTransformProgress().creditEvent(1);
                     if (getTransformProgress().reached(3))

@@ -2927,6 +2927,7 @@ public class Game extends ClientActions {
         for (int i = 0; i < stack.size(); i++) {
             if (stack.get(i) == oldCard) stack.set(i, newCard);
         }
+        replaceLegacyStackOrder(oldCard, newCard);
         if (currentlyResolving == oldCard) currentlyResolving = newCard;
         replaceTriggeringCard(oldCard, newCard);
     }
