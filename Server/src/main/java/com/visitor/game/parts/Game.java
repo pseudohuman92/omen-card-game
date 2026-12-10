@@ -701,19 +701,14 @@ public class Game extends ClientActions {
         }
         Card source=getCard(pendingDamageSource);
         if(source==null)throw new IllegalStateException("Damage source disappeared");
-        com.visitor.game.events.StagedCardState staged=
-                new com.visitor.game.events.StagedCardState(
-                        eventStagingExecutor(),pendingDamageBefore);
-        try {
-            for(int packetIndex=0;packetIndex<targets.size();packetIndex++) {
-                UUID id=targets.get(packetIndex);
-                Card card=getCard(id);
-                if(card==null || card.zone!=Zone.Play)
-                    throw new IllegalStateException("Damage target left battlefield");
-                staged.damage(id,Math.max(0,amounts.get(packetIndex)-card.getShield()));
-            }
-            staged.preview();
-        } finally { staged.abort(); }
+        java.util.List<Card> liveTargets=new java.util.ArrayList<>();
+        for(UUID id:targets) {
+            Card card=getCard(id);
+            if(card==null || card.zone!=Zone.Play || card.damagable==null)
+                throw new IllegalStateException("Damage target left battlefield");
+            liveTargets.add(card);
+        }
+        stageNonlethalPackets(liveTargets,amounts);
         committingSuspendedDamage=true;
         try {
             if(!targets.isEmpty())
@@ -2342,6 +2337,24 @@ public class Game extends ClientActions {
         dealNonlethalCardDamageWithBufferedEffects(sourceId,targets,amount,java.util.Collections.emptyMap());
     }
 
+    private java.util.List<com.visitor.game.events.StagedNonlethalDamagePlan.Packet>
+            stageNonlethalPackets(java.util.List<Card> cards,java.util.List<Integer> amounts) {
+        if(cards.size()!=amounts.size())throw new IllegalArgumentException("Damage packet count mismatch");
+        java.util.Map<UUID,com.visitor.card.properties.Damagable.TransformCombatSnapshot> states=
+                new java.util.LinkedHashMap<>();
+        java.util.Map<UUID,Integer> bonuses=new java.util.LinkedHashMap<>();
+        for(Card card:cards) {
+            com.visitor.card.properties.Damagable.TransformCombatSnapshot state=
+                    card.damagable.transformCombatSnapshot();
+            states.put(card.getId(),state);
+            bonuses.put(card.getId(),card.getHealth()-state.health()-state.temporaryHealth());
+        }
+        com.visitor.game.events.StagedNonlethalDamagePlan plan=
+                new com.visitor.game.events.StagedNonlethalDamagePlan(states,bonuses);
+        for(int i=0;i<cards.size();i++)plan.damage(cards.get(i).getId(),amounts.get(i));
+        return plan.seal();
+    }
+
     /** Restricted nonlethal card-damage transaction with a postcommit immutable message outbox. */
     public void dealNonlethalCardDamageWithBufferedEffects(UUID sourceId,java.util.List<UUID> targets,
             int amount,java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
@@ -2404,10 +2417,10 @@ public class Game extends ClientActions {
             cards.add(target);
             snapshots.add(target.damagable.transformCombatSnapshot());
         }
+        java.util.List<com.visitor.game.events.StagedNonlethalDamagePlan.Packet> plannedPackets=
+                stageNonlethalPackets(cards,packetAmounts);
         // The damage fact transcript is constructed from actual post-shield
         // Health changes only. A completely shielded packet has no damage fact.
-        java.util.List<Integer> priorHealth=new java.util.ArrayList<>();
-        for(Card target:cards)priorHealth.add(target.getHealth());
         committedNonlethalDamageFacts.ensureCapacity(
                 committedNonlethalDamageFacts.size()+cards.size());
         committedNonlethalDamageFrames.ensureCapacity(committedNonlethalDamageFrames.size()+1);
@@ -2435,13 +2448,15 @@ public class Game extends ClientActions {
             for(int i=0;i<cards.size();i++)
                 dealDamage(sourceId,cards.get(i).getId(),
                         new com.visitor.card.containers.Damage(packetAmounts.get(i),false,false));
+            for(int i=0;i<cards.size();i++)
+                if(cards.get(i).getHealth()!=plannedPackets.get(i).healthAfter)
+                    throw new IllegalStateException("Committed damage differs from staged packet");
             com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
                     com.visitor.game.events.EventCause.Kind.ACTION,sourceId,null);
             java.util.List<com.visitor.game.events.TypedFacts.DamageDealt> facts=
                     new java.util.ArrayList<>();
             for(int i=0;i<cards.size();i++) {
-                int actual=priorHealth.get(i)-cards.get(i).getHealth();
-                if(actual<0)throw new IllegalStateException("Damage increased target Health");
+                int actual=plannedPackets.get(i).dealt;
                 if(actual>0)facts.add(new com.visitor.game.events.TypedFacts.DamageDealt(
                         com.visitor.game.events.EventId.fresh(),cause,
                         priorDamageSequence+facts.size(),cards.get(i).getId(),actual,false,
