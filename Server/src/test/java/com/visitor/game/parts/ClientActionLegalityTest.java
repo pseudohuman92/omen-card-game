@@ -448,7 +448,7 @@ public class ClientActionLegalityTest {
         reject(() -> g.activateCard(a.getId(),unit.getId(),expensive,none()));
     }
     @Test public void activationRejectsWrongActorZoneAndAbilityId() {
-        Card unit=f.play(new Barracks(g,a.getId()),a);
+        Card unit=f.play(new com.visitor.sets.base.QuantumTechnician(g,a.getId()),a);
         UUID ability=UUID.fromString(unit.toCardMessage().getActivatable().getActivateTargets(0).getId());
         reject(() -> g.activateCard(b.getId(),unit.getId(),ability,none()));
         reject(() -> g.activateCard(a.getId(),unit.getId(),UUID.randomUUID(),none()));
@@ -458,7 +458,7 @@ public class ClientActionLegalityTest {
         reject(() -> g.activateCard(a.getId(),unit.getId(),ability,none()));
     }
     @Test public void legalActivationDepletesAndUsesStack() {
-        Card unit=f.play(new Barracks(g,a.getId()),a);
+        Card unit=f.play(new com.visitor.sets.base.QuantumTechnician(g,a.getId()),a);
         UUID ability=UUID.fromString(unit.toCardMessage().getActivatable().getActivateTargets(0).getId());
         g.activateCard(a.getId(),unit.getId(),ability,none());
         assertTrue(unit.isDepleted()); assertEquals(1,g.stack.size()); assertEquals(b.getId(),g.activePlayer);

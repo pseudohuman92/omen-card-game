@@ -31,9 +31,9 @@ public final class NeurogeneticCultivator extends Unit {
     triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
         event -> zone == Base.Zone.Play && event.data.get(0) == this,
         event -> {
+          game.addKnowledge(controller, new CounterMap<>(BLUE, 1), getId());
           boolean upgraded = game.getKnowledgeCount(controller, BLUE) >= 2
               && game.getKnowledgeCount(controller, GREEN) >= 2;
-          game.addKnowledge(controller, new CounterMap<>(BLUE, 1), getId());
           if (!upgraded) return;
           Card unit = chooseAlly(game, this, true, "Choose another allied unit to grow.");
           if (unit != null) unit.addAttackAndHealth(1, 1, false);

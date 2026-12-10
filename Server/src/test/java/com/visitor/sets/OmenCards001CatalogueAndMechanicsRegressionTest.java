@@ -1277,6 +1277,9 @@ public class OmenCards001CatalogueAndMechanicsRegressionTest {
         tome.zone = Deck;
         a.deck.add(tome);
         a.deck.add(threeCost);
+        Stormtrooper filler = new Stormtrooper(g, a.getId());
+        filler.zone = Deck;
+        a.deck.add(filler);
 
         int healthBeforeTome = a.damagable.getHealth();
         g.addEvent(Event.turnStart(a.getId()), true);

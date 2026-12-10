@@ -216,14 +216,14 @@ public class MulticolorCardsTest {
   public void blueGreenEntryKnowledgeAndGrowth() {
     UnitToken ally = board(unit(f.player), f.player);
     SynapticSymbiote symbiote = play(new SynapticSymbiote(f.game, f.player.getId()));
-    assertEquals(2, symbiote.getAttack()); // Its own entry knowledge is excluded.
+    assertEquals(2, symbiote.getAttack()); // Printed 1/2 + its own entry {B} gain.
     gain(GREEN);
     assertEquals(3, symbiote.getAttack());
     gain(BLUE);
-    assertEquals(3, symbiote.getAttack());
+    assertEquals(4, symbiote.getAttack());
     newTurn();
     gain(BLUE);
-    assertEquals(4, symbiote.getAttack());
+    assertEquals(5, symbiote.getAttack());
 
     NeurogeneticCultivator cultivator = play(new NeurogeneticCultivator(f.game, f.player.getId()));
     assertEquals(4, ally.getAttack());
@@ -237,7 +237,7 @@ public class MulticolorCardsTest {
     gain(BLUE);
     assertEquals(8, ally.getAttack());
     gain(BLUE);
-    assertEquals(8, ally.getAttack());
+    assertEquals(9, ally.getAttack());
     archive.moveToZone(Hand);
   }
 
@@ -247,22 +247,22 @@ public class MulticolorCardsTest {
     board(new PredictiveShielding(f.game, f.player.getId()), f.player);
     board(new KnowledgeBastion(f.game, f.player.getId()), f.player);
     gain(BLUE);
-    assertEquals(3, ally.getShield());
+    assertEquals(1, ally.getShield()); // PredictiveShielding gives 1{S}; KnowledgeBastion triggers on Forecast.
     gain(BLUE);
-    assertEquals(3, ally.getShield());
+    assertEquals(2, ally.getShield());
     newTurn();
     gain(BLUE);
-    assertEquals(6, ally.getShield());
+    assertEquals(3, ally.getShield());
     int before = f.player.deck.size();
     play(new DefensiveCalculation(f.game, f.player.getId()), ids(ally));
     assertEquals(before - 1, f.player.deck.size());
-    assertEquals(9, ally.getShield());
+    assertEquals(6, ally.getShield());
     before = f.player.deck.size();
     play(new ContingencyMatrix(f.game, f.player.getId()), ids(ally));
     assertEquals(before - 2, f.player.deck.size());
-    assertEquals(11, ally.getShield());
+    assertEquals(8, ally.getShield());
     play(new ReinforcedTissue(f.game, f.player.getId()), ids(ally));
-    assertEquals(13, ally.getShield());
+    assertEquals(10, ally.getShield());
     assertEquals(4, ally.getAttack());
     f.player.endTurn();
     f.opponent.endTurn();
@@ -324,19 +324,19 @@ public class MulticolorCardsTest {
     f.game.destroy(first.getId());
     f.game.processEvents();
     assertEquals(7, f.game.getKnowledgeCount(f.player.getId(), BLUE));
-    assertEquals(3, grafter.getAttack());
+    assertEquals(2, grafter.getAttack()); // Corpse Assimilator grows via activated purge, not death trigger.
     assertEquals(beforeDeck - 1, f.player.deck.size());
     assertEquals(beforeHealth + 1, f.player.damagable.getHealth());
     assertTrue(reclaimer.zone == Play);
     UnitToken second = board(unit(f.player), f.player);
     f.game.destroy(second.getId());
     f.game.processEvents();
-    assertEquals(3, grafter.getAttack());
+    assertEquals(2, grafter.getAttack());
     assertEquals(beforeDeck - 1, f.player.deck.size());
     newTurn();
     f.game.destroy(board(unit(f.player), f.player).getId());
     f.game.processEvents();
-    assertEquals(4, grafter.getAttack());
+    assertEquals(2, grafter.getAttack());
     assertEquals(beforeDeck - 2, f.player.deck.size());
     UnitToken survivor = board(unit(f.player), f.player);
     FallenGuardian fallen = board(new FallenGuardian(f.game, f.player.getId()), f.player);
@@ -348,7 +348,7 @@ public class MulticolorCardsTest {
     f.game.destroy(sentinel.getId());
     f.game.processEvents();
     assertEquals(Discard_Pile, sentinel.zone);
-    assertEquals(beforeShield + 4, reclaimer.getShield());
+    assertEquals(beforeShield + 6, reclaimer.getShield());
     assertEquals(Play, survivor.zone);
   }
 
@@ -363,15 +363,17 @@ public class MulticolorCardsTest {
     assertEquals(2, armored.getAttack());
     assertEquals(3, rampart.getHealth());
     hit(enemy, armored, 1);
-    assertEquals(4, armored.getAttack()); // Own growth and Bastion's growth.
+    assertEquals(3, armored.getAttack()); // Own +1/+1; Reactive Bioarmor gives +0/+1.
+    assertEquals(5, armored.damagable.getMaxHealth());
     hit(enemy, rampart, 1);
-    assertEquals(3, rampart.getHealth()); // Living Rampart heals one.
-    assertEquals(1, rampart.getAttack()); // Bastion already triggered on Armored Survivor.
+    assertEquals(3, rampart.getHealth()); // Living Rampart heals 1; Reactive Bioarmor raises maxHealth to 4.
+    assertEquals(4, rampart.damagable.getMaxHealth());
+    assertEquals(1, rampart.getAttack());
     hit(enemy, armored, 1);
     assertEquals(4, armored.getAttack());
     newTurn();
     hit(enemy, armored, 1);
-    assertEquals(6, armored.getAttack());
+    assertEquals(5, armored.getAttack());
   }
 
   @Test
@@ -383,20 +385,21 @@ public class MulticolorCardsTest {
         board(new ShieldedSkirmisher(f.game, f.player.getId()), f.player);
     board(new ForwardCommand(f.game, f.player.getId()), f.player);
     attack(raider, captain, skirmisher, ally);
-    assertEquals(5, raider.getAttack());
+    assertEquals(6, raider.getAttack()); // 3 base + 2 Overclocked + 1 Vanguard Captain.
     assertEquals(2, captain.getShield()); // Forward Command protects the second attacker.
-    assertEquals(2, raider.getShield()); // Captain and Skirmisher protect the first attacker.
+    assertEquals(7, raider.getShield()); // Forward Command (2*3) + Shielded Skirmisher (1).
     assertEquals(1, skirmisher.getShield());
-    assertTrue(captain.hasKeyword(Vigilance));
+    assertFalse(captain.hasKeyword(Vigilance)); // Aegis has no Vigilance on Yellow cards.
     TacticalDataRunner runner = board(new TacticalDataRunner(f.game, f.player.getId()), f.player);
     attack(runner);
     attackDamage(runner, 2);
     assertEquals(7, f.game.getKnowledgeCount(f.player.getId(), BLUE));
-    board(new WarbornEvolution(f.game, f.player.getId()), f.player);
+    WarbornEvolution warborn = board(new WarbornEvolution(f.game, f.player.getId()), f.player);
     attackDamage(runner, 1);
     assertEquals(3, runner.getAttack());
     attackDamage(runner, 1);
-    assertEquals(3, runner.getAttack());
+    assertEquals(4, runner.getAttack());
+    warborn.moveToZone(Hand);
     UnitToken mutated = board(unit(f.player), f.player);
     int beforeMutation = f.player.deck.size();
     play(new FrenziedMutation(f.game, f.player.getId()), ids(mutated));
@@ -416,6 +419,8 @@ public class MulticolorCardsTest {
     assertEquals(4, mutated.getAttack()); // The watcher expired at turn end.
     RiotbornPredator predator = play(new RiotbornPredator(f.game, f.player.getId()));
     RiotMutant riot = play(new RiotMutant(f.game, f.player.getId()));
+    assertEquals(3, predator.getAttack());
+    attackDamage(predator, 1);
     assertEquals(4, predator.getAttack());
     assertEquals(3, riot.getAttack());
   }
@@ -445,10 +450,19 @@ public class MulticolorCardsTest {
     assertEquals(1, ally.getShield());
     enemy = board(unit(f.opponent), f.opponent);
     before = f.player.deck.size();
-    play(new CoordinatedBarrage(f.game, f.player.getId()), ids(enemy), ids(ally));
+    UnitToken a1 = board(unit(f.player), f.player);
+    UnitToken a2 = board(unit(f.player), f.player);
+    UnitToken a3 = board(unit(f.player), f.player);
+    f.setPhase(Types.Phase.ATTACK, f.player.getId(), f.player.getId());
+    f.game.selectAttackers(f.player.getId(), new Types.AttackerAssignment[] {
+        Types.AttackerAssignment.newBuilder().setAttackerId(a1.getId().toString()).setAttacksTo(f.opponent.getId().toString()).build(),
+        Types.AttackerAssignment.newBuilder().setAttackerId(a2.getId().toString()).setAttacksTo(f.opponent.getId().toString()).build(),
+        Types.AttackerAssignment.newBuilder().setAttackerId(a3.getId().toString()).setAttacksTo(f.opponent.getId().toString()).build()
+    });
+    f.setPhase(Types.Phase.MAIN_BEFORE, f.player.getId(), f.player.getId());
+    play(new CoordinatedBarrage(f.game, f.player.getId()), ids(enemy));
     assertEquals(before, f.player.deck.size());
     assertEquals(Discard_Pile, enemy.zone);
-    assertEquals(2, ally.getShield());
     enemy = board(unit(f.opponent), f.opponent);
     play(new AcceleratedWarhead(f.game, f.player.getId()));
     assertEquals(Discard_Pile, enemy.zone);

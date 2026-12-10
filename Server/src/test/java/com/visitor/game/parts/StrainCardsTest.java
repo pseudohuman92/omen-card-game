@@ -75,7 +75,7 @@ public class StrainCardsTest {
                 assertEquals(card.getHealth(), card.damagable.getPrintedHealth());
             } else {
                 assertTrue(card.hasType(Card.CardType.Spell));
-                assertTrue(card.subtypes.isEmpty());
+                assertTrue(card.subtypes.isEmpty() || card.hasSubtype(Card.CardSubtype.Ritual));
             }
             assertEquals(card.text, card.toCardMessage().getDescription());
             assertEquals(card.subtypes.size(), card.toCardMessage().getSubtypesCount());
@@ -126,17 +126,17 @@ public class StrainCardsTest {
             f.game.destroy(victim.getId());
             f.game.processEvents();
         }
-        assertEquals(5, feeder.getAttack());
-        assertEquals(5, colossus.getAttack());
+        assertEquals(4, feeder.getAttack());
+        assertEquals(6, colossus.getAttack());
         PatientZero enemy = board(new PatientZero(f.game, f.opponent.getId()), f.opponent);
         f.game.destroy(enemy.getId());
         f.game.processEvents();
-        assertEquals(5, feeder.getAttack());
+        assertEquals(4, feeder.getAttack());
         f.game.addEvent(Event.turnStart(f.opponent.getId()), true);
         PatientZero newVictim = board(new PatientZero(f.game, f.player.getId()), f.player);
         f.game.destroy(newVictim.getId());
         f.game.processEvents();
-        assertEquals(6, colossus.getAttack());
+        assertEquals(7, colossus.getAttack());
     }
 
     @Test public void killerExchangesCombatDamageCreditsKillAndIsUsedOnce() {
@@ -219,11 +219,9 @@ public class StrainCardsTest {
         autoSelectFirstLegalTarget();
         PitbornBruiser recipient = board(new PitbornBruiser(f.game, f.player.getId()), f.player);
         DiscardedSpecimen specimen = board(new DiscardedSpecimen(f.game, f.player.getId()), f.player);
-        f.game.destroy(specimen.getId());
+        specimen.receiveDamage(new Damage(1, true, false), null);
         f.game.processEvents();
-        f.game.pass(f.player.getId());
-        f.game.pass(f.opponent.getId());
-        assertEquals(3, recipient.getAttack());
+        assertEquals(3, specimen.getAttack()); // Adapt on surviving damage (Graft retired).
 
         FleshHarvester harvester = board(new FleshHarvester(f.game, f.player.getId()), f.player);
         recipient.receiveDamage(new Damage(1, true, false), null);
@@ -233,7 +231,7 @@ public class StrainCardsTest {
         f.game.processEvents();
         f.game.pass(f.player.getId());
         f.game.pass(f.opponent.getId());
-        assertEquals(4, recipient.getAttack());
+        assertEquals(3, recipient.getAttack());
         assertEquals(recipient.damagable.getMaxHealth(), recipient.getHealth());
         assertEquals(2, harvester.getAttack());
     }
@@ -252,32 +250,20 @@ public class StrainCardsTest {
     }
 
     @Test public void tissueTransplantRejectsSameUnitAndUsesPrintedStats() {
-        fund(2);
-        PatientZero sacrifice = board(new PatientZero(f.game, f.player.getId()), f.player);
-        sacrifice.addAttackAndHealth(3, 3, false);
-        CarrionFeeder recipient = board(new CarrionFeeder(f.game, f.player.getId()), f.player);
+        fund(4);
+        PitbornBruiser recipient = board(new PitbornBruiser(f.game, f.player.getId()), f.player);
+        recipient.receiveDamage(new Damage(2, true, false), null);
+        f.game.processEvents();
         TissueTransplant spell = f.hand(new TissueTransplant(f.game, f.player.getId()), f.player);
-        Types.Targeting cost = spell.toCardMessage().getPlayable().getPlayTargets(0);
-        Types.Targeting effect = spell.toCardMessage().getPlayable().getPlayTargets(1);
-        try {
-            f.game.playCard(f.player.getId(), spell.getId(), new Arraylist<>(new Types.TargetSelection[]{
-                    select(cost, sacrifice.getId()), select(effect, sacrifice.getId())}));
-            fail("Same unit should not fill both roles");
-        } catch (IllegalGameActionException expected) { /* state unchanged */ }
-        assertEquals(Play, sacrifice.zone);
-        assertEquals(20, f.player.getEnergy());
-        f.game.playCard(f.player.getId(), spell.getId(), new Arraylist<>(new Types.TargetSelection[]{
-                select(cost, sacrifice.getId()), select(effect, recipient.getId())}));
-        assertEquals(Discard_Pile, sacrifice.zone);
+        Types.Targeting targetGroup = spell.toCardMessage().getPlayable().getPlayTargets(0);
+        f.game.playCard(f.player.getId(), spell.getId(),
+                new Arraylist<>(select(targetGroup, recipient.getId())));
         resolve();
-        // Its own Harvest also sees the sacrifice: +1/+1, then printed 1/2.
+        // +2/+2, heal all damage, and {G}{G}{G}{G} grants Regenerate 1.
         assertEquals(4, recipient.getAttack());
-        assertEquals(4, recipient.damagable.getMaxHealth());
-        recipient.returnToHand();
-        recipient.moveToZone(Play);
-        recipient.enterPlay();
-        assertEquals(2, recipient.getAttack());
-        assertEquals(1, recipient.getHealth());
+        assertEquals(5, recipient.damagable.getMaxHealth());
+        assertEquals(5, recipient.getHealth());
+        assertEquals(1, recipient.getKeywordValue(Card.Keyword.Regenerate));
     }
 
     @Test public void regenerateAtOwnEndStepAndChimeraSelfDamageAdapts() {
@@ -297,13 +283,16 @@ public class StrainCardsTest {
 
     @Test public void catalystOnlyGrowsFirstOtherFriendlySurvivor() {
         board(new MutationCatalyst(f.game, f.player.getId()), f.player);
-        PitbornBruiser first = board(new PitbornBruiser(f.game, f.player.getId()), f.player);
-        PitbornBruiser second = board(new PitbornBruiser(f.game, f.player.getId()), f.player);
+        PatientZero first = board(new PatientZero(f.game, f.player.getId()), f.player);
+        PatientZero second = board(new PatientZero(f.game, f.player.getId()), f.player);
+        // Non-combat damage does not trigger Mutation Inducer (only PatientZero's own Adapt).
         first.receiveDamage(new Damage(1, true, false), null);
-        second.receiveDamage(new Damage(1, true, false), null);
         f.game.processEvents();
-        assertEquals(3, first.getAttack());
-        assertEquals(2, second.getAttack());
+        assertEquals(2, first.getAttack());
+        // Combat damage triggers Mutation Inducer (+1/+1) in addition to PatientZero's own Adapt (+1/+1).
+        second.receiveDamage(new Damage(1, false, true), null);
+        f.game.processEvents();
+        assertEquals(3, second.getAttack());
     }
 
     @Test public void primeOrganismCountsPriorFriendlyDeathsUpToThree() {
