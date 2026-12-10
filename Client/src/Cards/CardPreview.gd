@@ -63,7 +63,7 @@ func setup(card_data, collection_card := false, square := false):
 	var gap := 24.0
 	var tooltip_width := minf(360.0, viewport_size.x * 0.26) if not abilities.is_empty() else 0.0
 	var available_width := maxf(1.0, viewport_size.x - 48.0 - (tooltip_width + gap if tooltip_width > 0 else 0.0) - gap * related.size())
-	var primary_width := minf((viewport_size.y - 64.0) * O.card_aspect_ratio, available_width / (1.0 + 0.72 * related.size()))
+	var primary_width := minf((viewport_size.y * 0.72) * O.card_aspect_ratio, available_width / (1.0 + 0.72 * related.size()))
 	var preview_scale := primary_width / card_size.x
 	var preview_size := card_size * preview_scale
 	var related_size := preview_size * 0.72
