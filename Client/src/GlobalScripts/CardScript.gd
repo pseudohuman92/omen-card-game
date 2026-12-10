@@ -602,9 +602,23 @@ func set_cost_texture(background: TextureRect, cost):
 	if not ResourceLoader.exists(path, "Texture2D"):
 		path = "res://assets/card-components/Icons/Numbers/Colorless/" + value + ".png"
 	if not ResourceLoader.exists(path, "Texture2D"):
+		# Preserve the printed cost even when the image import is unavailable.
 		background.texture = null
-		background.hide()
+		background.show()
+		var fallback := background.get_node_or_null("CostFallback") as Label
+		if fallback == null:
+			fallback = Label.new()
+			fallback.name = "CostFallback"
+			fallback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+			fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			background.add_child(fallback)
+		fallback.text = value
+		fallback.show()
 		push_warning("Missing card cost texture: " + path)
 		return
+	var fallback := background.get_node_or_null("CostFallback")
+	if fallback:
+		fallback.hide()
 	background.texture = load(path)
 	background.show()
