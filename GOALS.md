@@ -448,3 +448,6 @@ All completed, planned, deferred and cancelled goals retain their original scope
 ## OMEN-REPLAY-RECOVERY-001 — Future, deferred
 
 **User ruling:** Crash consistency is not required at this point. Do not implement a write-ahead journal, crash recovery, durable snapshot protocol or restart replay as part of EVENT-001. Revisit as a separately authorized future goal. Select its crash-consistency architecture only when the goal is resumed. EVENT-001 still requires match-lifetime replay determinism, failure-atomic Game mutation, committed facts and buffered outward effects; the deferral must not be used to waive those acceptance criteria.
+
+### OMEN-ART-001 — Direct repository client download correction
+User authorized fixing client download from Card Art on main. Replace obsolete Drive discovery with encoded raw GitHub set/name PNG URLs, retain bundled/cache precedence, retry and placeholder behavior; validate PNG before cache write and distinguish missing files from network failures. Client-only scope, no deployment or website changes. Runtime verification pending manual client workflow.

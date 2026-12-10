@@ -26,13 +26,13 @@ func _on_progress_changed(completed: int, total: int, message: String) -> void:
 func _on_finished(total: int, existing: int, downloaded: int, failed: Array, problem: String) -> void:
 	if problem.is_empty():
 		status_label.text = "Card art check complete"
-		detail_label.text = "%d bundled · %d downloaded · %d placeholders" % [existing, downloaded, failed.size()]
+		detail_label.text = "%d local · %d downloaded · %d placeholders" % [existing, downloaded, failed.size()]
 		progress_bar.value = progress_bar.max_value
 		await get_tree().process_frame
 		get_tree().change_scene_to_file("res://src/MainMenu/MainMenu.tscn")
 		return
 	status_label.text = "%d card images are unavailable" % failed.size() if total > 0 else "Card art check could not start"
-	detail_label.text = problem if not problem.is_empty() else "Check the shared Drive folder and retry, or continue with placeholders."
+	detail_label.text = problem if not problem.is_empty() else "Check the repository artwork connection and retry, or continue with placeholders."
 	actions.show()
 
 
