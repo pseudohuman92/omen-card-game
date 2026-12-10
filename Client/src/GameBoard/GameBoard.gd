@@ -51,6 +51,8 @@ var _clock_active_player_id := ""
 var _clock_snapshot_msec := 0
 var _clock_initialized := false
 var _clock_running := true
+var _match_loading_started_msec := 0
+const MATCH_LOADING_TIMEOUT_MS := 20000
 @export_range(0.0, 2.0, 0.01) var card_move_duration := 0.28
 var _card_movement
 const CARD_ZONES = ["PlayerHand", "PlayerUnitArea", "PlayerAssetArea", "PlayerDiscard", "OpponentUnitArea", "OpponentAssetArea", "OpponentDiscard", "Stack"]
@@ -65,6 +67,7 @@ func _ready():
 		GS.queue_type = GS.Types.GameType.AI_VS_AI
 		GS.game_decklist = GS.ai_vs_ai_demo_decklist.duplicate()
 	GS.close_connections()
+	_match_loading_started_msec = Time.get_ticks_msec()
 	_apply_reference_board_composition()
 	SFX.reset_match()
 	if tutorial_mode:
@@ -601,6 +604,7 @@ func _place_board_hud_control(control: Control, position: Vector2, size: Vector2
 
 
 func initialize_game_state(new_state):
+	_match_loading_started_msec = 0
 	# Establish IDs before creating the match socket or displaying any zones.
 	GS.gameState = new_state
 	GS.gameId = new_state.get_id()
@@ -876,6 +880,11 @@ func _process(_delta):
 	for arrow in arrows + block_arrows:
 		if is_instance_valid(arrow):
 			update_arrow(arrow)
+	if _match_loading_started_msec > 0 and GS.gameState == null \
+			and Time.get_ticks_msec() - _match_loading_started_msec >= MATCH_LOADING_TIMEOUT_MS:
+		_match_loading_started_msec = 0
+		if GS.connection_error.is_empty():
+			GS.connection_error = "Match startup timed out waiting for the profile service to create the game. Check server availability and the AI vs AI queue."
 	if not GS.connection_error.is_empty():
 		_find_board_node("LoadingText").text = GS.connection_error + "\nPress Escape to return to the menu."
 	if GS.socket:
