@@ -309,6 +309,18 @@ vertical_alignment = 1
 autowrap_mode = 3
 text = "Type"
 
+[node name="TypeLineIcon" type="TextureRect" parent="InternalContainer/CardImage/Contents/TypeLine"]
+layout_mode = 1
+anchors_preset = 0
+offset_left = 5.0
+offset_top = -3.0
+offset_right = 36.0
+offset_bottom = 28.0
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 5
+z_index = 2
+
 [node name="AbilityPanel" type="PanelContainer" parent="InternalContainer/CardImage/Contents" unique_id=852062910]
 layout_mode = 2
 size_flags_vertical = 0

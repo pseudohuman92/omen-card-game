@@ -536,6 +536,17 @@ func _set_type_line_background(card_view, card) -> void:
 			break
 	var path := NAMEPLATE_DIR + plate_type + "/Colorless.png"
 	background.texture = load(path) if ResourceLoader.exists(path, "Texture2D") else null
+	var icon = card_view.find_child("TypeLineIcon", true, false) as TextureRect
+	if icon:
+		var icon_type := plate_type
+		# Action is a card type with its own icon, but uses the Spell nameplate.
+		for type in ["Action", "Unit", "Spell", "Tome", "Asset", "Attachment", "Ally"]:
+			if card.get_types().has(type):
+				icon_type = type
+				break
+		var icon_path := CARD_PROPERTY_ICON_DIR + "Types/" + icon_type + ".png"
+		icon.texture = load(icon_path) if ResourceLoader.exists(icon_path, "Texture2D") else null
+		icon.visible = icon.texture != null
 
 
 func setup_card(n, card=null):
