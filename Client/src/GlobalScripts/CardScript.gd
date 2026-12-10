@@ -10,7 +10,7 @@ const text_icons = {
 	"{P}": "res://assets/card-components/Icons/Text/Factions/Covenant_Death.png",
 	"{R}": "res://assets/card-components/Icons/Text/Factions/Ash_Warfare.png",
 	"{Y}": "res://assets/card-components/Icons/Text/Factions/Aegis_Order.png",
-	"{Use}": "res://assets/card-components/Icons/use.png",
+	"{Use}": "res://assets/card-components/Icons/Keywords/use.png",
 	"{A}": "res://assets/card-components/Icons/Combat/Attack.png",
 	"{H}": "res://assets/card-components/Icons/Combat/Health.png",
 	"{S}": "res://assets/card-components/Icons/Combat/Shield.png",
@@ -43,7 +43,7 @@ const text_icons = {
 const CARD_PROPERTY_ICON_DIR = "res://assets/card-components/Icons/"
 const DOWNLOADED_ART_ROOT = "user://card-art/"
 const DEPLOYING_ICON_PATH = CARD_PROPERTY_ICON_DIR + "deploying.png"
-const KEYWORD_ICON_DIR = CARD_PROPERTY_ICON_DIR
+const KEYWORD_ICON_DIR = CARD_PROPERTY_ICON_DIR + "Keywords/"
 const KEYWORD_ICON_ORDER = [
 	"Deadly", "Defender", "FirstStrike", "Trample", "Evasive",
 	"Vigilance", "Lifelink", "Reach", "Drain", "Unblockable",
