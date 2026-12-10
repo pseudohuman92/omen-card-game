@@ -148,7 +148,7 @@ static func to_card(entry: Dictionary):
 	for subtype in entry.get("subtypes", []):
 		card.add_subtypes(subtype)
 	var playable = card.new_playable()
-	playable.set_cost(str(entry.get("essenceCost", 0)))
+	playable.set_cost(str(int(entry.get("essenceCost", 0))))
 	var colors = {"BLUE":GS.Types.Knowledge.BLUE,"GREEN":GS.Types.Knowledge.GREEN,"PURPLE":GS.Types.Knowledge.PURPLE,"RED":GS.Types.Knowledge.RED,"YELLOW":GS.Types.Knowledge.YELLOW}
 	for color in entry.get("knowledgeRequirements", {}):
 		if colors.has(color):

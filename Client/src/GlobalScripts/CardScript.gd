@@ -645,7 +645,10 @@ func set_cost_texture(background: TextureRect, cost):
 	var old_label = background.find_child("Cost")
 	if old_label:
 		old_label.hide()
-	var value = str(cost).strip_edges() if cost != null else ""
+	var raw_value := str(cost).strip_edges() if cost != null else ""
+	# The protobuf cost field is a string; normalize its numeric value before
+	# selecting the numbered texture (e.g. "02" must use 2.png).
+	var value := str(int(raw_value)) if raw_value.is_valid_int() else ""
 	var fallback := background.get_node_or_null("CostFallback") as Label
 	if value.is_empty():
 		background.texture = null
