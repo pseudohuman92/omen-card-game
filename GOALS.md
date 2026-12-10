@@ -454,3 +454,6 @@ User authorized fixing client download from Card Art on main. Replace obsolete D
 
 ### OMEN-CLIENT-POPUP-001 — Hide test popup on board
 User authorized hiding the test popup. Scene defaults to hidden and removes placeholder title; runtime Popup.gd still opens legitimate selection/discard dialogs. Manual client verification pending. No deployment.
+
+### OMEN-CLIENT-PREVIEW-001 — Persistent modal card preview
+User approved right-click modal preview dismissed by background click. Shared preview now has dim backdrop, consumes click events, retains content clicks and right release, supports Escape and scene lifetime cleanup; collection/deck/board entry points updated. Regression assertions authored; manual graphical verification pending. No deployment.

@@ -18,5 +18,4 @@ func _on_gui_input(event):
 		if event.button_index == MOUSE_BUTTON_RIGHT:
 			if event.pressed and card:
 				GS.show_card_preview(card, true)
-			elif not event.pressed:
-				GS.close_bigger_popup()
+			accept_event()

@@ -27,6 +27,10 @@ const DESCRIPTIONS = {
 	"Harvest": "When another friendly unit dies, this unit's Harvest effect triggers.",
 }
 
+var _preview_card: Control
+var _tooltip_panel: Control
+var _background_pressed := false
+
 func setup(card_data, collection_card := false, square := false):
 	# Build the card and tooltip column inside a root-level overlay.
 	layer = 130
@@ -34,9 +38,16 @@ func setup(card_data, collection_card := false, square := false):
 	var surface := Control.new()
 	surface.name = "CardPreviewSurface"
 	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	surface.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	surface.mouse_filter = Control.MOUSE_FILTER_STOP
 	surface.theme = MAIN_THEME
 	add_child(surface)
+	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var backdrop := ColorRect.new()
+	backdrop.name = "PreviewBackdrop"
+	backdrop.color = Color(0.02, 0.025, 0.03, 0.82)
+	backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	surface.add_child(backdrop)
+	backdrop.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 
 	var abilities: Array[String] = []
 	for keyword_name in card_data.get_abilityKeywords():
@@ -56,6 +67,7 @@ func setup(card_data, collection_card := false, square := false):
 	var preview = GS.CardScene.instantiate()
 	preview.setup(card_data, false)
 	surface.add_child(preview)
+	_preview_card = preview
 	preview.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	preview.position = origin
 	preview.size = card_size
@@ -89,6 +101,7 @@ func _add_tooltips(surface: Control, abilities: Array[String], position: Vector2
 	style.content_margin_bottom = 9.0
 	panel.add_theme_stylebox_override("panel", style)
 	surface.add_child(panel)
+	_tooltip_panel = panel
 
 	var margins := MarginContainer.new()
 	margins.add_theme_constant_override("margin_left", 15)
@@ -166,6 +179,29 @@ func _ignore_mouse(node: Node):
 	for child in node.get_children():
 		_ignore_mouse(child)
 
+func _inside_content(point: Vector2) -> bool:
+	for control in [_preview_card, _tooltip_panel]:
+		if is_instance_valid(control) and control.get_global_rect().has_point(point):
+			return true
+	return false
+
 func _input(event):
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT and not event.pressed:
-		GS.close_bigger_popup()
+	if not visible or GS.bigger_popup != self:
+		return
+	if event is InputEventMouseButton:
+		# Let the tooltip scroll container receive wheel events; the full-screen
+		# surface prevents them from reaching the board elsewhere.
+		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
+			return
+		get_viewport().set_input_as_handled()
+		if event.button_index == MOUSE_BUTTON_LEFT:
+			if event.pressed:
+				_background_pressed = not _inside_content(event.position)
+			else:
+				if _background_pressed and not _inside_content(event.position):
+					GS.close_bigger_popup()
+				_background_pressed = false
+	elif event is InputEventKey:
+		get_viewport().set_input_as_handled()
+		if event.pressed and event.keycode == KEY_ESCAPE:
+			GS.close_bigger_popup()

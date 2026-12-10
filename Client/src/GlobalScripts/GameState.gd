@@ -74,7 +74,10 @@ func show_card_preview(card_data, collection_card := false, square := false):
 	# The preview lives on the root canvas so board clipping cannot hide it.
 	close_bigger_popup()
 	bigger_popup = CardPreview.new()
-	get_tree().root.add_child(bigger_popup)
+	var host: Node = get_tree().current_scene
+	if host == null:
+		host = get_tree().root
+	host.add_child(bigger_popup)
 	bigger_popup.setup(card_data, collection_card, square)
 
 func can_attack():

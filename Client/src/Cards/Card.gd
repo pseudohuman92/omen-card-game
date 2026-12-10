@@ -276,5 +276,4 @@ func _on_gui_input(event):
 			if event.pressed and card:
 				var root = find_parent("Card") as AspectRatioContainer
 				GS.show_card_preview(card, false, root != null and is_equal_approx(root.ratio, 1.0))
-			elif not event.pressed:
-				GS.close_bigger_popup()
+			accept_event()

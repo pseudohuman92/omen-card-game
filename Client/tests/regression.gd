@@ -576,6 +576,29 @@ func check_zone_movement():
 	await load("res://tests/suite_zone_movement.gd").run(self)
 
 func check_card_ui_controls():
+	GS.show_card_preview(sample_card())
+	var modal = GS.bigger_popup
+	expect(is_instance_valid(modal), "Right-click preview creates a modal")
+	var release := InputEventMouseButton.new()
+	release.button_index = MOUSE_BUTTON_RIGHT
+	release.pressed = false
+	modal._input(release)
+	expect(GS.bigger_popup == modal, "Right release leaves preview open")
+	var click := InputEventMouseButton.new()
+	click.button_index = MOUSE_BUTTON_LEFT
+	click.position = modal._preview_card.get_global_rect().get_center()
+	click.pressed = true
+	modal._input(click)
+	click.pressed = false
+	modal._input(click)
+	expect(GS.bigger_popup == modal, "Clicking preview content keeps modal open")
+	click.position = Vector2(1, 1)
+	click.pressed = true
+	modal._input(click)
+	click.pressed = false
+	modal._input(click)
+	expect(GS.bigger_popup == null, "Background click dismisses modal")
+	await get_tree().process_frame
 	await load("res://tests/suite_card_ui_controls.gd").run(self)
 
 func check_draft_builder():

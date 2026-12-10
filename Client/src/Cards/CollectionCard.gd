@@ -55,5 +55,4 @@ func _on_gui_input(event):
 			GS.decklist_changed = true
 	elif event.button_index == MOUSE_BUTTON_RIGHT and event.pressed and card:
 		GS.show_card_preview(card, true)
-	elif event.button_index == MOUSE_BUTTON_RIGHT and not event.pressed:
-		GS.close_bigger_popup()
+		accept_event()
