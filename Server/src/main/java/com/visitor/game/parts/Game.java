@@ -144,6 +144,33 @@ public class Game extends ClientActions {
         return new com.visitor.game.events.StagedInactiveZonePlan(snapshot);
     }
 
+    /** Deck order is state even when the card remains in Deck. */
+    public void reorderDeckCardAtomically(UUID playerId,UUID cardId,boolean top) {
+        if(!isMatchThread() || isEnded())
+            throw new IllegalStateException("Active match owner required");
+        requireNoSuspendedParentMutation();
+        com.visitor.game.Player player=players.get(playerId);
+        Card card=getCard(cardId);
+        if(player==null || card==null || card.zone!=Zone.Deck
+                || !playerId.equals(card.controller)
+                || java.util.Collections.frequency(player.deck,card)!=1)
+            throw new IllegalArgumentException("Invalid deck reorder card");
+        com.visitor.game.events.StagedInactiveZonePlan plan=beginInactiveZonePlan();
+        plan.reorderDeck(playerId,cardId,top);
+        java.util.List<com.visitor.game.events.StagedInactiveZonePlan.Move> log=plan.seal();
+        if(log.size()!=1 || !cardId.equals(log.get(0).cardId))
+            throw new IllegalStateException("Staged deck reorder changed");
+        int priorIndex=player.deck.indexOf(card);
+        try {
+            if(!player.deck.remove(card))throw new IllegalStateException("Stale deck reorder");
+            player.deck.add(log.get(0).destinationIndex,card);
+        } catch(RuntimeException | Error failure) {
+            player.deck.remove(card);
+            player.deck.add(priorIndex,card);
+            throw failure;
+        }
+    }
+
     /**
      * Restricted authoritative Deck-to-Hand transaction. Validate every child
      * against real membership before changing any card; rollback on failure.
@@ -1953,9 +1980,27 @@ public class Game extends ClientActions {
 
     public void transferInactiveCardsAtomically(UUID playerId, java.util.List<UUID> ids,
             Zone sourceZone, Zone destinationZone) {
+        transferInactiveCardsAtomically(playerId,ids,sourceZone,destinationZone,false);
+    }
+
+    /** A single inactive card may be inserted at the top of Deck in one commit. */
+    public void transferInactiveCardToDeckAtomically(UUID playerId,UUID cardId,
+            Zone sourceZone,boolean top) {
+        if(sourceZone==Zone.Deck) {
+            reorderDeckCardAtomically(playerId,cardId,top);
+            return;
+        }
+        transferInactiveCardsAtomically(playerId,
+                java.util.Collections.singletonList(cardId),sourceZone,Zone.Deck,top);
+    }
+
+    private void transferInactiveCardsAtomically(UUID playerId, java.util.List<UUID> ids,
+            Zone sourceZone, Zone destinationZone,boolean topDeck) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         requireNoSuspendedParentMutation();
         java.util.Objects.requireNonNull(ids,"ids");
+        if(topDeck && (destinationZone!=Zone.Deck || ids.size()!=1))
+            throw new IllegalArgumentException("Top-of-deck transfer requires one card");
         com.visitor.game.Player player=players.get(playerId);
         if(player==null)throw new IllegalArgumentException("Unknown player");
         java.util.List<Card> source=inactiveZone(player,sourceZone);
@@ -1972,7 +2017,10 @@ public class Game extends ClientActions {
             selected.add(card);
         }
         com.visitor.game.events.StagedInactiveZonePlan zonePlan=beginInactiveZonePlan();
-        for(UUID id:ids)zonePlan.move(playerId,id,sourceZone,destinationZone);
+        for(UUID id:ids) {
+            if(topDeck)zonePlan.moveToTopOfDeck(playerId,id,sourceZone);
+            else zonePlan.move(playerId,id,sourceZone,destinationZone);
+        }
         java.util.List<com.visitor.game.events.StagedInactiveZonePlan.Move> zoneMoves=zonePlan.seal();
         java.util.List<com.visitor.game.events.TypedFacts.CardMoved> moveFacts=
                 new java.util.ArrayList<>();
@@ -2043,7 +2091,8 @@ public class Game extends ClientActions {
                 if(!source.remove(selected.get(i)))
                     throw new IllegalStateException("Stale source membership");
             }
-            destination.addAll(selected);
+            if(topDeck)destination.addAll(0,selected);
+            else destination.addAll(selected);
             for(Card card:selected)card.zone=destinationZone;
             for(Card card:healthBefore.keySet())card.damagable.restoreHealthToMax();
             committedInactiveMoveFacts.addAll(moveFacts);

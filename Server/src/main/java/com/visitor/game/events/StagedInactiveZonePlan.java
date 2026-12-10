@@ -24,12 +24,15 @@ public final class StagedInactiveZonePlan {
         public final UUID cardId;
         public final Zone from;
         public final Zone to;
+        /** Final destination index; same-zone Deck reorders emit no move fact. */
+        public final int destinationIndex;
 
-        private Move(UUID playerId, UUID cardId, Zone from, Zone to) {
+        private Move(UUID playerId, UUID cardId, Zone from, Zone to, int destinationIndex) {
             this.playerId = playerId;
             this.cardId = cardId;
             this.from = from;
             this.to = to;
+            this.destinationIndex = destinationIndex;
         }
     }
 
@@ -59,10 +62,19 @@ public final class StagedInactiveZonePlan {
     }
 
     public void move(UUID playerId, UUID cardId, Zone from, Zone to) {
+        stageMove(playerId,cardId,from,to,false);
+    }
+
+    public void moveToTopOfDeck(UUID playerId, UUID cardId, Zone from) {
+        stageMove(playerId,cardId,from,Zone.Deck,true);
+    }
+
+    private void stageMove(UUID playerId, UUID cardId, Zone from, Zone to, boolean top) {
         if (sealed) throw new IllegalStateException("Plan sealed");
         if (invalidated) throw new IllegalStateException("Plan invalidated by failed child");
         try {
-            if (cardId == null || from == to || !inactive(from) || !inactive(to))
+            if (cardId == null || from == to || !inactive(from) || !inactive(to)
+                    || (top && to != Zone.Deck))
                 throw new IllegalArgumentException("Invalid inactive-zone move");
             EnumMap<Zone, List<UUID>> zones = staged.get(playerId);
             if (zones == null) throw new IllegalArgumentException("Unknown player");
@@ -70,8 +82,9 @@ public final class StagedInactiveZonePlan {
             if (Collections.frequency(source, cardId) != 1 || destination.contains(cardId))
                 throw new IllegalArgumentException("Stale staged source or destination");
             source.remove(cardId);
-            destination.add(cardId);
-            moves.add(new Move(playerId, cardId, from, to));
+            int destinationIndex = top ? 0 : destination.size();
+            destination.add(destinationIndex,cardId);
+            moves.add(new Move(playerId, cardId, from, to, destinationIndex));
         } catch (RuntimeException | Error failure) {
             invalidated = true;
             throw failure;
@@ -80,6 +93,27 @@ public final class StagedInactiveZonePlan {
 
     private static boolean inactive(Zone zone) {
         return zone == Zone.Deck || zone == Zone.Hand || zone == Zone.Discard_Pile;
+    }
+
+    /** Reorder an existing Deck card without fabricating a zone-change fact. */
+    public void reorderDeck(UUID playerId, UUID cardId, boolean top) {
+        if (sealed) throw new IllegalStateException("Plan sealed");
+        if (invalidated) throw new IllegalStateException("Plan invalidated by failed child");
+        try {
+            EnumMap<Zone, List<UUID>> zones = staged.get(playerId);
+            if (zones == null || cardId == null)
+                throw new IllegalArgumentException("Unknown deck card or player");
+            List<UUID> deck = zones.get(Zone.Deck);
+            if (Collections.frequency(deck, cardId) != 1)
+                throw new IllegalArgumentException("Stale staged deck card");
+            deck.remove(cardId);
+            int index = top ? 0 : deck.size();
+            deck.add(index, cardId);
+            moves.add(new Move(playerId, cardId, Zone.Deck, Zone.Deck, index));
+        } catch (RuntimeException | Error failure) {
+            invalidated = true;
+            throw failure;
+        }
     }
 
     public List<Move> seal() {

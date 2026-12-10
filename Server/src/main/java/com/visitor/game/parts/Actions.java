@@ -402,6 +402,15 @@ public class Actions extends PlayerDelegators {
 
     public Card discardAtRandom(UUID controller) {
         if (ended || getPlayer(controller) == null || getPlayer(controller).hand.isEmpty()) return null;
+        if(!isMatchThread() && typedStackStateRequiresOwner())
+            throw new IllegalStateException("Match owner required for typed random discard");
+        if(isMatchThread()) {
+            com.visitor.game.Player player=getPlayer(controller);
+            Card selected=player.hand.get((int)(Math.random()*player.hand.size()));
+            ((Game)this).transferInactiveCardsAtomically(controller,
+                    java.util.Collections.singletonList(selected.getId()),Hand,Discard_Pile);
+            return selected;
+        }
         Card c = getPlayer(controller).extractAtRandom(getPlayer(controller).hand);
         if (c.damagable != null) c.damagable.restoreHealthToMax();
         c.zone = Discard_Pile;

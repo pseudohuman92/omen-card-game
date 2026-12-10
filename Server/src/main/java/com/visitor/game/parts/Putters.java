@@ -20,8 +20,18 @@ public class Putters extends Extractors {
 
     public void putToBottomOfDeck(UUID cardId) {
         if (ended) return;
+        ((Game)this).requireOwnerForTypedMutation();
         Card card = getCard(cardId);
         if (card == null) return;
+        if(card.zone==Zone.Deck && isMatchThread()) {
+            ((Game)this).reorderDeckCardAtomically(card.controller,cardId,false);
+            return;
+        }
+        if((card.zone==Zone.Hand || card.zone==Zone.Discard_Pile) && isMatchThread()) {
+            ((Game)this).transferInactiveCardToDeckAtomically(
+                    card.controller,cardId,card.zone,false);
+            return;
+        }
         boolean leftPlay = card.zone == Zone.Play;
         if (leftPlay) card.leavePlay();
         extractCard(cardId);
@@ -31,8 +41,18 @@ public class Putters extends Extractors {
 
     public void putToTopOfDeck(UUID cardId) {
         if (ended) return;
+        ((Game)this).requireOwnerForTypedMutation();
         Card card = getCard(cardId);
         if (card == null) return;
+        if(card.zone==Zone.Deck && isMatchThread()) {
+            ((Game)this).reorderDeckCardAtomically(card.controller,cardId,true);
+            return;
+        }
+        if((card.zone==Zone.Hand || card.zone==Zone.Discard_Pile) && isMatchThread()) {
+            ((Game)this).transferInactiveCardToDeckAtomically(
+                    card.controller,cardId,card.zone,true);
+            return;
+        }
         boolean leftPlay = card.zone == Zone.Play;
         if (leftPlay) card.leavePlay();
         extractCard(cardId);
