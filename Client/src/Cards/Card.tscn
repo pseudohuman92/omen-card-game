@@ -21,6 +21,7 @@
 [ext_resource type="Texture2D" uid="uid://ewfvvgqtl5um" path="res://assets/card-components/Icons/Combat/Shield.png" id="21_2ss1a"]
 [ext_resource type="FontVariation" path="res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres" id="22_card_name"]
 [ext_resource type="Script" uid="uid://bssp0x4n7pq05" path="res://src/Cards/CardTextScale.gd" id="card_text_scale"]
+[ext_resource type="FontFile" path="res://assets/fonts/BarlowCondensed-Bold.ttf" id="type_line_bold"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxTexture_efo68"]
 bg_color = Color(0.078431, 0.090196, 0.098039, 0)
@@ -288,7 +289,7 @@ clip_text = true
 text_overrun_behavior = 0
 
 [node name="TypeLine" type="TextureRect" parent="InternalContainer/CardImage/Contents"]
-custom_minimum_size = Vector2(0, 25)
+custom_minimum_size = Vector2(0, 19)
 layout_mode = 2
 mouse_filter = 2
 expand_mode = 1
@@ -302,24 +303,13 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
+theme_override_fonts/font = ExtResource("type_line_bold")
 theme_override_font_sizes/font_size = 12
 theme_override_colors/font_color = Color(0.94, 0.92, 0.87, 1)
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 text = "Type"
-
-[node name="TypeLineIcon" type="TextureRect" parent="InternalContainer/CardImage/Contents/TypeLine"]
-layout_mode = 1
-anchors_preset = 0
-offset_left = -31.0
-offset_top = -3.0
-offset_right = 0.0
-offset_bottom = 28.0
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 5
-z_index = 2
 
 [node name="AbilityPanel" type="PanelContainer" parent="InternalContainer/CardImage/Contents" unique_id=852062910]
 layout_mode = 2
