@@ -91,7 +91,9 @@ public class Player implements Targetable {
             for (Card card : selected) card.zone = Base.Zone.Deck;
             throw failure;
         }
-        return new Arraylist<>(selected.transform(Card::getId));
+        Arraylist<UUID> drawnIds = new Arraylist<>();
+        for (Card card : selected) drawnIds.add(card.getId());
+        return drawnIds;
     }
 
     public void receiveDamage(Damage damage, Card source) {

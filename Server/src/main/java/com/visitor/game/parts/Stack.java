@@ -17,10 +17,20 @@ public class Stack extends Events {
     // One LIFO ordering ledger for typed captures and legacy stack cards.
     // Existing card storage is retained for serialization and compatibility.
     private final java.util.ArrayList<Object> stackOrder = new java.util.ArrayList<>();
+    private volatile boolean typedStackItemsActive;
+
+    /** Legacy fixtures can insert stack cards directly until typed stack state exists. */
+    protected boolean typedStackStateRequiresOwner() {
+        return typedStackItemsActive;
+    }
 
     /** Keep legacy extraction and card substitution in the shared order. */
     protected final void removeLegacyStackOrder(Card card) {
         stackOrder.removeIf(item -> item==card);
+    }
+    @Override
+    protected void onLegacyStackCardExtracted(Card card) {
+        removeLegacyStackOrder(card);
     }
     protected final void replaceLegacyStackOrder(Card before,Card after) {
         for(int i=0;i<stackOrder.size();i++)
@@ -49,7 +59,7 @@ public class Stack extends Events {
         if (ended) return;
         if(hasActiveRecordedActionTransaction() || hasSuspendedParentOperation())
             throw new IllegalStateException("Stack insertion during staged or suspended parent");
-        if(!isMatchThread())
+        if(!isMatchThread() && typedStackStateRequiresOwner())
             throw new IllegalStateException("Match owner required for stack insertion");
         java.util.Objects.requireNonNull(c,"stack card");
         // Prepare both storage lanes before publishing the new topmost card.
@@ -96,6 +106,7 @@ public class Stack extends Events {
         // The first capture is placed first, so the last capture is topmost.
         for(com.visitor.game.events.EventAbilities.CapturedTrigger trigger:triggers)
             { typedAbilityStack.add(0,trigger); stackOrder.add(0,trigger); }
+        typedStackItemsActive=!typedAbilityStack.isEmpty();
         if(!triggers.isEmpty())passCount=0;
     }
 
@@ -118,6 +129,7 @@ public class Stack extends Events {
             throw new IllegalStateException("Typed item is not topmost");
         com.visitor.game.events.EventAbilities.CapturedTrigger next=typedAbilityStack.remove(0);
         stackOrder.remove(0);
+        typedStackItemsActive=!typedAbilityStack.isEmpty();
         passCount=0;
         activePlayer=turnPlayer;
         return next;
@@ -177,6 +189,7 @@ public class Stack extends Events {
                 throw new IllegalStateException("Typed executor consumed its own stack item");
             typedAbilityStack.remove(typedIndex);
             stackOrder.remove(orderIndex);
+            typedStackItemsActive=!typedAbilityStack.isEmpty();
             passCount=0;
             activePlayer=turnPlayer;
         } finally {
@@ -200,7 +213,9 @@ public class Stack extends Events {
      * cycle. The shared order ledger is authoritative when typed items exist.
      */
     void resolveStack() {
-        if(!isMatchThread() || ended) return;
+        if(ended)return;
+        if(!isMatchThread() && typedStackStateRequiresOwner())
+            throw new IllegalStateException("Match owner required for typed stack resolution");
         if(hasActiveRecordedActionTransaction() || hasSuspendedParentOperation()
                 || isDispatchingLegacyEvents() || currentlyResolving!=null)
             throw new IllegalStateException("Stack resolution during enclosing operation");

@@ -84,7 +84,8 @@ public class GameServer {
             game.stopActiveClock();
             try {
                 action.accept(game);
-                if (!game.isEnded()) game.updatePlayers();
+                if (!game.isEnded() && game.pendingRegisteredOptionalDecision()==null)
+                    game.updatePlayers();
             } catch (IllegalGameActionException e) {
                 getLogger(GameServer.class.getName()).warning("Rejected game action: " + e.getMessage());
                 game.updatePlayer(playerId);
@@ -110,12 +111,39 @@ public class GameServer {
             case SELECTXVALUERESPONSE:
             case ASSIGNDAMAGERESPONSE:
             case SELECTKNOWLEDGERESPONSE:
+            case OPTIONALREPLACEMENTCHOICERESPONSE:
                 return observe(game.executeControl(() -> {
                     if (game.isEnded()) return;
-                    game.addToHistory(message);
                     if (message.hasConcede()) {
+                        game.addToHistory(message);
                         if (game.isPlayer(sender)) game.gameEnd(sender, false);
+                    } else if (message.hasOptionalReplacementChoiceResponse()) {
+                        game.stopActiveClock();
+                        try {
+                            com.visitor.protocol.ClientGameMessages.OptionalReplacementChoiceResponse choice =
+                                    message.getOptionalReplacementChoiceResponse();
+                            com.visitor.game.events.PendingOptionalReplacement.Answer answer;
+                            switch(choice.getAnswer()) {
+                                case OPTIONAL_REPLACEMENT_APPLY:
+                                    answer=com.visitor.game.events.PendingOptionalReplacement.Answer.APPLY;
+                                    break;
+                                case OPTIONAL_REPLACEMENT_DECLINE:
+                                    answer=com.visitor.game.events.PendingOptionalReplacement.Answer.DECLINE;
+                                    break;
+                                default: throw new IllegalArgumentException("Missing optional replacement answer");
+                            }
+                            com.visitor.game.events.PendingOptionalReplacement next =
+                                    game.answerRegisteredOptionalReplacement(sender,
+                                            parseId(choice.getDecisionId()),
+                                            parseId(choice.getAbilityId()),answer);
+                            game.addToHistory(message);
+                            if(next!=null)game.publishOptionalReplacementChoice(next);
+                            else if(!game.isEnded())game.updatePlayers();
+                        } finally {
+                            if(!game.isEnded())game.startActiveClock();
+                        }
                     } else {
+                        game.addToHistory(message);
                         game.acceptResponse(sender, message);
                     }
                 }));

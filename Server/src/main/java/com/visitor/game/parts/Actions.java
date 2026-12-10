@@ -31,7 +31,8 @@ public class Actions extends PlayerDelegators {
             // Real rules execution uses the match-owned atomic transfer.
             // Preserve existing deck exhaustion and terminal timing below.
             Arraylist<Card> selected = player.deck.getFromTop(count);
-            drawn = new Arraylist<>(selected.transform(Card::getId));
+            drawn = new Arraylist<>();
+            for(Card card:selected)drawn.add(card.getId());
             ((Game)this).transferDeckCardsAtomically(playerId,drawn);
         } else {
             // Compatibility for existing synchronous fixture/caller paths.
@@ -126,6 +127,8 @@ public class Actions extends PlayerDelegators {
      */
     private void destroySimultaneousLethal(java.util.List<UUID> victims) {
         if (victims.isEmpty()) return;
+        if(!isMatchThread() && typedStackStateRequiresOwner())
+            throw new IllegalStateException("Match owner required for typed death capture");
         java.util.Set<UUID> unique = new java.util.LinkedHashSet<>(victims);
         if (unique.size() != victims.size())
             throw new IllegalArgumentException("Duplicate simultaneous victim");
@@ -136,8 +139,9 @@ public class Actions extends PlayerDelegators {
                 throw new IllegalStateException("Simultaneous victim departed before checkpoint");
             live.add(card);
         }
-        java.util.List<Game.PreparedDeath> prepared =
-                ((Game)this).prepareSimultaneousDeathObservations(new java.util.ArrayList<>(unique));
+        java.util.List<Game.PreparedDeath> prepared = isMatchThread()
+                ? ((Game)this).prepareSimultaneousDeathObservations(new java.util.ArrayList<>(unique))
+                : java.util.Collections.emptyList();
         // No victim has left Play during preparation. Keep legacy event order,
         // but do not recapture an already-departed source.
         for (Card card : live) {
@@ -146,7 +150,7 @@ public class Actions extends PlayerDelegators {
             addEvent(Event.death(card, null));
         }
         for (Card card : live) card.destroy();
-        ((Game)this).publishSimultaneousDeathObservations(prepared);
+        if(isMatchThread())((Game)this).publishSimultaneousDeathObservations(prepared);
     }
 
     public void loot(UUID playerId, int x) {
@@ -333,6 +337,8 @@ public class Actions extends PlayerDelegators {
 
     public void fight(UUID cardId, UUID targetId) {
         if (ended || cardId == null || targetId == null || cardId.equals(targetId)) return;
+        if(!isMatchThread() && typedStackStateRequiresOwner())
+            throw new IllegalStateException("Match owner required for typed damage capture");
         Card first = getCard(cardId);
         Card second = getCard(targetId);
         if (first == null || second == null || first.zone != Play || second.zone != Play
@@ -364,6 +370,8 @@ public class Actions extends PlayerDelegators {
         // An exchange requires two distinct battlefield Units. A repeated UUID
         // would otherwise damage one card twice and misrepresent mutual damage.
         if (ended || firstId == null || secondId == null || firstId.equals(secondId)) return;
+        if(!isMatchThread() && typedStackStateRequiresOwner())
+            throw new IllegalStateException("Match owner required for typed damage capture");
         Card first = getCard(firstId);
         Card second = getCard(secondId);
         if (first == null || second == null || first.zone != Play || second.zone != Play
@@ -373,8 +381,8 @@ public class Actions extends PlayerDelegators {
         dealDamage(firstId, secondId, new Damage(firstAttack, false, false));
         dealDamage(secondId, firstId, new Damage(secondAttack, false, false));
         java.util.List<UUID> lethal = new java.util.ArrayList<>();
-        if (first.zone == Play && first.getHealth() <= 0) lethal.add(firstId);
         if (second.zone == Play && second.getHealth() <= 0) lethal.add(secondId);
+        if (first.zone == Play && first.getHealth() <= 0) lethal.add(firstId);
         destroySimultaneousLethal(lethal);
         processEvents();
     }

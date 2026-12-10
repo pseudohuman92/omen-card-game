@@ -131,7 +131,7 @@ public class ClientActions extends Turns {
         // Two consecutive passes either resolve the top stack item or move to the next phase.
         passCount++;
         if (passCount == 2) {
-            if (!stack.isEmpty()) {
+            if (!stack.isEmpty() || hasPendingTypedStackItems()) {
                 resolveStack();
             } else {
                 changePhase();

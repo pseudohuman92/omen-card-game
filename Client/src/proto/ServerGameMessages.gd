@@ -1281,6 +1281,91 @@ class SelectKnowledge:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+class OptionalReplacementChoice:
+	func _init():
+		var service
+
+		__game = PBField.new("game", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __game
+		service.func_ref = Callable(self, "new_game")
+		data[__game.tag] = service
+
+		__decisionId = PBField.new("decisionId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __decisionId
+		data[__decisionId.tag] = service
+
+		__abilityId = PBField.new("abilityId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __abilityId
+		data[__abilityId.tag] = service
+
+		__sourceCardId = PBField.new("sourceCardId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __sourceCardId
+		data[__sourceCardId.tag] = service
+
+	var data = {}
+
+	var __game: PBField
+	func get_game() -> GameStateP:
+		return __game.value
+	func clear_game() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__game.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_game() -> GameStateP:
+		__game.value = GameStateP.new()
+		return __game.value
+
+	var __decisionId: PBField
+	func get_decisionId() -> String:
+		return __decisionId.value
+	func clear_decisionId() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__decisionId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_decisionId(value : String) -> void:
+		__decisionId.value = value
+
+	var __abilityId: PBField
+	func get_abilityId() -> String:
+		return __abilityId.value
+	func clear_abilityId() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__abilityId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_abilityId(value : String) -> void:
+		__abilityId.value = value
+
+	var __sourceCardId: PBField
+	func get_sourceCardId() -> String:
+		return __sourceCardId.value
+	func clear_sourceCardId() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__sourceCardId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_sourceCardId(value : String) -> void:
+		__sourceCardId.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 class PickCard:
 	func _init():
 		var service
@@ -1414,6 +1499,12 @@ class ServerGameMessage:
 		service.func_ref = Callable(self, "new_revealCards")
 		data[__revealCards.tag] = service
 
+		__optionalReplacementChoice = PBField.new("optionalReplacementChoice", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __optionalReplacementChoice
+		service.func_ref = Callable(self, "new_optionalReplacementChoice")
+		data[__optionalReplacementChoice.tag] = service
+
 	var data = {}
 
 	var __updateGameStateP: PBField
@@ -1442,6 +1533,8 @@ class ServerGameMessage:
 		data[8].state = PB_SERVICE_STATE.UNFILLED
 		__revealCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__updateGameStateP.value = UpdateGameStateP.new()
 		return __updateGameStateP.value
 
@@ -1471,6 +1564,8 @@ class ServerGameMessage:
 		data[8].state = PB_SERVICE_STATE.UNFILLED
 		__revealCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__gameEnd.value = GameEnd.new()
 		return __gameEnd.value
 
@@ -1500,6 +1595,8 @@ class ServerGameMessage:
 		data[8].state = PB_SERVICE_STATE.UNFILLED
 		__revealCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__orderCards.value = OrderCards.new()
 		return __orderCards.value
 
@@ -1529,6 +1626,8 @@ class ServerGameMessage:
 		data[8].state = PB_SERVICE_STATE.UNFILLED
 		__revealCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__selectFrom.value = SelectFrom.new()
 		return __selectFrom.value
 
@@ -1558,6 +1657,8 @@ class ServerGameMessage:
 		data[8].state = PB_SERVICE_STATE.UNFILLED
 		__revealCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__selectXValue.value = SelectXValue.new()
 		return __selectXValue.value
 
@@ -1587,6 +1688,8 @@ class ServerGameMessage:
 		data[8].state = PB_SERVICE_STATE.UNFILLED
 		__revealCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__assignDamage.value = AssignDamage.new()
 		return __assignDamage.value
 
@@ -1616,6 +1719,8 @@ class ServerGameMessage:
 		data[8].state = PB_SERVICE_STATE.UNFILLED
 		__revealCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__selectKnowledge.value = SelectKnowledge.new()
 		return __selectKnowledge.value
 
@@ -1645,6 +1750,8 @@ class ServerGameMessage:
 		data[8].state = PB_SERVICE_STATE.FILLED
 		__revealCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__pickCard.value = PickCard.new()
 		return __pickCard.value
 
@@ -1674,8 +1781,41 @@ class ServerGameMessage:
 		__pickCard.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[8].state = PB_SERVICE_STATE.UNFILLED
 		data[9].state = PB_SERVICE_STATE.FILLED
+		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__revealCards.value = RevealCards.new()
 		return __revealCards.value
+
+	var __optionalReplacementChoice: PBField
+	func has_optionalReplacementChoice() -> bool:
+		return data[10].state == PB_SERVICE_STATE.FILLED
+	func get_optionalReplacementChoice() -> OptionalReplacementChoice:
+		return __optionalReplacementChoice.value
+	func clear_optionalReplacementChoice() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_optionalReplacementChoice() -> OptionalReplacementChoice:
+		__updateGameStateP.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__gameEnd.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__orderCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__selectFrom.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__selectXValue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__assignDamage.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__selectKnowledge.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__pickCard.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__revealCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		data[10].state = PB_SERVICE_STATE.FILLED
+		__optionalReplacementChoice.value = OptionalReplacementChoice.new()
+		return __optionalReplacementChoice.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

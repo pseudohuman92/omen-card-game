@@ -78,6 +78,18 @@ message PickCardResponse {
     string pickedCard = 1;
 }
 
+enum OptionalReplacementAnswer {
+    OPTIONAL_REPLACEMENT_ANSWER_UNSPECIFIED = 0;
+    OPTIONAL_REPLACEMENT_APPLY = 1;
+    OPTIONAL_REPLACEMENT_DECLINE = 2;
+}
+
+message OptionalReplacementChoiceResponse {
+    string decisionId = 1;
+    string abilityId = 2;
+    OptionalReplacementAnswer answer = 3;
+}
+
 
 message ClientGameMessage {
     oneof payload {
@@ -96,5 +108,6 @@ message ClientGameMessage {
         AssignDamageResponse            assignDamageResponse = 13;
         SelectKnowledgeResponse         selectKnowledgeResponse = 14;
         PickCardResponse                pickCardResponse = 15;
+        OptionalReplacementChoiceResponse optionalReplacementChoiceResponse = 16;
     }
 }

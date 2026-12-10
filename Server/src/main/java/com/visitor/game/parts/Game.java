@@ -510,7 +510,13 @@ public class Game extends ClientActions {
             }
             return null;
         }
-        return parent.pendingDecision();
+        com.visitor.game.events.PendingOptionalReplacement pending=parent.pendingDecision();
+        try { publishOptionalReplacementChoice(pending); }
+        catch(RuntimeException | Error failure) {
+            cancelRegisteredDamageParent();
+            throw failure;
+        }
+        return pending;
     }
 
     private void commitPendingDamageParent() {
@@ -721,7 +727,13 @@ public class Game extends ClientActions {
             }
             return null;
         }
-        return parent.pendingDecision();
+        com.visitor.game.events.PendingOptionalReplacement pending=parent.pendingDecision();
+        try { publishOptionalReplacementChoice(pending); }
+        catch(RuntimeException | Error failure) {
+            cancelRegisteredZoneParent();
+            throw failure;
+        }
+        return pending;
     }
 
     private void commitPendingZoneParent() {
@@ -908,7 +920,13 @@ public class Game extends ClientActions {
         pendingDrawRoot=root;
         pendingDrawPreState=preState;
         pendingDrawDeckOrder=deckOrder;
-        return operation.pendingDecision();
+        com.visitor.game.events.PendingOptionalReplacement pending=operation.pendingDecision();
+        try { publishOptionalReplacementChoice(pending); }
+        catch(RuntimeException | Error failure) {
+            cancelRegisteredDrawOperation();
+            throw failure;
+        }
+        return pending;
     }
 
     public com.visitor.game.events.PendingOptionalReplacement answerRegisteredDrawOperation(
@@ -1022,6 +1040,40 @@ public class Game extends ClientActions {
             pendingRegisteredDrawDecision() {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
         return pendingDrawOperation==null?null:pendingDrawOperation.pendingDecision();
+    }
+
+    /** Exactly one replacement parent may be suspended on the match owner. */
+    public com.visitor.game.events.PendingOptionalReplacement pendingRegisteredOptionalDecision() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        com.visitor.game.events.PendingOptionalReplacement draw=pendingRegisteredDrawDecision();
+        com.visitor.game.events.PendingOptionalReplacement zone=pendingRegisteredZoneDecision();
+        com.visitor.game.events.PendingOptionalReplacement damage=pendingRegisteredDamageDecision();
+        int count=(draw==null?0:1)+(zone==null?0:1)+(damage==null?0:1);
+        if(count>1)throw new IllegalStateException("Multiple suspended replacement parents");
+        return draw!=null?draw:zone!=null?zone:damage;
+    }
+
+    /** The wire reply must match the issued decision, ability and controller. */
+    public com.visitor.game.events.PendingOptionalReplacement answerRegisteredOptionalReplacement(
+            UUID actor,UUID decisionId,UUID abilityId,
+            com.visitor.game.events.PendingOptionalReplacement.Answer answer) {
+        if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
+        com.visitor.game.events.PendingOptionalReplacement pending=pendingRegisteredOptionalDecision();
+        if(pending==null || !pending.decisionId().equals(decisionId)
+                || !pending.abilityId().equals(abilityId))
+            throw new IllegalArgumentException("Unknown optional replacement choice");
+        if(!pending.controllerId().equals(actor))throw new SecurityException("Wrong controller");
+        if(pendingDrawOperation!=null)return answerRegisteredDrawOperation(actor,decisionId,answer);
+        if(pendingZoneParent!=null)return answerRegisteredZoneParent(actor,decisionId,answer);
+        return answerRegisteredDamageParent(actor,decisionId,answer);
+    }
+
+    public void publishOptionalReplacementChoice(
+            com.visitor.game.events.PendingOptionalReplacement pending) {
+        if(!isMatchThread() || pending==null
+                || pending!=pendingRegisteredOptionalDecision())
+            throw new IllegalArgumentException("Choice is no longer pending");
+        sendOptionalReplacementChoice(pending);
     }
 
     public void cancelRegisteredDrawOperation() {
@@ -1142,6 +1194,10 @@ public class Game extends ClientActions {
 
     private final com.visitor.game.events.EventFoundation.Registry typedDrawTriggerRegistry =
             new com.visitor.game.events.EventFoundation.Registry();
+    // Legacy setup may move cards directly before any typed registration exists.
+    // Once typed observation has begun, direct off-owner legacy mutation
+    // cannot bypass source cleanup or pending captured work.
+    private volatile boolean typedEventOwnershipRequired;
     // Preserve registration order after source departure: already-captured
     // death triggers must retain their original deterministic stack ordering.
     private final java.util.Map<UUID,Long> typedTriggerHistoricalOrder =
@@ -1162,6 +1218,11 @@ public class Game extends ClientActions {
             com.visitor.game.events.EventAbilities.CapturedTrigger>>
             typedDrawTriggerResolvers = new java.util.HashMap<>();
     private boolean typedDrawExecutorBound;
+
+    @Override
+    protected boolean typedStackStateRequiresOwner() {
+        return super.typedStackStateRequiresOwner() || typedEventOwnershipRequired;
+    }
 
     public void registerTypedDrawTriggerResolver(UUID abilityId,
             java.util.function.Consumer<com.visitor.game.events.EventAbilities.CapturedTrigger> resolver) {
@@ -1203,6 +1264,7 @@ public class Game extends ClientActions {
         if(!ability.sourceCardId().equals(source.cardId()))
             throw new IllegalArgumentException("Source mismatch");
         typedDrawTriggerRegistry.register(ability.id(),source,false);
+        typedEventOwnershipRequired=true;
         for(com.visitor.game.events.EventFoundation.Registration registration:
                 typedDrawTriggerRegistry.snapshot())
             if(registration.abilityId().equals(ability.id())) {
@@ -1275,6 +1337,12 @@ public class Game extends ClientActions {
             placedTypedDrawTriggers() {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
         return java.util.Collections.unmodifiableList(new java.util.ArrayList<>(placedTypedDrawTriggers));
+    }
+
+    /** Card lifecycle bridge for legacy setup before typed registration begins. */
+    public void retireTypedDrawTriggersOnCardExit(UUID cardId,long battlefieldGeneration) {
+        if(!isMatchThread() && !typedEventOwnershipRequired)return;
+        unregisterTypedDrawTriggersForSource(cardId,battlefieldGeneration);
     }
 
     /** Remove a typed draw observer when its source battlefield incarnation expires. */
@@ -2330,11 +2398,21 @@ public class Game extends ClientActions {
      * every child against its owner and zone before changing either container.
      * The operation is deliberately nonbattlefield and does not dispatch triggers.
      */
+    public static final class OrderedInactiveZoneBatch {
+        public final UUID playerId;
+        public final java.util.List<UUID> cardIds;
+        public OrderedInactiveZoneBatch(UUID playerId,java.util.List<UUID> cardIds) {
+            this.playerId=java.util.Objects.requireNonNull(playerId,"playerId");
+            this.cardIds=java.util.Collections.unmodifiableList(new java.util.ArrayList<>(
+                    java.util.Objects.requireNonNull(cardIds,"cardIds")));
+        }
+    }
+
     public void transferInactiveCardsAcrossPlayersAtomically(
-            java.util.Map<UUID,java.util.List<UUID>> byPlayer,Zone from,Zone to) {
+            java.util.List<OrderedInactiveZoneBatch> orderedBatches,Zone from,Zone to) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         requireNoSuspendedParentMutation();
-        java.util.Objects.requireNonNull(byPlayer,"byPlayer");
+        java.util.Objects.requireNonNull(orderedBatches,"orderedBatches");
         if(from==to)throw new IllegalArgumentException("Identical zones");
         // Reject active zones before iterating any participant or observing card state.
         if(from!=Zone.Deck && from!=Zone.Hand && from!=Zone.Discard_Pile)
@@ -2344,13 +2422,15 @@ public class Game extends ClientActions {
         java.util.List<java.util.Map.Entry<UUID,java.util.List<UUID>>> batches=
                 new java.util.ArrayList<>();
         java.util.Set<UUID> allIds=new java.util.HashSet<>();
-        for(java.util.Map.Entry<UUID,java.util.List<UUID>> entry:byPlayer.entrySet()) {
-            UUID playerId=java.util.Objects.requireNonNull(entry.getKey(),"playerId");
+        java.util.Set<UUID> seenPlayers=new java.util.HashSet<>();
+        for(OrderedInactiveZoneBatch entry:orderedBatches) {
+            java.util.Objects.requireNonNull(entry,"batch");
+            UUID playerId=entry.playerId;
+            if(!seenPlayers.add(playerId))throw new IllegalArgumentException("Duplicate player batch");
             com.visitor.game.Player player=players.get(playerId);
             if(player==null)throw new IllegalArgumentException("Unknown player");
             java.util.List<Card> source=inactiveZone(player,from),destination=inactiveZone(player,to);
-            java.util.List<UUID> ids=new java.util.ArrayList<>(
-                    java.util.Objects.requireNonNull(entry.getValue(),"ids"));
+            java.util.List<UUID> ids=entry.cardIds;
             for(UUID id:ids) {
                 if(id==null || !allIds.add(id))throw new IllegalArgumentException("Duplicate/null child");
                 Card card=getCard(id);
@@ -2462,7 +2542,7 @@ public class Game extends ClientActions {
      * any authoritative zone mutation. Battlefield and Stack are excluded.
      */
     public void transferInactiveCardsAcrossPlayersWithBufferedEffects(
-            java.util.Map<UUID,java.util.List<UUID>> byPlayer,Zone from,Zone to,
+            java.util.List<OrderedInactiveZoneBatch> orderedBatches,Zone from,Zone to,
             java.util.List<com.visitor.game.Event> events,
             java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
@@ -2491,7 +2571,7 @@ public class Game extends ClientActions {
         boolean committed=false;
         try {
             for(com.visitor.game.Event event:eventCopy)addEvent(event,false);
-            transferInactiveCardsAcrossPlayersAtomically(byPlayer,from,to);
+            transferInactiveCardsAcrossPlayersAtomically(orderedBatches,from,to);
             committed=true;
         } finally {
             if(!committed) {
@@ -2669,23 +2749,54 @@ public class Game extends ClientActions {
         turnCount = 0;
         passCount = 0;
         if (matchRecorder != null) matchRecorder.start(this, p1, p2);
-        p1.draw(5);
-        p2.draw(5);
+        Runnable openingDraws=() -> {
+            java.util.List<UUID> first=openingDrawIds(p1,5);
+            java.util.List<UUID> second=openingDrawIds(p2,5);
+            // Both decks validate before either side is moved. Opening hands
+            // are sequential in player input order and publish draw facts.
+            transferDeckCardsAtomically(p1.getId(),first);
+            transferDeckCardsAtomically(p2.getId(),second);
+        };
+        if(isMatchThread())openingDraws.run();
+        else executeControl(openingDraws).join();
         out.println("Updating players from Game addPlayers. AP: " + activePlayer);
         updatePlayers();
         startActiveClock();
+    }
+
+    private java.util.List<UUID> openingDrawIds(com.visitor.game.Player player,int count) {
+        java.util.List<UUID> ids=new java.util.ArrayList<>();
+        for(Card card:player.deck.getFromTop(count)) {
+            if(card==null || card.zone!=Zone.Deck || !player.getId().equals(card.controller)
+                    || java.util.Collections.frequency(player.deck,card)!=1
+                    || player.hand.contains(card) || player.playArea.contains(card)
+                    || player.discardPile.contains(card) || stack.contains(card))
+                throw new IllegalStateException("Invalid opening draw card");
+            ids.add(card.getId());
+        }
+        if(new java.util.HashSet<>(ids).size()!=ids.size())
+            throw new IllegalStateException("Duplicate opening draw card");
+        return ids;
     }
 
     public void stopActiveClock() {
         if (activePlayer != null) {
             getPlayer(activePlayer).clock.pause();
         }
+        if(isMatchThread()) {
+            com.visitor.game.events.PendingOptionalReplacement pending=pendingRegisteredOptionalDecision();
+            if(pending!=null && !pending.controllerId().equals(activePlayer))
+                getPlayer(pending.controllerId()).clock.pause();
+        }
     }
 
     public void startActiveClock() {
-        if (activePlayer != null) {
-            getPlayer(activePlayer).clock.activate();
-        }
+        com.visitor.game.events.PendingOptionalReplacement pending=
+                isMatchThread()?pendingRegisteredOptionalDecision():null;
+        UUID clockOwner=pending==null?activePlayer:pending.controllerId();
+        if(activePlayer!=null && !activePlayer.equals(clockOwner))
+            getPlayer(activePlayer).clock.pause();
+        if(clockOwner!=null)getPlayer(clockOwner).clock.activate();
     }
 
     public void purge(UUID controller, UUID cardId) {

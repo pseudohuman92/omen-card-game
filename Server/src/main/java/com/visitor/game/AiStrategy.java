@@ -45,6 +45,13 @@ public final class AiStrategy {
                 return orderCards(message.getOrderCards());
             case PICKCARD:
                 return pickCard(message.getPickCard());
+            case OPTIONALREPLACEMENTCHOICE:
+                return message().setOptionalReplacementChoiceResponse(
+                        ClientGameMessages.OptionalReplacementChoiceResponse.newBuilder()
+                                .setDecisionId(message.getOptionalReplacementChoice().getDecisionId())
+                                .setAbilityId(message.getOptionalReplacementChoice().getAbilityId())
+                                .setAnswer(ClientGameMessages.OptionalReplacementAnswer.OPTIONAL_REPLACEMENT_APPLY))
+                        .build();
             default:
                 return null;
         }

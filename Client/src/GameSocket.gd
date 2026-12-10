@@ -12,6 +12,7 @@ var _write_mode = WebSocketPeer.WRITE_MODE_BINARY
 var _polling = false
 var _game_ended = false
 var _reveal_count = 0
+var _optional_choice_dialog: ConfirmationDialog
 
 signal update_game_state(new_state)
 signal game_ended(win)
@@ -203,10 +204,42 @@ func decode_proto_message(data):
 		request_decision("assignDamage", message.get_assignDamage())
 	elif message.has_selectKnowledge():
 		request_decision("selectKnowledge", message.get_selectKnowledge())
+	elif message.has_optionalReplacementChoice():
+		_show_optional_replacement_choice(message.get_optionalReplacementChoice())
 	elif message.has_pickCard():
 		request_decision("pickCard", message.get_pickCard())
 	else:
 		_fail("Received a match message without a supported payload.")
+
+func _show_optional_replacement_choice(request):
+	GS.gameState = request.get_game()
+	GS.pending_decision = "optionalReplacementChoice"
+	GS.is_waiting = true
+	update_game_state.emit(request.get_game())
+	if is_instance_valid(_optional_choice_dialog):
+		_optional_choice_dialog.queue_free()
+	var dialog = ConfirmationDialog.new()
+	_optional_choice_dialog = dialog
+	dialog.title = "Optional replacement"
+	dialog.dialog_text = "Apply this replacement effect?"
+	dialog.ok_button_text = "Apply"
+	dialog.cancel_button_text = "Decline"
+	dialog.confirmed.connect(func(): _answer_optional_replacement_choice(request, true))
+	dialog.canceled.connect(func(): _answer_optional_replacement_choice(request, false))
+	get_tree().root.add_child(dialog)
+	dialog.popup_centered()
+
+func _answer_optional_replacement_choice(request, apply: bool):
+	if not is_instance_valid(_optional_choice_dialog):
+		return
+	_optional_choice_dialog.queue_free()
+	_optional_choice_dialog = null
+	var response = GS.ClientGameMessages.ClientGameMessage.new()
+	var choice = response.new_optionalReplacementChoiceResponse()
+	choice.set_decisionId(request.get_decisionId())
+	choice.set_abilityId(request.get_abilityId())
+	choice.set_answer(GS.ClientGameMessages.OptionalReplacementAnswer.OPTIONAL_REPLACEMENT_APPLY if apply else GS.ClientGameMessages.OptionalReplacementAnswer.OPTIONAL_REPLACEMENT_DECLINE)
+	send_message(response)
 
 func _show_forecast_decision(request):
 	# Only the requesting player sees these private inspected cards.

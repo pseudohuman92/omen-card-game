@@ -91,7 +91,11 @@ public class Effect {
         return targetingMessage;
     }
 
-    public Arraylist<UUID> getAllPossibleTargets(){return new Arraylist<>(game.getAllFrom(card.controller, zone, predicate).transform(Targetable::getId)); }
+    public Arraylist<UUID> getAllPossibleTargets(){
+        Arraylist<UUID> ids=new Arraylist<>();
+        for(Targetable target:game.getAllFrom(card.controller,zone,predicate))ids.add(target.getId());
+        return ids;
+    }
 
 
     public Types.Targeting.Builder toTargetingBuilder() {

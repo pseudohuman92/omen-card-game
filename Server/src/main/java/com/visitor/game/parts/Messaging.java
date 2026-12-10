@@ -100,6 +100,19 @@ public class Messaging extends Connections {
         deliverBuiltMessage(playerId,message);
     }
 
+    /** Publish a suspended optional replacement as the reconnectable last message. */
+    protected final void sendOptionalReplacementChoice(
+            com.visitor.game.events.PendingOptionalReplacement pending) {
+        if(!isMatchThread() || ended || pendingDecision!=null || bufferedOutboundMessages!=null)
+            throw new IllegalStateException("Optional choice requires an unoccupied match owner");
+        send(pending.controllerId(),ServerGameMessages.ServerGameMessage.newBuilder()
+                .setOptionalReplacementChoice(ServerGameMessages.OptionalReplacementChoice.newBuilder()
+                        .setGame(toGameState(pending.controllerId(),true))
+                        .setDecisionId(pending.decisionId().toString())
+                        .setAbilityId(pending.abilityId().toString())
+                        .setSourceCardId(pending.sourceAtIssue().cardId().toString())));
+    }
+
     private Object ask(UUID playerId, ServerGameMessages.ServerGameMessage.Builder builder) {
         if(bufferedOutboundMessages!=null)
             throw new IllegalStateException("Cannot prompt while outbound publication is staged");

@@ -200,7 +200,8 @@ public class Getters extends Base {
     }
 
     public Arraylist<UUID> getAllIds(Predicate<Targetable> pred) {
-        Arraylist<UUID> a = new Arraylist<>(getAllCards(pred).transform(Targetable::getId));
+        Arraylist<UUID> a = new Arraylist<>();
+        for(Targetable target:getAllCards(pred))a.add(target.getId());
         a.addAll(getAllPlayerIds(pred));
         return a;
     }

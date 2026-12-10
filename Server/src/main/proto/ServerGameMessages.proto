@@ -58,6 +58,14 @@ message SelectKnowledge {
     repeated Knowledge knowledgeList = 2;
 }
 
+// One suspended, match-owned optional replacement. IDs must be echoed in the reply.
+message OptionalReplacementChoice {
+    GameStateP game = 1;
+    string decisionId = 2;
+    string abilityId = 3;
+    string sourceCardId = 4;
+}
+
 
 //Draft Messages
 message PickCard {
@@ -79,5 +87,6 @@ message ServerGameMessage {
         SelectKnowledge         selectKnowledge = 7;
         PickCard                pickCard = 8;
         RevealCards             revealCards = 9;
+        OptionalReplacementChoice optionalReplacementChoice = 10;
     }
 }

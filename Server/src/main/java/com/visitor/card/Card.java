@@ -250,7 +250,7 @@ public abstract class Card implements Targetable {
         // Expire typed draw observers for the departing incarnation before advancing it.
         // Already captured facts retain their immutable last-known source snapshots.
         if (!game.isEnded())
-            game.unregisterTypedDrawTriggersForSource(getId(), battlefieldGeneration);
+            game.retireTypedDrawTriggersOnCardExit(getId(), battlefieldGeneration);
         battlefieldGeneration++;
         adaptedThisTurn = false;
         game.resetKiller(getId());

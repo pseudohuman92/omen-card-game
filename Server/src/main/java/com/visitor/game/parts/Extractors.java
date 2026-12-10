@@ -13,6 +13,9 @@ import java.util.stream.Collectors;
  * callers then insert them into the destination and apply leave-play cleanup
  * when the move originated on the battlefield. */
 public class Extractors extends Getters {
+    /** Stack layer keeps its interleaved card/ability order in sync with extraction. */
+    protected void onLegacyStackCardExtracted(Card card) {}
+
     public Card extractCard(UUID targetID) {
         for (Player player : players.values()) {
             Card c = player.extractCard(targetID);
@@ -24,7 +27,7 @@ public class Extractors extends Getters {
         for (Card c : stack) {
             if (c.getId().equals(targetID)) {
                 stack.remove(c);
-                removeLegacyStackOrder(c);
+                onLegacyStackCardExtracted(c);
                 c.zone = Zone.None;
                 return c;
             }
