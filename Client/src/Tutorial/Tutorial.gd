@@ -22,7 +22,7 @@ const SECONDARY_BUTTON_DISABLED = preload("res://assets/ui/styles/button_seconda
 const BUTTON_FOCUS = preload("res://assets/ui/styles/button_focus.tres")
 const HEADER_BANNER = preload("res://assets/ui/library/panels/radar_transparent.png")
 const PROMPT_PANEL = preload("res://assets/ui/library/panels/red_panel_transparent.png")
-const NUMBERED_KEYWORDS = ["Regenerate", "Research", "Adapt"]
+const NUMBERED_KEYWORDS = ["Regenerate", "Adapt"]
 
 const INK := Color("#111719")
 const PANEL := Color("#1d2526")

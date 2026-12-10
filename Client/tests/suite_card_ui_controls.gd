@@ -182,18 +182,13 @@ static func run(ctx):
 	print("OMEN_PHASE: card_ui_badges")
 	var research_card = ctx.sample_card()
 	research_card.set_Zone("Hand")
-	var research_keyword = research_card.add_numberedKeywords()
-	research_keyword.set_name("Research")
-	research_keyword.set_value(2)
 	research_card.new_studiable().set_studied(true)
 	var research_view = GS.CardScene.instantiate()
 	research_view.setup(research_card)
 	ctx.add_child(research_view)
 	await ctx.get_tree().process_frame
-	var research_badge = research_view.find_child("ResearchHandBadge", true, false)
-	ctx.expect(research_badge != null and research_badge.position.y < 0
-		and research_badge.get_node_or_null("ResearchValue") != null,
-		"Research and its value sit above the hand-card border")
+	ctx.expect(research_view.find_child("ResearchHandBadge", true, false) == null,
+		"Research badge is absent from the client")
 	ctx.expect(research_view.find_child("StudiedHandBadge", true, false) != null,
 		"Studied cards have a badge above the hand-card border")
 	research_view.queue_free()

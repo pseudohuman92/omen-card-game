@@ -21,7 +21,6 @@ const DESCRIPTIONS = {
 	"Decay": "At the start of its turn, loses 1 attack and 1 current and maximum health.",
 	"Regenerate": "At the end of its controller's turn, heals damage equal to its value.",
 	"Killer": "While ready, this unit may deplete during your main phase to attack an enemy unit directly. Both units deal combat damage. This ability can be used once per time in play.",
-	"Research": "Study this card to add research progress without gaining Essence or knowledge. It can be played once its Research requirement is met.",
 	"Adapt": "The first time each turn this unit survives damage, it permanently gains attack and maximum health equal to its Adapt value.",
 	"Graft": "When this unit dies, its Graft effect gives another friendly unit a permanent bonus.",
 	"Harvest": "When another friendly unit dies, this unit's Harvest effect triggers.",
@@ -53,7 +52,7 @@ func setup(card_data, collection_card := false, square := false):
 
 	var abilities: Array[String] = []
 	for keyword_name in card_data.get_abilityKeywords():
-		if DESCRIPTIONS.has(keyword_name):
+		if keyword_name != "Research" and DESCRIPTIONS.has(keyword_name):
 			abilities.append(keyword_name)
 	for keyword in card_data.get_numberedKeywords():
 		if keyword.get_value() > 0 and DESCRIPTIONS.has(keyword.get_name()):

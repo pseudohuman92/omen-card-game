@@ -361,7 +361,7 @@ func set_nameplate(card_view, card):
 
 func set_card_property_icons(card_view, card):
 	# The new split keyword fields take priority over the legacy keyword field.
-	# Research/studied badges sit above hand cards; other badges use the edge.
+	# Studied badges sit above hand cards; other badges use the edge.
 	var card_image = card_view.find_child("CardImage") as Control
 	var square = card_view.get_parent() is AspectRatioContainer and card_view.get_parent().ratio > 0.95
 	if card_image == null:
@@ -377,7 +377,8 @@ func set_card_property_icons(card_view, card):
 	if card:
 		ability_keywords = card.get_abilityKeywords()
 		for keyword in card.get_numberedKeywords():
-			numbered_values[keyword.get_name()] = keyword.get_value()
+			if keyword.get_name() != "Research":
+				numbered_values[keyword.get_name()] = keyword.get_value()
 	if combat:
 		var abilities = combat.get_combatAbilities()
 		if combat.get_deploying() and not abilities.has("Blitz"):
@@ -385,13 +386,9 @@ func set_card_property_icons(card_view, card):
 		for keyword in KEYWORD_ICON_ORDER if square else []:
 			if ability_keywords.has(keyword) or numbered_values.get(keyword, 0) > 0:
 				icons.append([keyword, KEYWORD_ICON_DIR + keyword.to_snake_case() + ".png", numbered_values.get(keyword, 0)])
-	var research_value: int = int(numbered_values.get("Research", 0))
 	var in_hand: bool = card != null and card.get_Zone() == "Hand"
-	_set_hand_badge(card_image, "Research", KEYWORD_ICON_DIR + "research.png", square and in_hand and research_value > 0, icon_size, false, research_value)
 	_set_hand_badge(card_image, "Studied", STUDIED_ICON_PATH,
 		in_hand and card.get_studiable() != null and card.get_studiable().get_studied(), icon_size, true)
-	if square and research_value > 0 and not in_hand:
-		icons.append(["Research", KEYWORD_ICON_DIR + "research.png", research_value])
 	var column = card_image.get_node_or_null("CardPropertyIcons") as Control
 	if icons.is_empty():
 		if column:
@@ -507,8 +504,12 @@ func _set_hand_badge(card_image: Control, name: String, path: String, visible: b
 func _card_text_with_keywords(card) -> String:
 	var keywords := PackedStringArray()
 	for name in card.get_abilityKeywords():
+		if name == "Research":
+			continue
 		keywords.append(name.to_snake_case().replace("_", " ").capitalize())
 	for keyword in card.get_numberedKeywords():
+		if keyword.get_name() == "Research":
+			continue
 		if keyword.get_value() > 0:
 			var name: String = keyword.get_name().to_snake_case().replace("_", " ").capitalize()
 			keywords.append("%s %d" % [name, keyword.get_value()])
