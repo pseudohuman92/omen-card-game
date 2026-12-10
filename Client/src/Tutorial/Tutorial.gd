@@ -20,7 +20,7 @@ const SECONDARY_BUTTON_HOVER = preload("res://assets/ui/styles/button_secondary_
 const SECONDARY_BUTTON_PRESSED = preload("res://assets/ui/styles/button_secondary_pressed.tres")
 const SECONDARY_BUTTON_DISABLED = preload("res://assets/ui/styles/button_secondary_disabled.tres")
 const BUTTON_FOCUS = preload("res://assets/ui/styles/button_focus.tres")
-const HEADER_BANNER = preload("res://assets/ui/library/banners/metal_transparent.png")
+const HEADER_BANNER = preload("res://assets/ui/library/panels/radar_transparent.png")
 const PROMPT_PANEL = preload("res://assets/ui/library/panels/red_panel_transparent.png")
 const NUMBERED_KEYWORDS = ["Regenerate", "Research", "Adapt"]
 

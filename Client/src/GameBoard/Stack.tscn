@@ -1,21 +1,20 @@
-[gd_scene load_steps=16 format=3 uid="uid://cyf4auv3kwlej"]
+[gd_scene format=3 uid="uid://cyf4auv3kwlej"]
 
-[ext_resource type="Script" path="res://src/GameBoard/StackPile.gd" id="1_isthh"]
+[ext_resource type="Script" uid="uid://d03o7x4c8d2jn" path="res://src/GameBoard/StackPile.gd" id="1_isthh"]
 [ext_resource type="Theme" uid="uid://y7aot7vogdr6" path="res://src/Themes/MainTheme.tres" id="2_b1f2l"]
 [ext_resource type="LabelSettings" uid="uid://fslojvlky0sj" path="res://src/Themes/EnergyDisplayNumbers.tres" id="4_76dgi"]
-[ext_resource type="Script" path="res://src/GameBoard/Phase.gd" id="5_0smbc"]
-[ext_resource type="Script" path="res://src/GameBoard/XSelector.gd" id="6_20bhx"]
-[ext_resource type="Script" path="res://src/GameBoard/Buttons.gd" id="7_jjq3l"]
+[ext_resource type="Script" uid="uid://d2g6eyrniarvh" path="res://src/GameBoard/Phase.gd" id="5_0smbc"]
+[ext_resource type="Script" uid="uid://c4rdiyq8ebhuj" path="res://src/GameBoard/XSelector.gd" id="6_20bhx"]
+[ext_resource type="Script" uid="uid://d0t8rca8teq2" path="res://src/GameBoard/Buttons.gd" id="7_jjq3l"]
 [ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_default.tres" id="8_secondary"]
 [ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_hover.tres" id="9_secondary_hover"]
 [ext_resource type="StyleBox" path="res://assets/ui/styles/button_ghost_default.tres" id="10_ghost"]
 [ext_resource type="StyleBox" path="res://assets/ui/styles/button_ghost_hover.tres" id="11_ghost_hover"]
-
 [ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_pressed.tres" id="12_secondary_pressed"]
 [ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_disabled.tres" id="13_secondary_disabled"]
 [ext_resource type="StyleBox" path="res://assets/ui/styles/button_ghost_pressed.tres" id="14_ghost_pressed"]
 [ext_resource type="StyleBox" path="res://assets/ui/styles/button_ghost_disabled.tres" id="15_ghost_disabled"]
-[ext_resource type="Texture2D" path="res://assets/ui/library/banners/dark_transparent.png" id="16_phase_banner"]
+[ext_resource type="Texture2D" uid="uid://p6qhn0b8nhac" path="res://assets/ui/library/panels/cracked_glass_transparent.png" id="16_phase_banner"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_phase"]
 texture = ExtResource("16_phase_banner")

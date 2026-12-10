@@ -18,4 +18,3 @@ static func reconcile(board: Node, targets, block, store, draw: Callable):
 		if not existing.has(key):
 			var pair = desired[key]
 			draw.call(pair[0], pair[1], Color("80bddb") if block else Color("e5c180"), store)
-

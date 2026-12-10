@@ -1,6 +1,6 @@
 extends PanelContainer
 
-const POPUP_BANNER = preload("res://assets/ui/library/banners/dark_transparent.png")
+const POPUP_BANNER = preload("res://assets/ui/library/panels/radar_transparent.png")
 
 var popup_setup = false
 var displayed_cards = []

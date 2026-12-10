@@ -1,6 +1,6 @@
-[gd_resource type="StyleBoxTexture" load_steps=2 format=3 uid="uid://by0rvqvrgari"]
+[gd_resource type="StyleBoxTexture" format=3 uid="uid://by0rvqvrgari"]
 
-[ext_resource type="Texture2D" path="res://assets/ui/library/geometry/square_transparent.png" id="1_slot"]
+[ext_resource type="Texture2D" uid="uid://b62dq5k31mdlo" path="res://assets/ui/library/panels/radar_transparent.png" id="1_slot"]
 
 [resource]
 texture = ExtResource("1_slot")
