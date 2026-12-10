@@ -23,7 +23,10 @@ func _on_file_dialog_file_selected(path):
 			dialog.title = "Choose AI deck" if GS.queue_type == GS.Types.GameType.AI_BO1_CONSTRUCTED else "Choose second AI deck"
 			dialog.show()
 			return
-	get_tree().change_scene_to_file("res://src/GameBoard/GameBoard.tscn")
+	# FileDialog emits this signal during viewport input dispatch. Defer the
+	# scene replacement until that dispatch has finished, so the viewport
+	# remains inside the tree for its remaining unhandled-input phase.
+	get_tree().call_deferred("change_scene_to_file", "res://src/GameBoard/GameBoard.tscn")
 
 func _on_pressed():
 	SFX.play(&"ui_confirm")
