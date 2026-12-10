@@ -1306,6 +1306,16 @@ class OptionalReplacementChoice:
 		service.field = __sourceCardId
 		data[__sourceCardId.tag] = service
 
+		__abilityText = PBField.new("abilityText", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __abilityText
+		data[__abilityText.tag] = service
+
+		__eventSummary = PBField.new("eventSummary", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __eventSummary
+		data[__eventSummary.tag] = service
+
 	var data = {}
 
 	var __game: PBField
@@ -1344,6 +1354,24 @@ class OptionalReplacementChoice:
 		__sourceCardId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
 	func set_sourceCardId(value : String) -> void:
 		__sourceCardId.value = value
+
+	var __abilityText: PBField
+	func get_abilityText() -> String:
+		return __abilityText.value
+	func clear_abilityText() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__abilityText.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_abilityText(value : String) -> void:
+		__abilityText.value = value
+
+	var __eventSummary: PBField
+	func get_eventSummary() -> String:
+		return __eventSummary.value
+	func clear_eventSummary() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__eventSummary.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_eventSummary(value : String) -> void:
+		__eventSummary.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

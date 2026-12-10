@@ -14,10 +14,16 @@ public final class MixedReplacementResolver {
     public static final class Binding {
         public final EventAbilities.Replacement<?> ability;
         public final boolean optional;
+        /** Approved card wording supplied by a live optional registration. */
+        public final String approvedText;
         public Binding(EventAbilities.Replacement<?> ability, boolean optional) {
+            this(ability, optional, null);
+        }
+        public Binding(EventAbilities.Replacement<?> ability, boolean optional, String approvedText) {
             this.ability = Objects.requireNonNull(ability, "ability");
             EventAbility.validate(ability);
             this.optional = optional;
+            this.approvedText = approvedText;
         }
     }
     public static final class Step {

@@ -64,6 +64,8 @@ message OptionalReplacementChoice {
     string decisionId = 2;
     string abilityId = 3;
     string sourceCardId = 4;
+    string abilityText = 5;
+    string eventSummary = 6;
 }
 
 

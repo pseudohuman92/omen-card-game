@@ -507,6 +507,16 @@ public class Game extends ClientActions {
 
     private int enclosingActionDepth;
 
+    private void requireApprovedOptionalText(
+            java.util.List<com.visitor.game.events.MixedReplacementResolver.Binding> bindings) {
+        for(com.visitor.game.events.MixedReplacementResolver.Binding binding:
+                java.util.Objects.requireNonNull(bindings,"bindings")) {
+            if(binding==null)throw new IllegalArgumentException("Null replacement binding");
+            if(binding.optional && (binding.approvedText==null || binding.approvedText.trim().isEmpty()))
+                throw new IllegalArgumentException("Live optional replacement requires approved ability text");
+        }
+    }
+
     /** Place committed captures before the command's outward state snapshot. */
     public void placeCompletedTriggersAtCheckpoint() {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
@@ -536,6 +546,7 @@ public class Game extends ClientActions {
         if(!isMatchThread() || isEnded() || hasSuspendedParentOperation()
                 || hasActiveRecordedActionTransaction() || isDispatchingLegacyEvents())
             throw new IllegalStateException("Active unsuspended match owner required");
+        requireApprovedOptionalText(bindings);
         java.util.Objects.requireNonNull(targetIds,"targets");
         if(sourceId==null || amount<=0 || targetIds.contains(null)
                 || new java.util.HashSet<>(targetIds).size()!=targetIds.size())
@@ -741,6 +752,7 @@ public class Game extends ClientActions {
         if(!isMatchThread() || isEnded() || hasSuspendedParentOperation()
                 || hasActiveRecordedActionTransaction() || isDispatchingLegacyEvents())
             throw new IllegalStateException("Active unsuspended match owner required");
+        requireApprovedOptionalText(bindings);
         java.util.Objects.requireNonNull(ids,"ids");
         if(playerId==null || from==null || to==null || from==to)
             throw new IllegalArgumentException("Invalid zone parent");
@@ -957,6 +969,7 @@ public class Game extends ClientActions {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         if(hasSuspendedParentOperation())
             throw new IllegalStateException("Another authoritative parent is suspended");
+        requireApprovedOptionalText(bindings);
         java.util.Objects.requireNonNull(root,"root");
         // The pre-state must be captured before replacement predicates run.
         // Predicates are read-only; a callback that changes authoritative

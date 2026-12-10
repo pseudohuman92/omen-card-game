@@ -221,7 +221,7 @@ func _show_optional_replacement_choice(request):
 	var dialog = ConfirmationDialog.new()
 	_optional_choice_dialog = dialog
 	dialog.title = "Optional replacement"
-	dialog.dialog_text = "Apply this replacement effect?"
+	dialog.dialog_text = request.get_abilityText() + "\n\nProposed event: " + request.get_eventSummary()
 	dialog.ok_button_text = "Apply"
 	dialog.cancel_button_text = "Decline"
 	dialog.confirmed.connect(func(): _answer_optional_replacement_choice(request, true))

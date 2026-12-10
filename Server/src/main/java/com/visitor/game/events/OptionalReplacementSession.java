@@ -33,10 +33,20 @@ public final class OptionalReplacementSession {
         if(!suspended.awaitingChoice() || suspended.pendingSource()==null
                 || suspended.attempt()==null)
             throw new IllegalArgumentException("No suspended optional replacement");
+        String approvedText=null;
+        boolean found=false;
+        for(MixedReplacementResolver.Binding binding:this.bindings)
+            if(binding.ability.id().equals(suspended.pendingAbility())) {
+                if(found)throw new IllegalArgumentException("Duplicate pending ability binding");
+                found=true;
+                approvedText=binding.approvedText;
+            }
+        if(!found)throw new IllegalArgumentException("Missing pending ability binding");
         decision=new PendingOptionalReplacement(UUID.randomUUID(),
                 suspended.pendingAbility(),suspended.pendingController(),
                 suspended.attempt().id(),suspended.pendingSource(),
-                OptionalReplacementPreferences.Choice.ASK_EVERY_TIME);
+                OptionalReplacementPreferences.Choice.ASK_EVERY_TIME,
+                suspended.attempt(),approvedText);
     }
 
     public PendingOptionalReplacement decision(){return decision;}

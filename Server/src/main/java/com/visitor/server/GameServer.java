@@ -84,8 +84,10 @@ public class GameServer {
             game.stopActiveClock();
             try {
                 action.accept(game);
-                if (!game.isEnded() && game.pendingRegisteredOptionalDecision()==null)
+                if (!game.isEnded() && game.pendingRegisteredOptionalDecision()==null) {
+                    game.placeCompletedTriggersAtCheckpoint();
                     game.updatePlayers();
+                }
             } catch (IllegalGameActionException e) {
                 getLogger(GameServer.class.getName()).warning("Rejected game action: " + e.getMessage());
                 game.updatePlayer(playerId);
@@ -138,7 +140,10 @@ public class GameServer {
                                             parseId(choice.getAbilityId()),answer);
                             game.addToHistory(message);
                             if(next!=null)game.publishOptionalReplacementChoice(next);
-                            else if(!game.isEnded())game.updatePlayers();
+                            else if(!game.isEnded() && !game.hasEnclosingActionInProgress()) {
+                                game.placeCompletedTriggersAtCheckpoint();
+                                game.updatePlayers();
+                            }
                         } finally {
                             if(!game.isEnded())game.startActiveClock();
                         }

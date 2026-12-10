@@ -105,12 +105,45 @@ public class Messaging extends Connections {
             com.visitor.game.events.PendingOptionalReplacement pending) {
         if(!isMatchThread() || ended || pendingDecision!=null || bufferedOutboundMessages!=null)
             throw new IllegalStateException("Optional choice requires an unoccupied match owner");
+        if(pending.approvedText()==null || pending.approvedText().trim().isEmpty()
+                || pending.proposedAttempt()==null)
+            throw new IllegalArgumentException("Optional choice has no approved display content");
+        String eventSummary=optionalEventSummary(pending.proposedAttempt());
         send(pending.controllerId(),ServerGameMessages.ServerGameMessage.newBuilder()
                 .setOptionalReplacementChoice(ServerGameMessages.OptionalReplacementChoice.newBuilder()
                         .setGame(toGameState(pending.controllerId(),true))
                         .setDecisionId(pending.decisionId().toString())
                         .setAbilityId(pending.abilityId().toString())
-                        .setSourceCardId(pending.sourceAtIssue().cardId().toString())));
+                        .setSourceCardId(pending.sourceAtIssue().cardId().toString())
+                        .setAbilityText(pending.approvedText())
+                        .setEventSummary(eventSummary)));
+    }
+
+    private String optionalEventSummary(com.visitor.game.events.EventAttempt attempt) {
+        if(attempt instanceof com.visitor.game.events.TypedAttempts.DrawOne) {
+            com.visitor.game.Player player=getPlayer(
+                    ((com.visitor.game.events.TypedAttempts.DrawOne)attempt).playerId());
+            if(player==null)throw new IllegalStateException("Unknown proposed draw player");
+            return player.username+" draws a card.";
+        }
+        if(attempt instanceof com.visitor.game.events.TypedAttempts.MoveCard) {
+            com.visitor.game.events.TypedAttempts.MoveCard move=
+                    (com.visitor.game.events.TypedAttempts.MoveCard)attempt;
+            Card card=getCard(move.cardId());
+            if(card==null)throw new IllegalStateException("Unknown proposed moving card");
+            return card.name+" moves from "+move.fromZone()+" to "+move.toZone()+".";
+        }
+        if(attempt instanceof com.visitor.game.events.TypedAttempts.DealDamage) {
+            com.visitor.game.events.TypedAttempts.DealDamage damage=
+                    (com.visitor.game.events.TypedAttempts.DealDamage)attempt;
+            com.visitor.game.Player player=getPlayer(damage.targetId());
+            Card card=player==null?getCard(damage.targetId()):null;
+            if(player==null && card==null)
+                throw new IllegalStateException("Unknown proposed damage target");
+            return "Deal "+damage.amount()+" damage to "
+                    +(player!=null?player.username:card.name)+".";
+        }
+        throw new IllegalArgumentException("Unsupported optional event summary type");
     }
 
     private Object ask(UUID playerId, ServerGameMessages.ServerGameMessage.Builder builder) {
