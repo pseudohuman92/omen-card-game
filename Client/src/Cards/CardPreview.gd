@@ -89,12 +89,14 @@ func setup(card_data, collection_card := false, square := false):
 
 func _add_card(surface: Control, card_data, origin: Vector2, card_size: Vector2, preview_scale: float) -> Control:
 	var preview = GS.CardScene.instantiate()
-	preview.setup(card_data, false)
+	# Related catalogue cards need their cost controls in the scene tree before
+	# populating texture and knowledge-icon children.
 	surface.add_child(preview)
 	preview.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	preview.position = origin
 	preview.size = card_size
 	preview.scale = Vector2.ONE * preview_scale
+	preview.setup(card_data, false)
 	preview.find_child("InternalContainer").display = true
 	_ignore_mouse(preview)
 	return preview
