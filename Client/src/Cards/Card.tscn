@@ -331,6 +331,7 @@ theme_override_styles/panel = SubResource("StyleBoxEmpty_owgq7")
 
 [node name="Stats" type="HBoxContainer" parent="InternalContainer/CardImage/Contents/StatsPanel" unique_id=883856559]
 layout_mode = 2
+alignment = 0
 
 [node name="AttackContainer" type="HBoxContainer" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats" unique_id=939146526]
 layout_mode = 2
@@ -342,7 +343,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 1
 text = "x"
 label_settings = ExtResource("19_62uj3")
-horizontal_alignment = 2
+horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="AttackIcon" type="TextureRect" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/AttackContainer"]
@@ -362,7 +363,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 1
 text = "x"
 label_settings = ExtResource("19_62uj3")
-horizontal_alignment = 2
+horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="HealthIcon" type="TextureRect" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/HealthContainer"]
@@ -382,7 +383,7 @@ size_flags_horizontal = 3
 size_flags_vertical = 1
 text = "x"
 label_settings = ExtResource("19_62uj3")
-horizontal_alignment = 2
+horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="ShieldIcon" type="TextureRect" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/ShieldContainer"]
