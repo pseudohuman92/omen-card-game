@@ -589,36 +589,47 @@ func show_error(message):
 	dialog.popup_centered()
 
 func set_cost_texture(background: TextureRect, cost):
-	# Number artwork already includes the printed value; never overlay a label.
+	# Prefer the supplied numbered artwork, including in editor checkouts where
+	# Godot has not yet generated the imported Texture2D resource.
 	var old_label = background.find_child("Cost")
 	if old_label:
 		old_label.hide()
 	var value = str(cost).strip_edges() if cost != null else ""
+	var fallback := background.get_node_or_null("CostFallback") as Label
 	if value.is_empty():
 		background.texture = null
+		if fallback:
+			fallback.hide()
 		background.hide()
 		return
-	var path = "res://assets/card-components/Icons/EssenceCost/" + value + ".png"
-	if not ResourceLoader.exists(path, "Texture2D"):
-		path = "res://assets/card-components/Icons/Numbers/Colorless/" + value + ".png"
-	if not ResourceLoader.exists(path, "Texture2D"):
-		# Preserve the printed cost even when the image import is unavailable.
-		background.texture = null
-		background.show()
-		var fallback := background.get_node_or_null("CostFallback") as Label
-		if fallback == null:
-			fallback = Label.new()
-			fallback.name = "CostFallback"
-			fallback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-			fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-			fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-			background.add_child(fallback)
-		fallback.text = value
-		fallback.show()
-		push_warning("Missing card cost texture: " + path)
-		return
-	var fallback := background.get_node_or_null("CostFallback")
-	if fallback:
-		fallback.hide()
-	background.texture = load(path)
+	var paths = [
+		"res://assets/card-components/Icons/EssenceCost/" + value + ".png",
+		"res://assets/card-components/Icons/Numbers/Colorless/" + value + ".png"
+	]
+	var texture: Texture2D = null
+	for path in paths:
+		if ResourceLoader.exists(path, "Texture2D"):
+			texture = load(path) as Texture2D
+		if texture == null and FileAccess.file_exists(path):
+			var image := Image.new()
+			if image.load(path) == OK:
+				texture = ImageTexture.create_from_image(image)
+		if texture != null:
+			break
+	background.texture = texture
 	background.show()
+	if texture != null:
+		if fallback:
+			fallback.hide()
+		return
+	# A missing image must not erase the authoritative printed cost.
+	if fallback == null:
+		fallback = Label.new()
+		fallback.name = "CostFallback"
+		background.add_child(fallback)
+	fallback.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	fallback.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	fallback.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	fallback.text = value
+	fallback.show()
+	push_warning("Missing card cost texture for Essence " + value)
