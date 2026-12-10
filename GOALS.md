@@ -31,6 +31,7 @@
 | `OMEN-AI-002` | P2 | Planned (blocked) | `OMEN-AI-001`, `OMEN-ENGINE-001`, `OMEN-CARDS-001` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-ENGINE-003` | P2 | Planned (full rules-engine refactor & streamlined card authoring; blocked) | `ENGINE-001` (done), `EVENT-001`, `CARDS-001` | [goals/OMEN-ENGINE-003.md](goals/OMEN-ENGINE-003.md) |
 | `OMEN-ART-001` | P2 | Planned (deploy boundary; client fallback pending runtime check) | `CLIENT-003`, `QA-001` (done) | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
+| `OMEN-ART-002` | P2 | Planned (inspect card art & regenerate if necessary; registered 2026-12-10) | `OMEN-ART-QA-002` (done) | [goals/OMEN-ART-002.md](goals/OMEN-ART-002.md) |
 | `OMEN-CLIENT-004` | P2 | Complete (2026-12-10; sound 74/74, regression pass, integration 120/120) | `CLIENT-003`, `QA-001` (done) | [goals/OMEN-CLIENT-004.md](goals/OMEN-CLIENT-004.md) |
 | `OMEN-CLIENT-TOUCH-001` | P2 | **Active** (merged 2026-12-10; 65/65 touch + 120/120 integration; physical device check open) | None | [goals/OMEN-CLIENT-TOUCH-001.md](goals/OMEN-CLIENT-TOUCH-001.md) |
 | `OMEN-CLIENT-UI-001` | P2 | Planned (UI audit & coherent overhaul with screenshots; registered 2026-12-10) | `CLIENT-003` (done), `CLIENT-004`, `CLIENT-TOUCH-001` | [goals/OMEN-CLIENT-UI-001.md](goals/OMEN-CLIENT-UI-001.md) |
