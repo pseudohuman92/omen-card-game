@@ -95,17 +95,43 @@ public class Combat extends Stack {
             currentDefender.damagable.clearCombatTargetData();
     }
 
+    public final boolean isDeclaredAttacker(UUID cardId) {
+        return cardId != null && attackers.contains(cardId);
+    }
+
+    public final boolean isDeclaredBlocker(UUID cardId) {
+        return cardId != null && blockers.contains(cardId);
+    }
+
+    /** Remove a unit whose controller changes in Play from active combat without survival events. */
+    protected final void clearCombatParticipationOnControlChange(Card c) {
+        if (c == null) return;
+        UUID id = c.getId();
+        boolean wasAttacker = attackers.remove(id);
+        blockers.remove(id);
+        if (c.damagable != null) c.damagable.clearCombatTargetData();
+        if (wasAttacker) {
+            for (UUID blockerId : new Arraylist<>(blockers)) {
+                Card blocker = getCard(blockerId);
+                if (blocker != null && blocker.damagable != null
+                        && id.equals(blocker.damagable.transformCombatSnapshot().blockedAttacker())) {
+                    blockers.remove(blockerId);
+                    blocker.damagable.clearCombatTargetData();
+                }
+            }
+        }
+    }
+
     // Does nothing if called with non-positive amount of damage
     public void dealDamage(UUID sourceId, UUID targetId, Damage damage) {
-        if (damage.amount > 0) {
-            Card source = getCard(sourceId);
-            if (isPlayer(targetId)) {
-                getPlayer(targetId).receiveDamage(damage, source);
-            } else {
-                Card c = getCard(targetId);
-                if (c != null) {
-                    c.receiveDamage(damage, source);
-                }
+        if (ended || damage == null || targetId == null || damage.amount <= 0) return;
+        Card source = getCard(sourceId);
+        if (isPlayer(targetId)) {
+            getPlayer(targetId).receiveDamage(damage, source);
+        } else {
+            Card c = getCard(targetId);
+            if (c != null) {
+                c.receiveDamage(damage, source);
             }
         }
     }
@@ -115,8 +141,15 @@ public class Combat extends Stack {
     }
 
     public void dealDamageToAll(UUID playerId, UUID sourceId, Damage damage) {
-        players.values().forEach(p -> dealDamage(sourceId, p.getId(), damage));
-        getBothZones(Play).forEach(c -> dealDamage(sourceId, c.getId(), damage));
+        if (ended || damage == null || damage.amount <= 0) return;
+        for (com.visitor.game.Player p : new java.util.ArrayList<>(players.values())) {
+            if (ended) return;
+            dealDamage(sourceId, p.getId(), damage);
+        }
+        for (Card c : getBothZones(Play)) {
+            if (ended) return;
+            dealDamage(sourceId, c.getId(), damage);
+        }
     }
 
     /**
@@ -127,8 +160,11 @@ public class Combat extends Stack {
 
     /** First Strike damage and deaths settle before ordinary attackers/blockers deal damage. */
     void dealCombatDamage() {
+        if (ended) return;
         ArrayList<Card> allAttackers = new Arraylist<>(getAllCardsById(attackers));
+        allAttackers.removeIf(c -> c == null || c.zone != Play);
         ArrayList<Card> allBlockers = new Arraylist<>(getAllCardsById(blockers));
+        allBlockers.removeIf(c -> c == null || c.zone != Play);
         ArrayList<Card> firstStrikeAttackers = new Arraylist<>(allAttackers);
         firstStrikeAttackers.removeIf(a -> !a.hasCombatAbility(FirstStrike));
         ArrayList<Card> firstStrikeBlockers = new Arraylist<>(allBlockers);
@@ -144,27 +180,41 @@ public class Combat extends Stack {
         allBlockers.forEach(Card::maybeDieFromAttack);
 
         processEvents();
+        if (ended) return;
 
         ArrayList<Card> normalAttackers = new Arraylist<>(getAllCardsById(attackers));
-        normalAttackers.removeIf(a -> firstStrikeAttackerIds.contains(a.getId()));
+        normalAttackers.removeIf(a -> a == null || a.zone != Play || firstStrikeAttackerIds.contains(a.getId()));
         ArrayList<Card> normalBlockers = new Arraylist<>(getAllCardsById(blockers));
-        normalBlockers.removeIf(c -> firstStrikeBlockerIds.contains(c.getId()));
+        normalBlockers.removeIf(c -> c == null || c.zone != Play || firstStrikeBlockerIds.contains(c.getId()));
 
         normalAttackers.forEach(Card::dealAttackDamage);
         normalBlockers.forEach(Card::dealBlockDamage);
-        allAttackers.forEach(Card::maybeDieFromBlock);
-        allBlockers.forEach(Card::maybeDieFromAttack);
+        ArrayList<Card> survivingAttackers = new Arraylist<>(getAllCardsById(attackers));
+        survivingAttackers.removeIf(a -> a == null || a.zone != Play);
+        ArrayList<Card> survivingBlockers = new Arraylist<>(getAllCardsById(blockers));
+        survivingBlockers.removeIf(c -> c == null || c.zone != Play);
+        survivingAttackers.forEach(Card::maybeDieFromBlock);
+        survivingBlockers.forEach(Card::maybeDieFromAttack);
 
         processEvents();
     }
 
     void unsetAttackers() {
-        attackers.forEach(u -> getCard(u).unsetAttacking());
+        for (UUID u : new Arraylist<>(attackers)) {
+            Card c = getCard(u);
+            if (c != null) c.unsetAttacking();
+        }
         attackers.clear();
     }
 
     void unsetBlockers() {
-        blockers.forEach(u -> getCard(u).unsetBlocking());
+        for (UUID u : new Arraylist<>(blockers)) {
+            Card c = getCard(u);
+            if (c != null) {
+                if (!ended) c.unsetBlocking();
+                else if (c.damagable != null) c.damagable.clearCombatTargetData();
+            }
+        }
         blockers.clear();
     }
 

@@ -73,6 +73,7 @@ public class Damagable {
 
 
     public void loseMaxHealth(int i) {
+        if (i <= 0) return;
         maxHealth = Math.max(maxHealth - i, 0);
     }
 
@@ -158,7 +159,9 @@ public class Damagable {
             game.dealDamage(id, attackTarget, new Damage(getAttack(), false, true));
         } else {
             Card blocker = game.getCard(blockedBy);
-            if (blocker != null && blocker.zone == Base.Zone.Play) {
+            if (blocker != null && blocker.zone == Base.Zone.Play
+                    && !blocker.controller.equals(card.controller)
+                    && game.isDeclaredBlocker(blockedBy)) {
                 game.dealDamage(id, blockedBy, new Damage(getAttack(), false, true));
             } else if (hasCombatAbility(Trample)) {
                 game.dealDamage(id, attackTarget, new Damage(getAttack(), false, true));
@@ -170,7 +173,9 @@ public class Damagable {
         if (card.zone != Base.Zone.Play || getHealth() <= 0) return;
         UUID id = card.getId();
         Card attacker = game.getCard(blockedAttacker);
-        if (blockedAttacker != null && attacker != null && attacker.zone == Base.Zone.Play)
+        if (blockedAttacker != null && attacker != null && attacker.zone == Base.Zone.Play
+                && !attacker.controller.equals(card.controller)
+                && game.isDeclaredAttacker(blockedAttacker))
             game.dealDamage(id, blockedAttacker, new Damage(getAttack(), false, true));
     }
 
@@ -492,6 +497,7 @@ public class Damagable {
 
 
     public final void heal(int health) {
+        if (health <= 0) return;
         if (this.health < maxHealth) {
             this.health = Math.min(maxHealth, this.health + health);
         }
@@ -557,7 +563,8 @@ public class Damagable {
     }
 
     public void loseHealth(int amount) {
-        if (playerId != null && amount > 0 && getHealth() > 0) game.recordPlayerHealthLoss(playerId);
+        if (amount <= 0) return;
+        if (playerId != null && getHealth() > 0) game.recordPlayerHealthLoss(playerId);
         if (turnlyHealth >= amount) {
             turnlyHealth -= amount;
         } else {
@@ -599,6 +606,7 @@ public class Damagable {
 
 
     public void loseAttack(int i) {
+        if (i <= 0) return;
         attack = Math.max(attack - i, 0);
     }
 

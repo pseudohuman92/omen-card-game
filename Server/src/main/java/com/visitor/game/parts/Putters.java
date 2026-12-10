@@ -12,17 +12,25 @@ import java.util.UUID;
 public class Putters extends Extractors {
     /** Recheck units after a continuous health source leaves the battlefield. */
     public void checkLethalUnits() {
+        if (ended) return;
         for (Card unit : new Arraylist<>(getBothZones(Zone.Play))) {
+            if (ended) return;
             if (unit.zone == Zone.Play && unit.hasType(Card.CardType.Unit) && unit.getHealth() <= 0)
                 ((Game) this).destroy(unit.getId());
         }
+    }
+
+    private boolean isUnplacedResolvingCard(Card card) {
+        return card == currentlyResolving && !stack.contains(card)
+                && (card.controller == null || getPlayer(card.controller) == null
+                || !getAllZones(card.controller).contains(card));
     }
 
     public void putToBottomOfDeck(UUID cardId) {
         if (ended) return;
         ((Game)this).requireOwnerForTypedMutation();
         Card card = getCard(cardId);
-        if (card == null) return;
+        if (card == null || getPlayer(card.controller) == null || isUnplacedResolvingCard(card)) return;
         if(card.zone==Zone.Deck && isMatchThread()) {
             ((Game)this).reorderDeckCardAtomically(card.controller,cardId,false);
             return;
@@ -34,8 +42,9 @@ public class Putters extends Extractors {
         }
         boolean leftPlay = card.zone == Zone.Play;
         if (leftPlay) card.leavePlay();
-        extractCard(cardId);
-        getPlayer(card.controller).putToBottomOfDeck(card);
+        Card extracted = extractCard(cardId);
+        if (extracted == null) return;
+        getPlayer(extracted.controller).putToBottomOfDeck(extracted);
         if (leftPlay) checkLethalUnits();
     }
 
@@ -43,7 +52,7 @@ public class Putters extends Extractors {
         if (ended) return;
         ((Game)this).requireOwnerForTypedMutation();
         Card card = getCard(cardId);
-        if (card == null) return;
+        if (card == null || getPlayer(card.controller) == null || isUnplacedResolvingCard(card)) return;
         if(card.zone==Zone.Deck && isMatchThread()) {
             ((Game)this).reorderDeckCardAtomically(card.controller,cardId,true);
             return;
@@ -55,45 +64,77 @@ public class Putters extends Extractors {
         }
         boolean leftPlay = card.zone == Zone.Play;
         if (leftPlay) card.leavePlay();
-        extractCard(cardId);
-        getPlayer(card.controller).putToTopOfDeck(card);
+        Card extracted = extractCard(cardId);
+        if (extracted == null) return;
+        getPlayer(extracted.controller).putToTopOfDeck(extracted);
         if (leftPlay) checkLethalUnits();
     }
 
     public void putToBottomOfDeck(UUID playerId, Arraylist<Card> toBottom) {
+        if (ended || toBottom == null) return;
         com.visitor.game.Player player = getPlayer(playerId);
-        toBottom.forEach(player::putToBottomOfDeck);
+        if (player == null) return;
+        boolean leftPlay = false;
+        for (Card card : new Arraylist<>(toBottom)) {
+            if (card == null || isUnplacedResolvingCard(card)) continue;
+            if (card.zone == Zone.Play) {
+                card.leavePlay();
+                leftPlay = true;
+            }
+            extractCard(card.getId());
+            card.controller = playerId;
+            player.putToBottomOfDeck(card);
+        }
+        if (leftPlay) checkLethalUnits();
+    }
+
+    private boolean isConcreteStorageZone(UUID playerId, Zone zone) {
+        if (zone == Zone.Stack) return true;
+        if (zone == Zone.Deck || zone == Zone.Hand || zone == Zone.Play || zone == Zone.Discard_Pile)
+            return getPlayer(playerId) != null;
+        return false;
     }
 
     public void putTo(UUID playerId, Card c, Zone zone) {
+        if (ended || c == null || !isConcreteStorageZone(playerId, zone)) return;
+        if (zone != Zone.Stack) c.controller = playerId;
         if (zone == Zone.Discard_Pile && c.damagable != null) c.damagable.restoreHealthToMax();
+        Arraylist<Card> destination = (Arraylist<Card>) getZone(playerId, zone);
         c.zone = zone;
-        ((Arraylist<Card>)getZone(playerId, zone)).add(c);
+        if (!destination.contains(c)) destination.add(c);
     }
 
     public void putTo(UUID playerId, Card c, Zone zone, int index) {
+        if (ended || c == null || !isConcreteStorageZone(playerId, zone)) return;
+        if (zone != Zone.Stack) c.controller = playerId;
         if (zone == Zone.Discard_Pile && c.damagable != null) c.damagable.restoreHealthToMax();
+        Arraylist<Card> destination = (Arraylist<Card>) getZone(playerId, zone);
         c.zone = zone;
-        ((Arraylist<Card>)getZone(playerId, zone)).add(index, c);
+        if (!destination.contains(c)) {
+            int bounded = Math.max(0, Math.min(index, destination.size()));
+            destination.add(bounded, c);
+        }
     }
 
     public void putTo(UUID playerId, Arraylist<Card> cards, Zone zone) {
-        if (zone == Zone.Discard_Pile) cards.forEach(c -> {
-            if (c.damagable != null) c.damagable.restoreHealthToMax();
-        });
-        cards.forEach(c -> c.zone = zone);
-        ((Arraylist<Card>)getZone(playerId, zone)).addAll(cards);
+        if (ended || cards == null || !isConcreteStorageZone(playerId, zone)) return;
+        for (Card c : new Arraylist<>(cards)) {
+            putTo(playerId, c, zone);
+        }
     }
 
     public void addKnowledge(UUID playerId, CounterMap<Types.Knowledge> studyKnowledgeType) {
+        if (ended || getPlayer(playerId) == null) return;
         getPlayer(playerId).addKnowledge(studyKnowledgeType);
     }
 
     public void addKnowledge(UUID playerId, CounterMap<Types.Knowledge> knowledge, boolean fromStudy) {
+        if (ended || getPlayer(playerId) == null) return;
         getPlayer(playerId).addKnowledge(knowledge, fromStudy);
     }
 
     public void addKnowledge(UUID playerId, CounterMap<Types.Knowledge> knowledge, UUID sourceId) {
+        if (ended || getPlayer(playerId) == null) return;
         getPlayer(playerId).addKnowledge(knowledge, false, sourceId);
     }
 }

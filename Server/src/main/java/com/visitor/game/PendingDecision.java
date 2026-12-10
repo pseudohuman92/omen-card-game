@@ -20,8 +20,22 @@ public final class PendingDecision {
     public final CompletableFuture<Object> answer = new CompletableFuture<>();
 
     public PendingDecision(UUID playerId, ServerGameMessage request) {
-        this.playerId = playerId;
-        this.request = request;
+        this.playerId = java.util.Objects.requireNonNull(playerId, "playerId");
+        this.request = java.util.Objects.requireNonNull(request, "request");
+    }
+
+    public UUID getPlayerId() {
+        return playerId;
+    }
+
+    private static boolean isValidUuid(String value) {
+        if (value == null || value.isEmpty()) return false;
+        try {
+            UUID.fromString(value);
+            return true;
+        } catch (IllegalArgumentException ex) {
+            return false;
+        }
     }
 
     public boolean accept(UUID sender, ClientGameMessage message) {
@@ -38,7 +52,8 @@ public final class PendingDecision {
                     int count = message.getSelectFromResponse().getSelectedCount();
                     if (count >= request.getSelectFrom().getTargets().getMinTargets()
                             && count <= request.getSelectFrom().getTargets().getMaxTargets()
-                            && selected.size() == count && possible.containsAll(selected)) {
+                            && selected.size() == count && possible.containsAll(selected)
+                            && selected.stream().allMatch(PendingDecision::isValidUuid)) {
                         return answer.complete(message.getSelectFromResponse().getSelectedList().toArray(new String[0]));
                     }
                 }
@@ -52,8 +67,12 @@ public final class PendingDecision {
                 }
                 break;
             case SELECTKNOWLEDGE:
-                if (message.hasSelectKnowledgeResponse() && request.getSelectKnowledge().getKnowledgeListList().contains(message.getSelectKnowledgeResponse().getSelectedKnowledge())) {
-                    return answer.complete(message.getSelectKnowledgeResponse().getSelectedKnowledge());
+                if (message.hasSelectKnowledgeResponse()) {
+                    Types.Knowledge chosen = message.getSelectKnowledgeResponse().getSelectedKnowledge();
+                    if (chosen != Types.Knowledge.NONE && chosen != Types.Knowledge.UNRECOGNIZED
+                            && request.getSelectKnowledge().getKnowledgeListList().contains(chosen)) {
+                        return answer.complete(chosen);
+                    }
                 }
                 break;
             case ASSIGNDAMAGE:
@@ -63,6 +82,7 @@ public final class PendingDecision {
                     long total = 0;
                     for (Types.DamageAssignment assignment : message.getAssignDamageResponse().getDamageAssignmentsList()) {
                         if (assignment.getDamage() < 0 || !possible.contains(assignment.getTargetId())
+                                || !isValidUuid(assignment.getTargetId())
                                 || !assigned.add(assignment.getTargetId())) {
                             return false;
                         }

@@ -3064,11 +3064,13 @@ public class Game extends ClientActions {
     }
 
     public void purge(UUID controller, UUID cardId) {
+        if (ended) return;
         Card card = getCard(cardId);
-        if (card != null && controller.equals(card.controller)) purge(cardId);
+        if (card != null && controller != null && controller.equals(card.controller)) purge(cardId);
     }
 
     public void purge(UUID targetId) {
+        if (ended) return;
         Card c = getCard(targetId);
         if (c == null) return;
         // Leaving play must run cleanup and lethal checks, even though purge has no destination zone.
@@ -3077,6 +3079,16 @@ public class Game extends ClientActions {
         extractCard(targetId);
         c.zone = Zone.None;
         if (leftPlay) checkLethalUnits();
+    }
+
+    /** Validate global structural, identity, zone, resource, initiative, combat and attachment invariants. */
+    public void validateMatchStateInvariants() {
+        MatchStateInvariants.validate(this);
+    }
+
+    /** Validate that player-perspective snapshots redact opponent hand, deck colors, and hidden candidates. */
+    public void validatePerspectivePrivacyInvariants() {
+        MatchStateInvariants.validatePerspectivePrivacy(this);
     }
 
     /**

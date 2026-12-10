@@ -35,7 +35,11 @@ public class Checkers extends Putters {
     }
 
     public boolean hasKnowledge(UUID playerId, CounterMap<Types.Knowledge> knowledge) {
-        return getPlayer(playerId).hasKnowledge(knowledge);
+        return getPlayer(playerId) != null && knowledge != null && getPlayer(playerId).hasKnowledge(knowledge);
+    }
+
+    protected boolean hasPendingTypedStackItems() {
+        return false;
     }
 
     public boolean canPlaySlow(UUID playerId) {
@@ -43,6 +47,7 @@ public class Checkers extends Putters {
         return !ended && playerId != null && playerId.equals(turnPlayer)
                 && playerId.equals(activePlayer)
                 && stack.isEmpty()
+                && !hasPendingTypedStackItems()
                 && (phase == MAIN_BEFORE || phase == MAIN_AFTER);
     }
 
@@ -87,12 +92,12 @@ public class Checkers extends Putters {
     }
 
     public boolean isPlayer(UUID targetId) {
-        return players.values().stream().anyMatch(p -> p.getId().equals(targetId));
+        return targetId != null && players.values().stream().anyMatch(p -> p.getId().equals(targetId));
     }
 
     public boolean controlledByOpponent(UUID targetID) {
         Card c = getCard(targetID);
-        return c.controller.equals(this.getOpponentId(c.controller));
+        return c != null && c.controller != null && c.controller.equals(this.getOpponentId(c.controller));
     }
 
     public boolean controlsUnownedCard(UUID playerId, Zone zone) {

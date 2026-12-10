@@ -81,6 +81,7 @@ public class Base implements AutoCloseable {
 
     /** Debt is a player obligation and persists independently of the source card. */
     public final void incurDebt(UUID player, int amount) {
+        if (ended) return;
         if (player == null || !players.containsKey(player) || amount <= 0)
             throw new IllegalArgumentException("Invalid Debt incurrence");
         debtDue.merge(player, amount, Math::addExact);
@@ -99,6 +100,15 @@ public class Base implements AutoCloseable {
 
     Arraylist<Card> toDeregister;
     private int costPaymentDepth;
+    protected final int getCostPaymentDepth() { return costPaymentDepth; }
+
+    /** Remove a departing card from active combat rosters while preserving blocked-attacker state. */
+    public final void removeCombatParticipantOnExit(UUID cardId) {
+        if (cardId == null) return;
+        attackers.remove(cardId);
+        blockers.remove(cardId);
+    }
+
     private final PendingTransformQueue pendingTransforms = new PendingTransformQueue();
     private Consumer<PendingTransform> transformCheckpointExecutor;
     private boolean processingTransformCheckpoint;

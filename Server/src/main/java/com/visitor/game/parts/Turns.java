@@ -47,6 +47,7 @@ public class Turns extends Actions {
                 dealCombatDamage();
                 unsetAttackers();
                 unsetBlockers();
+                if (ended) return;
                 phase = MAIN_AFTER;
                 break;
             case MAIN_AFTER:
@@ -68,8 +69,10 @@ public class Turns extends Actions {
         players.values().forEach(com.visitor.game.Player::endTurn);
         if (getPlayer(turnPlayer).getHandSize() > 7) {
             discard(turnPlayer, getPlayer(turnPlayer).hand.size() - 7);
+            if (ended) return;
         }
         processEvents();
+        if (ended) return;
         changePhase();
     }
 
@@ -102,6 +105,7 @@ public class Turns extends Actions {
         }
         turnCount++;
         processBeginEvents();
+        if (ended) return;
         changePhase();
     }
 }

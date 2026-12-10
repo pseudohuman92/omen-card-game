@@ -186,11 +186,22 @@ public class Player implements Targetable {
 
     public boolean hasFreePlayCredit() { return freePlayCredits > 0; }
 
+    public int getFreePlayCredits() { return freePlayCredits; }
+
+    public int getStudiesLeft() { return numOfStudiesLeft; }
+
+    public int getRegularEnergy() { return energy; }
+
+    public int getTurnlyEnergy() { return turnlyEnergy; }
+
     public void registerStudy() { studiesThisTurn++; }
 
     public int getStudiesThisTurn() { return studiesThisTurn; }
 
-    public void addFreePlayCredit() { freePlayCredits++; }
+    public void addFreePlayCredit() {
+        IllegalGameActionException.require(freePlayCredits < Integer.MAX_VALUE, "Invalid free play credit adjustment");
+        freePlayCredits++;
+    }
 
     public void useFreePlayCredit() {
         IllegalGameActionException.require(hasFreePlayCredit(), "No free play credit");
@@ -206,9 +217,11 @@ public class Player implements Targetable {
     }
 
     public boolean hasKnowledge(CounterMap<Knowledge> cardKnowledge) {
+        if (cardKnowledge == null) return false;
         boolean result = true;
         for (Knowledge k : cardKnowledge.keySet()) {
-            result = result && cardKnowledge.get(k) <= knowledgePool.getOrDefault(k, 0);
+            Integer required = cardKnowledge.get(k);
+            result = result && required != null && required <= knowledgePool.getOrDefault(k, 0);
         }
         return result;
     }
@@ -238,7 +251,7 @@ public class Player implements Targetable {
         for (Arraylist<Card> list : lists) {
             c = extractCardFromList(cardID, list);
             if (c != null) {
-                c.zone = null;
+                c.zone = Base.Zone.None;
                 return c;
             }
         }
@@ -303,11 +316,10 @@ public class Player implements Targetable {
                 .addAllPlay(playArea.transform(c -> c.toCardMessage().build()))
                 .addAllDiscardPile(discardPile.transform(c -> c.toCardMessage().build()));
 
-        deck.getDeckColors().forEach((k, i) -> builder.addDeckColors(KnowledgeGroup.newBuilder()
-                .setKnowledge(k)
-                .setCount(i).build()));
-
         if (player) {
+            deck.getDeckColors().forEach((k, i) -> builder.addDeckColors(KnowledgeGroup.newBuilder()
+                    .setKnowledge(k)
+                    .setCount(i).build()));
             builder.addAllHand(hand.transform(c -> c.toCardMessage().build()));
         }
 
@@ -376,8 +388,9 @@ public class Player implements Targetable {
     }
 
     public Card extractAtRandom(Arraylist<Card> list) {
+        if (list == null || list.isEmpty()) return null;
         Card c = list.remove((int) (Math.random() * list.size()));
-        c.zone = null;
+        if (c != null) c.zone = Base.Zone.None;
         return c;
     }
 
@@ -386,8 +399,9 @@ public class Player implements Targetable {
     }
 
     public void purge(UUID cardId) {
+        if (game != null && game.isEnded()) return;
         Card c = extractCard(cardId);
-        c.zone = null;
+        if (c != null) c.zone = Base.Zone.None;
     }
 
     public void addEnergy(int i, boolean turnly) {

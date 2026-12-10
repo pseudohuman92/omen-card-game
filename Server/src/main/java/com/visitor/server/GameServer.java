@@ -117,8 +117,10 @@ public class GameServer {
                 return observe(game.executeControl(() -> {
                     if (game.isEnded()) return;
                     if (message.hasConcede()) {
-                        game.addToHistory(message);
-                        if (game.isPlayer(sender)) game.gameEnd(sender, false);
+                        if (game.isPlayer(sender)) {
+                            game.addToHistory(message);
+                            game.gameEnd(sender, false);
+                        }
                     } else if (message.hasOptionalReplacementChoiceResponse()) {
                         game.stopActiveClock();
                         try {
@@ -144,12 +146,15 @@ public class GameServer {
                                 game.placeCompletedTriggersAtCheckpoint();
                                 game.updatePlayers();
                             }
+                        } catch (IllegalArgumentException | IllegalStateException | SecurityException e) {
+                            getLogger(GameServer.class.getName()).warning("Rejected optional replacement response: " + e.getMessage());
                         } finally {
                             if(!game.isEnded())game.startActiveClock();
                         }
                     } else {
-                        game.addToHistory(message);
-                        game.acceptResponse(sender, message);
+                        if (game.acceptResponse(sender, message)) {
+                            game.addToHistory(message);
+                        }
                     }
                 }));
             default:

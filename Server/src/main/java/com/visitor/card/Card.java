@@ -149,15 +149,28 @@ public abstract class Card implements Targetable {
     }
 
     public void addCounters(String name, int count) {
+        if (name == null || name.trim().isEmpty() || count < 0)
+            throw new IllegalArgumentException("Invalid counter addition");
+        if (count == 0) return;
+        int current = counters.getOrDefault(name, 0);
+        if ((long) current + count > Integer.MAX_VALUE)
+            throw new IllegalArgumentException("Counter overflow");
         counters.add(name, count);
     }
 
     public void removeCounters(String name, int count) {
+        if (name == null || name.trim().isEmpty() || count < 0)
+            throw new IllegalArgumentException("Invalid counter removal");
+        if (count == 0) return;
         counters.decrease(name, count);
     }
 
     public boolean hasCounters(String name, int i) {
-        return counters.getOrDefault(name, 0) >= i;
+        return name != null && !name.trim().isEmpty() && i >= 0 && counters.getOrDefault(name, 0) >= i;
+    }
+
+    public java.util.Map<String, Integer> getCountersSnapshot() {
+        return java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(counters));
     }
 
     public void deplete() {
@@ -253,6 +266,7 @@ public abstract class Card implements Targetable {
             game.retireTypedDrawTriggersOnCardExit(getId(), battlefieldGeneration);
         battlefieldGeneration++;
         adaptedThisTurn = false;
+        game.removeCombatParticipantOnExit(getId());
         game.resetKiller(getId());
         if (damagable != null) damagable.clearAttackHistory();
         if (triggering != null) {
@@ -1012,8 +1026,16 @@ public abstract class Card implements Targetable {
         playable.setTargets(targets);
     }
 
+    public void clearPlayableTargets() {
+        if (playable != null) playable.clear();
+    }
+
     public void setActivatableTargets(UUID abilityId, Arraylist<Types.TargetSelection> targets) {
         activatable.setAbilityTargets(abilityId, targets);
+    }
+
+    public void clearActivatableTargets() {
+        if (activatable != null) activatable.clear();
     }
 
     @Override
