@@ -10,7 +10,7 @@ const text_icons = {
 	"{P}": "res://assets/card-components/Icons/Text/Factions/Covenant_Death.png",
 	"{R}": "res://assets/card-components/Icons/Text/Factions/Ash_Warfare.png",
 	"{Y}": "res://assets/card-components/Icons/Text/Factions/Aegis_Order.png",
-	"{Use}": "res://assets/card-components/Icons/Keywords/use.png",
+	"{Use}": "res://assets/card-components/Icons/Text/Combat/Use.png",
 	"{A}": "res://assets/card-components/Icons/Combat/Attack.png",
 	"{H}": "res://assets/card-components/Icons/Combat/Health.png",
 	"{S}": "res://assets/card-components/Icons/Combat/Shield.png",
