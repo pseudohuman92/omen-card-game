@@ -19,7 +19,7 @@
 | `OMEN-RULES-001` | P1 | Complete (2026-12-10, `6e2b78b`; 306 rules, 61/61 Py) | None | [goals/OMEN-RULES-001.md](goals/OMEN-RULES-001.md) |
 | `OMEN-DOCS-001` | P1 | Planned (**Wave 2**: repo docs reorg; after `DOCS-002`) | `OMEN-DOCS-002` | [goals/OMEN-DOCS-001.md](goals/OMEN-DOCS-001.md) |
 | `OMEN-AUDIT-001` | P1 | **Active** (report landed `45ffbf7`; awaiting proposal approval) | None | [goals/OMEN-AUDIT-001.md](goals/OMEN-AUDIT-001.md) |
-| `OMEN-QA-003` | P1 | Planned (**Wave 2**: interactive playtest & fixes) | `QA-002`, `ENGINE-001`, `CLIENT-004` | [goals/OMEN-QA-003.md](goals/OMEN-QA-003.md) |
+| `OMEN-QA-003` | P1 | Complete (2026-12-10, `bb1477e`; 6 fixes, 1287 Srv, 11/11 Cli, 120/120 Int, 66/66 Py) | `QA-002`, `ENGINE-001`, `CLIENT-004` | [goals/OMEN-QA-003.md](goals/OMEN-QA-003.md) |
 | `OMEN-EVENT-001` | P1 | **Active** (Wave 3; unblocked from `ENGINE-001`) | `QA-001`, `PROTO-001` (done) | [goals/OMEN-EVENT-001.md](goals/OMEN-EVENT-001.md) |
 | `OMEN-PROTO-002` | P1 | Planned (Wave 3; unblocked) | `ENGINE-001`, `PROTO-001` (done) | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-ENGINE-002` | P1 | Planned (Wave 3; unblocked) | `ENGINE-001` (done) | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
