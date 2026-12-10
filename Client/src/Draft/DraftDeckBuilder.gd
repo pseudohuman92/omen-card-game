@@ -139,8 +139,7 @@ func _on_card_input(event: InputEvent, card) -> void:
 	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
 		if event.pressed:
 			GS.show_card_preview(card)
-		else:
-			GS.close_bigger_popup()
+		get_viewport().set_input_as_handled()
 
 func _update_collection_counts() -> void:
 	for key in _collection_labels:

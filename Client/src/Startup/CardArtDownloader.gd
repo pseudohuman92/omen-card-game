@@ -100,6 +100,7 @@ func _parse_card_database(contents: String) -> String:
 		_expected_paths[set_name.path_join(card_name + ".png")] = true
 	if _expected_paths.is_empty():
 		return "The card database contains no usable cards."
+	GS.preview_catalogue = database.cards
 	return ""
 
 

@@ -27,6 +27,8 @@ const DESCRIPTIONS = {
 	"Harvest": "When another friendly unit dies, this unit's Harvest effect triggers.",
 }
 
+const RELATED = preload("res://src/Cards/RelatedCardPreview.gd")
+var _related_controls: Array[Control] = []
 var _preview_card: Control
 var _tooltip_panel: Control
 var _background_pressed := false
@@ -56,27 +58,46 @@ func setup(card_data, collection_card := false, square := false):
 	for keyword in card_data.get_numberedKeywords():
 		if keyword.get_value() > 0 and DESCRIPTIONS.has(keyword.get_name()):
 			abilities.append(keyword.get_name())
+	var related := RELATED.related(card_data, GS.preview_catalogue)
 	var card_size := Vector2(viewport_size.y * O.card_height * O.card_aspect_ratio, viewport_size.y * O.card_height)
-	var preview_scale := minf(2.0, (viewport_size.y - 48.0) / card_size.y)
-	var preview_size := card_size * preview_scale
 	var gap := 24.0
-	var tooltip_width := minf(470.0, viewport_size.x * 0.38)
-	var total_width := preview_size.x + (gap + tooltip_width if not abilities.is_empty() else 0.0)
-	var origin := Vector2(maxf(24.0, (viewport_size.x - total_width) * 0.5), maxf(24.0, (viewport_size.y - preview_size.y) * 0.5))
+	var tooltip_width := minf(360.0, viewport_size.x * 0.26) if not abilities.is_empty() else 0.0
+	var available_width := maxf(1.0, viewport_size.x - 48.0 - (tooltip_width + gap if tooltip_width > 0 else 0.0) - gap * related.size())
+	var primary_width := minf((viewport_size.y - 64.0) * O.card_aspect_ratio, available_width / (1.0 + 0.72 * related.size()))
+	var preview_scale := primary_width / card_size.x
+	var preview_size := card_size * preview_scale
+	var related_size := preview_size * 0.72
+	var total_width := preview_size.x + related.size() * (related_size.x + gap) + (tooltip_width + gap if tooltip_width > 0 else 0.0)
+	var origin := Vector2((viewport_size.x - total_width) * 0.5, (viewport_size.y - preview_size.y) * 0.5)
+	_preview_card = _add_card(surface, card_data, origin, card_size, preview_scale)
+	var x := origin.x + preview_size.x + gap
+	for item in related:
+		var y := (viewport_size.y - related_size.y) * 0.5
+		var label := Label.new()
+		label.text = item.label
+		label.position = Vector2(x, y - 30.0)
+		label.size.x = related_size.x
+		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		label.add_theme_font_override("font", HEADING_FONT)
+		label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		surface.add_child(label)
+		_related_controls.append(label)
+		_related_controls.append(_add_card(surface, item.card, Vector2(x, y), card_size, preview_scale * 0.72))
+		x += related_size.x + gap
+	if not abilities.is_empty():
+		_add_tooltips(surface, abilities, Vector2(x, origin.y), tooltip_width, viewport_size.y - 48.0)
 
+func _add_card(surface: Control, card_data, origin: Vector2, card_size: Vector2, preview_scale: float) -> Control:
 	var preview = GS.CardScene.instantiate()
 	preview.setup(card_data, false)
 	surface.add_child(preview)
-	_preview_card = preview
 	preview.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
 	preview.position = origin
 	preview.size = card_size
 	preview.scale = Vector2.ONE * preview_scale
 	preview.find_child("InternalContainer").display = true
 	_ignore_mouse(preview)
-
-	if not abilities.is_empty():
-		_add_tooltips(surface, abilities, origin + Vector2(preview_size.x + gap, 0.0), tooltip_width, viewport_size.y - 48.0)
+	return preview
 
 func _add_tooltips(surface: Control, abilities: Array[String], position: Vector2, width: float, max_height: float):
 	var estimated_height := 65.0
@@ -180,7 +201,7 @@ func _ignore_mouse(node: Node):
 		_ignore_mouse(child)
 
 func _inside_content(point: Vector2) -> bool:
-	for control in [_preview_card, _tooltip_panel]:
+	for control in [_preview_card, _tooltip_panel] + _related_controls:
 		if is_instance_valid(control) and control.get_global_rect().has_point(point):
 			return true
 	return false

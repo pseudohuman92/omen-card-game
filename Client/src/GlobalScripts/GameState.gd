@@ -69,10 +69,15 @@ var arrow_targets = []
 var block_arrow_targets = {}
 
 var bigger_popup
+var preview_catalogue: Array = []
 
 func show_card_preview(card_data, collection_card := false, square := false):
 	# The preview lives on the root canvas so board clipping cannot hide it.
 	close_bigger_popup()
+	if preview_catalogue.is_empty():
+		var data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/card-data/omen_cards.json"))
+		if data is Dictionary and data.get("cards") is Array:
+			preview_catalogue = data.cards
 	bigger_popup = CardPreview.new()
 	var host: Node = get_tree().current_scene
 	if host == null:

@@ -576,6 +576,14 @@ func check_zone_movement():
 	await load("res://tests/suite_zone_movement.gd").run(self)
 
 func check_card_ui_controls():
+	var related_helper = preload("res://src/Cards/RelatedCardPreview.gd")
+	var bat = related_helper.to_card(related_helper.TOKENS["token.Bat"])
+	expect(bat.get_name() == "Bat" and bat.get_combat().get_health() == 1, "Related token preview uses printed stats")
+	var source = sample_card()
+	source.set_name("Vampireling")
+	source.set_set("base")
+	var related = related_helper.related(source, [])
+	expect(related.size() == 1 and related[0].card.get_name() == "Bat", "Named created token resolves for preview")
 	GS.show_card_preview(sample_card())
 	var modal = GS.bigger_popup
 	expect(is_instance_valid(modal), "Right-click preview creates a modal")

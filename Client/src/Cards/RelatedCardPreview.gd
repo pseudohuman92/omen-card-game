@@ -1,0 +1,170 @@
+extends RefCounted
+# Explicit named creation relationships from the approved catalogue.
+const CREATED = {
+  "Ammo Factory": [
+    "base.ExplosiveShot"
+  ],
+  "Barracks": [
+    "base.Stormtrooper"
+  ],
+  "Crimson Warmonger": [
+    "base.Stormtrooper"
+  ],
+  "Troop Carrier": [
+    "base.Stormtrooper"
+  ],
+  "Dropship": [
+    "base.Sentry"
+  ],
+  "Deathless Spawn": [
+    "base.EternalSpawn"
+  ],
+  "Gravefront Summoner": [
+    "token.Bat"
+  ],
+  "Ravenous Vampire": [
+    "token.Bat"
+  ],
+  "Mortuary Reanimator": [
+    "token.Zombie"
+  ],
+  "The Bloodworks": [
+    "base.Bloodrunner"
+  ],
+  "Vampireling": [
+    "token.Bat"
+  ],
+  "Zombie Amalgam": [
+    "token.Zombie"
+  ],
+  "Principles of Prediction": [
+    "base.PredictionTerminal"
+  ],
+  "Applied Regeneration": [
+    "base.IncubationPod"
+  ],
+  "Scripture of the Departed": [
+    "base.BoneAltar"
+  ],
+  "Urban Warfare Manual": [
+    "base.AmmunitionCache"
+  ],
+  "Civil Defense Protocol": [
+    "base.ShieldStation"
+  ],
+  "Advanced Cognitive Theory": [
+    "base.ExperimentalBreakthrough"
+  ],
+  "Encyclopedia of Mutations": [
+    "base.ExperimentalSerum"
+  ],
+  "The Forbidden Testament": [
+    "base.InfernalContract"
+  ],
+  "Improvised Demolitions": [
+    "base.ExplosiveShot"
+  ],
+  "Protective Engineering": [
+    "base.ShieldTechnician"
+  ],
+  "Bioinformatics": [
+    "base.DirectedEvolution"
+  ],
+  "Occult Sciences": [
+    "base.ForbiddenAutopsy"
+  ],
+  "Ballistic Theory": [
+    "base.CombustionFormula"
+  ],
+  "Predictive Defense": [
+    "base.DefensiveCalculation"
+  ],
+  "Necrobiology": [
+    "base.RecycledBiomass"
+  ],
+  "Combat Evolution": [
+    "base.FrenziedMutation"
+  ],
+  "Biological Fortification": [
+    "base.ReinforcedTissue"
+  ],
+  "Rites of Ruin": [
+    "base.LastCredit"
+  ],
+  "Funeral Rites": [
+    "base.FallenGuardian"
+  ],
+  "Combined Arms": [
+    "base.CoveringFire"
+  ],
+  "Doomsday Arsenal": [
+    "base.ExplosiveShot"
+  ],
+  "Infernal Accountant": [
+    "token.Bat"
+  ],
+  "Chain Reaction": [
+    "base.ExplosiveShot"
+  ]
+}
+const TOKENS = {
+	"token.Bat": {"id":"token.Bat","name":"Bat","types":["Unit"],"subtypes":["Bat"],"essenceCost":1,"knowledgeRequirements":{"PURPLE":1},"printedStats":{"attack":1,"health":1,"shield":0},"keywords":{"Evasive":1},"text":""},
+	"token.Zombie": {"id":"token.Zombie","name":"Zombie","types":["Unit"],"subtypes":["Zombie"],"essenceCost":2,"knowledgeRequirements":{"PURPLE":1},"printedStats":{"attack":2,"health":2,"shield":0},"keywords":{"Decay":1},"text":""}
+}
+
+static func related(card, catalogue: Array) -> Array:
+	var by_id := {}
+	var source: Dictionary = {}
+	for entry in catalogue:
+		if entry is Dictionary:
+			by_id[entry.get("id", "")] = entry
+			if entry.get("name") == card.get_name() and str(entry.get("id", "")).get_slice(".", 0) == card.get_set():
+				source = entry
+	var result := []
+	var target: String = str(source.get("transformInto", ""))
+	if card.get_transforming() != null:
+		var runtime_target: String = card.get_transforming().get_destinationFormId()
+		if not runtime_target.is_empty():
+			target = runtime_target
+	if by_id.has(target) and target != source.get("id", ""):
+		result.append({"label":"TRANSFORMS INTO","card":to_card(by_id[target])})
+	for id in CREATED.get(card.get_name(), []):
+		var entry: Dictionary = by_id.get(id, TOKENS.get(id, {}))
+		if not entry.is_empty():
+			result.append({"label":"CREATES","card":to_card(entry)})
+	return result
+
+static func to_card(entry: Dictionary):
+	var card = GS.Types.CardP.new()
+	card.set_id(str(entry.id))
+	card.set_set(str(entry.id).get_slice(".", 0))
+	card.set_name(str(entry.name))
+	card.set_description(str(entry.get("text", "")))
+	for type in entry.get("types", []):
+		card.add_types(type)
+	for subtype in entry.get("subtypes", []):
+		card.add_subtypes(subtype)
+	var playable = card.new_playable()
+	playable.set_cost(str(entry.get("essenceCost", 0)))
+	var colors = {"BLUE":GS.Types.Knowledge.BLUE,"GREEN":GS.Types.Knowledge.GREEN,"PURPLE":GS.Types.Knowledge.PURPLE,"RED":GS.Types.Knowledge.RED,"YELLOW":GS.Types.Knowledge.YELLOW}
+	for color in entry.get("knowledgeRequirements", {}):
+		if colors.has(color):
+			var group = playable.add_knowledgeCost()
+			group.set_knowledge(colors[color])
+			group.set_count(int(entry.knowledgeRequirements[color]))
+	var stats = entry.get("printedStats")
+	if stats is Dictionary:
+		var combat = card.new_damagable().new_combat()
+		combat.set_attack(int(stats.get("attack", 0)))
+		combat.set_health(int(stats.get("health", 0)))
+		combat.set_shield(int(stats.get("shield", 0)))
+	for keyword in entry.get("keywords", {}):
+		var value = int(entry.keywords[keyword])
+		if value > 0:
+			if keyword in ["Regenerate","Adapt","Command","Debt","Forecast","Insight","Mobilize","Retaliate","Harvest"]:
+				var numbered = card.add_numberedKeywords()
+				numbered.set_name(keyword)
+				numbered.set_value(value)
+			else:
+				card.add_abilityKeywords(keyword)
+	return card
