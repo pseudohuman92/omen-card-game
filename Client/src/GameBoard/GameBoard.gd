@@ -14,6 +14,9 @@ var _state_revision = 0
 var _zone_bytes = {}
 var _display_values = {}
 var _damage_values := {}
+var _presented_state = null
+var _combat_presentation_busy := false
+var _queued_combat_states: Array = []
 var _board_hud_root: Control
 var _phase_backdrop: Control
 var _opponent_hud: Control
@@ -640,10 +643,46 @@ func show_game_result(won):
 	_find_board_node("AiVsAiResult").set_visible(true)
 
 func update_game_state(new_state):
+	if _combat_presentation_busy:
+		_queued_combat_states.append(new_state)
+		return
+	if _presented_state != null:
+		var detected = preload("res://src/GameBoard/BoardDamageEvents.gd").collect(new_state, _presented_state, _damage_values, _information_panels)
+		var collisions: Array = detected.events.filter(func(event): return event.kind == "collision" and _combat_pair_leaves_play(new_state, event))
+		if not collisions.is_empty():
+			_combat_presentation_busy = true
+			# Keep battlefield views intact until the last collision has finished.
+			var sequence := create_tween()
+			for event in collisions:
+				sequence.tween_callback(_play_damage_event.bind(event))
+				sequence.tween_interval(0.46)
+			await sequence.finished
+			if not is_inside_tree():
+				return
+			_apply_game_state_visual(new_state, true)
+			_combat_presentation_busy = false
+			if not _queued_combat_states.is_empty():
+				var pending = _queued_combat_states.duplicate()
+				_queued_combat_states.clear()
+				for snapshot in pending:
+					update_game_state(snapshot)
+			return
+	_apply_game_state_visual(new_state, false)
+
+func _combat_pair_leaves_play(state, event: Dictionary) -> bool:
+	for player in [state.get_player(), state.get_opponent()]:
+		if player == null:
+			continue
+		for card in player.get_discardPile():
+			if card.get_id() == event.source or card.get_id() == event.target:
+				return true
+	return false
+
+func _apply_game_state_visual(new_state, skip_collisions: bool) -> void:
 	# Compare serialized zone contents to reuse unchanged views. Keep previous
 	# positions for movement and previous stats for damage animation.
 	SFX.observe(new_state)
-	var previous_state = GS.gameState
+	var previous_state = _presented_state
 	# Capture before reconciliation detaches obsolete source views. Initial deal
 	# has no previous visible positions and intentionally does not animate.
 	var origins = _capture_card_origins() if not _zone_bytes.is_empty() else {}
@@ -659,7 +698,8 @@ func update_game_state(new_state):
 	_sync_player(new_state.get_opponent(), "Opponent")
 	_sync_zone("Stack", new_state.get_stack())
 	_animate_zone_changes(origins)
-	_animate_damage(new_state, previous_state)
+	_animate_damage(new_state, previous_state, skip_collisions)
+	_presented_state = new_state
 
 	_sync_local_block_selections()
 	# Reconcile indicators without discarding unchanged hover/block arrows.
@@ -676,8 +716,8 @@ func update_game_state(new_state):
 	if O.smart_pass and not tutorial_mode:
 		check_smart_pass_deferred(new_state, _state_revision)
 
-func _animate_damage(state, previous_state = null) -> void:
-	_damage_values = preload("res://src/GameBoard/BoardDamagePresentation.gd").schedule(self, state, previous_state, _damage_values, _information_panels, _play_damage_event)
+func _animate_damage(state, previous_state = null, skip_collisions: bool = false) -> void:
+	_damage_values = preload("res://src/GameBoard/BoardDamagePresentation.gd").schedule(self, state, previous_state, _damage_values, _information_panels, _play_damage_event, skip_collisions)
 
 
 func _play_damage_event(event: Dictionary) -> void:

@@ -1,9 +1,11 @@
 extends RefCounted
 ## Schedule damage effects on the board-owned tween and dispatch presentation callbacks.
 
-static func schedule(board: Node, state, previous_state, values, panels, play_event: Callable):
+static func schedule(board: Node, state, previous_state, values, panels, play_event: Callable, skip_collisions: bool = false):
 	var result = preload("res://src/GameBoard/BoardDamageEvents.gd").collect(state, previous_state, values, panels)
 	var damage_events: Array[Dictionary] = result.events
+	if skip_collisions:
+		damage_events = damage_events.filter(func(event): return event.kind != "collision")
 	if not damage_events.is_empty():
 		var sequence := board.create_tween()
 		for damage_event in damage_events:
