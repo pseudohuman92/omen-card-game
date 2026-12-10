@@ -15,7 +15,7 @@
 | Goal ID | Priority | Status | Dependencies | Tracker / Detail |
 | :--- | :--- | :--- | :--- | :--- |
 | `OMEN-QA-002` | P1 | Planned (**Wave 2**: selective test suites) | `QA-001`, `INFRA-PARALLEL-AGENTS` (done) | [goals/OMEN-QA-002.md](goals/OMEN-QA-002.md) |
-| `OMEN-DOCS-002` | P1 | Planned (**Wave 2**: codebase audit & Impl Guide) | None | [goals/OMEN-DOCS-002.md](goals/OMEN-DOCS-002.md) |
+| `OMEN-DOCS-002` | P1 | Complete (2026-12-10, `c153744`; 61/61 Py) | None | [goals/OMEN-DOCS-002.md](goals/OMEN-DOCS-002.md) |
 | `OMEN-RULES-001` | P1 | Planned (**Wave 2**: numbered rulebook) | None | [goals/OMEN-RULES-001.md](goals/OMEN-RULES-001.md) |
 | `OMEN-DOCS-001` | P1 | Planned (**Wave 2**: repo docs reorg; after `DOCS-002`) | `OMEN-DOCS-002` | [goals/OMEN-DOCS-001.md](goals/OMEN-DOCS-001.md) |
 | `OMEN-AUDIT-001` | P1 | Planned (**Wave 2**: repo analysis & goal proposals) | None | [goals/OMEN-AUDIT-001.md](goals/OMEN-AUDIT-001.md) |
