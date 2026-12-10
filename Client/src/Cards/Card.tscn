@@ -48,6 +48,13 @@ font_color = Color(0.960784, 0.941176, 0.901961, 1)
 outline_size = 1
 font_outline_color = Color(0.019608, 0.023529, 0.027451, 1)
 
+[sub_resource type="LabelSettings" id="LabelSettings_compact_stats"]
+font = ExtResource("type_line_bold")
+font_size = 16
+font_color = Color(0.97, 0.95, 0.9, 1)
+outline_size = 2
+outline_color = Color(0, 0, 0, 1)
+
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_wk3wl"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_owgq7"]
@@ -335,22 +342,22 @@ theme_override_styles/panel = SubResource("StyleBoxEmpty_owgq7")
 [node name="Stats" type="HBoxContainer" parent="InternalContainer/CardImage/Contents/StatsPanel" unique_id=883856559]
 layout_mode = 2
 alignment = 0
+theme_override_constants/separation = 4
 
 [node name="AttackContainer" type="HBoxContainer" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats" unique_id=939146526]
 layout_mode = 2
+theme_override_constants/separation = 0
 
 [node name="Attack" type="Label" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/AttackContainer" unique_id=585183141]
-custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 size_flags_vertical = 1
 text = "x"
-label_settings = ExtResource("19_62uj3")
+label_settings = SubResource("LabelSettings_compact_stats")
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="AttackIcon" type="TextureRect" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/AttackContainer"]
-custom_minimum_size = Vector2(30, 30)
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 texture = ExtResource("18_b4kw8")
 expand_mode = 1
@@ -358,19 +365,24 @@ stretch_mode = 5
 
 [node name="HealthContainer" type="HBoxContainer" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats" unique_id=2004272002]
 layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="AttackSeparator" type="Label" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/AttackContainer"]
+layout_mode = 2
+text = "/"
+label_settings = SubResource("LabelSettings_compact_stats")
+vertical_alignment = 1
 
 [node name="Health" type="Label" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/HealthContainer" unique_id=1594732983]
-custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 size_flags_vertical = 1
 text = "x"
-label_settings = ExtResource("19_62uj3")
+label_settings = SubResource("LabelSettings_compact_stats")
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="HealthIcon" type="TextureRect" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/HealthContainer"]
-custom_minimum_size = Vector2(30, 30)
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 texture = ExtResource("20_w1qc0")
 expand_mode = 1
@@ -378,19 +390,24 @@ stretch_mode = 5
 
 [node name="ShieldContainer" type="HBoxContainer" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats" unique_id=60931519]
 layout_mode = 2
+theme_override_constants/separation = 0
+
+[node name="HealthSeparator" type="Label" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/HealthContainer"]
+layout_mode = 2
+text = "/"
+label_settings = SubResource("LabelSettings_compact_stats")
+vertical_alignment = 1
 
 [node name="Shield" type="Label" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/ShieldContainer" unique_id=1103164242]
-custom_minimum_size = Vector2(24, 0)
 layout_mode = 2
-size_flags_horizontal = 3
 size_flags_vertical = 1
 text = "x"
-label_settings = ExtResource("19_62uj3")
+label_settings = SubResource("LabelSettings_compact_stats")
 horizontal_alignment = 0
 vertical_alignment = 1
 
 [node name="ShieldIcon" type="TextureRect" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/ShieldContainer"]
-custom_minimum_size = Vector2(30, 30)
+custom_minimum_size = Vector2(20, 20)
 layout_mode = 2
 texture = ExtResource("21_2ss1a")
 expand_mode = 1
@@ -404,3 +421,9 @@ mouse_filter = 2
 [connection signal="gui_input" from="InternalContainer" to="InternalContainer" method="_on_gui_input"]
 [connection signal="mouse_entered" from="InternalContainer" to="InternalContainer" method="_on_mouse_entered"]
 [connection signal="mouse_exited" from="InternalContainer" to="InternalContainer" method="_on_mouse_exited"]
+[node name="ShieldSeparator" type="Label" parent="InternalContainer/CardImage/Contents/StatsPanel/Stats/ShieldContainer"]
+layout_mode = 2
+text = "/"
+label_settings = SubResource("LabelSettings_compact_stats")
+vertical_alignment = 1
+
