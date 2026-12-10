@@ -95,14 +95,16 @@ class CustomizationLayoutTests(unittest.TestCase):
             gid for gid, row in index.items()
             if "active" in row["status"].lower() or "resumed" in row["status"].lower()
         ]
-        self.assertGreaterEqual(len(active_ids), 4)
+        sharded_files = sorted((REPO_ROOT / "goals").glob("OMEN-*.md"))
+        self.assertGreaterEqual(len(sharded_files), 4)
         for gid in active_ids:
             gpath = REPO_ROOT / "goals" / f"{gid}.md"
             self.assertTrue(gpath.is_file(), f"Missing sharded goal file {gpath}")
+        for gpath in sharded_files:
             meta = goal_ctl.parse_goal_file(gpath)
-            self.assertEqual(meta["id"], gid)
+            self.assertEqual(meta["id"], gpath.stem)
             self.assertTrue(meta["branch"].startswith("work/"))
-            self.assertTrue(meta["write_prefixes"], f"{gid} missing Declared Write Prefixes")
+            self.assertTrue(meta["write_prefixes"], f"{gpath.stem} missing Declared Write Prefixes")
 
     def test_hooks_json_schema_and_target_script(self):
         hooks = json.loads((AGENTS_DIR / "hooks.json").read_text(encoding="utf-8"))

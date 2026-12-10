@@ -14,7 +14,6 @@
 
 | Goal ID | Priority | Status | Dependencies | Tracker / Detail |
 | :--- | :--- | :--- | :--- | :--- |
-| `OMEN-CARDS-001` | P1 | **Active** (verifying & landing) | `PROTO-001` (done) | [goals/OMEN-CARDS-001.md](goals/OMEN-CARDS-001.md) |
 | `OMEN-QA-002` | P1 | Planned (**Wave 2**: selective test suites) | `QA-001`, `INFRA-PARALLEL-AGENTS` (done) | [goals/OMEN-QA-002.md](goals/OMEN-QA-002.md) |
 | `OMEN-DOCS-002` | P1 | Planned (**Wave 2**: codebase audit & Impl Guide) | None | [goals/OMEN-DOCS-002.md](goals/OMEN-DOCS-002.md) |
 | `OMEN-RULES-001` | P1 | Planned (**Wave 2**: numbered rulebook) | None | [goals/OMEN-RULES-001.md](goals/OMEN-RULES-001.md) |
@@ -25,7 +24,7 @@
 | `OMEN-PROTO-002` | P1 | Planned (Wave 3; unblocked) | `ENGINE-001`, `PROTO-001` (done) | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-ENGINE-002` | P1 | Planned (Wave 3; unblocked) | `ENGINE-001` (done) | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-REVEAL-001` | P1 | Planned (Wave 3; visibility rules) | `ENGINE-001`, `PROTO-001` (done) | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
-| `OMEN-ENGINE-003` | P2 | Planned (Wave 3; rules-engine refactor) | `ENGINE-001`, `EVENT-001`, `CARDS-001` | [goals/OMEN-ENGINE-003.md](goals/OMEN-ENGINE-003.md) |
+| `OMEN-ENGINE-003` | P2 | Planned (Wave 3; rules-engine refactor) | `ENGINE-001`, `CARDS-001` (done), `EVENT-001` | [goals/OMEN-ENGINE-003.md](goals/OMEN-ENGINE-003.md) |
 | `OMEN-PROTO-003` | P2 | Planned (Wave 3; delta client-server sync) | `EVENT-001`, `PROTO-002` | [goals/OMEN-PROTO-003.md](goals/OMEN-PROTO-003.md) |
 | `OMEN-CLIENT-TOUCH-001` | P2 | **Active** (merged; physical device check open) | None | [goals/OMEN-CLIENT-TOUCH-001.md](goals/OMEN-CLIENT-TOUCH-001.md) |
 | `OMEN-CLIENT-UI-001` | P2 | Planned (Wave 4; UI audit & overhaul) | `CLIENT-003`, `CLIENT-004`, `TOUCH-001` | [goals/OMEN-CLIENT-UI-001.md](goals/OMEN-CLIENT-UI-001.md) |
@@ -35,11 +34,12 @@
 | `OMEN-AUDIO-001` | P2 | Planned (Wave 4; design-only SFX set) | None | [goals/OMEN-AUDIO-001.md](goals/OMEN-AUDIO-001.md) |
 | `OMEN-AI-001` | P2 | Planned (blocked) | `ENGINE-001`, `ENGINE-002` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-AI-002` | P2 | Planned (blocked) | `AI-001`, `ENGINE-001`, `CARDS-001` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
-| `OMEN-CARD-TEST-001` | P2 | Proposed (unapproved) | `OMEN-CARDS-001` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
+| `OMEN-CARD-TEST-001` | P2 | Proposed (unapproved) | `OMEN-CARDS-001` (done) | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-NET-001` | P2 | Planned (blocked) | `OMEN-SEC-001`, `QA-001` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-INFRA-001` | P3 | Planned (deferred) | `QA-001`, `CLIENT-003`, `PROTO-001` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-SEC-001` | P1 | Deferred by user | Explicit resumption + auth design | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-REPLAY-RECOVERY-001` | — | Future / Deferred by user | Separate from `OMEN-EVENT-001` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
+| `OMEN-CARDS-001` | P1 | Complete (2026-12-10; 1284/1284, int 120/120) | `PROTO-001` | [goals/OMEN-CARDS-001.md](goals/OMEN-CARDS-001.md) |
 | `OMEN-ENGINE-001` | P1 | Complete (2026-12-10; 1255/1255, int 120/120) | `QA-001`, `CLIENT-003` | [goals/OMEN-ENGINE-001.md](goals/OMEN-ENGINE-001.md) |
 | `OMEN-CLIENT-004` | P2 | Complete (2026-12-10; 74/74, int 120/120) | `CLIENT-003`, `QA-001` | [goals/OMEN-CLIENT-004.md](goals/OMEN-CLIENT-004.md) |
 | `OMEN-ART-QA-002` | P2 | Complete (2026-12-10, `b282854`) | None | [goals/OMEN-ART-QA-002.md](goals/OMEN-ART-QA-002.md) |
