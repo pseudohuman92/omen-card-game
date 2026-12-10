@@ -519,7 +519,7 @@ func _card_text_with_keywords(card) -> String:
 
 func _format_card_type_line(card) -> String:
 	var parts := PackedStringArray()
-	for group in [card.get_supertypes(), card.get_types(), card.get_subtypes()]:
+	for group in [card.get_supertypes(), card.get_subtypes(), card.get_types()]:
 		if not group.is_empty():
 			parts.append(" ".join(group))
 	return " - ".join(parts)
