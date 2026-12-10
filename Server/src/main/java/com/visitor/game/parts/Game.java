@@ -492,7 +492,9 @@ public class Game extends ClientActions {
         return super.executeAction(() -> {
             if(hasSuspendedParentOperation())
                 throw new IllegalStateException("Parent draw replacement is suspended");
-            action.run();
+            enclosingActionDepth++;
+            try { action.run(); }
+            finally { enclosingActionDepth--; }
             // The complete enclosing command, including legacy callbacks,
             // must finish before any committed typed capture is placed.
             if(!isEnded() && !hasSuspendedParentOperation()
@@ -501,6 +503,22 @@ public class Game extends ClientActions {
                     && !pendingTypedDrawTriggers.isEmpty())
                 placePendingTypedDrawTriggersAtCheckpoint();
         });
+    }
+
+    private int enclosingActionDepth;
+
+    /** Place committed captures before the command's outward state snapshot. */
+    public void placeCompletedTriggersAtCheckpoint() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        if(!isEnded() && !hasSuspendedParentOperation()
+                && !hasActiveRecordedActionTransaction() && !isDispatchingLegacyEvents()
+                && !pendingTypedDrawTriggers.isEmpty())
+            placePendingTypedDrawTriggersAtCheckpoint();
+    }
+
+    public boolean hasEnclosingActionInProgress() {
+        if(!isMatchThread())throw new IllegalStateException("Match owner required");
+        return enclosingActionDepth!=0;
     }
 
     private com.visitor.game.events.ReplacementBatchSession pendingDamageParent;
