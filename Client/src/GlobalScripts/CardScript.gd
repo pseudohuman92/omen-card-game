@@ -363,6 +363,7 @@ func set_card_property_icons(card_view, card):
 	# The new split keyword fields take priority over the legacy keyword field.
 	# Research/studied badges sit above hand cards; other badges use the edge.
 	var card_image = card_view.find_child("CardImage") as Control
+	var square = card_view.get_parent() is AspectRatioContainer and card_view.get_parent().ratio > 0.95
 	if card_image == null:
 		return
 	var icon_scale = clampf(card_image.size.x / 200.0, 0.55, 1.5)
@@ -381,15 +382,15 @@ func set_card_property_icons(card_view, card):
 		var abilities = combat.get_combatAbilities()
 		if combat.get_deploying() and not abilities.has("Blitz"):
 			icons.append(["Deploying", DEPLOYING_ICON_PATH, 0])
-		for keyword in KEYWORD_ICON_ORDER:
+		for keyword in KEYWORD_ICON_ORDER if square else []:
 			if ability_keywords.has(keyword) or numbered_values.get(keyword, 0) > 0:
 				icons.append([keyword, KEYWORD_ICON_DIR + keyword.to_snake_case() + ".png", numbered_values.get(keyword, 0)])
 	var research_value: int = int(numbered_values.get("Research", 0))
 	var in_hand: bool = card != null and card.get_Zone() == "Hand"
-	_set_hand_badge(card_image, "Research", KEYWORD_ICON_DIR + "research.png", in_hand and research_value > 0, icon_size, false, research_value)
+	_set_hand_badge(card_image, "Research", KEYWORD_ICON_DIR + "research.png", square and in_hand and research_value > 0, icon_size, false, research_value)
 	_set_hand_badge(card_image, "Studied", STUDIED_ICON_PATH,
 		in_hand and card.get_studiable() != null and card.get_studiable().get_studied(), icon_size, true)
-	if research_value > 0 and not in_hand:
+	if square and research_value > 0 and not in_hand:
 		icons.append(["Research", KEYWORD_ICON_DIR + "research.png", research_value])
 	var column = card_image.get_node_or_null("CardPropertyIcons") as Control
 	if icons.is_empty():
@@ -410,7 +411,6 @@ func set_card_property_icons(card_view, card):
 	for child in column.get_children():
 		column.remove_child(child)
 		child.queue_free()
-	var square = card_view.get_parent() is AspectRatioContainer and card_view.get_parent().ratio > 0.95
 	var max_icons = 3 if square else 4
 	var visible_count = mini(icons.size(), max_icons)
 	if icons.size() > max_icons:
