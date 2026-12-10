@@ -22,6 +22,7 @@
 | `OMEN-INFRA-PARALLEL-AGENTS` | P1 | Complete (2026-12-10; Mode B default) | None | [goals/OMEN-INFRA-PARALLEL-AGENTS.md](goals/OMEN-INFRA-PARALLEL-AGENTS.md) |
 | `OMEN-QA-002` | P1 | Planned (selective test isolation; registered 2026-12-10) | `QA-001`, `INFRA-PARALLEL-AGENTS` (done) | [goals/OMEN-QA-002.md](goals/OMEN-QA-002.md) |
 | `OMEN-PROTO-002` | P1 | Planned (unblocked; `ENGINE-001` & `PROTO-001` done) | `OMEN-ENGINE-001`, `PROTO-001` (done) | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
+| `OMEN-PROTO-003` | P2 | Planned (change-based/delta client-server updates; registered 2026-12-10) | `PROTO-001` & `ENGINE-001` (done), `EVENT-001`, `PROTO-002` | [goals/OMEN-PROTO-003.md](goals/OMEN-PROTO-003.md) |
 | `OMEN-ENGINE-002` | P1 | Planned (unblocked; `ENGINE-001` done) | `OMEN-ENGINE-001` (done) | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-REVEAL-001` | P1 | Planned (blocked + visibility rules) | `OMEN-ENGINE-001`, `PROTO-001` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-CARD-TEST-001` | P2 | Proposed (unapproved) | `OMEN-CARDS-001` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
