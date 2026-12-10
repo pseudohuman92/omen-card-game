@@ -74,7 +74,7 @@ func setup(card_data, collection_card := false, square := false):
 	for item in related:
 		var y := (viewport_size.y - related_size.y) * 0.5
 		var label := Label.new()
-		label.text = item.label + "  •  " + _related_cost_text(item.card)
+		label.text = item.label
 		label.position = Vector2(x, y - 30.0)
 		label.size.x = related_size.x
 		label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -86,24 +86,6 @@ func setup(card_data, collection_card := false, square := false):
 		x += related_size.x + gap
 	if not abilities.is_empty():
 		_add_tooltips(surface, abilities, Vector2(x, origin.y), tooltip_width, viewport_size.y - 48.0)
-
-
-func _related_cost_text(card_data) -> String:
-	# Related cards are catalogue snapshots; display their printed essence and
-	# knowledge requirements even when no live server card exists.
-	var cost := str(card_data.get_cost()).strip_edges()
-	var parts: Array[String] = ["Essence " + (cost if not cost.is_empty() else "—")]
-	var color_names = {
-		GS.Types.Knowledge.BLUE: "Blue",
-		GS.Types.Knowledge.GREEN: "Green",
-		GS.Types.Knowledge.PURPLE: "Purple",
-		GS.Types.Knowledge.RED: "Red",
-		GS.Types.Knowledge.YELLOW: "Yellow"
-	}
-	for group in card_data.get_knowledgeCost():
-		if group.get_count() > 0:
-			parts.append(str(group.get_count()) + " " + str(color_names.get(group.get_knowledge(), "Knowledge")))
-	return " · ".join(parts)
 
 func _add_card(surface: Control, card_data, origin: Vector2, card_size: Vector2, preview_scale: float) -> Control:
 	var preview = GS.CardScene.instantiate()
