@@ -21,12 +21,16 @@ from pathlib import Path
 
 CLIENT_SCENES = {
     "regression": ("tests/regression.tscn", []),
+    "menu_and_assets": ("tests/regression.tscn", ["--", "menu_and_assets"]),
+    "deck_collection": ("tests/regression.tscn", ["--", "deck_collection"]),
+    "socket_transport": ("tests/regression.tscn", ["--", "socket_transport"]),
     "sound_effects": ("tests/sound_effects.tscn", []),
     "tutorial_flow": ("tests/tutorial_flow.tscn", []),
     "incremental_updates": ("tests/regression.tscn", ["--", "incremental_updates"]),
     "zone_movement": ("tests/regression.tscn", ["--", "zone_movement"]),
     "card_ui_controls": ("tests/regression.tscn", ["--", "card_ui_controls"]),
     "draft_builder": ("tests/regression.tscn", ["--", "draft_builder"]),
+    "touch_controls": ("tests/regression.tscn", ["--", "touch_controls"]),
 }
 
 
@@ -333,7 +337,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     pi = sub.add_parser("integration", help="Run local backend integration smoke test on ephemeral port 0.")
     pi.add_argument("--root", default=".")
-    pi.add_argument("--scenario", choices=("full", "draft"), default="full")
+    pi.add_argument("--scenario", choices=("full", "draft", "ai", "pvp"), default="full")
     pi.add_argument("--log-file", default=None)
 
     pg = sub.add_parser("cmd", help="Run any command quietly, printing full tail only on failure.")

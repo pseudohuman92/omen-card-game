@@ -168,7 +168,7 @@ def main():
     parser.add_argument("--root", required=True, type=pathlib.Path)
     parser.add_argument("--report", required=True, type=pathlib.Path)
     parser.add_argument("--port", type=int, default=0)
-    parser.add_argument("--scenario", choices=("full", "draft"), default="full")
+    parser.add_argument("--scenario", choices=("full", "draft", "ai", "pvp"), default="full")
     args = parser.parse_args()
 
     root = args.root.resolve()
@@ -222,9 +222,13 @@ def main():
         (assets / "card-data").mkdir(parents=True, exist_ok=True)
         shutil.copy2(catalogue, assets / "card-data" / "omen_cards.json")
         for folder in ("base", "placeholders"):
+            src_folder = art / folder
+            dst_folder = assets / "card-images" / folder
+            if dst_folder.exists() and dst_folder.resolve() == src_folder.resolve():
+                continue
             shutil.copytree(
-                art / folder,
-                assets / "card-images" / folder,
+                src_folder,
+                dst_folder,
                 dirs_exist_ok=True,
             )
 
@@ -323,7 +327,8 @@ def main():
                                if "OMEN_TERMINAL_DIAGNOSTIC=" + name in output)
             if client_runtime_failure(output):
                 diagnostics.append("client_runtime_error")
-            passed = code == 0 and match is not None and failures == 0 and checks >= (29 if args.scenario == "draft" else 106) and not client_runtime_failure(output) and not unexpected_server_failure(diagnostics)
+            scenario_min_checks = {"full": 106, "draft": 29, "ai": 50, "pvp": 28}
+            passed = code == 0 and match is not None and failures == 0 and checks >= scenario_min_checks[args.scenario] and not client_runtime_failure(output) and not unexpected_server_failure(diagnostics)
             report["integration"] = {
                 "status": "passed" if passed else "failed",
                 "duration_seconds": round(time.monotonic() - integration_started),

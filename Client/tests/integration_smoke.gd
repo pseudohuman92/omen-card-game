@@ -124,8 +124,15 @@ func _run() -> void:
 	# it guarantees an affordable, studyable Blitz unit for the live play/combat path.
 	GS.game_decklist = ["48;base.Stormtrooper"]
 	GS.ai_decklist = []
-	if OS.get_environment("OMEN_INTEGRATION_SCENARIO") == "draft":
+	var scenario := OS.get_environment("OMEN_INTEGRATION_SCENARIO")
+	if scenario == "draft":
 		await _draft_smoke()
+		_finish()
+		return
+	if scenario == "pvp":
+		await _pvp_concede_smoke()
+		GS.game_decklist = pvp_decklist
+		await _natural_pvp()
 		_finish()
 		return
 
@@ -826,6 +833,16 @@ func _run() -> void:
 	_expect(natural_closed, "Natural terminal result is followed by transport closure", "ai_natural_closed")
 	_expect(natural["ended"] == 1 and not natural["failed"], "Natural terminal notification remains exactly once through closure", "ai_natural_once")
 	_expect(_profile._client.get_ready_state() == WebSocketPeer.STATE_OPEN and not login["failed"], "Profile transport remains usable after natural match termination", "ai_natural_profile_alive")
+	if scenario == "ai":
+		_finish()
+		return
+	await _pvp_concede_smoke()
+	GS.game_decklist = pvp_decklist
+	await _natural_pvp()
+	await _draft_smoke()
+	_finish()
+
+func _pvp_concede_smoke() -> void:
 	# Use independent raw profile peers to avoid sharing the GS identity between players.
 	var peers = [WebSocketPeer.new(), WebSocketPeer.new()]
 	var pvp = {"login": [false, false], "states": [null, null], "error": false}
@@ -1002,10 +1019,6 @@ func _run() -> void:
 			peer.close()
 	for peer in peers:
 		peer.close()
-	GS.game_decklist = pvp_decklist
-	await _natural_pvp()
-	await _draft_smoke()
-	_finish()
 
 func _capture_live_card_interaction(hand) -> void:
 	if hand == null or hand.get_child_count() < 2:

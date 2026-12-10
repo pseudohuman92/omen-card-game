@@ -118,14 +118,12 @@ static func run(ctx):
 	combat_attacker.get_combat().set_health(2)
 	board.update_game_state(state)
 	await ctx.get_tree().process_frame
-	ctx.expect(animation._overlay.get_children().filter(func(child): return child.name.begins_with("ImpactCard_")).size() == 1,
-		"Combat damage starts one impact at a time")
-	await ctx.get_tree().create_timer(0.48).timeout
-	ctx.expect(animation._overlay.get_children().filter(func(child): return child.name.begins_with("ImpactCard_")).size() == 1,
-		"The second combat card animates after the first")
-	await ctx.get_tree().create_timer(0.48).timeout
+	ctx.expect(animation._overlay.get_children().filter(func(child): return child.name.begins_with("ImpactCard_")).size() == 2,
+		"Combat collision animates attacker and blocker impacts simultaneously")
+	await ctx.get_tree().create_timer(0.60).timeout
+	await ctx.get_tree().process_frame
 	ctx.expect(animation._overlay.get_children().filter(func(child): return child.name.begins_with("ImpactCard_")).is_empty(),
-		"Sequential combat impact copies finish and are freed")
+		"Simultaneous combat impact copies finish and are freed")
 	state.get_opponent().get_play().clear()
 	moving.get_combat().set_blockedAttacker("")
 	board.update_game_state(state)

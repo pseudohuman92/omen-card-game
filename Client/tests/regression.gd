@@ -84,6 +84,9 @@ func run():
 	var suite = OS.get_cmdline_user_args()
 	if not suite.is_empty():
 		match suite[0]:
+			"menu_and_assets": await check_menu_and_assets()
+			"deck_collection": await check_deck_collection()
+			"socket_transport": await check_socket_transport_suite()
 			"incremental_updates": await check_incremental_updates()
 			"zone_movement": await check_zone_movement()
 			"card_ui_controls":
@@ -100,31 +103,6 @@ func run():
 		return
 	O.smart_pass = false
 	GS.playerId = "player"
-	var menu = load("res://src/MainMenu/MainMenu.tscn").instantiate()
-	root.add_child(menu)
-	await get_tree().process_frame
-	var menu_buttons = menu.get_node("VBoxContainer")
-	expect(menu_buttons.size.distance_to(menu_buttons.get_combined_minimum_size()) <= 1.0,
-		"Main-menu container wraps its buttons")
-	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "menu")
-	menu.queue_free()
-	expect(load(CS.text_icons["{Use}"]) is Texture2D, "Use action text icon imports as a texture")
-	for badge_path in [CS.DEPLOYING_ICON_PATH, CS.STUDIED_ICON_PATH, CS.KEYWORD_ICON_DIR + "cannot_play.png"]:
-		var badge_tex = load(badge_path)
-		expect(badge_tex is Texture2D and badge_tex.get_width() == 512 and badge_tex.get_height() == 512,
-			"Status badge icon %s imports as a 512x512 Texture2D" % badge_path.get_file())
-	var preview_script = preload("res://src/Cards/CardPreview.gd")
-	expect(CS.KEYWORD_ICON_ORDER.size() == 23
-		and not CS.KEYWORD_ICON_ORDER.has("Research")
-		and not CS.KEYWORD_ICON_ORDER.has("Graft"),
-		"Keyword icon order covers the 23 approved keywords and excludes retired Research and Graft")
-	for keyword_name in CS.KEYWORD_ICON_ORDER:
-		var kw_tex = load(CS.KEYWORD_ICON_DIR + keyword_name.to_snake_case() + ".png")
-		expect(kw_tex is Texture2D and kw_tex.get_width() == 512 and kw_tex.get_height() == 512,
-			"Keyword icon %s imports as a 512x512 square Texture2D" % keyword_name)
-		expect(preview_script.DESCRIPTIONS.has(keyword_name) and not str(preview_script.DESCRIPTIONS[keyword_name]).is_empty(),
-			"CardPreview carries reminder description for %s" % keyword_name)
-	expect(load("res://assets/card-images/base/Assassin.png") is Texture2D, "Approved Assassin art imports as a texture")
 	# A real server player snapshot includes field 16 (studiesLeft). Keep the
 	# profile decoder in sync with Types.proto when regenerating message scripts.
 	var new_game_bytes = PackedByteArray([0x12, 0x0A, 0x1A, 0x08, 0x42, 0x06, 0x0A, 0x01, 0x70, 0x80, 0x01, 0x01])
@@ -196,24 +174,6 @@ func run():
 	await get_tree().process_frame
 	expect(not is_instance_valid(old_view), "Cleared card nodes are freed")
 
-	# Exactly-full pages must not expose a trailing empty page.
-	var collection = load("res://src/DeckBuilder/Collection.gd").new()
-	GS.collection = []
-	for i in range(32):
-		GS.collection.append(two)
-	collection.populate()
-	expect(collection.max_page == 0 and collection.get_child_count() == 32, "32 cards fit exactly one page")
-	GS.collection.append(ten)
-	collection.populate()
-	expect(collection.max_page == 1, "33 cards expose a second page")
-	collection.page = 1
-	collection.populate()
-	expect(collection.get_child_count() == collection.card_count, "Last deck-builder page keeps normal grid slots")
-	GS.collection.clear()
-	collection.page = 5
-	collection.populate()
-	expect(collection.page == 0 and collection.max_page == 0, "Empty collection clamps the page")
-	collection.free()
 	var message_panel = PanelContainer.new()
 	message_panel.name = "SelectionMessageArea"
 	var message_label = Label.new()
@@ -424,33 +384,6 @@ func run():
 	GS.connection_error = ""
 	SS.clear_selection_data()
 
-	# Parsing is atomic and rejects malformed, missing and over-limit deck entries.
-	var path = "user://regression.deck"
-	write_deck(path, "Example\n2;test.Sample\n\n")
-	var parsed = CS.read_deck_file(path)
-	expect(not parsed.has("error") and parsed.lines == ["2;test.Sample"], "Valid deck parses with blank lines")
-	for text in ["", "Example\nbroken\n", "Example\n0;test.Sample\n", "Example\n4;test.Sample\n", "Example\n2;test.Sample\n2;test.Sample\n"]:
-		write_deck(path, text)
-		expect(CS.read_deck_file(path).has("error"), "Malformed deck is rejected: " + text.replace("\n", "/"))
-	expect(CS.read_deck_file("user://does-not-exist.deck").has("error"), "Missing deck is reported safely")
-	var deck_button = load("res://src/DeckBuilder/Buttons.gd").new()
-	GS.collection = [two]
-	GS.decklist = [ten]
-	GS.deck_name = "Original"
-	write_deck(path, "Replacement\n1;missing.Unknown\n")
-	deck_button._on_file_dialog_file_selected(path)
-	expect(GS.deck_name == "Original" and GS.decklist == [ten], "Unknown cards leave the existing deck unchanged")
-	write_deck(path, "Loaded\n2;test.Sample\n")
-	deck_button._on_file_dialog_file_selected(path)
-	expect(GS.deck_name == "Loaded" and GS.decklist.size() == 2, "Valid deck replaces the edited deck")
-	GS.deck_name = "regression-saved"
-	deck_button.save()
-	parsed = CS.read_deck_file("user://regression-saved.deck")
-	expect(not parsed.has("error") and parsed.lines == ["2;test.Sample"], "Deck save/load round trip preserves counts")
-	deck_button.free()
-	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
-	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://regression-saved.deck"))
-
 	# Repeated updates reuse a finite number of cost-symbol nodes.
 	var cost_view = GS.CardScene.instantiate()
 	var cost_area = cost_view.find_child("CostArea")
@@ -502,20 +435,6 @@ func run():
 	expect(completions == [two.get_id()], "Unbounded selection completes after submission")
 	SS.clear_selection_data()
 
-	print("OMEN_PHASE: socket_transport")
-	check_integration_endpoint()
-	await check_socket_transport()
-	await check_profile_draft_transport()
-
-	# No connected backend is needed to safely close either WebSocket wrapper.
-	var profile = Websocket.new()
-	profile.close()
-	profile.free()
-	var match_socket = GameSocket.new()
-	match_socket.close()
-	match_socket.free()
-	expect(true, "Godot 4 socket lifecycle methods complete without errors")
-
 	board.queue_free()
 	await get_tree().process_frame
 	await get_tree().process_frame
@@ -529,60 +448,14 @@ func finish_suite():
 	print("OMEN_PHASE: shutdown_requested")
 	get_tree().quit(0 if failures.is_empty() else 1)
 
-func check_socket_transport():
-	# Real binary WebSocket exchange against an ephemeral local peer, not the backend.
-	var listener = TCPServer.new()
-	var error = listener.listen(0, "127.0.0.1")
-	expect(error == OK, "Loopback server can listen")
-	if error != OK:
-		return
-	var client = GameSocket.new()
-	var received = []
-	client.update_game_state.connect(func(state): received.append(state))
-	error = client._client.connect_to_url("ws://127.0.0.1:%d/test" % listener.get_local_port())
-	client._polling = error == OK
-	var remote = null
-	for i in range(100):
-		if remote == null and listener.is_connection_available():
-			remote = WebSocketPeer.new()
-			remote.accept_stream(listener.take_connection())
-		if remote != null:
-			remote.poll()
-		client._process(0)
-		if client._client.get_ready_state() == WebSocketPeer.STATE_OPEN and remote != null and remote.get_ready_state() == WebSocketPeer.STATE_OPEN:
-			break
-		await get_tree().create_timer(0.002).timeout
-	var opened = client._client.get_ready_state() == WebSocketPeer.STATE_OPEN
-	expect(opened, "Godot WebSocket handshake completes")
-	if opened:
-		client.keep()
-		for i in range(100):
-			remote.poll()
-			client._process(0)
-			if remote.get_available_packet_count() > 0:
-				break
-			await get_tree().create_timer(0.002).timeout
-		var got_packet = remote.get_available_packet_count() > 0
-		expect(got_packet, "GameSocket sends a binary action")
-		if got_packet:
-			var response = GS.ClientGameMessages.ClientGameMessage.new()
-			response.from_bytes(remote.get_packet())
-			expect(response.has_keep() and not remote.was_string_packet(), "Binary action preserves protobuf payload")
-		var update = GS.ServerGameMessages.ServerGameMessage.new()
-		populate_state(update.new_updateGameStateP().new_game())
-		remote.send(update.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
-		for i in range(100):
-			remote.poll()
-			client._process(0)
-			if not received.is_empty():
-				break
-			await get_tree().create_timer(0.002).timeout
-		expect(received.size() == 1 and not GS.is_waiting, "GameSocket polls and decodes a real binary snapshot")
-	client.close()
-	client.free()
-	if remote != null:
-		remote.close()
-	listener.stop()
+func check_menu_and_assets():
+	await load("res://tests/suite_menu_and_assets.gd").run(self)
+
+func check_deck_collection():
+	await load("res://tests/suite_deck_collection.gd").run(self)
+
+func check_socket_transport_suite():
+	await load("res://tests/suite_socket_transport.gd").run(self)
 
 func check_incremental_updates():
 	await load("res://tests/suite_incremental_updates.gd").run(self)
@@ -630,101 +503,3 @@ func check_draft_builder():
 func check_touch_controls():
 	await load("res://tests/suite_touch_controls.gd").run(self)
 
-func check_profile_draft_transport():
-	var transport = preload("res://src/GlobalScripts/SocketTransport.gd")
-	var unopened := WebSocketPeer.new()
-	expect(transport.send_bytes(unopened, PackedByteArray([1])) == ERR_UNAVAILABLE, "Shared transport rejects sends on unopened peers")
-	var drained: Array = []
-	transport.drain(unopened, func(packet): drained.append(packet))
-	expect(drained.is_empty(), "Shared transport does not dispatch absent packets")
-	expect(not transport.begin_close(unopened, "fixture") and unopened.get_ready_state() == WebSocketPeer.STATE_CLOSED, "Shared close is safe for an already closed peer")
-	transport.discard_packets(unopened)
-	expect(unopened.get_available_packet_count() == 0, "Detached packet discard handles an empty peer")
-	for kind in ["profile", "draft"]:
-		var listener = TCPServer.new()
-		var error = listener.listen(0, "127.0.0.1")
-		expect(error == OK, "Endpoint fixture listens locally")
-		if error != OK:
-			continue
-		var client = Websocket.new() if kind == "profile" else DraftSocket.new()
-		var failures_seen = []
-		client.connection_failed.connect(func(reason): failures_seen.append(reason))
-		var received = []
-		if kind == "profile":
-			client.got_login_response.connect(func(): received.append("login"))
-		else:
-			client.pick_requested.connect(func(_state, _cards, _message): received.append("offer"))
-		error = client._client.connect_to_url("ws://127.0.0.1:%d/test" % listener.get_local_port())
-		client._polling = error == OK
-		var remote = null
-		for i in range(100):
-			if remote == null and listener.is_connection_available():
-				remote = WebSocketPeer.new()
-				remote.accept_stream(listener.take_connection())
-			if remote != null:
-				remote.poll()
-			client._process(0)
-			if remote != null and remote.get_ready_state() == WebSocketPeer.STATE_OPEN and client._client.get_ready_state() == WebSocketPeer.STATE_OPEN:
-				break
-			await get_tree().create_timer(0.002).timeout
-		var opened = remote != null and remote.get_ready_state() == WebSocketPeer.STATE_OPEN and client._client.get_ready_state() == WebSocketPeer.STATE_OPEN
-		expect(opened, "Endpoint handshake completes")
-		if opened:
-			if kind == "profile":
-				var response = GS.ServerMessages.ServerMessage.new()
-				var login = response.new_loginResponse()
-				login.set_gameId("fixture-game")
-				login.set_playerId("fixture-player")
-				remote.send(response.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
-			else:
-				var response = GS.ServerGameMessages.ServerGameMessage.new()
-				var offer = response.new_pickCard()
-				offer.new_draft()
-				offer.add_candidates().set_id("fixture-card")
-				remote.send(response.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
-			for i in range(100):
-				remote.poll()
-				client._process(0)
-				if not received.is_empty():
-					break
-				await get_tree().create_timer(0.002).timeout
-			expect(received.size() == 1, "Endpoint decodes binary response")
-			if kind == "profile":
-				expect(GS.playerId == "fixture-player" and GS.gameId == "fixture-game", "Profile login updates session")
-			else:
-				expect(client.pick_card("stale") == ERR_INVALID_PARAMETER, "Draft rejects stale candidate")
-				expect(client.pick_card("fixture-card") == OK, "Draft accepts offered candidate")
-				expect(client.pick_card("fixture-card") == ERR_INVALID_PARAMETER, "Draft rejects duplicate pick")
-			remote.close(1001, "fixture shutdown")
-			for i in range(100):
-				remote.poll()
-				client._process(0)
-				if not client._polling:
-					break
-				await get_tree().create_timer(0.002).timeout
-			expect(not client._polling and failures_seen.size() == 1, "Unexpected endpoint closure signals once")
-		client.close()
-		client._process(0)
-		expect(not client._polling, "Explicit close stops polling")
-		client.free()
-		if remote != null:
-			remote.close()
-		listener.stop()
-	GS.playerId = "player"
-	GS.is_waiting = false
-	GS.connection_error = ""
-
-func check_integration_endpoint():
-	var existed = OS.has_environment("OMEN_TEST_PORT")
-	var previous = OS.get_environment("OMEN_TEST_PORT")
-	OS.unset_environment("OMEN_TEST_PORT")
-	expect(GS.get_server_base() == "wss://omen.atalaymertileri.com", "Production endpoint uses TLS wss")
-	OS.set_environment("OMEN_TEST_PORT", "18080")
-	expect(GS.get_server_base() == "ws://127.0.0.1:18080", "Integration endpoint is loopback only")
-	for invalid in ["", "remote.example", "0", "65536"]:
-		OS.set_environment("OMEN_TEST_PORT", invalid)
-		expect(GS.get_server_base() == "ws://127.0.0.1:0", "Invalid integration endpoint cannot fall back to production")
-	if existed:
-		OS.set_environment("OMEN_TEST_PORT", previous)
-	else:
-		OS.unset_environment("OMEN_TEST_PORT")

@@ -741,7 +741,7 @@ func update_game_state(new_state):
 	if _combat_presentation_busy:
 		_queued_combat_states.append(new_state)
 		return
-	if _presented_state != null:
+	if not tutorial_mode and _presented_state != null:
 		var detected = preload("res://src/GameBoard/BoardDamageEvents.gd").collect(new_state, _presented_state, _damage_values, _information_panels)
 		var collisions: Array = detected.events.filter(func(event): return event.kind == "collision" and _combat_pair_leaves_play(new_state, event))
 		if not collisions.is_empty():

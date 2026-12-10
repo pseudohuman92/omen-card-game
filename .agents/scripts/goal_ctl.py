@@ -438,10 +438,18 @@ def spawn_worktree(
     }
 
 
-def compute_verification_plan(root: Path, changed_paths: list[str], narrow: str | None = None) -> dict:
+def compute_verification_plan(
+    root: Path,
+    changed_paths: list[str],
+    narrow: str | None = None,
+    client_suite: str | None = None,
+    integration_scenario: str | None = None,
+) -> dict:
     sys.path.insert(0, str(root / "Scripts"))
     import test_impact  # noqa: E402
 
+    # Ignore zero-copy staged runtime asset mirrors under Client/assets/card-{data,images}/
+    # unless tracked in git diff; staged copies are generated locally by run_quiet_tests.
     run_python = any(
         p.startswith(("Scripts/", ".agents/", "goals/")) or p in ("AGENTS.md", "GOALS.md")
         for p in changed_paths
@@ -459,12 +467,32 @@ def compute_verification_plan(root: Path, changed_paths: list[str], narrow: str 
     server_tests = [narrow] if (narrow and run_server) else (test_impact.server_selection(server_paths, str(root)) if run_server else [])
 
     client_relevant = [p for p in test_impact.relevant_paths(changed_paths) if p.startswith(("Client/", "Guides/omen_cards.json", "Card Art/"))]
-    client_suites = test_impact.client_selection(changed_paths) if client_relevant else ()
+    if client_suite:
+        client_suites = (client_suite,) if client_suite != "all" else test_impact.CLIENT
+    else:
+        client_suites = test_impact.client_selection(changed_paths) if client_relevant else ()
 
-    run_integration = any(
-        p.startswith(("Server/src/main/proto/", "Client/src/proto/", "Client/src/GlobalScripts/", "Scripts/run_backend_integration.py"))
+    integration_triggers = (
+        "Server/src/main/proto/",
+        "Client/src/proto/",
+        "Client/src/GlobalScripts/",
+        "Client/src/GameSocket.gd",
+        "Client/src/ServerSocket.gd",
+        "Client/src/Draft/DraftSocket.gd",
+        "Client/tests/integration_smoke.",
+        "Scripts/run_backend_integration.py",
+    )
+    run_integration = bool(integration_scenario) or any(
+        p.startswith(integration_triggers)
+        or p in test_impact.DRAFT_INTEGRATION_PATHS
+        or p in test_impact.AI_INTEGRATION_PATHS
         for p in changed_paths
     ) or (run_server and bool(client_relevant))
+    selected_integration = (
+        integration_scenario
+        if integration_scenario
+        else (test_impact.integration_selection(changed_paths) if run_integration else None)
+    )
 
     deploy_triggers = [p for p in changed_paths if safety_gate.is_deploy_trigger_path(p)]
 
@@ -473,9 +501,11 @@ def compute_verification_plan(root: Path, changed_paths: list[str], narrow: str 
         "python": run_python,
         "protocol": run_protocol,
         "server": run_server,
+        "server_scope": "none" if not run_server else ("selective" if server_tests else "full"),
         "server_tests": server_tests,
+        "client_scope": "none" if not client_suites else ("full" if tuple(client_suites) == test_impact.CLIENT else "selective"),
         "client_suites": list(client_suites),
-        "integration": test_impact.integration_selection(changed_paths) if run_integration else None,
+        "integration": selected_integration,
         "deploy_triggers": deploy_triggers,
     }
 
@@ -602,11 +632,20 @@ def cmd_verify(args: argparse.Namespace) -> int:
     changed = [line.strip() for line in diff_out.splitlines() if line.strip()]
     for line in untracked.splitlines():
         if len(line) > 3:
+            status = line[:2]
             p = line[3:].strip().split(" -> ")[-1]
+            if status == "??" and p.startswith(("Client/assets/card-data/", "Client/assets/card-images/")):
+                continue
             if p and p not in changed:
                 changed.append(p)
 
-    vplan = compute_verification_plan(cwd, changed, narrow=args.narrow)
+    vplan = compute_verification_plan(
+        cwd,
+        changed,
+        narrow=args.narrow,
+        client_suite=args.client_suite,
+        integration_scenario=args.integration_scenario,
+    )
     if args.dry_run:
         print(json.dumps(vplan, indent=2))
         return 0
@@ -742,6 +781,8 @@ def build_parser() -> argparse.ArgumentParser:
     pv.add_argument("--cwd", default=str(REPO_ROOT_DEFAULT))
     pv.add_argument("--base", default="origin/main")
     pv.add_argument("--narrow", default=None, help="Specific JUnit test selector during diagnosis.")
+    pv.add_argument("--client-suite", default=None, help="Specific Client suite selector (or 'all') during diagnosis.")
+    pv.add_argument("--integration-scenario", choices=("full", "draft", "ai", "pvp"), default=None, help="Specific backend integration scenario override.")
     pv.add_argument("--graphical", action="store_true")
     pv.add_argument("--dry-run", action="store_true")
 
