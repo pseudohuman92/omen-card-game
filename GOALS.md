@@ -27,7 +27,7 @@
 | `OMEN-CARD-TEST-001` | P2 | Proposed (unapproved) | `OMEN-CARDS-001` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-AI-001` | P2 | Planned (blocked) | `OMEN-ENGINE-001`, `OMEN-ENGINE-002` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-AI-002` | P2 | Planned (blocked) | `OMEN-AI-001`, `OMEN-ENGINE-001`, `OMEN-CARDS-001` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
-| `OMEN-ENGINE-003` | P2 | Planned (blocked) | `OMEN-ENGINE-001`, `OMEN-EVENT-001`, `OMEN-CARDS-001` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
+| `OMEN-ENGINE-003` | P2 | Planned (full rules-engine refactor & streamlined card authoring; blocked) | `ENGINE-001` (done), `EVENT-001`, `CARDS-001` | [goals/OMEN-ENGINE-003.md](goals/OMEN-ENGINE-003.md) |
 | `OMEN-ART-001` | P2 | Planned (deploy boundary; client fallback pending runtime check) | `CLIENT-003`, `QA-001` (done) | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-CLIENT-004` | P2 | **Active** (behavior-preserving cleanup; authorized 2026-12-10) | `CLIENT-003`, `QA-001` (done) | [goals/OMEN-CLIENT-004.md](goals/OMEN-CLIENT-004.md) |
 | `OMEN-CLIENT-TOUCH-001` | P2 | **Active** (mobile touchscreen support; authorized 2026-12-10) | None | [goals/OMEN-CLIENT-TOUCH-001.md](goals/OMEN-CLIENT-TOUCH-001.md) |
