@@ -73,6 +73,7 @@ Following the user's explicit request to continue implementation immediately aft
 | OMEN-AGENT-001 | Cancelled |
 | OMEN-AGENT-002 | Cancelled |
 | OMEN-CLIENT-CURSORS-001 | complete — automated graphical/integration acceptance verified and user confirmed all |
+| OMEN-CLIENT-POPUP-001 | complete — board popup defaults hidden without placeholder title; runtime selection/discard dialogs preserved; closed per user direction. |
 | OMEN-ART-QA-002 | Active (read-only QA, P2); real matching graphical evidence still required. |
 
 
@@ -476,8 +477,8 @@ All completed, planned, deferred and cancelled goals retain their original scope
 ### OMEN-ART-001 — Direct repository client download correction
 User authorized fixing client download from Card Art on main. Replace obsolete Drive discovery with encoded raw GitHub set/name PNG URLs, retain bundled/cache precedence, retry and placeholder behavior; validate PNG before cache write and distinguish missing files from network failures. Client-only scope, no deployment or website changes. Runtime verification pending manual client workflow.
 
-### OMEN-CLIENT-POPUP-001 — Hide test popup on board
-User authorized hiding the test popup. Scene defaults to hidden and removes placeholder title; runtime Popup.gd still opens legitimate selection/discard dialogs. Manual client verification pending. No deployment.
+### OMEN-CLIENT-POPUP-001 — Hide test popup on board (complete)
+Status: complete (2026-12-10; closed as completed by explicit user direction). `GameBoard.tscn` defaults `PopupLayer/Popup` to hidden (`visible = false`) and removes placeholder title text while runtime `Popup.gd` and `PopupCards.gd` continue to open legitimate selection/discard dialogs, verified locally via client board and integration smoke suites. No deployment.
 
 ### OMEN-CLIENT-PREVIEW-001 — Persistent modal card preview
 User approved right-click modal preview dismissed by background click. Shared preview now has dim backdrop, consumes click events, retains content clicks and right release, supports Escape and scene lifetime cleanup; collection/deck/board entry points updated. Regression assertions authored; manual graphical verification pending. No deployment.
