@@ -34,6 +34,7 @@
 | `OMEN-CLIENT-UI-001` | P2 | Planned (UI audit & coherent overhaul with screenshots; registered 2026-12-10) | `CLIENT-003` (done), `CLIENT-004`, `CLIENT-TOUCH-001` | [goals/OMEN-CLIENT-UI-001.md](goals/OMEN-CLIENT-UI-001.md) |
 | `OMEN-TUTORIAL-001` | P2 | Planned (design-only: server-backed interactive tutorial; registered 2026-12-10) | `PROTO-001` (done) | [goals/OMEN-TUTORIAL-001.md](goals/OMEN-TUTORIAL-001.md) |
 | `OMEN-AUDIO-001` | P2 | Planned (design-only: new client sound effects set; registered 2026-12-10) | None | [goals/OMEN-AUDIO-001.md](goals/OMEN-AUDIO-001.md) |
+| `OMEN-RULES-001` | P2 | Planned (docs-only: comprehensive numbered rulebook; registered 2026-12-10) | None | [goals/OMEN-RULES-001.md](goals/OMEN-RULES-001.md) |
 | `OMEN-NET-001` | P2 | Planned (blocked) | `OMEN-SEC-001`, `QA-001` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-INFRA-001` | P3 | Planned (deferred) | `QA-001`, `CLIENT-003`, `PROTO-001` (done) | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-SEC-001` | P1 | Deferred by user | Explicit resumption + auth design | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
