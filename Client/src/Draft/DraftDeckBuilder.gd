@@ -106,7 +106,7 @@ func _clear_card_touch() -> void:
 		_touch_ring.clear()
 
 func _card_key(card) -> String:
-	return "%s.%s" % [card.get_set(), CS.sanitize_card_name(card.get_name())]
+	return CS.canonical_card_key(card)
 
 func _display_name(key: String) -> String:
 	if _cards_by_key.has(key):
@@ -264,6 +264,7 @@ func _render_deck() -> void:
 			_deck_rows[key] = row
 			var label := Label.new()
 			label.clip_text = true
+			label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 			label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 			label.add_theme_font_size_override("font_size", 17)
 			row.add_child(label)

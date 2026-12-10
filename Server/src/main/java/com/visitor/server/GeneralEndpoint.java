@@ -87,9 +87,25 @@ public class GeneralEndpoint {
             case JOINQUEUE:
                 JoinQueue jqm = cm.getJoinQueue();
                 String draftId = jqm.getDraftId();
-                gameServer.joinQueue(playerName, jqm.getGameType(), jqm.getDecklistList().toArray(new String[jqm.getDecklistCount()]),
-                        jqm.getAiDecklistList().toArray(new String[jqm.getAiDecklistCount()]),
-                        draftId.equals("") ? null : UUID.fromString(draftId));
+                try {
+                    gameServer.joinQueue(playerName, jqm.getGameType(), jqm.getDecklistList().toArray(new String[jqm.getDecklistCount()]),
+                            jqm.getAiDecklistList().toArray(new String[jqm.getAiDecklistCount()]),
+                            draftId.equals("") ? null : UUID.fromString(draftId));
+                } catch (IllegalArgumentException e) {
+                    out.println("Rejected JOINQUEUE for " + playerName + ": " + e.getMessage());
+                    Session current = this.session;
+                    if (current != null && current.isOpen()) {
+                        String reason = e.getMessage() == null ? "Invalid queue request" : e.getMessage();
+                        if (reason.length() > 120) {
+                            reason = reason.substring(0, 120);
+                        }
+                        try {
+                            current.close(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, reason));
+                        } catch (IOException ignored) {
+                            // Connection already closing.
+                        }
+                    }
+                }
                 break;
             case GETCOLLECTION:
                 out.println("Gotcollection");

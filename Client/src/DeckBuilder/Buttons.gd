@@ -26,7 +26,7 @@ func save():
 	file.store_line(deck_name)
 	var counts = {}
 	for card in GS.decklist:
-		var key = card.get_set() + "." + CS.sanitize_card_name(card.get_name())
+		var key = CS.canonical_card_key(card)
 		counts[key] = counts.get(key, 0) + 1
 	for key in counts:
 		file.store_line(str(counts[key]) + ";" + key)
@@ -46,9 +46,10 @@ func _on_file_dialog_file_selected(path):
 		return
 	var cards = []
 	for entry in result.entries:
+		var target_key = CS.canonical_card_key_from_parts(entry.set, entry.card).to_lower()
 		var match_card = null
 		for card in GS.collection:
-			if card.get_set() == entry.set and CS.sanitize_card_name(card.get_name()) == entry.card:
+			if CS.canonical_card_key(card).to_lower() == target_key:
 				match_card = card
 				break
 		if match_card == null:

@@ -39,9 +39,9 @@ public class Deck extends Arraylist<Card> {
                 throw new IllegalArgumentException("Invalid decklist entry: " + s);
             int count = parseInt(tokens[0]);
             if (count <= 0) throw new IllegalArgumentException("Decklist count must be positive: " + s);
-            String name = tokens[1].replace(" ", "")
+            String name = HelperFunctions.resolveCardName(tokens[1].replace(" ", "")
                     .replace("-", "")
-                    .replace("'", "");
+                    .replace("'", ""));
             if (isGeneratedOnly(name)) {
                 throw new IllegalArgumentException("Generated-only card cannot be imported into a deck: " + name);
             }

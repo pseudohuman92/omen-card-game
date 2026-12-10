@@ -186,4 +186,49 @@ public class DeckTest {
                 () -> new Deck(game, owner, new String[]{"1;base.ThisCardDoesNotExist"}));
     }
 
+    @Test public void importedDecklistResolvesCaseInsensitiveAndDisplayNameAliases() {
+        Deck deck = new Deck(game, owner, new String[]{
+                "1;base.AllorNothing",
+                "1;base.AnatomyoftheDead",
+                "1;base.ShockRaiders",
+                "1;base.FiringLine",
+                "1;base.IncendiaryStrike",
+                "1;base.CheapShot"
+        });
+        assertEquals(6, deck.size());
+        assertEquals(Arrays.asList(
+                "1;base.BlitzRobbers",
+                "1;base.BorrowedVictory",
+                "1;base.DarkPhonebook",
+                "1;base.FireAtWill",
+                "1;base.FlameStrike",
+                "1;base.Prick"), deck.toDeckList());
+    }
+
+    @Test public void importedDecklistRejectsGeneratedOnlyCardsViaCaseInsensitiveAliases() {
+        for (String alias : new String[]{"1;base.shieldstation", "1;base.bonealtar",
+                "1;base.predictionterminal", "1;base.incubationpod", "1;base.ammunitioncache"}) {
+            assertThrows(alias, IllegalArgumentException.class,
+                    () -> new Deck(game, owner, new String[]{alias}));
+        }
+    }
+
+    @Test public void allCollectibleCollectionEntriesImportByCanonicalIdAndDisplayAlias() {
+        com.visitor.helpers.Arraylist<Card> collection = com.visitor.helpers.HelperFunctions.getCollection();
+        assertFalse(collection.isEmpty());
+        for (Card c : collection) {
+            String canonical = "base." + c.getClass().getSimpleName();
+            if (Deck.isGeneratedOnly(canonical)) {
+                assertThrows(canonical, IllegalArgumentException.class,
+                        () -> new Deck(game, owner, new String[]{"1;" + canonical}));
+            } else {
+                Deck imported = new Deck(game, owner, new String[]{"1;" + canonical});
+                assertEquals(1, imported.size());
+                String displayAlias = "base." + c.name.replace(" ", "").replace(".", "").replace("-", "").replace("'", "");
+                Deck importedByAlias = new Deck(game, owner, new String[]{"1;" + displayAlias});
+                assertEquals(1, importedByAlias.size());
+            }
+        }
+    }
+
 }

@@ -29,4 +29,11 @@ static func run(ctx):
 		ctx.expect(preview_script.DESCRIPTIONS.has(keyword_name) and not str(preview_script.DESCRIPTIONS[keyword_name]).is_empty(),
 			"CardPreview carries reminder description for %s" % keyword_name)
 	ctx.expect(load("res://assets/card-images/base/Assassin.png") is Texture2D, "Approved Assassin art imports as a texture")
+	ArtDownload._report_finished(10, 10, 0, [], "")
+	var returned_menu = load("res://src/MainMenu/MainMenu.tscn").instantiate()
+	ctx.root.add_child(returned_menu)
+	await ctx.get_tree().process_frame
+	ctx.expect(not returned_menu.art_container.visible,
+		"MainMenu hides ArtDownloadStatus after local card art check completes")
+	returned_menu.queue_free()
 	await ctx.get_tree().process_frame

@@ -95,7 +95,68 @@ public class HelperFunctions {
         return classes;
     }
 
-    public static Card createCard(Game game, UUID playerId, String cardName) {
+    private static volatile java.util.Map<String, String> cardAliasMap = null;
+
+    private static String normalizeCardToken(String token) {
+        return token.replace(" ", "")
+                .replace(".", "")
+                .replace("-", "")
+                .replace("'", "")
+                .toLowerCase(java.util.Locale.ROOT);
+    }
+
+    private static java.util.Map<String, String> getCardAliasMap() {
+        java.util.Map<String, String> existing = cardAliasMap;
+        if (existing != null) {
+            return existing;
+        }
+        synchronized (HelperFunctions.class) {
+            if (cardAliasMap != null) {
+                return cardAliasMap;
+            }
+            java.util.Map<String, String> map = new java.util.HashMap<>();
+            try (Game g = new Game()) {
+                Player p1 = new Player(g, "catalog", new String[0]);
+                Player p2 = new Player(g, "catalog", new String[0]);
+                g.addPlayers(p1, p2);
+                for (String simpleName : getClassesInPackage("com.visitor.sets." + COLLECTION_SET)) {
+                    String canonical = COLLECTION_SET + "." + simpleName;
+                    map.put(COLLECTION_SET + "." + normalizeCardToken(simpleName), canonical);
+                    Card c = createCardDirect(g, p1.getId(), canonical);
+                    if (c != null && c.name != null && !c.name.isBlank()) {
+                        map.putIfAbsent(COLLECTION_SET + "." + normalizeCardToken(c.name), canonical);
+                    }
+                }
+            }
+            cardAliasMap = java.util.Collections.unmodifiableMap(map);
+            return cardAliasMap;
+        }
+    }
+
+    /**
+     * Resolves a set-qualified card name (exact class name, case-insensitive class name,
+     * or sanitized display-name alias) to its canonical {@code set.ClassName} identifier.
+     */
+    public static String resolveCardName(String cardName) {
+        if (cardName == null || cardName.isBlank()) {
+            return cardName;
+        }
+        try {
+            forName("com.visitor.sets." + cardName);
+            return cardName;
+        } catch (ClassNotFoundException ignored) {
+            // Fall through to case-insensitive and display-name alias lookup.
+        }
+        int dot = cardName.indexOf('.');
+        if (dot <= 0 || dot >= cardName.length() - 1) {
+            return cardName;
+        }
+        String setName = cardName.substring(0, dot).toLowerCase(java.util.Locale.ROOT);
+        String token = normalizeCardToken(cardName.substring(dot + 1));
+        return getCardAliasMap().getOrDefault(setName + "." + token, cardName);
+    }
+
+    private static Card createCardDirect(Game game, UUID playerId, String cardName) {
         try {
             Class<?> cardClass = forName("com.visitor.sets." + cardName);
             Constructor<?> cardConstructor = cardClass.getConstructor(Game.class, UUID.class);
@@ -107,6 +168,10 @@ public class HelperFunctions {
         return null;
     }
 
+    public static Card createCard(Game game, UUID playerId, String cardName) {
+        return createCardDirect(game, playerId, resolveCardName(cardName));
+    }
+
     public static Arraylist<Card> getCollection() {
         Arraylist<Card> cards = new Arraylist<>();
         try (Game g = new Game()) {
@@ -115,7 +180,7 @@ public class HelperFunctions {
             g.addPlayers(p1, p2);
             getClassesInPackage("com.visitor.sets." + COLLECTION_SET).stream()
                     .filter(s -> !com.visitor.game.TransformCatalog.isTransformDestination(COLLECTION_SET + "." + s))
-                    .forEach(s -> cards.add(createCard(g, p1.getId(), COLLECTION_SET + "." + s)));
+                    .forEach(s -> cards.add(createCardDirect(g, p1.getId(), COLLECTION_SET + "." + s)));
             return cards;
         }
     }

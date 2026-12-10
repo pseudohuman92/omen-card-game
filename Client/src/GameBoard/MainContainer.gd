@@ -16,12 +16,16 @@ func _handle_back_action() -> void:
 			GS.clear_popup()
 		return
 	var scene = get_tree().current_scene
+	if not GS.connection_error.is_empty() and (scene == null or scene.name != "MainMenu"):
+		GS.connection_error = ""
+		get_tree().change_scene_to_file("res://src/MainMenu/MainMenu.tscn")
+		return
 	var options: Control = null
 	if scene:
 		options = scene.find_child("OptionsOverlay", true, false) as Control
 	if options:
 		options.visible = not options.visible
-	else:
+	elif scene == null or scene.name != "MainMenu":
 		get_tree().change_scene_to_file("res://src/MainMenu/MainMenu.tscn")
 
 func _notification(what: int) -> void:

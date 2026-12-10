@@ -36,9 +36,18 @@ func _ready():
 	_dialog.add_theme_stylebox_override("panel", dialog_style)
 	overlay.add_child(_dialog)
 	_dialog.add_child(card_area)
+	var top_spacer := card_area.get_node_or_null("Control") as Control
+	if is_instance_valid(top_spacer):
+		top_spacer.size_flags_vertical = Control.SIZE_FILL
+		top_spacer.visible = false
 	var scroll := card_area.find_child("ScrollContainer", true, false) as ScrollContainer
 	if is_instance_valid(scroll):
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.size_flags_stretch_ratio = 1.0
 		TouchInput.attach_touch_scroll(scroll)
+	var button_bar := card_area.get_node_or_null("HBoxContainer") as Control
+	if is_instance_valid(button_bar):
+		button_bar.size_flags_vertical = Control.SIZE_FILL
 	for button_name in ["Submit", "Cancel"]:
 		var btn := card_area.find_child(button_name, true, false) as Button
 		if is_instance_valid(btn):

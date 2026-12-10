@@ -592,8 +592,42 @@ func setup_card(n, card=null):
 		n.find_child("Contents").set_visible(false)
 		set_card_property_icons(n, null)
 
-func sanitize_card_name(name):
-	return name.replace(" ","").replace(".","").replace("-","")
+var _canonical_id_by_name := {}
+var _canonical_id_loaded := false
+
+func sanitize_card_name(name) -> String:
+	return str(name).replace(" ","").replace(".","").replace("-","").replace("'","")
+
+func _ensure_canonical_card_ids() -> void:
+	if _canonical_id_loaded:
+		return
+	_canonical_id_loaded = true
+	var catalogue: Array = GS.preview_catalogue
+	if catalogue.is_empty() and FileAccess.file_exists("res://assets/card-data/omen_cards.json"):
+		var data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/card-data/omen_cards.json"))
+		if data is Dictionary and data.get("cards") is Array:
+			catalogue = data.cards
+	for entry in catalogue:
+		if not entry is Dictionary:
+			continue
+		var cid := str(entry.get("id", "")).strip_edges()
+		var cname := str(entry.get("name", "")).strip_edges()
+		if cid.contains(".") and not cname.is_empty():
+			var set_name := cid.get_slice(".", 0).to_lower()
+			var norm_name: String = sanitize_card_name(cname).to_lower()
+			_canonical_id_by_name[set_name + "." + norm_name] = cid
+			var norm_id: String = sanitize_card_name(cid.get_slice(".", 1)).to_lower()
+			_canonical_id_by_name[set_name + "." + norm_id] = cid
+
+func canonical_card_key_from_parts(set_name: String, card_name: String) -> String:
+	_ensure_canonical_card_ids()
+	var norm_key: String = set_name.to_lower() + "." + sanitize_card_name(card_name).to_lower()
+	if _canonical_id_by_name.has(norm_key):
+		return _canonical_id_by_name[norm_key]
+	return set_name + "." + sanitize_card_name(card_name)
+
+func canonical_card_key(card) -> String:
+	return canonical_card_key_from_parts(card.get_set(), card.get_name())
 
 func read_deck_file(path):
 	var file = FileAccess.open(path, FileAccess.READ)
@@ -637,10 +671,11 @@ func show_error(message):
 	var dialog = AcceptDialog.new()
 	dialog.title = "Unable to complete action"
 	dialog.dialog_text = message
+	dialog.exclusive = false
 	get_tree().current_scene.add_child(dialog)
 	dialog.confirmed.connect(dialog.queue_free)
 	dialog.canceled.connect(dialog.queue_free)
-	dialog.popup_centered()
+	dialog.call_deferred("popup_centered")
 
 func set_cost_texture(background: TextureRect, cost):
 	# Prefer the supplied numbered artwork, including in editor checkouts where

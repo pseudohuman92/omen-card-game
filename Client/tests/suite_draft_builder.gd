@@ -37,6 +37,13 @@ static func run(ctx):
 	screen._change_quantity("base.Card0", 1)
 	screen._change_quantity("base.Card1", 1)
 	ctx.expect(screen._deck_size() == 30 and not screen.submit_button.disabled, "Draft builder enables play at 30 cards")
+	ctx.expect(original_row.get_child(0).text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS,
+		"Draft deck row labels trim long card names with ellipsis")
+	var renamed_draft_card = ctx.sample_card(GS.Types, "2")
+	renamed_draft_card.set_set("base")
+	renamed_draft_card.set_name("Shock Raiders")
+	ctx.expect(screen._card_key(renamed_draft_card) == "base.BlitzRobbers",
+		"DraftDeckBuilder maps renamed draft cards to canonical server pool keys")
 	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "draft")
 	screen.queue_free()
 	await ctx.get_tree().process_frame

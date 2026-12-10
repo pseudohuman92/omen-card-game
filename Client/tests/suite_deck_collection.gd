@@ -50,6 +50,36 @@ static func run(ctx):
 	parsed = CS.read_deck_file("user://regression-saved.deck")
 	ctx.expect(not parsed.has("error") and parsed.lines == ["2;test.Sample"], "Deck save/load round trip preserves counts")
 	deck_button.free()
+
+	# Renamed cards and lowercase-word titles save as canonical catalog IDs and load from both forms.
+	ctx.expect(CS.canonical_card_key_from_parts("base", "Anatomy of the Dead") == "base.DarkPhonebook",
+		"Renamed display name resolves to canonical catalog ID (Anatomy of the Dead -> base.DarkPhonebook)")
+	ctx.expect(CS.canonical_card_key_from_parts("base", "Shock Raiders") == "base.BlitzRobbers",
+		"Renamed display name resolves to canonical catalog ID (Shock Raiders -> base.BlitzRobbers)")
+	ctx.expect(CS.canonical_card_key_from_parts("base", "All or Nothing") == "base.BorrowedVictory",
+		"Renamed title resolves to canonical catalog ID (All or Nothing -> base.BorrowedVictory)")
+	var renamed_card = ctx.sample_card(GS.Types, "2")
+	renamed_card.set_set("base")
+	renamed_card.set_name("Shock Raiders")
+	var renamed_button = load("res://src/DeckBuilder/Buttons.gd").new()
+	GS.collection = [renamed_card]
+	GS.decklist = [renamed_card, renamed_card]
+	GS.deck_name = "regression-renamed"
+	renamed_button.save()
+	var renamed_parsed = CS.read_deck_file("user://regression-renamed.deck")
+	ctx.expect(not renamed_parsed.has("error") and renamed_parsed.lines == ["2;base.BlitzRobbers"],
+		"DeckBuilder saves canonical IDs for renamed cards")
+	GS.decklist = []
+	renamed_button._on_file_dialog_file_selected("user://regression-renamed.deck")
+	ctx.expect(GS.decklist.size() == 2 and GS.decklist[0].get_name() == "Shock Raiders",
+		"DeckBuilder loads canonical IDs back into renamed collection cards")
+	ctx.write_deck(path, "LegacyRenamed\n2;base.ShockRaiders\n")
+	GS.decklist = []
+	renamed_button._on_file_dialog_file_selected(path)
+	ctx.expect(GS.decklist.size() == 2 and GS.decklist[0].get_name() == "Shock Raiders",
+		"DeckBuilder still loads legacy display-name deck entries")
+	renamed_button.free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://regression-saved.deck"))
+	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://regression-renamed.deck"))
 	await ctx.get_tree().process_frame

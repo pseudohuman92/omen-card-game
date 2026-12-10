@@ -368,6 +368,24 @@ static func run(ctx):
 		await ctx.get_tree().process_frame
 	ctx.expect(text_panel.get_theme_stylebox("panel").texture.resource_path.ends_with("card_text_ivory.png"), "A shortened description restores the narrow parchment")
 	text_card.queue_free()
+	var discard_popup = board.find_child("Popup", true, false)
+	var popup_card_area = discard_popup.find_child("CardArea", true, false) if discard_popup else null
+	var popup_top_spacer = popup_card_area.get_node_or_null("Control") if popup_card_area else null
+	var popup_scroll = popup_card_area.find_child("ScrollContainer", true, false) if popup_card_area else null
+	var popup_bar = popup_card_area.get_node_or_null("HBoxContainer") if popup_card_area else null
+	ctx.expect(popup_top_spacer != null and not popup_top_spacer.visible
+		and popup_scroll != null and popup_scroll.size_flags_vertical == Control.SIZE_EXPAND_FILL
+		and popup_bar != null and popup_bar.size_flags_vertical == Control.SIZE_FILL,
+		"Popup collapses spacer/footer expansion so Discard Pile cards are not vertically clipped")
+	var loading_panel = board.find_child("LoadingPanel", true, false)
+	if loading_panel:
+		loading_panel.hide()
+	GS.connection_error = "Match disconnected in test"
+	board._process(0.016)
+	ctx.expect(loading_panel != null and loading_panel.visible
+		and board.find_child("LoadingText", true, false).text.contains("Match disconnected in test"),
+		"Mid-match connection_error re-shows LoadingPanel with the error message")
+	GS.connection_error = ""
 	board.queue_free()
 	for i in range(6):
 		await ctx.get_tree().process_frame

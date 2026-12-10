@@ -48,9 +48,9 @@ func start() -> void:
 			missing.append(path)
 	var total := _expected_paths.size()
 	var existing := total - missing.size()
-	progress_changed.emit(existing, total, "Found %d of %d card images locally." % [existing, total])
+	_report_progress(existing, total, "Found %d of %d card images locally." % [existing, total])
 	if missing.is_empty():
-		finished.emit(total, existing, 0, [], "")
+		_report_finished(total, existing, 0, [], "")
 		_running = false
 		return
 
@@ -60,11 +60,11 @@ func start() -> void:
 	var checked := 0
 	var first_error := ""
 	for path in missing:
-		progress_changed.emit(completed, total, "Checking %d of %d missing images: %s" % [checked + 1, missing.size(), path.get_file().get_basename()])
+		_report_progress(completed, total, "Checking %d of %d missing images: %s" % [checked + 1, missing.size(), path.get_file().get_basename()])
 		if _has_art(path):
 			existing += 1 # Another download already supplied it; never fetch existing art again.
 		else:
-			progress_changed.emit(completed, total, "Downloading %s..." % path.get_file().get_basename())
+			_report_progress(completed, total, "Downloading %s..." % path.get_file().get_basename())
 			var download_error := await _download_image(path)
 			if download_error == "missing":
 				failed.append(path)
@@ -76,8 +76,8 @@ func start() -> void:
 					first_error = download_error
 		checked += 1
 		completed += 1
-		progress_changed.emit(completed, total, "Checked %d of %d missing images." % [checked, missing.size()])
-	finished.emit(total, existing, downloaded, failed, first_error)
+		_report_progress(completed, total, "Checked %d of %d missing images." % [checked, missing.size()])
+	_report_finished(total, existing, downloaded, failed, first_error)
 	_running = false
 
 

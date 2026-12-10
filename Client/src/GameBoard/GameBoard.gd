@@ -1019,9 +1019,14 @@ func _process(_delta):
 			and Time.get_ticks_msec() - _match_loading_started_msec >= MATCH_LOADING_TIMEOUT_MS:
 		_match_loading_started_msec = 0
 		if GS.connection_error.is_empty():
-			GS.connection_error = "Match startup timed out waiting for the profile service to create the game. Check server availability and the AI vs AI queue."
+			GS.connection_error = "Match startup timed out waiting for the profile service to create the game. Check server availability and try again."
 	if not GS.connection_error.is_empty():
-		_find_board_node("LoadingText").text = GS.connection_error + "\nPress Escape or tap to return to the menu."
+		var loading_panel := _find_board_node("LoadingPanel") as Control
+		if is_instance_valid(loading_panel) and not loading_panel.visible:
+			loading_panel.show()
+		var loading_text := _find_board_node("LoadingText") as Label
+		if is_instance_valid(loading_text):
+			loading_text.text = GS.connection_error + "\nPress Escape or tap to return to the menu."
 	if GS.socket:
 		GS.socket._process(_delta)
 	if GS.gameSocket:
