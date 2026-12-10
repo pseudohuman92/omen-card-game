@@ -30,13 +30,13 @@ Ask the user immediately whenever a material unresolved design decision arises (
   7. **Completion merge:** Once all criteria pass locally, re-check `origin/main` and deployment triggers (`pages.yml`: `Website/**`, `Guides/omen_cards.json`, `Client/assets/**`; `Scripts/deploy-*.sh`). Merge via `goal_ctl.py merge <GOAL-ID>` and verify remote `main` HEAD; ask explicit approval first if any deployment trigger is touched.
 - **Continuous execution:** Commits, pushes, and test runs are checkpoints, never stop gates. Stop only on verified completion, user stop, unresolved design decision, or verified external blocker (after access verification and authorized recovery).
 
-## 4. Parallel Multi-Goal & Antigravity Quota Directives (2026-12-10)
+## 4. Parallel Multi-Goal & Quota Directives (2026-12-10; Ultra + Mode B + Max-Work)
 
-- **Quota-effective model & pool allocation (user-authorized):**
-  - Use **Gemini & Claude pools** with **AI Credit Overages = Never**; use lossless failover (`swarm(action="model", ...)` or session model switcher) instead of restarting exhausted sessions.
-  - Heavy engine goals: **Orchestrator** (`Neon Medium` → `Hydrogen Medium`). Routine card/UI/test batches: **`Gemini 4 Hydrogen (Medium)`** / **`Claude Sonnet 5.5`**. Read-only audits: **`.agents/agents/omen-scout.md` (`model: flash`)**. Trivial edits: unlimited IDE Tab. Avoid `/teamwork` and `/boost` on routine goals.
-  - Context hygiene: batch independent reads/edits in parallel, `/compact <focus>` at phase boundaries, `/btw` for side lookups, `/rewind` (`Revert`) on dead ends, and filter passing logs to `<10` lines (`run_quiet_tests.py`).
-- **Mode B (Single-chat orchestration — default):** Run `goal_ctl.py plan <GOALS...>` (serialize `OMEN-ENGINE-001` ↔ `OMEN-EVENT-001`), spawn 2–3 SHA-256 worktrees (`goal_ctl.py spawn`), fan out `omen-goal-worker` in one parallel `invoke_subagent` call (isolated `/tmp/omen-wt/<goal>` `Cwd`, `<=25-line` receipts), keep the Coordinator thin (`/compact` between waves; switch pool Gemini ↔ Claude on 5h depletion), isolate offline Maven `-B -o` / `--port 0` / `xvfb-run -a`, and land via `goal_ctl.py merge`.
+- **Maximize total work per quota unit (speed secondary; correctness non-negotiable):**
+  - **Economy-first ladder (user-authorized):** Heavy engine (`ENGINE-001`, `EVENT-001`): `Orchestrator (Neon Medium → Hydrogen)` / `Claude Opus 5.5 → Sonnet 5.5` (`subagent: inherit`); escalate to `High`/`/boost` only after 2 failed attempts on one defect. Card/UI/QA/tests: `Hydrogen Medium` / `Claude Sonnet 5.5` (`subagent: flash`). Scans: `.agents/agents/omen-scout.md` (`model: flash`). Verification: deterministic local scripts (0 LLM quota). Avoid `/teamwork`.
+  - **Weekly-balanced dual pools:** Keep **AI Credit Overages = Never**; route to whichever **Gemini**/**Claude** pool has higher `min(5h, weekly)` headroom; use lossless pool failover and `/schedule` across 5h resets.
+  - **Context hygiene:** Parallelize reads/edits, `/compact <focus>` at phase boundaries, `/btw` side lookups, `/rewind`, reuse idle subagents (`send_message`), and quiet `<10`-line test summaries (`run_quiet_tests.py`).
+- **Mode B (Single-chat orchestration — default; see `.agents/skills/omen-parallel-dispatch`):** `goal_ctl.py plan` (2–3 disjoint goals/wave; serialize `ENGINE-001` ↔ `EVENT-001`) → `goal_ctl.py spawn` (SHA-256 worktrees, offline Maven `-B -o`, `--port 0`, `xvfb-run -a`) → one parallel `invoke_subagent` fan-out (`omen-goal-worker`, `<=25-line` receipts) → thin Coordinator lands via `goal_ctl.py merge`.
 
 ## 5. Core OMEN Invariants & Safety Boundaries
 

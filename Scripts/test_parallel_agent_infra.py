@@ -324,6 +324,43 @@ class GoalCtlTests(unittest.TestCase):
         self.assertEqual(plan_low["max_parallel_per_wave"], 1)
         self.assertEqual(plan_low["waves"][0][0]["allocation"]["pool"], "wait-reset")
 
+    def test_weekly_balanced_pool_routing_and_max_work_economy_ladder(self):
+        # When Gemini weekly headroom lags Claude by >=15%, slot 0 routes to Claude first
+        # so both Ultra weekly budgets deliver maximum total work.
+        skewed = {
+            "gemini": {"five_hour": 95.0, "weekly": 45.0, "source": "test"},
+            "claude": {"five_hour": 90.0, "weekly": 95.0, "source": "test"},
+        }
+        plan = goal_ctl.build_wave_plan(
+            REPO_ROOT,
+            ["OMEN-ENGINE-001", "OMEN-CARDS-001", "OMEN-ART-QA-002"],
+            skewed,
+            tier="ultra",
+            strategy="max-work",
+        )
+        self.assertTrue(plan["ok"])
+        self.assertEqual(plan["strategy"], "max-work")
+        self.assertEqual(plan["max_parallel_per_wave"], 3)
+        w1 = plan["waves"][0]
+        self.assertEqual(w1[0]["allocation"]["pool"], "claude")
+        self.assertEqual(w1[0]["allocation"]["subagent_tier"], "inherit")
+        # Economy-first ladder: CARDS-001 uses Hydrogen/Sonnet + flash subagent (not Orchestrator High).
+        self.assertEqual(w1[1]["allocation"]["pool"], "gemini")
+        self.assertIn("Hydrogen", w1[1]["allocation"]["model"])
+        self.assertEqual(w1[1]["allocation"]["subagent_tier"], "flash")
+        self.assertEqual(w1[2]["allocation"]["subagent_tier"], "flash")
+
+        # Contrast with max-speed on Ultra (allows 4-way wave & Neon High planner).
+        fast_plan = goal_ctl.build_wave_plan(
+            REPO_ROOT,
+            ["OMEN-ENGINE-001"],
+            {"gemini": {"five_hour": 100.0, "weekly": 100.0}, "claude": {"five_hour": 100.0, "weekly": 100.0}},
+            tier="ultra",
+            strategy="max-speed",
+        )
+        self.assertEqual(fast_plan["max_parallel_per_wave"], 4)
+        self.assertIn("Neon High", fast_plan["waves"][0][0]["allocation"]["model"])
+
     def test_usage_json_parser(self):
         with tempfile.TemporaryDirectory() as td:
             ufile = Path(td) / "usage.json"

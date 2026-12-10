@@ -197,18 +197,33 @@ def read_quota_pools(usage_json_path: str | None = None) -> dict[str, dict[str, 
     return pools
 
 
-def assign_quota_track(goal: dict, pools: dict[str, dict[str, float]], slot_idx: int) -> dict:
+def assign_quota_track(
+    goal: dict,
+    pools: dict[str, dict[str, float]],
+    slot_idx: int,
+    tier: str = "ultra",
+    strategy: str = "max-work",
+) -> dict:
     gid = goal["id"]
     primary_track = goal.get("recommended_track", "").split("(", 1)[0].strip().lower()
     is_heavy = gid in ("OMEN-ENGINE-001", "OMEN-EVENT-001") or "orchestrator" in primary_track
+    is_light = "qa" in gid.lower() or "read-only" in goal.get("status", "").lower() or (
+        "hydrogen" in primary_track and "cards" not in gid.lower()
+    )
     g_ok = pools["gemini"]["five_hour"] >= 15.0 and pools["gemini"]["weekly"] >= 10.0
     c_ok = pools["claude"]["five_hour"] >= 15.0 and pools["claude"]["weekly"] >= 10.0
 
-    # Prefer alternating pools across parallel slots to use both 5-hour buckets.
+    # Balance across BOTH Gemini and Claude weekly + 5-hour pools so neither weekly cap sits idle.
     if g_ok and c_ok:
-        preferred_pool = "gemini" if (slot_idx % 2 == 0) else "claude"
-        if is_heavy and pools["gemini"]["five_hour"] >= pools["claude"]["five_hour"] and slot_idx == 0:
-            preferred_pool = "gemini"
+        g_score = min(pools["gemini"]["five_hour"], pools["gemini"]["weekly"])
+        c_score = min(pools["claude"]["five_hour"], pools["claude"]["weekly"])
+        if abs(g_score - c_score) >= 15.0:
+            # Strongly favor the under-utilized pool on slot 0, alternate on subsequent slots.
+            lead_pool = "gemini" if g_score > c_score else "claude"
+            other_pool = "claude" if lead_pool == "gemini" else "gemini"
+            preferred_pool = lead_pool if (slot_idx % 2 == 0) else other_pool
+        else:
+            preferred_pool = "gemini" if (slot_idx % 2 == 0) else "claude"
     elif g_ok:
         preferred_pool = "gemini"
     elif c_ok:
@@ -217,19 +232,44 @@ def assign_quota_track(goal: dict, pools: dict[str, dict[str, float]], slot_idx:
         return {
             "pool": "wait-reset",
             "model": "pause-until-5h-reset",
+            "subagent_tier": "inherit",
             "failover": "none (both pools <15% remaining)",
         }
 
+    # Economy-first escalation ladder under max-work (even on Ultra): maximize completed goals per quota unit.
+    high_planner = (strategy == "max-speed" and tier == "ultra")
     if preferred_pool == "gemini":
-        model = "Orchestrator (Neon Medium -> Hydrogen Medium)" if is_heavy else "Gemini 4 Hydrogen (Medium)"
-        failover = "Claude Opus 5.5 + Sonnet 5.5" if is_heavy else "Claude Sonnet 5.5"
+        if is_heavy:
+            planner = "Neon High" if high_planner else "Neon Medium"
+            model = f"Orchestrator ({planner} -> Hydrogen Medium)"
+            subagent_tier = "pro" if high_planner else "inherit"
+            failover = "Orchestrator (Claude Opus 5.5 -> Claude Sonnet 5.5)"
+        elif is_light:
+            model = "Gemini 4 Hydrogen (Low/Medium)"
+            subagent_tier = "flash"
+            failover = "Claude Sonnet 5.5"
+        else:
+            model = "Orchestrator (Neon Medium -> Hydrogen Medium)" if high_planner else "Gemini 4 Hydrogen (Medium)"
+            subagent_tier = "inherit" if high_planner else "flash"
+            failover = "Claude Sonnet 5.5"
     else:
-        model = "Orchestrator (Claude Opus 5.5 -> Claude Sonnet 5.5)" if is_heavy else "Claude Sonnet 5.5"
-        failover = "Orchestrator (Neon Medium -> Hydrogen Medium)" if is_heavy else "Gemini 4 Hydrogen (Medium)"
+        if is_heavy:
+            model = "Orchestrator (Claude Opus 5.5 -> Claude Sonnet 5.5)"
+            subagent_tier = "pro" if high_planner else "inherit"
+            failover = "Orchestrator (Neon High -> Hydrogen Medium)" if high_planner else "Orchestrator (Neon Medium -> Hydrogen Medium)"
+        elif is_light:
+            model = "Claude Sonnet 5.5"
+            subagent_tier = "flash"
+            failover = "Gemini 4 Hydrogen (Low/Medium)"
+        else:
+            model = "Claude Sonnet 5.5"
+            subagent_tier = "inherit" if high_planner else "flash"
+            failover = "Gemini 4 Hydrogen (Medium)"
 
     return {
         "pool": preferred_pool,
         "model": model,
+        "subagent_tier": subagent_tier,
         "failover": failover if (g_ok and c_ok) else "wait-for-5h-reset",
     }
 
@@ -239,6 +279,9 @@ def build_wave_plan(
     goal_ids: list[str],
     pools: dict[str, dict[str, float]],
     allow_any: bool = False,
+    tier: str = "ultra",
+    strategy: str = "max-work",
+    max_parallel_override: int | None = None,
 ) -> dict:
     index = parse_goals_index(root)
     goals: list[dict] = []
@@ -265,12 +308,18 @@ def build_wave_plan(
     if errors:
         return {"ok": False, "errors": errors, "pools": pools, "waves": []}
 
-    # Greedy graph coloring + DAG ordering into conflict-free parallel waves.
-    max_per_wave = 3
-    if pools["gemini"]["five_hour"] < 25.0 and pools["claude"]["five_hour"] < 25.0:
+    # Under max-work on Ultra, cap at 3 disjoint goals/wave (4 under max-speed) to avoid rework & VM contention.
+    base_max = 4 if (tier == "ultra" and strategy == "max-speed") else 3
+    if pools["gemini"]["five_hour"] < 15.0 and pools["claude"]["five_hour"] < 15.0:
         max_per_wave = 1
+    elif pools["gemini"]["five_hour"] < 25.0 and pools["claude"]["five_hour"] < 25.0:
+        max_per_wave = 1 if strategy == "max-work" else 2
     elif pools["gemini"]["five_hour"] < 25.0 or pools["claude"]["five_hour"] < 25.0:
         max_per_wave = 2
+    else:
+        max_per_wave = base_max
+    if max_parallel_override is not None:
+        max_per_wave = max(1, min(max_per_wave, max_parallel_override))
 
     remaining = list(goals)
     placed_ids: set[str] = set()
@@ -311,7 +360,7 @@ def build_wave_plan(
                 "branch": g["branch"],
                 "priority": g["priority"],
                 "write_prefixes": g["write_prefixes"],
-                "allocation": assign_quota_track(g, pools, idx),
+                "allocation": assign_quota_track(g, pools, idx, tier=tier, strategy=strategy),
             })
         waves.append(enriched_wave)
         remaining = next_remaining
@@ -319,6 +368,8 @@ def build_wave_plan(
     return {
         "ok": True,
         "errors": [],
+        "tier": tier,
+        "strategy": strategy,
         "pools": pools,
         "max_parallel_per_wave": max_per_wave,
         "serialized_conflicts": conflicts_report,
@@ -432,7 +483,15 @@ def compute_verification_plan(root: Path, changed_paths: list[str], narrow: str 
 def cmd_plan(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
     pools = read_quota_pools(args.usage_json)
-    plan = build_wave_plan(root, args.goals, pools, allow_any=args.allow_any)
+    plan = build_wave_plan(
+        root,
+        args.goals,
+        pools,
+        allow_any=args.allow_any,
+        tier=args.tier,
+        strategy=args.strategy,
+        max_parallel_override=args.max_parallel,
+    )
     if args.json:
         print(json.dumps(plan, indent=2))
         return 0 if plan["ok"] else 1
@@ -441,7 +500,8 @@ def cmd_plan(args: argparse.Namespace) -> int:
             print(f"BLOCKED: {err}", file=sys.stderr)
         return 1
     print(
-        f"QUOTA POOLS | gemini: 5h={pools['gemini']['five_hour']:.0f}% wk={pools['gemini']['weekly']:.0f}% "
+        f"QUOTA POOLS (tier={plan['tier']}, strategy={plan['strategy']}) | "
+        f"gemini: 5h={pools['gemini']['five_hour']:.0f}% wk={pools['gemini']['weekly']:.0f}% "
         f"| claude: 5h={pools['claude']['five_hour']:.0f}% wk={pools['claude']['weekly']:.0f}% "
         f"| max_parallel={plan['max_parallel_per_wave']}"
     )
@@ -455,7 +515,7 @@ def cmd_plan(args: argparse.Namespace) -> int:
             alloc = item["allocation"]
             print(
                 f"  - {item['id']} [{item['branch']}] -> pool={alloc['pool']} | "
-                f"model={alloc['model']} | failover={alloc['failover']}"
+                f"model={alloc['model']} | subagent={alloc['subagent_tier']} | failover={alloc['failover']}"
             )
     return 0
 
@@ -663,6 +723,9 @@ def build_parser() -> argparse.ArgumentParser:
     pp.add_argument("goals", nargs="+", help="Goal IDs (e.g. OMEN-ENGINE-001 OMEN-CARDS-001 OMEN-ART-QA-002).")
     pp.add_argument("--root", default=str(REPO_ROOT_DEFAULT))
     pp.add_argument("--usage-json", default=None, help="Optional JSON snapshot overriding `agy usage --json`.")
+    pp.add_argument("--tier", choices=("ultra", "pro"), default="ultra", help="Antigravity subscription tier (default: ultra).")
+    pp.add_argument("--strategy", choices=("max-work", "max-speed"), default="max-work", help="Optimization target (default: max-work).")
+    pp.add_argument("--max-parallel", type=int, default=None, help="Optional explicit cap on parallel goals per wave.")
     pp.add_argument("--allow-any", action="store_true", help="Include Planned/non-Active goals when planning.")
     pp.add_argument("--json", action="store_true")
 
