@@ -522,7 +522,7 @@ func _format_card_type_line(card) -> String:
 	for group in [card.get_supertypes(), card.get_subtypes(), card.get_types()]:
 		if not group.is_empty():
 			parts.append(" ".join(group))
-	return " - ".join(parts)
+	return " ".join(parts)
 
 
 func setup_card(n, card=null):
