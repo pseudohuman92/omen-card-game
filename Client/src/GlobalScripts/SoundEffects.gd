@@ -87,16 +87,10 @@ func observe(state):
 	_previous = current
 
 func _has_new_ids(current: Array, previous: Array) -> bool:
-	for id in current:
-		if id not in previous:
-			return true
-	return false
+	return current.any(func(id): return id not in previous)
 
 func _ids(cards) -> Array:
-	var ids := []
-	for card in cards:
-		ids.append(card.get_id())
-	return ids
+	return cards.map(func(card): return card.get_id())
 
 func _snapshot(state) -> Dictionary:
 	var player = state.get_player()

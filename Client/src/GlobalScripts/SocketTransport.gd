@@ -17,9 +17,6 @@ static func send_bytes(peer: WebSocketPeer, payload: PackedByteArray, mode: int 
 		return ERR_UNAVAILABLE
 	return peer.send(payload, mode)
 
-static func connect_peer(peer: WebSocketPeer, url) -> Error:
-	return peer.connect_to_url(url)
-
 static func begin_close(peer: WebSocketPeer, reason: String) -> bool:
 	var state := peer.get_ready_state()
 

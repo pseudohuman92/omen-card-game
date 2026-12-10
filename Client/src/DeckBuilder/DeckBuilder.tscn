@@ -65,6 +65,7 @@ size_flags_horizontal = 3
 size_flags_stretch_ratio = 7.0
 
 [node name="<" type="Button" parent="MainContainer/HBoxContainer/CollectionContainer"]
+custom_minimum_size = Vector2(56, 72)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -107,6 +108,7 @@ vertical_alignment = 1
 autowrap_mode = 3
 
 [node name=">" type="Button" parent="MainContainer/HBoxContainer/CollectionContainer"]
+custom_minimum_size = Vector2(56, 72)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -132,11 +134,17 @@ caret_column = 4
 caret_mid_grapheme = true
 script = ExtResource("5_n672i")
 
-[node name="Decklist" type="VBoxContainer" parent="MainContainer/HBoxContainer/VBoxContainer"]
+[node name="DecklistScroll" type="ScrollContainer" parent="MainContainer/HBoxContainer/VBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 size_flags_stretch_ratio = 5.0
+horizontal_scroll_mode = 0
+
+[node name="Decklist" type="VBoxContainer" parent="MainContainer/HBoxContainer/VBoxContainer/DecklistScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
 script = ExtResource("4_2vord")
 
 [node name="Buttons" type="VBoxContainer" parent="MainContainer/HBoxContainer/VBoxContainer"]
@@ -380,11 +388,13 @@ theme_override_styles/panel = ExtResource("24_focus")
 grow_vertical = 2
 
 [node name="Save" type="Button" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 text = "Save Deck"
 script = ExtResource("6_w0hd3")
 
 [node name="Load" type="Button" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 theme_override_styles/normal = ExtResource("20_secondary")
 theme_override_styles/hover = ExtResource("21_secondary_hover")
@@ -394,12 +404,23 @@ text = "Load Deck"
 script = ExtResource("6_w0hd3")
 
 [node name="New" type="Button" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 theme_override_styles/normal = ExtResource("22_ghost")
 theme_override_styles/hover = ExtResource("23_ghost_hover")
 theme_override_styles/pressed = ExtResource("27_ghost_pressed")
 theme_override_styles/disabled = ExtResource("28_ghost_disabled")
 text = "New Deck"
+script = ExtResource("6_w0hd3")
+
+[node name="Back" type="Button" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons"]
+custom_minimum_size = Vector2(0, 46)
+layout_mode = 2
+theme_override_styles/normal = ExtResource("22_ghost")
+theme_override_styles/hover = ExtResource("23_ghost_hover")
+theme_override_styles/pressed = ExtResource("27_ghost_pressed")
+theme_override_styles/disabled = ExtResource("28_ghost_disabled")
+text = "Main Menu"
 script = ExtResource("6_w0hd3")
 
 [node name="LoadDeckDialog" type="FileDialog" parent="."]
@@ -431,4 +452,5 @@ access = 1
 [connection signal="pressed" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/Save" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/Save" method="_on_pressed"]
 [connection signal="pressed" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/Load" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/Load" method="_on_pressed"]
 [connection signal="pressed" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/New" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/New" method="_on_pressed"]
+[connection signal="pressed" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/Back" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/Back" method="_on_pressed"]
 [connection signal="file_selected" from="LoadDeckDialog" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/Load" method="_on_file_dialog_file_selected"]

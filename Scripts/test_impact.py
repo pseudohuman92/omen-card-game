@@ -3,7 +3,7 @@ import re
 from pathlib import Path
 
 CLIENT = ("regression", "sound_effects", "tutorial_flow", "incremental_updates",
-          "zone_movement", "card_ui_controls", "draft_builder")
+          "zone_movement", "card_ui_controls", "draft_builder", "touch_controls")
 TEST = re.compile(r"Server/src/test/java/(com/visitor/(?:[A-Za-z0-9_]+/)*[A-Za-z0-9_]+Test)\.java")
 
 # Explicit subsystem dependencies. Shared autoloads, themes, protocol and
@@ -11,17 +11,17 @@ TEST = re.compile(r"Server/src/test/java/(com/visitor/(?:[A-Za-z0-9_]+/)*[A-Za-z
 CLIENT_IMPACT = (
     ("Client/src/Tutorial/", ("tutorial_flow",)),
     ("Client/assets/sound/", ("sound_effects",)),
-    ("Client/src/GameBoard/", ("regression", "incremental_updates", "zone_movement", "card_ui_controls", "tutorial_flow")),
-    ("Client/src/Draft/", ("regression", "draft_builder")),
-    ("Client/src/DeckBuilder/", ("regression", "draft_builder")),
-    ("Client/src/MainMenu/", ("regression",)),
+    ("Client/src/GameBoard/", ("regression", "incremental_updates", "zone_movement", "card_ui_controls", "tutorial_flow", "touch_controls")),
+    ("Client/src/Draft/", ("regression", "draft_builder", "touch_controls")),
+    ("Client/src/DeckBuilder/", ("regression", "draft_builder", "touch_controls")),
+    ("Client/src/MainMenu/", ("regression", "touch_controls")),
     ("Client/tests/sound_effects.", ("sound_effects",)),
     ("Client/tests/tutorial_flow.", ("tutorial_flow",)),
 )
 # Exact suite files are isolated; unknown test helpers remain shared.
 ISOLATED_CLIENT_TESTS = {
     "Client/tests/suite_"+name+".gd": (name,)
-    for name in ("incremental_updates", "zone_movement", "card_ui_controls", "draft_builder")
+    for name in ("incremental_updates", "zone_movement", "card_ui_controls", "draft_builder", "touch_controls")
 }
 CLIENT_EXACT = {
     **ISOLATED_CLIENT_TESTS,

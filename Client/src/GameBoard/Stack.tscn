@@ -72,6 +72,7 @@ theme_override_constants/separation = 4
 script = ExtResource("6_20bhx")
 
 [node name="MinusButton" type="Button" parent="Buttons/XSelector"]
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 1
@@ -91,6 +92,7 @@ horizontal_alignment = 1
 vertical_alignment = 1
 
 [node name="PlusButton" type="Button" parent="Buttons/XSelector"]
+custom_minimum_size = Vector2(44, 44)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 1
@@ -102,6 +104,7 @@ theme_override_styles/disabled = ExtResource("15_ghost_disabled")
 text = "+"
 
 [node name="MaxButton" type="Button" parent="Buttons/XSelector"]
+custom_minimum_size = Vector2(56, 44)
 layout_mode = 2
 size_flags_horizontal = 3
 mouse_filter = 1
@@ -119,7 +122,7 @@ size_flags_vertical = 4
 theme_override_constants/separation = 6
 
 [node name="Pass" type="Button" parent="Buttons/ButtonContainer"]
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -134,7 +137,7 @@ expand_icon = true
 script = ExtResource("7_jjq3l")
 
 [node name="Keep" type="Button" parent="Buttons/ButtonContainer"]
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -149,7 +152,7 @@ expand_icon = true
 script = ExtResource("7_jjq3l")
 
 [node name="Redraw" type="Button" parent="Buttons/ButtonContainer"]
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -164,7 +167,7 @@ expand_icon = true
 script = ExtResource("7_jjq3l")
 
 [node name="Submit" type="Button" parent="Buttons/ButtonContainer"]
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -173,7 +176,7 @@ text = "Submit"
 script = ExtResource("7_jjq3l")
 
 [node name="All Attack" type="Button" parent="Buttons/ButtonContainer"]
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4
@@ -182,7 +185,7 @@ text = "All Attack"
 script = ExtResource("7_jjq3l")
 
 [node name="Cancel" type="Button" parent="Buttons/ButtonContainer"]
-custom_minimum_size = Vector2(0, 42)
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 4

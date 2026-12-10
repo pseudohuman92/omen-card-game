@@ -35,6 +35,7 @@ class CaptureSocket:
 @onready var root = get_tree().root
 var checks = 0
 var _ui_checks_completed = false
+var _touch_checks_completed = false
 var failures = []
 
 func _ready():
@@ -89,6 +90,9 @@ func run():
 				await check_card_ui_controls()
 				expect(_ui_checks_completed, "Card UI regression sequence completed")
 			"draft_builder": await check_draft_builder()
+			"touch_controls":
+				await check_touch_controls()
+				expect(_touch_checks_completed, "Touch controls regression sequence completed")
 			_:
 				get_tree().quit(1)
 				return
@@ -622,6 +626,9 @@ func check_card_ui_controls():
 
 func check_draft_builder():
 	await load("res://tests/suite_draft_builder.gd").run(self)
+
+func check_touch_controls():
+	await load("res://tests/suite_touch_controls.gd").run(self)
 
 func check_profile_draft_transport():
 	var transport = preload("res://src/GlobalScripts/SocketTransport.gd")

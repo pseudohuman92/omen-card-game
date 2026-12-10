@@ -15,7 +15,6 @@ const CollectionCardScene = preload("res://src/Cards/CollectionCard.tscn")
 const DecklistCardScene = preload("res://src/Cards/DecklistCard.tscn")
 const CardPreview = preload("res://src/Cards/CardPreview.gd")
 const server_name = "omen.atalaymertileri.com"
-#const server_name = "localhost:8080"
 const websocket_url = "wss://"+server_name+"/profiles/"
 const card_back_path = "res://assets/card-backs/Visitor_All_Factions_Card_Back(2).png"
 
@@ -86,16 +85,12 @@ func show_card_preview(card_data, collection_card := false, square := false):
 	bigger_popup.setup(card_data, collection_card, square)
 
 func can_attack():
-	for c in gameState.get_player().get_play():
-		if c.get_canAttack():
-			return true
-	return false
+	return gameState.get_player().get_play().any(func(c): return c.get_canAttack())
 
 func can_block():
-	for c in gameState.get_player().get_play():
-		if c.get_canBlock() and c.get_combat() and not c.get_combat().get_possibleBlockTargets().is_empty():
-			return true
-	return false
+	return gameState.get_player().get_play().any(func(c):
+		return c.get_canBlock() and c.get_combat() and not c.get_combat().get_possibleBlockTargets().is_empty()
+	)
 
 
 func clear_popup():
@@ -108,14 +103,12 @@ func clear_popup():
 	ability_selection_popup = false
 	popup_discard_pile = false
 
+func _can_act_with(card) -> bool:
+	return card.get_canStudy() or card.get_canPlay() or card.get_canActivate()
+
 func has_action():
-	for c in gameState.get_player().get_hand():
-		if c.get_canStudy() or c.get_canPlay() or c.get_canActivate():
-			return true
-	for c in gameState.get_player().get_play():
-		if c.get_canStudy() or c.get_canPlay() or c.get_canActivate():
-			return true
-	return false
+	var player = gameState.get_player()
+	return player.get_hand().any(_can_act_with) or player.get_play().any(_can_act_with)
 
 func get_server_base():
 	# Explicit integration mode must never fall back to a production endpoint.

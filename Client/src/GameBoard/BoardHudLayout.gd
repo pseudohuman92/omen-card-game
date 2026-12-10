@@ -1,32 +1,44 @@
 extends RefCounted
 ## Viewport-relative HUD geometry; scene ownership remains with GameBoard.
 
-static func apply(viewport_size: Vector2, controls: Dictionary, card_height: float):
+static func apply(viewport_size: Vector2, controls: Dictionary, card_height: float, safe_insets: Dictionary = {}):
 	controls.phase_backdrop.size = viewport_size
+	var safe_left := float(safe_insets.get("left", 0.0))
+	var safe_top := float(safe_insets.get("top", 0.0))
+	var safe_right := float(safe_insets.get("right", 0.0))
+	var safe_bottom := float(safe_insets.get("bottom", 0.0))
+	var has_safe := safe_left > 0.0 or safe_top > 0.0 or safe_right > 0.0 or safe_bottom > 0.0
+
 	var front_width = 372.0
 	var front_height = 120.0
-	var front_scale = minf(1.0, viewport_size.x / 1920.0)
+	var front_scale = minf(1.0, (viewport_size.x - safe_left - safe_right) / 1920.0) if has_safe else minf(1.0, viewport_size.x / 1920.0)
 	var deck_scale = 0.4
 	var deck_size = Vector2(400, 280)
 	var deck_width = deck_size.x * deck_scale
 	var deck_height = deck_size.y * deck_scale
-	var deck_x = viewport_size.x - deck_width - 32
-	var front_x = viewport_size.x - front_width * front_scale - 8.0
+	var deck_x = viewport_size.x - safe_right - deck_width - 32.0
+	var front_x = viewport_size.x - safe_right - front_width * front_scale - 8.0
 	var hand_edge_height = viewport_size.y * card_height * 0.5
 	if is_instance_valid(controls.opponent_layout_row):
-		controls.opponent_layout_row.custom_minimum_size.y = hand_edge_height
+		controls.opponent_layout_row.custom_minimum_size.y = hand_edge_height + safe_top
 	if is_instance_valid(controls.player_layout_row):
-		controls.player_layout_row.custom_minimum_size.y = hand_edge_height
+		controls.player_layout_row.custom_minimum_size.y = hand_edge_height + safe_bottom
+	if controls.has("battle_left_spacer") and is_instance_valid(controls.battle_left_spacer):
+		controls.battle_left_spacer.custom_minimum_size.x = safe_left
 	if is_instance_valid(controls.battle_right_spacer):
 		controls.battle_right_spacer.custom_minimum_size.x = maxf(0.0, viewport_size.x - front_x)
-	var opponent_deck_y = 4.0
-	var opponent_info_y = opponent_deck_y + deck_height + 8
-	var player_deck_y = viewport_size.y - deck_height - 4
-	var player_info_y = player_deck_y - front_height * front_scale - 8
+	var opponent_deck_y = safe_top + 4.0
+	var opponent_info_y = opponent_deck_y + deck_height + 8.0
+	var player_deck_y = viewport_size.y - safe_bottom - deck_height - 4.0
+	var player_info_y = player_deck_y - front_height * front_scale - 8.0
 	place(controls.opponent_front,
 		Vector2(front_x, opponent_info_y), Vector2(front_width, front_height), front_scale)
 	place(controls.player_front,
 		Vector2(front_x, player_info_y), Vector2(front_width, front_height), front_scale)
+	if controls.has("options_button") and is_instance_valid(controls.options_button):
+		var options_width := minf(112.0, maxf(88.0, (deck_x - front_x - 12.0) / maxf(0.5, front_scale)))
+		place(controls.options_button,
+			Vector2(front_x, opponent_deck_y + 4.0), Vector2(options_width, 46.0), front_scale)
 	var action_height = 48.0
 	var action_y = player_info_y - (action_height + 8.0) * front_scale
 	place(controls.action_buttons,
@@ -44,10 +56,11 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 		place(controls.stack_container,
 			Vector2(stack_x, stack_y), Vector2(stack_width, maxf(0.0, stack_bottom - stack_y)))
 	if is_instance_valid(controls.phase_indicator):
-		var phase_width = minf(1080.0, maxf(0.0, front_x - 86.0))
+		var phase_span = maxf(0.0, front_x - safe_left - 86.0)
+		var phase_width = minf(1080.0, phase_span)
 		var phase_size = Vector2(phase_width, 46.0)
-		var phase_x = minf((front_x - phase_width) * 0.5, front_x - phase_width - 62.0)
-		var phase_y = (viewport_size.y - phase_size.y) * 0.5
+		var phase_x = safe_left + minf((front_x - safe_left - phase_width) * 0.5, front_x - safe_left - phase_width - 62.0)
+		var phase_y = safe_top + (viewport_size.y - safe_top - safe_bottom - phase_size.y) * 0.5
 		place(controls.phase_indicator,
 			Vector2(phase_x, phase_y),
 			phase_size)
@@ -55,11 +68,11 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 			Vector2(phase_x + phase_width + 8.0, phase_y), Vector2(46, 46))
 		for label in controls.phase_step_labels:
 			label.add_theme_font_size_override("font_size", 16 if phase_width >= 780.0 else 13)
-	var opponent_hand_width = viewport_size.x * 0.76
+	var opponent_hand_width = minf(viewport_size.x * 0.76, maxf(0.0, front_x - safe_left - 8.0)) if has_safe else viewport_size.x * 0.76
 	var opponent_card_height = viewport_size.y * card_height
 	var opponent_visible_height = opponent_card_height * 0.5
 	place(controls.opponent_hand_mask,
-		Vector2(0, 0),
+		Vector2(safe_left, safe_top),
 		Vector2(opponent_hand_width, opponent_visible_height))
 	place(controls.opponent_hand, Vector2(0, -opponent_visible_height),
 		Vector2(opponent_hand_width, opponent_card_height))
@@ -67,11 +80,11 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 		Vector2(deck_x, opponent_deck_y), deck_size, deck_scale)
 	place(controls.player_deck_area,
 		Vector2(deck_x, player_deck_y), deck_size, deck_scale)
-	var hand_width = viewport_size.x * 0.76
+	var hand_width = minf(viewport_size.x * 0.76, maxf(0.0, front_x - safe_left - 8.0)) if has_safe else viewport_size.x * 0.76
 	# Intentional half-height resting hand; do not treat partial card visibility as clipping defect.
 	var hand_height = viewport_size.y * card_height * 0.5
 	place(controls.player_hand,
-		Vector2(0, viewport_size.y - hand_height),
+		Vector2(safe_left, viewport_size.y - safe_bottom - hand_height),
 		Vector2(hand_width, hand_height))
 
 static func place(control: Control, position: Vector2, size: Vector2,
@@ -82,4 +95,3 @@ static func place(control: Control, position: Vector2, size: Vector2,
 	control.position = position
 	control.size = size
 	control.scale = Vector2.ONE * control_scale
-

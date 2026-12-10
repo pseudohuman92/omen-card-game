@@ -10,6 +10,8 @@ func _on_pressed():
 			GS.decklist = []
 			GS.deck_name = "New Deck"
 			GS.decklist_changed = true
+		"Back":
+			get_tree().change_scene_to_file("res://src/MainMenu/MainMenu.tscn")
 
 func save():
 	var deck_name = GS.deck_name.strip_edges().replace("\n", " ").replace("\r", " ")
