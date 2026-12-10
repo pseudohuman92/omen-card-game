@@ -104,11 +104,20 @@ func run():
 		"Main-menu container wraps its buttons")
 	await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "menu")
 	menu.queue_free()
-	expect(load("res://assets/card-components/Icons/research.png") is Texture2D, "Research keyword icon imports as a texture")
-	expect(load("res://assets/card-components/Icons/use.png") is Texture2D, "Use action icon imports as a texture")
-	expect(load("res://assets/card-components/Icons/graft.png") is Texture2D
-		and load("res://assets/card-components/Icons/harvest.png") is Texture2D,
-		"Graft and Harvest keyword icons import")
+	expect(load(CS.text_icons["{Use}"]) is Texture2D, "Use action text icon imports as a texture")
+	expect(load(CS.DEPLOYING_ICON_PATH) is Texture2D and load(CS.STUDIED_ICON_PATH) is Texture2D,
+		"Deploying and Studied status badge icons import as textures")
+	var preview_script = preload("res://src/Cards/CardPreview.gd")
+	expect(CS.KEYWORD_ICON_ORDER.size() == 23
+		and not CS.KEYWORD_ICON_ORDER.has("Research")
+		and not CS.KEYWORD_ICON_ORDER.has("Graft"),
+		"Keyword icon order covers the 23 approved keywords and excludes retired Research and Graft")
+	for keyword_name in CS.KEYWORD_ICON_ORDER:
+		var kw_tex = load(CS.KEYWORD_ICON_DIR + keyword_name.to_snake_case() + ".png")
+		expect(kw_tex is Texture2D and kw_tex.get_width() == kw_tex.get_height(),
+			"Keyword icon %s imports as a square Texture2D" % keyword_name)
+		expect(preview_script.DESCRIPTIONS.has(keyword_name) and not str(preview_script.DESCRIPTIONS[keyword_name]).is_empty(),
+			"CardPreview carries reminder description for %s" % keyword_name)
 	expect(load("res://assets/card-images/base/Assassin.png") is Texture2D, "Approved Assassin art imports as a texture")
 	# A real server player snapshot includes field 16 (studiesLeft). Keep the
 	# profile decoder in sync with Types.proto when regenerating message scripts.

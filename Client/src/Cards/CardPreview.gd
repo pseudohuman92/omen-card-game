@@ -22,8 +22,14 @@ const DESCRIPTIONS = {
 	"Regenerate": "At the end of its controller's turn, heals damage equal to its value.",
 	"Killer": "While ready, this unit may deplete during your main phase to attack an enemy unit directly. Both units deal combat damage. This ability can be used once per time in play.",
 	"Adapt": "The first time each turn this unit survives damage, it permanently gains attack and maximum health equal to its Adapt value.",
-	"Graft": "When this unit dies, its Graft effect gives another friendly unit a permanent bonus.",
-	"Harvest": "When another friendly unit dies, this unit's Harvest effect triggers.",
+	"Harvest": "When another allied unit dies, this unit's Harvest effect triggers.",
+	"Command": "Counts ready allied units (excluding this unit if it is a unit) toward its Command thresholds.",
+	"Mobilize": "When this permanent enters play, ready up to N other depleted allied units, or remove one suppression counter from a suppressed unit instead.",
+	"Retaliate": "Triggers after this unit completes blocking combat and survives.",
+	"Transform": "Transforms in place into its designated form when its Transform condition is met.",
+	"Insight": "Reduces this card's Essence cost by 1 for each Blue knowledge above its printed Blue requirement, up to its Insight value.",
+	"Forecast": "Privately look at up to N cards from the top of your deck; put any number on the bottom and the rest on top in any order.",
+	"Debt": "At the start of your next turn, pay Essence equal to its Debt value or lose the game.",
 }
 
 const RELATED = preload("res://src/Cards/RelatedCardPreview.gd")
@@ -165,6 +171,7 @@ func _add_keyword_row(list: VBoxContainer, keyword: String, width: float):
 	list.add_child(row)
 
 	var icon := TextureRect.new()
+	icon.name = keyword + "TooltipIcon"
 	icon.texture = load(CS.KEYWORD_ICON_DIR + keyword.to_snake_case() + ".png")
 	icon.custom_minimum_size = Vector2(34, 34)
 	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
