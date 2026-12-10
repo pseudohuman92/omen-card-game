@@ -18,7 +18,7 @@
 | `OMEN-ENGINE-001` | P1 | **Resumed** (in progress) | `QA-001`, `CLIENT-003` (done) | [goals/OMEN-ENGINE-001.md](goals/OMEN-ENGINE-001.md) |
 | `OMEN-EVENT-001` | P1 | **Active** (production routing partial) | `QA-001`, `PROTO-001` (done) | [goals/OMEN-EVENT-001.md](goals/OMEN-EVENT-001.md) |
 | `OMEN-CARDS-001` | P1 | **Active** (independent batches) | `PROTO-001` (done) | [goals/OMEN-CARDS-001.md](goals/OMEN-CARDS-001.md) |
-| `OMEN-ART-QA-002` | P2 | **Active** (read-only QA) | None | [goals/OMEN-ART-QA-002.md](goals/OMEN-ART-QA-002.md) |
+| `OMEN-ART-QA-002` | P2 | Complete (2026-12-10, `b282854`) | None | [goals/OMEN-ART-QA-002.md](goals/OMEN-ART-QA-002.md) |
 | `OMEN-INFRA-PARALLEL-AGENTS` | P1 | Complete (2026-12-10; Mode B default) | None | [goals/OMEN-INFRA-PARALLEL-AGENTS.md](goals/OMEN-INFRA-PARALLEL-AGENTS.md) |
 | `OMEN-QA-002` | P1 | Planned (selective test isolation; registered 2026-12-10) | `QA-001`, `INFRA-PARALLEL-AGENTS` (done) | [goals/OMEN-QA-002.md](goals/OMEN-QA-002.md) |
 | `OMEN-PROTO-002` | P1 | Planned (blocked) | `OMEN-ENGINE-001`, `PROTO-001` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |

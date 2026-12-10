@@ -1,7 +1,7 @@
 # Goal: OMEN-ART-QA-002 — Native Artwork & Visual Comparison Tooling
 
 - **Goal ID:** `OMEN-ART-QA-002`
-- **Status:** `Active` (read-only QA; P2)
+- **Status:** `Complete` (read-only QA; P2; verified & merged 2026-12-10 at `b282854`)
 - **Priority:** `P2`
 - **Branch:** `work/omen-art-qa-002`
 - **Dependencies:** None
