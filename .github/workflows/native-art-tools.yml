@@ -2,7 +2,7 @@ name: OMEN native artwork tools
 on:
   workflow_dispatch:
   push:
-    branches: [main]
+    branches: [main, 'work/**']
     paths:
       - 'Card Art/**'
       - 'Client/assets/**'
@@ -46,7 +46,7 @@ jobs:
           python Scripts/artwork_audit.py > artwork-report.json
           python Scripts/client_asset_audit.py > client-assets-report.json
       - name: Publish revision-scoped audit artifacts to runner-reports
-        if: ${{ github.ref == 'refs/heads/main' }}
+        if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -79,7 +79,7 @@ jobs:
                       time.sleep(attempt+1)
           PY
       - name: Publish structured audit report
-        if: github.ref == 'refs/heads/main'
+        if: ${{ github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/') }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

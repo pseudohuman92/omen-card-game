@@ -74,6 +74,7 @@ Following the user's explicit request to continue implementation immediately aft
 | OMEN-AGENT-002 | Cancelled |
 | OMEN-CLIENT-CURSORS-001 | complete — automated graphical/integration acceptance verified and user confirmed all |
 | OMEN-ART-QA-002 | Active (read-only QA, P2); real matching graphical evidence still required. |
+| OMEN-KEYWORD-ICONS-001 | Active (P2, dedicated branch `work/omen-keyword-icons-001`); 16 missing keyword icons generated and client/audit/test wiring fixed; CI verification and deployment-gated `main` merge approval pending. |
 
 
 
@@ -485,3 +486,7 @@ User approved right-click modal preview dismissed by background click. Shared pr
 ART-001 follow-up: startup catalogue missing in unstaged editor checkout; downloader now falls back to authoritative repository Guides/omen_cards.json when bundled catalogue cannot be opened or parsed. Existing export staging retained. Runtime verification pending; no deployment.
 
 PREVIEW-001 follow-up: enlarge primary preview to viewport bounds; render named transformation and creation targets from startup catalogue, with Bat/Zombie token definitions from UnitToken.java; preserve modal dismissal and draft entry point. Dynamic target copies cannot be predicted. Manual client verification pending.
+
+### OMEN-KEYWORD-ICONS-001 — Missing keyword icons and client/audit/test wiring
+User authorized generating the 16 missing keyword icons following `Guides/OMEN_Visual_Aesthetic_Guidelines.md` (`adapt.png`, `blitz.png`, `deadly.png`, `decay.png`, `defender.png`, `drain.png`, `evasive.png`, `first_strike.png`, `harvest.png`, `killer.png`, `lifelink.png`, `reach.png`, `regenerate.png`, `trample.png`, `unblockable.png`, `vigilance.png` — all `512x512` 1:1 RGBA PNGs cropped from an 8 px transparent-gap composite with `alpha_bounds=[0,0,512,512]` and zero audit issues, preserving existing icons untouched) and fixing keyword-icon wiring across `CardScript.gd` (`DEPLOYING_ICON_PATH`, `STUDIED_ICON_PATH`, 23-keyword `KEYWORD_ICON_ORDER` excluding retired `Graft`/`Research`, and square non-Unit Asset edge icons), `CardPreview.gd` (all 23 approved `DESCRIPTIONS`), `RelatedCardPreview.gd` (restricting `numberedKeywords` to the 6 numbered keywords), `Scripts/client_asset_audit.py` (`Icons/Keywords/` lookup), `.github/workflows/native-art-tools.yml` (`work/**` branch `runner-reports` publication), and consolidated regressions (`test_client_asset_audit.py`, `regression.gd`, `suite_card_ui_controls.gd`). Published on dedicated branch `work/omen-keyword-icons-001`; merging `Client/assets/**` to `main` triggers `.github/workflows/pages.yml` website deployment and therefore requires explicit user approval after revision-matched CI verification.
+

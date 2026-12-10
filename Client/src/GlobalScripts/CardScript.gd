@@ -42,17 +42,19 @@ const text_icons = {
 
 const CARD_PROPERTY_ICON_DIR = "res://assets/card-components/Icons/"
 const DOWNLOADED_ART_ROOT = "user://card-art/"
-const DEPLOYING_ICON_PATH = CARD_PROPERTY_ICON_DIR + "deploying.png"
 const KEYWORD_ICON_DIR = CARD_PROPERTY_ICON_DIR + "Keywords/"
+const DEPLOYING_ICON_PATH = KEYWORD_ICON_DIR + "deploying.png"
 const KEYWORD_ICON_ORDER = [
 	"Deadly", "Defender", "FirstStrike", "Trample", "Evasive",
 	"Vigilance", "Lifelink", "Reach", "Drain", "Unblockable",
-	"Blitz", "Decay", "Regenerate", "Killer", "Adapt", "Graft", "Harvest",
+	"Blitz", "Decay", "Regenerate", "Killer", "Adapt", "Harvest",
+	"Command", "Mobilize", "Retaliate", "Transform",
+	"Insight", "Forecast", "Debt",
 ]
 const EDGE_ICON_SIZE = 28.0
 const EDGE_ICON_STEP = 30.0
 const EDGE_ICON_TOP = 42.0
-const STUDIED_ICON_PATH = CARD_PROPERTY_ICON_DIR + "studied.png"
+const STUDIED_ICON_PATH = KEYWORD_ICON_DIR + "studied.png"
 const CARD_FRAME_DIR = "res://assets/card-components/Borders/"
 const NAMEPLATE_DIR = "res://assets/card-components/Nameplates/"
 const NAMEPLATE_FACTIONS = {
@@ -383,7 +385,8 @@ func set_card_property_icons(card_view, card):
 		var abilities = combat.get_combatAbilities()
 		if combat.get_deploying() and not abilities.has("Blitz"):
 			icons.append(["Deploying", DEPLOYING_ICON_PATH, 0])
-		for keyword in KEYWORD_ICON_ORDER if square else []:
+	if card and square:
+		for keyword in KEYWORD_ICON_ORDER:
 			if ability_keywords.has(keyword) or numbered_values.get(keyword, 0) > 0:
 				icons.append([keyword, KEYWORD_ICON_DIR + keyword.to_snake_case() + ".png", numbered_values.get(keyword, 0)])
 	var in_hand: bool = card != null and card.get_Zone() == "Hand"
@@ -648,7 +651,7 @@ func set_cost_texture(background: TextureRect, cost):
 	var raw_value := str(cost).strip_edges() if cost != null else ""
 	# The protobuf cost field is a string; normalize its numeric value before
 	# selecting the numbered texture (e.g. "02" must use 2.png).
-	var value := str(int(raw_value)) if raw_value.is_valid_int() else ""
+	var value := str(int(raw_value)) if raw_value.is_valid_int() else raw_value
 	var fallback := background.get_node_or_null("CostFallback") as Label
 	if value.is_empty():
 		background.texture = null

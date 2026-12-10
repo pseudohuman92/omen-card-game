@@ -189,9 +189,94 @@ static func run(ctx):
 	await ctx.get_tree().process_frame
 	ctx.expect(research_view.find_child("ResearchHandBadge", true, false) == null,
 		"Research badge is absent from the client")
-	ctx.expect(research_view.find_child("StudiedHandBadge", true, false) != null,
-		"Studied cards have a badge above the hand-card border")
+	var studied_badge := research_view.find_child("StudiedHandBadge", true, false) as TextureRect
+	ctx.expect(studied_badge != null and studied_badge.texture is Texture2D,
+		"Studied cards have a loaded texture badge above the hand-card border")
 	research_view.queue_free()
+	var sq_unit_data = ctx.sample_card()
+	sq_unit_data.set_id("sq-unit-kw")
+	sq_unit_data.set_Zone("Play")
+	sq_unit_data.get_combat().set_deploying(true)
+	sq_unit_data.add_abilityKeywords("Harvest")
+	var sq_adapt = sq_unit_data.add_numberedKeywords()
+	sq_adapt.set_name("Adapt")
+	sq_adapt.set_value(2)
+	var sq_unit_view = GS.SquareCardScene.instantiate()
+	ctx.add_child(sq_unit_view)
+	sq_unit_view.setup(sq_unit_data, true)
+	await ctx.get_tree().process_frame
+	var sq_deploy_icon := sq_unit_view.find_child("DeployingIcon", true, false) as TextureRect
+	var sq_harvest_icon := sq_unit_view.find_child("HarvestIcon", true, false) as TextureRect
+	var sq_adapt_icon := sq_unit_view.find_child("AdaptIcon", true, false) as TextureRect
+	var sq_adapt_val := sq_unit_view.find_child("AdaptValue", true, false) as Label
+	ctx.expect(sq_deploy_icon != null and sq_deploy_icon.texture is Texture2D
+		and sq_harvest_icon != null and sq_harvest_icon.texture is Texture2D
+		and sq_adapt_icon != null and sq_adapt_icon.texture is Texture2D
+		and sq_adapt_val != null and sq_adapt_val.text == "2",
+		"Square unit cards render loaded Deploying, presence-based, and numbered keyword icon textures")
+	sq_unit_view.queue_free()
+	var sq_asset_data = GS.Types.CardP.new()
+	sq_asset_data.set_id("sq-asset-kw")
+	sq_asset_data.set_set("base")
+	sq_asset_data.set_name("Citadel Construction Site")
+	sq_asset_data.set_Zone("Play")
+	sq_asset_data.add_types("Asset")
+	sq_asset_data.new_playable().set_cost("2")
+	sq_asset_data.add_abilityKeywords("Command")
+	sq_asset_data.add_abilityKeywords("Transform")
+	var sq_asset_view = GS.SquareCardScene.instantiate()
+	ctx.add_child(sq_asset_view)
+	sq_asset_view.setup(sq_asset_data, true)
+	await ctx.get_tree().process_frame
+	var sq_cmd_icon := sq_asset_view.find_child("CommandIcon", true, false) as TextureRect
+	var sq_tf_icon := sq_asset_view.find_child("TransformIcon", true, false) as TextureRect
+	ctx.expect(sq_cmd_icon != null and sq_cmd_icon.texture is Texture2D
+		and sq_tf_icon != null and sq_tf_icon.texture is Texture2D,
+		"Square non-Unit Assets render loaded Command and Transform edge keyword icons")
+	sq_asset_view.queue_free()
+	var preview_kw_card = ctx.sample_card()
+	preview_kw_card.set_id("preview-kw")
+	for kw in ["FirstStrike", "Command", "Retaliate", "Transform"]:
+		preview_kw_card.add_abilityKeywords(kw)
+	for pair in [["Insight", 2], ["Forecast", 1], ["Debt", 3], ["Mobilize", 1]]:
+		var nk = preview_kw_card.add_numberedKeywords()
+		nk.set_name(pair[0])
+		nk.set_value(pair[1])
+	GS.show_card_preview(preview_kw_card, false, false)
+	await ctx.get_tree().process_frame
+	var tooltip_panel: Node = GS.bigger_popup.find_child("KeywordTooltips", true, false)
+	var tooltip_textures_ok := tooltip_panel != null
+	var tooltip_icon_count := 0
+	if tooltip_panel != null:
+		for node in tooltip_panel.find_children("*TooltipIcon", "TextureRect", true, false):
+			tooltip_icon_count += 1
+			if not ((node as TextureRect).texture is Texture2D):
+				tooltip_textures_ok = false
+	ctx.expect(tooltip_textures_ok and tooltip_icon_count == 8,
+		"CardPreview renders loaded icon textures for all 8 legacy and newer keyword tooltips")
+	GS.close_bigger_popup()
+	var related_helper = preload("res://src/Cards/RelatedCardPreview.gd")
+	var related_model = related_helper.to_card({
+		"id": "base.AegisCommander",
+		"name": "Aegis Commander",
+		"types": ["Unit"],
+		"subtypes": ["Human", "Commander"],
+		"essenceCost": 4,
+		"knowledgeRequirements": {"YELLOW": 2},
+		"printedStats": {"attack": 2, "health": 4, "shield": 1},
+		"keywords": {"Command": 1, "Retaliate": 1, "Harvest": 1, "Transform": 1, "Mobilize": 2, "Debt": 1},
+		"text": ""
+	})
+	var related_numbered := []
+	for nk in related_model.get_numberedKeywords():
+		related_numbered.append(nk.get_name())
+	related_numbered.sort()
+	ctx.expect(related_numbered == ["Debt", "Mobilize"]
+		and related_model.get_abilityKeywords().has("Command")
+		and related_model.get_abilityKeywords().has("Retaliate")
+		and related_model.get_abilityKeywords().has("Harvest")
+		and related_model.get_abilityKeywords().has("Transform"),
+		"RelatedCardPreview classifies only numbered keywords as numberedKeywords")
 	var printed_card = ctx.sample_card()
 	printed_card.set_name("Sentry")
 	ctx.expect(CS.stat_color(printed_card, "attack", 2).g > CS.stat_color(printed_card, "attack", 2).r

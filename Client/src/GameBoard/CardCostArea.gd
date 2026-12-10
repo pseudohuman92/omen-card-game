@@ -34,8 +34,7 @@ func update(cost, knowledge):
 	add_theme_constant_override("separation", 0)
 	var has_cost := cost != null and not str(cost).strip_edges().is_empty()
 	find_child("CostSlot").visible = has_cost
-	if has_cost:
-		CS.set_cost_texture(find_child("CostBG"), cost)
+	CS.set_cost_texture(find_child("CostBG"), cost if has_cost else "")
 	if not is_instance_valid(_knowledge_stack):
 		_knowledge_stack = Control.new()
 		_knowledge_stack.name = "KnowledgeStack"
