@@ -55,7 +55,7 @@ func _process(_delta: float) -> void:
 	if state != WebSocketPeer.STATE_CONNECTING:
 		_receive_packets()
 	if _closing and state != WebSocketPeer.STATE_CLOSED and Time.get_ticks_msec() >= _close_deadline:
-		_client.close(-1)
+		_client.close()
 		_polling = false
 		_fail("Draft close handshake timed out.")
 		return

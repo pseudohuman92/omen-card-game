@@ -21,8 +21,12 @@ static func connect_peer(peer: WebSocketPeer, url) -> Error:
 	return peer.connect_to_url(url)
 
 static func begin_close(peer: WebSocketPeer, reason: String) -> bool:
-	if peer.get_ready_state() != WebSocketPeer.STATE_CLOSED:
-		peer.close(1001, reason)
+	var state := peer.get_ready_state()
+
+	if state == WebSocketPeer.STATE_OPEN or state == WebSocketPeer.STATE_CONNECTING:
+		var close_code := 1000 if OS.has_feature("web") else 1001
+		peer.close(close_code, reason)
+
 	return peer.get_ready_state() != WebSocketPeer.STATE_CLOSED
 
 static func discard_packets(peer: WebSocketPeer) -> void:
