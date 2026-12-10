@@ -19,6 +19,9 @@ const CREATED = {
   "Deathless Spawn": [
     "base.EternalSpawn"
   ],
+  "Reanimation Chamber": [
+    "token.Bat"
+  ],
   "Gravefront Summoner": [
     "token.Bat"
   ],
