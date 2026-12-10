@@ -1,6 +1,6 @@
 {
-  "run_id": "48392875436",
-  "revision": "75b656bff20aebc531ce095e8447b98f6d5d6481d25eec3603ad7948203afbe7",
+  "run_id": "48592128716",
+  "revision": "b87b2c7304bd437327baabc517849a742bc1f2ef2bb0c6df570d1fa333fe3d46",
   "architecture": "x86_64",
   "os": {
     "ID": "ubuntu",
@@ -8,10 +8,10 @@
   },
   "java21_selected": true,
   "swap_total_mib": 40959,
-  "swap_free_mib": 36173,
+  "swap_free_mib": 35909,
   "cpu_count": 16,
   "ram_mib": 15661,
-  "free_disk_mib": 697162,
+  "free_disk_mib": 697143,
   "tools": {
     "git": {
       "available": true,
@@ -70,1235 +70,402 @@
     "error_category": "protobuf",
     "counts": {
       "tests": 1223,
-      "failures": 1,
-      "errors": 269,
+      "failures": 2,
+      "errors": 11,
       "skipped": 0
     },
     "failed_classes": [
-      "com.visitor.game.TransformFormDefinitionTest",
-      "com.visitor.game.TransformKeywordAndAttachmentTest",
-      "com.visitor.game.parts.ActionDamageAttributionRegressionTest",
-      "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-      "com.visitor.game.parts.AlternateVictoryAssetsTest",
-      "com.visitor.game.parts.AlternateVictoryPositiveThresholdTest",
-      "com.visitor.game.parts.ChainReactionRuntimeTest",
-      "com.visitor.game.parts.ClientActionLegalityTest",
-      "com.visitor.game.parts.DebtCardBatchTest",
-      "com.visitor.game.parts.DebtLifecycleTest",
-      "com.visitor.game.parts.DrainInvariantRegressionTest",
       "com.visitor.game.parts.EffectOrderingTest",
-      "com.visitor.game.parts.FightLethalOrderingRegressionTest",
-      "com.visitor.game.parts.GameInactiveZoneTransactionTest",
-      "com.visitor.game.parts.KillerAttackEntryRegressionTest",
-      "com.visitor.game.parts.KillerWaveEntryRegressionTest",
-      "com.visitor.game.parts.MulticolorCardsTest",
-      "com.visitor.game.parts.NewCardsIntegrationTest",
-      "com.visitor.game.parts.NewFactionCardsTest",
-      "com.visitor.game.parts.RestoreTransformProvenanceRegressionTest",
-      "com.visitor.game.parts.SacrificeCounterAssetsTest",
-      "com.visitor.game.parts.SpellExchangeLegalityRegressionTest",
-      "com.visitor.game.parts.StrainCardsTest",
-      "com.visitor.game.parts.TransformCheckpointIntegrationTest",
-      "com.visitor.game.parts.ZoneAndDeckRoutingTest"
+      "com.visitor.game.parts.GameInactiveZoneTransactionTest"
     ],
     "failed_cases": [
       {
-        "class": "com.visitor.game.TransformFormDefinitionTest",
-        "method": "transformedCopiesRebuildDestinationFormWithIndependentIdentityAndHandlers",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
+        "class": "com.visitor.game.parts.EffectOrderingTest",
+        "method": "explicitlyStackedTriggersAreCreatedInOrderAndResolveLastInFirstOut",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
         "pair": null,
         "locations": [
           {
-            "file": "Game.java",
-            "line": 475
+            "file": "Assert.java",
+            "line": 89
           },
           {
-            "file": "Card.java",
-            "line": 253
+            "file": "Assert.java",
+            "line": 835
           },
           {
-            "file": "Card.java",
-            "line": 274
+            "file": "Assert.java",
+            "line": 120
           },
           {
-            "file": "TransformFormDefinitionTest.java",
-            "line": 162
+            "file": "Assert.java",
+            "line": 146
+          },
+          {
+            "file": "EffectOrderingTest.java",
+            "line": 741
+          }
+        ]
+      },
+      {
+        "class": "com.visitor.game.parts.GameInactiveZoneTransactionTest",
+        "method": "failedExpandedDrawCanRetrySameRoot",
+        "kind": "error",
+        "file": "CompletableFuture.java",
+        "line": 413,
+        "pair": null,
+        "locations": [
+          {
+            "file": "CompletableFuture.java",
+            "line": 413
+          },
+          {
+            "file": "CompletableFuture.java",
+            "line": 2118
+          },
+          {
+            "file": "GameInactiveZoneTransactionTest.java",
+            "line": 210
           },
           {
             "file": "DirectMethodHandleAccessor.java",
             "line": 103
+          },
+          {
+            "file": "Method.java",
+            "line": 580
           }
         ]
       },
       {
-        "class": "com.visitor.game.TransformKeywordAndAttachmentTest",
-        "method": "departingHostDestroysAllAttachmentsDespiteDetachListMutation",
+        "class": "com.visitor.game.parts.GameInactiveZoneTransactionTest",
+        "method": "expandedDrawFailureDiscardsBothOutwardBuffers",
         "kind": "error",
-        "file": "Game.java",
-        "line": 475,
+        "file": "CompletableFuture.java",
+        "line": 413,
         "pair": null,
         "locations": [
           {
-            "file": "Game.java",
-            "line": 475
+            "file": "CompletableFuture.java",
+            "line": 413
           },
           {
-            "file": "Card.java",
-            "line": 253
+            "file": "CompletableFuture.java",
+            "line": 2118
           },
           {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "Card.java",
-            "line": 341
-          },
-          {
-            "file": "TransformKeywordAndAttachmentTest.java",
-            "line": 128
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.TransformKeywordAndAttachmentTest",
-        "method": "attachmentCannotRegisterOnHostThatHasLeftPlay",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "Card.java",
-            "line": 341
-          },
-          {
-            "file": "TransformKeywordAndAttachmentTest.java",
-            "line": 191
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.TransformKeywordAndAttachmentTest",
-        "method": "retargetingRegisteredAttachmentDetachesPreviousHostExactlyOnce",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "Card.java",
-            "line": 341
-          },
-          {
-            "file": "TransformKeywordAndAttachmentTest.java",
-            "line": 177
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.TransformKeywordAndAttachmentTest",
-        "method": "repeatedAttachmentRegistrationDoesNotDuplicateHostLinkOrEffects",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "Card.java",
-            "line": 341
-          },
-          {
-            "file": "TransformKeywordAndAttachmentTest.java",
-            "line": 152
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.ActionDamageAttributionRegressionTest",
-        "method": "departedOrLethalBlockerCannotDealDeferredCombatDamage",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "ActionDamageAttributionRegressionTest.java",
-            "line": 67
+            "file": "GameInactiveZoneTransactionTest.java",
+            "line": 456
           },
           {
             "file": "DirectMethodHandleAccessor.java",
             "line": 103
+          },
+          {
+            "file": "Method.java",
+            "line": 580
           }
         ]
       },
       {
-        "class": "com.visitor.game.parts.ActionDamageAttributionRegressionTest",
-        "method": "damageEventRetainsActualTargetAndPositiveHealthDamage",
+        "class": "com.visitor.game.parts.GameInactiveZoneTransactionTest",
+        "method": "depthFirstExpandedDrawCommitsAllChildrenTogether",
         "kind": "error",
-        "file": "Game.java",
-        "line": 475,
+        "file": "CompletableFuture.java",
+        "line": 413,
         "pair": null,
         "locations": [
           {
-            "file": "Game.java",
-            "line": 475
+            "file": "CompletableFuture.java",
+            "line": 413
           },
           {
-            "file": "Card.java",
-            "line": 253
+            "file": "CompletableFuture.java",
+            "line": 2118
           },
           {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "ActionDamageAttributionRegressionTest.java",
-            "line": 21
+            "file": "GameInactiveZoneTransactionTest.java",
+            "line": 141
           },
           {
             "file": "DirectMethodHandleAccessor.java",
             "line": 103
+          },
+          {
+            "file": "Method.java",
+            "line": 580
           }
         ]
       },
       {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
+        "class": "com.visitor.game.parts.GameInactiveZoneTransactionTest",
+        "method": "typedDrawTriggerCapturesOnlyAfterCommittedFacts",
         "kind": "error",
-        "file": "Game.java",
-        "line": 475,
+        "file": "CompletableFuture.java",
+        "line": 413,
         "pair": null,
         "locations": [
           {
-            "file": "Game.java",
-            "line": 475
+            "file": "CompletableFuture.java",
+            "line": 413
           },
           {
-            "file": "Card.java",
-            "line": 253
+            "file": "CompletableFuture.java",
+            "line": 2118
           },
           {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 205
+            "file": "GameInactiveZoneTransactionTest.java",
+            "line": 316
           },
           {
             "file": "DirectMethodHandleAccessor.java",
             "line": 103
+          },
+          {
+            "file": "Method.java",
+            "line": 580
           }
         ]
       },
       {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
+        "class": "com.visitor.game.parts.GameInactiveZoneTransactionTest",
+        "method": "failedExpandedLaterChildCannotMutateLiveDeckOrPublishFacts",
         "kind": "error",
-        "file": "Game.java",
-        "line": 475,
+        "file": "CompletableFuture.java",
+        "line": 413,
         "pair": null,
         "locations": [
           {
-            "file": "Game.java",
-            "line": 475
+            "file": "CompletableFuture.java",
+            "line": 413
           },
           {
-            "file": "Card.java",
-            "line": 253
+            "file": "CompletableFuture.java",
+            "line": 2118
           },
           {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 82
+            "file": "GameInactiveZoneTransactionTest.java",
+            "line": 167
           },
           {
             "file": "DirectMethodHandleAccessor.java",
             "line": 103
+          },
+          {
+            "file": "Method.java",
+            "line": 580
           }
         ]
       },
       {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
+        "class": "com.visitor.game.parts.GameInactiveZoneTransactionTest",
+        "method": "committedFactsAppearOnlyAfterSuccessfulAuthoritativeBatch",
         "kind": "error",
-        "file": "Game.java",
-        "line": 475,
+        "file": "CompletableFuture.java",
+        "line": 413,
         "pair": null,
         "locations": [
           {
-            "file": "Game.java",
-            "line": 475
+            "file": "CompletableFuture.java",
+            "line": 413
           },
           {
-            "file": "Card.java",
-            "line": 253
+            "file": "CompletableFuture.java",
+            "line": 2118
           },
           {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 144
+            "file": "GameInactiveZoneTransactionTest.java",
+            "line": 95
           },
           {
             "file": "DirectMethodHandleAccessor.java",
             "line": 103
+          },
+          {
+            "file": "Method.java",
+            "line": 580
           }
         ]
       },
       {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
+        "class": "com.visitor.game.parts.GameInactiveZoneTransactionTest",
+        "method": "registeredMandatoryExpansionCommitsTwoRealDraws",
+        "kind": "failure",
+        "file": "Assert.java",
+        "line": 89,
         "pair": null,
         "locations": [
           {
-            "file": "Game.java",
-            "line": 475
+            "file": "Assert.java",
+            "line": 89
           },
           {
-            "file": "Card.java",
-            "line": 253
+            "file": "Assert.java",
+            "line": 835
           },
           {
-            "file": "Card.java",
-            "line": 274
+            "file": "Assert.java",
+            "line": 120
           },
           {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 256
+            "file": "Assert.java",
+            "line": 146
           },
           {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
+            "file": "GameInactiveZoneTransactionTest.java",
+            "line": 249
           }
         ]
       },
       {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
+        "class": "com.visitor.game.parts.GameInactiveZoneTransactionTest",
+        "method": "registeredDrawUsesCoordinatorAndRejectsReplay",
         "kind": "error",
-        "file": "Game.java",
-        "line": 475,
+        "file": "CompletableFuture.java",
+        "line": 413,
         "pair": null,
         "locations": [
           {
-            "file": "Game.java",
-            "line": 475
+            "file": "CompletableFuture.java",
+            "line": 413
           },
           {
-            "file": "Card.java",
-            "line": 253
+            "file": "CompletableFuture.java",
+            "line": 2118
           },
           {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 205
+            "file": "GameInactiveZoneTransactionTest.java",
+            "line": 187
           },
           {
             "file": "DirectMethodHandleAccessor.java",
             "line": 103
+          },
+          {
+            "file": "Method.java",
+            "line": 580
           }
         ]
       },
       {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
+        "class": "com.visitor.game.parts.GameInactiveZoneTransactionTest",
+        "method": "invalidLaterChildAbortsBufferedLegacyEventsAndLiveDraw",
         "kind": "error",
-        "file": "Game.java",
-        "line": 475,
+        "file": "CompletableFuture.java",
+        "line": 413,
         "pair": null,
         "locations": [
           {
-            "file": "Game.java",
-            "line": 475
+            "file": "CompletableFuture.java",
+            "line": 413
           },
           {
-            "file": "Card.java",
-            "line": 253
+            "file": "CompletableFuture.java",
+            "line": 2118
           },
           {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 82
+            "file": "GameInactiveZoneTransactionTest.java",
+            "line": 387
           },
           {
             "file": "DirectMethodHandleAccessor.java",
             "line": 103
+          },
+          {
+            "file": "Method.java",
+            "line": 580
           }
         ]
       },
       {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
+        "class": "com.visitor.game.parts.GameInactiveZoneTransactionTest",
+        "method": "coordinatorFrameIsInvisibleUntilCompleteBatchCommits",
         "kind": "error",
-        "file": "Game.java",
-        "line": 475,
+        "file": "CompletableFuture.java",
+        "line": 413,
         "pair": null,
         "locations": [
           {
-            "file": "Game.java",
-            "line": 475
+            "file": "CompletableFuture.java",
+            "line": 413
           },
           {
-            "file": "Card.java",
-            "line": 253
+            "file": "CompletableFuture.java",
+            "line": 2118
           },
           {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 144
+            "file": "GameInactiveZoneTransactionTest.java",
+            "line": 118
           },
           {
             "file": "DirectMethodHandleAccessor.java",
             "line": 103
+          },
+          {
+            "file": "Method.java",
+            "line": 580
           }
         ]
       },
       {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
+        "class": "com.visitor.game.parts.GameInactiveZoneTransactionTest",
+        "method": "combinedEffectOutboxAbortsBothBuffersOnInvalidLaterDraw",
         "kind": "error",
-        "file": "Game.java",
-        "line": 475,
+        "file": "CompletableFuture.java",
+        "line": 413,
         "pair": null,
         "locations": [
           {
-            "file": "Game.java",
-            "line": 475
+            "file": "CompletableFuture.java",
+            "line": 413
           },
           {
-            "file": "Card.java",
-            "line": 253
+            "file": "CompletableFuture.java",
+            "line": 2118
           },
           {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 256
+            "file": "GameInactiveZoneTransactionTest.java",
+            "line": 417
           },
           {
             "file": "DirectMethodHandleAccessor.java",
             "line": 103
+          },
+          {
+            "file": "Method.java",
+            "line": 580
           }
         ]
       },
       {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
+        "class": "com.visitor.game.parts.GameInactiveZoneTransactionTest",
+        "method": "rejectedTriggerCaptureCannotPublishLiveDrawOrFacts",
         "kind": "error",
-        "file": "Game.java",
-        "line": 475,
+        "file": "CompletableFuture.java",
+        "line": 413,
         "pair": null,
         "locations": [
           {
-            "file": "Game.java",
-            "line": 475
+            "file": "CompletableFuture.java",
+            "line": 413
           },
           {
-            "file": "Card.java",
-            "line": 253
+            "file": "CompletableFuture.java",
+            "line": 2118
           },
           {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 205
+            "file": "GameInactiveZoneTransactionTest.java",
+            "line": 350
           },
           {
             "file": "DirectMethodHandleAccessor.java",
             "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 82
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 144
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 256
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 205
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 82
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 144
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 256
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 205
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 82
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 144
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 256
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 205
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 82
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 144
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 256
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 205
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 82
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 144
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 256
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 205
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 82
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 144
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 256
-          },
-          {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
-          }
-        ]
-      },
-      {
-        "class": "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
-        "method": "productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance",
-        "kind": "error",
-        "file": "Game.java",
-        "line": 475,
-        "pair": null,
-        "locations": [
-          {
-            "file": "Game.java",
-            "line": 475
-          },
-          {
-            "file": "Card.java",
-            "line": 253
-          },
-          {
-            "file": "Card.java",
-            "line": 274
-          },
-          {
-            "file": "AllTransformPairsPriorityLifecycleTest.java",
-            "line": 205
           },
           {
-            "file": "DirectMethodHandleAccessor.java",
-            "line": 103
+            "file": "Method.java",
+            "line": 580
           }
         ]
       }
