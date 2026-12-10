@@ -13,20 +13,30 @@ const REPOSITORY_ART_ROOT = "https://raw.githubusercontent.com/pseudohuman92/ome
 const BUNDLED_ROOT = "res://assets/card-images/"
 const CACHE_ROOT = "user://card-art/"
 
+var has_started := false
+var last_completed := 0
+var last_total := 0
+var last_message := "Checking card art..."
+var last_problem := ""
 var _running := false
 var _expected_paths: Dictionary = {}
 
+
+func is_running() -> bool:
+	return _running
 
 func start() -> void:
 	# Count local art before requesting repository art; existing files never consume bandwidth.
 	if _running:
 		return
 	_running = true
+	has_started = true
+	last_problem = ""
 	_expected_paths.clear()
-	progress_changed.emit(0, 0, "Checking card art...")
+	_report_progress(0, 0, "Checking card art...")
 	var database_error := await _read_card_database()
 	if not database_error.is_empty():
-		finished.emit(0, 0, 0, [], database_error)
+		_report_finished(0, 0, 0, [], database_error)
 		_running = false
 		return
 
@@ -182,3 +192,16 @@ func _configure_https_proxy(request_node: HTTPRequest) -> void:
 
 func _safe_name(value: String) -> bool:
 	return not value.is_empty() and value != "." and value != ".." and not value.contains("/") and not value.contains("\\")
+
+func _report_progress(completed: int, total: int, message: String) -> void:
+	last_completed = completed
+	last_total = total
+	last_message = message
+	progress_changed.emit(completed, total, message)
+
+func _report_finished(total: int, existing: int, downloaded: int, failed: Array, problem: String) -> void:
+	last_total = total
+	last_completed = total
+	last_problem = problem
+	last_message = "Card art ready" if problem.is_empty() else problem
+	finished.emit(total, existing, downloaded, failed, problem)

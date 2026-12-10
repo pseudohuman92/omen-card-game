@@ -16,7 +16,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="visitor-godot-client"
 config/version="0.1"
-run/main_scene="res://src/Startup/CardArtLoading.tscn"
+run/main_scene="res://src/MainMenu/MainMenu.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://assets/ui/omen_components/logo/game_icon.png"
 
@@ -28,6 +28,7 @@ CS="*res://src/GlobalScripts/CardScript.gd"
 O="*res://src/GlobalScripts/Options.gd"
 SFX="*res://src/GlobalScripts/SoundEffects.gd"
 CursorTheme="*res://src/GlobalScripts/CursorTheme.gd"
+ArtDownload="*res://src/Startup/CardArtDownloader.gd"
 
 [display]
 
