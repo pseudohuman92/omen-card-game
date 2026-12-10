@@ -65,8 +65,10 @@ public class Attachable {
         try {
             afterAttached.accept(attachedTo);
         } catch (RuntimeException | Error failure) {
+            UUID failedTarget = attachedTo;
+            attachedTo = null;
             try {
-                game.removeAttachmentFrom(attachedTo, card.getId());
+                game.removeAttachmentFrom(failedTarget, card.getId());
             } catch (RuntimeException | Error cleanupFailure) {
                 failure.addSuppressed(cleanupFailure);
             }

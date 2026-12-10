@@ -1050,6 +1050,87 @@ public class EngineGlobalInvariantsTest {
         }
     }
 
+    @Test
+    public void attachCallbackExceptionRollsBackBothHostAndAttachmentTargetPointers() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            TestUnit host = f.play(new TestUnit(f.game, "AttachHost", 0, 2, 3, f.player.getId()), f.player);
+            Card brokenAttachment = new com.visitor.card.types.Attachment(
+                    f.game, "BrokenAttachment", 0, new CounterMap<>(), "",
+                    f.player.getId(), Predicates::isUnit,
+                    id -> { throw new IllegalStateException("Injected afterAttached failure"); },
+                    id -> {}) {};
+            f.game.putTo(f.player.getId(), brokenAttachment, Base.Zone.Play);
+            brokenAttachment.setAttachmentTarget(host.getId());
+
+            assertThrows(IllegalStateException.class, brokenAttachment::attachToSelectedTarget);
+            assertTrue(host.attachments.isEmpty());
+            assertNull(brokenAttachment.getAttachmentTarget());
+            f.game.validateMatchStateInvariants();
+        }
+    }
+
+    @Test
+    public void forEachInZoneSnapshotsLiveContainerAndStopsOnTerminalOutcome() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            TestUnit u1 = f.play(new TestUnit(f.game, "ZoneU1", 0, 2, 2, f.player.getId()), f.player);
+            TestUnit u2 = f.play(new TestUnit(f.game, "ZoneU2", 0, 2, 2, f.player.getId()), f.player);
+            TestUnit u3 = f.play(new TestUnit(f.game, "ZoneU3", 0, 2, 2, f.player.getId()), f.player);
+
+            // Mutating Play container during forEachInZone must not throw ConcurrentModificationException.
+            List<UUID> visited = new ArrayList<>();
+            f.game.forEachInZone(f.player.getId(), Base.Zone.Play, Predicates::isUnit, id -> {
+                visited.add(id);
+                if (id.equals(u1.getId())) {
+                    f.game.destroy(u1.getId());
+                }
+            });
+            assertEquals(java.util.Arrays.asList(u1.getId(), u2.getId(), u3.getId()), visited);
+            assertEquals(0, f.game.countInZone(UUID.randomUUID(), Base.Zone.Play, Predicates::any));
+            f.game.validateMatchStateInvariants();
+
+            // Ending match mid-iteration halts remaining callbacks and runIf* helpers.
+            AtomicInteger postEndCalls = new AtomicInteger();
+            f.game.executeAction(() -> {
+                f.game.forEachInZone(f.player.getId(), Base.Zone.Play, Predicates::isUnit, id -> {
+                    if (id.equals(u2.getId())) {
+                        f.game.gameEnd(f.player.getId(), true);
+                    } else {
+                        postEndCalls.incrementAndGet();
+                    }
+                });
+                f.game.runIfInPlay(u3.getId(), postEndCalls::incrementAndGet);
+                f.game.runIfHasKnowledge(f.player.getId(), new CounterMap<>(), postEndCalls::incrementAndGet);
+            }).join();
+            assertTrue(f.game.isEnded());
+            assertEquals(0, postEndCalls.get());
+            f.game.validateMatchStateInvariants();
+        }
+    }
+
+    @Test
+    public void unknownPlayerVictoryClaimTriggerRegistrationAndNullConnectionGuardsPreserveInvariants() throws Exception {
+        try (GameTestFixture f = new GameTestFixture()) {
+            TestUnit unit = f.play(new TestUnit(f.game, "GuardUnit", 0, 2, 2, f.player.getId()), f.player);
+            UUID unknown = UUID.randomUUID();
+
+            // Unknown winner alternate-victory claim and unknown controller trigger registration must no-op safely.
+            f.game.claimAlternateVictory(unknown, () -> true);
+            assertFalse(f.game.isEnded());
+            f.game.addTriggeringCard(unknown, unit);
+            f.game.addTriggeringCard(f.player.getId(), null);
+
+            // Null keys/values on Connections ConcurrentHashMap wrappers must not throw NPE.
+            f.game.setLastMessage(null, ServerGameMessage.newBuilder().build());
+            f.game.setLastMessage(f.player.getId(), null);
+            f.game.setLastMessage(unknown, ServerGameMessage.newBuilder().build());
+            assertNull(f.game.getLastMessage(null));
+            assertNull(f.game.getLastMessage(unknown));
+            f.game.addConnection(null, null);
+            f.game.removeConnection(null, null);
+            f.game.validateMatchStateInvariants();
+        }
+    }
+
     // -------------------------------------------------------------------------
     // 6. Seeded property-based & model-based fuzzing harnesses
     // -------------------------------------------------------------------------

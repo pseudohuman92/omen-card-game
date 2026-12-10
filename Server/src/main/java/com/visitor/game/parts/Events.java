@@ -64,7 +64,7 @@ public class Events extends Messaging {
 
     /** A claim is provisional until the shared checkpoint settles. */
     public void claimAlternateVictory(UUID winner, java.util.function.BooleanSupplier stillValid) {
-        if (ended || winner == null || stillValid == null) return;
+        if (ended || winner == null || !players.containsKey(winner) || stillValid == null) return;
         if (hasActiveRecordedActionTransaction())
             throw new IllegalStateException("Alternate victory during staged transaction");
         if (terminalClaims.isEmpty()) {
@@ -210,11 +210,13 @@ public class Events extends Messaging {
     }
 
     public void addTriggeringCard(UUID playerId, Card t) {
+        if (ended || t == null || playerId == null || !players.containsKey(playerId)) return;
+        Arraylist<Card> registered = triggeringCards.get(playerId);
+        if (registered == null) return;
         // A fresh entry supersedes deferred departure cleanup. Clear the old
         // subscription and its temporary watchers before registering anew.
         if (t.zone == Zone.Play && toDeregister.removeIf(card -> card == t)) t.deregister();
         // Repeated registration must not multiply a card's event subscriptions.
-        Arraylist<Card> registered = triggeringCards.get(playerId);
         // A new controller registration replaces the old one, without changing
         // registration order for repeated registration under the same controller.
         triggeringCards.forEach((id, cards) -> {

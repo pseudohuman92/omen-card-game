@@ -15,21 +15,24 @@ public class Connections extends HigherOrder {
      * To deal with client connections
      */
     public void addConnection(UUID playerId, GameEndpointInterface connection) {
+        if (ended || playerId == null || connection == null || !players.containsKey(playerId)) return;
         connections.putIn(playerId, connection);
     }
 
     public void removeConnection(UUID playerId, GameEndpointInterface expected) {
+        if (playerId == null) return;
         if (connections.get(playerId) == expected) {
             connections.removeFrom(playerId);
         }
     }
 
     public void setLastMessage(UUID playerId, ServerGameMessage lastMessage) {
+        if (playerId == null || lastMessage == null || !players.containsKey(playerId)) return;
         lastMessages.put(playerId, lastMessage);
     }
 
     public ServerGameMessage getLastMessage(UUID playerId) {
-        return lastMessages.get(playerId);
+        return playerId == null ? null : lastMessages.get(playerId);
     }
 
     public boolean acceptResponse(UUID senderId, ClientGameMessage message) {
