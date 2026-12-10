@@ -67,6 +67,7 @@ public class Player implements Targetable {
     }
 
     public Arraylist<UUID> draw(int count) {
+        game.requireOwnerForTypedMutation();
         if(game.isMatchThread()) {
             Arraylist<UUID> ids=new Arraylist<>();
             for(Card card:deck.getFromTop(Math.max(0,count)))ids.add(card.getId());
@@ -135,6 +136,7 @@ public class Player implements Targetable {
     }
 
     public void redraw() {
+        game.requireOwnerForTypedMutation();
         if(game.isMatchThread()) {
             game.redrawOpeningHand(id);
             return;

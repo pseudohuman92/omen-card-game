@@ -123,7 +123,7 @@ public class Game extends ClientActions {
     /**
      * Restricted authoritative Deck-to-Hand transaction. Validate every child
      * against real membership before changing any card; rollback on failure.
-     * No trigger or outward effect is emitted by this internal transfer.
+     * Typed trigger captures remain pending until the enclosing checkpoint.
      */
     public static final class DrawChild {
         public final UUID playerId;
@@ -1263,6 +1263,12 @@ public class Game extends ClientActions {
     @Override
     protected boolean typedStackStateRequiresOwner() {
         return super.typedStackStateRequiresOwner() || typedEventOwnershipRequired;
+    }
+
+    /** Legacy fixture calls are synchronous until typed observation starts. */
+    public void requireOwnerForTypedMutation() {
+        if(!isMatchThread() && typedStackStateRequiresOwner())
+            throw new IllegalStateException("Match owner required for typed mutation");
     }
 
     public void registerTypedDrawTriggerResolver(UUID abilityId,
@@ -2775,6 +2781,14 @@ public class Game extends ClientActions {
 
     /** Shuffle before recording the ordered starting decks, then deal opening hands and publish state. */
     public void addPlayers(com.visitor.game.Player p1, com.visitor.game.Player p2) {
+        Runnable setup=() -> initializePlayers(p1,p2);
+        if(isMatchThread())setup.run();
+        else executeControl(setup).join();
+    }
+
+    private void initializePlayers(com.visitor.game.Player p1,com.visitor.game.Player p2) {
+        if(!isMatchThread() || isEnded())
+            throw new IllegalStateException("Active match owner required for setup");
         triggeringCards.put(p1.getId(), new Arraylist<>());
         triggeringCards.put(p2.getId(), new Arraylist<>());
 
@@ -2790,18 +2804,14 @@ public class Game extends ClientActions {
         turnCount = 0;
         passCount = 0;
         if (matchRecorder != null) matchRecorder.start(this, p1, p2);
-        Runnable openingDraws=() -> {
-            java.util.List<UUID> first=openingDrawIds(p1,5);
-            java.util.List<UUID> second=openingDrawIds(p2,5);
-            // Both decks validate before either side is moved. Opening hands
-            // are one ordered group with one committed frame and rollback.
-            java.util.List<DrawChild> ordered=new java.util.ArrayList<>();
-            for(UUID cardId:first)ordered.add(new DrawChild(p1.getId(),cardId));
-            for(UUID cardId:second)ordered.add(new DrawChild(p2.getId(),cardId));
-            transferDrawChildrenAtomically(ordered);
-        };
-        if(isMatchThread())openingDraws.run();
-        else executeControl(openingDraws).join();
+        java.util.List<UUID> first=openingDrawIds(p1,5);
+        java.util.List<UUID> second=openingDrawIds(p2,5);
+        // Both decks validate before either side is moved. Opening hands
+        // are one ordered group with one committed frame and rollback.
+        java.util.List<DrawChild> ordered=new java.util.ArrayList<>();
+        for(UUID cardId:first)ordered.add(new DrawChild(p1.getId(),cardId));
+        for(UUID cardId:second)ordered.add(new DrawChild(p2.getId(),cardId));
+        transferDrawChildrenAtomically(ordered);
         out.println("Updating players from Game addPlayers. AP: " + activePlayer);
         updatePlayers();
         startActiveClock();
