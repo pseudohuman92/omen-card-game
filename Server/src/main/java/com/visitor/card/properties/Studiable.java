@@ -42,8 +42,8 @@ public class Studiable {
 
         studyEffects.add((player, regular, knowledge) -> {
             if (this.purging) {
-                this.card.zone = null;
                 game.extractCard(card.getId());
+                this.card.zone = Base.Zone.None;
             }
             studied = true;
             studiedThisGame = true;

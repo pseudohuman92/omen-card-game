@@ -5,9 +5,9 @@ description: >-
   assigned SHA-256 git worktree on branch work/<goal-id-lowercase>, following
   production -> consolidated tests -> quiet local verification -> guarded branch push.
 tools:
-  - read_file
-  - edit_file
-  - write_file
+  - view_file
+  - replace_file_content
+  - write_to_file
   - run_command
   - send_message
 subagent: true

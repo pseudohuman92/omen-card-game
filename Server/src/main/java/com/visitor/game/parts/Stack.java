@@ -197,8 +197,20 @@ public class Stack extends Events {
         }
     }
 
+    @Override
     protected final boolean hasPendingTypedStackItems() {
         return !typedAbilityStack.isEmpty();
+    }
+
+    protected final void assertUnifiedStackOrderInvariant() {
+        java.util.Set<Card> seenCards = java.util.Collections.newSetFromMap(new java.util.IdentityHashMap<>());
+        for (Card card : stack) {
+            if (card == null || !seenCards.add(card))
+                throw new IllegalStateException("Null or duplicate card on stack");
+        }
+        if (!typedAbilityStack.isEmpty()) {
+            validateStackOrder();
+        }
     }
 
     public final java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger>

@@ -26,6 +26,8 @@ public class ClientActions extends Turns {
     private void requirePlayer(UUID playerId) {
         require(!ended, "Match has ended");
         require(playerId != null && players.containsKey(playerId), "Unknown player");
+        require(pendingDecision == null && !hasSuspendedParentOperation(),
+                "Pending decision must be resolved first");
     }
 
     private void requireActivePlayer(UUID playerId) {
@@ -61,11 +63,33 @@ public class ClientActions extends Turns {
         require(card.canPlay(withCost), "Card cannot be played now");
         card.validatePlayableTargets(targets);
         // All command validation precedes target storage, extraction, costs and events.
+        com.visitor.game.Player player = getPlayer(playerId);
+        int handIndex = player.hand.indexOf(card);
+        int regularBefore = player.getRegularEnergy();
+        int turnlyBefore = player.getTurnlyEnergy();
         int essencePaid = withCost && !useFreePlay ? card.getCost() : 0;
-        card.setPlayableTargets(targets);
-        extractCard(cardId);
-        card.play(withCost && !useFreePlay);
-        if (useFreePlay) getPlayer(playerId).useFreePlayCredit();
+        try {
+            card.setPlayableTargets(targets);
+            extractCard(cardId);
+            card.play(withCost && !useFreePlay);
+        } catch (RuntimeException | Error failure) {
+            card.clearPlayableTargets();
+            if (!ended && card.zone == Zone.None && !stack.contains(card) && getCard(cardId) == null) {
+                if (withCost && !useFreePlay) {
+                    if (player.getTurnlyEnergy() < turnlyBefore) {
+                        player.addEnergy(turnlyBefore - player.getTurnlyEnergy(), true);
+                    }
+                    if (player.getRegularEnergy() < regularBefore) {
+                        player.addEnergy(regularBefore - player.getRegularEnergy(), false);
+                    }
+                }
+                card.zone = Zone.Hand;
+                int bounded = Math.max(0, Math.min(handIndex, player.hand.size()));
+                player.hand.add(bounded, card);
+            }
+            throw failure;
+        }
+        if (useFreePlay) player.useFreePlayCredit();
         addEvent(Event.playCard(card, essencePaid), true);
         activePlayer = getOpponentId(playerId);
     }
@@ -87,8 +111,13 @@ public class ClientActions extends Turns {
         Card card = requireOwnedCard(playerId, cardId, Zone.Play);
         require(card.canActivate(abilityId), "Selected ability cannot be activated now");
         card.validateActivatableTargets(abilityId, targets);
-        card.setActivatableTargets(abilityId, targets);
-        card.activate(abilityId);
+        try {
+            card.setActivatableTargets(abilityId, targets);
+            card.activate(abilityId);
+        } catch (RuntimeException | Error failure) {
+            card.clearActivatableTargets();
+            throw failure;
+        }
         activePlayer = getOpponentId(playerId);
     }
 

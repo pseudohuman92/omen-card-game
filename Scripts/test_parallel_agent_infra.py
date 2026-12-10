@@ -33,7 +33,7 @@ import run_quiet_tests  # noqa: E402
 import safety_gate  # noqa: E402
 
 
-VALID_SUBAGENT_TOOLS = frozenset(("read_file", "edit_file", "write_file", "run_command", "send_message"))
+VALID_SUBAGENT_TOOLS = frozenset(("view_file", "replace_file_content", "write_to_file", "run_command", "send_message"))
 
 
 def _git(args: list[str], cwd: Path) -> str:
@@ -286,10 +286,14 @@ class GoalCtlTests(unittest.TestCase):
             "gemini": {"five_hour": 90.0, "weekly": 80.0, "source": "test"},
             "claude": {"five_hour": 100.0, "weekly": 95.0, "source": "test"},
         }
+        # Completed goals are blocked unless allow_any=True.
+        gated = goal_ctl.build_wave_plan(REPO_ROOT, ["OMEN-ART-QA-002"], pools, allow_any=False)
+        self.assertFalse(gated["ok"])
         plan = goal_ctl.build_wave_plan(
             REPO_ROOT,
             ["OMEN-ENGINE-001", "OMEN-EVENT-001", "OMEN-CARDS-001", "OMEN-ART-QA-002"],
             pools,
+            allow_any=True,
         )
         self.assertTrue(plan["ok"], plan["errors"])
         # ENGINE-001 and EVENT-001 overlap on Server/.../game/ -> must NOT share a wave.
@@ -309,7 +313,7 @@ class GoalCtlTests(unittest.TestCase):
             "gemini": {"five_hour": 5.0, "weekly": 60.0, "source": "test"},
             "claude": {"five_hour": 85.0, "weekly": 90.0, "source": "test"},
         }
-        plan = goal_ctl.build_wave_plan(REPO_ROOT, ["OMEN-ENGINE-001", "OMEN-ART-QA-002"], low_gemini)
+        plan = goal_ctl.build_wave_plan(REPO_ROOT, ["OMEN-ENGINE-001", "OMEN-ART-QA-002"], low_gemini, allow_any=True)
         self.assertTrue(plan["ok"])
         self.assertEqual(plan["max_parallel_per_wave"], 2)
         for wave in plan["waves"]:
@@ -320,7 +324,7 @@ class GoalCtlTests(unittest.TestCase):
             "gemini": {"five_hour": 10.0, "weekly": 40.0, "source": "test"},
             "claude": {"five_hour": 10.0, "weekly": 40.0, "source": "test"},
         }
-        plan_low = goal_ctl.build_wave_plan(REPO_ROOT, ["OMEN-ART-QA-002"], both_low)
+        plan_low = goal_ctl.build_wave_plan(REPO_ROOT, ["OMEN-ART-QA-002"], both_low, allow_any=True)
         self.assertEqual(plan_low["max_parallel_per_wave"], 1)
         self.assertEqual(plan_low["waves"][0][0]["allocation"]["pool"], "wait-reset")
 
@@ -335,6 +339,7 @@ class GoalCtlTests(unittest.TestCase):
             REPO_ROOT,
             ["OMEN-ENGINE-001", "OMEN-CARDS-001", "OMEN-ART-QA-002"],
             skewed,
+            allow_any=True,
             tier="ultra",
             strategy="max-work",
         )
@@ -355,6 +360,7 @@ class GoalCtlTests(unittest.TestCase):
             REPO_ROOT,
             ["OMEN-ENGINE-001"],
             {"gemini": {"five_hour": 100.0, "weekly": 100.0}, "claude": {"five_hour": 100.0, "weekly": 100.0}},
+            allow_any=True,
             tier="ultra",
             strategy="max-speed",
         )

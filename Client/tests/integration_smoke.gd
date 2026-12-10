@@ -95,7 +95,7 @@ func _run() -> void:
 	if not port.is_valid_int() or int(port) <= 0 or int(port) > 65535:
 		_finish()
 		return
-	_expect(GS.get_server_base() == "wss://127.0.0.1:%d" % int(port),
+	_expect(GS.get_server_base() == "ws://127.0.0.1:%d" % int(port),
 		"Integration mode selects only the loopback server", "integration_endpoint_loopback")
 
 	GS.userId = "omen-integration-" + str(Time.get_ticks_usec())

@@ -43,7 +43,7 @@ public class Extractors extends Getters {
         Arraylist<Card> cards = new Arraylist<>(((Arraylist<Card>) getZone(playerId, zone)).parallelStream()
                 .filter(c -> c.name.equals(cardName)).collect(Collectors.toList()));
         getZone(playerId, zone).removeAll(cards);
-        cards.forEach(c -> c.zone = null);
+        cards.forEach(c -> c.zone = Zone.None);
         return cards;
     }
 

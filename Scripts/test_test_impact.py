@@ -245,5 +245,23 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(client_selection(meta_paths + ["Client/tests/sound_effects.gd"]), ("sound_effects",))
         self.assertEqual(integration_selection(meta_paths + ["Client/src/Draft/DraftSocket.gd"]), "draft")
 
+    def test_engine_invariants_selection_and_shared_fallback(self):
+        from test_impact import result_aware_server, workflow_reusable
+        with tempfile.TemporaryDirectory() as root:
+            test_path = "Server/src/test/java/com/visitor/game/parts/EngineGlobalInvariantsTest.java"
+            prod_path = "Server/src/main/java/com/visitor/game/parts/MatchStateInvariants.java"
+            for p in (test_path, prod_path):
+                target = Path(root) / p
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.touch()
+            expected = ["com.visitor.game.parts.EngineGlobalInvariantsTest"]
+            self.assertEqual(server_selection([test_path], root), expected)
+            self.assertEqual(server_selection([prod_path], root), [])
+            self.assertEqual(server_selection([test_path, prod_path], root), [])
+            rows = {"server:full": ("passed", "old")}
+            self.assertEqual(result_aware_server(expected, rows, lambda rev: [test_path], root), expected)
+            self.assertEqual(result_aware_server(expected, rows, lambda rev: [prod_path], root), [])
+            self.assertFalse(workflow_reusable("server", rows, lambda rev: [prod_path]))
+
 if __name__ == "__main__":
     unittest.main()

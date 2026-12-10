@@ -103,6 +103,7 @@ public class Actions extends PlayerDelegators {
     }
 
     private void destroyWithCombatCredit(UUID targetId, boolean combat) {
+        if (ended) return;
         // Queue death before removing the card, preserving its combat source
         // and distinguishing a sacrifice paid as an additional cost.
         Card c = getCard(targetId);
@@ -127,7 +128,7 @@ public class Actions extends PlayerDelegators {
      * and nested attachment effects still require staged Game integration.
      */
     private void destroySimultaneousLethal(java.util.List<UUID> victims) {
-        if (victims.isEmpty()) return;
+        if (ended || victims == null || victims.isEmpty()) return;
         if(!isMatchThread() && typedStackStateRequiresOwner())
             throw new IllegalStateException("Match owner required for typed death capture");
         java.util.Set<UUID> unique = new java.util.LinkedHashSet<>(victims);
@@ -219,10 +220,13 @@ public class Actions extends PlayerDelegators {
     }
 
     public void deplete(UUID id) {
-        getCard(id).deplete();
+        if (ended) return;
+        Card card = getCard(id);
+        if (card != null) card.deplete();
     }
 
     public void ready(UUID id) {
+        if (ended) return;
         Card card = getCard(id);
         if (card != null) card.readyIndependently();
     }
@@ -254,6 +258,7 @@ public class Actions extends PlayerDelegators {
     }
 
     public void returnAllCardsToHand() {
+        if (ended) return;
         forEachInZone(UUID.randomUUID(), Both_Play, Predicates::any, this::returnToHand);
     }
 
@@ -286,16 +291,18 @@ public class Actions extends PlayerDelegators {
     }
 
     public void destroyAllUnits() {
+        if (ended) return;
         getZone(null, Both_Play).forEach(c -> {
-            if (Predicates.isUnit(c)) {
+            if (!ended && Predicates.isUnit(c)) {
                 destroy(c.getId());
             }
         });
     }
 
     public void destroyAttackedUnits(UUID playerId) {
+        if (ended || getPlayer(playerId) == null) return;
         new Arraylist<>(getPlayer(playerId).playArea).forEach(card -> {
-            if (card.attackedThisTurn() && card.hasType(Card.CardType.Unit) && card.zone == Play)
+            if (!ended && card.attackedThisTurn() && card.hasType(Card.CardType.Unit) && card.zone == Play)
                 destroy(card.getId());
         });
     }
@@ -310,11 +317,13 @@ public class Actions extends PlayerDelegators {
     }
 
     public void purgeFromDeck(UUID playerId, int i) {
+        if (ended || i <= 0 || getPlayer(playerId) == null) return;
         getPlayer(playerId).purgeFromDeck(i);
     }
 
 
     public Card extractAtRandom(UUID playerId, Arraylist<Card> list) {
+        if (ended || list == null || list.isEmpty() || getPlayer(playerId) == null) return null;
         return getPlayer(playerId).extractAtRandom(list);
     }
 
@@ -326,7 +335,7 @@ public class Actions extends PlayerDelegators {
     }
 
     public void gainControlFromZone(UUID newController, Zone oldZone, Zone newZone, UUID targetId) {
-        if (getPlayer(newController) == null) return;
+        if (ended || getPlayer(newController) == null) return;
         runIfInZone(newController, oldZone, targetId,
                 () -> possessTo(newController, targetId, newZone));
     }
@@ -346,8 +355,11 @@ public class Actions extends PlayerDelegators {
         if (c == null) return;
         c.controller = newController;
         putTo(newController, c, zone);
-        if (changedControllerInPlay && triggeringCards.values().stream().anyMatch(cards -> cards.contains(c)))
-            addTriggeringCard(newController, c);
+        if (changedControllerInPlay) {
+            clearCombatParticipationOnControlChange(c);
+            if (triggeringCards.values().stream().anyMatch(cards -> cards.contains(c)))
+                addTriggeringCard(newController, c);
+        }
         if (enteringPlay) c.enterPlay();
         if (leftPlay || changedControllerInPlay || enteringPlay) checkLethalUnits();
     }

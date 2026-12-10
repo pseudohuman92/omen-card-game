@@ -2,7 +2,7 @@ name: OMEN server compilation and regression tests
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'work/omen-cards-001-transform-completion', 'work/omen-cards-001-mobilize']
+    branches: [main, 'work/**']
     paths:
       - 'Server/**'
       - '.github/workflows/server-tests.yml'
@@ -286,7 +286,7 @@ jobs:
           fi
   publish:
     needs: verify
-    if: ${{ always() && needs.verify.outputs.report != '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/omen-cards-001-mobilize') }}
+    if: ${{ always() && needs.verify.outputs.report != '' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/')) }}
     runs-on: [self-hosted, linux, omen-local]
     permissions:
       contents: write

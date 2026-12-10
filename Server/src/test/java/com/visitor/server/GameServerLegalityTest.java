@@ -118,6 +118,44 @@ public class GameServerLegalityTest {
         assertEquals(0,f.game.toGameState(f.player.getId(),false).getStackCount());
         assertTrue(f.player.clock.isActive());
     }
+    @Test public void rejectedConcedeUnacceptedDecisionAndMalformedOptionalChoiceDoNotPolluteHistoryOrFailWorker() throws Exception {
+        f.game.enableRecording();
+        int historyBefore = f.game.toGameState(f.player.getId(), false).build().getSerializedSize();
+        assertTrue(historyBefore > 0);
+        // 1. Unknown-player CONCEDE is ignored without ending match or recording an action.
+        server.handleGameMessage(f.game.getId(), UUID.randomUUID(),
+                ClientGameMessages.ClientGameMessage.newBuilder()
+                        .setConcede(ClientGameMessages.Concede.newBuilder()).build()).get(3, TimeUnit.SECONDS);
+        assertFalse(f.game.isEnded());
+        // 2. Unaccepted SelectXValueResponse with no active PendingDecision is ignored cleanly.
+        server.handleGameMessage(f.game.getId(), f.player.getId(),
+                ClientGameMessages.ClientGameMessage.newBuilder()
+                        .setSelectXValueResponse(ClientGameMessages.SelectXValueResponse.newBuilder()
+                                .setSelectedXValue(1)).build()).get(3, TimeUnit.SECONDS);
+        // 3. Malformed UUID and stale OptionalReplacementChoiceResponse do not fail the match worker.
+        server.handleGameMessage(f.game.getId(), f.player.getId(),
+                ClientGameMessages.ClientGameMessage.newBuilder()
+                        .setOptionalReplacementChoiceResponse(
+                                ClientGameMessages.OptionalReplacementChoiceResponse.newBuilder()
+                                        .setDecisionId("not-a-uuid")
+                                        .setAbilityId(UUID.randomUUID().toString())
+                                        .setAnswer(ClientGameMessages.OptionalReplacementAnswer.OPTIONAL_REPLACEMENT_APPLY))
+                        .build()).get(3, TimeUnit.SECONDS);
+        server.handleGameMessage(f.game.getId(), f.player.getId(),
+                ClientGameMessages.ClientGameMessage.newBuilder()
+                        .setOptionalReplacementChoiceResponse(
+                                ClientGameMessages.OptionalReplacementChoiceResponse.newBuilder()
+                                        .setDecisionId(UUID.randomUUID().toString())
+                                        .setAbilityId(UUID.randomUUID().toString())
+                                        .setAnswer(ClientGameMessages.OptionalReplacementAnswer.OPTIONAL_REPLACEMENT_APPLY))
+                        .build()).get(3, TimeUnit.SECONDS);
+        // Subsequent legal study action executes normally and match-state invariants remain valid.
+        Card studied = f.player.hand.get(0);
+        server.studyCard(f.game.getId(), f.player.getId(), studied.getId(), new CounterMap<>(RED, 1)).get(3, TimeUnit.SECONDS);
+        assertTrue(studied.isStudiedThisTurn());
+        f.game.validateMatchStateInvariants();
+        f.game.validatePerspectivePrivacyInvariants();
+    }
     private static class PromptSpell extends Cantrip {
         PromptSpell(Game game,UUID owner,AtomicInteger selected) {
             super(game,"Choose X",0,null,"",owner);

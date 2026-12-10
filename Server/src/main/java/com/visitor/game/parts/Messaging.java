@@ -151,37 +151,46 @@ public class Messaging extends Connections {
     }
 
     private Object ask(UUID playerId, ServerGameMessages.ServerGameMessage.Builder builder) {
+        if (ended) throw new java.util.concurrent.CancellationException("Match has ended");
         if(bufferedOutboundMessages!=null)
             throw new IllegalStateException("Cannot prompt while outbound publication is staged");
         // Only one prompt may be outstanding because its reply is matched to this exact request.
-        if (pendingDecision != null) throw new IllegalStateException("Another decision is already pending");
+        if (pendingDecision != null || ((Game) this).hasSuspendedParentOperation())
+            throw new IllegalStateException("Another decision is already pending");
+        Player choosingPlayer = getPlayer(playerId);
+        if (choosingPlayer == null) throw new IllegalArgumentException("Unknown decision player");
         PendingDecision decision = new PendingDecision(playerId, builder.build());
         pendingDecision = decision;
-        Player choosingPlayer = getPlayer(playerId);
-        choosingPlayer.clock.activate();
         try {
+            choosingPlayer.clock.activate();
             send(playerId, builder);
             return awaitDecision(decision);
         } finally {
             choosingPlayer.clock.pause();
-            pendingDecision = null;
+            if (pendingDecision == decision) pendingDecision = null;
         }
     }
 
     private Arraylist<UUID> selectFrom(UUID playerId, Types.SelectFromType type, Arraylist<Targetable> candidates, Arraylist<UUID> canSelect,
                                        Arraylist<UUID> canSelectPlayers, int minCount, int maxCount, String message) {
+        if (minCount < 0 || maxCount < minCount)
+            throw new IllegalArgumentException("Invalid selection bounds");
+        Set<UUID> distinctSelectable = new java.util.HashSet<>(canSelect);
+        distinctSelectable.addAll(canSelectPlayers);
+        if (minCount > distinctSelectable.size())
+            throw new IllegalArgumentException("Unsatisfiable selection bounds");
         Types.Targeting.Builder t = Types.Targeting.newBuilder()
                 .addAllPossibleTargets(canSelect.transformToStringList())
                 .addAllPossibleTargets(canSelectPlayers.transformToStringList())
                 .setMinTargets(minCount)
                 .setMaxTargets(maxCount)
-                .setTargetMessage(message)
+                .setTargetMessage(message != null ? message : "")
                 .setTargetingZone(type);
 
         ServerGameMessages.SelectFrom.Builder b = ServerGameMessages.SelectFrom.newBuilder()
                 .setTargets(t)
                 .setMessageType(type)
-                .setMessageP(message)
+                .setMessageP(message != null ? message : "")
                 .setGame(toGameState(playerId, true));
         if (type == LIST) {
             Set<String> hidden = hiddenCardIds(playerId);
@@ -200,14 +209,22 @@ public class Messaging extends Connections {
     /** Forecast is private: only the choosing player receives inspected card identities. */
     public void forecast(UUID playerId, int count) {
         if (count < 0) throw new IllegalArgumentException("Negative Forecast count");
-        com.visitor.game.Deck deck = getPlayer(playerId).deck;
+        if (ended) return;
+        Player player = getPlayer(playerId);
+        if (player == null) throw new IllegalArgumentException("Unknown Forecast player");
+        com.visitor.game.Deck deck = player.deck;
         Arraylist<Card> inspected = deck.getFromTop(count);
         if (inspected.isEmpty()) return;
         ServerGameMessages.OrderCards.Builder prompt = ServerGameMessages.OrderCards.newBuilder()
                 .setGame(toGameState(playerId, true))
                 .setMessageP("Forecast: order cards kept on top and cards moved to bottom.")
                 .setForecast(true);
-        for (Card card : inspected) prompt.addCardsToOrder(card.toCardMessage());
+        Set<String> hidden = hiddenCardIds(playerId);
+        for (Card card : inspected) {
+            Types.CardP.Builder visible = card.toCardMessage();
+            redactCandidates(visible, hidden);
+            prompt.addCardsToOrder(visible);
+        }
         String[][] result = (String[][]) ask(playerId,
                 ServerGameMessages.ServerGameMessage.newBuilder().setOrderCards(prompt));
         java.util.List<UUID> top = new java.util.ArrayList<>();
@@ -297,6 +314,9 @@ public class Messaging extends Connections {
     */
 
     public int selectX(UUID playerId, int maxX) {
+        if (maxX < 0) throw new IllegalArgumentException("Negative maxX");
+        if (playerId == null || !players.containsKey(playerId))
+            throw new IllegalArgumentException("Unknown decision player");
         if (maxX == 0) {
             return maxX;
         }
@@ -307,6 +327,10 @@ public class Messaging extends Connections {
     }
 
     public CounterMap<Types.Knowledge> selectKnowledge(UUID playerId, Set<Types.Knowledge> knowledgeSet) {
+        if (knowledgeSet == null || knowledgeSet.isEmpty()
+                || knowledgeSet.stream().anyMatch(k -> k == null || k == Types.Knowledge.NONE || k == Types.Knowledge.UNRECOGNIZED)) {
+            throw new IllegalArgumentException("Invalid knowledge selection options");
+        }
         ServerGameMessages.SelectKnowledge.Builder b = ServerGameMessages.SelectKnowledge.newBuilder()
                 .addAllKnowledgeList(knowledgeSet)
                 .setGame(toGameState(playerId, true));
@@ -380,11 +404,17 @@ public class Messaging extends Connections {
 
     /** Build the board from one player's perspective, including only their own visible hand. */
     public Types.GameStateP.Builder toGameState(UUID playerId, boolean noAction) {
+        Player viewer = playerId != null ? getPlayer(playerId) : null;
+        UUID opponentId = playerId != null ? this.getOpponentId(playerId) : null;
+        Player opponent = opponentId != null ? getPlayer(opponentId) : null;
+        if (viewer == null || opponent == null) {
+            throw new IllegalArgumentException("Unknown player perspective: " + playerId);
+        }
         Types.GameStateP.Builder b =
                 Types.GameStateP.newBuilder()
                         .setId(id.toString())
-                        .setPlayer(getPlayer(playerId).toPlayerMessage(true))
-                        .setOpponent(getPlayer(this.getOpponentId(playerId)).toPlayerMessage(false))
+                        .setPlayer(viewer.toPlayerMessage(true))
+                        .setOpponent(opponent.toPlayerMessage(false))
                         .setTurnPlayer(turnPlayer.toString())
                         .setActivePlayer(activePlayer.toString())
                         .setPhase(phase);
