@@ -1,8 +1,8 @@
 # EVENT-001 production call-site inventory
 
-Mechanical scan of `Server/src/main/java` at the unpublished EVENT-001 follow-on after checkpoint `fa95f72d`. Each row is a matched source line, including method declarations and adapters. This is an exact direct-expression inventory for the listed patterns, not a semantic classification of indirect calls or proof of migration. Production typed helpers are listed separately in the baseline.
+Mechanical scan of `Server/src/main/java` at EVENT-001 checkpoint `450cfed6`. Each row is a matched source line, including method declarations and adapters. This is an exact direct-expression inventory for the listed patterns, not a semantic classification of indirect calls or proof of migration. Production typed helpers are listed separately in the baseline.
 
-The scan walks every production `.java` file and matches direct calls or declarations for `Event.*`, `addEvent`, `processEvents`, `addEventChecker`, `watchUntilTurnEnd`, `draw`, `receiveDamage`, `dealDamage`, `moveToZone`, `extractCard`, `putTo`, `putToTopOfDeck`, `putToBottomOfDeck`, `enterPlay`, `leavePlay`, `gameEnd`, `claimAlternateVictory`, `checkLethalUnits`, `updatePlayers`, `updatePlayer`, `addToHistory`, `commitRecordedActionTransaction`, and `commitBufferedOutboundMessages`. It ignores comment-only lines. The line list is revision sensitive and must be regenerated after source changes.
+The scan walks every production `.java` file and matches direct calls or declarations for `Event.*`, `addEvent`, `processEvents`, `addEventChecker`, `watchUntilTurnEnd`, `draw`, `receiveDamage`, `dealDamage`, `moveToZone`, `extractCard`, `putTo`, `putToTopOfDeck`, `putToBottomOfDeck`, `enterPlay`, `leavePlay`, `gameEnd`, `claimAlternateVictory`, `checkLethalUnits`, `updatePlayers`, `updatePlayer`, `addToHistory`, `commitRecordedActionTransaction`, and `commitBufferedOutboundMessages`, lifecycle/stack helpers, damage helpers, and typed routing entry points. It ignores comment-only lines. The line list is revision sensitive and must be regenerated after source changes.
 
 ## Current routing map
 
@@ -16,6 +16,22 @@ The scan walks every production `.java` file and matches direct calls or declara
 
 The complete direct-expression list below identifies owners for review. It does not settle which callbacks are immediate bookkeeping, which are stack triggers, or which direct calls form one replaceable parent; those require per-call semantic inspection before legacy removal.
 
+## Listener timing finding
+
+The source scan finds 145 direct `addEventChecker(` expressions, including declarations. Only `Card.graft` calls `.createAbility(...)` on its checker; `FleshHarvester` explicitly calls `game.addToStack(...)` from a legacy callback. Other checker callbacks execute inline through `EventChecker.accept` unless their effect code creates a stack item indirectly. Migrating all listeners to the approved deferred trigger checkpoint is therefore a substantial observable timing change. Per-checker effect classification and parity baselines remain required before the compatibility path can be removed.
+
+The most common direct registrations use `startOfTurnChecker` (20), `Turn_End` via `of` (17), `selfDeathChecker` (11), `Death` via `of` (10), `damageChecker` (9), and `deathChecker` (8). These are source-expression counts, not counts of active abilities in a match; a card can register several and a shared helper can be reused.
+
+Reviewed examples show why mechanical conversion is unsafe: `Card.adapt` and `MutationCatalyst` have turn-start flags that reset immediately, while their damage callbacks grant stats; `Unit` installs Regenerate healing at Turn_End; `QuantumReactor` has both a turn-start reset and a card-play draw; `AbsoluteDominion` submits a provisional alternate-victory claim from a Turn_End callback that must retain the approved nonrespondable terminal checkpoint. Each checker needs its own bookkeeping, trigger, or terminal classification before migration.
+
+The legacy producer list below has 25 direct `Event.*` factory calls outside `Event.java`. `Actions.destroy` and simultaneous lethal still enqueue Sacrifice/Death before `Card.destroy` changes the zone; `Damagable` emits shield, damage-survival and actual-damage notifications during its mutable damage method. The typed implementation must derive these from validated committed outcomes and retain their existing causal order. `Event.draw` has a factory but no production caller in this scan; Deck draws instead publish `CardDrawn` through the restricted owner batch.
+
+Five card classes submit alternate-victory claims through legacy checker callbacks: `AbsoluteDominion`, `TheFinalEvolution`, `TheGreatOffering`, `TheTheoryofEverything`, and `TotalWar`. Their claims must settle at the existing nonrespondable event checkpoint after condition revalidation; moving these callbacks to ordinary Fast priority would contradict the approved ruling.
+
+`GameServer` records ordinary incoming command messages before invoking the action, and `Combat`, `Stack`, `Game` setup, and endpoint command paths can publish player snapshots directly. The restricted `Game` buffering helpers cover selected transactions only. The full parent must stage command records, failure/cancellation records, terminal settlement and all player-visible snapshots before one authoritative commit; a failed child cannot leave a successful action record or partial snapshot.
+
+There are 41 direct `game.draw(...)` expressions in `sets/`. `EternalSpawn` and `AmmoFactory` pass newly constructed cards to the overload that creates a card in Hand, which the card-text conventions distinguish from a deck draw. `SurvivaloftheFittest` and `StrategicReinforcements` call the selected-card overload. The other calls must retain their printed count/conditional semantics when `DrawOne` attempts and generated replacement descendants are routed through the parent transaction.
+
 | Family | Matched lines | Migration state |
 | --- | ---: | --- |
 | Legacy event factories | 25 | Legacy path still used; owner and timing review required |
@@ -23,10 +39,12 @@ The complete direct-expression list below identifies owners for review. It does 
 | Legacy event dispatch | 13 | Legacy path still used; owner and timing review required |
 | Legacy listener registration | 148 | Legacy path still used; owner and timing review required |
 | Draw entry points | 50 | Mixed direct and typed routing; inspect each call before removal |
-| Damage entry points | 66 | Mixed direct and typed routing; inspect each call before removal |
+| Damage entry points | 92 | Mixed direct and typed routing; inspect each call before removal |
 | Zone mutations | 89 | Mixed direct and typed routing; inspect each call before removal |
+| Lifecycle and stack helpers | 64 | Mixed direct and typed routing; inspect each call before removal |
 | Terminal checkpoints | 20 | Mixed direct and typed routing; inspect each call before removal |
 | Outward and replay publication | 42 | Mixed direct and typed routing; inspect each call before removal |
+| Typed routing entry points | 26 | Partial typed implementation; inspect production callers separately |
 
 ## Legacy event factories (25)
 
@@ -54,7 +72,7 @@ The complete direct-expression list below identifies owners for review. It does 
 - `Server/src/main/java/com/visitor/game/parts/Events.java:79` — `addEvent(Event.debtIncurred(player, amount), true);`
 - `Server/src/main/java/com/visitor/game/parts/Events.java:83` — `addEvent(Event.debtRepaid(player, amount), true);`
 - `Server/src/main/java/com/visitor/game/parts/Events.java:87` — `addEvent(Event.forecastCompleted(playerId, inspectedCount, bottomCount), true);`
-- `Server/src/main/java/com/visitor/game/parts/Game.java:2967` — `addEvent(Event.transform(transformingCard, transformedCard, transformTo));`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2979` — `addEvent(Event.transform(transformingCard, transformedCard, transformTo));`
 
 ## Legacy event enqueue (35)
 
@@ -91,8 +109,8 @@ The complete direct-expression list below identifies owners for review. It does 
 - `Server/src/main/java/com/visitor/game/parts/Game.java:1559` — `for(com.visitor.game.Event event:eventCopy)addEvent(event,false);`
 - `Server/src/main/java/com/visitor/game/parts/Game.java:2077` — `for(com.visitor.game.Event event:copied)addEvent(event,false);`
 - `Server/src/main/java/com/visitor/game/parts/Game.java:2124` — `for(com.visitor.game.Event event:eventCopy)addEvent(event,false);`
-- `Server/src/main/java/com/visitor/game/parts/Game.java:2662` — `for(com.visitor.game.Event event:eventCopy)addEvent(event,false);`
-- `Server/src/main/java/com/visitor/game/parts/Game.java:2967` — `addEvent(Event.transform(transformingCard, transformedCard, transformTo));`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2674` — `for(com.visitor.game.Event event:eventCopy)addEvent(event,false);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2979` — `addEvent(Event.transform(transformingCard, transformedCard, transformTo));`
 
 ## Legacy event dispatch (13)
 
@@ -314,22 +332,35 @@ The complete direct-expression list below identifies owners for review. It does 
 - `Server/src/main/java/com/visitor/sets/base/SurvivaloftheFittest.java:35` — `for (UUID id : picks) game.draw(controller, id);`
 - `Server/src/main/java/com/visitor/sets/base/TheUnhallowed.java:30` — `.addAbility("Draw a card.", () -> game.draw(controller, 1), false)`
 
-## Damage entry points (66)
+## Damage entry points (92)
 
 - `Server/src/main/java/com/visitor/card/Card.java:386` — `public final void receiveDamage(Damage damage, Card source) {`
 - `Server/src/main/java/com/visitor/card/Card.java:387` — `runIfNotNull(damagable, () -> damagable.receiveDamage(damage, source));`
+- `Server/src/main/java/com/visitor/card/Card.java:929` — `public void loseHealth(int health) {`
+- `Server/src/main/java/com/visitor/card/Card.java:930` — `runIfNotNull(damagable, () -> damagable.loseHealth(health));`
+- `Server/src/main/java/com/visitor/card/Card.java:1003` — `public int drain(int amount) {`
+- `Server/src/main/java/com/visitor/card/Card.java:1004` — `return damagable.drain(amount);`
+- `Server/src/main/java/com/visitor/card/properties/Damagable.java:144` — `loseHealth(1);`
 - `Server/src/main/java/com/visitor/card/properties/Damagable.java:158` — `game.dealDamage(id, attackTarget, new Damage(getAttack(), false, true));`
 - `Server/src/main/java/com/visitor/card/properties/Damagable.java:162` — `game.dealDamage(id, blockedBy, new Damage(getAttack(), false, true));`
 - `Server/src/main/java/com/visitor/card/properties/Damagable.java:164` — `game.dealDamage(id, attackTarget, new Damage(getAttack(), false, true));`
 - `Server/src/main/java/com/visitor/card/properties/Damagable.java:174` — `game.dealDamage(id, blockedAttacker, new Damage(getAttack(), false, true));`
 - `Server/src/main/java/com/visitor/card/properties/Damagable.java:177` — `public final void receiveDamage(Damage damage, Card source) {`
 - `Server/src/main/java/com/visitor/card/properties/Damagable.java:205` — `game.dealDamage(source.getId(), card.controller, new Damage(leftoverDamage));`
+- `Server/src/main/java/com/visitor/card/properties/Damagable.java:559` — `public void loseHealth(int amount) {`
+- `Server/src/main/java/com/visitor/card/properties/Damagable.java:605` — `public int drain(int amount) {`
 - `Server/src/main/java/com/visitor/game/Player.java:106` — `public void receiveDamage(Damage damage, Card source) {`
 - `Server/src/main/java/com/visitor/game/Player.java:107` — `damagable.receiveDamage(new Damage(damage.amount, false, damage.combat), source);`
+- `Server/src/main/java/com/visitor/game/Player.java:113` — `public void payHealth(int amount) {`
+- `Server/src/main/java/com/visitor/game/Player.java:114` — `damagable.loseHealth(amount);`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:351` — `public void fight(UUID cardId, UUID targetId) {`
 - `Server/src/main/java/com/visitor/game/parts/Actions.java:368` — `dealDamage(cardId, targetId, new Damage(firstAttack, false, false));`
 - `Server/src/main/java/com/visitor/game/parts/Actions.java:369` — `dealDamage(targetId, cardId, new Damage(secondAttack, false, false));`
 - `Server/src/main/java/com/visitor/game/parts/Actions.java:394` — `dealDamage(firstId, secondId, new Damage(firstAttack, false, false));`
 - `Server/src/main/java/com/visitor/game/parts/Actions.java:395` — `dealDamage(secondId, firstId, new Damage(secondAttack, false, false));`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:412` — `public void drain(UUID sourceId, UUID targetId, int amount) {`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:419` — `int drained = target.drain(amount);`
+- `Server/src/main/java/com/visitor/game/parts/CardDelegators.java:42` — `getCard(cardId).loseHealth(health);`
 - `Server/src/main/java/com/visitor/game/parts/Combat.java:71` — `if (attackerFirst) dealDamage(attackerId, defenderId, new Damage(attacker.getAttack(), false, true));`
 - `Server/src/main/java/com/visitor/game/parts/Combat.java:72` — `if (defenderFirst) dealDamage(defenderId, attackerId, new Damage(defender.getAttack(), false, true));`
 - `Server/src/main/java/com/visitor/game/parts/Combat.java:86` — `if (!attackerFirst) dealDamage(attackerId, defenderId, new Damage(currentAttacker.getAttack(), false, true));`
@@ -344,16 +375,21 @@ The complete direct-expression list below identifies owners for review. It does 
 - `Server/src/main/java/com/visitor/game/parts/Combat.java:180` — `dealDamage(id, targetId, new Damage(assignedDamage, damage.mayKill, damage.combat));`
 - `Server/src/main/java/com/visitor/game/parts/Game.java:2336` — `dealDamage(sourceId,cards.get(i).getId(),`
 - `Server/src/main/java/com/visitor/game/parts/Game.java:2464` — `super.dealDamage(sourceId,blockerId,`
+- `Server/src/main/java/com/visitor/game/parts/PlayerDelegators.java:84` — `public void loseHealth(UUID playerId, int count) {`
+- `Server/src/main/java/com/visitor/game/parts/PlayerDelegators.java:85` — `getPlayer(playerId).payHealth(count);`
 - `Server/src/main/java/com/visitor/sets/base/AcceleratedWarhead.java:46` — `game.dealDamage(getId(), id, has(game, controller, BLUE, 3, RED, 2) ? 4 : 2);`
 - `Server/src/main/java/com/visitor/sets/base/ApexPredation.java:36` — `game.dealDamage(ally, id, new Damage(damage, true, false));`
 - `Server/src/main/java/com/visitor/sets/base/BloodAmmunition.java:29` — `id -> game.dealDamage(getId(), id, sacrificedAttack), true, false);`
+- `Server/src/main/java/com/visitor/sets/base/BloodPrice.java:31` — `game.loseHealth(controller, game.getCard(drawn.get(0)).getCost());`
 - `Server/src/main/java/com/visitor/sets/base/BloodfireDemolitionist.java:24` — `1, 1, "Choose an enemy.", id -> game.dealDamage(getId(), id, 2), false));`
 - `Server/src/main/java/com/visitor/sets/base/Bloodrunner.java:22` — `() -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));`
 - `Server/src/main/java/com/visitor/sets/base/CalculatedAssault.java:28` — `game.dealDamage(getId(), id, has(game, controller, BLUE, 2, RED, 2) ? 4 : 2);`
 - `Server/src/main/java/com/visitor/sets/base/ChainReaction.java:30` — `event -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));`
 - `Server/src/main/java/com/visitor/sets/base/CombustionFormula.java:30` — `game.dealDamage(getId(), id, upgraded ? 4 : 2);`
+- `Server/src/main/java/com/visitor/sets/base/Contagion.java:24` — `game.loseHealth(controller, 1);`
 - `Server/src/main/java/com/visitor/sets/base/CoordinatedBarrage.java:27` — `if (unit != null && unit.zone == Base.Zone.Play) game.dealDamage(getId(), id, 3);`
 - `Server/src/main/java/com/visitor/sets/base/CoveringFire.java:29` — `game.dealDamage(getId(), id, has(game, controller, RED, 2, YELLOW, 2) ? 3 : 2);`
+- `Server/src/main/java/com/visitor/sets/base/CreditorofSouls.java:18` — `game.loseHealth(game.getOpponentId(controller), 3);`
 - `Server/src/main/java/com/visitor/sets/base/CrimsonWarmonger.java:28` — `e -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));`
 - `Server/src/main/java/com/visitor/sets/base/DoomsdayArsenal.java:21` — `triggering.addEventChecker(EventChecker.attackChecker(game, this, attackers -> attackers.stream().anyMatch(card -> card.controller.equals(co`
 - `Server/src/main/java/com/visitor/sets/base/DoomsdayCultist.java:28` — `() -> game.dealDamage(getId(), game.getOpponentId(controller), 3)));`
@@ -365,22 +401,30 @@ The complete direct-expression list below identifies owners for review. It does 
 - `Server/src/main/java/com/visitor/sets/base/FireAtWill.java:22` — `game.dealDamage(getId(), game.getOpponentId(controller), 1);`
 - `Server/src/main/java/com/visitor/sets/base/FlameStrike.java:20` — `t -> game.dealDamage(getId(), t, game.getKnowledgeCount(controller, Types.Knowledge.RED)), false);`
 - `Server/src/main/java/com/visitor/sets/base/FlameSweep.java:23` — `game.forEachInZone(controller, Base.Zone.Both_Play, Predicates::isUnit, i -> game.dealDamage(getId(), i, 3));`
+- `Server/src/main/java/com/visitor/sets/base/GraveRetrieval.java:32` — `playable.addResolveEffect(() -> game.loseHealth(controller, 2));`
 - `Server/src/main/java/com/visitor/sets/base/HitTeam.java:33` — `l -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));`
 - `Server/src/main/java/com/visitor/sets/base/InsurgentCommander.java:29` — `event -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));`
 - `Server/src/main/java/com/visitor/sets/base/KnowledgeOverload.java:22` — `target -> game.dealDamage(getId(), target, game.getTotalKnowledge(controller)), true, false);`
 - `Server/src/main/java/com/visitor/sets/base/MassExecution.java:32` — `playable.addResolveEffect(() -> game.dealDamage(getId(), game.getOpponentId(controller), 2 * destroyedCount));`
+- `Server/src/main/java/com/visitor/sets/base/Necropainter.java:48` — `game.loseHealth(game.getOpponentId(controller), 1);`
 - `Server/src/main/java/com/visitor/sets/base/NuclearBlast.java:22` — `t -> game.dealDamage(getId(), t.getId(), 10));`
 - `Server/src/main/java/com/visitor/sets/base/NuclearBlast.java:23` — `game.getAllPlayerIds().forEach(i -> game.dealDamage(getId(), i, 10));`
 - `Server/src/main/java/com/visitor/sets/base/Prefire.java:29` — `c -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));`
 - `Server/src/main/java/com/visitor/sets/base/Prick.java:18` — `t -> game.dealDamage(getId(), t, 1), false);`
+- `Server/src/main/java/com/visitor/sets/base/Reanimator.java:31` — `game.loseHealth(controller, 1);`
 - `Server/src/main/java/com/visitor/sets/base/SavagePounce.java:35` — `game.dealDamage(ally, enemy, new Damage(yourUnit.getAttack(), true, false));`
 - `Server/src/main/java/com/visitor/sets/base/ShieldBarrage.java:35` — `t -> game.dealDamage(getId(), t, shield_amount), false);`
 - `Server/src/main/java/com/visitor/sets/base/SingularityProtocol.java:40` — `game.dealDamage(getId(), target, 1);`
+- `Server/src/main/java/com/visitor/sets/base/SiphonLife.java:22` — `game.drain(controller, t, 3);`
+- `Server/src/main/java/com/visitor/sets/base/SiphonLife.java:24` — `game.drain(controller, t, 2);`
+- `Server/src/main/java/com/visitor/sets/base/SoulBroker.java:16` — `game.loseHealth(controller, 2);`
+- `Server/src/main/java/com/visitor/sets/base/SoulPainter.java:20` — `game.loseHealth(game.getOpponentId(controller), 1);`
 - `Server/src/main/java/com/visitor/sets/base/Stormtrooper.java:30` — `triggering.addEventChecker(EventChecker.selfDeathChecker(game, this, () -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));`
 - `Server/src/main/java/com/visitor/sets/base/TheBloodworks.java:33` — `e -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));`
 - `Server/src/main/java/com/visitor/sets/base/TheUnhallowed.java:32` — `triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Sacrifice, event -> event.data.get(0) instanceof Card && ((Card)event`
 - `Server/src/main/java/com/visitor/sets/base/TotalWar.java:35` — `event -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));`
 - `Server/src/main/java/com/visitor/sets/base/UnstableChimera.java:22` — `e -> game.dealDamage(getId(), getId(), new Damage(1, true, false))));`
+- `Server/src/main/java/com/visitor/sets/base/VeteranHitTeam.java:20` — `attackers -> game.loseHealth(game.getOpponentId(controller), 2)));`
 - `Server/src/main/java/com/visitor/sets/base/WeaponsDevelopmentFacility.java:22` — `() -> game.dealDamage(getId(), game.getOpponentId(controller), 1)).setDepleting().setSlow());`
 
 ## Zone mutations (89)
@@ -412,8 +456,8 @@ The complete direct-expression list below identifies owners for review. It does 
 - `Server/src/main/java/com/visitor/game/parts/ClientActions.java:66` — `extractCard(cardId);`
 - `Server/src/main/java/com/visitor/game/parts/Extractors.java:19` — `public Card extractCard(UUID targetID) {`
 - `Server/src/main/java/com/visitor/game/parts/Extractors.java:21` — `Card c = player.extractCard(targetID);`
-- `Server/src/main/java/com/visitor/game/parts/Game.java:2944` — `if (leftPlay) c.leavePlay();`
-- `Server/src/main/java/com/visitor/game/parts/Game.java:2945` — `extractCard(targetId);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2956` — `if (leftPlay) c.leavePlay();`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2957` — `extractCard(targetId);`
 - `Server/src/main/java/com/visitor/game/parts/Putters.java:21` — `public void putToBottomOfDeck(UUID cardId) {`
 - `Server/src/main/java/com/visitor/game/parts/Putters.java:26` — `if (leftPlay) card.leavePlay();`
 - `Server/src/main/java/com/visitor/game/parts/Putters.java:27` — `extractCard(cardId);`
@@ -475,6 +519,73 @@ The complete direct-expression list below identifies owners for review. It does 
 - `Server/src/main/java/com/visitor/sets/base/UrbanWarfareManual.java:16` — `game.putTo(player.getId(), asset, Game.Zone.Play);`
 - `Server/src/main/java/com/visitor/sets/base/UrbanWarfareManual.java:17` — `asset.enterPlay();`
 
+## Lifecycle and stack helpers (64)
+
+- `Server/src/main/java/com/visitor/card/Card.java:265` — `for (UUID attachmentId : new Arraylist<>(attachments)) game.destroy(attachmentId);`
+- `Server/src/main/java/com/visitor/card/Card.java:336` — `public void destroy() {`
+- `Server/src/main/java/com/visitor/card/Card.java:340` — `public void returnToHand() {`
+- `Server/src/main/java/com/visitor/card/containers/ActivatedAbility.java:116` — `game.payAdditionalCosts(() -> game.destroy(card.getId()));`
+- `Server/src/main/java/com/visitor/card/containers/ActivatedAbility.java:118` — `game.addToStack(new AbilityCard(game, card, text, resolution, resolutionTargets));`
+- `Server/src/main/java/com/visitor/card/containers/EventChecker.java:169` — `game.addToStack(new AbilityCard(game, card, abilityText, () -> effect.accept(event)));`
+- `Server/src/main/java/com/visitor/card/properties/Damagable.java:189` — `game.destroy(card.getId());`
+- `Server/src/main/java/com/visitor/card/properties/Damagable.java:239` — `else game.destroy(card.getId());`
+- `Server/src/main/java/com/visitor/card/properties/Damagable.java:303` — `.addAllPossibleBlockTargets(new Arraylist<String>((List<String>) game.getPossibleBlockTargets(this::canBlock).transform(c -> c.getId().toStr`
+- `Server/src/main/java/com/visitor/card/properties/Damagable.java:569` — `game.destroy(card.getId());`
+- `Server/src/main/java/com/visitor/card/properties/Damagable.java:616` — `game.destroy(card.getId());`
+- `Server/src/main/java/com/visitor/card/properties/Damagable.java:640` — `game.destroy(card.getId());`
+- `Server/src/main/java/com/visitor/card/properties/Playable.java:268` — `game.addToStack(card);`
+- `Server/src/main/java/com/visitor/game/Draft.java:194` — `.addAllCandidates(cards.transform(c -> c.toCardMessage().build()))`
+- `Server/src/main/java/com/visitor/game/Event.java:160` — `public static Event transform(Card card, String sourceId, String destinationId) {`
+- `Server/src/main/java/com/visitor/game/MatchExecutor.java:106` — `decision.cancel(false);`
+- `Server/src/main/java/com/visitor/game/Player.java:303` — `.addAllPlay(playArea.transform(c -> c.toCardMessage().build()))`
+- `Server/src/main/java/com/visitor/game/Player.java:304` — `.addAllDiscardPile(discardPile.transform(c -> c.toCardMessage().build()));`
+- `Server/src/main/java/com/visitor/game/Player.java:311` — `builder.addAllHand(hand.transform(c -> c.toCardMessage().build()));`
+- `Server/src/main/java/com/visitor/game/Player.java:388` — `public void purge(UUID cardId) {`
+- `Server/src/main/java/com/visitor/game/TransformCheckpointTransaction.java:119` — `eventEmitter.accept(Event.transform(replacement, request.sourceId(), request.destinationId()));`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:93` — `public void destroy(UUID targetId) {`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:115` — `c.destroy();`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:149` — `for (Card card : live) card.destroy();`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:249` — `possessTo(newController, donatedCardId, newZone);`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:268` — `public Card restore(UUID cardId) {`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:279` — `public void resurrect(UUID cardId) {`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:280` — `Card restored = restore(cardId);`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:287` — `destroy(c.getId());`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:295` — `destroy(card.getId());`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:299` — `public void cancel(UUID cardId) {`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:317` — `public void returnToHand(UUID cardId) {`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:321` — `c.returnToHand();`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:327` — `() -> possessTo(newController, targetId, newZone));`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:330` — `public void possessTo(UUID newController, UUID cardID, Zone zone) {`
+- `Server/src/main/java/com/visitor/game/parts/Base.java:278` — `if (pendingDecision != null) pendingDecision.answer.cancel(false);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2946` — `public void purge(UUID controller, UUID cardId) {`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2948` — `if (card != null && controller.equals(card.controller)) purge(cardId);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2951` — `public void purge(UUID targetId) {`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2979` — `addEvent(Event.transform(transformingCard, transformedCard, transformTo));`
+- `Server/src/main/java/com/visitor/game/parts/Putters.java:17` — `((Game) this).destroy(unit.getId());`
+- `Server/src/main/java/com/visitor/game/parts/Stack.java:58` — `public void addToStack(Card c) {`
+- `Server/src/main/java/com/visitor/helpers/Arraylist.java:87` — `public <R> List<? extends R> transform(Function<? super T, ? extends R> f) {`
+- `Server/src/main/java/com/visitor/server/GeneralEndpoint.java:97` — `c.addAllCards(HelperFunctions.getCollection().transform(x -> x.toCardMessage().build()));`
+- `Server/src/main/java/com/visitor/sets/MulticolorEffects.java:122` — `game.purge(source.controller, id);`
+- `Server/src/main/java/com/visitor/sets/base/AltarofAscension.java:25` — `"Choose an allied unit to sacrifice.", id -> game.destroy(id), true)`
+- `Server/src/main/java/com/visitor/sets/base/BloodAmmunition.java:25` — `game.destroy(id);`
+- `Server/src/main/java/com/visitor/sets/base/CalculatedErasure.java:23` — `else game.returnToHand(id);`
+- `Server/src/main/java/com/visitor/sets/base/Contagion.java:22` — `game.destroy(c.getId());`
+- `Server/src/main/java/com/visitor/sets/base/FleshHarvester.java:19` — `harvest(dead -> game.addToStack(new AbilityCard(game, this, "Harvest", () -> {`
+- `Server/src/main/java/com/visitor/sets/base/ForbiddenResurrection.java:23` — `game.possessTo(controller, id, Base.Zone.Play);`
+- `Server/src/main/java/com/visitor/sets/base/GreaterSacrifice.java:29` — `game.destroy(id);`
+- `Server/src/main/java/com/visitor/sets/base/InfuseLife.java:28` — `game.destroy(c);`
+- `Server/src/main/java/com/visitor/sets/base/MassExecution.java:28` — `game.destroy(id);`
+- `Server/src/main/java/com/visitor/sets/base/NaturalSelection.java:39` — `&& yourUnit.getAttack() > theirUnit.getAttack()) game.destroy(enemy);`
+- `Server/src/main/java/com/visitor/sets/base/NeuralShutdown.java:22` — `if (game.getKnowledgeCount(controller, BLUE) >= 3) game.returnToHand(id);`
+- `Server/src/main/java/com/visitor/sets/base/OrbitalStrike.java:25` — `game.destroy(id);`
+- `Server/src/main/java/com/visitor/sets/base/PhaseInterceptor.java:27` — `if (game.getKnowledgeCount(controller, BLUE) >= 4) game.returnToHand(chosen);`
+- `Server/src/main/java/com/visitor/sets/base/RealityRejection.java:22` — `if (game.getKnowledgeCount(controller, BLUE) >= 6) game.purge(id);`
+- `Server/src/main/java/com/visitor/sets/base/RealityRejection.java:23` — `else game.returnToHand(id);`
+- `Server/src/main/java/com/visitor/sets/base/TheEndlessFuneral.java:34` — `game.possessTo(controller, id, Base.Zone.Play);`
+- `Server/src/main/java/com/visitor/sets/base/TheUnhallowed.java:29` — `id -> game.destroy(id), true)`
+- `Server/src/main/java/com/visitor/sets/base/TissueTransplant.java:31` — `game.destroy(id);`
+- `Server/src/main/java/com/visitor/sets/base/ViolentResurrection.java:26` — `game.purge(id);`
+
 ## Terminal checkpoints (20)
 
 - `Server/src/main/java/com/visitor/card/Card.java:76` — `game.claimAlternateVictory(claimedController, () -> zone == Base.Zone.Play`
@@ -489,7 +600,7 @@ The complete direct-expression list below identifies owners for review. It does 
 - `Server/src/main/java/com/visitor/game/parts/Events.java:66` — `public void claimAlternateVictory(UUID winner, java.util.function.BooleanSupplier stillValid) {`
 - `Server/src/main/java/com/visitor/game/parts/Events.java:71` — `if (stillValid.getAsBoolean()) gameEnd(winner, true);`
 - `Server/src/main/java/com/visitor/game/parts/Events.java:152` — `gameEnd(winner, true);`
-- `Server/src/main/java/com/visitor/game/parts/Game.java:2947` — `if (leftPlay) checkLethalUnits();`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2959` — `if (leftPlay) checkLethalUnits();`
 - `Server/src/main/java/com/visitor/game/parts/Messaging.java:317` — `public void gameEnd(UUID playerId, boolean win) {`
 - `Server/src/main/java/com/visitor/game/parts/Messaging.java:320` — `executeControl(() -> gameEnd(playerId, win));`
 - `Server/src/main/java/com/visitor/game/parts/Putters.java:14` — `public void checkLethalUnits() {`
@@ -513,9 +624,9 @@ The complete direct-expression list below identifies owners for review. It does 
 - `Server/src/main/java/com/visitor/game/parts/Game.java:2398` — `commitBufferedOutboundMessages();`
 - `Server/src/main/java/com/visitor/game/parts/Game.java:2479` — `commitRecordedActionTransaction();`
 - `Server/src/main/java/com/visitor/game/parts/Game.java:2482` — `commitBufferedOutboundMessages();`
-- `Server/src/main/java/com/visitor/game/parts/Game.java:2673` — `commitRecordedActionTransaction();`
-- `Server/src/main/java/com/visitor/game/parts/Game.java:2676` — `commitBufferedOutboundMessages();`
-- `Server/src/main/java/com/visitor/game/parts/Game.java:2858` — `updatePlayers();`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2685` — `commitRecordedActionTransaction();`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2688` — `commitBufferedOutboundMessages();`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2870` — `updatePlayers();`
 - `Server/src/main/java/com/visitor/game/parts/Messaging.java:67` — `public void commitBufferedOutboundMessages() {`
 - `Server/src/main/java/com/visitor/game/parts/Messaging.java:363` — `public final void updatePlayers() {`
 - `Server/src/main/java/com/visitor/game/parts/Messaging.java:372` — `public final void updatePlayer(UUID playerId) {`
@@ -542,3 +653,32 @@ The complete direct-expression list below identifies owners for review. It does 
 - `Server/src/main/java/com/visitor/server/GameServer.java:501` — `game.addToHistory("Alpha: " + Arrays.toString(mirrorDeck));`
 - `Server/src/main/java/com/visitor/server/GameServer.java:502` — `game.addToHistory("Omega: " + Arrays.toString(aiDecklist == null \|\| aiDecklist.length == 0 ? mirrorDeck : aiDecklist));`
 - `Server/src/main/java/com/visitor/server/GameServer.java:564` — `return observe(game.executeControl(() -> game.addToHistory(message)));`
+
+## Typed routing entry points (26)
+
+- `Server/src/main/java/com/visitor/game/Player.java:74` — `game.transferDeckCardsAtomically(id,ids);`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:51` — `((Game)this).transferDeckCardsAtomically(`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:116` — `if(prepared!=null)((Game)this).publishDeathObservation(prepared);`
+- `Server/src/main/java/com/visitor/game/parts/Actions.java:150` — `if(isMatchThread())((Game)this).publishSimultaneousDeathObservations(prepared);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:137` — `public void transferDeckCardsAtomically(UUID playerId, java.util.List<UUID> ids) {`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:144` — `transferDrawChildrenAtomically(children);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:148` — `public void transferDrawChildrenAtomically(java.util.List<DrawChild> orderedChildren) {`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:540` — `public com.visitor.game.events.PendingOptionalReplacement beginRegisteredDamageParent(`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:746` — `public com.visitor.game.events.PendingOptionalReplacement beginRegisteredZoneParent(`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:843` — `transferInactiveCardsAtomically(pendingZonePlayer,cards,pendingZoneFrom,pendingZoneTo);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:963` — `public com.visitor.game.events.PendingOptionalReplacement beginRegisteredDrawOperation(`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:1203` — `if(!ids.isEmpty())transferDeckCardsAtomically(root.playerId(),ids);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:1328` — `public void registerTypedEventTrigger(com.visitor.game.events.EventAbilities.Trigger<?> ability,`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:1511` — `transferDeckCardsAtomically(playerId,ids);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:1560` — `transferDeckCardsAtomically(playerId,ids);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:1669` — `if(!committed.isEmpty())transferInactiveCardsAtomically(playerId,committed,from,to);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:1799` — `public void publishSimultaneousDeathObservations(java.util.List<PreparedDeath> prepared) {`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:1863` — `public void publishDeathObservation(PreparedDeath prepared) {`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:1938` — `public void transferInactiveCardsAtomically(UUID playerId, java.util.List<UUID> ids,`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2078` — `transferInactiveCardsAtomically(playerId,ids,from,to);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2125` — `transferInactiveCardsAtomically(playerId,ids,from,to);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2500` — `public void transferInactiveCardsAcrossPlayersAtomically(`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2601` — `transferInactiveCardsAtomically(batch.getKey(),batch.getValue(),from,to);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2675` — `transferInactiveCardsAcrossPlayersAtomically(orderedBatches,from,to);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2868` — `transferDrawChildrenAtomically(ordered);`
+- `Server/src/main/java/com/visitor/game/parts/Game.java:2914` — `transferDeckCardsAtomically(playerId,openingDrawIds(player,handBefore.size()-1));`
