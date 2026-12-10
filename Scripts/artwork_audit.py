@@ -42,7 +42,8 @@ def audit(root):
                     issues.append("transparency")
                 for edge, box in {"top": (0,0,im.width,1), "bottom": (0,im.height-1,im.width,im.height),
                                   "left": (0,0,1,im.height), "right": (im.width-1,0,im.width,im.height)}.items():
-                    pixels = list(rgba.crop(box).getdata())
+                    cropped = rgba.crop(box)
+                    pixels = list(cropped.get_flattened_data() if hasattr(cropped, "get_flattened_data") else cropped.getdata())
                     for label, predicate in (("white", lambda v: min(v[:3]) >= 245), ("black", lambda v: max(v[:3]) <= 10)):
                         if sum(predicate(v) for v in pixels) / len(pixels) >= .98:
                             issues.append(f"possible_{label}_border:{edge}")

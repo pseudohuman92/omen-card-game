@@ -54,7 +54,8 @@ def audit_client(root):
                     pixels[pixel].append(name)
                     bg = Image.new("RGBA",im.size,(128,128,128,255))
                     bg.alpha_composite(rgba)
-                    thumb = list(bg.convert("L").resize((9,8),Image.Resampling.LANCZOS).getdata())
+                    thumb_im = bg.convert("L").resize((9,8),Image.Resampling.LANCZOS)
+                    thumb = list(thumb_im.get_flattened_data() if hasattr(thumb_im, "get_flattened_data") else thumb_im.getdata())
                     bits = sum(int(thumb[y*9+x]>thumb[y*9+x+1]) << (y*8+x) for y in range(8) for x in range(8))
                     if max(thumb)-min(thumb)>=16:
                         perceptual.append((name,bits,im.width/im.height,pixel))
