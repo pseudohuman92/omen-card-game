@@ -31,7 +31,7 @@
 | `OMEN-ENGINE-003` | P2 | Planned (full rules-engine refactor & streamlined card authoring; blocked) | `ENGINE-001` (done), `EVENT-001`, `CARDS-001` | [goals/OMEN-ENGINE-003.md](goals/OMEN-ENGINE-003.md) |
 | `OMEN-ART-001` | P2 | Planned (deploy boundary; client fallback pending runtime check) | `CLIENT-003`, `QA-001` (done) | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-CLIENT-004` | P2 | Complete (2026-12-10; sound 74/74, regression pass, integration 120/120) | `CLIENT-003`, `QA-001` (done) | [goals/OMEN-CLIENT-004.md](goals/OMEN-CLIENT-004.md) |
-| `OMEN-CLIENT-TOUCH-001` | P2 | **Active** (mobile touchscreen support; authorized 2026-12-10) | None | [goals/OMEN-CLIENT-TOUCH-001.md](goals/OMEN-CLIENT-TOUCH-001.md) |
+| `OMEN-CLIENT-TOUCH-001` | P2 | **Active** (merged 2026-12-10; 65/65 touch + 120/120 integration; physical device check open) | None | [goals/OMEN-CLIENT-TOUCH-001.md](goals/OMEN-CLIENT-TOUCH-001.md) |
 | `OMEN-CLIENT-UI-001` | P2 | Planned (UI audit & coherent overhaul with screenshots; registered 2026-12-10) | `CLIENT-003` (done), `CLIENT-004`, `CLIENT-TOUCH-001` | [goals/OMEN-CLIENT-UI-001.md](goals/OMEN-CLIENT-UI-001.md) |
 | `OMEN-TUTORIAL-001` | P2 | Planned (design-only: server-backed interactive tutorial; registered 2026-12-10) | `PROTO-001` (done) | [goals/OMEN-TUTORIAL-001.md](goals/OMEN-TUTORIAL-001.md) |
 | `OMEN-AUDIO-001` | P2 | Planned (design-only: new client sound effects set; registered 2026-12-10) | None | [goals/OMEN-AUDIO-001.md](goals/OMEN-AUDIO-001.md) |

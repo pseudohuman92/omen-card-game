@@ -1,10 +1,23 @@
-# OMEN-CLIENT-TOUCH-001 — Mobile Touchscreen Controls & Responsive Touch UX
+# Goal: OMEN-CLIENT-TOUCH-001 — Mobile Touchscreen Controls & Responsive Touch UX
 
-- **Status:** In Progress (code + automated headless/graphical touch verification complete; real physical mobile/Android emulator manual check remains open in this sandbox)
+- **Goal ID:** `OMEN-CLIENT-TOUCH-001`
+- **Status:** `Active` (code + automated headless/graphical/integration verification merged to `main` 2026-12-10; external physical mobile/Android emulator manual check remains open)
+- **Priority:** `P2`
 - **Branch:** `work/omen-client-touch-001`
-- **Subsystem:** Godot Client (`Client/`)
-- **Write Prefixes:** `Client/src/Cards/`, `Client/src/GameBoard/`, `Client/src/DeckBuilder/`, `Client/src/Draft/`, `Client/src/MainMenu/`, `Client/project.godot`, `Client/tests/regression.gd`, `Client/tests/suite_touch_controls.gd`, `Scripts/test_impact.py`, `Scripts/test_test_impact.py`, `goals/OMEN-CLIENT-TOUCH-001.md`
-- **Serializes With:** `OMEN-CLIENT-003` (shared `Client/src/GameBoard/` layout files)
+- **Dependencies:** None
+- **Declared Write Prefixes:**
+  - `Client/project.godot`
+  - `Client/src/Cards/`
+  - `Client/src/GameBoard/`
+  - `Client/src/DeckBuilder/`
+  - `Client/src/Draft/`
+  - `Client/src/MainMenu/`
+  - `Client/tests/regression.gd`
+  - `Client/tests/suite_touch_controls.gd`
+  - `Scripts/test_impact.py`
+  - `Scripts/test_test_impact.py`
+  - `goals/OMEN-CLIENT-TOUCH-001.md`
+- **Serializes With:** `OMEN-CLIENT-UI-001` (shared `Client/src/GameBoard/` layout files)
 
 ## Scope
 
@@ -32,7 +45,11 @@ Add comprehensive, reliable mobile touchscreen controls to the Godot 4 client ac
 - `xvfb-run -a godot --path Client tests/regression.tscn -- draft_builder`: **12/12 passed, 0 failures**
 - `godot --headless --path Client tests/sound_effects.tscn`: **44/44 passed, 0 failures**
 - `python3 -B -m unittest discover -s Scripts -v`: **56/56 passed, 0 failures**
-- Pre-existing `main` failures observed unchanged (outside `OMEN-CLIENT-TOUCH-001` scope):
-  - `godot --headless --path Client tests/regression.tscn`: 142/145 passed; 3 pre-existing loopback TLS handshake failures (`wss://127.0.0.1`, tracked under `OMEN-CLIENT-004`).
-  - `godot --headless --path Client tests/regression.tscn -- zone_movement`: 37/39 passed; 2 pre-existing simultaneous combat-impact assertion mismatches from `618750a` on `main`.
-  - `godot --headless --path Client tests/tutorial_flow.tscn`: pre-existing Step 43 `unit:finisher` failure on `main`.
+- **Rebased on `origin/main` (`67d522a`, 2026-12-10, after `OMEN-ENGINE-001` & `OMEN-CLIENT-004`):**
+  - `python3 -B -W error -m unittest discover -s Scripts -v`: **61/61 PASS, 0 failures, 0 warnings**
+  - `run_quiet_tests.py client --suite regression --import-first`: **PASS (100%, 0 failures)**
+  - `godot --headless --path Client tests/regression.tscn -- touch_controls`: **65/65 PASS, 0 failures**
+  - `xvfb-run -a godot --audio-driver Dummy --path Client tests/regression.tscn -- touch_controls`: **65/65 PASS, 0 failures**
+  - `run_quiet_tests.py client --suite card_ui_controls`: **PASS (77/77, 0 failures)**
+  - `run_quiet_tests.py integration --scenario full`: **PASS (`120/120` checks, 0 failures)**
+  - Pre-existing offline `8da7bdb` `GameBoard.gd` combat-timing failures in `zone_movement` (37/39) and `tutorial_flow` Step 43 remain unrelated to `OMEN-CLIENT-TOUCH-001`.
