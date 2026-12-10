@@ -19,6 +19,6 @@ public class ProtectiveField extends Cantrip {
                 owner);
 
         playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAlly(controller),
-                t -> game.addShield(t, 1, getPreResolutionKnowledgeCount(YELLOW) < 2), "", false);
+                t -> com.visitor.sets.MulticolorEffects.grantShield(game, controller, t, 1, game.getKnowledgeCount(controller, YELLOW) < 2), "", false);
     }
 }

@@ -16,6 +16,7 @@ public final class PatientZero extends Unit {
         super(game, "Patient Zero", 1, new CounterMap<>(GREEN, 1),
                 "Transform: This unit survives actual Health damage on three different turns. Transform into Patient Omega.",
                 1, 2, owner);
+        addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
         subtypes.add(CardSubtype.Mutant);
         subtypes.add(CardSubtype.Survivor);
         adapt(1);

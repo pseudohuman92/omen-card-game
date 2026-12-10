@@ -37,8 +37,8 @@ public final class RecycledBiomass extends Ritual {
         false);
     playable.addResolveEffect(
         () -> {
-          if (getPreResolutionKnowledgeCount(GREEN) >= 2
-              && getPreResolutionKnowledgeCount(PURPLE) >= 2) game.draw(controller, 1);
+          if (game.getKnowledgeCount(controller, GREEN) >= 2
+              && game.getKnowledgeCount(controller, PURPLE) >= 2) game.draw(controller, 1);
         });
   }
 }

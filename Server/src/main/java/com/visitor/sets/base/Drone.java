@@ -33,12 +33,12 @@ public class Drone extends Unit {
         subtypes.add(CardSubtype.Scout);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
                 event -> zone == Base.Zone.Play && event.data.get(0) == this
-                        && getPreResolutionKnowledgeCount(YELLOW) >= 3,
+                        && game.getKnowledgeCount(controller, YELLOW) >= 3,
                 event -> {
                     if (game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller)).isEmpty()) return;
                     UUID chosen = game.selectFromZone(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
                             1, 1, "Choose an enemy unit to Suppress.").get(0);
-                    game.suppress(chosen);
+                    com.visitor.sets.MulticolorEffects.suppress(game, chosen);
                 }));
     }
 }

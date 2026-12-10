@@ -42,7 +42,7 @@ public final class NaturalSelection extends Ritual {
                 game.destroy(enemy);
                 destroyed = theirUnit.zone != Base.Zone.Play;
             }
-            if (destroyed && getPreResolutionKnowledgeCount(GREEN) >= 4
+            if (destroyed && game.getKnowledgeCount(controller, GREEN) >= 4
                     && yourUnit.zone == Base.Zone.Play) {
                 yourUnit.addAttackAndHealth(1, 1, false);
             }

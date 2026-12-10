@@ -1,20 +1,18 @@
 package com.visitor.sets.base;
 
 import com.visitor.card.Card;
-import com.visitor.card.types.*;
-import com.visitor.card.properties.Targetable;
-import com.visitor.card.containers.*;
+import com.visitor.card.containers.EventChecker;
+import com.visitor.card.types.Unit;
 import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
-import com.visitor.helpers.*;
-import com.visitor.protocol.Types;
+import com.visitor.helpers.CounterMap;
+import com.visitor.sets.MulticolorEffects;
 import java.util.UUID;
 import static com.visitor.card.Card.CardSubtype.*;
 import static com.visitor.card.Card.Keyword.*;
 import static com.visitor.protocol.Types.Knowledge.*;
-import static com.visitor.game.IllegalGameActionException.require;
 
 public final class ShieldTechnician extends Unit {
     public ShieldTechnician(Game game, UUID owner) {
@@ -23,20 +21,7 @@ public final class ShieldTechnician extends Unit {
                 2, 3, 1, owner);
         subtypes.add(Human);
         subtypes.add(Engineer);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Shield_Granted,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
-                        && event.data.size() >= 2 && event.data.get(0) instanceof Card
-                        && event.data.get(0) != this
-                        && ((Card) event.data.get(0)).zone == Base.Zone.Play
-                        && ((Card) event.data.get(0)).hasType(CardType.Unit)
-                        && controller.equals(((Card) event.data.get(0)).controller)
-                        && (Integer) event.data.get(1) > 0,
-                event -> {
-                    getTransformProgress().creditEvent((Integer) event.data.get(1));
-                    if (getTransformProgress().reached(5))
-                        game.enqueuePendingTransform(new PendingTransform(this,
-                                "base.ShieldTechnician", "base.BarrierEngineer"));
-                }));
+        addIntrinsicKeyword(Transform, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
                 event -> zone == Base.Zone.Play && event.data.get(0) == this,
                 event -> {
@@ -45,13 +30,26 @@ public final class ShieldTechnician extends Unit {
                             1, 1, "Choose another allied unit to gain Shield 1.").get(0);
                     Card target = game.getCard(chosen);
                     if (target != null && target.zone == Base.Zone.Play && anotherFriendlyUnit(target)) {
-                        target.addShield(1, false);
+                        MulticolorEffects.grantShield(game, controller, chosen, 1, false);
                     }
                 }));
+    }
+
+    public void onAlliedUnitGrantedShield(Card target, int amount) {
+        if (zone != Base.Zone.Play || getTransformProgress().isTransformed()
+                || target == null || target == this || target.zone != Base.Zone.Play
+                || !target.hasType(CardType.Unit) || !controller.equals(target.controller)
+                || amount <= 0) {
+            return;
+        }
+        getTransformProgress().creditEvent(amount);
+        if (getTransformProgress().reached(5)) {
+            game.enqueuePendingTransform(new PendingTransform(this,
+                    "base.ShieldTechnician", "base.BarrierEngineer"));
+        }
     }
 
     @Override public com.visitor.card.Card createTransformDestination() {
         return new BarrierEngineer(game, controller);
     }
-
 }

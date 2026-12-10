@@ -25,7 +25,7 @@ public final class ReinforcedTissue extends Cantrip {
         id -> {
           Card unit = game.getCard(id);
           if (unit != null && unit.zone == Base.Zone.Play) {
-            unit.addShield(2, true);
+            com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 2, true);
             unit.addAttackAndHealth(1, 1, false);
           }
         },

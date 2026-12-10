@@ -1,26 +1,16 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.visitor.sets.base;
 
 import com.visitor.card.Card;
-import com.visitor.card.types.Asset;
 import com.visitor.card.containers.EventChecker;
+import com.visitor.card.types.Asset;
 import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 import com.visitor.sets.token.UnitToken;
-
 import java.util.UUID;
-
 import static com.visitor.protocol.Types.Knowledge.PURPLE;
 
-/**
- * @author pseudo
- */
 public class Reanimator extends Asset {
 
     public Reanimator(Game game, UUID owner) {
@@ -34,7 +24,7 @@ public class Reanimator extends Asset {
                     return zone == Base.Zone.Play
                             && c != null
                             && c.hasType(CardType.Unit)
-                            && controller.equals(event.getControllerAtDeath())
+                            && controller.equals(c.controller)
                             && !c.hasSubtype(CardSubtype.Bat);
                 },
                 event -> {

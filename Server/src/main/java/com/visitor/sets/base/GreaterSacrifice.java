@@ -31,7 +31,7 @@ public final class GreaterSacrifice extends Ritual {
         playable.addResolveEffect(() -> {
             int count = Math.min(3, (sacrificedPrintedCost + 1) / 2);
             int drawn = game.draw(controller, count).size();
-            if (getPreResolutionKnowledgeCount(PURPLE) >= 4)
+            if (game.getKnowledgeCount(controller, PURPLE) >= 4)
                 game.gainHealth(controller, 2 * drawn);
         });
     }

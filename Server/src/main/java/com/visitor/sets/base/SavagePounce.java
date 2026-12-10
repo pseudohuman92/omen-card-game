@@ -34,7 +34,7 @@ public final class SavagePounce extends Cantrip {
             if (yourUnit == null || theirUnit == null || yourUnit.zone != Base.Zone.Play
                     || theirUnit.zone != Base.Zone.Play) return;
             game.dealDamage(ally, enemy, new Damage(yourUnit.getAttack(), true, false));
-            if (getPreResolutionKnowledgeCount(GREEN) >= 3
+            if (game.getKnowledgeCount(controller, GREEN) >= 3
                     && yourUnit.zone == Base.Zone.Play && theirUnit.zone == Base.Zone.Discard_Pile)
                 yourUnit.addAttackAndHealth(1, 1, false);
         });

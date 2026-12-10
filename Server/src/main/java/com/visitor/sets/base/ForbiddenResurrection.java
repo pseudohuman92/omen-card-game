@@ -19,13 +19,33 @@ public final class ForbiddenResurrection extends Spell {
         playable.addTargetSingleUnit(Base.Zone.Discard_Pile,
                 this::canReturnAtPlay, id -> {
                     Card target = game.getCard(id);
-                    int maxCost = getPreResolutionKnowledgeCount(PURPLE) >= 4 ? 7 : 5;
-                    if (target != null && target.zone == Base.Zone.Discard_Pile
-                            && target.hasType(Card.CardType.Unit)
-                            && target.getPrintedCost() <= maxCost) {
+                    if (isLegalTargetAtResolution(target)) {
                         game.possessTo(controller, id, Base.Zone.Play);
                     }
                 }, "Choose a unit card from your discard pile to return to play.", false);
+    }
+
+    private boolean isLegalTargetAtResolution(Card target) {
+        int maxCost = game.getKnowledgeCount(controller, PURPLE) >= 4 ? 7 : 5;
+        return target != null && target.zone == Base.Zone.Discard_Pile
+                && target.hasType(Card.CardType.Unit)
+                && controller.equals(target.controller)
+                && target.getPrintedCost() <= maxCost;
+    }
+
+    private boolean hasLegalSelectedTarget() {
+        for (UUID id : getAllTargets()) {
+            if (isLegalTargetAtResolution(game.getCard(id))) return true;
+        }
+        return false;
+    }
+
+    @Override
+    public int getKeywordValue(Keyword keyword) {
+        if (keyword == Keyword.Debt && zone == Base.Zone.Stack && !hasLegalSelectedTarget()) {
+            return 0;
+        }
+        return super.getKeywordValue(keyword);
     }
 
     private boolean canReturnAtPlay(Targetable target) {

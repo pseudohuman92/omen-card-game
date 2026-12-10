@@ -16,6 +16,7 @@ public final class EvolutionaryOverseer extends Unit {
         super(game, "Evolutionary Overseer", 3, new CounterMap<>(GREEN, 2),
                 "Whenever another allied unit gains permanent Attack, heal 1{H} from it.\n" +
                 "The first time each turn another allied unit Transforms, draw a card.", 2, 4, 0, owner);
+        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this, triggering);
         subtypes.add(CardSubtype.Mutant);
         subtypes.add(CardSubtype.Scientist);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Permanent_Attack_Gained,
@@ -26,14 +27,14 @@ public final class EvolutionaryOverseer extends Unit {
                         && controller.equals(((Card) event.data.get(0)).controller),
                 event -> ((Card) event.data.get(0)).heal(1)));
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Transform,
-                event -> zone == Base.Zone.Play && lastOncePerTurnTriggerGlobalTurn != game.currentGlobalTurn()
+                event -> zone == Base.Zone.Play && com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this)
                         && event.getTransformedCard() != null
                         && event.getTransformedCard() != this
                         && event.getTransformedCard().zone == Base.Zone.Play
                         && event.getTransformedCard().hasType(Card.CardType.Unit)
                         && controller.equals(event.getTransformedCard().controller),
                 event -> {
-                    lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
+                    com.visitor.sets.MulticolorEffects.claimOncePerTurn(game, this);
                     game.draw(controller, 1);
                 }));
     }

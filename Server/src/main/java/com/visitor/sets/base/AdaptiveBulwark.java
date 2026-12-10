@@ -29,7 +29,7 @@ public final class AdaptiveBulwark extends Asset {
               Card unit =
                   chooseAlly(game, this, false, "Choose an allied unit for Adaptive Bulwark.");
               if (unit == null) return;
-              unit.addShield(1, true);
+              com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 1, true);
               if (has(game, controller, GREEN, 2, YELLOW, 2)) unit.heal(2);
             }));
   }

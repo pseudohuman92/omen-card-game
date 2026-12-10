@@ -27,6 +27,7 @@ public final class SingularityProtocol extends Asset {
                         && ((Card)event.data.get(0)).controller.equals(controller)
                         && ((Card)event.data.get(0)).hasType(Card.CardType.Spell)
                         && event.data.size() > 1
+                        && ((Card)event.data.get(0)).isPlayable()
                         && ((Card)event.data.get(0)).getPrintedCost() > event.getEssencePaid()
                         && !game.getAllFrom(game.getOpponentId(controller), Base.Zone.Play,
                                 Predicates.isEnemyUnit(controller)).isEmpty(),

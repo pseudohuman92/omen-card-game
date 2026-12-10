@@ -25,7 +25,7 @@ public final class KnowledgeBastion extends Asset {
             && (Integer) event.data.get(1) > 0,
         event -> {
           Card unit = chooseAlly(game, this, false, "Choose an allied unit to gain Shield 2.");
-          if (unit != null) unit.addShield(2, true);
+          if (unit != null) com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 2, true);
         }));
   }
 }

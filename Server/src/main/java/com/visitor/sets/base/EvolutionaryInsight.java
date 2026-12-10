@@ -22,8 +22,8 @@ public final class EvolutionaryInsight extends Ritual {
         owner);
     playable.addResolveEffect(
         () -> {
-          boolean upgraded = getPreResolutionKnowledgeCount(BLUE) >= 2
-              && getPreResolutionKnowledgeCount(GREEN) >= 2;
+          boolean upgraded = game.getKnowledgeCount(controller, BLUE) >= 2
+              && game.getKnowledgeCount(controller, GREEN) >= 2;
           game.draw(controller, upgraded ? 2 : 1);
         });
     playable.addTargetSingleUnit(

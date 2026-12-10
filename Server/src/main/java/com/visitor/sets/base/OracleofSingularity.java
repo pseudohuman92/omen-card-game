@@ -16,6 +16,7 @@ import static com.visitor.protocol.Types.Knowledge.BLUE;
 public final class OracleofSingularity extends Unit {
     public OracleofSingularity(Game game, UUID owner) {
         super(game, "Oracle of Singularity", 2, new CounterMap<>(BLUE, 2), "At the start of your turn, Forecast 2.\nWhenever you gain {B}, give this unit +1{A}/+1{H} until end of turn.\nThe first time each turn you Forecast, draw a card.", 4, 5, 0, owner);
+        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this, triggering);
         subtypes.add(CardSubtype.Machine);
         subtypes.add(CardSubtype.Oracle);
         addIntrinsicKeyword(Keyword.Evasive, false);
@@ -25,11 +26,11 @@ public final class OracleofSingularity extends Unit {
                 event -> addAttackAndHealth(1, 1, true)));
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Forecast_Completed,
                 event -> zone == Base.Zone.Play
-                        && lastOncePerTurnTriggerGlobalTurn != game.currentGlobalTurn()
+                        && com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this)
                         && controller.equals(event.data.get(0))
                         && (Integer) event.data.get(1) > 0,
                 event -> {
-                    lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
+                    com.visitor.sets.MulticolorEffects.claimOncePerTurn(game, this);
                     game.draw(controller, 1);
                 }));
     }

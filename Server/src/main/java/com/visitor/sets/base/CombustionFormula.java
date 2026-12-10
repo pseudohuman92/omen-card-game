@@ -26,8 +26,8 @@ public final class CombustionFormula extends Cantrip {
         id -> {
           Card target = game.getCard(id);
           if (target == null || target.zone != Base.Zone.Play) return;
-          boolean upgraded = getPreResolutionKnowledgeCount(BLUE) >= 2
-              && getPreResolutionKnowledgeCount(RED) >= 2;
+          boolean upgraded = game.getKnowledgeCount(controller, BLUE) >= 2
+              && game.getKnowledgeCount(controller, RED) >= 2;
           game.dealDamage(getId(), id, upgraded ? 4 : 2);
           if (upgraded && target.zone == Base.Zone.Discard_Pile) game.draw(controller, 1);
         },

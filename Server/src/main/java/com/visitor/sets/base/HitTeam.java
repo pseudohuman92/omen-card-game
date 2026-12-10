@@ -26,6 +26,7 @@ public class HitTeam extends Unit {
                 2, new CounterMap(RED, 1), "Whenever this unit attacks, deal 1 damage to your opponent.\nTransform: This unit deals attack damage to your opponent on two different turns. Transform into Veteran Hit Team.",
                 2, 2,
                 owner);
+        addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Operative);
         triggering.addEventChecker(EventChecker.attackChecker(game, this,

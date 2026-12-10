@@ -24,13 +24,13 @@ public final class NecroticInquiry extends Ritual {
         Base.Zone.Discard_Pile,
         Predicates.isAllyUnit(controller),
         "Choose a unit card to return to hand.",
-        id -> game.getCard(id).moveToZone(Base.Zone.Hand),
+        id -> com.visitor.sets.MulticolorEffects.returnFromDiscardToHand(game, controller, game.getCard(id)),
         false);
     playable.addResolveEffect(
         () -> {
           game.draw(controller, 1);
-          if (getPreResolutionKnowledgeCount(BLUE) >= 2
-              && getPreResolutionKnowledgeCount(PURPLE) >= 2)
+          if (game.getKnowledgeCount(controller, BLUE) >= 2
+              && game.getKnowledgeCount(controller, PURPLE) >= 2)
             game.addKnowledge(controller, new CounterMap<>(BLUE, 1));
         });
   }

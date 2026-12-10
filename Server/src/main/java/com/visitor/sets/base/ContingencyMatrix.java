@@ -25,14 +25,14 @@ public final class ContingencyMatrix extends Cantrip {
         Predicates.isAllyUnit(controller),
         id -> {
           Card unit = game.getCard(id);
-          if (unit != null && unit.zone == Base.Zone.Play) unit.addShield(2, true);
+          if (unit != null && unit.zone == Base.Zone.Play) com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 2, true);
         },
         "Choose an allied unit.",
         false);
     playable.addResolveEffect(
         () -> {
-          boolean upgraded = getPreResolutionKnowledgeCount(BLUE) >= 2
-              && getPreResolutionKnowledgeCount(YELLOW) >= 2;
+          boolean upgraded = game.getKnowledgeCount(controller, BLUE) >= 2
+              && game.getKnowledgeCount(controller, YELLOW) >= 2;
           game.draw(controller, upgraded ? 2 : 1);
         });
   }

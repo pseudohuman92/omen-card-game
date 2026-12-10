@@ -36,7 +36,7 @@ public final class ForwardCommand extends Asset {
                         attacker.getId(),
                         attackers,
                         "Choose another attacking allied unit to gain Shield 2.");
-                if (unit != null) unit.addShield(2, true);
+                if (unit != null) com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 2, true);
               }
             }));
   }

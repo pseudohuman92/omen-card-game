@@ -49,8 +49,8 @@ public final class AcceleratedWarhead extends Unit {
           if (enemy != null
               && enemy.zone == Base.Zone.Play
               && Predicates.isEnemyUnit(controller).test(enemy)) {
-            boolean upgraded = getPreResolutionKnowledgeCount(BLUE) >= 3
-                && getPreResolutionKnowledgeCount(RED) >= 2;
+            boolean upgraded = game.getKnowledgeCount(controller, BLUE) >= 3
+                && game.getKnowledgeCount(controller, RED) >= 2;
             game.dealDamage(getId(), id, upgraded ? 4 : 2);
           }
         }));

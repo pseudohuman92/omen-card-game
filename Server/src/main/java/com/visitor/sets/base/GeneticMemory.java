@@ -39,7 +39,7 @@ public final class GeneticMemory extends Ritual {
                         1, 1, "Choose a unit card to put into your hand.").get(0);
                 Card picked = game.getCard(pickedId);
                 game.draw(controller, pickedId);
-                if (picked != null && getPreResolutionKnowledgeCount(GREEN) >= 3) {
+                if (picked != null && game.getKnowledgeCount(controller, GREEN) >= 3) {
                     picked.addPersistentAttackAndHealth(1, 1);
                 }
                 top.removeIf(card -> card.getId().equals(pickedId));

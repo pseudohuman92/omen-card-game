@@ -20,7 +20,7 @@ public final class NeuralShutdown extends Cantrip {
         super(game, "Neural Shutdown", 2, new CounterMap<>(BLUE, 1),
                 "Deplete target enemy unit.\n{B}{B}{B} - Return it to its controller's hand instead.", owner);
         playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(controller), id -> {
-            if (getPreResolutionKnowledgeCount(BLUE) >= 3) game.returnToHand(id);
+            if (game.getKnowledgeCount(controller, BLUE) >= 3) game.returnToHand(id);
             else game.deplete(id);
         }, "Choose an enemy unit.", false);
     }

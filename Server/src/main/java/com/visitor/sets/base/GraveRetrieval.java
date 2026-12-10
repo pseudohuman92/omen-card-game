@@ -22,13 +22,13 @@ public final class GraveRetrieval extends Ritual {
         addIntrinsicPrintedKeyword(Forecast, 1);
         playable.addTargetSingleCard(Base.Zone.Discard_Pile,
                 target -> Predicates.isAllyUnit(controller).test(target),
-                "Choose a unit card from your discard pile.", id -> game.getCard(id).moveToZone(Base.Zone.Hand), false);
+                "Choose a unit card from your discard pile.", id -> com.visitor.sets.MulticolorEffects.returnFromDiscardToHand(game, controller, game.getCard(id)), false);
         playable.addTargetMultipleCards(Base.Zone.Discard_Pile,
                 target -> game.getKnowledgeCount(controller, PURPLE) >= 3
                         && Predicates.isAllyUnit(controller).test(target)
                         && Predicates.isUnit(target), 0, 1,
                 "Choose another unit card, if you have three Purple knowledge.",
-                id -> game.getCard(id).moveToZone(Base.Zone.Hand), false);
+                id -> com.visitor.sets.MulticolorEffects.returnFromDiscardToHand(game, controller, game.getCard(id)), false);
         playable.addResolveEffect(() -> game.loseHealth(controller, 2));
     }
 

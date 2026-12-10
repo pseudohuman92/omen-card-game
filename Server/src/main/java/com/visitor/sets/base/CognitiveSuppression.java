@@ -24,7 +24,7 @@ public final class CognitiveSuppression extends Cantrip {
             Card unit = game.getCard(id);
             if (unit == null || unit.zone != Base.Zone.Play) return;
             unit.damagable.reduceAttackUntilEndOfTurn(3);
-            if (getPreResolutionKnowledgeCount(BLUE) >= 4)
+            if (game.getKnowledgeCount(controller, BLUE) >= 4)
                 unit.damagable.lockDuringNextControllerTurn();
         }, "Choose an enemy unit.", false);
     }

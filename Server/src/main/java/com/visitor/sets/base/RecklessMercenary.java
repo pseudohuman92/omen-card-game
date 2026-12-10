@@ -15,6 +15,7 @@ public final class RecklessMercenary extends Unit {
   super(game, "Reckless Mercenary", 2, new CounterMap<>(RED, 1),
    "Transform: This unit has dealt a total of at least 8 attack damage to your opponent. Transform into Infamous Mercenary.",
    4, 3, owner);
+        addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
   subtypes.add(CardSubtype.Human); subtypes.add(CardSubtype.Mercenary);
   addIntrinsicPrintedKeyword(Keyword.Debt, 3);
   addIntrinsicKeyword(Keyword.Blitz, false);

@@ -24,7 +24,7 @@ public final class LogisticsCoordinator extends Unit {
                 event -> zone == Base.Zone.Play && event.data.size() >= 2
                         && event.data.get(1) instanceof Card && event.data.get(1) != this
                         && controller.equals(((Card) event.data.get(1)).controller),
-                event -> ((Card) event.data.get(1)).addShield(1, true)));
+                event -> com.visitor.sets.MulticolorEffects.grantShield(game, controller, ((Card) event.data.get(1)).getId(), 1, true)));
     }
 
     @Override public int getContinuousHealthBonusFor(Card target) {

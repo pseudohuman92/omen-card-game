@@ -18,7 +18,7 @@ public class ShieldDome extends Cantrip {
                 owner);
 
         playable.addResolveEffect(() -> {
-            game.forEachInZone(controller, Base.Zone.Play, Predicates.isAllyUnit(controller), c -> game.addShield(c, 2, true));
+            game.forEachInZone(controller, Base.Zone.Play, Predicates.isAllyUnit(controller), c -> com.visitor.sets.MulticolorEffects.grantShield(game, controller, c, 2, true));
         });
     }
 }

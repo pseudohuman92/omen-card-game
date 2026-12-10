@@ -27,6 +27,7 @@ public class BlitzRobbers extends Unit {
                 1, new CounterMap(RED, 2), "Whenever this unit deals attack damage to a player, draw a card.\nTransform: This unit has dealt a total of at least 3 attack damage to your opponent. Transform into Notorious Raiders.",
                 1, 1,
                 owner, Blitz);
+        addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Robber);
         playable.setFast();

@@ -25,8 +25,8 @@ public final class CoveringFire extends Cantrip {
         Predicates.isEnemyUnit(controller),
         id -> {
           Card unit = game.getCard(id);
-          boolean upgraded = getPreResolutionKnowledgeCount(RED) >= 2
-              && getPreResolutionKnowledgeCount(YELLOW) >= 2;
+          boolean upgraded = game.getKnowledgeCount(controller, RED) >= 2
+              && game.getKnowledgeCount(controller, YELLOW) >= 2;
           if (unit != null && unit.zone == Base.Zone.Play)
             game.dealDamage(getId(), id, upgraded ? 3 : 2);
         },
@@ -37,7 +37,7 @@ public final class CoveringFire extends Cantrip {
         Predicates.isAllyUnit(controller),
         id -> {
           Card unit = game.getCard(id);
-          if (unit != null && unit.zone == Base.Zone.Play) unit.addShield(1, true);
+          if (unit != null && unit.zone == Base.Zone.Play) com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 1, true);
         },
         "Choose an allied unit.",
         false);

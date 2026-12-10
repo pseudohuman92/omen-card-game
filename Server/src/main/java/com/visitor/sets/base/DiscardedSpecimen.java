@@ -1,15 +1,14 @@
 package com.visitor.sets.base;
 
-import com.visitor.card.types.Unit;
 import com.visitor.card.containers.EventChecker;
+import com.visitor.card.types.Unit;
 import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
-import com.visitor.helpers.CounterMap;
-import static com.visitor.protocol.Types.Knowledge.GREEN;
 import com.visitor.game.parts.Game;
+import com.visitor.helpers.CounterMap;
 import java.util.UUID;
-import static com.visitor.card.Card.CardSubtype.*;
+import static com.visitor.protocol.Types.Knowledge.GREEN;
 
 public final class DiscardedSpecimen extends Unit {
     public DiscardedSpecimen(Game game, UUID owner) {
@@ -19,6 +18,7 @@ public final class DiscardedSpecimen extends Unit {
         subtypes.add(CardSubtype.Mutant);
         subtypes.add(CardSubtype.Experiment);
         adapt(1);
+        addIntrinsicKeyword(Keyword.Transform, false);
         for (Event.EventType eventType : new Event.EventType[]{
                 Event.EventType.Enter_Play, Event.EventType.Permanent_Attack_Gained,
                 Event.EventType.Death, Event.EventType.Mobilized, Event.EventType.Turn_End}) {
@@ -40,12 +40,7 @@ public final class DiscardedSpecimen extends Unit {
         }
     }
 
-    @Override public void evaluateTurnEndTransformBeforeTriggers(UUID endingTurnPlayer) {
-        requestTransformIfQualified();
-    }
-
     @Override public com.visitor.card.Card createTransformDestination() {
         return new RecoveredAberration(game, controller);
     }
-
 }

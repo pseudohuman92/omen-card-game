@@ -30,14 +30,14 @@ public final class BarrierEngineer extends Unit {
                             target -> Predicates.isAllyUnit(controller).test(target)
                                     && !target.getId().equals(getId()),
                             1, 1, "Choose another allied unit to gain Shield 1.").get(0);
-                    game.addShield(chosen, 1, false);
+                    com.visitor.sets.MulticolorEffects.grantShield(game, controller, chosen, 1, false);
                 }));
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 1,
                 "{1}, {Use}: Give another allied unit 1{S}.")
                 .addTargeting(Base.Zone.Both_Play,
                         target -> Predicates.isAllyUnit(controller).test(target)
                                 && !target.getId().equals(getId()),
-                        1, 1, "Choose another allied unit.", id -> game.addShield(id, 1, false), false)
+                        1, 1, "Choose another allied unit.", id -> com.visitor.sets.MulticolorEffects.grantShield(game, controller, id, 1, false), false)
                 .setDepleting().setSlow());
     }
 }

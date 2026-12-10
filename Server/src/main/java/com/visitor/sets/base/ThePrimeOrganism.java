@@ -1,16 +1,16 @@
 package com.visitor.sets.base;
 
-import com.visitor.card.types.Unit;
-import com.visitor.helpers.CounterMap;
-import static com.visitor.protocol.Types.Knowledge.GREEN;
-import com.visitor.game.parts.Game;
-import java.util.UUID;
-import static com.visitor.card.Card.CardSubtype.*;
 import com.visitor.card.Card;
 import com.visitor.card.containers.EventChecker;
+import com.visitor.card.types.Unit;
 import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
+import com.visitor.game.parts.Game;
+import com.visitor.helpers.CounterMap;
+import java.util.UUID;
+import static com.visitor.card.Card.CardSubtype.*;
+import static com.visitor.protocol.Types.Knowledge.GREEN;
 
 public final class ThePrimeOrganism extends Unit {
     public ThePrimeOrganism(Game game, UUID owner) {
@@ -21,6 +21,8 @@ public final class ThePrimeOrganism extends Unit {
                 6, 6, owner);
         subtypes.add(Aberration);
         subtypes.add(Chimera);
+        addIntrinsicKeyword(Keyword.Harvest, false);
+        addIntrinsicKeyword(Keyword.Transform, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
                 e -> zone == Base.Zone.Play && ((Card) e.data.get(0)).getId().equals(getId()),
                 e -> {
@@ -50,12 +52,7 @@ public final class ThePrimeOrganism extends Unit {
         }
     }
 
-    @Override public void evaluateTurnEndTransformBeforeTriggers(UUID endingTurnPlayer) {
-        requestTransformIfQualified();
-    }
-
     @Override public com.visitor.card.Card createTransformDestination() {
         return new ThePerfectOrganism(game, controller);
     }
-
 }

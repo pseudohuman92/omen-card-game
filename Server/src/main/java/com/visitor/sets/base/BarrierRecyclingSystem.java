@@ -16,14 +16,15 @@ public final class BarrierRecyclingSystem extends Asset {
     public BarrierRecyclingSystem(Game game, UUID owner) {
         super(game, "Barrier Recycling System", 2, new CounterMap<>(YELLOW, 2),
                 "The first time each turn an allied unit's Shield absorbs damage, gain {1} this turn. Draw a card.", owner);
+        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this, triggering);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Shield_Damage_Absorbed,
-                event -> zone == Base.Zone.Play && lastOncePerTurnTriggerGlobalTurn != game.currentGlobalTurn()
+                event -> zone == Base.Zone.Play && com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this)
                         && event.data.get(0) instanceof Card
                         && ((Card) event.data.get(0)).hasType(Card.CardType.Unit)
                         && controller.equals(((Card) event.data.get(0)).controller)
                         && (int) event.data.get(1) > 0,
                 event -> {
-                    lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
+                    com.visitor.sets.MulticolorEffects.claimOncePerTurn(game, this);
                     game.addEnergy(controller, 1, true);
                     game.draw(controller, 1);
                 }));

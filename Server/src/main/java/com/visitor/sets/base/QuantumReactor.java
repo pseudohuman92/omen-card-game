@@ -15,16 +15,17 @@ public class QuantumReactor extends Asset {
         super(game, "Quantum Reactor", 5, new CounterMap<>(BLUE, 4),
                 "At the start of your turn, gain {1} this turn for each {B}{B}{B} you have, up to {2}.\n" +
                 "The first time each turn you play a card with Insight, draw a card.", owner);
+        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this, triggering);
         triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, true,
                 () -> game.addEnergy(controller,
                         Math.min(2, game.getKnowledgeCount(controller, BLUE) / 3), true)));
         triggering.addEventChecker(EventChecker.playChecker(game, this,
                 card -> zone == com.visitor.game.parts.Base.Zone.Play
                         && card.controller.equals(controller)
-                        && lastOncePerTurnTriggerGlobalTurn != game.currentGlobalTurn()
+                        && com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this)
                         && card.hasKeyword(Card.Keyword.Insight),
                 card -> {
-                    lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
+                    com.visitor.sets.MulticolorEffects.claimOncePerTurn(game, this);
                     game.draw(controller, 1);
                 }));
     }

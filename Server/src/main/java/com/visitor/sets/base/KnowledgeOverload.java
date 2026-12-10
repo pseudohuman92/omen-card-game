@@ -19,7 +19,7 @@ public class KnowledgeOverload extends Ritual {
         playable.addTargetSingleUnit(Base.Zone.Both_Play,
                 Predicates.isEnemyUnit(controller),
                 target -> {
-                    if (getPreResolutionKnowledgeCount(BLUE) >= 5)
+                    if (game.getKnowledgeCount(controller, BLUE) >= 5)
                         game.putToTopOfDeck(target);
                     else
                         game.returnToHand(target);

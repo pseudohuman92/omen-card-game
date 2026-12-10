@@ -22,11 +22,11 @@ public final class Citadel extends Unit {
         addIntrinsicKeyword(Keyword.Reach, false);
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, "{1}, {Use}: Target allied unit gains 3{S}.")
                 .addTargeting(Base.Zone.Both_Play, target -> Predicates.isAllyUnit(controller).test(target), 1, 1,
-                        "Choose an allied unit.", id -> game.addShield(id, 3, false), false)
+                        "Choose an allied unit.", id -> com.visitor.sets.MulticolorEffects.grantShield(game, controller, id, 3, false), false)
                 .setDepleting().setSlow());
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 2, "{2}, {Use}: Suppress target enemy unit.")
                 .addTargeting(Base.Zone.Both_Play, target -> Predicates.isEnemyUnit(controller).test(target), 1, 1,
-                        "Choose an enemy unit to Suppress.", id -> game.suppress(id), false)
+                        "Choose an enemy unit to Suppress.", id -> com.visitor.sets.MulticolorEffects.suppress(game, id), false)
                 .setDepleting().setSlow());
     }
 }

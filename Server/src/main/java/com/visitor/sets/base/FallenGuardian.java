@@ -31,7 +31,7 @@ public final class FallenGuardian extends Unit {
             () -> {
               Card unit =
                   chooseAlly(game, this, true, "Choose another allied unit to gain Shield 2.");
-              if (unit != null) unit.addShield(2, true);
+              if (unit != null) com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 2, true);
             }));
   }
 }

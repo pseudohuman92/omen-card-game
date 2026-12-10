@@ -14,7 +14,7 @@ public class ExperimentalBreakthrough extends Ritual {
                 "{B}{B}{B}{B}{B} - Draw an additional card.", owner);
         addIntrinsicPrintedKeyword(Keyword.Forecast, 2);
         playable.addResolveEffect(() -> {
-            boolean fiveBlueBefore = getPreResolutionKnowledgeCount(BLUE) >= 5;
+            boolean fiveBlueBefore = game.getKnowledgeCount(controller, BLUE) >= 5;
             game.addKnowledge(controller, new CounterMap<>(BLUE, 1), getId());
             game.draw(controller, fiveBlueBefore ? 2 : 1);
         });

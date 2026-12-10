@@ -1,40 +1,31 @@
 package com.visitor.sets.base;
 
 import com.visitor.card.Card;
-import com.visitor.card.types.*;
-import com.visitor.card.properties.Targetable;
-import com.visitor.card.containers.*;
+import com.visitor.card.containers.EventChecker;
+import com.visitor.card.types.Unit;
 import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
-import com.visitor.helpers.*;
-import com.visitor.protocol.Types;
+import com.visitor.helpers.CounterMap;
 import java.util.UUID;
 import static com.visitor.card.Card.CardSubtype.*;
 import static com.visitor.card.Card.Keyword.*;
 import static com.visitor.protocol.Types.Knowledge.*;
-import static com.visitor.game.IllegalGameActionException.require;
 
 public final class AegisCommander extends Unit {
 
     public AegisCommander(Game game, UUID owner) {
         super(game, "Aegis Commander", 5, new CounterMap<>(YELLOW, 3), "Command 2: Other allied units gain +1{A}/+1{H}.\nTransform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis High Commander.", 3, 5, 2, owner);
         addIntrinsicKeyword(Command, false);
+        addIntrinsicKeyword(Transform, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
                 event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-                        && !game.isDispatchingEvents(),
-                event -> evaluateTurnEndTransformBeforeTriggers(controller)));
+                        && !getTransformProgress().isTransformed() && hasFourOtherReadyAllies(),
+                event -> game.enqueuePendingTransform(new PendingTransform(this,
+                        "base.AegisCommander", "base.AegisHighCommander"))));
         subtypes.add(Human);
         subtypes.add(Commander);
-    }
-
-    @Override public void evaluateTurnEndTransformBeforeTriggers(UUID endingTurnPlayer) {
-        if (zone != Base.Zone.Play || !controller.equals(endingTurnPlayer) || getTransformProgress().isTransformed()) return;
-        if (hasFourOtherReadyAllies()) {
-            game.enqueuePendingTransform(new PendingTransform(this,
-                    "base.AegisCommander", "base.AegisHighCommander"));
-        }
     }
 
     private boolean commands(Card target) {

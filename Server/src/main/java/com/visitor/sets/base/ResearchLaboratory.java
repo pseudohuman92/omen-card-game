@@ -18,11 +18,12 @@ public class ResearchLaboratory extends Asset {
     public ResearchLaboratory(Game game, UUID owner) {
         super(game, "Predictive Research Lab", 2, new CounterMap<>(BLUE, 2),
                 "The first time each turn you gain {B}, gain {1} this turn.\n{1}, {Use}: Forecast 1.", owner);
+        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this, triggering);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Knowledge_Gained,
                 e -> zone == Base.Zone.Play && controller.equals(e.data.get(0)) && e.getGainedKnowledge(BLUE) > 0
-                        && lastOncePerTurnTriggerGlobalTurn != game.currentGlobalTurn(),
+                        && com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this),
                 e -> {
-                    lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
+                    com.visitor.sets.MulticolorEffects.claimOncePerTurn(game, this);
                     game.addEnergy(controller, 1, true);
                 }));
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 1,

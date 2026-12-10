@@ -24,7 +24,7 @@ public final class PredictiveShielding extends Asset {
         event -> zone == Base.Zone.Play && controller.equals(event.data.get(0)),
         event -> {
           Card unit = chooseAlly(game, this, false, "Choose an allied unit to gain Shield 1.");
-          if (unit != null) unit.addShield(1, true);
+          if (unit != null) com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 1, true);
         }));
   }
 }

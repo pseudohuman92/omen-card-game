@@ -29,6 +29,7 @@ public class Necropainter extends Unit {
                 "Whenever a unit dies, your opponent loses 1{H} and you gain 1{H}.\nTransform: You sacrifice three allied units while this unit is in play. Transform into Soul Sculptor.",
                 1, 1,
                 owner);
+        addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Necromancer);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Sacrifice,

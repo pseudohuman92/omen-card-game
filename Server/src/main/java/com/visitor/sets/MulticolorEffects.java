@@ -122,4 +122,117 @@ public final class MulticolorEffects {
     game.purge(source.controller, id);
     return true;
   }
+
+  private static final java.util.Map<Game, java.util.Map<String, Integer>> ONCE_PER_TURN_CLAIMS =
+      new java.util.WeakHashMap<>();
+
+  private static String oncePerTurnKey(Card source) {
+    return source.getId() + "#" + source.getBattlefieldGeneration();
+  }
+
+  public static synchronized boolean canClaimOncePerTurn(Game game, Card source) {
+    if (game == null || source == null) return false;
+    java.util.Map<String, Integer> byCard = ONCE_PER_TURN_CLAIMS.get(game);
+    if (byCard == null) return true;
+    Integer claimedTurn = byCard.get(oncePerTurnKey(source));
+    return claimedTurn == null || claimedTurn.intValue() != game.currentGlobalTurn();
+  }
+
+  public static synchronized void claimOncePerTurn(Game game, Card source) {
+    if (game == null || source == null) return;
+    ONCE_PER_TURN_CLAIMS
+        .computeIfAbsent(game, g -> new java.util.HashMap<>())
+        .put(oncePerTurnKey(source), game.currentGlobalTurn());
+  }
+
+  public static synchronized void resetOncePerTurn(Game game, Card source) {
+    if (game == null || source == null) return;
+    java.util.Map<String, Integer> byCard = ONCE_PER_TURN_CLAIMS.get(game);
+    if (byCard != null) byCard.remove(oncePerTurnKey(source));
+  }
+
+  public static void registerOncePerTurnReset(Game game, Card source, Triggering triggering) {
+    if (game == null || source == null || triggering == null) return;
+    triggering.addEventChecker(
+        EventChecker.of(
+            game,
+            source,
+            Event.EventType.Turn_Start,
+            event -> true,
+            event -> resetOncePerTurn(game, source)));
+  }
+
+  public static void suppress(Game game, UUID targetId) {
+    suppress(game, targetId, 1);
+  }
+
+  public static void suppress(Game game, UUID targetId, int times) {
+    if (game == null || targetId == null || times <= 0) return;
+    Card target = game.getCard(targetId);
+    if (target == null || target.zone != Base.Zone.Play || !target.hasType(Card.CardType.Unit))
+      return;
+    target.deplete();
+    target.addCounters("suppression", times);
+  }
+
+  public static void grantShield(
+      Game game, UUID sourceController, UUID targetId, int amount, boolean turnly) {
+    if (game == null || targetId == null || amount <= 0) return;
+    game.addShield(targetId, amount, turnly);
+    Card target = game.getCard(targetId);
+    if (target == null
+        || target.zone != Base.Zone.Play
+        || !target.hasType(Card.CardType.Unit)
+        || sourceController == null
+        || !sourceController.equals(target.controller)) return;
+    for (Targetable ally : new Arraylist<>(game.getAllFrom(sourceController, Base.Zone.Play, c -> c instanceof Card))) {
+      if (ally instanceof com.visitor.sets.base.ShieldTechnician && ally != target) {
+        ((com.visitor.sets.base.ShieldTechnician) ally).onAlliedUnitGrantedShield(target, amount);
+      }
+    }
+  }
+
+  public static void returnFromDiscardToHand(Game game, UUID sourceController, Card card) {
+    if (game == null || card == null || card.zone != Base.Zone.Discard_Pile) return;
+    boolean wasUnit = card.hasType(Card.CardType.Unit);
+    UUID cardController = card.controller;
+    card.moveToZone(Base.Zone.Hand);
+    if (!wasUnit || card.zone != Base.Zone.Hand) return;
+    UUID observerOwner = sourceController != null ? sourceController : cardController;
+    if (observerOwner == null) return;
+    for (Targetable ally : new Arraylist<>(game.getAllFrom(observerOwner, Base.Zone.Play, c -> c instanceof Card))) {
+      if (ally instanceof com.visitor.sets.base.SoulArchivist) {
+        ((com.visitor.sets.base.SoulArchivist) ally).onUnitReturnedFromDiscardToHand();
+      }
+    }
+  }
+
+  public static int syncInsightCost(
+      Game game, Card card, com.visitor.card.properties.Playable playable, int insightCap) {
+    if (playable == null) return 0;
+    int printed = playable.getPrintedCost();
+    if (game == null || card == null || insightCap <= 0) {
+      playable.setCost(printed);
+      return printed;
+    }
+    int blueReq = card.knowledge.getOrDefault(Knowledge.BLUE, 0);
+    int excessBlue = Math.max(0, game.getKnowledgeCount(card.controller, Knowledge.BLUE) - blueReq);
+    int discount = Math.min(insightCap, excessBlue);
+    int effective = Math.max(0, printed - discount);
+    playable.setCost(effective);
+    return effective;
+  }
+
+  public static void installInsight(
+      Game game, Card card, com.visitor.card.properties.Playable playable, int insightCap) {
+    if (card == null || playable == null || insightCap <= 0) return;
+    card.addIntrinsicPrintedKeyword(Card.Keyword.Insight, insightCap);
+    playable.setPlayResourceCondition(
+        () -> {
+          int effective = syncInsightCost(game, card, playable, insightCap);
+          return (game.hasEnergy(card.controller, effective)
+                  || game.hasFreePlayCredit(card.controller))
+              && game.hasKnowledge(card.controller, card.knowledge);
+        });
+  }
 }

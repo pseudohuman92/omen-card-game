@@ -22,10 +22,10 @@ public final class InsurgentCommander extends Unit {
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
                 event -> zone == Base.Zone.Play && event.data.get(0) instanceof Card
                         && event.data.get(0) != this
-                        && ((Card)event.data.get(0)).zone == Base.Zone.Play
-                        && ((Card)event.data.get(0)).hasType(Card.CardType.Unit)
-                        && controller.equals(((Card)event.data.get(0)).controller)
-                        && ((Card)event.data.get(0)).hasKeyword(Card.Keyword.Blitz),
+                        && ((Card) event.data.get(0)).zone == Base.Zone.Play
+                        && ((Card) event.data.get(0)).hasType(Card.CardType.Unit)
+                        && controller.equals(((Card) event.data.get(0)).controller)
+                        && ((Card) event.data.get(0)).hasKeyword(Card.Keyword.Blitz),
                 event -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
     }
 
@@ -35,9 +35,5 @@ public final class InsurgentCommander extends Unit {
                 && controller.equals(target.controller)
                 && target.hasKeyword(Card.Keyword.Blitz)
                 && game.isControllerTurn(controller) ? 1 : 0;
-    }
-
-    @Override public boolean isTemporaryContinuousAttackAura() {
-        return true;
     }
 }

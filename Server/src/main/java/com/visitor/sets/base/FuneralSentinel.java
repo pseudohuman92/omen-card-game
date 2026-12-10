@@ -50,7 +50,7 @@ public final class FuneralSentinel extends Unit {
                       .get(0);
               Card chosen = game.getCard(id);
               if (chosen != null && chosen.zone == Base.Zone.Discard_Pile && valid.test(chosen)) {
-                chosen.moveToZone(Base.Zone.Hand);
+                com.visitor.sets.MulticolorEffects.returnFromDiscardToHand(game, controller, chosen);
               }
             }));
   }

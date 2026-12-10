@@ -1,47 +1,52 @@
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
 package com.visitor.sets.base;
 
-import com.visitor.card.properties.Damagable;
 import com.visitor.card.Card;
-import com.visitor.card.types.Unit;
 import com.visitor.card.containers.EventChecker;
+import com.visitor.card.types.Unit;
 import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
-
+import java.util.HashSet;
+import java.util.Set;
 import java.util.UUID;
-
 import static com.visitor.protocol.Types.Knowledge.*;
 
-/**
- * @author pseudo
- */
 public class Assassin extends Unit {
+    private final Set<UUID> deadlyAlliesDiedThisTurn = new HashSet<>();
 
     public Assassin(Game game, UUID owner) {
         super(game, "Assassin",
-                1, new CounterMap(PURPLE, 1),
+                1, new CounterMap<>(PURPLE, 1),
                 "Transform: Two enemy units are killed in combat by allied units with Deadly while this unit is in play. Transform into Deathbringer.",
                 1, 1,
                 owner, Card.Keyword.Deadly);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Assassin);
+        addIntrinsicKeyword(Keyword.Transform, false);
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_Start,
+                event -> true,
+                event -> deadlyAlliesDiedThisTurn.clear()));
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
+                event -> true,
+                event -> deadlyAlliesDiedThisTurn.clear()));
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Death,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
-                        && ((Card) event.data.get(0)).hasType(CardType.Unit)
-                        && !controller.equals(event.getControllerAtDeath() != null
-                                ? event.getControllerAtDeath() : ((Card) event.data.get(0)).controller)
-                        && event.getCombatKillerId() != null
-                        && game.getCard(event.getCombatKillerId()) != null
-                        && game.getCard(event.getCombatKillerId()).controller.equals(controller)
-                        && (event.didCombatKillerHaveDeadly()
-                                || game.getCard(event.getCombatKillerId()).hasKeyword(Card.Keyword.Deadly)),
+                event -> event.data.get(0) instanceof Card
+                        && controller.equals(((Card) event.data.get(0)).controller)
+                        && event.hadCombatAbility(Card.Keyword.Deadly),
+                event -> deadlyAlliesDiedThisTurn.add(((Card) event.data.get(0)).getId())));
+        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Death,
+                event -> {
+                    if (zone != Base.Zone.Play || getTransformProgress().isTransformed()) return false;
+                    Card victim = (Card) event.data.get(0);
+                    if (victim == null || !victim.hasType(CardType.Unit) || controller.equals(victim.controller)) return false;
+                    UUID killerId = event.getCombatKillerId();
+                    if (killerId == null) return false;
+                    Card killer = game.getCard(killerId);
+                    if (killer == null || !controller.equals(killer.controller)) return false;
+                    return killer.hasKeyword(Card.Keyword.Deadly) || deadlyAlliesDiedThisTurn.contains(killerId);
+                },
                 event -> {
                     getTransformProgress().creditEvent(1);
                     if (getTransformProgress().reached(2))
@@ -50,8 +55,12 @@ public class Assassin extends Unit {
                 }));
     }
 
+    @Override public void leavePlay() {
+        deadlyAlliesDiedThisTurn.clear();
+        super.leavePlay();
+    }
+
     @Override public com.visitor.card.Card createTransformDestination() {
         return new Deathbringer(game, controller);
     }
-
 }

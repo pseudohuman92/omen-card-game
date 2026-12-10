@@ -16,6 +16,7 @@ public final class RapidRegenerator extends Unit {
         super(game, "Regenerative Mutant", 3, new CounterMap<>(GREEN, 2),
                 "Transform: This unit has healed a total of at least 6 damage while in play. Transform into Undying Mutant.",
                 2, 3, owner);
+        addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
         subtypes.add(CardSubtype.Mutant);
         subtypes.add(CardSubtype.Regenerator);
         regenerate(2);

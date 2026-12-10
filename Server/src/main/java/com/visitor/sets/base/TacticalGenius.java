@@ -30,6 +30,7 @@ public class TacticalGenius extends Unit {
                 "When this unit enters play, each allied unit gains +1{A}/+0{H} and Blitz until end of turn.\nTransform: You declare an attack with at least three allied units on two different turns while this unit is in play. Transform into War Strategist.",
                 1, 1,
                 owner);
+        addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Strategist);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Attack,

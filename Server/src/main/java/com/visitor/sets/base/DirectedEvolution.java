@@ -26,8 +26,8 @@ public final class DirectedEvolution extends Ritual {
         Predicates.isAllyUnit(controller),
         id -> {
           Card unit = game.getCard(id);
-          boolean upgraded = getPreResolutionKnowledgeCount(BLUE) >= 2
-              && getPreResolutionKnowledgeCount(GREEN) >= 2;
+          boolean upgraded = game.getKnowledgeCount(controller, BLUE) >= 2
+              && game.getKnowledgeCount(controller, GREEN) >= 2;
           if (unit != null && unit.zone == Base.Zone.Play)
             unit.addAttackAndHealth(upgraded ? 2 : 1, upgraded ? 2 : 1, false);
         },

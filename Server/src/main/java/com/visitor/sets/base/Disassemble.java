@@ -22,7 +22,7 @@ public class Disassemble extends Cantrip {
                 target -> {
                     game.returnToHand(target);
                     game.draw(controller, 1);
-                    if (getPreResolutionKnowledgeCount(YELLOW) >= 3) {
+                    if (game.getKnowledgeCount(controller, YELLOW) >= 3) {
                         game.mobilize(controller, getId(), 1);
                     }
                 },

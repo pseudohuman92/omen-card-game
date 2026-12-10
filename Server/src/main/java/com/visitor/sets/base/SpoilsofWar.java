@@ -22,7 +22,7 @@ public final class SpoilsofWar extends Ritual {
                 "{R}{R}{R} - If your opponent lost {H} this turn, draw 3 cards instead.", owner);
         playable.addResolveEffect(() -> {
             if (game.hasLostHealthThisTurn(game.getOpponentId(controller)))
-                game.draw(controller, getPreResolutionKnowledgeCount(RED) >= 3 ? 3 : 2);
+                game.draw(controller, game.getKnowledgeCount(controller, RED) >= 3 ? 3 : 2);
         });
     }
 }

@@ -18,15 +18,16 @@ public class CognitiveOverseer extends Unit {
                 "The first time each turn you gain {B}, draw a card.\n" +
                 "6{B} - Draw 2 cards instead.",
                 3, 5, owner);
+        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this, triggering);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Overseer);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Knowledge_Gained,
                 e -> zone == Base.Zone.Play
                         && controller.equals(e.data.get(0))
                         && e.getGainedKnowledge(BLUE) > 0
-                        && lastOncePerTurnTriggerGlobalTurn != game.currentGlobalTurn(),
+                        && com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this),
                 e -> {
-                    lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
+                    com.visitor.sets.MulticolorEffects.claimOncePerTurn(game, this);
                     game.draw(controller, game.getKnowledgeCount(controller, BLUE) >= 6 ? 2 : 1);
                 }));
     }

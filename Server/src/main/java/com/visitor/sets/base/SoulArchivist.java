@@ -1,20 +1,18 @@
 package com.visitor.sets.base;
 
 import com.visitor.card.Card;
-import com.visitor.card.types.*;
+import com.visitor.card.containers.EventChecker;
 import com.visitor.card.properties.Targetable;
-import com.visitor.card.containers.*;
-import com.visitor.game.Event;
+import com.visitor.card.types.Unit;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
-import com.visitor.helpers.*;
-import com.visitor.protocol.Types;
+import com.visitor.helpers.CounterMap;
+import com.visitor.sets.MulticolorEffects;
 import java.util.UUID;
 import static com.visitor.card.Card.CardSubtype.*;
 import static com.visitor.card.Card.Keyword.*;
 import static com.visitor.protocol.Types.Knowledge.*;
-import static com.visitor.game.IllegalGameActionException.require;
 
 public final class SoulArchivist extends Unit {
     public SoulArchivist(Game game, UUID owner) {
@@ -24,20 +22,13 @@ public final class SoulArchivist extends Unit {
 
         subtypes.add(Human);
         subtypes.add(Necromancer);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Discard_Unit_Returned_To_Hand,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
-                        && controller.equals(event.data.get(0)),
-                event -> {
-                    getTransformProgress().creditEvent(1);
-                    if (getTransformProgress().reached(3))
-                        game.enqueuePendingTransform(new PendingTransform(this,
-                                "base.SoulArchivist", "base.KeeperoftheDead"));
-                }));
+        addIntrinsicKeyword(Transform, false);
+        MulticolorEffects.registerOncePerTurnReset(game, this, triggering);
         triggering.addEventChecker(EventChecker.deathChecker(game, this, dead -> {
-            if (zone != Base.Zone.Play || lastOncePerTurnTriggerGlobalTurn == game.currentGlobalTurn()
+            if (zone != Base.Zone.Play || !MulticolorEffects.canClaimOncePerTurn(game, this)
                     || !dead.hasType(CardType.Unit)
                     || !dead.controller.equals(controller) || dead.getId().equals(getId())) return;
-            lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
+            MulticolorEffects.claimOncePerTurn(game, this);
             game.forecast(controller, 1);
             java.util.function.Predicate<Targetable> eligible = target ->
                     target instanceof Card && ((Card) target).hasType(CardType.Unit)
@@ -49,14 +40,22 @@ public final class SoulArchivist extends Unit {
             if (chosen != null) {
                 Card returned = game.getCard(chosen);
                 if (returned != null && returned.zone == Base.Zone.Discard_Pile) {
-                    returned.moveToZone(Base.Zone.Hand);
+                    MulticolorEffects.returnFromDiscardToHand(game, controller, returned);
                 }
             }
         }));
     }
 
+    public void onUnitReturnedFromDiscardToHand() {
+        if (zone != Base.Zone.Play || getTransformProgress().isTransformed()) return;
+        getTransformProgress().creditEvent(1);
+        if (getTransformProgress().reached(3)) {
+            game.enqueuePendingTransform(new PendingTransform(this,
+                    "base.SoulArchivist", "base.KeeperoftheDead"));
+        }
+    }
+
     @Override public com.visitor.card.Card createTransformDestination() {
         return new KeeperoftheDead(game, controller);
     }
-
 }

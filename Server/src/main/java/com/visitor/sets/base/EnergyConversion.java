@@ -14,7 +14,7 @@ public class EnergyConversion extends Cantrip {
                 "Gain {1} this turn for each {B} you have, up to {4}.\n" +
                 "6{B} - Draw a card.", owner);
         playable.addResolveEffect(() -> {
-            int blue = getPreResolutionKnowledgeCount(BLUE);
+            int blue = game.getKnowledgeCount(controller, BLUE);
             game.addEnergy(controller, Math.min(4, blue), true);
             if (blue >= 6) game.draw(controller, 1);
         });

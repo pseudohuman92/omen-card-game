@@ -16,14 +16,15 @@ import static com.visitor.protocol.Types.Knowledge.PURPLE;
 public final class KeeperoftheDead extends Unit {
     public KeeperoftheDead(Game game, UUID owner) {
         super(game, "Keeper of the Dead", 4, new CounterMap<>(PURPLE, 2), "The first time each turn another allied unit dies, Forecast 1. You may return a unit card with cost {3} or less from your discard pile to your hand.", 3, 5, 0, owner);
+        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this, triggering);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Necromancer);
         addIntrinsicKeyword(Keyword.Deadly, false);
         triggering.addEventChecker(EventChecker.deathChecker(game, this, dead -> {
-            if (zone != Base.Zone.Play || lastOncePerTurnTriggerGlobalTurn == game.currentGlobalTurn()
+            if (zone != Base.Zone.Play || !com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this)
                     || !dead.hasType(CardType.Unit)
                     || !dead.controller.equals(controller) || dead.getId().equals(getId())) return;
-            lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
+            com.visitor.sets.MulticolorEffects.claimOncePerTurn(game, this);
             game.forecast(controller, 1);
             java.util.function.Predicate<com.visitor.card.properties.Targetable> eligible = target ->
                     target instanceof Card && ((Card) target).hasType(CardType.Unit)
@@ -34,7 +35,7 @@ public final class KeeperoftheDead extends Unit {
             if (chosen != null) {
                 Card returned = game.getCard(chosen);
                 if (returned != null && returned.zone == Base.Zone.Discard_Pile) {
-                    returned.moveToZone(Base.Zone.Hand);
+                    com.visitor.sets.MulticolorEffects.returnFromDiscardToHand(game, controller, returned);
                 }
             }
         }));

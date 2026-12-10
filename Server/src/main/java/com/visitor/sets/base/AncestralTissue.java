@@ -24,7 +24,7 @@ public final class AncestralTissue extends Ritual {
         Base.Zone.Discard_Pile,
         Predicates.isAllyUnit(controller),
         "Choose a unit card to return to hand.",
-        id -> game.getCard(id).moveToZone(Base.Zone.Hand),
+        id -> com.visitor.sets.MulticolorEffects.returnFromDiscardToHand(game, controller, game.getCard(id)),
         false);
     playable.addTargetSingleUnit(
         Base.Zone.Play,

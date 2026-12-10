@@ -21,6 +21,7 @@ public final class CommandCenter extends Asset {
                 "The first time each turn an allied unit survives combat as a blocker, draw a card.\n" +
                 "Command 3: Whenever an allied unit survives combat as a blocker, give it 1{S} until end of turn.",
                 owner);
+        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this, triggering);
         addIntrinsicKeyword(Command, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Blocker_Combat_Survived,
                 event -> zone == Base.Zone.Play && !event.data.isEmpty() && event.data.get(0) instanceof Card
@@ -28,12 +29,12 @@ public final class CommandCenter extends Asset {
                         && controller.equals(((Card) event.data.get(0)).controller),
                 event -> {
                     Card survivor = (Card) event.data.get(0);
-                    if (lastOncePerTurnTriggerGlobalTurn != game.currentGlobalTurn()) {
-                        lastOncePerTurnTriggerGlobalTurn = game.currentGlobalTurn();
+                    if (com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this)) {
+                        com.visitor.sets.MulticolorEffects.claimOncePerTurn(game, this);
                         game.draw(controller, 1);
                     }
                     if (zone == Base.Zone.Play && survivor.zone == Base.Zone.Play && hasCommandThree()) {
-                        survivor.addShield(1, true);
+                        com.visitor.sets.MulticolorEffects.grantShield(game, controller, survivor.getId(), 1, true);
                     }
                 }));
     }

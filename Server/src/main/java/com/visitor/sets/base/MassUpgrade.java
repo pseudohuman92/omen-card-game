@@ -18,7 +18,7 @@ public class MassUpgrade extends Ritual {
                 owner);
 
         playable.addResolveEffect(() -> {
-            game.forEachInZone(controller, Base.Zone.Play, Predicates.isAllyUnit(controller), c -> game.addShield(c, 1, false));
+            game.forEachInZone(controller, Base.Zone.Play, Predicates.isAllyUnit(controller), c -> com.visitor.sets.MulticolorEffects.grantShield(game, controller, c, 1, false));
         });
     }
 }

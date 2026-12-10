@@ -42,7 +42,7 @@ public final class CoordinatedBarrage extends Cantrip {
                   t -> t instanceof Card && Predicates.isAllyUnit(controller).test(t) && ((Card) t).isAttacking())) {
             Card attacker = (Card) targetable;
             if (attacker.zone == Base.Zone.Play) {
-              attacker.addShield(1, true);
+              com.visitor.sets.MulticolorEffects.grantShield(game, controller, attacker.getId(), 1, true);
             }
           }
         },

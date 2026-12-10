@@ -40,7 +40,7 @@ public final class LastingTribute extends Ritual {
                     Math.min(2, available),
                     "Choose up to two other allied units to gain Shield 2.")) {
               Card unit = game.getCard(id);
-              if (unit != null && unit.zone == Base.Zone.Play) unit.addShield(2, true);
+              if (unit != null && unit.zone == Base.Zone.Play) com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 2, true);
             }
           }
           game.draw(controller, 1);

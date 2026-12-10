@@ -25,7 +25,7 @@ public final class TheIronCitadel extends Asset {
                 .addTargeting(Base.Zone.Both_Play,
                         target -> Predicates.isEnemyUnit(controller).test(target),
                         1, 1, "Choose an enemy unit to Suppress twice.",
-                        id -> game.suppress(id, 2), false)
+                        id -> com.visitor.sets.MulticolorEffects.suppress(game, id, 2), false)
                 .setDepleting().setSlow());
     }
 

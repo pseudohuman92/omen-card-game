@@ -19,7 +19,7 @@ public final class TissueTransplant extends Ritual {
             if (target == null || target.zone != Base.Zone.Play || !target.controller.equals(controller)) return;
             target.addAttackAndHealth(2, 2, false);
             target.heal(target.damagable.getMaxHealth() - target.getHealth());
-            if (getPreResolutionKnowledgeCount(Knowledge.GREEN) >= 4) {
+            if (game.getKnowledgeCount(controller, Knowledge.GREEN) >= 4) {
                 target.addKeyword(Card.Keyword.Regenerate, 1, false);
             }
         }, "Choose an allied unit.", false);

@@ -26,8 +26,8 @@ public final class CalculatedAssault extends Cantrip {
         Predicates.isEnemyUnit(controller),
         id -> {
           Card unit = game.getCard(id);
-          boolean upgraded = getPreResolutionKnowledgeCount(BLUE) >= 2
-              && getPreResolutionKnowledgeCount(RED) >= 2;
+          boolean upgraded = game.getKnowledgeCount(controller, BLUE) >= 2
+              && game.getKnowledgeCount(controller, RED) >= 2;
           if (unit != null && unit.zone == Base.Zone.Play)
             game.dealDamage(getId(), id, upgraded ? 4 : 2);
         },

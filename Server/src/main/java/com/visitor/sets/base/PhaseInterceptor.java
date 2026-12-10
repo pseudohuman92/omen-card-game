@@ -26,7 +26,7 @@ public final class PhaseInterceptor extends Unit {
                     if (game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller)).isEmpty()) return;
                     UUID chosen = game.selectFromZone(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
                             1, 1, "Choose an enemy unit for Phase Disruptor.").get(0);
-                    if (getPreResolutionKnowledgeCount(BLUE) >= 4) game.returnToHand(chosen);
+                    if (game.getKnowledgeCount(controller, BLUE) >= 4) game.returnToHand(chosen);
                     else game.deplete(chosen);
                 }));
     }

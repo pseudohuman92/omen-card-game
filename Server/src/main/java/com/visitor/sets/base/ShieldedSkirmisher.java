@@ -40,7 +40,7 @@ public final class ShieldedSkirmisher extends Unit {
                       getId(),
                       attackers,
                       "Choose another attacking allied unit to gain Shield 1.");
-              if (unit != null) unit.addShield(1, true);
+              if (unit != null) com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 1, true);
             }));
   }
 }

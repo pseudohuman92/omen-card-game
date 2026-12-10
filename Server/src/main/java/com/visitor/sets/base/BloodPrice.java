@@ -31,7 +31,7 @@ public class BloodPrice extends Asset {
             Arraylist<UUID> drawn = game.draw(controller, 1);
             if (!drawn.isEmpty()) {
                 Card drawnCard = game.getCard(drawn.get(0));
-                if (drawnCard != null) {
+                if (drawnCard != null && drawnCard.isPlayable()) {
                     game.loseHealth(controller, drawnCard.getPrintedCost());
                 }
             }
