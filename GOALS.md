@@ -14,7 +14,7 @@
 
 | Goal ID | Priority | Status | Dependencies | Tracker / Detail |
 | :--- | :--- | :--- | :--- | :--- |
-| `OMEN-QA-002` | P1 | Planned (**Wave 2**: selective test suites) | `QA-001`, `INFRA-PARALLEL-AGENTS` (done) | [goals/OMEN-QA-002.md](goals/OMEN-QA-002.md) |
+| `OMEN-QA-002` | P1 | Complete (2026-12-10, `64d33ef`; 1284 Srv, 11/11 Cli, 120/120 Int, 66/66 Py) | `QA-001`, `INFRA-PARALLEL-AGENTS` (done) | [goals/OMEN-QA-002.md](goals/OMEN-QA-002.md) |
 | `OMEN-DOCS-002` | P1 | Complete (2026-12-10, `c153744`; 61/61 Py) | None | [goals/OMEN-DOCS-002.md](goals/OMEN-DOCS-002.md) |
 | `OMEN-RULES-001` | P1 | Complete (2026-12-10, `6e2b78b`; 306 rules, 61/61 Py) | None | [goals/OMEN-RULES-001.md](goals/OMEN-RULES-001.md) |
 | `OMEN-DOCS-001` | P1 | Planned (**Wave 2**: repo docs reorg; after `DOCS-002`) | `OMEN-DOCS-002` | [goals/OMEN-DOCS-001.md](goals/OMEN-DOCS-001.md) |
