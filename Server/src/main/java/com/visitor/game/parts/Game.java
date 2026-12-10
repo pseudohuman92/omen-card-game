@@ -125,23 +125,47 @@ public class Game extends ClientActions {
      * against real membership before changing any card; rollback on failure.
      * No trigger or outward effect is emitted by this internal transfer.
      */
+    public static final class DrawChild {
+        public final UUID playerId;
+        public final UUID cardId;
+        public DrawChild(UUID playerId,UUID cardId) {
+            this.playerId=java.util.Objects.requireNonNull(playerId,"playerId");
+            this.cardId=java.util.Objects.requireNonNull(cardId,"cardId");
+        }
+    }
+
     public void transferDeckCardsAtomically(UUID playerId, java.util.List<UUID> ids) {
+        if(!isMatchThread() || isEnded())
+            throw new IllegalStateException("Active match owner required");
+        java.util.Objects.requireNonNull(ids,"ids");
+        if(!players.containsKey(playerId))throw new IllegalArgumentException("Unknown player");
+        java.util.List<DrawChild> children=new java.util.ArrayList<>();
+        for(UUID id:ids)children.add(new DrawChild(playerId,id));
+        transferDrawChildrenAtomically(children);
+    }
+
+    /** One explicit causal order may contain draws for several players. */
+    public void transferDrawChildrenAtomically(java.util.List<DrawChild> orderedChildren) {
         if (!isMatchThread() || isEnded()) throw new IllegalStateException("Active match owner required");
         requireNoSuspendedParentMutation();
-        java.util.Objects.requireNonNull(ids,"ids");
-        com.visitor.game.Player player=players.get(playerId);
-        if(player==null)throw new IllegalArgumentException("Unknown player");
+        java.util.Objects.requireNonNull(orderedChildren,"orderedChildren");
+        if(orderedChildren.isEmpty())return;
         java.util.List<Card> cards=new java.util.ArrayList<>();
+        java.util.List<com.visitor.game.Player> owners=new java.util.ArrayList<>();
         java.util.Set<UUID> seen=new java.util.HashSet<>();
-        for(UUID id:ids) {
-            if(id==null || !seen.add(id))throw new IllegalArgumentException("Duplicate/null card");
-            Card card=getCard(id);
-            if(card==null || card.zone!=Zone.Deck || !playerId.equals(card.controller)
+        for(DrawChild child:orderedChildren) {
+            if(child==null || !seen.add(child.cardId))
+                throw new IllegalArgumentException("Duplicate/null draw child");
+            com.visitor.game.Player player=players.get(child.playerId);
+            Card card=getCard(child.cardId);
+            if(player==null || card==null || card.zone!=Zone.Deck
+                    || !child.playerId.equals(card.controller)
                     || java.util.Collections.frequency(player.deck,card)!=1
                     || player.hand.contains(card) || player.playArea.contains(card)
                     || player.discardPile.contains(card) || stack.contains(card))
                 throw new IllegalArgumentException("Invalid draw child");
             cards.add(card);
+            owners.add(player);
         }
         // Prepare immutable facts before changing authoritative containers.
         // Failed children never advance the sequence or publish observations.
@@ -152,7 +176,7 @@ public class Game extends ClientActions {
         for(int i=0;i<cards.size();i++)pendingFacts.add(
                 new com.visitor.game.events.TypedFacts.CardDrawn(
                         com.visitor.game.events.EventId.fresh(),cause,
-                        committedDrawSequence+i,playerId,cards.get(i).getId()));
+                        committedDrawSequence+i,owners.get(i).getId(),cards.get(i).getId()));
         // Prepare a complete coordinator frame before touching the live zones.
         // It remains private until the entire batch has committed.
         com.visitor.game.events.EventCoordinator.ActionFrame frame =
@@ -162,7 +186,7 @@ public class Game extends ClientActions {
                     pendingFacts.get(i).id();
             com.visitor.game.events.EventFact localFact =
                     new com.visitor.game.events.TypedFacts.CardDrawn(
-                            attemptId,cause,i,playerId,cards.get(i).getId());
+                            attemptId,cause,i,owners.get(i).getId(),cards.get(i).getId());
             frame.record(com.visitor.game.events.CommittedOutcome.committed(
                     attemptId,java.util.Collections.singletonList(localFact)));
         }
@@ -226,12 +250,15 @@ public class Game extends ClientActions {
         // Pure trigger capture must not change the draw pre-state. A callback
         // that removes, duplicates, or relocates a child invalidates the whole
         // proposed batch before any authoritative transfer begins.
-        for(Card card:cards)
-            if(card.zone!=Zone.Deck || !playerId.equals(card.controller)
+        for(int i=0;i<cards.size();i++) {
+            Card card=cards.get(i);
+            com.visitor.game.Player player=owners.get(i);
+            if(card.zone!=Zone.Deck || !player.getId().equals(card.controller)
                     || java.util.Collections.frequency(player.deck,card)!=1
                     || player.hand.contains(card) || player.playArea.contains(card)
                     || player.discardPile.contains(card) || stack.contains(card))
                 throw new IllegalStateException("Draw child changed during trigger capture");
+        }
         // Reserve every append-only observation buffer before mutating live zones.
         // Allocation failure must not leave a committed draw with missing facts,
         // captures, or replay-visible sequence history.
@@ -243,19 +270,24 @@ public class Game extends ClientActions {
         // Preserve complete ordered zone containers, not only the removed
         // children: a failure in a later transfer step restores the exact
         // pre-transaction Deck and Hand ordering.
-        java.util.List<Card> deckBefore=new java.util.ArrayList<>(player.deck);
-        java.util.List<Card> handBefore=new java.util.ArrayList<>(player.hand);
+        java.util.Map<com.visitor.game.Player,java.util.List<Card>> decksBefore=
+                new java.util.LinkedHashMap<>();
+        java.util.Map<com.visitor.game.Player,java.util.List<Card>> handsBefore=
+                new java.util.LinkedHashMap<>();
+        for(com.visitor.game.Player owner:owners) {
+            decksBefore.computeIfAbsent(owner,p -> new java.util.ArrayList<>(p.deck));
+            handsBefore.computeIfAbsent(owner,p -> new java.util.ArrayList<>(p.hand));
+        }
         try {
-            for(Card card:cards)
-                if(!player.deck.remove(card))throw new IllegalStateException("Stale deck child");
-            player.hand.addAll(cards);
-            for(Card card:cards)card.zone=Zone.Hand;
+            for(int i=0;i<cards.size();i++) {
+                Card card=cards.get(i);
+                com.visitor.game.Player owner=owners.get(i);
+                if(!owner.deck.remove(card))throw new IllegalStateException("Stale deck child");
+                owner.hand.add(card);
+                card.zone=Zone.Hand;
+            }
         } catch(RuntimeException | Error failure) {
-            player.deck.clear();
-            player.deck.addAll(deckBefore);
-            player.hand.clear();
-            player.hand.addAll(handBefore);
-            for(Card card:cards)card.zone=Zone.Deck;
+            restoreDrawContainers(decksBefore,handsBefore,cards);
             throw failure;
         }
         // Keep the authoritative zone move and its committed observation
@@ -280,13 +312,22 @@ public class Game extends ClientActions {
                 committedDrawTriggerCaptures.remove(committedDrawTriggerCaptures.size()-1);
             while(pendingTypedDrawTriggers.size()>pendingCount)
                 pendingTypedDrawTriggers.remove(pendingTypedDrawTriggers.size()-1);
-            player.deck.clear();
-            player.deck.addAll(deckBefore);
-            player.hand.clear();
-            player.hand.addAll(handBefore);
-            for(Card card:cards)card.zone=Zone.Deck;
+            restoreDrawContainers(decksBefore,handsBefore,cards);
             throw failure;
         }
+    }
+
+    private static void restoreDrawContainers(
+            java.util.Map<com.visitor.game.Player,java.util.List<Card>> decksBefore,
+            java.util.Map<com.visitor.game.Player,java.util.List<Card>> handsBefore,
+            java.util.List<Card> cards) {
+        for(com.visitor.game.Player player:decksBefore.keySet()) {
+            player.deck.clear();
+            player.deck.addAll(decksBefore.get(player));
+            player.hand.clear();
+            player.hand.addAll(handsBefore.get(player));
+        }
+        for(Card card:cards)card.zone=Zone.Deck;
     }
 
     // Match-lifetime committed facts for the restricted authoritative draw batch.
@@ -2753,9 +2794,11 @@ public class Game extends ClientActions {
             java.util.List<UUID> first=openingDrawIds(p1,5);
             java.util.List<UUID> second=openingDrawIds(p2,5);
             // Both decks validate before either side is moved. Opening hands
-            // are sequential in player input order and publish draw facts.
-            transferDeckCardsAtomically(p1.getId(),first);
-            transferDeckCardsAtomically(p2.getId(),second);
+            // are one ordered group with one committed frame and rollback.
+            java.util.List<DrawChild> ordered=new java.util.ArrayList<>();
+            for(UUID cardId:first)ordered.add(new DrawChild(p1.getId(),cardId));
+            for(UUID cardId:second)ordered.add(new DrawChild(p2.getId(),cardId));
+            transferDrawChildrenAtomically(ordered);
         };
         if(isMatchThread())openingDraws.run();
         else executeControl(openingDraws).join();
@@ -2777,6 +2820,43 @@ public class Game extends ClientActions {
         if(new java.util.HashSet<>(ids).size()!=ids.size())
             throw new IllegalStateException("Duplicate opening draw card");
         return ids;
+    }
+
+    /** Keep the opening redraw's return, shuffle, and new draw in one owner action. */
+    public void redrawOpeningHand(UUID playerId) {
+        if(!isMatchThread() || isEnded())
+            throw new IllegalStateException("Active match owner required");
+        requireNoSuspendedParentMutation();
+        com.visitor.game.Player player=players.get(playerId);
+        if(player==null)throw new IllegalArgumentException("Unknown player");
+        java.util.List<Card> deckBefore=new java.util.ArrayList<>(player.deck);
+        java.util.List<Card> handBefore=new java.util.ArrayList<>(player.hand);
+        java.util.Set<UUID> seen=new java.util.HashSet<>();
+        for(Card card:deckBefore) {
+            if(card==null || card.getId()==null || !seen.add(card.getId())
+                    || card.zone!=Zone.Deck || !playerId.equals(card.controller))
+                throw new IllegalStateException("Invalid opening deck");
+        }
+        for(Card card:handBefore) {
+            if(card==null || card.getId()==null || !seen.add(card.getId())
+                    || card.zone!=Zone.Hand || !playerId.equals(card.controller))
+                throw new IllegalStateException("Invalid opening hand");
+        }
+        if(handBefore.isEmpty())return;
+        try {
+            player.deck.putToBottom(handBefore.toArray(new Card[0]));
+            player.hand.clear();
+            player.deck.shuffle();
+            transferDeckCardsAtomically(playerId,openingDrawIds(player,handBefore.size()-1));
+        } catch(RuntimeException | Error failure) {
+            player.deck.clear();
+            player.deck.addAll(deckBefore);
+            player.hand.clear();
+            player.hand.addAll(handBefore);
+            for(Card card:deckBefore)card.zone=Zone.Deck;
+            for(Card card:handBefore)card.zone=Zone.Hand;
+            throw failure;
+        }
     }
 
     public void stopActiveClock() {

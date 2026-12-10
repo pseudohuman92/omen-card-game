@@ -67,6 +67,12 @@ public class Player implements Targetable {
     }
 
     public Arraylist<UUID> draw(int count) {
+        if(game.isMatchThread()) {
+            Arraylist<UUID> ids=new Arraylist<>();
+            for(Card card:deck.getFromTop(Math.max(0,count)))ids.add(card.getId());
+            game.transferDeckCardsAtomically(id,ids);
+            return ids;
+        }
         // Validate all selected deck entries before moving any authoritative card.
         Arraylist<Card> selected = deck.getFromTop(Math.max(0,count));
         java.util.Set<UUID> identities = new java.util.HashSet<>();
@@ -129,6 +135,10 @@ public class Player implements Targetable {
     }
 
     public void redraw() {
+        if(game.isMatchThread()) {
+            game.redrawOpeningHand(id);
+            return;
+        }
         int size = hand.size();
         if (size > 0) {
             deck.putToBottom(hand.toArray(new Card[0]));

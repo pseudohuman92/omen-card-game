@@ -25,19 +25,12 @@ public class Actions extends PlayerDelegators {
 
     public Arraylist<UUID> draw(UUID playerId, int count) {
         if (ended || count <= 0 || getPlayer(playerId) == null) return new Arraylist<>();
+        if(!isMatchThread() && typedStackStateRequiresOwner())
+            throw new IllegalStateException("Match owner required for typed draw");
         com.visitor.game.Player player = getPlayer(playerId);
-        Arraylist<UUID> drawn;
-        if (isMatchThread()) {
-            // Real rules execution uses the match-owned atomic transfer.
-            // Preserve existing deck exhaustion and terminal timing below.
-            Arraylist<Card> selected = player.deck.getFromTop(count);
-            drawn = new Arraylist<>();
-            for(Card card:selected)drawn.add(card.getId());
-            ((Game)this).transferDeckCardsAtomically(playerId,drawn);
-        } else {
-            // Compatibility for existing synchronous fixture/caller paths.
-            drawn = player.draw(count);
-        }
+        // Player.draw enters the owner batch for live rules execution.
+        // Legacy fixture calls retain their synchronous path.
+        Arraylist<UUID> drawn=player.draw(count);
         if (player.deck.isEmpty()) {
             gameEnd(playerId, false);
         }
@@ -46,6 +39,8 @@ public class Actions extends PlayerDelegators {
 
     public void draw(UUID playerId, UUID cardID) {
         if (ended || playerId == null || cardID == null || getPlayer(playerId) == null) return;
+        if(!isMatchThread() && typedStackStateRequiresOwner())
+            throw new IllegalStateException("Match owner required for typed draw");
         Card card = getCard(cardID);
         if (card != null && card.zone == Deck && playerId.equals(card.controller)
                 && getPlayer(playerId).deck.contains(card)) {
@@ -79,6 +74,8 @@ public class Actions extends PlayerDelegators {
     public void draw(UUID playerId, Card card) {
         if (ended || playerId == null || card == null || getPlayer(playerId) == null
                 || !playerId.equals(card.controller) || getCard(card.getId()) != null) return;
+        if(!isMatchThread() && typedStackStateRequiresOwner())
+            throw new IllegalStateException("Match owner required for generated card creation");
         com.visitor.game.Player player = getPlayer(playerId);
         Zone originalZone = card.zone;
         int originalSize = player.hand.size();
