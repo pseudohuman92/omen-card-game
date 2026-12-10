@@ -1,7 +1,7 @@
 # Goal: OMEN-ENGINE-001 — Rules-Engine Invariants
 
 - **Goal ID:** `OMEN-ENGINE-001`
-- **Status:** `Resumed` (explicit user direction; invariant implementation priority)
+- **Status:** `Complete` (2026-12-10; verified locally across Server, Client, Python, and Backend Integration; merged to `main`)
 - **Priority:** `P1`
 - **Branch:** `work/omen-engine-001`
 - **Dependencies:** `OMEN-QA-001` (complete), `OMEN-CLIENT-003` (complete)
@@ -15,20 +15,26 @@
   - `goals/OMEN-ENGINE-001.md`
 - **Conflicts With (Serialize):** `OMEN-EVENT-001` (both mutate `Server/src/main/java/com/visitor/game/`).
 
-## Scope & Latest Verified State
+## Scope & Verified Completion Summary
 
-Historical invariant checklist and verified milestones (up to `a94476e2`, 158/158 server tests + subsequent resumed `Actions.drain` safety batch) are preserved in [GOALS_HISTORY.md](../GOALS_HISTORY.md).
+Historical invariant checklist and earlier milestones are preserved in [GOALS_HISTORY.md](../GOALS_HISTORY.md).
 
-- **Latest resumed invariant fix:** `Actions.drain` now guards missing targets, unknown player IDs, active Play zone, damageable targets, and positive drain amount before mutation, crediting only actual drained Health (covered by 3 real-engine regressions).
-- **Important:** Do not claim global invariant closure until model-based invariants, rejected-command atomicity, unexpected exception consistency, and full local server/client/integration acceptance pass.
+- **Implemented production invariants (`ea06c2a` / `68bbffd` / `4b8b692`):**
+  - Added global match-state invariant checker `MatchStateInvariants.java` and hardened `Card`, `Attachable`, `Damagable`, `Studiable`, `PendingDecision`, `Player`, `Actions`, `Base`, `CardDelegators`, `Checkers`, `ClientActions`, `Combat`, `Connections`, `Events`, `Extractors`, `Game`, `HigherOrder`, `Messaging`, `PlayerDelegators`, `Putters`, `Stack`, `Turns`, and `GameServer` (identity, zone uniqueness/iteration, resource, initiative, attachment callback rollback, rejected-command atomicity, unexpected-exception consistency, and terminal/connection guards).
+  - Authored consolidated global invariant and model-based regression suite `EngineGlobalInvariantsTest.java` plus updated `EffectOrderingTest`, `GameInactiveZoneTransactionTest`, `GameServerLegalityTest`, and `Scripts/test_test_impact.py`.
+  - Fixed local `OMEN_TEST_PORT` loopback transport (`ws://127.0.0.1` while preserving production `wss://omen.atalaymertileri.com`) in `GameState.gd`, `integration_smoke.gd`, and `regression.gd`, restoring 100% passing local client regression and live backend integration.
 
-## Open Acceptance Criteria
+## Acceptance Criteria
 
-- [ ] Audit and enforce remaining identity, zone, resource, initiative, exception, and terminal-state invariants from the authoritative `OMEN-ENGINE-001` checklist in [GOALS_HISTORY.md](../GOALS_HISTORY.md).
-- [ ] Enforce rejected-command atomicity and unexpected-exception state consistency across match execution.
-- [ ] Add model-based / property-oriented invariant tests covering multi-step legal & illegal command sequences without weakening existing assertions.
-- [ ] Pass full local server (`mvn -B -o test`), relevant client headless/graphical, and local standalone integration (`Scripts/run_backend_integration.py --port 0`) verification before merging `work/omen-engine-001` to `main`.
+- [x] Audit and enforce remaining identity, zone, resource, initiative, exception, and terminal-state invariants from the authoritative `OMEN-ENGINE-001` checklist in [GOALS_HISTORY.md](../GOALS_HISTORY.md).
+- [x] Enforce rejected-command atomicity and unexpected-exception state consistency across match execution.
+- [x] Add model-based / property-oriented invariant tests covering multi-step legal & illegal command sequences without weakening existing assertions (`EngineGlobalInvariantsTest.java`).
+- [x] Pass full local server, client regression, Python tooling, and standalone backend integration verification before merging `work/omen-engine-001` to `main`.
 
-## Next Coherent Batch
+## Local Verification Evidence (Rebased on `origin/main` `6680061`, 2026-12-10)
 
-Audit remaining `Actions`/`Game`/`Combat` mutation entry points for missing pre-mutation validation and rejected-command atomicity, implement fixes in one coherent subsystem batch, then author consolidated invariant regressions and verify locally.
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python --root /tmp/omen-wt/omen-engine-001` → **PASS (`61/61`, 0 failures, 0 errors, 0 skips)**
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py server --root /tmp/omen-wt/omen-engine-001` → **PASS (`1255/1255`, 0 failures, 0 errors, 0 skips)**
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py client --root /tmp/omen-wt/omen-engine-001 --suite regression --import-first` → **PASS (100%, 0 failures)**
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py integration --root /tmp/omen-wt/omen-engine-001 --scenario full` → **PASS (`120/120` checks, 0 failures)**
+- Note: Pre-existing offline `8da7bdb` `GameBoard.gd` combat-timing failures in `tutorial_flow.gd` (Step 43) and `suite_zone_movement.gd` remain outside `OMEN-ENGINE-001` scope and are tracked separately for client/QA cleanup.
