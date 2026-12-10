@@ -519,10 +519,23 @@ func _card_text_with_keywords(card) -> String:
 
 func _format_card_type_line(card) -> String:
 	var parts := PackedStringArray()
-	for group in [card.get_supertypes(), card.get_subtypes(), card.get_types()]:
+	for group in [card.get_subtypes(), card.get_types()]:
 		if not group.is_empty():
 			parts.append(" ".join(group))
 	return " ".join(parts)
+
+
+func _set_type_line_background(card_view, card) -> void:
+	var background = card_view.find_child("TypeLine", true, false) as TextureRect
+	if background == null:
+		return
+	var plate_type := "Asset"
+	for type in ["Unit", "Spell", "Tome", "Asset"]:
+		if card.get_types().has(type):
+			plate_type = type
+			break
+	var path := NAMEPLATE_DIR + plate_type + "/Colorless.png"
+	background.texture = load(path) if ResourceLoader.exists(path, "Texture2D") else null
 
 
 func setup_card(n, card=null):
@@ -535,7 +548,8 @@ func setup_card(n, card=null):
 		CS.load_card_image(n)
 		n.find_child("CostArea").update(card.get_cost(), card.get_knowledgeCost())
 		n.find_child("Name").set_text(card.get_name())
-		n.find_child("TypeLine").text = _format_card_type_line(card)
+		n.find_child("TypeLineLabel").text = _format_card_type_line(card)
+		_set_type_line_background(n, card)
 		n.find_child("CardImage").refresh_title()
 		n.find_child("DepletePanel").hide()
 		var ability_text = ""
