@@ -27,7 +27,10 @@ static func play(event: Dictionary, find_view: Callable, flash: Callable, impact
 	if event.kind == "player":
 		var panel: Control = event.panel
 		if is_instance_valid(panel):
-			flash.call(panel._health_label)
+			if panel.has_method("animate_health_damage"):
+				panel.animate_health_damage()
+			else:
+				flash.call(panel._health_label)
 			impact.call(event.source, panel)
 	else:
 		var target_view: Control = find_view.call(event.target)

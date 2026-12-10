@@ -19,6 +19,7 @@ const UNAVAILABLE_KNOWLEDGE_TINT := Color(0.28, 0.28, 0.28)
 var mirrored := false
 var _name_label: Label
 var _health_label: Label
+var _health_damage_tween: Tween
 var _energy_label: Label
 var _studies_label: Label
 var _knowledge_labels := {}
@@ -107,6 +108,19 @@ func update_player(player) -> void:
 	_health_label.text = str(player.get_health()) if player else "0"
 	_energy_label.text = "%d/%d" % [player.get_energy(), player.get_maxEnergy()] if player else "0/0"
 	_studies_label.text = str(player.get_studiesLeft()) if player else "0"
+
+func animate_health_damage() -> void:
+	# Repeated hits restart the pulse without leaving a stale tint or scale.
+	if not is_instance_valid(_health_label):
+		return
+	if _health_damage_tween and _health_damage_tween.is_running():
+		_health_damage_tween.kill()
+	_health_label.pivot_offset = _health_label.size * 0.5
+	_health_label.self_modulate = Color("#ff5144")
+	_health_label.scale = Vector2(1.22, 1.22)
+	_health_damage_tween = create_tween().set_parallel(true)
+	_health_damage_tween.tween_property(_health_label, "scale", Vector2.ONE, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_health_damage_tween.tween_property(_health_label, "self_modulate", Color.WHITE, 0.42)
 
 func update_pool(pool) -> void:
 	var counts := {}
