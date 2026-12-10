@@ -212,6 +212,9 @@ func decode_proto_message(data):
 		_fail("Received a match message without a supported payload.")
 
 func _show_optional_replacement_choice(request):
+	if request.get_abilityText().strip_edges().is_empty() or request.get_eventSummary().strip_edges().is_empty():
+		_fail("Optional replacement choice is missing its description.")
+		return
 	GS.gameState = request.get_game()
 	GS.pending_decision = "optionalReplacementChoice"
 	GS.is_waiting = true

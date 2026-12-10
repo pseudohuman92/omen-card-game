@@ -497,7 +497,7 @@ public class Game extends ClientActions {
             finally { enclosingActionDepth--; }
             // The complete enclosing command, including legacy callbacks,
             // must finish before any committed typed capture is placed.
-            if(!isEnded() && !hasSuspendedParentOperation()
+            if(enclosingActionDepth==0 && !isEnded() && !hasSuspendedParentOperation()
                     && !hasActiveRecordedActionTransaction()
                     && !isDispatchingLegacyEvents()
                     && !pendingTypedDrawTriggers.isEmpty())
@@ -520,7 +520,7 @@ public class Game extends ClientActions {
     /** Place committed captures before the command's outward state snapshot. */
     public void placeCompletedTriggersAtCheckpoint() {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
-        if(!isEnded() && !hasSuspendedParentOperation()
+        if(enclosingActionDepth<=1 && !isEnded() && !hasSuspendedParentOperation()
                 && !hasActiveRecordedActionTransaction() && !isDispatchingLegacyEvents()
                 && !pendingTypedDrawTriggers.isEmpty())
             placePendingTypedDrawTriggersAtCheckpoint();
@@ -1220,6 +1220,7 @@ public class Game extends ClientActions {
             com.visitor.game.events.EventAbilities.RulesView view) {
         if(!isMatchThread() || isEnded())
             throw new IllegalStateException("Active match owner required");
+        requireApprovedOptionalText(bindings);
         com.visitor.game.events.OptionalReplacementSession session =
                 new com.visitor.game.events.OptionalReplacementSession(
                         resolver,step,registry,bindings,view);
@@ -2006,6 +2007,12 @@ public class Game extends ClientActions {
         // children. Prepare all storage before the first live zone mutation.
         java.util.List<Card> sourceBefore=new java.util.ArrayList<>(source);
         java.util.List<Card> destinationBefore=new java.util.ArrayList<>(destination);
+        java.util.Map<Card,com.visitor.card.properties.Damagable.TransformCombatSnapshot>
+                healthBefore=new java.util.LinkedHashMap<>();
+        if(destinationZone==Zone.Discard_Pile)
+            for(Card card:selected)
+                if(card.damagable!=null)
+                    healthBefore.put(card,card.damagable.transformCombatSnapshot());
         if(destination instanceof java.util.ArrayList)
             ((java.util.ArrayList<Card>)destination).ensureCapacity(destination.size()+selected.size());
         try {
@@ -2013,6 +2020,7 @@ public class Game extends ClientActions {
                 if(!source.remove(card))throw new IllegalStateException("Stale source membership");
             destination.addAll(selected);
             for(Card card:selected)card.zone=destinationZone;
+            for(Card card:healthBefore.keySet())card.damagable.restoreHealthToMax();
             committedInactiveMoveFacts.addAll(moveFacts);
             committedInactiveMoveFrames.add(moveFrame);
             committedDrawTriggerCaptures.addAll(captures);
@@ -2032,6 +2040,9 @@ public class Game extends ClientActions {
             destination.clear();
             destination.addAll(destinationBefore);
             for(Card card:selected)card.zone=sourceZone;
+            for(java.util.Map.Entry<Card,com.visitor.card.properties.Damagable.TransformCombatSnapshot>
+                    entry:healthBefore.entrySet())
+                entry.getKey().damagable.restoreTransformCombatSnapshot(entry.getValue());
             throw failure;
         }
     }

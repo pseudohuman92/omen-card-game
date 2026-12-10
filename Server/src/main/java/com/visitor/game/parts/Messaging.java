@@ -140,7 +140,11 @@ public class Messaging extends Connections {
             Card card=player==null?getCard(damage.targetId()):null;
             if(player==null && card==null)
                 throw new IllegalStateException("Unknown proposed damage target");
-            return "Deal "+damage.amount()+" damage to "
+            Card source=damage.sourceId()==null?null:getCard(damage.sourceId());
+            if(damage.sourceId()!=null && source==null)
+                throw new IllegalStateException("Unknown proposed damage source");
+            return (source==null?"Deal":source.name+" deals")+" "
+                    +damage.amount()+" damage to "
                     +(player!=null?player.username:card.name)+".";
         }
         throw new IllegalArgumentException("Unsupported optional event summary type");

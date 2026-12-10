@@ -156,46 +156,62 @@ public class Actions extends PlayerDelegators {
     }
 
     public void discard(UUID playerId, int count) {
+        if(!isMatchThread() && typedStackStateRequiresOwner())
+            throw new IllegalStateException("Match owner required for typed discard");
         if (!ended && count > 0 && !getZone(playerId, Hand).isEmpty()) {
             String message = "Discard " + (count > 1 ? count + " cards." : "a card.");
-            Arraylist<Card> d = getPlayer(playerId).discardAll(selectFromZone(playerId, Hand, Predicates::any, Math.min(count, getZone(playerId, Hand).size()), Math.min(count, getZone(playerId, Hand).size()), message));
-            d.forEach(c -> { if (c.damagable != null) c.damagable.restoreHealthToMax(); });
-            addEvent(Event.discard(playerId, d));
+            discardSelected(playerId,selectFromZone(playerId, Hand, Predicates::any,
+                    Math.min(count, getZone(playerId, Hand).size()),
+                    Math.min(count, getZone(playerId, Hand).size()), message));
         }
     }
 
     public void discard(UUID playerId, UUID cardID) {
         if (ended) return;
+        if(!isMatchThread() && typedStackStateRequiresOwner())
+            throw new IllegalStateException("Match owner required for typed discard");
         Card card = getCard(cardID);
-        if (card != null && card.zone == Hand && playerId.equals(card.controller)
+        if (card != null && card.zone == Hand && playerId != null && playerId.equals(card.controller)
                 && getPlayer(playerId).hand.contains(card)) {
-            if (isMatchThread() && card.damagable == null) {
-                // The owner-only inactive-zone transaction is safe for cards
-                // without mutable health restoration. Preserve the legacy
-                // discard event at the existing post-transfer checkpoint.
-                ((Game)this).transferInactiveCardsWithBufferedEvents(playerId,
-                        java.util.Collections.singletonList(cardID),Hand,Discard_Pile,
-                        java.util.Collections.singletonList(Event.discard(playerId, card)));
-            } else {
-                // Health-bearing cards retain their approved restoration path
-                // until health and zone mutation share one transaction.
-                Card discarded = getPlayer(playerId).discard(cardID);
-                if (discarded.damagable != null) discarded.damagable.restoreHealthToMax();
-                addEvent(Event.discard(playerId, discarded));
-            }
+            discardSelected(playerId,new Arraylist<>(cardID));
         }
     }
 
     public void discardAll(UUID playerId, Arraylist<Card> cards) {
         if (ended || cards == null || cards.isEmpty() || getPlayer(playerId) == null) return;
+        if(!isMatchThread() && typedStackStateRequiresOwner())
+            throw new IllegalStateException("Match owner required for typed discard");
         java.util.Set<UUID> seen = new java.util.HashSet<>();
         for (Card card : cards) {
             if (card == null || card.zone != Hand || !playerId.equals(card.controller)
                     || !getPlayer(playerId).hand.contains(card) || !seen.add(card.getId())) return;
         }
-        Arraylist<Card> discarded = getPlayer(playerId).discardAll(UUIDHelper.toUUIDList(new Arraylist<>(cards)));
-        discarded.forEach(c -> { if (c.damagable != null) c.damagable.restoreHealthToMax(); });
-        addEvent(Event.discard(playerId, discarded));
+        discardSelected(playerId,UUIDHelper.toUUIDList(new Arraylist<>(cards)));
+    }
+
+    private void discardSelected(UUID playerId,Arraylist<UUID> ids) {
+        if(ids==null || ids.isEmpty())return;
+        com.visitor.game.Player player=getPlayer(playerId);
+        if(player==null)throw new IllegalArgumentException("Unknown discarding player");
+        java.util.Set<UUID> seen=new java.util.HashSet<>();
+        Arraylist<Card> selected=new Arraylist<>();
+        for(UUID id:ids) {
+            Card card=getCard(id);
+            if(id==null || !seen.add(id) || card==null || card.zone!=Hand
+                    || !playerId.equals(card.controller)
+                    || java.util.Collections.frequency(player.hand,card)!=1)
+                throw new IllegalArgumentException("Invalid discard selection");
+            selected.add(card);
+        }
+        if(isMatchThread()) {
+            ((Game)this).transferInactiveCardsWithBufferedEvents(playerId,
+                    new java.util.ArrayList<>(ids),Hand,Discard_Pile,
+                    java.util.Collections.singletonList(Event.discard(playerId,selected)));
+        } else {
+            Arraylist<Card> discarded=player.discardAll(ids);
+            discarded.forEach(c -> { if(c.damagable!=null)c.damagable.restoreHealthToMax(); });
+            addEvent(Event.discard(playerId,discarded));
+        }
     }
 
     public void deplete(UUID id) {
