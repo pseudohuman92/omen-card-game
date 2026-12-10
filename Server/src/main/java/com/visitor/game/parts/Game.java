@@ -88,7 +88,10 @@ public class Game extends ClientActions {
         if (!isMatchThread() || isEnded()) throw new IllegalStateException("Active match owner required");
         java.util.Map<UUID,com.visitor.game.events.StagedCardState.CardValue> values =
                 new java.util.LinkedHashMap<>();
-        for (com.visitor.game.Player player : players.values()) {
+        java.util.List<UUID> playerOrder = new java.util.ArrayList<>(players.keySet());
+        java.util.Collections.sort(playerOrder);
+        for (UUID playerId : playerOrder) {
+            com.visitor.game.Player player=players.get(playerId);
             captureLiveZone(values, player, player.deck, Zone.Deck);
             captureLiveZone(values, player, player.hand, Zone.Hand);
             captureLiveZone(values, player, player.playArea, Zone.Play);
@@ -118,6 +121,27 @@ public class Game extends ClientActions {
                             Math.max(0,card.getHealth()))) != null)
                 throw new IllegalStateException("Duplicate live card identity");
         }
+    }
+
+    /** Ordered inactive-zone rules view for declarative child evaluation. */
+    private com.visitor.game.events.StagedInactiveZonePlan beginInactiveZonePlan() {
+        if (!isMatchThread() || isEnded())
+            throw new IllegalStateException("Active match owner required");
+        java.util.Map<UUID,java.util.Map<Zone,java.util.List<UUID>>> snapshot =
+                new java.util.LinkedHashMap<>();
+        java.util.List<UUID> playerOrder = new java.util.ArrayList<>(players.keySet());
+        java.util.Collections.sort(playerOrder);
+        for (UUID playerId : playerOrder) {
+            com.visitor.game.Player player=players.get(playerId);
+            java.util.Map<Zone,java.util.List<UUID>> zones = new java.util.EnumMap<>(Zone.class);
+            for (Zone zone : new Zone[]{Zone.Deck,Zone.Hand,Zone.Discard_Pile}) {
+                java.util.List<UUID> cards = new java.util.ArrayList<>();
+                for (Card card : inactiveZone(player,zone)) cards.add(card.getId());
+                zones.put(zone,cards);
+            }
+            snapshot.put(player.getId(),zones);
+        }
+        return new com.visitor.game.events.StagedInactiveZonePlan(snapshot);
     }
 
     /**
@@ -167,6 +191,12 @@ public class Game extends ClientActions {
             cards.add(card);
             owners.add(player);
         }
+        // Evaluate the complete explicit child order against an isolated zone
+        // view. A later invalid child cannot publish an earlier draw.
+        com.visitor.game.events.StagedInactiveZonePlan zonePlan=beginInactiveZonePlan();
+        for(DrawChild child:orderedChildren)
+            zonePlan.move(child.playerId,child.cardId,Zone.Deck,Zone.Hand);
+        java.util.List<com.visitor.game.events.StagedInactiveZonePlan.Move> zoneMoves=zonePlan.seal();
         // Prepare immutable facts before changing authoritative containers.
         // Failed children never advance the sequence or publish observations.
         java.util.List<com.visitor.game.events.EventFact> pendingFacts =
@@ -236,6 +266,8 @@ public class Game extends ClientActions {
         }
         com.visitor.game.events.StagedCardState.Snapshot capturePostState =
                 snapshotLiveCardPreState();
+        if(!zonePlan.initial().equals(beginInactiveZonePlan().initial()))
+            throw new IllegalStateException("Typed capture changed live inactive-zone order");
         if(capturePreState.cards().size()!=capturePostState.cards().size())
             throw new IllegalStateException("Typed capture changed live card inventory");
         for(java.util.Map.Entry<UUID,com.visitor.game.events.StagedCardState.CardValue> entry:
@@ -279,9 +311,12 @@ public class Game extends ClientActions {
             handsBefore.computeIfAbsent(owner,p -> new java.util.ArrayList<>(p.hand));
         }
         try {
-            for(int i=0;i<cards.size();i++) {
+            for(int i=0;i<zoneMoves.size();i++) {
+                com.visitor.game.events.StagedInactiveZonePlan.Move move=zoneMoves.get(i);
                 Card card=cards.get(i);
                 com.visitor.game.Player owner=owners.get(i);
+                if(!move.cardId.equals(card.getId()) || !move.playerId.equals(owner.getId()))
+                    throw new IllegalStateException("Staged draw log changed");
                 if(!owner.deck.remove(card))throw new IllegalStateException("Stale deck child");
                 owner.hand.add(card);
                 card.zone=Zone.Hand;
@@ -734,14 +769,8 @@ public class Game extends ClientActions {
     private UUID pendingZonePlayer;
     private Zone pendingZoneFrom, pendingZoneTo;
     private com.visitor.game.events.StagedCardState.Snapshot pendingZoneBefore;
-    private java.util.List<UUID> pendingZoneSourceOrder, pendingZoneDestinationOrder;
+    private java.util.Map<UUID,java.util.Map<Zone,java.util.List<UUID>>> pendingZoneOrder;
     private boolean committingSuspendedZone;
-
-    private static java.util.List<UUID> zoneOrder(java.util.List<Card> zone) {
-        java.util.List<UUID> result=new java.util.ArrayList<>();
-        for(Card card:zone)result.add(card.getId());
-        return result;
-    }
 
     public com.visitor.game.events.PendingOptionalReplacement beginRegisteredZoneParent(
             UUID playerId,java.util.List<UUID> ids,Zone from,Zone to,
@@ -766,8 +795,8 @@ public class Game extends ClientActions {
         if(selected.contains(null) || new java.util.HashSet<>(selected).size()!=selected.size())
             throw new IllegalArgumentException("Duplicate zone child");
         com.visitor.game.events.StagedCardState.Snapshot before=snapshotLiveCardPreState();
-        java.util.List<UUID> sourceOrder=zoneOrder(inactiveZone(player,from));
-        java.util.List<UUID> destinationOrder=zoneOrder(inactiveZone(player,to));
+        java.util.Map<UUID,java.util.Map<Zone,java.util.List<UUID>>> allZoneOrder=
+                beginInactiveZonePlan().initial();
         java.util.List<com.visitor.game.events.EventAttempt> roots=new java.util.ArrayList<>();
         com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
                 com.visitor.game.events.EventCause.Kind.RULE,null,null);
@@ -779,16 +808,14 @@ public class Game extends ClientActions {
                         roots,registry,bindings,preferences,view);
         parent.start();
         if(!sameLiveCardState(before,snapshotLiveCardPreState())
-                || !sourceOrder.equals(zoneOrder(inactiveZone(player,from)))
-                || !destinationOrder.equals(zoneOrder(inactiveZone(player,to))))
+                || !allZoneOrder.equals(beginInactiveZonePlan().initial()))
             throw new IllegalStateException("Replacement callback changed zone pre-state");
         pendingZoneParent=parent;
         pendingZonePlayer=playerId;
         pendingZoneFrom=from;
         pendingZoneTo=to;
         pendingZoneBefore=before;
-        pendingZoneSourceOrder=sourceOrder;
-        pendingZoneDestinationOrder=destinationOrder;
+        pendingZoneOrder=allZoneOrder;
         if(parent.complete()) {
             try {
                 commitPendingZoneParent();
@@ -812,8 +839,7 @@ public class Game extends ClientActions {
             throw new IllegalStateException("Zone parent incomplete");
         com.visitor.game.Player player=players.get(pendingZonePlayer);
         if(player==null || !sameLiveCardState(pendingZoneBefore,snapshotLiveCardPreState())
-                || !pendingZoneSourceOrder.equals(zoneOrder(inactiveZone(player,pendingZoneFrom)))
-                || !pendingZoneDestinationOrder.equals(zoneOrder(inactiveZone(player,pendingZoneTo))))
+                || !pendingZoneOrder.equals(beginInactiveZonePlan().initial()))
             throw new IllegalStateException("Stale suspended zone parent");
         java.util.List<UUID> cards=new java.util.ArrayList<>();
         java.util.Set<UUID> seen=new java.util.HashSet<>();
@@ -829,14 +855,10 @@ public class Game extends ClientActions {
                 throw new IllegalStateException("Unsupported redirected zone child");
             cards.add(move.cardId());
         }
-        com.visitor.game.events.StagedCardState staged=
-                new com.visitor.game.events.StagedCardState(eventStagingExecutor(),pendingZoneBefore);
-        try {
-            for(UUID id:cards)staged.move(id,pendingZoneFrom.name(),pendingZoneTo.name());
-            staged.preview();
-        } finally {
-            staged.abort();
-        }
+        com.visitor.game.events.StagedInactiveZonePlan staged=beginInactiveZonePlan();
+        for(UUID id:cards)
+            staged.move(pendingZonePlayer,id,pendingZoneFrom,pendingZoneTo);
+        staged.seal();
         committingSuspendedZone=true;
         try {
             if(!cards.isEmpty())
@@ -857,8 +879,7 @@ public class Game extends ClientActions {
         if(!pending.controllerId().equals(actor))throw new SecurityException("Wrong controller");
         com.visitor.game.Player zonePlayer=players.get(pendingZonePlayer);
         if(zonePlayer==null || !sameLiveCardState(pendingZoneBefore,snapshotLiveCardPreState())
-                || !pendingZoneSourceOrder.equals(zoneOrder(inactiveZone(zonePlayer,pendingZoneFrom)))
-                || !pendingZoneDestinationOrder.equals(zoneOrder(inactiveZone(zonePlayer,pendingZoneTo)))) {
+                || !pendingZoneOrder.equals(beginInactiveZonePlan().initial())) {
             cancelRegisteredZoneParent();
             throw new IllegalStateException("Suspended zone pre-state changed");
         }
@@ -944,8 +965,7 @@ public class Game extends ClientActions {
         pendingZoneFrom=null;
         pendingZoneTo=null;
         pendingZoneBefore=null;
-        pendingZoneSourceOrder=null;
-        pendingZoneDestinationOrder=null;
+        pendingZoneOrder=null;
     }
 
     private boolean committingSuspendedDraw;
@@ -958,7 +978,7 @@ public class Game extends ClientActions {
     private com.visitor.game.events.MixedReplacementOperation pendingDrawOperation;
     private com.visitor.game.events.TypedAttempts.DrawOne pendingDrawRoot;
     private com.visitor.game.events.StagedCardState.Snapshot pendingDrawPreState;
-    private java.util.List<UUID> pendingDrawDeckOrder;
+    private java.util.Map<UUID,java.util.Map<Zone,java.util.List<UUID>>> pendingDrawZoneOrder;
 
     public com.visitor.game.events.PendingOptionalReplacement beginRegisteredDrawOperation(
             com.visitor.game.events.TypedAttempts.DrawOne root,
@@ -975,23 +995,25 @@ public class Game extends ClientActions {
         // Predicates are read-only; a callback that changes authoritative
         // card membership or health cannot issue a pending prompt.
         com.visitor.game.events.StagedCardState.Snapshot preState=snapshotLiveCardPreState();
+        java.util.Map<UUID,java.util.Map<Zone,java.util.List<UUID>>> zoneOrder=
+                beginInactiveZonePlan().initial();
         com.visitor.game.events.MixedReplacementOperation operation =
                 new com.visitor.game.events.MixedReplacementOperation(registry,bindings,preferences,view);
         operation.start(root);
         if(!sameLiveCardState(preState,snapshotLiveCardPreState()))
             throw new IllegalStateException("Replacement evaluation changed live card state");
+        if(!zoneOrder.equals(beginInactiveZonePlan().initial()))
+            throw new IllegalStateException("Replacement evaluation changed live zone order");
         if(operation.complete()) {
             commitCompletedDrawOperation(root,operation);
             return null;
         }
-        com.visitor.game.Player drawPlayer=players.get(root.playerId());
-        if(drawPlayer==null)throw new IllegalArgumentException("Unknown draw player");
-        java.util.List<UUID> deckOrder=new java.util.ArrayList<>();
-        for(Card card:drawPlayer.deck)deckOrder.add(card.getId());
+        if(!players.containsKey(root.playerId()))
+            throw new IllegalArgumentException("Unknown draw player");
         pendingDrawOperation=operation;
         pendingDrawRoot=root;
         pendingDrawPreState=preState;
-        pendingDrawDeckOrder=deckOrder;
+        pendingDrawZoneOrder=zoneOrder;
         com.visitor.game.events.PendingOptionalReplacement pending=operation.pendingDecision();
         try { publishOptionalReplacementChoice(pending); }
         catch(RuntimeException | Error failure) {
@@ -1008,12 +1030,8 @@ public class Game extends ClientActions {
         if(pendingDrawOperation==null)throw new IllegalStateException("No pending draw operation");
         if(!sameLiveCardState(pendingDrawPreState,snapshotLiveCardPreState()))
             throw new IllegalStateException("Pending draw pre-state changed");
-        com.visitor.game.Player drawPlayer=players.get(pendingDrawRoot.playerId());
-        java.util.List<UUID> currentDeckOrder=new java.util.ArrayList<>();
-        if(drawPlayer==null)throw new IllegalStateException("Draw player disappeared");
-        for(Card card:drawPlayer.deck)currentDeckOrder.add(card.getId());
-        if(!currentDeckOrder.equals(pendingDrawDeckOrder))
-            throw new IllegalStateException("Pending draw deck order changed");
+        if(!pendingDrawZoneOrder.equals(beginInactiveZonePlan().initial()))
+            throw new IllegalStateException("Pending draw zone order changed");
         try {
             pendingDrawOperation.answer(actor,decisionId,answer);
         } catch(RuntimeException | Error failure) {
@@ -1027,11 +1045,9 @@ public class Game extends ClientActions {
             cancelRegisteredDrawOperation();
             throw new IllegalStateException("Optional response mutated authoritative pre-state");
         }
-        currentDeckOrder.clear();
-        for(Card card:drawPlayer.deck)currentDeckOrder.add(card.getId());
-        if(!currentDeckOrder.equals(pendingDrawDeckOrder)) {
+        if(!pendingDrawZoneOrder.equals(beginInactiveZonePlan().initial())) {
             cancelRegisteredDrawOperation();
-            throw new IllegalStateException("Optional response changed pending deck order");
+            throw new IllegalStateException("Optional response changed pending zone order");
         }
         if(!pendingDrawOperation.complete())return pendingDrawOperation.pendingDecision();
         try {
@@ -1153,7 +1169,7 @@ public class Game extends ClientActions {
         pendingDrawOperation=null;
         pendingDrawRoot=null;
         pendingDrawPreState=null;
-        pendingDrawDeckOrder=null;
+        pendingDrawZoneOrder=null;
     }
 
     private static boolean sameLiveCardState(
@@ -1955,6 +1971,9 @@ public class Game extends ClientActions {
                 throw new IllegalArgumentException("Invalid inactive-zone child");
             selected.add(card);
         }
+        com.visitor.game.events.StagedInactiveZonePlan zonePlan=beginInactiveZonePlan();
+        for(UUID id:ids)zonePlan.move(playerId,id,sourceZone,destinationZone);
+        java.util.List<com.visitor.game.events.StagedInactiveZonePlan.Move> zoneMoves=zonePlan.seal();
         java.util.List<com.visitor.game.events.TypedFacts.CardMoved> moveFacts=
                 new java.util.ArrayList<>();
         com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
@@ -1994,6 +2013,8 @@ public class Game extends ClientActions {
                 suppressNestedInactiveCapture
                         ? java.util.Collections.emptyList()
                         : captureRegisteredTypedFacts(moveFrame);
+        if(!zonePlan.initial().equals(beginInactiveZonePlan().initial()))
+            throw new IllegalStateException("Typed capture changed live inactive-zone order");
         pendingTypedDrawTriggers.ensureCapacity(pendingTypedDrawTriggers.size()+captures.size());
         committedDrawTriggerCaptures.ensureCapacity(
                 committedDrawTriggerCaptures.size()+captures.size());
@@ -2016,8 +2037,12 @@ public class Game extends ClientActions {
         if(destination instanceof java.util.ArrayList)
             ((java.util.ArrayList<Card>)destination).ensureCapacity(destination.size()+selected.size());
         try {
-            for(Card card:selected)
-                if(!source.remove(card))throw new IllegalStateException("Stale source membership");
+            for(int i=0;i<zoneMoves.size();i++) {
+                if(!zoneMoves.get(i).cardId.equals(selected.get(i).getId()))
+                    throw new IllegalStateException("Staged zone log changed");
+                if(!source.remove(selected.get(i)))
+                    throw new IllegalStateException("Stale source membership");
+            }
             destination.addAll(selected);
             for(Card card:selected)card.zone=destinationZone;
             for(Card card:healthBefore.keySet())card.damagable.restoreHealthToMax();
@@ -2510,6 +2535,7 @@ public class Game extends ClientActions {
             throw new IllegalArgumentException("Active destination zone");
         java.util.List<java.util.Map.Entry<UUID,java.util.List<UUID>>> batches=
                 new java.util.ArrayList<>();
+        com.visitor.game.events.StagedInactiveZonePlan zonePlan=beginInactiveZonePlan();
         java.util.Set<UUID> allIds=new java.util.HashSet<>();
         java.util.Set<UUID> seenPlayers=new java.util.HashSet<>();
         for(OrderedInactiveZoneBatch entry:orderedBatches) {
@@ -2527,9 +2553,11 @@ public class Game extends ClientActions {
                         || java.util.Collections.frequency(source,card)!=1
                         || java.util.Collections.frequency(destination,card)!=0)
                     throw new IllegalArgumentException("Invalid cross-player child");
+                zonePlan.move(playerId,id,from,to);
             }
             batches.add(new java.util.AbstractMap.SimpleImmutableEntry<>(playerId,ids));
         }
+        java.util.List<com.visitor.game.events.StagedInactiveZonePlan.Move> zoneMoves=zonePlan.seal();
         // Prevalidation is complete. Preserve original container order on any
         // failure by snapshotting both inactive zones for every participant.
         java.util.Map<UUID,java.util.List<Card>> sourceBefore=new java.util.LinkedHashMap<>();
@@ -2559,8 +2587,8 @@ public class Game extends ClientActions {
         java.util.Map<UUID,com.visitor.game.events.TypedFacts.CardMoved> plannedFacts=
                 new java.util.LinkedHashMap<>();
         int groupIndex=0;
-        for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches)
-            for(UUID cardId:batch.getValue()) {
+        for(com.visitor.game.events.StagedInactiveZonePlan.Move move:zoneMoves) {
+                UUID cardId=move.cardId;
                 Card card=getCard(cardId);
                 com.visitor.game.events.EventId factId=
                         com.visitor.game.events.EventId.fresh();
@@ -2582,6 +2610,8 @@ public class Game extends ClientActions {
         groupFrame.close();
         java.util.List<com.visitor.game.events.EventAbilities.CapturedTrigger> groupCaptures=
                 captureRegisteredTypedFacts(groupFrame);
+        if(!zonePlan.initial().equals(beginInactiveZonePlan().initial()))
+            throw new IllegalStateException("Typed capture changed live inactive-zone order");
         pendingTypedDrawTriggers.ensureCapacity(
                 pendingTypedDrawTriggers.size()+groupCaptures.size());
         committedDrawTriggerCaptures.ensureCapacity(
