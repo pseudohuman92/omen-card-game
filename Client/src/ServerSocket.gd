@@ -88,7 +88,7 @@ func connect_to_server():
 	if GS.userId.is_empty():
 		GS.userId = str(randi_range(1, 100000))
 	_client.inbound_buffer_size = PROFILE_INBOUND_BUFFER_BYTES
-	var error = Transport.connect_peer(_client, GS.get_profile_URL())
+	var error = _client.connect_to_url(GS.get_profile_URL())
 	_polling = error == OK
 	if error != OK:
 		_fail("Could not connect to the profile service: %s" % error_string(error))

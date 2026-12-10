@@ -25,6 +25,13 @@ const INVALID_TARGET_MODULATE := Color(0.4, 0.4, 0.4)
 func is_targeting_board_object() -> bool:
 	return selecting_for != selection_type.KNOWLEDGE and not selection_targets.is_empty()
 
+func _open_selection_popup(cards: Array) -> void:
+	GS.ability_selection_popup = false
+	GS.popup_discard_pile = true
+	GS.popup_message = selection_message
+	selection_message = ""
+	GS.popup_cards = cards
+
 func unpack_selection(selection_options):
 	# Some zones need the discard/list overlay instead of clicks on board cards.
 	selection_id = selection_options.get_id()
@@ -33,27 +40,15 @@ func unpack_selection(selection_options):
 	selection_targets = selection_options.get_possibleTargets()
 	selection_message = selection_options.get_targetMessage()
 	selected_single = []
-	if max_select > 0 and selection_options.get_targetingZone() == GS.Types.SelectFromType.LIST and not selection_candidates.is_empty():
-		GS.ability_selection_popup = false
-		GS.popup_discard_pile = true
-		GS.popup_message = selection_message
-		selection_message = ""
-		GS.popup_cards = selection_candidates.duplicate()
-	if max_select > 0 and selection_options.get_targetingZone() == GS.Types.SelectFromType.DISCARD_PILE:
-		GS.ability_selection_popup = false
-		GS.popup_discard_pile = true
-		GS.popup_message = selection_message
-		selection_message = ""
-		var player = false
-		for c in GS.gameState.get_player().get_discardPile():
-			if selection_targets.has(c.get_id()):
-				player = true
-		if player:
-			print("Selecting from player discard")
-			GS.popup_cards = GS.gameState.get_player().get_discardPile()
-		else:
-			print("Selecting from opponent discard")
-			GS.popup_cards = GS.gameState.get_opponent().get_discardPile()
+	if max_select > 0:
+		var zone = selection_options.get_targetingZone()
+		if zone == GS.Types.SelectFromType.LIST and not selection_candidates.is_empty():
+			_open_selection_popup(selection_candidates.duplicate())
+		elif zone == GS.Types.SelectFromType.DISCARD_PILE:
+			var player_discard = GS.gameState.get_player().get_discardPile()
+			var from_player = player_discard.any(func(c): return selection_targets.has(c.get_id()))
+			print("Selecting from player discard" if from_player else "Selecting from opponent discard")
+			_open_selection_popup(player_discard if from_player else GS.gameState.get_opponent().get_discardPile())
 
 func clear_selection_data():
 	select_from_type = null

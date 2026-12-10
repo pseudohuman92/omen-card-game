@@ -26,7 +26,7 @@ func connect_to_server() -> Error:
 	if url == null or str(url).is_empty():
 		_fail("This draft has no configured endpoint.")
 		return ERR_INVALID_PARAMETER
-	var error := Transport.connect_peer(_client, url)
+	var error := _client.connect_to_url(url)
 	_polling = error == OK
 	if error != OK:
 		_fail("Could not connect to the draft: %s" % error_string(error))
