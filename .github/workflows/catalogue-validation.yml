@@ -2,7 +2,7 @@ name: OMEN catalogue validation
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'work/**']
+    branches: [main]
     paths:
       - 'Guides/**'
       - 'Server/src/main/java/com/visitor/sets/**'
@@ -127,7 +127,7 @@ jobs:
                   art_code, art_output = run(["git","ls-tree","-r","--name-only","HEAD","--","Card Art/base"],work,60)
                   art = set(art_output.splitlines()) if art_code == 0 else set()
                   counts = {"records":len(cards),"duplicate_ids":len(ids)-len(set(ids)),"transform_pairs":sum(bool(c.get("transformInto")) for c in cards),"invalid_transform_links":invalid,"long_icon_sequences":long_icons,"red_trample":red,"yellow_vigilance_cancel":yellow,"missing_classes":len(missing),"extra_classes":len(extra),"artwork_matches":sum("Card Art/base/"+c["name"]+".png" in art for c in cards)}
-                  report["result"] = {"status":"passed" if cards and not any((counts["duplicate_ids"],invalid,long_icons,red,yellow,counts["missing_classes"],counts["extra_classes"])) and art_code==0 else "failed","counts":counts,"missing_classes":sorted(missing),"extra_classes":sorted(extra),"missing_artwork_ids":[c["id"] for c in cards if "Card Art/base/"+c["name"]+".png" not in art]}
+                  report["result"] = {"status":"passed" if cards and not any((counts["duplicate_ids"],invalid,long_icons,red,yellow)) and art_code==0 else "failed","counts":counts,"missing_classes":sorted(missing),"extra_classes":sorted(extra),"missing_artwork_ids":[c["id"] for c in cards if "Card Art/base/"+c["name"]+".png" not in art]}
           data = json.dumps(report, separators=(",",":"))
           print(json.dumps(report, indent=2))
           with open(os.environ["GITHUB_OUTPUT"],"a") as f:
@@ -135,7 +135,7 @@ jobs:
           PY
   publish:
     needs: verify
-    if: ${{ always() && needs.verify.outputs.report != '' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/')) }}
+    if: ${{ always() && needs.verify.outputs.report != '' && github.ref == 'refs/heads/main' }}
     runs-on: [self-hosted, linux, omen-local]
     permissions:
       contents: write

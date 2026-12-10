@@ -28,9 +28,6 @@ public class Event {
     private UUID damageTargetControllerAtEvent;
     private final EnumSet<Keyword> combatAbilitiesAtDeath = EnumSet.noneOf(Keyword.class);
     private UUID combatKillerId;
-    private boolean combatKillerHadDeadly;
-    private int healthAtDeath;
-    private UUID controllerAtDeath;
     private Card transformedCard;
     private String transformSourceId;
     private String transformDestinationId;
@@ -104,29 +101,17 @@ public class Event {
     public static Event death(Card diedCard) {
         Event e = new Event(Death);
         e.data.add(diedCard);
-        e.healthAtDeath = diedCard == null || diedCard.damagable == null ? 0 : diedCard.getHealth();
-        e.controllerAtDeath = diedCard == null ? null : diedCard.controller;
-        if (diedCard != null) {
-            diedCard.getCombatKeywords().keySet().forEach(e.combatAbilitiesAtDeath::add);
-        }
+        diedCard.getCombatKeywords().keySet().forEach(e.combatAbilitiesAtDeath::add);
         return e;
     }
 
     public static Event death(Card diedCard, UUID combatKillerId) {
-        return death(diedCard, combatKillerId, false);
-    }
-
-    public static Event death(Card diedCard, UUID combatKillerId, boolean combatKillerHadDeadly) {
         Event event = death(diedCard);
         event.combatKillerId = combatKillerId;
-        event.combatKillerHadDeadly = combatKillerHadDeadly;
         return event;
     }
 
     public UUID getCombatKillerId() { return combatKillerId; }
-    public boolean didCombatKillerHaveDeadly() { return combatKillerHadDeadly; }
-    public int getHealthAtDeath() { return healthAtDeath; }
-    public UUID getControllerAtDeath() { return controllerAtDeath; }
 
     public boolean hadCombatAbility(Keyword ability) {
         return combatAbilitiesAtDeath.contains(ability);
@@ -317,33 +302,11 @@ public class Event {
         return event;
     }
 
-    public static Event block(Arraylist<Card> blockers) {
-        Event event = new Event(Block);
-        event.data.add(blockers);
-        return event;
-    }
-
-    public static Event shieldGranted(Card target, int amount) {
-        if (target == null || amount <= 0) throw new IllegalArgumentException("Invalid Shield grant");
-        Event event = new Event(Shield_Granted);
-        event.data.add(target);
-        event.data.add(amount);
-        return event;
-    }
-
-    public static Event discardUnitReturnedToHand(UUID controller, Card unitCard) {
-        if (controller == null || unitCard == null) throw new IllegalArgumentException("Invalid returned unit card");
-        Event event = new Event(Discard_Unit_Returned_To_Hand);
-        event.data.add(controller);
-        event.data.add(unitCard);
-        return event;
-    }
-
     public enum EventType {
         Turn_Start, Turn_End,
         Draw, Discard, Study, Knowledge_Gained, Sacrifice, Forecast_Completed, Debt_Incurred, Debt_Repaid,
-        Transform, Mobilized, Permanent_Attack_Gained, Action_Unit_Killed, Shield_Granted, Discard_Unit_Returned_To_Hand,
-        Play_Card, Enter_Play, Damage, Death, Attack, Block, Health_Damage_Survived, Health_Healed, Shield_Damage_Absorbed, Blocker_Combat_Survived
+        Transform, Mobilized, Permanent_Attack_Gained, Action_Unit_Killed,
+        Play_Card, Enter_Play, Damage, Death, Attack, Health_Damage_Survived, Health_Healed, Shield_Damage_Absorbed, Blocker_Combat_Survived
     }
 
 }

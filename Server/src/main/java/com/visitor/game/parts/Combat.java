@@ -21,13 +21,12 @@ import static java.util.UUID.fromString;
 public class Combat extends Stack {
     private final HashSet<UUID> killerUsed = new HashSet<>();
 
-    public boolean isKillerUsed(UUID cardId) {
-        return cardId != null && killerUsed.contains(cardId);
-    }
-
     public void resetKiller(UUID cardId) {
         // A card may use Killer once per battlefield entry, so leaving play restores its keyword.
-        killerUsed.remove(cardId);
+        if (killerUsed.remove(cardId)) {
+            Card card = getCard(cardId);
+            if (card != null) card.addKeyword(Card.Keyword.Killer, false);
+        }
     }
 
     public void enableKiller(Card card) {
@@ -36,8 +35,11 @@ public class Combat extends Stack {
                 .setSlow().setDepleting()
                 .addCanActivateAdditional(() -> !killerUsed.contains(card.getId())
                         && card.hasKeyword(Card.Keyword.Killer) && card.zone == Play)
-                .addAbility("Killer used", () -> killerUsed.add(card.getId()), true)
-                .addTargeting(Zone.Both_Play, target -> Predicates.isEnemyUnit(card.controller).test(target), 1, 1,
+                .addAbility("Killer used", () -> {
+                    killerUsed.add(card.getId());
+                    card.removeKeyword(Card.Keyword.Killer);
+                }, true)
+                .addTargeting(Zone.Both_Play, Predicates.isEnemyUnit(card.controller), 1, 1,
                         "Choose an enemy unit to attack.", target -> killerAttack(card.getId(), target), false);
         card.addActivatedAbility(ability);
     }
@@ -68,16 +70,9 @@ public class Combat extends Stack {
         boolean defenderFirst = defender.hasCombatAbility(Card.Keyword.FirstStrike);
         if (attackerFirst) dealDamage(attackerId, defenderId, new Damage(attacker.getAttack(), false, true));
         if (defenderFirst) dealDamage(defenderId, attackerId, new Damage(defender.getAttack(), false, true));
-        clearDeadlyCombatSources();
-        if (attacker.hasCombatAbility(Card.Keyword.Deadly)) markDeadlyCombatSource(attackerId);
-        if (defender.hasCombatAbility(Card.Keyword.Deadly)) markDeadlyCombatSource(defenderId);
-        try {
-            defender.maybeDieFromAttack();
-            attacker.maybeDieFromBlock();
-            processEvents();
-        } finally {
-            clearDeadlyCombatSources();
-        }
+        defender.maybeDieFromAttack();
+        attacker.maybeDieFromBlock();
+        processEvents();
         // First-wave events may bounce, reenter or Transform either participant.
         // Never direct deferred combat damage at a different battlefield entry.
         Card currentAttacker = getCard(attackerId);
@@ -90,16 +85,9 @@ public class Combat extends Stack {
                 && !currentAttacker.controller.equals(currentDefender.controller)) {
             if (!attackerFirst) dealDamage(attackerId, defenderId, new Damage(currentAttacker.getAttack(), false, true));
             if (!defenderFirst) dealDamage(defenderId, attackerId, new Damage(currentDefender.getAttack(), false, true));
-            clearDeadlyCombatSources();
-            if (currentAttacker.hasCombatAbility(Card.Keyword.Deadly)) markDeadlyCombatSource(attackerId);
-            if (currentDefender.hasCombatAbility(Card.Keyword.Deadly)) markDeadlyCombatSource(defenderId);
-            try {
-                currentDefender.maybeDieFromAttack();
-                currentAttacker.maybeDieFromBlock();
-                processEvents();
-            } finally {
-                clearDeadlyCombatSources();
-            }
+            currentDefender.maybeDieFromAttack();
+            currentAttacker.maybeDieFromBlock();
+            processEvents();
         }
         if (currentAttacker != null && currentAttacker.damagable != null)
             currentAttacker.damagable.clearCombatTargetData();
@@ -152,16 +140,10 @@ public class Combat extends Stack {
         firstStrikeBlockers.forEach(c -> firstStrikeBlockerIds.add(c.getId()));
         firstStrikeAttackers.forEach(Card::dealAttackDamage);
         firstStrikeBlockers.forEach(Card::dealBlockDamage);
-        clearDeadlyCombatSources();
-        allAttackers.forEach(a -> { if (a.zone == Play && a.hasCombatAbility(Card.Keyword.Deadly)) markDeadlyCombatSource(a.getId()); });
-        allBlockers.forEach(b -> { if (b.zone == Play && b.hasCombatAbility(Card.Keyword.Deadly)) markDeadlyCombatSource(b.getId()); });
-        try {
-            allAttackers.forEach(Card::maybeDieFromBlock);
-            allBlockers.forEach(Card::maybeDieFromAttack);
-            processEvents();
-        } finally {
-            clearDeadlyCombatSources();
-        }
+        allAttackers.forEach(Card::maybeDieFromBlock);
+        allBlockers.forEach(Card::maybeDieFromAttack);
+
+        processEvents();
 
         ArrayList<Card> normalAttackers = new Arraylist<>(getAllCardsById(attackers));
         normalAttackers.removeIf(a -> firstStrikeAttackerIds.contains(a.getId()));
@@ -170,16 +152,10 @@ public class Combat extends Stack {
 
         normalAttackers.forEach(Card::dealAttackDamage);
         normalBlockers.forEach(Card::dealBlockDamage);
-        clearDeadlyCombatSources();
-        allAttackers.forEach(a -> { if (a.zone == Play && a.hasCombatAbility(Card.Keyword.Deadly)) markDeadlyCombatSource(a.getId()); });
-        allBlockers.forEach(b -> { if (b.zone == Play && b.hasCombatAbility(Card.Keyword.Deadly)) markDeadlyCombatSource(b.getId()); });
-        try {
-            allAttackers.forEach(Card::maybeDieFromBlock);
-            allBlockers.forEach(Card::maybeDieFromAttack);
-            processEvents();
-        } finally {
-            clearDeadlyCombatSources();
-        }
+        allAttackers.forEach(Card::maybeDieFromBlock);
+        allBlockers.forEach(Card::maybeDieFromAttack);
+
+        processEvents();
     }
 
     void unsetAttackers() {
@@ -190,7 +166,6 @@ public class Combat extends Stack {
     void unsetBlockers() {
         blockers.forEach(u -> getCard(u).unsetBlocking());
         blockers.clear();
-        processEvents();
     }
 
 

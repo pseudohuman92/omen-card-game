@@ -114,7 +114,7 @@ public class HelperFunctions {
             Player p2 = new Player(g, "asd", new String[0]);
             g.addPlayers(p1, p2);
             getClassesInPackage("com.visitor.sets." + COLLECTION_SET).stream()
-                    .filter(s -> !com.visitor.game.Deck.isGeneratedOnly(COLLECTION_SET + "." + s))
+                    .filter(s -> !com.visitor.game.TransformCatalog.isTransformDestination(COLLECTION_SET + "." + s))
                     .forEach(s -> cards.add(createCard(g, p1.getId(), COLLECTION_SET + "." + s)));
             return cards;
         }

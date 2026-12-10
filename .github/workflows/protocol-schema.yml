@@ -4,7 +4,7 @@ name: OMEN shared protocol schema integrity
 on:
   workflow_dispatch:
   push:
-    branches: [main, 'work/**']
+    branches: [main]
     paths:
       - 'Server/src/main/proto/**'
       - 'Client/src/proto/**'
@@ -69,7 +69,7 @@ jobs:
           PY
   publish:
     needs: verify
-    if: ${{ always() && needs.verify.outputs.report != '' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/')) }}
+    if: ${{ always() && needs.verify.outputs.report != '' && github.ref == 'refs/heads/main' }}
     runs-on: [self-hosted, linux, omen-local]
     permissions:
       contents: write

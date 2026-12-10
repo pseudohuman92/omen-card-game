@@ -39,9 +39,9 @@ public class Deck extends Arraylist<Card> {
                 throw new IllegalArgumentException("Invalid decklist entry: " + s);
             int count = parseInt(tokens[0]);
             if (count <= 0) throw new IllegalArgumentException("Decklist count must be positive: " + s);
-            String name = resolveCanonicalCardIdentifier(tokens[1].replace(" ", "")
+            String name = tokens[1].replace(" ", "")
                     .replace("-", "")
-                    .replace("'", ""));
+                    .replace("'", "");
             if (isGeneratedOnly(name)) {
                 throw new IllegalArgumentException("Generated-only card cannot be imported into a deck: " + name);
             }
@@ -54,41 +54,6 @@ public class Deck extends Arraylist<Card> {
         }
     }
 
-    private static volatile java.util.Map<String, String> displayNameToStableId;
-
-    private static java.util.Map<String, String> displayNameLookup() {
-        java.util.Map<String, String> cached = displayNameToStableId;
-        if (cached != null) return cached;
-        synchronized (Deck.class) {
-            if (displayNameToStableId != null) return displayNameToStableId;
-            java.util.Map<String, String> built = new java.util.HashMap<>();
-            try (Game g = new Game()) {
-                UUID owner = UUID.randomUUID();
-                for (String cls : HelperFunctions.getClassesInPackage("com.visitor.sets.base")) {
-                    String stableId = "base." + cls;
-                    Card c = HelperFunctions.createCard(g, owner, stableId);
-                    if (c != null && c.name != null) {
-                        String sanitized = "base." + c.name.replace(" ", "")
-                                .replace("-", "")
-                                .replace("'", "");
-                        built.put(sanitized, stableId);
-                    }
-                }
-            }
-            displayNameToStableId = java.util.Collections.unmodifiableMap(built);
-            return displayNameToStableId;
-        }
-    }
-
-    public static String resolveCanonicalCardIdentifier(String identifier) {
-        if (identifier == null || identifier.isBlank()) return identifier;
-        try {
-            Class.forName("com.visitor.sets." + identifier);
-            return identifier;
-        } catch (ClassNotFoundException ignored) {
-            return displayNameLookup().getOrDefault(identifier, identifier);
-        }
-    }
 
     /** Generated-only infrastructure and all approved Transform destinations. */
     private static final Set<String> GENERATED_INFRASTRUCTURE = Set.of(
@@ -97,8 +62,7 @@ public class Deck extends Arraylist<Card> {
 
     public static boolean isGeneratedOnly(String name) {
         if (name == null) return false;
-        String canonical = resolveCanonicalCardIdentifier(name);
-        String id = canonical.startsWith("base.") ? canonical.substring("base.".length()) : canonical;
+        String id = name.startsWith("base.") ? name.substring("base.".length()) : name;
         return GENERATED_INFRASTRUCTURE.contains(id)
                 || TransformCatalog.isTransformDestination("base." + id);
     }

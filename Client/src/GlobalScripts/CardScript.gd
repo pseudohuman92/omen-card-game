@@ -505,18 +505,11 @@ func _set_hand_badge(card_image: Control, name: String, path: String, visible: b
 
 
 func _card_text_with_keywords(card) -> String:
-	var desc: String = card.get_description()
 	var keywords := PackedStringArray()
 	for name in card.get_abilityKeywords():
 		if name == "Research":
 			continue
-		if (name == "Transform" and desc.contains("Transform:")) \
-				or (name == "Harvest" and desc.contains("Harvest:")) \
-				or (name == "Retaliate" and desc.contains("Retaliate:")) \
-				or (name == "Command" and desc.contains("Command ")):
-			continue
-		var label: String = "First Strike" if name == "FirstStrike" else name.to_snake_case().replace("_", " ").capitalize()
-		keywords.append(label)
+		keywords.append(name.to_snake_case().replace("_", " ").capitalize())
 	for keyword in card.get_numberedKeywords():
 		if keyword.get_name() == "Research":
 			continue
@@ -524,10 +517,8 @@ func _card_text_with_keywords(card) -> String:
 			var name: String = keyword.get_name().to_snake_case().replace("_", " ").capitalize()
 			keywords.append("%s %d" % [name, keyword.get_value()])
 	if keywords.is_empty():
-		return desc
-	if desc.is_empty():
-		return ", ".join(keywords)
-	return ", ".join(keywords) + "\n" + desc
+		return card.get_description()
+	return ", ".join(keywords) + "\n" + card.get_description()
 
 
 func _format_card_type_line(card) -> String:

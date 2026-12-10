@@ -689,7 +689,7 @@ jobs:
             fi
           done
       - name: Publish sanitized graphical results and evidence directly to runner-reports
-        if: ${{ always() && steps.inspect.outputs.report != '' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/')) }}
+        if: ${{ always() && steps.inspect.outputs.report != '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/omen-cards-001-transform-completion') }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -838,7 +838,7 @@ jobs:
           PY
   publish:
     needs: verify
-    if: ${{ always() && needs.verify.outputs.report != '' && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/')) }}
+    if: ${{ always() && needs.verify.outputs.report != '' && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/omen-cards-001-transform-completion') }}
     runs-on: [self-hosted, linux, omen-local]
     permissions:
       contents: write

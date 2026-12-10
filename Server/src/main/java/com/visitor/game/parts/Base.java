@@ -76,7 +76,6 @@ public class Base implements AutoCloseable {
     Arraylist<Event> eventQueue;
     private final Map<UUID, Integer> unitDeathsThisTurn = new HashMap<>();
     private final Map<UUID, Integer> attacksThisTurn = new HashMap<>();
-    private final Map<UUID, Integer> maxAttackDeclarationSizeThisTurn = new HashMap<>();
     private final Map<UUID, Integer> healthLostThisTurn = new HashMap<>();
     private final Map<UUID, Integer> debtDue = new HashMap<>();
 
@@ -182,21 +181,8 @@ public class Base implements AutoCloseable {
         }
     }
 
-    private int lethalCheckDepth;
-    private final java.util.HashSet<UUID> deadlyCombatSourcesSnapshot = new java.util.HashSet<>();
-
-    protected final void enterLethalCheck() { lethalCheckDepth++; }
-    protected final void exitLethalCheck() { lethalCheckDepth--; }
-    protected final void markDeadlyCombatSource(UUID sourceId) {
-        if (sourceId != null) deadlyCombatSourcesSnapshot.add(sourceId);
-    }
-    protected final void clearDeadlyCombatSources() { deadlyCombatSourcesSnapshot.clear(); }
-    public final boolean wasDeadlyCombatSource(UUID sourceId) {
-        return sourceId != null && deadlyCombatSourcesSnapshot.contains(sourceId);
-    }
-
     public boolean isPayingAdditionalCost() {
-        return costPaymentDepth > 0 && lethalCheckDepth == 0;
+        return costPaymentDepth > 0;
     }
 
     public void recordUnitDeath(UUID controller) {
@@ -209,14 +195,6 @@ public class Base implements AutoCloseable {
 
     public void recordUnitAttack(UUID controller) { attacksThisTurn.merge(controller, 1, Integer::sum); }
     public boolean hasAttackedThisTurn(UUID controller) { return attacksThisTurn.getOrDefault(controller, 0) > 0; }
-    public void recordAttackDeclaration(UUID controller, int attackerCount) {
-        if (controller != null && attackerCount > 0) {
-            maxAttackDeclarationSizeThisTurn.merge(controller, attackerCount, Math::max);
-        }
-    }
-    public int getMaxAttackDeclarationSizeThisTurn(UUID controller) {
-        return maxAttackDeclarationSizeThisTurn.getOrDefault(controller, 0);
-    }
     public void recordPlayerHealthLoss(UUID player) { healthLostThisTurn.merge(player, 1, Integer::sum); }
     public boolean hasLostHealthThisTurn(UUID player) { return healthLostThisTurn.getOrDefault(player, 0) > 0; }
     /** Restricted owner-transaction snapshot for damage-related turn history. */
@@ -231,18 +209,12 @@ public class Base implements AutoCloseable {
     protected void clearTurnHistory() {
         unitDeathsThisTurn.clear();
         attacksThisTurn.clear();
-        maxAttackDeclarationSizeThisTurn.clear();
         healthLostThisTurn.clear();
     }
 
     /** Queue an approved form change for the next safe phase checkpoint. */
     public boolean enqueuePendingTransform(PendingTransform request) {
         return pendingTransforms.enqueue(request);
-    }
-
-    /** Cancel any queued form change when a card leaves Play before the checkpoint. */
-    public boolean cancelPendingTransform(UUID cardId) {
-        return pendingTransforms.remove(cardId);
     }
 
     /** Install the rules-owned atomic form/ability/attachment/lethal transition. */

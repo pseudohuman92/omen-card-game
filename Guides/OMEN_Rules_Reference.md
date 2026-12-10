@@ -475,12 +475,3 @@ Five mono-faction Assets introduce alternate victory through 15 Blue knowledge, 
 - If both players simultaneously satisfy terminal victory conditions at the same rules checkpoint, the player whose turn it is wins. Sequentially resolved terminal outcomes are not simultaneous; stop processing after the first terminal result. Preserve ordinary defeat conditions and response windows for unrelated effects; alternate-win claims themselves are not respondable. This turn-player tiebreaker supersedes the previously approved simultaneous-draw ruling; it requires no draw outcome in the wire protocol.
 
 These rulings supersede earlier open questions. No printed card text, costs, thresholds or other card definitions change.
-
-
-## Approved Zombie subtype, Killer-across-Transform, and Unit activated-ability clarifications (2026-12-10)
-
-- **Mortuary Reanimator (`base.Ressurrector`) and Zombie Amalgam (`base.ZombieAmalgam`):** Mortuary Reanimator excludes dying allied units with `CardSubtype.Zombie` (`!dead.hasSubtype(CardSubtype.Zombie)`). `base.ZombieAmalgam` carries the `Zombie` subtype (`["Undead", "Zombie", "Amalgam"]`) in the authoritative catalogue and Java runtime alongside generated `Zombie` tokens.
-- **Killer across Transform (`base.AlphaPredator` → `base.ApexPredator`):** `Killer` remains usable once per battlefield entry. Because Transform preserves the same physical card identity and battlefield entry without emitting leave or enter events, an instance that already activated `Killer` during its current battlefield entry cannot activate `Killer` again after transforming into `ApexPredator` until it leaves and re-enters Play; if `Killer` was not yet used during that entry, `ApexPredator` retains its available `Killer` activation.
-- **Unit activated abilities (`Slow` timing and deployment-turn `{Use}` eligibility):** Unit activated abilities default to **Slow** timing unless explicitly Fast (matching Assets and `Killer`). Deployment sickness restricts only attacking, so ready Units may activate `{Use}` (depleting) abilities on the turn they enter Play without `Blitz`.
-
-

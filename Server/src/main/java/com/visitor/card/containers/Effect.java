@@ -34,8 +34,8 @@ public class Effect {
     private final Game game;
     private Card card;
     private final UUID id;
-    private final java.util.function.IntSupplier minTargetsSupplier;
-    private final java.util.function.IntSupplier maxTargetsSupplier;
+    private final int minTargets;
+    private final int maxTargets;
     private final Predicate<Targetable> predicate;
     private final String targetingMessage;
     private final Base.Zone zone;
@@ -53,24 +53,12 @@ public class Effect {
             Predicate<Targetable> predicate,
             String targetingMessage,
             Consumer<UUID> targetsEffect) {
-        this(game, card, zone, () -> minTargets, () -> maxTargets, predicate, targetingMessage, targetsEffect);
-    }
-
-    public Effect(
-            Game game,
-            Card card,
-            Base.Zone zone,
-            java.util.function.IntSupplier minTargetsSupplier,
-            java.util.function.IntSupplier maxTargetsSupplier,
-            Predicate<Targetable> predicate,
-            String targetingMessage,
-            Consumer<UUID> targetsEffect) {
         this.game = game;
         this.card = card;
         this.zone = Objects.requireNonNullElse(zone, Base.Zone.None);
         this.id = UUID.randomUUID();
-        this.minTargetsSupplier = Objects.requireNonNull(minTargetsSupplier);
-        this.maxTargetsSupplier = Objects.requireNonNull(maxTargetsSupplier);
+        this.minTargets = minTargets;
+        this.maxTargets = maxTargets;
         this.predicate = predicate != null ? predicate : Predicates::none;
         this.targetingMessage = targetingMessage != null ? targetingMessage : "";
         this.targetsEffect = targetsEffect;
@@ -92,11 +80,11 @@ public class Effect {
     }
 
     public int getMinTargets() {
-        return minTargetsSupplier.getAsInt();
+        return minTargets;
     }
 
     public int getMaxTargets() {
-        return maxTargetsSupplier.getAsInt();
+        return maxTargets;
     }
 
     public String getTargetingMessage() {
@@ -114,8 +102,8 @@ public class Effect {
         // The client receives legal IDs and target bounds, never the predicate.
         return Types.Targeting.newBuilder()
                 .setId(id.toString())
-                .setMinTargets(getMinTargets())
-                .setMaxTargets(getMaxTargets())
+                .setMinTargets(minTargets)
+                .setMaxTargets(maxTargets)
                 .setTargetMessage(targetingMessage)
                 .addAllPossibleTargets(getAllPossibleTargets().transformToStringList())
                 .setTargetingZone(HelperFunctions.zoneToSelectFromType(zone));
@@ -134,8 +122,6 @@ public class Effect {
 
     public void validateTargets(List<String> selected) {
         // Recompute candidates on the server; a stale or invented client ID is invalid.
-        int minTargets = getMinTargets();
-        int maxTargets = getMaxTargets();
         require(selected.size() >= minTargets && selected.size() <= maxTargets,
                 "Wrong number of targets");
         Set<UUID> possible = new HashSet<>(getAllPossibleTargets());
@@ -172,7 +158,7 @@ public class Effect {
 
     private void runEffect(Arraylist<UUID> selectedTargets, Map<UUID, Base.Zone> selectedZones) {
         if (game.isEnded()) return;
-        if (getMaxTargets() < 1) {
+        if (maxTargets < 1) {
             targetsEffect.accept(UUID.randomUUID());
         } else {
             for (int i = 0; i < selectedTargets.size(); i++) {
@@ -189,22 +175,7 @@ public class Effect {
         return zone;
     }
 
-    public boolean isTargeted() {
-        return getMaxTargets() >= 1;
-    }
-
-    public boolean hasAnyTargetInSelectedZone() {
-        for (int i = 0; i < targets.size(); i++) {
-            UUID t = targets.get(i);
-            Targetable target = game.getTargetable(t);
-            if (target != null && target.getZone() == targetZones.get(t)) {
-                return true;
-            }
-        }
-        return false;
-    }
-
     public boolean hasEnoughTargets(){
-        return getAllPossibleTargets().size() >= getMinTargets();
+        return getAllPossibleTargets().size() >= minTargets;
     }
 }

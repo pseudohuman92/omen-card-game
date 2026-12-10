@@ -130,7 +130,7 @@ jobs:
           path.write_text(json.dumps(report, indent=2) + "\n", encoding="utf-8")
           PY
       - name: Publish allowlisted integration report directly to runner-reports
-        if: ${{ always() && (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/work/')) }}
+        if: ${{ always() && (github.ref == 'refs/heads/main' || github.ref == 'refs/heads/work/omen-cards-001-transform-completion' || github.ref == 'refs/heads/work/omen-cards-001-mobilize') }}
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}

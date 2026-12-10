@@ -167,28 +167,19 @@ func _drop_data(at_position: Vector2, data: Variant) -> void:
 		GS.gameSocket.study_card(data.card.get_id())
 		return
 	var costs = data.card.get_knowledgeCost()
-	var offered_choices: Array = []
-	for cost in costs:
-		offered_choices.append(cost.get_knowledge())
-	if offered_choices.is_empty() and data.card.get_types().has("Tome"):
-		var study_line: String = data.card.get_description().get_slice("\n", 0)
-		if study_line.contains(" or "):
-			for code in CODES:
-				if study_line.contains("{" + code + "}"):
-					offered_choices.append(CS.to_knowledge_type(code))
-	if offered_choices.is_empty():
+	if costs.is_empty():
 		SS.selected_single.append(GS.Types.Knowledge.NONE)
 		GS.gameSocket.study_card(data.card.get_id())
-	elif offered_choices.size() == 1:
-		SS.selected_single.append(offered_choices[0])
+	elif costs.size() == 1:
+		SS.selected_single.append(costs[0].get_knowledge())
 		GS.gameSocket.study_card(data.card.get_id())
 	else:
 		SS.clear_selection_data()
 		SS.selecting_card = data.card
 		SS.selecting_for = SS.selection_type.KNOWLEDGE
 		SS.selection_message = "Select a knowledge to gain from your information panel."
-		for choice in offered_choices:
-			SS.selection_targets.append(choice)
+		for cost in costs:
+			SS.selection_targets.append(cost.get_knowledge())
 
 func _update_knowledge_choices() -> void:
 	# The active choices glow; unavailable colors are dimmed in the same row.

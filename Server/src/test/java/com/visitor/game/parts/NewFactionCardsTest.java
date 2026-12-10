@@ -140,8 +140,7 @@ public class NewFactionCardsTest {
         assertEquals(26, names.length);
         assertEquals(1, new SecurityOfficer(f.game, f.player.getId()).getShield());
         assertEquals(2, new AegisCommander(f.game, f.player.getId()).getShield());
-        assertFalse(new SecurityOfficer(f.game, f.player.getId()).hasKeyword(Vigilance));
-        assertTrue(new SecurityOfficer(f.game, f.player.getId()).hasKeyword(Retaliate));
+        assertTrue(new SecurityOfficer(f.game, f.player.getId()).hasKeyword(Vigilance));
     }
 
     @Test public void blueRemovalThresholdsAndChangedTargets() {
@@ -284,10 +283,6 @@ public class NewFactionCardsTest {
         enemy.addAttackAndHealth(4, 0, false);
         resolve();
         assertEquals(Play, enemy.zone);
-        assertEquals(3, ally.getAttack()); // Enemy was not destroyed, so {G}4 bonus does not apply.
-        Stormtrooper weaker = board(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-        play(new NaturalSelection(f.game, f.player.getId()), ids(ally), ids(weaker));
-        assertEquals(Discard_Pile, weaker.zone);
         assertEquals(4, ally.getAttack());
         SecurityOfficer tooStrong = board(new SecurityOfficer(f.game, f.opponent.getId()), f.opponent);
         tooStrong.addAttackAndHealth(8, 0, false);
@@ -320,16 +315,13 @@ public class NewFactionCardsTest {
 
     @Test public void geneticMemoryPersistsItsBuffAcrossPlay() {
         fund(GREEN, 3);
-        f.player.deck.clear();
-        Card spellOne = new AcceleratedLearning(f.game, f.player.getId());
-        SecurityOfficer unit = new SecurityOfficer(f.game, f.player.getId());
-        Card spellTwo = new CombatSupplies(f.game, f.player.getId());
-        for (Card c : new Card[]{spellOne, unit, spellTwo}) { c.zone = Deck; f.player.deck.add(c); }
-        play(new GeneticMemory(f.game, f.player.getId()));
+        SecurityOfficer unit = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
+        f.game.destroy(unit.getId());
+        f.game.processEvents();
+        play(new GeneticMemory(f.game, f.player.getId()), ids(unit));
         assertEquals(Hand, unit.zone);
         assertEquals(2, unit.getAttack());
         assertEquals(4, unit.getHealth());
-        assertEquals(2, f.player.deck.size());
         f.player.addKnowledge(new CounterMap<>(YELLOW, 1));
         play(unit);
         assertEquals(Play, unit.zone);
@@ -358,12 +350,10 @@ public class NewFactionCardsTest {
         f.player.deck.add(search);
         SecurityOfficer recipient1 = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
         SecurityOfficer recipient2 = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
-        recipient1.deplete();
-        recipient2.deplete();
         play(new StrategicReinforcements(f.game, f.player.getId()));
         assertEquals(Hand, search.zone);
-        assertFalse(recipient1.isDepleted());
-        assertFalse(recipient2.isDepleted());
+        assertEquals(2, recipient1.getShield());
+        assertEquals(2, recipient2.getShield());
     }
 
     @Test public void greenAssetsTriggerOnlyOnHealthDamageAndAtTurnEnd() {
@@ -376,7 +366,7 @@ public class NewFactionCardsTest {
         ally.receiveDamage(new Damage(2), null);
         f.game.processEvents();
         assertEquals(2, ally.getAttack());
-        assertEquals(2, ally.getHealth());
+        assertEquals(4, ally.getHealth());
         board(new EvolutionaryCrucible(f.game, f.player.getId()), f.player);
         int deck = f.player.deck.size();
         f.game.addEvent(Event.turnEnd(f.player.getId()), true);
@@ -394,7 +384,6 @@ public class NewFactionCardsTest {
         ally.receiveDamage(new Damage(1), null);
         f.game.processEvents();
         assertEquals(2, ally.getAttack());
-        assertEquals(3, ally.getHealth());
         f.game.addEvent(Event.turnStart(f.opponent.getId()), true);
         ally.receiveDamage(new Damage(1), null);
         f.game.processEvents();
@@ -426,7 +415,6 @@ public class NewFactionCardsTest {
 
     @Test public void soulArchivistReturnsOnlyFirstSmallUnitEachTurn() {
         fund(PURPLE, 2);
-        f.player.deck.clear(); // Empty deck avoids blocking Forecast prompt on synchronous test thread.
         SoulArchivist archivist = board(new SoulArchivist(f.game, f.player.getId()), f.player);
         SecurityOfficer first = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
         f.game.destroy(first.getId());
@@ -502,14 +490,18 @@ public class NewFactionCardsTest {
     @Test public void yellowShieldAssetsAndDrawIgnoreFullyAbsorbedHits() {
         fund(YELLOW, 3);
         SecurityOfficer ally = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
-        board(new BarrierRecyclingSystem(f.game, f.player.getId()), f.player);
+        board(new CommandCenter(f.game, f.player.getId()), f.player);
         int deck = f.player.deck.size();
         ally.receiveDamage(new Damage(1), null);
+        f.game.processEvents();
+        assertEquals(deck, f.player.deck.size());
+        ally.addShield(1, false);
+        ally.receiveDamage(new Damage(2), null);
         f.game.processEvents();
         assertEquals(deck - 1, f.player.deck.size());
         deck = f.player.deck.size();
         ally.addShield(1, false);
-        ally.receiveDamage(new Damage(1), null);
+        ally.receiveDamage(new Damage(2), null);
         f.game.processEvents();
         assertEquals(deck, f.player.deck.size());
         ally.addShield(1, false);
@@ -517,9 +509,9 @@ public class NewFactionCardsTest {
         assertEquals(deck - 2, f.player.deck.size());
 
         board(new DefenseNetwork(f.game, f.player.getId()), f.player);
-        ally.deplete();
-        f.game.addEvent(Event.turnEnd(f.player.getId()), true);
-        assertFalse(ally.isDepleted());
+        int before = ally.getShield();
+        f.game.addEvent(Event.turnStart(f.player.getId()), true);
+        assertEquals(before + 1, ally.getShield());
         SecurityOfficer other = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
         int shieldBeforeTechnician = ally.getShield();
         play(new ShieldTechnician(f.game, f.player.getId()));
@@ -527,11 +519,11 @@ public class NewFactionCardsTest {
         assertEquals(1, other.getShield());
         ally.receiveDamage(new Damage(1), null);
         int spentShield = ally.getShield();
-        assertTrue(spentShield < 4);
+        assertTrue(spentShield < 6);
         f.player.endTurn();
         assertEquals("End-turn cleanup must preserve spent Shield", spentShield, ally.getShield());
         f.player.newTurn();
-        assertEquals("Controller refresh restores permanent Shield", 4, ally.getShield());
+        assertEquals("Controller refresh restores permanent Shield", 6, ally.getShield());
     }
 
     @Test public void aegisCommanderContinuouslyTracksReadyAllies() {

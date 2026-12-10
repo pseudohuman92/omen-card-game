@@ -19,10 +19,6 @@ public class Events extends Messaging {
         return eventProcessingDepth != 0;
     }
 
-    public final boolean isDispatchingEvents() {
-        return eventProcessingDepth != 0;
-    }
-
     /**
      * Explicit owner-only buffer for legacy event publication. This isolates
      * event enqueueing, not arbitrary live Game mutations or callback effects.
@@ -130,19 +126,6 @@ public class Events extends Messaging {
                     while (!ended && !tempQueue.isEmpty()) {
                     Event e = tempQueue.remove(0);
                     out.println("Processing Event: " + e.type);
-                    if (e.type == Event.EventType.Turn_Start) {
-                        for (Card card : getBothZones(Zone.Play)) {
-                            if (card != null) card.resetOncePerTurnTriggerWindow();
-                        }
-                    } else if (e.type == Event.EventType.Turn_End && !e.data.isEmpty() && e.data.get(0) instanceof UUID) {
-                        UUID endingOwner = (UUID) e.data.get(0);
-                        for (Card card : new Arraylist<>(getBothZones(Zone.Play))) {
-                            if (ended) break;
-                            if (card != null && card.zone == Zone.Play) {
-                                card.evaluateTurnEndTransformBeforeTriggers(endingOwner);
-                            }
-                        }
-                    }
                     java.util.Map<UUID, java.util.List<java.util.function.BooleanSupplier>> claims = new java.util.LinkedHashMap<>();
                     terminalClaims.add(claims);
                     try {
