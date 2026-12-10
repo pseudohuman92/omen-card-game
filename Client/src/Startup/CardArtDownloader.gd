@@ -18,6 +18,7 @@ var last_completed := 0
 var last_total := 0
 var last_message := "Checking card art..."
 var last_problem := ""
+var last_failed_count := 0
 var _running := false
 var _expected_paths: Dictionary = {}
 
@@ -32,6 +33,7 @@ func start() -> void:
 	_running = true
 	has_started = true
 	last_problem = ""
+	last_failed_count = 0
 	_expected_paths.clear()
 	_report_progress(0, 0, "Checking card art...")
 	var database_error := await _read_card_database()
@@ -203,5 +205,6 @@ func _report_finished(total: int, existing: int, downloaded: int, failed: Array,
 	last_total = total
 	last_completed = total
 	last_problem = problem
+	last_failed_count = failed.size()
 	last_message = "Card art ready" if problem.is_empty() else problem
 	finished.emit(total, existing, downloaded, failed, problem)
