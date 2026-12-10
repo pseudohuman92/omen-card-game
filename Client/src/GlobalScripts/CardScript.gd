@@ -74,14 +74,32 @@ var _downloaded_art_textures: Dictionary = {}
 var _printed_stats: Dictionary = {}
 
 func _ready():
-	# Printed stats provide the baseline for green/white/red stat text.
-	var database = JSON.parse_string(FileAccess.get_file_as_string("res://assets/card-data/omen_cards.json"))
-	if database is Dictionary:
-		for entry in database.get("cards", []):
-			if entry is Dictionary and entry.get("printedStats") is Dictionary:
-				_printed_stats[str(entry.get("name", ""))] = entry.printedStats
+	# Bundled catalogue may not exist in a clean checkout. The downloader
+	# populates GS.preview_catalogue asynchronously from the repository.
+	var path := "res://assets/card-data/omen_cards.json"
+	if not FileAccess.file_exists(path):
+		return
+	var file := FileAccess.open(path, FileAccess.READ)
+	if file == null:
+		return
+	var contents := file.get_as_text()
+	if contents.strip_edges().is_empty():
+		return
+	var parser := JSON.new()
+	if parser.parse(contents) != OK:
+		push_warning("CardScript: bundled card database is invalid; waiting for downloaded catalogue.")
+		return
+	if parser.data is Dictionary and parser.data.get("cards") is Array:
+		_cache_printed_stats(parser.data.cards)
+
+func _cache_printed_stats(cards: Array) -> void:
+	for entry in cards:
+		if entry is Dictionary and entry.get("printedStats") is Dictionary:
+			_printed_stats[str(entry.get("name", ""))] = entry.printedStats
 
 func stat_color(card, stat: String, current: int) -> Color:
+	if _printed_stats.is_empty() and not GS.preview_catalogue.is_empty():
+		_cache_printed_stats(GS.preview_catalogue)
 	var printed: Dictionary = _printed_stats.get(card.get_name(), {})
 	if not printed.has(stat):
 		return Color.WHITE
