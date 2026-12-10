@@ -10,9 +10,12 @@ class ImpactTests(unittest.TestCase):
     def test_client_component_dependencies(self):
         cases = {
             "Client/src/GameBoard/GameBoard.gd": ("regression", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls", "touch_controls"),
-            "Client/src/Draft/DraftSocket.gd": ("regression", "draft_builder", "touch_controls"),
-            "Client/src/DeckBuilder/Collection.gd": ("regression", "draft_builder", "touch_controls"),
-            "Client/src/MainMenu/MainMenu.tscn": ("regression", "touch_controls"),
+            "Client/src/Draft/DraftSocket.gd": ("socket_transport",),
+            "Client/src/Draft/Draft.gd": ("socket_transport", "draft_builder", "touch_controls"),
+            "Client/src/DeckBuilder/Collection.gd": ("deck_collection", "draft_builder", "touch_controls"),
+            "Client/src/MainMenu/MainMenu.tscn": ("menu_and_assets", "touch_controls"),
+            "Client/src/GameSocket.gd": ("regression", "socket_transport", "touch_controls"),
+            "Client/src/ServerSocket.gd": ("socket_transport",),
             "Client/src/GlobalScripts/SoundEffects.gd": ("regression", "sound_effects", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls"),
             "Client/tests/tutorial_flow.gd": ("tutorial_flow",),
             "Client/tests/sound_effects.tscn": ("sound_effects",),
@@ -20,7 +23,7 @@ class ImpactTests(unittest.TestCase):
         for path, expected in cases.items():
             with self.subTest(path=path):
                 self.assertEqual(client_selection([path]), expected)
-        self.assertEqual(client_selection(["Client/src/Draft/DraftSocket.gd", "Client/src/Tutorial/Tutorial.gd"]), ("regression", "tutorial_flow", "draft_builder", "touch_controls"))
+        self.assertEqual(client_selection(["Client/src/Draft/Draft.gd", "Client/src/Tutorial/Tutorial.gd"]), ("socket_transport", "tutorial_flow", "draft_builder", "touch_controls"))
     def test_client_shared_dependencies(self):
         for path in ("Client/src/Cards/Card.gd", "Client/src/GlobalScripts/GameState.gd", "Client/src/GlobalScripts/CardScript.gd", "Client/src/Themes/theme.tres", "Client/tests/regression.gd", "Client/tests/VisualEvidence.gd", "Client/project.godot", "Server/pom.xml"):
             with self.subTest(path=path):
@@ -216,7 +219,7 @@ class ImpactTests(unittest.TestCase):
     def test_isolated_client_suite_files(self):
         from test_impact import result_aware_client, workflow_reusable
         rows = {"graphical:"+s: ("passed", "old") for s in CLIENT}
-        for suite in ("incremental_updates", "zone_movement", "card_ui_controls", "draft_builder", "touch_controls"):
+        for suite in ("menu_and_assets", "deck_collection", "socket_transport", "incremental_updates", "zone_movement", "card_ui_controls", "draft_builder", "touch_controls"):
             path = "Client/tests/suite_"+suite+".gd"
             self.assertEqual(client_selection([path]), (suite,))
             self.assertEqual(result_aware_client((suite,), rows, lambda rev: [path]), (suite,))
@@ -262,6 +265,143 @@ class ImpactTests(unittest.TestCase):
             self.assertEqual(result_aware_server(expected, rows, lambda rev: [test_path], root), expected)
             self.assertEqual(result_aware_server(expected, rows, lambda rev: [prod_path], root), [])
             self.assertFalse(workflow_reusable("server", rows, lambda rev: [prod_path]))
+
+    def test_server_deck_and_transform_subsystem_mappings(self):
+        from test_impact import DECK_TESTS, TRANSFORM_TESTS
+        with tempfile.TemporaryDirectory() as root:
+            root_path = Path(root)
+            for rel in (
+                "Server/src/main/java/com/visitor/game/Deck.java",
+                "Server/src/main/java/com/visitor/game/TransformProgress.java",
+                "Server/src/main/java/com/visitor/game/parts/Game.java",
+            ):
+                p = root_path / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.touch()
+            for cls in set(DECK_TESTS) | set(TRANSFORM_TESTS):
+                tp = root_path / "Server/src/test/java" / (cls.replace(".", "/") + ".java")
+                tp.parent.mkdir(parents=True, exist_ok=True)
+                tp.touch()
+            self.assertEqual(server_selection(["Server/src/main/java/com/visitor/game/Deck.java"], root), sorted(DECK_TESTS))
+            self.assertEqual(server_selection(["Server/src/main/java/com/visitor/game/TransformProgress.java"], root), sorted(TRANSFORM_TESTS))
+            self.assertEqual(
+                server_selection([
+                    "Server/src/main/java/com/visitor/game/Deck.java",
+                    "Server/src/main/java/com/visitor/game/parts/Game.java",
+                ], root),
+                [],
+            )
+
+    def test_server_per_card_class_selection_and_conservative_fallback(self):
+        from test_impact import CARD_BASELINE_TESTS, AI_TESTS
+        with tempfile.TemporaryDirectory() as root:
+            root_path = Path(root)
+            def write_file(rel, content):
+                p = root_path / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.write_text(content, encoding="utf-8")
+
+            for cls in set(CARD_BASELINE_TESTS) | set(AI_TESTS):
+                write_file("Server/src/test/java/" + cls.replace(".", "/") + ".java", "class T {}")
+
+            write_file("Server/src/main/java/com/visitor/sets/base/AlphaCard.java", "class AlphaCard {}")
+            write_file("Server/src/main/java/com/visitor/sets/token/MiniBot.java", "class MiniBot {}")
+            write_file("Server/src/main/java/com/visitor/sets/base/BotFactory.java", "class BotFactory { MiniBot make() { return new MiniBot(); } }")
+            write_file("Server/src/main/java/com/visitor/sets/base/AiStaple.java", "class AiStaple {}")
+            write_file("Server/src/main/java/com/visitor/game/AiPlayer.java", "class AiPlayer { String x = \"AiStaple\"; }")
+            write_file("Server/src/main/java/com/visitor/sets/base/CoreLinkedCard.java", "class CoreLinkedCard {}")
+            write_file("Server/src/main/java/com/visitor/card/Card.java", "class Card { /* CoreLinkedCard */ }")
+
+            write_file("Server/src/test/java/com/visitor/sets/AlphaCardTest.java", "class AlphaCardTest { AlphaCard c; }")
+            write_file("Server/src/test/java/com/visitor/sets/BotFactoryTest.java", "class BotFactoryTest { BotFactory f; }")
+
+            # Isolated card selects baseline + direct test references
+            self.assertEqual(
+                server_selection(["Server/src/main/java/com/visitor/sets/base/AlphaCard.java"], root),
+                sorted(set(CARD_BASELINE_TESTS) | {"com.visitor.sets.AlphaCardTest"}),
+            )
+            # Token expands 1-hop to referencing set card tests
+            self.assertEqual(
+                server_selection(["Server/src/main/java/com/visitor/sets/token/MiniBot.java"], root),
+                sorted(set(CARD_BASELINE_TESTS) | {"com.visitor.sets.BotFactoryTest"}),
+            )
+            # Card referenced in AiPlayer includes AI tests
+            self.assertEqual(
+                server_selection(["Server/src/main/java/com/visitor/sets/base/AiStaple.java"], root),
+                sorted(set(CARD_BASELINE_TESTS) | set(AI_TESTS)),
+            )
+            # Card referenced in core engine Card.java conservatively falls back to full suite
+            self.assertEqual(
+                server_selection(["Server/src/main/java/com/visitor/sets/base/CoreLinkedCard.java"], root),
+                [],
+            )
+
+    def test_live_repo_server_selective_and_fallback_boundaries(self):
+        repo_root = Path(__file__).resolve().parent.parent
+        # Single isolated card class selects narrow subset instead of full suite
+        qr = server_selection(["Server/src/main/java/com/visitor/sets/base/QuantumReactor.java"], str(repo_root))
+        self.assertIn("com.visitor.game.CardCatalogTest", qr)
+        self.assertIn("com.visitor.sets.OmenCards001CatalogueRegressionTest", qr)
+        self.assertIn("com.visitor.sets.OmenCards001BlueMechanicsRegressionTest", qr)
+        self.assertLess(len(qr), 15)
+        # Shared core engine file conservatively falls back to full suite ([])
+        self.assertEqual(server_selection(["Server/src/main/java/com/visitor/game/parts/Game.java"], str(repo_root)), [])
+        self.assertEqual(server_selection(["Server/src/main/proto/Types.proto"], str(repo_root)), [])
+
+    def test_expanded_integration_scenario_selection(self):
+        from test_impact import result_aware_integration
+        self.assertEqual(integration_selection(["Server/src/main/java/com/visitor/server/DraftEndpoint.java"]), "draft")
+        self.assertEqual(integration_selection(["Server/src/main/java/com/visitor/game/AiPlayer.java"]), "ai")
+        self.assertEqual(integration_selection(["Server/src/main/java/com/visitor/server/AiEndpoint.java"]), "ai")
+        self.assertEqual(
+            integration_selection([
+                "Server/src/main/java/com/visitor/server/DraftEndpoint.java",
+                "Server/src/main/java/com/visitor/server/AiEndpoint.java",
+            ]),
+            "full",
+        )
+        rows = {"integration:full": ("passed", "old")}
+        self.assertEqual(result_aware_integration("ai", rows, lambda rev: ["Server/src/main/java/com/visitor/game/AiStrategy.java"]), "ai")
+        self.assertEqual(result_aware_integration("ai", rows, lambda rev: ["Server/src/main/java/com/visitor/server/GameEndpoint.java"]), "full")
+
+    def test_goal_ctl_verification_plan_selective_and_fallback(self):
+        import sys
+        repo_root = Path(__file__).resolve().parent.parent
+        scripts_dir = str(repo_root / ".agents" / "scripts")
+        if scripts_dir not in sys.path:
+            sys.path.insert(0, scripts_dir)
+        import goal_ctl
+
+        # Isolated single card edit -> selective Server, no Client/Integration
+        plan_card = goal_ctl.compute_verification_plan(repo_root, ["Server/src/main/java/com/visitor/sets/base/QuantumReactor.java"])
+        self.assertTrue(plan_card["server"])
+        self.assertEqual(plan_card["server_scope"], "selective")
+        self.assertIn("com.visitor.sets.OmenCards001BlueMechanicsRegressionTest", plan_card["server_tests"])
+        self.assertEqual(plan_card["client_suites"], [])
+        self.assertIsNone(plan_card["integration"])
+
+        # Core engine edit -> full Server fallback
+        plan_core = goal_ctl.compute_verification_plan(repo_root, ["Server/src/main/java/com/visitor/game/parts/Game.java"])
+        self.assertTrue(plan_core["server"])
+        self.assertEqual(plan_core["server_scope"], "full")
+        self.assertEqual(plan_core["server_tests"], [])
+
+        # Isolated MainMenu edit -> selective Client (menu_and_assets + touch_controls), no Server
+        plan_menu = goal_ctl.compute_verification_plan(repo_root, ["Client/src/MainMenu/MainMenu.gd"])
+        self.assertFalse(plan_menu["server"])
+        self.assertEqual(plan_menu["client_scope"], "selective")
+        self.assertEqual(plan_menu["client_suites"], ["menu_and_assets", "touch_controls"])
+
+        # DraftSocket edit -> selective socket_transport + draft integration
+        plan_draft = goal_ctl.compute_verification_plan(repo_root, ["Client/src/Draft/DraftSocket.gd"])
+        self.assertEqual(plan_draft["client_suites"], ["socket_transport"])
+        self.assertEqual(plan_draft["integration"], "draft")
+
+        # Protocol edit -> full Server + full Client + full Integration + Protocol
+        plan_proto = goal_ctl.compute_verification_plan(repo_root, ["Server/src/main/proto/Types.proto"])
+        self.assertTrue(plan_proto["protocol"])
+        self.assertEqual(plan_proto["server_scope"], "full")
+        self.assertEqual(plan_proto["integration"], "full")
 
 if __name__ == "__main__":
     unittest.main()
