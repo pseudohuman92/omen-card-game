@@ -312,9 +312,9 @@ text = "Type"
 [node name="TypeLineIcon" type="TextureRect" parent="InternalContainer/CardImage/Contents/TypeLine"]
 layout_mode = 1
 anchors_preset = 0
-offset_left = 5.0
+offset_left = -31.0
 offset_top = -3.0
-offset_right = 36.0
+offset_right = 0.0
 offset_bottom = 28.0
 mouse_filter = 2
 expand_mode = 1
