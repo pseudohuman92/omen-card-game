@@ -33,7 +33,7 @@ import run_quiet_tests  # noqa: E402
 import safety_gate  # noqa: E402
 
 
-VALID_SUBAGENT_TOOLS = frozenset(("read_file", "edit_file", "write_file", "run_command", "send_message"))
+VALID_SUBAGENT_TOOLS = frozenset(("view_file", "replace_file_content", "write_to_file", "run_command", "send_message"))
 
 
 def _git(args: list[str], cwd: Path) -> str:

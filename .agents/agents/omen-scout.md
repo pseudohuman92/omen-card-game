@@ -5,7 +5,7 @@ description: >-
   classify call sites, or extract card/rule invariants on the light flash tier
   without polluting the main implementation context.
 tools:
-  - read_file
+  - view_file
   - run_command
   - send_message
 subagent: true
