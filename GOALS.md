@@ -39,6 +39,7 @@
 | `OMEN-AUDIO-001` | P2 | Planned (design-only: new client sound effects set; registered 2026-12-10) | None | [goals/OMEN-AUDIO-001.md](goals/OMEN-AUDIO-001.md) |
 | `OMEN-RULES-001` | P2 | Planned (docs-only: comprehensive numbered rulebook; registered 2026-12-10) | None | [goals/OMEN-RULES-001.md](goals/OMEN-RULES-001.md) |
 | `OMEN-DOCS-001` | P2 | Planned (docs-only: revise, refactor & reorganize repo docs; registered 2026-12-10) | None | [goals/OMEN-DOCS-001.md](goals/OMEN-DOCS-001.md) |
+| `OMEN-DOCS-002` | P2 | Planned (docs-only: full codebase audit & Implementation Guide rewrite; registered 2026-12-10) | None | [goals/OMEN-DOCS-002.md](goals/OMEN-DOCS-002.md) |
 | `OMEN-AUDIT-001` | P2 | Planned (read-only: repo analysis & goal proposals; registered 2026-12-10) | None | [goals/OMEN-AUDIT-001.md](goals/OMEN-AUDIT-001.md) |
 | `OMEN-NET-001` | P2 | Planned (blocked) | `OMEN-SEC-001`, `QA-001` | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
 | `OMEN-INFRA-001` | P3 | Planned (deferred) | `QA-001`, `CLIENT-003`, `PROTO-001` (done) | [GOALS_HISTORY.md](GOALS_HISTORY.md) |
