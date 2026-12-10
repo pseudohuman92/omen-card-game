@@ -80,18 +80,19 @@ public class GameInactiveZoneTransactionTest {
         try(GameTestFixture f=new GameTestFixture()) {
             Card first=f.player.deck.get(0),second=f.player.deck.get(1);
             f.game.executeAction(()->{
-                assertTrue(f.game.committedDrawFacts().isEmpty());
+                int baseline=f.game.committedDrawFacts().size();
+                assertEquals(10,baseline);
                 assertThrows(IllegalArgumentException.class,()->f.game.transferDeckCardsAtomically(
                         f.player.getId(),Arrays.asList(first.getId(),UUID.randomUUID())));
-                assertTrue(f.game.committedDrawFacts().isEmpty());
+                assertEquals(baseline,f.game.committedDrawFacts().size());
                 f.game.transferDeckCardsAtomically(f.player.getId(),
                         Arrays.asList(first.getId(),second.getId()));
                 java.util.List<com.visitor.game.events.EventFact> facts=f.game.committedDrawFacts();
-                assertEquals(2,facts.size());
-                assertEquals(0,facts.get(0).sequence());
-                assertEquals(1,facts.get(1).sequence());
-                assertEquals(first.getId(),((com.visitor.game.events.TypedFacts.CardDrawn)facts.get(0)).cardId());
-                assertEquals(second.getId(),((com.visitor.game.events.TypedFacts.CardDrawn)facts.get(1)).cardId());
+                assertEquals(baseline+2,facts.size());
+                assertEquals(baseline,facts.get(baseline).sequence());
+                assertEquals(baseline+1,facts.get(baseline+1).sequence());
+                assertEquals(first.getId(),((com.visitor.game.events.TypedFacts.CardDrawn)facts.get(baseline)).cardId());
+                assertEquals(second.getId(),((com.visitor.game.events.TypedFacts.CardDrawn)facts.get(baseline+1)).cardId());
             }).join();
         }
     }
@@ -100,21 +101,24 @@ public class GameInactiveZoneTransactionTest {
         try(GameTestFixture f=new GameTestFixture()) {
             Card first=f.player.deck.get(0),second=f.player.deck.get(1);
             f.game.executeAction(()->{
+                int baseline=f.game.committedDrawFrames().size();
+                assertEquals(1,baseline);
                 assertThrows(IllegalArgumentException.class,()->f.game.transferDeckCardsAtomically(
                         f.player.getId(),Arrays.asList(first.getId(),UUID.randomUUID())));
-                assertTrue(f.game.committedDrawFrames().isEmpty());
+                assertEquals(baseline,f.game.committedDrawFrames().size());
                 f.game.transferDeckCardsAtomically(f.player.getId(),
                         Arrays.asList(first.getId(),second.getId()));
                 java.util.List<com.visitor.game.events.EventCoordinator.ActionFrame> frames =
                         f.game.committedDrawFrames();
-                assertEquals(1,frames.size());
-                assertTrue(frames.get(0).isClosed());
-                assertEquals(2,frames.get(0).outcomes().size());
-                assertEquals(2,frames.get(0).facts().size());
+                assertEquals(baseline+1,frames.size());
+                com.visitor.game.events.EventCoordinator.ActionFrame committed=frames.get(baseline);
+                assertTrue(committed.isClosed());
+                assertEquals(2,committed.outcomes().size());
+                assertEquals(2,committed.facts().size());
                 assertEquals(first.getId(),((com.visitor.game.events.TypedFacts.CardDrawn)
-                        frames.get(0).facts().get(0)).cardId());
+                        committed.facts().get(0)).cardId());
                 assertEquals(second.getId(),((com.visitor.game.events.TypedFacts.CardDrawn)
-                        frames.get(0).facts().get(1)).cardId());
+                        committed.facts().get(1)).cardId());
             }).join();
         }
     }
@@ -126,19 +130,23 @@ public class GameInactiveZoneTransactionTest {
                     com.visitor.game.events.EventCause.Kind.RULE,null,null);
             com.visitor.game.events.TypedAttempts.DrawOne root=new com.visitor.game.events.TypedAttempts.DrawOne(
                     com.visitor.game.events.EventId.fresh(),null,cause,f.player.getId());
-            f.game.executeAction(()->f.game.executeExpandedDrawAtomically(root,(attempt,lineage)->{
-                if(attempt==root)return com.visitor.game.events.ReplacementChildContinuation.Outcome.expand(
-                        Arrays.asList(
-                            new com.visitor.game.events.TypedAttempts.DrawOne(
-                                com.visitor.game.events.EventId.fresh(),root.id(),cause,f.player.getId()),
-                            new com.visitor.game.events.TypedAttempts.DrawOne(
-                                com.visitor.game.events.EventId.fresh(),root.id(),cause,f.player.getId())),
-                        lineage);
-                return com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(attempt,lineage);
-            })).join();
+            final int[] baseline=new int[1];
+            f.game.executeAction(()->{
+                baseline[0]=f.game.committedDrawFacts().size();
+                f.game.executeExpandedDrawAtomically(root,(attempt,lineage)->{
+                    if(attempt==root)return com.visitor.game.events.ReplacementChildContinuation.Outcome.expand(
+                            Arrays.asList(
+                                new com.visitor.game.events.TypedAttempts.DrawOne(
+                                    com.visitor.game.events.EventId.fresh(),root.id(),cause,f.player.getId()),
+                                new com.visitor.game.events.TypedAttempts.DrawOne(
+                                    com.visitor.game.events.EventId.fresh(),root.id(),cause,f.player.getId())),
+                            lineage);
+                    return com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(attempt,lineage);
+                });
+            }).join();
             assertEquals(Base.Zone.Hand,first.zone);
             assertEquals(Base.Zone.Hand,second.zone);
-            f.game.executeAction(()->assertEquals(2,f.game.committedDrawFacts().size())).join();
+            f.game.executeAction(()->assertEquals(baseline[0]+2,f.game.committedDrawFacts().size())).join();
         }
     }
 
@@ -150,6 +158,8 @@ public class GameInactiveZoneTransactionTest {
                     com.visitor.game.events.EventCause.Kind.RULE,null,null);
             com.visitor.game.events.TypedAttempts.DrawOne root=new com.visitor.game.events.TypedAttempts.DrawOne(
                     com.visitor.game.events.EventId.fresh(),null,cause,f.player.getId());
+            final int[] baseline=new int[1];
+            f.game.executeAction(()->baseline[0]=f.game.committedDrawFacts().size()).join();
             assertThrows(java.util.concurrent.CompletionException.class,()->f.game.executeAction(
                     ()->f.game.executeExpandedDrawAtomically(root,(attempt,lineage)->{
                         if(attempt==root)return com.visitor.game.events.ReplacementChildContinuation.Outcome.expand(
@@ -164,7 +174,7 @@ public class GameInactiveZoneTransactionTest {
             assertTrue(f.player.deck.contains(first));
             assertEquals(Base.Zone.Deck,first.zone);
             assertEquals(handBefore,f.player.hand.size());
-            f.game.executeAction(()->assertTrue(f.game.committedDrawFacts().isEmpty())).join();
+            f.game.executeAction(()->assertEquals(baseline[0],f.game.committedDrawFacts().size())).join();
         }
     }
 
@@ -179,11 +189,13 @@ public class GameInactiveZoneTransactionTest {
                     new com.visitor.game.events.OptionalReplacementPreferences(registry);
             int deckBefore=f.player.deck.size();
             f.game.executeAction(()->{
+                int baseline=f.game.committedDrawFacts().size();
                 f.game.executeRegisteredDrawAtomically(root,registry,
                         java.util.Collections.emptyList(),preferences,id->null);
-                assertEquals(1,f.game.committedDrawFacts().size());
+                assertEquals(baseline+1,f.game.committedDrawFacts().size());
                 assertThrows(IllegalStateException.class,()->f.game.executeRegisteredDrawAtomically(
                         root,registry,java.util.Collections.emptyList(),preferences,id->null));
+                assertEquals(baseline+1,f.game.committedDrawFacts().size());
             }).join();
             assertEquals(deckBefore-1,f.player.deck.size());
         }
@@ -196,6 +208,7 @@ public class GameInactiveZoneTransactionTest {
             com.visitor.game.events.TypedAttempts.DrawOne root=new com.visitor.game.events.TypedAttempts.DrawOne(
                     com.visitor.game.events.EventId.fresh(),null,cause,f.player.getId());
             f.game.executeAction(()->{
+                int baseline=f.game.committedDrawFacts().size();
                 assertThrows(IllegalArgumentException.class,()->f.game.executeExpandedDrawAtomically(
                         root,(attempt,lineage)->{
                             if(attempt==root)return com.visitor.game.events.ReplacementChildContinuation.Outcome.expand(
@@ -204,9 +217,10 @@ public class GameInactiveZoneTransactionTest {
                                 lineage);
                             return com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(attempt,lineage);
                         }));
+                assertEquals(baseline,f.game.committedDrawFacts().size());
                 f.game.executeExpandedDrawAtomically(root,(attempt,lineage)->
                         com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(attempt,lineage));
-                assertEquals(1,f.game.committedDrawFacts().size());
+                assertEquals(baseline+1,f.game.committedDrawFacts().size());
             }).join();
         }
     }
@@ -214,13 +228,16 @@ public class GameInactiveZoneTransactionTest {
     @Test public void registeredMandatoryExpansionCommitsTwoRealDraws() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
             Card first=f.player.deck.get(0),second=f.player.deck.get(1);
+            Card sourceCard=f.play(new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
             com.visitor.game.events.EventCause cause=new com.visitor.game.events.EventCause(
                     com.visitor.game.events.EventCause.Kind.RULE,null,null);
             com.visitor.game.events.TypedAttempts.DrawOne root=new com.visitor.game.events.TypedAttempts.DrawOne(
                     com.visitor.game.events.EventId.fresh(),null,cause,f.player.getId());
-            UUID ability=UUID.randomUUID(),source=UUID.randomUUID();
+            UUID ability=UUID.randomUUID(),source=sourceCard.getId();
+            com.visitor.game.events.SourceSnapshot sourceSnap=new com.visitor.game.events.SourceSnapshot(
+                    source,f.player.getId(),Base.Zone.Play.name(),sourceCard.getBattlefieldGeneration());
             com.visitor.game.events.EventFoundation.Registry registry=new com.visitor.game.events.EventFoundation.Registry();
-            registry.register(ability,new com.visitor.game.events.SourceSnapshot(source,f.player.getId(),"Play",1),true);
+            registry.register(ability,sourceSnap,true);
             com.visitor.game.events.EventAbilities.Replacement<com.visitor.game.events.TypedAttempts.DrawOne> replacement=
                     new com.visitor.game.events.EventAbilities.Replacement<com.visitor.game.events.TypedAttempts.DrawOne>() {
                 public UUID id(){return ability;}
@@ -241,13 +258,18 @@ public class GameInactiveZoneTransactionTest {
                                     com.visitor.game.events.EventId.fresh(),a.id(),cause,f.player.getId())));
                 }
             };
-            f.game.executeAction(()->f.game.executeRegisteredDrawAtomically(root,registry,
-                    java.util.Collections.singletonList(
-                            new com.visitor.game.events.MixedReplacementResolver.Binding(replacement,false)),
-                    new com.visitor.game.events.OptionalReplacementPreferences(registry),id->null)).join();
+            final int[] baseline=new int[1];
+            f.game.executeAction(()->{
+                baseline[0]=f.game.committedDrawFacts().size();
+                f.game.executeRegisteredDrawAtomically(root,registry,
+                        java.util.Collections.singletonList(
+                                new com.visitor.game.events.MixedReplacementResolver.Binding(replacement,false)),
+                        new com.visitor.game.events.OptionalReplacementPreferences(registry),
+                        id->source.equals(id)?sourceSnap:null);
+            }).join();
             assertEquals(Base.Zone.Hand,first.zone);
             assertEquals(Base.Zone.Hand,second.zone);
-            f.game.executeAction(()->assertEquals(2,f.game.committedDrawFacts().size())).join();
+            f.game.executeAction(()->assertEquals(baseline[0]+2,f.game.committedDrawFacts().size())).join();
         }
     }
 
@@ -285,9 +307,11 @@ public class GameInactiveZoneTransactionTest {
     @Test public void typedDrawTriggerCapturesOnlyAfterCommittedFacts() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
             Card first=f.player.deck.get(0);
-            UUID abilityId=UUID.randomUUID(),sourceId=UUID.randomUUID();
+            Card observerCard=f.play(new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+            UUID abilityId=UUID.randomUUID(),sourceId=observerCard.getId();
             com.visitor.game.events.SourceSnapshot source=
-                    new com.visitor.game.events.SourceSnapshot(sourceId,f.player.getId(),"Play",1);
+                    new com.visitor.game.events.SourceSnapshot(
+                            sourceId,f.player.getId(),Base.Zone.Play.name(),observerCard.getBattlefieldGeneration());
             com.visitor.game.events.EventAbilities.Trigger<com.visitor.game.events.TypedFacts.CardDrawn> trigger=
                     new com.visitor.game.events.EventAbilities.Trigger<com.visitor.game.events.TypedFacts.CardDrawn>() {
                 public UUID id(){return abilityId;}
@@ -320,9 +344,11 @@ public class GameInactiveZoneTransactionTest {
     @Test public void rejectedTriggerCaptureCannotPublishLiveDrawOrFacts() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
             Card first=f.player.deck.get(0);
-            UUID abilityId=UUID.randomUUID(),sourceId=UUID.randomUUID();
+            Card observerCard=f.play(new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
+            UUID abilityId=UUID.randomUUID(),sourceId=observerCard.getId();
             com.visitor.game.events.SourceSnapshot source=
-                    new com.visitor.game.events.SourceSnapshot(sourceId,f.player.getId(),"Play",1);
+                    new com.visitor.game.events.SourceSnapshot(
+                            sourceId,f.player.getId(),Base.Zone.Play.name(),observerCard.getBattlefieldGeneration());
             com.visitor.game.events.EventAbilities.Trigger<com.visitor.game.events.TypedFacts.CardDrawn> rejecting=
                     new com.visitor.game.events.EventAbilities.Trigger<com.visitor.game.events.TypedFacts.CardDrawn>() {
                 public UUID id(){return abilityId;}
@@ -341,11 +367,13 @@ public class GameInactiveZoneTransactionTest {
             };
             int handBefore=f.player.hand.size(),deckBefore=f.player.deck.size();
             f.game.executeAction(()->{
+                int factsBefore=f.game.committedDrawFacts().size();
+                int framesBefore=f.game.committedDrawFrames().size();
                 f.game.registerTypedDrawTrigger(rejecting,source);
                 assertThrows(IllegalStateException.class,()->f.game.transferDeckCardsAtomically(
                         f.player.getId(),java.util.Collections.singletonList(first.getId())));
-                assertTrue(f.game.committedDrawFacts().isEmpty());
-                assertTrue(f.game.committedDrawFrames().isEmpty());
+                assertEquals(factsBefore,f.game.committedDrawFacts().size());
+                assertEquals(framesBefore,f.game.committedDrawFrames().size());
                 assertTrue(f.game.committedDrawTriggerCaptures().isEmpty());
             }).join();
             assertEquals(deckBefore,f.player.deck.size());
@@ -376,12 +404,13 @@ public class GameInactiveZoneTransactionTest {
             int deckBefore=f.player.deck.size(),handBefore=f.player.hand.size();
             f.game.executeAction(()->{
                 int queueBefore=f.game.eventQueue.size();
+                int factsBefore=f.game.committedDrawFacts().size();
                 assertThrows(IllegalArgumentException.class,()->f.game.transferDeckCardsWithBufferedEvents(
                         f.player.getId(),Arrays.asList(first.getId(),UUID.randomUUID()),
                         java.util.Collections.singletonList(
                                 com.visitor.game.Event.turnStart(f.player.getId())),false));
                 assertEquals(queueBefore,f.game.eventQueue.size());
-                assertTrue(f.game.committedDrawFacts().isEmpty());
+                assertEquals(factsBefore,f.game.committedDrawFacts().size());
                 f.game.beginBufferedEventPublication();
                 f.game.abortBufferedEventPublication();
             }).join();
@@ -401,6 +430,7 @@ public class GameInactiveZoneTransactionTest {
                                     .newBuilder().setGame(f.game.toGameState(f.player.getId(),false))).build();
             f.game.executeAction(()->{
                 int queueBefore=f.game.eventQueue.size();
+                int factsBefore=f.game.committedDrawFacts().size();
                 com.visitor.protocol.ServerGameMessages.ServerGameMessage previous=
                         f.game.getLastMessage(f.player.getId());
                 assertThrows(IllegalArgumentException.class,()->f.game.transferDeckCardsWithBufferedEffects(
@@ -409,7 +439,7 @@ public class GameInactiveZoneTransactionTest {
                         java.util.Collections.singletonMap(f.player.getId(),message)));
                 assertEquals(queueBefore,f.game.eventQueue.size());
                 assertEquals(previous,f.game.getLastMessage(f.player.getId()));
-                assertTrue(f.game.committedDrawFacts().isEmpty());
+                assertEquals(factsBefore,f.game.committedDrawFacts().size());
                 f.game.beginBufferedEventPublication();
                 f.game.abortBufferedEventPublication();
                 f.game.beginBufferedOutboundMessages();
@@ -435,6 +465,8 @@ public class GameInactiveZoneTransactionTest {
                                     .newBuilder().setGame(f.game.toGameState(f.player.getId(),false))).build();
             f.game.executeAction(()->{
                 int queueBefore=f.game.eventQueue.size();
+                int factsBefore=f.game.committedDrawFacts().size();
+                int framesBefore=f.game.committedDrawFrames().size();
                 com.visitor.protocol.ServerGameMessages.ServerGameMessage previous=
                         f.game.getLastMessage(f.player.getId());
                 assertThrows(IllegalArgumentException.class,()->f.game.executeExpandedDrawWithBufferedEffects(
@@ -451,8 +483,8 @@ public class GameInactiveZoneTransactionTest {
                         java.util.Collections.singletonMap(f.player.getId(),message)));
                 assertEquals(queueBefore,f.game.eventQueue.size());
                 assertEquals(previous,f.game.getLastMessage(f.player.getId()));
-                assertTrue(f.game.committedDrawFacts().isEmpty());
-                assertTrue(f.game.committedDrawFrames().isEmpty());
+                assertEquals(factsBefore,f.game.committedDrawFacts().size());
+                assertEquals(framesBefore,f.game.committedDrawFrames().size());
             }).join();
             assertEquals(deckBefore,f.player.deck.size());
             assertEquals(handBefore,f.player.hand.size());

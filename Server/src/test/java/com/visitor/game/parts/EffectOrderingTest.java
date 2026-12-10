@@ -738,6 +738,11 @@ public class EffectOrderingTest {
         Card spell=f.hand(new TraceSpell(f.game,f.player.getId(),trace),f.player);
         f.game.playCard(f.player.getId(),spell.getId(),new Arraylist<>());
         assertTrue(trace.isEmpty()); assertEquals(3,f.game.stack.size());
-        resolve(); assertEquals(Arrays.asList("second","first","spell"),trace);
+        resolve();
+        assertEquals(Arrays.asList("second"),trace); assertEquals(2,f.game.stack.size());
+        f.game.pass(f.player.getId()); f.game.pass(f.opponent.getId());
+        assertEquals(Arrays.asList("second","first"),trace); assertEquals(1,f.game.stack.size());
+        f.game.pass(f.player.getId()); f.game.pass(f.opponent.getId());
+        assertEquals(Arrays.asList("second","first","spell"),trace); assertTrue(f.game.stack.isEmpty());
     }
 }

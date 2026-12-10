@@ -315,6 +315,8 @@ public class Messaging extends Connections {
 
     public int selectX(UUID playerId, int maxX) {
         if (maxX < 0) throw new IllegalArgumentException("Negative maxX");
+        if (playerId == null || !players.containsKey(playerId))
+            throw new IllegalArgumentException("Unknown decision player");
         if (maxX == 0) {
             return maxX;
         }
@@ -402,11 +404,17 @@ public class Messaging extends Connections {
 
     /** Build the board from one player's perspective, including only their own visible hand. */
     public Types.GameStateP.Builder toGameState(UUID playerId, boolean noAction) {
+        Player viewer = playerId != null ? getPlayer(playerId) : null;
+        UUID opponentId = playerId != null ? this.getOpponentId(playerId) : null;
+        Player opponent = opponentId != null ? getPlayer(opponentId) : null;
+        if (viewer == null || opponent == null) {
+            throw new IllegalArgumentException("Unknown player perspective: " + playerId);
+        }
         Types.GameStateP.Builder b =
                 Types.GameStateP.newBuilder()
                         .setId(id.toString())
-                        .setPlayer(getPlayer(playerId).toPlayerMessage(true))
-                        .setOpponent(getPlayer(this.getOpponentId(playerId)).toPlayerMessage(false))
+                        .setPlayer(viewer.toPlayerMessage(true))
+                        .setOpponent(opponent.toPlayerMessage(false))
                         .setTurnPlayer(turnPlayer.toString())
                         .setActivePlayer(activePlayer.toString())
                         .setPhase(phase);
