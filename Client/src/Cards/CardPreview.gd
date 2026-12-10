@@ -1,8 +1,10 @@
 extends CanvasLayer
 
-# Full-screen right-click preview. The card remains readable at a larger size,
-# with keyword reminder text collected from the current protocol fields.
+# Full-screen card inspection modal (right-click on desktop, long-press on touch).
+# The card remains readable at a larger size, with keyword reminder text
+# collected from the current protocol fields.
 
+const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const BODY_FONT = preload("res://assets/fonts/Barlow-Regular.ttf")
 const HEADING_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
 const MAIN_THEME = preload("res://src/Themes/MainTheme.tres")
@@ -36,12 +38,26 @@ const RELATED = preload("res://src/Cards/RelatedCardPreview.gd")
 var _related_controls: Array[Control] = []
 var _preview_card: Control
 var _tooltip_panel: Control
+var _tooltip_scroll: ScrollContainer
+var _close_button: Button
 var _background_pressed := false
+var _touch_index := -1
+var _touch_background_pressed := false
 
 func setup(card_data, collection_card := false, square := false):
 	# Build the card and tooltip column inside a root-level overlay.
 	layer = 130
 	var viewport_size := get_viewport().get_visible_rect().size
+	var safe := TouchInput.get_safe_insets(get_viewport())
+	var safe_left: float = safe["left"]
+	var safe_top: float = safe["top"]
+	var safe_right: float = safe["right"]
+	var safe_bottom: float = safe["bottom"]
+	var usable_size := Vector2(
+		maxf(1.0, viewport_size.x - safe_left - safe_right),
+		maxf(1.0, viewport_size.y - safe_top - safe_bottom)
+	)
+
 	var surface := Control.new()
 	surface.name = "CardPreviewSurface"
 	surface.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -66,18 +82,21 @@ func setup(card_data, collection_card := false, square := false):
 	var related := RELATED.related(card_data, GS.preview_catalogue)
 	var card_size := Vector2(viewport_size.y * O.card_height * O.card_aspect_ratio, viewport_size.y * O.card_height)
 	var gap := 24.0
-	var tooltip_width := minf(360.0, viewport_size.x * 0.26) if not abilities.is_empty() else 0.0
-	var available_width := maxf(1.0, viewport_size.x - 48.0 - (tooltip_width + gap if tooltip_width > 0 else 0.0) - gap * related.size())
-	var primary_width := minf((viewport_size.y * 0.72) * O.card_aspect_ratio, available_width / (1.0 + 0.72 * related.size()))
+	var tooltip_width := minf(360.0, usable_size.x * 0.26) if not abilities.is_empty() else 0.0
+	var available_width := maxf(1.0, usable_size.x - 48.0 - (tooltip_width + gap if tooltip_width > 0 else 0.0) - gap * related.size())
+	var primary_width := minf((usable_size.y * 0.72) * O.card_aspect_ratio, available_width / (1.0 + 0.72 * related.size()))
 	var preview_scale := primary_width / card_size.x
 	var preview_size := card_size * preview_scale
 	var related_size := preview_size * 0.72
 	var total_width := preview_size.x + related.size() * (related_size.x + gap) + (tooltip_width + gap if tooltip_width > 0 else 0.0)
-	var origin := Vector2((viewport_size.x - total_width) * 0.5, (viewport_size.y - preview_size.y) * 0.5)
+	var origin := Vector2(
+		safe_left + (usable_size.x - total_width) * 0.5,
+		safe_top + (usable_size.y - preview_size.y) * 0.5
+	)
 	_preview_card = _add_card(surface, card_data, origin, card_size, preview_scale)
 	var x := origin.x + preview_size.x + gap
 	for item in related:
-		var y := (viewport_size.y - related_size.y) * 0.5
+		var y := safe_top + (usable_size.y - related_size.y) * 0.5
 		var label := Label.new()
 		label.text = item.label
 		label.position = Vector2(x, y - 30.0)
@@ -90,7 +109,18 @@ func setup(card_data, collection_card := false, square := false):
 		_related_controls.append(_add_card(surface, item.card, Vector2(x, y), card_size, preview_scale * 0.72))
 		x += related_size.x + gap
 	if not abilities.is_empty():
-		_add_tooltips(surface, abilities, Vector2(x, origin.y), tooltip_width, viewport_size.y - 48.0)
+		_add_tooltips(surface, abilities, Vector2(x, origin.y), tooltip_width, usable_size.y - 48.0)
+
+	_close_button = Button.new()
+	_close_button.name = "ClosePreviewButton"
+	_close_button.text = "CLOSE"
+	_close_button.custom_minimum_size = Vector2(104, 48)
+	_close_button.size = Vector2(104, 48)
+	_close_button.position = Vector2(viewport_size.x - safe_right - 120.0, safe_top + 16.0)
+	_close_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_close_button.add_theme_font_override("font", HEADING_FONT)
+	_close_button.add_theme_font_size_override("font_size", 20)
+	surface.add_child(_close_button)
 
 func _add_card(surface: Control, card_data, origin: Vector2, card_size: Vector2, preview_scale: float) -> Control:
 	var preview = GS.CardScene.instantiate()
@@ -157,6 +187,8 @@ func _add_tooltips(surface: Control, abilities: Array[String], position: Vector2
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	scroll.mouse_filter = Control.MOUSE_FILTER_STOP
 	content.add_child(scroll)
+	_tooltip_scroll = scroll
+	TouchInput.attach_touch_scroll(scroll)
 	var list := VBoxContainer.new()
 	list.add_theme_constant_override("separation", 12)
 	list.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -214,22 +246,54 @@ func _inside_content(point: Vector2) -> bool:
 			return true
 	return false
 
+func _inside_close_button(point: Vector2) -> bool:
+	return is_instance_valid(_close_button) and _close_button.get_global_rect().has_point(point)
+
+func _inside_tooltip_scroll(point: Vector2) -> bool:
+	return is_instance_valid(_tooltip_scroll) and TouchInput.control_canvas_rect(_tooltip_scroll).has_point(point)
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST and visible and GS.bigger_popup == self:
+		GS.close_bigger_popup()
+
 func _input(event):
 	if not visible or GS.bigger_popup != self:
 		return
+	TouchInput.record_pointer_event(event)
 	if event is InputEventMouseButton:
 		# Let the tooltip scroll container receive wheel events; the full-screen
 		# surface prevents them from reaching the board elsewhere.
 		if event.button_index in [MOUSE_BUTTON_WHEEL_UP, MOUSE_BUTTON_WHEEL_DOWN, MOUSE_BUTTON_WHEEL_LEFT, MOUSE_BUTTON_WHEEL_RIGHT]:
 			return
 		get_viewport().set_input_as_handled()
+		if TouchInput.is_emulated_mouse(event):
+			return
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
-				_background_pressed = not _inside_content(event.position)
+				_background_pressed = (not _inside_content(event.position)) or _inside_close_button(event.position)
 			else:
-				if _background_pressed and not _inside_content(event.position):
+				if _background_pressed and ((not _inside_content(event.position)) or _inside_close_button(event.position)):
 					GS.close_bigger_popup()
 				_background_pressed = false
+	elif event is InputEventScreenTouch:
+		if _inside_tooltip_scroll(event.position) and not _touch_background_pressed:
+			# Allow TouchScrollHelper on tooltip scroll to receive touch drag.
+			return
+		get_viewport().set_input_as_handled()
+		if event.pressed:
+			if _touch_index == -1:
+				_touch_index = event.index
+				_touch_background_pressed = (not _inside_content(event.position)) or _inside_close_button(event.position)
+		elif event.index == _touch_index:
+			var canceled := TouchInput.is_touch_canceled(event)
+			if not canceled and _touch_background_pressed and ((not _inside_content(event.position)) or _inside_close_button(event.position)):
+				GS.close_bigger_popup()
+			_touch_background_pressed = false
+			_touch_index = -1
+	elif event is InputEventScreenDrag:
+		if _inside_tooltip_scroll(event.position) and not _touch_background_pressed:
+			return
+		get_viewport().set_input_as_handled()
 	elif event is InputEventKey:
 		get_viewport().set_input_as_handled()
 		if event.pressed and event.keycode == KEY_ESCAPE:

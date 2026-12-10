@@ -84,4 +84,9 @@ func _show_deck_dialog():
 		dialog.current_dir = "user://"
 	dialog.clear_filters()
 	dialog.add_filter("*.deck", "OMEN decks")
+	var viewport_size := get_viewport_rect().size
+	var safe := preload("res://src/Cards/TouchInput.gd").get_safe_insets(get_viewport())
+	var max_w := int(maxf(320.0, viewport_size.x - float(safe["left"]) - float(safe["right"]) - 64.0))
+	var max_h := int(maxf(320.0, viewport_size.y - float(safe["top"]) - float(safe["bottom"]) - 64.0))
+	dialog.size = Vector2i(mini(dialog.size.x, max_w), mini(dialog.size.y, max_h))
 	dialog.show()

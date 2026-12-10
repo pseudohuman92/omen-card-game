@@ -1,11 +1,14 @@
 extends PanelContainer
 
+const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const POPUP_BANNER = preload("res://assets/ui/library/panels/radar_transparent.png")
 
 var popup_setup = false
 var displayed_cards = []
 var displayed_message = ""
 var _dialog: PanelContainer
+var _touch_index := -1
+var _touch_start := Vector2.ZERO
 
 func _ready():
 	var backdrop := StyleBoxFlat.new()
@@ -33,6 +36,13 @@ func _ready():
 	_dialog.add_theme_stylebox_override("panel", dialog_style)
 	overlay.add_child(_dialog)
 	_dialog.add_child(card_area)
+	var scroll := card_area.find_child("ScrollContainer", true, false) as ScrollContainer
+	if is_instance_valid(scroll):
+		TouchInput.attach_touch_scroll(scroll)
+	for button_name in ["Submit", "Cancel"]:
+		var btn := card_area.find_child(button_name, true, false) as Button
+		if is_instance_valid(btn):
+			btn.custom_minimum_size = Vector2(maxf(btn.custom_minimum_size.x, 140.0), maxf(btn.custom_minimum_size.y, 48.0))
 	_layout_dialog()
 	get_viewport().size_changed.connect(_layout_dialog)
 	var title := find_child("PopupText", true, false) as Label
@@ -62,8 +72,17 @@ func _layout_dialog():
 	if not is_instance_valid(_dialog):
 		return
 	var viewport_size := get_viewport_rect().size
-	_dialog.size = viewport_size - Vector2(32.0, 32.0)
-	_dialog.position = (viewport_size - _dialog.size) * 0.5
+	var safe := TouchInput.get_safe_insets(get_viewport())
+	var left_pad := 16.0 + float(safe["left"])
+	var top_pad := 16.0 + float(safe["top"])
+	var right_pad := 16.0 + float(safe["right"])
+	var bottom_pad := 16.0 + float(safe["bottom"])
+	_dialog.size = Vector2(
+		maxf(320.0, viewport_size.x - left_pad - right_pad),
+		maxf(240.0, viewport_size.y - top_pad - bottom_pad)
+	)
+	_dialog.position = Vector2(left_pad, top_pad)
+	set_size(viewport_size)
 
 func _process(_delta):
 	var cards = find_child("Cards", true, false)
@@ -92,12 +111,31 @@ func _process(_delta):
 	if popup_setup:
 		find_child("PopupText", true, false).text = GS.popup_message
 
-func _on_gui_input(event):
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		if GS.popup_discard_pile:
-			if SS.select_from_type == null:
-				if not SS.selection_id.is_empty():
-					SS.clear_selection_data()
-				GS.clear_popup()
-		elif not SS.is_selecting():
+func _dismiss_on_backdrop():
+	if GS.popup_discard_pile:
+		if SS.select_from_type == null:
+			if not SS.selection_id.is_empty():
+				SS.clear_selection_data()
 			GS.clear_popup()
+	elif not SS.is_selecting():
+		GS.clear_popup()
+
+func _on_gui_input(event):
+	TouchInput.record_pointer_event(event)
+	if TouchInput.is_emulated_mouse(event):
+		return
+	if TouchInput.is_desktop_left_press(event):
+		_dismiss_on_backdrop()
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if _touch_index == -1:
+				_touch_index = event.index
+				_touch_start = event.position
+		elif event.index == _touch_index:
+			var start_pos := _touch_start
+			_touch_index = -1
+			if not TouchInput.is_touch_canceled(event) \
+					and start_pos.distance_to(event.position) < TouchInput.DRAG_THRESHOLD:
+				_dismiss_on_backdrop()
+				accept_event()

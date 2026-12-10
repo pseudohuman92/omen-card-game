@@ -11,12 +11,18 @@ const PICK_HOVER_STYLE = preload("res://assets/ui/styles/button_secondary_hover.
 const PICK_DISABLED_STYLE = preload("res://assets/ui/styles/button_secondary_disabled.tres")
 const PICK_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres")
 
+const TouchInput = preload("res://src/Cards/TouchInput.gd")
+const BASE_MARGIN_H := 48.0
+const BASE_MARGIN_V := 38.0
+
+@onready var margins_container: MarginContainer = $Margins
 @onready var status_label: Label = $Margins/Layout/Body/ChoicesPanel/ChoicesMargin/ChoicesLayout/Status
 @onready var progress_label: Label = $Margins/Layout/Body/ChoicesPanel/ChoicesMargin/ChoicesLayout/Progress
 @onready var instructions_label: Label = $Margins/Layout/Body/ChoicesPanel/ChoicesMargin/ChoicesLayout/Instructions
 @onready var error_label: Label = $Margins/Layout/Body/ChoicesPanel/ChoicesMargin/ChoicesLayout/Error
 @onready var candidate_cards: HBoxContainer = $Margins/Layout/Body/ChoicesPanel/ChoicesMargin/ChoicesLayout/ChoicesCenter/CandidateCards
 @onready var picked_count: Label = $Margins/Layout/Body/DeckPanel/DeckMargin/DeckLayout/PickedCount
+@onready var deck_scroll: ScrollContainer = $Margins/Layout/Body/DeckPanel/DeckMargin/DeckLayout/DeckScroll
 @onready var deck_list: VBoxContainer = $Margins/Layout/Body/DeckPanel/DeckMargin/DeckLayout/DeckScroll/DeckList
 @onready var retry_button: Button = $Margins/Layout/Body/DeckPanel/DeckMargin/DeckLayout/Retry
 
@@ -27,6 +33,8 @@ var _pick_buttons: Array[Button] = []
 var _candidate_by_id := {}
 var _picked_cards := []
 var _picked_card_ids: Array[String] = []
+var _candidate_touch := {}
+var _touch_ring: CanvasLayer
 
 func _ready() -> void:
 	GS.close_connections()
@@ -40,14 +48,58 @@ func _ready() -> void:
 	if _ai_draft:
 		status_label.text = "Preparing AI draft"
 	progress_label.text = "20 rounds, two picks per round"
+	TouchInput.attach_touch_scroll(deck_scroll)
+	_apply_safe_area()
+	get_viewport().size_changed.connect(_apply_safe_area)
 	_render_decklist([])
 	_connect_profile()
+
+func _apply_safe_area() -> void:
+	if not is_instance_valid(margins_container):
+		return
+	var safe := TouchInput.get_safe_insets(get_viewport())
+	margins_container.offset_left = BASE_MARGIN_H + float(safe["left"])
+	margins_container.offset_top = BASE_MARGIN_V + float(safe["top"])
+	margins_container.offset_right = -(BASE_MARGIN_H + float(safe["right"]))
+	margins_container.offset_bottom = -(BASE_MARGIN_V + float(safe["bottom"]))
 
 func _process(delta: float) -> void:
 	if is_instance_valid(GS.socket):
 		GS.socket._process(delta)
 	if is_instance_valid(GS.gameSocket):
 		GS.gameSocket._process(delta)
+	_update_candidate_long_press(delta)
+
+func _update_candidate_long_press(delta: float) -> void:
+	if _candidate_touch.is_empty():
+		return
+	if is_instance_valid(GS.bigger_popup):
+		_clear_candidate_touch()
+		return
+	if bool(_candidate_touch.get("canceled", false)) or bool(_candidate_touch.get("long_pressed", false)):
+		return
+	var button: Button = _candidate_touch.get("button")
+	if not is_instance_valid(button) or button.disabled:
+		_clear_candidate_touch()
+		return
+	_candidate_touch["elapsed"] = float(_candidate_touch["elapsed"]) + delta
+	var elapsed: float = float(_candidate_touch["elapsed"])
+	if elapsed >= TouchInput.LONG_PRESS_RING_DELAY:
+		var progress := (elapsed - TouchInput.LONG_PRESS_RING_DELAY) / maxf(0.01, TouchInput.LONG_PRESS_DURATION - TouchInput.LONG_PRESS_RING_DELAY)
+		if not is_instance_valid(_touch_ring):
+			_touch_ring = TouchInput.create_long_press_ring(get_tree().root if get_tree() else self)
+		if is_instance_valid(_touch_ring):
+			_touch_ring.update_progress(_candidate_touch["pos"], progress)
+	if elapsed >= TouchInput.LONG_PRESS_DURATION:
+		var preview_card = _candidate_touch["card"]
+		_clear_candidate_touch()
+		TouchInput.cancel_button_press(button)
+		GS.show_card_preview(preview_card)
+
+func _clear_candidate_touch() -> void:
+	_candidate_touch.clear()
+	if is_instance_valid(_touch_ring):
+		_touch_ring.clear()
 
 func _connect_profile() -> void:
 	var socket = Websocket.new()
@@ -108,8 +160,8 @@ func _add_candidate(card) -> void:
 	button.add_theme_stylebox_override("hover", PICK_HOVER_STYLE)
 	button.add_theme_stylebox_override("pressed", PICK_HOVER_STYLE)
 	button.add_theme_stylebox_override("disabled", PICK_DISABLED_STYLE)
-	button.pressed.connect(_on_pick_pressed.bind(card.get_id(), card.get_name()))
-	button.gui_input.connect(_on_candidate_input.bind(card))
+	button.pressed.connect(_on_pick_pressed.bind(button, card.get_id(), card.get_name()))
+	button.gui_input.connect(_on_candidate_input.bind(button, card))
 	candidate_cards.add_child(button)
 	_pick_buttons.append(button)
 	var view = GS.CardScene.instantiate()
@@ -121,12 +173,54 @@ func _add_candidate(card) -> void:
 	view.position = Vector2(12, 12)
 	view.size = CARD_VIEW_SIZE
 
-func _on_candidate_input(event: InputEvent, card) -> void:
-	if event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_RIGHT:
+func _on_candidate_input(event: InputEvent, button: Button, card) -> void:
+	TouchInput.record_pointer_event(event)
+	if TouchInput.is_desktop_right_event(event):
 		if event.pressed:
 			GS.show_card_preview(card)
 		else:
 			GS.close_bigger_popup()
+		return
+	if event is InputEventScreenTouch and event.pressed:
+		if not _candidate_touch.is_empty() and int(_candidate_touch["index"]) != event.index:
+			_clear_candidate_touch()
+			return
+		var global_pos := TouchInput.to_viewport_position(button, event.position)
+		_candidate_touch = {
+			"index": event.index,
+			"button": button,
+			"card": card,
+			"start": global_pos,
+			"pos": global_pos,
+			"elapsed": 0.0,
+			"long_pressed": false,
+			"canceled": false,
+		}
+
+func _input(event: InputEvent) -> void:
+	if _candidate_touch.is_empty():
+		return
+	var tracked_index: int = int(_candidate_touch["index"])
+	if event is InputEventScreenDrag and event.index == tracked_index:
+		TouchInput.record_pointer_event(event)
+		_candidate_touch["pos"] = event.position
+		if event.position.distance_to(_candidate_touch["start"]) >= TouchInput.DRAG_THRESHOLD:
+			_candidate_touch["canceled"] = true
+			if is_instance_valid(_touch_ring):
+				_touch_ring.clear()
+			var button: Button = _candidate_touch.get("button")
+			if is_instance_valid(button):
+				TouchInput.cancel_button_press(button)
+	elif event is InputEventScreenTouch:
+		TouchInput.record_pointer_event(event)
+		if event.pressed and event.index != tracked_index:
+			_clear_candidate_touch()
+		elif event.index == tracked_index and (not event.pressed or TouchInput.is_touch_canceled(event)):
+			if TouchInput.is_touch_canceled(event):
+				var button: Button = _candidate_touch.get("button")
+				if is_instance_valid(button):
+					TouchInput.cancel_button_press(button)
+			_clear_candidate_touch()
 
 func _set_mouse_filter_ignore_recursive(node: Node) -> void:
 	if node is Control:
@@ -134,7 +228,9 @@ func _set_mouse_filter_ignore_recursive(node: Node) -> void:
 	for child in node.get_children():
 		_set_mouse_filter_ignore_recursive(child)
 
-func _on_pick_pressed(card_id: String, card_name: String) -> void:
+func _on_pick_pressed(button: Button, card_id: String, card_name: String) -> void:
+	if TouchInput.consume_suppressed_press(button):
+		return
 	if _submitted or not is_instance_valid(GS.gameSocket):
 		return
 	var error = GS.gameSocket.pick_card(card_id)
@@ -145,8 +241,8 @@ func _on_pick_pressed(card_id: String, card_name: String) -> void:
 		_picked_cards.append(_candidate_by_id[card_id])
 		_picked_card_ids.append(card_id)
 	_submitted = true
-	for button in _pick_buttons:
-		button.disabled = true
+	for pick_button in _pick_buttons:
+		pick_button.disabled = true
 	status_label.text = "Picked %s" % card_name
 	instructions_label.text = "Waiting for the next offer." if _ai_draft else "Waiting for the other player to pick."
 	var pending_count := _count_picks(_draft_state.get_decklist()) + 1
@@ -267,9 +363,17 @@ func _on_draft_failed(reason: String) -> void:
 	for button in _pick_buttons:
 		button.disabled = true
 
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_WM_GO_BACK_REQUEST:
+		_on_back_pressed()
+
 func _unhandled_key_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		_on_back_pressed()
 
 func _exit_tree() -> void:
+	_clear_candidate_touch()
+	if is_instance_valid(_touch_ring):
+		_touch_ring.queue_free()
+		_touch_ring = null
 	GS.close_connections()

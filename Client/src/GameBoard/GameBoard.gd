@@ -55,9 +55,14 @@ var _clock_snapshot_msec := 0
 var _clock_initialized := false
 var _clock_running := true
 var _match_loading_started_msec := 0
+const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const MATCH_LOADING_TIMEOUT_MS := 20000
 @export_range(0.0, 2.0, 0.01) var card_move_duration := 0.28
 var _card_movement
+var _battle_left_spacer: Control
+var _options_button: Button
+var _deck_touch_state := {}
+var _tutorial_target_touches := {}
 const CARD_ZONES = ["PlayerHand", "PlayerUnitArea", "PlayerAssetArea", "PlayerDiscard", "OpponentUnitArea", "OpponentAssetArea", "OpponentDiscard", "Stack"]
 
 func _find_board_node(node_name: String):
@@ -138,9 +143,14 @@ func _apply_reference_board_composition():
 
 	old_layout.remove_child(play_area)
 	old_layout.remove_child(stack_container)
+	_battle_left_spacer = Control.new()
+	_battle_left_spacer.name = "BattleHudLeftClearance"
+	_battle_left_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	battle_row.add_child(_battle_left_spacer)
 	battle_row.add_child(play_area)
 	_battle_right_spacer = Control.new()
 	_battle_right_spacer.name = "BattleHudClearance"
+	_battle_right_spacer.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	battle_row.add_child(_battle_right_spacer)
 	play_area.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	play_area.size_flags_vertical = Control.SIZE_EXPAND_FILL
@@ -224,6 +234,9 @@ func _apply_reference_board_composition():
 	old_display_area.queue_free()
 	_prepare_information_panels()
 	_setup_deck_count_hover()
+	_create_options_button()
+	_setup_touch_scroll_containers()
+	_setup_loading_panel_touch()
 	_create_phase_indicator()
 	_create_turn_direction_indicator()
 	_setup_board_area_overlay()
@@ -250,6 +263,53 @@ func _apply_reference_board_composition():
 	_action_buttons.minimum_size_changed.connect(_layout_board_hud)
 	_layout_board_hud()
 
+func _create_options_button():
+	if not is_instance_valid(_board_hud_root) or is_instance_valid(_options_button):
+		return
+	var button := Button.new()
+	button.name = "BoardOptionsButton"
+	button.text = "MENU"
+	button.custom_minimum_size = Vector2(96, 46)
+	button.theme = preload("res://src/Themes/MainTheme.tres")
+	button.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
+	button.add_theme_font_size_override("font_size", 20)
+	button.add_theme_stylebox_override("normal", preload("res://assets/ui/styles/button_secondary_default.tres"))
+	button.add_theme_stylebox_override("hover", preload("res://assets/ui/styles/button_secondary_hover.tres"))
+	button.add_theme_stylebox_override("pressed", preload("res://assets/ui/styles/button_secondary_pressed.tres"))
+	button.add_theme_stylebox_override("disabled", preload("res://assets/ui/styles/button_secondary_disabled.tres"))
+	button.pressed.connect(_on_board_options_pressed)
+	_board_hud_root.add_child(button)
+	_options_button = button
+
+func _on_board_options_pressed():
+	SFX.play(&"ui_confirm")
+	var options := _find_board_node("OptionsOverlay") as Control
+	if is_instance_valid(options):
+		options.visible = not options.visible
+
+func _setup_touch_scroll_containers():
+	if _player_hand is ScrollContainer:
+		TouchInput.attach_touch_scroll(_player_hand as ScrollContainer, true)
+	for zone_name in ["OpponentAssetArea", "OpponentUnitArea", "PlayerUnitArea", "PlayerAssetArea", "Stack"]:
+		var zone: Node = _find_board_node(zone_name)
+		var scroll := zone.get_parent() as ScrollContainer if is_instance_valid(zone) else null
+		if is_instance_valid(scroll):
+			TouchInput.attach_touch_scroll(scroll)
+
+func _setup_loading_panel_touch():
+	var loading := _find_board_node("LoadingPanel") as Control
+	if is_instance_valid(loading):
+		loading.gui_input.connect(_on_loading_panel_input)
+
+func _on_loading_panel_input(event: InputEvent):
+	if GS.connection_error.is_empty():
+		return
+	TouchInput.record_pointer_event(event)
+	if TouchInput.is_emulated_mouse(event):
+		return
+	if TouchInput.is_desktop_left_press(event) or (event is InputEventScreenTouch and not event.pressed and not TouchInput.is_touch_canceled(event)):
+		get_tree().change_scene_to_file("res://src/MainMenu/MainMenu.tscn")
+
 func _prepare_information_panels():
 	for prefix in ["Opponent", "Player"]:
 		var front = _opponent_front if prefix == "Opponent" else _player_front
@@ -270,8 +330,28 @@ func _setup_deck_count_hover():
 			continue
 		count.visible = false
 		count.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		deck.mouse_entered.connect(_set_deck_count_visibility.bind(count, true))
-		deck.mouse_exited.connect(_set_deck_count_visibility.bind(count, false))
+		deck.mouse_entered.connect(_on_deck_mouse_hover.bind(count, true))
+		deck.mouse_exited.connect(_on_deck_mouse_hover.bind(count, false))
+		deck.gui_input.connect(_on_deck_touch_input.bind(deck, count))
+
+func _on_deck_mouse_hover(count: Control, visible_state: bool):
+	if TouchInput.is_touch_active_recently():
+		return
+	_set_deck_count_visibility(count, visible_state)
+
+func _on_deck_touch_input(event: InputEvent, deck: Control, count: Control):
+	if tutorial_mode or not (event is InputEventScreenTouch):
+		return
+	TouchInput.record_pointer_event(event)
+	var key := deck.get_instance_id()
+	if event.pressed:
+		_deck_touch_state[key] = {"index": event.index, "pos": TouchInput.to_viewport_position(deck, event.position)}
+	elif _deck_touch_state.has(key) and int(_deck_touch_state[key]["index"]) == event.index:
+		var start_pos: Vector2 = _deck_touch_state[key]["pos"]
+		_deck_touch_state.erase(key)
+		var end_pos := TouchInput.to_viewport_position(deck, event.position)
+		if not TouchInput.is_touch_canceled(event) and start_pos.distance_to(end_pos) < TouchInput.DRAG_THRESHOLD:
+			_set_deck_count_visibility(count, not count.visible)
 
 func _set_deck_count_visibility(count: Control, visible: bool):
 	if is_instance_valid(count):
@@ -510,8 +590,21 @@ func _install_tutorial_input_targets():
 		submit.pressed.connect(_on_tutorial_submit_pressed)
 
 func _on_tutorial_target_input(event, target_id: String):
-	if tutorial_mode and event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
+	if not tutorial_mode:
+		return
+	TouchInput.record_pointer_event(event)
+	if TouchInput.is_emulated_mouse(event):
+		return
+	if TouchInput.is_desktop_left_press(event):
 		notify_tutorial_action("target_click", target_id)
+	elif event is InputEventScreenTouch:
+		if event.pressed:
+			_tutorial_target_touches[target_id] = {"index": event.index, "pos": event.position}
+		elif _tutorial_target_touches.has(target_id) and int(_tutorial_target_touches[target_id]["index"]) == event.index:
+			var start_pos: Vector2 = _tutorial_target_touches[target_id]["pos"]
+			_tutorial_target_touches.erase(target_id)
+			if not TouchInput.is_touch_canceled(event) and start_pos.distance_to(event.position) < TouchInput.DRAG_THRESHOLD:
+				notify_tutorial_action("target_click", target_id)
 
 func _on_tutorial_socket_action(action: String, payload: Variant):
 	notify_tutorial_action(action, payload)
@@ -582,9 +675,11 @@ func _layout_board_hud():
 		"phase_backdrop": _phase_backdrop,
 		"opponent_layout_row": _opponent_layout_row,
 		"player_layout_row": _player_layout_row,
+		"battle_left_spacer": _battle_left_spacer,
 		"battle_right_spacer": _battle_right_spacer,
 		"opponent_front": _opponent_front,
 		"player_front": _player_front,
+		"options_button": _options_button,
 		"action_buttons": _action_buttons,
 		"selection_message_panel": _selection_message_panel,
 		"stack_container": _stack_container,
@@ -596,7 +691,7 @@ func _layout_board_hud():
 		"opponent_deck_area": _opponent_deck_area,
 		"player_deck_area": _player_deck_area,
 		"player_hand": _player_hand
-	}, O.card_height)
+	}, O.card_height, TouchInput.get_safe_insets(get_viewport()))
 	if _board_area_labels_enabled:
 		call_deferred("_update_board_area_overlay")
 
@@ -926,7 +1021,7 @@ func _process(_delta):
 		if GS.connection_error.is_empty():
 			GS.connection_error = "Match startup timed out waiting for the profile service to create the game. Check server availability and the AI vs AI queue."
 	if not GS.connection_error.is_empty():
-		_find_board_node("LoadingText").text = GS.connection_error + "\nPress Escape to return to the menu."
+		_find_board_node("LoadingText").text = GS.connection_error + "\nPress Escape or tap to return to the menu."
 	if GS.socket:
 		GS.socket._process(_delta)
 	if GS.gameSocket:

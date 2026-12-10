@@ -16,6 +16,7 @@ const FACTIONS = {
 const CODES = ["B", "G", "P", "R", "Y"]
 const UNAVAILABLE_KNOWLEDGE_TINT := Color(0.28, 0.28, 0.28)
 
+const TouchInput = preload("res://src/Cards/TouchInput.gd")
 var mirrored := false
 var _name_label: Label
 var _health_label: Label
@@ -29,6 +30,11 @@ var _choosing_knowledge := false
 var _knowledge_choices := []
 var _can_study := false
 var _valid_target := false
+var _touch_drop_active := false
+var _touch_drop_hovered := false
+var _panel_touch_index := -1
+var _panel_touch_start := Vector2.ZERO
+var _knowledge_touch_state := {}
 
 func configure(is_opponent: bool) -> void:
 	# Build one reusable layout; only the top/bottom tier coordinates differ.
@@ -65,8 +71,8 @@ func configure(is_opponent: bool) -> void:
 		_knowledge_labels[code] = _add_text("0", Vector2(x + 31, lower_y + 18), Vector2(29, 27), 21, faction["color"])
 		var hit_area := Control.new()
 		hit_area.name = code + "KnowledgeHitArea"
-		hit_area.position = Vector2(x, lower_y + 16)
-		hit_area.size = Vector2(62, 29)
+		hit_area.position = Vector2(x - 3.0, lower_y + 1.0)
+		hit_area.size = Vector2(66.0, 44.0)
 		hit_area.mouse_filter = Control.MOUSE_FILTER_PASS
 		hit_area.tooltip_text = faction["name"] + " knowledge"
 		hit_area.gui_input.connect(_on_knowledge_input.bind(code))
@@ -78,6 +84,10 @@ func _draw() -> void:
 	draw_style_box(FRAME, Rect2(Vector2.ZERO, size))
 	if _valid_target:
 		draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), Color("#70f09d"), false, 4.0)
+	elif _touch_drop_active:
+		var drop_fill := Color(0.41, 0.85, 0.90, 0.24 if _touch_drop_hovered else 0.10)
+		draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), drop_fill, true)
+		draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), Color("#68d8e6"), false, 4.0 if _touch_drop_hovered else 2.0)
 	var main_y := 60.0 if mirrored else 8.0
 	var lower_y := 8.0 if mirrored else 67.0
 	draw_rect(Rect2(8, main_y, 356, 52), Color("#0b1118e8"))
@@ -198,11 +208,16 @@ func _update_knowledge_choices() -> void:
 		_knowledge_hit_areas[code].tooltip_text = "Choose %s knowledge" % FACTIONS[code]["name"] if choosing and available else FACTIONS[code]["name"] + " knowledge"
 	queue_redraw()
 
-func _gui_input(event: InputEvent) -> void:
-	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
+func set_touch_drop_highlight(active: bool, hovered: bool) -> void:
+	if _touch_drop_active == active and _touch_drop_hovered == hovered:
 		return
+	_touch_drop_active = active
+	_touch_drop_hovered = hovered
+	queue_redraw()
+
+func _activate_player_target() -> bool:
 	if not GS.gameState or not SS.is_targeting_board_object():
-		return
+		return false
 	var player = GS.gameState.get_opponent() if mirrored else GS.gameState.get_player()
 	var id = player.get_id()
 	if SS.selection_targets.has(id):
@@ -211,24 +226,66 @@ func _gui_input(event: InputEvent) -> void:
 		else:
 			SS.selected_single.append(id)
 		SS.check_smart_select()
-		accept_event()
+		return true
+	return false
 
-func _on_knowledge_input(event: InputEvent, code: String) -> void:
-	if not event is InputEventMouseButton or event.button_index != MOUSE_BUTTON_LEFT or not event.pressed:
+func _gui_input(event: InputEvent) -> void:
+	TouchInput.record_pointer_event(event)
+	if TouchInput.is_emulated_mouse(event):
 		return
+	if TouchInput.is_desktop_left_press(event):
+		if _activate_player_target():
+			accept_event()
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if _panel_touch_index == -1:
+				_panel_touch_index = event.index
+				_panel_touch_start = event.position
+		elif event.index == _panel_touch_index:
+			var start_pos := _panel_touch_start
+			_panel_touch_index = -1
+			if not TouchInput.is_touch_canceled(event) \
+					and start_pos.distance_to(event.position) < TouchInput.DRAG_THRESHOLD \
+					and Rect2(Vector2.ZERO, size).grow(10.0).has_point(event.position):
+				if _activate_player_target():
+					accept_event()
+
+func _choose_knowledge(code: String) -> bool:
 	if mirrored or SS.selecting_for != SS.selection_type.KNOWLEDGE \
 			or not SS.selection_targets.has(CS.to_knowledge_type(code)):
-		return
+		return false
 	var board = find_parent("GameBoard")
 	if is_instance_valid(board) and bool(board.get("tutorial_mode")):
 		board.call("notify_tutorial_action", "knowledge_select", CS.to_knowledge_type(code))
-		get_viewport().set_input_as_handled()
 	else:
 		SS.selected_single.append(CS.to_knowledge_type(code))
 		SS.selection_targets = []
 		SS.selecting_for = SS.selection_type.NONE
 		GS.gameSocket.study_card(SS.selecting_card.get_id())
-		get_viewport().set_input_as_handled()
+	return true
+
+func _on_knowledge_input(event: InputEvent, code: String) -> void:
+	TouchInput.record_pointer_event(event)
+	if TouchInput.is_emulated_mouse(event):
+		return
+	if TouchInput.is_desktop_left_press(event):
+		if _choose_knowledge(code):
+			get_viewport().set_input_as_handled()
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			_knowledge_touch_state[code] = {"index": event.index, "pos": event.position}
+		elif _knowledge_touch_state.has(code) and int(_knowledge_touch_state[code]["index"]) == event.index:
+			var start_pos: Vector2 = _knowledge_touch_state[code]["pos"]
+			_knowledge_touch_state.erase(code)
+			var hit_area: Control = _knowledge_hit_areas.get(code)
+			var hit_rect := Rect2(Vector2.ZERO, hit_area.size).grow(10.0) if is_instance_valid(hit_area) else Rect2()
+			if not TouchInput.is_touch_canceled(event) \
+					and start_pos.distance_to(event.position) < TouchInput.DRAG_THRESHOLD \
+					and hit_rect.has_point(event.position):
+				if _choose_knowledge(code):
+					get_viewport().set_input_as_handled()
 
 func _add_icon(icon_name: String, at: Vector2, dimensions: Vector2, color: Color) -> void:
 	var icon := TextureRect.new()

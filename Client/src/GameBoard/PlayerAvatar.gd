@@ -1,27 +1,53 @@
 extends PanelContainer
 
+const TouchInput = preload("res://src/Cards/TouchInput.gd")
+
 var hover = false
 var _base_panel_style: StyleBox
 var _last_visual_state = -1
+var _touch_index := -1
+var _touch_start := Vector2.ZERO
 
 func _ready():
 	_base_panel_style = get_theme_stylebox("panel")
 
+func _activate_avatar() -> bool:
+	var board = find_parent("GameBoard")
+	var tutorial_handled := false
+	if is_instance_valid(board) and bool(board.get("tutorial_mode")):
+		board.call("notify_tutorial_action", "avatar_click", name)
+		tutorial_handled = true
+	if SS.is_selecting():
+		var id = _displayed_player_id()
+		if SS.selection_targets.has(id):
+			if SS.selected_single.has(id):
+				SS.selected_single.erase(id)
+			else:
+				SS.selected_single.append(id)
+				SS.check_smart_select()
+	return tutorial_handled
+
 func _on_gui_input(event):
-	if event is InputEventMouseButton:
-		if Input.is_mouse_button_pressed(MOUSE_BUTTON_LEFT):
-			var board = find_parent("GameBoard")
-			if is_instance_valid(board) and bool(board.get("tutorial_mode")) and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-				board.call("notify_tutorial_action", "avatar_click", name)
-				accept_event()
-			if SS.is_selecting():
-				var id = _displayed_player_id()
-				if SS.selection_targets.has(id):
-					if SS.selected_single.has(id):
-						SS.selected_single.erase(id)
-					else:
-						SS.selected_single.append(id)
-						SS.check_smart_select()
+	TouchInput.record_pointer_event(event)
+	if TouchInput.is_emulated_mouse(event):
+		return
+	if TouchInput.is_desktop_left_press(event):
+		if _activate_avatar():
+			accept_event()
+		return
+	if event is InputEventScreenTouch:
+		if event.pressed:
+			if _touch_index == -1:
+				_touch_index = event.index
+				_touch_start = event.position
+		elif event.index == _touch_index:
+			var start_pos := _touch_start
+			_touch_index = -1
+			if not TouchInput.is_touch_canceled(event) \
+					and start_pos.distance_to(event.position) < TouchInput.DRAG_THRESHOLD \
+					and Rect2(Vector2.ZERO, size).grow(10.0).has_point(event.position):
+				if _activate_avatar():
+					accept_event()
 
 func _process(_delta):
 	if GS.gameState:
@@ -53,6 +79,8 @@ func _process(_delta):
 		add_theme_stylebox_override("panel", border)
 
 func _on_mouse_entered():
+	if TouchInput.is_touch_active_recently():
+		return
 	hover = true
 
 func _on_mouse_exited():

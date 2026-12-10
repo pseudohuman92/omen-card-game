@@ -3,15 +3,60 @@ extends GridContainer
 # Paged collection grid. Filtering happens before pagination so page bounds
 # and the empty state reflect the currently visible subset.
 
+const TouchInput = preload("res://src/Cards/TouchInput.gd")
+
 var page = 0
 var max_page = 0
 var card_count = 32
 var filters = []
 var filter_text = ""
+var _swipe_touch_index := -1
+var _swipe_start := Vector2.ZERO
+var _swipe_consumed := false
 
 func _ready():
 	_update_grid_density()
 	get_window().size_changed.connect(_update_grid_density)
+
+func _input(event: InputEvent) -> void:
+	if not is_visible_in_tree() or is_instance_valid(GS.bigger_popup):
+		_swipe_touch_index = -1
+		_swipe_consumed = false
+		return
+	if event is InputEventScreenTouch:
+		TouchInput.record_pointer_event(event)
+		if event.pressed:
+			if _swipe_touch_index != -1 and event.index != _swipe_touch_index:
+				_swipe_touch_index = -1
+				_swipe_consumed = false
+				return
+			if _swipe_touch_index == -1 and TouchInput.control_canvas_rect(self).has_point(event.position):
+				_swipe_touch_index = event.index
+				_swipe_start = event.position
+				_swipe_consumed = false
+		elif event.index == _swipe_touch_index:
+			var canceled := TouchInput.is_touch_canceled(event)
+			var delta: Vector2 = event.position - _swipe_start
+			var already_consumed := _swipe_consumed
+			_swipe_touch_index = -1
+			_swipe_consumed = false
+			if not canceled and not already_consumed and absf(delta.x) >= TouchInput.SWIPE_THRESHOLD \
+					and absf(delta.x) > absf(delta.y) * 1.4:
+				_turn_page_by_swipe(-1 if delta.x > 0.0 else 1)
+				get_viewport().set_input_as_handled()
+	elif event is InputEventScreenDrag and event.index == _swipe_touch_index and not _swipe_consumed:
+		TouchInput.record_pointer_event(event)
+		var delta: Vector2 = event.position - _swipe_start
+		if absf(delta.x) >= TouchInput.SWIPE_THRESHOLD and absf(delta.x) > absf(delta.y) * 1.4:
+			_swipe_consumed = true
+			_turn_page_by_swipe(-1 if delta.x > 0.0 else 1)
+			get_viewport().set_input_as_handled()
+
+func _turn_page_by_swipe(direction: int) -> void:
+	var next_page := clampi(page + direction, 0, max_page)
+	if next_page != page:
+		page = next_page
+		populate()
 
 func _update_grid_density():
 	# Reduce columns and cards per page at smaller window sizes.

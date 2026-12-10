@@ -9,10 +9,10 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(client_selection(["Client/assets/sound/hit.wav", "Client/src/Tutorial/Lesson.gd"]), ("sound_effects", "tutorial_flow"))
     def test_client_component_dependencies(self):
         cases = {
-            "Client/src/GameBoard/GameBoard.gd": ("regression", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls"),
-            "Client/src/Draft/DraftSocket.gd": ("regression", "draft_builder"),
-            "Client/src/DeckBuilder/Collection.gd": ("regression", "draft_builder"),
-            "Client/src/MainMenu/MainMenu.tscn": ("regression",),
+            "Client/src/GameBoard/GameBoard.gd": ("regression", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls", "touch_controls"),
+            "Client/src/Draft/DraftSocket.gd": ("regression", "draft_builder", "touch_controls"),
+            "Client/src/DeckBuilder/Collection.gd": ("regression", "draft_builder", "touch_controls"),
+            "Client/src/MainMenu/MainMenu.tscn": ("regression", "touch_controls"),
             "Client/src/GlobalScripts/SoundEffects.gd": ("regression", "sound_effects", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls"),
             "Client/tests/tutorial_flow.gd": ("tutorial_flow",),
             "Client/tests/sound_effects.tscn": ("sound_effects",),
@@ -20,7 +20,7 @@ class ImpactTests(unittest.TestCase):
         for path, expected in cases.items():
             with self.subTest(path=path):
                 self.assertEqual(client_selection([path]), expected)
-        self.assertEqual(client_selection(["Client/src/Draft/DraftSocket.gd", "Client/src/Tutorial/Tutorial.gd"]), ("regression", "tutorial_flow", "draft_builder"))
+        self.assertEqual(client_selection(["Client/src/Draft/DraftSocket.gd", "Client/src/Tutorial/Tutorial.gd"]), ("regression", "tutorial_flow", "draft_builder", "touch_controls"))
     def test_client_shared_dependencies(self):
         for path in ("Client/src/Cards/Card.gd", "Client/src/GlobalScripts/GameState.gd", "Client/src/GlobalScripts/CardScript.gd", "Client/src/Themes/theme.tres", "Client/tests/regression.gd", "Client/tests/VisualEvidence.gd", "Client/project.godot", "Server/pom.xml"):
             with self.subTest(path=path):
@@ -197,7 +197,7 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(result_aware_client((), {}, lambda rev: ["GOALS.md"]), CLIENT)
 
     def test_recent_client_dependencies(self):
-        board = ("regression", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls")
+        board = ("regression", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls", "touch_controls")
         for name in ("BoardCardGeometry", "BoardArrowPresentation", "BoardDamagePresentation", "BoardPlayerPresentation"):
             self.assertEqual(client_selection(["Client/src/GameBoard/"+name+".gd"]), board)
         for name in ("SocketTransport", "CursorTheme", "GameState"):
@@ -216,7 +216,7 @@ class ImpactTests(unittest.TestCase):
     def test_isolated_client_suite_files(self):
         from test_impact import result_aware_client, workflow_reusable
         rows = {"graphical:"+s: ("passed", "old") for s in CLIENT}
-        for suite in ("incremental_updates", "zone_movement", "card_ui_controls", "draft_builder"):
+        for suite in ("incremental_updates", "zone_movement", "card_ui_controls", "draft_builder", "touch_controls"):
             path = "Client/tests/suite_"+suite+".gd"
             self.assertEqual(client_selection([path]), (suite,))
             self.assertEqual(result_aware_client((suite,), rows, lambda rev: [path]), (suite,))
