@@ -16,7 +16,7 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `OMEN-QA-002` | P1 | Planned (**Wave 2**: selective test suites) | `QA-001`, `INFRA-PARALLEL-AGENTS` (done) | [goals/OMEN-QA-002.md](goals/OMEN-QA-002.md) |
 | `OMEN-DOCS-002` | P1 | Complete (2026-12-10, `c153744`; 61/61 Py) | None | [goals/OMEN-DOCS-002.md](goals/OMEN-DOCS-002.md) |
-| `OMEN-RULES-001` | P1 | Planned (**Wave 2**: numbered rulebook) | None | [goals/OMEN-RULES-001.md](goals/OMEN-RULES-001.md) |
+| `OMEN-RULES-001` | P1 | Complete (2026-12-10, `6e2b78b`; 306 rules, 61/61 Py) | None | [goals/OMEN-RULES-001.md](goals/OMEN-RULES-001.md) |
 | `OMEN-DOCS-001` | P1 | Planned (**Wave 2**: repo docs reorg; after `DOCS-002`) | `OMEN-DOCS-002` | [goals/OMEN-DOCS-001.md](goals/OMEN-DOCS-001.md) |
 | `OMEN-AUDIT-001` | P1 | Planned (**Wave 2**: repo analysis & goal proposals) | None | [goals/OMEN-AUDIT-001.md](goals/OMEN-AUDIT-001.md) |
 | `OMEN-QA-003` | P1 | Planned (**Wave 2**: interactive playtest & fixes) | `QA-002`, `ENGINE-001`, `CLIENT-004` | [goals/OMEN-QA-003.md](goals/OMEN-QA-003.md) |
