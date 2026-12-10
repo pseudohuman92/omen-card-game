@@ -76,6 +76,10 @@ public class Actions extends PlayerDelegators {
                 || !playerId.equals(card.controller) || getCard(card.getId()) != null) return;
         if(!isMatchThread() && typedStackStateRequiresOwner())
             throw new IllegalStateException("Match owner required for generated card creation");
+        if(isMatchThread()) {
+            ((Game)this).createCardInHandAtomically(playerId,card);
+            return;
+        }
         com.visitor.game.Player player = getPlayer(playerId);
         Zone originalZone = card.zone;
         int originalSize = player.hand.size();

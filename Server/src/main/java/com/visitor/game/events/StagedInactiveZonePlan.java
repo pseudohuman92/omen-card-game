@@ -39,12 +39,12 @@ public final class StagedInactiveZonePlan {
     private final Map<UUID, EnumMap<Zone, List<UUID>>> staged = new LinkedHashMap<>();
     private final Map<UUID, Map<Zone, List<UUID>>> initial;
     private final List<Move> moves = new ArrayList<>();
+    private final Set<UUID> identities = new HashSet<>();
     private boolean sealed;
     private boolean invalidated;
 
     public StagedInactiveZonePlan(Map<UUID, Map<Zone, List<UUID>>> initial) {
         Objects.requireNonNull(initial, "initial");
-        Set<UUID> identities = new HashSet<>();
         for (Map.Entry<UUID, Map<Zone, List<UUID>>> player : initial.entrySet()) {
             UUID playerId = Objects.requireNonNull(player.getKey(), "player");
             Map<Zone, List<UUID>> supplied = Objects.requireNonNull(player.getValue(), "zones");
@@ -67,6 +67,24 @@ public final class StagedInactiveZonePlan {
 
     public void moveToTopOfDeck(UUID playerId, UUID cardId, Zone from) {
         stageMove(playerId,cardId,from,Zone.Deck,true);
+    }
+
+    /** Creation in Hand is an insertion, not a Deck draw. */
+    public void createInHand(UUID playerId, UUID cardId) {
+        if (sealed) throw new IllegalStateException("Plan sealed");
+        if (invalidated) throw new IllegalStateException("Plan invalidated by failed child");
+        try {
+            EnumMap<Zone, List<UUID>> zones = staged.get(playerId);
+            if (zones == null || cardId == null || !identities.add(cardId))
+                throw new IllegalArgumentException("Invalid generated card identity");
+            List<UUID> hand = zones.get(Zone.Hand);
+            int index = hand.size();
+            hand.add(cardId);
+            moves.add(new Move(playerId,cardId,Zone.None,Zone.Hand,index));
+        } catch (RuntimeException | Error failure) {
+            invalidated = true;
+            throw failure;
+        }
     }
 
     private void stageMove(UUID playerId, UUID cardId, Zone from, Zone to, boolean top) {

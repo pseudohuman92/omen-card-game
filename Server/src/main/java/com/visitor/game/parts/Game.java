@@ -171,6 +171,32 @@ public class Game extends ClientActions {
         }
     }
 
+    /** Install a generated card in Hand without treating creation as a draw. */
+    public void createCardInHandAtomically(UUID playerId,Card card) {
+        if(!isMatchThread() || isEnded())
+            throw new IllegalStateException("Active match owner required");
+        requireNoSuspendedParentMutation();
+        com.visitor.game.Player player=players.get(playerId);
+        if(player==null || card==null || card.getId()==null
+                || card.zone!=Zone.None || !playerId.equals(card.controller)
+                || getCard(card.getId())!=null)
+            throw new IllegalArgumentException("Invalid generated Hand card");
+        com.visitor.game.events.StagedInactiveZonePlan plan=beginInactiveZonePlan();
+        plan.createInHand(playerId,card.getId());
+        java.util.List<com.visitor.game.events.StagedInactiveZonePlan.Move> log=plan.seal();
+        if(log.size()!=1 || !card.getId().equals(log.get(0).cardId))
+            throw new IllegalStateException("Staged creation log changed");
+        player.hand.ensureCapacity(player.hand.size()+1);
+        try {
+            player.hand.add(card);
+            card.zone=Zone.Hand;
+        } catch(RuntimeException | Error failure) {
+            player.hand.remove(card);
+            card.zone=Zone.None;
+            throw failure;
+        }
+    }
+
     /**
      * Restricted authoritative Deck-to-Hand transaction. Validate every child
      * against real membership before changing any card; rollback on failure.
