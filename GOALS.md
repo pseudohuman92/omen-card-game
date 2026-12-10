@@ -457,3 +457,5 @@ User authorized hiding the test popup. Scene defaults to hidden and removes plac
 
 ### OMEN-CLIENT-PREVIEW-001 — Persistent modal card preview
 User approved right-click modal preview dismissed by background click. Shared preview now has dim backdrop, consumes click events, retains content clicks and right release, supports Escape and scene lifetime cleanup; collection/deck/board entry points updated. Regression assertions authored; manual graphical verification pending. No deployment.
+
+ART-001 follow-up: startup catalogue missing in unstaged editor checkout; downloader now falls back to authoritative repository Guides/omen_cards.json when bundled catalogue cannot be opened or parsed. Existing export staging retained. Runtime verification pending; no deployment.

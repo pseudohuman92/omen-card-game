@@ -8,6 +8,7 @@ signal progress_changed(completed: int, total: int, message: String)
 signal finished(total: int, existing: int, downloaded: int, failed: Array, problem: String)
 
 const CARD_DATABASE = "res://assets/card-data/omen_cards.json"
+const REPOSITORY_DATABASE_URL = "https://raw.githubusercontent.com/pseudohuman92/omen-card-game/main/Guides/omen_cards.json"
 const REPOSITORY_ART_ROOT = "https://raw.githubusercontent.com/pseudohuman92/omen-card-game/main/Card%20Art/"
 const BUNDLED_ROOT = "res://assets/card-images/"
 const CACHE_ROOT = "user://card-art/"
@@ -23,7 +24,7 @@ func start() -> void:
 	_running = true
 	_expected_paths.clear()
 	progress_changed.emit(0, 0, "Checking card art...")
-	var database_error := _read_card_database()
+	var database_error := await _read_card_database()
 	if not database_error.is_empty():
 		finished.emit(0, 0, 0, [], database_error)
 		_running = false
@@ -71,9 +72,21 @@ func start() -> void:
 func _read_card_database() -> String:
 	# Validate path components before using database strings as cache paths.
 	var file := FileAccess.open(CARD_DATABASE, FileAccess.READ)
-	if file == null:
-		return "The card database could not be opened."
-	var database = JSON.parse_string(file.get_as_text())
+	if file != null:
+		var local_error := _parse_card_database(file.get_as_text())
+		if local_error.is_empty():
+			return ""
+	# A clean editor checkout or an incomplete export may lack staged JSON.
+	progress_changed.emit(0, 0, "Downloading card database from the repository...")
+	var reply := await _fetch_url(REPOSITORY_DATABASE_URL)
+	if not reply.ok:
+		return "Could not open the bundled card database or download it from the repository (HTTP %d)." % reply.code
+	return _parse_card_database(reply.body.get_string_from_utf8())
+
+
+func _parse_card_database(contents: String) -> String:
+	_expected_paths.clear()
+	var database = JSON.parse_string(contents)
 	if not database is Dictionary or not database.get("cards") is Array:
 		return "The card database is invalid."
 	for card in database.cards:
