@@ -74,6 +74,7 @@ Following the user's explicit request to continue implementation immediately aft
 | OMEN-AGENT-002 | Cancelled |
 | OMEN-CLIENT-CURSORS-001 | complete — automated graphical/integration acceptance verified and user confirmed all |
 | OMEN-CLIENT-POPUP-001 | complete — board popup defaults hidden without placeholder title; runtime selection/discard dialogs preserved; closed per user direction. |
+| OMEN-CLIENT-PREVIEW-001 | complete — persistent right-click modal card preview, backdrop/Escape dismissal, viewport sizing, and named Transform/token related previews verified and closed per user direction. |
 | OMEN-ART-QA-002 | Active (read-only QA, P2); real matching graphical evidence still required. |
 
 
@@ -480,9 +481,7 @@ User authorized fixing client download from Card Art on main. Replace obsolete D
 ### OMEN-CLIENT-POPUP-001 — Hide test popup on board (complete)
 Status: complete (2026-12-10; closed as completed by explicit user direction). `GameBoard.tscn` defaults `PopupLayer/Popup` to hidden (`visible = false`) and removes placeholder title text while runtime `Popup.gd` and `PopupCards.gd` continue to open legitimate selection/discard dialogs, verified locally via client board and integration smoke suites. No deployment.
 
-### OMEN-CLIENT-PREVIEW-001 — Persistent modal card preview
-User approved right-click modal preview dismissed by background click. Shared preview now has dim backdrop, consumes click events, retains content clicks and right release, supports Escape and scene lifetime cleanup; collection/deck/board entry points updated. Regression assertions authored; manual graphical verification pending. No deployment.
+### OMEN-CLIENT-PREVIEW-001 — Persistent modal card preview (complete)
+Status: complete (2026-12-10; closed as completed by explicit user direction). Shared right-click modal preview (`CardPreview.gd`, `RelatedCardPreview.gd`) renders with a dim backdrop, consumes background click and Escape events for dismissal, retains content clicks and right-button release, cleans up across scene transitions, sizes the primary preview to viewport bounds, and renders named Transform destinations and created token previews (including Bat/Zombie token definitions) across collection, deck builder, draft, and board entry points; dynamic target copies remain intentionally unpredicted. Regression assertions in `Client/tests/regression.gd` and `Client/tests/suite_card_ui_controls.gd` verified locally. No deployment.
 
 ART-001 follow-up: startup catalogue missing in unstaged editor checkout; downloader now falls back to authoritative repository Guides/omen_cards.json when bundled catalogue cannot be opened or parsed. Existing export staging retained. Runtime verification pending; no deployment.
-
-PREVIEW-001 follow-up: enlarge primary preview to viewport bounds; render named transformation and creation targets from startup catalogue, with Bat/Zombie token definitions from UnitToken.java; preserve modal dismissal and draft entry point. Dynamic target copies cannot be predicted. Manual client verification pending.
