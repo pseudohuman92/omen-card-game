@@ -451,3 +451,6 @@ All completed, planned, deferred and cancelled goals retain their original scope
 
 ### OMEN-ART-001 — Direct repository client download correction
 User authorized fixing client download from Card Art on main. Replace obsolete Drive discovery with encoded raw GitHub set/name PNG URLs, retain bundled/cache precedence, retry and placeholder behavior; validate PNG before cache write and distinguish missing files from network failures. Client-only scope, no deployment or website changes. Runtime verification pending manual client workflow.
+
+### OMEN-CLIENT-POPUP-001 — Hide test popup on board
+User authorized hiding the test popup. Scene defaults to hidden and removes placeholder title; runtime Popup.gd still opens legitimate selection/discard dialogs. Manual client verification pending. No deployment.

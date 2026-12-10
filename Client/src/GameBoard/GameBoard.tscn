@@ -448,6 +448,7 @@ layout_mode = 2
 layer = 100
 
 [node name="Popup" type="PanelContainer" parent="PopupLayer"]
+visible = false
 clip_contents = true
 anchors_preset = 15
 anchor_right = 1.0
@@ -471,7 +472,7 @@ mouse_filter = 1
 [node name="PopupText" type="Label" parent="PopupLayer/Popup/CardArea"]
 layout_mode = 2
 theme = ExtResource("17_dgrnn")
-text = "Popup Test"
+text = ""
 label_settings = ExtResource("13_a3uto")
 horizontal_alignment = 1
 vertical_alignment = 1
