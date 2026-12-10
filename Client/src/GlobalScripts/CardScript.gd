@@ -548,7 +548,14 @@ func setup_card(n, card=null):
 		CS.load_card_image(n)
 		n.find_child("CostArea").update(card.get_cost(), card.get_knowledgeCost())
 		n.find_child("Name").set_text(card.get_name())
-		n.find_child("TypeLineLabel").text = _format_card_type_line(card)
+		var type_label: Label = n.find_child("TypeLineLabel")
+		type_label.text = _format_card_type_line(card)
+		var type_background: TextureRect = n.find_child("TypeLine")
+		var type_font: Font = type_label.get_theme_font("font")
+		var type_font_size: int = type_label.get_theme_font_size("font_size")
+		# Size the centered nameplate to its actual text, not the full card width.
+		var text_width := type_font.get_string_size(type_label.text, HORIZONTAL_ALIGNMENT_LEFT, -1, type_font_size).x
+		type_background.custom_minimum_size = Vector2(ceilf(text_width) + 24.0, 19.0)
 		_set_type_line_background(n, card)
 		n.find_child("CardImage").refresh_title()
 		n.find_child("DepletePanel").hide()

@@ -291,6 +291,7 @@ text_overrun_behavior = 0
 [node name="TypeLine" type="TextureRect" parent="InternalContainer/CardImage/Contents"]
 custom_minimum_size = Vector2(0, 19)
 layout_mode = 2
+size_flags_horizontal = 4
 mouse_filter = 2
 expand_mode = 1
 stretch_mode = 6
