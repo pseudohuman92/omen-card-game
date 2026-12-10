@@ -2539,6 +2539,15 @@ public class Game extends ClientActions {
             sourceBefore.put(batch.getKey(),new java.util.ArrayList<>(inactiveZone(player,from)));
             destinationBefore.put(batch.getKey(),new java.util.ArrayList<>(inactiveZone(player,to)));
         }
+        java.util.Map<Card,com.visitor.card.properties.Damagable.TransformCombatSnapshot>
+                healthBefore=new java.util.LinkedHashMap<>();
+        if(to==Zone.Discard_Pile)
+            for(java.util.Map.Entry<UUID,java.util.List<UUID>> batch:batches)
+                for(UUID cardId:batch.getValue()) {
+                    Card card=getCard(cardId);
+                    if(card.damagable!=null)
+                        healthBefore.put(card,card.damagable.transformCombatSnapshot());
+                }
         // Simultaneous cross-player children share one pre-exit observation
         // checkpoint. Capture all eligible triggers before any player's zone
         // changes; the inner transfer publishes facts but not trigger captures.
@@ -2618,6 +2627,9 @@ public class Game extends ClientActions {
                 for(Card card:source)card.zone=from;
                 for(Card card:destination)card.zone=to;
             }
+            for(java.util.Map.Entry<Card,com.visitor.card.properties.Damagable.TransformCombatSnapshot>
+                    entry:healthBefore.entrySet())
+                entry.getKey().damagable.restoreTransformCombatSnapshot(entry.getValue());
             throw failure;
         } finally {
             plannedInactiveMoveFacts=null;
