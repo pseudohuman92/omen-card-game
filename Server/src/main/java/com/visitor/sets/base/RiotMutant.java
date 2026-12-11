@@ -17,7 +17,7 @@ public final class RiotMutant extends Unit {
   public RiotMutant(Game game, UUID owner) {
     super(
         game,
-        "Rageborn Mutant",
+        "Barricade Mutant",
         2,
         cost(GREEN, 1, RED, 1),
         "When this unit enters play, if you attacked with a unit this turn, give it +1{A}/+1{H}.",

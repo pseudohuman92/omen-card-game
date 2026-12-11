@@ -12,7 +12,7 @@ import static com.visitor.protocol.Types.Knowledge.BLUE;
 /** Generated-only concrete Transform destination. */
 public final class NeuralAscendant extends Unit {
     public NeuralAscendant(Game game, UUID owner) {
-        super(game, "Neural Ascendant", 3, new CounterMap<>(BLUE, 2), "The first time each turn you gain {B}, draw a card.\nWhenever you gain knowledge, give this unit +2{A}/+2{H} until end of turn.", 3, 5, owner);
+        super(game, "Neural Savant", 3, new CounterMap<>(BLUE, 2), "The first time each turn you gain {B}, draw a card.\nWhenever you gain knowledge, give this unit +2{A}/+2{H} until end of turn.", 3, 5, owner);
         com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Analyst);

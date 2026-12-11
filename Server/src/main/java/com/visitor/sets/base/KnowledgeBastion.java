@@ -16,7 +16,7 @@ public final class KnowledgeBastion extends Asset {
   public KnowledgeBastion(Game game, UUID owner) {
     super(
         game,
-        "Predictive Defense Grid",
+        "Containment Telemetry Grid",
         4,
         cost(BLUE, 2, YELLOW, 2),
         "Whenever you Forecast, give target allied unit 2{S} until end of turn.",

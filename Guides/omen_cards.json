@@ -928,7 +928,7 @@
         "Defender": 1,
         "Transform": 1
       },
-      "text": "{1}, {Use}: Target allied unit gains 2{S}.\nTransform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.",
+      "text": "{1}, {Use}: Target allied unit gains 2{S}.\nTransform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Bulwark.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.Citadel"
@@ -1259,7 +1259,7 @@
       "keywords": {
         "Transform": 1
       },
-      "text": "Whenever you gain knowledge, this unit gains +1{A}/+1{H} until end of turn.\n{B}{B}{B}{B}{B} - It gains +2{A}/+2{H} instead.\nTransform: You gain {B} outside of studying three times while this unit is in play. Transform into Neural Ascendant.",
+      "text": "Whenever you gain knowledge, this unit gains +1{A}/+1{H} until end of turn.\n{B}{B}{B}{B}{B} - It gains +2{A}/+2{H} instead.\nTransform: You gain {B} outside of studying three times while this unit is in play. Transform into Neural Savant.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.NeuralAscendant"
@@ -3240,7 +3240,7 @@
     },
     {
       "id": "base.KnowledgeBastion",
-      "name": "Predictive Defense Grid",
+      "name": "Containment Telemetry Grid",
       "types": [
         "Asset"
       ],
@@ -3319,7 +3319,7 @@
     },
     {
       "id": "base.RiotMutant",
-      "name": "Rageborn Mutant",
+      "name": "Barricade Mutant",
       "types": [
         "Unit"
       ],
@@ -4233,7 +4233,7 @@
     },
     {
       "id": "base.NeuralAscendant",
-      "name": "Neural Ascendant",
+      "name": "Neural Savant",
       "types": [
         "Unit"
       ],
@@ -4751,7 +4751,7 @@
     },
     {
       "id": "base.Citadel",
-      "name": "Mobile Citadel",
+      "name": "Mobile Bulwark",
       "types": [
         "Unit"
       ],

@@ -17,7 +17,7 @@ public class NeuralAnalyst extends Unit {
     public NeuralAnalyst(Game game, UUID owner) {
         super(game, "Neural Analyst", 3, new CounterMap<>(BLUE, 2),
                 "Whenever you gain knowledge, this unit gains +1{A}/+1{H} until end of turn.\n" +
-                "{B}{B}{B}{B}{B} - It gains +2{A}/+2{H} instead.\nTransform: You gain {B} outside of studying three times while this unit is in play. Transform into Neural Ascendant.", 2, 3, owner);
+                "{B}{B}{B}{B}{B} - It gains +2{A}/+2{H} instead.\nTransform: You gain {B} outside of studying three times while this unit is in play. Transform into Neural Savant.", 2, 3, owner);
         addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Analyst);
