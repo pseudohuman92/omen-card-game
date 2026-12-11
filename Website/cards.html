@@ -4,55 +4,185 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0c0d">
-  <meta name="description" content="Omen — a dark, contemporary collectible card game. All cards free from day one. No paying, no grinding, no dedicated resource cards, and unlimited AI drafts. Discover five factions and explore the card library.">
-  <title>Card Archive — Omen</title>
-  <link rel="preconnect" href="https://raw.githubusercontent.com">
+  <meta name="description" content="Explore the complete Omen card gallery. Every deck-buildable card is free from day one. Filter by faction, dual-faction hybrid pair, card type, Essence cost, and keyword.">
+  <title>Card Gallery — Omen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="grain" aria-hidden="true"></div>
   <header class="topbar">
     <a class="brand" href="index.html" aria-label="Omen home">
       <img src="assets/client/ui/omen_components/logo/omen_nav_logo.png" alt="Omen">
     </a>
-    <nav class="nav-links" aria-label="Main navigation"><a href="lore.html">World &amp; Lore</a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="lore.html">World &amp; Lore</a>
       <a href="quiz.html">Find your faction</a>
       <a href="factions.html">Factions</a>
       <a href="learn.html">Learn to play</a>
       <a href="cards.html" aria-current="page">Card archive</a>
     </nav>
-    <a class="nav-cta" href="cards.html">Explore the archive <span>↗</span></a>
+    <a class="nav-cta" href="index.html#download">Download Omen</a>
     <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
   </header>
 
   <main class="archive-page">
     <section class="archive-section section-wrap" id="cards">
-      <div class="section-heading archive-heading">
-        <div><div class="section-kicker">FIELD RECORDS <span>— 003</span></div><h1>The card <em>archive.</em></h1></div>
-        <p>Every deck-buildable card is available for free from day one. Generated-only cards are created during play. No purchases, no grinding, no unlocks. Explore the entire card pool and find your strategy.</p>
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">FIELD RECORDS <span>/ BASE SET ARCHIVE</span></div>
+          <h1>The Card <em>Gallery.</em></h1>
+        </div>
+        <p>Every deck-buildable card is free from day one. Generated-only cards are created or transformed during play. Filter by faction, dual-faction hybrids, type, Essence, or keyword.</p>
       </div>
-      <div class="archive-toolbar">
-        <label class="search-box"><span>⌕</span><input aria-label="Search cards" id="card-search" type="search" placeholder="Search names, text, keywords…" autocomplete="off"></label>
-        <label class="filter-select"><span>TYPE</span><select id="type-filter"><option value="all">All types</option></select></label>
-        <fieldset class="faction-picks"><legend>Factions</legend><label>Match <select id="faction-match"><option value="any">Any selected</option><option value="exact">Exact combination</option></select></label><label><input type="checkbox" name="faction" value="BLUE"><img src="assets/client/card-components/Icons/Factions/Blue.png" alt="">Parallax</label><label><input type="checkbox" name="faction" value="GREEN"><img src="assets/client/card-components/Icons/Factions/Green.png" alt="">The Primordial Strain</label><label><input type="checkbox" name="faction" value="PURPLE"><img src="assets/client/card-components/Icons/Factions/Purple.png" alt="">Covenant</label><label><input type="checkbox" name="faction" value="RED"><img src="assets/client/card-components/Icons/Factions/Red.png" alt="">Ash</label><label><input type="checkbox" name="faction" value="YELLOW"><img src="assets/client/card-components/Icons/Factions/Yellow.png" alt="">Aegis</label><label><input type="checkbox" name="faction" value="neutral"><img src="assets/client/card-components/Icons/Factions/Colorless.png" alt="">Factionless</label></fieldset>
-        
-      </div>
-      <details class="advanced-filters"><summary>Advanced filters</summary><div class="archive-extra"><label>Essence <select id="cost-filter"><option value="all">Any cost</option><option>0</option><option>1</option><option>2</option><option>3</option><option>4</option><option>5+</option></select></label><label>Knowledge colour <select id="knowledge-color"><option value="all">All colours</option><option>BLUE</option><option>GREEN</option><option>PURPLE</option><option>RED</option><option>YELLOW</option></select></label><label>Keyword <select id="keyword-filter"><option value="all">All keywords</option></select></label><label>Knowledge <select id="knowledge-filter"><option value="all">Any requirement</option><option value="0">None</option><option value="1">1</option><option value="2">2</option><option value="3">3</option><option value="4+">4+</option></select></label><label>Availability <select id="availability-filter"><option value="deck">Deck cards</option><option value="all">All cards</option><option value="generated">Generated only</option></select></label></div></details><div class="archive-extra"><label>Sort <select id="sort-filter"><option value="name">Name</option><option value="cost">Essence</option></select></label><label>Cards per page <select id="page-size"><option>12</option><option>24</option><option>48</option></select></label><label>View <select id="view-filter"><option value="gallery">Gallery</option><option value="list">List</option></select></label><button id="reset-filters" type="button">Clear filters</button></div><div id="active-filters" class="active-filters" aria-label="Active filters"></div><div class="archive-meta"><span id="results-count" role="status">Loading archive…</span><span>DATABASE / BASE SET <i class="live-dot"></i></span></div>
-      <div class="card-grid" id="card-grid"><div class="loading-state">Opening the archive<span>···</span></div></div>
-      <div class="archive-footer"><span id="page-indicator">—</span><div class="pagination"><button id="prev-page" aria-label="Previous page" disabled>←</button><button id="next-page" aria-label="Next page" disabled>→</button></div></div>
-    </section>
 
+      <div class="archive-controls" aria-label="Card filters">
+        <div class="archive-primary-row">
+          <label class="search-box">
+            <span aria-hidden="true">⌕</span>
+            <input aria-label="Search cards" id="card-search" type="search" placeholder="Search card names, rules text, subtypes, or keywords…" autocomplete="off">
+          </label>
+          <fieldset class="faction-pills">
+            <legend class="sr-only">Filter by faction</legend>
+            <label class="faction-pill" style="--accent:#4e9bb8"><input type="checkbox" name="faction" value="BLUE"><img src="assets/client/card-components/Icons/Factions/Blue.png" alt="">Parallax</label>
+            <label class="faction-pill" style="--accent:#82914a"><input type="checkbox" name="faction" value="GREEN"><img src="assets/client/card-components/Icons/Factions/Green.png" alt="">Strain</label>
+            <label class="faction-pill" style="--accent:#8e68aa"><input type="checkbox" name="faction" value="PURPLE"><img src="assets/client/card-components/Icons/Factions/Purple.png" alt="">Covenant</label>
+            <label class="faction-pill" style="--accent:#c25542"><input type="checkbox" name="faction" value="RED"><img src="assets/client/card-components/Icons/Factions/Red.png" alt="">Ash</label>
+            <label class="faction-pill" style="--accent:#c4a34f"><input type="checkbox" name="faction" value="YELLOW"><img src="assets/client/card-components/Icons/Factions/Yellow.png" alt="">Aegis</label>
+            <label class="faction-pill" style="--accent:#a8a69d"><input type="checkbox" name="faction" value="neutral"><img src="assets/client/card-components/Icons/Factions/Colorless.png" alt="">Factionless</label>
+          </fieldset>
+        </div>
+
+        <div class="archive-dropdowns">
+          <label class="filter-field">
+            <span>Faction Mode</span>
+            <select id="faction-match">
+              <option value="any">Any selected</option>
+              <option value="exact">Exact combination</option>
+              <option value="hybrid">Dual-faction hybrids</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Type</span>
+            <select id="type-filter"><option value="all">All types</option></select>
+          </label>
+          <label class="filter-field">
+            <span>Essence Cost</span>
+            <select id="cost-filter">
+              <option value="all">Any cost</option>
+              <option value="0">0</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4">4</option>
+              <option value="5+">5+</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Keyword</span>
+            <select id="keyword-filter"><option value="all">All keywords</option></select>
+          </label>
+          <label class="filter-field">
+            <span>Knowledge Colour</span>
+            <select id="knowledge-color">
+              <option value="all">All colours</option>
+              <option value="BLUE">Blue</option>
+              <option value="GREEN">Green</option>
+              <option value="PURPLE">Purple</option>
+              <option value="RED">Red</option>
+              <option value="YELLOW">Yellow</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Knowledge Req</span>
+            <select id="knowledge-filter">
+              <option value="all">Any</option>
+              <option value="0">None</option>
+              <option value="1">1</option>
+              <option value="2">2</option>
+              <option value="3">3</option>
+              <option value="4+">4+</option>
+            </select>
+          </label>
+          <label class="filter-field">
+            <span>Availability</span>
+            <select id="availability-filter">
+              <option value="deck">Deck cards</option>
+              <option value="all">All cards</option>
+              <option value="generated">Generated only</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="archive-utility-row">
+          <div class="archive-utility-group">
+            <label class="inline-select">Sort
+              <select id="sort-filter">
+                <option value="name">Name</option>
+                <option value="cost">Essence</option>
+              </select>
+            </label>
+            <label class="inline-select">Per page
+              <select id="page-size">
+                <option value="12">12</option>
+                <option value="24" selected>24</option>
+                <option value="48">48</option>
+              </select>
+            </label>
+            <label class="inline-select">View
+              <select id="view-filter">
+                <option value="gallery">Gallery</option>
+                <option value="list">List</option>
+              </select>
+            </label>
+          </div>
+          <button id="reset-filters" type="button">Clear filters</button>
+        </div>
+      </div>
+
+      <div id="active-filters" class="active-filters" aria-label="Active filters"></div>
+      <div class="archive-meta">
+        <span id="results-count" role="status">Loading archive…</span>
+        <span>DATABASE / LIVE CATALOGUE <i class="live-dot"></i></span>
+      </div>
+
+      <div class="card-grid" id="card-grid">
+        <div class="loading-state">Opening the archive…</div>
+      </div>
+
+      <div class="archive-footer">
+        <span id="page-indicator">—</span>
+        <div class="pagination">
+          <button id="prev-page" type="button" aria-label="Previous page" disabled>←</button>
+          <button id="next-page" type="button" aria-label="Next page" disabled>→</button>
+        </div>
+      </div>
+    </section>
   </main>
+
   <footer class="footer">
     <a href="index.html" class="footer-brand">Omen</a>
-    <p>A world of impossible choices.</p>
-    <div class="footer-links"><a href="factions.html">Factions</a><a href="cards.html">Card archive</a><a href="https://github.com/pseudohuman92/omen-card-game" target="_blank" rel="noreferrer">Development ↗</a></div>
+    <p>Made to be played. Not purchased.</p>
+    <div class="footer-links">
+      <a href="lore.html">World &amp; Lore</a>
+      <a href="factions.html">Factions</a>
+      <a href="learn.html">Learn to play</a>
+      <a href="cards.html">Card archive</a>
+      <a href="quiz.html">Quiz</a>
+      <a href="https://github.com/pseudohuman92/omen-card-game" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
     <small>© <span id="year"></span> Omen</small>
   </footer>
 
   <div class="modal" id="card-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="modal-backdrop" data-close="true"></div><div class="modal-panel"><button class="modal-close" data-close="true" aria-label="Close">×</button><div id="modal-body"></div></div>
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-panel">
+      <button class="modal-close" type="button" data-close="true" aria-label="Close">×</button>
+      <div id="modal-body"></div>
+    </div>
   </div>
+
   <script src="app.js"></script>
 </body>
 </html>

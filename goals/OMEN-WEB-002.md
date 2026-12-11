@@ -1,7 +1,7 @@
 # Goal: OMEN-WEB-002 — Modern Card Game Webpage Redesign (incl. Folded `WEB-001` Sync & `sync-art.py`)
 
 - **Goal ID:** `OMEN-WEB-002`
-- **Status:** `In Progress — Phase 1 Audit Complete (Awaiting User Design Sign-Off)` (Wave 5A; P2 — absorbs `OMEN-WEB-001` rules sync, `sync-art.py` Drive removal, and `check-site.py` guards)
+- **Status:** `Done — Phase 2 Complete & Locally Verified (2026-12-11)` (Wave 5A; P2 — absorbs `OMEN-WEB-001` rules sync, `sync-art.py` Drive removal, and `check-site.py` guards)
 - **Priority:** `P2`
 - **Branch:** `work/omen-web-002`
 - **Dependencies:** `OMEN-RULES-001` (done), `OMEN-ART-GUIDE-001` (done), `OMEN-LORE-002` (Aegis org lore + canon hygiene)
@@ -13,16 +13,16 @@
 
 ## Scope & Standing Invariants
 
-Redesign `Website/` once cleanly into a polished, modern digital card-game website aligned with the revised `Guides/OMEN_Visual_Aesthetic_Guidelines.md`, `Lore/`, and 257-card `Guides/omen_cards.json` (absorbing all remaining `OMEN-WEB-001` / `OMEN-ART-001` website hygiene):
+Redesign `Website/` once cleanly into a polished, modern digital card-game website aligned with the revised `Guides/OMEN_Visual_Aesthetic_Guidelines.md`, `Lore/`, and dynamic `Guides/omen_cards.json` (absorbing all remaining `OMEN-WEB-001` / `OMEN-ART-001` website hygiene):
 1. **Modern Card-Game Design & IA:** Atmospheric hero showcasing OMEN's 5 distinct factions and signature card art, interactive faction showcase, fast filterable Card Gallery (faction/type/cost/keyword search + high-res card modal), accurate How-to-Play / Rules overview (zero stale *"Adapt and Harvest"* disclaimers or `Visitor%20-%20...` placeholders), Lore hub, and Download/Play CTA — responsive across desktop and mobile.
-2. **Design Approval Gate:** Present layout architecture, visual mockups, and palette/typography system for explicit user approval before rewriting production `Website/` pages.
+2. **Design Approval Gate:** Present layout architecture, visual mockups, and palette/typography system for explicit user approval before rewriting production `Website/` pages. *(Approved 2026-12-11: Option A for all four choices `D1`–`D4`.)*
 3. **Retire Google Drive `sync-art.py` & Harden `check-site.py` (folded from `OMEN-WEB-001`):** Replace Google Drive logic in `Website/sync-art.py` with direct repo/raw-GitHub `Card Art/` syncing; extend `Website/check-site.py` to fail on broken links, retired OMEN terms (`Research`/`Graft`/`Visitor` placeholders), and `Guides/omen_cards.json` drift; update `Website/smoke-test.cjs` for new routes/selectors.
 
 ## Acceptance Criteria
 
-- [x] Audit existing `Website/` pages/assets and present a modern card-game redesign proposal (layout, typography, per-faction palette, interactive card gallery) for user approval. *(Phase 1 complete; awaiting explicit user sign-off on Decisions D1–D4 below before modifying `Website/`.)*
-- [ ] Implement the redesigned responsive website under `Website/` reflecting current 257-card OMEN mechanics with zero retired terms, zero `Visitor` placeholders, and Drive-free `Website/sync-art.py`.
-- [ ] Harden `Website/check-site.py` for link integrity, retired-term checks, and `Guides/omen_cards.json` consistency; capture and locally inspect desktop & mobile Playwright screenshots; pass `Website/check-site.py`, `Website/smoke-test.cjs`, and `python3 -B -W error -m unittest discover -s Scripts -v`.
+- [x] Audit existing `Website/` pages/assets and present a modern card-game redesign proposal (layout, typography, per-faction palette, interactive card gallery) for user approval. *(Phase 1 complete; user approved Option A for `D1`–`D4` on 2026-12-11.)*
+- [x] Implement the redesigned responsive website under `Website/` reflecting current OMEN mechanics with zero retired terms, zero `Visitor` placeholders, and Drive-free `Website/sync-art.py`.
+- [x] Harden `Website/check-site.py` for link integrity, retired-term checks, and dynamic `Guides/omen_cards.json` consistency; capture and locally inspect desktop & mobile Playwright screenshots; pass `Website/check-site.py`, `Website/smoke-test.cjs`, and `python3 -B -W error -m unittest discover -s Scripts -v`.
 
 ---
 
@@ -130,4 +130,13 @@ Redesign `Website/` once cleanly into a polished, modern digital card-game websi
 - **Phase 1 (2026-12-11):**
   - `python3 -B -W error -m unittest discover -s Scripts -v` → **PASS (77 tests in 2.628s)**
   - `git status` / `git diff --stat`: Zero `Website/` mutations (only `goals/OMEN-WEB-002.md` updated, respecting the Phase 1 Design Approval Gate).
+- **Phase 2 (2026-12-11 — Approved D1–D4 Option A):**
+  - `for f in Website/*.js Website/*.cjs; do node --check "$f"; done` → **PASS (all JS/CJS syntax valid)**
+  - `python3 Website/sync-art.py --dest /tmp/omen-web-site --source "Card Art" --database Guides/omen_cards.json` → **PASS (`Artwork available: 257 of 257`, zero Google Drive calls)**
+  - `python3 Website/optimise-art.py /tmp/omen-web-site` → **PASS (`Optimised card illustrations: 257`)**
+  - `python3 Website/check-site.py /tmp/omen-web-site` → **PASS (`Checked 20 HTML pages, 257 cards; 0 problems` — links, anchors, CSS URLs, `<title>` + `<h1>` landmarks, `lore.html` nav parity, forbidden/retired terms, Ash color-pie check, dynamic `Guides/omen_cards.json` parity)**
+  - `SCREENSHOT_DIR=/tmp/omen-web-screenshots node Website/smoke-test.cjs` → **PASS (`desktop 1440x900` + `mobile 390x844`, 9 routes, zero horizontal overflow, zero page errors; verified interactive 5-faction showcase, Lore 15-character filter tabs + Edda/Oren Vale bond, Card Gallery hybrid filter & Transform pair modal, Tutorial Study & Shield demos)**
+  - **Local Screenshot Inspection (`view_file` on 10 PNGs under `/tmp/omen-web-screenshots/`):** Inspected `index`, `cards`, `factions`, `lore`, and `rules` at both `1440×900` and `390×844` — verified Dark Low Fantasy obsidian/charcoal palette, Barlow Condensed/Barlow/Cormorant Garamond typography, 5:7 painterly card art fan & gallery tiles, zero `Visitor` placeholders, clean mobile stacking, and zero clipping/overflow.
+  - `python3 -B -W error -m unittest discover -s Scripts -v` → **PASS (77 tests in 8.244s)**
+
 

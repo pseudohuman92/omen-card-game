@@ -4,18 +4,20 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0c0d">
-  <meta name="description" content="Omen — Made to be played, not purchased. A dark, contemporary collectible card game. All cards free from day one. No paying, no grinding, no dedicated resource cards, and unlimited AI drafts. Digital-first design, interactive gameplay, triggered abilities, replacement effects, synergies and combos. Cosmetic customisation vision: alternate art, borders, play areas and icon sets.">
+  <meta name="description" content="Omen — Made to be played, not purchased. A Dark Low Fantasy competitive digital card game. Every card free from day one, zero dedicated resource cards, unlimited AI drafts.">
   <title>Omen — Made to be played. Not purchased.</title>
-  <link rel="preconnect" href="https://raw.githubusercontent.com">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  
   <header class="topbar">
     <a class="brand" href="#top" aria-label="Omen home">
       <img src="assets/client/ui/omen_components/logo/omen_nav_logo.png" alt="Omen">
     </a>
-    <nav class="nav-links" aria-label="Main navigation"><a href="lore.html">World &amp; Lore</a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="lore.html">World &amp; Lore</a>
       <a href="quiz.html">Find your faction</a>
       <a href="factions.html">Factions</a>
       <a href="learn.html">Learn to play</a>
@@ -27,96 +29,256 @@
 
   <main id="top">
     <section class="hero">
-      <div class="hero-image" aria-hidden="true"></div>
-      <div class="hero-shade" aria-hidden="true"></div>
-      <div class="hero-copy">
-        
-        <h1>MADE TO BE PLAYED. <em>NOT PURCHASED.</em></h1>
-        <p class="hero-description">A digital-first competitive card game with deep, interactive strategy.</p><div class="free-promise">NO PAYING <span> / </span> NO GRINDING <span> / </span> ALL CARDS</div>
-        <div class="free-promise hero-benefits">NO MANA FLOOD <span> / </span> NO MANA SCREW <span> / </span> UNLIMITED AI DRAFTS</div>
-        <div class="hero-actions">
-          <a class="button button-primary" href="https://pseudohuman.itch.io/omen" target="_blank" rel="noopener noreferrer">Play Omen ↗</a><a class="button button-quiet" href="#download">Download Omen</a><a class="button button-quiet" href="learn.html">Learn to play</a>
-          <a class="button button-quiet" href="cards.html">Browse the cards <span>↓</span></a>
+      <div class="section-wrap hero-inner">
+        <div class="hero-copy">
+          <div class="hero-eyebrow">DARK LOW FANTASY COMPETITIVE CARD GAME</div>
+          <h1>MADE TO BE PLAYED. <em>NOT PURCHASED.</em></h1>
+          <p class="hero-description">A digital-first strategy card game set where occult pacts, chimeric mutation, and orbital containment collide with contemporary industrial reality. Every card is free from day one.</p>
+          <div class="promise-strip" aria-label="Core promises">
+            <span class="promise-pill"><i></i>All Cards Free Day One</span>
+            <span class="promise-pill"><i></i>Zero Resource Cards</span>
+            <span class="promise-pill"><i></i>Interactive Stack</span>
+            <span class="promise-pill"><i></i>Unlimited AI Drafts</span>
+          </div>
+          <div class="hero-actions">
+            <a class="button button-primary" href="https://pseudohuman.itch.io/omen" target="_blank" rel="noopener noreferrer">Play on itch.io ↗</a>
+            <a class="button button-quiet" href="#download">Download Client</a>
+            <a class="button button-quiet" href="cards.html">Card Gallery</a>
+            <a class="button button-quiet" href="learn.html">Learn to Play</a>
+          </div>
+        </div>
+
+        <div class="hero-visual">
+          <div class="hero-fan" aria-label="Signature cards from the five factions">
+            <button type="button" class="fan-card" data-open-card="base.ParallaxEntity" style="--accent:#4e9bb8">
+              <img src="assets/card-images/base/Parallax%20Entity.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Parallax Entity card art">
+              <div class="fan-card-caption"><strong>Parallax Entity</strong><span>Parallax</span></div>
+            </button>
+            <button type="button" class="fan-card" data-open-card="base.AlphaPredator" style="--accent:#82914a">
+              <img src="assets/card-images/base/Alpha%20Predator.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Alpha Predator card art">
+              <div class="fan-card-caption"><strong>Alpha Predator</strong><span>Strain</span></div>
+            </button>
+            <button type="button" class="fan-card" data-open-card="base.InfernalContract" style="--accent:#8e68aa">
+              <img src="assets/card-images/base/Infernal%20Contract.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Infernal Contract card art">
+              <div class="fan-card-caption"><strong>Infernal Contract</strong><span>Covenant</span></div>
+            </button>
+            <button type="button" class="fan-card" data-open-card="base.BlitzRobbers" style="--accent:#c25542">
+              <img src="assets/card-images/base/Shock%20Raiders.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Shock Raiders card art">
+              <div class="fan-card-caption"><strong>Shock Raiders</strong><span>Ash Front</span></div>
+            </button>
+            <button type="button" class="fan-card" data-open-card="base.AegisCommander" style="--accent:#c4a34f">
+              <img src="assets/card-images/base/Aegis%20Commander.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Aegis Commander card art">
+              <div class="fan-card-caption"><strong>Aegis Commander</strong><span>Aegis</span></div>
+            </button>
+          </div>
+          <figure class="hero-game">
+            <img src="assets/client/tutorial/screenshots/01-board-overview.jpg" alt="Omen game client battlefield">
+            <figcaption>
+              <span>Inside Omen — Authoritative Client Battlefield</span>
+              <a class="text-link" href="tutorial.html">7-Lesson Walkthrough ↗</a>
+            </figcaption>
+          </figure>
         </div>
       </div>
-    <figure class="hero-game"><img src="assets/client/tutorial/screenshots/01-board-overview.jpg" alt="Omen game client battlefield"><figcaption>Inside Omen — the game client</figcaption></figure></section>
-
-<section class="section-wrap download-section" id="download" aria-labelledby="download-title"><h2 id="download-title">Download Omen</h2><p>Version 0.1.0 · Pre-release. Choose your operating system. Free to download.</p><div class="download-options"><div class="download-option"><h3>Windows</h3><p>Executable (.exe) · 389.2 MB</p><a class="button button-primary" href="https://github.com/pseudohuman92/omen-card-game/releases/download/v0.1.0-prerelease/OMEN-Windows.exe">Download for Windows</a></div><div class="download-option"><h3>macOS</h3><p>ZIP archive · 342.2 MB</p><a class="button button-primary" href="https://github.com/pseudohuman92/omen-card-game/releases/download/v0.1.0-prerelease/OMEN-macOS.zip">Download for macOS</a></div><div class="download-option"><h3>Linux</h3><p>64-bit executable · 73.5 MB</p><a class="button button-primary" href="https://github.com/pseudohuman92/omen-card-game/releases/download/v0.1.0-prerelease/OMEN-Linux.x86_64">Download for Linux</a></div></div><p class="download-notes"><a href="https://github.com/pseudohuman92/omen-card-game/releases/tag/v0.1.0-prerelease">Release notes</a> · <a href="https://github.com/pseudohuman92/omen-card-game/releases/download/v0.1.0-prerelease/SHA256SUMS.txt">SHA-256 checksums</a></p><p>Pre-release software may contain bugs. On Linux, mark the downloaded executable as executable before launching. On macOS, extract the ZIP archive first.</p></section>
-    <section class="advantages section-wrap" id="why-omen" aria-labelledby="advantages-title">
-      
-      <div class="advantages-heading"><h2 id="advantages-title">All the depth. <em>None of the barriers.</em></h2><p>A digital-first competitive card game built around your decisions, not your wallet or your resource draws.</p></div>
-      <div class="advantages-grid">
-        <article class="advantage advantage-lead" id="free-access"><h3>Every card. Free from day one.</h3><p>No paying. No grinding. No packs to buy or cards to unlock. Build the deck you want immediately.</p><a href="cards.html" class="text-link">Explore all cards ↗</a></article>
-        <article class="advantage advantage-lead" id="resource-freedom"><h3>No dedicated resource cards.</h3><p>No mana flood. No mana screw. No non-games caused by dedicated resource draws. Study cards to develop Essence and Knowledge.</p><a href="rules.html#study" class="text-link">Discover Study ↗</a></article>
-        <article class="advantage" id="strategic-depth"><h3>Real interaction. Real complexity.</h3><p>Respond to opposing plays, fight for initiative, master triggered abilities and replacement effects. Discover synergies, combos and intricate sequencing.</p><a href="rules.html#abilities" class="text-link">Explore the mechanics ↗</a></article>
-        <article class="advantage" id="digital-first"><h3>Beyond the tabletop.</h3><p>Transform cards, create new ones, track game events and evolve abilities. Unusual effects become possible without manual bookkeeping.</p><a href="cards.html" class="text-link">Discover the cards ↗</a></article>
-        <article class="advantage" id="practice"><h3>Draft against AI. Again and again.</h3><p>Practise your picks, discover synergies and experiment with deck building at your own pace. No entry fees.</p><a href="rules.html#practice" class="text-link">Discover practice ↗</a></article>
-        <article class="advantage" id="customisation"><h3>Your deck. Your identity.</h3><p>Our cosmetic vision: extensive alternate art, card borders and backs, play areas, icon sets and more. Customise your appearance, not your advantage.</p></article>
-      </div>
-      <div class="mechanic-showcase"><figure><img loading="lazy" src="assets/client/tutorial/screenshots/04-study.jpg" alt="Study interface in the Omen client"><figcaption>Study cards to develop resources. <a href="tutorial.html#lesson-4">Try the Study example</a></figcaption></figure><figure><img loading="lazy" src="assets/client/tutorial/screenshots/06-stack-response.jpg" alt="Stack and response interface"><figcaption>Respond to opposing plays. <a href="tutorial.html#lesson-6">Learn responses</a></figcaption></figure></div><div class="advantages-footer"><strong>Your strategy determines your advantage. Not your wallet.</strong><a class="button button-primary" href="learn.html">Learn to play <span>↗</span></a></div>
-    </section>
-    
-
-    <section class="intro section-wrap" id="world">
-      
-      <div class="intro-grid">
-        <h2>Humanity is at a <em>crossroads.</em></h2>
-        <div class="intro-text">
-          <p>In the cracks of the modern world, hidden powers are reshaping what it means to be human. Clandestine institutes probe the limits of perception. Biology rewrites itself. Death becomes a transaction. Revolutions burn through the old order. Security promises a safer future — at any price.</p>
-          <p>Omen is a world of uneasy choices, where every faction offers something humanity needs and asks for something it may not survive giving.</p>
-        </div>
-      </div>
-      <div class="intro-stats">
-        <div><strong>05</strong><span>FACTIONS</span></div>
-        <div><strong id="stat-cards">—</strong><span>CARDS IN THE ARCHIVE</span></div>
-        <div><strong>01</strong><span>WORLD TO CHANGE</span></div>
-      </div>
     </section>
 
-    <section class="factions-section" id="factions">
+    <section class="section-block" id="factions" aria-labelledby="factions-title">
       <div class="section-wrap">
         <div class="section-heading">
-          <div><h2>Five paths. <em>No clean hands.</em></h2></div>
-          <p>Each faction is a different answer to the same question: what must humanity become to survive?</p>
+          <div>
+            <div class="section-kicker">FIVE FACTIONS <span>/ INTERACTIVE DOSSIER</span></div>
+            <h2 id="factions-title">Five paths. <em>No clean hands.</em></h2>
+          </div>
+          <p>Select a faction to inspect its philosophy, canonical motto, mechanical identity, and signature cards.</p>
         </div>
-        <div class="faction-grid" id="faction-grid">
-          <article class="faction-card" data-faction="parallax" style="--faction:#4e9bb8">
-            <img class="faction-back" src="assets/client/card-backs/Visitor%20-%20Blue%20Card%20Back.png" alt="Parallax faction card back" loading="lazy">
-            <div class="faction-overlay"></div><div class="faction-content"><span class="faction-no">FACTION 01 / BLUE</span><h3>PARALLAX</h3><p>The Parallax Institute</p><span class="faction-motto">KNOWLEDGE IS A WEAPON.</span><a class="text-link" href="factions.html#parallax">Examine faction <b>↗</b></a></div>
-          </article>
-          <article class="faction-card" data-faction="strain" style="--faction:#82914a">
-            <img class="faction-back" src="assets/client/card-backs/Visitor%20-%20Green%20Card%20Back.png" alt="Primordial Strain faction card back" loading="lazy">
-            <div class="faction-overlay"></div><div class="faction-content"><span class="faction-no">FACTION 02 / GREEN</span><h3>STRAIN</h3><p>The Primordial Strain</p><span class="faction-motto">SURVIVAL REWRITES THE RULES.</span><a class="text-link" href="factions.html#strain">Examine faction <b>↗</b></a></div>
-          </article>
-          <article class="faction-card" data-faction="covenant" style="--faction:#8660a1">
-            <img class="faction-back" src="assets/client/card-backs/Visitor%20-%20Purple%20Card%20Back.png" alt="Covenant faction card back" loading="lazy">
-            <div class="faction-overlay"></div><div class="faction-content"><span class="faction-no">FACTION 03 / PURPLE</span><h3>COVENANT</h3><p>The Hollow Covenant</p><span class="faction-motto">EVERY LIFE HAS A PRICE.</span><a class="text-link" href="factions.html#covenant">Examine faction <b>↗</b></a></div>
-          </article>
-          <article class="faction-card" data-faction="ash" style="--faction:#b35443">
-            <img class="faction-back" src="assets/client/card-backs/Visitor%20-%20Red%20Card%20Back.png" alt="Ash faction card back" loading="lazy">
-            <div class="faction-overlay"></div><div class="faction-content"><span class="faction-no">FACTION 04 / RED</span><h3>ASH</h3><p>The Ash Front</p><span class="faction-motto">THE OLD WORLD MUST BURN.</span><a class="text-link" href="factions.html#ash">Examine faction <b>↗</b></a></div>
-          </article>
-          <article class="faction-card" data-faction="aegis" style="--faction:#b49a55">
-            <img class="faction-back" src="assets/client/card-backs/Visitor%20-%20Yellow%20Card%20Back.png" alt="Aegis faction card back" loading="lazy">
-            <div class="faction-overlay"></div><div class="faction-content"><span class="faction-no">FACTION 05 / YELLOW</span><h3>AEGIS</h3><p>The Aegis Directorate</p><span class="faction-motto">ORDER IS THE LAST DEFENCE.</span><a class="text-link" href="factions.html#aegis">Examine faction <b>↗</b></a></div>
-          </article>
+
+        <div class="faction-tabs" role="tablist" aria-label="Choose a faction">
+          <button type="button" class="faction-tab" role="tab" aria-selected="true" data-faction-code="BLUE" style="--accent:#4e9bb8">
+            <img src="assets/client/card-components/Icons/Factions/Blue.png" alt="">
+            <div><strong>Parallax</strong><span>Observes</span></div>
+          </button>
+          <button type="button" class="faction-tab" role="tab" aria-selected="false" data-faction-code="GREEN" style="--accent:#82914a">
+            <img src="assets/client/card-components/Icons/Factions/Green.png" alt="">
+            <div><strong>Strain</strong><span>Adapts</span></div>
+          </button>
+          <button type="button" class="faction-tab" role="tab" aria-selected="false" data-faction-code="PURPLE" style="--accent:#8e68aa">
+            <img src="assets/client/card-components/Icons/Factions/Purple.png" alt="">
+            <div><strong>Covenant</strong><span>Bargains</span></div>
+          </button>
+          <button type="button" class="faction-tab" role="tab" aria-selected="false" data-faction-code="RED" style="--accent:#c25542">
+            <img src="assets/client/card-components/Icons/Factions/Red.png" alt="">
+            <div><strong>Ash Front</strong><span>Destroys</span></div>
+          </button>
+          <button type="button" class="faction-tab" role="tab" aria-selected="false" data-faction-code="YELLOW" style="--accent:#c4a34f">
+            <img src="assets/client/card-components/Icons/Factions/Yellow.png" alt="">
+            <div><strong>Aegis</strong><span>Controls</span></div>
+          </button>
+        </div>
+
+        <div class="faction-stage" id="faction-stage" role="tabpanel" aria-live="polite" style="--accent:#4e9bb8">
+          <div class="faction-stage-info">
+            <div class="faction-stage-kicker">BLUE / CORE VERB: OBSERVES</div>
+            <h3>The Parallax Institute</h3>
+            <p class="faction-stage-motto">“Record what cannot agree.”</p>
+            <p class="faction-stage-desc">Clandestine observatories, teaching hospitals, and neural-optics archives measuring real anomalies that refuse ordinary physics.</p>
+            <div class="faction-stage-actions">
+              <a class="button button-primary" href="factions.html#parallax">Read dossier ↗</a>
+              <a class="button button-quiet" href="cards.html?faction=BLUE#cards">Browse Parallax cards</a>
+            </div>
+          </div>
+          <div class="faction-signature-grid"></div>
         </div>
       </div>
     </section>
 
-<section class="closing">
-      <div class="closing-backdrop"></div>
-      <div class="closing-content"><h2>What will you <em>become?</em></h2><a class="button button-primary" href="quiz.html">Find your faction <span>↗</span></a></div>
-      <div class="closing-mark">O / 05</div>
+    <section class="section-block" id="why-omen" aria-labelledby="advantages-title">
+      <div class="section-wrap">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">BUILT FOR COMPETITIVE PLAY</div>
+            <h2 id="advantages-title">All the depth. <em>None of the barriers.</em></h2>
+          </div>
+          <p>Designed around your decisions — never your wallet, pack luck, or resource screw.</p>
+        </div>
+
+        <div class="advantages-grid">
+          <article class="advantage advantage-lead" id="free-access">
+            <h3>Every card. Free from day one.</h3>
+            <p>No paying, no grinding, no packs to buy, and no cards to unlock. Build any deck in the archive immediately.</p>
+            <a href="cards.html" class="text-link">Explore the Card Gallery ↗</a>
+          </article>
+          <article class="advantage advantage-lead" id="resource-freedom">
+            <h3>Study replaces resource cards.</h3>
+            <p>No mana flood or mana screw from dedicated land decks. Study eligible cards in hand to build Essence and persistent Knowledge.</p>
+            <a href="rules.html#study" class="text-link">Discover Study ↗</a>
+          </article>
+          <article class="advantage" id="strategic-depth">
+            <h3>Interactive stack &amp; Fast plays.</h3>
+            <p>Fight for initiative, answer threats with Fast Actions, and sequence triggered abilities and replacement effects with precision.</p>
+            <a href="rules.html#timing" class="text-link">Read Timing &amp; Stack ↗</a>
+          </article>
+          <article class="advantage" id="digital-first">
+            <h3>Digital-first Transform depth.</h3>
+            <p>Units and Assets evolve mid-match, track combat history automatically, and generate new cards without tabletop bookkeeping.</p>
+            <a href="cards.html?keyword-filter=Transform" class="text-link">See Transform Cards ↗</a>
+          </article>
+          <article class="advantage" id="practice">
+            <h3>Unlimited AI drafts.</h3>
+            <p>Draft against AI opponents as often as you want with zero entry fees — test synergies and sharpen your picks anytime.</p>
+            <a href="rules.html#practice" class="text-link">Learn About AI Drafts ↗</a>
+          </article>
+          <article class="advantage" id="customisation">
+            <h3>Cosmetic identity, never power.</h3>
+            <p>Our long-term vision focuses on alternate art, borders, play areas, and icon sets — customise your style, never your win rate.</p>
+            <a href="factions.html" class="text-link">Explore Faction Styles ↗</a>
+          </article>
+        </div>
+
+        <div class="mechanic-showcase">
+          <figure>
+            <img loading="lazy" src="assets/client/tutorial/screenshots/04-study.jpg" alt="Study interface in the Omen client">
+            <figcaption>Study cards in hand to grow Essence and persistent Knowledge. <a href="tutorial.html#lesson-4">Try the interactive Study demo</a></figcaption>
+          </figure>
+          <figure>
+            <img loading="lazy" src="assets/client/tutorial/screenshots/06-stack-response.jpg" alt="Stack and response interface in the Omen client">
+            <figcaption>Respond on the stack with Fast cards and contest initiative. <a href="tutorial.html#lesson-6">See how responses resolve</a></figcaption>
+          </figure>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block" id="world" aria-labelledby="world-title">
+      <div class="section-wrap">
+        <div class="intro-grid">
+          <div>
+            <div class="section-kicker">THE UNSEALING <span>/ DARK LOW FANTASY</span></div>
+            <h2 id="world-title">The world has not ended. <em>Something beneath it woke.</em></h2>
+          </div>
+          <div class="intro-text">
+            <p>In the weathered concrete and industrial corridors of the modern world, real supernatural and anomalous forces refuse to stay buried. Demons sign binding ledgers in subterranean vaults. Chimeric biology rewrites survivors in flooded factory Nests. Private defense consortiums raise orbital containment grids over entire districts.</p>
+            <p>Five incompatible factions compete over evidence, custody, consent, and the authority to decide what humanity becomes next.</p>
+            <a class="text-link" href="lore.html">Enter the World &amp; Lore Hub ↗</a>
+          </div>
+        </div>
+        <div class="intro-stats">
+          <div><strong>05</strong><span>Factions &amp; 10 Dual-Color Borderlands</span></div>
+          <div><strong id="stat-cards" data-card-count>—</strong><span>Cards Free in the Archive</span></div>
+          <div><strong>15</strong><span>Canonical Character Dossiers</span></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-block download-section" id="download" aria-labelledby="download-title">
+      <div class="section-wrap">
+        <div class="section-heading">
+          <div>
+            <div class="section-kicker">PLAY OR INSTALL <span>/ PRE-RELEASE</span></div>
+            <h2 id="download-title">Download <em>Omen.</em></h2>
+          </div>
+          <p>Play in your browser on itch.io or install the native desktop client for Windows, macOS, or Linux. Free to play and download.</p>
+        </div>
+
+        <div class="download-options">
+          <div class="download-option">
+            <h3>Windows</h3>
+            <p>Executable (.exe) · v0.1.0 Pre-release · 389.2 MB</p>
+            <a class="button button-primary" href="https://github.com/pseudohuman92/omen-card-game/releases/download/v0.1.0-prerelease/OMEN-Windows.exe">Download for Windows</a>
+          </div>
+          <div class="download-option">
+            <h3>macOS</h3>
+            <p>ZIP archive · v0.1.0 Pre-release · 342.2 MB</p>
+            <a class="button button-primary" href="https://github.com/pseudohuman92/omen-card-game/releases/download/v0.1.0-prerelease/OMEN-macOS.zip">Download for macOS</a>
+          </div>
+          <div class="download-option">
+            <h3>Linux</h3>
+            <p>64-bit executable · v0.1.0 Pre-release · 73.5 MB</p>
+            <a class="button button-primary" href="https://github.com/pseudohuman92/omen-card-game/releases/download/v0.1.0-prerelease/OMEN-Linux.x86_64">Download for Linux</a>
+          </div>
+        </div>
+
+        <p class="download-notes">
+          <a href="https://pseudohuman.itch.io/omen" target="_blank" rel="noopener noreferrer">Play on itch.io ↗</a> ·
+          <a href="https://github.com/pseudohuman92/omen-card-game/releases/tag/v0.1.0-prerelease" target="_blank" rel="noopener noreferrer">Release notes ↗</a> ·
+          <a href="https://github.com/pseudohuman92/omen-card-game/releases/download/v0.1.0-prerelease/SHA256SUMS.txt" target="_blank" rel="noopener noreferrer">SHA-256 checksums ↗</a> ·
+          <a href="https://github.com/pseudohuman92/omen-card-game/releases" target="_blank" rel="noopener noreferrer">All releases ↗</a>
+        </p>
+        <p class="source-note">Pre-release software may contain bugs. On Linux, mark the binary executable before launching. On macOS, extract the ZIP archive first.</p>
+      </div>
+    </section>
+
+    <section class="closing">
+      <div class="section-wrap closing-inner">
+        <div>
+          <div class="section-kicker">IDENTITY PROTOCOL / 005</div>
+          <h2>What will you <em>become?</em></h2>
+          <p>Take the seven-question faction affinity quiz to see which of Omen’s five philosophies matches your instincts.</p>
+        </div>
+        <a class="button button-primary" href="quiz.html">Find your faction ↗</a>
+      </div>
     </section>
   </main>
 
   <footer class="footer">
     <a href="#top" class="footer-brand">Omen</a>
-    <p>A world of impossible choices.</p>
-    <div class="footer-links"><a href="factions.html">Factions</a><a href="cards.html">Card archive</a><a href="https://github.com/pseudohuman92/omen-card-game" target="_blank" rel="noreferrer">Development ↗</a></div>
+    <p>Made to be played. Not purchased.</p>
+    <div class="footer-links">
+      <a href="lore.html">World &amp; Lore</a>
+      <a href="factions.html">Factions</a>
+      <a href="learn.html">Learn to play</a>
+      <a href="cards.html">Card archive</a>
+      <a href="quiz.html">Quiz</a>
+      <a href="https://github.com/pseudohuman92/omen-card-game" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
     <small>© <span id="year"></span> Omen</small>
   </footer>
+
+  <div class="modal" id="card-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-panel">
+      <button class="modal-close" type="button" data-close="true" aria-label="Close">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
 
   <script>if(location.hash==="#cards" || new URLSearchParams(location.search).has("faction") || new URLSearchParams(location.search).has("q")) location.replace("cards.html"+location.search+location.hash);</script>
   <script src="app.js"></script>

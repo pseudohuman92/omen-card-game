@@ -1,46 +1,49 @@
-# Omen website
+# OMEN Website
 
-A responsive, framework-free website concept for Omen. It contains a landing page, five faction dossiers, and a searchable/filterable card archive.
+Framework-free static multi-page website for **OMEN**, aligned with the monorepo's canonical card data (`Guides/omen_cards.json`), visual aesthetic guidelines (`Guides/OMEN_Visual_Aesthetic_Guidelines.md`), rules reference (`Guides/OMEN_Rules_Reference.md`), and narrative canon (`Lore/`).
 
-## Run locally
+## Pages
 
-The card archive is loaded from the public `work` branch of `pseudohuman92/visitor-godot-client`, using the canonical file `assets/card-data/omen_cards.json`. A local HTTP server is required because browsers do not allow `fetch()` from `file://` URLs.
+- `index.html` — Dark Low Fantasy landing page with signature card fan, interactive 5-faction showcase, core pillars, dual Play (`itch.io`) / Download (`GitHub Releases`) CTAs, and World teaser.
+- `cards.html` — Visual-first 5:7 Card Gallery (`24` cards/page default) with instant search, 5-faction insignia pills, Any / Exact / Dual-Faction Hybrid filtering, inline Type/Cost/Keyword/Knowledge/Availability selectors, and faction-trimmed card modal with bidirectional Transform switching.
+- `factions.html` — Five faction dossiers + 10 Dual-Faction Borderlands reference strip.
+- `lore.html` — World & Lore hub (The Unsealing, Meridian Discrepancy, Aegis private containment consortium, Dark Low Fantasy supernatural canon, interactive faction filter tabs, and all 15 canonical character dossiers).
+- `learn.html`, `tutorial.html`, `rules.html`, `learn-games.html`, `learn-*.html` — 7-lesson interactive tutorial, complete rules reference, and 11 crossover guides.
+- `quiz.html` — Seven-question client-side faction affinity quiz.
+
+## Local Assembly & Verification
+
+From the repository root:
 
 ```sh
-python3 -m http.server 8000
+# 1. Assemble _site/ with canonical card data, client assets, and Card Art/
+rm -rf _site && mkdir -p _site/assets/client _site/assets/card-images
+cp -R Website/. _site/
+cp Guides/omen_cards.json _site/assets/omen_cards.json
+for dir in ui/omen_components/logo card-backs card-components/Icons backgrounds fonts icons ui/kit tutorial/screenshots; do
+  if [ -d "Client/assets/$dir" ]; then
+    mkdir -p "_site/assets/client/$dir"
+    cp -R "Client/assets/$dir/." "_site/assets/client/$dir/"
+  fi
+done
+find _site -type f \( -name '*.import' -o -name '*.zip' \) -delete
+rm -f _site/sync-art.py
+
+# 2. Sync card artwork directly from repo Card Art/ (no Google Drive)
+python3 Website/sync-art.py --dest _site --source "Card Art" --database Guides/omen_cards.json
+
+# 3. Generate WebP thumbnails and detail images
+python3 Website/optimise-art.py
+
+# 4. Syntax check JS + validate links, CSS URLs, landmarks, retired terms, and omen_cards.json parity
+for file in Website/*.js; do node --check "$file"; done
+python3 Website/check-site.py _site
+
+# 5. Run Playwright smoke tests (desktop 1440x900 + mobile 390x844)
+python3 -m http.server 8765 --directory _site > /tmp/omen-http.log 2>&1 &
+server=$!
+trap 'kill "$server" 2>/dev/null || true' EXIT
+node Website/smoke-test.cjs
 ```
 
-Open <http://localhost:8000>.
-
-## Data and design sources
-
-- Card catalogue: `visitor-godot-client`, branch `work`, `assets/card-data/omen_cards.json`.
-- Brand mark, board backdrop, and faction card backs: same client branch under `assets/`.
-- Faction descriptions and visual direction: `assets/Guidelines/Omen_Visual_Aesthetic_Guidelines.md` in the client repository.
-- The site uses the canonical faction names: Parallax (Blue), Strain (Green), Covenant (Purple), Ash (Red), and Aegis (Yellow).
-
-The faction descriptions are concise website adaptations of the repository's visual-aesthetic guide, not a substitute for the full lorebook. No live matchmaking, account, deck-save, or game-launch flow is represented: the current server contract is protobuf over WebSockets, not a public JSON/REST API for a browser website.
-
-## Deployment
-
-This is a static site. Deploy the contents of this folder to any static host (GitHub Pages, Cloudflare Pages, Netlify, or an ordinary web server). The card-data URL is currently pinned to the `work` branch for consistency with the requested repositories; change `CARD_DATA_URL` in `app.js` when publishing from a stable release branch.
-
-## Faction quiz
-Open `quiz.html` for the seven-question affinity assessment. Answers stay in browser memory; no server or account required.
-
-## Card artwork
-Run `python3 sync-art.py` with internet access to copy original PNGs from the same public Drive folder used by the Godot client. Alternatively copy the client card-art cache into `assets/card-images/` (set/name.png). The library uses local images first, then repository paths, and labels missing art. Drive sync has not been verified against the live folder.
-
-## Learn to play
-Open `learn.html` for the engine-grounded beginner guide and searchable keyword glossary. Source: server work branch, Card Design/Omen_Rules_Reference.md.
-
-## Free card access
-The homepage, card archive and learning guide communicate the product policy: every card is available for free from day one, with no purchases or grinding required. This is a messaging update, not a change to server entitlements.
-
-EC2 deployment automatically runs artwork sync after the game server health check, using a persistent card-art-cache under the deployment directory. Python 3 and outbound HTTPS access are needed. Failed downloads produce warnings; available artwork is still published.
-
-The dedicated card archive is at `cards.html`. Faction and search deep links use `cards.html?faction=BLUE&q=...`. Legacy homepage archive links redirect automatically.
-
-Version 9: homepage strategic-depth section and Learn to Play interaction guidance.
-
-Ten crossover guides are linked from learn.html under Already play a card game?
+Pass `--raw-github` to `Website/sync-art.py` only when running standalone outside a full repository checkout.
