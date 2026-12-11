@@ -1,7 +1,7 @@
 # Goal: OMEN-CLIENT-ANIM-001 — Improve & Prettify Client Animations
 
 - **Goal ID:** `OMEN-CLIENT-ANIM-001`
-- **Status:** `In Progress (Phase 1 — Motion Audit & Animation Design Proposal)` (registered by user 2026-12-11; P2)
+- **Status:** `Approved / Queued (Phase 2 starts immediately after OMEN-LORE-006 merges)` (D1–D4 Option A auto-approved under user's 2026-12-11 standing directive for implementation-related recommendations: 120/200/320ms pacing, pure Tween/CanvasItem VFX, card/panel micro-shake + heavy-hit nudge, Normal/Fast/Reduced Motion setting persisted to `user://settings.cfg`)
 - **Priority:** `P2`
 - **Branch:** `work/omen-client-anim-001`
 - **Dependencies:** `OMEN-CLIENT-UI-001` (done, `aed4f5b`), `OMEN-AUDIO-002` (done, `d837118`), `OMEN-PROTO-003` (done, `ef840de`)
