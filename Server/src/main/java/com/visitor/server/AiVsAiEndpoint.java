@@ -132,12 +132,24 @@ public class AiVsAiEndpoint implements GameEndpointInterface {
         // can consume GameEnd and display its winner screen. The client closes
         // the connection when it leaves that screen.
         if (gameEndSent) return;
+        closeSession(null);
+    }
+
+    @Override
+    public void closeImmediately() {
+        closeSession(new CloseReason(CloseReason.CloseCodes.GOING_AWAY, "Server shutting down"));
+    }
+
+    private void closeSession(CloseReason reason) {
         Session current = session;
         session = null;
         try {
-            if (current != null && current.isOpen()) current.close();
+            if (current != null && current.isOpen()) {
+                if (reason != null) current.close(reason);
+                else current.close();
+            }
         } catch (IOException e) {
-            LOG.log(Level.SEVERE, "Could not close AI mirror spectator socket", e);
+            LOG.log(Level.SEVERE, "Could not close AI mirror spectator socket matchId=" + gameID, e);
         }
     }
 

@@ -21,7 +21,6 @@ import static com.visitor.game.parts.Base.Zone.Both_Play;
 import static com.visitor.helpers.UUIDHelper.toUUIDList;
 import static com.visitor.protocol.Types.SelectFromType.LIST;
 import static com.visitor.server.GeneralEndpoint.gameServer;
-import static java.lang.System.out;
 import static java.util.logging.Level.SEVERE;
 import static java.util.logging.Logger.getLogger;
 
@@ -299,7 +298,7 @@ public class Messaging extends Connections {
     }
 
     Arraylist<Types.DamageAssignment> assignDamage(UUID playerId, UUID id, Arraylist<UUID> possibleTargets, int damage, boolean trample) {
-        out.println("Sending Assign Damage Message to " + playerId);
+        getLogger(Messaging.class.getName()).fine(() -> "Sending assignDamage prompt matchId=" + this.id + " playerId=" + playerId + " sourceId=" + id);
         ServerGameMessages.AssignDamage.Builder b = ServerGameMessages.AssignDamage.newBuilder()
                 .setDamageSource(id.toString())
                 .addAllPossibleTargets(possibleTargets.transformToStringList())

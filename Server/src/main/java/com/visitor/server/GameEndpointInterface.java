@@ -12,6 +12,11 @@ public interface GameEndpointInterface {
 
     void close();
 
+    /** Synchronous socket close used during server shutdown without post-GameEnd delay. */
+    default void closeImmediately() {
+        close();
+    }
+
     void resendLastMessage(UUID targetId) throws IOException, EncodeException;
 
 }

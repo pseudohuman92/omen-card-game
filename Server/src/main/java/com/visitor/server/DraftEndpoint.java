@@ -9,24 +9,23 @@ import javax.websocket.server.PathParam;
 import javax.websocket.server.ServerEndpoint;
 import java.io.IOException;
 import java.util.UUID;
+import java.util.logging.Logger;
 
 import static com.visitor.protocol.ClientGameMessages.ClientGameMessage.PayloadCase.PICKCARDRESPONSE;
 import static com.visitor.server.GeneralEndpoint.gameServer;
-import static java.lang.System.out;
 import static java.util.UUID.fromString;
 import static java.util.logging.Level.SEVERE;
-import static java.util.logging.Logger.getLogger;
 
 /**
  * @author pseudo
  */
 @ServerEndpoint(value = "/drafts/{playerId}/{draftID}")
 public class DraftEndpoint {
+    private static final Logger LOG = Logger.getLogger(DraftEndpoint.class.getName());
 
     Session session;
     UUID playerId;
     UUID draftID;
-
 
     @OnOpen
     public void onOpen(Session session, @PathParam("playerId") String playerId, @PathParam("draftID") String gameID) throws IOException, EncodeException {
@@ -45,10 +44,9 @@ public class DraftEndpoint {
         new Thread(() -> {
             try {
                 ClientGameMessage cgm = ClientGameMessage.parseFrom(message);
-                //out.println("Received from " + playerId + "\n" + message);
                 processMessage(cgm);
             } catch (InvalidProtocolBufferException ex) {
-                getLogger(DraftEndpoint.class.getName()).log(SEVERE, null, ex);
+                LOG.log(SEVERE, "Invalid draft message draftId=" + draftID + " playerId=" + playerId, ex);
             }
         }).start();
     }
@@ -61,28 +59,33 @@ public class DraftEndpoint {
 
     @OnError
     public void onError(Session session, Throwable throwable) {
-        out.println("[ERROR: " + playerId + "] " + throwable.getMessage());
-        throwable.printStackTrace();
+        LOG.log(SEVERE, "Draft socket error draftId=" + draftID + " playerId=" + playerId, throwable);
     }
 
     public void send(ServerGameMessage.Builder builder) throws IOException, EncodeException {
         ServerGameMessage message = builder.build();
-        //out.println("Sending: " + message);
         session.getBasicRemote().sendObject(message.toByteArray());
     }
 
     public void close() {
+        closeWithReason(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY,
+                "Draft participant is not a member of this draft"));
+    }
+
+    public void closeForShutdown() {
+        closeWithReason(new CloseReason(CloseReason.CloseCodes.GOING_AWAY, "Server shutting down"));
+    }
+
+    private void closeWithReason(CloseReason reason) {
         Session current = session;
         session = null;
         if (current == null) return;
         try {
             if (current.isOpen()) {
-                current.close(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY,
-                        "Draft participant is not a member of this draft"));
+                current.close(reason);
             }
         } catch (IOException ex) {
-            getLogger(DraftEndpoint.class.getName()).log(SEVERE,
-                    "Could not close rejected draft socket", ex);
+            LOG.log(SEVERE, "Could not close draft socket draftId=" + draftID + " playerId=" + playerId, ex);
         }
     }
 
@@ -92,7 +95,6 @@ public class DraftEndpoint {
             session.getBasicRemote().sendObject(lastMessage.toByteArray());
         }
     }
-
 
     private void processMessage(ClientGameMessage message) {
         if (message.getPayloadCase() == PICKCARDRESPONSE) {
@@ -107,7 +109,8 @@ public class DraftEndpoint {
                 // Reject malformed card or decision UUIDs cleanly.
             }
         } else {
-            out.println("Unexpected message from " + playerId + ": " + message);
+            LOG.warning(() -> "Unexpected draft message draftId=" + draftID + " playerId=" + playerId
+                    + " payload=" + message.getPayloadCase());
         }
     }
 }

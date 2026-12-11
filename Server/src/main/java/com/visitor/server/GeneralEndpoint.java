@@ -18,12 +18,13 @@ import javax.websocket.server.ServerEndpoint;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.UUID;
-
-import static java.lang.System.out;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /** Profile socket: queue entry and collection requests precede the per-match game socket. */
 @ServerEndpoint(value = "/profiles/{playerId}")
 public class GeneralEndpoint {
+    private static final Logger LOG = Logger.getLogger(GeneralEndpoint.class.getName());
 
     public static volatile GameServer gameServer = null;
 
@@ -36,7 +37,6 @@ public class GeneralEndpoint {
 
     @OnOpen
     public void onOpen(Session session, @PathParam("playerId") String playerName) throws IOException {
-        out.println(playerName + " connected!");
         this.session = session;
         this.playerName = playerName;
 
@@ -45,20 +45,20 @@ public class GeneralEndpoint {
         session.setMaxIdleTimeout(0);
         session.setMaxBinaryMessageBufferSize(65536 * 16);
         getGameServer();
-        out.println(playerName + " connected!");
+        LOG.info(() -> "Profile connected player=" + playerName);
         gameServer.addConnection(playerName, this);
     }
 
     @OnMessage
     public void onMessage(Session session, byte[] message) throws IOException {
         ClientMessage cm = ClientMessage.parseFrom(message);
-        out.println("Profile request: bytes=" + message.length + ", payload=" + cm.getPayloadCase());
+        LOG.fine(() -> "Profile request player=" + playerName + " bytes=" + message.length + " payload=" + cm.getPayloadCase());
         handleMessage(cm);
     }
 
     @OnClose
     public void onClose(Session session) {
-        out.println(playerName + " disconnected!");
+        LOG.info(() -> "Profile disconnected player=" + playerName);
         if (gameServer != null)
             gameServer.removeConnection(playerName, this);
         this.session = null;
@@ -66,18 +66,30 @@ public class GeneralEndpoint {
 
     @OnError
     public void onError(Session session, Throwable throwable) {
-        out.println("General " + playerName + " ERROR!");
-        throwable.printStackTrace();
+        LOG.log(Level.SEVERE, "Profile socket error player=" + playerName, throwable);
+    }
+
+    public void closeForShutdown() {
+        Session current = this.session;
+        this.session = null;
+        if (current == null) return;
+        try {
+            if (current.isOpen()) {
+                current.close(new CloseReason(CloseReason.CloseCodes.GOING_AWAY, "Server shutting down"));
+            }
+        } catch (IOException e) {
+            LOG.log(Level.WARNING, "Could not close profile socket during shutdown player=" + playerName, e);
+        }
     }
 
     public void send(ServerMessage message) throws IOException, EncodeException {
-        out.println("Profile response: bytes=" + message.getSerializedSize() + ", payload=" + message.getPayloadCase());
+        LOG.fine(() -> "Profile response player=" + playerName + " bytes=" + message.getSerializedSize() + " payload=" + message.getPayloadCase());
         session.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
     }
 
     public void send(ServerMessage.Builder builder) throws IOException, EncodeException {
         ServerMessage message = builder.build();
-        out.println("Profile response: bytes=" + message.getSerializedSize() + ", payload=" + message.getPayloadCase());
+        LOG.fine(() -> "Profile response player=" + playerName + " bytes=" + message.getSerializedSize() + " payload=" + message.getPayloadCase());
         session.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
     }
 
@@ -92,7 +104,7 @@ public class GeneralEndpoint {
                             jqm.getAiDecklistList().toArray(new String[jqm.getAiDecklistCount()]),
                             draftId.equals("") ? null : UUID.fromString(draftId));
                 } catch (IllegalArgumentException e) {
-                    out.println("Rejected JOINQUEUE for " + playerName + ": " + e.getMessage());
+                    LOG.warning(() -> "Rejected JOINQUEUE player=" + playerName + " reason=" + e.getMessage());
                     Session current = this.session;
                     if (current != null && current.isOpen()) {
                         String reason = e.getMessage() == null ? "Invalid queue request" : e.getMessage();
@@ -108,7 +120,7 @@ public class GeneralEndpoint {
                 }
                 break;
             case GETCOLLECTION:
-                out.println("Gotcollection");
+                LOG.fine(() -> "Collection requested player=" + playerName);
                 ServerMessages.GetCollectionResponse.Builder c = ServerMessages.GetCollectionResponse.newBuilder();
                 c.addAllCards(HelperFunctions.getCollection().transform(x -> x.toCardMessage().build()));
                 ServerMessage.Builder b = ServerMessage.newBuilder();
@@ -120,7 +132,7 @@ public class GeneralEndpoint {
                 }
                 break;
             default:
-                out.println("Some other" + cm.toString());
+                LOG.warning(() -> "Unexpected profile message player=" + playerName + " payload=" + cm.getPayloadCase());
         }
     }
 }

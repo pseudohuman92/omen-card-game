@@ -4,8 +4,6 @@ import com.visitor.card.Card;
 
 import java.util.UUID;
 
-import static java.lang.System.out;
-
 /** Stack storage and resolution; index zero is the topmost card or ability. */
 public class Stack extends Events {
     /** Enclosing stack-item boundary after all legacy callbacks have returned. */
