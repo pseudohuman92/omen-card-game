@@ -5,7 +5,7 @@
 ## Zero-Rework Max-Batch Wave Plan (Mode B, `Model: "pro"`, `--max-parallel 8`)
 
 - **Wave 4A (Complete — 6/6):** `OMEN-EVENT-001` (`0695f69`), `OMEN-ART-GUIDE-001` (`b5a59eb`), `OMEN-MOBILE-EXPORT-001` (`799fb42`), `OMEN-LORE-001` (`bf4078b`), `OMEN-BALANCE-001` (`4d04dbd`), `OMEN-AUDIO-001` (`bddad20`).
-- **Wave 4B (5-way parallel — Replay, UI/Icon Assets, Mechanics & Unified Lore):** `OMEN-ENGINE-002` (P1 replay) ‖ `OMEN-CLIENT-UI-KIT-001` (UI kit) ‖ `OMEN-ART-004` (Essence icons) ‖ `OMEN-MECHANICS-001` (5 mechanics/faction) ‖ `OMEN-LORE-002` (Aegis org lore + folded `LORE-003` canon hygiene).
+- **Wave 4B (Complete — 5/5):** `OMEN-ENGINE-002` (`ed1b81f`), `OMEN-CLIENT-UI-KIT-001` (`2765b0d`), `OMEN-ART-004` (`ce01266`), `OMEN-LORE-002` (`9a33f24`), `OMEN-MECHANICS-001` (`14d6a5b`).
 - **Wave 5A (Proto Modernization ‖ Modern Website):** `OMEN-PROTO-002` (P1 5 legacy prompts) ‖ `OMEN-WEB-002` (modern site + folded `WEB-001`, with Aegis org lore) → `OMEN-REVEAL-001` (P1) → `OMEN-PROTO-003` (P2 delta sync).
 - **Wave 5B (Serialized Card-Data Chain — Before Old Art Regen):** `OMEN-BALANCE-002` (P1 balance/interaction + folded `CARDS-002` text/tokens) → `OMEN-LORE-004` (card re-theming + canonical cycle) → `OMEN-SET-001` (multicolored → Set 2).
 - **Wave 6A (3-way parallel — Client UI Overhaul, Observability & Final Old Art Regen):** `OMEN-CLIENT-UI-001` (UI overhaul + post-draft `DeckBuilder`, consuming `UI-KIT-001` + `ART-004`) ‖ `OMEN-SERVER-OBS-001` (logs, `/health`, shutdown) ‖ `OMEN-ART-003` (old card art regen, after final names/Set 2).
@@ -15,11 +15,6 @@
 
 | Goal ID | Priority | Status | Dependencies | Tracker |
 | :--- | :--- | :--- | :--- | :--- |
-| `OMEN-ENGINE-002` | P1 | Planned (**Wave 4B**: deterministic replay) | `ENGINE-001`, `EVENT-001` (done) | [ENGINE-002](goals/OMEN-ENGINE-002.md) |
-| `OMEN-CLIENT-UI-KIT-001` | P2 | Planned (**Wave 4B**: client UI asset kit) | `CLIENT-HYGIENE-001`, `ART-GUIDE-001` (done) | [UI-KIT-001](goals/OMEN-CLIENT-UI-KIT-001.md) |
-| `OMEN-ART-004` | P2 | Planned (**Wave 4B**: Essence cost icons) | `CLIENT-HYGIENE-001`, `ART-GUIDE-001` (done) | [ART-004](goals/OMEN-ART-004.md) |
-| `OMEN-MECHANICS-001` | P2 | Planned (**Wave 4B**: 5 mechanics/faction) | `BALANCE-001`, `LORE-001` (done) | [MECHANICS-001](goals/OMEN-MECHANICS-001.md) |
-| `OMEN-LORE-002` | P2 | Planned (**Wave 4B**: Aegis org lore + folded `LORE-003`) | `LORE-001`, `ART-GUIDE-001` (done) | [LORE-002](goals/OMEN-LORE-002.md) |
 | `OMEN-PROTO-002` | P1 | Planned (**Wave 5A**: 5 legacy prompts) | `EVENT-001` (done) | [PROTO-002](goals/OMEN-PROTO-002.md) |
 | `OMEN-WEB-002` | P2 | Planned (**Wave 5A**: modern site + folded `WEB-001`) | `RULES-001`, `ART-GUIDE-001` (done), `LORE-002` | [WEB-002](goals/OMEN-WEB-002.md) |
 | `OMEN-REVEAL-001` | P1 | Planned (**Wave 5A**: revealed-card visibility) | `PROTO-002` | [REVEAL-001](goals/OMEN-REVEAL-001.md) |
@@ -42,6 +37,7 @@
 | `OMEN-CLIENT-TOUCH-001` | P2 | Verified (Automated) / Pending Device Check | `MOBILE-EXPORT-001` (done) | [TOUCH-001](goals/OMEN-CLIENT-TOUCH-001.md) |
 | `OMEN-SEC-001`, `NET-001`, `REPLAY-RECOVERY-001` | — | Deferred / Blocked (`NET-001` on `SEC-001`) | — | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-WEB-001`, `LORE-003`, `CARDS-002` | — | Closed (folded → `WEB-002`, `LORE-002`, `BALANCE-002`) | — | `goals/*.md` |
+| `OMEN-ENGINE-002`, `CLIENT-UI-KIT-001`, `ART-004`, `LORE-002`, `MECHANICS-001` | — | Complete (Wave 4B: `ed1b81f`, `2765b0d`, `ce01266`, `9a33f24`, `14d6a5b`) | — | `goals/*.md` |
 | `OMEN-EVENT-001`, `ART-GUIDE-001`, `MOBILE-EXPORT-001`, `LORE-001`, `BALANCE-001`, `AUDIO-001` | — | Complete (Wave 4A: `0695f69`, `b5a59eb`, `799fb42`, `bf4078b`, `4d04dbd`, `bddad20`) | — | `goals/*.md` |
 | `OMEN-SERVER-001`, `CLIENT-HYGIENE-001`, `TUTORIAL-001` | — | Complete (Wave 3B: `68af7ce`, `b0fcc69`, `44315c5`) | — | `goals/*.md` |
 | `OMEN-ART-002`, `CI-001`, `ENGINE-004` | — | Complete (Wave 3A: `88cac35`, `572d51c`, `1390a34`) | — | `goals/*.md` |
