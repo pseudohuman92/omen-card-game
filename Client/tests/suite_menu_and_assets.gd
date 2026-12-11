@@ -238,6 +238,103 @@ static func run(ctx):
 	O.set_theme_id("parallax_steel", false)
 	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "theme_parallax_steel_board")
 
+	# OMEN-RANK-001: MainMenu rank badge + LoginResponse/GameEnd proto decoding + PvP vs AI GameEnd rank delta
+	var RankBadgePanel = preload("res://src/MainMenu/RankBadgePanel.gd")
+	var RankedProfileSocket = preload("res://src/MainMenu/RankedProfileSocket.gd")
+	var RankedGameSocket = preload("res://src/GameBoard/RankedGameSocket.gd")
+	ctx.expect(is_instance_valid(sync_menu.rank_badge_panel),
+		"MainMenu mounts RankBadgePanel for Constructed and Draft rank badges")
+
+	var login_msg = GS.ServerMessages.ServerMessage.new()
+	var login_resp = login_msg.new_loginResponse()
+	login_resp.set_sessionId("rank-test-session")
+	login_resp.set_displayName("Vesper")
+	var c_info = login_resp.new_constructedRank()
+	c_info.set_rating(2340)
+	c_info.set_rd(75)
+	c_info.set_tier("Arbiter")
+	c_info.set_division("II")
+	c_info.set_wins(18)
+	c_info.set_losses(6)
+	c_info.set_provisional(false)
+	var d_info = login_resp.new_draftRank()
+	d_info.set_rating(1520)
+	d_info.set_rd(225)
+	d_info.set_tier("Operative")
+	d_info.set_division("I")
+	d_info.set_wins(4)
+	d_info.set_losses(1)
+	d_info.set_provisional(true)
+	var prof_sock = RankedProfileSocket.new()
+	prof_sock.decode_proto_message(login_msg.to_bytes())
+	prof_sock.free()
+	sync_menu.refresh_rank_badges()
+	var stored_summary: Dictionary = RankBadgePanel.get_stored_summary()
+	ctx.expect(int(stored_summary["constructed"]["rating"]) == 2340 and str(stored_summary["constructed"]["tier"]) == "Arbiter",
+		"RankedProfileSocket decodes constructedRank from LoginResponse into GS metadata")
+	ctx.expect(int(stored_summary["draft"]["rating"]) == 1520 and str(stored_summary["draft"]["tier"]) == "Operative",
+		"RankedProfileSocket decodes draftRank from LoginResponse into GS metadata")
+	ctx.expect(sync_menu.rank_badge_panel._constructed_tier_label.text == "ARBITER II"
+		and "2340 MMR" in sync_menu.rank_badge_panel._constructed_meta_label.text,
+		"MainMenu RankBadgePanel renders Constructed tier badge and MMR")
+	ctx.expect(sync_menu.rank_badge_panel._draft_tier_label.text == "OPERATIVE I"
+		and "1520 MMR" in sync_menu.rank_badge_panel._draft_meta_label.text,
+		"MainMenu RankBadgePanel renders Draft tier badge and MMR")
+
+	# PvP GameEnd with RankUpdateP shows RankDeltaPanel; AI GameEnd hides it
+	var prev_game_type = GS.gameType
+	var prev_game_state = GS.gameState
+	var prev_spectating = GS.is_spectating_ai_match
+	var dummy_state = GS.Types.GameStateP.new()
+	dummy_state.set_id("rank-test-match")
+	dummy_state.new_player().set_username("Vesper")
+	dummy_state.new_opponent().set_username("Rival")
+	GS.gameState = dummy_state
+	GS.is_spectating_ai_match = false
+
+	var end_msg = GS.ServerGameMessages.ServerGameMessage.new()
+	var ge = end_msg.new_gameEnd()
+	ge.set_win(true)
+	ge.set_reason(GS.ServerGameMessages.GameEndReason.GAME_END_HEALTH)
+	var ge_state = ge.new_game()
+	ge_state.set_id("rank-test-match")
+	ge_state.new_player().set_username("Vesper")
+	ge_state.new_opponent().set_username("Rival")
+	var ru = ge.new_rankUpdate()
+	ru.set_ladder(GS.Types.RankLadder.RANK_LADDER_CONSTRUCTED)
+	ru.set_oldRating(1284)
+	ru.set_newRating(1308)
+	ru.set_delta(24)
+	ru.set_oldTier("Initiate")
+	ru.set_oldDivision("I")
+	ru.set_newTier("Operative")
+	ru.set_newDivision("III")
+	ru.set_promoted(true)
+	ru.set_demoted(false)
+	ru.set_provisional(true)
+	GS.gameType = GS.Types.GameType.BO1_CONSTRUCTED
+	var game_sock = RankedGameSocket.new()
+	game_sock.decode_proto_message(end_msg.to_bytes())
+	game_sock.free()
+	sync_board.show_game_result(true)
+	var delta_panel = sync_board._find_board_node("RankDeltaPanel")
+	ctx.expect(is_instance_valid(delta_panel) and delta_panel.visible,
+		"PvP GameEnd displays RankDeltaPanel with post-match rating delta")
+	ctx.expect(delta_panel.get_node("Margin/VBox/TierLabel").text == "OPERATIVE III"
+		and "+24 MMR" in delta_panel.get_node("Margin/VBox/RatingLine").text
+		and "PROMOTED" in delta_panel.get_node("Margin/VBox/NoticeLabel").text,
+		"PvP RankDeltaPanel renders tier badge, signed rating delta, and promotion notice")
+
+	# AI match must omit RankDeltaPanel completely
+	GS.gameType = GS.Types.GameType.AI_BO1_CONSTRUCTED
+	sync_board.show_game_result(true)
+	ctx.expect(not delta_panel.visible,
+		"AI GameEnd omits RankDeltaPanel completely")
+	RankBadgePanel.clear_last_rank_update()
+	GS.gameType = prev_game_type
+	GS.gameState = prev_game_state
+	GS.is_spectating_ai_match = prev_spectating
+
 	sync_menu.queue_free()
 	sync_board.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(cfg_path))

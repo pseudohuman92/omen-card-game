@@ -12,4 +12,6 @@ public interface ProfileRepository {
     void recordMatchOutcome(UUID playerId, boolean won, long completedAtEpochMs);
 
     void markTutorialChapterCompleted(UUID playerId, String scenarioId, boolean tutorialComplete, long updatedAtEpochMs);
+
+    void updateRank(UUID playerId, String ladder, PlayerRankRecord updatedRank, long updatedAtEpochMs);
 }

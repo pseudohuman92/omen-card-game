@@ -17,6 +17,8 @@ public final class PlayerProfileRecord {
     public final int matchesLost;
     public final Set<String> tutorialCompletedChapters;
     public final boolean tutorialComplete;
+    public final PlayerRankRecord constructedRank;
+    public final PlayerRankRecord draftRank;
 
     public PlayerProfileRecord(UUID playerId,
                                String displayName,
@@ -27,6 +29,23 @@ public final class PlayerProfileRecord {
                                int matchesLost,
                                Set<String> tutorialCompletedChapters,
                                boolean tutorialComplete) {
+        this(playerId, displayName, createdAtEpochMs, updatedAtEpochMs,
+                matchesPlayed, matchesWon, matchesLost,
+                tutorialCompletedChapters, tutorialComplete,
+                PlayerRankRecord.initial(), PlayerRankRecord.initial());
+    }
+
+    public PlayerProfileRecord(UUID playerId,
+                               String displayName,
+                               long createdAtEpochMs,
+                               long updatedAtEpochMs,
+                               int matchesPlayed,
+                               int matchesWon,
+                               int matchesLost,
+                               Set<String> tutorialCompletedChapters,
+                               boolean tutorialComplete,
+                               PlayerRankRecord constructedRank,
+                               PlayerRankRecord draftRank) {
         this.playerId = Objects.requireNonNull(playerId, "playerId");
         this.displayName = displayName == null ? "" : displayName;
         this.createdAtEpochMs = createdAtEpochMs;
@@ -38,11 +57,14 @@ public final class PlayerProfileRecord {
                 ? Collections.emptySet()
                 : Collections.unmodifiableSet(new LinkedHashSet<>(tutorialCompletedChapters));
         this.tutorialComplete = tutorialComplete;
+        this.constructedRank = constructedRank == null ? PlayerRankRecord.initial() : constructedRank;
+        this.draftRank = draftRank == null ? PlayerRankRecord.initial() : draftRank;
     }
 
     public static PlayerProfileRecord newProfile(UUID playerId, String displayName, long nowEpochMs) {
         return new PlayerProfileRecord(playerId, displayName, nowEpochMs, nowEpochMs,
-                0, 0, 0, Collections.emptySet(), false);
+                0, 0, 0, Collections.emptySet(), false,
+                PlayerRankRecord.initial(), PlayerRankRecord.initial());
     }
 
     public PlayerProfileRecord withMatchOutcome(boolean won, long completedAtEpochMs) {
@@ -55,7 +77,9 @@ public final class PlayerProfileRecord {
                 matchesWon + (won ? 1 : 0),
                 matchesLost + (won ? 0 : 1),
                 tutorialCompletedChapters,
-                tutorialComplete);
+                tutorialComplete,
+                constructedRank,
+                draftRank);
     }
 
     public PlayerProfileRecord withTutorialChapterCompleted(String scenarioId,
@@ -74,6 +98,38 @@ public final class PlayerProfileRecord {
                 matchesWon,
                 matchesLost,
                 updated,
-                this.tutorialComplete || complete);
+                this.tutorialComplete || complete,
+                constructedRank,
+                draftRank);
+    }
+
+    public PlayerProfileRecord withConstructedRank(PlayerRankRecord updatedRank, long nowEpochMs) {
+        return new PlayerProfileRecord(
+                playerId,
+                displayName,
+                createdAtEpochMs,
+                Math.max(updatedAtEpochMs, nowEpochMs),
+                matchesPlayed,
+                matchesWon,
+                matchesLost,
+                tutorialCompletedChapters,
+                tutorialComplete,
+                updatedRank == null ? constructedRank : updatedRank,
+                draftRank);
+    }
+
+    public PlayerProfileRecord withDraftRank(PlayerRankRecord updatedRank, long nowEpochMs) {
+        return new PlayerProfileRecord(
+                playerId,
+                displayName,
+                createdAtEpochMs,
+                Math.max(updatedAtEpochMs, nowEpochMs),
+                matchesPlayed,
+                matchesWon,
+                matchesLost,
+                tutorialCompletedChapters,
+                tutorialComplete,
+                constructedRank,
+                updatedRank == null ? draftRank : updatedRank);
     }
 }

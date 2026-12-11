@@ -1,7 +1,7 @@
 # Goal: OMEN-RANK-001 — Matchmaking Rank System
 
 - **Goal ID:** `OMEN-RANK-001`
-- **Status:** `Approved / Queued (Wave 9A)` (approved by user 2026-12-11: **RANK-1A** Dark Low Fantasy rank tiers `Initiate -> Operative -> Analyst -> Warden -> Arbiter -> Sovereign -> Apex`)
+- **Status:** `Completed (Pending Merge — Wave 9A)` (approved by user 2026-12-11: **RANK-1A** Dark Low Fantasy rank tiers `Initiate -> Operative -> Analyst -> Warden -> Arbiter -> Sovereign -> Apex`)
 - **Priority:** `P2`
 - **Branch:** `work/omen-rank-001`
 - **Dependencies:** `OMEN-SEC-001` (authenticated player identity), `OMEN-DB-001` (persistent player profiles & match logs)
@@ -29,7 +29,16 @@ Add a server-authoritative ranked matchmaking & rating system for OMEN PvP play 
 
 ## Acceptance Criteria
 
-- [ ] Server computes deterministic MMR & tier updates on PvP match completion (Constructed & Draft tracked separately; AI/Solitaire/Tutorial excluded) and persists them through `OMEN-DB-001` repositories.
-- [ ] Expanding-window skill-based matchmaking pairs closest ratings first and widens deterministically over wait time with full unit test coverage.
-- [ ] Additive protobuf fields added without tag reuse (`Scripts/protocol_schema.py --check` passes) and Godot client renders rank badge + PvP post-match rank delta cleanly (`xvfb-run -a` verified).
-- [ ] Pass full local verification (`mvn -B -o test`, `Client/` 11/11 headless suites, `Scripts/run_backend_integration.py --port 0`, `Scripts/` Python tests).
+- [x] Server computes deterministic MMR & tier updates on PvP match completion (Constructed & Draft tracked separately; AI/Solitaire/Tutorial excluded) and persists them through `OMEN-DB-001` repositories.
+- [x] Expanding-window skill-based matchmaking pairs closest ratings first and widens deterministically over wait time with full unit test coverage.
+- [x] Additive protobuf fields added without tag reuse (`Scripts/protocol_schema.py --check` passes) and Godot client renders rank badge + PvP post-match rank delta cleanly (`xvfb-run -a` verified).
+- [x] Pass full local verification (`mvn -B -o test`, `Client/` 11/11 headless suites, `Scripts/run_backend_integration.py --port 0`, `Scripts/` Python tests).
+
+## Verification Summary (2026-12-11)
+
+- `python3 Scripts/protocol_schema.py --check` — **PASS** (zero tag reuse, GDScript bindings in sync)
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py server --root /tmp/omen-wt/omen-rank-001` — **1,498 / 1,498 PASS** (0 failures, 0 errors, 0 skipped; incl. 11 new `RankedMatchmakingTest` tests)
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py client --suite all --root /tmp/omen-wt/omen-rank-001` — **11 / 11 PASS** (headless, incl. `suite_menu_and_assets.gd` rank UI & proto decode assertions)
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python --root /tmp/omen-wt/omen-rank-001` — **78 / 78 PASS**
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py integration --root /tmp/omen-wt/omen-rank-001` — **120 / 120 PASS**
+- `timeout 45s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path Client --rendering-driver opengl3 res://tests/rank_ui_visual_check.tscn` — **PASS** (`main_menu_rank_badge.png` and `game_end_pvp_rank_delta.png` visually inspected: Dark Low Fantasy `ui_panel_elevated` styling, clean contrast, zero overlap/clipping)

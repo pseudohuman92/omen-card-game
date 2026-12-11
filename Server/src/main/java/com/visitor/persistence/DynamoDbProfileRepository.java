@@ -58,6 +58,8 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
             item.put("tutorialCompletedChapters",
                     AttributeValue.fromSs(new java.util.ArrayList<>(profile.tutorialCompletedChapters)));
         }
+        putRankAttributes(item, "constructed", profile.constructedRank);
+        putRankAttributes(item, "draft", profile.draftRank);
         client.putItem(PutItemRequest.builder()
                 .tableName(tableName)
                 .item(item)
@@ -109,6 +111,61 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
                 .build());
     }
 
+    @Override
+    public void updateRank(UUID playerId, String ladder, PlayerRankRecord updatedRank, long updatedAtEpochMs) {
+        if (playerId == null || updatedRank == null) return;
+        String prefix = MatchRankDeltaRecord.LADDER_DRAFT.equalsIgnoreCase(ladder) ? "draft" : "constructed";
+        Map<String, AttributeValue> values = new HashMap<>();
+        values.put(":rating", AttributeValue.fromN(Integer.toString(updatedRank.rating)));
+        values.put(":rd", AttributeValue.fromN(Integer.toString(updatedRank.rd)));
+        values.put(":tier", AttributeValue.fromS(updatedRank.tier));
+        values.put(":division", AttributeValue.fromS(updatedRank.division));
+        values.put(":wins", AttributeValue.fromN(Integer.toString(updatedRank.wins)));
+        values.put(":losses", AttributeValue.fromN(Integer.toString(updatedRank.losses)));
+        values.put(":now", AttributeValue.fromN(Long.toString(updatedAtEpochMs)));
+
+        String expr = "SET "
+                + prefix + "Rating = :rating, "
+                + prefix + "Rd = :rd, "
+                + prefix + "Tier = :tier, "
+                + prefix + "Division = :division, "
+                + prefix + "Wins = :wins, "
+                + prefix + "Losses = :losses, "
+                + "updatedAtEpochMs = :now, "
+                + "createdAtEpochMs = if_not_exists(createdAtEpochMs, :now)";
+
+        client.updateItem(UpdateItemRequest.builder()
+                .tableName(tableName)
+                .key(Collections.singletonMap("playerId", AttributeValue.fromS(playerId.toString())))
+                .updateExpression(expr)
+                .expressionAttributeValues(values)
+                .build());
+    }
+
+    private static void putRankAttributes(Map<String, AttributeValue> item, String prefix, PlayerRankRecord rank) {
+        PlayerRankRecord effective = rank == null ? PlayerRankRecord.initial() : rank;
+        item.put(prefix + "Rating", AttributeValue.fromN(Integer.toString(effective.rating)));
+        item.put(prefix + "Rd", AttributeValue.fromN(Integer.toString(effective.rd)));
+        item.put(prefix + "Tier", AttributeValue.fromS(effective.tier));
+        item.put(prefix + "Division", AttributeValue.fromS(effective.division));
+        item.put(prefix + "Wins", AttributeValue.fromN(Integer.toString(effective.wins)));
+        item.put(prefix + "Losses", AttributeValue.fromN(Integer.toString(effective.losses)));
+    }
+
+    private static PlayerRankRecord parseRankAttributes(Map<String, AttributeValue> item, String prefix) {
+        int rating = (int) parseLong(item.get(prefix + "Rating"), PlayerRankRecord.DEFAULT_RATING);
+        int rd = (int) parseLong(item.get(prefix + "Rd"), PlayerRankRecord.DEFAULT_RD);
+        AttributeValue tierVal = item.get(prefix + "Tier");
+        String tier = (tierVal != null && tierVal.s() != null && !tierVal.s().isEmpty())
+                ? tierVal.s() : PlayerRankRecord.DEFAULT_TIER;
+        AttributeValue divVal = item.get(prefix + "Division");
+        String division = (divVal != null && divVal.s() != null)
+                ? divVal.s() : PlayerRankRecord.DEFAULT_DIVISION;
+        int wins = (int) parseLong(item.get(prefix + "Wins"), 0L);
+        int losses = (int) parseLong(item.get(prefix + "Losses"), 0L);
+        return new PlayerRankRecord(rating, rd, tier, division, wins, losses);
+    }
+
     private static PlayerProfileRecord fromItem(Map<String, AttributeValue> item) {
         UUID playerId = UUID.fromString(item.get("playerId").s());
         String displayName = item.containsKey("displayName") && item.get("displayName").s() != null
@@ -124,9 +181,12 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
         if (item.containsKey("tutorialCompletedChapters") && item.get("tutorialCompletedChapters").hasSs()) {
             chapters.addAll(item.get("tutorialCompletedChapters").ss());
         }
+        PlayerRankRecord constructed = parseRankAttributes(item, "constructed");
+        PlayerRankRecord draft = parseRankAttributes(item, "draft");
         return new PlayerProfileRecord(
                 playerId, displayName, createdAt, updatedAt,
-                played, won, lost, chapters, tutorialComplete);
+                played, won, lost, chapters, tutorialComplete,
+                constructed, draft);
     }
 
     private static long parseLong(AttributeValue val, long fallback) {
