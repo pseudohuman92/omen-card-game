@@ -248,43 +248,6 @@ def integration_selection(paths):
     return "full"
 
 
-def read_ledger(root, env):
-    """Read the published ledger without checking out the reports branch."""
-    import subprocess
-    try:
-        subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", "runner-reports"],
-                       cwd=root, env=env, check=True, timeout=120, capture_output=True)
-        data = subprocess.check_output(["git", "show", "FETCH_HEAD:Test Results.md"],
-                                       cwd=root, env=env, timeout=30, stderr=subprocess.DEVNULL).decode()
-        rows = {}
-        for line in data.splitlines():
-            cells = [v.strip() for v in line.strip("|").split("|")]
-            if len(cells) in (5, 6) and re.fullmatch(r"[0-9a-f]{64}", cells[2]) and cells[3].isdigit():
-                if cells[0] in rows:
-                    return {}
-                rows[cells[0]] = (cells[1], cells[2], cells[5] if len(cells) == 6 else None)
-        return rows
-    except (OSError, subprocess.SubprocessError, UnicodeError):
-        return {}
-
-
-def revision_changes(root, env):
-    import subprocess
-    cache = {}
-    def changes(revision):
-        if revision not in cache:
-            try:
-                subprocess.run(["git", "fetch", "--no-tags", "--depth=1", "origin", revision],
-                               cwd=root, env=env, check=True, timeout=120, capture_output=True)
-                data = subprocess.check_output(["git", "diff", "--name-only", "--no-renames", "-z", revision, "HEAD"],
-                                               cwd=root, env=env, timeout=60, stderr=subprocess.DEVNULL)
-                cache[revision] = [p for p in data.decode().split("\0") if p]
-            except (OSError, subprocess.SubprocessError, UnicodeError):
-                cache[revision] = None
-        return cache[revision]
-    return changes
-
-
 DOC_ONLY = frozenset(('AGENTS.md', 'AGENTS_HISTORY.md', 'GOALS.md', 'GOALS_HISTORY.md', 'README.md'))
 
 
@@ -298,48 +261,6 @@ def is_non_runtime_meta(path):
 
 def relevant_paths(paths):
     return [p for p in paths if not is_non_runtime_meta(p)]
-
-
-def reusable(rows, key, changes, unaffected):
-    status, revision = rows.get(key, ("missing", ""))
-    if status != "passed":
-        return False
-    paths = changes(revision)
-    if paths is None:
-        return False
-    paths = relevant_paths(paths)
-    return not paths or unaffected(paths)
-
-
-def result_aware_client(selected, rows, changes):
-    return tuple(s for s in CLIENT if s in selected or not reusable(
-        rows, "graphical:" + s, changes, lambda paths: s not in client_selection(paths)))
-
-
-def result_aware_server(selected, rows, changes, root):
-    if not selected:
-        return []
-    # A full baseline is needed to certify classes never individually published.
-    status, revision = rows.get("server:full", ("missing", ""))
-    if status != "passed" or any(v[0] != "passed" for k, v in rows.items() if k.startswith("server:")):
-        return []
-    paths = changes(revision)
-    if paths is None:
-        return []
-    paths = server_relevant_paths(paths)
-    if not paths:
-        return selected
-    impacted = server_selection(paths, root)
-    return sorted(set(selected) | set(impacted)) if impacted else []
-
-
-def result_aware_integration(scenario, rows, changes):
-    if scenario not in ("draft", "ai"):
-        return "full"
-    if any(v[0] != "passed" for k, v in rows.items() if k.startswith("integration:")):
-        return "full"
-    return scenario if reusable(rows, "integration:full", changes,
-        lambda paths: integration_selection(paths) == scenario) else "full"
 
 
 def environment_fingerprint():
@@ -369,31 +290,3 @@ def environment_fingerprint():
         return digest.hexdigest()
     except (OSError, subprocess.SubprocessError):
         return None
-
-
-def compatible_rows(rows, fingerprint):
-    if not fingerprint:
-        return {}
-    return {k: (v[0], v[1]) for k, v in rows.items()
-            if len(v) == 3 and v[2] == fingerprint}
-
-
-def workflow_reusable(kind, rows, changes):
-    """Conservative no-op gate: only known unrelated paths may be ignored."""
-    def unrelated(path):
-        if is_non_runtime_meta(path):
-            return True
-        if kind == "server":
-            return server_unrelated(path)
-        if kind == "integration":
-            return path in ISOLATED_CLIENT_TESTS or path in (
-                "Client/tests/regression.gd", "Client/tests/regression.tscn",
-                "Client/tests/sound_effects.gd", "Client/tests/sound_effects.tscn",
-                "Client/tests/tutorial_flow.gd", "Client/tests/tutorial_flow.tscn",
-            ) or path.startswith("Server/src/test/")
-        return False
-    keys = (["graphical:" + s for s in CLIENT + ("import", "backend", "live_integration")]
-            if kind == "graphical" else [kind + ":full"])
-    if any(v[0] != "passed" for k, v in rows.items() if k.startswith(kind + ":")):
-        return False
-    return all(reusable(rows, k, changes, lambda paths: all(unrelated(p) for p in paths)) for k in keys)

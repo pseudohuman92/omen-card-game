@@ -109,37 +109,6 @@ jobs:
               if (-not $process.HasExited) { $process.Kill() }
             }
           }
-      - name: Publish sanitized desktop verification report
-        if: always()
-        shell: pwsh
-        env:
-          GH_TOKEN: ${{ github.token }}
-          JOB_RESULT: ${{ job.status }}
-          PLATFORM_NAME: ${{ matrix.platform || 'all' }}
-        run: |
-          $ErrorActionPreference = 'Stop'
-          @'
-          import base64,json,os,re,time,urllib.request,urllib.error
-          revision=os.environ["GITHUB_SHA"]; run=os.environ["GITHUB_RUN_ID"]
-          platform=os.environ["PLATFORM_NAME"]
-          if not re.fullmatch(r"[0-9a-f]{64}",revision) or not run.isdigit() or not re.fullmatch(r"[A-Za-z]+",platform): raise SystemExit("Invalid report identity")
-          report={"revision":revision,"run_id":run,"workflow":os.environ["GITHUB_WORKFLOW"],"platform":platform,"status":os.environ["JOB_RESULT"]}
-          path=f"reports/desktop-verification/artifacts/{revision}/{run}/{platform}.json"
-          url=f"https://api.github.com/repos/{os.environ['GITHUB_REPOSITORY']}/contents/{path}"
-          headers={"Authorization":"Bearer "+os.environ["GH_TOKEN"],"Accept":"application/vnd.github+json"}
-          body={"branch":"runner-reports","message":"Publish sanitized desktop verification","content":base64.b64encode(json.dumps(report,sort_keys=True).encode()).decode()}
-          for attempt in range(6):
-              try:
-                  with urllib.request.urlopen(urllib.request.Request(url+"?ref=runner-reports",headers=headers),timeout=25) as response: body["sha"]=json.load(response)["sha"]
-              except urllib.error.HTTPError as error:
-                  if error.code!=404: raise
-              try:
-                  with urllib.request.urlopen(urllib.request.Request(url,data=json.dumps(body).encode(),headers=headers,method="PUT"),timeout=25): break
-              except urllib.error.HTTPError as error:
-                  if error.code not in (409,422) or attempt==5: raise
-                  time.sleep(attempt+1)
-          '@ | python -
-          if ($LASTEXITCODE -ne 0) { throw 'Desktop report publication failed' }
       - name: Record smoke-test scope
         if: always()
         shell: pwsh

@@ -67,48 +67,11 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(server_selection([], "."), [])
         self.assertEqual(server_selection(["Server/src/test/java/com/visitor/game/ClockTestSupport.java"], "."), [])
 
-    def test_result_aware_client(self):
-        from test_impact import result_aware_client
-        rows = {"graphical:"+s: ("passed","old") for s in CLIENT}
-        changes = lambda rev: ["Client/tests/sound_effects.gd"]
-        self.assertEqual(result_aware_client(("sound_effects",),rows,changes),("sound_effects",))
-        rows["graphical:draft_builder"] = ("failed","old")
-        del rows["graphical:regression"]
-        self.assertEqual(result_aware_client(("sound_effects",),rows,changes),("regression","sound_effects","draft_builder"))
-        self.assertEqual(result_aware_client(("sound_effects",),rows,lambda rev: None),CLIENT)
-        self.assertEqual(result_aware_client(("sound_effects",),rows,lambda rev: ["Client/project.godot"]),CLIENT)
-
-    def test_result_aware_integration(self):
-        from test_impact import result_aware_integration
-        rows = {"integration:full": ("passed","old")}
-        self.assertEqual(result_aware_integration("draft",rows,lambda rev: ["Client/src/Draft/DraftSocket.gd"]),"draft")
-        self.assertEqual(result_aware_integration("draft",{},lambda rev: []),"full")
-        rows["integration:draft"] = ("failed","old")
-        self.assertEqual(result_aware_integration("draft",rows,lambda rev: []),"full")
-
-    def test_result_aware_server(self):
-        from test_impact import result_aware_server
-        rows = {"server:full": ("passed","old")}
-        selected = ["com.visitor.game.DraftAiTest"]
-        self.assertEqual(result_aware_server(selected,rows,lambda rev: [],"."),selected)
-        self.assertEqual(result_aware_server(selected,{},lambda rev: [],"."),[])
-        rows["server:other"] = ("failed","old")
-        self.assertEqual(result_aware_server(selected,rows,lambda rev: [],"."),[])
-
-    def test_environment_invalidation(self):
-        from test_impact import compatible_rows
-        rows = {"a": ("passed","old","same"), "b": ("passed","old","different"), "c": ("passed","old")}
-        self.assertEqual(compatible_rows(rows,"same"), {"a": ("passed","old")})
-        self.assertEqual(compatible_rows(rows,None), {})
-
     def test_lore_does_not_impact_server(self):
-        from test_impact import workflow_reusable, server_relevant_paths
+        from test_impact import server_relevant_paths
         lore = ["Lore/README.md", "Lore/factions/aegis-directorate.md"]
-        rows = {"server:full": ("passed", "old")}
         self.assertEqual(server_relevant_paths(lore), [])
-        self.assertTrue(workflow_reusable("server", rows, lambda rev: lore))
-        self.assertFalse(workflow_reusable("server", {}, lambda rev: lore))
-        self.assertFalse(workflow_reusable("server", rows, lambda rev: lore + ["Server/pom.xml"]))
+        self.assertEqual(server_relevant_paths(lore + ["Server/pom.xml"]), ["Server/pom.xml"])
         with tempfile.TemporaryDirectory() as root:
             self.assertEqual(server_selection(lore, root), [])
             path = "Server/src/test/java/com/visitor/game/DeckTest.java"
@@ -118,22 +81,15 @@ class ImpactTests(unittest.TestCase):
             self.assertEqual(server_selection(lore + [path], root), ["com.visitor.game.DeckTest"])
 
     def test_website_server_gate(self):
-        from test_impact import workflow_reusable, server_relevant_paths
+        from test_impact import server_relevant_paths
         paths = ["Website/app.js", "Website/styles.css", ".github/workflows/pages.yml",
                  ".github/workflows/website-validation.yml"]
-        rows = {"server:full": ("passed", "old")}
         self.assertEqual(server_relevant_paths(paths), [])
-        self.assertTrue(workflow_reusable("server", rows, lambda rev: paths))
         for shared in ("Server/pom.xml", "Guides/omen_cards.json", "Scripts/test_impact.py",
                        ".github/workflows/server-tests.yml", "Unknown/file"):
-            self.assertFalse(workflow_reusable("server", rows, lambda rev: paths+[shared]))
-        self.assertFalse(workflow_reusable("server", {}, lambda rev: paths))
-        self.assertFalse(workflow_reusable("server", rows, lambda rev: None))
-        rows["server:other"] = ("failed", "old")
-        self.assertFalse(workflow_reusable("server", rows, lambda rev: paths))
+            self.assertEqual(server_relevant_paths(paths + [shared]), [shared])
 
     def test_website_mixed_server_selection(self):
-        from test_impact import result_aware_server
         with tempfile.TemporaryDirectory() as root:
             path = "Server/src/test/java/com/visitor/game/DeckTest.java"
             target = Path(root) / path
@@ -142,28 +98,7 @@ class ImpactTests(unittest.TestCase):
             paths = [path, "Website/app.js", ".github/workflows/pages.yml"]
             expected = ["com.visitor.game.DeckTest"]
             self.assertEqual(server_selection(paths, root), expected)
-            self.assertEqual(result_aware_server(expected, {"server:full": ("passed","old")},
-                lambda rev: paths, root), expected)
-            self.assertEqual(server_selection(paths+["Server/pom.xml"], root), [])
-
-    def test_workflow_gate(self):
-        from test_impact import workflow_reusable
-        rows = {"server:full": ("passed","old")}
-        self.assertTrue(workflow_reusable("server",rows,lambda rev: ["Client/tests/sound_effects.gd"]))
-        self.assertFalse(workflow_reusable("server",rows,lambda rev: ["Server/pom.xml"]))
-        self.assertFalse(workflow_reusable("server",{},lambda rev: []))
-        rows["server:other"] = ("failed","old")
-        self.assertFalse(workflow_reusable("server",rows,lambda rev: []))
-
-    def test_documentation_between_baseline_and_narrow_push(self):
-        from test_impact import result_aware_client, result_aware_server, result_aware_integration
-        rows = {"graphical:"+s: ("passed","old") for s in CLIENT}
-        self.assertEqual(result_aware_client(("sound_effects",), rows,
-            lambda rev: ["GOALS.md","Client/tests/sound_effects.gd"]), ("sound_effects",))
-        self.assertEqual(result_aware_server(["example.Test"], {"server:full": ("passed","old")},
-            lambda rev: ["AGENTS.md"], "."), ["example.Test"])
-        self.assertEqual(result_aware_integration("draft", {"integration:full": ("passed","old")},
-            lambda rev: ["GOALS.md","Client/src/Draft/DraftSocket.gd"]), "draft")
+            self.assertEqual(server_selection(paths + ["Server/pom.xml"], root), [])
 
     def test_initial_selection_ignores_root_documentation(self):
         self.assertEqual(client_selection(["GOALS.md","Client/tests/sound_effects.gd"]), ("sound_effects",))
@@ -176,7 +111,6 @@ class ImpactTests(unittest.TestCase):
             self.assertEqual(server_selection([path,"GOALS.md"],root), ["com.visitor.game.DraftAiTest"])
 
     def test_server_ignores_unrelated_client_history(self):
-        from test_impact import result_aware_server
         with tempfile.TemporaryDirectory() as root:
             production = "Server/src/main/java/com/visitor/game/DraftAi.java"
             expected = ["com.visitor.game.DraftAiTest", "com.visitor.server.GameServerDraftQueueTest"]
@@ -186,18 +120,11 @@ class ImpactTests(unittest.TestCase):
                 target.touch()
             paths = [production, "Client/tests/sound_effects.gd", "GOALS.md"]
             self.assertEqual(server_selection(paths, root), expected)
-            rows = {"server:full": ("passed", "old")}
-            self.assertEqual(result_aware_server(expected, rows, lambda rev: paths, root), expected)
-            self.assertEqual(result_aware_server(expected, rows, lambda rev: paths+["Server/pom.xml"], root), [])
+            self.assertEqual(server_selection(paths + ["Server/pom.xml"], root), [])
 
     def test_documentation_only_client_selection(self):
-        from test_impact import result_aware_client
         self.assertEqual(client_selection(["AGENTS.md", "GOALS.md"]), ())
         self.assertEqual(client_selection([]), CLIENT)
-        rows = {"graphical:"+s: ("passed", "old") for s in CLIENT}
-        rows["graphical:tutorial_flow"] = ("failed", "old")
-        self.assertEqual(result_aware_client((), rows, lambda rev: ["GOALS.md"]), ("tutorial_flow",))
-        self.assertEqual(result_aware_client((), {}, lambda rev: ["GOALS.md"]), CLIENT)
 
     def test_recent_client_dependencies(self):
         board = ("regression", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls", "touch_controls")
@@ -207,31 +134,16 @@ class ImpactTests(unittest.TestCase):
             self.assertEqual(client_selection(["Client/src/GlobalScripts/"+name+".gd"]), CLIENT)
         self.assertEqual(client_selection(["Client/tests/regression.gd"]), CLIENT)
 
-    def test_integration_regression_only_gate(self):
-        from test_impact import workflow_reusable
-        rows = {"integration:full": ("passed", "old")}
-        self.assertTrue(workflow_reusable("integration", rows, lambda rev: ["Client/tests/regression.gd"]))
-        for path in ("Client/tests/integration_smoke.gd", "Client/tests/VisualEvidence.gd",
-                     "Client/tests/unknown.gd", "Client/src/GlobalScripts/SocketTransport.gd"):
-            self.assertFalse(workflow_reusable("integration", rows, lambda rev: [path]))
-        self.assertFalse(workflow_reusable("integration", {}, lambda rev: ["Client/tests/regression.gd"]))
-
     def test_isolated_client_suite_files(self):
-        from test_impact import result_aware_client, workflow_reusable
-        rows = {"graphical:"+s: ("passed", "old") for s in CLIENT}
         for suite in ("menu_and_assets", "deck_collection", "socket_transport", "incremental_updates", "zone_movement", "card_ui_controls", "draft_builder", "touch_controls"):
             path = "Client/tests/suite_"+suite+".gd"
             self.assertEqual(client_selection([path]), (suite,))
-            self.assertEqual(result_aware_client((suite,), rows, lambda rev: [path]), (suite,))
-            self.assertTrue(workflow_reusable("integration", {"integration:full": ("passed", "old")}, lambda rev: [path]))
         self.assertEqual(client_selection(["Client/tests/suite_unknown.gd"]), CLIENT)
         self.assertEqual(client_selection(["Client/tests/suite_draft_builder.gd", "Client/tests/regression.gd"]), CLIENT)
         self.assertEqual(client_selection(["Client/tests/suite_draft_builder.gd", "Client/tests/suite_zone_movement.gd"]), ("zone_movement", "draft_builder"))
-        rows["graphical:tutorial_flow"] = ("failed", "old")
-        self.assertEqual(result_aware_client(("draft_builder",), rows, lambda rev: ["Client/tests/suite_draft_builder.gd"]), ("tutorial_flow", "draft_builder"))
 
     def test_sharded_goals_and_agent_infra_meta_paths(self):
-        from test_impact import workflow_reusable, server_relevant_paths
+        from test_impact import server_relevant_paths
         meta_paths = [
             "AGENTS_HISTORY.md",
             "GOALS_HISTORY.md",
@@ -243,13 +155,10 @@ class ImpactTests(unittest.TestCase):
         ]
         self.assertEqual(client_selection(meta_paths), ())
         self.assertEqual(server_relevant_paths(meta_paths), [])
-        self.assertTrue(workflow_reusable("server", {"server:full": ("passed", "old")}, lambda rev: meta_paths))
-        self.assertTrue(workflow_reusable("integration", {"integration:full": ("passed", "old")}, lambda rev: meta_paths))
         self.assertEqual(client_selection(meta_paths + ["Client/tests/sound_effects.gd"]), ("sound_effects",))
         self.assertEqual(integration_selection(meta_paths + ["Client/src/Draft/DraftSocket.gd"]), "draft")
 
     def test_engine_invariants_selection_and_shared_fallback(self):
-        from test_impact import result_aware_server, workflow_reusable
         with tempfile.TemporaryDirectory() as root:
             test_path = "Server/src/test/java/com/visitor/game/parts/EngineGlobalInvariantsTest.java"
             prod_path = "Server/src/main/java/com/visitor/game/parts/MatchStateInvariants.java"
@@ -261,10 +170,6 @@ class ImpactTests(unittest.TestCase):
             self.assertEqual(server_selection([test_path], root), expected)
             self.assertEqual(server_selection([prod_path], root), [])
             self.assertEqual(server_selection([test_path, prod_path], root), [])
-            rows = {"server:full": ("passed", "old")}
-            self.assertEqual(result_aware_server(expected, rows, lambda rev: [test_path], root), expected)
-            self.assertEqual(result_aware_server(expected, rows, lambda rev: [prod_path], root), [])
-            self.assertFalse(workflow_reusable("server", rows, lambda rev: [prod_path]))
 
     def test_server_deck_and_transform_subsystem_mappings(self):
         from test_impact import DECK_TESTS, TRANSFORM_TESTS
@@ -349,7 +254,6 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(server_selection(["Server/src/main/proto/Types.proto"], str(repo_root)), [])
 
     def test_expanded_integration_scenario_selection(self):
-        from test_impact import result_aware_integration
         self.assertEqual(integration_selection(["Server/src/main/java/com/visitor/server/DraftEndpoint.java"]), "draft")
         self.assertEqual(integration_selection(["Server/src/main/java/com/visitor/game/AiPlayer.java"]), "ai")
         self.assertEqual(integration_selection(["Server/src/main/java/com/visitor/server/AiEndpoint.java"]), "ai")
@@ -360,9 +264,6 @@ class ImpactTests(unittest.TestCase):
             ]),
             "full",
         )
-        rows = {"integration:full": ("passed", "old")}
-        self.assertEqual(result_aware_integration("ai", rows, lambda rev: ["Server/src/main/java/com/visitor/game/AiStrategy.java"]), "ai")
-        self.assertEqual(result_aware_integration("ai", rows, lambda rev: ["Server/src/main/java/com/visitor/server/GameEndpoint.java"]), "full")
 
     def test_goal_ctl_verification_plan_selective_and_fallback(self):
         import sys
