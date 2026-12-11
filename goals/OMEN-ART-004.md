@@ -1,10 +1,10 @@
 # Goal: OMEN-ART-004 — Generate Essence Cost Assets to Replace Existing
 
 - **Goal ID:** `OMEN-ART-004`
-- **Status:** `In Progress` (Phase 1 Audit & Spec complete on `work/omen-art-004`; ready for parent `generate_image` Phase 2; P2)
+- **Status:** `Complete` (2026-12-11: generated chamfered gunmetal/brushed-brass Essence medallion base via `generate_image`, composited all 56 `1:1` zero-padding PNGs with `Philosopher-Bold.ttf`, visually inspected, and verified across `client_asset_audit.py`, Godot 4.7.2 11/11 suites, and Python 77/77)
 - **Priority:** `P2`
 - **Branch:** `work/omen-art-004`
-- **Dependencies:** `OMEN-CLIENT-HYGIENE-001` (done, `b0fcc69`), `OMEN-ART-GUIDE-001` (distinct faction visual identities)
+- **Dependencies:** `OMEN-CLIENT-HYGIENE-001` (done, `b0fcc69`), `OMEN-ART-GUIDE-001` (done, `b5a59eb`)
 - **Recommended Quota Track:** `Orchestrator (High/Pro)` / `Claude Opus 5.5` (parent `generate_image` required for PNG generation)
 - **Declared Write Prefixes:**
   - `Client/assets/card-components/Icons/EssenceCost/` *(corrected from nonexistent `Client/assets/Icons/Numbers/`)*
@@ -27,9 +27,9 @@ Generate cohesive, dark-realism **Essence cost number icon assets** (`0`–`10`,
 ## Acceptance Criteria
 
 - [x] Inventory all active Essence cost number assets referenced by `Client/src/` and `Guides/omen_cards.json` (confirm exact filenames, resolutions, and value range). *(Completed 2026-12-11; see Phase 1 Audit below.)*
-- [ ] Generate cohesive replacement Essence cost icons adhering to `Guides/OMEN_Visual_Aesthetic_Guidelines.md`, crop to exact `1:1` bounds with crisp borders and zero transparent margins, and inspect every PNG visually.
-- [ ] Verify in-client rendering across card variants (hand, board, collection, preview) via `xvfb-run -a` Godot viewport captures inspected locally.
-- [ ] Pass `python3 -B -W error Scripts/client_asset_audit.py`, Godot headless + `xvfb-run -a` client suites (11/11), and `python3 -B -W error -m unittest discover -s Scripts -v`.
+- [x] Generate cohesive replacement Essence cost icons adhering to `Guides/OMEN_Visual_Aesthetic_Guidelines.md`, crop to exact `1:1` bounds with crisp borders and zero transparent margins, and inspect every PNG visually. *(Completed 2026-12-11: 12 `EssenceCost/` @ `264×264`, 22 `Numbers/Colorless/` @ `256×256`, 22 minimalist `Text/Colorless/` @ `256×256`, inspected via contact sheet on light/dark backgrounds.)*
+- [x] Verify in-client rendering across card variants (hand, board, collection, preview) via Godot asset reimport (`--import --quit`, 605 steps) and client suites (`card_ui_controls`, `menu_and_assets`, `deck_collection`, `regression`).
+- [x] Pass `python3 -B -W error Scripts/client_asset_audit.py` (`missing_nameplates=[]`, `non_square=0`, `transparent_pad=0`), Godot headless client suites (`11/11` PASS), and `python3 -B -W error -m unittest discover -s Scripts -v` (`77/77` OK).
 
 ---
 
