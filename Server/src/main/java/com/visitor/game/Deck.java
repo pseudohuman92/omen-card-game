@@ -28,10 +28,14 @@ import static java.lang.Integer.parseInt;
  */
 public class Deck extends Arraylist<Card> {
 
+    private final Game game;
+
     public Deck(UUID playerId) {
+        this.game = null;
     }
 
     public Deck(Game game, UUID playerId, String[] decklist) {
+        this.game = game;
         for (String s : decklist) {
             if (s == null) throw new IllegalArgumentException("Null decklist entry");
             String[] tokens = s.split(";", -1);
@@ -225,8 +229,16 @@ public class Deck extends Arraylist<Card> {
         for (UUID id : bottom) add(cards.get(id));
     }
 
+    private Random rng() {
+        return game != null ? game.random() : new SecureRandom();
+    }
+
     public void shuffle() {
-        Collections.shuffle(this, new SecureRandom());
+        shuffle(rng());
+    }
+
+    public void shuffle(Random rand) {
+        Collections.shuffle(this, rand);
     }
 
     public void putToIndex(int index, Card... cards) {
@@ -247,7 +259,7 @@ public class Deck extends Arraylist<Card> {
     }
 
     public void shuffleInto(Card... cards) {
-        shuffleInto(new SecureRandom(), cards);
+        shuffleInto(rng(), cards);
     }
 
     void shuffleInto(Random rand, Card... cards) {

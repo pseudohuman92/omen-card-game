@@ -37,8 +37,9 @@ public final class TypedObserver<F extends EventFact> implements EventAbility {
 
     private TypedObserver(Card sourceCard, Class<F> factType, SourcePolicy sourcePolicy,
             Timing timing, BiPredicate<Card, F> condition, Consumer<F> effect) {
-        this.id = UUID.randomUUID();
         this.sourceCard = Objects.requireNonNull(sourceCard, "sourceCard");
+        Game ownerGame = this.sourceCard.gameForTransform();
+        this.id = ownerGame != null ? ownerGame.nextUuid() : UUID.randomUUID();
         this.factType = Objects.requireNonNull(factType, "factType");
         this.sourcePolicy = Objects.requireNonNull(sourcePolicy, "sourcePolicy");
         this.timing = Objects.requireNonNull(timing, "timing");

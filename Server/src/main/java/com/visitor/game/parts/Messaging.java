@@ -368,9 +368,10 @@ public class Messaging extends Connections {
         ((Game)this).cancelRegisteredDamageParent();
         ((Game)this).cancelPendingOptionalReplacements();
         ended = true;
+        winnerId = win ? playerId : opponentId;
         try {
             if (matchRecorder != null)
-                matchRecorder.terminal((Game)this,win ? playerId : opponentId);
+                matchRecorder.terminal((Game)this, winnerId);
             send(playerId,winnerView.toBuilder());
             send(opponentId,opponentView.toBuilder());
         } finally {

@@ -304,7 +304,7 @@ public class Actions extends PlayerDelegators {
 
     public void returnAllCardsToHand() {
         if (ended) return;
-        forEachInZone(UUID.randomUUID(), Both_Play, Predicates::any, this::returnToHand);
+        forEachInZone(nextUuid(), Both_Play, Predicates::any, this::returnToHand);
     }
 
     private Card createFreshCopy(Card c) {
@@ -470,7 +470,7 @@ public class Actions extends PlayerDelegators {
             throw new IllegalStateException("Match owner required for typed random discard");
         if(isMatchThread()) {
             com.visitor.game.Player player=getPlayer(controller);
-            Card selected=player.hand.get((int)(Math.random()*player.hand.size()));
+            Card selected=player.hand.get(nextInt(player.hand.size()));
             ((Game)this).transferInactiveCardsAtomically(controller,
                     java.util.Collections.singletonList(selected.getId()),Hand,Discard_Pile);
             return selected;

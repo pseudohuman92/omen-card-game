@@ -16,6 +16,7 @@ public final class MixedReplacementOperation {
     private final List<MixedReplacementResolver.Binding> bindings;
     private final OptionalReplacementPreferences preferences;
     private final EventAbilities.RulesView view;
+    private final java.util.function.Supplier<UUID> decisionIdSupplier;
     private ReplacementChildContinuation.State state;
     private OptionalReplacementSession pending;
     private MixedReplacementResolver.Step evaluatedPending;
@@ -23,12 +24,20 @@ public final class MixedReplacementOperation {
     public MixedReplacementOperation(EventFoundation.Registry registry,
             List<MixedReplacementResolver.Binding> bindings,
             OptionalReplacementPreferences preferences, EventAbilities.RulesView view) {
+        this(registry, bindings, preferences, view, UUID::randomUUID);
+    }
+
+    public MixedReplacementOperation(EventFoundation.Registry registry,
+            List<MixedReplacementResolver.Binding> bindings,
+            OptionalReplacementPreferences preferences, EventAbilities.RulesView view,
+            java.util.function.Supplier<UUID> decisionIdSupplier) {
         this.registry=Objects.requireNonNull(registry,"registry");
         this.bindings=Collections.unmodifiableList(new java.util.ArrayList<>(
                 Objects.requireNonNull(bindings,"bindings")));
         if(this.bindings.contains(null))throw new IllegalArgumentException("Null binding");
         this.preferences=Objects.requireNonNull(preferences,"preferences");
         this.view=Objects.requireNonNull(view,"view");
+        this.decisionIdSupplier=Objects.requireNonNull(decisionIdSupplier,"decisionIdSupplier");
     }
 
     public void start(EventAttempt root) {
@@ -66,7 +75,7 @@ public final class MixedReplacementOperation {
                     || !step.attempt().id().equals(state.pendingAttempt().id())
                     || !step.lineage().root().equals(state.pendingLineage().root()))
                 throw new IllegalStateException("Pending replacement identity changed");
-            pending=new OptionalReplacementSession(resolver,step,registry,bindings,view);
+            pending=new OptionalReplacementSession(resolver,step,registry,bindings,view,decisionIdSupplier.get());
         }
         evaluatedPending=null;
     }

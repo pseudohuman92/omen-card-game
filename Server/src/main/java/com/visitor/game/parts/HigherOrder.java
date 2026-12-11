@@ -60,6 +60,6 @@ public class HigherOrder extends Checkers {
     }
 
     public void runIfInPlay(UUID cardId, Runnable r) {
-        runIfInZone(UUID.randomUUID(), Both_Play, cardId, r);
+        runIfInZone(nextUuid(), Both_Play, cardId, r);
     }
 }

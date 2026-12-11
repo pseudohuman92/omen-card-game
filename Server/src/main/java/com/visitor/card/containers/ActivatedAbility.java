@@ -44,7 +44,7 @@ public class ActivatedAbility {
 
 
     public ActivatedAbility(Game game, Card card, int cost, String text) {
-        this.id = UUID.randomUUID();
+        this.id = game != null ? game.nextUuid() : UUID.randomUUID();
         this.game = game;
         this.card = card;
         this.cost = cost;
@@ -59,7 +59,7 @@ public class ActivatedAbility {
     }
 
     public ActivatedAbility(Game game, Card card, int cost, String text, Runnable effect) {
-        this.id = UUID.randomUUID();
+        this.id = game != null ? game.nextUuid() : UUID.randomUUID();
         this.game = game;
         this.card = card;
         this.cost = cost;

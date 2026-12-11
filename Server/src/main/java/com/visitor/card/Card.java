@@ -99,7 +99,7 @@ public abstract class Card implements Targetable {
                 CounterMap<Knowledge> knowledge,
                 CardType type, String text, UUID controller) {
         this.game = game;
-        id = randomUUID();
+        id = game != null ? game.nextUuid() : randomUUID();
         transforming = new Transforming(this);
         counters = new CounterMap<>();
         keywords = EnumSet.noneOf(Keyword.class);

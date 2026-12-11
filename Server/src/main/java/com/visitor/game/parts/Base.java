@@ -53,7 +53,10 @@ public class Base implements AutoCloseable {
     }
 
     protected volatile boolean ended;
+    protected volatile UUID winnerId;
     private volatile boolean closed;
+
+    public final UUID getWinnerId() { return winnerId; }
     Hashmap<UUID, Player> players;
     ConcurrentMap<UUID, ServerGameMessage> lastMessages;
     UUID turnPlayer;
@@ -71,11 +74,28 @@ public class Base implements AutoCloseable {
     }
     int passCount;
     UUID id;
+    private com.visitor.game.MatchRng matchRng;
     protected final com.visitor.game.events.LiveEventCoordinator liveEventCoordinator =
             new com.visitor.game.events.LiveEventCoordinator();
 
     public com.visitor.game.events.LiveEventCoordinator liveEventCoordinator() {
         return liveEventCoordinator;
+    }
+
+    public final long getMatchSeed() { return matchRng.seed(); }
+    public final java.util.Random random() { return matchRng.random(); }
+    public final int nextInt(int bound) { return matchRng.nextInt(bound); }
+    public final boolean nextBoolean() { return matchRng.nextBoolean(); }
+    public final UUID nextUuid() { return matchRng.nextUuid(); }
+
+    /** Re-initialize deterministic match RNG and ID before players or recording begin. */
+    protected final void reseed(long seed) {
+        if (!players.isEmpty() || matchRecorder != null || ended) {
+            throw new IllegalStateException("Match seed can only be set before players or recording start");
+        }
+        matchRng = new com.visitor.game.MatchRng(seed);
+        id = matchRng.nextUuid();
+        liveEventCoordinator.setUuidSupplier(matchRng::nextUuid);
     }
 
     private final Map<UUID, Integer> unitDeathsThisTurn = new HashMap<>();
@@ -121,7 +141,9 @@ public class Base implements AutoCloseable {
 
     public Base() {
         history = new Arraylist<>();
-        id = randomUUID();
+        matchRng = new com.visitor.game.MatchRng(com.visitor.game.MatchRng.randomSeed());
+        id = matchRng.nextUuid();
+        liveEventCoordinator.setUuidSupplier(matchRng::nextUuid);
         executor = new MatchExecutor(id.toString());
         players = new Hashmap<>();
         connections = new Hashmap<UUID, GameEndpointInterface>();
@@ -166,19 +188,30 @@ public class Base implements AutoCloseable {
     }
 
     public void addToHistory(Object message) {
+        addToHistory(null, message);
+    }
+
+    public void addToHistory(UUID sender, Object message) {
         if(pendingRecordedActions!=null) {
             if(!isMatchThread())throw new IllegalStateException("Match owner required");
             java.util.Objects.requireNonNull(message,"message");
-            String rendered=message.toString();
-            if(matchRecorder!=null)matchRecorder.action(message);
+            String rendered = sender == null ? message.toString() : sender + ": " + message;
+            if(matchRecorder!=null)matchRecorder.action(sender, message);
             pendingRecordedActions.add(rendered);
             return;
         }
-        history.add(message.toString());
-        if (matchRecorder != null) matchRecorder.action(message);
+        String rendered = sender == null ? message.toString() : sender + ": " + message;
+        history.add(rendered);
+        if (matchRecorder != null) matchRecorder.action(sender, message);
     }
 
     public void enableRecording() { matchRecorder = MatchRecorder.create(id); }
+
+    public void enableRecording(java.nio.file.Path file) { matchRecorder = MatchRecorder.create(file); }
+
+    public java.nio.file.Path getMatchLogPath() {
+        return matchRecorder == null ? null : matchRecorder.getFile();
+    }
 
     /** Mark nested cost payment so effects can distinguish a sacrifice cost from a later effect. */
     public void payAdditionalCosts(Runnable action) {

@@ -5,14 +5,14 @@
  */
 package com.visitor.helpers;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 
 /**
  * @param <Key>
  * @param <Value>
  * @author pseudo
  */
-public class Hashmap<Key, Value> extends HashMap<Key, Value> {
+public class Hashmap<Key, Value> extends LinkedHashMap<Key, Value> {
 
 
     /**
