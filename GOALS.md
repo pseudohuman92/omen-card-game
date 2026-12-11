@@ -16,8 +16,8 @@
 
 | Goal ID | Priority | Status | Dependencies | Tracker |
 | :--- | :--- | :--- | :--- | :--- |
-| `OMEN-AI-001` | P2 | In Progress (**Wave 6B**: seeded AI-vs-AI sim) | `ENGINE-002` (done) | [AI-001](goals/OMEN-AI-001.md) |
 | `OMEN-AUDIO-002` | P2 | In Progress (**Wave 7**: Tier 1 SFX impl + fixes) | `AUDIO-001`, `CLIENT-UI-001` (done) | [AUDIO-002](goals/OMEN-AUDIO-002.md) |
+| `OMEN-AI-002` | P2 | In Progress (**Wave 7**: strategy Match AI & Draft AI) | `AI-001`, `REVEAL-001` (done) | [AI-002](goals/OMEN-AI-002.md) |
 | `OMEN-LORE-006` | P2 | Phase 1 Done / Awaiting Sign-Off (3 lore/flavor choices) | `LORE-004`, `LORE-005` (done) | [LORE-006](goals/OMEN-LORE-006.md) |
 | `OMEN-WEB-002` | P2 | Phase 1 Done / Awaiting Design Sign-Off (`D1`–`D4`) | `RULES-001`, `ART-GUIDE-001`, `LORE-002` (done) | [WEB-002](goals/OMEN-WEB-002.md) |
 | `OMEN-PROTO-003` | P2 | Phase 1 Done / Awaiting Sign-Off (5 delta choices) | `EVENT-001`, `PROTO-002`, `REVEAL-001` (done) | [PROTO-003](goals/OMEN-PROTO-003.md) |
@@ -28,13 +28,12 @@
 | `OMEN-TUTORIAL-002` | P2 | Planned (**Wave 7**: 7-ch server tutorial) | `TUTORIAL-001`, `CLIENT-UI-001` (done) | [TUTORIAL-002](goals/OMEN-TUTORIAL-002.md) |
 | `OMEN-ART-003` | P2 | Planned (**Wave 7**: regen old art after `LORE-006`/`SET-001`) | `ART-002`, `ART-GUIDE-001` (done), `LORE-006`, `SET-001` | [ART-003](goals/OMEN-ART-003.md) |
 | `OMEN-CLIENT-UX-001` | P2 | Planned (**Wave 7**: settings, Action Log, deck I/O) | `CLIENT-UI-001` (done), `PROTO-003` | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
-| `OMEN-AI-002` | P2 | Planned (**Wave 7**: strategy AI/Draft) | `AI-001`, `REVEAL-001` (done) | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-SOCIAL-001` | P3 | Planned (**Wave 7**: private lobbies & spectator) | `PROTO-002`, `REVEAL-001` (done) | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
 | `OMEN-INFRA-001` | P3 | Planned (**Wave 7**: Java/Jetty/Maven/Proto) | `QA-001`, `PROTO-001` (done) | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-CLIENT-TOUCH-001` | P2 | Verified (Automated) / Pending Device Check | `MOBILE-EXPORT-001` (done) | [TOUCH-001](goals/OMEN-CLIENT-TOUCH-001.md) |
 | `OMEN-SEC-001`, `NET-001`, `REPLAY-RECOVERY-001` | — | Deferred / Blocked (`NET-001` on `SEC-001`) | — | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-WEB-001`, `LORE-003`, `CARDS-002` | — | Closed (folded → `WEB-002`, `LORE-002`, `BALANCE-002`) | — | `goals/*.md` |
-| `OMEN-PROTO-002`, `COLOR-PIE-001`, `MECHANICS-002`, `LORE-004`, `REVEAL-001`, `LORE-005`, `SERVER-OBS-001`, `CLIENT-UI-001` | — | Complete (Wave 5–6: `3e1bac5`, `7642542`, `adbe121`, `f480ed0`, `fbeb327`, `43846b2`, `b6d5350`, `aed4f5b`) | — | `goals/*.md` |
+| `OMEN-PROTO-002`, `COLOR-PIE-001`, `MECHANICS-002`, `LORE-004`, `REVEAL-001`, `LORE-005`, `SERVER-OBS-001`, `CLIENT-UI-001`, `AI-001` | — | Complete (Wave 5–6: `3e1bac5`, `7642542`, `adbe121`, `f480ed0`, `fbeb327`, `43846b2`, `b6d5350`, `aed4f5b`, `df026d7`) | — | `goals/*.md` |
 | `OMEN-ENGINE-002`, `CLIENT-UI-KIT-001`, `ART-004`, `LORE-002`, `MECHANICS-001` | — | Complete (Wave 4B: `ed1b81f`, `2765b0d`, `ce01266`, `9a33f24`, `14d6a5b`) | — | `goals/*.md` |
 | `OMEN-EVENT-001`, `ART-GUIDE-001`, `MOBILE-EXPORT-001`, `LORE-001`, `BALANCE-001`, `AUDIO-001` | — | Complete (Wave 4A: `0695f69`, `b5a59eb`, `799fb42`, `bf4078b`, `4d04dbd`, `bddad20`) | — | `goals/*.md` |
 | `OMEN-SERVER-001`, `CLIENT-HYGIENE-001`, `TUTORIAL-001` | — | Complete (Wave 3B: `68af7ce`, `b0fcc69`, `44315c5`) | — | `goals/*.md` |
