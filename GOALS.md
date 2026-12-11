@@ -23,8 +23,10 @@
 | `OMEN-BALANCE-002` | P1 | In Progress (**Phase 1**: balance + folded `CARDS-002` diff table) | `BALANCE-001`, `EVENT-001`, `COLOR-PIE-001` (done) | [BALANCE-002](goals/OMEN-BALANCE-002.md) |
 | `OMEN-SET-001` | P2 | In Progress (**Phase 1**: Set 2 multicolor inventory) | `SERVER-001` (done) | [SET-001](goals/OMEN-SET-001.md) |
 | `OMEN-CLIENT-UI-001` | P2 | In Progress (**Phase 1**: UI screenshot audit) | `UI-KIT-001`, `ART-004` (done) | [UI-001](goals/OMEN-CLIENT-UI-001.md) |
+| `OMEN-LORE-005` | P2 | In Progress (**Wave 5B**: develop OMEN lore further) | `LORE-002` (done) | [LORE-005](goals/OMEN-LORE-005.md) |
+| `OMEN-LORE-006` | P2 | Planned (**Wave 6A**: lore renames, subtypes & modal flavor text) | `LORE-004`, `LORE-005` | [LORE-006](goals/OMEN-LORE-006.md) |
 | `OMEN-SERVER-OBS-001` | P2 | Planned (**Wave 6B**: logs, `/health`, shutdown) | `SERVER-001` (done) | [OBS-001](goals/OMEN-SERVER-OBS-001.md) |
-| `OMEN-ART-003` | P2 | Planned (**Wave 6B**: regen old art after `LORE-004`/`SET-001`) | `ART-002`, `ART-GUIDE-001` (done), `LORE-004`, `SET-001` | [ART-003](goals/OMEN-ART-003.md) |
+| `OMEN-ART-003` | P2 | Planned (**Wave 6B**: regen old art after `LORE-006`/`SET-001`) | `ART-002`, `ART-GUIDE-001` (done), `LORE-006`, `SET-001` | [ART-003](goals/OMEN-ART-003.md) |
 | `OMEN-AUDIO-002` | P2 | Planned (**Wave 7**: Tier 1 SFX impl + fixes) | `AUDIO-001` (done) | [AUDIO-002](goals/OMEN-AUDIO-002.md) |
 | `OMEN-ENGINE-003` | P2 | In Progress (**Phase 1**: rules & card-DSL audit) | `EVENT-001`, `ENGINE-002` (done) | [ENGINE-003](goals/OMEN-ENGINE-003.md) |
 | `OMEN-QA-004` | P2 | In Progress (**Phase 1**: server test suite audit) | `EVENT-001` (done) | [QA-004](goals/OMEN-QA-004.md) |
