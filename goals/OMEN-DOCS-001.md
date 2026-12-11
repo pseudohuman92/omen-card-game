@@ -1,7 +1,7 @@
 # Goal: OMEN-DOCS-001 — Repository Documentation Revision, Refactor & Reorganization
 
 - **Goal ID:** `OMEN-DOCS-001`
-- **Status:** `In Progress` (Phase 1 Audit & Layout Proposal complete 2026-12-10; awaiting explicit user approval of target layout before moving/editing docs in Phase 2)
+- **Status:** `Ready for Merge` (Phase 1 audit + user-approved Phase 2 reorganization, revisions, alias updates, and local verification complete 2026-12-11)
 - **Priority:** `P2`
 - **Branch:** `work/omen-docs-001`
 - **Dependencies:** None (`OMEN-RULES-001` Comprehensive Rulebook and `OMEN-DOCS-002` Implementation Guide rewrite are already landed on base `1ac9a52dd929`)
@@ -10,24 +10,26 @@
   - `README.md`
   - `Guides/` (excluding `Guides/omen_cards.json`, which triggers `pages.yml` deployment!)
   - `Lore/`
+  - `Server/README.md` *(explicitly user-approved for Phase 2 modernization)*
   - `Server/docs/`
   - `Client/src/proto/README.md`
   - `Scripts/NATIVE_ART_TOOLS.md`
+  - `.agents/skills/omen-spec-lookup/scripts/query_specs.py`
   - `goals/OMEN-DOCS-001.md`
 - **Safety & Deployment Boundaries:** Never touch `Guides/omen_cards.json`, `Website/**`, or `Client/assets/**` (which trigger `.github/workflows/pages.yml`); preserve `AGENTS.md` (<8 KB), nested `AGENTS.md` files, `AGENTS_HISTORY.md`, `GOALS_HISTORY.md`, and latest approved design rulings verbatim without losing provenance.
 
 ## Scope & Standing Invariants
 
-Audit, revise, deduplicate, and reorganize repository documentation across `README.md`, `Guides/`, `Guides/Implementation/`, `Guides/docs/`, `Lore/`, `Server/docs/`, and tooling READMEs so every authoritative spec has a single clear home, zero contradictory obsolete patches, accurate cross-links, and concise navigable structure.
+Audit, revise, deduplicate, and reorganize repository documentation across `README.md`, `Guides/`, `Guides/Implementation/`, `Guides/docs/`, `Guides/archive/`, `Lore/`, `Server/README.md`, and tooling READMEs so every authoritative spec has a single clear home, zero contradictory obsolete patches, accurate cross-links, and concise navigable structure.
 
 - **Preserve authority & history:** Do not silently alter approved gameplay mechanics, card metadata, or settled user rulings while reorganizing; move superseded historical patches into clearly labeled archives rather than deleting provenance. Update `.agents/skills/omen-spec-lookup/scripts/query_specs.py` aliases if any `Guides/` paths move.
 
 ## Acceptance Criteria
 
 - [x] Inventory all Markdown/text documentation files across the repository, mapping current authority, duplication, obsolete/superseded patches (especially in `Guides/Implementation/OMEN_Implementation_Guide.md` and `Guides/docs/`), broken internal links, and stale counts/instructions. *(Completed 2026-12-10; see Phase 1 Audit below.)*
-- [ ] Propose the target documentation directory layout, archive strategy, and canonical ownership map for explicit user approval before moving or deleting files. *(Proposal drafted below — awaiting user approval.)*
-- [ ] Revise, deduplicate, and reorganize approved documentation into the target layout, ensuring every doc matches current approved rules (Action + Fast supertype, retired Research/Graft, persistent Knowledge, local verification, per-goal branching, latest rulings) with zero broken relative links.
-- [ ] Update any script/skill path references (e.g., `query_specs.py` aliases, `Scripts/test_impact.py` if needed) and verify locally via link/reference audit + `python3 -B -W error -m unittest discover -s Scripts -v`.
+- [x] Propose the target documentation directory layout, archive strategy, and canonical ownership map for explicit user approval before moving or deleting files. *(Explicitly approved by user for Phase 2, including `Server/README.md` modernization.)*
+- [x] Revise, deduplicate, and reorganize approved documentation into the target layout, ensuring every doc matches current approved rules (Action + Fast supertype, retired Research/Graft, persistent Knowledge, local verification, per-goal branching, latest rulings) with zero broken relative links. *(Completed 2026-12-11: 6 historical docs moved via `git mv` to `Guides/archive/` + `Guides/archive/README.md`, new root `README.md`, modernized `Server/README.md`, revised 7 docs in-place, all 36+1 broken relative links fixed.)*
+- [x] Update any script/skill path references (e.g., `query_specs.py` aliases, `Scripts/test_impact.py` if needed) and verify locally via link/reference audit + `python3 -B -W error -m unittest discover -s Scripts -v`. *(Completed 2026-12-11: `query_specs.py` updated with `rulebook` + 3 archived paths; 14/14 aliases pass; 0/184 broken relative links; 61/61 Python tests pass.)*
 
 ---
 
@@ -108,10 +110,14 @@ Scripts/NATIVE_ART_TOOLS.md                        [REVISE] Replace retired runn
 | Protocol schemas | `Server/src/main/proto/README.md` | `Client/src/proto/README.md` |
 | Active goals & work history | `GOALS.md`, `goals/*.md` | `GOALS_HISTORY.md`, `Guides/archive/*` |
 
-### Explicit User Decisions Needed Before Phase 2
-1. **Approve proposed target layout & `Guides/archive/` moves** (6 files archived with provenance preserved, 0 deletions, new root `README.md`, `query_specs.py` updated with `rulebook` alias + archive paths)?
-2. **Optional write-prefix expansion for `Server/README.md`:** Should Phase 2 also revise `Server/README.md` (currently `# Visitor: the Card Game` with outdated Jetty/deploy instructions) to match current OMEN Server build/run commands, or leave it untouched?
+### Approved Phase 2 Decisions (2026-12-11)
+1. **Approved target layout & `Guides/archive/` moves:** 6 historical docs moved via `git mv` with zero deletions (`COMPLETED.md`, `TODO.md`, `OMEN_Card_Artwork_Status.txt`, `STRAIN_IMPLEMENTATION.md`, `UNIFIED_EVENT_ABILITIES_BASELINE.md`, `UNIFIED_EVENT_ABILITIES_CALLSITE_INVENTORY.md`), `Guides/archive/README.md` added, concise root `README.md` created, and `query_specs.py` updated with `rulebook` alias + 3 archived paths.
+2. **Approved write-prefix expansion for `Server/README.md`:** Modernized from legacy `# Visitor: the Card Game` to current OMEN Server build/test/protocol/WSS/EC2 helper documentation.
 
 ## Local Verification Log
 - **Phase 1 (2026-12-10):** `python3 -B -W error -m unittest discover -s Scripts -v` — PASS (61/61 tests in 1.52s).
+- **Phase 2 (2026-12-11):**
+  - Relative-link audit across 50 in-scope Markdown docs (`README.md`, `Server/README.md`, `Scripts/NATIVE_ART_TOOLS.md`, `Client/src/proto/README.md`, `Server/src/main/proto/README.md`, `Guides/**/*.md`, `Lore/**/*.md`) — PASS (`184` relative links checked, `0` broken).
+  - `.agents/skills/omen-spec-lookup/scripts/query_specs.py toc <alias> --max-depth 1` across all 14 aliases (`rulebook`, `rules`, `conventions`, `impl`, `design`, `multicolor`, `visual`, `event`, `event-baseline`, `event-callsites`, `engine`, `match`, `replay`, `strain`) — PASS (`14/14` aliases resolved cleanly).
+  - `python3 -B -W error -m unittest discover -s Scripts -v` — PASS (`61/61` tests in 1.58s).
 

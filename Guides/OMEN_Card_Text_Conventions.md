@@ -1,7 +1,7 @@
 # Omen — Card Text Conventions and Templating Guide
 
-**Reference:** `Guides/omen_cards.json` (227 records at this revision).  
-**Purpose:** Standardize card text for designers and coding agents. The JSON is authoritative for intended card definitions; the server is authoritative for actual runtime behavior. Flag discrepancies.
+**Reference:** `Guides/omen_cards.json` (257 records at this revision).  
+**Purpose:** Standardize card text for designers and coding agents. The JSON is authoritative for intended card definitions; [OMEN_Comprehensive_Rulebook.md](OMEN_Comprehensive_Rulebook.md) is authoritative for gameplay rules; the server is authoritative for actual runtime behavior. Flag discrepancies.
 
 ## 1. Data and resource conventions
 
@@ -9,7 +9,7 @@ Cards use `id`, `name`, `types`, `supertypes`, `subtypes`, `essenceCost`, `knowl
 
 **Knowledge and essence are separate resources.** Knowledge gates card eligibility and may scale effects. Essence pays for playing cards and activating abilities. Meeting a knowledge threshold never spends knowledge, and gaining knowledge does not automatically generate essence. A card must explicitly grant essence.
 
-`knowledgeRequirements` expresses minimum knowledge needed to play the card; knowledge-dependent effects belong in `text`. Research is retired from the intended game. Insight modifies essence cost, not knowledge requirements.
+`knowledgeRequirements` expresses minimum knowledge needed to play the card; knowledge-dependent effects belong in `text`. Research is retired. Insight modifies essence cost, not knowledge requirements.
 
 ## 2. Knowledge symbols and conditional upgrades
 
@@ -205,19 +205,22 @@ Use stat icons and permanent-by-default duration as specified in §2.3. Heal N{H
 
 ## 7. Named mechanics and structured keywords
 
-The legacy server defines **18 keywords** in `Server/src/main/java/com/visitor/card/Card.java` (the `Card.Keyword` enum).
+The authoritative keyword catalogue contains **23 structured keywords** (20 currently printed across `Guides/omen_cards.json`, plus 3 retained global engine keywords with 0 printed cards):
 
 | Category | Keywords | Representation |
 |---|---|---|
-| **Numbered (3)** | Adapt, Regenerate, Research (legacy) | Store the numeric value in `keywords`, e.g. `"Adapt": 2` |
-| **Presence-based (15)** | Blitz, Deadly, Decay, Defender, Drain, Evasive, FirstStrike, Graft, Harvest, Killer, Lifelink, Reach, Trample, Unblockable, Vigilance | Store `1` in `keywords`, e.g. `"Graft": 1` |
+| **Active numbered (5)** | Adapt, Debt, Forecast, Mobilize, Regenerate | Store the numeric value in `keywords`, e.g. `"Adapt": 2`, `"Debt": 3` |
+| **Active presence-based (15)** | Blitz, Command, Deadly, Decay, Defender, Drain, Evasive, FirstStrike, Harvest, Insight, Killer, Reach, Retaliate, Trample, Transform | Store `1` in `keywords`, e.g. `"Blitz": 1`, `"Transform": 1` |
+| **Retained global engine keywords (3)** | Lifelink, Unblockable, Vigilance | Valid global mechanics (0 printed cards currently; Vigilance is excluded from Aegis/Yellow) |
 
-**Printed keywords are normally represented only in `keywords` and are not repeated in `text`. The exceptions are legacy `Graft` and `Harvest`, whose literal prefixes must remain for server compatibility, and intended `Transform`, whose card-specific condition must remain in text.** Other printed keywords, including Adapt, Insight, Forecast, Regenerate, Killer, and Blitz, remain exclusively in `keywords`.
+**Retired keywords:** `Research` and `Graft` are **retired** from OMEN (0 cards in `Guides/omen_cards.json`). Do not add `Research` or `Graft` to any card. Only deprecated legacy enum entries remain in `Server/src/main/java/com/visitor/card/Card.java` (`Card.Keyword`).
 
-**Graft and Harvest are server-detected text prefixes.** Keep `Graft:` or `Harvest:` at the start of the corresponding card-specific ability, while also retaining the structured `"Graft": 1` or `"Harvest": 1` entry.
+**Printed keywords are represented only in `keywords` and are not repeated in `text`. The four active exceptions are `Harvest:`, `Command N:`, `Retaliate:`, and `Transform:`, whose card-specific conditions or effects must remain in `text`.** Other printed keywords (including Adapt, Insight, Forecast, Debt, Mobilize, Regenerate, Killer, and Blitz) belong exclusively in `keywords`. Conditional or activated Forecast, Debt, and Mobilize remain in `text` (and Actions express Mobilize in ordinary card text, not as a printed keyword).
 
 - `Harvest: Whenever another allied unit dies, [card-specific effect].`
-- `Graft: When this unit dies, give another allied unit [stat bonus].`
+- `Command N: [card-specific aura or condition].`
+- `Retaliate: [card-specific effect].`
+- `Transform: [Condition]. Transform into [Name].`
 - `Adapt`: store its numbered value in `keywords` and do not duplicate `Adapt N.` in `text`.
 
 Examples:
@@ -236,32 +239,15 @@ Examples:
 }
 ```
 
-```json
-{
-  "keywords": {"Graft": 1},
-  "text": "Graft: When this unit dies, give another allied unit +1{A}/+1{H}."
-}
-```
+`Fast` is a supertype, not a keyword. Shield grants and `Suppress` are not entries in `keywords`; conditional or temporary keyword grants remain in `text` as abilities.
 
-**Engine behavior:** The `Card` constructor checks for literal `text.contains("Graft:")` and `text.contains("Harvest:")` to register the keywords. These checks do **not** implement the abilities; the separate `graft(...)` and `harvest(...)` methods register their effects. Preserve both the text prefixes and structured database keyword entries until the server's data-loading contract is explicitly changed. No implementation code changes are part of this revision.
+### Transform
 
-`Fast` is a supertype, not a keyword. Shield grants are not entries in the `Card.Keyword` enum; do not add them to `keywords` solely because they appear in text. Conditional or temporary keyword grants remain in `text` as abilities.
-
-### Intended keyword migration
-
-Graft is retired from active design. Do not add it to new cards. Existing Graft cards have been redesigned; the legacy Graft prefix is documented only for runtime migration. The legacy server catalogue below/above is not the intended catalogue.
-
-Remove Research from new design data. Insight, Forecast and Debt are numbered keywords; printed instances belong in `keywords`, while conditional or activated Forecast and Debt remain in `text`. Insight is Blue; Forecast is Blue and Purple; Debt is primary in Purple and secondary in Red. These are intended additions, not verified server support. The target catalog including Transform has 23 keywords (six numbered and seventeen presence-based). Printed Debt uses a numeric value, e.g. `"Debt": 3`; conditional text uses `incur Debt {3}`. Debt pricing: immediate cost plus repayment equals equivalent non-Debt cost plus one; combined cost must exceed essence gained.
-
-### Transform (intended mechanic)
-
-Transform is a universal presence-based unit mechanic. A unit automatically transforms into its designated stronger form when its card-specific condition is satisfied. Use `Transform: [Condition]. Transform into [Name].` and `"Transform": 1`, with `transformInto` containing the destination stable ID. The destination is generated-only and not independently deck-buildable. Resolve after the current effect and lethal checks; emit only one transform event, not play, entry, death or sacrifice. Preserve instance identity, controller, owner, zone, all existing stat bonuses (permanent and temporary, with original expiration), marked damage, spent shield amount, depletion, deployment history, combat assignment and legal attachments. Replace printed characteristics and intrinsic abilities; recalculate external continuous effects without double-counting and recheck lethal state. Combat continues using transformed characteristics. All independently granted keywords persist through transformation with their original durations; intrinsic printed keywords are replaced. Transformation progress survives controller changes and all zone changes, but qualifying events count only as specified by the condition. The transformed form persists in all zones; copies use the transformed form. Transformed forms retain the original printed essence cost and knowledge requirements. See [Transform implementation guide](Implementation/OMEN_Implementation_Guide.md) for precise conditions and tests. Intended design, not verified runtime behavior.
-
-Use a presence-based structured keyword, `"Transform": 1`, and retain the `Transform:` condition in text. The transformed-form reference is required in `transformInto`; destination records use `generatedOnly: true`. The intended keyword catalog now has 23 keywords (six numbered and seventeen presence-based).
+Transform is a universal presence-based mechanic on Units and Assets. A permanent automatically transforms into its designated stronger form when its card-specific condition is satisfied. Use `Transform: [Condition]. Transform into [Name].` and `"Transform": 1`, with `transformInto` containing the destination stable ID. The destination is generated-only (`generatedOnly: true`) and not independently deck-buildable. Resolve after the current effect and lethal checks; emit only one transform event, not play, entry, death or sacrifice. Preserve instance identity, controller, owner, zone, all existing stat bonuses (permanent and temporary, with original expiration), marked damage, spent shield amount, depletion (except Asset-to-Unit Transform, which readies the new Unit), deployment history, combat assignment, suppression counters, and legal attachments. Replace printed characteristics and intrinsic abilities; recalculate external continuous effects without double-counting and recheck lethal state. Combat continues using transformed characteristics. All independently granted keywords persist through transformation with their original durations; intrinsic printed keywords are replaced. Transformation progress survives controller changes and all zone changes, but qualifying events count only as specified by the condition. The transformed form persists in all zones; copies use the transformed form. Transformed forms retain the original printed essence cost and knowledge requirements. See [OMEN_Comprehensive_Rulebook.md](OMEN_Comprehensive_Rulebook.md) and [OMEN_Implementation_Guide.md](Implementation/OMEN_Implementation_Guide.md) for full rules and runtime details.
 
 ### Structured keyword deduplication (mandatory)
 
-If a card's ability is already represented in its structured `keywords` field, **do not repeat that keyword in its `text` field**, **except for the required `Harvest:` and `Transform:` prefixes**. The `keywords` field is the authoritative representation of printed keywords and their values or parameters; `text` contains only additional abilities not already encoded there.
+If a card's ability is already represented in its structured `keywords` field, **do not repeat that keyword in its `text` field**, **except for the required `Harvest:`, `Command`, `Retaliate:`, and `Transform:` prefixes**. The `keywords` field is the authoritative representation of printed keywords and their values or parameters; `text` contains only additional abilities not already encoded there.
 
 **Incorrect:**
 
@@ -281,7 +267,7 @@ If a card's ability is already represented in its structured `keywords` field, *
 }
 ```
 
-- Store printed keywords in `keywords`; only Harvest and Transform retain required text prefixes in active designs.
+- Store printed keywords in `keywords`; only `Harvest`, `Command`, `Retaliate`, and `Transform` retain required text prefixes in active designs.
 - A keyword **granted conditionally or temporarily by an ability** may still be mentioned in `text` (for example, `Give target allied unit Blitz until end of turn.`), because that effect is not a printed keyword on the source card.
 - A card with only structured keywords may legitimately have an empty `text` field.
 - Avoid removing keyword mentions from triggered or activated effects merely because the same keyword also appears in `keywords`; distinguish an actual grant from redundant printed-keyword text.
@@ -357,8 +343,6 @@ This is a text templating rule and does not change activation payment semantics.
 ## Canonical terminology and event semantics
 
 Use allied unit; unit means in play, unit card means outside play. Any enemy means an enemy unit or opposing player. Use {H} for variable Health quantities as well as numeric amounts; Heal N{H} removes damage, not maximum Health. Use Deplete for exhaustion. Use Give for imperative stat changes and gains for declarative effects. Voluntary destruction costs are Sacrifice and emit sacrifice and death events under ordinary rules; destruction effects that are not costs remain unchanged. Create without a destination means in play; explicitly specify hand and other zones. Use When for entry/death and Whenever for repeatable triggers. Knowledge replacements affect only the specified effect, preserving conditions and independent effects.
-
-All explicit signed Attack/Health modifiers must display both components, Attack first and Health second, including zero components. Examples: `+1{A}/+0{H}`, `+0{A}/+1{H}`, `-3{A}/-0{H}`. This is formatting only: preserve magnitudes, signs, duration and mechanics. Shield grants, healing and stat comparisons are not paired modifiers.
 
 
 ## Approved paired stat modifier convention

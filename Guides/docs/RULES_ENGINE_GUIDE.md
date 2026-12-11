@@ -1,30 +1,26 @@
-# Visitor rules engine: a code-level guide
+# OMEN rules engine: a code-level guide
 
-This repository implements Visitor’s two-player card-game server in Java. A match owns mutable game objects, executes rules through Java card classes, and sends each player a Protocol Buffers view of the resulting state over WebSockets. The most useful way to understand it is to follow a command from a socket, through the `Game` API, into a card capability, and back out as a state snapshot.
+This repository implements OMEN’s two-player card-game server in Java (preserving the legacy `com.visitor.*` package namespace and `com.ccg:Visitor` Maven coordinates). A match owns mutable game objects, executes rules through Java card classes, and sends each player a Protocol Buffers view of the resulting state over WebSockets. The most useful way to understand it is to follow a command from a socket, through the `Game` API, into a card capability, and back out as a state snapshot.
 
-Analysis baseline: engine commit `dcdd267c3cb7bf4107819b5afecd1dd2c6f50284`, with protobuf submodule `c4fbf72360949d9b6b743fdb94c35fb59db124da`. This guide describes executable code at those revisions. It distinguishes observed behavior from inferred intent and proposed improvements.
-
-> **Follow-up fixes:** The workspace now enforces client-action legality before mutation, fixes deck insertion/routing, uses current `base` cards in AI and draft flows, and prevents combined-zone switch fallthrough. Live matches now serialize mutations on a match worker, and effect/ability registration order is deterministic. The server suite contains 65 passing tests. See [match execution and effect ordering](MATCH_EXECUTION.md) for the current contract. The detailed analysis below records the original commit named above; findings about these issues describe the baseline before the fixes.
+> **Current-state companion:** For the current 257-card catalogue, `MatchExecutor` threading model, unified event pipeline, wire protocol regeneration, and local verification workflows, see [`OMEN_Implementation_Guide.md`](../Implementation/OMEN_Implementation_Guide.md) and [`MATCH_EXECUTION.md`](MATCH_EXECUTION.md). The detailed walkthrough below preserves the original code-level baseline analysis (from historical engine commit `dcdd267c3cb7bf4107819b5afecd1dd2c6f50284`) with follow-up fixes noted: client-action legality is enforced before mutation, deck insertion/routing and combined-zone switch fallthrough are fixed, live matches serialize mutations on `MatchExecutor`, effect/ability registration order is deterministic, and `Server/src/main/proto/` is now the single in-repo protobuf schema directory (the former protobuf git submodule is retired).
 
 ## 1. Repository map and runtime
 
 | Location | Responsibility |
 | --- | --- |
-| `src/main/java/com/visitor/server` | WebSocket endpoints, connection routing, matchmaking, and match registry |
-| `src/main/java/com/visitor/game/parts` | Match state, zone operations, legality predicates, events, stack, combat, and turn transitions |
-| `src/main/java/com/visitor/game` | Players, decks, clocks, event payloads, AI responses, and drafting |
-| `src/main/java/com/visitor/card` | Shared card identity and composed rule capabilities |
-| `src/main/java/com/visitor/sets/base` | 63 concrete card classes in the current main collection |
-| `src/main/java/com/visitor/sets/test` | Example/test cards compiled into the application; these are not a Java unit-test suite |
-| `src/main/java/com/visitor/sets/token` | Token construction helpers |
-| `src/main/proto` | Git submodule containing shared wire-message definitions |
-| `card-lang` | Experimental Racket reader/parser and Java-template generator |
+| `Server/src/main/java/com/visitor/server` | WebSocket endpoints, connection routing, matchmaking, and match registry |
+| `Server/src/main/java/com/visitor/game/parts` | Match state, zone operations, legality predicates, events, stack, combat, and turn transitions |
+| `Server/src/main/java/com/visitor/game` | Players, decks, clocks, event payloads, AI responses, and drafting |
+| `Server/src/main/java/com/visitor/card` | Shared card identity and composed rule capabilities |
+| `Server/src/main/java/com/visitor/sets/base` | Concrete card classes in the main collection (257 cards in current `main`; 63 at the historical baseline) |
+| `Server/src/main/java/com/visitor/sets/test` | Example/test cards compiled into the application; JUnit tests live in `Server/src/test/java/` |
+| `Server/src/main/java/com/visitor/sets/token` | Token construction helpers |
+| `Server/src/main/proto` | Authoritative in-repo wire-message `.proto` definitions (single source of truth for Java & Godot) |
+| `Server/card-lang` | Experimental Racket reader/parser and Java-template generator |
 
-[`pom.xml`](../pom.xml) packages a WAR and configures Jetty `9.4.36.v20210114`, `javax` Java EE APIs, protobuf `4.27.2`, and Java source/target level 9. Maven downloads and runs the configured `protoc` artifact during source generation; this path does not require a separate global `protoc` command.
+[`Server/pom.xml`](../../Server/pom.xml) packages a WAR and configures Jetty `9.4.36.v20210114`, `javax` Java EE APIs, protobuf `4.27.2`, and Java source/target level 9. Maven downloads and runs the configured `protoc` artifact during source generation; this path does not require a separate global `protoc` command.
 
-The documented commands are `mvn install` and `mvn jetty:run`. Matchmaking queues, players, games, drafts, and message history live in JVM memory. Database hooks and some logging/save-state code are commented out. Restarting the process loses that runtime state.
-
-The checked-in Maven workflow targets the old `frontend` branch, selects Java 8, and has its build command commented out. It does not establish that this Java-9-targeted server is being built or tested on `master`.
+The primary local server commands (from `Server/`) are `mvn -B -o test`, `mvn -B -o package`, and `mvn jetty:run`. Matchmaking queues, players, games, drafts, and message history live in JVM memory. Restarting the process loses that runtime state.
 
 ## 2. The network layer and match lifecycle
 
@@ -32,20 +28,20 @@ The checked-in Maven workflow targets the old `frontend` branch, selects Java 8,
 
 | Endpoint | Class | Purpose |
 | --- | --- | --- |
-| `/profiles/{playerId}` | [`GeneralEndpoint`](../src/main/java/com/visitor/server/GeneralEndpoint.java#L24) | Lobby connection, collection requests, queue requests, and login/reconnect information |
-| `/games/{playerId}/{gameID}` | [`GameEndpoint`](../src/main/java/com/visitor/server/GameEndpoint.java#L33) | Human-versus-human game commands and responses to game prompts |
-| `/ai/{playerId}/{gameID}/{aiId}` | [`AiEndpoint`](../src/main/java/com/visitor/server/AiEndpoint.java#L30) | One human connection plus an internally routed AI participant |
-| `/drafts/{playerId}/{draftID}` | [`DraftEndpoint`](../src/main/java/com/visitor/server/DraftEndpoint.java#L23) | Draft picks and draft-state messages |
+| `/profiles/{playerId}` | [`GeneralEndpoint`](../../Server/src/main/java/com/visitor/server/GeneralEndpoint.java#L24) | Lobby connection, collection requests, queue requests, and login/reconnect information |
+| `/games/{playerId}/{gameID}` | [`GameEndpoint`](../../Server/src/main/java/com/visitor/server/GameEndpoint.java#L33) | Human-versus-human game commands and responses to game prompts |
+| `/ai/{playerId}/{gameID}/{aiId}` | [`AiEndpoint`](../../Server/src/main/java/com/visitor/server/AiEndpoint.java#L30) | One human connection plus an internally routed AI participant |
+| `/drafts/{playerId}/{draftID}` | [`DraftEndpoint`](../../Server/src/main/java/com/visitor/server/DraftEndpoint.java#L23) | Draft picks and draft-state messages |
 
 The lobby endpoint’s `playerId` path value is actually used as a player name/string. An in-game player gets a separate UUID when `Player` is constructed. Neither name should be confused with a card UUID or match UUID.
 
-[`GeneralEndpoint.gameServer`](../src/main/java/com/visitor/server/GeneralEndpoint.java#L27) is a static reference to the shared server registry. It is initialized lazily when a connection needs it.
+[`GeneralEndpoint.gameServer`](../../Server/src/main/java/com/visitor/server/GeneralEndpoint.java#L27) is a static reference to the shared server registry. It is initialized lazily when a connection needs it.
 
 ### Starting a constructed match
 
 1. A client opens its lobby socket and receives a `LoginResponse` containing an existing game/player ID if that name is found in an active match.
 2. The client sends a `JoinQueue` with a game type and deck-list strings.
-3. [`GameServer.joinQueue`](../src/main/java/com/visitor/server/GameServer.java#L144) dispatches to constructed, AI, draft, or post-draft matchmaking.
+3. [`GameServer.joinQueue`](../../Server/src/main/java/com/visitor/server/GameServer.java#L144) dispatches to constructed, AI, draft, or post-draft matchmaking.
 4. The server constructs a `Game` and two `Player` objects, then calls `Game.addPlayers`.
 5. The game initializes trigger registries, shuffles decks, chooses the first player randomly, enters `REDRAW`, gives each player five cards, and starts the active clock.
 6. The server stores the match and sends `NewGame` messages through lobby connections.
@@ -71,7 +67,7 @@ sequenceDiagram
     S->>G: Restart active clock
 ```
 
-The wrapper is [`takeGameAction`](../src/main/java/com/visitor/server/GameServer.java#L51). It pauses the active player’s clock, invokes the supplied operation, broadcasts state, and restarts the active clock. There is no `try/finally` around that sequence, so an exception can skip the final broadcast or clock restart.
+The wrapper is [`takeGameAction`](../../Server/src/main/java/com/visitor/server/GameServer.java#L51). It pauses the active player’s clock, invokes the supplied operation, broadcasts state, and restarts the active clock. There is no `try/finally` around that sequence, so an exception can skip the final broadcast or clock restart.
 
 ## 3. How the `Game` class is organized
 
@@ -86,7 +82,7 @@ Base → Getters → Extractors → Putters → Checkers → HigherOrder
 
 The comment in `Game.java` is an older description; the declarations themselves are the reliable source.
 
-[`Base`](../src/main/java/com/visitor/game/parts/Base.java#L16) stores the shared state:
+[`Base`](../../Server/src/main/java/com/visitor/game/parts/Base.java#L16) stores the shared state:
 
 - players and their connections;
 - match ID, current phase, turn count, and consecutive-pass count;
@@ -105,7 +101,7 @@ This makes methods convenient to call: a card can invoke `game.draw`, `game.deal
 
 ### Player state
 
-[`Player`](../src/main/java/com/visitor/game/Player.java#L23) owns a deck, hand, play area, discard pile, knowledge pool, energy values, remaining studies, a damage/health component, and a clock.
+[`Player`](../../Server/src/main/java/com/visitor/game/Player.java#L23) owns a deck, hand, play area, discard pile, knowledge pool, energy values, remaining studies, a damage/health component, and a clock.
 
 Players start at 30 health, zero energy, zero maximum energy, no knowledge, and one available regular study. Each clock starts with 20 minutes, represented internally and in snapshots as milliseconds.
 
@@ -121,7 +117,7 @@ Knowledge is a persistent threshold requirement. For example, requiring two red 
 
 ### Studying
 
-[`Studiable`](../src/main/java/com/visitor/card/properties/Studiable.java) defines the basic study action. A normal study:
+[`Studiable`](../../Server/src/main/java/com/visitor/card/properties/Studiable.java) defines the basic study action. A normal study:
 
 1. leaves the card in hand and marks it studied;
 2. makes that card unplayable and prevents another regular study of it until the mark is cleared;
@@ -141,11 +137,11 @@ Composite zone values such as `Both_Play`, `Players`, and `Both_Play_With_Player
 
 Although constructor parameters are sometimes called `owner`, `Card` stores a controller UUID without a separate original-owner field. Control changes and ownership-sensitive rules therefore need care; the names in constructor signatures do not establish a distinct ownership model.
 
-The intended lifecycle for a permanent leaving play is [`Card.moveToZone`](../src/main/java/com/visitor/card/Card.java#L145): run leave-play cleanup, extract it from its old container, then put it into the destination. Cleanup removes attachments and temporary state and schedules trigger deregistration. Low-level extraction/insertion helpers do not automatically reproduce all those lifecycle hooks.
+The intended lifecycle for a permanent leaving play is [`Card.moveToZone`](../../Server/src/main/java/com/visitor/card/Card.java#L145): run leave-play cleanup, extract it from its old container, then put it into the destination. Cleanup removes attachments and temporary state and schedules trigger deregistration. Low-level extraction/insertion helpers do not automatically reproduce all those lifecycle hooks.
 
 ## 5. Turns, initiative, and passing
 
-[`Turns.changePhase`](../src/main/java/com/visitor/game/parts/Turns.java#L14) is an explicit switch-based state machine:
+[`Turns.changePhase`](../../Server/src/main/java/com/visitor/game/parts/Turns.java#L14) is an explicit switch-based state machine:
 
 ```mermaid
 flowchart LR
@@ -163,7 +159,7 @@ flowchart LR
 
 `BEGIN` and `END` largely run automatically through recursive phase transitions. Attack and blocker declarations are special actions that advance the phase directly.
 
-[`ClientActions.pass`](../src/main/java/com/visitor/game/parts/ClientActions.java#L52) counts consecutive passes. The first pass gives initiative to the opponent. The second either resolves the stack or, when the stack is empty, advances the phase. Adding a card or ability to the stack resets the pass count.
+[`ClientActions.pass`](../../Server/src/main/java/com/visitor/game/parts/ClientActions.java#L52) counts consecutive passes. The first pass gives initiative to the opponent. The second either resolves the stack or, when the stack is empty, advances the phase. Adding a card or ability to the stack resets the pass count.
 
 After a card is played or an ability activated, initiative goes to the opponent. Studying does not explicitly hand initiative over in the same way.
 
@@ -183,7 +179,7 @@ At the start of a turn, energy refreshes, study allowance resets to one, and the
 
 ## 6. Card composition and implementing new cards
 
-[`Card`](../src/main/java/com/visitor/card/Card.java#L28) owns identity, name/text, types/subtypes, controller, zone, depletion state, counters, and attachments. Rule behavior is supplied by capability objects:
+[`Card`](../../Server/src/main/java/com/visitor/card/Card.java#L28) owns identity, name/text, types/subtypes, controller, zone, depletion state, counters, and attachments. Rule behavior is supplied by capability objects:
 
 | Capability | Responsibility |
 | --- | --- |
@@ -210,11 +206,11 @@ The Racket `card-lang` folder contains an experimental parser and a Java-source 
 
 ### Three useful examples
 
-[`Stormtrooper`](../src/main/java/com/visitor/sets/base/Stormtrooper.java) is a one-energy 1/1 unit requiring one red knowledge. `Blitz` permits it to attack while deploying. Its self-death checker deals one damage to the opponent.
+[`Stormtrooper`](../../Server/src/main/java/com/visitor/sets/base/Stormtrooper.java) is a one-energy 1/1 unit requiring one red knowledge. `Blitz` permits it to attack while deploying. Its self-death checker deals one damage to the opponent.
 
-[`Barracks`](../src/main/java/com/visitor/sets/base/Barracks.java) is a persistent asset. It registers an activated ability that depletes the Barracks, creates an `AbilityCard` on the stack, and constructs/resolves a Stormtrooper when that ability resolves.
+[`Barracks`](../../Server/src/main/java/com/visitor/sets/base/Barracks.java) is a persistent asset. It registers an activated ability that depletes the Barracks, creates an `AbilityCard` on the stack, and constructs/resolves a Stormtrooper when that ability resolves.
 
-[`FlameStrike`](../src/main/java/com/visitor/sets/base/FlameStrike.java) is a two-energy ritual requiring one red knowledge. Its target predicate accepts an enemy unit or player. The resolution callback calculates damage from the controller’s red knowledge at resolution time.
+[`FlameStrike`](../../Server/src/main/java/com/visitor/sets/base/FlameStrike.java) is a two-energy ritual requiring one red knowledge. Its target predicate accepts an enemy unit or player. The resolution callback calculates damage from the controller’s red knowledge at resolution time.
 
 These examples show the main extension style: choose a base type, set costs and stats, then attach predicates and lambdas using the shared engine vocabulary.
 
@@ -225,10 +221,10 @@ Consider a legal Flame Strike with a target chosen by the client.
 1. A snapshot supplies the card’s `canPlay` flag and targeting descriptions. Each targeting description has its own UUID, candidate IDs, minimum/maximum counts, zone, and prompt text.
 2. The client sends the card UUID and `TargetSelection` records containing effect UUIDs and chosen target UUIDs.
 3. `GameEndpoint` dispatches the message through `GameServer.takeGameAction`.
-4. [`ClientActions.playCard`](../src/main/java/com/visitor/game/parts/ClientActions.java#L23) extracts the card and stores the supplied target selections.
-5. [`Playable.play`](../src/main/java/com/visitor/card/properties/Playable.java#L127) deducts energy when requested, runs additional cost effects, and adds the card at index zero of the stack.
+4. [`ClientActions.playCard`](../../Server/src/main/java/com/visitor/game/parts/ClientActions.java#L23) extracts the card and stores the supplied target selections.
+5. [`Playable.play`](../../Server/src/main/java/com/visitor/card/properties/Playable.java#L127) deducts energy when requested, runs additional cost effects, and adds the card at index zero of the stack.
 6. A `Play_Card` event is processed and initiative goes to the opponent. New snapshots show the stack and updated resources.
-7. After two passes, [`Stack.resolveStack`](../src/main/java/com/visitor/game/parts/Stack.java#L21) removes index zero into `currentlyResolving` and calls `resolve`.
+7. After two passes, [`Stack.resolveStack`](../../Server/src/main/java/com/visitor/game/parts/Stack.java#L21) removes index zero into `currentlyResolving` and calls `resolve`.
 8. Resolution runs effect callbacks, places the card in its destination, then runs after-resolution effects. For Flame Strike, damage occurs before the spell goes to discard.
 9. Events are processed and further snapshots communicate the result.
 
@@ -244,7 +240,7 @@ The resolver also sleeps for 500 ms per resolved item, so presentation pacing is
 
 ### Targets and effect ordering
 
-[`Effect`](../src/main/java/com/visitor/card/containers/Effect.java#L19) packages a target predicate, zone, count limits, message, selected IDs, and a callback. When targets are set, it records each target’s current zone. At resolution, the targeted path checks that the target is still in the recorded zone before running the callback.
+[`Effect`](../../Server/src/main/java/com/visitor/card/containers/Effect.java#L19) packages a target predicate, zone, count limits, message, selected IDs, and a callback. When targets are set, it records each target’s current zone. At resolution, the targeted path checks that the target is still in the recorded zone before running the callback.
 
 That is a useful partial safeguard, but it does not recheck every original targeting condition. It also assumes the target still exists and does not fully validate submitted count, uniqueness, or membership in the advertised candidate list.
 
@@ -254,9 +250,9 @@ The `withCost` flag controls the default energy deduction. Additional cost effec
 
 ## 8. Events and triggered abilities
 
-[`Event`](../src/main/java/com/visitor/game/Event.java) contains an enum and an untyped `Arraylist<Object>` payload. Event factories define the payload conventions for play, study, entry, death, damage, attack, and turn boundaries.
+[`Event`](../../Server/src/main/java/com/visitor/game/Event.java) contains an enum and an untyped `Arraylist<Object>` payload. Event factories define the payload conventions for play, study, entry, death, damage, attack, and turn boundaries.
 
-[`Events.processEvents`](../src/main/java/com/visitor/game/parts/Events.java#L29) detaches the current queue into a temporary batch, then checks the turn player’s registered cards followed by the opponent’s. Afterward it deregisters cards scheduled to leave the trigger registry.
+[`Events.processEvents`](../../Server/src/main/java/com/visitor/game/parts/Events.java#L29) detaches the current queue into a temporary batch, then checks the turn player’s registered cards followed by the opponent’s. Afterward it deregisters cards scheduled to leave the trigger registry.
 
 This deferred deregistration explains how a unit can still receive its own death event after moving out of play. Its trigger remains registered until the queued death event has had an opportunity to run.
 
@@ -275,7 +271,7 @@ Processing a detached batch is also different from draining events until no work
 
 ## 9. Combat and damage
 
-[`Combat`](../src/main/java/com/visitor/game/parts/Combat.java) handles match-level combat sequencing; [`Damagable`](../src/main/java/com/visitor/card/properties/Damagable.java) handles each unit/player’s damage-related state.
+[`Combat`](../../Server/src/main/java/com/visitor/game/parts/Combat.java) handles match-level combat sequencing; [`Damagable`](../../Server/src/main/java/com/visitor/card/properties/Damagable.java) handles each unit/player’s damage-related state.
 
 ### Declaration and resolution
 
@@ -313,11 +309,11 @@ The `Damage` container separates amount, whether the hit may kill immediately, a
 
 The protobuf files define lobby messages separately from match messages. A `ClientGameMessage` has a `oneof` payload for actions and decision responses. `ServerGameMessage` similarly contains state updates, game-end results, and prompts.
 
-[`Messaging.toGameState`](../src/main/java/com/visitor/game/parts/Messaging.java#L183) builds a personalized full snapshot containing phase, active/turn players, stack, combat declarations, and two player views.
+[`Messaging.toGameState`](../../Server/src/main/java/com/visitor/game/parts/Messaging.java#L183) builds a personalized full snapshot containing phase, active/turn players, stack, combat declarations, and two player views.
 
-[`Player.toPlayerMessage`](../src/main/java/com/visitor/game/Player.java#L201) includes actual hand cards only for the receiving player. The opponent gets a hand count, alongside visible battlefield/discard cards, resources, health, and clock. Deck contents remain hidden, although deck size and color summaries are transmitted.
+[`Player.toPlayerMessage`](../../Server/src/main/java/com/visitor/game/Player.java#L201) includes actual hand cards only for the receiving player. The opponent gets a hand count, alongside visible battlefield/discard cards, resources, health, and clock. Deck contents remain hidden, although deck size and color summaries are transmitted.
 
-[`Card.toCardMessage`](../src/main/java/com/visitor/card/Card.java#L411) combines display data with calculated action flags and available target/ability descriptions. The Godot client uses this to highlight options and render the board. There is no state-version field or explicit delta stream in these messages.
+[`Card.toCardMessage`](../../Server/src/main/java/com/visitor/card/Card.java#L411) combines display data with calculated action flags and available target/ability descriptions. The Godot client uses this to highlight options and render the board. There is no state-version field or explicit delta stream in these messages.
 
 The `noAction` argument to `toGameState` is currently unused. Passing `true` does not itself remove action flags from cards.
 
@@ -331,9 +327,9 @@ The last outgoing message is cached per player for reconnects, including prompts
 
 ### AI
 
-[`AiEndpoint`](../src/main/java/com/visitor/server/AiEndpoint.java) registers the same endpoint as both human and AI connections. Human-targeted messages go to the socket; AI-targeted messages are passed to `AiPlayer.getResponse`, whose response is fed back through the command dispatcher.
+[`AiEndpoint`](../../Server/src/main/java/com/visitor/server/AiEndpoint.java) registers the same endpoint as both human and AI connections. Human-targeted messages go to the socket; AI-targeted messages are passed to `AiPlayer.getResponse`, whose response is fed back through the command dispatcher.
 
-[`AiPlayer`](../src/main/java/com/visitor/game/AiPlayer.java) currently keeps its opening hand, declares no attackers/blockers, and normally passes. More active play/study/activation logic is commented out. Some prompt responses are random; damage assignment returns `null`, and draft picking is not implemented.
+[`AiPlayer`](../../Server/src/main/java/com/visitor/game/AiPlayer.java) currently keeps its opening hand, declares no attackers/blockers, and normally passes. More active play/study/activation logic is commented out. Some prompt responses are random; damage assignment returns `null`, and draft picking is not implemented.
 
 Its built-in deck references old `base.*` card classes, whereas the current collection is `base`. The factory logs failed class lookups and returns null, and deck construction skips null cards. This can leave the AI with an empty deck. It explains why the current AI experience is useful as a solitaire opponent, rather than evidence of a competitive bot.
 
@@ -341,7 +337,7 @@ There is also an attribution inconsistency: the AI endpoint uses `senderId` for 
 
 ### Drafting
 
-[`Draft`](../src/main/java/com/visitor/game/Draft.java) is a separate runtime. It creates two three-card choices per round, receives one choice from each player, swaps the remaining choices, receives a second choice, and repeats for three rounds. With the leftover-card allocation commented out, the nominal result is six selected cards per player.
+[`Draft`](../../Server/src/main/java/com/visitor/game/Draft.java) is a separate runtime. It creates two three-card choices per round, receives one choice from each player, swaps the remaining choices, receives a second choice, and repeats for three rounds. With the leftover-card allocation commented out, the nominal result is six selected cards per player.
 
 The class still discovers `com.visitor.sets.base` and creates `base.*` cards. That package is absent in the current source tree. The class-discovery helper assumes a non-null filesystem package URL, so the stale package can fail before a draft starts. This path was inspected, not validated end to end.
 

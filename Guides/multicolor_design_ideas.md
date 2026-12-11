@@ -12,7 +12,7 @@ Omen has five factions and ten two-faction combinations. Hybrid mechanics should
 | Green — The Primordial Strain (The Strain) | Adaptation, survival, permanent growth |
 | Purple — Covenant | Sacrifice, death triggers, recursion, Forecast, primary Debt |
 | Red — Ash | Aggression, direct damage, Blitz, secondary Debt |
-| Yellow — Aegis | Shields, protection, defensive control |
+| Yellow — Aegis | Shields, Mobilize, Command, Suppress, Retaliate, defensive control |
 
 ## Inspirations from Magic and Eternal
 
@@ -201,13 +201,14 @@ Unit — Human Commander · Cost `{3}` · Knowledge `{R}{Y}` · 3/3
 
 ## Engine and templating considerations
 
-1. **Shields:** Permanent shields replenish at end of turn; temporary shields expire. Fortify needs a shield-loss trigger and once-per-turn limit.
-2. **Knowledge:** Research is retired from intended design; legacy server behavior may remain. Trigger knowledge mechanics only on actual knowledge gain.
+1. **Shields:** Permanent shields replenish at the start of their controller's turn; temporary shields expire at end of turn. Fortify needs a shield-loss trigger and once-per-turn limit.
+2. **Knowledge:** Research is retired from active OMEN design. Trigger knowledge mechanics only on actual knowledge gain.
 3. **Sacrifice vs. death:** Martyrdom rewards sacrifice specifically; Memorial rewards any death.
 4. **Knowledge thresholds:** Use repeated symbols, e.g. `{B}{B}{G}`; these represent thresholds, not costs paid.
 5. **Essence:** Use numeric icons such as `{2}` and `{3}` for fixed essence amounts.
-6. **Engine support:** Card text is not an executable parser; implement keyword timing explicitly in Java. Confirm Adapt, Harvest, Graft, and new keywords are registered.
+6. **Engine support:** Card text is not an executable parser; implement keyword timing explicitly in Java. Confirm Adapt, Harvest, and any new keywords are registered (Graft is retired).
 7. **Copies and zones:** Specify modifier persistence, creation destination, and loop prevention.
+8. **Faction restrictions:** Ash (including Red hybrids) has no Trample; Aegis (including Yellow hybrids) has no Vigilance or Cancel.
 
 ## Suggested first expansion: 30 hybrid cards
 

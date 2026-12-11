@@ -6,13 +6,13 @@ Whenever there are pending design choices, ask the user before finalizing the de
 
 **Status:** Design backlog and adopted mechanic history. Individual sections indicate approval and implementation status.  
 **Authoritative card database:** [omen_cards.json](omen_cards.json) on the `main` branch.  
-**Rules reference:** [OMEN_Rules_Reference.md](OMEN_Rules_Reference.md).
+**Authoritative rulebook:** [OMEN_Comprehensive_Rulebook.md](OMEN_Comprehensive_Rulebook.md) (quick reference: [OMEN_Rules_Reference.md](OMEN_Rules_Reference.md)).
 
 ## 1. Debt — Borrowing from the future
 
 **Concept:** Debt grants immediate power at the risk of losing the game if the player cannot repay a specified amount of essence on their next turn. This mechanic represents borrowing resources from the future with a binding obligation.
 
-**Status:** Approved active design; eleven cards are included in the database. Runtime implementation remains pending.
+**Status:** Approved active design implemented in `Guides/omen_cards.json` and `Server/`. See [OMEN_Comprehensive_Rulebook.md](OMEN_Comprehensive_Rulebook.md) and [OMEN_Implementation_Guide.md](Implementation/OMEN_Implementation_Guide.md) for current authoritative rules and runtime details.
 
 **Factions:** Purple (Covenant), primary; Red (Ash), secondary; also Purple/Red hybrids.
 
@@ -100,15 +100,15 @@ Knowledge budget: two fixed knowledge; or one knowledge plus a card in hand; or 
 
 **Normal attacks target the opposing player only.** Units may block attacks, but cannot be declared as attack targets under ordinary combat rules. Killer is an explicit exception allowing its special unit-versus-unit attack; do not generalize this exception to normal attacks or design effects assuming ordinary attacks can target units. Direct damage, destruction and other targeted effects are unaffected.
 
-## Transform — universal unit mechanic
+## Transform — universal unit and asset mechanic
 
-Transform is a universal presence-based unit mechanic. A unit automatically transforms into its designated stronger form when its card-specific condition is satisfied. Use `Transform: [Condition]. Transform into [Name].` and `"Transform": 1`, with `transformInto` containing the destination stable ID. The destination is generated-only and not independently deck-buildable. Resolve after the current effect and lethal checks; emit only one transform event, not play, entry, death or sacrifice. Preserve instance identity, controller, owner, zone, all existing stat bonuses (permanent and temporary, with original expiration), marked damage, spent shield amount, depletion, deployment history, combat assignment and legal attachments. Replace printed characteristics and intrinsic abilities; recalculate external continuous effects without double-counting and recheck lethal state. Combat continues using transformed characteristics. All independently granted keywords persist through transformation with their original durations; intrinsic printed keywords are replaced. Transformation progress survives controller changes and all zone changes, but qualifying events count only as specified by the condition. The transformed form persists in all zones; copies use the transformed form. Transformed forms retain the original printed essence cost and knowledge requirements. See [Transform implementation guide](Implementation/OMEN_Implementation_Guide.md) for precise conditions and tests. Intended design, not verified runtime behavior.
+Transform is a universal presence-based mechanic on Units and Assets. A permanent automatically transforms into its designated stronger form when its card-specific condition is satisfied. Use `Transform: [Condition]. Transform into [Name].` and `"Transform": 1`, with `transformInto` containing the destination stable ID. The destination is generated-only and not independently deck-buildable. Resolve after the current effect and lethal checks; emit only one transform event, not play, entry, death or sacrifice. Preserve instance identity, controller, owner, zone, all existing stat bonuses (permanent and temporary, with original expiration), marked damage, spent shield amount, depletion (except Asset-to-Unit Transform, which readies the new Unit), deployment history, combat assignment and legal attachments. Replace printed characteristics and intrinsic abilities; recalculate external continuous effects without double-counting and recheck lethal state. Combat continues using transformed characteristics. All independently granted keywords persist through transformation with their original durations; intrinsic printed keywords are replaced. Transformation progress survives controller changes and all zone changes, but qualifying events count only as specified by the condition. The transformed form persists in all zones; copies use the transformed form. Transformed forms retain the original printed essence cost and knowledge requirements. See [OMEN_Comprehensive_Rulebook.md](OMEN_Comprehensive_Rulebook.md) and [OMEN_Implementation_Guide.md](Implementation/OMEN_Implementation_Guide.md) for authoritative rules and runtime details.
 
 ## Graft — biological inheritance (retired)
 
-**Status:** Retired from active design; retained for potential future reconsideration. Former faction: The Primordial Strain.
+**Status:** Retired from active design (0 cards in `Guides/omen_cards.json`); retained here for historical reference only. Former faction: The Primordial Strain.
 
-Graft is a presence-based keyword with a card-specific death effect: `Graft: When this unit dies, give another allied unit [stat bonus].` It transfers lasting growth to another allied unit. The legacy server recognizes the literal `Graft:` prefix and separately registers the effect. Do not introduce new Graft cards without approval. Discarded Specimen and The Prime Organism have been redesigned around Transform; Graft remains only in the legacy runtime until migration. Retirement focuses Strain on survival, growth and Transform rather than inheritance.
+Graft was a presence-based keyword with a card-specific death effect (`Graft: When this unit dies, give another allied unit [stat bonus].`) transferring lasting growth to another allied unit. Do not introduce new Graft cards without approval. Discarded Specimen and The Prime Organism were redesigned around Transform; only a deprecated legacy enum entry remains in `Card.Keyword`. Retirement focuses Strain on survival, growth, and Transform rather than inheritance.
 
 ## Backlog
 
@@ -235,13 +235,13 @@ These decisions supersede earlier open questions in the engine card implementati
 
 ## Approved alternate victory conditions
 
-Five mono-faction Assets introduce alternate victory through 15 Blue knowledge, three transformed allied units each with at least 7 Attack and 7 Health, 20 soul counters, 25 assault counters, or 5 dominion counters respectively. See [implementation guide](Implementation/OMEN_Implementation_Guide.md). Victory conditions resolve as triggered abilities with ordinary response windows; revalidate the condition at resolution and require the same source Asset to remain in Play under the same controller. Named progress counters clear on leaving Play; copies accumulate independently. Ordinary defeat conditions including failed Debt repayment remain applicable. No new structured keyword. Absolute Dominion awards its qualifying counter before evaluating victory, so the fifth qualifying turn can win. The catalogue now contains 257 records and 26 Transform pairs.
+Five mono-faction Assets introduce alternate victory through 15 Blue knowledge, three transformed allied units each with at least 7 Attack and 7 Health, 20 soul counters, 25 assault counters, or 5 dominion counters respectively. See [OMEN_Comprehensive_Rulebook.md](OMEN_Comprehensive_Rulebook.md) and [OMEN_Implementation_Guide.md](Implementation/OMEN_Implementation_Guide.md). Alternate-win triggers resolve without a player response window at their existing event checkpoint; revalidate the condition at settlement and require the same source Asset to remain in Play under the same controller. Named progress counters clear on leaving Play; copies accumulate independently. Ordinary defeat conditions including failed Debt repayment remain applicable. No new structured keyword. Absolute Dominion awards its qualifying counter before evaluating victory, so the fifth qualifying turn can win. The catalogue contains 257 records and 26 Transform pairs.
 
 
 ## Final approved alternate victory clarifications
 
 - The Final Evolution checks current remaining Health (not maximum Health) and current Attack, each at least 7, for three distinct allied transformed units in Play. Copies of transformed forms qualify even if the copy itself never underwent Transform. Generated-only status alone does not establish eligibility.
 - Total War counts accepted Killer attacks as well as ordinary attacking unit declarations, once per attacking allied unit per accepted attack. Damage packets and rejected attacks do not count.
-- If both players simultaneously satisfy terminal victory conditions at the same rules checkpoint, the player whose turn it is wins. Sequentially resolved terminal outcomes are not simultaneous; stop processing after the first terminal result. Preserve ordinary defeat conditions and existing response windows. This turn-player tiebreaker supersedes the previously approved simultaneous-draw ruling; it requires no draw outcome in the wire protocol.
+- If both players simultaneously satisfy terminal victory conditions at the same rules checkpoint, the player whose turn it is wins. Sequentially resolved terminal outcomes are not simultaneous; stop processing after the first terminal result. Preserve ordinary defeat conditions and response windows for unrelated effects; alternate-win claims themselves are not respondable. This turn-player tiebreaker supersedes the previously approved simultaneous-draw ruling; it requires no draw outcome in the wire protocol.
 
 These rulings supersede earlier open questions. No printed card text, costs, thresholds or other card definitions change.
