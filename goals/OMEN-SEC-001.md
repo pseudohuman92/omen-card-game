@@ -1,7 +1,7 @@
 # Goal: OMEN-SEC-001 — Authentication & Session Security
 
 - **Goal ID:** `OMEN-SEC-001`
-- **Status:** `In Progress (Phase 2 Implementation)` (user approved all 5 recommendations `D1`–`D5` Option A 2026-12-11: 256-bit `SecureRandom` opaque session tokens, first-message protobuf `Authenticate`, strict `sessionId` + `GameType` seat binding + takeover, reverse-proxy TLS/WSS + `OMEN_ALLOWED_ORIGINS`, inbound frame/rate/idle hardening + serialized draft executor)
+- **Status:** `Ready for Merge (Phase 2 Verified Locally)` (user approved `D1`–`D5` Option A 2026-12-11; all 15 findings `SEC-01`–`SEC-15` closed and verified locally)
 - **Priority:** `P1`
 - **Branch:** `work/omen-sec-001`
 - **Dependencies:** `OMEN-QA-001` (done), explicit user unblocking (2026-12-11)
@@ -29,8 +29,8 @@ Audit all WebSocket endpoints, session establishment, reconnect ownership, unaut
 ## Acceptance Criteria
 
 - [x] **Phase 1:** Deliver `Guides/docs/SECURITY_AUTH_DESIGN.md` with full endpoint/session/privacy audit and numbered auth/session/transport design decisions for explicit user sign-off.
-- [ ] **Phase 2:** Implement approved player authentication & session ownership on connect/reconnect, prevent unauthorized match/draft/tutorial access and commands, verify private-information isolation, and document transport security requirements.
-- [ ] Pass full local verification (`mvn -B -o test`, `Scripts/protocol_schema.py --check`, `Client/` 11/11 headless suites, `Scripts/run_backend_integration.py --port 0`, `Scripts/` Python tests).
+- [x] **Phase 2:** Implement approved player authentication & session ownership on connect/reconnect, prevent unauthorized match/draft/tutorial access and commands, verify private-information isolation, and document transport security requirements.
+- [x] Pass full local verification (`mvn -B -o test`, `Scripts/protocol_schema.py --check`, `Client/` 11/11 headless suites, `Scripts/run_backend_integration.py --port 0`, `Scripts/` Python tests).
 
 ## Phase 1 Audit Summary & Sign-Off Gate (2026-12-11)
 
@@ -40,10 +40,22 @@ Audit all WebSocket endpoints, session establishment, reconnect ownership, unaut
   - **5 High:** `SEC-06` missing WebSocket `Origin` validation (CSWSH); `SEC-07` `DraftEndpoint` per-frame `new Thread(...).start()` DoS + 5 MiB limits + infinite idle timeout + missing rate limits; `SEC-08` malformed protobuf/UUID handling & log injection; `SEC-09` stale-socket reconnect split-brain; `SEC-10` plaintext transport & unvalidated web `VISITOR_SERVER_URL`.
   - **3 Medium:** `SEC-11` `AI_VS_AI` deck validation bypass & queue spoofing; `SEC-12` `optionalEventSummary` hidden-zone card-name edge case & async notification NPEs (core `Messaging.toGameState` / `MatchStateInvariants.validatePerspectivePrivacy` verified strong); `SEC-13` `/health` operational metadata & missing `X-Content-Type-Options`.
   - **2 Low:** `SEC-14` low-entropy client guest ID (`randi_range(1, 100000)`); `SEC-15` unused legacy `LoadGame`/`RegisterGameConnection` proto messages.
-- **Decisions Awaiting Explicit User Sign-Off (`D1`–`D5` — all recommend Option A):**
-  - `D1`: Server-issued 256-bit `SecureRandom` opaque ephemeral session tokens (guest-first, account-ready).
-  - `D2`: First-message protobuf `Authenticate` / `session_token` (Godot Desktop + WASM browser compatible; zero tokens in URLs).
-  - `D3`: Strict `sessionId` + `GameType` seat binding with authenticated single-active-session reconnect takeover (`4001` close on prior socket).
-  - `D4`: Reverse-proxy TLS/WSS termination + configurable `OMEN_ALLOWED_ORIGINS` (dev localhost + empty-Origin native exemption) + client `wss://` enforcement in production.
-  - `D5`: Tight inbound frame limits (`64 KiB` gameplay / `256 KiB` profile), serialized draft executor, token-bucket rate limits, finite idle/auth timeouts, and fail-closed `VIOLATED_POLICY (1008)` on malformed input.
-- **Phase 1 Local Verification:** `python3 -B -W error -m unittest discover -s Scripts -v` → `77/77 OK` (1.9s).
+- **Decisions Approved (2026-12-11 — all Option A):** `D1`–`D5`.
+
+## Phase 2 Implementation & Verification Summary (2026-12-11)
+
+- **Proto Wire Contract (Zero Tag Reuse):**
+  - `ClientMessages.proto`: `Authenticate { sessionToken = 1; displayName = 2; }`, `ClientMessage.payload.authenticate = 5`; `LoadGame` (`3`) & `RegisterGameConnection` (`2`) deprecated & rejected (`1008`).
+  - `ServerMessages.proto`: `LoginResponse.sessionToken = 3`, `sessionId = 4`, `displayName = 5`.
+  - `ClientGameMessages.proto`: `AuthenticateGame { sessionToken = 1; }`, `ClientGameMessage.payload.authenticate = 19`.
+- **Server & Client Implementation:**
+  - Added `SessionRegistry` (256-bit `SecureRandom` tokens, SHA-256 hash-keyed, 24h sliding TTL), `OmenEndpointConfigurator` (`OMEN_ALLOWED_ORIGINS` + localhost/empty-Origin policy), `TokenBucketRateLimiter` (`20/s` burst `40` game, `5/s` burst `10` profile), and `EndpointSecuritySupport` (`64 KiB`/`256 KiB` limits, `5s` auth timeout, finite idle timeouts, `1008` fail-closed, `4001` takeover close, log/display-name sanitization).
+  - Enforced strict `sessionId` + `GameType` seat binding across all 6 endpoints (`GeneralEndpoint`, `GameEndpoint`, `AiEndpoint`, `AiVsAiEndpoint`, `DraftEndpoint`, `TutorialEndpoint`) and `GameServer`, serialized `Draft.pickExecutor`, hidden-zone redaction in `Messaging.optionalEventSummary`, `X-Content-Type-Options: nosniff` in `HealthHandler`, and `AI_VS_AI` decklist validation + `<= 120` entry cap.
+  - Updated `GameState.gd` (`validate_server_url` production `wss://` guard, session token state, legal 45-card AI demo deck), `ServerSocket.gd`, `GameSocket.gd`, and `DraftSocket.gd` for first-message protobuf authentication.
+- **Regressions Added/Adapted:** `Server/src/test/java/com/visitor/server/EndpointSecurityAndAuthTest.java`, `Client/tests/suite_socket_transport.gd`, `Client/tests/integration_smoke.gd`.
+- **Phase 2 Local Verification (all PASS):**
+  - `python3 Scripts/protocol_schema.py --check` → PASS
+  - `python3 -B -W error -m unittest discover -s Scripts -v` → `77/77 OK`
+  - `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py server --root /tmp/omen-wt/omen-sec-001` (`mvn -B -o test`) → `1432/1432 PASS` (0 failures, 0 errors, 0 skipped)
+  - `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py client --suite all --root /tmp/omen-wt/omen-sec-001` → `11/11 PASS` (`socket_transport`: 43/43, `deck_collection`: 20/20)
+  - `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py integration --root /tmp/omen-wt/omen-sec-001` (`--port 0`) → `120/120 PASS` (0 failures, 0 diagnostics)

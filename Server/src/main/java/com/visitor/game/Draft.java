@@ -47,6 +47,7 @@ public class Draft {
     private volatile long lastActivityMillis;
     private final DraftAi draftAi;
     private final UUID aiPlayerId;
+    private final java.util.concurrent.ExecutorService pickExecutor;
 
     // Card factories and protobuf legality fields require a Game even before play starts.
     private final Game game = new Game(); //Dummy game
@@ -86,6 +87,23 @@ public class Draft {
         game.stopActiveClock();
         player1.clock.interrupt();
         player2.clock.interrupt();
+        this.pickExecutor = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+            Thread t = new Thread(r, "omen-draft-" + id);
+            t.setDaemon(true);
+            return t;
+        });
+    }
+
+    /** Serializes inbound draft pick commands on this draft's single daemon thread ({@code D5 / SEC-07}). */
+    public void executePick(Runnable task) {
+        if (closed || task == null || pickExecutor.isShutdown()) {
+            return;
+        }
+        try {
+            pickExecutor.execute(task);
+        } catch (java.util.concurrent.RejectedExecutionException ignored) {
+            // Draft closed concurrently.
+        }
     }
 
     public void startDraft() {
@@ -230,7 +248,11 @@ public class Draft {
             return;
         }
         touch();
+        DraftEndpoint previous = connections.get(playerId);
         connections.putIn(playerId, connection);
+        if (previous != null && previous != connection) {
+            previous.closeReplaced();
+        }
         if (!started && (connections.keySet().size() > 1
                 || (aiPlayerId != null && connections.containsKey(getOpponentId(aiPlayerId))))) {
             startDraft();
@@ -277,10 +299,21 @@ public class Draft {
         return names;
     }
 
+    public UUID getHumanPlayerId(String username) {
+        if (username == null) return null;
+        for (Player p : players.values()) {
+            if ((aiPlayerId == null || !aiPlayerId.equals(p.getId())) && username.equals(p.username)) {
+                return p.getId();
+            }
+        }
+        return null;
+    }
+
     /** Releases connections, buffered state, and the dummy match executor for deterministic eviction. */
     public synchronized void close() {
         if (closed) return;
         closed = true;
+        pickExecutor.shutdownNow();
         for (DraftEndpoint endpoint : new java.util.ArrayList<>(connections.values())) {
             if (endpoint != null) {
                 endpoint.closeForShutdown();
@@ -295,7 +328,9 @@ public class Draft {
     }
 
     public boolean awaitExecutorTermination(long timeout, TimeUnit unit) throws InterruptedException {
-        return game.awaitExecutorTermination(timeout, unit);
+        boolean gameDone = game.awaitExecutorTermination(timeout, unit);
+        boolean pickDone = pickExecutor.awaitTermination(timeout, unit);
+        return gameDone && pickDone;
     }
 
     public void setLastMessage(UUID playerId, ServerGameMessages.ServerGameMessage lastMessage) {

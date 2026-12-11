@@ -61,11 +61,30 @@ public class GameServer {
     public static final long DEFAULT_TUTORIAL_TTL_MILLIS = 15L * 60L * 1000L;
     public static final long DEFAULT_SHUTDOWN_TIMEOUT_MILLIS = 5_000L;
 
+    public static final class GameMetadata {
+        public final Types.GameType gameType;
+        public final java.util.Map<UUID, UUID> seatOwners;
+        public final UUID spectatorOwnerSessionId;
+
+        GameMetadata(Types.GameType gameType, java.util.Map<UUID, UUID> seatOwners, UUID spectatorOwnerSessionId) {
+            this.gameType = gameType;
+            this.seatOwners = seatOwners == null
+                    ? Collections.emptyMap()
+                    : Collections.unmodifiableMap(new java.util.HashMap<>(seatOwners));
+            this.spectatorOwnerSessionId = spectatorOwnerSessionId;
+        }
+    }
+
     //static MetricsDb metricsDb = new MetricsDb();
+    private final SessionRegistry sessionRegistry;
     public ConcurrentMap<String, GeneralEndpoint> playerConnections;
+    final ConcurrentMap<UUID, GeneralEndpoint> sessionConnections;
     public ConcurrentMap<UUID, Game> games;
+    final ConcurrentMap<UUID, GameMetadata> gameMetadata;
     public ConcurrentMap<UUID, Draft> drafts;
+    final ConcurrentMap<UUID, java.util.Map<UUID, UUID>> draftSeatOwners;
     public ConcurrentMap<UUID, TutorialSession> tutorialSessions;
+    final ConcurrentMap<UUID, UUID> tutorialOwners;
     private ConcurrentMap<UUID, GameEndpointInterface> tutorialEndpoints;
     public Arraylist<String> chatLog;
     public Arraylist<QueuePlayer> Bo1ConstructedQueue;
@@ -83,15 +102,24 @@ public class GameServer {
 
     GameServer(long startedAtEpochMs) {
         this.startedAtEpochMs = startedAtEpochMs;
+        this.sessionRegistry = new SessionRegistry();
         playerConnections = new ConcurrentHashMap<>();
+        sessionConnections = new ConcurrentHashMap<>();
         chatLog = new Arraylist<>();
         games = new ConcurrentHashMap<>();
+        gameMetadata = new ConcurrentHashMap<>();
         drafts = new ConcurrentHashMap<>();
+        draftSeatOwners = new ConcurrentHashMap<>();
         tutorialSessions = new ConcurrentHashMap<>();
+        tutorialOwners = new ConcurrentHashMap<>();
         tutorialEndpoints = new ConcurrentHashMap<>();
         Bo1ConstructedQueue = new Arraylist<>();
         P2DraftQueue = new Arraylist<>();
         P2DraftGameQueue = new Hashmap<>();
+    }
+
+    public SessionRegistry getSessionRegistry() {
+        return sessionRegistry;
     }
 
     public long getStartedAtEpochMs() {
@@ -111,7 +139,7 @@ public class GameServer {
     }
 
     public int getActiveConnectionCount() {
-        return playerConnections.size();
+        return playerConnections.size() + sessionConnections.size();
     }
 
     public boolean isReady() {
@@ -191,9 +219,12 @@ public class GameServer {
             P2DraftGameQueue.clear();
             activeGames = new ArrayList<>(games.values());
             games.clear();
+            gameMetadata.clear();
             activeDrafts = new ArrayList<>(drafts.values());
             drafts.clear();
+            draftSeatOwners.clear();
             tutorialSessions.clear();
+            tutorialOwners.clear();
             for (GameEndpointInterface ep : new ArrayList<>(tutorialEndpoints.values())) {
                 try {
                     ep.closeImmediately();
@@ -201,8 +232,13 @@ public class GameServer {
                 }
             }
             tutorialEndpoints.clear();
-            activeProfiles = new ArrayList<>(playerConnections.values());
+            Set<GeneralEndpoint> uniqueProfiles = Collections.newSetFromMap(new IdentityHashMap<>());
+            uniqueProfiles.addAll(playerConnections.values());
+            uniqueProfiles.addAll(sessionConnections.values());
+            activeProfiles = new ArrayList<>(uniqueProfiles);
             playerConnections.clear();
+            sessionConnections.clear();
+            sessionRegistry.clear();
         }
 
         LOG.info(() -> "Initiating graceful shutdown activeMatches=" + activeGames.size()
@@ -355,6 +391,7 @@ public class GameServer {
     public synchronized boolean evictDraft(UUID draftId) {
         if (draftId == null) return false;
         P2DraftGameQueue.remove(draftId);
+        draftSeatOwners.remove(draftId);
         Draft removed = drafts.remove(draftId);
         if (removed != null) {
             removed.close();
@@ -555,27 +592,126 @@ public class GameServer {
         return game == null ? null : game.getLastMessage(playerId);
     }
 
+    synchronized void addAuthenticatedConnection(SessionRegistry.SessionRecord record,
+                                                 String rawToken,
+                                                 GeneralEndpoint connection) {
+        if (record == null || connection == null) {
+            return;
+        }
+        if (isShuttingDown()) {
+            LOG.warning(() -> "Rejected profile connection during shutdown sessionId=" + record.sessionId);
+            connection.closeForShutdown();
+            return;
+        }
+        GeneralEndpoint previous = sessionConnections.put(record.sessionId, connection);
+        if (previous != null && previous != connection) {
+            previous.closeReplaced();
+        }
+        UUID ownedGameId = null;
+        UUID ownedPlayerId = null;
+        for (java.util.Map.Entry<UUID, GameMetadata> entry : gameMetadata.entrySet()) {
+            UUID gid = entry.getKey();
+            Game game = games.get(gid);
+            if (game == null || game.isEnded()) {
+                continue;
+            }
+            for (java.util.Map.Entry<UUID, UUID> seat : entry.getValue().seatOwners.entrySet()) {
+                if (record.sessionId.equals(seat.getValue())) {
+                    ownedGameId = gid;
+                    ownedPlayerId = seat.getKey();
+                    break;
+                }
+            }
+            if (ownedGameId != null) {
+                break;
+            }
+        }
+        try {
+            connection.send(ServerMessage.newBuilder().setLoginResponse(LoginResponse.newBuilder()
+                    .setGameId(ownedGameId != null ? ownedGameId.toString() : "")
+                    .setPlayerId(ownedPlayerId != null ? ownedPlayerId.toString() : "")
+                    .setSessionToken(rawToken != null ? rawToken : "")
+                    .setSessionId(record.sessionId.toString())
+                    .setDisplayName(record.displayName)));
+        } catch (IOException | EncodeException ex) {
+            LOG.log(SEVERE, "Failed to send login response sessionId=" + record.sessionId, ex);
+        }
+    }
+
+    synchronized void removeAuthenticatedConnection(UUID sessionId, GeneralEndpoint connection) {
+        if (sessionId == null || sessionConnections.get(sessionId) != connection) {
+            return;
+        }
+        sessionConnections.remove(sessionId, connection);
+        for (int i = 0; i < Bo1ConstructedQueue.size(); i++) {
+            QueuePlayer p = Bo1ConstructedQueue.get(i);
+            if (sessionId.equals(p.sessionId)) {
+                Bo1ConstructedQueue.remove(p);
+                i--;
+            }
+        }
+        for (int i = 0; i < P2DraftQueue.size(); i++) {
+            QueuePlayer p = P2DraftQueue.get(i);
+            if (sessionId.equals(p.sessionId)) {
+                P2DraftQueue.remove(p);
+                i--;
+            }
+        }
+        P2DraftGameQueue.entrySet().removeIf(entry -> sessionId.equals(entry.getValue().sessionId));
+        for (Draft draft : new ArrayList<>(drafts.values())) {
+            java.util.Map<UUID, UUID> owners = draftSeatOwners.get(draft.getId());
+            if (owners != null && owners.containsValue(sessionId)) {
+                boolean anyOwnerConnected = false;
+                for (UUID ownerSession : owners.values()) {
+                    if (ownerSession != null && sessionConnections.containsKey(ownerSession)) {
+                        anyOwnerConnected = true;
+                        break;
+                    }
+                }
+                if (!anyOwnerConnected) {
+                    evictDraft(draft.getId());
+                }
+            }
+        }
+        evictAbandonedDrafts(System.currentTimeMillis());
+    }
+
+    private GeneralEndpoint resolveProfileConnection(UUID sessionId, String username) {
+        if (sessionId != null) {
+            return sessionConnections.get(sessionId);
+        }
+        return username == null ? null : playerConnections.get(username);
+    }
+
+    private void sendProfileMessageSafely(UUID sessionId, String username, ServerMessage.Builder message, String context) {
+        GeneralEndpoint conn = resolveProfileConnection(sessionId, username);
+        if (conn == null) {
+            LOG.warning(() -> "Profile connection unavailable for " + context);
+            return;
+        }
+        try {
+            conn.send(message);
+        } catch (IOException | EncodeException ex) {
+            LOG.log(SEVERE, "Could not send profile notification for " + context, ex);
+        }
+    }
+
     synchronized void addConnection(String username, GeneralEndpoint connection) {
         if (isShuttingDown()) {
-            LOG.warning(() -> "Rejected profile connection during shutdown player=" + username);
+            LOG.warning(() -> "Rejected profile connection during shutdown player=" + EndpointSecuritySupport.sanitizeForLog(username));
             connection.closeForShutdown();
             return;
         }
         try {
-            playerConnections.put(username, connection);
-            final UUID[] playerGame = {null};
-            final UUID[] playerId = {null};
-            games.forEach((id, game) -> {
-                if (game.isPlayerInGame(username)) {
-                    playerGame[0] = id;
-                    playerId[0] = game.getPlayerId(username);
-                }
-            });
+            GeneralEndpoint previous = playerConnections.put(username, connection);
+            if (previous != null && previous != connection) {
+                previous.closeReplaced();
+            }
             connection.send(ServerMessage.newBuilder().setLoginResponse(LoginResponse.newBuilder()
-                    .setGameId(playerGame[0] != null ? playerGame[0].toString() : "")
-                    .setPlayerId(playerId[0] != null ? playerId[0].toString() : "")));
+                    .setGameId("")
+                    .setPlayerId("")));
         } catch (IOException | EncodeException ex) {
-            LOG.log(SEVERE, "Failed to send login response player=" + username, ex);
+            LOG.log(SEVERE, "Failed to send login response player=" + EndpointSecuritySupport.sanitizeForLog(username), ex);
         }
     }
 
@@ -617,6 +753,49 @@ public class GameServer {
         if (playerConnections.get(username) == connection) removeConnection(username);
     }
 
+    CompletableFuture<Void> addAuthenticatedGameConnection(UUID gameID, UUID playerId, UUID sessionId,
+                                                           GameEndpointInterface connection) {
+        Game game = games.get(gameID);
+        GameMetadata meta = gameMetadata.get(gameID);
+        if (sessionId == null || game == null || meta == null || isShuttingDown()
+                || (meta.gameType != Types.GameType.BO1_CONSTRUCTED && meta.gameType != Types.GameType.P2_DRAFT_GAME)
+                || !sessionId.equals(meta.seatOwners.get(playerId))) {
+            connection.closeUnauthorized();
+            return CompletableFuture.completedFuture(null);
+        }
+        return addGameConnections(gameID, connection, playerId);
+    }
+
+    CompletableFuture<Void> addAuthenticatedAiConnection(UUID gameID, UUID playerId, UUID aiId, UUID sessionId,
+                                                         GameEndpointInterface connection) {
+        Game game = games.get(gameID);
+        GameMetadata meta = gameMetadata.get(gameID);
+        if (sessionId == null || game == null || meta == null || isShuttingDown()
+                || (meta.gameType != AI_BO1_CONSTRUCTED && meta.gameType != Types.GameType.AI_DRAFT_GAME)
+                || !sessionId.equals(meta.seatOwners.get(playerId))
+                || !game.isAiPlayer(aiId)) {
+            connection.closeUnauthorized();
+            return CompletableFuture.completedFuture(null);
+        }
+        return addGameConnections(gameID, connection, playerId, aiId);
+    }
+
+    CompletableFuture<Void> addAuthenticatedAiVsAiConnection(UUID gameID, UUID playerId, UUID aiId, UUID sessionId,
+                                                             GameEndpointInterface connection) {
+        Game game = games.get(gameID);
+        GameMetadata meta = gameMetadata.get(gameID);
+        if (sessionId == null || game == null || meta == null || isShuttingDown()
+                || meta.gameType != AI_VS_AI
+                || !sessionId.equals(meta.spectatorOwnerSessionId)
+                || playerId == null || aiId == null || playerId.equals(aiId)
+                || !game.isAiPlayer(playerId)
+                || !game.isAiPlayer(aiId)) {
+            connection.closeUnauthorized();
+            return CompletableFuture.completedFuture(null);
+        }
+        return addGameConnections(gameID, connection, playerId, aiId);
+    }
+
     CompletableFuture<Void> addGameConnection(UUID gameID, UUID playerId, GameEndpointInterface connection) {
         return addGameConnections(gameID, connection, playerId);
     }
@@ -649,140 +828,226 @@ public class GameServer {
         return observe(game.executeControl(() -> game.removeConnection(playerId, expected)));
     }
 
-    private void registerGame(Game game, Runnable notifyPlayers) {
+    private void registerGame(Game game, GameMetadata metadata, Runnable notifyPlayers) {
         // Registration precedes notification so a client can immediately open its match socket.
         games.put(game.getId(), game);
+        if (metadata != null) {
+            gameMetadata.put(game.getId(), metadata);
+        }
         observe(game.executeControl(() -> { if (!game.isEnded()) notifyPlayers.run(); }));
     }
 
     synchronized void joinQueue(String username, Types.GameType gameType, String[] decklist, String[] aiDecklist, UUID draftId) {
-        joinQueue(username, gameType, decklist, aiDecklist, draftId, "");
+        joinQueue(null, username, gameType, decklist, aiDecklist, draftId, "");
     }
 
     synchronized void joinQueue(String username, Types.GameType gameType, String[] decklist, String[] aiDecklist, UUID draftId, String tutorialScenarioId) {
+        joinQueue(null, username, gameType, decklist, aiDecklist, draftId, tutorialScenarioId);
+    }
+
+    synchronized void joinQueue(UUID sessionId, String username, Types.GameType gameType, String[] decklist,
+                                String[] aiDecklist, UUID draftId, String tutorialScenarioId) {
         if (isShuttingDown()) {
-            LOG.warning(() -> "Rejected queue join during shutdown player=" + username + " gameType=" + gameType);
+            LOG.warning(() -> "Rejected queue join during shutdown player=" + EndpointSecuritySupport.sanitizeForLog(username)
+                    + " gameType=" + gameType);
             return;
+        }
+        if (decklist != null && decklist.length > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
+            throw new IllegalArgumentException("Decklist exceeds maximum allowed entry count");
+        }
+        if (aiDecklist != null && aiDecklist.length > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
+            throw new IllegalArgumentException("AI decklist exceeds maximum allowed entry count");
+        }
+        if (sessionId != null) {
+            enforceSessionConcurrencyLimits(sessionId, gameType);
         }
         switch (gameType) {
             case AI_BO1_CONSTRUCTED:
-                startAiGame(username, decklist, aiDecklist);
+                startAiGame(sessionId, username, decklist, aiDecklist);
                 break;
             case AI_VS_AI:
-                startAiVsAiGame(username, decklist, aiDecklist);
+                startAiVsAiGame(sessionId, username, decklist, aiDecklist);
                 break;
             case BO1_CONSTRUCTED:
-                join1Bo1ConstructedQueue(username, decklist);
+                join1Bo1ConstructedQueue(sessionId, username, decklist);
                 break;
             case P2_DRAFT:
-                joinP2DraftQueue(username);
+                joinP2DraftQueue(sessionId, username);
                 break;
             case AI_DRAFT:
-                startAiDraft(username);
+                startAiDraft(sessionId, username);
                 break;
             case P2_DRAFT_GAME:
-                joinP2DraftGameQueue(draftId, username, decklist);
+                joinP2DraftGameQueue(sessionId, draftId, username, decklist);
                 break;
             case AI_DRAFT_GAME:
-                startAiDraftGame(draftId, username, decklist);
+                startAiDraftGame(sessionId, draftId, username, decklist);
                 break;
             case TUTORIAL:
-                startTutorialGame(username, tutorialScenarioId);
+                startTutorialGame(sessionId, username, tutorialScenarioId);
                 break;
         }
-
     }
 
-    private void joinP2DraftGameQueue(UUID draftId, String username, String[] decklist) {
+    private void enforceSessionConcurrencyLimits(UUID sessionId, Types.GameType requestedType) {
+        for (java.util.Map.Entry<UUID, GameMetadata> entry : new ArrayList<>(gameMetadata.entrySet())) {
+            UUID gid = entry.getKey();
+            Game game = games.get(gid);
+            if (game == null || game.isEnded()) {
+                gameMetadata.remove(gid, entry.getValue());
+                continue;
+            }
+            GameMetadata meta = entry.getValue();
+            boolean ownsSeat = meta.seatOwners.containsValue(sessionId);
+            boolean ownsSpectator = sessionId.equals(meta.spectatorOwnerSessionId);
+            if (!ownsSeat && !ownsSpectator) {
+                continue;
+            }
+            boolean isPvp = meta.gameType == Types.GameType.BO1_CONSTRUCTED
+                    || meta.gameType == Types.GameType.P2_DRAFT_GAME;
+            if (isPvp) {
+                throw new IllegalArgumentException("Session already has an active match");
+            }
+            // Replace prior solo match cleanly so a session cannot spawn unbounded solo matches.
+            if (meta.gameType == TUTORIAL) {
+                endTutorialSession(gid);
+            } else {
+                removeGame(gid, null);
+            }
+        }
+        if (requestedType == Types.GameType.P2_DRAFT) {
+            for (Draft draft : new ArrayList<>(drafts.values())) {
+                if (draft.isCompleted() || draft.isClosed()) continue;
+                java.util.Map<UUID, UUID> owners = draftSeatOwners.get(draft.getId());
+                if (owners != null && owners.containsValue(sessionId)) {
+                    throw new IllegalArgumentException("Session already has an active draft");
+                }
+            }
+        }
+    }
+
+    private boolean sessionOwnsDraft(UUID sessionId, UUID draftId) {
+        if (sessionId == null) return true;
+        java.util.Map<UUID, UUID> owners = draftSeatOwners.get(draftId);
+        return owners != null && owners.containsValue(sessionId);
+    }
+
+    private void joinP2DraftGameQueue(UUID sessionId, UUID draftId, String username, String[] decklist) {
         Draft draft = drafts.get(draftId);
-        if (draft == null || !draft.isCompleted()) return;
+        if (draft == null || !draft.isCompleted() || !sessionOwnsDraft(sessionId, draftId)) return;
         try { decklist = draft.buildDecklist(username, decklist); }
         catch (IllegalArgumentException e) {
-            LOG.warning(() -> "Rejected draft deck draftId=" + draftId + " player=" + username + " reason=" + e.getMessage());
+            LOG.warning(() -> "Rejected draft deck draftId=" + draftId + " player=" + EndpointSecuritySupport.sanitizeForLog(username)
+                    + " reason=" + e.getMessage());
             return;
         }
         if (!P2DraftGameQueue.containsKey(draftId)) {
-            LOG.info(() -> "Queued player=" + username + " queue=P2_DRAFT_GAME draftId=" + draftId);
-            P2DraftGameQueue.put(draftId, new QueuePlayer(username, decklist));
+            LOG.info(() -> "Queued player=" + EndpointSecuritySupport.sanitizeForLog(username) + " queue=P2_DRAFT_GAME draftId=" + draftId);
+            P2DraftGameQueue.put(draftId, new QueuePlayer(username, decklist, sessionId));
         } else {
-            if (P2DraftGameQueue.get(draftId).username.equals(username)) {
+            QueuePlayer queued = P2DraftGameQueue.get(draftId);
+            if ((sessionId != null && sessionId.equals(queued.sessionId))
+                    || (sessionId == null && queued.username.equals(username))) {
                 return;
             }
             QueuePlayer waitingPlayer = P2DraftGameQueue.remove(draftId);
             Game game = newRecordedGame();
             LOG.info(() -> "Starting match matchId=" + game.getId() + " type=P2_DRAFT_GAME draftId=" + draftId
-                    + " players=" + waitingPlayer.username + "," + username);
+                    + " players=" + EndpointSecuritySupport.sanitizeForLog(waitingPlayer.username)
+                    + "," + EndpointSecuritySupport.sanitizeForLog(username));
             game.addToHistory("Game Type: Draft");
             game.addToHistory(waitingPlayer.username + ":\n" + Arrays.toString(waitingPlayer.decklist));
             game.addToHistory(username + ":\n" + Arrays.toString(decklist));
-            game.addPlayers(new Player(game, waitingPlayer.username, waitingPlayer.decklist), new Player(game, username, decklist));
+            Player p1 = new Player(game, waitingPlayer.username, waitingPlayer.decklist);
+            Player p2 = new Player(game, username, decklist);
+            game.addPlayers(p1, p2);
+            java.util.Map<UUID, UUID> owners = new java.util.HashMap<>();
+            if (waitingPlayer.sessionId != null) owners.put(p1.getId(), waitingPlayer.sessionId);
+            if (sessionId != null) owners.put(p2.getId(), sessionId);
             evictDraft(draftId);
-            registerGame(game, () -> {
-                try {
-                    playerConnections.get(waitingPlayer.username).send(ServerMessage.newBuilder()
-                            .setNewGame(NewGame.newBuilder()
-                                    .setGameType(Types.GameType.P2_DRAFT_GAME)
-                                    .setGame(game.toGameState(waitingPlayer.username))));
-                    playerConnections.get(username).send(ServerMessage.newBuilder()
-                            .setNewGame(NewGame.newBuilder()
-                                    .setGameType(Types.GameType.P2_DRAFT_GAME)
-                                    .setGame(game.toGameState(username))));
-                } catch (IOException | EncodeException ex) {
-                    LOG.log(SEVERE, "Could not notify players for draft match matchId=" + game.getId(), ex);
-                }
+            registerGame(game, new GameMetadata(Types.GameType.P2_DRAFT_GAME, owners, null), () -> {
+                sendProfileMessageSafely(waitingPlayer.sessionId, waitingPlayer.username,
+                        ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                                .setGameType(Types.GameType.P2_DRAFT_GAME)
+                                .setGame(game.toGameState(p1.getId(), false))),
+                        "draft match " + game.getId());
+                sendProfileMessageSafely(sessionId, username,
+                        ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                                .setGameType(Types.GameType.P2_DRAFT_GAME)
+                                .setGame(game.toGameState(p2.getId(), false))),
+                        "draft match " + game.getId());
             });
         }
     }
 
-    private void joinP2DraftQueue(String username) {
+    private void joinP2DraftQueue(UUID sessionId, String username) {
         evictAbandonedDrafts(System.currentTimeMillis());
         if (P2DraftQueue.isEmpty()) {
-            LOG.info(() -> "Queued player=" + username + " queue=P2_DRAFT");
-            P2DraftQueue.add(new QueuePlayer(username, null));
+            LOG.info(() -> "Queued player=" + EndpointSecuritySupport.sanitizeForLog(username) + " queue=P2_DRAFT");
+            P2DraftQueue.add(new QueuePlayer(username, null, sessionId));
         } else {
-            if (P2DraftQueue.get(0).username.equals(username)) {
+            QueuePlayer queued = P2DraftQueue.get(0);
+            if ((sessionId != null && sessionId.equals(queued.sessionId))
+                    || (sessionId == null && queued.username.equals(username))) {
                 return;
             }
             QueuePlayer waitingPlayer = P2DraftQueue.remove(0);
             Draft draft = new Draft(waitingPlayer.username, username);
             drafts.put(draft.getId(), draft);
-            LOG.info(() -> "Starting draft draftId=" + draft.getId() + " type=P2_DRAFT players="
-                    + waitingPlayer.username + "," + username);
-            try {
-                playerConnections.get(waitingPlayer.username).send(ServerMessage.newBuilder()
-                        .setNewDraft(ServerMessages.NewDraft.newBuilder()
-                                .setDraft(draft.toDraftState(waitingPlayer.username, false))));
-                playerConnections.get(username).send(ServerMessage.newBuilder()
-                        .setNewDraft(ServerMessages.NewDraft.newBuilder()
-                                .setDraft(draft.toDraftState(username, false))));
-            } catch (IOException | EncodeException ex) {
-                LOG.log(SEVERE, "Could not notify players for draft draftId=" + draft.getId(), ex);
+            java.util.Map<UUID, UUID> seatOwners = new java.util.HashMap<>();
+            UUID p1Id = draft.getHumanPlayerId(waitingPlayer.username);
+            UUID p2Id = draft.getHumanPlayerId(username);
+            if (p1Id != null && waitingPlayer.sessionId != null) seatOwners.put(p1Id, waitingPlayer.sessionId);
+            if (p2Id != null && sessionId != null) seatOwners.put(p2Id, sessionId);
+            if (!seatOwners.isEmpty()) {
+                draftSeatOwners.put(draft.getId(), seatOwners);
             }
+            LOG.info(() -> "Starting draft draftId=" + draft.getId() + " type=P2_DRAFT players="
+                    + EndpointSecuritySupport.sanitizeForLog(waitingPlayer.username)
+                    + "," + EndpointSecuritySupport.sanitizeForLog(username));
+            sendProfileMessageSafely(waitingPlayer.sessionId, waitingPlayer.username,
+                    ServerMessage.newBuilder().setNewDraft(ServerMessages.NewDraft.newBuilder()
+                            .setDraft(draft.toDraftState(waitingPlayer.username, false))),
+                    "draft " + draft.getId());
+            sendProfileMessageSafely(sessionId, username,
+                    ServerMessage.newBuilder().setNewDraft(ServerMessages.NewDraft.newBuilder()
+                            .setDraft(draft.toDraftState(username, false))),
+                    "draft " + draft.getId());
         }
     }
 
-    private void startAiDraft(String username) {
+    private void startAiDraft(UUID sessionId, String username) {
         evictAbandonedDrafts(System.currentTimeMillis());
         for (Draft existing : new ArrayList<>(drafts.values())) {
-            if (existing.isAiDraft() && existing.hasHumanPlayer(username)) {
+            if (!existing.isAiDraft()) continue;
+            java.util.Map<UUID, UUID> owners = draftSeatOwners.get(existing.getId());
+            boolean matchesSession = sessionId != null && owners != null && owners.containsValue(sessionId);
+            boolean matchesLegacy = sessionId == null && existing.hasHumanPlayer(username);
+            if (matchesSession || matchesLegacy) {
                 evictDraft(existing.getId());
             }
         }
         Draft draft = new Draft(username, "Draft AI", true);
         drafts.put(draft.getId(), draft);
-        LOG.info(() -> "Starting draft draftId=" + draft.getId() + " type=AI_DRAFT player=" + username);
-        try {
-            playerConnections.get(username).send(ServerMessage.newBuilder()
-                    .setNewDraft(ServerMessages.NewDraft.newBuilder()
-                            .setDraft(draft.toDraftState(username, false))));
-        } catch (IOException | EncodeException ex) {
-            LOG.log(SEVERE, "Could not start AI draft draftId=" + draft.getId() + " player=" + username, ex);
+        if (sessionId != null) {
+            UUID humanId = draft.getHumanPlayerId(username);
+            if (humanId != null) {
+                java.util.Map<UUID, UUID> seatOwners = new java.util.HashMap<>();
+                seatOwners.put(humanId, sessionId);
+                draftSeatOwners.put(draft.getId(), seatOwners);
+            }
         }
+        LOG.info(() -> "Starting draft draftId=" + draft.getId() + " type=AI_DRAFT player="
+                + EndpointSecuritySupport.sanitizeForLog(username));
+        sendProfileMessageSafely(sessionId, username,
+                ServerMessage.newBuilder().setNewDraft(ServerMessages.NewDraft.newBuilder()
+                        .setDraft(draft.toDraftState(username, false))),
+                "AI draft " + draft.getId());
     }
 
-    private void startAiDraftGame(UUID draftId, String username, String[] decklist) {
+    private void startAiDraftGame(UUID sessionId, UUID draftId, String username, String[] decklist) {
         Draft draft = drafts.get(draftId);
-        if (draft == null || !draft.isAiDraft() || !draft.isCompleted()) return;
+        if (draft == null || !draft.isAiDraft() || !draft.isCompleted() || !sessionOwnsDraft(sessionId, draftId)) return;
         String[] humanDeck;
         try {
             humanDeck = draft.buildDecklist(username, decklist);
@@ -791,87 +1056,102 @@ public class GameServer {
         }
         String[] aiDeck = draft.getAiDecklist();
         Game game = newRecordedGame();
-        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=AI_DRAFT_GAME draftId=" + draftId + " player=" + username);
+        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=AI_DRAFT_GAME draftId=" + draftId
+                + " player=" + EndpointSecuritySupport.sanitizeForLog(username));
         AiPlayer aiPlayer = new AiPlayer(game, "Draft AI", aiDeck);
+        Player human = new Player(game, username, humanDeck);
         game.addToHistory("Game Type: AI Draft");
         game.addToHistory(username + ":\n" + Arrays.toString(humanDeck));
         game.addToHistory("Draft AI:\n" + Arrays.toString(aiDeck));
-        game.addPlayers(aiPlayer, new Player(game, username, humanDeck));
+        game.addPlayers(aiPlayer, human);
+        java.util.Map<UUID, UUID> owners = new java.util.HashMap<>();
+        if (sessionId != null) owners.put(human.getId(), sessionId);
         evictDraft(draftId);
-        registerGame(game, () -> {
-            try {
-                playerConnections.get(username).send(ServerMessage.newBuilder()
-                        .setNewGame(NewGame.newBuilder()
-                                .setGameType(Types.GameType.AI_DRAFT_GAME)
-                                .setAiId(aiPlayer.getId().toString())
-                                .setGame(game.toGameState(username))));
-            } catch (IOException | EncodeException ex) {
-                LOG.log(SEVERE, "Could not start AI draft match matchId=" + game.getId() + " player=" + username, ex);
-            }
+        registerGame(game, new GameMetadata(Types.GameType.AI_DRAFT_GAME, owners, null), () -> {
+            sendProfileMessageSafely(sessionId, username,
+                    ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                            .setGameType(Types.GameType.AI_DRAFT_GAME)
+                            .setAiId(aiPlayer.getId().toString())
+                            .setGame(game.toGameState(human.getId(), false))),
+                    "AI draft match " + game.getId());
         });
     }
 
-    private void join1Bo1ConstructedQueue(String username, String[] decklist) {
+    private void join1Bo1ConstructedQueue(UUID sessionId, String username, String[] decklist) {
         Deck.validateConstructedDecklist(decklist);
         if (Bo1ConstructedQueue.isEmpty()) {
-            LOG.info(() -> "Queued player=" + username + " queue=BO1_CONSTRUCTED");
-            Bo1ConstructedQueue.add(new QueuePlayer(username, decklist));
+            LOG.info(() -> "Queued player=" + EndpointSecuritySupport.sanitizeForLog(username) + " queue=BO1_CONSTRUCTED");
+            Bo1ConstructedQueue.add(new QueuePlayer(username, decklist, sessionId));
         } else {
-            if (Bo1ConstructedQueue.get(0).username.equals(username)) {
+            QueuePlayer queued = Bo1ConstructedQueue.get(0);
+            if ((sessionId != null && sessionId.equals(queued.sessionId))
+                    || (sessionId == null && queued.username.equals(username))) {
                 return;
             }
             QueuePlayer waitingPlayer = Bo1ConstructedQueue.remove(0);
             Game game = newRecordedGame();
             LOG.info(() -> "Starting match matchId=" + game.getId() + " type=BO1_CONSTRUCTED players="
-                    + waitingPlayer.username + "," + username);
+                    + EndpointSecuritySupport.sanitizeForLog(waitingPlayer.username)
+                    + "," + EndpointSecuritySupport.sanitizeForLog(username));
             game.addToHistory("Game Type: Best-of-1");
             game.addToHistory(waitingPlayer.username + ":\n" + Arrays.toString(waitingPlayer.decklist));
             game.addToHistory(username + ":\n" + Arrays.toString(decklist));
-            game.addPlayers(new Player(game, waitingPlayer.username, waitingPlayer.decklist), new Player(game, username, decklist));
-            registerGame(game, () -> {
-                try {
-                    playerConnections.get(waitingPlayer.username).send(ServerMessage.newBuilder()
-                            .setNewGame(NewGame.newBuilder()
-                                    .setGame(game.toGameState(waitingPlayer.username))));
-                    playerConnections.get(username).send(ServerMessage.newBuilder()
-                            .setNewGame(NewGame.newBuilder()
-                                    .setGame(game.toGameState(username))));
-                } catch (IOException | EncodeException ex) {
-                    LOG.log(SEVERE, "Could not notify players for constructed match matchId=" + game.getId(), ex);
-                }
+            Player p1 = new Player(game, waitingPlayer.username, waitingPlayer.decklist);
+            Player p2 = new Player(game, username, decklist);
+            game.addPlayers(p1, p2);
+            java.util.Map<UUID, UUID> owners = new java.util.HashMap<>();
+            if (waitingPlayer.sessionId != null) owners.put(p1.getId(), waitingPlayer.sessionId);
+            if (sessionId != null) owners.put(p2.getId(), sessionId);
+            registerGame(game, new GameMetadata(Types.GameType.BO1_CONSTRUCTED, owners, null), () -> {
+                sendProfileMessageSafely(waitingPlayer.sessionId, waitingPlayer.username,
+                        ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                                .setGame(game.toGameState(p1.getId(), false))),
+                        "constructed match " + game.getId());
+                sendProfileMessageSafely(sessionId, username,
+                        ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                                .setGame(game.toGameState(p2.getId(), false))),
+                        "constructed match " + game.getId());
             });
         }
     }
 
-    private void startAiGame(String username, String[] decklist, String[] aiDecklist) {
+    private void startAiGame(UUID sessionId, String username, String[] decklist, String[] aiDecklist) {
         Deck.validateConstructedDecklist(decklist);
         if (aiDecklist != null && aiDecklist.length > 0) {
             Deck.validateConstructedDecklist(aiDecklist);
         }
         Game game = newRecordedGame();
-        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=AI_BO1_CONSTRUCTED player=" + username);
+        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=AI_BO1_CONSTRUCTED player="
+                + EndpointSecuritySupport.sanitizeForLog(username));
         game.addToHistory("Game Type: AI Best-of-1");
         game.addToHistory(username + ":\n" + Arrays.toString(decklist));
         AiPlayer aiPlayer = new AiPlayer(game, "AI Player", aiDecklist);
-        game.addPlayers(aiPlayer, new Player(game, username, decklist));
-        registerGame(game, () -> {
-            try {
-                playerConnections.get(username).send(ServerMessage.newBuilder()
-                        .setNewGame(NewGame.newBuilder()
-                                .setGameType(AI_BO1_CONSTRUCTED)
-                                .setAiId(aiPlayer.getId().toString())
-                                .setGame(game.toGameState(username))));
-            } catch (IOException | EncodeException ex) {
-                LOG.log(SEVERE, "Could not start AI constructed match matchId=" + game.getId() + " player=" + username, ex);
-            }
+        Player human = new Player(game, username, decklist);
+        game.addPlayers(aiPlayer, human);
+        java.util.Map<UUID, UUID> owners = new java.util.HashMap<>();
+        if (sessionId != null) owners.put(human.getId(), sessionId);
+        registerGame(game, new GameMetadata(AI_BO1_CONSTRUCTED, owners, null), () -> {
+            sendProfileMessageSafely(sessionId, username,
+                    ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                            .setGameType(AI_BO1_CONSTRUCTED)
+                            .setAiId(aiPlayer.getId().toString())
+                            .setGame(game.toGameState(human.getId(), false))),
+                    "AI constructed match " + game.getId());
         });
     }
 
-    private void startAiVsAiGame(String username, String[] decklist, String[] aiDecklist) {
+    private void startAiVsAiGame(UUID sessionId, String username, String[] decklist, String[] aiDecklist) {
+        if (decklist != null && decklist.length > 0) {
+            Deck.validateConstructedDecklist(decklist);
+        }
+        if (aiDecklist != null && aiDecklist.length > 0) {
+            Deck.validateConstructedDecklist(aiDecklist);
+        }
         String[] mirrorDeck = decklist == null || decklist.length == 0
                 ? AiPlayer.defaultDecklist() : Arrays.copyOf(decklist, decklist.length);
         Game game = newRecordedGame();
-        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=AI_VS_AI spectator=" + username);
+        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=AI_VS_AI spectator="
+                + EndpointSecuritySupport.sanitizeForLog(username));
         AiPlayer first = new AiPlayer(game, "Mirror AI Alpha", mirrorDeck);
         AiPlayer second = new AiPlayer(game, "Mirror AI Omega",
                 aiDecklist == null || aiDecklist.length == 0 ? mirrorDeck : aiDecklist);
@@ -879,11 +1159,12 @@ public class GameServer {
         game.addToHistory("Alpha: " + Arrays.toString(mirrorDeck));
         game.addToHistory("Omega: " + Arrays.toString(aiDecklist == null || aiDecklist.length == 0 ? mirrorDeck : aiDecklist));
         game.addPlayers(first, second);
-        registerGame(game, () -> {
+        registerGame(game, new GameMetadata(AI_VS_AI, Collections.emptyMap(), sessionId), () -> {
             try {
-                GeneralEndpoint connection = playerConnections.get(username);
+                GeneralEndpoint connection = resolveProfileConnection(sessionId, username);
                 if (connection == null) {
                     games.remove(game.getId(), game);
+                    gameMetadata.remove(game.getId());
                     game.close();
                     return;
                 }
@@ -893,8 +1174,9 @@ public class GameServer {
                                 .setAiId(second.getId().toString())
                                 .setGame(game.toGameState(first.getId(), false))));
             } catch (IOException | EncodeException ex) {
-                LOG.log(SEVERE, "Could not start AI mirror match matchId=" + game.getId() + " spectator=" + username, ex);
+                LOG.log(SEVERE, "Could not start AI mirror match matchId=" + game.getId(), ex);
                 games.remove(game.getId(), game);
+                gameMetadata.remove(game.getId());
                 game.close();
             }
         });
@@ -902,6 +1184,7 @@ public class GameServer {
 
     public void removeGame(UUID gameID, Arraylist<String> history) {
         Game game = games.get(gameID);
+        gameMetadata.remove(gameID);
         if (game != null) {
             observe(game.executeControl(() -> {
                 games.remove(gameID, game);
@@ -945,9 +1228,16 @@ public class GameServer {
 
     /** Start a new server-backed tutorial session for {@code username} at {@code scenarioId}. */
     public synchronized TutorialSession startTutorialGame(String username, String scenarioId) {
+        return startTutorialGame(null, username, scenarioId);
+    }
+
+    public synchronized TutorialSession startTutorialGame(UUID sessionId, String username, String scenarioId) {
         evictAbandonedTutorials(System.currentTimeMillis());
         for (TutorialSession existing : new ArrayList<>(tutorialSessions.values())) {
-            if (username.equals(existing.getUsername())) {
+            UUID existingOwner = tutorialOwners.get(existing.getGameId());
+            boolean sameOwner = (sessionId != null && sessionId.equals(existingOwner))
+                    || (sessionId == null && username.equals(existing.getUsername()));
+            if (sameOwner) {
                 endTutorialSession(existing.getGameId());
             }
         }
@@ -957,22 +1247,23 @@ public class GameServer {
         UUID opponentId = UUID.randomUUID();
         TutorialSession session = new TutorialSession(gameId, username, playerId, opponentId, scenario);
         tutorialSessions.put(gameId, session);
+        if (sessionId != null) {
+            tutorialOwners.put(gameId, sessionId);
+        }
 
         Game game = buildTutorialGame(gameId, username, playerId, opponentId, scenario);
         session.buildUpdate(game);
-        LOG.info(() -> "Starting tutorial matchId=" + gameId + " scenario=" + scenario.scenarioId + " player=" + username);
-        registerGame(game, () -> {
-            GeneralEndpoint conn = playerConnections.get(username);
-            if (conn == null) return;
-            try {
-                conn.send(ServerMessage.newBuilder()
-                        .setNewGame(NewGame.newBuilder()
-                                .setGameType(TUTORIAL)
-                                .setAiId(opponentId.toString())
-                                .setGame(game.toGameState(username))));
-            } catch (IOException | EncodeException ex) {
-                LOG.log(SEVERE, "Could not start tutorial matchId=" + gameId + " player=" + username, ex);
-            }
+        LOG.info(() -> "Starting tutorial matchId=" + gameId + " scenario=" + scenario.scenarioId
+                + " player=" + EndpointSecuritySupport.sanitizeForLog(username));
+        java.util.Map<UUID, UUID> owners = new java.util.HashMap<>();
+        if (sessionId != null) owners.put(playerId, sessionId);
+        registerGame(game, new GameMetadata(TUTORIAL, owners, null), () -> {
+            sendProfileMessageSafely(sessionId, username,
+                    ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                            .setGameType(TUTORIAL)
+                            .setAiId(opponentId.toString())
+                            .setGame(game.toGameState(playerId, false))),
+                    "tutorial match " + gameId);
         });
         return session;
     }
@@ -990,6 +1281,16 @@ public class GameServer {
         return game;
     }
 
+    public CompletableFuture<Void> addAuthenticatedTutorialConnection(UUID gameID, GameEndpointInterface connection,
+                                                                      UUID playerId, UUID opponentId, UUID sessionId) {
+        UUID ownerSessionId = tutorialOwners.get(gameID);
+        if (sessionId == null || ownerSessionId == null || !ownerSessionId.equals(sessionId)) {
+            connection.closeUnauthorized();
+            return CompletableFuture.completedFuture(null);
+        }
+        return addTutorialConnection(gameID, connection, playerId, opponentId);
+    }
+
     public CompletableFuture<Void> addTutorialConnection(UUID gameID, GameEndpointInterface connection,
                                                          UUID playerId, UUID opponentId) {
         TutorialSession session = tutorialSessions.get(gameID);
@@ -1000,7 +1301,10 @@ public class GameServer {
             return CompletableFuture.completedFuture(null);
         }
         session.touch();
-        tutorialEndpoints.put(gameID, connection);
+        GameEndpointInterface previous = tutorialEndpoints.put(gameID, connection);
+        if (previous != null && previous != connection) {
+            previous.closeReplaced();
+        }
         Game game = games.get(gameID);
         if (game == null || game.isEnded()) {
             // Reconnect after chapter completion: resend cached state + TutorialStateUpdate.
@@ -1040,8 +1344,8 @@ public class GameServer {
 
     public CompletableFuture<Void> handleTutorialMessage(UUID gameID, UUID sender, ClientGameMessage message) {
         TutorialSession session = tutorialSessions.get(gameID);
-        if (session == null) {
-            return handleGameMessage(gameID, sender, message);
+        if (session == null || sender == null || !session.getPlayerId().equals(sender)) {
+            return CompletableFuture.completedFuture(null);
         }
         session.touch();
         if (message.hasTutorialControl()) {
@@ -1159,6 +1463,8 @@ public class GameServer {
     public synchronized void endTutorialSession(UUID gameID) {
         if (gameID == null) return;
         tutorialSessions.remove(gameID);
+        tutorialOwners.remove(gameID);
+        gameMetadata.remove(gameID);
         GameEndpointInterface endpoint = tutorialEndpoints.remove(gameID);
         Game game = games.remove(gameID);
         if (game != null) {
@@ -1196,6 +1502,23 @@ public class GameServer {
         }
     }
 
+    synchronized public void addAuthenticatedDraftConnection(UUID draftID, UUID playerId, UUID sessionId, DraftEndpoint connection) {
+        Draft draft = drafts.get(draftID);
+        java.util.Map<UUID, UUID> owners = draftSeatOwners.get(draftID);
+        if (sessionId == null || draft == null || isShuttingDown()
+                || !draft.isPlayer(playerId)
+                || owners == null || !sessionId.equals(owners.get(playerId))) {
+            connection.close();
+            return;
+        }
+        draft.addConnection(playerId, connection);
+        try {
+            connection.resendLastMessage();
+        } catch (IOException | EncodeException e) {
+            LOG.log(SEVERE, "Could not resend draft offer draftId=" + draftID + " playerId=" + playerId, e);
+        }
+    }
+
     synchronized public void addDraftConnection(UUID draftID, UUID playerId, DraftEndpoint connection) {
         Draft draft = drafts.get(draftID);
         if (draft == null || isShuttingDown() || !draft.isPlayer(playerId)) {
@@ -1208,6 +1531,13 @@ public class GameServer {
     synchronized public void removeDraftConnection(UUID draftID, UUID playerId, DraftEndpoint connection) {
         Draft draft = drafts.get(draftID);
         if (draft != null) draft.removeConnection(playerId, connection);
+    }
+
+    public void dispatchDraftPick(UUID draftID, UUID playerId, UUID cardId, UUID decisionId) {
+        Draft draft = drafts.get(draftID);
+        if (draft != null) {
+            draft.executePick(() -> draftPick(draftID, playerId, cardId, decisionId));
+        }
     }
 
     public void draftPick(UUID draftID, UUID playerId, UUID cardId, UUID decisionId) {

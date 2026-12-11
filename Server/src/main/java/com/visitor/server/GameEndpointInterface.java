@@ -17,6 +17,16 @@ public interface GameEndpointInterface {
         close();
     }
 
+    /** Close a superseded socket when an authenticated reconnect takes over the seat (code 4001). */
+    default void closeReplaced() {
+        closeImmediately();
+    }
+
+    /** Close an unauthorized or policy-violating socket immediately with code 1008. */
+    default void closeUnauthorized() {
+        closeImmediately();
+    }
+
     void resendLastMessage(UUID targetId) throws IOException, EncodeException;
 
 }

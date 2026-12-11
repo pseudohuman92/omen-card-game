@@ -117,6 +117,10 @@ message RequestResync {
     string reason = 2;
 }
 
+message AuthenticateGame {
+    string sessionToken = 1;
+}
+
 
 message ClientGameMessage {
     oneof payload {
@@ -138,5 +142,6 @@ message ClientGameMessage {
         OptionalReplacementChoiceResponse optionalReplacementChoiceResponse = 16;
         TutorialControl                 tutorialControl = 17;
         RequestResync                   requestResync = 18;
+        AuthenticateGame                authenticate = 19;
     }
 }

@@ -190,7 +190,7 @@ public class Messaging extends Connections {
         if(pending.approvedText()==null || pending.approvedText().trim().isEmpty()
                 || pending.proposedAttempt()==null)
             throw new IllegalArgumentException("Optional choice has no approved display content");
-        String eventSummary=optionalEventSummary(pending.proposedAttempt());
+        String eventSummary=optionalEventSummary(pending.proposedAttempt(), pending.controllerId());
         send(pending.controllerId(),ServerGameMessages.ServerGameMessage.newBuilder()
                 .setOptionalReplacementChoice(ServerGameMessages.OptionalReplacementChoice.newBuilder()
                         .setGame(nextSnapshotForPrompt(pending.controllerId(),true))
@@ -201,7 +201,7 @@ public class Messaging extends Connections {
                         .setEventSummary(eventSummary)));
     }
 
-    private String optionalEventSummary(com.visitor.game.events.EventAttempt attempt) {
+    private String optionalEventSummary(com.visitor.game.events.EventAttempt attempt, UUID viewerId) {
         if(attempt instanceof com.visitor.game.events.TypedAttempts.DrawOne) {
             com.visitor.game.Player player=getPlayer(
                     ((com.visitor.game.events.TypedAttempts.DrawOne)attempt).playerId());
@@ -213,7 +213,11 @@ public class Messaging extends Connections {
                     (com.visitor.game.events.TypedAttempts.MoveCard)attempt;
             Card card=getCard(move.cardId());
             if(card==null)throw new IllegalStateException("Unknown proposed moving card");
-            return card.name+" moves from "+move.fromZone()+" to "+move.toZone()+".";
+            boolean hiddenFromViewer = "Deck".equalsIgnoreCase(move.fromZone())
+                    || "Opponent_Deck".equalsIgnoreCase(move.fromZone())
+                    || (viewerId != null && hiddenCardIds(viewerId).contains(move.cardId()));
+            String displayName = hiddenFromViewer ? "a hidden card" : card.name;
+            return displayName+" moves from "+move.fromZone()+" to "+move.toZone()+".";
         }
         if(attempt instanceof com.visitor.game.events.TypedAttempts.DealDamage) {
             com.visitor.game.events.TypedAttempts.DealDamage damage=

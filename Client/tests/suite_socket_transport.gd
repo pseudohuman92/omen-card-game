@@ -185,3 +185,34 @@ static func _check_integration_endpoint(ctx):
 		OS.set_environment("OMEN_TEST_PORT", previous)
 	else:
 		OS.unset_environment("OMEN_TEST_PORT")
+
+	# D4 / SEC-10: Production URL validation enforces wss:// for non-loopback hosts.
+	ctx.expect(GS.validate_server_url("wss://omen.atalaymertileri.com/") == "wss://omen.atalaymertileri.com", "WSS production URL accepted")
+	ctx.expect(GS.validate_server_url("ws://localhost:8080") == "ws://localhost:8080", "Loopback localhost ws:// accepted")
+	ctx.expect(GS.validate_server_url("ws://127.0.0.1:18080/") == "ws://127.0.0.1:18080", "Loopback 127.0.0.1 ws:// accepted")
+	ctx.expect(GS.validate_server_url("ws://[::1]:8080") == "ws://[::1]:8080", "Loopback IPv6 ws:// accepted")
+	for rejected in ["ws://omen.atalaymertileri.com", "ws://evil.example:8080", "http://localhost:8080", "wss://", ""]:
+		ctx.expect(GS.validate_server_url(rejected) == "", "Disallowed server URL rejected: " + rejected)
+
+	# D2: Verify connect_to_server() sends first-message protobuf Authenticate / AuthenticateGame.
+	_check_auth_frame_encoding(ctx)
+
+static func _check_auth_frame_encoding(ctx):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var auth = cm.new_authenticate()
+	auth.set_sessionToken("test-opaque-token")
+	auth.set_displayName("Tester")
+	var decoded = GS.ClientMessages.ClientMessage.new()
+	ctx.expect(decoded.from_bytes(cm.to_bytes()) == GS.ClientMessages.PB_ERR.NO_ERRORS
+		and decoded.has_authenticate()
+		and decoded.get_authenticate().get_sessionToken() == "test-opaque-token"
+		and decoded.get_authenticate().get_displayName() == "Tester",
+		"Profile Authenticate protobuf round-trips cleanly")
+
+	var gm = GS.ClientGameMessages.ClientGameMessage.new()
+	gm.new_authenticate().set_sessionToken("test-opaque-token")
+	var decoded_game = GS.ClientGameMessages.ClientGameMessage.new()
+	ctx.expect(decoded_game.from_bytes(gm.to_bytes()) == GS.ClientGameMessages.PB_ERR.NO_ERRORS
+		and decoded_game.has_authenticate()
+		and decoded_game.get_authenticate().get_sessionToken() == "test-opaque-token",
+		"Game AuthenticateGame protobuf round-trips cleanly")

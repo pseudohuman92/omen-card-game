@@ -891,6 +891,61 @@ class GetCollection:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+class Authenticate:
+	func _init():
+		var service
+
+		__sessionToken = PBField.new("sessionToken", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __sessionToken
+		data[__sessionToken.tag] = service
+
+		__displayName = PBField.new("displayName", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __displayName
+		data[__displayName.tag] = service
+
+	var data = {}
+
+	var __sessionToken: PBField
+	func get_sessionToken() -> String:
+		return __sessionToken.value
+	func clear_sessionToken() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__sessionToken.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_sessionToken(value : String) -> void:
+		__sessionToken.value = value
+
+	var __displayName: PBField
+	func get_displayName() -> String:
+		return __displayName.value
+	func clear_displayName() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__displayName.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_displayName(value : String) -> void:
+		__displayName.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 class ClientMessage:
 	func _init():
 		var service
@@ -919,6 +974,12 @@ class ClientMessage:
 		service.func_ref = Callable(self, "new_getCollection")
 		data[__getCollection.tag] = service
 
+		__authenticate = PBField.new("authenticate", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __authenticate
+		service.func_ref = Callable(self, "new_authenticate")
+		data[__authenticate.tag] = service
+
 	var data = {}
 
 	var __joinQueue: PBField
@@ -937,6 +998,8 @@ class ClientMessage:
 		data[3].state = PB_SERVICE_STATE.UNFILLED
 		__getCollection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
 		__joinQueue.value = JoinQueue.new()
 		return __joinQueue.value
 
@@ -956,6 +1019,8 @@ class ClientMessage:
 		data[3].state = PB_SERVICE_STATE.UNFILLED
 		__getCollection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
 		__registerGameConnection.value = RegisterGameConnection.new()
 		return __registerGameConnection.value
 
@@ -975,6 +1040,8 @@ class ClientMessage:
 		data[3].state = PB_SERVICE_STATE.FILLED
 		__getCollection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
 		__loadGame.value = LoadGame.new()
 		return __loadGame.value
 
@@ -994,8 +1061,31 @@ class ClientMessage:
 		__loadGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[3].state = PB_SERVICE_STATE.UNFILLED
 		data[4].state = PB_SERVICE_STATE.FILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
 		__getCollection.value = GetCollection.new()
 		return __getCollection.value
+
+	var __authenticate: PBField
+	func has_authenticate() -> bool:
+		return data[5].state == PB_SERVICE_STATE.FILLED
+	func get_authenticate() -> Authenticate:
+		return __authenticate.value
+	func clear_authenticate() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_authenticate() -> Authenticate:
+		__joinQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__registerGameConnection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__loadGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		data[5].state = PB_SERVICE_STATE.FILLED
+		__authenticate.value = Authenticate.new()
+		return __authenticate.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

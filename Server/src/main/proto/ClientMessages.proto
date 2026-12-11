@@ -13,10 +13,12 @@ message JoinQueue {
     string tutorialScenarioId = 5;
 }
 
+// DEPRECATED (SEC-15): unsupported legacy message; rejected with VIOLATED_POLICY (1008). Tag preserved.
 message LoadGame {
     string filename = 1;
 }
 
+// DEPRECATED (SEC-15): unsupported legacy message; rejected with VIOLATED_POLICY (1008). Tag preserved.
 message RegisterGameConnection {
     string gameID = 1;
 }
@@ -24,11 +26,17 @@ message RegisterGameConnection {
 message GetCollection {
 }
 
+message Authenticate {
+    string sessionToken = 1;
+    string displayName = 2;
+}
+
 message ClientMessage {
     oneof payload {
         JoinQueue                       joinQueue = 1;
-        RegisterGameConnection          registerGameConnection = 2;
-        LoadGame                        loadGame = 3;
+        RegisterGameConnection          registerGameConnection = 2; // DEPRECATED (SEC-15)
+        LoadGame                        loadGame = 3; // DEPRECATED (SEC-15)
         GetCollection                   getCollection = 4;
+        Authenticate                    authenticate = 5;
     }
 }

@@ -16,7 +16,11 @@ public class Connections extends HigherOrder {
      */
     public void addConnection(UUID playerId, GameEndpointInterface connection) {
         if (ended || playerId == null || connection == null || !players.containsKey(playerId)) return;
+        GameEndpointInterface previous = connections.get(playerId);
         connections.putIn(playerId, connection);
+        if (previous != null && previous != connection) {
+            previous.closeReplaced();
+        }
     }
 
     public void removeConnection(UUID playerId, GameEndpointInterface expected) {
@@ -44,5 +48,8 @@ public class Connections extends HigherOrder {
         return !ended && pendingDecision != null && pendingDecision.accept(senderId, message);
     }
 
+    public boolean isAiPlayer(UUID playerId) {
+        return playerId != null && players.get(playerId) instanceof com.visitor.game.AiPlayer;
+    }
 
 }

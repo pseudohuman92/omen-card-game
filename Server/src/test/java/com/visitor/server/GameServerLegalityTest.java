@@ -94,7 +94,7 @@ public class GameServerLegalityTest {
         f.setPhase(Types.Phase.ATTACK,f.player.getId(),f.player.getId());
         String before=f.snapshot();
         GameEndpoint endpoint=new GameEndpoint();
-        endpoint.gameID=f.game.getId(); endpoint.playerId=f.opponent.getId();
+        endpoint.gameID=f.game.getId(); endpoint.playerId=f.opponent.getId(); endpoint.authenticated=true;
         ClientGameMessages.ClientGameMessage message=ClientGameMessages.ClientGameMessage.newBuilder()
                 .setSelectAttackers(ClientGameMessages.SelectAttackers.newBuilder().addAttackers(
                         Types.AttackerAssignment.newBuilder().setAttackerId(unit.getId().toString()).setAttacksTo(f.opponent.getId().toString())))

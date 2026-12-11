@@ -19,11 +19,21 @@ const websocket_url = "wss://"+server_name+"/profiles/"
 const card_back_path = "res://assets/card-backs/Visitor_All_Factions_Card_Back(2).png"
 
 var ai_vs_ai_demo_decklist = [
+	"3;base.TacticalBriefing",
 	"3;base.BlitzRobbers",
 	"3;base.ExplosiveShot",
 	"3;base.PuncturingRounds",
+	"3;base.Stormtrooper",
+	"3;base.FireAtWill",
+	"3;base.FlameStrike",
 	"3;base.HitTeam",
-	"3;base.TacticalBriefing",
+	"3;base.RecklessMercenary",
+	"3;base.TacticalGenius",
+	"3;base.Barracks",
+	"3;base.DeploymentTruck",
+	"3;base.FlameSweep",
+	"3;base.InsurgentCommander",
+	"3;base.Prefire",
 ]
 
 var collection = []
@@ -40,7 +50,10 @@ var decklist_changed = true
 var socket
 var gameSocket
 
-var userId : String
+var userId : String = ""
+var session_token : String = ""
+var session_id : String = ""
+var display_name : String = ""
 var playerId : String
 var gameId : String
 var draft_id : String
@@ -111,6 +124,39 @@ func has_action():
 	var player = gameState.get_player()
 	return player.get_hand().any(_can_act_with) or player.get_play().any(_can_act_with)
 
+static func _extract_ws_host(url: String) -> String:
+	var scheme_end := url.find("://")
+	if scheme_end < 0:
+		return ""
+	var rest := url.substr(scheme_end + 3)
+	var slash := rest.find("/")
+	var authority := rest if slash < 0 else rest.substr(0, slash)
+	if authority.is_empty():
+		return ""
+	if authority.begins_with("["):
+		var close_bracket := authority.find("]")
+		if close_bracket < 0:
+			return ""
+		return authority.substr(0, close_bracket + 1).to_lower()
+	var colon := authority.find(":")
+	return (authority if colon < 0 else authority.substr(0, colon)).to_lower()
+
+static func validate_server_url(raw_url: String) -> String:
+	# D4 / SEC-10: Allow wss:// for any host; allow plaintext ws:// only on loopback hosts.
+	var trimmed := raw_url.strip_edges().trim_suffix("/")
+	if trimmed.is_empty():
+		return ""
+	var lower := trimmed.to_lower()
+	if lower.begins_with("wss://"):
+		var host := _extract_ws_host(trimmed)
+		return trimmed if not host.is_empty() else ""
+	if lower.begins_with("ws://"):
+		var host := _extract_ws_host(trimmed)
+		if host == "localhost" or host == "127.0.0.1" or host == "[::1]":
+			return trimmed
+		return ""
+	return ""
+
 func get_server_base():
 	# Explicit integration mode must never fall back to a production endpoint.
 	if OS.has_environment("OMEN_TEST_PORT"):
@@ -122,12 +168,15 @@ func get_server_base():
 	if OS.has_feature("web") and Engine.has_singleton("JavaScriptBridge"):
 		var bridge = Engine.get_singleton("JavaScriptBridge")
 		var configured = bridge.eval("window.VISITOR_SERVER_URL || ''", true)
-		if configured is String and (configured.begins_with("ws://") or configured.begins_with("wss://")):
-			return configured.trim_suffix("/")
+		if configured is String:
+			var validated := validate_server_url(configured)
+			if not validated.is_empty():
+				return validated
 	return "wss://" + server_name
 
 func get_profile_URL():
-	return get_server_base() + "/profiles/" + userId.uri_encode()
+	var label := "guest" if userId.is_empty() else userId
+	return get_server_base() + "/profiles/" + label.uri_encode()
 
 func get_game_URL():
 	# Each queue mode has its own server WebSocket route.

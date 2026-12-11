@@ -1641,6 +1641,47 @@ class RequestResync:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+class AuthenticateGame:
+	func _init():
+		var service
+
+		__sessionToken = PBField.new("sessionToken", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __sessionToken
+		data[__sessionToken.tag] = service
+
+	var data = {}
+
+	var __sessionToken: PBField
+	func get_sessionToken() -> String:
+		return __sessionToken.value
+	func clear_sessionToken() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__sessionToken.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_sessionToken(value : String) -> void:
+		__sessionToken.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 class ClientGameMessage:
 	func _init():
 		var service
@@ -1753,6 +1794,12 @@ class ClientGameMessage:
 		service.func_ref = Callable(self, "new_requestResync")
 		data[__requestResync.tag] = service
 
+		__authenticate = PBField.new("authenticate", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 19, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __authenticate
+		service.func_ref = Callable(self, "new_authenticate")
+		data[__authenticate.tag] = service
+
 	var data = {}
 
 	var __playCard: PBField
@@ -1799,6 +1846,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__playCard.value = PlayCard.new()
 		return __playCard.value
 
@@ -1846,6 +1895,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__activateCard.value = ActivateCard.new()
 		return __activateCard.value
 
@@ -1893,6 +1944,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__studyCard.value = StudyCard.new()
 		return __studyCard.value
 
@@ -1940,6 +1993,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__pass.value = Pass.new()
 		return __pass.value
 
@@ -1987,6 +2042,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__redraw.value = Redraw.new()
 		return __redraw.value
 
@@ -2034,6 +2091,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__keep.value = Keep.new()
 		return __keep.value
 
@@ -2081,6 +2140,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__concede.value = Concede.new()
 		return __concede.value
 
@@ -2128,6 +2189,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__orderCardsResponse.value = OrderCardsResponse.new()
 		return __orderCardsResponse.value
 
@@ -2175,6 +2238,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__selectFromResponse.value = SelectFromResponse.new()
 		return __selectFromResponse.value
 
@@ -2222,6 +2287,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__selectXValueResponse.value = SelectXValueResponse.new()
 		return __selectXValueResponse.value
 
@@ -2269,6 +2336,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__selectAttackers.value = SelectAttackers.new()
 		return __selectAttackers.value
 
@@ -2316,6 +2385,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__selectBlockers.value = SelectBlockers.new()
 		return __selectBlockers.value
 
@@ -2363,6 +2434,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__assignDamageResponse.value = AssignDamageResponse.new()
 		return __assignDamageResponse.value
 
@@ -2410,6 +2483,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__selectKnowledgeResponse.value = SelectKnowledgeResponse.new()
 		return __selectKnowledgeResponse.value
 
@@ -2457,6 +2532,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__pickCardResponse.value = PickCardResponse.new()
 		return __pickCardResponse.value
 
@@ -2504,6 +2581,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__optionalReplacementChoiceResponse.value = OptionalReplacementChoiceResponse.new()
 		return __optionalReplacementChoiceResponse.value
 
@@ -2551,6 +2630,8 @@ class ClientGameMessage:
 		data[17].state = PB_SERVICE_STATE.FILLED
 		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__tutorialControl.value = TutorialControl.new()
 		return __tutorialControl.value
 
@@ -2598,8 +2679,59 @@ class ClientGameMessage:
 		__tutorialControl.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[17].state = PB_SERVICE_STATE.UNFILLED
 		data[18].state = PB_SERVICE_STATE.FILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
 		__requestResync.value = RequestResync.new()
 		return __requestResync.value
+
+	var __authenticate: PBField
+	func has_authenticate() -> bool:
+		return data[19].state == PB_SERVICE_STATE.FILLED
+	func get_authenticate() -> AuthenticateGame:
+		return __authenticate.value
+	func clear_authenticate() -> void:
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_authenticate() -> AuthenticateGame:
+		__playCard.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__activateCard.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__studyCard.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__pass.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__redraw.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__keep.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__concede.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__orderCardsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__selectFromResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__selectXValueResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__selectAttackers.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__selectBlockers.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__assignDamageResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__selectKnowledgeResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__pickCardResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__optionalReplacementChoiceResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialControl.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__requestResync.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		data[19].state = PB_SERVICE_STATE.FILLED
+		__authenticate.value = AuthenticateGame.new()
+		return __authenticate.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

@@ -1,12 +1,8 @@
 package com.visitor.server;
 
-/*
- * To change this license header, choose License Headers in Project Properties.
- * To change this template file, choose Tools | Templates
- * and open the template in the editor.
- */
-
+import com.google.protobuf.InvalidProtocolBufferException;
 import com.visitor.helpers.HelperFunctions;
+import com.visitor.protocol.ClientMessages.Authenticate;
 import com.visitor.protocol.ClientMessages.ClientMessage;
 import com.visitor.protocol.ClientMessages.JoinQueue;
 import com.visitor.protocol.ServerMessages;
@@ -18,11 +14,12 @@ import javax.websocket.server.ServerEndpoint;
 import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.UUID;
+import java.util.concurrent.ScheduledFuture;
 import java.util.logging.Level;
 import java.util.logging.Logger;
 
 /** Profile socket: queue entry and collection requests precede the per-match game socket. */
-@ServerEndpoint(value = "/profiles/{playerId}")
+@ServerEndpoint(value = "/profiles/{playerId}", configurator = OmenEndpointConfigurator.class)
 public class GeneralEndpoint {
     private static final Logger LOG = Logger.getLogger(GeneralEndpoint.class.getName());
 
@@ -32,65 +29,126 @@ public class GeneralEndpoint {
         if (gameServer == null) gameServer = new GameServer();
         return gameServer;
     }
-    private Session session;
-    private String playerName;
+
+    private volatile Session session;
+    private volatile String playerName;
+    private volatile UUID sessionId;
+    private volatile boolean authenticated;
+    private volatile ScheduledFuture<?> authTimeoutFuture;
+    private TokenBucketRateLimiter rateLimiter;
 
     @OnOpen
     public void onOpen(Session session, @PathParam("playerId") String playerName) throws IOException {
         this.session = session;
-        this.playerName = playerName;
+        this.playerName = EndpointSecuritySupport.sanitizeForLog(playerName);
+        this.authenticated = false;
+        this.rateLimiter = TokenBucketRateLimiter.forProfile();
 
         session.getBasicRemote().setBatchingAllowed(false);
         session.getAsyncRemote().setBatchingAllowed(false);
-        session.setMaxIdleTimeout(0);
-        session.setMaxBinaryMessageBufferSize(65536 * 16);
+        session.setMaxIdleTimeout(EndpointSecuritySupport.profileIdleTimeoutMillis());
+        session.setMaxBinaryMessageBufferSize(EndpointSecuritySupport.MAX_PROFILE_FRAME_BYTES);
         getGameServer();
-        LOG.info(() -> "Profile connected player=" + playerName);
-        gameServer.addConnection(playerName, this);
+        this.authTimeoutFuture = EndpointSecuritySupport.scheduleAuthTimeout(session, () -> this.authenticated);
+        LOG.fine(() -> "Profile socket opened awaiting authentication");
     }
 
-    @OnMessage
-    public void onMessage(Session session, byte[] message) throws IOException {
-        ClientMessage cm = ClientMessage.parseFrom(message);
-        LOG.fine(() -> "Profile request player=" + playerName + " bytes=" + message.length + " payload=" + cm.getPayloadCase());
+    @OnMessage(maxMessageSize = EndpointSecuritySupport.MAX_PROFILE_FRAME_BYTES)
+    public void onMessage(Session session, byte[] message) {
+        if (rateLimiter != null && !rateLimiter.tryConsume()) {
+            LOG.warning(() -> "Profile rate limit exceeded sessionId=" + sessionId);
+            EndpointSecuritySupport.closePolicyViolation(session, "Rate limit exceeded");
+            return;
+        }
+        ClientMessage cm;
+        try {
+            cm = ClientMessage.parseFrom(message);
+        } catch (InvalidProtocolBufferException e) {
+            LOG.warning(() -> "Malformed profile protobuf sessionId=" + sessionId);
+            EndpointSecuritySupport.closePolicyViolation(session, "Malformed profile message");
+            return;
+        }
+        if (!authenticated) {
+            handleAuthentication(session, cm);
+            return;
+        }
+        LOG.fine(() -> "Profile request sessionId=" + sessionId + " bytes=" + message.length
+                + " payload=" + cm.getPayloadCase());
         handleMessage(cm);
+    }
+
+    private void handleAuthentication(Session currentSession, ClientMessage cm) {
+        if (!cm.hasAuthenticate()) {
+            LOG.warning(() -> "Rejected unauthenticated profile frame payload=" + cm.getPayloadCase());
+            EndpointSecuritySupport.closePolicyViolation(currentSession, "Authentication required");
+            return;
+        }
+        Authenticate auth = cm.getAuthenticate();
+        GameServer server = getGameServer();
+        SessionRegistry registry = server.getSessionRegistry();
+        SessionRegistry.SessionRecord record = registry.authenticateToken(auth.getSessionToken());
+        String issuedToken;
+        if (record != null) {
+            issuedToken = auth.getSessionToken();
+        } else {
+            String preferredName = auth.getDisplayName().isEmpty() ? this.playerName : auth.getDisplayName();
+            SessionRegistry.IssuedSession issued = registry.createGuestSession(preferredName);
+            record = issued.record;
+            issuedToken = issued.rawToken;
+        }
+        this.sessionId = record.sessionId;
+        this.playerName = record.displayName;
+        this.authenticated = true;
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
+        LOG.info(() -> "Profile authenticated sessionId=" + sessionId + " displayName=" + playerName);
+        server.addAuthenticatedConnection(record, issuedToken, this);
     }
 
     @OnClose
     public void onClose(Session session) {
-        LOG.info(() -> "Profile disconnected player=" + playerName);
-        if (gameServer != null)
-            gameServer.removeConnection(playerName, this);
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
+        LOG.info(() -> "Profile disconnected sessionId=" + sessionId);
+        if (gameServer != null && sessionId != null) {
+            gameServer.removeAuthenticatedConnection(sessionId, this);
+        }
         this.session = null;
     }
 
     @OnError
     public void onError(Session session, Throwable throwable) {
-        LOG.log(Level.SEVERE, "Profile socket error player=" + playerName, throwable);
+        LOG.log(Level.SEVERE, "Profile socket error sessionId=" + sessionId, throwable);
     }
 
     public void closeForShutdown() {
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
         Session current = this.session;
         this.session = null;
         if (current == null) return;
-        try {
-            if (current.isOpen()) {
-                current.close(new CloseReason(CloseReason.CloseCodes.GOING_AWAY, "Server shutting down"));
-            }
-        } catch (IOException e) {
-            LOG.log(Level.WARNING, "Could not close profile socket during shutdown player=" + playerName, e);
-        }
+        EndpointSecuritySupport.closeWithReason(current, CloseReason.CloseCodes.GOING_AWAY, "Server shutting down");
+    }
+
+    public void closeReplaced() {
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
+        Session current = this.session;
+        this.session = null;
+        if (current == null) return;
+        EndpointSecuritySupport.closeReplaced(current);
     }
 
     public void send(ServerMessage message) throws IOException, EncodeException {
-        LOG.fine(() -> "Profile response player=" + playerName + " bytes=" + message.getSerializedSize() + " payload=" + message.getPayloadCase());
-        session.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
+        Session current = this.session;
+        if (current == null || !current.isOpen()) return;
+        LOG.fine(() -> "Profile response sessionId=" + sessionId + " bytes=" + message.getSerializedSize()
+                + " payload=" + message.getPayloadCase());
+        current.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
     }
 
     public void send(ServerMessage.Builder builder) throws IOException, EncodeException {
-        ServerMessage message = builder.build();
-        LOG.fine(() -> "Profile response player=" + playerName + " bytes=" + message.getSerializedSize() + " payload=" + message.getPayloadCase());
-        session.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
+        send(builder.build());
     }
 
     private void handleMessage(ClientMessage cm) {
@@ -100,28 +158,24 @@ public class GeneralEndpoint {
                 JoinQueue jqm = cm.getJoinQueue();
                 String draftId = jqm.getDraftId();
                 try {
-                    gameServer.joinQueue(playerName, jqm.getGameType(), jqm.getDecklistList().toArray(new String[jqm.getDecklistCount()]),
+                    if (jqm.getDecklistCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES
+                            || jqm.getAiDecklistCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
+                        throw new IllegalArgumentException("Decklist exceeds maximum allowed entry count");
+                    }
+                    gameServer.joinQueue(sessionId, playerName, jqm.getGameType(),
+                            jqm.getDecklistList().toArray(new String[jqm.getDecklistCount()]),
                             jqm.getAiDecklistList().toArray(new String[jqm.getAiDecklistCount()]),
-                            draftId.equals("") ? null : UUID.fromString(draftId),
+                            draftId.isEmpty() ? null : UUID.fromString(draftId),
                             jqm.getTutorialScenarioId());
                 } catch (IllegalArgumentException e) {
-                    LOG.warning(() -> "Rejected JOINQUEUE player=" + playerName + " reason=" + e.getMessage());
-                    Session current = this.session;
-                    if (current != null && current.isOpen()) {
-                        String reason = e.getMessage() == null ? "Invalid queue request" : e.getMessage();
-                        if (reason.length() > 120) {
-                            reason = reason.substring(0, 120);
-                        }
-                        try {
-                            current.close(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY, reason));
-                        } catch (IOException ignored) {
-                            // Connection already closing.
-                        }
-                    }
+                    LOG.warning(() -> "Rejected JOINQUEUE sessionId=" + sessionId + " reason="
+                            + EndpointSecuritySupport.sanitizeForLog(e.getMessage()));
+                    EndpointSecuritySupport.closePolicyViolation(this.session,
+                            e.getMessage() == null ? "Invalid queue request" : e.getMessage());
                 }
                 break;
             case GETCOLLECTION:
-                LOG.fine(() -> "Collection requested player=" + playerName);
+                LOG.fine(() -> "Collection requested sessionId=" + sessionId);
                 ServerMessages.GetCollectionResponse.Builder c = ServerMessages.GetCollectionResponse.newBuilder();
                 c.addAllCards(HelperFunctions.getCollection().transform(x -> x.toCardMessage().build()));
                 ServerMessage.Builder b = ServerMessage.newBuilder();
@@ -129,11 +183,19 @@ public class GeneralEndpoint {
                 try {
                     send(b);
                 } catch (IOException | EncodeException e) {
-                    throw new RuntimeException(e);
+                    LOG.log(Level.WARNING, "Could not send collection response sessionId=" + sessionId, e);
                 }
                 break;
+            case LOADGAME:
+            case REGISTERGAMECONNECTION:
+                LOG.warning(() -> "Rejected deprecated profile message sessionId=" + sessionId
+                        + " payload=" + cm.getPayloadCase());
+                EndpointSecuritySupport.closePolicyViolation(this.session, "Unsupported legacy profile message");
+                break;
             default:
-                LOG.warning(() -> "Unexpected profile message player=" + playerName + " payload=" + cm.getPayloadCase());
+                LOG.warning(() -> "Unexpected profile message sessionId=" + sessionId
+                        + " payload=" + cm.getPayloadCase());
+                EndpointSecuritySupport.closePolicyViolation(this.session, "Unexpected profile message");
         }
     }
 }

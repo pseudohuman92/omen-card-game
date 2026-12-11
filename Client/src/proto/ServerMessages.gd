@@ -697,6 +697,21 @@ class LoginResponse:
 		service.field = __playerId
 		data[__playerId.tag] = service
 
+		__sessionToken = PBField.new("sessionToken", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __sessionToken
+		data[__sessionToken.tag] = service
+
+		__sessionId = PBField.new("sessionId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __sessionId
+		data[__sessionId.tag] = service
+
+		__displayName = PBField.new("displayName", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __displayName
+		data[__displayName.tag] = service
+
 	var data = {}
 
 	var __gameId: PBField
@@ -716,6 +731,33 @@ class LoginResponse:
 		__playerId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
 	func set_playerId(value : String) -> void:
 		__playerId.value = value
+
+	var __sessionToken: PBField
+	func get_sessionToken() -> String:
+		return __sessionToken.value
+	func clear_sessionToken() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__sessionToken.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_sessionToken(value : String) -> void:
+		__sessionToken.value = value
+
+	var __sessionId: PBField
+	func get_sessionId() -> String:
+		return __sessionId.value
+	func clear_sessionId() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__sessionId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_sessionId(value : String) -> void:
+		__sessionId.value = value
+
+	var __displayName: PBField
+	func get_displayName() -> String:
+		return __displayName.value
+	func clear_displayName() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__displayName.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_displayName(value : String) -> void:
+		__displayName.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

@@ -1,9 +1,9 @@
 # OMEN Authentication, Session & Transport Security Audit & Design (`OMEN-SEC-001`)
 
-**Status:** Phase 1 Complete — **Awaiting Explicit User Sign-Off on Design Decisions `D1`–`D5` before Phase 2 Implementation**
+**Status:** Phase 2 Implemented (2026-12-11 — All 5 design decisions `D1`–`D5` Option A approved and implemented; all 15 audit findings `SEC-01`–`SEC-15` remediated)
 **Date:** 2026-12-11
-**Scope:** Full read-only security audit of all OMEN HTTP & WebSocket endpoints, session/reconnect lifecycle, seat ownership, private-information isolation, client socket adapters, and transport boundaries.
-**Base Revision:** `153b6827a08c` (`work/omen-sec-001`)
+**Scope:** Full security audit and Phase 2 implementation across OMEN HTTP & WebSocket endpoints, session/reconnect lifecycle, seat ownership, private-information isolation, client socket adapters, and transport boundaries.
+**Base Revision:** `e7a6195` (`origin/main`)
 
 ---
 
@@ -153,3 +153,19 @@ Per `AGENTS.md` §2 (Mandatory Escalation of Unresolved Design Decisions), **Pha
 ## 6. Recommended Sign-Off Summary
 
 Approving **Option A for `D1`–`D5`** enables Phase 2 to execute cleanly with zero external infrastructure dependencies (no DB required), full Godot Desktop + WebAssembly compatibility, and complete closure of all 15 audit findings (`SEC-01` through `SEC-15`).
+
+---
+
+## 7. Phase 2 Implemented Wire Contract & Transport Security Operations (2026-12-11)
+
+- **Proto Tags Added (Zero Tag Reuse):**
+  - `ClientMessages.proto`: `Authenticate { string sessionToken = 1; string displayName = 2; }`, `ClientMessage.payload.authenticate = 5`; `LoadGame` (tag `3`) and `RegisterGameConnection` (tag `2`) marked deprecated and rejected with `VIOLATED_POLICY (1008)`.
+  - `ServerMessages.proto`: `LoginResponse.sessionToken = 3`, `LoginResponse.sessionId = 4`, `LoginResponse.displayName = 5`.
+  - `ClientGameMessages.proto`: `AuthenticateGame { string sessionToken = 1; }`, `ClientGameMessage.payload.authenticate = 19`.
+- **Reverse-Proxy TLS/WSS Termination (`D4` / `SEC-10` & `SEC-13`):**
+  - Bind Jetty to loopback (`127.0.0.1:8080`) in production and terminate TLS 1.2+/WSS on `:443` via `nginx` or Caddy.
+  - Forward `Upgrade`, `Connection: upgrade`, `Host`, `Origin`, `X-Real-IP`, and `X-Forwarded-Proto: https`; disable proxy buffering on WebSocket routes (`/profiles/`, `/games/`, `/ai/`, `/ai-vs-ai/`, `/drafts/`, `/tutorial/`).
+  - Restrict `GET /health` at the reverse proxy to loopback/monitoring CIDRs (`allow 127.0.0.1; allow <monitoring-cidr>; deny all;`); `HealthHandler` also sets `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
+  - Configure `OMEN_ALLOWED_ORIGINS="https://omen.atalaymertileri.com,https://pseudohuman92.github.io"` and optionally `OMEN_ALLOW_LOCALHOST_ORIGINS=false` in production (`OMEN_REQUIRE_ORIGIN=true` for browser-only deployments).
+  - Client WebAssembly exports enforce `GameState.validate_server_url(...)`: `wss://` is required for all non-loopback hosts (`ws://` permitted only for `localhost`, `127.0.0.1`, `[::1]`, or `OMEN_TEST_PORT`).
+

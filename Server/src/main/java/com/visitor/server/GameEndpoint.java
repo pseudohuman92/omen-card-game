@@ -11,14 +11,15 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Logger;
 
 import static com.visitor.server.GeneralEndpoint.gameServer;
 import static java.util.logging.Level.SEVERE;
-import java.util.logging.Logger;
 
 /** Player match socket. It decodes protobuf and delegates all state changes to GameServer. */
-@ServerEndpoint(value = "/games/{playerId}/{gameID}")
+@ServerEndpoint(value = "/games/{playerId}/{gameID}", configurator = OmenEndpointConfigurator.class)
 public class GameEndpoint implements GameEndpointInterface {
     private static final Logger LOG = Logger.getLogger(GameEndpoint.class.getName());
     private static final boolean TRACE = Boolean.getBoolean("visitor.integration.trace");
@@ -27,35 +28,81 @@ public class GameEndpoint implements GameEndpointInterface {
     }
     volatile Session session;
     private volatile boolean terminalSent;
+    volatile boolean authenticated;
+    private volatile ScheduledFuture<?> authTimeoutFuture;
+    private TokenBucketRateLimiter rateLimiter;
     UUID playerId;
     UUID gameID;
 
     @OnOpen
     public void onOpen(Session session, @PathParam("gameID") String gameID, @PathParam("playerId") String playerId) throws IOException {
         this.session = session;
-        this.playerId = UUID.fromString(playerId);
-        this.gameID = UUID.fromString(gameID);
+        this.authenticated = false;
+        this.rateLimiter = TokenBucketRateLimiter.forGameplay();
+        this.playerId = EndpointSecuritySupport.parseUuidOrClose(session, playerId, "playerId");
+        if (this.playerId == null) return;
+        this.gameID = EndpointSecuritySupport.parseUuidOrClose(session, gameID, "gameID");
+        if (this.gameID == null) return;
         session.getBasicRemote().setBatchingAllowed(false);
         session.getAsyncRemote().setBatchingAllowed(false);
-        session.setMaxIdleTimeout(0);
-        GeneralEndpoint.getGameServer().addGameConnection(this.gameID, this.playerId, this);
+        session.setMaxIdleTimeout(EndpointSecuritySupport.gameIdleTimeoutMillis());
+        session.setMaxBinaryMessageBufferSize(EndpointSecuritySupport.MAX_GAME_FRAME_BYTES);
+        this.authTimeoutFuture = EndpointSecuritySupport.scheduleAuthTimeout(session, () -> this.authenticated);
     }
 
-    @OnMessage(maxMessageSize = 5242880)
+    @OnMessage(maxMessageSize = EndpointSecuritySupport.MAX_GAME_FRAME_BYTES)
     public void onMessage(Session session, byte[] bytes) {
+        if (rateLimiter != null && !rateLimiter.tryConsume()) {
+            EndpointSecuritySupport.closePolicyViolation(session, "Rate limit exceeded");
+            return;
+        }
+        ClientGameMessage message;
         try {
-            ClientGameMessage message = ClientGameMessage.parseFrom(bytes);
-            if (message.hasConcede()) trace("OMEN_PVP_CONCEDE_RECEIVED");
+            message = ClientGameMessage.parseFrom(bytes);
+        } catch (InvalidProtocolBufferException e) {
+            LOG.warning(() -> "Invalid game message matchId=" + gameID + " playerId=" + playerId);
+            EndpointSecuritySupport.closePolicyViolation(session, "Malformed game message");
+            return;
+        }
+        if (!authenticated) {
+            if (!message.hasAuthenticate()) {
+                EndpointSecuritySupport.closePolicyViolation(session, "Authentication required");
+                return;
+            }
+            GameServer server = GeneralEndpoint.getGameServer();
+            SessionRegistry.SessionRecord record = server.getSessionRegistry()
+                    .authenticateToken(message.getAuthenticate().getSessionToken());
+            if (record == null) {
+                EndpointSecuritySupport.closePolicyViolation(session, "Invalid session token");
+                return;
+            }
+            this.authenticated = true;
+            EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+            this.authTimeoutFuture = null;
+            server.addAuthenticatedGameConnection(this.gameID, this.playerId, record.sessionId, this);
+            return;
+        }
+        if (message.hasAuthenticate()) {
+            EndpointSecuritySupport.closePolicyViolation(session, "Already authenticated");
+            return;
+        }
+        if (message.hasConcede()) trace("OMEN_PVP_CONCEDE_RECEIVED");
+        try {
             gameServer.handleGameMessage(gameID, playerId, message);
-        } catch (InvalidProtocolBufferException | IllegalArgumentException e) {
-            LOG.log(SEVERE, "Invalid game message matchId=" + gameID + " playerId=" + playerId, e);
+        } catch (IllegalArgumentException e) {
+            LOG.warning(() -> "Rejected game message matchId=" + gameID + " playerId=" + playerId);
+            EndpointSecuritySupport.closePolicyViolation(session, "Invalid game command");
         }
     }
 
     @OnClose
     public void onClose(Session session) {
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
         trace("OMEN_PVP_CLOSE_CALLBACK");
-        if (gameServer != null) gameServer.removeGameConnection(gameID, playerId, this);
+        if (authenticated && gameServer != null && gameID != null && playerId != null) {
+            gameServer.removeGameConnection(gameID, playerId, this);
+        }
     }
 
     @OnError
@@ -65,7 +112,7 @@ public class GameEndpoint implements GameEndpointInterface {
 
     @Override
     public void send(ServerGameMessage.Builder builder, UUID targetId) throws IOException, EncodeException {
-        if (!playerId.equals(targetId)) return;
+        if (playerId == null || !playerId.equals(targetId)) return;
         ServerGameMessage message = builder.build();
         gameServer.appendToHistory(gameID, message);
         Session current = session;
@@ -81,6 +128,8 @@ public class GameEndpoint implements GameEndpointInterface {
 
     @Override
     public void close() {
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
         Session current = session;
         session = null;
         trace("OMEN_PVP_CLOSE_REQUESTED");
@@ -93,11 +142,33 @@ public class GameEndpoint implements GameEndpointInterface {
 
     @Override
     public void closeImmediately() {
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
         Session current = session;
         session = null;
         trace("OMEN_PVP_CLOSE_REQUESTED");
         if (current == null) return;
         closeSession(current, new CloseReason(CloseReason.CloseCodes.GOING_AWAY, "Server shutting down"));
+    }
+
+    @Override
+    public void closeUnauthorized() {
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
+        Session current = session;
+        session = null;
+        if (current == null) return;
+        EndpointSecuritySupport.closePolicyViolation(current, "Unauthorized");
+    }
+
+    @Override
+    public void closeReplaced() {
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
+        Session current = session;
+        session = null;
+        if (current == null) return;
+        EndpointSecuritySupport.closeReplaced(current);
     }
 
     private void closeSession(Session current, CloseReason reason) {

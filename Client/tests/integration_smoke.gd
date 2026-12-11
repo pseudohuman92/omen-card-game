@@ -271,6 +271,9 @@ func _run() -> void:
 		resumed["received"] = true
 	)
 	_match_socket.connection_failed.connect(func(reason):
+		if reconnect_error.get("expect_malformed_close", false):
+			reconnect_error["failed"] = true
+			return
 		var category := "other"
 		if reason.begins_with("Could not read match update"):
 			category = "protocol_decode"
@@ -302,19 +305,49 @@ func _run() -> void:
 		, 20.0)
 	_expect(opening_ready, "Human receives opening-hand priority", "ai_opening_priority")
 	if opening_ready:
-		# A truncated protobuf varint is malformed, not a legal game command.
+		# D5 / SEC-08: A truncated protobuf varint is malformed and closes the socket fail-closed (1008)
+		# while preserving authoritative match state for authenticated reconnect.
 		var before_invalid = resumed["state"]
+		reconnect_error["expect_malformed_close"] = true
 		_expect(_match_socket._client.send(PackedByteArray([255]), WebSocketPeer.WRITE_MODE_BINARY) == OK,
 			"Malformed protobuf reaches isolated match transport", "malformed_send")
-		await get_tree().create_timer(0.25).timeout
+		var malformed_closed = await _wait_until(func():
+			return _match_socket._client.get_ready_state() == WebSocketPeer.STATE_CLOSED
+			, 5.0)
+		var malformed_code = _match_socket._client.get_close_code()
+		reconnect_error["expect_malformed_close"] = false
+		_match_socket.close()
+		_match_socket.queue_free()
+		_match_socket = preload("res://src/GameSocket.gd").new()
+		add_child(_match_socket)
+		GS.gameSocket = _match_socket
+		resumed["state"] = null
+		resumed["received"] = false
+		reconnect_error["failed"] = false
+		_match_socket.update_game_state.connect(func(state):
+			resumed["state"] = state
+			resumed["received"] = true
+		)
+		_match_socket.game_ended.connect(func(win):
+			ended["received"] = true
+			ended["win"] = win
+			ended["count"] += 1
+		)
+		_match_socket.connection_failed.connect(func(_reason):
+			reconnect_error["failed"] = true
+		)
+		var reauth_ok = _match_socket.connect_to_server() == OK
+		if reauth_ok:
+			await _wait_until(func(): return resumed["state"] != null or reconnect_error["failed"], 10.0)
 		var after_invalid = resumed["state"]
-		_expect(not reconnect_error["failed"] and not ended["received"] and after_invalid != null
+		_expect(malformed_closed and malformed_code == 1008 and reauth_ok and not reconnect_error["failed"]
+			and not ended["received"] and after_invalid != null
 			and after_invalid.get_phase() == before_invalid.get_phase()
 			and after_invalid.get_activePlayer() == before_invalid.get_activePlayer()
 			and after_invalid.get_turnPlayer() == before_invalid.get_turnPlayer()
 			and after_invalid.get_player().get_health() == before_invalid.get_player().get_health()
 			and after_invalid.get_player().get_hand().size() == before_invalid.get_player().get_hand().size(),
-			"Malformed command preserves observed opening state and connection", "malformed_state")
+			"Malformed command closes fail-closed (1008) and preserves match state on reconnect", "malformed_state")
 		# A well-formed play command for a nonexistent card is illegal in REDRAW.
 		var illegal_before = resumed["state"]
 		var illegal := GS.ClientGameMessages.ClientGameMessage.new()
@@ -935,19 +968,34 @@ func _run() -> void:
 	await _draft_smoke()
 	_finish()
 
+func _send_raw_profile_auth(peer: WebSocketPeer, display_name: String) -> void:
+	var cm := GS.ClientMessages.ClientMessage.new()
+	var auth = cm.new_authenticate()
+	auth.set_displayName(display_name)
+	peer.send(cm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+
+func _send_raw_game_auth(peer: WebSocketPeer, token: String) -> void:
+	var gm := GS.ClientGameMessages.ClientGameMessage.new()
+	gm.new_authenticate().set_sessionToken(token)
+	peer.send(gm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+
 func _pvp_concede_smoke() -> void:
 	# Use independent raw profile peers to avoid sharing the GS identity between players.
 	var peers = [WebSocketPeer.new(), WebSocketPeer.new()]
-	var pvp = {"login": [false, false], "states": [null, null], "error": false}
+	var uids = ["", ""]
+	var pvp = {"auth_sent": [false, false], "tokens": ["", ""], "login": [false, false], "states": [null, null], "error": false}
 	var connected := true
 	for j in range(2):
-		var uid = "omen-integration-" + str(Time.get_ticks_usec()) + "-" + str(j)
-		if peers[j].connect_to_url(GS.get_server_base() + "/profiles/" + uid.uri_encode()) != OK:
+		uids[j] = "omen-integration-" + str(Time.get_ticks_usec()) + "-" + str(j)
+		if peers[j].connect_to_url(GS.get_server_base() + "/profiles/" + uids[j].uri_encode()) != OK:
 			connected = false
 	_expect(connected, "Two independent PVP profile connections start", "pvp_profiles_connect")
 	var poll_profiles = func():
 		for j in range(2):
 			peers[j].poll()
+			if peers[j].get_ready_state() == WebSocketPeer.STATE_OPEN and not pvp["auth_sent"][j]:
+				pvp["auth_sent"][j] = true
+				_send_raw_profile_auth(peers[j], uids[j])
 			if peers[j].get_ready_state() == WebSocketPeer.STATE_CLOSED:
 				pvp["error"] = true
 			while peers[j].get_available_packet_count() > 0:
@@ -956,6 +1004,7 @@ func _pvp_concede_smoke() -> void:
 					pvp["error"] = true
 					continue
 				if response.has_loginResponse():
+					pvp["tokens"][j] = response.get_loginResponse().get_sessionToken()
 					pvp["login"][j] = true
 				elif response.has_newGame():
 					pvp["states"][j] = response.get_newGame().get_game()
@@ -987,7 +1036,7 @@ func _pvp_concede_smoke() -> void:
 	_expect(left != null and right != null and left.get_id() == right.get_id() and left.get_player().get_id() != right.get_player().get_id() and left.get_player().get_id() == right.get_opponent().get_id() and right.get_player().get_id() == left.get_opponent().get_id(), "PVP snapshots agree on match and reciprocal player identities", "pvp_identity")
 	if left != null and right != null:
 		var matches = [WebSocketPeer.new(), WebSocketPeer.new()]
-		var live = {"states": [null, null], "error": false, "ends": [0, 0], "wins": [null, null]}
+		var live = {"auth_sent": [false, false], "states": [null, null], "error": false, "ends": [0, 0], "wins": [null, null]}
 		var match_connected := true
 		for j in range(2):
 			var initial = pvp["states"][j]
@@ -999,6 +1048,9 @@ func _pvp_concede_smoke() -> void:
 			poll_profiles.call()
 			for j in range(2):
 				matches[j].poll()
+				if matches[j].get_ready_state() == WebSocketPeer.STATE_OPEN and not live["auth_sent"][j]:
+					live["auth_sent"][j] = true
+					_send_raw_game_auth(matches[j], pvp["tokens"][j])
 				while matches[j].get_available_packet_count() > 0:
 					var response := GS.ServerGameMessages.ServerGameMessage.new()
 					if response.from_bytes(matches[j].get_packet()) != GS.ServerGameMessages.PB_ERR.NO_ERRORS:
@@ -1162,16 +1214,20 @@ func _capture_live_card_interaction(hand) -> void:
 func _natural_pvp():
 	# Use independent raw profile peers to avoid sharing the GS identity between players.
 	var peers = [WebSocketPeer.new(), WebSocketPeer.new()]
-	var pvp = {"login": [false, false], "states": [null, null], "error": false}
+	var uids = ["", ""]
+	var pvp = {"auth_sent": [false, false], "tokens": ["", ""], "login": [false, false], "states": [null, null], "error": false}
 	var connected := true
 	for j in range(2):
-		var uid = "omen-integration-" + str(Time.get_ticks_usec()) + "-" + str(j)
-		if peers[j].connect_to_url(GS.get_server_base() + "/profiles/" + uid.uri_encode()) != OK:
+		uids[j] = "omen-integration-" + str(Time.get_ticks_usec()) + "-" + str(j)
+		if peers[j].connect_to_url(GS.get_server_base() + "/profiles/" + uids[j].uri_encode()) != OK:
 			connected = false
 	_expect(connected, "Two independent PVP profile connections start", "pvp_natural_profiles_connect")
 	var poll_profiles = func():
 		for j in range(2):
 			peers[j].poll()
+			if peers[j].get_ready_state() == WebSocketPeer.STATE_OPEN and not pvp["auth_sent"][j]:
+				pvp["auth_sent"][j] = true
+				_send_raw_profile_auth(peers[j], uids[j])
 			if peers[j].get_ready_state() == WebSocketPeer.STATE_CLOSED:
 				pvp["error"] = true
 			while peers[j].get_available_packet_count() > 0:
@@ -1180,6 +1236,7 @@ func _natural_pvp():
 					pvp["error"] = true
 					continue
 				if response.has_loginResponse():
+					pvp["tokens"][j] = response.get_loginResponse().get_sessionToken()
 					pvp["login"][j] = true
 				elif response.has_newGame():
 					pvp["states"][j] = response.get_newGame().get_game()
@@ -1211,7 +1268,7 @@ func _natural_pvp():
 	_expect(left != null and right != null and left.get_id() == right.get_id() and left.get_player().get_id() != right.get_player().get_id() and left.get_player().get_id() == right.get_opponent().get_id() and right.get_player().get_id() == left.get_opponent().get_id(), "PVP snapshots agree on match and reciprocal player identities", "pvp_natural_identity")
 	if left != null and right != null:
 		var matches = [WebSocketPeer.new(), WebSocketPeer.new()]
-		var live = {"states": [null, null], "error": false, "ends": [0, 0], "wins": [null, null], "choices": [null, null]}
+		var live = {"auth_sent": [false, false], "states": [null, null], "error": false, "ends": [0, 0], "wins": [null, null], "choices": [null, null]}
 		var match_connected := true
 		for j in range(2):
 			var initial = pvp["states"][j]
@@ -1223,6 +1280,9 @@ func _natural_pvp():
 			poll_profiles.call()
 			for j in range(2):
 				matches[j].poll()
+				if matches[j].get_ready_state() == WebSocketPeer.STATE_OPEN and not live["auth_sent"][j]:
+					live["auth_sent"][j] = true
+					_send_raw_game_auth(matches[j], pvp["tokens"][j])
 				while matches[j].get_available_packet_count() > 0:
 					var response := GS.ServerGameMessages.ServerGameMessage.new()
 					if response.from_bytes(matches[j].get_packet()) != GS.ServerGameMessages.PB_ERR.NO_ERRORS:
@@ -1356,9 +1416,12 @@ func _draft_smoke():
 	var profile = WebSocketPeer.new()
 	var uid = "omen-integration-draft-" + str(Time.get_ticks_usec())
 	_expect(profile.connect_to_url(GS.get_server_base() + "/profiles/" + uid.uri_encode()) == OK, "Draft profile connects", "draft_profile_connect")
-	var draft = {"login": false, "state": null, "error": false, "match": null, "ai_id": ""}
+	var draft = {"auth_sent": false, "token": "", "login": false, "state": null, "error": false, "match": null, "ai_id": ""}
 	var poll_profile = func():
 		profile.poll()
+		if profile.get_ready_state() == WebSocketPeer.STATE_OPEN and not draft["auth_sent"]:
+			draft["auth_sent"] = true
+			_send_raw_profile_auth(profile, uid)
 		if profile.get_ready_state() == WebSocketPeer.STATE_CLOSED:
 			draft["error"] = true
 		while profile.get_available_packet_count() > 0:
@@ -1366,6 +1429,8 @@ func _draft_smoke():
 			if response.from_bytes(profile.get_packet()) != GS.ServerMessages.PB_ERR.NO_ERRORS:
 				draft["error"] = true
 			elif response.has_loginResponse():
+				draft["token"] = response.get_loginResponse().get_sessionToken()
+				GS.session_token = draft["token"]
 				draft["login"] = true
 			elif response.has_newDraft():
 				draft["state"] = response.get_newDraft().get_draft()
@@ -1529,10 +1594,13 @@ func _draft_smoke():
 			var peer = WebSocketPeer.new()
 			var url = GS.get_server_base() + "/ai/" + initial_match.get_player().get_id() + "/" + initial_match.get_id() + "/" + draft["ai_id"]
 			_expect(peer.connect_to_url(url) == OK, "Draft match transport connects", "draft_match_connect")
-			var terminal = {"snapshot": false, "count": 0, "win": null, "error": false}
+			var terminal = {"auth_sent": false, "snapshot": false, "count": 0, "win": null, "error": false}
 			var poll_match = func():
 				poll_profile.call()
 				peer.poll()
+				if peer.get_ready_state() == WebSocketPeer.STATE_OPEN and not terminal["auth_sent"]:
+					terminal["auth_sent"] = true
+					_send_raw_game_auth(peer, draft["token"])
 				while peer.get_available_packet_count() > 0:
 					var response := GS.ServerGameMessages.ServerGameMessage.new()
 					if response.from_bytes(peer.get_packet()) != GS.ServerGameMessages.PB_ERR.NO_ERRORS:

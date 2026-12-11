@@ -8,7 +8,9 @@ import javax.websocket.*;
 import javax.websocket.server.PathParam;
 import javax.websocket.server.ServerEndpoint;
 import java.io.IOException;
+import java.nio.ByteBuffer;
 import java.util.UUID;
+import java.util.concurrent.ScheduledFuture;
 import java.util.logging.Logger;
 
 import static com.visitor.protocol.ClientGameMessages.ClientGameMessage.PayloadCase.PICKCARDRESPONSE;
@@ -17,44 +19,82 @@ import static java.util.UUID.fromString;
 import static java.util.logging.Level.SEVERE;
 
 /**
- * @author pseudo
+ * Draft WebSocket endpoint. Authenticates via first-message {@code AuthenticateGame} and dispatches
+ * picks through the draft's serialized single-thread executor ({@code D2}, {@code D3}, {@code D5}).
  */
-@ServerEndpoint(value = "/drafts/{playerId}/{draftID}")
+@ServerEndpoint(value = "/drafts/{playerId}/{draftID}", configurator = OmenEndpointConfigurator.class)
 public class DraftEndpoint {
     private static final Logger LOG = Logger.getLogger(DraftEndpoint.class.getName());
 
-    Session session;
+    volatile Session session;
+    private volatile boolean authenticated;
+    private volatile ScheduledFuture<?> authTimeoutFuture;
+    private TokenBucketRateLimiter rateLimiter;
     UUID playerId;
     UUID draftID;
 
     @OnOpen
     public void onOpen(Session session, @PathParam("playerId") String playerId, @PathParam("draftID") String gameID) throws IOException, EncodeException {
         this.session = session;
-        this.playerId = UUID.fromString(playerId);
-        this.draftID = UUID.fromString(gameID);
+        this.authenticated = false;
+        this.rateLimiter = TokenBucketRateLimiter.forGameplay();
+        this.playerId = EndpointSecuritySupport.parseUuidOrClose(session, playerId, "playerId");
+        if (this.playerId == null) return;
+        this.draftID = EndpointSecuritySupport.parseUuidOrClose(session, gameID, "draftID");
+        if (this.draftID == null) return;
         session.getBasicRemote().setBatchingAllowed(false);
         session.getAsyncRemote().setBatchingAllowed(false);
-        session.setMaxIdleTimeout(0);
-        gameServer.addDraftConnection(this.draftID, this.playerId, this);
-        resendLastMessage();
+        session.setMaxIdleTimeout(EndpointSecuritySupport.gameIdleTimeoutMillis());
+        session.setMaxBinaryMessageBufferSize(EndpointSecuritySupport.MAX_GAME_FRAME_BYTES);
+        this.authTimeoutFuture = EndpointSecuritySupport.scheduleAuthTimeout(session, () -> this.authenticated);
     }
 
-    @OnMessage
+    @OnMessage(maxMessageSize = EndpointSecuritySupport.MAX_GAME_FRAME_BYTES)
     public void onMessage(Session session, byte[] message) {
-        new Thread(() -> {
-            try {
-                ClientGameMessage cgm = ClientGameMessage.parseFrom(message);
-                processMessage(cgm);
-            } catch (InvalidProtocolBufferException ex) {
-                LOG.log(SEVERE, "Invalid draft message draftId=" + draftID + " playerId=" + playerId, ex);
+        if (rateLimiter != null && !rateLimiter.tryConsume()) {
+            EndpointSecuritySupport.closePolicyViolation(session, "Rate limit exceeded");
+            return;
+        }
+        ClientGameMessage cgm;
+        try {
+            cgm = ClientGameMessage.parseFrom(message);
+        } catch (InvalidProtocolBufferException ex) {
+            LOG.warning(() -> "Invalid draft message draftId=" + draftID + " playerId=" + playerId);
+            EndpointSecuritySupport.closePolicyViolation(session, "Malformed draft message");
+            return;
+        }
+        if (!authenticated) {
+            if (!cgm.hasAuthenticate()) {
+                EndpointSecuritySupport.closePolicyViolation(session, "Authentication required");
+                return;
             }
-        }).start();
+            GameServer server = GeneralEndpoint.getGameServer();
+            SessionRegistry.SessionRecord record = server.getSessionRegistry()
+                    .authenticateToken(cgm.getAuthenticate().getSessionToken());
+            if (record == null) {
+                EndpointSecuritySupport.closePolicyViolation(session, "Invalid session token");
+                return;
+            }
+            this.authenticated = true;
+            EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+            this.authTimeoutFuture = null;
+            server.addAuthenticatedDraftConnection(this.draftID, this.playerId, record.sessionId, this);
+            return;
+        }
+        if (cgm.hasAuthenticate()) {
+            EndpointSecuritySupport.closePolicyViolation(session, "Already authenticated");
+            return;
+        }
+        processMessage(session, cgm);
     }
 
     @OnClose
     public void onClose(Session session) {
-        if (gameServer != null)
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
+        if (authenticated && gameServer != null && draftID != null && playerId != null) {
             gameServer.removeDraftConnection(draftID, playerId, this);
+        }
     }
 
     @OnError
@@ -63,20 +103,33 @@ public class DraftEndpoint {
     }
 
     public void send(ServerGameMessage.Builder builder) throws IOException, EncodeException {
+        Session current = this.session;
+        if (current == null || !current.isOpen()) return;
         ServerGameMessage message = builder.build();
-        session.getBasicRemote().sendObject(message.toByteArray());
+        current.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
     }
 
     public void close() {
         closeWithReason(new CloseReason(CloseReason.CloseCodes.VIOLATED_POLICY,
-                "Draft participant is not a member of this draft"));
+                "Draft participant is not authorized for this draft"));
     }
 
     public void closeForShutdown() {
         closeWithReason(new CloseReason(CloseReason.CloseCodes.GOING_AWAY, "Server shutting down"));
     }
 
+    public void closeReplaced() {
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
+        Session current = session;
+        session = null;
+        if (current == null) return;
+        EndpointSecuritySupport.closeReplaced(current);
+    }
+
     private void closeWithReason(CloseReason reason) {
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
         Session current = session;
         session = null;
         if (current == null) return;
@@ -90,13 +143,15 @@ public class DraftEndpoint {
     }
 
     public void resendLastMessage() throws IOException, EncodeException {
+        Session current = this.session;
+        if (current == null || !current.isOpen() || gameServer == null) return;
         ServerGameMessage lastMessage = gameServer.getDraftLastMessage(draftID, playerId);
         if (lastMessage != null) {
-            session.getBasicRemote().sendObject(lastMessage.toByteArray());
+            current.getBasicRemote().sendBinary(ByteBuffer.wrap(lastMessage.toByteArray()));
         }
     }
 
-    private void processMessage(ClientGameMessage message) {
+    private void processMessage(Session currentSession, ClientGameMessage message) {
         if (message.getPayloadCase() == PICKCARDRESPONSE) {
             String pickedCardRaw = message.getPickCardResponse().getPickedCard();
             String decisionIdRaw = message.getPickCardResponse().getDecisionId();
@@ -104,13 +159,16 @@ public class DraftEndpoint {
                 return;
             }
             try {
-                gameServer.draftPick(draftID, playerId, fromString(pickedCardRaw), fromString(decisionIdRaw));
+                UUID cardUuid = fromString(pickedCardRaw);
+                UUID decisionUuid = fromString(decisionIdRaw);
+                gameServer.dispatchDraftPick(draftID, playerId, cardUuid, decisionUuid);
             } catch (IllegalArgumentException ignored) {
-                // Reject malformed card or decision UUIDs cleanly.
+                EndpointSecuritySupport.closePolicyViolation(currentSession, "Malformed draft pick UUID");
             }
         } else {
             LOG.warning(() -> "Unexpected draft message draftId=" + draftID + " playerId=" + playerId
                     + " payload=" + message.getPayloadCase());
+            EndpointSecuritySupport.closePolicyViolation(currentSession, "Unexpected draft message");
         }
     }
 }
