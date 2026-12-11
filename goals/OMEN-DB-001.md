@@ -1,7 +1,7 @@
 # Goal: OMEN-DB-001 — DynamoDB Persistence for Profiles, Match Logs & Persistent Data
 
 - **Goal ID:** `OMEN-DB-001`
-- **Status:** `Approved / Queued (Phase 2 starts right after OMEN-SEC-001 merges)` (user approved all 4 recommendations `D1`–`D4` Option A 2026-12-11: 4 separate On-Demand domain tables, Gzipped 256 KB binary chunked replays w/ 30d TTL + `ReplayBlobStore` seam, AWS SDK v2 `dynamodb` + `url-connection-client` w/ `memory` offline default, sync profile/deck/session + bounded `AsyncMatchLogWriter` flushed on `SIGTERM`)
+- **Status:** `In Progress — Phase 2` (user approved all 4 recommendations `D1`–`D4` Option A 2026-12-11: 4 separate On-Demand domain tables, Gzipped 256 KB binary chunked replays w/ 30d TTL + `ReplayBlobStore` seam, AWS SDK v2 `dynamodb` + `url-connection-client` w/ `memory` offline default, sync profile/deck/session + bounded `AsyncMatchLogWriter` flushed on `SIGTERM`)
 - **Priority:** `P2`
 - **Branch:** `work/omen-db-001`
 - **Dependencies:** `OMEN-ENGINE-002` (done, `ed1b81f`), `OMEN-SERVER-OBS-001` (done, `b6d5350`), `OMEN-SEC-001` (player identity & session model)
@@ -28,9 +28,23 @@ Add pluggable Amazon DynamoDB persistence for OMEN user profiles, saved decks, m
      4. **Write Path & Latency:** Async non-blocking match-log persistence off `MatchExecutor` thread vs. synchronous writes on profile/deck mutations.
 2. **Phase 2 (Post-Approval):** Implement repository interfaces, `InMemory` default implementation, DynamoDB implementation, server wiring (including `/health` DB readiness & graceful flush on `SIGTERM`), and comprehensive unit/mocked-client tests without requiring live AWS credentials.
 
+## Phase 1 Summary & User Sign-Off Gate (`D1`–`D4`)
+
+Delivered [`Guides/docs/DYNAMODB_PERSISTENCE_DESIGN.md`](../Guides/docs/DYNAMODB_PERSISTENCE_DESIGN.md) (read-only audit; zero `Server/`, `Client/`, `Scripts/`, or live AWS edits):
+- **Audited Persistent Surfaces:** `PlayerProfile` (incl. tutorial chapter completion & match stats), `SavedDeck` (currently client-local `user://*.deck`), `MatchSummary` (currently discarded in `GameServer.removeGame`), `MatchReplayPayload` (`MatchRecorder` local JSONL, 1.5–6 MB raw / 150–600 KB Gzipped), and `SessionRecord` (`OMEN-SEC-001` `D1` 256-bit tokens keyed by `SHA-256` hash, 24h TTL), separated from ephemeral runtime state (`Game`/`MatchExecutor`, `Draft`, active `TutorialSession`, queues, sockets).
+- **Design Decisions Escalated for Explicit User Approval before Phase 2:**
+  - **D1 — Table Topology:** Recommend **Option A** — Separate domain tables (`omen_profiles`, `omen_decks`, `omen_matches`, `omen_sessions`, `PAY_PER_REQUEST`) vs. Option B (single-table `omen_data`).
+  - **D2 — Match Replay Size (>400 KB):** Recommend **Option A** — DynamoDB `MatchSummary` + Gzip native Binary (`B`) 256 KB chunked items (30d TTL) + pluggable `ReplayBlobStore` seam vs. Option B (mandatory S3 offload) or Option C (summary-only / local disk).
+  - **D3 — AWS SDK & Offline Testing:** Recommend **Option A** — AWS SDK v2 (`software.amazon.awssdk:dynamodb` + `url-connection-client`) + `OMEN_DB_BACKEND=memory` default + constructor-injected `DynamoDbClient` for offline unit tests + `OMEN_DYNAMODB_ENDPOINT` for DynamoDB Local vs. Option B (`dynamodb-enhanced`) or Option C (raw SigV4).
+  - **D4 — Write Path & Consistency:** Recommend **Option A** — Hybrid synchronous writes for profile/deck/session mutations + bounded `AsyncMatchLogWriter` off `MatchExecutor` drained/flushed on `SIGTERM` vs. Option B (synchronous all-around) or Option C (write-behind everywhere).
+
 ## Acceptance Criteria
 
-- [ ] **Phase 1:** Deliver `Guides/docs/DYNAMODB_PERSISTENCE_DESIGN.md` auditing all persistent data surfaces and escalating table schema, replay-size handling, SDK/offline mode, and write-path decisions for explicit user sign-off.
+- [x] **Phase 1:** Deliver `Guides/docs/DYNAMODB_PERSISTENCE_DESIGN.md` auditing all persistent data surfaces and escalating table schema, replay-size handling, SDK/offline mode, and write-path decisions for explicit user sign-off.
 - [ ] **Phase 2:** Implement repository abstraction (`ProfileRepository`, `DeckRepository`, `MatchLogRepository`, `SessionRepository`) with both offline `InMemory` default and AWS SDK v2 DynamoDB backend (configurable via environment variables; zero hardcoded credentials).
 - [ ] Wire non-blocking match-log persistence and graceful shutdown flush without regressing `MatchExecutor` serialization or `/health`.
 - [ ] Pass full local verification (`mvn -B -o test`, `Scripts/run_backend_integration.py --port 0`, `Scripts/` Python tests) with zero live AWS dependencies.
+
+## Local Verification Log
+
+- **Phase 1 (2026-12-11):** `python3 -B -W error -m unittest discover -s Scripts -v` — `77/77` passed (1.995s).
