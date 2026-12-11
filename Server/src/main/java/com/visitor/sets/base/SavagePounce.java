@@ -23,9 +23,9 @@ public final class SavagePounce extends Cantrip {
                 "{G}{G}{G} - If that damage kills the enemy unit, give the allied unit +1{A}/+1{H}.", owner);
 
         playable.addPlay(withCost -> { ally = null; enemy = null; });
-        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(controller),
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(this),
                 id -> ally = id, "Choose an allied unit.", false);
-        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(this),
                 id -> enemy = id, "Choose an enemy unit.", false);
         playable.addResolveEffect(() -> {
             Card yourUnit = game.getCard(ally);

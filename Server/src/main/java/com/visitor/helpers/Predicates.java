@@ -126,20 +126,40 @@ public abstract class Predicates {
         return c -> (isCard(c) && ((Card) c).controller.equals(controller)) || (isPlayer(c) && c.getId().equals(controller));
     }
 
+    public static Predicate<Targetable> isAlly(Card source) {
+        return c -> isAlly(source.controller).test(c);
+    }
+
     public static Predicate<Targetable> isEnemy(UUID controller) {
         return not(isAlly(controller));
+    }
+
+    public static Predicate<Targetable> isEnemy(Card source) {
+        return c -> isEnemy(source.controller).test(c);
     }
 
     public static Predicate<Targetable> isAllyUnit(UUID controller) {
         return and(Predicates::isUnit, isAlly(controller));
     }
 
+    public static Predicate<Targetable> isAllyUnit(Card source) {
+        return c -> isAllyUnit(source.controller).test(c);
+    }
+
     public static Predicate<Targetable> isEnemyUnit(UUID controller) {
         return and(Predicates::isUnit, not(isAlly(controller)));
     }
 
+    public static Predicate<Targetable> isEnemyUnit(Card source) {
+        return c -> isEnemyUnit(source.controller).test(c);
+    }
+
     public static Predicate<Targetable> isEnemyDamagable(UUID controller) {
         return c -> (isCard(c) && !((Card) c).controller.equals(controller) && ((Card) c).isDamagable()) || (isPlayer(c) && !c.getId().equals(controller));
+    }
+
+    public static Predicate<Targetable> isEnemyDamagable(Card source) {
+        return c -> isEnemyDamagable(source.controller).test(c);
     }
 
     public static Predicate<Targetable> anotherCard(UUID id) {

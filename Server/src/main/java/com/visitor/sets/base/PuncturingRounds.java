@@ -20,7 +20,7 @@ public class PuncturingRounds extends Cantrip {
                 "Target allied unit gains +3{A}/+0{H} until end of turn.",
                 owner);
 
-        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAlly(controller), t ->
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAlly(this), t ->
                 game.addAttackAndHealth(t, 3, 0, true), "", false);
     }
 }

@@ -5,13 +5,13 @@ import com.visitor.card.Card;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.Arraylist;
-import com.visitor.helpers.Hashmap;
 import com.visitor.helpers.HelperFunctions;
 import com.visitor.helpers.Predicates;
 import com.visitor.protocol.Types;
 
 import java.util.Objects;
 import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.UUID;
 import java.util.List;
 import java.util.HashSet;
@@ -41,7 +41,7 @@ public class Effect {
     private final Base.Zone zone;
     private Arraylist<UUID> targets;
 
-    private final Hashmap<UUID, Base.Zone> targetZones;
+    private final Map<UUID, Base.Zone> targetZones;
     private final Consumer<UUID> targetsEffect;
 
     public Effect(
@@ -63,7 +63,7 @@ public class Effect {
         this.targetingMessage = targetingMessage != null ? targetingMessage : "";
         this.targetsEffect = targetsEffect;
         this.targets = new Arraylist<>();
-        this.targetZones = new Hashmap<>();
+        this.targetZones = new LinkedHashMap<>();
     }
 
     public Effect(

@@ -28,7 +28,7 @@ public final class SanctuaryQuarantine extends Cantrip {
                     }
                 }, false);
         playable.addTargetSingleUnit(Base.Zone.Play,
-                Predicates.isAllyUnit(controller),
+                Predicates.isAllyUnit(this),
                 id -> MulticolorEffects.grantShield(game, controller, id, 1, true),
                 "Choose an allied unit.", false);
         playable.addResolveEffect(() -> {

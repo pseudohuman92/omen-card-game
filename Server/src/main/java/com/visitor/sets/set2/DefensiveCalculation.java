@@ -22,7 +22,7 @@ public final class DefensiveCalculation extends Cantrip {
         owner);
     playable.addTargetSingleUnit(
         Base.Zone.Play,
-        Predicates.isAllyUnit(controller),
+        Predicates.isAllyUnit(this),
         id -> {
           Card unit = game.getCard(id);
           boolean upgraded = game.getKnowledgeCount(controller, BLUE) >= 2

@@ -16,7 +16,7 @@ public final class DeathWarrant extends Cantrip {
                 "Destroy target enemy unit.", owner);
         addIntrinsicPrintedKeyword(Keyword.Debt, 4);
         playable.addTargetSingleUnit(Base.Zone.Both_Play,
-                Predicates.isEnemyUnit(controller), id -> {
+                Predicates.isEnemyUnit(this), id -> {
                     Card target = game.getCard(id);
                     if (isLegalTargetAtResolution(target)) {
                         game.destroy(id);

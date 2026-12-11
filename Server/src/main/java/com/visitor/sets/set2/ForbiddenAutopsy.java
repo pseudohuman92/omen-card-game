@@ -23,7 +23,7 @@ public final class ForbiddenAutopsy extends Ritual {
         owner);
     playable.addTargetSingleUnit(
         Base.Zone.Play,
-        Predicates.isAllyUnit(controller),
+        Predicates.isAllyUnit(this),
         game::destroy,
         "Choose an allied unit to sacrifice.",
         true);

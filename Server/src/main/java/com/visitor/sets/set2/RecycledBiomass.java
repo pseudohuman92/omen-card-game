@@ -28,7 +28,7 @@ public final class RecycledBiomass extends Ritual {
         false);
     playable.addTargetSingleUnit(
         Base.Zone.Play,
-        Predicates.isAllyUnit(controller),
+        Predicates.isAllyUnit(this),
         id -> {
           Card unit = game.getCard(id);
           if (unit != null && unit.zone == Base.Zone.Play) unit.addAttackAndHealth(2, 2, false);

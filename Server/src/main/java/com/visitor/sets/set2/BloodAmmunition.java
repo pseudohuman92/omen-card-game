@@ -18,13 +18,13 @@ public class BloodAmmunition extends Cantrip {
     public BloodAmmunition(Game game, UUID owner) {
         super(game, "Blood Ammunition", 1, new CounterMap<>(RED, 1).add(PURPLE, 1),
                 "Additional Cost — Sacrifice an allied unit.\nDeal damage to any enemy equal to the sacrificed unit's Attack.", owner);
-        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(controller), id -> {
+        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(this), id -> {
             Card unit = game.getCard(id);
             sacrificedAttack = unit.getAttack();
             game.destroy(id);
         }, "Destroy an ally unit as an additional cost.", true);
         playable.addTargetSingleCardOrPlayer(Base.Zone.Both_Play_With_Players,
-                Predicates.isEnemyDamagable(controller), "Choose an enemy.",
+                Predicates.isEnemyDamagable(this), "Choose an enemy.",
                 id -> game.dealDamage(getId(), id, sacrificedAttack), true, false);
     }
 }

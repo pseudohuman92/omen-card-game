@@ -14,7 +14,7 @@ public final class TissueTransplant extends Ritual {
         super(game, "Tissue Transplant", 3, new CounterMap<>(Knowledge.GREEN, 2),
                 "Give target allied unit +2{A}/+2{H}. Heal all damage from it.\n" +
                 "{G}{G}{G}{G} - Give it Regenerate 1.", owner);
-        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(controller), id -> {
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(this), id -> {
             Card target = game.getCard(id);
             if (target == null || target.zone != Base.Zone.Play || !target.controller.equals(controller)) return;
             target.addAttackAndHealth(2, 2, false);

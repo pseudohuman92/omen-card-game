@@ -361,17 +361,18 @@ public class Playable {
     public void setTargets(Arraylist<Types.TargetSelection> targets) {
         clear();
         for (Types.TargetSelection t : targets) {
+            Arraylist<UUID> parsed = new Arraylist<>(t.getTargetsList().stream().map(UUID::fromString).collect(java.util.stream.Collectors.toList()));
             Effect tr = costEffects.get(UUID.fromString(t.getId()));
-            if (tr != null){
-                tr.setTargets(UUIDHelper.toUUIDList(t.getTargetsList()));
+            if (tr != null) {
+                tr.setTargets(parsed);
             } else {
                 tr = resolveEffects.get(UUID.fromString(t.getId()));
-                if (tr != null){
-                    tr.setTargets(UUIDHelper.toUUIDList(t.getTargetsList()));
+                if (tr != null) {
+                    tr.setTargets(parsed);
                 } else {
                     tr = afterResolveEffects.get(UUID.fromString(t.getId()));
-                    if (tr != null){
-                        tr.setTargets(UUIDHelper.toUUIDList(t.getTargetsList()));
+                    if (tr != null) {
+                        tr.setTargets(parsed);
                     }
                 }
             }

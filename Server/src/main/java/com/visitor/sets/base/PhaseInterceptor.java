@@ -26,8 +26,8 @@ public final class PhaseInterceptor extends Unit {
         subtypes.add(Sentinel);
         com.visitor.sets.MulticolorEffects.installInsight(game, this, playable, INSIGHT_CAP);
         addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> {
-                    if (game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller)).isEmpty()) return;
-                    UUID chosen = game.selectFromZone(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
+                    if (game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(this)).isEmpty()) return;
+                    UUID chosen = game.selectFromZone(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(this),
                             1, 1, "Choose an enemy unit for Phase Disruptor.").get(0);
                     if (game.getKnowledgeCount(controller, BLUE) >= 4) game.returnToHand(chosen);
                     else game.deplete(chosen);

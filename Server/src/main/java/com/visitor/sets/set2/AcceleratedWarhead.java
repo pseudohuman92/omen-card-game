@@ -30,13 +30,13 @@ public final class AcceleratedWarhead extends Unit {
     subtypes.add(Machine);
     subtypes.add(Artillerist);
     addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> {
-          if (game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller))
+          if (game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(this))
               .isEmpty()) return;
           UUID id =
               game.selectFromZone(
                       controller,
                       Base.Zone.Both_Play,
-                      Predicates.isEnemyUnit(controller),
+                      Predicates.isEnemyUnit(this),
                       1,
                       1,
                       "Choose an enemy unit for Warhead Drone.")

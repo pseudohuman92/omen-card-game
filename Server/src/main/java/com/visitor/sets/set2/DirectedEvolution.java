@@ -27,13 +27,13 @@ public final class DirectedEvolution extends Ritual {
     addIntrinsicPrintedKeyword(Keyword.Forecast, 2);
     playable.addTargetSingleUnit(
         Base.Zone.Play,
-        Predicates.isAllyUnit(controller),
+        Predicates.isAllyUnit(this),
         id -> selectedAlly = id,
         "Choose an allied unit.",
         false);
     playable.addTargetSingleUnit(
         Base.Zone.Both_Play,
-        Predicates.isEnemyUnit(controller),
+        Predicates.isEnemyUnit(this),
         id -> selectedEnemy = id,
         "Choose an enemy unit.",
         false);

@@ -32,9 +32,9 @@ public final class SingularityProtocol extends Asset {
                 },
                 event -> {
                     if (!game.getAllFrom(game.getOpponentId(controller), Base.Zone.Play,
-                            Predicates.isEnemyUnit(controller)).isEmpty()) {
+                            Predicates.isEnemyUnit(this)).isEmpty()) {
                         UUID target = game.selectFromZone(controller, Base.Zone.Both_Play,
-                                Predicates.isEnemyUnit(controller), 1, 1,
+                                Predicates.isEnemyUnit(this), 1, 1,
                                 "Choose an enemy unit for Singularity Protocol.").get(0);
                         Card unit = game.getCard(target);
                         if (unit != null && unit.zone == Base.Zone.Play

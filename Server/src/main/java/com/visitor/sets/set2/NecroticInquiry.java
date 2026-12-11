@@ -22,7 +22,7 @@ public final class NecroticInquiry extends Ritual {
         owner);
     playable.addTargetSingleCard(
         Base.Zone.Discard_Pile,
-        Predicates.isAllyUnit(controller),
+        Predicates.isAllyUnit(this),
         "Choose a unit card to return to hand.",
         id -> com.visitor.sets.MulticolorEffects.returnFromDiscardToHand(game, controller, game.getCard(id)),
         false);

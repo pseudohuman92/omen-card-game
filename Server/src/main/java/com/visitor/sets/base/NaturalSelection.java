@@ -23,13 +23,13 @@ public final class NaturalSelection extends Ritual {
                 "{G}{G}{G}{G} - If the enemy unit is destroyed this way, give the allied unit +1{A}/+1{H}.", owner);
 
         playable.addPlay(withCost -> { ally = null; enemy = null; });
-        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(controller),
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(this),
                 id -> ally = id, "Choose an allied unit.", false);
-        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(this),
                 id -> enemy = id, "Choose a weaker enemy unit.", false);
         playable.addPlayAdditionalConditions(() -> game.getAllFrom(controller, Base.Zone.Play,
-                Predicates.isAllyUnit(controller)).stream().anyMatch(candidate ->
-                game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller))
+                Predicates.isAllyUnit(this)).stream().anyMatch(candidate ->
+                game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(this))
                         .stream().anyMatch(target -> ((Card) candidate).getAttack() > ((Card) target).getAttack())));
         playable.addResolveEffect(() -> {
             Card yourUnit = game.getCard(ally);

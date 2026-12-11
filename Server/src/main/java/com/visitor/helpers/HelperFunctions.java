@@ -37,51 +37,6 @@ public class HelperFunctions {
         return isSet2EnabledByDefault() ? ALL_SETS : List.of(COLLECTION_SET);
     }
 
-    public static Runnable runIf(boolean b, Runnable runnable, Runnable elseRun) {
-        return () -> {
-            if (b) {
-                runnable.run();
-            } else {
-                elseRun.run();
-            }
-        };
-    }
-
-    public static Runnable runIf(boolean b, Runnable runnable) {
-        return runIf(b, runnable, () -> {});
-    }
-
-    public static Runnable runIfEquals(Object object1, Object object2, Runnable runnable) {
-        return runIf(object1.equals(object2), runnable);
-    }
-    public static void runIfNotNull(Object object, Runnable runnable, Runnable elseRun) {
-        if (object != null) {
-            runnable.run();
-        } else {
-            java.util.logging.Logger.getLogger(HelperFunctions.class.getName())
-                    .fine(() -> "Skipped null target runnable=" + runnable);
-            elseRun.run();
-        }
-    }
-
-    public static <T> T runIfNotNull(Object object, Supplier<T> supplier, Supplier<T> elseRun) {
-        if (object != null) {
-            return supplier.get();
-        } else {
-            java.util.logging.Logger.getLogger(HelperFunctions.class.getName())
-                    .fine(() -> "Skipped null target supplier=" + supplier);
-            return elseRun.get();
-        }
-    }
-
-    public static void runIfNotNull(Object object, Runnable runnable) {
-        runIfNotNull(object, runnable, () -> {
-        });
-    }
-
-    public static <T> T runIfNotNull(Object object, Supplier<T> supplier) {
-        return runIfNotNull(object, supplier, () -> null);
-    }
 
     // Taken from stackoverflow
     public static List<String> getClassesInPackage(String packageName) {

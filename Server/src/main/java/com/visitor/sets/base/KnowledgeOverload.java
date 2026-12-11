@@ -17,7 +17,7 @@ public class KnowledgeOverload extends Ritual {
                 "{B}{B}{B}{B}{B} - Put that unit on top of its controller's deck instead.", owner);
         addIntrinsicPrintedKeyword(Keyword.Forecast, 1);
         playable.addTargetSingleUnit(Base.Zone.Both_Play,
-                Predicates.isEnemyUnit(controller),
+                Predicates.isEnemyUnit(this),
                 target -> {
                     if (game.getKnowledgeCount(controller, BLUE) >= 5)
                         game.putToTopOfDeck(target);

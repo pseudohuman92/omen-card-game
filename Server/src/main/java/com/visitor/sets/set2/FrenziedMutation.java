@@ -25,7 +25,7 @@ public final class FrenziedMutation extends Cantrip {
         owner);
     playable.addTargetSingleUnit(
         Base.Zone.Play,
-        Predicates.isAllyUnit(controller),
+        Predicates.isAllyUnit(this),
         id -> {
           Card unit = game.getCard(id);
           if (unit != null && unit.zone == Base.Zone.Play) {

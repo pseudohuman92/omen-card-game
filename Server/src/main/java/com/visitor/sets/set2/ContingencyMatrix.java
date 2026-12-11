@@ -23,7 +23,7 @@ public final class ContingencyMatrix extends Cantrip {
     addIntrinsicPrintedKeyword(Keyword.Forecast, 2);
     playable.addTargetSingleUnit(
         Base.Zone.Both_Play,
-        Predicates.isEnemyUnit(controller),
+        Predicates.isEnemyUnit(this),
         id -> com.visitor.sets.MulticolorEffects.suppress(game, id),
         "Choose an enemy unit.",
         false);

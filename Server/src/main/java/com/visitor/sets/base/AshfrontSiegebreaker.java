@@ -24,7 +24,7 @@ public final class AshfrontSiegebreaker extends Unit {
         addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class,
                 event -> zone == Base.Zone.Play && event.cardId().equals(getId()),
                 event -> {
-                    game.forEachInZone(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller), id -> {
+                    game.forEachInZone(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(this), id -> {
                         Card unit = game.getCard(id);
                         if (unit != null && unit.zone == Base.Zone.Play) {
                             game.dealDamage(getId(), id, 2);

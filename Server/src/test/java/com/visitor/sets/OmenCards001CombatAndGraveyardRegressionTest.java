@@ -20,7 +20,6 @@ import com.visitor.game.PendingTransform;
 import com.visitor.game.Player;
 import com.visitor.game.TransformCatalog;
 import com.visitor.game.parts.Base;
-import com.visitor.game.parts.Combat;
 import com.visitor.game.parts.Game;
 import com.visitor.game.parts.GameTestFixture;
 import com.visitor.helpers.Arraylist;

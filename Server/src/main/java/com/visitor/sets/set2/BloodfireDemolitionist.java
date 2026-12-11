@@ -20,7 +20,7 @@ public class BloodfireDemolitionist extends Unit {
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, text)
                 .addTargeting(Base.Zone.Play, c -> Predicates.isAllyUnit(controller).test(c) && Predicates.isUnit(c)
                         && !c.getId().equals(getId()), 1, 1, "Destroy another ally unit.", game::destroy, true)
-                .addTargeting(Base.Zone.Both_Play_With_Players, Predicates.isEnemyDamagable(controller),
+                .addTargeting(Base.Zone.Both_Play_With_Players, Predicates.isEnemyDamagable(this),
                         1, 1, "Choose an enemy.", id -> game.dealDamage(getId(), id, 2), false));
     }
 }

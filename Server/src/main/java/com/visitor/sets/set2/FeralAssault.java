@@ -31,13 +31,13 @@ public final class FeralAssault extends Cantrip {
         });
     playable.addTargetSingleUnit(
         Base.Zone.Both_Play,
-        Predicates.isAllyUnit(controller),
+        Predicates.isAllyUnit(this),
         id -> ally = id,
         "Choose an allied unit.",
         false);
     playable.addTargetSingleUnit(
         Base.Zone.Both_Play,
-        Predicates.isEnemyUnit(controller),
+        Predicates.isEnemyUnit(this),
         id -> enemy = id,
         "Choose an enemy unit.",
         false);

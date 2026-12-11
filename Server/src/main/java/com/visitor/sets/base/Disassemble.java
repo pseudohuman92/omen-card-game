@@ -18,7 +18,7 @@ public class Disassemble extends Cantrip {
                 "Return target allied unit to your hand. Draw a card.\n{Y}{Y}{Y} - Mobilize 1.",
                 owner);
 
-        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(controller),
+        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(this),
                 target -> {
                     game.returnToHand(target);
                     game.draw(controller, 1);

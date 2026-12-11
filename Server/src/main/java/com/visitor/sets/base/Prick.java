@@ -16,7 +16,7 @@ public class Prick extends Cantrip {
                 new CounterMap<>(RED, 1), "Deal 1 damage to up to two target enemy units.",
                 owner);
 
-        playable.addTargetMultipleCards(Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
+        playable.addTargetMultipleCards(Base.Zone.Both_Play, Predicates.isEnemyUnit(this),
                 0, 2, "Choose up to two enemy units.",
                 t -> game.dealDamage(getId(), t, 1), false);
     }

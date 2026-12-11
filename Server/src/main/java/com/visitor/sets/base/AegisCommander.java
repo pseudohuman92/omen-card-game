@@ -1,50 +1,37 @@
 package com.visitor.sets.base;
 
-import com.visitor.game.events.TypedFacts;
-import com.visitor.game.events.TypedObserver;
-
 import com.visitor.card.Card;
+import com.visitor.card.dsl.Auras;
+import com.visitor.card.dsl.KnowledgeCost;
+import com.visitor.card.dsl.Queries;
+import com.visitor.card.dsl.TransformSupport;
 import com.visitor.card.types.Unit;
-import com.visitor.game.PendingTransform;
-import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
-import com.visitor.helpers.CounterMap;
+
 import java.util.UUID;
-import static com.visitor.card.Card.CardSubtype.*;
-import static com.visitor.card.Card.Keyword.*;
-import static com.visitor.protocol.Types.Knowledge.*;
+
+import static com.visitor.card.Card.CardSubtype.Commander;
+import static com.visitor.card.Card.CardSubtype.Human;
+import static com.visitor.card.Card.Keyword.Command;
+import static com.visitor.card.Card.Keyword.Transform;
 
 public final class AegisCommander extends Unit {
 
     public AegisCommander(Game game, UUID owner) {
-        super(game, "Aegis Commander", 5, new CounterMap<>(YELLOW, 3), "Command 2: Other allied units gain +1{A}/+1{H}.\nTransform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis Sector Director.", 3, 5, 2, owner);
+        super(game, "Aegis Commander", 5, KnowledgeCost.yellow(3),
+                "Command 2: Other allied units gain +1{A}/+1{H}.\nTransform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis Sector Director.",
+                3, 5, 2, owner);
         addIntrinsicKeyword(Command, false);
         addIntrinsicKeyword(Transform, false);
-        addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller)
-                        && !getTransformProgress().isTransformed() && hasFourOtherReadyAllies(), event -> game.enqueuePendingTransform(new PendingTransform(this,
-                        "base.AegisCommander", "base.AegisHighCommander"))));
         subtypes.add(Human);
         subtypes.add(Commander);
+        Auras.continuousStatBonus(this,
+                () -> Queries.otherReadyAllyUnits(game, this) >= 2,
+                Auras.otherAllyUnits(), +1, +1);
+        TransformSupport.atEndOfMyTurn(this,
+                () -> Queries.otherReadyAllyUnits(game, this) >= 4,
+                AegisHighCommander.class);
     }
-
-    private boolean commands(Card target) {
-        return zone == Base.Zone.Play && target != this && target.zone == Base.Zone.Play
-                && controller.equals(target.controller) && target.hasType(CardType.Unit)
-                && game.getAllFrom(controller, Base.Zone.Play, candidate ->
-                    candidate instanceof Card && candidate != this
-                        && ((Card) candidate).hasType(CardType.Unit)
-                        && !((Card) candidate).isDepleted()).size() >= 2;
-    }
-
-    private boolean hasFourOtherReadyAllies() {
-        return game.getAllFrom(controller, Base.Zone.Play, target ->
-                target instanceof Card && target != this
-                        && ((Card) target).hasType(CardType.Unit)
-                        && !((Card) target).isDepleted()).size() >= 4;
-    }
-
-    @Override public int getContinuousAttackBonusFor(Card target) { return commands(target) ? 1 : 0; }
-    @Override public int getContinuousHealthBonusFor(Card target) { return commands(target) ? 1 : 0; }
 
     @Override public Card createTransformDestination() {
         return new AegisHighCommander(game, controller);

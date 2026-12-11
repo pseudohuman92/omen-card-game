@@ -237,12 +237,12 @@ public class ActivatedAbility {
         clear();
         for (Types.TargetSelection t : targets) {
             Effect tr = costEffects.get(UUID.fromString(t.getId()));
-            if (tr != null){
-                tr.setTargets(UUIDHelper.toUUIDList(t.getTargetsList()));
+            if (tr != null) {
+                tr.setTargets(new Arraylist<>(t.getTargetsList().stream().map(UUID::fromString).collect(java.util.stream.Collectors.toList())));
             } else {
                 tr = effects.get(UUID.fromString(t.getId()));
-                if (tr != null){
-                    tr.setTargets(UUIDHelper.toUUIDList(t.getTargetsList()));
+                if (tr != null) {
+                    tr.setTargets(new Arraylist<>(t.getTargetsList().stream().map(UUID::fromString).collect(java.util.stream.Collectors.toList())));
                 }
             }
         }

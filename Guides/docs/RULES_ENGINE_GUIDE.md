@@ -1,8 +1,8 @@
 # OMEN Rules Engine Architecture, Refactor Blueprint & Card-Authoring Guide
 
-> **Document Status:** `OMEN-ENGINE-003` Phase 1 Architecture & Card-Authoring Audit (base commit `7ae58c8c5b47`, 257 cards in `sets/base`).
+> **Document Status:** `OMEN-ENGINE-003` Phase 2 Complete (D1–D6 implemented on `work/omen-engine-003`, 272 cards across `sets/base` [205] and `sets/set2` [67]).
 > **Companion Specs:** [`OMEN_Implementation_Guide.md`](../Implementation/OMEN_Implementation_Guide.md), [`MATCH_EXECUTION.md`](MATCH_EXECUTION.md), [`MATCH_REPLAY_LOG.md`](MATCH_REPLAY_LOG.md), and [`UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md`](UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md).
-> **Non-Negotiable Invariants:** Preserve `com.visitor.*` package names and `base.*` card IDs, server-authoritative legality via `MatchExecutor`, AI rule parity, deterministic turn-player-first event/trigger ordering, Transform state preservation, `MatchStateInvariants`, `OMEN-ENGINE-002` seeded replay determinism, and 100% existing approved gameplay semantics.
+> **Non-Negotiable Invariants:** Preserve `com.visitor.*` package names and `base.*`/`set2.*` card IDs, server-authoritative legality via `MatchExecutor`, AI rule parity, deterministic turn-player-first event/trigger ordering, Transform state preservation, `MatchStateInvariants`, `OMEN-ENGINE-002` seeded replay determinism, and 100% existing approved gameplay semantics.
 
 ---
 
@@ -258,3 +258,43 @@ Before Phase 2 modifies any `Server/` code, explicit user sign-off is requested 
 6. **D6 — Phase 2 Card Migration Strategy**
    - *Options:* **(A) Recommended:** Phased vertical batches after Part A engine extractions pass: (1) DSL core + pilot on the 4 copy-pasted Transform Engine Assets & 5 Alternate-Victory cards; (2) 61 eager-`controller` targeting/cost cards; (3) 14 continuous-aura & remaining Transform/Token cards; (4) remaining triggered/simple cards in 20–30 card batches, each verified with `mvn -B -o test` and `OMEN-ENGINE-002` replay tests. **(B)** Migrate all 257 cards in a single pass.
    - *Trade-off:* Option A keeps diffs reviewable, isolates any subtle behavioral edge cases immediately, and lets the replay suite catch regressions per batch.
+
+---
+
+## 7. Phase 2 Implemented Architecture & Canonical New-Card Authoring Guide (2026-12-11)
+
+All six recommendations (`D1`–`D6`) have been implemented on `work/omen-engine-003`:
+
+### 7.1 Refactored `game/parts/` Architecture (`D1`, `D2`)
+
+The 17-class linear inheritance chain has been collapsed to **8 cohesive layers** plus **3 extracted composed collaborators**, cutting `Game.java` from 3,759 lines to a ~872-line backward-compatible facade:
+
+- **Inheritance chain (8 layers, down from 17):**
+  `Base` → `ZoneAndLegality` *(consolidated from `Getters`, `Extractors`, `Putters`, `Checkers`, `HigherOrder`)* → `Messaging` *(absorbed `Connections`)* → `Events` → `Stack` → `Actions` *(absorbed `CardDelegators`, `PlayerDelegators`; delegates to `CombatEngine`)* → `ClientActions` *(delegates to `TurnManager`)* → `Game` *(thin facade delegating to `EventStagingEngine`)*.
+- **Extracted Collaborators:**
+  1. **`EventStagingEngine`** (`com.visitor.game.parts.EventStagingEngine`, ~3,300L) — owns all `OMEN-EVENT-001` staged transactions, live replacement sessions, suspended optional-replacement parents, and atomic draw/zone/damage/trample/death commit pipelines.
+  2. **`CombatEngine`** (`com.visitor.game.parts.CombatEngine`, ~250L) — owns First Strike & normal combat damage waves, attacker/blocker cleanup, control-change combat exit, and Killer unit-to-unit combat (using dynamic controller targeting).
+  3. **`TurnManager`** (`com.visitor.game.parts.TurnManager`, ~175L) — owns the phase state machine (`REDRAW` → `BEGIN` → `MAIN_BEFORE` → `ATTACK` → `ATTACK_PLAY` → `BLOCK` → `BLOCK_PLAY` → `MAIN_AFTER` → `END`), 5-step turn-start ordering (pre-refresh Asset Transforms → refresh → Debt repayment → normal draw → Lien & start-of-turn abilities), and end-of-turn cleanup.
+
+### 7.2 Helper Replacements & Safety Fixes (`D3`)
+
+- **`Arraylist`:** Replaced unsafe index-loop `forEach` with defensive snapshot iteration (`new ArrayList<>(this)`) so removals during iteration never skip elements or throw `ConcurrentModificationException`; replaced `parallelStream()` in `transform()` and `transformToStringList()` with sequential `stream()` to eliminate thread-safety violations inside `MatchExecutor`.
+- **`Hashmap` & `UUIDHelper`:** Replaced all rules-engine usages (`Base`, `Connections`/`Messaging`, `Draft`, `Effect`, `Actions`, `ActivatedAbility`, `Playable`) with standard `java.util.LinkedHashMap` and Java streams; marked `Hashmap` and `UUIDHelper` `@Deprecated`.
+- **`HelperFunctions.runIf*`:** Removed all trivial `runIf`/`runIfEquals`/`runIfNotNull` wrappers and replaced with direct null checks in `Card`.
+- **`Predicates`:** Added dynamic `Card`-accepting overloads (`Predicates.isAlly(this)`, `isEnemy(this)`, `isAllyUnit(this)`, `isEnemyUnit(this)`, `isEnemyDamagable(this)`) that evaluate `source.controller` at legality-check and resolution time, fixing **80 eager-`controller` capture sites** across 59 card files (plus 17 full-DSL migrated cards = **76 migrated cards** across `base/` and `set2/`).
+- **Dead code:** Stripped legacy commented-out blocks in `Game.java` and `Stack.java`.
+
+### 7.3 Canonical New-Card Authoring Pattern (`com.visitor.card.dsl` — `D4`, `D5`, `D6`)
+
+When authoring a new card in `com.visitor.sets.base` or `com.visitor.sets.set2`:
+
+1. **Knowledge cost (`KnowledgeCost`):** Use `KnowledgeCost.purple(2)`, `KnowledgeCost.of(RED, 1, PURPLE, 2)`, or `KnowledgeCost.none()` instead of `new CounterMap<>(...)`.
+2. **Dynamic targeting (`Targets`):** Use `Targets.addCost(this, Targets.allyUnit(...), ...)` and `Targets.addEffect(this, Targets.enemyUnit(...), ...)` — never capture `controller` eagerly in a constructor.
+3. **Activated abilities (`Ability`):** Use `Ability.slow(this, cost, text)` / `Ability.fast(this, cost, text)` with `.depleting()`, `.sacrificeSelf()`, `.cost(...)`, `.target(...)`, `.effect(...)`, `.register()`.
+4. **Triggered abilities (`TriggerDsl`):** Use `TriggerDsl.onMyTurnStart`, `onMyTurnEnd`, `onWhenInPlay`, `onDamageInPlay`, `onDeathInPlay` — `zone == Base.Zone.Play` and dynamic `controller` guards are enforced automatically.
+5. **Continuous auras (`Auras`):** Use `Auras.continuousStatBonus(this, condition, targetFilter, +A, +H)` and `Auras.continuousKeyword(...)` instead of overriding `getContinuous*BonusFor`.
+6. **Multi-turn & end-of-turn Transforms (`TransformSupport`):** Use `TransformSupport.trackQualifiedTurns(this, requiredTurns, Dest.class, ...)` (auto-installs controller continuity and `leavePlay()` cleanup) or `TransformSupport.atEndOfMyTurn(this, condition, Dest.class)` — never hardcode `"base.X"` string IDs.
+7. **Alternate victory (`VictoryHooks`):** Use `VictoryHooks.atEndOfMyTurn(this, winPredicate)` so the trigger and `claimBattlefieldVictory` share one predicate and preserve OMEN's turn-player tiebreaker.
+8. **Typed queries, explicit durations & tokens (`Queries`, `Modifiers`, `Tokens`):** Use `Queries.allyUnits`/`readyAllyUnits`/`otherReadyAllyUnits` (zero `instanceof Card` casts), `Modifiers.buff(..., Duration.UNTIL_END_OF_TURN | PERMANENT)`, and `Tokens.create(game, controller, UnitToken::Bat_1_1)`.
+9. **Metadata parity (`D5`):** Every card must match `Guides/omen_cards.json` (verified automatically across all 272 cards by `CardCatalogMetadataParityTest`).
+

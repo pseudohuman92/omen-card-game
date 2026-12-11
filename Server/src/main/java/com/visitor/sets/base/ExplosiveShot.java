@@ -18,7 +18,7 @@ public class ExplosiveShot extends Cantrip {
                 owner);
 
         playable.addTargetSingleUnitOrPlayer(Base.Zone.Both_Play_With_Players,
-                Predicates.isEnemy(controller),
+                Predicates.isEnemy(this),
                 (t) -> {
                     if (game.hasKnowledge(controller, new CounterMap<>(RED, 3))){
                         game.dealDamage(getId(), t, 3);
