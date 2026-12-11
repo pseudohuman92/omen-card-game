@@ -31,6 +31,7 @@
 | `OMEN-EMOTES-001` | P3 | Planned (**Wave 7**: in-match sticker emotes & mute) | `CLIENT-UI-001` (done), `CLIENT-ANIM-001`, `SEC-001` | [EMOTES-001](goals/OMEN-EMOTES-001.md) |
 | `OMEN-CARD-VARIANTS-001` | P3 | Planned (**Wave 7**: alternate art & card foiling) | `CLIENT-ANIM-001`, `LORE-006`, `SET-001`, `DB-001` | [VARIANTS-001](goals/OMEN-CARD-VARIANTS-001.md) |
 | `OMEN-THEMES-001` | P3 | Planned (**Wave 7**: client visual customization & themes) | `CLIENT-UI-001` (done), `CLIENT-ANIM-001`, `CLIENT-UX-001` | [THEMES-001](goals/OMEN-THEMES-001.md) |
+| `OMEN-STORE-001` | P3 | Planned (**Wave 7**: cosmetics-only in-game store) | `SEC-001`, `DB-001`, `EMOTES-001`, `CARD-VARIANTS-001`, `THEMES-001` | [STORE-001](goals/OMEN-STORE-001.md) |
 | `OMEN-INFRA-001` | P3 | Planned (**Wave 7**: Java/Jetty/Maven/Proto) | `QA-001`, `PROTO-001` (done) | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-CLIENT-TOUCH-001` | P2 | Verified (Automated) / Pending Device Check | `MOBILE-EXPORT-001` (done) | [TOUCH-001](goals/OMEN-CLIENT-TOUCH-001.md) |
 | `OMEN-REPLAY-RECOVERY-001` | — | Deferred | — | [HISTORY](GOALS_HISTORY.md) |
