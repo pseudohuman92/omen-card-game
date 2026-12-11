@@ -1,16 +1,176 @@
-const root='assets/client/card-components/Icons/Factions/';
-const factions=[['Parallax','The Parallax Institute','Blue','#4e9bb8','You seek understanding before action. Your instinct is to uncover hidden patterns and turn preparation into power.','Insight, Forecast, card advantage and Knowledge scaling.'],['Primordial Strain','The Primordial Strain','Green','#82914a','You value resilience and transformation. Rather than preserve the familiar, you adapt to whatever the world demands.','Permanent growth, regeneration and combat.'],['Covenant','The Hollow Covenant','Purple','#8660a1','You recognise that power has a price. You favour deliberate exchanges and finding value where others see only loss.','Sacrifice, death triggers and life drain.'],['Ash','The Ash Front','Red','#b35443','You favour decisive change over waiting for permission. You are drawn to initiative, independence and challenging entrenched power.','Blitz, direct damage and offensive pressure.'],['Aegis','The Aegis Directorate','Yellow','#b49a55','You value stability and protection. You prefer a disciplined plan that can withstand uncertainty and control the pace.','Shield, Mobilize, Command, Suppress and Retaliate.']];
-const questions=[
-['An unexplained phenomenon appears in your city. What is your first instinct?','Investigate it and establish what is happening.','Learn how to survive and adapt to it.','Discover what it offers and what it demands in return.','Act before powerful institutions can monopolise it.','Contain it and protect the people nearby.'],
-['What makes a society strongest?','Its willingness to question what it knows.','Its ability to evolve under pressure.','Its recognition that every privilege carries an obligation.','Its freedom to challenge established authority.','Its ability to coordinate and keep people safe.'],
-['Your plan fails unexpectedly. What do you do?','Analyse the failure and revise my assumptions.','Change my approach to fit the new conditions.','Accept the loss and salvage something valuable from it.','Seize the initiative with a bold alternative.','Stabilise the situation and rebuild a reliable plan.'],
-['Which compromise would you find most difficult?','Leaving important questions unanswered.','Refusing to change even when circumstances demand it.','Expecting benefits without accepting their costs.','Accepting an unjust system for the sake of convenience.','Allowing preventable chaos to threaten others.'],
-['In a card game, what kind of victory feels most satisfying?','A carefully assembled engine producing overwhelming value.','A small unit growing into an unstoppable threat.','Turning calculated sacrifices into a winning advantage.','A decisive offensive before the opponent can recover.','Absorbing pressure and winning from a secure position.'],
-['Your opponent has the advantage. What is your preferred response?','Draw into more options and prepare a powerful comeback.','Strengthen surviving units and make favourable trades.','Exchange resources until their advantage disappears.','Find an opening and force them onto the defensive.','Protect key units and interrupt their strongest plays.'],
-['Which principle would guide your future?','Understanding opens possibilities.','Survival requires transformation.','Nothing valuable comes without a price.','Change requires courage to act.','Security requires discipline.']];
-const stage=document.querySelector('#stage'), progress=document.querySelector('#progress'), back=document.querySelector('#back'), next=document.querySelector('#next');let step=0,answers=Array(7).fill(null),done=false;
-const orders=questions.map((_,i)=>[0,1,2,3,4].sort((a,b)=>((a*3+i*2)%5)-((b*3+i*2)%5)));
-document.querySelector('#marks').innerHTML=factions.map(f=>`<img src="${root}${f[2]}.png" alt="${f[0]}">`).join('');
-function render(){done=false;progress.innerHTML=`<div class="quiz-status">Question ${step+1} / ${questions.length}</div><div class="quiz-progress"><span style="width:${(step+1)/7*100}%"></span></div>`;stage.innerHTML=`<h2 id="question">${questions[step][0]}</h2><fieldset class="quiz-options" aria-labelledby="question">${orders[step].map(i=>`<label class="quiz-option"><input type="radio" name="answer" value="${i}" ${answers[step]===i?'checked':''}><span>${questions[step][i+1]}</span></label>`).join('')}</fieldset>`;back.disabled=step===0;next.disabled=answers[step]===null;next.textContent=step===6?'Reveal my faction':'Continue';stage.querySelectorAll('input').forEach(el=>el.addEventListener('change',()=>{answers[step]=Number(el.value);next.disabled=false}));}
-function result(){done=true;const scores=factions.map((_,i)=>answers.filter(a=>a===i).length);const max=Math.max(...scores);const tied=scores.map((n,i)=>n===max?i:-1).filter(i=>i>=0);const winner=tied.includes(answers[6])?answers[6]:[...answers].reverse().find(a=>tied.includes(a));const f=factions[winner];progress.innerHTML='<div class="quiz-status">Assessment complete / 007</div><div class="quiz-progress"><span style="width:100%"></span></div>';stage.innerHTML=`<div class="quiz-result" style="--accent:${f[3]}"><img src="${root}${f[2]}.png" alt=""><div class="quiz-status">Your faction affinity</div><h2>${f[1]}</h2><p>${f[4]}</p><p><strong>On the battlefield:</strong> ${f[5]}</p>${tied.length>1?`<p>Shared highest affinity: ${tied.map(i=>factions[i][0]).join(', ')}. Your later preferences break the tie.</p>`:''}<h3>Affinity profile</h3>${scores.map((n,i)=>`<div class="quiz-score" style="--accent:${factions[i][3]}"><span>${factions[i][0]}</span><i><span style="width:${n/7*100}%"></span></i><span>${n}/7</span></div>`).join('')}<a class="button button-primary" href="factions.html#${["parallax","strain","covenant","ash","aegis"][winner]}-gameplay">Explore your faction</a><a class="button button-quiet" href="cards.html?faction=${f[2].toUpperCase()}#cards">View cards</a><p class="quiz-small">A fictional affinity quiz, not a psychological assessment.</p></div>`;back.disabled=false;next.disabled=false;next.textContent='Retake quiz';}
-back.addEventListener('click',()=>{if(done){step=6;render()}else if(step>0){step--;render()}});next.addEventListener('click',()=>{if(done){answers.fill(null);step=0;render();return}if(answers[step]===null)return;if(step===6)result();else{step++;render()}});document.querySelector('#menu-toggle').addEventListener('click',()=>{const n=document.querySelector('.nav-links');document.querySelector('#menu-toggle').setAttribute('aria-expanded',String(n.classList.toggle('is-open')))});render();
+const root = 'assets/client/card-components/Icons/Factions/';
+const factions = [
+  [
+    'Parallax',
+    'The Parallax Institute',
+    'Blue',
+    '#4e9bb8',
+    'You seek understanding before action. Your instinct is to record what cannot agree and turn observation and preparation into overwhelming advantage.',
+    'Insight, Forecast, card draw and Knowledge scaling.'
+  ],
+  [
+    'Primordial Strain',
+    'The Primordial Strain',
+    'Green',
+    '#82914a',
+    'You value resilience and transformation. Rather than preserve fragile boundaries, you adapt to whatever the world demands.',
+    'Adapt, Harvest, Transform, Regenerate and Killer combat.'
+  ],
+  [
+    'Hollow Covenant',
+    'The Hollow Covenant',
+    'Purple',
+    '#8e68aa',
+    'You recognise that a promise survives its speaker. You favour binding bargains, deliberate sacrifices and finding power where others see only loss.',
+    'Deadly, Drain, Debt, Forecast and death triggers.'
+  ],
+  [
+    'Ash Front',
+    'The Ash Front',
+    'Red',
+    '#c25542',
+    'You favour decisive collective defiance over waiting for permission. You are drawn to initiative, improvisation and breaking entrenched power.',
+    'Blitz, direct damage Actions, attack triggers and Debt.'
+  ],
+  [
+    'Aegis Directorate',
+    'The Aegis Directorate',
+    'Yellow',
+    '#c4a34f',
+    'You value continuity and engineered protection. You prefer disciplined formations and containment grids that withstand chaos and control the pace.',
+    'Shield, Mobilize, Command, Suppress and Retaliate.'
+  ]
+];
+const questions = [
+  [
+    'An unexplained phenomenon appears in your city. What is your first instinct?',
+    'Investigate it and record every discrepancy.',
+    'Learn how to survive and adapt to it.',
+    'Discover what it offers and what obligation it demands in return.',
+    'Act before private institutions can monopolise it.',
+    'Contain the perimeter and protect the civilians nearby.'
+  ],
+  [
+    'What makes a community strongest?',
+    'Its willingness to question what it assumes it knows.',
+    'Its ability to evolve and shelter its own under pressure.',
+    'Its recognition that every privilege carries a binding obligation.',
+    'Its freedom to challenge imposed authority.',
+    'Its ability to coordinate reliable protection and continuity.'
+  ],
+  [
+    'Your plan fails unexpectedly. What do you do?',
+    'Analyse the failure and revise my assumptions.',
+    'Change my approach to fit the new conditions.',
+    'Accept the loss and salvage something valuable from it.',
+    'Seize the initiative with a bold alternative.',
+    'Stabilise the perimeter and rebuild a reliable plan.'
+  ],
+  [
+    'Which compromise would you find most difficult?',
+    'Leaving important questions unanswered.',
+    'Refusing to change even when survival demands it.',
+    'Expecting benefits without accepting their costs.',
+    'Accepting an unjust system for the sake of convenience.',
+    'Allowing preventable chaos to threaten ordinary people.'
+  ],
+  [
+    'In a card game, what kind of victory feels most satisfying?',
+    'A carefully assembled engine producing overwhelming value.',
+    'A resilient unit evolving into an unstoppable threat.',
+    'Turning calculated sacrifices and Debt into a winning advantage.',
+    'A decisive offensive before the opponent can recover.',
+    'Absorbing pressure behind Shields and winning from a secure formation.'
+  ],
+  [
+    'Your opponent has the advantage. What is your preferred response?',
+    'Draw into more options and prepare a decisive comeback.',
+    'Strengthen surviving units and force favourable trades.',
+    'Exchange resources until their advantage disappears.',
+    'Find an opening and force them onto the defensive.',
+    'Protect key units, Suppress threats and interrupt their strongest plays.'
+  ],
+  [
+    'Which principle would guide your future?',
+    'Record what cannot agree.',
+    'No body is owed to anyone.',
+    'A promise survives its speaker.',
+    'Nothing built above us without us.',
+    'Continuity is care.'
+  ]
+];
+const stage = document.querySelector('#stage'),
+  progress = document.querySelector('#progress'),
+  back = document.querySelector('#back'),
+  next = document.querySelector('#next');
+let step = 0,
+  answers = Array(7).fill(null),
+  done = false;
+const orders = questions.map((_, i) => [0, 1, 2, 3, 4].sort((a, b) => ((a * 3 + i * 2) % 5) - ((b * 3 + i * 2) % 5)));
+document.querySelector('#marks').innerHTML = factions.map(f => `<img src="${root}${f[2]}.png" alt="${f[0]}">`).join('');
+function render() {
+  done = false;
+  progress.innerHTML = `<div class="quiz-status">Question ${step + 1} / ${questions.length}</div><div class="quiz-progress"><span style="width:${((step + 1) / 7) * 100}%"></span></div>`;
+  stage.innerHTML = `<h2 id="question">${questions[step][0]}</h2><fieldset class="quiz-options" aria-labelledby="question">${orders[step]
+    .map(
+      i =>
+        `<label class="quiz-option"><input type="radio" name="answer" value="${i}" ${answers[step] === i ? 'checked' : ''}><span>${questions[step][i + 1]}</span></label>`
+    )
+    .join('')}</fieldset>`;
+  back.disabled = step === 0;
+  next.disabled = answers[step] === null;
+  next.textContent = step === 6 ? 'Reveal my faction' : 'Continue';
+  stage.querySelectorAll('input').forEach(el =>
+    el.addEventListener('change', () => {
+      answers[step] = Number(el.value);
+      next.disabled = false;
+    })
+  );
+}
+function result() {
+  done = true;
+  const scores = factions.map((_, i) => answers.filter(a => a === i).length);
+  const max = Math.max(...scores);
+  const tied = scores.map((n, i) => (n === max ? i : -1)).filter(i => i >= 0);
+  const winner = tied.includes(answers[6]) ? answers[6] : [...answers].reverse().find(a => tied.includes(a));
+  const f = factions[winner];
+  progress.innerHTML = '<div class="quiz-status">Assessment complete / 007</div><div class="quiz-progress"><span style="width:100%"></span></div>';
+  stage.innerHTML = `<div class="quiz-result" style="--accent:${f[3]}"><img src="${root}${f[2]}.png" alt=""><div class="quiz-status">Your faction affinity</div><h2>${f[1]}</h2><p>${f[4]}</p><p><strong>On the battlefield:</strong> ${f[5]}</p>${tied.length > 1 ? `<p>Shared highest affinity: ${tied.map(i => factions[i][0]).join(', ')}. Your later preferences break the tie.</p>` : ''}<h3>Affinity profile</h3>${scores
+    .map(
+      (n, i) =>
+        `<div class="quiz-score" style="--accent:${factions[i][3]}"><span>${factions[i][0]}</span><i><span style="width:${(n / 7) * 100}%"></span></i><span>${n}/7</span></div>`
+    )
+    .join('')}<a class="button button-primary" href="factions.html#${['parallax', 'strain', 'covenant', 'ash', 'aegis'][winner]}">Explore your faction</a><a class="button button-quiet" href="cards.html?faction=${f[2].toUpperCase()}#cards">View cards</a><p class="quiz-small">A fictional affinity quiz, not a psychological assessment.</p></div>`;
+  back.disabled = false;
+  next.disabled = false;
+  next.textContent = 'Retake quiz';
+}
+back.addEventListener('click', () => {
+  if (done) {
+    step = 6;
+    render();
+  } else if (step > 0) {
+    step--;
+    render();
+  }
+});
+next.addEventListener('click', () => {
+  if (done) {
+    answers.fill(null);
+    step = 0;
+    render();
+    return;
+  }
+  if (answers[step] === null) return;
+  if (step === 6) result();
+  else {
+    step++;
+    render();
+  }
+});
+document.querySelector('#menu-toggle').addEventListener('click', () => {
+  const n = document.querySelector('.nav-links');
+  document.querySelector('#menu-toggle').setAttribute('aria-expanded', String(n.classList.toggle('is-open')));
+});
+if (document.querySelector('#year')) document.querySelector('#year').textContent = new Date().getFullYear();
+render();

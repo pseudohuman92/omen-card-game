@@ -1,53 +1,369 @@
-<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Factions — Omen</title><link rel="stylesheet" href="styles.css"></head><body><div class="grain" aria-hidden="true"></div>
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0b0c0d">
+  <meta name="description" content="Explore Omen's five factions and ten dual-faction borderlands — philosophies, canonical mottos, battlefield strategies, and signature cards.">
+  <title>Factions — Omen</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@700;800&family=Barlow:wght@400;500;600&family=Cormorant+Garamond:ital,wght@1,500;1,600&display=swap">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
   <header class="topbar">
     <a class="brand" href="index.html" aria-label="Omen home">
       <img src="assets/client/ui/omen_components/logo/omen_nav_logo.png" alt="Omen">
     </a>
-    <nav class="nav-links" aria-label="Main navigation"><a href="lore.html">World &amp; Lore</a>
+    <nav class="nav-links" aria-label="Main navigation">
+      <a href="lore.html">World &amp; Lore</a>
       <a href="quiz.html">Find your faction</a>
       <a href="factions.html" aria-current="page">Factions</a>
       <a href="learn.html">Learn to play</a>
       <a href="cards.html">Card archive</a>
     </nav>
-    <a class="nav-cta" href="cards.html">Explore the archive <span>↗</span></a>
+    <a class="nav-cta" href="index.html#download">Download Omen</a>
     <button class="menu-toggle" id="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
   </header>
 
+  <main id="top">
+    <section class="section-wrap dossier-intro">
+      <div class="section-kicker">WORLD INTELLIGENCE <span>/ FIVE FACTIONS</span></div>
+      <h1>Five paths. <em>No clean hands.</em></h1>
+      <p>Discover the five incompatible powers shaping humanity during the Unsealing, and see how their Dark Low Fantasy philosophies translate into decisions on the battlefield.</p>
+    </section>
 
-<main id="top"><section class="section-wrap dossier-intro"><div class="section-kicker">WORLD INTELLIGENCE / FIVE FACTIONS</div><h1>Five paths. <em>No clean hands.</em></h1><p>Discover the powers shaping humanity, and learn how their philosophies translate into decisions on the battlefield.</p></section><nav class="dossier-nav" aria-label="Faction dossiers">
-<a href="#parallax" style="--accent:#4e9bb8"><img src="assets/client/card-components/Icons/Factions/Blue.png" alt="">Parallax</a>
-<a href="#strain" style="--accent:#82914a"><img src="assets/client/card-components/Icons/Factions/Green.png" alt="">Primordial Strain</a>
-<a href="#covenant" style="--accent:#8660a1"><img src="assets/client/card-components/Icons/Factions/Purple.png" alt="">Covenant</a>
-<a href="#ash" style="--accent:#b35443"><img src="assets/client/card-components/Icons/Factions/Red.png" alt="">Ash</a>
-<a href="#aegis" style="--accent:#b49a55"><img src="assets/client/card-components/Icons/Factions/Yellow.png" alt="">Aegis</a>
-</nav>
-<section class="section-wrap dossier faction-parallax" id="parallax" style="--accent:#4e9bb8"><div class="dossier-banner"><img src="assets/client/card-backs/Visitor%20-%20Blue%20Card%20Back.png" alt="Parallax faction card back" loading="lazy"><div><div class="section-kicker">DOSSIER 01 / BLUE</div><h2>The Parallax Institute</h2><p class="dossier-motto">Knowledge is a weapon.</p><p>Knowledge, perception and clandestine science</p></div></div><div class="dossier-columns"><article><h3>World &amp; philosophy</h3><p>Behind the walls of research hospitals, abandoned universities and underground laboratories, the Institute investigates phenomena that ordinary science cannot explain. Neural interfaces, aging terminals and imperfect prototypes become instruments for observing the impossible.</p><p>Its promise is understanding: a world in which the unknown can be measured and mastered. Its danger is intellectual arrogance, treating human beings as experimental subjects rather than ends in themselves.</p></article><article><h3>Play style</h3><p class="dossier-motto">Engine-building and resource planning</p><p>Insight, Forecast, card draw, Knowledge scaling and temporary Essence.</p><h4>Strengths</h4><p>Card advantage and scaling.</p><h4>Weaknesses</h4><p>Preparation consumes time; early pressure can punish slow development.</p></article></div><h3>Battlefield strategy</h3><div class="dossier-strategy">
-<article><span>Early game</span><p>Develop Knowledge and Essence early; surplus Blue Knowledge unlocks Insight discounts and Forecast helps plan draws.</p></article>
-<article><span>Mid game</span><p>Build a resource engine and use card draw to maintain options. Sequence temporary essence before ordinary essence is spent.</p></article>
-<article><span>Late game</span><p>Convert accumulated knowledge and prepared cards into powerful late-game plays.</p></article>
-</div><h3>Representative cards</h3><div class="dossier-cards"><a href="cards.html?faction=BLUE&amp;q=Junior Researcher#cards">Junior Researcher ↗</a><a href="cards.html?faction=BLUE&amp;q=Research Laboratory#cards">Research Laboratory ↗</a><a href="cards.html?faction=BLUE&amp;q=Quantum Reactor#cards">Quantum Reactor ↗</a><a href="cards.html?faction=BLUE&amp;q=Parallax Entity#cards">Parallax Entity ↗</a></div><a class="button button-quiet" href="cards.html?faction=BLUE#cards">Explore Parallax cards ↗</a><div class="signature-play" id="parallax-gameplay"><h3>Signature gameplay</h3><p>Experimental Breakthrough builds Blue Knowledge; surplus Blue Knowledge then discounts Absolute Understanding through Insight. Both cards also offer Forecast to plan future draws.</p><div class="signature-cards"><a href="cards.html?card=base.AbsoluteUnderstanding"><img loading="lazy" src="assets/card-images/base/Absolute%20Understanding.png" alt="" onerror="this.onerror=null;this.src='assets/client/card-backs/Card%20Back.png'"><strong>Absolute Understanding</strong><span>Insight 3 · Forecast 2</span><p>Gain {B}. Draw 3 cards.
-6{B} - Draw an additional card.</p></a><a href="cards.html?card=base.ExperimentalBreakthrough"><img loading="lazy" src="assets/card-images/base/Experimental%20Breakthrough.png" alt="" onerror="this.onerror=null;this.src='assets/client/card-backs/Card%20Back.png'"><strong>Experimental Breakthrough</strong><span>Forecast 2</span><p>Gain {B}. Draw a card.
-{B}{B}{B}{B}{B} - Draw an additional card.</p></a></div></div></section>
-<section class="section-wrap dossier faction-strain" id="strain" style="--accent:#82914a"><div class="dossier-banner"><img src="assets/client/card-backs/Visitor%20-%20Green%20Card%20Back.png" alt="Primordial Strain faction card back" loading="lazy"><div><div class="section-kicker">DOSSIER 02 / GREEN</div><h2>The Primordial Strain</h2><p class="dossier-motto">Survival rewrites the rules.</p><p>Survival, adaptation and biological inheritance</p></div></div><div class="dossier-columns"><article><h3>World &amp; philosophy</h3><p>In contaminated waterways, illegal surgical theatres and factories reclaimed by organic growth, the Primordial Strain embodies biology that refuses to remain contained. Grafts, scars and accelerated regeneration turn survival into physical transformation.</p><p>Its promise is resilience beyond the limits of the ordinary body. Its cost is the loss of familiar human boundaries: adaptation may preserve life while changing what that life means.</p></article><article><h3>Play style</h3><p class="dossier-motto">Growing battlefield and resilient combat</p><p>Adapt, Harvest, Transform, Regenerate and Killer.</p><h4>Strengths</h4><p>Persistent growth and durable units.</p><h4>Weaknesses</h4><p>Removal that bypasses combat can erase investment; avoid concentrating every upgrade on one target.</p></article></div><h3>Battlefield strategy</h3><div class="dossier-strategy">
-<article><span>Early game</span><p>Establish inexpensive units and build toward green knowledge thresholds.</p></article>
-<article><span>Mid game</span><p>Choose combats that your units can survive; use permanent stat gains and healing to compound their value.</p></article>
-<article><span>Late game</span><p>Protect your developed threats and turn accumulated growth into decisive attacks.</p></article>
-</div><h3>Representative cards</h3><div class="dossier-cards"><a href="cards.html?faction=GREEN&amp;q=Patient Zero#cards">Patient Zero ↗</a><a href="cards.html?faction=GREEN&amp;q=Bonebreaker#cards">Bonebreaker ↗</a><a href="cards.html?faction=GREEN&amp;q=Rapid Regenerator#cards">Rapid Regenerator ↗</a><a href="cards.html?faction=GREEN&amp;q=Fleshbound Colossus#cards">Fleshbound Colossus ↗</a></div><a class="button button-quiet" href="cards.html?faction=GREEN#cards">Explore Primordial Strain cards ↗</a><div class="signature-play" id="strain-gameplay"><h3>Signature gameplay</h3><p>Use Killer to seek favourable unit combat. Bonebreaker grows after kills, while Alpha Predator heals after kills and transforms after two enemy unit kills in combat. Each tracks its own events.</p><div class="signature-cards"><a href="cards.html?card=base.AlphaPredator"><img loading="lazy" src="assets/card-images/base/Alpha%20Predator.png" alt="" onerror="this.onerror=null;this.src='assets/client/card-backs/Card%20Back.png'"><strong>Alpha Predator</strong><span>Killer · Transform</span><p>Whenever this unit kills another unit in combat, heal all damage from it.
-Transform: This unit kills two enemy units in combat. Transform into Apex Predator.</p></a><a href="cards.html?card=base.Bonebreaker"><img loading="lazy" src="assets/card-images/base/Bonebreaker.png" alt="" onerror="this.onerror=null;this.src='assets/client/card-backs/Card%20Back.png'"><strong>Bonebreaker</strong><span>Killer</span><p>Whenever this unit kills another unit in combat, give it +1{A}/+1{H}.</p></a></div></div></section>
-<section class="section-wrap dossier faction-covenant" id="covenant" style="--accent:#8660a1"><div class="dossier-banner"><img src="assets/client/card-backs/Visitor%20-%20Purple%20Card%20Back.png" alt="Covenant faction card back" loading="lazy"><div><div class="section-kicker">DOSSIER 03 / PURPLE</div><h2>The Hollow Covenant</h2><p class="dossier-motto">Every life has a price.</p><p>Sacrifice, obligation and occult secrecy</p></div></div><div class="dossier-columns"><article><h3>World &amp; philosophy</h3><p>Forgotten subway tunnels, mortuaries and abandoned hospitals conceal the Covenant’s practices. Its physicians, patrons and reanimators work at the boundary between life and death, using ritual, obligation and unsettling forms of restoration.</p><p>The Covenant offers a way to bargain with mortality. Its moral danger lies in treating life as currency and turning personal obligations into instruments of power.</p></article><article><h3>Play style</h3><p class="dossier-motto">Attrition and sacrifice</p><p>Deadly, Drain, death triggers, Forecast and Debt. Plan repayments carefully.</p><h4>Strengths</h4><p>Efficient trades and value from losses.</p><h4>Weaknesses</h4><p>Sacrifice costs and self-inflicted health loss can leave you vulnerable to fast opponents.</p></article></div><h3>Battlefield strategy</h3><div class="dossier-strategy">
-<article><span>Early game</span><p>Deploy cheap units and establish useful death-trigger effects.</p></article>
-<article><span>Mid game</span><p>Trade resources deliberately; sacrifice units only when the resulting effect outweighs their remaining battlefield value.</p></article>
-<article><span>Late game</span><p>Use accumulated card advantage, life drain and removal to exhaust opposing resources.</p></article>
-</div><h3>Representative cards</h3><div class="dossier-cards"><a href="cards.html?faction=PURPLE&amp;q=Assassin#cards">Assassin ↗</a><a href="cards.html?faction=PURPLE&amp;q=Blood Price#cards">Blood Price ↗</a><a href="cards.html?faction=PURPLE&amp;q=Necropainter#cards">Necropainter ↗</a><a href="cards.html?faction=PURPLE&amp;q=Reanimator#cards">Reanimator ↗</a></div><a class="button button-quiet" href="cards.html?faction=PURPLE#cards">Explore Covenant cards ↗</a><div class="signature-play" id="covenant-gameplay"><h3>Signature gameplay</h3><p>Keep Assassin in play while allied Deadly units kill enemies in combat to progress its transformation. Deathless Spawn instead supplies recurring value when it dies; it does not itself have Deadly.</p><div class="signature-cards"><a href="cards.html?card=base.Assassin"><img loading="lazy" src="assets/card-images/base/Assassin.png" alt="" onerror="this.onerror=null;this.src='assets/client/card-backs/Card%20Back.png'"><strong>Assassin</strong><span>Deadly · Transform</span><p>Transform: Two enemy units are killed in combat by allied units with Deadly while this unit is in play. Transform into Deathbringer.</p></a><a href="cards.html?card=base.EternalSpawn"><img loading="lazy" src="assets/card-images/base/Deathless%20Spawn.png" alt="" onerror="this.onerror=null;this.src='assets/client/card-backs/Card%20Back.png'"><strong>Deathless Spawn</strong><span>Decay</span><p>When this unit dies, Forecast 1. Create a copy of it in your hand.</p></a></div></div></section>
-<section class="section-wrap dossier faction-ash" id="ash" style="--accent:#b35443"><div class="dossier-banner"><img src="assets/client/card-backs/Visitor%20-%20Red%20Card%20Back.png" alt="Ash faction card back" loading="lazy"><div><div class="section-kicker">DOSSIER 04 / RED</div><h2>The Ash Front</h2><p class="dossier-motto">The old world must burn.</p><p>Insurgency, destruction and revolution</p></div></div><div class="dossier-columns"><article><h3>World &amp; philosophy</h3><p>Barricaded streets, burning factories and improvised command centres form the landscape of the Ash Front. Its fighters rely on scavenged armour, modified equipment and unstable experimental technology rather than immaculate military infrastructure.</p><p>The Front promises liberation from institutions that refuse to change. Its danger is that destruction can become an end in itself, leaving little of the world it claims to liberate.</p></article><article><h3>Play style</h3><p class="dossier-motto">Aggression and direct damage</p><p>Blitz, Trample, attack triggers, damage Actions and Debt.</p><h4>Strengths</h4><p>Fast pressure and reach.</p><h4>Weaknesses</h4><p>Defensive shields and efficient trades can blunt momentum; spending every card early risks running out of options.</p></article></div><h3>Battlefield strategy</h3><div class="dossier-strategy">
-<article><span>Early game</span><p>Deploy inexpensive threats and begin pressuring opposing health.</p></article>
-<article><span>Mid game</span><p>Combine attacks and damage effects; decide whether removal opens a profitable attack or whether direct damage advances your win condition.</p></article>
-<article><span>Late game</span><p>Finish with damage spells or a final coordinated attack before slower engines dominate.</p></article>
-</div><h3>Representative cards</h3><div class="dossier-cards"><a href="cards.html?faction=RED&amp;q=Hit Team#cards">Hit Team ↗</a><a href="cards.html?faction=RED&amp;q=Explosive Shot#cards">Explosive Shot ↗</a><a href="cards.html?faction=RED&amp;q=Deployment Truck#cards">Deployment Truck ↗</a><a href="cards.html?faction=RED&amp;q=Prefire#cards">Prefire ↗</a></div><a class="button button-quiet" href="cards.html?faction=RED#cards">Explore Ash cards ↗</a><div class="signature-play" id="ash-gameplay"><h3>Signature gameplay</h3><p>Blitz enables immediate pressure. Shock Raiders draws when it deals attack damage to a player; Troop Carrier creates two Stormtroopers when it dies. These are complementary threats, not an automatic combo.</p><div class="signature-cards"><a href="cards.html?card=base.BlitzRobbers"><img loading="lazy" src="assets/card-images/base/Shock%20Raiders.png" alt="" onerror="this.onerror=null;this.src='assets/client/card-backs/Card%20Back.png'"><strong>Shock Raiders</strong><span>Blitz · Transform</span><p>Whenever this unit deals attack damage to a player, draw a card.
-Transform: This unit has dealt a total of at least 3 attack damage to your opponent. Transform into Notorious Raiders.</p></a><a href="cards.html?card=base.DeploymentTruck"><img loading="lazy" src="assets/card-images/base/Troop%20Carrier.png" alt="" onerror="this.onerror=null;this.src='assets/client/card-backs/Card%20Back.png'"><strong>Troop Carrier</strong><span>Blitz</span><p>When this unit dies, create 2 Stormtroopers.</p></a></div></div></section>
-<section class="section-wrap dossier faction-aegis" id="aegis" style="--accent:#b49a55"><div class="dossier-banner"><img src="assets/client/card-backs/Visitor%20-%20Yellow%20Card%20Back.png" alt="Aegis faction card back" loading="lazy"><div><div class="section-kicker">DOSSIER 05 / YELLOW</div><h2>The Aegis Directorate</h2><p class="dossier-motto">Order is the last defence.</p><p>Order, security and technological control</p></div></div><div class="dossier-columns"><article><h3>World &amp; philosophy</h3><p>Fortified districts, surveillance centres and automated factories express the Directorate’s belief in engineered security. Standardised armour, drones and precisely controlled barriers contrast with the improvisation of the Ash Front.</p><p>Its promise is stability and protection in an increasingly dangerous world. Its price is submission to an architecture of surveillance, discipline and control.</p></article><article><h3>Play style</h3><p class="dossier-motto">Coordinated formations and defensive control</p><p>Shield, Mobilize, Command, Suppress and Retaliate.</p><h4>Strengths</h4><p>Protection and battlefield control.</p><h4>Weaknesses</h4><p>Pure defence does not win by itself; shield removal and threats that bypass your defensive plan require answers.</p></article></div><h3>Battlefield strategy</h3><div class="dossier-strategy">
-<article><span>Early game</span><p>Establish defensive units and preserve health while building yellow knowledge.</p></article>
-<article><span>Mid game</span><p>Use Shield to survive attacks, Suppress enemy threats and Mobilize depleted allies to maintain ready formations for Command.</p></article>
-<article><span>Late game</span><p>Build a ready formation to activate Command bonuses, then turn defensive stability into offensive pressure. Retaliate rewards surviving blocks.</p></article>
-</div><h3>Representative cards</h3><div class="dossier-cards"><a href="cards.html?faction=YELLOW&amp;q=Sentry#cards">Sentry ↗</a><a href="cards.html?faction=YELLOW&amp;q=Fortress#cards">Fortress ↗</a><a href="cards.html?faction=YELLOW&amp;q=Shield Barrage#cards">Shield Barrage ↗</a><a href="cards.html?faction=YELLOW&amp;q=Optimal Primo#cards">Optimal Primo ↗</a></div><a class="button button-quiet" href="cards.html?faction=YELLOW#cards">Explore Aegis cards ↗</a><div class="signature-play" id="aegis-gameplay"><h3>Signature gameplay</h3><p>At three Yellow Knowledge, Recon Drone can Suppress an enemy on entry. Guardian Drone can Mobilize a depleted ally. Together they shift battlefield readiness, subject to suppression counters and legal targets.</p><div class="signature-cards"><a href="cards.html?card=base.AirBlaster"><img loading="lazy" src="assets/card-images/base/Guardian%20Drone.png" alt="" onerror="this.onerror=null;this.src='assets/client/card-backs/Card%20Back.png'"><strong>Guardian Drone</strong><span>Mobilize</span><p></p></a><a href="cards.html?card=base.Drone"><img loading="lazy" src="assets/card-images/base/Recon%20Drone.png" alt="" onerror="this.onerror=null;this.src='assets/client/card-backs/Card%20Back.png'"><strong>Recon Drone</strong><span>Evasive</span><p>{Y}{Y}{Y} - When this unit enters play, Suppress target enemy unit.</p></a></div></div></section>
-<section class="section-wrap dossier-note"><p>World descriptions expand the repository visual guidelines. Gameplay advice is an interpretation of the card pool and engine rules, not a tested competitive ranking or additional official lore.</p><a href="https://github.com/pseudohuman92/omen-card-game/blob/main/Guides/OMEN_Visual_Aesthetic_Guidelines.md">Visual guidelines ↗</a> · <a href="https://github.com/pseudohuman92/omen-card-game/blob/main/Guides/OMEN_Rules_Reference.md">Rules reference ↗</a></section></main><footer class="footer"><a href="index.html" class="footer-brand">Omen</a><a href="cards.html">Card archive</a></footer><script>document.getElementById("menu-toggle").addEventListener("click",()=>{const n=document.querySelector(".nav-links");document.getElementById("menu-toggle").setAttribute("aria-expanded",String(n.classList.toggle("is-open")))})</script></body></html>
+    <nav class="dossier-nav" aria-label="Faction dossiers">
+      <a href="#parallax" style="--accent:#4e9bb8"><img src="assets/client/card-components/Icons/Factions/Blue.png" alt="">Parallax</a>
+      <a href="#strain" style="--accent:#82914a"><img src="assets/client/card-components/Icons/Factions/Green.png" alt="">Primordial Strain</a>
+      <a href="#covenant" style="--accent:#8e68aa"><img src="assets/client/card-components/Icons/Factions/Purple.png" alt="">Hollow Covenant</a>
+      <a href="#ash" style="--accent:#c25542"><img src="assets/client/card-components/Icons/Factions/Red.png" alt="">Ash Front</a>
+      <a href="#aegis" style="--accent:#c4a34f"><img src="assets/client/card-components/Icons/Factions/Yellow.png" alt="">Aegis Directorate</a>
+      <a href="#borderlands" style="--accent:#a8a69d">10 Hybrids</a>
+    </nav>
+
+    <section class="section-wrap dossier" id="parallax" style="--accent:#4e9bb8">
+      <div class="dossier-banner">
+        <img src="assets/card-images/base/Parallax%20Entity.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Parallax Entity signature illustration" loading="lazy">
+        <div>
+          <div class="section-kicker">DOSSIER 01 / BLUE · OBSERVES</div>
+          <h2>The Parallax Institute</h2>
+          <p class="dossier-motto">“Record what cannot agree.”</p>
+          <p>Clandestine perception science, clinical anomaly observation, and Knowledge engines.</p>
+        </div>
+      </div>
+      <div class="dossier-columns">
+        <article>
+          <h3>World &amp; philosophy</h3>
+          <p>Behind the glass walls of disused teaching hospitals, underground observatories, and discrepancy archives, the Parallax Institute measures real supernatural and anomalous phenomena that refuse ordinary physics. Neural optics, aged terminals, and clinical trials turn the impossible into data.</p>
+          <p>Its promise is understanding: a world where the unknown can be mapped and mastered. Its danger is intellectual arrogance — treating human participants as subjects under glass.</p>
+        </article>
+        <article>
+          <h3>Battlefield identity</h3>
+          <p><strong>Engine-building, card draw, and Knowledge scaling.</strong></p>
+          <p>Core mechanics: Insight, Forecast, card draw, Knowledge thresholds, and temporary Essence.</p>
+          <h4>Strengths</h4>
+          <p>Deep card selection, scaling cost discounts via surplus Blue Knowledge, and overwhelming late-game engines.</p>
+          <h4>Weaknesses</h4>
+          <p>Preparation consumes tempo; relentless early pressure can punish slow setup.</p>
+        </article>
+      </div>
+      <h3>Game plan</h3>
+      <div class="dossier-strategy">
+        <article><span>Early game</span><p>Develop Blue Knowledge and Essence steadily; use Forecast to smooth draws and set up Insight discounts.</p></article>
+        <article><span>Mid game</span><p>Assemble drawing Assets and spend temporary Essence before ordinary Essence to chain plays efficiently.</p></article>
+        <article><span>Late game</span><p>Convert accumulated Blue Knowledge thresholds into decisive card advantage and high-impact finishers.</p></article>
+      </div>
+      <h3>Representative cards</h3>
+      <div class="dossier-cards">
+        <a href="cards.html?card=base.JuniorResearcher">Junior Researcher ↗</a>
+        <a href="cards.html?card=base.ResearchLaboratory">Predictive Research Lab ↗</a>
+        <a href="cards.html?card=base.QuantumReactor">Quantum Reactor ↗</a>
+        <a href="cards.html?card=base.ParallaxEntity">Parallax Entity ↗</a>
+      </div>
+      <a class="button button-quiet" href="cards.html?faction=BLUE#cards">Browse all Parallax cards ↗</a>
+      <div class="signature-play" id="parallax-gameplay">
+        <h3>Signature gameplay</h3>
+        <p>Experimental Breakthrough builds Blue Knowledge; surplus Blue Knowledge then discounts Absolute Understanding through Insight while both cards use Forecast to curate upcoming draws.</p>
+        <div class="signature-cards">
+          <a href="cards.html?card=base.AbsoluteUnderstanding">
+            <img loading="lazy" src="assets/card-images/base/Absolute%20Understanding.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Absolute Understanding">
+            <div><strong>Absolute Understanding</strong><span>Insight 3 · Forecast 2</span><p>Gain {B}. Draw 3 cards. At 6{B}, draw an additional card.</p></div>
+          </a>
+          <a href="cards.html?card=base.ExperimentalBreakthrough">
+            <img loading="lazy" src="assets/card-images/base/Experimental%20Breakthrough.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Experimental Breakthrough">
+            <div><strong>Experimental Breakthrough</strong><span>Forecast 2</span><p>Gain {B}. Draw a card. At 5{B}, draw an additional card.</p></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap dossier" id="strain" style="--accent:#82914a">
+      <div class="dossier-banner">
+        <img src="assets/card-images/base/Alpha%20Predator.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Alpha Predator signature illustration" loading="lazy">
+        <div>
+          <div class="section-kicker">DOSSIER 02 / GREEN · ADAPTS</div>
+          <h2>The Primordial Strain</h2>
+          <p class="dossier-motto">“No body is owed to anyone.”</p>
+          <p>Visceral chimeric adaptation, mutual-aid Nests, and persistent biological growth.</p>
+        </div>
+      </div>
+      <div class="dossier-columns">
+        <article>
+          <h3>World &amp; philosophy</h3>
+          <p>In flooded factories, canal-margin Weir Nests, and reclaimed machine-shop clinics, the Primordial Strain shelters people whose altered bodies have become evidence against them. Living mycelium, bone spurs, and rapid tissue knitting invade wet industrial concrete.</p>
+          <p>Its promise is fierce mutual aid and resilience beyond fragile human limits. Its danger is compulsory adaptation — losing the boundary between shelter and monstrous evolution.</p>
+        </article>
+        <article>
+          <h3>Battlefield identity</h3>
+          <p><strong>Durable scaling units and predatory combat.</strong></p>
+          <p>Core mechanics: Adapt, Harvest, Transform, Regenerate, Killer, and Trample.</p>
+          <h4>Strengths</h4>
+          <p>Permanent stat growth, self-healing endurance, and direct unit-on-unit combat via Killer.</p>
+          <h4>Weaknesses</h4>
+          <p>Hard removal that bypasses combat can erase heavy investment; spread your growth across multiple threats.</p>
+        </article>
+      </div>
+      <h3>Game plan</h3>
+      <div class="dossier-strategy">
+        <article><span>Early game</span><p>Deploy resilient early units and reach Green Knowledge thresholds to fuel adaptation triggers.</p></article>
+        <article><span>Mid game</span><p>Pick favourable combats with Killer and Regenerate so permanent stat bonuses compound turn over turn.</p></article>
+        <article><span>Late game</span><p>Trigger Transform evolutions and overwhelm weakened boards with massive, regenerating threats.</p></article>
+      </div>
+      <h3>Representative cards</h3>
+      <div class="dossier-cards">
+        <a href="cards.html?card=base.PatientZero">Patient Zero ↗</a>
+        <a href="cards.html?card=base.Bonebreaker">Bonebreaker ↗</a>
+        <a href="cards.html?card=base.AlphaPredator">Alpha Predator ↗</a>
+        <a href="cards.html?card=base.FleshboundColossus">Fleshbound Colossus ↗</a>
+      </div>
+      <a class="button button-quiet" href="cards.html?faction=GREEN#cards">Browse all Strain cards ↗</a>
+      <div class="signature-play" id="strain-gameplay">
+        <h3>Signature gameplay</h3>
+        <p>Use Killer to force profitable unit combat. Bonebreaker grows permanently after combat kills, while Alpha Predator heals after each kill and transforms into Apex Predator after two enemy combat kills.</p>
+        <div class="signature-cards">
+          <a href="cards.html?card=base.AlphaPredator">
+            <img loading="lazy" src="assets/card-images/base/Alpha%20Predator.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Alpha Predator">
+            <div><strong>Alpha Predator</strong><span>Killer · Transform</span><p>Heals all damage on combat kills; transforms into Apex Predator after two enemy combat kills.</p></div>
+          </a>
+          <a href="cards.html?card=base.Bonebreaker">
+            <img loading="lazy" src="assets/card-images/base/Bonebreaker.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Bonebreaker">
+            <div><strong>Bonebreaker</strong><span>Killer</span><p>Whenever this unit kills another unit in combat, give it +1{A}/+1{H}.</p></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap dossier" id="covenant" style="--accent:#8e68aa">
+      <div class="dossier-banner">
+        <img src="assets/card-images/base/Infernal%20Contract.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Infernal Contract signature illustration" loading="lazy">
+        <div>
+          <div class="section-kicker">DOSSIER 03 / PURPLE · BARGAINS</div>
+          <h2>The Hollow Covenant</h2>
+          <p class="dossier-motto">“A promise survives its speaker.”</p>
+          <p>Occult mortuary contracts, necromancy, vampiric bloodlines, and Debt.</p>
+        </div>
+      </div>
+      <div class="dossier-columns">
+        <article>
+          <h3>World &amp; philosophy</h3>
+          <p>In subterranean record vaults, disused mortuaries, and candlelit chapels, the Hollow Covenant enforces obligations ordinary law cannot touch. Witnesses, Physicians of the Threshold, and Patrons broker real necromantic restoration and demonic pacts sealed in wax and duplicate ledgers.</p>
+          <p>Its promise is bargaining power over mortality itself. Its danger is debt bondage — turning human lives and grief into ledger entries.</p>
+        </article>
+        <article>
+          <h3>Battlefield identity</h3>
+          <p><strong>Attrition, sacrifice, and lethal bargains.</strong></p>
+          <p>Core mechanics: Deadly, Drain, Debt, Forecast, Decay, and death triggers.</p>
+          <h4>Strengths</h4>
+          <p>Efficient lethal trades, recurring value from allied deaths, and explosive under-costed plays backed by Debt.</p>
+          <h4>Weaknesses</h4>
+          <p>Self-inflicted health loss and unpaid Debt risk fatal openings against aggressive opponents.</p>
+        </article>
+      </div>
+      <h3>Game plan</h3>
+      <div class="dossier-strategy">
+        <article><span>Early game</span><p>Deploy expendable units and death-trigger engines while setting up Deadly defenders.</p></article>
+        <article><span>Mid game</span><p>Trade resources deliberately and sequence Debt plays only when next turn’s Essence covers repayment.</p></article>
+        <article><span>Late game</span><p>Drain opposing health, recur fallen threats, and bury opponents under attrition.</p></article>
+      </div>
+      <h3>Representative cards</h3>
+      <div class="dossier-cards">
+        <a href="cards.html?card=base.Assassin">Assassin ↗</a>
+        <a href="cards.html?card=base.BloodPrice">Blood Price ↗</a>
+        <a href="cards.html?card=base.Necropainter">Mortuary Artist ↗</a>
+        <a href="cards.html?card=base.Reanimator">Reanimation Chamber ↗</a>
+      </div>
+      <a class="button button-quiet" href="cards.html?faction=PURPLE#cards">Browse all Covenant cards ↗</a>
+      <div class="signature-play" id="covenant-gameplay">
+        <h3>Signature gameplay</h3>
+        <p>Keep Assassin in play while allied Deadly units eliminate enemies in combat to trigger its transformation into Deathbringer. Deathless Spawn supplies recurring sacrifice fodder whenever it dies.</p>
+        <div class="signature-cards">
+          <a href="cards.html?card=base.Assassin">
+            <img loading="lazy" src="assets/card-images/base/Assassin.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Assassin">
+            <div><strong>Assassin</strong><span>Deadly · Transform</span><p>Transforms into Deathbringer after two enemy units die in combat to allied Deadly units.</p></div>
+          </a>
+          <a href="cards.html?card=base.EternalSpawn">
+            <img loading="lazy" src="assets/card-images/base/Deathless%20Spawn.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Deathless Spawn">
+            <div><strong>Deathless Spawn</strong><span>Decay</span><p>When this unit dies, Forecast 1 and create a copy of it in your hand.</p></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap dossier" id="ash" style="--accent:#c25542">
+      <div class="dossier-banner">
+        <img src="assets/card-images/base/Shock%20Raiders.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Shock Raiders signature illustration" loading="lazy">
+        <div>
+          <div class="section-kicker">DOSSIER 04 / RED · DESTROYS</div>
+          <h2>The Ash Front</h2>
+          <p class="dossier-motto">“Nothing built above us without us.”</p>
+          <p>Collective insurgency, improvised alchemical-industrial ordnance, and relentless speed.</p>
+        </div>
+      </div>
+      <div class="dossier-columns">
+        <article>
+          <h3>World &amp; philosophy</h3>
+          <p>Across Cinder Row’s barricaded intersections, cooperative workshops, and smoked-out assembly halls, the Ash Front refuses imposed helplessness. Its salvage crews and strike cells weld scavenged armour and volatile thermal munitions side-by-side with neighbourhood generators.</p>
+          <p>Its promise is liberation from unaccountable institutions. Its danger is destructive absolutism that leaves civilians in the rubble.</p>
+        </article>
+        <article>
+          <h3>Battlefield identity</h3>
+          <p><strong>Immediate aggression and direct-damage reach.</strong></p>
+          <p>Core mechanics: Blitz, attack triggers, direct-damage Actions, token pressure, and Debt.</p>
+          <h4>Strengths</h4>
+          <p>Explosive opening turns, immediate attackers via Blitz, and direct damage that closes matches past blockers.</p>
+          <h4>Weaknesses</h4>
+          <p>Defensive Shields and efficient healing can blunt early momentum if your hand empties too quickly.</p>
+        </article>
+      </div>
+      <h3>Game plan</h3>
+      <div class="dossier-strategy">
+        <article><span>Early game</span><p>Deploy cheap Blitz threats immediately and pressure opposing Health before slower engines stabilise.</p></article>
+        <article><span>Mid game</span><p>Choose carefully whether damage Actions clear a key blocker or push lethal reach directly to the opponent.</p></article>
+        <article><span>Late game</span><p>Close out matches with Debt-powered burst turns and coordinated wide attacks.</p></article>
+      </div>
+      <h3>Representative cards</h3>
+      <div class="dossier-cards">
+        <a href="cards.html?card=base.HitTeam">Hit Team ↗</a>
+        <a href="cards.html?card=base.ExplosiveShot">Explosive Shot ↗</a>
+        <a href="cards.html?card=base.DeploymentTruck">Troop Carrier ↗</a>
+        <a href="cards.html?card=base.Prefire">Incendiary Doctrine ↗</a>
+      </div>
+      <a class="button button-quiet" href="cards.html?faction=RED#cards">Browse all Ash Front cards ↗</a>
+      <div class="signature-play" id="ash-gameplay">
+        <h3>Signature gameplay</h3>
+        <p>Blitz applies immediate pressure on turn one. Shock Raiders refills your hand whenever it connects with the opposing player and transforms into Notorious Raiders, while Troop Carrier leaves two Stormtroopers behind when destroyed.</p>
+        <div class="signature-cards">
+          <a href="cards.html?card=base.BlitzRobbers">
+            <img loading="lazy" src="assets/card-images/base/Shock%20Raiders.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Shock Raiders">
+            <div><strong>Shock Raiders</strong><span>Blitz · Transform</span><p>Draws on player attack damage; transforms into Notorious Raiders after dealing 3+ attack damage.</p></div>
+          </a>
+          <a href="cards.html?card=base.DeploymentTruck">
+            <img loading="lazy" src="assets/card-images/base/Troop%20Carrier.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Troop Carrier">
+            <div><strong>Troop Carrier</strong><span>Blitz</span><p>When this unit dies, create 2 Stormtroopers.</p></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap dossier" id="aegis" style="--accent:#c4a34f">
+      <div class="dossier-banner">
+        <img src="assets/card-images/base/Aegis%20Commander.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Aegis Commander signature illustration" loading="lazy">
+        <div>
+          <div class="section-kicker">DOSSIER 05 / YELLOW · CONTROLS</div>
+          <h2>The Aegis Directorate</h2>
+          <p class="dossier-motto">“Continuity is care.”</p>
+          <p>Private transnational containment consortium, engineered Shield grids, and coordinated formations.</p>
+        </div>
+      </div>
+      <div class="dossier-columns">
+        <article>
+          <h3>World &amp; philosophy</h3>
+          <p>The Aegis Directorate is not a sovereign nation-state — it is a private, transnational security, containment, and defense consortium contracted to run municipal shield grids, private checkpoints, and orbital R&amp;D facilities like Bastion Nine.</p>
+          <p>Its promise is reliable continuity of ordinary civilian life amid the Unsealing. Its price is permanent registration, exclusion zones, and unaccountable containment.</p>
+        </article>
+        <article>
+          <h3>Battlefield identity</h3>
+          <p><strong>Disciplined formations and defensive control.</strong></p>
+          <p>Core mechanics: Shield, Mobilize, Command, Suppress, and Retaliate.</p>
+          <h4>Strengths</h4>
+          <p>Replenishing Shields, lockdown via Suppress, and board-wide buffs when Command thresholds stay ready.</p>
+          <h4>Weaknesses</h4>
+          <p>Pure defence cannot close games alone; shield-stripping effects and wide removal can break Command formations.</p>
+        </article>
+      </div>
+      <h3>Game plan</h3>
+      <div class="dossier-strategy">
+        <article><span>Early game</span><p>Establish shielded sentries and preserve Health while building Yellow Knowledge.</p></article>
+        <article><span>Mid game</span><p>Suppress key opposing attackers and Mobilize depleted allies to keep Command bonuses active.</p></article>
+        <article><span>Late game</span><p>Lock down combat with Retaliate and turn fortified formations into an unstoppable counter-push.</p></article>
+      </div>
+      <h3>Representative cards</h3>
+      <div class="dossier-cards">
+        <a href="cards.html?card=base.Sentry">Sentry ↗</a>
+        <a href="cards.html?card=base.Fortress">Mobile Fortress ↗</a>
+        <a href="cards.html?card=base.ShieldBarrage">Barrier Discharge ↗</a>
+        <a href="cards.html?card=base.OptimalPrimo">Aegis Prime ↗</a>
+      </div>
+      <a class="button button-quiet" href="cards.html?faction=YELLOW#cards">Browse all Aegis cards ↗</a>
+      <div class="signature-play" id="aegis-gameplay">
+        <h3>Signature gameplay</h3>
+        <p>At three Yellow Knowledge, Recon Drone Suppresses an enemy unit on entry, pinning it down across turns. Guardian Drone Mobilizes a depleted ally to restore Command readiness.</p>
+        <div class="signature-cards">
+          <a href="cards.html?card=base.AirBlaster">
+            <img loading="lazy" src="assets/card-images/base/Guardian%20Drone.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Guardian Drone">
+            <div><strong>Guardian Drone</strong><span>Mobilize</span><p>Readies a depleted allied unit on entry (or removes a suppression counter).</p></div>
+          </a>
+          <a href="cards.html?card=base.Drone">
+            <img loading="lazy" src="assets/card-images/base/Recon%20Drone.png" data-fallback="assets/client/card-backs/Card%20Back.png" alt="Recon Drone">
+            <div><strong>Recon Drone</strong><span>Evasive</span><p>{Y}{Y}{Y} — When this unit enters play, Suppress target enemy unit.</p></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section class="section-wrap hybrid-strip" id="borderlands" aria-labelledby="borderlands-title">
+      <div class="section-heading">
+        <div>
+          <div class="section-kicker">DUAL-FACTION ARCHETYPES <span>/ 10 BORDERLANDS</span></div>
+          <h2 id="borderlands-title">Where factions <em>collide.</em></h2>
+        </div>
+        <p>Every pair of factions meets in contested operational territory. Select any dual-faction borderland to view its hybrid cards in the gallery.</p>
+      </div>
+      <div class="hybrid-grid">
+        <a class="hybrid-card" href="cards.html?faction=BLUE&amp;faction=GREEN&amp;faction-match=hybrid#cards" style="--c1:#4e9bb8;--c2:#82914a"><span>Blue / Green</span><strong>Xenobiology &amp; Clinics</strong><p>Observed mutation, adaptive studies, and resilient tempo engines.</p></a>
+        <a class="hybrid-card" href="cards.html?faction=BLUE&amp;faction=PURPLE&amp;faction-match=hybrid#cards" style="--c1:#4e9bb8;--c2:#8e68aa"><span>Blue / Purple</span><strong>Forbidden Archives</strong><p>Forecast manipulation, occult records, and calculated attrition.</p></a>
+        <a class="hybrid-card" href="cards.html?faction=BLUE&amp;faction=RED&amp;faction-match=hybrid#cards" style="--c1:#4e9bb8;--c2:#c25542"><span>Blue / Red</span><strong>Overclocked Sabotage</strong><p>High-velocity spells, unstable prototypes, and explosive sequencing.</p></a>
+        <a class="hybrid-card" href="cards.html?faction=BLUE&amp;faction=YELLOW&amp;faction-match=hybrid#cards" style="--c1:#4e9bb8;--c2:#c4a34f"><span>Blue / Yellow</span><strong>Surveillance Grids</strong><p>Tactical lockdown, predictive containment, and card-advantage control.</p></a>
+        <a class="hybrid-card" href="cards.html?faction=GREEN&amp;faction=PURPLE&amp;faction-match=hybrid#cards" style="--c1:#82914a;--c2:#8e68aa"><span>Green / Purple</span><strong>Ossuary Nests</strong><p>Death-fed growth, necrotic recursion, and relentless endurance.</p></a>
+        <a class="hybrid-card" href="cards.html?faction=GREEN&amp;faction=RED&amp;faction-match=hybrid#cards" style="--c1:#82914a;--c2:#c25542"><span>Green / Red</span><strong>Feral Insurgency</strong><p>Aggressive combat brawlers, relentless pressure, and visceral momentum.</p></a>
+        <a class="hybrid-card" href="cards.html?faction=GREEN&amp;faction=YELLOW&amp;faction-match=hybrid#cards" style="--c1:#82914a;--c2:#c4a34f"><span>Green / Yellow</span><strong>Quarantine Perimeter</strong><p>Fortified biology, shielded formations, and the Edda/Oren Vale fault line.</p></a>
+        <a class="hybrid-card" href="cards.html?faction=PURPLE&amp;faction=RED&amp;faction-match=hybrid#cards" style="--c1:#8e68aa;--c2:#c25542"><span>Purple / Red</span><strong>Blood Debt &amp; Fury</strong><p>Sacrifice-fuelled damage, aggressive Debt lines, and reckless pacts.</p></a>
+        <a class="hybrid-card" href="cards.html?faction=PURPLE&amp;faction=YELLOW&amp;faction-match=hybrid#cards" style="--c1:#8e68aa;--c2:#c4a34f"><span>Purple / Yellow</span><strong>Contract Enforcement</strong><p>Binding decrees, attrition shields, and methodical board control.</p></a>
+        <a class="hybrid-card" href="cards.html?faction=RED&amp;faction=YELLOW&amp;faction-match=hybrid#cards" style="--c1:#c25542;--c2:#c4a34f"><span>Red / Yellow</span><strong>Breach &amp; Hold</strong><p>Frontline combat discipline, rapid deployment, and tactical strikes.</p></a>
+      </div>
+    </section>
+
+    <section class="section-wrap dossier-note">
+      <p>Faction dossiers are grounded in Omen’s canonical visual guidelines, rules reference, and lore bibles. <a href="lore.html">Read the full World &amp; Lore hub ↗</a> · <a href="rules.html">Rules reference ↗</a></p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <a href="index.html" class="footer-brand">Omen</a>
+    <p>Made to be played. Not purchased.</p>
+    <div class="footer-links">
+      <a href="lore.html">World &amp; Lore</a>
+      <a href="factions.html">Factions</a>
+      <a href="learn.html">Learn to play</a>
+      <a href="cards.html">Card archive</a>
+      <a href="quiz.html">Quiz</a>
+      <a href="https://github.com/pseudohuman92/omen-card-game" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+    </div>
+    <small>© <span id="year"></span> Omen</small>
+  </footer>
+
+  <script src="app.js"></script>
+</body>
+</html>

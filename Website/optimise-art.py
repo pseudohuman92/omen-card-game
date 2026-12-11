@@ -1,8 +1,9 @@
 """Generate web-only derivatives; never modify original client assets."""
 import json
+import sys
 from pathlib import Path
 from PIL import Image
-root=Path('_site')
+root=Path(sys.argv[1] if len(sys.argv)>1 else '_site')
 assets=root/'assets'
 cards=json.loads((assets/'omen_cards.json').read_text())['cards']
 manifest={}
