@@ -1,7 +1,7 @@
 # Goal: OMEN-LORE-006 — Lore-Accurate Card Renames, Subtypes & Right-Click Modal Flavor Text
 
 - **Goal ID:** `OMEN-LORE-006`
-- **Status:** `Approved / Queued (Phase 2 starts immediately after OMEN-BALANCE-002 merges)` (user approved all 3 recommendations 2026-12-11: additive `CardP.flavor_text` + JSON, dedicated right-hand `CardPreview` Lore block, full core batch of 24 renames + 11 subtypes + flavor texts for all 272 cards)
+- **Status:** `In Progress — Phase 2 Implementation` (user approved all 3 recommendations 2026-12-11: additive `CardP.flavor_text` + JSON, dedicated right-hand `CardPreview` Lore block, full core batch of 24 renames + 11 subtypes + flavor texts for all 272 cards)
 - **Priority:** `P2`
 - **Branch:** `work/omen-lore-006`
 - **Dependencies:** `OMEN-LORE-005`, `OMEN-LORE-004`
@@ -34,7 +34,12 @@ Align the entire card pool's display names, subtypes, and flavor text with OMEN'
 
 ## Acceptance Criteria
 
-- [ ] **Phase 1:** Deliver `Guides/docs/LORE_CARD_RENAME_AND_FLAVOR_PROPOSAL.md` with complete proposed renames, subtype adjustments, flavor text, and schema choices for explicit user sign-off before editing production files.
+- [x] **Phase 1:** Delivered `Guides/docs/LORE_CARD_RENAME_AND_FLAVOR_PROPOSAL.md` (2026-12-11) auditing all **257/257** cards in `Guides/omen_cards.json`: **24** proposed core display-name renames (plus 6 optional Colorless Tome/Action renames; all `base.*` IDs preserved), **11** proposed core subtype adjustments (plus 1 optional `Security Officer` adjustment and optional `Drone` enum note; 0 mechanical impact verified across `Server/` `hasSubtype()` callers), **257/257** Dark Low Fantasy flavor texts, and the 3-decision Phase 2 Schema & UI Design Gate awaiting explicit user sign-off. Zero production files modified in Phase 1.
 - [ ] **Phase 2:** Apply all approved renames, subtype adjustments, and `flavorText` across `Guides/omen_cards.json`, `Server/`, `Card Art/`, and protobuf bindings (`Scripts/protocol_schema.py --check` 0 drift).
 - [ ] **Right-Click Modal Rendering:** Display flavor text cleanly in the right-click card preview modal (`CardPreview`), verified via `xvfb-run -a` Godot screenshots inspected locally and covered by client regressions.
 - [ ] Pass full local verification (`mvn -B -o test`, `Scripts/artwork_audit.py --strict`, `Scripts/protocol_schema.py --check`, `Client/` 11/11 headless suites, `Scripts/run_backend_integration.py --port 0`, `Scripts/` Python tests).
+
+## Phase 1 Verification Log (2026-12-11)
+
+- Proposal integrity check against `Guides/omen_cards.json`: 257/257 unique `base.*` IDs covered (0 missing, 0 duplicates), 24/24 rename source names exact-matched, 11/11 subtype source tuples exact-matched, 0 Aegis sovereign-framing violations.
+- `python3 -B -W error -m unittest discover -s Scripts -v`: **77/77 passed**.
