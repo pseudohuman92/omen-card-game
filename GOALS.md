@@ -24,6 +24,7 @@
 | `OMEN-ENGINE-003` | P2 | Approved / Queued (**Phase 2**: `D1`–`D6` after `SET-001`) | `EVENT-001`, `ENGINE-002` (done) | [ENGINE-003](goals/OMEN-ENGINE-003.md) |
 | `OMEN-QA-004` | P2 | Approved / Queued (**Phase 2**: 5 trade-offs approved, after `ENGINE-003`) | `EVENT-001` (done) | [QA-004](goals/OMEN-QA-004.md) |
 | `OMEN-NET-001` | P2 | Planned (**Wave 7**: resilience & bounded queues) | `QA-001` (done), `SEC-001` | [HISTORY](GOALS_HISTORY.md) |
+| `OMEN-RANK-001` | P2 | Planned (**Wave 7**: ranked MMR & matchmaking ladder) | `SEC-001`, `DB-001` | [RANK-001](goals/OMEN-RANK-001.md) |
 | `OMEN-ART-003` | P2 | Planned (**Wave 7**: regen old art after `LORE-006`/`SET-001`) | `ART-002`, `ART-GUIDE-001` (done), `LORE-006`, `SET-001` | [ART-003](goals/OMEN-ART-003.md) |
 | `OMEN-CLIENT-UX-001` | P2 | Planned (**Wave 7**: settings, Action Log, deck I/O) | `CLIENT-UI-001`, `PROTO-003` (done) | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
 | `OMEN-SOCIAL-001` | P3 | Planned (**Wave 7**: private lobbies & spectator) | `PROTO-002`, `REVEAL-001` (done) | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
