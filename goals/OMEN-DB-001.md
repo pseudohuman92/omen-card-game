@@ -1,7 +1,7 @@
 # Goal: OMEN-DB-001 — DynamoDB Persistence for Profiles, Match Logs & Persistent Data
 
 - **Goal ID:** `OMEN-DB-001`
-- **Status:** `Planned` (registered by user 2026-12-11; P2)
+- **Status:** `Approved / Queued (Phase 2 starts right after OMEN-SEC-001 merges)` (user approved all 4 recommendations `D1`–`D4` Option A 2026-12-11: 4 separate On-Demand domain tables, Gzipped 256 KB binary chunked replays w/ 30d TTL + `ReplayBlobStore` seam, AWS SDK v2 `dynamodb` + `url-connection-client` w/ `memory` offline default, sync profile/deck/session + bounded `AsyncMatchLogWriter` flushed on `SIGTERM`)
 - **Priority:** `P2`
 - **Branch:** `work/omen-db-001`
 - **Dependencies:** `OMEN-ENGINE-002` (done, `ed1b81f`), `OMEN-SERVER-OBS-001` (done, `b6d5350`), `OMEN-SEC-001` (player identity & session model)
