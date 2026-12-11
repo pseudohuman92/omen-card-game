@@ -11,6 +11,8 @@ func _on_pressed():
 			GS.deck_name = "New Deck"
 			GS.decklist_changed = true
 		"Back":
+			GS.draft_pool_decklist.clear()
+			GS.draft_pool_cards.clear()
 			get_tree().change_scene_to_file("res://src/MainMenu/MainMenu.tscn")
 
 func save():

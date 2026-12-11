@@ -20,7 +20,7 @@ class VisualTestBoard:
 		_find_board_node("AiVsAiResult").hide()
 
 class TestDraft:
-	extends "res://src/Draft/DraftDeckBuilder.gd"
+	extends "res://src/DeckBuilder/DeckBuilder.gd"
 	func _load_missing_card_data() -> void:
 		pass
 

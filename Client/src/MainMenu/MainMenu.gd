@@ -8,11 +8,19 @@ const TouchInput = preload("res://src/Cards/TouchInput.gd")
 @onready var art_progress: ProgressBar = $ArtDownloadStatus/ArtDownloadVBox/ArtDownloadProgress
 @onready var art_retry: Button = $ArtDownloadStatus/ArtDownloadVBox/ArtDownloadRow/ArtDownloadRetry
 @onready var omen_logo: TextureRect = $OmenLogo
+@onready var options_button: Button = $OptionsButton
+@onready var options_overlay: Control = $MenuOptionsOverlay
+@onready var sfx_slider: HSlider = $MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/SfxRow/SfxVolume
+@onready var sfx_value: Label = $MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/SfxRow/SfxValue
+@onready var options_dimmer: ColorRect = $MenuOptionsOverlay/Dimmer
 
 func _ready() -> void:
 	super._ready()
 	if is_instance_valid(art_retry):
 		art_retry.custom_minimum_size = Vector2(maxf(art_retry.custom_minimum_size.x, 120.0), maxf(art_retry.custom_minimum_size.y, 46.0))
+	if is_instance_valid(options_dimmer):
+		options_dimmer.gui_input.connect(_on_options_dimmer_input)
+	_sync_sfx_slider()
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 	ArtDownload.progress_changed.connect(_on_art_progress)
@@ -24,8 +32,13 @@ func _ready() -> void:
 func _apply_safe_area() -> void:
 	var safe := TouchInput.get_safe_insets(get_viewport())
 	if is_instance_valid(omen_logo):
-		omen_logo.offset_top = 56.0 + float(safe["top"])
-		omen_logo.offset_bottom = 222.0 + float(safe["top"])
+		omen_logo.offset_top = 48.0 + float(safe["top"])
+		omen_logo.offset_bottom = 204.0 + float(safe["top"])
+	if is_instance_valid(options_button):
+		options_button.offset_top = 24.0 + float(safe["top"])
+		options_button.offset_bottom = 72.0 + float(safe["top"])
+		options_button.offset_right = -(24.0 + float(safe["right"]))
+		options_button.offset_left = -(162.0 + float(safe["right"]))
 	if is_instance_valid(art_container):
 		art_container.add_theme_constant_override("margin_left", int(roundf(32.0 + float(safe["left"]))))
 		art_container.add_theme_constant_override("margin_right", int(roundf(32.0 + float(safe["right"]))))
@@ -36,6 +49,43 @@ func _exit_tree() -> void:
 		ArtDownload.progress_changed.disconnect(_on_art_progress)
 	if ArtDownload.finished.is_connected(_on_art_finished):
 		ArtDownload.finished.disconnect(_on_art_finished)
+
+func _sync_sfx_slider() -> void:
+	if not is_instance_valid(sfx_slider):
+		return
+	var bus_index := AudioServer.get_bus_index("SFX")
+	if bus_index >= 0:
+		sfx_slider.value = db_to_linear(AudioServer.get_bus_volume_db(bus_index)) * 100.0
+	_update_sfx_value(sfx_slider.value)
+
+func _on_options_pressed() -> void:
+	SFX.play(&"ui_confirm")
+	_sync_sfx_slider()
+	if is_instance_valid(options_overlay):
+		options_overlay.visible = not options_overlay.visible
+
+func _on_close_options_pressed() -> void:
+	SFX.play(&"ui_confirm")
+	if is_instance_valid(options_overlay):
+		options_overlay.hide()
+
+func _on_options_dimmer_input(event: InputEvent) -> void:
+	TouchInput.record_pointer_event(event)
+	if TouchInput.is_emulated_mouse(event):
+		return
+	if TouchInput.is_desktop_left_press(event) or (event is InputEventScreenTouch and not event.pressed and not TouchInput.is_touch_canceled(event)):
+		_on_close_options_pressed()
+		accept_event()
+
+func _on_sfx_volume_changed(value: float) -> void:
+	var bus_index := AudioServer.get_bus_index("SFX")
+	if bus_index >= 0:
+		AudioServer.set_bus_volume_db(bus_index, linear_to_db(maxf(value / 100.0, 0.001)))
+	_update_sfx_value(value)
+
+func _update_sfx_value(value: float) -> void:
+	if is_instance_valid(sfx_value):
+		sfx_value.text = "%d%%" % roundi(value)
 
 func _refresh_art_status() -> void:
 	art_container.visible = not _art_is_complete(ArtDownload.last_total, ArtDownload.last_completed, ArtDownload.last_failed_count, ArtDownload.last_problem)

@@ -22,15 +22,11 @@
 [ext_resource type="Texture2D" uid="uid://d2wiwbbsrdylr" path="res://assets/card-components/Icons/Factions/Red.png" id="12_wedx0"]
 [ext_resource type="Texture2D" uid="uid://dk4mcbav8185j" path="res://assets/card-components/Icons/Factions/Yellow.png" id="13_hdejf"]
 [ext_resource type="Texture2D" uid="uid://bs7cv5dshovm8" path="res://assets/card-components/Icons/Types/Asset.png" id="19_wggbg"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_default.tres" id="20_secondary"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_hover.tres" id="21_secondary_hover"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/button_ghost_default.tres" id="22_ghost"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/button_ghost_hover.tres" id="23_ghost_hover"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/button_focus.tres" id="24_focus"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_pressed.tres" id="25_secondary_pressed"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_disabled.tres" id="26_secondary_disabled"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/button_ghost_pressed.tres" id="27_ghost_pressed"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/button_ghost_disabled.tres" id="28_ghost_disabled"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_btn_focus_ring.tres" id="20_kit_focus"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_panel_standard.tres" id="21_kit_panel"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_panel_inset.tres" id="22_kit_inset"]
+[ext_resource type="Texture2D" path="res://assets/ui/kit/icons/png_64/ui_icon_back_64.png" id="23_back_icon"]
+[ext_resource type="FontVariation" path="res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres" id="24_heading_font"]
 
 [sub_resource type="StyleBoxTexture" id="StyleBoxTexture_5uif8"]
 texture = ExtResource("2_wy6y3")
@@ -57,29 +53,35 @@ layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 theme = ExtResource("2_ymqcs")
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 
-[node name="CollectionContainer" type="HBoxContainer" parent="MainContainer/HBoxContainer"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_stretch_ratio = 7.0
-
-[node name="<" type="Button" parent="MainContainer/HBoxContainer/CollectionContainer"]
-custom_minimum_size = Vector2(56, 72)
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 4
-theme_override_font_sizes/font_size = 30
-text = "<"
-script = ExtResource("5_1uxfn")
-
-[node name="CollectionArea" type="Control" parent="MainContainer/HBoxContainer/CollectionContainer"]
+[node name="CollectionColumn" type="VBoxContainer" parent="MainContainer/HBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
-size_flags_stretch_ratio = 16.0
+size_flags_stretch_ratio = 6.5
+theme_override_constants/separation = 8
 
-[node name="Collection" type="GridContainer" parent="MainContainer/HBoxContainer/CollectionContainer/CollectionArea"]
+[node name="CollectionContainer" type="HBoxContainer" parent="MainContainer/HBoxContainer/CollectionColumn"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 10
+
+[node name="<" type="Button" parent="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer"]
+custom_minimum_size = Vector2(52, 72)
+layout_mode = 2
+size_flags_vertical = 4
+theme_override_font_sizes/font_size = 28
+text = "<"
+script = ExtResource("5_1uxfn")
+
+[node name="CollectionArea" type="Control" parent="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+
+[node name="Collection" type="GridContainer" parent="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer/CollectionArea"]
 clip_contents = true
 layout_mode = 1
 anchors_preset = 15
@@ -87,12 +89,12 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme_override_constants/h_separation = 14
+theme_override_constants/v_separation = 14
 columns = 8
-theme_override_constants/h_separation = 16
-theme_override_constants/v_separation = 16
 script = ExtResource("3_7emcy")
 
-[node name="EmptyState" type="Label" parent="MainContainer/HBoxContainer/CollectionContainer/CollectionArea"]
+[node name="EmptyState" type="Label" parent="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer/CollectionArea"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
@@ -101,27 +103,48 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_font_sizes/font_size = 28
+theme_override_font_sizes/font_size = 26
 text = "No cards found. Clear search or filters."
 horizontal_alignment = 1
 vertical_alignment = 1
 autowrap_mode = 3
 
-[node name=">" type="Button" parent="MainContainer/HBoxContainer/CollectionContainer"]
-custom_minimum_size = Vector2(56, 72)
+[node name=">" type="Button" parent="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer"]
+custom_minimum_size = Vector2(52, 72)
 layout_mode = 2
-size_flags_horizontal = 3
 size_flags_vertical = 4
-theme_override_font_sizes/font_size = 30
+theme_override_font_sizes/font_size = 28
 text = ">"
 script = ExtResource("5_1uxfn")
 
-[node name="VBoxContainer" type="VBoxContainer" parent="MainContainer/HBoxContainer"]
+[node name="PageStatus" type="Label" parent="MainContainer/HBoxContainer/CollectionColumn"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.678431, 0.690196, 0.686275, 1)
+theme_override_fonts/font = ExtResource("24_heading_font")
+theme_override_font_sizes/font_size = 16
+text = "Page 1 / 1"
+horizontal_alignment = 1
+
+[node name="SidebarPanel" type="PanelContainer" parent="MainContainer/HBoxContainer"]
+custom_minimum_size = Vector2(360, 0)
 layout_mode = 2
 size_flags_horizontal = 3
-theme_override_constants/separation = 12
+size_flags_stretch_ratio = 1.35
+theme_override_styles/panel = ExtResource("21_kit_panel")
 
-[node name="DeckName" type="LineEdit" parent="MainContainer/HBoxContainer/VBoxContainer"]
+[node name="SidebarMargin" type="MarginContainer" parent="MainContainer/HBoxContainer/SidebarPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 14
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 14
+theme_override_constants/margin_bottom = 14
+
+[node name="VBoxContainer" type="VBoxContainer" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 10
+
+[node name="DeckName" type="LineEdit" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer"]
 custom_minimum_size = Vector2(0, 46)
 layout_direction = 2
 layout_mode = 2
@@ -134,36 +157,68 @@ caret_column = 4
 caret_mid_grapheme = true
 script = ExtResource("5_n672i")
 
-[node name="DecklistScroll" type="ScrollContainer" parent="MainContainer/HBoxContainer/VBoxContainer"]
+[node name="DraftHeader" type="Label" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer"]
+visible = false
+layout_mode = 2
+theme_override_fonts/font = ExtResource("24_heading_font")
+theme_override_font_sizes/font_size = 24
+text = "DRAFT DECK"
+horizontal_alignment = 1
+
+[node name="DeckCountRow" type="PanelContainer" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer"]
+layout_mode = 2
+theme_override_styles/panel = ExtResource("22_kit_inset")
+
+[node name="DeckCount" type="Label" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/DeckCountRow"]
+layout_mode = 2
+theme_override_colors/font_color = Color(0.784314, 0.635294, 0.294118, 1)
+theme_override_fonts/font = ExtResource("24_heading_font")
+theme_override_font_sizes/font_size = 17
+text = "0 cards"
+horizontal_alignment = 1
+
+[node name="DraftError" type="Label" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer"]
+visible = false
+layout_mode = 2
+theme_override_colors/font_color = Color(0.901961, 0.45098, 0.427451, 1)
+theme_override_font_sizes/font_size = 14
+horizontal_alignment = 1
+autowrap_mode = 3
+
+[node name="DecklistScroll" type="ScrollContainer" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
 size_flags_stretch_ratio = 5.0
 horizontal_scroll_mode = 0
 
-[node name="Decklist" type="VBoxContainer" parent="MainContainer/HBoxContainer/VBoxContainer/DecklistScroll"]
+[node name="Decklist" type="VBoxContainer" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/DecklistScroll"]
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
+theme_override_constants/separation = 4
 script = ExtResource("4_2vord")
 
-[node name="Buttons" type="VBoxContainer" parent="MainContainer/HBoxContainer/VBoxContainer"]
+[node name="SidebarDivider" type="HSeparator" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer"]
 layout_mode = 2
-theme_override_constants/separation = 6
 
-[node name="Search" type="LineEdit" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons"]
-custom_minimum_size = Vector2(0, 46)
+[node name="Buttons" type="VBoxContainer" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer"]
 layout_mode = 2
-placeholder_text = "Search"
+theme_override_constants/separation = 8
+
+[node name="Search" type="LineEdit" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
+custom_minimum_size = Vector2(0, 44)
+layout_mode = 2
+placeholder_text = "Search cards or text..."
 clear_button_enabled = true
 alignment = 1
 script = ExtResource("9_bivu5")
 
-[node name="ColorFilter" type="HBoxContainer" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons"]
-custom_minimum_size = Vector2(0, 52)
+[node name="ColorFilter" type="HBoxContainer" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 
-[node name="C" type="TextureButton" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter"]
+[node name="C" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
@@ -172,18 +227,18 @@ ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("10_bpo0c")
 
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/C"]
-mouse_filter = 2
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/C"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-theme_override_styles/panel = ExtResource("24_focus")
 grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
 
-[node name="B" type="TextureButton" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter"]
+[node name="B" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
@@ -192,18 +247,18 @@ ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("10_bpo0c")
 
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/B"]
-mouse_filter = 2
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/B"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-theme_override_styles/panel = ExtResource("24_focus")
 grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
 
-[node name="G" type="TextureButton" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter"]
+[node name="G" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
@@ -212,18 +267,18 @@ ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("10_bpo0c")
 
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/G"]
-mouse_filter = 2
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/G"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-theme_override_styles/panel = ExtResource("24_focus")
 grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
 
-[node name="P" type="TextureButton" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter"]
+[node name="P" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
@@ -232,18 +287,18 @@ ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("10_bpo0c")
 
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/P"]
-mouse_filter = 2
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/P"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-theme_override_styles/panel = ExtResource("24_focus")
 grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
 
-[node name="R" type="TextureButton" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter"]
+[node name="R" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
@@ -252,18 +307,18 @@ ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("10_bpo0c")
 
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/R"]
-mouse_filter = 2
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/R"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-theme_override_styles/panel = ExtResource("24_focus")
 grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
 
-[node name="Y" type="TextureButton" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter"]
+[node name="Y" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
@@ -272,22 +327,22 @@ ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("10_bpo0c")
 
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/Y"]
-mouse_filter = 2
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/Y"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-theme_override_styles/panel = ExtResource("24_focus")
 grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
 
-[node name="TypeFilter" type="HBoxContainer" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons"]
-custom_minimum_size = Vector2(0, 52)
+[node name="TypeFilter" type="HBoxContainer" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
+custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
 
-[node name="Unit" type="TextureButton" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter"]
+[node name="Unit" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
@@ -296,18 +351,18 @@ ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("10_bpo0c")
 
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Unit"]
-mouse_filter = 2
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Unit"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-theme_override_styles/panel = ExtResource("24_focus")
 grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
 
-[node name="Ritual" type="TextureButton" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter"]
+[node name="Ritual" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
@@ -316,18 +371,18 @@ ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("10_bpo0c")
 
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Ritual"]
-mouse_filter = 2
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Ritual"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-theme_override_styles/panel = ExtResource("24_focus")
 grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
 
-[node name="Cantrip" type="TextureButton" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter"]
+[node name="Cantrip" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
@@ -336,18 +391,18 @@ ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("10_bpo0c")
 
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Cantrip"]
-mouse_filter = 2
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Cantrip"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-theme_override_styles/panel = ExtResource("24_focus")
 grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
 
-[node name="Asset" type="TextureButton" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter"]
+[node name="Asset" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
@@ -356,18 +411,18 @@ ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("10_bpo0c")
 
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Asset"]
-mouse_filter = 2
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Asset"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-theme_override_styles/panel = ExtResource("24_focus")
 grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
 
-[node name="Tome" type="TextureButton" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter"]
+[node name="Tome" type="TextureButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter"]
 layout_mode = 2
 size_flags_horizontal = 3
 toggle_mode = true
@@ -376,51 +431,51 @@ ignore_texture_size = true
 stretch_mode = 5
 script = ExtResource("10_bpo0c")
 
-[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Tome"]
-mouse_filter = 2
+[node name="Panel" type="Panel" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Tome"]
 visible = false
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
-theme_override_styles/panel = ExtResource("24_focus")
 grow_vertical = 2
+mouse_filter = 2
+theme_override_styles/panel = ExtResource("20_kit_focus")
 
-[node name="Save" type="Button" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons"]
+[node name="SubmitDeck" type="Button" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
+visible = false
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+text = "PLAY DRAFT DECK"
+
+[node name="Save" type="Button" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 text = "Save Deck"
 script = ExtResource("6_w0hd3")
 
-[node name="Load" type="Button" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons"]
+[node name="Load" type="Button" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2
-theme_override_styles/normal = ExtResource("20_secondary")
-theme_override_styles/hover = ExtResource("21_secondary_hover")
-theme_override_styles/pressed = ExtResource("25_secondary_pressed")
-theme_override_styles/disabled = ExtResource("26_secondary_disabled")
 text = "Load Deck"
 script = ExtResource("6_w0hd3")
 
-[node name="New" type="Button" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons"]
-custom_minimum_size = Vector2(0, 46)
+[node name="New" type="Button" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_override_styles/normal = ExtResource("22_ghost")
-theme_override_styles/hover = ExtResource("23_ghost_hover")
-theme_override_styles/pressed = ExtResource("27_ghost_pressed")
-theme_override_styles/disabled = ExtResource("28_ghost_disabled")
+theme_type_variation = &"GhostButton"
 text = "New Deck"
 script = ExtResource("6_w0hd3")
 
-[node name="Back" type="Button" parent="MainContainer/HBoxContainer/VBoxContainer/Buttons"]
-custom_minimum_size = Vector2(0, 46)
+[node name="Back" type="Button" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
+custom_minimum_size = Vector2(0, 44)
 layout_mode = 2
-theme_override_styles/normal = ExtResource("22_ghost")
-theme_override_styles/hover = ExtResource("23_ghost_hover")
-theme_override_styles/pressed = ExtResource("27_ghost_pressed")
-theme_override_styles/disabled = ExtResource("28_ghost_disabled")
+theme_type_variation = &"GhostButton"
 text = "Main Menu"
+icon = ExtResource("23_back_icon")
+expand_icon = true
 script = ExtResource("6_w0hd3")
 
 [node name="LoadDeckDialog" type="FileDialog" parent="."]
@@ -434,23 +489,24 @@ file_mode = 0
 access = 1
 
 [connection signal="gui_input" from="MainContainer" to="MainContainer" method="_on_gui_input"]
-[connection signal="pressed" from="MainContainer/HBoxContainer/CollectionContainer/<" to="MainContainer/HBoxContainer/CollectionContainer/<" method="_on_pressed"]
-[connection signal="pressed" from="MainContainer/HBoxContainer/CollectionContainer/>" to="MainContainer/HBoxContainer/CollectionContainer/>" method="_on_pressed"]
-[connection signal="text_changed" from="MainContainer/HBoxContainer/VBoxContainer/DeckName" to="MainContainer/HBoxContainer/VBoxContainer/DeckName" method="_on_text_changed"]
-[connection signal="text_changed" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/Search" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/Search" method="_on_text_changed"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/C" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/C" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/B" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/B" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/G" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/G" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/P" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/P" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/R" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/R" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/Y" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/ColorFilter/Y" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Unit" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Unit" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Ritual" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Ritual" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Cantrip" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Cantrip" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Asset" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Asset" method="_on_toggled"]
-[connection signal="toggled" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Tome" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/TypeFilter/Tome" method="_on_toggled"]
-[connection signal="pressed" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/Save" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/Save" method="_on_pressed"]
-[connection signal="pressed" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/Load" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/Load" method="_on_pressed"]
-[connection signal="pressed" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/New" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/New" method="_on_pressed"]
-[connection signal="pressed" from="MainContainer/HBoxContainer/VBoxContainer/Buttons/Back" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/Back" method="_on_pressed"]
-[connection signal="file_selected" from="LoadDeckDialog" to="MainContainer/HBoxContainer/VBoxContainer/Buttons/Load" method="_on_file_dialog_file_selected"]
+[connection signal="pressed" from="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer/<" to="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer/<" method="_on_pressed"]
+[connection signal="pressed" from="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer/>" to="MainContainer/HBoxContainer/CollectionColumn/CollectionContainer/>" method="_on_pressed"]
+[connection signal="text_changed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/DeckName" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/DeckName" method="_on_text_changed"]
+[connection signal="text_changed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Search" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Search" method="_on_text_changed"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/C" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/C" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/B" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/B" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/G" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/G" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/P" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/P" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/R" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/R" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/Y" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/ColorFilter/Y" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Unit" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Unit" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Ritual" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Ritual" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Cantrip" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Cantrip" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Asset" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Asset" method="_on_toggled"]
+[connection signal="toggled" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Tome" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/TypeFilter/Tome" method="_on_toggled"]
+[connection signal="pressed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/SubmitDeck" to="." method="_on_submit_draft_pressed"]
+[connection signal="pressed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Save" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Save" method="_on_pressed"]
+[connection signal="pressed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Load" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Load" method="_on_pressed"]
+[connection signal="pressed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/New" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/New" method="_on_pressed"]
+[connection signal="pressed" from="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Back" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Back" method="_on_pressed"]
+[connection signal="file_selected" from="LoadDeckDialog" to="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons/Load" method="_on_file_dialog_file_selected"]

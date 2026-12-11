@@ -525,34 +525,39 @@ static func run(ctx) -> void:
 		dc.set_name("DraftUnit%02d" % i)
 		GS.draft_pool_decklist.append("2;base.DraftUnit%02d" % i)
 		GS.draft_pool_cards.append(dc)
-	var ddb = load("res://src/Draft/DraftDeckBuilder.tscn").instantiate()
+	var ddb = load("res://src/DeckBuilder/DeckBuilder.tscn").instantiate()
 	ddb.set_script(ctx.TestDraft)
 	ctx.root.add_child(ddb)
 	await ctx.get_tree().process_frame
 	await ctx.get_tree().process_frame
-	var ddb_row: HBoxContainer = ddb._deck_rows["base.DraftUnit00"]
-	ctx.expect(ddb_row.get_child(1).custom_minimum_size.x >= 44.0 and ddb_row.get_child(1).custom_minimum_size.y >= 44.0,
-		"DraftDeckBuilder +/- buttons meet 44x44 mobile touch target size")
+	var ddb_row = ddb._deck_rows["base.DraftUnit00"]
+	ctx.expect(ddb_row.minus_button.custom_minimum_size.x >= 44.0 and ddb_row.minus_button.custom_minimum_size.y >= 44.0
+		and ddb_row.plus_button.custom_minimum_size.x >= 44.0 and ddb_row.plus_button.custom_minimum_size.y >= 44.0,
+		"Draft DeckBuilder +/- buttons meet 44x44 mobile touch target size")
 	ddb._change_quantity("base.DraftUnit00", -1)
-	var first_tile_btn: Button = ddb.collection_cards.get_child(0).get_child(0)
-	var tile_center := TouchInput.control_canvas_rect(first_tile_btn).get_center()
-	ddb._on_card_input(_make_touch(0, _to_local(first_tile_btn, tile_center), true), first_tile_btn, GS.draft_pool_cards[0])
-	ddb._update_card_long_press(0.50)
-	ctx.expect(is_instance_valid(GS.bigger_popup), "Long-press on DraftDeckBuilder card opens CardPreview")
-	ddb._on_collection_button_pressed(first_tile_btn, "base.DraftUnit00")
+	var draft_collection := ddb.find_child("Collection", true, false) as GridContainer
+	var first_tile = draft_collection.get_child(0)
+	var tile_center := TouchInput.control_canvas_rect(first_tile).get_center()
+	first_tile._on_gui_input(_make_touch(0, _to_local(first_tile, tile_center), true))
+	first_tile._process(0.50)
+	ctx.expect(is_instance_valid(GS.bigger_popup), "Long-press on Draft DeckBuilder card opens CardPreview")
+	first_tile._input(_make_touch(0, tile_center, false))
 	ctx.expect(ddb._selected["base.DraftUnit00"] == 1,
-		"Long-press on DraftDeckBuilder card suppresses accidental quantity increment")
+		"Long-press on Draft DeckBuilder card suppresses accidental quantity increment")
 	GS.close_bigger_popup()
 	await ctx.get_tree().process_frame
-	var coll_scroll_helper: Node = ddb.collection_scroll.get_node_or_null("TouchScrollHelper")
-	var ddb_scroll_center := TouchInput.control_canvas_rect(ddb.collection_scroll).get_center()
-	ddb.collection_scroll.scroll_vertical = 0
-	coll_scroll_helper._input(_make_touch(0, ddb_scroll_center, true))
-	coll_scroll_helper._input(_make_drag(0, ddb_scroll_center + Vector2(0, -100), Vector2(0, -100)))
-	coll_scroll_helper._input(_make_touch(0, ddb_scroll_center + Vector2(0, -100), false))
-	ctx.expect(ddb.collection_scroll.scroll_vertical > 0,
-		"Touch drag scrolls DraftDeckBuilder CollectionScroll vertically")
+	var ddb_deck_scroll := ddb.find_child("DecklistScroll", true, false) as ScrollContainer
+	var ddb_deck_scroll_helper: Node = ddb_deck_scroll.get_node_or_null("TouchScrollHelper")
+	var ddb_scroll_center := TouchInput.control_canvas_rect(ddb_deck_scroll).get_center()
+	ddb_deck_scroll.scroll_vertical = 0
+	ddb_deck_scroll_helper._input(_make_touch(0, ddb_scroll_center, true))
+	ddb_deck_scroll_helper._input(_make_drag(0, ddb_scroll_center + Vector2(0, -100), Vector2(0, -100)))
+	ddb_deck_scroll_helper._input(_make_touch(0, ddb_scroll_center + Vector2(0, -100), false))
+	ctx.expect(ddb_deck_scroll.scroll_vertical > 0,
+		"Touch drag scrolls Draft DeckBuilder DecklistScroll vertically")
 	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "touch_draft_builder")
+	GS.draft_pool_decklist.clear()
+	GS.draft_pool_cards.clear()
 	ddb.queue_free()
 	await ctx.get_tree().process_frame
 

@@ -19,16 +19,13 @@
 [ext_resource type="Theme" uid="uid://y7aot7vogdr6" path="res://src/Themes/MainTheme.tres" id="17_dgrnn"]
 [ext_resource type="Script" uid="uid://d0t8rca8teq2" path="res://src/GameBoard/Buttons.gd" id="18_14m7r"]
 [ext_resource type="FontVariation" path="res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres" id="19_n4jhl"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_default.tres" id="20_secondary"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_hover.tres" id="21_secondary_hover"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_pressed.tres" id="22_secondary_pressed"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/button_secondary_disabled.tres" id="23_secondary_disabled"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_panel_elevated.tres" id="20_kit_elevated"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_panel_modal.tres" id="21_kit_modal"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_panel_inset.tres" id="22_kit_inset"]
 [ext_resource type="Texture2D" uid="uid://bij2elpga8pt3" path="res://assets/backgrounds/omen_board_background.png" id="24_board_background"]
 [ext_resource type="Script" uid="uid://bgusi5h5juxyy" path="res://src/GameBoard/HandFan.gd" id="25_hand_fan"]
 [ext_resource type="Script" uid="uid://b0b3wyiws00f2" path="res://src/GameBoard/OptionsMenu.gd" id="26_options_menu"]
 [ext_resource type="Script" uid="uid://bxdim6pk7scfa" path="res://src/GameBoard/PopupCards.gd" id="27_popup_cards"]
-[ext_resource type="Texture2D" uid="uid://7v6u76jl4y74" path="res://assets/ui/library/panels/red_panel_transparent.png" id="28_red_panel"]
-[ext_resource type="Texture2D" uid="uid://p6qhn0b8nhac" path="res://assets/ui/library/panels/cracked_glass_transparent.png" id="29_dark_banner"]
 [ext_resource type="Texture2D" uid="uid://o52b3tpqxfbi" path="res://assets/ui/library/symbols/bookmark_transparent.png" id="30_separator_mark"]
 [ext_resource type="Texture2D" uid="uid://ca8jtybkuoxvp" path="res://assets/card-backs/Discard Pile.png" id="31_discard_pile_asset"]
 
@@ -72,39 +69,6 @@ bg_color = Color(0, 0, 0, 1)
 [sub_resource type="LabelSettings" id="LabelSettings_4evpq"]
 font = ExtResource("19_n4jhl")
 font_size = 28
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_ai_result"]
-texture = ExtResource("28_red_panel")
-texture_margin_left = 24.0
-texture_margin_top = 24.0
-texture_margin_right = 24.0
-texture_margin_bottom = 24.0
-content_margin_left = 28.0
-content_margin_top = 20.0
-content_margin_right = 28.0
-content_margin_bottom = 20.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_options_panel"]
-texture = ExtResource("28_red_panel")
-texture_margin_left = 24.0
-texture_margin_top = 24.0
-texture_margin_right = 24.0
-texture_margin_bottom = 24.0
-content_margin_left = 34.0
-content_margin_top = 30.0
-content_margin_right = 34.0
-content_margin_bottom = 30.0
-
-[sub_resource type="StyleBoxTexture" id="StyleBoxTexture_options_title"]
-texture = ExtResource("29_dark_banner")
-texture_margin_left = 36.0
-texture_margin_top = 18.0
-texture_margin_right = 36.0
-texture_margin_bottom = 18.0
-content_margin_left = 16.0
-content_margin_top = 8.0
-content_margin_right = 16.0
-content_margin_bottom = 8.0
 
 [node name="GameBoard" type="Node2D"]
 script = ExtResource("1_vx3oc")
@@ -514,16 +478,13 @@ mouse_filter = 1
 [node name="Submit" type="Button" parent="PopupLayer/Popup/CardArea/HBoxContainer/PopupButtons"]
 layout_mode = 2
 theme = ExtResource("17_dgrnn")
+theme_type_variation = &"PrimaryButton"
 text = "Submit"
 script = ExtResource("18_14m7r")
 
 [node name="Cancel" type="Button" parent="PopupLayer/Popup/CardArea/HBoxContainer/PopupButtons"]
 layout_mode = 2
 theme = ExtResource("17_dgrnn")
-theme_override_styles/normal = ExtResource("20_secondary")
-theme_override_styles/hover = ExtResource("21_secondary_hover")
-theme_override_styles/pressed = ExtResource("22_secondary_pressed")
-theme_override_styles/disabled = ExtResource("23_secondary_disabled")
 text = "Cancel"
 script = ExtResource("18_14m7r")
 
@@ -570,14 +531,14 @@ offset_bottom = 112.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_ai_result")
+theme_override_styles/panel = ExtResource("20_kit_elevated")
 
 [node name="AiVsAiResultText" type="Label" parent="AiVsAiResultLayer/AiVsAiResult"]
 custom_minimum_size = Vector2(780, 170)
 layout_mode = 2
 theme_override_fonts/font = ExtResource("19_n4jhl")
 theme_override_font_sizes/font_size = 34
-theme_override_colors/font_color = Color(0.9, 0.88, 0.84, 1)
+theme_override_colors/font_color = Color(0.952941, 0.941176, 0.917647, 1)
 text = "AI VS AI MATCH COMPLETE"
 horizontal_alignment = 1
 vertical_alignment = 1
@@ -617,7 +578,7 @@ mouse_filter = 2
 [node name="OptionsPanel" type="PanelContainer" parent="OptionsLayer/OptionsOverlay/CenterContainer"]
 custom_minimum_size = Vector2(560, 0)
 layout_mode = 2
-theme_override_styles/panel = SubResource("StyleBoxTexture_options_panel")
+theme_override_styles/panel = ExtResource("21_kit_modal")
 
 [node name="Content" type="VBoxContainer" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel"]
 layout_mode = 2
@@ -625,20 +586,21 @@ theme = ExtResource("17_dgrnn")
 theme_override_constants/separation = 18
 
 [node name="Title" type="Label" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content"]
-custom_minimum_size = Vector2(0, 64)
+custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
-theme_override_styles/normal = SubResource("StyleBoxTexture_options_title")
+theme_override_styles/normal = ExtResource("22_kit_inset")
 theme_override_fonts/font = ExtResource("19_n4jhl")
-theme_override_font_sizes/font_size = 42
-theme_override_colors/font_color = Color(0.9, 0.88, 0.84, 1)
+theme_override_font_sizes/font_size = 36
+theme_override_colors/font_color = Color(0.952941, 0.941176, 0.917647, 1)
 text = "OPTIONS"
 horizontal_alignment = 1
+vertical_alignment = 1
 
 [node name="MatchNote" type="Label" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content"]
 layout_mode = 2
 theme_override_fonts/font = ExtResource("19_n4jhl")
-theme_override_font_sizes/font_size = 20
-theme_override_colors/font_color = Color(0.72, 0.7, 0.67, 1)
+theme_override_font_sizes/font_size = 18
+theme_override_colors/font_color = Color(0.678431, 0.690196, 0.686275, 1)
 text = "The match continues while options are open."
 horizontal_alignment = 1
 
@@ -650,7 +612,7 @@ theme_override_constants/separation = 14
 layout_mode = 2
 size_flags_horizontal = 3
 theme_override_fonts/font = ExtResource("19_n4jhl")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 text = "SOUND EFFECTS"
 vertical_alignment = 1
 
@@ -672,31 +634,25 @@ vertical_alignment = 1
 text = "40%"
 
 [node name="Spacer" type="Control" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content"]
-custom_minimum_size = Vector2(0, 10)
+custom_minimum_size = Vector2(0, 8)
 layout_mode = 2
 
 [node name="Resume" type="Button" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content"]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme = ExtResource("17_dgrnn")
-theme_override_styles/normal = ExtResource("20_secondary")
-theme_override_styles/hover = ExtResource("21_secondary_hover")
-theme_override_styles/pressed = ExtResource("22_secondary_pressed")
-theme_override_styles/disabled = ExtResource("23_secondary_disabled")
+theme_type_variation = &"PrimaryButton"
 theme_override_fonts/font = ExtResource("19_n4jhl")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 text = "RESUME MATCH"
 
 [node name="MainMenu" type="Button" parent="OptionsLayer/OptionsOverlay/CenterContainer/OptionsPanel/Content"]
 custom_minimum_size = Vector2(0, 56)
 layout_mode = 2
 theme = ExtResource("17_dgrnn")
-theme_override_styles/normal = ExtResource("20_secondary")
-theme_override_styles/hover = ExtResource("21_secondary_hover")
-theme_override_styles/pressed = ExtResource("22_secondary_pressed")
-theme_override_styles/disabled = ExtResource("23_secondary_disabled")
+theme_type_variation = &"DangerButton"
 theme_override_fonts/font = ExtResource("19_n4jhl")
-theme_override_font_sizes/font_size = 24
+theme_override_font_sizes/font_size = 22
 text = "RETURN TO MAIN MENU"
 
 [connection signal="gui_input" from="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay/OpponentDisplayArea/OpponentDeckArea/OpponentDiscardClick" to="MainContainer/HBoxContainer/DisplayArea/OpponentDisplay/OpponentDisplayArea/OpponentDeckArea/OpponentDiscardClick" method="_on_gui_input"]

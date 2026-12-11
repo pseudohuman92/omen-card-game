@@ -6,6 +6,8 @@ var card
 var _hover = false
 var _hover_lift
 var _deferred_hover_exit = false
+var _draft_badge: PanelContainer
+var _draft_badge_label: Label
 var _touch_index := -1
 var _touch_start_global := Vector2.ZERO
 var _touch_current_global := Vector2.ZERO
@@ -51,8 +53,44 @@ func _process(delta):
 	if _hover_lift != null:
 		_hover_lift.update(delta, (_hover or (_touch_index != -1 and not _touch_canceled and not _touch_long_pressed)) and not GS.is_dragging)
 
-func setup(card=null):
-	CS.setup_card(self, card)
+func setup(card_obj=null):
+	CS.setup_card(self, card_obj)
+
+func set_draft_counts(in_deck: int, pool: int) -> void:
+	var host := find_child("CardImage", true, false) as Control
+	if not is_instance_valid(host):
+		return
+	if not is_instance_valid(_draft_badge):
+		_draft_badge = PanelContainer.new()
+		_draft_badge.name = "DraftPoolBadge"
+		_draft_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_draft_badge.z_index = 2
+		_draft_badge.set_anchors_and_offsets_preset(Control.PRESET_BOTTOM_RIGHT)
+		_draft_badge.offset_left = -56.0
+		_draft_badge.offset_top = -28.0
+		_draft_badge.offset_right = -6.0
+		_draft_badge.offset_bottom = -6.0
+		var pill := StyleBoxFlat.new()
+		pill.bg_color = Color(0.067, 0.082, 0.098, 0.94)
+		pill.border_color = Color("#C8A24B")
+		pill.set_border_width_all(1)
+		pill.set_corner_radius_all(4)
+		pill.content_margin_left = 6.0
+		pill.content_margin_right = 6.0
+		pill.content_margin_top = 2.0
+		pill.content_margin_bottom = 2.0
+		_draft_badge.add_theme_stylebox_override("panel", pill)
+		_draft_badge_label = Label.new()
+		_draft_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_draft_badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_draft_badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_draft_badge_label.add_theme_font_size_override("font_size", 13)
+		_draft_badge.add_child(_draft_badge_label)
+		host.add_child(_draft_badge)
+	_draft_badge.visible = pool > 0
+	if is_instance_valid(_draft_badge_label):
+		_draft_badge_label.text = "%d / %d" % [in_deck, pool]
+		_draft_badge_label.add_theme_color_override("font_color", Color("#C8A24B") if in_deck >= pool else Color("#EDEBE5"))
 
 func _pointer_in_card():
 	var point = get_global_mouse_position()
@@ -78,7 +116,13 @@ func _end_hover():
 	_hover = false
 
 func _add_to_deck():
-	if card and GS.decklist.count(card) < 3:
+	if not card:
+		return
+	var builder := find_parent("DeckBuilder")
+	if is_instance_valid(builder) and builder.has_method("is_draft_mode") and builder.is_draft_mode():
+		builder.call("_change_quantity", builder.call("_card_key", card), 1)
+		return
+	if GS.decklist.count(card) < 3:
 		GS.decklist.append(card)
 		GS.decklist.sort_custom(CS.compare_cost_name_cardP)
 		GS.decklist_changed = true
