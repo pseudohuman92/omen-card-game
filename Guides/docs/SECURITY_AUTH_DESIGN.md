@@ -166,6 +166,6 @@ Approving **Option A for `D1`–`D5`** enables Phase 2 to execute cleanly with z
   - Bind Jetty to loopback (`127.0.0.1:8080`) in production and terminate TLS 1.2+/WSS on `:443` via `nginx` or Caddy.
   - Forward `Upgrade`, `Connection: upgrade`, `Host`, `Origin`, `X-Real-IP`, and `X-Forwarded-Proto: https`; disable proxy buffering on WebSocket routes (`/profiles/`, `/games/`, `/ai/`, `/ai-vs-ai/`, `/drafts/`, `/tutorial/`).
   - Restrict `GET /health` at the reverse proxy to loopback/monitoring CIDRs (`allow 127.0.0.1; allow <monitoring-cidr>; deny all;`); `HealthHandler` also sets `Cache-Control: no-store` and `X-Content-Type-Options: nosniff`.
-  - Configure `OMEN_ALLOWED_ORIGINS="https://omen.atalaymertileri.com,https://pseudohuman92.github.io"` and optionally `OMEN_ALLOW_LOCALHOST_ORIGINS=false` in production (`OMEN_REQUIRE_ORIGIN=true` for browser-only deployments).
+  - Default production origins include `https://omen.atalaymertileri.com`, `https://pseudohuman92.github.io`, and itch.io HTML5 embed CDNs (`https://html-classic.itch.zone`, `https://html.itch.zone`, `https://*.itch.zone`); override via `OMEN_ALLOWED_ORIGINS="..."` (supports exact origins and `https://*.domain.tld` subdomain wildcards) and optionally `OMEN_ALLOW_LOCALHOST_ORIGINS=false` in production (`OMEN_REQUIRE_ORIGIN=true` for browser-only deployments).
   - Client WebAssembly exports enforce `GameState.validate_server_url(...)`: `wss://` is required for all non-loopback hosts (`ws://` permitted only for `localhost`, `127.0.0.1`, `[::1]`, or `OMEN_TEST_PORT`).
 

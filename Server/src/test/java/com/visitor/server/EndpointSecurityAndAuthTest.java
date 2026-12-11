@@ -252,6 +252,12 @@ public class EndpointSecurityAndAuthTest {
     public void originConfiguratorEnforcesAllowlistLoopbackAndNativeClientPolicy() {
         assertTrue(OmenEndpointConfigurator.isOriginAllowed("https://omen.atalaymertileri.com", null, true, false));
         assertTrue(OmenEndpointConfigurator.isOriginAllowed("https://pseudohuman92.github.io", null, true, false));
+        assertTrue("itch.io classic HTML5 embed origin accepted",
+                OmenEndpointConfigurator.isOriginAllowed("https://html-classic.itch.zone", null, true, false));
+        assertTrue("itch.io SharedArrayBuffer HTML5 embed origin accepted",
+                OmenEndpointConfigurator.isOriginAllowed("https://html.itch.zone", null, true, false));
+        assertTrue("itch.io CDN subdomain origin accepted",
+                OmenEndpointConfigurator.isOriginAllowed("https://v6p9d9t4.itch.zone", null, true, false));
         assertTrue(OmenEndpointConfigurator.isOriginAllowed("http://localhost:8080", null, true, false));
         assertTrue(OmenEndpointConfigurator.isOriginAllowed("http://127.0.0.1:5173", null, true, false));
         assertTrue(OmenEndpointConfigurator.isOriginAllowed(null, null, true, false));
@@ -259,6 +265,16 @@ public class EndpointSecurityAndAuthTest {
 
         assertFalse("Disallowed attacker origin rejected",
                 OmenEndpointConfigurator.isOriginAllowed("https://evil.example", null, true, false));
+        assertFalse("Insecure HTTP itch.zone origin rejected",
+                OmenEndpointConfigurator.isOriginAllowed("http://html-classic.itch.zone", null, true, false));
+        assertFalse("Bare apex itch.zone without subdomain rejected",
+                OmenEndpointConfigurator.isOriginAllowed("https://itch.zone", null, true, false));
+        assertFalse("Suffix-spoofed domain without dot boundary rejected",
+                OmenEndpointConfigurator.isOriginAllowed("https://evil-itch.zone", null, true, false));
+        assertFalse("Domain-spoofed prefix rejected",
+                OmenEndpointConfigurator.isOriginAllowed("https://html.itch.zone.evil.example", null, true, false));
+        assertFalse("Non-default port on itch.zone rejected",
+                OmenEndpointConfigurator.isOriginAllowed("https://html.itch.zone:8443", null, true, false));
         assertFalse("String 'null' origin rejected",
                 OmenEndpointConfigurator.isOriginAllowed("null", null, true, false));
         assertFalse("Localhost rejected when allowLocalhost=false",
@@ -267,6 +283,12 @@ public class EndpointSecurityAndAuthTest {
                 OmenEndpointConfigurator.isOriginAllowed(null, null, true, true));
         assertTrue("Custom configured origin accepted",
                 OmenEndpointConfigurator.isOriginAllowed("https://custom.omen.test", "https://custom.omen.test", false, true));
+        assertFalse("Explicit custom allowlist replaces default itch.zone entries",
+                OmenEndpointConfigurator.isOriginAllowed("https://html.itch.zone", "https://custom.omen.test", false, true));
+        assertTrue("Custom configured wildcard origin accepted",
+                OmenEndpointConfigurator.isOriginAllowed("https://play.custom.test", "https://*.custom.test", false, true));
+        assertFalse("Overly broad TLD wildcard ignored",
+                OmenEndpointConfigurator.isOriginAllowed("https://evil.com", "https://*.com", false, true));
     }
 
     // ── D5 / SEC-07: TokenBucketRateLimiter ──────────────────────────────────

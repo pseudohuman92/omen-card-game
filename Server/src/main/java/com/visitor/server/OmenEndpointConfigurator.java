@@ -15,9 +15,12 @@ import java.util.logging.Logger;
  *
  * <p>Policy:
  * <ul>
- *   <li>Reads {@code -Domen.allowedOrigins=...} or {@code OMEN_ALLOWED_ORIGINS} (comma-separated).</li>
- *   <li>Defaults to production origins {@code https://omen.atalaymertileri.com} and
- *       {@code https://pseudohuman92.github.io}.</li>
+ *   <li>Reads {@code -Domen.allowedOrigins=...} or {@code OMEN_ALLOWED_ORIGINS} (comma-separated;
+ *       supports exact origins and subdomain wildcards such as {@code https://*.itch.zone}).</li>
+ *   <li>Defaults to production origins {@code https://omen.atalaymertileri.com},
+ *       {@code https://pseudohuman92.github.io}, and itch.io HTML5 embed origins
+ *       ({@code https://html-classic.itch.zone}, {@code https://html.itch.zone},
+ *       {@code https://*.itch.zone}).</li>
  *   <li>Allows loopback origins ({@code http/https://localhost[:port]} and
  *       {@code http/https://127.0.0.1[:port]}) unless {@code OMEN_ALLOW_LOCALHOST_ORIGINS=false}
  *       or {@code -Domen.allowLocalhostOrigins=false}.</li>
@@ -34,6 +37,9 @@ public class OmenEndpointConfigurator extends ServerEndpointConfig.Configurator 
         Set<String> defaults = new HashSet<>();
         defaults.add("https://omen.atalaymertileri.com");
         defaults.add("https://pseudohuman92.github.io");
+        defaults.add("https://html-classic.itch.zone");
+        defaults.add("https://html.itch.zone");
+        defaults.add("https://*.itch.zone");
         DEFAULT_PRODUCTION_ORIGINS = Collections.unmodifiableSet(defaults);
     }
 
@@ -72,7 +78,7 @@ public class OmenEndpointConfigurator extends ServerEndpointConfig.Configurator 
             return false;
         }
         Set<String> allowed = parseAllowedOrigins(configuredOriginsCsv);
-        if (allowed.contains(normalized)) {
+        if (matchesAnyAllowedOrigin(normalized, allowed)) {
             return true;
         }
         return allowLocalhost && isLoopbackOrigin(trimmed);
@@ -92,12 +98,91 @@ public class OmenEndpointConfigurator extends ServerEndpointConfig.Configurator 
         }
         Set<String> set = new HashSet<>();
         for (String entry : csv.split(",")) {
-            String normalized = normalizeOrigin(entry.trim());
+            String normalized = normalizeAllowedEntry(entry.trim());
             if (normalized != null) {
                 set.add(normalized);
             }
         }
         return set;
+    }
+
+    private static boolean matchesAnyAllowedOrigin(String normalizedOrigin, Set<String> allowedEntries) {
+        if (allowedEntries.contains(normalizedOrigin)) {
+            return true;
+        }
+        for (String entry : allowedEntries) {
+            if (matchesWildcardOrigin(normalizedOrigin, entry)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private static boolean matchesWildcardOrigin(String normalizedOrigin, String allowedEntry) {
+        int marker = allowedEntry.indexOf("://*.");
+        if (marker <= 0) {
+            return false;
+        }
+        String allowedScheme = allowedEntry.substring(0, marker);
+        String remainder = allowedEntry.substring(marker + "://*.".length());
+        String allowedPort = "";
+        String suffixHost = remainder;
+        int colon = remainder.indexOf(':');
+        if (colon >= 0) {
+            suffixHost = remainder.substring(0, colon);
+            allowedPort = remainder.substring(colon);
+        }
+
+        int originSep = normalizedOrigin.indexOf("://");
+        if (originSep <= 0) {
+            return false;
+        }
+        String originScheme = normalizedOrigin.substring(0, originSep);
+        if (!allowedScheme.equals(originScheme)) {
+            return false;
+        }
+        String originAuthority = normalizedOrigin.substring(originSep + 3);
+        String originHost = originAuthority;
+        String originPort = "";
+        int originColon = originAuthority.lastIndexOf(':');
+        if (originColon >= 0 && !originAuthority.endsWith("]")) {
+            originHost = originAuthority.substring(0, originColon);
+            originPort = originAuthority.substring(originColon);
+        }
+        if (!allowedPort.equals(originPort)) {
+            return false;
+        }
+        String dotSuffix = "." + suffixHost;
+        return originHost.length() > dotSuffix.length()
+                && originHost.endsWith(dotSuffix)
+                && originHost.charAt(originHost.length() - dotSuffix.length() - 1) != '.';
+    }
+
+    private static String normalizeAllowedEntry(String raw) {
+        if (raw == null || raw.isEmpty()) {
+            return null;
+        }
+        int marker = raw.indexOf("://*.");
+        if (marker > 0) {
+            String scheme = raw.substring(0, marker).toLowerCase(Locale.ROOT);
+            if (!"http".equals(scheme) && !"https".equals(scheme)) {
+                return null;
+            }
+            String rest = raw.substring(marker + "://*.".length());
+            // Validate host/port using a synthetic valid subdomain via URI normalization.
+            String normalizedSample = normalizeOrigin(scheme + "://sub." + rest);
+            if (normalizedSample == null) {
+                return null;
+            }
+            String afterSub = normalizedSample.substring((scheme + "://sub.").length());
+            String hostOnly = afterSub.contains(":") ? afterSub.substring(0, afterSub.indexOf(':')) : afterSub;
+            // Require at least a two-label registrable suffix (e.g., itch.zone, never *.com).
+            if (!hostOnly.contains(".") || hostOnly.startsWith(".") || hostOnly.endsWith(".")) {
+                return null;
+            }
+            return scheme + "://*." + afterSub;
+        }
+        return normalizeOrigin(raw);
     }
 
     private static String normalizeOrigin(String raw) {
