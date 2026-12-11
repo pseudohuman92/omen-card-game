@@ -2,15 +2,15 @@
 
 > **Sharded Register:** Active/planned goal specs, rulings, write scopes, checklists, and local verification logs live in `goals/<GOAL-ID>.md`; historical snapshots live in [GOALS_HISTORY.md](GOALS_HISTORY.md). Goal records never expand authorization beyond [AGENTS.md](AGENTS.md) and explicit user direction.
 
-## Zero-Rework Max-Batch Wave Plan (Mode B, `Model: "pro"`, `--max-parallel 8`)
+## Redesigned Zero-Rework Wave Plan (Mode B, `Model: "pro"`, Impl Auto-Approved / Lore & Rules Escalated)
 
-- **Wave 4A (Complete — 6/6):** `OMEN-EVENT-001` (`0695f69`), `OMEN-ART-GUIDE-001` (`b5a59eb`), `OMEN-MOBILE-EXPORT-001` (`799fb42`), `OMEN-LORE-001` (`bf4078b`), `OMEN-BALANCE-001` (`4d04dbd`), `OMEN-AUDIO-001` (`bddad20`).
-- **Wave 4B (Complete — 5/5):** `OMEN-ENGINE-002` (`ed1b81f`), `OMEN-CLIENT-UI-KIT-001` (`2765b0d`), `OMEN-ART-004` (`ce01266`), `OMEN-LORE-002` (`9a33f24`), `OMEN-MECHANICS-001` (`14d6a5b`).
-- **Wave 5A (2/3 Complete; 1 Awaiting Sign-Off):** `OMEN-PROTO-002` (`3e1bac5`), `OMEN-COLOR-PIE-001` (`7642542` + `6f8c548`); `OMEN-WEB-002` Phase 1 done (awaiting D1–D4 sign-off).
-- **Wave 5B (Active — 5-way disjoint parallel):** `OMEN-MECHANICS-002` (`adbe121`, done); `OMEN-LORE-004` Phase 1 done (awaiting 4 rename sign-offs); Active: `OMEN-REVEAL-001` (P1 full impl) ‖ `OMEN-CLIENT-UI-001` (Phase 1 audit) ‖ `OMEN-QA-004` (Phase 1 audit) ‖ `OMEN-ENGINE-003` (Phase 1 audit) ‖ `OMEN-SET-001` (Phase 1 inventory).
-- **Wave 6A (Serialized Proto & Card-Data Core):** `OMEN-PROTO-003` (P2 delta sync) → `OMEN-BALANCE-002` (P1 balance + Asset-removal + folded `CARDS-002`) → `OMEN-SET-001` (multicolored → Set 2).
-- **Wave 6B (3-way parallel — UI Overhaul, Observability & Final Old Art Regen):** `OMEN-CLIENT-UI-001` (Phase 2 UI overhaul + post-draft `DeckBuilder`) ‖ `OMEN-SERVER-OBS-001` (logs, `/health`, shutdown) ‖ `OMEN-ART-003` (old card art regen, after final names/Set 2).
-- **Wave 7 (Final Polish — Audio, Tutorial, Engine DSL, Tests, UX, AI, Social, Infra):** `OMEN-AUDIO-002` (Tier 1 SFX) ‖ `OMEN-ENGINE-003` (Phase 2 card DSL) → `OMEN-QA-004` (Phase 2 server test refactor); `OMEN-TUTORIAL-002`, `OMEN-CLIENT-UX-001`, `OMEN-AI-001` → `OMEN-AI-002`, `OMEN-SOCIAL-001`, `OMEN-INFRA-001`.
+- **Waves 0–6 (Complete):** 40+ goals merged on `main` (see Completed rows below).
+- **Wave 7A (Active — 2-way parallel):** `OMEN-SEC-001` (P1 auth, seat binding & hardening) ‖ `OMEN-CLIENT-ANIM-001` (P2 Dark Low Fantasy animations).
+- **Wave 7B (2-way parallel — Set 2 & DynamoDB):** `OMEN-SET-001` (P2 `set2.<Card>` + `Card Art/set2/` + Set 1/2 toggle) ‖ `OMEN-DB-001` (P2 DynamoDB profiles/decks/match logs/sessions).
+- **Wave 8A (3-way parallel — Engine, Client UX & Old Art Regen):** `OMEN-ENGINE-003` (P2 rules refactor & card DSL) ‖ `OMEN-CLIENT-UX-001` (P2 settings, Action Log, deck I/O) ‖ `OMEN-ART-003` (P2 old card art regen) + `OMEN-BO3-001` Phase 1 Rules Gate.
+- **Wave 8B (3-way parallel — Tests, Themes & Network):** `OMEN-QA-004` (P2 server test suite refactor) ‖ `OMEN-THEMES-001` (P3 switchable client themes) ‖ `OMEN-NET-001` (P2 bounded queues & load resilience).
+- **Wave 9A (Serialized Competitive Ladder & Formats):** `OMEN-RANK-001` (P2 MMR/ladder) → `OMEN-RUNS-001` (P2 7W/3L Constructed & Draft runs) → `OMEN-BO3-001` (P2 Best-of-3 & 15-card sideboarding).
+- **Wave 9B (Cosmetics, Social & Toolchain):** `OMEN-EMOTES-001` (P3 emotes) → `OMEN-CARD-VARIANTS-001` (P3 alt art/foiling) → `OMEN-STORE-001` (P3 cosmetics store) → `OMEN-SOCIAL-001` (P3 private lobbies/spectator) → `OMEN-INFRA-001` (P3 Java/Jetty/Maven/Proto).
 
 ## Goal Register
 
