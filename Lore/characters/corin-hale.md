@@ -2,7 +2,7 @@
 
 **STATUS: CANON — author-approved 2026-12-07.** Biography, psychology, everyday behaviour, private vulnerabilities, secrets, relationships and dialogue style are established character canon. Illustrative dialogue is a voice reference, not an utterance already spoken. Future arcs remain hypothetical.
 
-**Canon source:** [Hollow Covenant faction bible](https://github.com/pseudohuman92/omen-card-game/blob/main/Lore/factions/hollow-covenant.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
+**Canon source:** [Hollow Covenant faction bible](../factions/hollow-covenant.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
 
 ## Function
 
@@ -14,7 +14,7 @@ Saved patients through procedures that demanded bargains he now believes were et
 
 ## Psychology and motivations
 
-**Conscious goal:** Protect patients from desperate bargains while preserving access to care. **Underlying need:** Accept responsibility for his own past rather than hiding behind reform rhetoric. **Defensive pattern:** Under stress, the character tends to overuse the very principle that makes them valuable to their faction.
+**Conscious goal:** Protect patients from desperate bargains while preserving access to care. **Underlying need:** Accept responsibility for his own past rather than hiding behind reform rhetoric. **Defensive pattern:** Under stress, he deflects personal guilt into righteous indictment of Patrons, focusing on systemic reform so he does not have to face the patients his own past procedures bound.
 
 ## Surface and everyday behaviour
 
@@ -30,7 +30,7 @@ Selene can constrain or legitimise reform; Nera may possess records he needs. Ed
 
 ## Dialogue voice
 
-**Voice guidance:** Soft-spoken with patients, abrupt with patrons; avoids mystical claims when clinical language will suffice. **Illustrative original line (not a canonical quotation):** “A signature made in terror tells us very little about freedom.”
+**Voice guidance:** Gentle, low-voiced bedside cadence when speaking to the vulnerable, turning terse and unsentimental—anchored in medical terminology rather than ritual phrasing—when confronting Patrons. **Illustrative original line (not a canonical quotation):** “A signature made in terror tells us very little about freedom.”
 
 ## Potential future story arc
 
@@ -38,7 +38,7 @@ He proposes an emergency-care rule that forbids hereditary obligations and risks
 
 ## Story pressure
 
-The Unsealing forces Corin Hale to decide whether their faction's defining virtue still justifies the cost it imposes on others. The arc is a possible future development, not an event that has occurred.
+The Unsealing tests whether Corin Hale can dismantle coerced bargains without cutting off the only threshold care keeping his patients alive. The arc is a possible future development, not an event that has occurred.
 
 ## Continuity
 

@@ -2,7 +2,7 @@
 
 **STATUS: CANON — author-approved 2026-12-07.** Biography, psychology, everyday behaviour, private vulnerabilities, secrets, relationships and dialogue style are established character canon. Illustrative dialogue is a voice reference, not an utterance already spoken. Future arcs remain hypothetical.
 
-**Canon source:** [Ash Front faction bible](https://github.com/pseudohuman92/omen-card-game/blob/main/Lore/factions/ash-front.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
+**Canon source:** [Ash Front faction bible](../factions/ash-front.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
 
 ## Function
 
@@ -14,7 +14,7 @@ Learned that evacuation plans and food inventories can determine whether a movem
 
 ## Psychology and motivations
 
-**Conscious goal:** Keep communities free, supplied and capable of recalling their leaders. **Underlying need:** Accept that legitimacy sometimes requires losing a tactical advantage. **Defensive pattern:** Under stress, the character tends to overuse the very principle that makes them valuable to their faction.
+**Conscious goal:** Keep communities free, supplied and capable of recalling their leaders. **Underlying need:** Accept that legitimacy sometimes requires losing a tactical advantage. **Defensive pattern:** Under stress, she reverts to quiet unilateral triage—making hard supply allocations behind closed doors to spare assemblies from fracturing.
 
 ## Surface and everyday behaviour
 
@@ -30,7 +30,7 @@ Jax Orin challenges her restraint; Mina Sol judges her promises against function
 
 ## Dialogue voice
 
-**Voice guidance:** Pragmatic, attentive, rarely romanticises sacrifice; asks who will repair damage after an operation. **Illustrative original line (not a canonical quotation):** “Who feeds the neighbourhood the morning after your victory?”
+**Voice guidance:** Concrete, logistical and unheroic—cuts through ideological speeches with practical questions about supply counts, exit routes and aftermath. **Illustrative original line (not a canonical quotation):** “Who feeds the neighbourhood the morning after your victory?”
 
 ## Potential future story arc
 
@@ -38,7 +38,7 @@ A popular Strike Cell refuses an assembly decision; Rhea must defend civilian au
 
 ## Story pressure
 
-The Unsealing forces Rhea Calder to decide whether their faction's defining virtue still justifies the cost it imposes on others. The arc is a possible future development, not an event that has occurred.
+The Unsealing tests whether Rhea Calder can enforce collective accountability on rogue Strike Cells without reinventing the command hierarchy she fought to dismantle. The arc is a possible future development, not an event that has occurred.
 
 ## Continuity
 

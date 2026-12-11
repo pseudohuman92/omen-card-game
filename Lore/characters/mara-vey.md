@@ -2,7 +2,7 @@
 
 **STATUS: CANON — author-approved 2026-12-07.** The biography, psychology, everyday behaviour, private vulnerabilities, secrets, relationship dynamics and dialogue style in this dossier are established character canon. Illustrative dialogue is a voice reference, not a line already spoken in the story. Future decisions and proposed story arcs remain hypothetical, not completed events.
 
-**Canon source:** [Parallax Institute faction bible](https://github.com/pseudohuman92/omen-card-game/blob/main/Lore/factions/parallax.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
+**Canon source:** [Parallax Institute faction bible](../factions/parallax.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
 
 ## Function
 
@@ -14,7 +14,7 @@ A scholarship-trained methodologist rose by challenging celebrated findings, the
 
 ## Psychology and motivations
 
-**Conscious goal:** Control the release of hazardous research without losing the Institute's credibility. **Underlying need:** Accept that transparent accountability cannot be reduced to a protocol. **Defensive pattern:** Under stress, the character tends to overuse the very principle that makes them valuable to their faction.
+**Conscious goal:** Control the release of hazardous research without losing the Institute's credibility. **Underlying need:** Accept that transparent accountability cannot be reduced to a protocol. **Defensive pattern:** Under stress, she narrows emotional and ethical objections into methodological critiques, demanding cleaner data until the moment for conscience has passed.
 
 ## Surface and everyday behaviour
 
@@ -30,7 +30,7 @@ Ilya Sorn is a professional counterweight; Nadi Rahal has moral standing no coun
 
 ## Dialogue voice
 
-**Voice guidance:** Precise, quiet, insists on distinguishing observations from interpretation; writes corrections in margins rather than raising her voice. **Illustrative original line (not a canonical quotation):** “Tell me what you measured. Then tell me what you assumed.”
+**Voice guidance:** Measured academic cadence with crisp qualifiers and deliberate pauses; corrects imprecise terms gently but never yields a premise she has not verified. **Illustrative original line (not a canonical quotation):** “Tell me what you measured. Then tell me what you assumed.”
 
 ## Potential future story arc
 
@@ -38,7 +38,7 @@ A disclosure request forces her to choose between protecting clinical subjects a
 
 ## Story pressure
 
-The Unsealing forces Mara Vey to decide whether their faction's defining virtue still justifies the cost it imposes on others. The arc is a potential future development, not an event that has occurred.
+The Unsealing forces Mara Vey to confront whether scientific rigour is shielding the truth or shielding her own past authorisation from scrutiny. The arc is a potential future development, not an event that has occurred.
 
 ## Continuity
 

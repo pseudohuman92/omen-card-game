@@ -80,11 +80,11 @@ Its strongest argument is that communities deserve a voice in decisions that end
 
 ### Aegis Directorate — Contain before it spreads
 
-Aegis regards the Unsealing as an emergency in which delay can cost thousands of lives. Containment Command secures sites; the Systems Directorate manages barriers; Civic Protection Bureaus coordinate shelters; Internal Assurance investigates abuses.
+Aegis operates as a private, transnational security, containment and defense consortium that regards the Unsealing as an operational emergency in which delay can cost thousands of lives. Containment Command enforces private perimeters and secures sites; the Systems Directorate manufactures and maintains barriers and industrial R&D grids; Civic Protection Bureaus manage contracted shelters and utility continuity; Internal Assurance audits compliance and operational abuses.
 
-Its strongest argument is that reliable protection is a material necessity, not mere propaganda. Its greatest failure is turning temporary restrictions into permanent systems of control. **Internal pressure:** Elian Rusk prioritises continuity; Hana Saye demands scrutiny; Oren Vale faces orders whose consequences are immediate and personal.
+Its strongest argument is that reliable protection is a material necessity, not mere propaganda. Its greatest failure is turning contracted emergency restrictions into permanent, unaccountable private control. **Internal pressure:** Elian Rusk prioritises system continuity; Hana Saye demands independent scrutiny; Oren Vale faces checkpoint directives whose consequences are immediate and personal.
 
-**Immediate objective:** stabilise infrastructure, restrict dangerous access and preserve public order.
+**Immediate objective:** stabilise contracted infrastructure, restrict dangerous access and preserve operational order.
 
 ## Conflict geography
 
@@ -94,21 +94,21 @@ The conflict should be felt through overlapping **jurisdictions**, not a neat fi
 - **Weir Nests:** canonical Strain community networks; a possible theatre for disputes over care, quarantine and research consent.
 - **Ninth Ledger House:** a canonical Covenant archive; a possible theatre for disputed death, identity and obligation records.
 - **Cinder Row:** a canonical Ash industrial neighbourhood; a possible theatre for infrastructure shortages and contested sabotage.
-- **Bastion Nine:** a canonical Aegis protected district; a possible theatre for disputes over barriers, registration and movement.
+- **Bastion Nine:** a canonical Aegis-contracted protected enclave; a possible theatre for disputes over barriers, registration and movement.
 
 These locations are already canon, but their geographic relationships are unspecified. The Meridian Discrepancy occurred near the Meridian Annex; participation by the other named sites in that event, any common supply chain or coordinated campaign remains unconfirmed.
 
 ## The material stakes
 
-The Unsealing must not become a purely abstract dispute over metaphysics. Ordinary people experience it as an argument over who can receive medical care, who is allowed through a checkpoint, whether a family member's identity is legally recognised, whether a neighbourhood retains power, and whether a witness owns their memories and tissue samples.
+The Unsealing must not become a purely abstract dispute over metaphysics. Ordinary people experience it as an argument over who can receive medical care, who is allowed through a private checkpoint, whether a family member's identity is legally recognised, whether a neighbourhood retains power, and whether a witness owns their memories and tissue samples.
 
-**Possible civilian-scale conflicts:** a sealed district disrupts supply chains; a Strain patient is prevented from reaching care; a Parallax archive and a nearby civilian shelter compete for power **within a single proposed local setting**; a Covenant debt is offered as collateral for emergency medicine; an Aegis officer must weigh barrier integrity against evacuation. These are independent scenario examples, not confirmed incidents or evidence that existing canonical locations share infrastructure.
+**Possible civilian-scale conflicts:** a sealed enclave disrupts supply chains; a Strain patient is prevented from reaching care; a Parallax archive and a nearby civilian shelter compete for power **within a single proposed local setting**; a Covenant debt is offered as collateral for emergency medicine; an Aegis officer must weigh barrier integrity against evacuation. These are independent scenario examples, not confirmed incidents or evidence that existing canonical locations share infrastructure.
 
 ## Escalation ladder
 
 1. **Anomaly:** a local event produces incompatible records or bodily changes. The public explanation remains disputed.
 2. **Custody:** institutions compete over a witness, sample, site or instrument; secrecy becomes a political choice.
-3. **Restriction:** Aegis establishes a perimeter, Parallax withholds data, or a private patron asserts ownership; residents lose agency.
+3. **Restriction:** Aegis establishes a containment perimeter, Parallax withholds data, or a private patron asserts ownership; residents lose agency.
 4. **Resistance:** Strain advocates and Ash assemblies contest confinement, while Covenant claims complicate identity and obligations.
 5. **Retaliation:** a raid, extraction or failed containment damages essential infrastructure; each faction cites the harm as proof of its worldview.
 6. **Legitimacy crisis:** civilians demand an independent account that no institution can provide without exposing its own misconduct.
@@ -118,13 +118,16 @@ The ladder describes a **possible recurring pattern**, not a mandated sequence o
 
 ## Relationships and temporary alliances
 
-- **Parallax + Aegis:** research access exchanged for security; conflict over data custody and human subjects.
-- **Parallax + Strain:** diagnostics and treatment possible only with credible consent and community oversight.
-- **Parallax + Covenant:** forensic comparison of incompatible accounts, without shared metaphysical beliefs.
-- **Ash + Strain:** sanctuary and evacuation, endangered by attempts to recruit altered people as weapons.
-- **Ash + Aegis:** local ceasefires to preserve utilities despite incompatible claims of legitimacy.
-- **Covenant + Aegis:** covert assistance creates scandals when public suppression contradicts private dependence.
-- **Covenant + Ash:** emergency finance and medicine risk indebting a movement committed to freedom.
+- **Parallax + Aegis (`B/Y`):** research access exchanged for contracted security; conflict over data custody and human subjects.
+- **Parallax + Strain (`B/G`):** diagnostics and treatment possible only with credible consent and community oversight.
+- **Parallax + Covenant (`B/P`):** forensic comparison of incompatible accounts, without shared metaphysical beliefs.
+- **Parallax + Ash (`B/R`):** whistleblower leaks, extraction routes and shared opposition to closed containment; endangered when Ash sabotage destroys irreplaceable evidence or Parallax withholds warnings from exposed neighbourhoods.
+- **Strain + Covenant (`G/P`):** threshold restoration and tissue preservation for failing altered bodies; endangered when Covenant ledgers bind entire Nests or descendants to hereditary obligations.
+- **Strain + Aegis (`G/Y`):** contracted quarantine clinics and protective barrier corridors for vulnerable altered residents; endangered when medical triage hardens into indefinite detention or discriminatory exclusion.
+- **Ash + Strain (`R/G`):** sanctuary and evacuation, endangered by attempts to recruit altered people as weapons.
+- **Ash + Aegis (`R/Y`):** local ceasefires to preserve utilities despite incompatible claims of authority and accountability.
+- **Covenant + Aegis (`P/Y`):** covert assistance creates compliance scandals when public blacklisting contradicts private dependence.
+- **Covenant + Ash (`P/R`):** emergency finance and medicine risk indebting a movement committed to freedom.
 
 No alliance is permanent; every agreement should have a practical benefit, a moral cost and a plausible breaking point.
 

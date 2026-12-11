@@ -2,7 +2,7 @@
 
 **STATUS: CANON — author-approved 2026-12-07.** The faction identity, named characters, institutions, territories, historical incidents, customs, politics and inter-faction relationships in this bible are established Omen narrative lore. Narrative scenarios and potential future arcs remain story possibilities, not events that have already occurred.
 
-**Canon foundation:** [Approved expanded lore](https://chatgpt.com/space/page_ee40170173b481919416dbb583f7b4bf). The ancient hidden reality is real, but its ultimate nature is unresolved.
+**Canon foundation:** [Approved expanded lore](parallax-history.md). The ancient hidden reality is real, but its ultimate nature is unresolved.
 
 ## Identity and social contract
 
@@ -14,13 +14,13 @@ Parallax offers understanding in exchange for the right to investigate. Its publ
 
 **Early period:** suppressed medical cases and anomalous instrument readings circulate between independent scholars. **Consolidation:** research trusts pool funding and establish the canonical Directorate of Methods, Field Observatories, Clinical Programs and Archive of Discrepancies. **Expansion:** sealed observatories and clinical facilities gain access to ancient sites. **Present crisis:** incompatible authentic archives expose the limits of standardised observation. No calendar dates are fixed.
 
-**Defining incident — the Glass Ward Review:** two independent teams document different patient outcomes in the same sealed ward. The Directorate orders both records preserved, then quietly bars the patients from public testimony. This is a draft incident, not established history.
+**Defining incident — the Glass Ward Review:** two independent teams document different patient outcomes in the same sealed ward. The Directorate orders both records preserved, then quietly bars the patients from public testimony.
 
 ## Governance and leadership
 
 The approved offices remain intact. **Governance:** a rotating Methods Council authorises protocols; Field Observatories control access to sites; Clinical Programs hold patient custody; the Archive can issue a formal discrepancy notice that suspends a claim but not an experiment. Research funding and access credentials, rather than hereditary rank, determine power.
 
-**Leader:** Dr. Mara Vey, acting convenor of the Methods Council, a careful statistician who once approved a trial with irreparable consequences. **Opposition:** Archivist Ilya Sorn, who believes the Institute must publish conflicting evidence before the state monopolises it. Both are new characters awaiting approval.
+**Leader:** Dr. Mara Vey, acting convenor of the Methods Council, a careful statistician who once approved a trial with irreparable consequences. **Opposition:** Archivist Ilya Sorn, who believes the Institute must publish conflicting evidence before security consortia or governments monopolise it.
 
 ## Territories and infrastructure
 

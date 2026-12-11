@@ -2,7 +2,7 @@
 
 **STATUS: CANON — author-approved 2026-12-07.** Biography, psychology, everyday behaviour, private vulnerabilities, secrets, relationships and dialogue style are established character canon. Illustrative dialogue is a voice reference, not an utterance already spoken. Future arcs remain hypothetical.
 
-**Canon source:** [Primordial Strain faction bible](https://github.com/pseudohuman92/omen-card-game/blob/main/Lore/factions/primordial-strain.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
+**Canon source:** [Primordial Strain faction bible](../factions/primordial-strain.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
 
 ## Function
 
@@ -14,7 +14,7 @@ Grew up among altered neighbours and learned routes, supplies and interpersonal 
 
 ## Psychology and motivations
 
-**Conscious goal:** Find missing people and prove that belonging is a matter of care, not biology. **Underlying need:** Stop risking himself to earn a membership that is already his. **Defensive pattern:** Under stress, the character tends to overuse the very principle that makes them valuable to their faction.
+**Conscious goal:** Find missing people and prove that belonging is a matter of care, not biology. **Underlying need:** Stop risking himself to earn a membership that is already his. **Defensive pattern:** Under stress, he volunteers for the longest, most exposed solo run—using physical indispensability to quiet his fear of being treated as an outsider.
 
 ## Surface and everyday behaviour
 
@@ -30,7 +30,7 @@ Edda trusts his skill but worries about his risk-taking; Sable treats his unalte
 
 ## Dialogue voice
 
-**Voice guidance:** Restless, observant, practical; memorises landmarks and uses humour to calm frightened people. **Illustrative original line (not a canonical quotation):** “I know the way home. That is why they send me.”
+**Voice guidance:** Brisk, grounded street directions mixed with light self-deprecating banter; keeps his sentences moving when people around him start to freeze. **Illustrative original line (not a canonical quotation):** “I know the way home. That is why they send me.”
 
 ## Potential future story arc
 
@@ -38,7 +38,7 @@ A rescue requires him to refuse an unsafe mission publicly and trust others to f
 
 ## Story pressure
 
-The Unsealing forces Tomas Reed to decide whether their faction's defining virtue still justifies the cost it imposes on others. The arc is a possible future development, not an event that has occurred.
+The Unsealing tests whether Tomas Reed can step back from a suicidal rescue and still believe his place in the Nest is secure. The arc is a possible future development, not an event that has occurred.
 
 ## Continuity
 

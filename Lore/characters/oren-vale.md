@@ -2,11 +2,11 @@
 
 **STATUS: CANON — author-approved 2026-12-07.** Biography, psychology, everyday behaviour, private vulnerabilities, secrets, relationships and dialogue style are established character canon. Illustrative dialogue is a voice reference, not an utterance already spoken. Future arcs remain hypothetical.
 
-**Canon source:** [Aegis Directorate faction bible](https://github.com/pseudohuman92/omen-card-game/blob/main/Lore/factions/aegis-directorate.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
+**Canon source:** [Aegis Directorate faction bible](../factions/aegis-directorate.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
 
 ## Function
 
-**Faction:** Aegis Directorate. **Established role:** Checkpoint lieutenant torn between civilian safety and an exclusion order.
+**Faction:** Aegis Directorate. **Established role:** Private checkpoint lieutenant torn between civilian safety and a standing exclusion directive.
 
 ## Biography and formative pressures
 
@@ -14,7 +14,7 @@ Joined Aegis after seeing how disorder punishes those least able to escape it; l
 
 ## Psychology and motivations
 
-**Conscious goal:** Keep his assigned checkpoint safe without abandoning individuals to danger. **Underlying need:** Exercise judgment rather than outsourcing conscience to a rulebook. **Defensive pattern:** Under stress, the character tends to overuse the very principle that makes them valuable to their faction.
+**Conscious goal:** Keep his assigned checkpoint safe without abandoning individuals to danger. **Underlying need:** Exercise judgment rather than outsourcing conscience to a rulebook. **Defensive pattern:** Under stress, he retreats into rigid chain-of-command compliance and checklist verification, hoping strict adherence will absolve him of the human outcome.
 
 ## Surface and everyday behaviour
 
@@ -26,19 +26,19 @@ Has quietly documented cases where a threat classification contradicted what he 
 
 ## Relationships
 
-Hana may become an investigator of his records; Elian's policies shape his orders. Rhea Calder is a possible opposing negotiator, not an established acquaintance.
+Hana may become an investigator of his records; Elian's policies shape his directives. Rhea Calder is a possible opposing negotiator, not an established acquaintance.
 
 ## Dialogue voice
 
-**Voice guidance:** Courteous, disciplined, speaks plainly to civilians and formally to officers; checks names twice before denying entry. **Illustrative original line (not a canonical quotation):** “I understand the order. I am asking whom it protects.”
+**Voice guidance:** Short, steady sentences free of jargon when addressing residents, shifting to clipped, formal operational diction with superiors; pauses before delivering bad news. **Illustrative original line (not a canonical quotation):** “I understand the order. I am asking whom it protects.”
 
 ## Potential future story arc
 
-An excluded child forces him to choose between an enforceable order and immediate duty of care.
+An excluded child forces him to choose between an enforceable directive and immediate duty of care.
 
 ## Story pressure
 
-The Unsealing forces Oren Vale to decide whether their faction's defining virtue still justifies the cost it imposes on others. The arc is a possible future development, not an event that has occurred.
+The Unsealing confronts Oren Vale with the moment when following a standing containment directive no longer resembles protecting the people at his gate. The arc is a possible future development, not an event that has occurred.
 
 ## Continuity
 

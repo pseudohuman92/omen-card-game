@@ -26,7 +26,16 @@ Update `Lore/` once cleanly across two unified tracks:
 
 ## Acceptance Criteria
 
-- [ ] Confirm `Edda Vale` / `Oren Vale` ruling (estranged relatives vs. rename) and any major Aegis character shifts if needed.
-- [ ] Rewrite Aegis lore as a security/containment organization across `Lore/` and aligned `Guides/` docs.
-- [ ] Apply all folded `LORE-003` canon hygiene, relative-link cleanup, 10/10 dual-pair parity in `Lore/conflict.md`, and diegetic Tomes/Knowledge/Essence notes.
-- [ ] Pass `python3 -B -W error -m unittest discover -s Scripts -v` with zero broken relative links or private external URLs.
+- [ ] Confirm `Edda Vale` / `Oren Vale` ruling (**Pending User Sign-Off** — surnames intentionally left untouched):
+  - **Option A (Recommended):** Canonize **Edda Vale** (Primordial Strain) and **Oren Vale** (Aegis Directorate) as estranged relatives across rival factions for high narrative payoff.
+  - **Option B:** Rename one character's surname to eliminate the collision.
+- [x] Rewrite Aegis lore as a private/transnational security, containment, and defense organization across `Lore/` (`aegis-directorate.md`, `aegis-directorate-history.md`, `conflict.md`, `README.md`, `ancient-hidden-reality.md`, `parallax.md`, `hollow-covenant.md`, Aegis dossiers) and `Guides/OMEN_Visual_Aesthetic_Guidelines.md` (`Guides/design_ideas.md` audited: mechanical-only, zero sovereign/state Aegis text).
+- [x] Apply all folded `LORE-003` canon hygiene, relative-link cleanup (`58/58` links valid, `0` `chatgpt.com` / `github.com` URLs), `10/10` dual-pair parity in `Lore/conflict.md`, diegetic Tomes/Knowledge/Essence notes in `Lore/ancient-hidden-reality.md` + `Lore/README.md`, unique defensive/voice/story-pressure entries across all 15 dossiers, and completed cross-faction counterparts (Selene Voss, Nera Quill, Jax Orin, Edda Vale).
+- [x] Pass `python3 -B -W error -m unittest discover -s Scripts -v` (`77/77` OK) and `python3 .agents/scripts/goal_ctl.py verify OMEN-LORE-002 --cwd /tmp/omen-wt/omen-lore-002` (`PASS`) with zero broken relative links or private external URLs.
+
+## Verification Log (2026-12-11)
+
+- `rg "chatgpt\.com|github\.com" Lore/` → `0` matches.
+- Relative link & anchor audit across `Lore/` → `58/58` valid, `0` broken.
+- `python3 -B -W error -m unittest discover -s Scripts -v` → `Ran 77 tests — OK`.
+- `python3 .agents/scripts/goal_ctl.py verify OMEN-LORE-002 --cwd /tmp/omen-wt/omen-lore-002` → `PASS (changed=26)`.

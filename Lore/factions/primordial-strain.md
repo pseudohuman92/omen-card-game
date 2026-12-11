@@ -2,7 +2,7 @@
 
 **STATUS: CANON — author-approved 2026-12-07.** The faction identity, named characters, institutions, territories, historical incidents, customs, politics and inter-faction relationships in this bible are established Omen narrative lore. Narrative scenarios and potential future arcs remain story possibilities, not events that have already occurred.
 
-**Canon foundation:** [Approved expanded lore](https://chatgpt.com/space/page_6e2b99edb48c81918e07647861e92565). The ancient hidden reality is real, but its ultimate nature is unresolved.
+**Canon foundation:** [Approved expanded lore](primordial-strain-history.md). The ancient hidden reality is real, but its ultimate nature is unresolved.
 
 ## Identity and social contract
 

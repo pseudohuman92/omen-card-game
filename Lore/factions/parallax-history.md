@@ -34,4 +34,4 @@ The Institute must decide whether truth is worth acquiring through methods that 
 
 ## Continuity
 
-The Institute's clandestine science, cold aesthetic and intellectual arrogance remain fixed. The described departments and relationships are canon. Its founding legends remain unverified in-world accounts; no named leader or exact founding date has been established.
+The Institute's clandestine science, cold aesthetic and intellectual arrogance remain fixed. The described departments and relationships are canon. Its founding legends remain unverified in-world accounts; no exact founding date has been established (for the subsequently established acting convenor of the Methods Council, Dr. Mara Vey, see the [Parallax Institute Faction Bible](parallax.md)).

@@ -37,6 +37,8 @@ When the author approves a new narrative canon change, update the relevant files
 ## Canon interpretation
 
 - The five faction bibles and earlier approved histories are canonical. The bibles add named people, places, institutions, customs and defining historical incidents.
+- **The Aegis Directorate** is canonically a private, transnational security, containment and defense consortium operating contracted municipal defense grids, private checkpoints and industrial R&D facilities—not a sovereign nation-state or political regime.
+- Core game concepts (**Tomes**, **Knowledge**, and **Essence**) are grounded diegetically in [Ancient Hidden Reality](ancient-hidden-reality.md#diegetic-grounding-of-core-concepts) as practical institutional artefacts, persistent doctrinal clearance and finite operational capacity without establishing a confirmed universal magic system. Note also that Strain's canonical **Graftkeepers** and surgical *grafts* are narrative roles/practices distinct from the retired `Graft` card keyword.
 - In-world legends, uncertain ancient metaphysics and conflicting testimony remain uncertain **within the fiction**. Their existence as stories or claims does not establish their literal truth.
 - Narrative hooks and future character arcs are story possibilities, not events that have already occurred.
 - The Unsealing and the occurrence of the Meridian Discrepancy are canonical. Disputed observations do not establish a supernatural mechanism; subsequent faction operations and outcomes are not automatically canon.
@@ -44,4 +46,4 @@ When the author approves a new narrative canon change, update the relevant files
 
 ## Provenance
 
-Source: Omen — Lore & Worldbuilding Novelist workspace, author approvals recorded 2026-12-07. Exported without altering the approved prose of the source pages.
+Source: Omen — Lore & Worldbuilding Novelist workspace, author approvals recorded 2026-12-07, updated 2026-12-10 for Aegis consortium framing and repository canon hygiene (`OMEN-LORE-002`).
