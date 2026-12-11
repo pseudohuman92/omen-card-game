@@ -4,7 +4,7 @@
 - **Status:** `Planned` (Wave 5A; P1 — implements `OMEN-BALANCE-001` P0/P1 proposals + folded `OMEN-CARDS-002` text/token polish)
 - **Priority:** `P1`
 - **Branch:** `work/omen-balance-002`
-- **Dependencies:** `OMEN-BALANCE-001` (done, `4d04dbd`), `OMEN-EVENT-001` (done, `0695f69`), `OMEN-LORE-001` (done, `bf4078b`)
+- **Dependencies:** `OMEN-BALANCE-001` (done, `4d04dbd`), `OMEN-EVENT-001` (done, `0695f69`), `OMEN-LORE-001` (done, `bf4078b`), `OMEN-COLOR-PIE-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Guides/omen_cards.json`
