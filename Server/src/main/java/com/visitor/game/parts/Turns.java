@@ -1,19 +1,21 @@
 package com.visitor.game.parts;
 
 import java.util.UUID;
+import java.util.logging.Logger;
 
 import static com.visitor.protocol.Types.Phase.*;
-import static java.lang.System.out;
 
 /** Advances the phase machine and applies beginning/end-of-turn cleanup and triggers. */
 public class Turns extends Actions {
+    private static final Logger LOG = Logger.getLogger(Turns.class.getName());
+
     /** Restore initiative to the turn player, then hand it to the defender where combat requires. */
     @SuppressWarnings("DuplicateBranchesInSwitch")
     public void changePhase() {
         if (ended) return;
         // A queued Transform must finish before the phase machine exposes another action.
         if (!processPendingTransformsAtCheckpoint()) return;
-        out.println("Changing Phase from " + phase);
+        LOG.fine(() -> "Changing phase matchId=" + id + " fromPhase=" + phase);
         passCount = 0;
         activePlayer = turnPlayer;
         switch (phase) {

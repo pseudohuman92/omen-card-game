@@ -4,9 +4,10 @@ import com.visitor.card.Card;
 import com.visitor.helpers.Arraylist;
 
 import java.util.UUID;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Logger;
 
 import static com.visitor.protocol.Types.Phase.REDRAW;
-import static java.lang.System.out;
 
 
 /**
@@ -16,11 +17,16 @@ import static java.lang.System.out;
  * as the single entry point for a running match.
  */
 public class Game extends ClientActions {
+    private static final Logger LOG = Logger.getLogger(Game.class.getName());
 
     /** Create a deterministic match whose RNG and entity UUIDs derive from {@code seed}. */
     public Game(long seed) {
         this();
         reseed(seed);
+    }
+
+    public boolean awaitExecutorTermination(long timeout, TimeUnit unit) throws InterruptedException {
+        return eventStagingExecutor().awaitTermination(timeout, unit);
     }
 
     private java.util.function.BiFunction<Card, String, com.visitor.game.TransformFormDefinition> transformCopyFactory;
@@ -3450,7 +3456,7 @@ public class Game extends ClientActions {
         for(UUID cardId:first)ordered.add(new DrawChild(p1.getId(),cardId));
         for(UUID cardId:second)ordered.add(new DrawChild(p2.getId(),cardId));
         transferDrawChildrenAtomically(ordered);
-        out.println("Updating players from Game addPlayers. AP: " + activePlayer);
+        LOG.fine(() -> "Updating players from Game addPlayers matchId=" + id + " activePlayer=" + activePlayer);
         updatePlayers();
         startActiveClock();
     }

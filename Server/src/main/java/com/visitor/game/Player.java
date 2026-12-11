@@ -242,11 +242,15 @@ public class Player implements Targetable {
 
     public Card extractCardFromList(UUID cardID, Arraylist<Card> list) {
         if (cardID == null) {
-            System.out.println("CardID is NULL!");
+            java.util.logging.Logger.getLogger(Player.class.getName())
+                    .warning(() -> "Null cardID requested player=" + username + " playerId=" + id
+                            + " matchId=" + (game != null ? game.getId() : null));
         }
         for (Card card : list) {
             if (card == null) {
-                System.out.println("Card is NULL!");
+                java.util.logging.Logger.getLogger(Player.class.getName())
+                        .warning(() -> "Null card encountered in zone list player=" + username + " playerId=" + id
+                                + " matchId=" + (game != null ? game.getId() : null));
             } else if (card.getId().equals(cardID)) {
                 list.remove(card);
                 return card;

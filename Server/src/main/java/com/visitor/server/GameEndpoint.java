@@ -15,13 +15,16 @@ import java.util.concurrent.TimeUnit;
 
 import static com.visitor.server.GeneralEndpoint.gameServer;
 import static java.util.logging.Level.SEVERE;
-import static java.util.logging.Logger.getLogger;
+import java.util.logging.Logger;
 
 /** Player match socket. It decodes protobuf and delegates all state changes to GameServer. */
 @ServerEndpoint(value = "/games/{playerId}/{gameID}")
 public class GameEndpoint implements GameEndpointInterface {
+    private static final Logger LOG = Logger.getLogger(GameEndpoint.class.getName());
     private static final boolean TRACE = Boolean.getBoolean("visitor.integration.trace");
-    private static void trace(String event) { if (TRACE) System.out.println(event); }
+    private void trace(String event) {
+        if (TRACE) LOG.info(event + " matchId=" + gameID + " playerId=" + playerId);
+    }
     volatile Session session;
     private volatile boolean terminalSent;
     UUID playerId;
@@ -45,7 +48,7 @@ public class GameEndpoint implements GameEndpointInterface {
             if (message.hasConcede()) trace("OMEN_PVP_CONCEDE_RECEIVED");
             gameServer.handleGameMessage(gameID, playerId, message);
         } catch (InvalidProtocolBufferException | IllegalArgumentException e) {
-            getLogger(GameEndpoint.class.getName()).log(SEVERE, "Invalid game message", e);
+            LOG.log(SEVERE, "Invalid game message matchId=" + gameID + " playerId=" + playerId, e);
         }
     }
 
@@ -57,7 +60,7 @@ public class GameEndpoint implements GameEndpointInterface {
 
     @OnError
     public void onError(Session session, Throwable error) {
-        getLogger(GameEndpoint.class.getName()).log(SEVERE, "Game socket failed", error);
+        LOG.log(SEVERE, "Game socket failed matchId=" + gameID + " playerId=" + playerId, error);
     }
 
     @Override
@@ -84,15 +87,27 @@ public class GameEndpoint implements GameEndpointInterface {
         if (current == null) return;
         // Match the AI endpoint: defer only transport closure after a terminal send.
         if (terminalSent) {
-            CompletableFuture.delayedExecutor(1, TimeUnit.SECONDS).execute(() -> closeSession(current));
-        } else closeSession(current);
+            CompletableFuture.delayedExecutor(1, TimeUnit.SECONDS).execute(() -> closeSession(current, null));
+        } else closeSession(current, null);
     }
 
-    private void closeSession(Session current) {
+    @Override
+    public void closeImmediately() {
+        Session current = session;
+        session = null;
+        trace("OMEN_PVP_CLOSE_REQUESTED");
+        if (current == null) return;
+        closeSession(current, new CloseReason(CloseReason.CloseCodes.GOING_AWAY, "Server shutting down"));
+    }
+
+    private void closeSession(Session current, CloseReason reason) {
         try {
-            if (current.isOpen()) current.close();
+            if (current.isOpen()) {
+                if (reason != null) current.close(reason);
+                else current.close();
+            }
         } catch (IOException e) {
-            getLogger(GameEndpoint.class.getName()).log(SEVERE, "Could not close game socket", e);
+            LOG.log(SEVERE, "Could not close game socket matchId=" + gameID + " playerId=" + playerId, e);
         }
     }
 

@@ -17,10 +17,11 @@ import java.util.Map;
 import java.util.HashMap;
 import java.util.UUID;
 import java.util.concurrent.ArrayBlockingQueue;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Logger;
 
 import static java.util.UUID.randomUUID;
 import static java.util.logging.Level.SEVERE;
-import static java.util.logging.Logger.getLogger;
 
 /**
  * Runs the two-player draft independently of a live match. Each round offers
@@ -28,6 +29,7 @@ import static java.util.logging.Logger.getLogger;
  * for a second pick. Completed picks populate decks used for the later game.
  */
 public class Draft {
+    private static final Logger LOG = Logger.getLogger(Draft.class.getName());
     public static final List<String> cardClasses = HelperFunctions.getClassesInPackage("com.visitor.sets." + HelperFunctions.COLLECTION_SET).stream()
             .filter(name -> !Deck.isGeneratedOnly(name)).toList();
     public transient Hashmap<UUID, DraftEndpoint> connections;
@@ -94,12 +96,12 @@ public class Draft {
 
     private void startDraftRound() {
         // New offers are created for both players at the start of every round.
-        System.out.println("Starting draft round " + (roundsCompleted + 1));
+        LOG.fine(() -> "Starting draft round draftId=" + id + " round=" + (roundsCompleted + 1));
         possiblePicks.clear();
         players.keySet().forEach(playerId ->
                 possiblePicks.put(playerId, getRandomCards(playerId, 3))
         );
-        System.out.println("Sending first picks");
+        LOG.fine(() -> "Sending first picks draftId=" + id + " round=" + (roundsCompleted + 1));
         possiblePicks.forEach(this::pick);
     }
 
@@ -108,7 +110,7 @@ public class Draft {
             throw new IllegalArgumentException("Draft pack size exceeds available unique legal cards: " + count);
         Arraylist<Card> cards = new Arraylist<>();
         Arraylist<Integer> indexes = new Arraylist<>();
-        System.out.println("Class Count " + cardClasses.size());
+        LOG.finer(() -> "Draft pack selection draftId=" + id + " playerId=" + playerId + " poolSize=" + cardClasses.size());
         while (indexes.size() < count) {
             int rand;
             do {
@@ -117,16 +119,11 @@ public class Draft {
             indexes.add(rand);
         }
 
-        System.out.println("INDEXES");
-        System.out.println(indexes);
-
         for (int i : indexes) {
-            System.out.println("Card Name: " + cardClasses.get(i));
             cards.add(HelperFunctions.createCard(game, playerId, HelperFunctions.COLLECTION_SET + "." + cardClasses.get(i)));
         }
 
-        System.out.println("CARDS");
-        System.out.println(cards);
+        LOG.finer(() -> "Generated draft pack draftId=" + id + " playerId=" + playerId + " indexes=" + indexes + " cards=" + cards);
         return cards;
     }
 
@@ -154,10 +151,9 @@ public class Draft {
             try {
                 pickedCardId = (UUID) response.take();
             } catch (InterruptedException e) {
-                e.printStackTrace();
+                Thread.currentThread().interrupt();
+                LOG.log(SEVERE, "Interrupted waiting for draft pick draftId=" + id + " playerId=" + playerId, e);
             }
-
-            //System.out.println("Received Pick\nFrom: " + playerId + "\nCard ID: " + pickedCardId);
 
             Card pickedCard = UUIDHelper.getInList(possiblePicks.get(playerId), new Arraylist<>(pickedCardId)).get(0);
             possiblePicks.get(playerId).remove(pickedCard);
@@ -171,16 +167,12 @@ public class Draft {
     private void continueDraft() {
         // The first pick passes leftovers across the table; the second ends the round.
         if (roundPickCount == 1) {
-            System.out.println("Swap possible picks");
+            LOG.fine(() -> "Swapping draft offers and sending second picks draftId=" + id + " round=" + (roundsCompleted + 1));
             swapPossiblePicks();
-
-            System.out.println("Sending second picks");
             possiblePicks.forEach(this::pick);
         } else {
             roundPickCount = 0;
-            //System.out.println("Adding last cards");
-            //addLastCards();
-            System.out.println("Ending draft round " + (roundsCompleted + 1));
+            LOG.fine(() -> "Ending draft round draftId=" + id + " round=" + (roundsCompleted + 1));
 
             roundsCompleted++;
             if (roundsCompleted < TOTAL_ROUNDS) {
@@ -221,10 +213,10 @@ public class Draft {
             if (e != null) {
                 e.send(builder);
             } else {
-                System.out.println(playerId + " Connection not found!");
+                LOG.warning(() -> "Draft connection not found draftId=" + id + " playerId=" + playerId);
             }
         } catch (IOException | EncodeException ex) {
-            getLogger(Game.class.getName()).log(SEVERE, null, ex);
+            LOG.log(SEVERE, "Failed to send draft message draftId=" + id + " playerId=" + playerId, ex);
         }
     }
 
@@ -289,12 +281,21 @@ public class Draft {
     public synchronized void close() {
         if (closed) return;
         closed = true;
+        for (DraftEndpoint endpoint : new java.util.ArrayList<>(connections.values())) {
+            if (endpoint != null) {
+                endpoint.closeForShutdown();
+            }
+        }
         connections.clear();
         possiblePicks.clear();
         pendingPickDecisionIds.clear();
         lastMessages.clear();
         responses.clear();
         game.close();
+    }
+
+    public boolean awaitExecutorTermination(long timeout, TimeUnit unit) throws InterruptedException {
+        return game.awaitExecutorTermination(timeout, unit);
     }
 
     public void setLastMessage(UUID playerId, ServerGameMessages.ServerGameMessage lastMessage) {

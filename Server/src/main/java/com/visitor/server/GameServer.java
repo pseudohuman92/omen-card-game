@@ -21,6 +21,10 @@ import javax.websocket.EncodeException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.Arrays;
+import java.util.Collections;
+import java.util.IdentityHashMap;
+import java.util.List;
+import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
 import java.util.concurrent.CompletableFuture;
@@ -28,13 +32,16 @@ import java.util.concurrent.CancellationException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.TimeUnit;
+import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.concurrent.atomic.AtomicReference;
+import java.util.logging.Logger;
 
 import static com.visitor.game.IllegalGameActionException.parseId;
 
 import static com.visitor.protocol.Types.GameType.AI_BO1_CONSTRUCTED;
 import static com.visitor.protocol.Types.GameType.AI_VS_AI;
 import static java.util.logging.Level.SEVERE;
-import static java.util.logging.Logger.getLogger;
 
 /**
  * Coordinates profile connections, matchmaking queues, drafts, and live matches. WebSocket
@@ -43,7 +50,9 @@ import static java.util.logging.Logger.getLogger;
  */
 public class GameServer {
 
+    private static final Logger LOG = Logger.getLogger(GameServer.class.getName());
     public static final long DEFAULT_DRAFT_TTL_MILLIS = 30L * 60L * 1000L;
+    public static final long DEFAULT_SHUTDOWN_TIMEOUT_MILLIS = 5_000L;
 
     //static MetricsDb metricsDb = new MetricsDb();
     public ConcurrentMap<String, GeneralEndpoint> playerConnections;
@@ -54,8 +63,16 @@ public class GameServer {
     public Arraylist<QueuePlayer> P2DraftQueue;
     public Hashmap<UUID, QueuePlayer> P2DraftGameQueue;
     private volatile long draftTtlMillis = DEFAULT_DRAFT_TTL_MILLIS;
+    private final long startedAtEpochMs;
+    private final AtomicBoolean shuttingDown = new AtomicBoolean(false);
+    private final AtomicReference<Thread> shutdownHook = new AtomicReference<>();
 
     public GameServer() {
+        this(System.currentTimeMillis());
+    }
+
+    GameServer(long startedAtEpochMs) {
+        this.startedAtEpochMs = startedAtEpochMs;
         playerConnections = new ConcurrentHashMap<>();
         chatLog = new Arraylist<>();
         games = new ConcurrentHashMap<>();
@@ -63,6 +80,249 @@ public class GameServer {
         Bo1ConstructedQueue = new Arraylist<>();
         P2DraftQueue = new Arraylist<>();
         P2DraftGameQueue = new Hashmap<>();
+    }
+
+    public long getStartedAtEpochMs() {
+        return startedAtEpochMs;
+    }
+
+    public long getUptimeSeconds(long nowEpochMs) {
+        return Math.max(0L, (nowEpochMs - startedAtEpochMs) / 1000L);
+    }
+
+    public int getActiveMatchCount() {
+        return games.size();
+    }
+
+    public int getActiveDraftCount() {
+        return drafts.size();
+    }
+
+    public int getActiveConnectionCount() {
+        return playerConnections.size();
+    }
+
+    public boolean isReady() {
+        return !shuttingDown.get();
+    }
+
+    public boolean isShuttingDown() {
+        return shuttingDown.get();
+    }
+
+    /** Registers a JVM shutdown hook for SIGTERM graceful draining if not already installed. */
+    public Thread installShutdownHook() {
+        return installShutdownHook(DEFAULT_SHUTDOWN_TIMEOUT_MILLIS);
+    }
+
+    public Thread installShutdownHook(long timeoutMillis) {
+        Thread existing = shutdownHook.get();
+        if (existing != null) {
+            return existing;
+        }
+        Thread hook = createShutdownHookThread(timeoutMillis);
+        if (shutdownHook.compareAndSet(null, hook)) {
+            try {
+                Runtime.getRuntime().addShutdownHook(hook);
+            } catch (IllegalStateException ignored) {
+                shutdownHook.compareAndSet(hook, null);
+                shutdown(timeoutMillis);
+            }
+            return hook;
+        }
+        return shutdownHook.get();
+    }
+
+    public boolean uninstallShutdownHook() {
+        Thread hook = shutdownHook.getAndSet(null);
+        if (hook == null) {
+            return false;
+        }
+        try {
+            return Runtime.getRuntime().removeShutdownHook(hook);
+        } catch (IllegalStateException ignored) {
+            // Already running inside JVM shutdown sequence.
+            return false;
+        }
+    }
+
+    Thread createShutdownHookThread(long timeoutMillis) {
+        return new Thread(() -> {
+            ShutdownReport report = shutdown(timeoutMillis);
+            LOG.info(() -> "SIGTERM shutdown hook completed " + report);
+        }, "omen-server-shutdown");
+    }
+
+    public ShutdownReport shutdown() {
+        return shutdown(DEFAULT_SHUTDOWN_TIMEOUT_MILLIS);
+    }
+
+    /**
+     * Gracefully drains active matches and drafts, awaits {@link com.visitor.game.MatchExecutor}
+     * termination within {@code timeoutMillis}, and closes all active WebSocket connections.
+     */
+    public ShutdownReport shutdown(long timeoutMillis) {
+        long effectiveTimeout = Math.max(1L, timeoutMillis);
+        if (!shuttingDown.compareAndSet(false, true)) {
+            return new ShutdownReport(true, 0, 0, 0, 0, true, 0L);
+        }
+
+        long startNanos = System.nanoTime();
+        long deadlineNanos = startNanos + TimeUnit.MILLISECONDS.toNanos(effectiveTimeout);
+        List<Game> activeGames;
+        List<Draft> activeDrafts;
+        List<GeneralEndpoint> activeProfiles;
+
+        synchronized (this) {
+            Bo1ConstructedQueue.clear();
+            P2DraftQueue.clear();
+            P2DraftGameQueue.clear();
+            activeGames = new ArrayList<>(games.values());
+            games.clear();
+            activeDrafts = new ArrayList<>(drafts.values());
+            drafts.clear();
+            activeProfiles = new ArrayList<>(playerConnections.values());
+            playerConnections.clear();
+        }
+
+        LOG.info(() -> "Initiating graceful shutdown activeMatches=" + activeGames.size()
+                + " activeDrafts=" + activeDrafts.size()
+                + " activeConnections=" + activeProfiles.size()
+                + " timeoutMs=" + effectiveTimeout);
+
+        int closedMatchSockets = 0;
+        for (Game game : activeGames) {
+            closedMatchSockets += closeGameSockets(game);
+            try {
+                game.close();
+            } catch (RuntimeException e) {
+                LOG.log(SEVERE, "Error closing match during shutdown matchId=" + game.getId(), e);
+            }
+        }
+
+        for (Draft draft : activeDrafts) {
+            try {
+                draft.close();
+            } catch (RuntimeException e) {
+                LOG.log(SEVERE, "Error closing draft during shutdown draftId=" + draft.getId(), e);
+            }
+        }
+
+        int closedProfileConnections = 0;
+        for (GeneralEndpoint profile : activeProfiles) {
+            try {
+                profile.closeForShutdown();
+                closedProfileConnections++;
+            } catch (RuntimeException e) {
+                LOG.log(SEVERE, "Error closing profile socket during shutdown", e);
+            }
+        }
+
+        boolean allExecutorsTerminated = true;
+        int terminatedExecutors = 0;
+        for (Game game : activeGames) {
+            if (awaitGameTermination(game, deadlineNanos)) {
+                terminatedExecutors++;
+            } else {
+                allExecutorsTerminated = false;
+                LOG.warning(() -> "Match executor did not terminate before deadline matchId=" + game.getId());
+            }
+        }
+        for (Draft draft : activeDrafts) {
+            if (!awaitDraftTermination(draft, deadlineNanos)) {
+                allExecutorsTerminated = false;
+                LOG.warning(() -> "Draft executor did not terminate before deadline draftId=" + draft.getId());
+            }
+        }
+
+        long durationMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos);
+        ShutdownReport report = new ShutdownReport(
+                false,
+                activeGames.size(),
+                terminatedExecutors,
+                activeDrafts.size(),
+                closedProfileConnections + closedMatchSockets,
+                allExecutorsTerminated,
+                durationMillis);
+        LOG.info(() -> "Graceful shutdown finished " + report);
+        return report;
+    }
+
+    private int closeGameSockets(Game game) {
+        if (game == null || game.connections == null) {
+            return 0;
+        }
+        Set<GameEndpointInterface> endpoints = Collections.newSetFromMap(new IdentityHashMap<>());
+        try {
+            endpoints.addAll(new ArrayList<>(game.connections.values()));
+            game.connections.clear();
+        } catch (RuntimeException ignored) {
+            // Best-effort snapshot if the match thread is concurrently mutating connections.
+        }
+        int closedCount = 0;
+        for (GameEndpointInterface endpoint : endpoints) {
+            if (endpoint == null) continue;
+            try {
+                endpoint.closeImmediately();
+                closedCount++;
+            } catch (RuntimeException e) {
+                LOG.log(SEVERE, "Error closing match socket during shutdown matchId=" + game.getId(), e);
+            }
+        }
+        return closedCount;
+    }
+
+    private boolean awaitGameTermination(Game game, long deadlineNanos) {
+        long remainingNanos = Math.max(1L, deadlineNanos - System.nanoTime());
+        try {
+            return game.awaitExecutorTermination(remainingNanos, TimeUnit.NANOSECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    private boolean awaitDraftTermination(Draft draft, long deadlineNanos) {
+        long remainingNanos = Math.max(1L, deadlineNanos - System.nanoTime());
+        try {
+            return draft.awaitExecutorTermination(remainingNanos, TimeUnit.NANOSECONDS);
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+            return false;
+        }
+    }
+
+    public static final class ShutdownReport {
+        public final boolean alreadyShutDown;
+        public final int closedMatches;
+        public final int terminatedExecutors;
+        public final int closedDrafts;
+        public final int closedSockets;
+        public final boolean allExecutorsTerminated;
+        public final long durationMillis;
+
+        public ShutdownReport(boolean alreadyShutDown, int closedMatches, int terminatedExecutors,
+                              int closedDrafts, int closedSockets, boolean allExecutorsTerminated,
+                              long durationMillis) {
+            this.alreadyShutDown = alreadyShutDown;
+            this.closedMatches = closedMatches;
+            this.terminatedExecutors = terminatedExecutors;
+            this.closedDrafts = closedDrafts;
+            this.closedSockets = closedSockets;
+            this.allExecutorsTerminated = allExecutorsTerminated;
+            this.durationMillis = durationMillis;
+        }
+
+        @Override
+        public String toString() {
+            return "alreadyShutDown=" + alreadyShutDown
+                    + " closedMatches=" + closedMatches
+                    + " terminatedExecutors=" + terminatedExecutors
+                    + " closedDrafts=" + closedDrafts
+                    + " closedSockets=" + closedSockets
+                    + " allExecutorsTerminated=" + allExecutorsTerminated
+                    + " durationMs=" + durationMillis;
+        }
     }
 
     void setDraftTtlMillis(long draftTtlMillis) {
@@ -105,7 +365,7 @@ public class GameServer {
         return future.whenComplete((ignored, failure) -> {
             if (failure != null && !(failure instanceof CancellationException)
                     && !(failure instanceof RejectedExecutionException)) {
-                getLogger(GameServer.class.getName()).log(SEVERE, "Match task failed", failure);
+                LOG.log(SEVERE, "Match task failed", failure);
             }
         });
     }
@@ -124,7 +384,7 @@ public class GameServer {
                     game.updatePlayers();
                 }
             } catch (IllegalGameActionException e) {
-                getLogger(GameServer.class.getName()).warning("Rejected game action: " + e.getMessage());
+                LOG.warning(() -> "Rejected game action matchId=" + gameID + " playerId=" + playerId + " reason=" + e.getMessage());
                 game.updatePlayer(playerId);
             } catch (CancellationException e) {
                 if (!game.isEnded()) throw e;
@@ -182,7 +442,7 @@ public class GameServer {
                                 game.updatePlayers();
                             }
                         } catch (IllegalArgumentException | IllegalStateException | SecurityException e) {
-                            getLogger(GameServer.class.getName()).warning("Rejected optional replacement response: " + e.getMessage());
+                            LOG.warning(() -> "Rejected optional replacement response matchId=" + gameID + " playerId=" + sender + " reason=" + e.getMessage());
                         } finally {
                             if(!game.isEnded())game.startActiveClock();
                         }
@@ -270,6 +530,11 @@ public class GameServer {
     }
 
     synchronized void addConnection(String username, GeneralEndpoint connection) {
+        if (isShuttingDown()) {
+            LOG.warning(() -> "Rejected profile connection during shutdown player=" + username);
+            connection.closeForShutdown();
+            return;
+        }
         try {
             playerConnections.put(username, connection);
             final UUID[] playerGame = {null};
@@ -284,7 +549,7 @@ public class GameServer {
                     .setGameId(playerGame[0] != null ? playerGame[0].toString() : "")
                     .setPlayerId(playerId[0] != null ? playerId[0].toString() : "")));
         } catch (IOException | EncodeException ex) {
-            getLogger(GameServer.class.getName()).log(SEVERE, null, ex);
+            LOG.log(SEVERE, "Failed to send login response player=" + username, ex);
         }
     }
 
@@ -332,7 +597,7 @@ public class GameServer {
 
     CompletableFuture<Void> addGameConnections(UUID gameID, GameEndpointInterface connection, UUID... players) {
         Game game = games.get(gameID);
-        if (game == null) {
+        if (game == null || isShuttingDown()) {
             connection.close();
             return CompletableFuture.completedFuture(null);
         }
@@ -346,7 +611,7 @@ public class GameServer {
                 try {
                     connection.resendLastMessage(player);
                 } catch (IOException | EncodeException e) {
-                    getLogger(GameServer.class.getName()).log(SEVERE, "Could not resume connection", e);
+                    LOG.log(SEVERE, "Could not resume connection matchId=" + gameID + " playerId=" + player, e);
                 }
             }
         }));
@@ -365,6 +630,10 @@ public class GameServer {
     }
 
     synchronized void joinQueue(String username, Types.GameType gameType, String[] decklist, String[] aiDecklist, UUID draftId) {
+        if (isShuttingDown()) {
+            LOG.warning(() -> "Rejected queue join during shutdown player=" + username + " gameType=" + gameType);
+            return;
+        }
         switch (gameType) {
             case AI_BO1_CONSTRUCTED:
                 startAiGame(username, decklist, aiDecklist);
@@ -396,19 +665,20 @@ public class GameServer {
         if (draft == null || !draft.isCompleted()) return;
         try { decklist = draft.buildDecklist(username, decklist); }
         catch (IllegalArgumentException e) {
-            getLogger(GameServer.class.getName()).warning("Rejected draft deck: " + e.getMessage());
+            LOG.warning(() -> "Rejected draft deck draftId=" + draftId + " player=" + username + " reason=" + e.getMessage());
             return;
         }
         if (!P2DraftGameQueue.containsKey(draftId)) {
-            System.out.println("Adding " + username + " to draft game queue!");
+            LOG.info(() -> "Queued player=" + username + " queue=P2_DRAFT_GAME draftId=" + draftId);
             P2DraftGameQueue.put(draftId, new QueuePlayer(username, decklist));
         } else {
             if (P2DraftGameQueue.get(draftId).username.equals(username)) {
                 return;
             }
             QueuePlayer waitingPlayer = P2DraftGameQueue.remove(draftId);
-            System.out.println("Starting a new draft game with " + username + " and " + waitingPlayer.username);
             Game game = newRecordedGame();
+            LOG.info(() -> "Starting match matchId=" + game.getId() + " type=P2_DRAFT_GAME draftId=" + draftId
+                    + " players=" + waitingPlayer.username + "," + username);
             game.addToHistory("Game Type: Draft");
             game.addToHistory(waitingPlayer.username + ":\n" + Arrays.toString(waitingPlayer.decklist));
             game.addToHistory(username + ":\n" + Arrays.toString(decklist));
@@ -425,7 +695,7 @@ public class GameServer {
                                     .setGameType(Types.GameType.P2_DRAFT_GAME)
                                     .setGame(game.toGameState(username))));
                 } catch (IOException | EncodeException ex) {
-                    getLogger(GameServer.class.getName()).log(SEVERE, null, ex);
+                    LOG.log(SEVERE, "Could not notify players for draft match matchId=" + game.getId(), ex);
                 }
             });
         }
@@ -434,16 +704,17 @@ public class GameServer {
     private void joinP2DraftQueue(String username) {
         evictAbandonedDrafts(System.currentTimeMillis());
         if (P2DraftQueue.isEmpty()) {
-            System.out.println("Adding " + username + " to draft queue!");
+            LOG.info(() -> "Queued player=" + username + " queue=P2_DRAFT");
             P2DraftQueue.add(new QueuePlayer(username, null));
         } else {
             if (P2DraftQueue.get(0).username.equals(username)) {
                 return;
             }
             QueuePlayer waitingPlayer = P2DraftQueue.remove(0);
-            System.out.println("Starting a new draft with " + username + " and " + waitingPlayer.username);
             Draft draft = new Draft(waitingPlayer.username, username);
             drafts.put(draft.getId(), draft);
+            LOG.info(() -> "Starting draft draftId=" + draft.getId() + " type=P2_DRAFT players="
+                    + waitingPlayer.username + "," + username);
             try {
                 playerConnections.get(waitingPlayer.username).send(ServerMessage.newBuilder()
                         .setNewDraft(ServerMessages.NewDraft.newBuilder()
@@ -452,7 +723,7 @@ public class GameServer {
                         .setNewDraft(ServerMessages.NewDraft.newBuilder()
                                 .setDraft(draft.toDraftState(username, false))));
             } catch (IOException | EncodeException ex) {
-                getLogger(GameServer.class.getName()).log(SEVERE, null, ex);
+                LOG.log(SEVERE, "Could not notify players for draft draftId=" + draft.getId(), ex);
             }
         }
     }
@@ -466,12 +737,13 @@ public class GameServer {
         }
         Draft draft = new Draft(username, "Draft AI", true);
         drafts.put(draft.getId(), draft);
+        LOG.info(() -> "Starting draft draftId=" + draft.getId() + " type=AI_DRAFT player=" + username);
         try {
             playerConnections.get(username).send(ServerMessage.newBuilder()
                     .setNewDraft(ServerMessages.NewDraft.newBuilder()
                             .setDraft(draft.toDraftState(username, false))));
         } catch (IOException | EncodeException ex) {
-            getLogger(GameServer.class.getName()).log(SEVERE, "Could not start AI draft", ex);
+            LOG.log(SEVERE, "Could not start AI draft draftId=" + draft.getId() + " player=" + username, ex);
         }
     }
 
@@ -486,6 +758,7 @@ public class GameServer {
         }
         String[] aiDeck = draft.getAiDecklist();
         Game game = newRecordedGame();
+        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=AI_DRAFT_GAME draftId=" + draftId + " player=" + username);
         AiPlayer aiPlayer = new AiPlayer(game, "Draft AI", aiDeck);
         game.addToHistory("Game Type: AI Draft");
         game.addToHistory(username + ":\n" + Arrays.toString(humanDeck));
@@ -500,7 +773,7 @@ public class GameServer {
                                 .setAiId(aiPlayer.getId().toString())
                                 .setGame(game.toGameState(username))));
             } catch (IOException | EncodeException ex) {
-                getLogger(GameServer.class.getName()).log(SEVERE, "Could not start AI draft match", ex);
+                LOG.log(SEVERE, "Could not start AI draft match matchId=" + game.getId() + " player=" + username, ex);
             }
         });
     }
@@ -508,15 +781,16 @@ public class GameServer {
     private void join1Bo1ConstructedQueue(String username, String[] decklist) {
         Deck.validateConstructedDecklist(decklist);
         if (Bo1ConstructedQueue.isEmpty()) {
-            System.out.println("Adding " + username + " to constructed game queue!");
+            LOG.info(() -> "Queued player=" + username + " queue=BO1_CONSTRUCTED");
             Bo1ConstructedQueue.add(new QueuePlayer(username, decklist));
         } else {
             if (Bo1ConstructedQueue.get(0).username.equals(username)) {
                 return;
             }
             QueuePlayer waitingPlayer = Bo1ConstructedQueue.remove(0);
-            System.out.println("Starting a new constructed game with " + username + " and " + waitingPlayer.username);
             Game game = newRecordedGame();
+            LOG.info(() -> "Starting match matchId=" + game.getId() + " type=BO1_CONSTRUCTED players="
+                    + waitingPlayer.username + "," + username);
             game.addToHistory("Game Type: Best-of-1");
             game.addToHistory(waitingPlayer.username + ":\n" + Arrays.toString(waitingPlayer.decklist));
             game.addToHistory(username + ":\n" + Arrays.toString(decklist));
@@ -530,7 +804,7 @@ public class GameServer {
                             .setNewGame(NewGame.newBuilder()
                                     .setGame(game.toGameState(username))));
                 } catch (IOException | EncodeException ex) {
-                    getLogger(GameServer.class.getName()).log(SEVERE, null, ex);
+                    LOG.log(SEVERE, "Could not notify players for constructed match matchId=" + game.getId(), ex);
                 }
             });
         }
@@ -541,8 +815,8 @@ public class GameServer {
         if (aiDecklist != null && aiDecklist.length > 0) {
             Deck.validateConstructedDecklist(aiDecklist);
         }
-        System.out.println("Starting a new AI constructed game with " + username);
         Game game = newRecordedGame();
+        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=AI_BO1_CONSTRUCTED player=" + username);
         game.addToHistory("Game Type: AI Best-of-1");
         game.addToHistory(username + ":\n" + Arrays.toString(decklist));
         AiPlayer aiPlayer = new AiPlayer(game, "AI Player", aiDecklist);
@@ -555,7 +829,7 @@ public class GameServer {
                                 .setAiId(aiPlayer.getId().toString())
                                 .setGame(game.toGameState(username))));
             } catch (IOException | EncodeException ex) {
-                getLogger(GameServer.class.getName()).log(SEVERE, null, ex);
+                LOG.log(SEVERE, "Could not start AI constructed match matchId=" + game.getId() + " player=" + username, ex);
             }
         });
     }
@@ -564,6 +838,7 @@ public class GameServer {
         String[] mirrorDeck = decklist == null || decklist.length == 0
                 ? AiPlayer.defaultDecklist() : Arrays.copyOf(decklist, decklist.length);
         Game game = newRecordedGame();
+        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=AI_VS_AI spectator=" + username);
         AiPlayer first = new AiPlayer(game, "Mirror AI Alpha", mirrorDeck);
         AiPlayer second = new AiPlayer(game, "Mirror AI Omega",
                 aiDecklist == null || aiDecklist.length == 0 ? mirrorDeck : aiDecklist);
@@ -585,7 +860,7 @@ public class GameServer {
                                 .setAiId(second.getId().toString())
                                 .setGame(game.toGameState(first.getId(), false))));
             } catch (IOException | EncodeException ex) {
-                getLogger(GameServer.class.getName()).log(SEVERE, "Could not start AI mirror match", ex);
+                LOG.log(SEVERE, "Could not start AI mirror match matchId=" + game.getId() + " spectator=" + username, ex);
                 games.remove(game.getId(), game);
                 game.close();
             }
@@ -604,7 +879,7 @@ public class GameServer {
 
     synchronized public void addDraftConnection(UUID draftID, UUID playerId, DraftEndpoint connection) {
         Draft draft = drafts.get(draftID);
-        if (draft == null || !draft.isPlayer(playerId)) {
+        if (draft == null || isShuttingDown() || !draft.isPlayer(playerId)) {
             connection.close();
             return;
         }
@@ -617,10 +892,10 @@ public class GameServer {
     }
 
     public void draftPick(UUID draftID, UUID playerId, UUID cardId, UUID decisionId) {
-        System.out.println("Start Draft Pick");
+        LOG.fine(() -> "Draft pick start draftId=" + draftID + " playerId=" + playerId + " cardId=" + cardId);
         Draft draft = drafts.get(draftID);
         if (draft != null) draft.draftPick(playerId, cardId, decisionId);
-        System.out.println("End Draft Pick");
+        LOG.fine(() -> "Draft pick end draftId=" + draftID + " playerId=" + playerId + " cardId=" + cardId);
     }
 
     public ServerGameMessage getDraftLastMessage(UUID draftID, UUID playerId) {

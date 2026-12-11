@@ -47,7 +47,8 @@ public class HelperFunctions {
         if (object != null) {
             runnable.run();
         } else {
-            System.out.println("Trying to run following on null\n R: " + runnable.toString());
+            java.util.logging.Logger.getLogger(HelperFunctions.class.getName())
+                    .fine(() -> "Skipped null target runnable=" + runnable);
             elseRun.run();
         }
     }
@@ -56,7 +57,8 @@ public class HelperFunctions {
         if (object != null) {
             return supplier.get();
         } else {
-            System.out.println("Trying to run following on null\n R: " + supplier.toString());
+            java.util.logging.Logger.getLogger(HelperFunctions.class.getName())
+                    .fine(() -> "Skipped null target supplier=" + supplier);
             return elseRun.get();
         }
     }
@@ -84,7 +86,8 @@ public class HelperFunctions {
                 }
             });
         } catch (UnsupportedEncodingException e) {
-            e.printStackTrace();
+            java.util.logging.Logger.getLogger(HelperFunctions.class.getName())
+                    .log(java.util.logging.Level.SEVERE, "Failed to decode package path package=" + packageName, e);
         }
 
 // Find classes implementing ICommand.

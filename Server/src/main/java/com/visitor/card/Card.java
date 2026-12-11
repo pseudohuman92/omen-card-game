@@ -455,13 +455,17 @@ public abstract class Card implements Targetable {
 
     private void runIfNotNull(Object object, Runnable runnable) {
         HelperFunctions.runIfNotNull(object, runnable, () ->
-                System.out.println(toCardMessage().toString())
+                java.util.logging.Logger.getLogger(Card.class.getName())
+                        .fine(() -> "Missing card property card=" + name + " cardId=" + id
+                                + " matchId=" + (game != null ? game.getId() : null))
         );
     }
 
     private <T> T runIfNotNull(Object object, Supplier<T> supplier) {
         return HelperFunctions.runIfNotNull(object, supplier, () -> {
-            System.out.println(toCardMessage().toString());
+            java.util.logging.Logger.getLogger(Card.class.getName())
+                    .fine(() -> "Missing card property card=" + name + " cardId=" + id
+                            + " matchId=" + (game != null ? game.getId() : null));
             return null;
         });
     }

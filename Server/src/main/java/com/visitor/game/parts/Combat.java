@@ -11,14 +11,15 @@ import java.util.ArrayList;
 import java.util.UUID;
 import java.util.HashSet;
 import java.util.function.Predicate;
+import java.util.logging.Logger;
 
 import static com.visitor.card.Card.Keyword.FirstStrike;
 import static com.visitor.game.parts.Base.Zone.Play;
-import static java.lang.System.out;
 import static java.util.UUID.fromString;
 
 /** Combat damage and the Killer unit-to-unit action share the same damage/death rules. */
 public class Combat extends Stack {
+    private static final Logger LOG = Logger.getLogger(Combat.class.getName());
     private final HashSet<UUID> killerUsed = new HashSet<>();
 
     public void resetKiller(UUID cardId) {
@@ -225,10 +226,10 @@ public class Combat extends Stack {
 
 
     public void assignDamage(UUID id, Arraylist<UUID> possibleTargets, Damage damage, boolean trample) {
-        out.println("Updating players from assignDamage. AP: " + activePlayer);
+        LOG.fine(() -> "Updating players from assignDamage matchId=" + this.id + " activePlayer=" + activePlayer);
         updatePlayers();
         Arraylist<Types.DamageAssignment> assignedDamages = assignDamage(turnPlayer, id, possibleTargets, damage.amount, trample);
-        out.println("Damage distribution: " + assignedDamages);
+        LOG.fine(() -> "Damage distribution matchId=" + this.id + " sourceId=" + id + " assignments=" + assignedDamages);
         assignedDamages.forEach(c -> {
             UUID targetId = fromString(c.getTargetId());
             int assignedDamage = c.getDamage();

@@ -16,13 +16,16 @@ import java.util.concurrent.TimeUnit;
 
 import static com.visitor.server.GeneralEndpoint.gameServer;
 import static java.util.logging.Level.SEVERE;
-import static java.util.logging.Logger.getLogger;
+import java.util.logging.Logger;
 
 @ServerEndpoint(value = "/ai/{playerId}/{gameID}/{aiId}")
 public class AiEndpoint implements GameEndpointInterface {
+    private static final Logger LOG = Logger.getLogger(AiEndpoint.class.getName());
     private static final int ACTION_DELAY_MS = Math.max(0, Integer.getInteger("visitor.ai.actionDelayMillis", 700));
     private static final boolean TRACE = Boolean.getBoolean("visitor.integration.trace");
-    private static void trace(String event) { if (TRACE) System.out.println(event); }
+    private void trace(String event) {
+        if (TRACE) LOG.info(event + " matchId=" + gameID + " playerId=" + playerId);
+    }
     volatile Session session;
     private volatile boolean terminalSent;
     UUID playerId;
@@ -48,7 +51,7 @@ public class AiEndpoint implements GameEndpointInterface {
             if (message.hasConcede()) trace("OMEN_AI_CONCEDE_RECEIVED");
             gameServer.handleGameMessage(gameID, playerId, message);
         } catch (InvalidProtocolBufferException | IllegalArgumentException e) {
-            getLogger(AiEndpoint.class.getName()).log(SEVERE, "Invalid game message", e);
+            LOG.log(SEVERE, "Invalid game message matchId=" + gameID + " playerId=" + playerId, e);
         }
     }
 
@@ -63,7 +66,7 @@ public class AiEndpoint implements GameEndpointInterface {
 
     @OnError
     public void onError(Session session, Throwable error) {
-        getLogger(AiEndpoint.class.getName()).log(SEVERE, "AI game socket failed", error);
+        LOG.log(SEVERE, "AI game socket failed matchId=" + gameID + " playerId=" + playerId, error);
     }
 
     @Override
@@ -96,15 +99,27 @@ public class AiEndpoint implements GameEndpointInterface {
         // Give polling clients a bounded opportunity to consume the final frame.
         // Match cleanup remains synchronous; only transport closure is deferred.
         if (terminalSent) {
-            CompletableFuture.delayedExecutor(1, TimeUnit.SECONDS).execute(() -> closeSession(current));
-        } else closeSession(current);
+            CompletableFuture.delayedExecutor(1, TimeUnit.SECONDS).execute(() -> closeSession(current, null));
+        } else closeSession(current, null);
     }
 
-    private void closeSession(Session current) {
+    @Override
+    public void closeImmediately() {
+        trace("OMEN_AI_CLOSE_REQUESTED");
+        Session current = session;
+        session = null;
+        if (current == null) return;
+        closeSession(current, new CloseReason(CloseReason.CloseCodes.GOING_AWAY, "Server shutting down"));
+    }
+
+    private void closeSession(Session current, CloseReason reason) {
         try {
-            if (current.isOpen()) current.close();
+            if (current.isOpen()) {
+                if (reason != null) current.close(reason);
+                else current.close();
+            }
         } catch (IOException e) {
-            getLogger(AiEndpoint.class.getName()).log(SEVERE, "Could not close AI socket", e);
+            LOG.log(SEVERE, "Could not close AI socket matchId=" + gameID + " playerId=" + playerId, e);
         }
     }
 
