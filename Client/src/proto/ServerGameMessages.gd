@@ -2078,6 +2078,75 @@ class SeriesNextGame:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+class EmoteEvent:
+	func _init():
+		var service
+
+		__sender_id = PBField.new("sender_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __sender_id
+		data[__sender_id.tag] = service
+
+		__emote_id = PBField.new("emote_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __emote_id
+		data[__emote_id.tag] = service
+
+		__sent_at_ms = PBField.new("sent_at_ms", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __sent_at_ms
+		data[__sent_at_ms.tag] = service
+
+	var data = {}
+
+	var __sender_id: PBField
+	func get_sender_id() -> String:
+		return __sender_id.value
+	func clear_sender_id() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__sender_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_sender_id(value : String) -> void:
+		__sender_id.value = value
+
+	var __emote_id: PBField
+	func get_emote_id() -> String:
+		return __emote_id.value
+	func clear_emote_id() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__emote_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_emote_id(value : String) -> void:
+		__emote_id.value = value
+
+	var __sent_at_ms: PBField
+	func get_sent_at_ms() -> int:
+		return __sent_at_ms.value
+	func clear_sent_at_ms() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__sent_at_ms.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_sent_at_ms(value : int) -> void:
+		__sent_at_ms.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 class ServerGameMessage:
 	func _init():
 		var service
@@ -2166,6 +2235,12 @@ class ServerGameMessage:
 		service.func_ref = Callable(self, "new_seriesNextGame")
 		data[__seriesNextGame.tag] = service
 
+		__emoteEvent = PBField.new("emoteEvent", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 15, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __emoteEvent
+		service.func_ref = Callable(self, "new_emoteEvent")
+		data[__emoteEvent.tag] = service
+
 	var data = {}
 
 	var __updateGameStateP: PBField
@@ -2204,6 +2279,8 @@ class ServerGameMessage:
 		data[13].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__updateGameStateP.value = UpdateGameStateP.new()
 		return __updateGameStateP.value
 
@@ -2243,6 +2320,8 @@ class ServerGameMessage:
 		data[13].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__gameEnd.value = GameEnd.new()
 		return __gameEnd.value
 
@@ -2282,6 +2361,8 @@ class ServerGameMessage:
 		data[13].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__orderCards.value = OrderCards.new()
 		return __orderCards.value
 
@@ -2321,6 +2402,8 @@ class ServerGameMessage:
 		data[13].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__selectFrom.value = SelectFrom.new()
 		return __selectFrom.value
 
@@ -2360,6 +2443,8 @@ class ServerGameMessage:
 		data[13].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__selectXValue.value = SelectXValue.new()
 		return __selectXValue.value
 
@@ -2399,6 +2484,8 @@ class ServerGameMessage:
 		data[13].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__assignDamage.value = AssignDamage.new()
 		return __assignDamage.value
 
@@ -2438,6 +2525,8 @@ class ServerGameMessage:
 		data[13].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__selectKnowledge.value = SelectKnowledge.new()
 		return __selectKnowledge.value
 
@@ -2477,6 +2566,8 @@ class ServerGameMessage:
 		data[13].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__pickCard.value = PickCard.new()
 		return __pickCard.value
 
@@ -2516,6 +2607,8 @@ class ServerGameMessage:
 		data[13].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__revealCards.value = RevealCards.new()
 		return __revealCards.value
 
@@ -2555,6 +2648,8 @@ class ServerGameMessage:
 		data[13].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__optionalReplacementChoice.value = OptionalReplacementChoice.new()
 		return __optionalReplacementChoice.value
 
@@ -2594,6 +2689,8 @@ class ServerGameMessage:
 		data[13].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__tutorialStateUpdate.value = TutorialStateUpdate.new()
 		return __tutorialStateUpdate.value
 
@@ -2633,6 +2730,8 @@ class ServerGameMessage:
 		data[13].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__applyGameStateDeltaP.value = ApplyGameStateDeltaP.new()
 		return __applyGameStateDeltaP.value
 
@@ -2672,6 +2771,8 @@ class ServerGameMessage:
 		data[13].state = PB_SERVICE_STATE.FILLED
 		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sideboardUpdate.value = SideboardUpdate.new()
 		return __sideboardUpdate.value
 
@@ -2711,8 +2812,51 @@ class ServerGameMessage:
 		__sideboardUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[13].state = PB_SERVICE_STATE.UNFILLED
 		data[14].state = PB_SERVICE_STATE.FILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = SeriesNextGame.new()
 		return __seriesNextGame.value
+
+	var __emoteEvent: PBField
+	func has_emoteEvent() -> bool:
+		return data[15].state == PB_SERVICE_STATE.FILLED
+	func get_emoteEvent() -> EmoteEvent:
+		return __emoteEvent.value
+	func clear_emoteEvent() -> void:
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_emoteEvent() -> EmoteEvent:
+		__updateGameStateP.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__gameEnd.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__orderCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__selectFrom.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__selectXValue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__assignDamage.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__selectKnowledge.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__pickCard.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__revealCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__applyGameStateDeltaP.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__sideboardUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		data[15].state = PB_SERVICE_STATE.FILLED
+		__emoteEvent.value = EmoteEvent.new()
+		return __emoteEvent.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

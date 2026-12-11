@@ -127,7 +127,9 @@ public class AiEndpoint implements GameEndpointInterface {
     @Override
     public void send(ServerGameMessage.Builder builder, UUID targetId) throws IOException, EncodeException {
         ServerGameMessage message = builder.build();
-        gameServer.appendToHistory(gameID, message);
+        if (!message.hasEmoteEvent()) {
+            gameServer.appendToHistory(gameID, message);
+        }
         if (playerId != null && playerId.equals(targetId)) {
             Session current = session;
             if (current != null && current.isOpen()) {

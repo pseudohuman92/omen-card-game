@@ -106,6 +106,20 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 			place(controls.series_pill, Vector2(safe_left + 14.0, phase_y), Vector2(pill_w, pill_h))
 		else:
 			place(controls.series_pill, Vector2(safe_left + 12.0, safe_top + 8.0), Vector2(pill_w, 38.0))
+	var emote_btn_width := minf(142.0, maxf(96.0, (deck_x - front_x - 12.0) / maxf(0.5, front_scale)))
+	if controls.has("emote_button") and is_instance_valid(controls.emote_button):
+		place(controls.emote_button,
+			Vector2(front_x, player_deck_y + 4.0), Vector2(emote_btn_width, 46.0), front_scale)
+	if controls.has("mute_emotes_button") and is_instance_valid(controls.mute_emotes_button):
+		place(controls.mute_emotes_button,
+			Vector2(front_x, player_deck_y + 4.0 + (46.0 + 6.0) * front_scale),
+			Vector2(emote_btn_width, 46.0), front_scale)
+	if controls.has("emote_overlay") and is_instance_valid(controls.emote_overlay) and controls.emote_overlay.has_method("layout_in_board"):
+		var opp_anchor_x: float = float(front_x)
+		if controls.has("action_log_drawer") and is_instance_valid(controls.action_log_drawer) and controls.action_log_drawer.visible:
+			opp_anchor_x = minf(opp_anchor_x, controls.action_log_drawer.position.x)
+		controls.emote_overlay.layout_in_board(
+			viewport_size, front_x, opponent_info_y, player_info_y, front_height, front_scale, hand_height, safe_insets, opp_anchor_x)
 
 static func place(control: Control, position: Vector2, size: Vector2,
 			control_scale: float = 1.0):

@@ -134,6 +134,12 @@ message SeriesNextGame {
     string aiId = 3;
 }
 
+message EmoteEvent {
+    string sender_id = 1;
+    string emote_id = 2;
+    int64 sent_at_ms = 3;
+}
+
 message ServerGameMessage {
     oneof payload {
         UpdateGameStateP         updateGameStateP = 1;
@@ -150,5 +156,6 @@ message ServerGameMessage {
         ApplyGameStateDeltaP    applyGameStateDeltaP = 12;
         SideboardUpdate         sideboardUpdate = 13;
         SeriesNextGame          seriesNextGame = 14;
+        EmoteEvent              emoteEvent = 15;
     }
 }

@@ -422,4 +422,5 @@ static func run(ctx):
 	board.queue_free()
 	for i in range(6):
 		await ctx.get_tree().process_frame
+	await load("res://tests/suite_emotes.gd").run(ctx)
 	ctx._ui_checks_completed = true

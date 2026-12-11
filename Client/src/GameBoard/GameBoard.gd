@@ -70,6 +70,9 @@ var _action_log_unread := 0
 var _series_pill: PanelContainer
 var _series_pill_label: Label
 var _sideboard_overlay: Control
+var _emote_button: Button
+var _mute_emotes_button: Button
+var _emote_overlay: Control
 var _deck_touch_state := {}
 var _tutorial_target_touches := {}
 const CARD_ZONES = ["PlayerHand", "PlayerUnitArea", "PlayerAssetArea", "PlayerDiscard", "OpponentHand", "OpponentUnitArea", "OpponentAssetArea", "OpponentDiscard", "Stack"]
@@ -253,6 +256,7 @@ func _apply_reference_board_composition():
 	_create_phase_indicator()
 	_create_turn_direction_indicator()
 	_create_bo3_series_ui()
+	_create_emote_ui()
 	_setup_board_area_overlay()
 	var divider = _find_board_node("PlayAreaSeparator")
 	if divider is ColorRect:
@@ -332,6 +336,7 @@ func set_action_log_open(open_state: bool, play_sound := false) -> void:
 	if open_state:
 		_action_log_unread = 0
 	_update_action_log_button_label()
+	_layout_board_hud()
 	if play_sound:
 		SFX.play(&"ui_confirm" if open_state else &"ui_cancel")
 
@@ -814,6 +819,8 @@ func _on_series_next_game_started(_series_dict: Dictionary, next_state, _ai_id: 
 	_action_log_unread = 0
 	if is_instance_valid(_action_log_drawer):
 		_action_log_drawer.clear_entries()
+	if is_instance_valid(_emote_overlay) and _emote_overlay.has_method("clear_active_popups"):
+		_emote_overlay.clear_active_popups()
 	_update_action_log_button_label()
 	_refresh_series_pill()
 	update_game_state(next_state)
@@ -825,6 +832,110 @@ func _on_sideboard_submitted(main_lines: Array, sb_lines: Array, ready: bool) ->
 func _on_forfeit_series_requested() -> void:
 	if GS.gameSocket and GS.gameSocket.has_method("forfeit_series"):
 		GS.gameSocket.forfeit_series()
+
+func _create_emote_ui() -> void:
+	if not is_instance_valid(_board_hud_root):
+		return
+	if not is_instance_valid(_emote_button):
+		var button := Button.new()
+		button.name = "EmoteToggleButton"
+		button.text = "EMOTE"
+		button.icon = preload("res://assets/ui/emotes/emote_salute.png")
+		button.expand_icon = true
+		button.toggle_mode = true
+		button.custom_minimum_size = Vector2(104, 46)
+		button.theme = O.get_active_theme()
+		button.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
+		button.add_theme_font_size_override("font_size", 17)
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.tooltip_text = "Open in-match sticker emotes"
+		button.toggled.connect(_on_emote_button_toggled)
+		_board_hud_root.add_child(button)
+		_emote_button = button
+	if not is_instance_valid(_mute_emotes_button):
+		var mute_btn := Button.new()
+		mute_btn.name = "MuteEmotesButton"
+		mute_btn.text = "MUTE OPP"
+		mute_btn.icon = preload("res://assets/ui/kit/icons/png_64/ui_icon_sound_on_64.png")
+		mute_btn.expand_icon = true
+		mute_btn.toggle_mode = true
+		mute_btn.custom_minimum_size = Vector2(104, 46)
+		mute_btn.theme = O.get_active_theme()
+		mute_btn.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
+		mute_btn.add_theme_font_size_override("font_size", 16)
+		mute_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		mute_btn.tooltip_text = "Mute or unmute opponent emotes"
+		mute_btn.toggled.connect(_on_mute_emotes_button_toggled)
+		_board_hud_root.add_child(mute_btn)
+		_mute_emotes_button = mute_btn
+	if not is_instance_valid(_emote_overlay):
+		var overlay := preload("res://src/GameBoard/EmoteOverlay.gd").new()
+		overlay.emote_selected.connect(_on_emote_selected)
+		overlay.opponent_mute_changed.connect(_on_emote_mute_changed)
+		overlay.tray_visibility_changed.connect(_on_emote_tray_visibility_changed)
+		_board_hud_root.add_child(overlay)
+		_emote_overlay = overlay
+	_sync_emote_controls_state()
+
+func _sync_emote_controls_state() -> void:
+	var muted: bool = is_instance_valid(_emote_overlay) and bool(_emote_overlay.is_opponent_muted())
+	if is_instance_valid(_emote_button):
+		_emote_button.visible = not GS.is_spectating_ai_match
+		_emote_button.set_pressed_no_signal(is_instance_valid(_emote_overlay) and bool(_emote_overlay.is_tray_open()))
+	if is_instance_valid(_mute_emotes_button):
+		_mute_emotes_button.set_pressed_no_signal(muted)
+		_mute_emotes_button.text = "OPP MUTED" if muted else "MUTE OPP"
+		_mute_emotes_button.icon = preload("res://assets/ui/kit/icons/png_64/ui_icon_sound_off_64.png") if muted else preload("res://assets/ui/kit/icons/png_64/ui_icon_sound_on_64.png")
+
+func _on_emote_button_toggled(pressed: bool) -> void:
+	if is_instance_valid(_emote_overlay):
+		_emote_overlay.toggle_tray(pressed)
+	SFX.play(&"ui_confirm" if pressed else &"ui_cancel")
+
+func _on_emote_tray_visibility_changed(open_state: bool) -> void:
+	if is_instance_valid(_emote_button):
+		_emote_button.set_pressed_no_signal(open_state)
+
+func _on_mute_emotes_button_toggled(pressed: bool) -> void:
+	if is_instance_valid(_emote_overlay):
+		_emote_overlay.set_opponent_muted(pressed, true)
+	SFX.play(&"ui_confirm")
+
+func _on_emote_mute_changed(_muted: bool) -> void:
+	_sync_emote_controls_state()
+
+func _on_emote_selected(emote_id: String) -> void:
+	send_emote(emote_id)
+
+func send_emote(emote_id: String) -> int:
+	if GS.is_spectating_ai_match or emote_id.is_empty():
+		return ERR_UNAUTHORIZED if GS.is_spectating_ai_match else ERR_INVALID_PARAMETER
+	if GS.gameSocket and GS.gameSocket.has_method("send_emote"):
+		var err: int = int(GS.gameSocket.send_emote(emote_id))
+		if err == OK:
+			SFX.play(&"ui_confirm")
+		return err
+	# Local/offline fixture board fallback (no live socket): animate locally so tests & previews work.
+	if is_instance_valid(_emote_overlay):
+		_emote_overlay.show_emote(true, emote_id)
+		SFX.play(&"ui_confirm")
+		return OK
+	return ERR_UNAVAILABLE
+
+func _on_emote_received(sender_id: String, emote_id: String, _sent_at_ms: int) -> void:
+	if not is_instance_valid(_emote_overlay):
+		return
+	var shown: bool = bool(_emote_overlay.handle_emote_event(sender_id, GS.playerId, emote_id))
+	if shown:
+		SFX.play(&"ui_hover")
+
+func _update_emote_button_cooldown_label() -> void:
+	if not is_instance_valid(_emote_button) or not is_instance_valid(_emote_overlay):
+		return
+	var wait_ms: int = int(_emote_overlay.get_cooldown_remaining_ms())
+	var target_text: String = ("WAIT %.1fs" % (float(wait_ms) / 1000.0)) if wait_ms > 0 else "EMOTE"
+	if _emote_button.text != target_text:
+		_emote_button.text = target_text
 
 func _layout_board_hud():
 	if not is_instance_valid(_board_hud_root):
@@ -842,6 +953,9 @@ func _layout_board_hud():
 		"action_log_button": _action_log_button,
 		"action_log_drawer": _action_log_drawer,
 		"series_pill": _series_pill,
+		"emote_button": _emote_button,
+		"mute_emotes_button": _mute_emotes_button,
+		"emote_overlay": _emote_overlay,
 		"action_buttons": _action_buttons,
 		"selection_message_panel": _selection_message_panel,
 		"stack_container": _stack_container,
@@ -869,6 +983,8 @@ func initialize_game_state(new_state):
 	_action_log_unread = 0
 	if is_instance_valid(_action_log_drawer):
 		_action_log_drawer.clear_entries()
+	if is_instance_valid(_emote_overlay) and _emote_overlay.has_method("clear_active_popups"):
+		_emote_overlay.clear_active_popups()
 	_update_action_log_button_label()
 	# Establish IDs before creating the match socket or displaying any zones.
 	GS.gameState = new_state
@@ -882,6 +998,7 @@ func initialize_game_state(new_state):
 	else:
 		_find_board_node("LoadingPanel").hide()
 		_find_board_node("AiVsAiResult").hide()
+	_sync_emote_controls_state()
 	_refresh_series_pill()
 	update_game_state(new_state)
 	if is_instance_valid(_board_hud_root):
@@ -895,6 +1012,7 @@ func initialize_game_socket():
 	gameSocket.connect("sideboard_updated", _on_sideboard_updated)
 	gameSocket.connect("series_next_game_started", _on_series_next_game_started)
 	gameSocket.connect("series_state_updated", func(_s): _refresh_series_pill())
+	gameSocket.connect("emote_received", _on_emote_received)
 	GS.gameSocket = gameSocket
 	gameSocket.connect_to_server()
 	_find_board_node("LoadingPanel").set_visible(false)
@@ -1331,6 +1449,7 @@ func populate_block_arrows(state):
 
 func _process(_delta):
 	_update_game_clocks()
+	_update_emote_button_cooldown_label()
 	for arrow in arrows + block_arrows:
 		if is_instance_valid(arrow):
 			update_arrow(arrow)

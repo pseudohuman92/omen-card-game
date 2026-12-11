@@ -1935,6 +1935,11 @@ func _bo3_sideboard_smoke() -> void:
 				mstate["error"] = true
 			elif gm.has_updateGameStateP() or gm.has_applyGameStateDeltaP():
 				mstate["snap"] = true
+			elif gm.has_emoteEvent():
+				var ev = gm.get_emoteEvent()
+				if not mstate.has("emotes"):
+					mstate["emotes"] = []
+				mstate["emotes"].append({"sender": ev.get_sender_id(), "emote": ev.get_emote_id(), "ts": int(ev.get_sent_at_ms())})
 			elif gm.has_sideboardUpdate():
 				mstate["sb"] = gm.get_sideboardUpdate().get_state()
 			elif gm.has_seriesNextGame():
@@ -1951,6 +1956,34 @@ func _bo3_sideboard_smoke() -> void:
 		return mstate["snap"] or mstate["error"]
 		, 10.0)
 	_expect(got_snap and not mstate["error"], "Bo3 match WebSocket receives initial Game 1 snapshot", "bo3_game1_snapshot")
+
+	# Live OMEN-EMOTES-001 smoke: valid emote relays back; invalid & cooldown-throttled emotes do not disconnect.
+	var em1 := GS.ClientGameMessages.ClientGameMessage.new()
+	em1.new_sendEmote().set_emote_id("emote_salute")
+	mp.send(em1.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+	var got_em := await _wait_until(func():
+		poll_match.call()
+		return (mstate.has("emotes") and mstate["emotes"].size() >= 1) or mstate["error"]
+		, 5.0)
+	var first_em: Dictionary = mstate["emotes"][0] if (mstate.has("emotes") and not mstate["emotes"].is_empty()) else {}
+	_expect(got_em and str(first_em.get("sender", "")) == player_id
+		and str(first_em.get("emote", "")) == "emote_salute"
+		and int(first_em.get("ts", 0)) > 0
+		and mp.get_ready_state() == WebSocketPeer.STATE_OPEN,
+		"Live SendEmote relays validated EmoteEvent back with sender_id, emote_id, and sent_at_ms",
+		"emote_live_roundtrip")
+	var em_bad := GS.ClientGameMessages.ClientGameMessage.new()
+	em_bad.new_sendEmote().set_emote_id("emote_not_real")
+	mp.send(em_bad.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+	var em_fast := GS.ClientGameMessages.ClientGameMessage.new()
+	em_fast.new_sendEmote().set_emote_id("emote_gg")
+	mp.send(em_fast.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+	await get_tree().create_timer(0.25).timeout
+	poll_match.call()
+	_expect(mp.get_ready_state() == WebSocketPeer.STATE_OPEN
+		and mstate.has("emotes") and mstate["emotes"].size() == 1,
+		"Invalid and cooldown-throttled SendEmote frames are safely dropped without disconnecting",
+		"emote_live_invalid_and_cooldown")
 
 	# Concede Game 1 -> intermediate GameEnd(seriesComplete=false) + SideboardUpdate on SAME open WebSocket!
 	var c1 := GS.ClientGameMessages.ClientGameMessage.new()

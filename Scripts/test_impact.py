@@ -48,6 +48,7 @@ ISOLATED_CLIENT_TESTS = {
 CLIENT_EXACT = {
     **ISOLATED_CLIENT_TESTS,
     "Client/tests/suite_tournament_runs.gd": ("menu_and_assets",),
+    "Client/tests/suite_emotes.gd": ("card_ui_controls",),
     "Client/src/GlobalScripts/SoundEffects.gd": ("sound_effects", "regression", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls"),
     "Client/src/GameSocket.gd": ("regression", "socket_transport", "touch_controls"),
     "Client/src/ServerSocket.gd": ("socket_transport",),

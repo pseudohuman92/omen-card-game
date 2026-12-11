@@ -227,6 +227,35 @@ public class Messaging extends ZoneAndLegality {
         deliverBuiltMessage(playerId,message);
     }
 
+    /**
+     * Broadcast a validated in-match sticker emote directly to all connected match participants.
+     * Deliberately bypasses {@code lastMessages}, snapshot revisions, and {@code MatchRecorder}
+     * so reconnect/resync state and deterministic replays remain untouched.
+     */
+    public boolean broadcastEmote(UUID senderId, String emoteId, long sentAtMs) {
+        if (ended || senderId == null || emoteId == null || !players.containsKey(senderId)) {
+            return false;
+        }
+        ServerGameMessages.ServerGameMessage emoteMessage = ServerGameMessages.ServerGameMessage.newBuilder()
+                .setEmoteEvent(ServerGameMessages.EmoteEvent.newBuilder()
+                        .setSenderId(senderId.toString())
+                        .setEmoteId(emoteId)
+                        .setSentAtMs(sentAtMs))
+                .build();
+        for (UUID recipientId : players.keySet()) {
+            GameEndpointInterface endpoint = connections.get(recipientId);
+            if (endpoint == null) {
+                continue;
+            }
+            try {
+                endpoint.send(emoteMessage.toBuilder(), recipientId);
+            } catch (IOException | EncodeException ex) {
+                getLogger(Game.class.getName()).log(SEVERE, null, ex);
+            }
+        }
+        return true;
+    }
+
     /** Publish a suspended optional replacement as the reconnectable last message. */
     protected final void sendOptionalReplacementChoice(
             com.visitor.game.events.PendingOptionalReplacement pending) {

@@ -131,12 +131,12 @@ public class TutorialEndpoint implements GameEndpointInterface {
     @Override
     public void send(ServerGameMessage.Builder builder, UUID targetId) throws IOException, EncodeException {
         ServerGameMessage message = builder.build();
-        if (gameServer != null) {
+        if (gameServer != null && !message.hasEmoteEvent()) {
             gameServer.appendToHistory(gameID, message);
         }
         if (playerId != null && playerId.equals(targetId)) {
             sendBinary(message);
-            if (!message.hasTutorialStateUpdate() && gameServer != null) {
+            if (!message.hasTutorialStateUpdate() && !message.hasEmoteEvent() && gameServer != null) {
                 TutorialStateUpdate tutorialUpdate = gameServer.evaluateTutorialAfterState(gameID, message);
                 if (tutorialUpdate != null) {
                     sendBinary(ServerGameMessage.newBuilder()

@@ -130,6 +130,10 @@ message SubmitSideboard {
 message ForfeitSeries {
 }
 
+message SendEmote {
+    string emote_id = 1;
+}
+
 
 message ClientGameMessage {
     oneof payload {
@@ -154,5 +158,6 @@ message ClientGameMessage {
         AuthenticateGame                authenticate = 19;
         SubmitSideboard                 submitSideboard = 20;
         ForfeitSeries                   forfeitSeries = 21;
+        SendEmote                       sendEmote = 22;
     }
 }

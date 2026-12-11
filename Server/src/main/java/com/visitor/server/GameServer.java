@@ -4,6 +4,7 @@ import com.visitor.game.AiPlayer;
 import com.visitor.game.Bo3SideboardValidator;
 import com.visitor.game.Deck;
 import com.visitor.game.Draft;
+import com.visitor.game.EmoteRegistry;
 import com.visitor.game.Player;
 import com.visitor.game.IllegalGameActionException;
 import com.visitor.game.parts.Game;
@@ -163,6 +164,7 @@ public class GameServer {
     private final RunMatchmakingQueue draftRunMatchmaker;
     private final RunMatchmakingQueue constructedBo3RunMatchmaker;
     private final RunMatchmakingQueue draftBo3RunMatchmaker;
+    private final EmoteRateLimiter emoteRateLimiter;
     private final ScheduledExecutorService matchmakingSweepExecutor;
     private final ScheduledExecutorService bo3TimerExecutor;
     private final ConcurrentMap<UUID, MatchRankSettlement> matchRankSettlements = new ConcurrentHashMap<>();
@@ -216,6 +218,7 @@ public class GameServer {
         this.draftRunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.DRAFT, () -> this.clockMillis.getAsLong());
         this.constructedBo3RunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.CONSTRUCTED, () -> this.clockMillis.getAsLong());
         this.draftBo3RunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.DRAFT, () -> this.clockMillis.getAsLong());
+        this.emoteRateLimiter = new EmoteRateLimiter(() -> this.clockMillis.getAsLong());
         this.bo3TimerExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "omen-bo3-sideboard-timer");
             t.setDaemon(true);
@@ -239,6 +242,10 @@ public class GameServer {
 
     public void setClockMillis(LongSupplier clockMillis) {
         this.clockMillis = clockMillis == null ? System::currentTimeMillis : clockMillis;
+    }
+
+    public EmoteRateLimiter getEmoteRateLimiter() {
+        return emoteRateLimiter;
     }
 
     public void setSideboardDurationMillis(long durationMillis) {
@@ -728,9 +735,14 @@ public class GameServer {
                     forfeitBo3Series(series.seriesId, sender, ServerGameMessages.GameEndReason.GAME_END_CONCEDE);
                 } else if (message.hasRequestResync() && series.hasSeat(sender)) {
                     sendSideboardUpdateToSeat(series, sender, false, "");
+                } else if (message.hasSendEmote()) {
+                    handleBo3SideboardEmote(series, sender, message.getSendEmote());
                 }
                 return CompletableFuture.completedFuture(null);
             }
+        }
+        if (message.hasSendEmote()) {
+            return handleSendEmote(gameID, sender, message.getSendEmote());
         }
         Game game = games.get(gameID);
         if (game == null) return CompletableFuture.completedFuture(null);
@@ -823,6 +835,60 @@ public class GameServer {
                         default: throw new IllegalGameActionException("Unexpected game command");
                     }
                 });
+        }
+    }
+
+    /**
+     * Validate and relay an in-match emote without ever throwing/disconnecting on invalid IDs,
+     * non-participants, ended games, or rate-limit rejections.
+     */
+    private CompletableFuture<Void> handleSendEmote(UUID gameID, UUID sender, ClientGameMessages.SendEmote request) {
+        if (gameID == null || sender == null || request == null) {
+            return CompletableFuture.completedFuture(null);
+        }
+        String emoteId = request.getEmoteId();
+        if (!EmoteRegistry.canUse(emoteId, null)) {
+            LOG.fine(() -> "Ignored unknown/unauthorized emote matchId=" + gameID + " playerId=" + sender);
+            return CompletableFuture.completedFuture(null);
+        }
+        Game game = games.get(gameID);
+        if (game == null || game.isEnded()) {
+            return CompletableFuture.completedFuture(null);
+        }
+        return observe(game.executeControl(() -> {
+            if (game.isEnded() || !game.isPlayer(sender)) {
+                return;
+            }
+            EmoteRateLimiter.Decision decision = emoteRateLimiter.tryAcquire(gameID, sender);
+            if (!decision.allowed) {
+                LOG.fine(() -> "Rate-limited emote matchId=" + gameID + " playerId=" + sender
+                        + " reason=" + decision.reason + " retryAfterMs=" + decision.retryAfterMs);
+                return;
+            }
+            game.broadcastEmote(sender, emoteId, decision.sentAtMs);
+        }));
+    }
+
+    private void handleBo3SideboardEmote(Bo3Series series, UUID sender, ClientGameMessages.SendEmote request) {
+        if (series == null || sender == null || request == null || !series.hasSeat(sender)) {
+            return;
+        }
+        String emoteId = request.getEmoteId();
+        if (!EmoteRegistry.canUse(emoteId, null)) {
+            return;
+        }
+        EmoteRateLimiter.Decision decision = emoteRateLimiter.tryAcquire(series.seriesId, sender);
+        if (!decision.allowed) {
+            return;
+        }
+        ServerGameMessage event = ServerGameMessage.newBuilder()
+                .setEmoteEvent(ServerGameMessages.EmoteEvent.newBuilder()
+                        .setSenderId(sender.toString())
+                        .setEmoteId(emoteId)
+                        .setSentAtMs(decision.sentAtMs))
+                .build();
+        for (Map.Entry<UUID, GameEndpointInterface> entry : series.snapshotConnections().entrySet()) {
+            deliverBo3EndpointMessage(entry.getValue(), event.toBuilder(), entry.getKey());
         }
     }
 
@@ -1903,6 +1969,7 @@ public class GameServer {
 
         if (seriesComplete) {
             bo3Series.remove(seriesId, series);
+            emoteRateLimiter.clearMatch(seriesId);
             completedBo3Series.put(seriesId, series);
             UUID seriesWinnerSeatId = series.getSeriesWinnerSeatId();
             attachFinalBo3Settlements(seriesId, meta, seriesWinnerSeatId,
@@ -2113,6 +2180,7 @@ public class GameServer {
             return false;
         }
         bo3Series.remove(seriesId, series);
+        emoteRateLimiter.clearMatch(seriesId);
         completedBo3Series.put(seriesId, series);
 
         Game activeGame = games.remove(seriesId);
@@ -2208,6 +2276,7 @@ public class GameServer {
 
     private void abortSoloBo3Series(UUID seriesId) {
         Bo3Series series = bo3Series.remove(seriesId);
+        emoteRateLimiter.clearMatch(seriesId);
         if (series != null) {
             series.cancelSideboardTimer();
             series.revertDecksToRegistered();
@@ -2365,6 +2434,9 @@ public class GameServer {
                     }
                 }
                 games.remove(gameID, game);
+                if (!bo3Series.containsKey(gameID)) {
+                    emoteRateLimiter.clearMatch(gameID);
+                }
                 game.close();
                 if (ended && (meta == null || meta.gameType != TUTORIAL)) {
                     enqueueCompletedMatchLog(gameID, meta, matchSeed, turnCount, winnerSeatId,
@@ -2375,6 +2447,9 @@ public class GameServer {
                 }
             }));
         } else {
+            if (!bo3Series.containsKey(gameID)) {
+                emoteRateLimiter.clearMatch(gameID);
+            }
             matchRankSettlements.remove(gameID);
             matchRunSettlements.remove(gameID);
         }
@@ -3072,7 +3147,7 @@ public class GameServer {
         if (message.hasTutorialControl()) {
             return handleTutorialControl(gameID, session, message.getTutorialControl());
         }
-        if (message.hasRequestResync()) {
+        if (message.hasRequestResync() || message.hasSendEmote()) {
             return handleGameMessage(gameID, sender, message);
         }
         if (message.hasConcede()) {

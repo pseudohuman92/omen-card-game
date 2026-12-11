@@ -126,7 +126,9 @@ public class GameEndpoint implements GameEndpointInterface {
             gameServer.enrichGameEndWithRankUpdate(gameID, targetId, builder);
         }
         ServerGameMessage message = builder.build();
-        gameServer.appendToHistory(gameID, message);
+        if (!message.hasEmoteEvent()) {
+            gameServer.appendToHistory(gameID, message);
+        }
         Session current = session;
         if (current != null && current.isOpen()) {
             boolean isBo3Intermediate = message.hasGameEnd()
