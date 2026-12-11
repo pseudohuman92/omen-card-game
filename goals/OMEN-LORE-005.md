@@ -1,7 +1,7 @@
 # Goal: OMEN-LORE-005 — Develop OMEN's Lore Further
 
 - **Goal ID:** `OMEN-LORE-005`
-- **Status:** `In Progress` (registered by user 2026-12-10; P2)
+- **Status:** `Ready for Merge` (completed 2026-12-11 on `work/omen-lore-005`)
 - **Priority:** `P2`
 - **Branch:** `work/omen-lore-005`
 - **Dependencies:** `OMEN-LORE-002` (done, `9a33f24`)
@@ -20,6 +20,20 @@ Deepen and expand OMEN's canonical **Dark Low Fantasy** setting under `Lore/` �
 
 ## Acceptance Criteria
 
-- [ ] Expand `Lore/` with cohesive Dark Low Fantasy worldbuilding (cosmology/Essence/anomalies, geography/districts, inter-faction borderlands, creature/entity taxonomy, expanded character/timeline entries, and a canonical **Subtype & Naming Glossary** for `OMEN-LORE-006`).
-- [ ] Maintain 100% consistency with `Lore/README.md`, `OMEN-LORE-002` canon (Aegis consortium, Edda/Oren Vale), `Guides/OMEN_Visual_Aesthetic_Guidelines.md`, and `Guides/OMEN_Color_Pie.md` (zero edits outside `Lore/` and `goals/OMEN-LORE-005.md`).
-- [ ] Pass `python3 -B -W error -m unittest discover -s Scripts -v`.
+- [x] Expand `Lore/` with cohesive Dark Low Fantasy worldbuilding (cosmology/Essence/anomalies, geography/districts, inter-faction borderlands, creature/entity taxonomy, expanded character/timeline entries, and a canonical **Subtype & Naming Glossary** for `OMEN-LORE-006`).
+- [x] Maintain 100% consistency with `Lore/README.md`, `OMEN-LORE-002` canon (Aegis consortium, Edda/Oren Vale), `Guides/OMEN_Visual_Aesthetic_Guidelines.md`, and `Guides/OMEN_Color_Pie.md` (zero edits outside `Lore/` and `goals/OMEN-LORE-005.md`).
+- [x] Pass `python3 -B -W error -m unittest discover -s Scripts -v`.
+
+## Deliverables & Local Verification (2026-12-11)
+
+- **Added:**
+  - `Lore/world/cosmology-and-essence.md`
+  - `Lore/world/geography-and-civilian-life.md`
+  - `Lore/world/entity-taxonomy.md`
+  - `Lore/factions/subfactions-and-doctrines.md`
+  - `Lore/factions/dual-faction-borderlands.md`
+  - `Lore/timeline/incidents-and-chronology.md`
+  - `Lore/characters/relationships-and-arcs.md`
+  - `Lore/glossary.md` (complete 58-subtype catalog registry + 4 taxonomic terms + `OMEN-LORE-006` naming/flavor conventions)
+- **Updated:** `Lore/README.md`, `goals/OMEN-LORE-005.md`
+- **Verification:** `python3 -B -W error -m unittest discover -s Scripts -v` → **77/77 OK**; `git diff --name-only` verified strictly within `Lore/` and `goals/OMEN-LORE-005.md`.
