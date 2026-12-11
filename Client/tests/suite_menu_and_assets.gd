@@ -114,9 +114,130 @@ static func run(ctx):
 		"MainMenu and OptionsOverlay stay synchronized on Master volume updates")
 	ctx.expect(menu_sp.button_pressed and board_sp.button_pressed and not menu_al.button_pressed and not board_al.button_pressed,
 		"MainMenu and OptionsOverlay stay synchronized on UX toggle updates")
+	# OMEN-THEMES-001: 7 curated themes, WCAG contrast, live switching, UI sync, and persistence.
+	var ThemeManager = preload("res://src/Themes/ThemeManager.gd")
+	var prev_theme_id: String = O.theme_id
+	var prev_backdrop_id: String = O.board_backdrop_id
+	var prev_card_back_id: String = O.card_back_accent_id
+	var expected_themes: Array[String] = [
+		"obsidian_amber", "parallax_steel", "strain_moss",
+		"covenant_amethyst", "ash_iron", "aegis_containment", "high_contrast"
+	]
+	ctx.expect(ThemeManager.THEME_ORDER.size() == 7,
+		"ThemeManager defines all 7 curated OMEN theme presets")
+	for tid in expected_themes:
+		var pal: Dictionary = ThemeManager.get_palette(tid)
+		var built_theme: Theme = ThemeManager.get_theme(tid)
+		var ratio: float = ThemeManager.get_primary_contrast_ratio(tid)
+		ctx.expect(built_theme is Theme and pal.get("id", "") == tid,
+			"Theme preset '%s' builds a valid Theme resource and palette" % tid)
+		ctx.expect(ThemeManager.meets_wcag_aa(pal["text_primary"], pal["surface_bg"]) and ratio >= 4.5,
+			"Theme preset '%s' meets WCAG AA primary text contrast (%.2f:1 >= 4.5:1)" % [tid, ratio])
+		if tid == "high_contrast":
+			ctx.expect(ThemeManager.meets_wcag_aaa(pal["text_primary"], pal["surface_bg"]) and ratio >= 7.0,
+				"High-Contrast theme meets WCAG AAA primary text contrast (%.2f:1 >= 7.0:1)" % ratio)
+	ctx.expect(ThemeManager.sanitize_theme_id("unknown_theme_id") == ThemeManager.DEFAULT_THEME_ID,
+		"Unknown theme IDs sanitize safely to default obsidian_amber")
+	ctx.expect(ThemeManager.sanitize_backdrop_id("unknown_bd") == ThemeManager.DEFAULT_BACKDROP_ID,
+		"Unknown backdrop IDs sanitize safely to theme_matched")
+	ctx.expect(ThemeManager.sanitize_card_back_id("unknown_cb") == ThemeManager.DEFAULT_CARD_BACK_ID,
+		"Unknown card-back IDs sanitize safely to theme_matched")
+
+	# Cosmetic unlock hook check (OMEN-STORE-001 readiness).
+	var locked_pal: Dictionary = ThemeManager.get_palette("obsidian_amber").duplicate(true)
+	locked_pal["id"] = "store_test_theme"
+	locked_pal["unlock_sku"] = "sku_store_test_001"
+	ThemeManager.register_custom_theme("store_test_theme", locked_pal)
+	ctx.expect(not ThemeManager.is_theme_unlocked("store_test_theme")
+		and ThemeManager.sanitize_theme_id("store_test_theme") == ThemeManager.DEFAULT_THEME_ID,
+		"Locked SKU theme falls back to default until unlocked")
+	ThemeManager.register_unlocked_sku("sku_store_test_001")
+	ctx.expect(ThemeManager.is_theme_unlocked("store_test_theme")
+		and ThemeManager.sanitize_theme_id("store_test_theme") == "store_test_theme",
+		"Registering cosmetic SKU unlocks gated theme")
+
+	# Verify live runtime theme switching updates MainMenu + GameBoard + OptionsOverlay controls & emits signal.
+	var emitted_themes: Array[String] = []
+	var on_theme_changed := func(tid: String): emitted_themes.append(tid)
+	O.theme_changed.connect(on_theme_changed)
+
+	var menu_theme_opt := sync_menu.find_child("ThemePresetOption", true, false) as OptionButton
+	var board_theme_opt := sync_board.find_child("ThemePresetOption", true, false) as OptionButton
+	var menu_bd_opt := sync_menu.find_child("BoardBackdropOption", true, false) as OptionButton
+	var board_bd_opt := sync_board.find_child("BoardBackdropOption", true, false) as OptionButton
+	var menu_cb_opt := sync_menu.find_child("CardBackAccentOption", true, false) as OptionButton
+	var board_cb_opt := sync_board.find_child("CardBackAccentOption", true, false) as OptionButton
+	var menu_tab_app := sync_menu.find_child("OptionsTabAppearance", true, false) as Button
+	var board_tab_app := sync_board.find_child("OptionsTabAppearance", true, false) as Button
+	ctx.expect(menu_theme_opt != null and board_theme_opt != null
+		and menu_bd_opt != null and board_bd_opt != null
+		and menu_cb_opt != null and board_cb_opt != null
+		and menu_tab_app != null and board_tab_app != null,
+		"Both MainMenu and OptionsOverlay expose Appearance tab and Theme/Backdrop/Card-Back selectors")
+
+	O.set_theme_id("parallax_steel", false)
+	O.set_board_backdrop_id("canal_mist", false)
+	O.set_card_back_accent_id("covenant_amethyst", false)
+	ctx.expect(emitted_themes.has("parallax_steel"),
+		"Live theme switch emits O.theme_changed signal")
+	ctx.expect(sync_menu.theme == ThemeManager.get_theme("parallax_steel"),
+		"Live theme switch updates active MainMenu Theme immediately")
+	var board_main_container := sync_board.get_node_or_null("MainContainer") as Control
+	ctx.expect(board_main_container != null and board_main_container.theme == ThemeManager.get_theme("parallax_steel"),
+		"Live theme switch updates active GameBoard MainContainer Theme immediately")
+	ctx.expect(str(menu_theme_opt.get_item_metadata(menu_theme_opt.selected)) == "parallax_steel"
+		and str(board_theme_opt.get_item_metadata(board_theme_opt.selected)) == "parallax_steel",
+		"MainMenu and OptionsOverlay stay synchronized on Theme preset updates")
+	ctx.expect(str(menu_bd_opt.get_item_metadata(menu_bd_opt.selected)) == "canal_mist"
+		and str(board_bd_opt.get_item_metadata(board_bd_opt.selected)) == "canal_mist",
+		"MainMenu and OptionsOverlay stay synchronized on Board Backdrop updates")
+	ctx.expect(str(menu_cb_opt.get_item_metadata(menu_cb_opt.selected)) == "covenant_amethyst"
+		and str(board_cb_opt.get_item_metadata(board_cb_opt.selected)) == "covenant_amethyst",
+		"MainMenu and OptionsOverlay stay synchronized on Card-Back Accent updates")
+
+	# Appearance persistence round-trip via user://settings_ux_regression.cfg.
+	O.set_theme_id("high_contrast", false)
+	O.set_board_backdrop_id("mortuary_stone", false)
+	O.set_card_back_accent_id("ash_ember", false)
+	ctx.expect(O.save_settings(cfg_path) == OK,
+		"Options.save_settings persists [appearance] theme, backdrop, and card-back settings")
+	O.theme_id = "obsidian_amber"
+	O.board_backdrop_id = "theme_matched"
+	O.card_back_accent_id = "theme_matched"
+	ctx.expect(O.load_settings(cfg_path) == OK,
+		"Options.load_settings reloads persisted [appearance] settings")
+	ctx.expect(O.theme_id == "high_contrast"
+		and O.board_backdrop_id == "mortuary_stone"
+		and O.card_back_accent_id == "ash_ember",
+		"Theme ID, board backdrop, and card-back accent round-trip accurately from settings.cfg")
+	O.reset_appearance_defaults(false)
+	ctx.expect(O.theme_id == ThemeManager.DEFAULT_THEME_ID
+		and O.board_backdrop_id == ThemeManager.DEFAULT_BACKDROP_ID
+		and O.card_back_accent_id == ThemeManager.DEFAULT_CARD_BACK_ID,
+		"reset_appearance_defaults restores Obsidian & Amber default appearance")
+	O.theme_changed.disconnect(on_theme_changed)
+
 	sync_board.hide()
 	sync_menu.options_overlay.show()
 	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "options_overlay_ux")
+
+	# Capture Appearance tab & live-switched themes when OMEN_EVIDENCE_DIR is set.
+	var OptionsPanelBuilder = preload("res://src/GlobalScripts/OptionsPanelBuilder.gd")
+	OptionsPanelBuilder.set_active_tab(sync_menu._options_refs, "appearance")
+	O.set_theme_id("obsidian_amber", false)
+	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "theme_obsidian_amber_appearance")
+	O.set_theme_id("parallax_steel", false)
+	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "theme_parallax_steel_appearance")
+	O.set_theme_id("high_contrast", false)
+	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "theme_high_contrast_appearance")
+	sync_menu.options_overlay.hide()
+	O.set_theme_id("covenant_amethyst", false)
+	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "theme_covenant_amethyst_menu")
+	sync_menu.hide()
+	sync_board.show()
+	O.set_theme_id("parallax_steel", false)
+	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "theme_parallax_steel_board")
+
 	sync_menu.queue_free()
 	sync_board.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(cfg_path))
@@ -129,4 +250,7 @@ static func run(ctx):
 	O.set_animation_speed(prev_settings.animation_speed, false)
 	O.set_smart_pass(false, false)
 	O.set_action_log_visible_by_default(prev_settings.action_log_visible_by_default, false)
+	O.set_theme_id(prev_theme_id, false)
+	O.set_board_backdrop_id(prev_backdrop_id, false)
+	O.set_card_back_accent_id(prev_card_back_id, false)
 	await ctx.get_tree().process_frame

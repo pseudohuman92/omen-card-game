@@ -558,6 +558,9 @@ func setup_card(n, card=null):
 	if card:
 		n.card = card
 		n.find_child("Contents").show()
+		var face_art = n.find_child("Artwork")
+		if face_art is CanvasItem:
+			(face_art as CanvasItem).modulate = Color.WHITE
 		CS.load_card_image(n)
 		n.find_child("CostArea").update(card.get_cost(), card.get_knowledgeCost())
 		n.find_child("Name").set_text(card.get_name())
@@ -597,7 +600,10 @@ func setup_card(n, card=null):
 			if not is_square:
 				n.find_child("Ability").set_text_custom(ability_text, card.get_name())
 	else:
-		CS.set_card_art(n.find_child("Artwork"), load(GS.card_back_path))
+		var art_node = n.find_child("Artwork")
+		CS.set_card_art(art_node, load(GS.card_back_path))
+		if art_node is CanvasItem:
+			(art_node as CanvasItem).modulate = O.get_card_back_modulate()
 		n.find_child("Contents").set_visible(false)
 		set_card_property_icons(n, null)
 

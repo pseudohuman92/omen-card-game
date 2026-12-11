@@ -20,9 +20,10 @@ func _ready():
 	_options_panel = find_child("OptionsPanel", true, false) as Control
 	var sfx_row := find_child("SfxRow", true, false) as HBoxContainer
 	if is_instance_valid(_options_panel):
-		_options_panel.custom_minimum_size.x = maxf(_options_panel.custom_minimum_size.x, 580.0)
+		_options_panel.custom_minimum_size.x = maxf(_options_panel.custom_minimum_size.x, 600.0)
 	_options_refs = OptionsPanelBuilder.build(sfx_row, _sfx_slider, _sfx_value, 22)
 	_anim_speed_option = _options_refs.get("anim_speed_option") as OptionButton
+	O.apply_current_theme(self)
 	if is_instance_valid(_dimmer):
 		_dimmer.gui_input.connect(_on_dimmer_input)
 	visibility_changed.connect(_on_visibility_changed)
@@ -39,6 +40,7 @@ func _sync_from_options() -> void:
 
 func _on_visibility_changed() -> void:
 	if visible:
+		O.apply_current_theme(self)
 		_sync_from_options()
 		MotionTokens.animate_modal_open(self, _dimmer, _options_panel, 0.18)
 

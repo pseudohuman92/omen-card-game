@@ -269,6 +269,7 @@ func _apply_reference_board_composition():
 	get_viewport().size_changed.connect(_layout_board_hud)
 	_action_buttons.minimum_size_changed.connect(_layout_board_hud)
 	_layout_board_hud()
+	O.apply_current_theme(self)
 
 func _create_options_button():
 	if not is_instance_valid(_board_hud_root) or is_instance_valid(_options_button):
@@ -279,7 +280,7 @@ func _create_options_button():
 	button.icon = preload("res://assets/ui/kit/icons/png_64/ui_icon_settings_64.png")
 	button.expand_icon = true
 	button.custom_minimum_size = Vector2(104, 46)
-	button.theme = preload("res://src/Themes/MainTheme.tres")
+	button.theme = O.get_active_theme()
 	button.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
 	button.add_theme_font_size_override("font_size", 18)
 	button.pressed.connect(_on_board_options_pressed)
@@ -301,7 +302,7 @@ func _create_action_log_ui() -> void:
 		button.text = "LOG"
 		button.toggle_mode = true
 		button.custom_minimum_size = Vector2(104, 46)
-		button.theme = preload("res://src/Themes/MainTheme.tres")
+		button.theme = O.get_active_theme()
 		button.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
 		button.add_theme_font_size_override("font_size", 18)
 		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -678,7 +679,7 @@ func _create_tutorial_submit_button():
 	submit.name = "TutorialSubmit"
 	submit.custom_minimum_size = Vector2(240, 56)
 	submit.size = submit.custom_minimum_size
-	submit.theme = preload("res://src/Themes/MainTheme.tres")
+	submit.theme = O.get_active_theme()
 	submit.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
 	submit.add_theme_font_size_override("font_size", 22)
 	submit.add_theme_stylebox_override("normal", preload("res://assets/ui/styles/button_primary_default.tres"))

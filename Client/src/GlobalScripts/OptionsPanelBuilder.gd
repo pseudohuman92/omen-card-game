@@ -1,12 +1,14 @@
 extends RefCounted
-## Builds and synchronizes the shared audio, animation, and UX settings controls
-## used by both MainMenu's MenuOptionsOverlay and GameBoard's OptionsOverlay.
+## Builds and synchronizes the shared audio, animation, UX, and Appearance/Themes
+## settings controls used by both MainMenu's MenuOptionsOverlay and GameBoard's OptionsOverlay.
 
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
+const ThemeManager = preload("res://src/Themes/ThemeManager.gd")
 const SOUND_ON_ICON = preload("res://assets/ui/kit/icons/png_64/ui_icon_sound_on_64.png")
 const SOUND_OFF_ICON = preload("res://assets/ui/kit/icons/png_64/ui_icon_sound_off_64.png")
 const LABEL_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
+const BODY_FONT = preload("res://assets/fonts/Barlow-Regular.ttf")
 
 static func build(sfx_row: HBoxContainer, sfx_slider: HSlider, sfx_value: Label, font_size: int = 20) -> Dictionary:
 	var refs := {
@@ -22,17 +24,93 @@ static func build(sfx_row: HBoxContainer, sfx_slider: HSlider, sfx_value: Label,
 		"anim_speed_option": null,
 		"smart_pass_check": null,
 		"action_log_check": null,
+		"tab_audio_ux": null,
+		"tab_appearance": null,
+		"audio_ux_section": null,
+		"appearance_section": null,
+		"theme_option": null,
+		"backdrop_option": null,
+		"card_back_option": null,
+		"theme_swatch_buttons": {},
+		"preview_card": null,
+		"preview_subtitle": null,
+		"preview_wcag": null,
+		"preview_chips": [],
+		"backdrop_swatch": null,
+		"card_back_swatch": null,
+		"reset_appearance_button": null,
+		"active_tab": "audio_ux",
 	}
 	if not is_instance_valid(sfx_row) or not is_instance_valid(sfx_row.get_parent()):
 		return refs
-	var parent := sfx_row.get_parent()
+	var root_vbox := sfx_row.get_parent()
 	if is_instance_valid(sfx_slider):
 		sfx_slider.min_value = 0.0
 		sfx_slider.max_value = 100.0
 		sfx_slider.step = 1.0
 		sfx_slider.custom_minimum_size.y = maxf(sfx_slider.custom_minimum_size.y, TouchInput.MIN_TOUCH_TARGET_SIZE)
 
-	# Add interactive mute toggle button at the start of SfxRow (preserving SfxSlider/SfxValue).
+	# Ensure the two tabbed sections and tab switcher exist inside root_vbox.
+	var insert_at := sfx_row.get_index()
+	var tab_bar := root_vbox.get_node_or_null("OptionsTabBar") as HBoxContainer
+	var audio_section := root_vbox.get_node_or_null("AudioUxSection") as VBoxContainer
+	var appearance_section := root_vbox.get_node_or_null("AppearanceSection") as VBoxContainer
+
+	if tab_bar == null:
+		tab_bar = HBoxContainer.new()
+		tab_bar.name = "OptionsTabBar"
+		tab_bar.add_theme_constant_override("separation", 10)
+		var btn_audio := _make_tab_button("OptionsTabAudioUx", "AUDIO & UX", font_size)
+		var btn_app := _make_tab_button("OptionsTabAppearance", "APPEARANCE", font_size)
+		tab_bar.add_child(btn_audio)
+		tab_bar.add_child(btn_app)
+		root_vbox.add_child(tab_bar)
+		root_vbox.move_child(tab_bar, insert_at)
+		insert_at = tab_bar.get_index() + 1
+		refs["tab_audio_ux"] = btn_audio
+		refs["tab_appearance"] = btn_app
+	else:
+		refs["tab_audio_ux"] = tab_bar.get_node_or_null("OptionsTabAudioUx") as Button
+		refs["tab_appearance"] = tab_bar.get_node_or_null("OptionsTabAppearance") as Button
+		insert_at = tab_bar.get_index() + 1
+
+	if audio_section == null:
+		audio_section = VBoxContainer.new()
+		audio_section.name = "AudioUxSection"
+		audio_section.add_theme_constant_override("separation", 12)
+		root_vbox.add_child(audio_section)
+		root_vbox.move_child(audio_section, insert_at)
+		if sfx_row.get_parent() == root_vbox:
+			sfx_row.reparent(audio_section, false)
+	refs["audio_ux_section"] = audio_section
+
+	if appearance_section == null:
+		appearance_section = VBoxContainer.new()
+		appearance_section.name = "AppearanceSection"
+		appearance_section.add_theme_constant_override("separation", 12)
+		appearance_section.visible = false
+		root_vbox.add_child(appearance_section)
+		root_vbox.move_child(appearance_section, audio_section.get_index() + 1)
+	refs["appearance_section"] = appearance_section
+
+	# Wire tab buttons once.
+	var tab_audio_btn := refs["tab_audio_ux"] as Button
+	var tab_app_btn := refs["tab_appearance"] as Button
+	if is_instance_valid(tab_audio_btn) and not tab_audio_btn.has_meta("_omen_tab_wired"):
+		tab_audio_btn.set_meta("_omen_tab_wired", true)
+		tab_audio_btn.pressed.connect(func():
+			SFX.play(&"ui_confirm")
+			set_active_tab(refs, "audio_ux")
+		)
+	if is_instance_valid(tab_app_btn) and not tab_app_btn.has_meta("_omen_tab_wired"):
+		tab_app_btn.set_meta("_omen_tab_wired", true)
+		tab_app_btn.pressed.connect(func():
+			SFX.play(&"ui_confirm")
+			set_active_tab(refs, "appearance")
+		)
+
+	# --- AUDIO & UX SECTION ---
+	var parent := audio_section
 	var existing_sfx_mute := sfx_row.get_node_or_null("SfxMuteButton") as Button
 	if existing_sfx_mute == null:
 		var old_icon := sfx_row.get_node_or_null("SfxIcon")
@@ -92,13 +170,7 @@ static func build(sfx_row: HBoxContainer, sfx_slider: HSlider, sfx_value: Label,
 		anim_row = HBoxContainer.new()
 		anim_row.name = "AnimSpeedRow"
 		anim_row.add_theme_constant_override("separation", 14)
-		var lbl := Label.new()
-		lbl.name = "AnimSpeedLabel"
-		lbl.text = "ANIMATIONS"
-		lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-		lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-		lbl.add_theme_font_override("font", LABEL_FONT)
-		lbl.add_theme_font_size_override("font_size", font_size)
+		var lbl := _make_row_label("AnimSpeedLabel", "ANIMATIONS", font_size)
 		anim_row.add_child(lbl)
 		var opt := OptionButton.new()
 		opt.name = "AnimSpeedOption"
@@ -151,8 +223,218 @@ static func build(sfx_row: HBoxContainer, sfx_slider: HSlider, sfx_value: Label,
 	else:
 		refs["action_log_check"] = action_log_row.find_child("ActionLogCheck", true, false) as CheckButton
 
+	# --- APPEARANCE / THEMES SECTION ---
+	_build_appearance_section(appearance_section, refs, font_size)
+
+	set_active_tab(refs, "audio_ux")
 	sync(refs)
 	return refs
+
+static func _build_appearance_section(section: VBoxContainer, refs: Dictionary, font_size: int) -> void:
+	if section.get_child_count() > 0:
+		refs["theme_option"] = section.find_child("ThemePresetOption", true, false) as OptionButton
+		refs["backdrop_option"] = section.find_child("BoardBackdropOption", true, false) as OptionButton
+		refs["card_back_option"] = section.find_child("CardBackAccentOption", true, false) as OptionButton
+		refs["preview_card"] = section.find_child("ThemePreviewCard", true, false) as PanelContainer
+		refs["preview_subtitle"] = section.find_child("ThemePreviewSubtitle", true, false) as Label
+		refs["preview_wcag"] = section.find_child("ThemePreviewWcag", true, false) as Label
+		refs["backdrop_swatch"] = section.find_child("BoardBackdropSwatch", true, false) as ColorRect
+		refs["card_back_swatch"] = section.find_child("CardBackAccentSwatch", true, false) as ColorRect
+		refs["reset_appearance_button"] = section.find_child("ResetAppearanceButton", true, false) as Button
+		return
+
+	# 1. Theme preset selector row.
+	var theme_row := HBoxContainer.new()
+	theme_row.name = "ThemePresetRow"
+	theme_row.add_theme_constant_override("separation", 12)
+	theme_row.add_child(_make_row_label("ThemePresetLabel", "THEME PRESET", font_size))
+	var theme_opt := OptionButton.new()
+	theme_opt.name = "ThemePresetOption"
+	theme_opt.custom_minimum_size = Vector2(260.0, TouchInput.MIN_TOUCH_TARGET_SIZE)
+	theme_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var theme_ids := ThemeManager.get_theme_ids()
+	for i in range(theme_ids.size()):
+		var tid := theme_ids[i]
+		var pal := ThemeManager.get_palette(tid)
+		theme_opt.add_item(str(pal["name"]), i)
+		theme_opt.set_item_metadata(i, tid)
+	theme_opt.item_selected.connect(func(index: int):
+		var chosen := str(theme_opt.get_item_metadata(index))
+		O.set_theme_id(chosen)
+		SFX.play(&"ui_confirm")
+	)
+	theme_row.add_child(theme_opt)
+	section.add_child(theme_row)
+	refs["theme_option"] = theme_opt
+
+	# 2. Quick-pick swatch buttons for instant 1-click theme preview.
+	var swatch_grid := GridContainer.new()
+	swatch_grid.name = "ThemeSwatchGrid"
+	swatch_grid.columns = 4
+	swatch_grid.add_theme_constant_override("h_separation", 8)
+	swatch_grid.add_theme_constant_override("v_separation", 8)
+	var swatch_buttons: Dictionary = {}
+	for tid in theme_ids:
+		var pal := ThemeManager.get_palette(tid)
+		var chip_btn := Button.new()
+		chip_btn.name = "ThemeSwatch_" + tid
+		chip_btn.custom_minimum_size = Vector2(118.0, TouchInput.MIN_TOUCH_TARGET_SIZE)
+		chip_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip_btn.tooltip_text = "%s — %s" % [pal["name"], pal["subtitle"]]
+		chip_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		chip_btn.add_theme_font_override("font", LABEL_FONT)
+		chip_btn.add_theme_font_size_override("font_size", max(14, font_size - 4))
+		chip_btn.text = str(pal["short_name"]).to_upper()
+		var tid_copy := tid
+		chip_btn.pressed.connect(func():
+			O.set_theme_id(tid_copy)
+			SFX.play(&"ui_confirm")
+		)
+		swatch_grid.add_child(chip_btn)
+		swatch_buttons[tid] = chip_btn
+	section.add_child(swatch_grid)
+	refs["theme_swatch_buttons"] = swatch_buttons
+
+	# 3. Live Palette Preview card (swatches + subtitle + WCAG contrast readout).
+	var preview_card := PanelContainer.new()
+	preview_card.name = "ThemePreviewCard"
+	preview_card.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	var preview_vbox := VBoxContainer.new()
+	preview_vbox.add_theme_constant_override("separation", 6)
+	preview_card.add_child(preview_vbox)
+
+	var preview_top := HBoxContainer.new()
+	preview_top.add_theme_constant_override("separation", 8)
+	var sub_lbl := Label.new()
+	sub_lbl.name = "ThemePreviewSubtitle"
+	sub_lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sub_lbl.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	sub_lbl.add_theme_font_override("font", BODY_FONT)
+	sub_lbl.add_theme_font_size_override("font_size", 14)
+	preview_top.add_child(sub_lbl)
+	var wcag_lbl := Label.new()
+	wcag_lbl.name = "ThemePreviewWcag"
+	wcag_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
+	wcag_lbl.add_theme_font_override("font", LABEL_FONT)
+	wcag_lbl.add_theme_font_size_override("font_size", 15)
+	preview_top.add_child(wcag_lbl)
+	preview_vbox.add_child(preview_top)
+
+	var chips_row := HBoxContainer.new()
+	chips_row.name = "ThemePreviewSwatches"
+	chips_row.add_theme_constant_override("separation", 8)
+	var chip_names := ["SURFACE", "ACCENT", "BORDER", "TEXT"]
+	var chip_rects: Array = []
+	for cname in chip_names:
+		var chip_box := HBoxContainer.new()
+		chip_box.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		chip_box.add_theme_constant_override("separation", 6)
+		var rect := ColorRect.new()
+		rect.custom_minimum_size = Vector2(22.0, 22.0)
+		rect.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		chip_box.add_child(rect)
+		var clbl := Label.new()
+		clbl.text = cname
+		clbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		clbl.add_theme_font_override("font", LABEL_FONT)
+		clbl.add_theme_font_size_override("font_size", 13)
+		chip_box.add_child(clbl)
+		chips_row.add_child(chip_box)
+		chip_rects.append(rect)
+	preview_vbox.add_child(chips_row)
+	section.add_child(preview_card)
+	refs["preview_card"] = preview_card
+	refs["preview_subtitle"] = sub_lbl
+	refs["preview_wcag"] = wcag_lbl
+	refs["preview_chips"] = chip_rects
+
+	# 4. Board Backdrop selector row.
+	var bd_row := HBoxContainer.new()
+	bd_row.name = "BoardBackdropRow"
+	bd_row.add_theme_constant_override("separation", 10)
+	bd_row.add_child(_make_row_label("BoardBackdropLabel", "BOARD BACKDROP", font_size))
+	var bd_swatch := ColorRect.new()
+	bd_swatch.name = "BoardBackdropSwatch"
+	bd_swatch.custom_minimum_size = Vector2(26.0, 26.0)
+	bd_swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	bd_row.add_child(bd_swatch)
+	var bd_opt := OptionButton.new()
+	bd_opt.name = "BoardBackdropOption"
+	bd_opt.custom_minimum_size = Vector2(220.0, TouchInput.MIN_TOUCH_TARGET_SIZE)
+	bd_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for i in range(ThemeManager.BACKDROP_ORDER.size()):
+		var bid := ThemeManager.BACKDROP_ORDER[i]
+		bd_opt.add_item(str(ThemeManager.BOARD_BACKDROPS[bid]["name"]), i)
+		bd_opt.set_item_metadata(i, bid)
+	bd_opt.item_selected.connect(func(index: int):
+		var chosen := str(bd_opt.get_item_metadata(index))
+		O.set_board_backdrop_id(chosen)
+		SFX.play(&"ui_confirm")
+	)
+	bd_row.add_child(bd_opt)
+	section.add_child(bd_row)
+	refs["backdrop_option"] = bd_opt
+	refs["backdrop_swatch"] = bd_swatch
+
+	# 5. Card-Back Accent selector row.
+	var cb_row := HBoxContainer.new()
+	cb_row.name = "CardBackAccentRow"
+	cb_row.add_theme_constant_override("separation", 10)
+	cb_row.add_child(_make_row_label("CardBackAccentLabel", "CARD-BACK ACCENT", font_size))
+	var cb_swatch := ColorRect.new()
+	cb_swatch.name = "CardBackAccentSwatch"
+	cb_swatch.custom_minimum_size = Vector2(26.0, 26.0)
+	cb_swatch.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	cb_row.add_child(cb_swatch)
+	var cb_opt := OptionButton.new()
+	cb_opt.name = "CardBackAccentOption"
+	cb_opt.custom_minimum_size = Vector2(220.0, TouchInput.MIN_TOUCH_TARGET_SIZE)
+	cb_opt.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	for i in range(ThemeManager.CARD_BACK_ORDER.size()):
+		var cid := ThemeManager.CARD_BACK_ORDER[i]
+		cb_opt.add_item(str(ThemeManager.CARD_BACK_ACCENTS[cid]["name"]), i)
+		cb_opt.set_item_metadata(i, cid)
+	cb_opt.item_selected.connect(func(index: int):
+		var chosen := str(cb_opt.get_item_metadata(index))
+		O.set_card_back_accent_id(chosen)
+		SFX.play(&"ui_confirm")
+	)
+	cb_row.add_child(cb_opt)
+	section.add_child(cb_row)
+	refs["card_back_option"] = cb_opt
+	refs["card_back_swatch"] = cb_swatch
+
+	# 6. Reset Appearance button.
+	var reset_btn := Button.new()
+	reset_btn.name = "ResetAppearanceButton"
+	reset_btn.text = "RESET APPEARANCE TO DEFAULT"
+	reset_btn.theme_type_variation = &"GhostButton"
+	reset_btn.custom_minimum_size = Vector2(0.0, TouchInput.MIN_TOUCH_TARGET_SIZE)
+	reset_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	reset_btn.add_theme_font_override("font", LABEL_FONT)
+	reset_btn.add_theme_font_size_override("font_size", max(16, font_size - 2))
+	reset_btn.pressed.connect(func():
+		O.reset_appearance_defaults()
+		SFX.play(&"ui_confirm")
+	)
+	section.add_child(reset_btn)
+	refs["reset_appearance_button"] = reset_btn
+
+static func set_active_tab(refs: Dictionary, tab_name: String) -> void:
+	var is_appearance := tab_name == "appearance"
+	refs["active_tab"] = "appearance" if is_appearance else "audio_ux"
+	var audio_sec := refs.get("audio_ux_section") as Control
+	var app_sec := refs.get("appearance_section") as Control
+	if is_instance_valid(audio_sec):
+		audio_sec.visible = not is_appearance
+	if is_instance_valid(app_sec):
+		app_sec.visible = is_appearance
+	var tab_audio := refs.get("tab_audio_ux") as Button
+	var tab_app := refs.get("tab_appearance") as Button
+	if is_instance_valid(tab_audio):
+		tab_audio.theme_type_variation = &"GhostButton" if is_appearance else &"PrimaryButton"
+	if is_instance_valid(tab_app):
+		tab_app.theme_type_variation = &"PrimaryButton" if is_appearance else &"GhostButton"
 
 static func sync(refs: Dictionary) -> void:
 	_sync_audio_triplet(
@@ -176,6 +458,109 @@ static func sync(refs: Dictionary) -> void:
 	var al_check := refs.get("action_log_check") as CheckButton
 	if is_instance_valid(al_check):
 		al_check.set_pressed_no_signal(O.action_log_visible_by_default)
+
+	# Sync Appearance controls & live swatch preview.
+	_select_option_by_metadata(refs.get("theme_option") as OptionButton, O.theme_id)
+	_select_option_by_metadata(refs.get("backdrop_option") as OptionButton, O.board_backdrop_id)
+	_select_option_by_metadata(refs.get("card_back_option") as OptionButton, O.card_back_accent_id)
+	_sync_appearance_preview(refs)
+
+static func _select_option_by_metadata(opt: OptionButton, target_id: String) -> void:
+	if not is_instance_valid(opt):
+		return
+	for i in range(opt.item_count):
+		if str(opt.get_item_metadata(i)) == target_id:
+			opt.select(i)
+			return
+
+static func _sync_appearance_preview(refs: Dictionary) -> void:
+	var pal := ThemeManager.get_palette(O.theme_id)
+	var swatches := ThemeManager.get_theme_swatches(O.theme_id)
+	var ratio := ThemeManager.get_primary_contrast_ratio(O.theme_id)
+	var wcag_tier := "WCAG AAA" if ratio >= 7.0 else ("WCAG AA" if ratio >= 4.5 else "LOW")
+
+	var preview_card := refs.get("preview_card") as PanelContainer
+	if is_instance_valid(preview_card):
+		var sb := StyleBoxFlat.new()
+		sb.bg_color = pal["surface_inset"]
+		sb.border_color = pal["accent"]
+		sb.set_border_width_all(2)
+		sb.set_corner_radius_all(4)
+		sb.content_margin_left = 12.0
+		sb.content_margin_right = 12.0
+		sb.content_margin_top = 8.0
+		sb.content_margin_bottom = 8.0
+		preview_card.add_theme_stylebox_override("panel", sb)
+
+	var sub_lbl := refs.get("preview_subtitle") as Label
+	if is_instance_valid(sub_lbl):
+		sub_lbl.text = str(pal["subtitle"])
+		sub_lbl.add_theme_color_override("font_color", pal["text_secondary"])
+
+	var wcag_lbl := refs.get("preview_wcag") as Label
+	if is_instance_valid(wcag_lbl):
+		wcag_lbl.text = "%s · %.1f:1" % [wcag_tier, ratio]
+		wcag_lbl.add_theme_color_override("font_color", pal["accent"])
+
+	var chips: Array = refs.get("preview_chips", [])
+	for i in range(mini(chips.size(), swatches.size())):
+		var rect := chips[i] as ColorRect
+		if is_instance_valid(rect):
+			rect.color = swatches[i]
+
+	var bd_swatch := refs.get("backdrop_swatch") as ColorRect
+	if is_instance_valid(bd_swatch):
+		bd_swatch.color = ThemeManager.get_backdrop_spec(O.theme_id, O.board_backdrop_id)["swatch"]
+
+	var cb_swatch := refs.get("card_back_swatch") as ColorRect
+	if is_instance_valid(cb_swatch):
+		cb_swatch.color = ThemeManager.get_card_back_spec(O.theme_id, O.card_back_accent_id)["border"]
+
+	var swatch_buttons: Dictionary = refs.get("theme_swatch_buttons", {})
+	for tid in swatch_buttons.keys():
+		var btn := swatch_buttons[tid] as Button
+		if not is_instance_valid(btn):
+			continue
+		var p := ThemeManager.get_palette(str(tid))
+		var is_active := str(tid) == O.theme_id
+		var sb_n := StyleBoxFlat.new()
+		sb_n.bg_color = p["surface_elevated"] if is_active else p["surface_bg"]
+		sb_n.border_color = p["accent"] if is_active else p["border"]
+		sb_n.set_border_width_all(3 if is_active else 1)
+		sb_n.set_corner_radius_all(4)
+		sb_n.content_margin_left = 8.0
+		sb_n.content_margin_right = 8.0
+		sb_n.content_margin_top = 6.0
+		sb_n.content_margin_bottom = 6.0
+		var sb_h := sb_n.duplicate() as StyleBoxFlat
+		sb_h.border_color = p["accent_hover"]
+		sb_h.set_border_width_all(2)
+		btn.add_theme_stylebox_override("normal", sb_n)
+		btn.add_theme_stylebox_override("hover", sb_h)
+		btn.add_theme_stylebox_override("pressed", sb_h)
+		btn.add_theme_color_override("font_color", p["text_primary"])
+		btn.add_theme_color_override("font_hover_color", Color.WHITE)
+
+static func _make_tab_button(btn_name: String, label_text: String, font_size: int) -> Button:
+	var btn := Button.new()
+	btn.name = btn_name
+	btn.text = label_text
+	btn.custom_minimum_size = Vector2(0.0, TouchInput.MIN_TOUCH_TARGET_SIZE)
+	btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.add_theme_font_override("font", LABEL_FONT)
+	btn.add_theme_font_size_override("font_size", max(16, font_size - 1))
+	return btn
+
+static func _make_row_label(lbl_name: String, text: String, font_size: int) -> Label:
+	var lbl := Label.new()
+	lbl.name = lbl_name
+	lbl.text = text
+	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	lbl.add_theme_font_override("font", LABEL_FONT)
+	lbl.add_theme_font_size_override("font_size", font_size)
+	return lbl
 
 static func _sync_audio_triplet(slider, value_label, mute_btn, volume: float, muted: bool) -> void:
 	var effective_mute := muted or volume <= 0.5
@@ -216,13 +601,7 @@ static func _make_audio_row(prefix: String, label_text: String, font_size: int,
 	var mute_btn := _make_mute_button(prefix + "MuteButton", "Mute or unmute " + label_text)
 	mute_btn.toggled.connect(on_mute)
 	row.add_child(mute_btn)
-	var lbl := Label.new()
-	lbl.name = prefix + "Label"
-	lbl.text = label_text
-	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_override("font", LABEL_FONT)
-	lbl.add_theme_font_size_override("font_size", font_size)
+	var lbl := _make_row_label(prefix + "Label", label_text, font_size)
 	row.add_child(lbl)
 	var slider := HSlider.new()
 	slider.name = prefix + "Volume"
@@ -247,13 +626,7 @@ static func _make_toggle_row(prefix: String, label_text: String, font_size: int,
 	var row := HBoxContainer.new()
 	row.name = prefix + "Row"
 	row.add_theme_constant_override("separation", 12)
-	var lbl := Label.new()
-	lbl.name = prefix + "Label"
-	lbl.text = label_text
-	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_override("font", LABEL_FONT)
-	lbl.add_theme_font_size_override("font_size", font_size)
+	var lbl := _make_row_label(prefix + "Label", label_text, font_size)
 	row.add_child(lbl)
 	var check := CheckButton.new()
 	check.name = prefix + "Check"
