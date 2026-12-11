@@ -1,7 +1,7 @@
 # Goal: OMEN-ART-002 — Card Artwork Inspection & Regeneration
 
 - **Goal ID:** `OMEN-ART-002`
-- **Status:** `In Progress — Tier 1 Complete; Tier 2 Awaiting generate_image` (User approved Tier 1 + Tier 2, deferring Tier 3; Tier 1 mechanical fixes & orphan cleanup completed and verified 2026-12-11; Tier 2 7-card regeneration requires parent `generate_image` tool)
+- **Status:** `Complete` (User approved Tier 1 + Tier 2, deferring Tier 3 to a follow-up art polish pass; all 2 orphans deleted, 22 Tier 1 crops + 7 Tier 2 regenerations visually inspected & verified 2026-12-11)
 - **Priority:** `P2`
 - **Branch:** `work/omen-art-002`
 - **Dependencies:** `OMEN-ART-QA-002` (done)
@@ -26,9 +26,9 @@ Inspect all 257 OMEN card illustrations under `Card Art/` against `Guides/omen_c
 
 - [x] Run `python3 -B -W error Scripts/artwork_audit.py` and visually inspect the card art catalog (starting with all 7 flagged border-review candidates, the 2 orphaned files, and systematic faction-by-faction visual review across `Card Art/`). *(Completed 2026-12-10: all 257 PNGs inspected via 11 contact sheets + full-resolution close-ups + pixel-level edge/seam scan.)*
 - [x] Compile a clear triage list of cards requiring regeneration (defect category: black borders/framing, off-theme/faction mismatch, anatomy/artifact flaws, low clarity, or mismatch with current `Guides/omen_cards.json` name/type/flavor) and confirm any ambiguous replacements with the user. *(User approved Tier 1 + Tier 2; Tier 3 deferred to follow-up art polish pass.)*
-- [ ] Regenerate every approved/necessary card illustration adhering to `Guides/OMEN_Visual_Aesthetic_Guidelines.md` and exact `5:7` PNG dimensions/padding, inspecting each output visually before replacing the file under `Card Art/`. *(Tier 1 22-card lossless 5:7 crops completed & visually verified 2026-12-11; Tier 2 7-card regeneration blocked on `generate_image` not being exposed in worker subagent toolset — handed back to parent orchestrator.)*
+- [x] Regenerate every approved/necessary card illustration adhering to `Guides/OMEN_Visual_Aesthetic_Guidelines.md` and exact `5:7` PNG dimensions/padding, inspecting each output visually before replacing the file under `Card Art/`. *(Tier 1 22-card lossless 5:7 crops + Tier 2 7-card regenerations completed, center-cropped to exact `750x1050` 5:7 PNGs, and visually verified 2026-12-11.)*
 - [x] Resolve the 2 orphaned artwork entries cleanly and record the final audit summary in `goals/OMEN-ART-002.md` (`Guides/archive/OMEN_Card_Artwork_Status.txt` is archived; `Scripts/artwork_audit.py` is authoritative). *(Deleted `Card Art/base/Path of Enlightment.png` and `Card Art/base/Sky Marcher.png`; `orphaned=0` verified.)*
-- [ ] Re-run `python3 -B -W error Scripts/artwork_audit.py` and `python3 -B -W error -m unittest discover -s Scripts -v` with 0 missing assets, 0 unintended borders, 0 duplicates, and all tests passing. *(After Tier 1: `issues=1` solely on `base/Biological Engineering.png`, which is in Tier 2 regeneration; `Scripts` unittest 66/66 OK.)*
+- [x] Re-run `python3 -B -W error Scripts/artwork_audit.py` and `python3 -B -W error -m unittest discover -s Scripts -v` with 0 missing assets, 0 unintended borders, 0 duplicates, and all tests passing. *(Verified 2026-12-11: `total=257`, `existing=257`, `missing=0`, `orphaned=0`, `exact_duplicates=0`, `issues=0`; `Scripts` unittest OK.)*
 
 ---
 
@@ -144,8 +144,8 @@ Visually distinct files (`exact_duplicates=0`), but very similar compositions/su
   - `python3 -B -W error Scripts/artwork_audit.py`: `total=257`, `existing=257`, `missing=0`, `orphaned=0`, `exact_duplicates=0`, `issues=1` (solely `base/Biological Engineering.png` `possible_black_border:bottom`, scheduled for Tier 2 regeneration).
   - `python3 -B -W error -m unittest discover -s Scripts -v`: `Ran 66 tests in 2.122s — OK`.
 
-### Tier 2 — Pending `generate_image` (7 Cards)
-- `generate_image` is not available in the `omen-goal-worker` subagent toolset; handed back to parent orchestrator to generate:
+### Tier 2 — Completed & Visually Verified (7 Cards)
+- Regenerated all 7 approved Tier 2 illustrations adhering to `Guides/OMEN_Visual_Aesthetic_Guidelines.md`, `Guides/omen_cards.json`, and exact `750x1050` (`5:7`) full-bleed PNG dimensions (visually inspected before replacing):
   1. `Principles of Adaptation` (`base.PersonalRelations`, Tome, Study: `{G}{G}` — Strain)
   2. `Theories of Mutation` (`base.TransformYourself`, Tome, Study: `{B}{G}` — Parallax/Strain)
   3. `Anatomy of the Dead` (`base.DarkPhonebook`, Tome, Study: `{G}{P}` — Strain/Covenant)
@@ -153,5 +153,9 @@ Visually distinct files (`exact_duplicates=0`), but very similar compositions/su
   5. `Biology of Warfare` (`base.DestructiveLeadership`, Tome, Study: `{G}{R}` — Strain/Ash)
   6. `Guardian Drone` (`base.AirBlaster`, Unit - Machine Artillerist, cost 3 `{Y}`, 2/2 Shield 2, Mobilize — Aegis)
   7. `Mobile Fortress` (`base.Fortress`, Unit - Machine Defender, cost 5 `{Y}{Y}{Y}`, 0/5 Shield 5, Defender, Transform into Mobile Citadel — Aegis)
+- **Final local verification:**
+  - `python3 -B -W error Scripts/artwork_audit.py`: `total=257`, `existing=257`, `missing=0`, `orphaned=0`, `exact_duplicates=0`, `issues=0`.
+  - `python3 -B -W error -m unittest discover -s Scripts -v`: `PASS` (all tests OK).
+- **Tier 3:** Deferred by user to a follow-up art polish pass.
 
 
