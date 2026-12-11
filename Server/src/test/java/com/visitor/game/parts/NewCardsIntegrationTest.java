@@ -572,7 +572,7 @@ public class NewCardsIntegrationTest {
         int energy = f.player.getEnergy();
         f.game.playCard(f.player.getId(), conversion.getId(), new Arraylist<>());
         resolve();
-        assertEquals(energy + 2, f.player.getEnergy());
+        assertEquals(energy + 3, f.player.getEnergy()); // Insight 1 reduces cost 2 -> 1 at 5 Blue; gains +4 -> net +3.
         QuantumReactor reactor = board(new QuantumReactor(f.game, f.player.getId()), f.player);
         f.player.addKnowledge(new CounterMap<>(BLUE, 2));
         int beforeTurn = f.player.getEnergy();
@@ -654,7 +654,7 @@ public class NewCardsIntegrationTest {
         deckBefore = f.player.deck.size();
         f.game.playCard(f.player.getId(), breakthrough.getId(), new Arraylist<>());
         resolveWithForecast();
-        assertEquals(energy - 3, f.player.getEnergy()); // Printed cost; no retired Research essence.
+        assertEquals(energy - 2, f.player.getEnergy()); // Insight 1 reduces cost 3 -> 2 with excess Blue.
         assertEquals(deckBefore - (blueBefore + 1 >= 5 ? 2 : 1), f.player.deck.size());
     }
 

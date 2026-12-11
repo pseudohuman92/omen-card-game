@@ -16,7 +16,7 @@ public final class TheFinalEvolution extends Asset {
     public TheFinalEvolution(Game game, UUID owner) {
         super(game, "The Final Evolution", 4, new CounterMap<>(GREEN, 3),
                 "Whenever an allied unit Transforms, give it +1{A}/+1{H}.\n" +
-                "At the end of your turn, if you control at least three transformed units, each with at least 7{A} and 7{H}, you win the game.", owner);
+                "At the end of your turn, if you control at least three transformed units, each with at least 5{A} and 5{H}, you win the game.", owner);
         addObserver(TypedObserver.lifecycle(this, TypedFacts.CardTransformed.class, event -> zone == Base.Zone.Play && game.getCard(event.cardId()).zone == Base.Zone.Play
                         && game.getCard(event.cardId()).hasType(Card.CardType.Unit)
                         && controller.equals(event.before().controllerId()), event -> game.getCard(event.cardId()).addAttackAndHealth(1, 1, false)));
@@ -29,7 +29,7 @@ public final class TheFinalEvolution extends Asset {
         return game.getAllFrom(controller, Base.Zone.Play, target ->
                 target instanceof Card && ((Card) target).hasType(Card.CardType.Unit)
                         && ((Card) target).getTransformProgress().isTransformed()
-                        && ((Card) target).getAttack() >= 7
-                        && ((Card) target).getHealth() >= 7).size();
+                        && ((Card) target).getAttack() >= 5
+                        && ((Card) target).getHealth() >= 5).size();
     }
 }

@@ -62,7 +62,7 @@ public class Studiable {
     }
 
     public final boolean canStudy() {
-        boolean b = !studiedThisGame;
+        boolean b = !studiedThisGame && !card.isImpulseCard();
         for (Supplier<Boolean> s : studyConditions)
             b = b && s.get();
         return b;

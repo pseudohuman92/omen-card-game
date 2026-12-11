@@ -36,6 +36,16 @@ public class Getters extends Base {
                 return a;
             case Discard_Pile:
                 return getPlayer(playerId).discardPile;
+            case Both_Discard_Pile:
+                players.values().forEach(player -> a.addAll(player.discardPile));
+                return a;
+            case Opponent_Discard_Pile: {
+                UUID oppId = getOpponentId(playerId);
+                if (oppId != null && getPlayer(oppId) != null) {
+                    a.addAll(getPlayer(oppId).discardPile);
+                }
+                return a;
+            }
             case Stack:
                 return stack;
             case Both_Play:
@@ -68,6 +78,8 @@ public class Getters extends Base {
                 players.values().forEach(player -> total.addAll(player.playArea));
                 break;
             case Discard_Pile:
+            case Both_Discard_Pile:
+            case Opponent_Discard_Pile:
                 players.values().forEach(player -> total.addAll(player.discardPile));
                 break;
             case Stack:
@@ -88,6 +100,8 @@ public class Getters extends Base {
             case Play_With_Player:
                 return Types.SelectFromType.PLAY;
             case Discard_Pile:
+            case Both_Discard_Pile:
+            case Opponent_Discard_Pile:
                 return Types.SelectFromType.DISCARD_PILE;
             case Stack:
                 return Types.SelectFromType.STACK;

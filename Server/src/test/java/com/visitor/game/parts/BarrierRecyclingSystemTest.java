@@ -12,14 +12,15 @@ public class BarrierRecyclingSystemTest {
     @Test public void printedCharacteristicsMatchCatalogue() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             BarrierRecyclingSystem asset = new BarrierRecyclingSystem(f.game, f.player.getId());
-            assertEquals(2, asset.getCost());
+            assertEquals(3, asset.getCost());
             assertEquals("Barrier Recycling System", asset.name);
-            assertEquals("The first time each turn an allied unit's Shield absorbs damage, gain {1} this turn. Draw a card.", asset.text);
+            assertEquals("The first time each turn an allied unit's Shield absorbs damage, gain {1} this turn.\n{Y}{Y}{Y} - Also draw a card.", asset.text);
         }
     }
 
     @Test public void firstAlliedShieldAbsorptionGrantsEssenceAndDrawOnlyOnce() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
+            f.player.addKnowledge(new com.visitor.helpers.CounterMap<>(com.visitor.protocol.Types.Knowledge.YELLOW, 3));
             BarrierRecyclingSystem asset = f.play(new BarrierRecyclingSystem(f.game, f.player.getId()), f.player);
             asset.enterPlay();
             Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);

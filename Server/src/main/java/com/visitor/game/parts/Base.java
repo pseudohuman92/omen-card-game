@@ -419,6 +419,10 @@ public class Base implements AutoCloseable {
         return unitDeathsThisTurn.getOrDefault(controller, 0);
     }
 
+    private final java.util.Map<UUID, Integer> shieldAbsorbedThisTurn = new java.util.HashMap<>();
+    public void recordShieldAbsorbed(UUID controller) { if (controller != null) shieldAbsorbedThisTurn.merge(controller, 1, Integer::sum); }
+    public boolean hasShieldAbsorbedThisTurn(UUID controller) { return shieldAbsorbedThisTurn.getOrDefault(controller, 0) > 0; }
+
     public void recordUnitAttack(UUID controller) { attacksThisTurn.merge(controller, 1, Integer::sum); }
     public boolean hasAttackedThisTurn(UUID controller) { return attacksThisTurn.getOrDefault(controller, 0) > 0; }
     public void recordPlayerHealthLoss(UUID player) { healthLostThisTurn.merge(player, 1, Integer::sum); }
@@ -436,6 +440,7 @@ public class Base implements AutoCloseable {
         unitDeathsThisTurn.clear();
         attacksThisTurn.clear();
         healthLostThisTurn.clear();
+        shieldAbsorbedThisTurn.clear();
     }
 
     /** Queue an approved form change for the next safe phase checkpoint. */
@@ -520,6 +525,6 @@ public class Base implements AutoCloseable {
     }
 
     public enum Zone {
-        Deck, Hand, Play, Both_Play, Discard_Pile, None, Players, Play_With_Player, Both_Play_With_Players, Stack
+        Deck, Hand, Play, Both_Play, Discard_Pile, Both_Discard_Pile, Opponent_Discard_Pile, None, Players, Play_With_Player, Both_Play_With_Players, Stack
     }
 }

@@ -23,7 +23,7 @@ public final class FuneralSentinel extends Unit {
         cost(PURPLE, 1, YELLOW, 1),
         "When this unit dies, return target unit card with cost {1} or less from your discard pile to your hand.",
         2,
-        3,
+        2,
         1,
         owner);
     subtypes.add(Human);

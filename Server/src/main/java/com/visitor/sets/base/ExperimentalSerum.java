@@ -13,7 +13,7 @@ import java.util.UUID;
 public final class ExperimentalSerum extends Ritual {
     public ExperimentalSerum(Game game, UUID owner) {
         super(game, "Mutagenic Serum", 2, new CounterMap<>(Knowledge.GREEN, 2),
-                "Deal 1 damage to a allied unit. If it survives, give it +2{A}/+2{H}.", owner);
+                "Deal 1 damage to an allied unit. If it survives, give it +2{A}/+2{H}.", owner);
         playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(controller), id -> {
             Card target = game.getCard(id);
             if (target == null || target.zone != Base.Zone.Play || !target.controller.equals(controller)) return;

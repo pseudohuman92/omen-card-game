@@ -17,13 +17,15 @@ public final class GenomeArchive extends Asset {
     super(
         game,
         "Genome Archive",
-        5,
+        4,
         cost(BLUE, 2, GREEN, 2),
-        "Whenever you gain knowledge, give target allied unit +1{A}/+1{H}.",
+        "The first time each turn you gain knowledge, give target allied unit +1{A}/+1{H}.",
         owner);
-    addObserver(TypedObserver.on(this, TypedFacts.KnowledgeGained.class, event -> zone == Base.Zone.Play && controller.equals(event.playerId()), event -> {
+    oncePerTurn(game, this, TypedFacts.KnowledgeGained.class,
+        event -> zone == Base.Zone.Play && controller.equals(event.playerId()),
+        event -> {
           Card unit = chooseAlly(game, this, false, "Choose an allied unit to grow.");
           if (unit != null) unit.addAttackAndHealth(1, 1, false);
-        }));
+        });
   }
 }

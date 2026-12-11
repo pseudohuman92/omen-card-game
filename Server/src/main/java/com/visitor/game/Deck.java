@@ -92,10 +92,10 @@ public class Deck extends Arraylist<Card> {
     public static final int CONSTRUCTED_MIN_CARDS = 45;
     public static final int CONSTRUCTED_MAX_COPIES = 3;
 
-    /** Generated-only infrastructure and all approved Transform destinations. */
+    /** Generated-only infrastructure, unit tokens, and all approved Transform destinations. */
     private static final Set<String> GENERATED_INFRASTRUCTURE = Set.of(
             "PredictionTerminal", "IncubationPod", "BoneAltar",
-            "AmmunitionCache", "ShieldStation");
+            "AmmunitionCache", "ShieldStation", "Bat", "Zombie");
 
     public static boolean isGeneratedOnly(String name) {
         if (name == null) return false;

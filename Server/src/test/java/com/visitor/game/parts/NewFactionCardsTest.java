@@ -198,24 +198,30 @@ public class NewFactionCardsTest {
         f.player.addKnowledge(new CounterMap<>(BLUE, 2));
         play(new CalculatedErasure(f.game, f.player.getId()), ids(decked));
         assertEquals(Deck, decked.zone);
-        assertSame(decked, f.opponent.deck.get(0));
+        assertSame(decked, f.opponent.deck.get(Math.min(3, f.opponent.deck.size() - 1)));
 
         SecurityOfficer rejected = board(new SecurityOfficer(f.game, f.opponent.getId()), f.opponent);
         f.player.addKnowledge(new CounterMap<>(BLUE, 1));
         int deaths = f.game.getUnitDeathsThisTurn(f.opponent.getId());
+        int deckBefore = f.player.deck.size();
         play(new RealityRejection(f.game, f.player.getId()), ids(rejected));
-        assertNull(f.game.getCard(rejected.getId()));
+        assertEquals(Deck, rejected.zone);
+        assertSame(rejected, f.opponent.deck.get(Math.min(4, f.opponent.deck.size() - 1)));
+        assertEquals(deckBefore - 1, f.player.deck.size());
         assertEquals(deaths, f.game.getUnitDeathsThisTurn(f.opponent.getId()));
     }
 
     @Test public void blueRitualsBounceBelowTheirUpgradeThresholds() {
-        fund(BLUE, 4);
+        fund(BLUE, 3);
         SecurityOfficer first = board(new SecurityOfficer(f.game, f.opponent.getId()), f.opponent);
         play(new CalculatedErasure(f.game, f.player.getId()), ids(first));
-        assertEquals(Hand, first.zone);
+        assertEquals(Deck, first.zone);
+        assertSame(first, f.opponent.deck.get(Math.min(2, f.opponent.deck.size() - 1)));
+        fund(BLUE, 1);
         SecurityOfficer second = board(new SecurityOfficer(f.game, f.opponent.getId()), f.opponent);
         play(new RealityRejection(f.game, f.player.getId()), ids(second));
-        assertEquals(Hand, second.zone);
+        assertEquals(Deck, second.zone);
+        assertSame(second, f.opponent.deck.get(Math.min(2, f.opponent.deck.size() - 1)));
     }
 
     @Test public void cognitiveSuppressionExpiresAtCorrectBoundaries() {
@@ -485,14 +491,14 @@ public class NewFactionCardsTest {
         fund(RED, 3);
         int deck = f.player.deck.size();
         play(new CombatSupplies(f.game, f.player.getId()));
-        assertEquals(deck - 1, f.player.deck.size());
+        assertEquals(deck - 2, f.player.deck.size());
         f.game.recordUnitAttack(f.player.getId());
         deck = f.player.deck.size();
         play(new CombatSupplies(f.game, f.player.getId()));
         assertEquals(deck - 2, f.player.deck.size());
         deck = f.player.deck.size();
         play(new SpoilsofWar(f.game, f.player.getId()));
-        assertEquals(deck, f.player.deck.size());
+        assertEquals(deck - 2, f.player.deck.size());
         f.game.loseHealth(f.opponent.getId(), 1);
         deck = f.player.deck.size();
         play(new SpoilsofWar(f.game, f.player.getId()));

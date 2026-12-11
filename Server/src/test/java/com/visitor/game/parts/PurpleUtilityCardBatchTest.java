@@ -25,7 +25,7 @@ public class PurpleUtilityCardBatchTest {
             EconomyofSouls economy = f.play(new EconomyofSouls(f.game, f.player.getId()), f.player);
             economy.enterPlay();
             assertEquals(2, economy.getCost());
-            assertEquals("Whenever you sacrifice an allied unit, gain {1} this turn.", economy.text);
+            assertEquals("Whenever you sacrifice an allied unit, gain {1} this turn. This ability triggers at most three times each turn.", economy.text);
             Stormtrooper allied = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
             Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             int before = f.player.getEnergy();

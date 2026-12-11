@@ -14,8 +14,8 @@ public class ProtectiveField extends Cantrip {
     public ProtectiveField(Game game, UUID owner) {
         super(game, "Protective Field", 1,
                 new CounterMap<>(YELLOW, 1),
-                "Target allied unit gains 1{S} until end of turn.\n" +
-                "{Y}{Y} - That unit gains 1{S} instead.",
+                "Give target allied unit 1{S} until end of turn.\n" +
+                "{Y}{Y} - Give it 1{S} instead.",
                 owner);
 
         playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAlly(controller),

@@ -17,13 +17,13 @@ public final class RecycledBiomass extends Ritual {
         "Recycled Biomass",
         2,
         cost(GREEN, 1, PURPLE, 1),
-        "Purge target unit card from your discard pile. Give target allied unit +2{A}/+2{H}.\n" +
+        "Purge target unit card from any discard pile. Give target allied unit +2{A}/+2{H}.\n" +
                 "{G}{G}{P}{P} - Draw a card.",
         owner);
     playable.addTargetSingleCard(
-        Base.Zone.Discard_Pile,
-        Predicates.isAllyUnit(controller),
-        "Choose a unit card in your discard pile to purge.",
+        Base.Zone.Both_Discard_Pile,
+        Predicates::isUnit,
+        "Choose a unit card in any discard pile to purge.",
         game::purge,
         false);
     playable.addTargetSingleUnit(

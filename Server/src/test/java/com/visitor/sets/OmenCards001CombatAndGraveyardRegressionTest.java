@@ -193,7 +193,7 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
     @Test
     public void mortuaryReanimatorExcludesLethalDamageEnemiesZombieTokensAndZombieAmalgam() {
         ZombieAmalgam amalgamCheck = new ZombieAmalgam(g, a.getId());
-        assertEquals(4, amalgamCheck.getAttack());
+        assertEquals(3, amalgamCheck.getAttack());
         assertEquals(4, amalgamCheck.getHealth());
         assertTrue(amalgamCheck.hasSubtype(Undead));
         assertTrue(amalgamCheck.hasSubtype(Zombie));

@@ -361,6 +361,44 @@ public class Actions extends PlayerDelegators {
         putTo(card.controller, card, Discard_Pile);
     }
 
+    /** Lien N: place N upkeep-tax counters on a unit or Asset in Play. */
+    public void lien(UUID cardId, int amount) {
+        if (ended || cardId == null || amount <= 0) return;
+        Card target = getCard(cardId);
+        if (target == null || target.zone != Play) return;
+        if (!target.hasType(Card.CardType.Unit) && !target.hasType(Card.CardType.Asset)) return;
+        target.addCounters("lien", amount);
+    }
+
+    /** Lockdown N: disable an Asset's abilities and Transform for N controller turns. */
+    public void lockdown(UUID cardId, int turns) {
+        if (ended || cardId == null || turns <= 0) return;
+        Card target = getCard(cardId);
+        if (target == null || target.zone != Play || !target.hasType(Card.CardType.Asset)) return;
+        target.addCounters("lockdown", turns);
+    }
+
+    /**
+     * Reveal the top count cards of player's deck as impulse cards playable until end of turn.
+     * Unplayed impulse cards are purged at the end of the turn before hand-size discard.
+     */
+    public Arraylist<Card> impulseRevealTop(UUID playerId, int count) {
+        Arraylist<Card> revealed = new Arraylist<>();
+        if (ended || playerId == null || count <= 0) return revealed;
+        com.visitor.game.Player player = getPlayer(playerId);
+        if (player == null) return revealed;
+        int n = Math.min(count, player.deck.size());
+        for (int i = 0; i < n; i++) {
+            Card card = player.deck.remove(0);
+            card.zone = Hand;
+            card.markImpulseUntilEndOfTurn();
+            player.hand.add(card);
+            revealCardToAllPlayers(card);
+            revealed.add(card);
+        }
+        return revealed;
+    }
+
     public void purgeFromDeck(UUID playerId, int i) {
         if (ended || i <= 0 || getPlayer(playerId) == null) return;
         getPlayer(playerId).purgeFromDeck(i);

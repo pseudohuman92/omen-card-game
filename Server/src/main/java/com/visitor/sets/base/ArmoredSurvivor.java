@@ -1,5 +1,6 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
 import com.visitor.game.events.TypedObserver;
 
 import static com.visitor.card.Card.CardSubtype.*;
@@ -18,17 +19,37 @@ public final class ArmoredSurvivor extends Unit {
         "Armored Survivor",
         3,
         cost(GREEN, 1, YELLOW, 1),
-        "Whenever this unit survives damage, give it +1{A}/+1{H}.",
+        "The first time each turn this unit survives damage or its Shield absorbs damage, give it +1{A}/+1{H}.",
         2,
         3,
         1,
         owner);
     subtypes.add(Mutant);
     subtypes.add(Guardian);
+    registerOncePerTurnReset(game, this);
+    addObserver(TypedObserver.lifecycle(this, TypedFacts.CardEnteredPlay.class,
+        fact -> fact.cardId().equals(getId()),
+        fact -> resetOncePerTurn(game, this)));
     addObserver(
-        TypedObserver.onDamage(this, fact -> zone == Base.Zone.Play
-                    && getId().equals(fact.targetId())
-                    && fact.actualAmount() > 0
-                    && getHealth() > 0, fact -> addAttackAndHealth(1, 1, false)));
+        TypedObserver.onDamage(this,
+            fact -> zone == Base.Zone.Play
+                && canClaimOncePerTurn(game, this)
+                && getId().equals(fact.targetId())
+                && fact.actualAmount() > 0
+                && getHealth() > 0,
+            fact -> {
+              claimOncePerTurn(game, this);
+              addAttackAndHealth(1, 1, false);
+            }));
+    addObserver(
+        TypedObserver.lifecycle(this, TypedFacts.ShieldDamageAbsorbed.class,
+            fact -> zone == Base.Zone.Play
+                && canClaimOncePerTurn(game, this)
+                && getId().equals(fact.cardId())
+                && fact.amount() > 0,
+            fact -> {
+              claimOncePerTurn(game, this);
+              addAttackAndHealth(1, 1, false);
+            }));
   }
 }

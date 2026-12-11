@@ -12,7 +12,7 @@ import static com.visitor.protocol.Types.Knowledge.PURPLE;
 
 public class ASoulforASoul extends Ritual {
     public ASoulforASoul(Game game, UUID owner) {
-        super(game, "A Soul for A Soul", 1,
+        super(game, "A Soul for a Soul", 1,
                 new CounterMap<>(PURPLE, 1), "Additional Cost — Sacrifice an allied unit.\nDestroy target enemy unit.",
                 owner);
 

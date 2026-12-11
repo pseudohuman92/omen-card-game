@@ -8,13 +8,16 @@ import com.visitor.helpers.Predicates;
 
 import java.util.UUID;
 
+import static com.visitor.protocol.Types.Knowledge.RED;
+
 public class Prick extends Cantrip {
     public Prick(Game game, UUID owner) {
-        super(game, "Cheap Shot", 0,
-                new CounterMap<>(), "Deal 1 damage to any enemy.",
+        super(game, "Cheap Shot", 1,
+                new CounterMap<>(RED, 1), "Deal 1 damage to up to two target enemy units.",
                 owner);
 
-        playable.addTargetSingleUnitOrPlayer(Base.Zone.Both_Play_With_Players, Predicates.isEnemy(controller),
+        playable.addTargetMultipleCards(Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
+                0, 2, "Choose up to two enemy units.",
                 t -> game.dealDamage(getId(), t, 1), false);
     }
 }

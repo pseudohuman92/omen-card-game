@@ -80,6 +80,27 @@ public class Putters extends Extractors {
         if (leftPlay) checkLethalUnits();
     }
 
+    /** Displace N: tuck a permanent from Play as the Nth card from the top of its controller's deck (1-indexed). */
+    public void displace(UUID cardId, int depth) {
+        if (ended || cardId == null) return;
+        ((Game) this).requireOwnerForTypedMutation();
+        Card card = getCard(cardId);
+        if (card == null || getPlayer(card.controller) == null || isUnplacedResolvingCard(card)) return;
+        boolean leftPlay = card.zone == Zone.Play;
+        Zone fromZone = card.zone;
+        UUID ownerId = card.controller;
+        if (leftPlay) card.leavePlay();
+        Card extracted = extractCard(cardId);
+        if (extracted == null) return;
+        consumeLastExtractedZone(extracted.getId());
+        com.visitor.game.Player owner = getPlayer(extracted.controller);
+        int boundedIndex = Math.min(Math.max(0, depth - 1), owner.deck.size());
+        owner.deck.putToIndex(boundedIndex, extracted);
+        if (fromZone == Zone.Hand) clearHandVisibilityForHiddenExit(ownerId);
+        else if (fromZone != Zone.Deck) clearCardVisibility(extracted.getId());
+        if (leftPlay) checkLethalUnits();
+    }
+
     public void putToBottomOfDeck(UUID playerId, Arraylist<Card> toBottom) {
         if (ended || toBottom == null) return;
         com.visitor.game.Player player = getPlayer(playerId);

@@ -91,6 +91,8 @@ public class ClientActions extends Turns {
             throw failure;
         }
         if (useFreePlay) player.useFreePlayCredit();
+        card.clearImpulseFlag();
+        card.clearCostTax();
         publishFact(new com.visitor.game.events.TypedFacts.CardPlayed(
                 com.visitor.game.events.EventId.fresh(),
                 new com.visitor.game.events.EventCause(com.visitor.game.events.EventCause.Kind.ACTION, card.getId(), null),
@@ -239,6 +241,15 @@ public class ClientActions extends Turns {
             blocker.setBlocking(attacker.getId());
             blockers.add(blocker.getId());
         });
-        changePhase();
+        // Shrapnel N: when blocked, deal N damage to the defending player.
+        for (Map.Entry<Card, Card> entry : declared.entrySet()) {
+            if (ended) break;
+            Card attacker = entry.getValue();
+            int shrapnel = attacker.getKeywordValue(Card.Keyword.Shrapnel);
+            if (shrapnel > 0 && attacker.zone == Zone.Play) {
+                dealDamage(attacker.getId(), playerId, shrapnel);
+            }
+        }
+        if (!ended) changePhase();
     }
 }

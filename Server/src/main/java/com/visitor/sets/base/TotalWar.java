@@ -18,7 +18,7 @@ public final class TotalWar extends Asset {
         super(game, "Total War", 4, new CounterMap<>(RED, 3),
                 "Whenever an allied unit attacks, give this Asset an assault counter.\n" +
                 "Whenever an allied unit dies during your turn, deal 1 damage to your opponent.\n" +
-                "At the end of your turn, if this Asset has at least 25 assault counters, you win the game.", owner);
+                "At the end of your turn, if this Asset has at least 15 assault counters, you win the game.", owner);
         addObserver(TypedObserver.on(this, TypedFacts.AttackersDeclared.class, event -> zone == Base.Zone.Play && !event.attackerIds().isEmpty(), event -> {
                     for (UUID attackerId : event.attackerIds()) {
                         Card attacker = game.getCard(attackerId);
@@ -31,7 +31,7 @@ public final class TotalWar extends Asset {
                         && event.wasUnit()
                         && controller.equals(event.before().controllerId()), event -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
         addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller)
-                        && hasCounters("assault", 25), event -> claimBattlefieldVictory(() ->
-                        zone == Base.Zone.Play && hasCounters("assault", 25))));
+                        && hasCounters("assault", 15), event -> claimBattlefieldVictory(() ->
+                        zone == Base.Zone.Play && hasCounters("assault", 15))));
     }
 }

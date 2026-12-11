@@ -21,14 +21,16 @@ public final class SynapticSymbiote extends Unit {
         2,
         cost(BLUE, 1, GREEN, 1),
         "When this unit enters play, gain {B}.\n"
-            + "Whenever you gain knowledge, give this unit +1{A}/+1{H}.",
+            + "The first time each turn you gain knowledge, give this unit +1{A}/+1{H}.",
         1,
         2,
         0,
         owner);
     subtypes.add(Mutant);
     subtypes.add(Researcher);
-    addObserver(TypedObserver.on(this, TypedFacts.KnowledgeGained.class, event -> zone == Base.Zone.Play && controller.equals(event.playerId()), event -> addAttackAndHealth(1, 1, false)));
+    oncePerTurn(game, this, TypedFacts.KnowledgeGained.class,
+        event -> zone == Base.Zone.Play && controller.equals(event.playerId()),
+        event -> addAttackAndHealth(1, 1, false));
     addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> game.addKnowledge(controller, new CounterMap<>(BLUE, 1), getId())));
   }
 }

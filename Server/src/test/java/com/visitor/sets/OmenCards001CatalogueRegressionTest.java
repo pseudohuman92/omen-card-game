@@ -82,12 +82,12 @@ public class OmenCards001CatalogueRegressionTest extends OmenCards001TestSupport
         String raw = new String(Files.readAllBytes(resolveCataloguePath()), StandardCharsets.UTF_8);
         JsonObject root = JsonParser.parseString(raw).getAsJsonObject();
         JsonArray cards = root.getAsJsonArray("cards");
-        assertEquals(257, cards.size());
+        assertEquals(272, cards.size());
 
         List<String> packageClasses = HelperFunctions.getClassesInPackage("com.visitor.sets.base");
         Set<String> runtimeIds = new HashSet<>();
         for (String cls : packageClasses) runtimeIds.add("base." + cls);
-        assertEquals("Exact 257 Java card classes in com.visitor.sets.base", 257, runtimeIds.size());
+        assertEquals("Exact 272 Java card classes in com.visitor.sets.base", 272, runtimeIds.size());
 
         Set<String> enumKeywordNames = new HashSet<>();
         for (Card.Keyword kw : Card.Keyword.values()) enumKeywordNames.add(kw.name());
@@ -196,8 +196,10 @@ public class OmenCards001CatalogueRegressionTest extends OmenCards001TestSupport
                 "base.IncubationPod",
                 "base.BoneAltar",
                 "base.AmmunitionCache",
-                "base.ShieldStation"));
-        assertEquals(31, expectedGeneratedOnly.size());
+                "base.ShieldStation",
+                "base.Bat",
+                "base.Zombie"));
+        assertEquals(33, expectedGeneratedOnly.size());
 
         for (Map.Entry<String, String> pair : TransformCatalog.links().entrySet()) {
             Card source = HelperFunctions.createCard(g, a.getId(), pair.getKey());
@@ -217,14 +219,14 @@ public class OmenCards001CatalogueRegressionTest extends OmenCards001TestSupport
         }
 
         Arraylist<Card> collection = HelperFunctions.getCollection();
-        assertEquals(231, collection.size());
+        assertEquals(246, collection.size());
         for (Card c : collection) {
             String id = "base." + c.getClass().getSimpleName();
             assertFalse("Transform destination leaked into getCollection(): " + id,
                     TransformCatalog.isTransformDestination(id));
         }
 
-        assertEquals(226, Draft.cardClasses.size());
+        assertEquals(239, Draft.cardClasses.size());
         for (String cls : Draft.cardClasses) {
             assertFalse("Generated-only leaked into Draft.cardClasses: " + cls, expectedGeneratedOnly.contains("base." + cls));
         }

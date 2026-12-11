@@ -223,7 +223,7 @@ class SafetyGateTests(unittest.TestCase):
 class SpecLookupTests(unittest.TestCase):
     def test_card_lookup_by_id_name_and_missing(self):
         cards = query_specs.load_cards(REPO_ROOT)
-        self.assertEqual(len(cards), 257)
+        self.assertEqual(len(cards), 272)
         found, missing = query_specs.lookup_cards(cards, ["base.AlphaPredator", "Total War", "NonExistentCardXYZ"])
         ids = [c["id"] for c in found]
         self.assertIn("base.AlphaPredator", ids)

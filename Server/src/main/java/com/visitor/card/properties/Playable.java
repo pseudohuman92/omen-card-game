@@ -253,7 +253,7 @@ public class Playable {
         // Additional costs are evaluated before the card becomes a stack object.
         play.add((withCost) -> {
             if (withCost) {
-                game.removeEnergy(card.controller, cost);
+                game.removeEnergy(card.controller, getCost());
             }
             game.payAdditionalCosts(() -> costEffects.values().forEach(Effect::runEffect));
             game.addToStack(card);
@@ -270,7 +270,7 @@ public class Playable {
 
     public void setDefaultPlayResourceCondition() {
         playResourceCondition =
-                () -> (game.hasEnergy(card.controller, cost) || game.hasFreePlayCredit(card.controller)) &&
+                () -> (game.hasEnergy(card.controller, getCost()) || game.hasFreePlayCredit(card.controller)) &&
                         game.hasKnowledge(card.controller, card.knowledge);
     }
 
@@ -330,7 +330,7 @@ public class Playable {
 
 
     public int getCost() {
-        return cost;
+        return Math.max(0, cost + (card != null ? card.getCostTax() : 0));
     }
 
     public int getPrintedCost() { return printedCost; }

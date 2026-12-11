@@ -190,11 +190,15 @@ public class Damagable {
         int absorbed = Math.min(Math.max(damage.amount, 0), getShield());
         boolean shieldedBefore = getShield() > 0;
         removeShield(absorbed, false);
-        if (card != null && card.zone == Base.Zone.Play && absorbed > 0)
+        if (card != null && card.zone == Base.Zone.Play && absorbed > 0) {
+            if (card.hasType(Card.CardType.Unit)) {
+                game.recordShieldAbsorbed(card.controller);
+            }
             game.publishFact(new TypedFacts.ShieldDamageAbsorbed(
                     EventId.fresh(), new EventCause(damage.combat ? EventCause.Kind.COMBAT : EventCause.Kind.ACTION,
                             source == null ? null : source.getId(), null),
                     game.liveEventCoordinator().nextFactSequence(), card.getId(), card.controller, absorbed));
+        }
         int damageAmount = damage.amount - absorbed;
 
         if (damageAmount <= 0) {

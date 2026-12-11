@@ -42,6 +42,7 @@ public class Activatable {
     }
 
     public final boolean canActivate() {
+        if (card.isLockedDown()) return false;
         // The card is activatable if at least one ability is currently legal.
         for (ActivatedAbility activatedAbility : abilityList.values()) {
             if (activatedAbility.canActivate())
@@ -58,6 +59,7 @@ public class Activatable {
     }
 
     public boolean canActivate(UUID abilityId) {
+        if (card.isLockedDown()) return false;
         ActivatedAbility ability = getActivatableAbility(abilityId);
         return card.zone == Base.Zone.Play && ability != null && ability.canActivate();
     }
@@ -68,6 +70,7 @@ public class Activatable {
 
     public final Arraylist<ActivatedAbility> getActivatableAbilities() {
         Arraylist<ActivatedAbility> abilities = new Arraylist<>();
+        if (card.isLockedDown()) return abilities;
         for (ActivatedAbility activatedAbility : abilityList.values()) {
             if (activatedAbility.canActivate())
                 abilities.add(activatedAbility);
@@ -153,6 +156,7 @@ public class Activatable {
 
     public Arraylist<Types.TargetingAbility> getAbilityBuilders() {
         Arraylist<Types.TargetingAbility> builders = new Arraylist<>();
+        if (card.isLockedDown()) return builders;
         abilityList.values().forEach(a -> {
             if (a.canActivate()) {
                 builders.add(a.getTargetingAbility());

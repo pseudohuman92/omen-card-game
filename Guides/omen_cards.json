@@ -3,7 +3,7 @@
   "cards": [
     {
       "id": "base.ASoulforASoul",
-      "name": "A Soul for A Soul",
+      "name": "A Soul for a Soul",
       "types": [
         "Action"
       ],
@@ -70,7 +70,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Give a allied unit +1{A}/+2{H}. Heal 2{H} from it.",
+      "text": "Give an allied unit +1{A}/+2{H}. Heal 2{H} from it.",
       "designId": "STRAIN-005",
       "supertypes": []
     },
@@ -272,7 +272,7 @@
         "Blitz": 1,
         "Transform": 1
       },
-      "text": "Whenever this unit deals attack damage to a player, draw a card.\nTransform: This unit has dealt a total of at least 3 attack damage to your opponent. Transform into Notorious Raiders.",
+      "text": "The first time this unit deals attack damage to your opponent, gain {1} this turn and draw a card.\nTransform: This unit has dealt a total of at least 3 attack damage to your opponent. Transform into Notorious Raiders.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -457,7 +457,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Destroy all units. Lose 1{H} for each enemy destroyed unit.",
+      "text": "Destroy all units. Lose 1{H} for each enemy unit destroyed this way.",
       "designId": null,
       "supertypes": []
     },
@@ -671,7 +671,9 @@
         "BLUE": 2
       },
       "printedStats": null,
-      "keywords": {},
+      "keywords": {
+        "Insight": 1
+      },
       "text": "Gain {1} this turn for each {B} you have, up to {4}.\n6{B} - Draw a card.",
       "designId": null,
       "supertypes": [
@@ -732,7 +734,8 @@
       },
       "printedStats": null,
       "keywords": {
-        "Forecast": 2
+        "Forecast": 2,
+        "Insight": 1
       },
       "text": "Gain {B}. Draw a card.\n{B}{B}{B}{B}{B} - Draw an additional card.",
       "designId": null,
@@ -779,7 +782,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Deal 1 damage to a allied unit. If it survives, give it +2{A}/+2{H}.",
+      "text": "Deal 1 damage to an allied unit. If it survives, give it +2{A}/+2{H}.",
       "designId": "STRAIN-006",
       "supertypes": []
     },
@@ -1330,13 +1333,13 @@
         "Action"
       ],
       "subtypes": [],
-      "essenceCost": 4,
+      "essenceCost": 5,
       "knowledgeRequirements": {
-        "YELLOW": 2
+        "YELLOW": 3
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Destroy all units without shields. Remove all shields from units with shields.",
+      "text": "Destroy all units without Shield, then remove all {S} from remaining units and deplete them.",
       "designId": null,
       "supertypes": []
     },
@@ -1353,7 +1356,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Destroy target enemy unit with cost 4 or less.",
+      "text": "Destroy target enemy unit with cost {4} or less.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -1492,11 +1495,13 @@
         "Action"
       ],
       "subtypes": [],
-      "essenceCost": 0,
-      "knowledgeRequirements": {},
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
       "printedStats": null,
       "keywords": {},
-      "text": "Deal 1 damage to any enemy.",
+      "text": "Deal 1 damage to up to two target enemy units.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -1534,7 +1539,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Target allied unit gains 1{S} until end of turn.\n{Y}{Y} - That unit gains 1{S} instead.",
+      "text": "Give target allied unit 1{S} until end of turn.\n{Y}{Y} - Give it 1{S} instead.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -2077,13 +2082,12 @@
         "PURPLE": 2
       },
       "printedStats": {
-        "attack": 4,
+        "attack": 3,
         "health": 4,
         "shield": 0
       },
       "keywords": {
-        "Decay": 1,
-        "Trample": 1
+        "Decay": 1
       },
       "text": "When this unit dies, create 2 Zombies with Decay.",
       "designId": null,
@@ -2120,7 +2124,9 @@
         "BLUE": 2
       },
       "printedStats": null,
-      "keywords": {},
+      "keywords": {
+        "Insight": 1
+      },
       "text": "Give target enemy unit -3{A}/-0{H} until end of turn.\n{B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.",
       "designId": null,
       "supertypes": [
@@ -2134,15 +2140,19 @@
         "Action"
       ],
       "subtypes": [],
-      "essenceCost": 4,
+      "essenceCost": 3,
       "knowledgeRequirements": {
-        "BLUE": 3
+        "BLUE": 2
       },
       "printedStats": null,
-      "keywords": {},
-      "text": "Return target enemy unit to its controller's hand.\n{B}{B}{B}{B}{B} - Put it on top of its controller's deck instead.",
+      "keywords": {
+        "Insight": 1
+      },
+      "text": "Displace target enemy unit or Asset 3.\n{B}{B}{B}{B} - Displace it 4 instead.",
       "designId": null,
-      "supertypes": []
+      "supertypes": [
+        "Fast"
+      ]
     },
     {
       "id": "base.RealityRejection",
@@ -2157,7 +2167,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Return target enemy unit to its controller's hand.\n6{B} - Purge that unit instead.",
+      "text": "Displace target enemy unit or Asset 3.\n6{B} - Displace it 5 and draw a card instead.",
       "designId": null,
       "supertypes": []
     },
@@ -2252,7 +2262,9 @@
         "health": 3,
         "shield": 0
       },
-      "keywords": {},
+      "keywords": {
+        "Insight": 1
+      },
       "text": "When this unit enters play, deplete target enemy unit.\n{B}{B}{B}{B} - Return that unit to its controller's hand instead.",
       "designId": null,
       "supertypes": []
@@ -2429,7 +2441,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Draw a card.\nIf you attacked with a unit this turn, draw an additional card.",
+      "text": "Discard a card, then draw 2 cards.\nIf you attacked with a unit this turn, target allied unit gains +1{A}/+0{H} until end of turn.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -2448,7 +2460,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "If your opponent lost {H} this turn, draw 2 cards.\n{R}{R}{R} - If your opponent lost {H} this turn, draw 3 cards instead.",
+      "text": "Reveal the top 2 cards of your deck. Until end of turn, you may play them. At the end of your turn, purge any of those cards not played this way.\n{R}{R}{R} - If your opponent lost {H} this turn, reveal the top 3 cards instead.",
       "designId": null,
       "supertypes": []
     },
@@ -2584,7 +2596,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Draw a card.\nIf you control a unit with Shield, draw an additional card.",
+      "text": "Mobilize 1. Draw a card.\nIf an allied unit's Shield absorbed damage this turn, draw an additional card.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -2628,7 +2640,7 @@
         "shield": 0
       },
       "keywords": {},
-      "text": "When this unit enters play, gain {B}.\nWhenever you gain knowledge, give this unit +1{A}/+1{H}.",
+      "text": "When this unit enters play, gain {B}.\nThe first time each turn you gain knowledge, give this unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": []
     },
@@ -2645,8 +2657,10 @@
         "GREEN": 1
       },
       "printedStats": null,
-      "keywords": {},
-      "text": "Give target allied unit +1{A}/+1{H}.\n{B}{B}{G}{G} - Give it +2{A}/+2{H} instead.\nDraw a card.",
+      "keywords": {
+        "Forecast": 2
+      },
+      "text": "Gain {B}. Target allied unit deals damage equal to its Attack to target enemy unit.\n{B}{B}{G}{G} - Give that allied unit +1{A}/+1{H} before it deals damage.",
       "designId": null,
       "supertypes": []
     },
@@ -2817,7 +2831,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Purge target unit card from your discard pile. Give target allied unit +2{A}/+2{H}.\n{G}{G}{P}{P} - Draw a card.",
+      "text": "Purge target unit card from any discard pile. Give target allied unit +2{A}/+2{H}.\n{G}{G}{P}{P} - Draw a card.",
       "designId": null,
       "supertypes": []
     },
@@ -2889,7 +2903,7 @@
         "shield": 1
       },
       "keywords": {},
-      "text": "Whenever this unit survives damage, give it +1{A}/+1{H}.",
+      "text": "The first time each turn this unit survives damage or its Shield absorbs damage, give it +1{A}/+1{H}.",
       "designId": null,
       "supertypes": []
     },
@@ -3049,14 +3063,14 @@
         "Asset"
       ],
       "subtypes": [],
-      "essenceCost": 5,
+      "essenceCost": 4,
       "knowledgeRequirements": {
         "BLUE": 2,
         "GREEN": 2
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Whenever you gain knowledge, give target allied unit +1{A}/+1{H}.",
+      "text": "The first time each turn you gain knowledge, give target allied unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": []
     },
@@ -3152,7 +3166,7 @@
       "id": "base.CalculatedAssault",
       "name": "Ballistic Analysis",
       "types": [
-        "Action"
+        "Asset"
       ],
       "subtypes": [],
       "essenceCost": 3,
@@ -3162,11 +3176,9 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Deal 2 damage to target enemy unit.\n{B}{B}{R}{R} - Deal 4 damage instead.\nDraw a card.",
+      "text": "The first time each turn you gain {B}, deal 1 damage to any enemy.\n{1}, {Use}: Forecast 1.",
       "designId": null,
-      "supertypes": [
-        "Fast"
-      ]
+      "supertypes": []
     },
     {
       "id": "base.AcceleratedWarhead",
@@ -3231,8 +3243,10 @@
         "YELLOW": 1
       },
       "printedStats": null,
-      "keywords": {},
-      "text": "Give target allied unit 2{S} until end of turn. Draw a card.\n{B}{B}{Y}{Y} - Draw an additional card.",
+      "keywords": {
+        "Forecast": 2
+      },
+      "text": "Suppress target enemy unit.\n{B}{B}{Y}{Y} - Draw a card.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -3441,7 +3455,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Whenever an allied unit survives damage, give it +0{A}/+1{H}.",
+      "text": "Whenever an allied unit survives damage or its Shield absorbs damage, give it +0{A}/+1{H}.",
       "designId": null,
       "supertypes": []
     },
@@ -3462,7 +3476,7 @@
       },
       "printedStats": {
         "attack": 2,
-        "health": 3,
+        "health": 2,
         "shield": 1
       },
       "keywords": {},
@@ -3746,7 +3760,7 @@
         "RED": 1
       },
       "printedStats": {
-        "attack": 4,
+        "attack": 3,
         "health": 3,
         "shield": 0
       },
@@ -3755,7 +3769,7 @@
         "Blitz": 1,
         "Transform": 1
       },
-      "text": "Transform: This unit has dealt a total of at least 8 attack damage to your opponent. Transform into Infamous Mercenary.",
+      "text": "Transform: This unit has dealt a total of at least 6 attack damage to your opponent. Transform into Infamous Mercenary.",
       "designId": null,
       "supertypes": [],
       "transformInto": "base.InfamousMercenary"
@@ -4661,9 +4675,10 @@
         "shield": 0
       },
       "keywords": {
-        "Blitz": 1
+        "Blitz": 1,
+        "Shrapnel": 1
       },
-      "text": "Whenever this unit deals attack damage to a player, draw a card.",
+      "text": "Whenever this unit deals attack damage to your opponent, reveal the top card of your deck. Until end of turn, you may play it. At the end of your turn, purge it if it was not played this way.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -5080,7 +5095,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "The first time each turn you gain {B}, Forecast 2.\nWhenever you play an Action with a printed cost greater than the essence paid to play it, deal 1 damage to target enemy unit.",
+      "text": "The first time each turn you gain {B}, Forecast 2.\nThe first time each turn you play a card for less than its printed cost, give target enemy unit -2{A}/-0{H} until end of turn and draw a card.",
       "designId": null,
       "supertypes": []
     },
@@ -5155,7 +5170,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Whenever you sacrifice an allied unit, gain {1} this turn.",
+      "text": "Whenever you sacrifice an allied unit, gain {1} this turn. This ability triggers at most three times each turn.",
       "designId": null,
       "supertypes": []
     },
@@ -5254,7 +5269,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Whenever an Action you control deals damage to an enemy unit, deal 1 damage to your opponent.\nWhenever an Action you control kills an enemy unit, create an Explosive Shot in your hand.",
+      "text": "Whenever an Action you control deals damage to an enemy unit, deal 1 damage to your opponent.\nThe first time each turn an Action you control kills an enemy unit, create an Explosive Shot in your hand.",
       "designId": null,
       "supertypes": []
     },
@@ -5265,13 +5280,13 @@
         "Asset"
       ],
       "subtypes": [],
-      "essenceCost": 2,
+      "essenceCost": 3,
       "knowledgeRequirements": {
         "YELLOW": 2
       },
       "printedStats": null,
       "keywords": {},
-      "text": "The first time each turn an allied unit's Shield absorbs damage, gain {1} this turn. Draw a card.",
+      "text": "The first time each turn an allied unit's Shield absorbs damage, gain {1} this turn.\n{Y}{Y}{Y} - Also draw a card.",
       "designId": null,
       "supertypes": []
     },
@@ -5351,7 +5366,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Whenever an allied unit Transforms, give it +1{A}/+1{H}.\nAt the end of your turn, if you control at least three transformed units, each with at least 7{A} and 7{H}, you win the game.",
+      "text": "Whenever an allied unit Transforms, give it +1{A}/+1{H}.\nAt the end of your turn, if you control at least three transformed units, each with at least 5{A} and 5{H}, you win the game.",
       "designId": null,
       "supertypes": []
     },
@@ -5368,7 +5383,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Whenever you sacrifice an allied unit, give this Asset a soul counter.\n{1}, {Use}, Sacrifice an allied unit: Forecast 1.\nAt the end of your turn, if this Asset has at least 20 soul counters, you win the game.",
+      "text": "Whenever you sacrifice an allied unit, give this Asset a soul counter.\n{1}, {Use}, Sacrifice an allied unit: Forecast 1.\nAt the end of your turn, if this Asset has at least 14 soul counters, you win the game.",
       "designId": null,
       "supertypes": []
     },
@@ -5385,7 +5400,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Whenever an allied unit attacks, give this Asset an assault counter.\nWhenever an allied unit dies during your turn, deal 1 damage to your opponent.\nAt the end of your turn, if this Asset has at least 25 assault counters, you win the game.",
+      "text": "Whenever an allied unit attacks, give this Asset an assault counter.\nWhenever an allied unit dies during your turn, deal 1 damage to your opponent.\nAt the end of your turn, if this Asset has at least 15 assault counters, you win the game.",
       "designId": null,
       "supertypes": []
     },
@@ -5407,6 +5422,337 @@
       "text": "Command 3: At the start of your turn, Mobilize 1.\nCommand 5: At the end of your turn, give this Asset a dominion counter.\nAt the end of your turn, if this Asset has at least 5 dominion counters, you win the game.",
       "designId": null,
       "supertypes": []
+    },
+    {
+      "id": "base.DemolitionCharge",
+      "name": "Demolition Charge",
+      "types": [
+        "Action"
+      ],
+      "supertypes": [
+        "Fast"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "RED": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Destroy target enemy Asset. Deal 1 damage to its controller.\n{R}{R}{R} - Deal 2 damage instead.",
+      "designId": null
+    },
+    {
+      "id": "base.StructuralReclamation",
+      "name": "Structural Reclamation",
+      "types": [
+        "Action"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "GREEN": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Destroy target enemy Asset. Heal 2{H} from target allied unit.\n{G}{G}{G} - Also give that allied unit +1{A}/+1{H}.",
+      "designId": null
+    },
+    {
+      "id": "base.ForeclosureWrit",
+      "name": "Foreclosure Writ",
+      "types": [
+        "Action"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": null,
+      "keywords": {
+        "Forecast": 1
+      },
+      "text": "Lien target enemy unit or Asset 2.\n{P}{P}{P} - Lien it 3 instead.",
+      "designId": null
+    },
+    {
+      "id": "base.ContainmentLockdown",
+      "name": "Containment Lockdown",
+      "types": [
+        "Action"
+      ],
+      "supertypes": [
+        "Fast"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Lockdown target enemy Asset 2. Draw a card.\n{Y}{Y}{Y} - Lockdown it 3 instead.",
+      "designId": null
+    },
+    {
+      "id": "base.SignalInterruption",
+      "name": "Signal Interruption",
+      "types": [
+        "Action"
+      ],
+      "supertypes": [
+        "Fast"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 2
+      },
+      "printedStats": null,
+      "keywords": {
+        "Insight": 1
+      },
+      "text": "Cancel target Action or Asset unless its controller pays {2}.\n{B}{B}{B}{B} - Cancel it unless its controller pays {4} instead.",
+      "designId": null
+    },
+    {
+      "id": "base.LedgerAudit",
+      "name": "Ledger Audit",
+      "types": [
+        "Action"
+      ],
+      "supertypes": [],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 2
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Look at your opponent's hand and choose a non-Tome card in it. Your opponent discards that card and you lose 2{H}.",
+      "designId": null
+    },
+    {
+      "id": "base.ComplianceHold",
+      "name": "Compliance Hold",
+      "types": [
+        "Action"
+      ],
+      "supertypes": [
+        "Fast"
+      ],
+      "subtypes": [],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "BLUE": 1
+      },
+      "printedStats": null,
+      "keywords": {
+        "Forecast": 1
+      },
+      "text": "Look at your opponent's hand and choose a non-Tome card in it. That card costs {2} more to play until the end of your opponent's next turn.",
+      "designId": null
+    },
+    {
+      "id": "base.SoulForeclosure",
+      "name": "Soul Foreclosure",
+      "types": [
+        "Action"
+      ],
+      "supertypes": [
+        "Fast"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Purge up to 3 target cards from any discard piles. Heal 1{H} from you for each card purged this way.",
+      "designId": null
+    },
+    {
+      "id": "base.SanctuaryQuarantine",
+      "name": "Sanctuary Quarantine",
+      "types": [
+        "Action"
+      ],
+      "supertypes": [
+        "Fast"
+      ],
+      "subtypes": [],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "YELLOW": 1
+      },
+      "printedStats": null,
+      "keywords": {},
+      "text": "Purge up to 3 target cards from your opponent's discard pile. Give target allied unit 1{S} until end of turn.\n{Y}{Y}{Y} - Draw a card.",
+      "designId": null
+    },
+    {
+      "id": "base.CinderRowBreacher",
+      "name": "Cinder Row Breacher",
+      "types": [
+        "Unit"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "Human",
+        "Sapper"
+      ],
+      "essenceCost": 3,
+      "knowledgeRequirements": {
+        "RED": 2
+      },
+      "printedStats": {
+        "attack": 3,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {
+        "Shrapnel": 2
+      },
+      "text": "When this unit enters play, deal 1 damage to target enemy unit. If that unit has Shield, remove 1{S} from it before dealing damage.",
+      "designId": null
+    },
+    {
+      "id": "base.OrdnanceVanguard",
+      "name": "Ordnance Vanguard",
+      "types": [
+        "Unit"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "Human",
+        "Gunner"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "RED": 2
+      },
+      "printedStats": {
+        "attack": 4,
+        "health": 3,
+        "shield": 0
+      },
+      "keywords": {
+        "Blitz": 1,
+        "Shrapnel": 2
+      },
+      "text": "When this unit enters play, deal 2 damage to target enemy unit.",
+      "designId": null
+    },
+    {
+      "id": "base.ScorchlineDemolisher",
+      "name": "Scorchline Demolisher",
+      "types": [
+        "Unit"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "Human",
+        "Demolitionist"
+      ],
+      "essenceCost": 4,
+      "knowledgeRequirements": {
+        "RED": 3
+      },
+      "printedStats": {
+        "attack": 5,
+        "health": 4,
+        "shield": 0
+      },
+      "keywords": {
+        "Debt": 2
+      },
+      "text": "Whenever this unit attacks, deal 2 damage to your opponent.",
+      "designId": null
+    },
+    {
+      "id": "base.AshfrontSiegebreaker",
+      "name": "Ashfront Siegebreaker",
+      "types": [
+        "Unit"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "Human",
+        "Insurgent"
+      ],
+      "essenceCost": 5,
+      "knowledgeRequirements": {
+        "RED": 3
+      },
+      "printedStats": {
+        "attack": 5,
+        "health": 5,
+        "shield": 0
+      },
+      "keywords": {
+        "Blitz": 1,
+        "Shrapnel": 3
+      },
+      "text": "When this unit enters play, deal 2 damage to each enemy unit.",
+      "designId": null
+    },
+    {
+      "id": "base.Bat",
+      "name": "Bat",
+      "types": [
+        "Unit"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "Beast",
+        "Bat"
+      ],
+      "essenceCost": 1,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": {
+        "attack": 1,
+        "health": 1,
+        "shield": 0
+      },
+      "keywords": {
+        "Evasive": 1
+      },
+      "text": "",
+      "designId": null,
+      "generatedOnly": true
+    },
+    {
+      "id": "base.Zombie",
+      "name": "Zombie",
+      "types": [
+        "Unit"
+      ],
+      "supertypes": [],
+      "subtypes": [
+        "Undead",
+        "Zombie"
+      ],
+      "essenceCost": 2,
+      "knowledgeRequirements": {
+        "PURPLE": 1
+      },
+      "printedStats": {
+        "attack": 2,
+        "health": 2,
+        "shield": 0
+      },
+      "keywords": {
+        "Decay": 1
+      },
+      "text": "",
+      "designId": null,
+      "generatedOnly": true
     }
   ]
 }

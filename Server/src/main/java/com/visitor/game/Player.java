@@ -161,6 +161,8 @@ public class Player implements Targetable {
 
     public Card discard(UUID cardId) {
         Card c = extractCardFromList(cardId, hand);
+        c.clearImpulseFlag();
+        c.clearCostTax();
         c.zone = Base.Zone.Discard_Pile;
         discardPile.add(c);
         if (game != null) {
@@ -173,6 +175,8 @@ public class Player implements Targetable {
         Arraylist<Card> discarded = new Arraylist<>();
         cardIds.stream().map((cardID) -> extractCardFromList(cardID, hand))
                 .forEachOrdered((card) -> {
+                    card.clearImpulseFlag();
+                    card.clearCostTax();
                     discarded.add(card);
                     card.zone = Base.Zone.Discard_Pile;
                     discardPile.add(card);

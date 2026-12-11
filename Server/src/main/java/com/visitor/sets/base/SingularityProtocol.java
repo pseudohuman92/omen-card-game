@@ -13,27 +13,36 @@ import com.visitor.sets.MulticolorEffects;
 import java.util.UUID;
 import static com.visitor.protocol.Types.Knowledge.BLUE;
 
-/** Blue gain forecasts once per turn; discounted accepted Actions trigger enemy targeting. */
+/** Blue gain forecasts once per turn; discounted accepted card plays weaken an enemy unit and draw once per turn. */
 public final class SingularityProtocol extends Asset {
     public SingularityProtocol(Game game, UUID owner) {
         super(game, "Singularity Protocol", 5, new CounterMap<>(BLUE, 3),
                 "The first time each turn you gain {B}, Forecast 2.\n" +
-                "Whenever you play an Action with a printed cost greater than the essence paid to play it, deal 1 damage to target enemy unit.", owner);
-        MulticolorEffects.oncePerTurn(game, this, TypedFacts.KnowledgeGained.class, event -> zone == Base.Zone.Play && controller.equals(event.playerId())
-                        && event.getGainedKnowledge(BLUE) > 0, event -> game.forecast(controller, 2));
-        addObserver(TypedObserver.on(this, TypedFacts.CardPlayed.class, event -> zone == Base.Zone.Play && event.controllerId().equals(controller)
-                        && game.getCard(event.cardId()).hasType(Card.CardType.Spell)
-                                                && game.getCard(event.cardId()).isPlayable()
-                        && game.getCard(event.cardId()).getPrintedCost() > event.essencePaid()
-                        && !game.getAllFrom(game.getOpponentId(controller), Base.Zone.Play,
-                                Predicates.isEnemyUnit(controller)).isEmpty(), event -> {
-                    UUID target = game.selectFromZone(controller, Base.Zone.Both_Play,
-                            Predicates.isEnemyUnit(controller), 1, 1,
-                            "Choose an enemy unit for Singularity Protocol.").get(0);
-                    Card unit = game.getCard(target);
-                    if (unit != null && unit.zone == Base.Zone.Play
-                            && Predicates.isEnemyUnit(controller).test(unit))
-                        game.dealDamage(getId(), target, 1);
-                }));
+                "The first time each turn you play a card for less than its printed cost, give target enemy unit -2{A}/-0{H} until end of turn and draw a card.", owner);
+        MulticolorEffects.oncePerTurn(game, this, TypedFacts.KnowledgeGained.class,
+                event -> zone == Base.Zone.Play && controller.equals(event.playerId())
+                        && event.getGainedKnowledge(BLUE) > 0,
+                event -> game.forecast(controller, 2));
+        MulticolorEffects.oncePerTurn(game, this, TypedFacts.CardPlayed.class,
+                event -> {
+                    Card played = game.getCard(event.cardId());
+                    return zone == Base.Zone.Play && event.controllerId().equals(controller)
+                            && played != null && played.isPlayable()
+                            && played.getPrintedCost() > event.essencePaid();
+                },
+                event -> {
+                    if (!game.getAllFrom(game.getOpponentId(controller), Base.Zone.Play,
+                            Predicates.isEnemyUnit(controller)).isEmpty()) {
+                        UUID target = game.selectFromZone(controller, Base.Zone.Both_Play,
+                                Predicates.isEnemyUnit(controller), 1, 1,
+                                "Choose an enemy unit for Singularity Protocol.").get(0);
+                        Card unit = game.getCard(target);
+                        if (unit != null && unit.zone == Base.Zone.Play
+                                && Predicates.isEnemyUnit(controller).test(unit)) {
+                            unit.damagable.reduceAttackUntilEndOfTurn(2);
+                        }
+                    }
+                    game.draw(controller, 1);
+                });
     }
 }
