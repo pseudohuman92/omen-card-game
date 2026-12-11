@@ -7,18 +7,16 @@
 - **Waves 0–6 (Complete):** 40+ goals merged on `main` (see Completed rows below).
 - **Wave 7A (Complete — 2/2):** `OMEN-SEC-001` (`e1f9131`), `OMEN-CLIENT-ANIM-001` (`dd3a1e7`).
 - **Wave 7B (Complete — 3/3):** `OMEN-SET-001` (`1035e1d`), `OMEN-DB-001` (`87fe771`), `OMEN-NET-001` (`a47dd01`).
-- **Wave 8A (2/3 Complete, 1 In Progress):** `OMEN-CLIENT-UX-001` (`2c8e2b8`), `OMEN-ENGINE-003` (`7d5ecf6`), `OMEN-THEMES-001` (`ea7996e`) complete; `OMEN-ART-003` (84/139 old art regen done, resuming 55 remaining after image-gen quota reset).
-- **Wave 8B (Active):** `OMEN-QA-004` (P2 server test suite refactor — 5 trade-offs approved, Phase 2 running).
-- **Wave 9A (Serialized Competitive Ladder & Formats):** `OMEN-RANK-001` (P2 MMR/ladder) → `OMEN-RUNS-001` (P2 7W/3L Constructed & Draft runs) → `OMEN-BO3-001` (P2 Best-of-3 & 15-card sideboarding).
-- **Wave 9B (Cosmetics, Social & Toolchain):** `OMEN-EMOTES-001` (P3 emotes) → `OMEN-CARD-VARIANTS-001` (P3 alt art/foiling) → `OMEN-STORE-001` (P3 cosmetics store) → `OMEN-SOCIAL-001` (P3 private lobbies/spectator) → `OMEN-INFRA-001` (P3 Java/Jetty/Maven/Proto).
+- **Wave 8A–8B (4/5 Complete, 1 Waiting Image Quota):** `OMEN-CLIENT-UX-001` (`2c8e2b8`), `OMEN-ENGINE-003` (`7d5ecf6`), `OMEN-THEMES-001` (`ea7996e`), `OMEN-QA-004` (`7eedafa`) complete; `OMEN-ART-003` (84/139 old art regen done, resuming 55 remaining after image-gen quota reset).
+- **Wave 9A (Active — Serialized Competitive Ladder & Formats):** `OMEN-RANK-001` (P2 `RANK-1A` MMR/ladder — In Progress) → `OMEN-RUNS-001` (P2 `RUN-1B` 7W/3L Constructed & Draft runs) → `OMEN-BO3-001` (P2 `1A`/loser-first/`3A`/`4A` Best-of-3 & 15-card sideboarding).
+- **Wave 9B (Cosmetics, Social & Toolchain):** `OMEN-EMOTES-001` (P3 emotes) → `OMEN-CARD-VARIANTS-001` (P3 alt art/foiling) → `OMEN-STORE-001` (P3 `STORE-1A` cosmetics store) → `OMEN-SOCIAL-001` (P3 private lobbies/spectator) → `OMEN-INFRA-001` (P3 Java/Jetty/Maven/Proto).
 
 ## Goal Register
 
 | Goal ID | Priority | Status | Dependencies | Tracker |
 | :--- | :--- | :--- | :--- | :--- |
-| `OMEN-QA-004` | P2 | In Progress (**Wave 8B**: Phase 2 server test refactor, 5 trade-offs approved) | `EVENT-001`, `ENGINE-003` (done) | [QA-004](goals/OMEN-QA-004.md) |
+| `OMEN-RANK-001` | P2 | In Progress (**Wave 9A**: `RANK-1A` MMR, tiers & expanding-window queue) | `SEC-001`, `DB-001` (done) | [RANK-001](goals/OMEN-RANK-001.md) |
 | `OMEN-ART-003` | P2 | In Progress (**Wave 8A**: old card art regen 84/139 done; waiting image quota) | `ART-002`, `ART-GUIDE-001`, `LORE-006`, `SET-001` (done) | [ART-003](goals/OMEN-ART-003.md) |
-| `OMEN-RANK-001` | P2 | Approved / Queued (**Wave 9A**: `RANK-1A` MMR & ladder) | `SEC-001`, `DB-001` (done) | [RANK-001](goals/OMEN-RANK-001.md) |
 | `OMEN-RUNS-001` | P2 | Approved / Queued (**Wave 9A**: `RUN-1B` 7W/3L runs) | `SEC-001`, `DB-001` (done), `RANK-001` | [RUNS-001](goals/OMEN-RUNS-001.md) |
 | `OMEN-BO3-001` | P2 | Approved / Queued (**Wave 9A**: `1A`/loser-first/`3A`/`4A` Bo3) | `SEC-001`, `DB-001` (done), `RANK-001`, `RUNS-001` | [BO3-001](goals/OMEN-BO3-001.md) |
 | `OMEN-EMOTES-001` | P3 | Planned (**Wave 9B**: in-match sticker emotes & mute) | `CLIENT-UI-001`, `CLIENT-ANIM-001`, `SEC-001` (done) | [EMOTES-001](goals/OMEN-EMOTES-001.md) |
@@ -29,7 +27,7 @@
 | `OMEN-CLIENT-TOUCH-001` | P2 | Verified (Automated) / Pending Device Check | `MOBILE-EXPORT-001` (done) | [TOUCH-001](goals/OMEN-CLIENT-TOUCH-001.md) |
 | `OMEN-REPLAY-RECOVERY-001` | — | Deferred | — | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-WEB-001`, `LORE-003`, `CARDS-002` | — | Closed (folded → `WEB-002`, `LORE-002`, `BALANCE-002`) | — | `goals/*.md` |
-| `OMEN-THEMES-001`, `ENGINE-003`, `CLIENT-UX-001`, `NET-001`, `SET-001`, `DB-001`, `SEC-001`, `CLIENT-ANIM-001`, `LORE-006`, `PROTO-003`, `BALANCE-002`, `WEB-002`, `AUDIO-002`, `TUTORIAL-002`, `AI-001`, `AI-002`, `CLIENT-UI-001`, `SERVER-OBS-001` | — | Complete (Wave 6–8A: `ea7996e`, `7d5ecf6`, `2c8e2b8`, `a47dd01`, `1035e1d`, `87fe771`, `e1f9131`, `dd3a1e7`, `0ca06ed`, `ef840de`, `d487e6e`, `153b682`, `d837118`, `cedbae1`, `df026d7`, `c6da24a`, `aed4f5b`, `b6d5350`) | — | `goals/*.md` |
+| `OMEN-QA-004`, `THEMES-001`, `ENGINE-003`, `CLIENT-UX-001`, `NET-001`, `SET-001`, `DB-001`, `SEC-001`, `CLIENT-ANIM-001`, `LORE-006`, `PROTO-003`, `BALANCE-002`, `WEB-002`, `AUDIO-002`, `TUTORIAL-002`, `AI-001`, `AI-002`, `CLIENT-UI-001`, `SERVER-OBS-001` | — | Complete (Wave 6–8B: `7eedafa`, `ea7996e`, `7d5ecf6`, `2c8e2b8`, `a47dd01`, `1035e1d`, `87fe771`, `e1f9131`, `dd3a1e7`, `0ca06ed`, `ef840de`, `d487e6e`, `153b682`, `d837118`, `cedbae1`, `df026d7`, `c6da24a`, `aed4f5b`, `b6d5350`) | — | `goals/*.md` |
 | `OMEN-PROTO-002`, `COLOR-PIE-001`, `MECHANICS-002`, `LORE-004`, `REVEAL-001`, `LORE-005` | — | Complete (Wave 5: `3e1bac5`, `7642542`, `adbe121`, `f480ed0`, `fbeb327`, `43846b2`) | — | `goals/*.md` |
 | `OMEN-ENGINE-002`, `CLIENT-UI-KIT-001`, `ART-004`, `LORE-002`, `MECHANICS-001` | — | Complete (Wave 4B: `ed1b81f`, `2765b0d`, `ce01266`, `9a33f24`, `14d6a5b`) | — | `goals/*.md` |
 | `OMEN-EVENT-001`, `ART-GUIDE-001`, `MOBILE-EXPORT-001`, `LORE-001`, `BALANCE-001`, `AUDIO-001` | — | Complete (Wave 4A: `0695f69`, `b5a59eb`, `799fb42`, `bf4078b`, `4d04dbd`, `bddad20`) | — | `goals/*.md` |
