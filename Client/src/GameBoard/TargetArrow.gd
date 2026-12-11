@@ -47,6 +47,12 @@ func _ready():
 	_accents.name = "Accents"
 	add_child(_accents)
 	_accents.draw.connect(_draw_accents)
+	var MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
+	var fade_d := MotionTokens.duration(0.10)
+	if fade_d > 0.0:
+		modulate.a = 0.0
+		var tw := create_tween()
+		tw.tween_property(self, "modulate:a", 1.0, fade_d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _stroke(node_name, width, color):
 	var line = Line2D.new()
@@ -93,6 +99,9 @@ func set_endpoints(start, end):
 	_accents.queue_redraw()
 
 func _process(delta):
+	var MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
+	if MotionTokens.is_reduced_motion():
+		return
 	_clock += delta
 	if visible and _initialized:
 		_accents.queue_redraw()
@@ -100,11 +109,15 @@ func _process(delta):
 func _draw_accents():
 	if not _initialized or not visible:
 		return
+	var MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
+	var reduced: bool = MotionTokens.is_reduced_motion()
 	# Small origin socket and restrained destination reticle.
 	_accents.draw_circle(_start, 6.0, Color("14242d"))
 	_accents.draw_arc(_start, 5.0, 0, TAU, 32, Color(tint, 0.85), 1.5, true)
-	var radius = 11.0 + sin(_clock * 2.8) * 1.0
+	var radius = 11.0 if reduced else 11.0 + sin(_clock * 2.8) * 1.0
 	_accents.draw_arc(_end, radius, 0, TAU, 40, Color(tint, 0.25), 1.0, true)
+	if reduced:
+		return
 	# Glints communicate direction without an intrusive dashed line.
 	for i in range(3):
 		var t = fmod(_clock * 0.26 + i / 3.0, 1.0)

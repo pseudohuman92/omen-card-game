@@ -131,6 +131,34 @@ func setup(card_data, collection_card := false, square := false):
 	_close_button.add_theme_font_override("font", HEADING_FONT)
 	_close_button.add_theme_font_size_override("font_size", 20)
 	surface.add_child(_close_button)
+	_animate_open(backdrop, preview_scale)
+
+func _animate_open(backdrop: ColorRect, target_scale: float) -> void:
+	var MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
+	var d := MotionTokens.duration(0.18)
+	if d <= 0.0:
+		return
+	var tw := create_tween().set_parallel(true)
+	if is_instance_valid(backdrop):
+		backdrop.modulate.a = 0.0
+		tw.tween_property(backdrop, "modulate:a", 1.0, MotionTokens.duration(0.14)).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if is_instance_valid(_preview_card):
+		var target_pos := _preview_card.position
+		var start_scale := target_scale * 0.95
+		var size_delta := _preview_card.size * (target_scale - start_scale) * 0.5
+		_preview_card.modulate.a = 0.0
+		_preview_card.scale = Vector2.ONE * start_scale
+		_preview_card.position = target_pos + size_delta
+		tw.tween_property(_preview_card, "modulate:a", 1.0, d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_preview_card, "scale", Vector2.ONE * target_scale, d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+		tw.tween_property(_preview_card, "position", target_pos, d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	if is_instance_valid(_tooltip_panel):
+		_tooltip_panel.modulate.a = 0.0
+		tw.tween_property(_tooltip_panel, "modulate:a", 1.0, d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	for rel in _related_controls:
+		if is_instance_valid(rel):
+			rel.modulate.a = 0.0
+			tw.tween_property(rel, "modulate:a", 1.0, d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 
 func _add_card(surface: Control, card_data, origin: Vector2, card_size: Vector2, preview_scale: float) -> Control:
 	var preview = GS.CardScene.instantiate()

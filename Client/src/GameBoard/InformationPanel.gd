@@ -127,10 +127,13 @@ func _build_debt_badge(lower_y: float) -> void:
 	add_child(_debt_badge)
 
 func update_debt(amount: int) -> void:
+	var previous := _debt_amount
 	_debt_amount = maxi(0, amount)
 	if is_instance_valid(_debt_badge) and is_instance_valid(_debt_label):
 		_debt_badge.visible = _debt_amount > 0
 		_debt_label.text = "DEBT %d" % _debt_amount
+		if _debt_amount > previous:
+			_pulse_control(_debt_badge, Color("#FF9CAC"), 1.12, 0.20)
 
 func _draw() -> void:
 	draw_style_box(FRAME, Rect2(Vector2.ZERO, size))
@@ -169,7 +172,11 @@ func update_player(player) -> void:
 	_name_label.text = username.to_upper()
 	_name_label.add_theme_font_size_override("font_size", 14 if username.length() > 10 else 17 if username.length() > 7 else 19)
 	_health_label.text = str(player.get_health()) if player else "0"
-	_energy_label.text = "%d/%d" % [player.get_energy(), player.get_maxEnergy()] if player else "0/0"
+	var prev_energy_text := _energy_label.text
+	var new_energy_text := "%d/%d" % [player.get_energy(), player.get_maxEnergy()] if player else "0/0"
+	_energy_label.text = new_energy_text
+	if prev_energy_text != "0/0" and new_energy_text != prev_energy_text:
+		_pulse_control(_energy_label, Color("#D6E8F2"), 1.12, 0.16)
 	_studies_label.text = str(player.get_studiesLeft()) if player else "0"
 	var debt := 0
 	if player and player.has_method("get_debt"):
@@ -180,21 +187,57 @@ func animate_health_damage() -> void:
 	# Repeated hits restart the pulse without leaving a stale tint or scale.
 	if not is_instance_valid(_health_label):
 		return
+	var MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 	if _health_damage_tween and _health_damage_tween.is_running():
 		_health_damage_tween.kill()
 	_health_label.pivot_offset = _health_label.size * 0.5
 	_health_label.self_modulate = Color("#ff5144")
+	var d := MotionTokens.duration(0.36)
+	if d <= 0.0:
+		_health_label.scale = Vector2.ONE
+		_health_damage_tween = create_tween()
+		_health_damage_tween.tween_property(_health_label, "self_modulate", Color.WHITE, 0.14)
+		return
 	_health_label.scale = Vector2(1.22, 1.22)
 	_health_damage_tween = create_tween().set_parallel(true)
-	_health_damage_tween.tween_property(_health_label, "scale", Vector2.ONE, 0.42).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
-	_health_damage_tween.tween_property(_health_label, "self_modulate", Color.WHITE, 0.42)
+	_health_damage_tween.tween_property(_health_label, "scale", Vector2.ONE, d).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+	_health_damage_tween.tween_property(_health_label, "self_modulate", Color.WHITE, d)
+
+func animate_health_heal() -> void:
+	if is_instance_valid(_health_label):
+		_pulse_control(_health_label, Color("#7ED492"), 1.18, 0.24)
+
+func _pulse_control(target: Control, tint: Color, peak_scale := 1.14, base_duration := 0.18) -> void:
+	if not is_instance_valid(target) or not target.is_inside_tree():
+		return
+	var MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
+	var d := MotionTokens.duration(base_duration)
+	if d <= 0.0:
+		return
+	var prev = target.get_meta("_omen_pulse_tween") if target.has_meta("_omen_pulse_tween") else null
+	if prev is Tween and prev.is_valid():
+		prev.kill()
+	target.pivot_offset = target.size * 0.5
+	target.self_modulate = tint
+	target.scale = Vector2(peak_scale, peak_scale)
+	var tw := create_tween().set_parallel(true)
+	target.set_meta("_omen_pulse_tween", tw)
+	tw.tween_property(target, "scale", Vector2.ONE, d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
+	tw.tween_property(target, "self_modulate", Color.WHITE, d)
 
 func update_pool(pool) -> void:
 	var counts := {}
 	for group in pool:
 		counts[CS.to_knowledge_string(group.get_knowledge())] = group.get_count()
 	for code in CODES:
-		_knowledge_labels[code].text = str(counts.get(code, 0))
+		var lbl: Label = _knowledge_labels[code]
+		var prev_val := int(lbl.text)
+		var next_val := int(counts.get(code, 0))
+		lbl.text = str(next_val)
+		if next_val > prev_val:
+			_pulse_control(lbl, FACTIONS[code]["color"].lightened(0.25), 1.22, 0.20)
+			if _knowledge_icons.has(code):
+				_pulse_control(_knowledge_icons[code], FACTIONS[code]["color"].lightened(0.2), 1.18, 0.20)
 
 func _process(_delta: float) -> void:
 	_update_knowledge_choices()

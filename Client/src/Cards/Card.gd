@@ -4,16 +4,18 @@ class_name Card
 # Interactive card surface. The same script handles hand, battlefield, and
 # discard contexts; the owning zone controls card size and presentation.
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
-const BORDER_READY := Color("#4edfa7")
-const BORDER_ATTACK := Color("#f16b61")
-const BORDER_BLOCK := Color("#70b7f5")
-const BORDER_SELECTED := Color("#e5d06d")
-const DROP_PLAY_IDLE := Color(0.31, 0.87, 0.65, 0.16)
-const DROP_PLAY_ACTIVE := Color(0.31, 0.87, 0.65, 0.34)
-const DROP_PLAY_BORDER := Color("#4edfa7")
+const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
+const BORDER_READY := Color("#D6AE58")
+const BORDER_ATTACK := Color("#D9554C")
+const BORDER_BLOCK := Color("#6BA8DC")
+const BORDER_SELECTED := Color("#F0DC82")
+const DROP_PLAY_IDLE := Color(0.84, 0.68, 0.35, 0.16)
+const DROP_PLAY_ACTIVE := Color(0.84, 0.68, 0.35, 0.34)
+const DROP_PLAY_BORDER := Color("#D6AE58")
 const DROP_STUDY_IDLE := Color(0.41, 0.85, 0.90, 0.18)
 const DROP_STUDY_ACTIVE := Color(0.41, 0.85, 0.90, 0.38)
 const DROP_STUDY_BORDER := Color("#68d8e6")
+var _glow_clock := 0.0
 var card
 var initial_size
 var blocking = false
@@ -272,7 +274,14 @@ func _process(delta):
 	if _hover_lift != null:
 		_hover_lift.update(delta, lift_active)
 	if !display:
-		set_border_color(get_border_color())
+		var target_border: Color = get_border_color()
+		if target_border == BORDER_READY and not MotionTokens.is_reduced_motion():
+			_glow_clock += delta
+			var pulse := 0.80 + 0.20 * (0.5 + 0.5 * sin(_glow_clock * (TAU / 1.8)))
+			target_border = Color(target_border.r, target_border.g, target_border.b, pulse)
+		else:
+			_glow_clock = 0.0
+		set_border_color(target_border)
 
 func _is_square_card() -> bool:
 	var root = find_parent("Card") as AspectRatioContainer
@@ -601,7 +610,15 @@ func _update_touch_drag(finger_pos: Vector2) -> void:
 		var target_pos := finger_pos - Vector2(preview_size.x * 0.5, preview_size.y * 0.78)
 		target_pos.x = clampf(target_pos.x, 8.0, maxf(8.0, viewport_size.x - preview_size.x - 8.0))
 		target_pos.y = clampf(target_pos.y, 8.0, maxf(8.0, viewport_size.y - preview_size.y - 8.0))
+		var dx := target_pos.x - _touch_drag_preview.position.x
 		_touch_drag_preview.position = target_pos
+		if is_instance_valid(card_copy):
+			card_copy.pivot_offset = preview_size * 0.5
+			if MotionTokens.is_reduced_motion():
+				card_copy.rotation = 0.0
+			else:
+				var desired_rot := deg_to_rad(clampf(dx * 0.45, -8.0, 8.0))
+				card_copy.rotation = lerpf(card_copy.rotation, desired_rot, 0.35)
 		if is_instance_valid(_touch_drag_hint_label):
 			match _touch_drop_zone:
 				"play":

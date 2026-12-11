@@ -45,21 +45,23 @@ static func collect(state, previous_state, damage_values: Dictionary, informatio
 			var p_after: Dictionary = current[key]
 			var p_after_hp: int = int(p_after.health)
 			var p_after_sh: int = int(p_after.shield)
-			if p_after_hp >= p_before_hp and p_after_sh >= p_before_sh:
-				continue
 			var player_id: String = key.trim_prefix("player:")
 			var panel = information_panels.get("Player" if player_id == state.get_player().get_id() else "Opponent")
-			if is_instance_valid(panel):
+			if not is_instance_valid(panel):
+				continue
+			var p_meta := {
+				"health_before": p_before_hp,
+				"health_after": p_after_hp,
+				"shield_before": p_before_sh,
+				"shield_after": p_after_sh,
+				"hp_delta": p_after_hp - p_before_hp,
+				"shield_delta": p_after_sh - p_before_sh,
+			}
+			if p_after_hp < p_before_hp or p_after_sh < p_before_sh:
 				var found_attackers := {}
 				for source_card in linked_cards:
 					if source_card.get_combat() and source_card.get_combat().get_attackTarget() == player_id:
 						found_attackers[source_card.get_id()] = true
-				var p_meta := {
-					"health_before": p_before_hp,
-					"health_after": p_after_hp,
-					"shield_before": p_before_sh,
-					"shield_after": p_after_sh,
-				}
 				if found_attackers.is_empty():
 					var ev := {"kind": "player", "panel": panel, "source": ""}
 					ev.merge(p_meta)
@@ -69,12 +71,44 @@ static func collect(state, previous_state, damage_values: Dictionary, informatio
 						var ev := {"kind": "player", "panel": panel, "source": attacker_id}
 						ev.merge(p_meta)
 						damage_events.append(ev)
+			elif p_after_hp > p_before_hp:
+				var ev := {"kind": "player_heal", "panel": panel, "source": ""}
+				ev.merge(p_meta)
+				damage_events.append(ev)
+			elif p_after_sh > p_before_sh:
+				var ev := {"kind": "player_shield_gain", "panel": panel, "source": ""}
+				ev.merge(p_meta)
+				damage_events.append(ev)
 			continue
 		var before: Dictionary = damage_values[key]
 		var after: Dictionary = current[key]
 		var card_id: String = key.trim_prefix("card:")
 		if after.health >= before.health and after.shield >= before.shield \
 				and not (previous_play.has(card_id) and current_discard.has(card_id)):
+			if after.health > before.health:
+				damage_events.append({
+					"kind": "card_heal",
+					"source": "",
+					"target": card_id,
+					"health_before": int(before.health),
+					"health_after": int(after.health),
+					"shield_before": int(before.shield),
+					"shield_after": int(after.shield),
+					"hp_delta": int(after.health) - int(before.health),
+					"shield_delta": int(after.shield) - int(before.shield),
+				})
+			elif after.shield > before.shield:
+				damage_events.append({
+					"kind": "card_shield_gain",
+					"source": "",
+					"target": card_id,
+					"health_before": int(before.health),
+					"health_after": int(after.health),
+					"shield_before": int(before.shield),
+					"shield_after": int(after.shield),
+					"hp_delta": int(after.health) - int(before.health),
+					"shield_delta": int(after.shield) - int(before.shield),
+				})
 			continue
 		var card: GS.ServerGameMessages.CardP = _find_state_card(state_cards, card_id)
 		var other_id := _find_blocker_for_attacker(linked_cards, card_id)
@@ -90,7 +124,21 @@ static func collect(state, previous_state, damage_values: Dictionary, informatio
 			var pair_key := "%s:%s" % [pair[0], pair[1]]
 			if not animated_collisions.has(pair_key):
 				# Both participants deal combat damage simultaneously.
-				damage_events.append({"kind": "collision", "source": pair[0], "target": pair[1]})
+				var b0: Dictionary = damage_values.get("card:" + pair[0], {})
+				var a0: Dictionary = current.get("card:" + pair[0], {})
+				var b1: Dictionary = damage_values.get("card:" + pair[1], {})
+				var a1: Dictionary = current.get("card:" + pair[1], {})
+				damage_events.append({
+					"kind": "collision",
+					"source": pair[0],
+					"target": pair[1],
+					"source_hp_delta": int(a0.get("health", 0)) - int(b0.get("health", 0)),
+					"source_shield_delta": int(a0.get("shield", 0)) - int(b0.get("shield", 0)),
+					"source_shield_after": int(a0.get("shield", 0)),
+					"target_hp_delta": int(a1.get("health", 0)) - int(b1.get("health", 0)),
+					"target_shield_delta": int(a1.get("shield", 0)) - int(b1.get("shield", 0)),
+					"target_shield_after": int(a1.get("shield", 0)),
+				})
 				animated_collisions[pair_key] = true
 		else:
 			damage_events.append({
@@ -101,6 +149,8 @@ static func collect(state, previous_state, damage_values: Dictionary, informatio
 				"health_after": int(after.health),
 				"shield_before": int(before.shield),
 				"shield_after": int(after.shield),
+				"hp_delta": int(after.health) - int(before.health),
+				"shield_delta": int(after.shield) - int(before.shield),
 			})
 	return {"values": current, "events": damage_events}
 
