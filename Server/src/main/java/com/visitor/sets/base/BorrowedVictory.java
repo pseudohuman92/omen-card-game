@@ -13,7 +13,7 @@ public final class BorrowedVictory extends Ritual {
                 "Each allied unit gains +2{A}/+0{H} and Blitz until end of turn.", owner);
         addIntrinsicPrintedKeyword(Keyword.Debt, 4);
         playable.addResolveEffect(() -> game.getAllFrom(controller, Base.Zone.Play,
-                Predicates.isAllyUnit(controller)).forEach(unit -> {
+                Predicates.isAllyUnit(this)).forEach(unit -> {
             game.addAttackAndHealth(unit.getId(), 2, 0, true);
             game.addCombatAbility(unit.getId(), Blitz, true);
         }));

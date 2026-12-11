@@ -28,7 +28,7 @@ public class ShieldBarrage extends Cantrip {
                 "Remove all current shields from target allied unit. Deal damage to target enemy unit equal to the number of shields removed this way.",
                 owner);
         playable.addPlay(withCost -> shieldAmount = 0);
-        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(controller), t -> {
+        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(this), t -> {
             shieldAmount = 0;
             com.visitor.card.Card ally = game.getCard(t);
             if (ally != null && ally.zone == Base.Zone.Play) {
@@ -36,7 +36,7 @@ public class ShieldBarrage extends Cantrip {
                 if (shieldAmount > 0) ally.removeShields(shieldAmount);
             }
         }, "Remove all shields from ally unit.", false);
-        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(this),
                 t -> {
                     if (shieldAmount > 0) game.dealDamage(getId(), t, shieldAmount);
                 }, "Choose an enemy unit.", false);

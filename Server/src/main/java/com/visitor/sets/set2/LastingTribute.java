@@ -22,20 +22,20 @@ public final class LastingTribute extends Ritual {
         owner);
     playable.addTargetSingleUnit(
         Base.Zone.Play,
-        Predicates.isAllyUnit(controller),
+        Predicates.isAllyUnit(this),
         game::destroy,
         "Choose an allied unit to sacrifice.",
         true);
     playable.addResolveEffect(
         () -> {
           int available =
-              game.getAllFrom(controller, Base.Zone.Play, Predicates.isAllyUnit(controller)).size();
+              game.getAllFrom(controller, Base.Zone.Play, Predicates.isAllyUnit(this)).size();
           if (available > 0) {
             for (UUID id :
                 game.selectFromZone(
                     controller,
                     Base.Zone.Play,
-                    Predicates.isAllyUnit(controller),
+                    Predicates.isAllyUnit(this),
                     0,
                     Math.min(2, available),
                     "Choose up to two other allied units to gain Shield 2.")) {

@@ -21,9 +21,9 @@ public final class PredatoryInstinct extends Cantrip {
         super(game, "Predatory Instinct", 2, new CounterMap<>(GREEN, 1), "Target allied unit and target enemy unit deal damage equal to their Attack to each other.\nIf your unit survives, heal 2{H} from it.", owner);
 
         playable.addPlay(withCost -> { ally = null; enemy = null; });
-        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(controller),
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(this),
                 id -> ally = id, "Choose an allied unit.", false);
-        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(this),
                 id -> enemy = id, "Choose an enemy unit.", false);
         playable.addResolveEffect(() -> {
             Card yourUnit = game.getCard(ally);

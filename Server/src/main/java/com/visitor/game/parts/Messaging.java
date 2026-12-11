@@ -6,7 +6,9 @@ import com.visitor.game.Player;
 import com.visitor.game.PendingDecision;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
+import com.visitor.protocol.ClientGameMessages.ClientGameMessage;
 import com.visitor.protocol.ServerGameMessages;
+import com.visitor.protocol.ServerGameMessages.ServerGameMessage;
 import com.visitor.protocol.Types;
 import com.visitor.server.GameEndpointInterface;
 
@@ -18,7 +20,6 @@ import java.util.function.Predicate;
 import java.util.stream.Collectors;
 
 import static com.visitor.game.parts.Base.Zone.Both_Play;
-import static com.visitor.helpers.UUIDHelper.toUUIDList;
 import static com.visitor.protocol.Types.SelectFromType.LIST;
 import static com.visitor.server.GeneralEndpoint.gameServer;
 import static java.util.logging.Level.SEVERE;
@@ -28,7 +29,51 @@ import static java.util.logging.Logger.getLogger;
  * Builds player-facing prompts and state messages. Normal snapshots hide the opponent's hand;
  * the match recorder separately constructs an unredacted snapshot for later replay.
  */
-public class Messaging extends Connections {
+public class Messaging extends ZoneAndLegality {
+    // ── Connection & Pending Decision Transport (consolidated from Connections) ──
+    /**
+     * Connection Methods
+     * To deal with client connections
+     */
+    public void addConnection(UUID playerId, GameEndpointInterface connection) {
+        if (ended || playerId == null || connection == null || !players.containsKey(playerId)) return;
+        GameEndpointInterface previous = connections.get(playerId);
+        connections.put(playerId, connection);
+        if (previous != null && previous != connection) {
+            previous.closeReplaced();
+        }
+    }
+
+    public void removeConnection(UUID playerId, GameEndpointInterface expected) {
+        if (playerId == null) return;
+        if (connections.get(playerId) == expected) {
+            connections.remove(playerId);
+        }
+    }
+
+    public void setLastMessage(UUID playerId, ServerGameMessage lastMessage) {
+        if (playerId == null || lastMessage == null || !players.containsKey(playerId)) return;
+        lastMessages.put(playerId, lastMessage);
+    }
+
+    public ServerGameMessage getLastMessage(UUID playerId) {
+        if (playerId == null) return null;
+        if (!ended && pendingDecision != null && !pendingDecision.answer.isDone()
+                && pendingDecision.getPlayerId().equals(playerId)) {
+            return pendingDecision.getRequest();
+        }
+        return lastMessages.get(playerId);
+    }
+
+    public boolean acceptResponse(UUID senderId, ClientGameMessage message) {
+        return !ended && pendingDecision != null && pendingDecision.accept(senderId, message);
+    }
+
+    public boolean isAiPlayer(UUID playerId) {
+        return playerId != null && players.get(playerId) instanceof com.visitor.game.AiPlayer;
+    }
+
+
     /**
      * Client Prompt Methods
      * When you need client to do something.
@@ -324,7 +369,11 @@ public class Messaging extends Connections {
             }
         }
         String[] selected = (String[]) ask(playerId, ServerGameMessages.ServerGameMessage.newBuilder().setSelectFrom(b));
-        return toUUIDList(selected);
+        Arraylist<UUID> uuids = new Arraylist<>();
+        for (String s : selected) {
+            uuids.add(UUID.fromString(s));
+        }
+        return uuids;
     }
 
     /** Forecast is private: only the choosing player receives inspected card identities. */

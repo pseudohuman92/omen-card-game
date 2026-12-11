@@ -21,7 +21,14 @@ import static com.visitor.protocol.Types.Phase.*;
  * Authoritative entry points for commands from players and AIs. Each method checks identity,
  * initiative, zone, timing, and target legality before mutating match state.
  */
-public class ClientActions extends Turns {
+public class ClientActions extends Actions {
+
+    // ── TurnManager Collaborator Delegates ──
+    protected final TurnManager turnManager = new TurnManager(this);
+
+    public void changePhase() { turnManager.changePhase(); }
+    protected final boolean repayDebtAtTurnStart(UUID player) { return turnManager.repayDebtAtTurnStart(player); }
+
     private void requirePlayer(UUID playerId) {
         require(!ended, "Match has ended");
         require(playerId != null && players.containsKey(playerId), "Unknown player");

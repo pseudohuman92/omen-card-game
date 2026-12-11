@@ -1,84 +1,39 @@
 package com.visitor.sets.base;
 
-import com.visitor.game.events.TypedFacts;
-import com.visitor.game.events.TypedObserver;
-
 import com.visitor.card.Card;
 import com.visitor.card.Card.Keyword;
-import com.visitor.card.containers.ActivatedAbility;
+import com.visitor.card.dsl.Ability;
+import com.visitor.card.dsl.KnowledgeCost;
+import com.visitor.card.dsl.TransformSupport;
+import com.visitor.card.dsl.TriggerDsl;
 import com.visitor.card.types.Asset;
-import com.visitor.game.PendingTransform;
-import com.visitor.game.parts.Base;
+import com.visitor.game.events.TypedFacts;
 import com.visitor.game.parts.Game;
-import com.visitor.helpers.CounterMap;
-import java.util.HashSet;
-import java.util.Set;
+
 import java.util.UUID;
-import static com.visitor.protocol.Types.Knowledge.BLUE;
 
 public final class ProbabilityEngine extends Asset {
-    private final Set<Integer> bankedTurns = new HashSet<>();
-    private int unbankedTurn = Integer.MIN_VALUE;
-    private UUID trackedController;
+    private final TransformSupport.MultiTurnTransformTracker transformTracker;
 
     public ProbabilityEngine(Game game, UUID owner) {
-        super(game, "Probability Engine", 2, new CounterMap<>(BLUE, 2),
+        super(game, "Probability Engine", 2, KnowledgeCost.blue(2),
                 "{1}, {Use}: Forecast 1.\nTransform: At the end of your turn, if you have completed a Forecast that inspected at least one card on three of your turns while this Asset is in play, transform into Oracle of Singularity.", owner);
-        this.trackedController = owner;
         addIntrinsicKeyword(Keyword.Transform, false);
-        activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, "{1}, {Use}: Forecast 1.",
-                () -> game.forecast(controller, 1)).setDepleting().setSlow());
-        addObserver(TypedObserver.on(this, TypedFacts.ForecastCompleted.class, event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
-                        && game.isControllerTurn(controller)
-                        && controller.equals(event.playerId()) && event.inspectedCount() > 0, event -> recordQualifiedTurn(game.currentGlobalTurn())));
-        addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller)
-                        && !getTransformProgress().isTransformed(), event -> evaluateTurnEndTransform(controller)));
-    }
-
-    private void checkControllerContinuity() {
-        if (trackedController != null && !trackedController.equals(controller)) {
-            discardUnbankedCurrentTurn();
-            trackedController = controller;
-        }
-    }
-
-    private void recordQualifiedTurn(int turn) {
-        checkControllerContinuity();
-        if (getTransformProgress().creditQualifiedTurn(turn, true) && !bankedTurns.contains(turn)) {
-            unbankedTurn = turn;
-        }
+        Ability.slow(this, 1, "{1}, {Use}: Forecast 1.")
+                .depleting()
+                .effect(() -> game.forecast(controller, 1))
+                .register();
+        this.transformTracker = TransformSupport.trackQualifiedTurns(this, 3, OracleofSingularity.class, tracker ->
+                TriggerDsl.onWhenInPlay(this, TypedFacts.ForecastCompleted.class,
+                        event -> !getTransformProgress().isTransformed()
+                                && game.isControllerTurn(controller)
+                                && controller.equals(event.playerId())
+                                && event.inspectedCount() > 0,
+                        event -> tracker.creditCurrentTurn()));
     }
 
     public boolean discardUnbankedCurrentTurn() {
-        if (getTransformProgress().isTransformed() || unbankedTurn == Integer.MIN_VALUE
-                || bankedTurns.contains(unbankedTurn)) {
-            return false;
-        }
-        unbankedTurn = Integer.MIN_VALUE;
-        getTransformProgress().clearAfterTransform();
-        for (Integer banked : bankedTurns) {
-            getTransformProgress().creditQualifiedTurn(banked, true);
-        }
-        return true;
-    }
-
-    private void evaluateTurnEndTransform(UUID endingTurnPlayer) {
-        checkControllerContinuity();
-        if (zone != Base.Zone.Play || !controller.equals(endingTurnPlayer) || getTransformProgress().isTransformed()) return;
-        int turn = game.currentGlobalTurn();
-        if (unbankedTurn == turn) {
-            bankedTurns.add(turn);
-            unbankedTurn = Integer.MIN_VALUE;
-        }
-        if (getTransformProgress().reached(3)) {
-            game.enqueuePendingTransform(new PendingTransform(this,
-                    "base.ProbabilityEngine", "base.OracleofSingularity"));
-        }
-    }
-
-    @Override public void leavePlay() {
-        discardUnbankedCurrentTurn();
-        super.leavePlay();
+        return transformTracker.discardUnbankedCurrentTurn();
     }
 
     @Override public Card createTransformDestination() {

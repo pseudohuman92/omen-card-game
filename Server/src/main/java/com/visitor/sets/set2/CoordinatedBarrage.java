@@ -23,7 +23,7 @@ public final class CoordinatedBarrage extends Cantrip {
         owner);
     playable.addTargetSingleUnit(
         Base.Zone.Both_Play,
-        Predicates.isEnemyUnit(controller),
+        Predicates.isEnemyUnit(this),
         id -> {
           int attackedCount =
               game.getAllFrom(

@@ -22,7 +22,7 @@ public final class CombustionFormula extends Cantrip {
         owner);
     playable.addTargetSingleUnit(
         Base.Zone.Both_Play,
-        Predicates.isEnemyUnit(controller),
+        Predicates.isEnemyUnit(this),
         id -> {
           Card target = game.getCard(id);
           if (target == null || target.zone != Base.Zone.Play) return;

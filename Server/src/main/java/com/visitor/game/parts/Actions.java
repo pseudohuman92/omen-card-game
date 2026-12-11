@@ -9,8 +9,8 @@ import com.visitor.game.events.TypedFacts;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.HelperFunctions;
 import com.visitor.helpers.Predicates;
-import com.visitor.helpers.UUIDHelper;
 import com.visitor.card.containers.Damage;
+import com.visitor.protocol.Types;
 
 import java.lang.reflect.Constructor;
 import java.lang.reflect.InvocationTargetException;
@@ -24,7 +24,208 @@ import static java.util.logging.Logger.getLogger;
 /** Common rule actions invoked by cards and turn flow, including draw, damage,
  * destruction, discard, and changes to player/card state. These methods create
  * the corresponding events so triggers see the same results as direct actions. */
-public class Actions extends PlayerDelegators {
+public class Actions extends Stack {
+
+    // ── CombatEngine Collaborator Delegates ──
+    protected final CombatEngine combatEngine = new CombatEngine(this);
+
+    public boolean isKillerUsed(UUID cardId) { return combatEngine.isKillerUsed(cardId); }
+    public void resetKiller(UUID cardId) { combatEngine.resetKiller(cardId); }
+    public void enableKiller(Card card) { combatEngine.enableKiller(card); }
+    public void killerAttack(UUID attackerId, UUID defenderId) { combatEngine.killerAttack(attackerId, defenderId); }
+    public final boolean isDeclaredAttacker(UUID cardId) { return combatEngine.isDeclaredAttacker(cardId); }
+    public final boolean isDeclaredBlocker(UUID cardId) { return combatEngine.isDeclaredBlocker(cardId); }
+    protected final void clearCombatParticipationOnControlChange(Card c) { combatEngine.clearCombatParticipationOnControlChange(c); }
+    public void dealDamage(UUID sourceId, UUID targetId, Damage damage) { combatEngine.dealDamage(sourceId, targetId, damage); }
+    public void dealDamage(UUID sourceId, UUID targetId, int damage) { combatEngine.dealDamage(sourceId, targetId, damage); }
+    public void dealDamageToAll(UUID playerId, UUID sourceId, Damage damage) { combatEngine.dealDamageToAll(playerId, sourceId, damage); }
+    void dealCombatDamage() { combatEngine.dealCombatDamage(); }
+    void unsetAttackers() { combatEngine.unsetAttackers(); }
+    void unsetBlockers() { combatEngine.unsetBlockers(); }
+    public void assignDamage(UUID id, Arraylist<UUID> possibleTargets, Damage damage, boolean trample) { combatEngine.assignDamage(id, possibleTargets, damage, trample); }
+    public Arraylist<Card> getPossibleBlockTargets(java.util.function.Predicate<Card> pred) { return combatEngine.getPossibleBlockTargets(pred); }
+
+    // ── Card Property Helpers (consolidated from CardDelegators) ──
+    /**
+     * Adders
+     */
+    public void addAttackAndHealth(UUID cardId, int attack, int health, boolean turnly) {
+        if (ended) return;
+        Card c = getCard(cardId);
+        if (c != null) c.addAttackAndHealth(attack, health, turnly);
+    }
+
+    public void addAttachmentTo(UUID attachedId, UUID attachmentId) {
+        if (ended) return;
+        Card c = getCard(attachedId);
+        if (c != null && attachmentId != null && !c.attachments.contains(attachmentId)) {
+            c.addAttachment(attachmentId);
+        }
+    }
+
+    public void addCombatAbility(UUID cardId, Card.Keyword combatAbility, boolean turnly) {
+        if (ended || combatAbility == null) return;
+        Card c = getCard(cardId);
+        if (c != null) c.addCombatAbility(combatAbility, turnly);
+    }
+
+    public void addShield(UUID id, int i, boolean turnly) {
+        if (ended || i <= 0) return;
+        Card c = getCard(id);
+        if (c != null) {
+            c.addShield(i, turnly);
+        } else if (getPlayer(id) != null) {
+            getPlayer(id).damagable.addShield(i, turnly);
+        }
+    }
+
+    /**
+     * Removers
+     */
+    public void removeAttachmentFrom(UUID attachedTo, UUID attachmentId) {
+        Card c = getCard(attachedTo);
+        if (c != null) c.removeAttachment(attachmentId);
+    }
+
+    public void removeAttackAndHealth(UUID cardId, int attack, int health) {
+        if (ended) return;
+        Card c = getCard(cardId);
+        if (c != null) {
+            c.loseAttack(attack);
+            c.loseHealth(health);
+        }
+    }
+
+    /**
+     * Getters
+     */
+    public int getAttack(UUID cardId) {
+        return getCard(cardId).getAttack();
+    }
+
+    public int getHealth(UUID cardId) {
+        return getCard(cardId).getHealth();
+    }
+
+    /**
+     * Setters
+     */
+    public void setAttackAndHealth(UUID cardId, int attack, int health) {
+        if (ended) return;
+        Card c = getCard(cardId);
+        if (c != null) {
+            c.setAttack(attack);
+            c.setHealth(health);
+        }
+    }
+
+    /**
+     * Misc
+     */
+    public void heal(UUID cardId, int healAmount) {
+        if (ended || healAmount <= 0) return;
+        Card c = getCard(cardId);
+        if (c != null) c.heal(healAmount);
+    }
+
+    // ── Player Helpers (consolidated from PlayerDelegators) ──
+    public Arraylist<Card> getPlayerCardsFromTop(UUID playerId, int count) {
+        return getPlayer(playerId) == null ? new Arraylist<>() : getPlayer(playerId).getFromTopOfDeck(count);
+    }
+    public void shuffleIntoDeck(UUID playerId, Card... cards) {
+        if (ended || cards == null || getPlayer(playerId) == null) return;
+        getPlayer(playerId).shuffleIntoDeck(cards);
+    }
+
+    public int getPlayerEnergy(UUID playerId) {
+        return getPlayer(playerId).getEnergy();
+    }
+
+    public int getMaxEnergy(UUID playerId) {
+        return getPlayer(playerId).getMaxEnergy();
+    }
+
+    public boolean hasMaxEnergy(UUID playerId, int count) {
+        return count >= 0 && getPlayer(playerId) != null && getPlayer(playerId).getMaxEnergy() >= count;
+    }
+
+    public boolean hasFreePlayCredit(UUID playerId) {
+        return getPlayer(playerId) != null && getPlayer(playerId).hasFreePlayCredit();
+    }
+
+    public void addFreePlayCredit(UUID playerId) {
+        if (ended || getPlayer(playerId) == null) return;
+        getPlayer(playerId).addFreePlayCredit();
+    }
+
+    public void armLastStand(UUID playerId) {
+        if (ended || getPlayer(playerId) == null) return;
+        getPlayer(playerId).armLastStand();
+    }
+
+
+    public void shuffleDeck(UUID playerId) {
+        if (ended || getPlayer(playerId) == null) return;
+        getPlayer(playerId).shuffleDeck();
+    }
+
+
+    public int getKnowledgeCount(UUID playerId, Types.Knowledge knowledge) {
+        return getPlayer(playerId) == null ? 0 : getPlayer(playerId).getKnowledgeCount(knowledge);
+    }
+
+    public int getTotalKnowledge(UUID playerId) {
+        if (getPlayer(playerId) == null) return 0;
+        int total = 0;
+        for (Types.Knowledge knowledge : Types.Knowledge.values()) {
+            if (knowledge != Types.Knowledge.NONE && knowledge != Types.Knowledge.UNRECOGNIZED)
+                total += getKnowledgeCount(playerId, knowledge);
+        }
+        return total;
+    }
+
+    public int getStudiesThisTurn(UUID playerId) {
+        return getPlayer(playerId) == null ? 0 : getPlayer(playerId).getStudiesThisTurn();
+    }
+
+    public boolean hasHealth(UUID playerId, int i) {
+        return getPlayer(playerId) != null && getPlayer(playerId).hasHealth(i);
+    }
+
+    public int getDeckSize(UUID playerId) {
+        return getPlayer(playerId) == null ? 0 : getPlayer(playerId).deck.size();
+    }
+
+    public void addEnergy(UUID playerId, int i, boolean turnly) {
+        if (ended || getPlayer(playerId) == null) return;
+        getPlayer(playerId).addEnergy(i, turnly);
+    }
+
+    public void removeEnergy(UUID playerId, int i) {
+        if (ended || getPlayer(playerId) == null) return;
+        getPlayer(playerId).removeEnergy(i);
+    }
+
+    public void removeMaxEnergy(UUID playerId, int count) {
+        if (ended || getPlayer(playerId) == null) return;
+        getPlayer(playerId).removeMaxEnergy(count);
+    }
+
+    public void loseHealth(UUID playerId, int count) {
+        if (ended || count <= 0 || getPlayer(playerId) == null) return;
+        getPlayer(playerId).payHealth(count);
+    }
+
+    public void addStudyCount(UUID playerId, int count) {
+        if (ended || getPlayer(playerId) == null) return;
+        getPlayer(playerId).addStudyCount(count);
+    }
+
+    public void gainHealth(UUID playerId, int health) {
+        if (ended || health <= 0 || getPlayer(playerId) == null) return;
+        getPlayer(playerId).addHealth(health);
+    }
+
 
     public Arraylist<UUID> draw(UUID playerId, int count) {
         if (ended || count <= 0 || getPlayer(playerId) == null) return new Arraylist<>();
@@ -227,7 +428,9 @@ public class Actions extends PlayerDelegators {
             if (card == null || card.zone != Hand || !playerId.equals(card.controller)
                     || !getPlayer(playerId).hand.contains(card) || !seen.add(card.getId())) return;
         }
-        discardSelected(playerId,UUIDHelper.toUUIDList(new Arraylist<>(cards)));
+        Arraylist<UUID> ids = new Arraylist<>();
+        for (Card card : cards) ids.add(card.getId());
+        discardSelected(playerId, ids);
     }
 
     private void discardSelected(UUID playerId,Arraylist<UUID> ids) {

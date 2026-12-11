@@ -23,9 +23,9 @@ public final class CinderRowBreacher extends Unit {
         addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class,
                 event -> zone == Base.Zone.Play && event.cardId().equals(getId()),
                 event -> {
-                    if (game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller)).isEmpty()) return;
+                    if (game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(this)).isEmpty()) return;
                     UUID targetId = game.selectFromZone(controller, Base.Zone.Both_Play,
-                            Predicates.isEnemyUnit(controller), 1, 1,
+                            Predicates.isEnemyUnit(this), 1, 1,
                             "Choose an enemy unit for Cinder Row Breacher.").get(0);
                     Card target = game.getCard(targetId);
                     if (target == null || target.zone != Base.Zone.Play) return;

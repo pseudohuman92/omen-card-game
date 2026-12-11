@@ -27,7 +27,7 @@ public class OutofCommision extends Cantrip {
                 2, new CounterMap(PURPLE, 2),
                 "Destroy target enemy unit with cost {4} or less.",
                 owner);
-        playable.addTargetSingleUnit(Base.Zone.Both_Play, and(Predicates.isEnemy(controller),
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, and(Predicates.isEnemy(this),
                 c->{ return ((Card) c).getCost() <= 4; }), game::destroy, "Choose a unit to destroy.", false);
     }
 }

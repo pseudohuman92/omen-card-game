@@ -37,7 +37,7 @@ public class Fortress extends Unit {
         subtypes.add(CardSubtype.Machine);
         subtypes.add(CardSubtype.Defender);
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, "{1}, {Use}: Target allied unit gains 2{S}.").setDepleting().setSlow()
-                .addTargeting(Both_Play, Predicates.isAllyUnit(controller), 1, 1, "Choose an allied unit.", t -> {
+                .addTargeting(Both_Play, Predicates.isAllyUnit(this), 1, 1, "Choose an allied unit.", t -> {
                     com.visitor.sets.MulticolorEffects.grantShield(game, controller, t, 2, false);
                     Card target = game.getCard(t);
                     if (zone == Base.Zone.Play && !getTransformProgress().isTransformed()

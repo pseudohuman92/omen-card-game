@@ -16,7 +16,7 @@ public class FlameStrike extends Ritual {
                 "Deal damage to any enemy equal to the number of {R} you have.",
                 owner);
 
-        playable.addTargetSingleUnitOrPlayer(Base.Zone.Both_Play_With_Players, Predicates.isEnemy(controller),
+        playable.addTargetSingleUnitOrPlayer(Base.Zone.Both_Play_With_Players, Predicates.isEnemy(this),
                 t -> game.dealDamage(getId(), t, game.getKnowledgeCount(controller, Types.Knowledge.RED)), false);
     }
 }

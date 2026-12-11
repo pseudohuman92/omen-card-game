@@ -10,8 +10,9 @@ import java.util.LinkedHashMap;
 /**
  * @param <Key>
  * @param <Value>
- * @author pseudo
+ * @deprecated Use {@link LinkedHashMap} directly. Retained temporarily only for {@code com.visitor.server} compatibility.
  */
+@Deprecated
 public class Hashmap<Key, Value> extends LinkedHashMap<Key, Value> {
 
 

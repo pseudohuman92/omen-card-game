@@ -52,12 +52,12 @@ public class Draft {
         return java.util.Collections.unmodifiableList(pool);
     }
 
-    public transient Hashmap<UUID, DraftEndpoint> connections;
-    public transient Hashmap<UUID, ArrayBlockingQueue<Object>> responses;
-    Hashmap<UUID, Player> players;
-    Hashmap<UUID, ServerGameMessages.ServerGameMessage> lastMessages;
-    Hashmap<UUID, Arraylist<Card>> possiblePicks;
-    Hashmap<UUID, UUID> pendingPickDecisionIds;
+    public transient java.util.Map<UUID, DraftEndpoint> connections;
+    public transient java.util.Map<UUID, ArrayBlockingQueue<Object>> responses;
+    java.util.Map<UUID, Player> players;
+    java.util.Map<UUID, ServerGameMessages.ServerGameMessage> lastMessages;
+    java.util.Map<UUID, Arraylist<Card>> possiblePicks;
+    java.util.Map<UUID, UUID> pendingPickDecisionIds;
     UUID id;
     int picksReceived;
     int roundPickCount;
@@ -86,12 +86,12 @@ public class Draft {
     public Draft(String playerName1, String playerName2, boolean secondPlayerIsAi, java.util.Collection<String> legalSets) {
         id = randomUUID();
         draftPool = poolForSets(legalSets);
-        players = new Hashmap<>();
-        connections = new Hashmap<>();
-        lastMessages = new Hashmap<>();
-        possiblePicks = new Hashmap<>();
-        pendingPickDecisionIds = new Hashmap<>();
-        responses = new Hashmap<>();
+        players = new java.util.LinkedHashMap<>();
+        connections = new java.util.LinkedHashMap<>();
+        lastMessages = new java.util.LinkedHashMap<>();
+        possiblePicks = new java.util.LinkedHashMap<>();
+        pendingPickDecisionIds = new java.util.LinkedHashMap<>();
+        responses = new java.util.LinkedHashMap<>();
         started = false;
         closed = false;
         lastActivityMillis = System.currentTimeMillis();
@@ -176,15 +176,15 @@ public class Draft {
     }
 
     private void addLastCards() {
-        UUID arbitraryPlayer = possiblePicks.getArbitraryKey();
+        UUID arbitraryPlayer = possiblePicks.keySet().iterator().next();
         players.get(getOpponentId(arbitraryPlayer)).deck.addAll(possiblePicks.get(arbitraryPlayer));
         players.get(arbitraryPlayer).deck.addAll(possiblePicks.get(getOpponentId(arbitraryPlayer)));
     }
 
     private void swapPossiblePicks() {
-        UUID arbitraryPlayer = possiblePicks.getArbitraryKey();
+        UUID arbitraryPlayer = possiblePicks.keySet().iterator().next();
         Arraylist<Card> tempCards = possiblePicks.get(arbitraryPlayer);
-        Hashmap<UUID, Arraylist<Card>> tempPossiblePicks = new Hashmap<>();
+        java.util.Map<UUID, Arraylist<Card>> tempPossiblePicks = new java.util.LinkedHashMap<>();
 
         tempPossiblePicks.put(arbitraryPlayer, possiblePicks.get(getOpponentId(arbitraryPlayer)));
         tempPossiblePicks.put(getOpponentId(arbitraryPlayer), tempCards);
@@ -203,7 +203,11 @@ public class Draft {
                 LOG.log(SEVERE, "Interrupted waiting for draft pick draftId=" + id + " playerId=" + playerId, e);
             }
 
-            Card pickedCard = UUIDHelper.getInList(possiblePicks.get(playerId), new Arraylist<>(pickedCardId)).get(0);
+            final UUID selectedId = pickedCardId;
+            Card pickedCard = possiblePicks.get(playerId).stream()
+                    .filter(c -> c.getId().equals(selectedId))
+                    .findFirst()
+                    .orElseThrow(() -> new IllegalStateException("Picked card not found: " + selectedId));
             possiblePicks.get(playerId).remove(pickedCard);
             players.get(playerId).deck.putIn(pickedCard);
         });
@@ -279,7 +283,7 @@ public class Draft {
         }
         touch();
         DraftEndpoint previous = connections.get(playerId);
-        connections.putIn(playerId, connection);
+        connections.put(playerId, connection);
         if (previous != null && previous != connection) {
             previous.closeReplaced();
         }

@@ -8,8 +8,9 @@ import java.util.UUID;
 import static java.util.UUID.fromString;
 
 /**
- * @author pseudo
+ * @deprecated Use standard Java streams / {@link UUID#fromString(String)} directly.
  */
+@Deprecated
 public abstract class UUIDHelper {
     /**
      * Extracts the uuids of the given list of cards while preserving their order.

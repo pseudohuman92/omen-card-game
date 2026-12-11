@@ -22,7 +22,7 @@ public final class CognitiveSuppression extends Cantrip {
                 "Give target enemy unit -3{A}/-0{H} until end of turn.\n" +
                 "{B}{B}{B}{B} - That unit cannot attack or block during its controller's next turn.", owner);
         com.visitor.sets.MulticolorEffects.installInsight(game, this, playable, INSIGHT_CAP);
-        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(controller), id -> {
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(this), id -> {
             Card unit = game.getCard(id);
             if (unit == null || unit.zone != Base.Zone.Play) return;
             unit.damagable.reduceAttackUntilEndOfTurn(3);

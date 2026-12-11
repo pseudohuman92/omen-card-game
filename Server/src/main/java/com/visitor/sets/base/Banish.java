@@ -23,11 +23,11 @@ public class Banish extends Cantrip {
                 owner);
 
         playable.addPlayAdditionalConditions(() -> game.getKnowledgeCount(controller, YELLOW) >= 4
-                || !game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller)).isEmpty());
+                || !game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(this)).isEmpty());
         playable.addPlay(withCost -> suppressedOnResolve = 0);
         playable.addTargetMultipleCards(
                 Base.Zone.Both_Play,
-                Predicates.isEnemyUnit(controller),
+                Predicates.isEnemyUnit(this),
                 0,
                 2,
                 "Select enemy unit(s) to Suppress",

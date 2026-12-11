@@ -17,7 +17,7 @@ public class SiphonLife extends Cantrip {
                 "Drain 2 from target enemy unit.\n{P}{P}{P} - Drain 3 instead.",
                 owner);
 
-        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemy(controller), t -> {
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemy(this), t -> {
             if (game.hasKnowledge(controller, new CounterMap<>(PURPLE, 3))){
                 game.drain(controller, t, 3);
             } else {

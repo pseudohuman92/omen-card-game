@@ -60,8 +60,7 @@ public class Arraylist<T> extends ArrayList<T> {
 
     @Override
     public void forEach(Consumer<? super T> c) {
-        for (int i = 0; i < this.size(); i++) {
-            T t = this.get(i);
+        for (T t : new ArrayList<>(this)) {
             c.accept(t);
         }
     }
@@ -85,11 +84,11 @@ public class Arraylist<T> extends ArrayList<T> {
     }
 
     public <R> List<? extends R> transform(Function<? super T, ? extends R> f) {
-        return parallelStream().map(f).collect(Collectors.toList());
+        return stream().map(f).collect(Collectors.toList());
     }
 
     public List<String> transformToStringList() {
-        return parallelStream().map(Objects::toString).collect(Collectors.toList());
+        return stream().map(Objects::toString).collect(Collectors.toList());
     }
 
     public T getOrDefault(int index, T defaultValue) {

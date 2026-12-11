@@ -22,7 +22,7 @@ public final class StructuralReclamation extends Ritual {
                 "Choose an enemy Asset.",
                 game::destroy, false);
         playable.addTargetSingleUnit(Base.Zone.Play,
-                Predicates.isAllyUnit(controller),
+                Predicates.isAllyUnit(this),
                 id -> {
                     Card ally = game.getCard(id);
                     if (ally == null || ally.zone != Base.Zone.Play) return;

@@ -17,7 +17,7 @@ public class Prohibit extends Cantrip {
                 "Suppress target enemy unit twice.",
                 owner);
 
-        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isEnemyUnit(this),
                 target -> com.visitor.sets.MulticolorEffects.suppress(game, target, 2), "Choose an enemy unit to Suppress twice.", false);
     }
 }

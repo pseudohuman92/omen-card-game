@@ -24,7 +24,7 @@ public class InfuseLife extends Cantrip {
                 owner);
 
         playable.addPlay(withCost -> sacrificedRemainingHealth = 0);
-        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(controller),
+        playable.addTargetSingleUnit(Base.Zone.Play, Predicates.isAllyUnit(this),
                 c -> {
                     Card unit = game.getCard(c);
                     sacrificedRemainingHealth = unit != null ? Math.max(0, unit.getHealth()) : 0;

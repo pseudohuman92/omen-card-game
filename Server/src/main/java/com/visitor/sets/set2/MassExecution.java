@@ -21,7 +21,7 @@ public class MassExecution extends Ritual {
                         "destroyed this way.", owner);
         playable.addResolveEffect(() -> destroyedCount = 0);
         playable.addTargetMultipleCards(Base.Zone.Play,
-                Predicates.isAllyUnit(controller).and(Predicates::isUnit), 0, 999,
+                Predicates.isAllyUnit(this).and(Predicates::isUnit), 0, 999,
                 "Choose any number of ally units to destroy.", id -> {
                     Card unit = game.getCard(id);
                     if (unit != null && unit.zone == Base.Zone.Play && Predicates.isUnit(unit)) {

@@ -264,17 +264,4 @@ public class Stack extends Events {
         }
         if(!ended)afterStackItemResolved();
     }
-    /*
-    // This is stop after each resolution version.
-    private void resolveStack() {
-        if (passCount == 2) {
-            activePlayer = " ";
-            updatePlayers();
-            Card c = stack.remove(0);
-            c.resolve(this);
-            passCount = 0;
-            activePlayer = turnPlayer;
-        }
-    }
-    */
 }

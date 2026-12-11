@@ -32,7 +32,7 @@ public final class CalculatedAssault extends Asset {
           UUID opponentId = game.getOpponentId(controller);
           UUID target = game.selectDamageTargetsConditional(
                   controller,
-                  Predicates.isEnemyUnit(controller),
+                  Predicates.isEnemyUnit(this),
                   p -> p.getId().equals(opponentId),
                   1,
                   1,

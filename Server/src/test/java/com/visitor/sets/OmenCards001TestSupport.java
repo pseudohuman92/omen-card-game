@@ -19,7 +19,6 @@ import com.visitor.game.PendingTransform;
 import com.visitor.game.Player;
 import com.visitor.game.TransformCatalog;
 import com.visitor.game.parts.Base;
-import com.visitor.game.parts.Combat;
 import com.visitor.game.parts.Game;
 import com.visitor.game.parts.GameTestFixture;
 import com.visitor.helpers.Arraylist;
@@ -203,12 +202,8 @@ abstract class OmenCards001TestSupport {
         g.publishFact(TestFacts.turnStart(turnOwner.getId()), true);
     }
 
-    @SuppressWarnings("unchecked")
-    protected boolean isKillerUsed(UUID cardId) throws Exception {
-        Field killerUsedField = Combat.class.getDeclaredField("killerUsed");
-        killerUsedField.setAccessible(true);
-        Set<UUID> used = (Set<UUID>) killerUsedField.get(g);
-        return used.contains(cardId);
+    protected boolean isKillerUsed(UUID cardId) {
+        return g.isKillerUsed(cardId);
     }
 
     protected static Path resolveCataloguePath() {

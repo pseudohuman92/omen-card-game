@@ -20,7 +20,7 @@ public class LastStand extends Cantrip {
                 "Each allied unit gains +2{A}/+0{H} and Blitz until end of turn.\n" +
                 "At the end of your turn, destroy each allied unit that attacked this turn.", owner);
         playable.addResolveEffect(() -> {
-            game.getAllFrom(controller, Base.Zone.Play, Predicates.isAllyUnit(controller)).forEach(unit -> {
+            game.getAllFrom(controller, Base.Zone.Play, Predicates.isAllyUnit(this)).forEach(unit -> {
                 game.addAttackAndHealth(unit.getId(), 2, 0, true);
                 game.addCombatAbility(unit.getId(), Blitz, true);
             });

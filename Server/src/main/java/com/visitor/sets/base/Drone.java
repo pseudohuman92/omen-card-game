@@ -34,8 +34,8 @@ public class Drone extends Unit {
         subtypes.add(CardSubtype.Scout);
         addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId())
                         && game.getKnowledgeCount(controller, YELLOW) >= 3, event -> {
-                    if (game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller)).isEmpty()) return;
-                    UUID chosen = game.selectFromZone(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
+                    if (game.getAllFrom(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(this)).isEmpty()) return;
+                    UUID chosen = game.selectFromZone(controller, Base.Zone.Both_Play, Predicates.isEnemyUnit(this),
                             1, 1, "Choose an enemy unit to Suppress.").get(0);
                     com.visitor.sets.MulticolorEffects.suppress(game, chosen);
                 }));

@@ -22,7 +22,7 @@ public final class CoveringFire extends Cantrip {
         owner);
     playable.addTargetSingleUnit(
         Base.Zone.Both_Play,
-        Predicates.isEnemyUnit(controller),
+        Predicates.isEnemyUnit(this),
         id -> {
           Card unit = game.getCard(id);
           boolean upgraded = game.getKnowledgeCount(controller, RED) >= 2
@@ -34,7 +34,7 @@ public final class CoveringFire extends Cantrip {
         false);
     playable.addTargetSingleUnit(
         Base.Zone.Play,
-        Predicates.isAllyUnit(controller),
+        Predicates.isAllyUnit(this),
         id -> {
           Card unit = game.getCard(id);
           if (unit != null && unit.zone == Base.Zone.Play) com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 1, true);

@@ -74,7 +74,7 @@ public abstract class Card implements Targetable {
     public final long getBattlefieldGeneration() { return battlefieldGeneration; }
 
     /** Submit a provisional win tied to this exact battlefield presence. */
-    protected final void claimBattlefieldVictory(java.util.function.BooleanSupplier condition) {
+    public final void claimBattlefieldVictory(java.util.function.BooleanSupplier condition) {
         long claimedGeneration = battlefieldGeneration;
         UUID claimedController = controller;
         game.claimAlternateVictory(claimedController, () -> zone == Base.Zone.Play
@@ -83,6 +83,20 @@ public abstract class Card implements Targetable {
                 && !isLockedDown()
                 && condition.getAsBoolean());
     }
+
+    private final java.util.List<com.visitor.card.dsl.Auras.ContinuousAura> continuousAuras = new java.util.ArrayList<>();
+    private final java.util.List<Runnable> leavePlayHooks = new java.util.ArrayList<>();
+
+    public final void addContinuousAura(com.visitor.card.dsl.Auras.ContinuousAura aura) {
+        if (aura != null) continuousAuras.add(aura);
+    }
+
+    public final void addLeavePlayHook(Runnable hook) {
+        if (hook != null) leavePlayHooks.add(hook);
+    }
+
+    public final Playable getPlayable() { return playable; }
+    public final Activatable getActivatable() { return activatable; }
 
     protected boolean depleted;
     protected CounterMap<String> counters;
@@ -412,6 +426,9 @@ public abstract class Card implements Targetable {
     }
 
     public void leavePlay() {
+        for (Runnable hook : new java.util.ArrayList<>(leavePlayHooks)) {
+            hook.run();
+        }
         // Expire typed draw observers for the departing incarnation before advancing it.
         // Already captured facts retain their immutable last-known source snapshots.
         if (!game.isEnded()) {
@@ -515,20 +532,23 @@ public abstract class Card implements Targetable {
 	*/
 
     private void runIfNotNull(Object object, Runnable runnable) {
-        HelperFunctions.runIfNotNull(object, runnable, () ->
-                java.util.logging.Logger.getLogger(Card.class.getName())
-                        .fine(() -> "Missing card property card=" + name + " cardId=" + id
-                                + " matchId=" + (game != null ? game.getId() : null))
-        );
-    }
-
-    private <T> T runIfNotNull(Object object, Supplier<T> supplier) {
-        return HelperFunctions.runIfNotNull(object, supplier, () -> {
+        if (object != null) {
+            runnable.run();
+        } else {
             java.util.logging.Logger.getLogger(Card.class.getName())
                     .fine(() -> "Missing card property card=" + name + " cardId=" + id
                             + " matchId=" + (game != null ? game.getId() : null));
-            return null;
-        });
+        }
+    }
+
+    private <T> T runIfNotNull(Object object, Supplier<T> supplier) {
+        if (object != null) {
+            return supplier.get();
+        }
+        java.util.logging.Logger.getLogger(Card.class.getName())
+                .fine(() -> "Missing card property card=" + name + " cardId=" + id
+                        + " matchId=" + (game != null ? game.getId() : null));
+        return null;
     }
 
     public final void play(boolean withCost) {
@@ -796,10 +816,30 @@ public abstract class Card implements Targetable {
         return value;
     }
 
-    /** Override on an aura source; only battlefield sources are consulted. */
-    public int getContinuousAttackBonusFor(Card target) { return 0; }
-    public int getContinuousHealthBonusFor(Card target) { return 0; }
-    public int getContinuousKeywordBonus(Card target, Keyword keyword) { return 0; }
+    /** Override or register via {@link com.visitor.card.dsl.Auras}; only battlefield sources are consulted. */
+    public int getContinuousAttackBonusFor(Card target) {
+        int bonus = 0;
+        for (com.visitor.card.dsl.Auras.ContinuousAura aura : continuousAuras) {
+            bonus += aura.attackBonusFor(this, target);
+        }
+        return bonus;
+    }
+
+    public int getContinuousHealthBonusFor(Card target) {
+        int bonus = 0;
+        for (com.visitor.card.dsl.Auras.ContinuousAura aura : continuousAuras) {
+            bonus += aura.healthBonusFor(this, target);
+        }
+        return bonus;
+    }
+
+    public int getContinuousKeywordBonus(Card target, Keyword keyword) {
+        int bonus = 0;
+        for (com.visitor.card.dsl.Auras.ContinuousAura aura : continuousAuras) {
+            bonus += aura.keywordBonusFor(this, target, keyword);
+        }
+        return bonus;
+    }
 
     public int getContinuousAttackBonus() {
         if (zone != Play) return 0;

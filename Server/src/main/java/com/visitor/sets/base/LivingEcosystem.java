@@ -23,7 +23,7 @@ public final class LivingEcosystem extends Asset {
                         && !game.getAllFrom(controller, Base.Zone.Play,
                                 target -> Predicates.isAllyUnit(controller).test(target)).isEmpty(), event -> {
                     UUID selected = game.selectFromZone(controller, Base.Zone.Play,
-                            Predicates.isAllyUnit(controller), 1, 1,
+                            Predicates.isAllyUnit(this), 1, 1,
                             "Choose an allied unit to gain +1/+1.").get(0);
                     Card target = game.getCard(selected);
                     if (target != null && target.zone == Base.Zone.Play

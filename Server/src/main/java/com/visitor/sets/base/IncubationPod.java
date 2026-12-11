@@ -13,7 +13,7 @@ public final class IncubationPod extends Asset {
     public IncubationPod(Game game, UUID owner) {
         super(game, "Incubation Pod", 1, new CounterMap<>(GREEN, 1), "{1}, {Use}: Heal 1{H} from target allied unit.", owner);
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, text)
-                .addTargeting(Game.Zone.Play, Predicates.isAllyUnit(controller), 1, 1,
+                .addTargeting(Game.Zone.Play, Predicates.isAllyUnit(this), 1, 1,
                         "Choose an allied unit.", id -> { com.visitor.card.Card target = game.getCard(id); if (target != null && target.zone == Game.Zone.Play) target.heal(1); }, false)
                 .setDepleting().setSlow());
     }

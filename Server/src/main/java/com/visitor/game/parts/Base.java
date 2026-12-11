@@ -33,7 +33,7 @@ public class Base implements AutoCloseable {
     Arraylist<String> history;
     MatchRecorder matchRecorder;
 
-    public transient Hashmap<UUID, GameEndpointInterface> connections;
+    public transient java.util.Map<UUID, GameEndpointInterface> connections;
     public UUID activePlayer;
     protected PendingDecision pendingDecision;
     private final MatchExecutor executor;
@@ -57,7 +57,7 @@ public class Base implements AutoCloseable {
     private volatile boolean closed;
 
     public final UUID getWinnerId() { return winnerId; }
-    Hashmap<UUID, Player> players;
+    java.util.Map<UUID, Player> players;
     ConcurrentMap<UUID, ServerGameMessage> lastMessages;
     UUID turnPlayer;
     Arraylist<Card> stack;
@@ -329,8 +329,8 @@ public class Base implements AutoCloseable {
         id = matchRng.nextUuid();
         liveEventCoordinator.setUuidSupplier(matchRng::nextUuid);
         executor = new MatchExecutor(id.toString());
-        players = new Hashmap<>();
-        connections = new Hashmap<UUID, GameEndpointInterface>();
+        players = new java.util.LinkedHashMap<>();
+        connections = new java.util.LinkedHashMap<>();
         stack = new Arraylist<>();
         lastMessages = new ConcurrentHashMap<>();
         attackers = new Arraylist<>();

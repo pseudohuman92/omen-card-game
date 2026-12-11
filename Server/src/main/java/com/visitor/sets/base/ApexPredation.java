@@ -21,9 +21,9 @@ public final class ApexPredation extends Ritual {
         super(game, "Apex Predation", 6, new CounterMap<>(GREEN, 3), "Target allied unit deals damage equal to its Attack to up to two target enemy units.\nHeal all damage from the allied unit.", owner);
 
         playable.addPlay(withCost -> { ally = null; enemies.clear(); });
-        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(controller),
+        playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(this),
                 id -> ally = id, "Choose an allied unit.", false);
-        playable.addTargetMultipleCards(Base.Zone.Both_Play, Predicates.isEnemyUnit(controller),
+        playable.addTargetMultipleCards(Base.Zone.Both_Play, Predicates.isEnemyUnit(this),
                 0, 2, "Choose up to two enemy units.", enemies::add, false);
         playable.addResolveEffect(() -> {
             Card yourUnit = game.getCard(ally);
