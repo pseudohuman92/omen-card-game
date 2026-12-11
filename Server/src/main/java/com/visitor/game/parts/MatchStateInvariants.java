@@ -310,8 +310,35 @@ public final class MatchStateInvariants {
 
             require(opponentId.toString().equals(view.getOpponent().getId()),
                     "Opponent player snapshot ID mismatch");
-            require(view.getOpponent().getHandCount() == 0,
-                    "Opponent hand card contents leaked in player perspective");
+            java.util.List<String> expectedRevealedOpponentHand = new java.util.ArrayList<>();
+            for (Card card : opponent.hand) {
+                if (game.isCardRevealedTo(viewerId, card.getId())) {
+                    expectedRevealedOpponentHand.add(card.getId().toString());
+                }
+            }
+            require(view.getOpponent().getHandCount() == expectedRevealedOpponentHand.size(),
+                    "Opponent hand card contents mismatch with authorized revealed state: expected "
+                            + expectedRevealedOpponentHand.size() + " got " + view.getOpponent().getHandCount());
+            java.util.Set<String> seenRevealedIds = new HashSet<>();
+            for (int i = 0; i < view.getOpponent().getHandCount(); i++) {
+                Types.CardP revealedCard = view.getOpponent().getHand(i);
+                require(expectedRevealedOpponentHand.get(i).equals(revealedCard.getId()),
+                        "Unauthorized or misordered opponent hand card serialized: " + revealedCard.getId());
+                require(seenRevealedIds.add(revealedCard.getId()),
+                        "Duplicate revealed opponent hand card serialized: " + revealedCard.getId());
+                if (revealedCard.hasPlayable()) {
+                    require(!revealedCard.getPlayable().getCanPlay(),
+                            "Revealed opponent hand card exposes playable canPlay flag: " + revealedCard.getId());
+                }
+                if (revealedCard.hasStudiable()) {
+                    require(!revealedCard.getStudiable().getCanStudy(),
+                            "Revealed opponent hand card exposes studiable canStudy flag: " + revealedCard.getId());
+                }
+                if (revealedCard.hasActivatable()) {
+                    require(!revealedCard.getActivatable().getCanActivate(),
+                            "Revealed opponent hand card exposes activatable canActivate flag: " + revealedCard.getId());
+                }
+            }
             require(view.getOpponent().getHandSize() == opponent.hand.size(),
                     "Opponent public handSize mismatch");
             require(view.getOpponent().getDeckSize() == opponent.deck.size(),
@@ -325,6 +352,9 @@ public final class MatchStateInvariants {
             opponent.deck.forEach(card -> hiddenCardIds.add(card.getId().toString()));
 
             for (Types.CardP card : view.getPlayer().getHandList()) {
+                assertNoHiddenLeak(card, hiddenCardIds, false);
+            }
+            for (Types.CardP card : view.getOpponent().getHandList()) {
                 assertNoHiddenLeak(card, hiddenCardIds, false);
             }
             for (Types.CardP card : view.getPlayer().getPlayList()) {

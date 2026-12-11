@@ -67,6 +67,7 @@ public class ClientActions extends Turns {
         int regularBefore = player.getRegularEnergy();
         int turnlyBefore = player.getTurnlyEnergy();
         int essencePaid = withCost && !useFreePlay ? card.getCost() : 0;
+        java.util.Map<UUID, java.util.Set<UUID>> visibilityBefore = snapshotCardVisibility();
         try {
             card.setPlayableTargets(targets);
             extractCard(cardId);
@@ -85,6 +86,7 @@ public class ClientActions extends Turns {
                 card.zone = Zone.Hand;
                 int bounded = Math.max(0, Math.min(handIndex, player.hand.size()));
                 player.hand.add(bounded, card);
+                restoreCardVisibility(visibilityBefore);
             }
             throw failure;
         }

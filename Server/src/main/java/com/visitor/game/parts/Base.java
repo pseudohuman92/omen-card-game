@@ -102,6 +102,190 @@ public class Base implements AutoCloseable {
     private final Map<UUID, Integer> attacksThisTurn = new HashMap<>();
     private final Map<UUID, Integer> healthLostThisTurn = new HashMap<>();
     private final Map<UUID, Integer> debtDue = new HashMap<>();
+    protected final com.visitor.game.CardVisibilityState cardVisibility = new com.visitor.game.CardVisibilityState();
+    private final Map<UUID, Zone> lastExtractedZoneByCard = new HashMap<>();
+
+    public final void revealCardTo(UUID viewerId, UUID cardId) {
+        if (viewerId == null || cardId == null || !players.containsKey(viewerId)) {
+            return;
+        }
+        cardVisibility.revealTo(cardId, viewerId);
+    }
+
+    public final void revealCardTo(UUID viewerId, Card card) {
+        if (card == null) {
+            return;
+        }
+        revealCardTo(viewerId, card.getId());
+    }
+
+    public final void revealCardsTo(UUID viewerId, java.util.Collection<Card> cards) {
+        if (viewerId == null || cards == null || !players.containsKey(viewerId)) {
+            return;
+        }
+        for (Card card : cards) {
+            if (card != null) {
+                cardVisibility.revealTo(card.getId(), viewerId);
+            }
+        }
+    }
+
+    public final void revealCardToAllPlayers(Card card) {
+        if (card == null || card.getId() == null) {
+            return;
+        }
+        cardVisibility.revealToAll(card.getId(), players.keySet());
+    }
+
+    public final boolean isCardRevealedTo(UUID viewerId, UUID cardId) {
+        return cardVisibility.isRevealedTo(cardId, viewerId);
+    }
+
+    public final java.util.Set<UUID> getRevealedCardIdsFor(UUID viewerId) {
+        return cardVisibility.getRevealedCardsFor(viewerId);
+    }
+
+    public final void clearCardVisibility(UUID cardId) {
+        cardVisibility.clearCard(cardId);
+    }
+
+    public final void clearCardVisibilityForViewer(UUID cardId, UUID viewerId) {
+        cardVisibility.clearCardForViewer(cardId, viewerId);
+    }
+
+    public final void clearCardVisibilityForCards(java.util.Collection<Card> cards) {
+        cardVisibility.clearCardInstances(cards);
+    }
+
+    public final void clearDeckVisibility(UUID playerId) {
+        Player player = players.get(playerId);
+        if (player != null) {
+            cardVisibility.clearCardInstances(player.deck);
+        }
+    }
+
+    public final void clearHandVisibility(UUID playerId) {
+        Player player = players.get(playerId);
+        if (player != null) {
+            cardVisibility.clearCardInstances(player.hand);
+        }
+    }
+
+    protected final Map<UUID, java.util.Set<UUID>> snapshotCardVisibility() {
+        return cardVisibility.snapshot();
+    }
+
+    protected final void restoreCardVisibility(Map<UUID, java.util.Set<UUID>> snapshot) {
+        cardVisibility.restore(snapshot);
+    }
+
+    protected final void recordLastExtractedZone(UUID cardId, Zone fromZone) {
+        if (cardId != null && fromZone != null) {
+            lastExtractedZoneByCard.put(cardId, fromZone);
+        }
+    }
+
+    protected final Zone consumeLastExtractedZone(UUID cardId) {
+        return cardId == null ? null : lastExtractedZoneByCard.remove(cardId);
+    }
+
+    protected static boolean isIndistinguishableCopy(Card first, Card second) {
+        if (first == null || second == null) {
+            return false;
+        }
+        return java.util.Objects.equals(first.name, second.name)
+                && first.getClass().equals(second.getClass());
+    }
+
+    /**
+     * Update authoritative visibility when a card leaves a player's hand.
+     * Clears direct visibility on the departing card; if an unrevealed card leaves
+     * hand, resolves indistinguishable-copy ambiguity (or hidden-exit ambiguity).
+     */
+    public final void onCardExitedHand(UUID ownerId, Card departingCard, boolean hiddenDestination) {
+        if (departingCard == null || departingCard.getId() == null) {
+            return;
+        }
+        Player owner = ownerId != null ? players.get(ownerId) : null;
+        for (UUID viewerId : players.keySet()) {
+            if (viewerId.equals(ownerId)) {
+                continue;
+            }
+            if (cardVisibility.isRevealedTo(departingCard.getId(), viewerId)) {
+                cardVisibility.clearCardForViewer(departingCard.getId(), viewerId);
+                continue;
+            }
+            if (owner == null) {
+                continue;
+            }
+            if (hiddenDestination) {
+                // Hidden-destination exit from hand makes it ambiguous whether a
+                // previously revealed card in hand was the one moved out.
+                for (Card remaining : owner.hand) {
+                    if (remaining != null && !departingCard.getId().equals(remaining.getId())) {
+                        cardVisibility.clearCardForViewer(remaining.getId(), viewerId);
+                    }
+                }
+            } else {
+                // Public exit of an unrevealed copy is indistinguishable from one
+                // revealed copy of the same card remaining in hand.
+                for (Card remaining : owner.hand) {
+                    if (remaining != null
+                            && !departingCard.getId().equals(remaining.getId())
+                            && cardVisibility.isRevealedTo(remaining.getId(), viewerId)
+                            && isIndistinguishableCopy(departingCard, remaining)) {
+                        cardVisibility.clearCardForViewer(remaining.getId(), viewerId);
+                        break;
+                    }
+                }
+            }
+        }
+        cardVisibility.clearCard(departingCard.getId());
+    }
+
+    /**
+     * Update authoritative visibility when a card transitions between zones.
+     */
+    public final void onCardExitedZone(UUID ownerId, Card card, Zone fromZone, Zone toZone) {
+        if (card == null || card.getId() == null) {
+            return;
+        }
+        if (fromZone == Zone.Deck) {
+            if (toZone != Zone.Hand) {
+                cardVisibility.clearCard(card.getId());
+            }
+            return;
+        }
+        if (fromZone == Zone.Hand) {
+            boolean hiddenDest = (toZone == Zone.Deck);
+            onCardExitedHand(ownerId, card, hiddenDest);
+            return;
+        }
+        if ((fromZone == Zone.Play || fromZone == Zone.Discard_Pile || fromZone == Zone.Stack)
+                && toZone == Zone.Hand) {
+            revealCardToAllPlayers(card);
+            return;
+        }
+        cardVisibility.clearCard(card.getId());
+    }
+
+    /** Clear opponent visibility for remaining hand cards after a hidden Hand->Deck exit. */
+    protected final void clearHandVisibilityForHiddenExit(UUID ownerId) {
+        Player owner = ownerId != null ? players.get(ownerId) : null;
+        if (owner == null) {
+            return;
+        }
+        for (UUID viewerId : players.keySet()) {
+            if (viewerId.equals(ownerId)) {
+                continue;
+            }
+            for (Card remaining : owner.hand) {
+                if (remaining != null) {
+                    cardVisibility.clearCardForViewer(remaining.getId(), viewerId);
+                }
+            }
+        }
+    }
 
     /** Debt is a player obligation and persists independently of the source card. */
     public final void incurDebt(UUID player, int amount) {

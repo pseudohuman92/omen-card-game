@@ -51,9 +51,18 @@ func _layout_fan():
 	for index in range(count):
 		var card = cards[index] as Control
 		card.size = card_size
-		card.pivot_offset = card_size * 0.5 if center_pivot else Vector2(card_size.x * 0.5, card_size.y)
+		var internal = card.find_child("InternalContainer", true, false)
+		var revealed_opponent_card: bool = center_pivot and fan_direction < 0.0 and internal != null and internal.card != null
 		var fan_position = (index - (count - 1) * 0.5) / spread
 		var edge = absf(fan_position)
-		card.position = Vector2(start_x + index * spacing, arc_height * edge * edge * fan_direction)
-		card.rotation = deg_to_rad(maximum_angle_degrees * fan_position * fan_direction + card_rotation_offset_degrees)
+		if revealed_opponent_card:
+			# Keep revealed opponent-hand cards upright with their top half (name, cost, art)
+			# visible inside the existing half-height resting opponent hand strip.
+			card.pivot_offset = card_size * 0.5
+			card.position = Vector2(start_x + index * spacing, card_size.y * 0.5 + 4.0 + arc_height * 0.35 * edge * edge)
+			card.rotation = deg_to_rad(maximum_angle_degrees * fan_position * fan_direction)
+		else:
+			card.pivot_offset = card_size * 0.5 if center_pivot else Vector2(card_size.x * 0.5, card_size.y)
+			card.position = Vector2(start_x + index * spacing, arc_height * edge * edge * fan_direction)
+			card.rotation = deg_to_rad(maximum_angle_degrees * fan_position * fan_direction + card_rotation_offset_degrees)
 		card.z_index = index

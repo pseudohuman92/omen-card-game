@@ -63,7 +63,7 @@ var _battle_left_spacer: Control
 var _options_button: Button
 var _deck_touch_state := {}
 var _tutorial_target_touches := {}
-const CARD_ZONES = ["PlayerHand", "PlayerUnitArea", "PlayerAssetArea", "PlayerDiscard", "OpponentUnitArea", "OpponentAssetArea", "OpponentDiscard", "Stack"]
+const CARD_ZONES = ["PlayerHand", "PlayerUnitArea", "PlayerAssetArea", "PlayerDiscard", "OpponentHand", "OpponentUnitArea", "OpponentAssetArea", "OpponentDiscard", "Stack"]
 
 func _find_board_node(node_name: String):
 	return find_child(node_name, true, false)

@@ -123,6 +123,9 @@ public class Player implements Targetable {
         Card c = extractCardFromList(cardId, hand);
         c.zone = Base.Zone.Discard_Pile;
         discardPile.add(c);
+        if (game != null) {
+            game.onCardExitedHand(id, c, false);
+        }
         return c;
     }
 
@@ -133,6 +136,9 @@ public class Player implements Targetable {
                     discarded.add(card);
                     card.zone = Base.Zone.Discard_Pile;
                     discardPile.add(card);
+                    if (game != null) {
+                        game.onCardExitedHand(id, card, false);
+                    }
                 });
         return discarded;
     }
@@ -308,7 +314,12 @@ public class Player implements Targetable {
     }
 
     public Types.Player.Builder toPlayerMessage(boolean player) {
-        // player means this is the viewer's own snapshot; hide the other hand.
+        return toPlayerMessage(player, java.util.Collections.emptySet());
+    }
+
+    public Types.Player.Builder toPlayerMessage(boolean player, java.util.Set<UUID> revealedHandCardIds) {
+        // player means this is the viewer's own snapshot; for opponents, include only
+        // explicitly revealed hand cards with actionable flags and target lists redacted.
         Types.Player.Builder builder = Types.Player.newBuilder()
                 .setId(id.toString())
                 .setUsername(username)
@@ -329,6 +340,22 @@ public class Player implements Targetable {
                     .setKnowledge(k)
                     .setCount(i).build()));
             builder.addAllHand(hand.transform(c -> c.toCardMessage().build()));
+        } else if (revealedHandCardIds != null && !revealedHandCardIds.isEmpty()) {
+            for (Card c : hand) {
+                if (revealedHandCardIds.contains(c.getId())) {
+                    Types.CardP.Builder revealed = c.toCardMessage();
+                    if (revealed.hasPlayable()) {
+                        revealed.getPlayableBuilder().setCanPlay(false).clearPlayTargets();
+                    }
+                    if (revealed.hasStudiable()) {
+                        revealed.getStudiableBuilder().setCanStudy(false);
+                    }
+                    if (revealed.hasActivatable()) {
+                        revealed.getActivatableBuilder().setCanActivate(false).clearActivateTargets();
+                    }
+                    builder.addHand(revealed.build());
+                }
+            }
         }
 
         knowledgePool.forEach((k, i) -> builder.addKnowledgePool(KnowledgeGroup.newBuilder()

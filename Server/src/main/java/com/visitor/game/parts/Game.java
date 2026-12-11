@@ -2563,6 +2563,7 @@ public class Game extends ClientActions {
             for(Card card:selected)
                 if(card.damagable!=null)
                     healthBefore.put(card,card.damagable.transformCombatSnapshot());
+        java.util.Map<UUID, java.util.Set<UUID>> visibilityBefore = snapshotCardVisibility();
         if(destination instanceof java.util.ArrayList)
             ((java.util.ArrayList<Card>)destination).ensureCapacity(destination.size()+selected.size());
         try {
@@ -2576,12 +2577,14 @@ public class Game extends ClientActions {
             else destination.addAll(selected);
             for(Card card:selected)card.zone=destinationZone;
             for(Card card:healthBefore.keySet())card.damagable.restoreHealthToMax();
+            for(Card card:selected)onCardExitedZone(playerId,card,sourceZone,destinationZone);
             committedInactiveMoveFacts.addAll(moveFacts);
             committedInactiveMoveFrames.add(moveFrame);
             committedDrawTriggerCaptures.addAll(captures);
             pendingTypedDrawTriggers.addAll(captures);
             committedInactiveMoveSequence+=moveFacts.size();
         } catch(RuntimeException | Error failure) {
+            restoreCardVisibility(visibilityBefore);
             while(pendingTypedDrawTriggers.size()>priorPendingCaptures)
                 pendingTypedDrawTriggers.remove(pendingTypedDrawTriggers.size()-1);
             while(committedDrawTriggerCaptures.size()>priorCommittedCaptures)
@@ -3488,12 +3491,14 @@ public class Game extends ClientActions {
                 throw new IllegalStateException("Invalid opening hand");
         }
         if(handBefore.isEmpty())return;
+        java.util.Map<UUID, java.util.Set<UUID>> visibilityBefore = snapshotCardVisibility();
         try {
             player.deck.putToBottom(handBefore.toArray(new Card[0]));
             player.hand.clear();
             player.deck.shuffle();
             transferDeckCardsAtomically(playerId,openingDrawIds(player,handBefore.size()-1));
         } catch(RuntimeException | Error failure) {
+            restoreCardVisibility(visibilityBefore);
             player.deck.clear();
             player.deck.addAll(deckBefore);
             player.hand.clear();

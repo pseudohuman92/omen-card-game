@@ -25,10 +25,15 @@ func sync_cards(cards, square=false, setup=true):
 	if name == "Stack":
 		ordered.reverse()
 	var keys = []
+	var hidden_index := 0
 	for i in range(ordered.size()):
 		var data = ordered[i]
 		var id = str(data.get_id()) if setup and data else ""
-		keys.append("card:" + id if not id.is_empty() else "position:" + str(i))
+		if not id.is_empty():
+			keys.append("card:" + id)
+		else:
+			keys.append("position:" + str(hidden_index))
+			hidden_index += 1
 	for key in _views.keys():
 		if key not in keys:
 			_remove_view(key)
@@ -39,7 +44,7 @@ func sync_cards(cards, square=false, setup=true):
 		var view = _views.get(key)
 		if not is_instance_valid(view):
 			view = GS.SquareCardScene.instantiate() if square else GS.CardScene.instantiate()
-			if setup:
+			if setup and data != null:
 				view.setup(data, square)
 			else:
 				view.setup()
@@ -49,7 +54,10 @@ func sync_cards(cards, square=false, setup=true):
 			created.append(view)
 		elif _card_bytes[key] != bytes:
 			# Update the existing view, preserving hover, drag and signal connections.
-			view.setup(data, square)
+			if setup and data != null:
+				view.setup(data, square)
+			else:
+				view.setup()
 			_card_bytes[key] = bytes
 		elif setup:
 			# New snapshots may contain equal values in a different generated class.
