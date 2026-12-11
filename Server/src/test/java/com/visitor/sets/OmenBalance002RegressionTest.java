@@ -547,8 +547,9 @@ public class OmenBalance002RegressionTest extends OmenCards001TestSupport {
         TheGreatOffering tgo = new TheGreatOffering(g, a.getId());
         putInPlay(a.getId(), tgo);
         tgo.addCounters("soul", 14);
-        g.publishFact(com.visitor.game.events.TestFacts.turnEnd(a.getId()), true);
-        g.executeControl(() -> {}).join();
+        g.executeControl(() ->
+                g.publishFact(com.visitor.game.events.TestFacts.turnEnd(a.getId()), true)
+        ).join();
         assertTrue(g.isEnded());
     }
 }
