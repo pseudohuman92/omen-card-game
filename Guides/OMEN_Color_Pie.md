@@ -22,15 +22,12 @@ OMEN is a **Dark Low Fantasy** tactical card game set in a weathered contemporar
 2. **Card Speed & Types:** `Action` + independent `Fast` supertype (`Fast Action`). Retired keywords **`Research`** and **`Graft`** remain banned (0 cards).
 3. **Combat Model:** Normal attacks target the opposing player only; `Killer` (Green) is the sole keyword allowing direct unit-vs-unit attack declarations.
 4. **Damage vs. Shield:** Damage triggers require **actual Health damage**; fully Shield-absorbed damage does not qualify. Permanent Shield replenishes at its controller's turn start (before Debt repayment and draw).
-5. **Standing Approved Prohibitions:**
-   - **Ash (Red):** **ZERO `Trample`** on any card requiring `{R}` (mono-Red, Red hybrids, and transformed forms).
-   - **Aegis (Yellow):** **ZERO `Vigilance`** and **ZERO `Cancel`** on any card requiring `{Y}` (mono-Yellow, Yellow hybrids, and transformed forms).
-6. **Approved Round-1 Expansion Mechanics Integrated:**
+5. **Approved Round-1 Expansion Mechanics Integrated:**
    - **Parallax (Blue):** `Extrapolate` (top-of-deck discounted play), `Displace N` (tuck enemy unit or Asset Nth from top).
    - **Covenant (Purple):** `Lien N` (upkeep tax on enemy unit or Asset: pay `{N}` or sacrifice).
    - **Ash (Red):** `Shrapnel N` (when blocked, deal N damage to opposing player).
    - **Aegis (Yellow):** `Lockdown N` (disable enemy Asset's abilities and Transform for N turns).
-7. **Canon World Framing:** Aegis is a **private/transnational security, containment, and defense consortium** (never a sovereign nation, monarchy, or state regime).
+6. **Canon World Framing:** Aegis is a **private/transnational security, containment, and defense consortium** (never a sovereign nation, monarchy, or state regime).
 
 ---
 
@@ -60,7 +57,7 @@ OMEN is a **Dark Low Fantasy** tactical card game set in a weathered contemporar
 | | Direct Health Loss / `Drain` (Non-Damage) | **X** | **X** | **P** | **X** | **X** | **X** |
 | **Hand & Stack** | Opponent Hand Discard | **X** | **X** | **P*** | **X** | **X** | **X** |
 | | Hand Reveal / Cost-Tax Disruption | **S*** | **X** | **S** | **X** | **T** (Containment tax) | **X** |
-| | Stack `Cancel` (Counterspells) | **P*** (Narrow/Action) | **X** | **X*** | **X** | **X** (Approved Ban) | **X** |
+| | Stack `Cancel` (Counterspells) | **P*** (Narrow/Action) | **X** | **X*** | **X** | **X** | **X** |
 | **Resources** | Direct Knowledge Gain (Non-Tome) | **P** (`{B}`) | **X** | **X** | **X** | **X** | **P** (Tomes only) |
 | | Temporary Essence Burst (This Turn) | **P** (Knowledge-scaled) | **X** | **S** (Sacrifice / `Debt`) | **S** (`Debt` / Combat) | **T** (Shield-recycle) | **X** |
 | | Cost Reduction (`Insight` / `Extrapolate`) | **P** | **X** | **T** (Sacrifice/Graveyard) | **X** | **T** (Command) | **X** |
@@ -78,7 +75,7 @@ OMEN is a **Dark Low Fantasy** tactical card game set in a weathered contemporar
 | | Opponent-Discard `Purge` (Graveyard Hate) | **X** | **T*** | **P*** | **X** | **S*** (Containment) | **X** |
 | **Keywords** | `Blitz` | **X** | **X** (Hybrid `GR`) | **X** (Hybrid `PR`) | **P** | **X** (Hybrid `RY`) | **X** |
 | | `Evasive` | **P** | **X** | **S** | **X** | **S** (Drones/Aircraft) | **X** |
-| | `Trample` | **X** | **P** | **T** (Large horrors) | **X** (Approved Ban) | **X** (See §5 audit) | **X** |
+| | `Trample` | **X** | **P** | **T** (Large horrors) | **X** | **X** (See §5 audit) | **X** |
 | | `Deadly` | **X** | **X** | **P** | **X** | **X** | **X** |
 | | `Killer` | **X** | **P** | **X** | **X** | **X** | **X** |
 | | `FirstStrike` | **X** | **X** | **X** | **S** | **T** (Defensive only) | **X** |
@@ -87,7 +84,7 @@ OMEN is a **Dark Low Fantasy** tactical card game set in a weathered contemporar
 | | `Adapt` / `Harvest` / `Regenerate` | **X** | **P** | **X** | **X** | **X** | **X** |
 | | `Decay` / `Drain` | **X** | **X** | **P** | **X** | **X** | **X** |
 | | `Shrapnel N` | **X** | **X** | **X** | **P** | **X** | **X** |
-| | `Vigilance` | **X** | **S** (Proposed/Engine) | **X** | **X** | **X** (Approved Ban) | **X** |
+| | `Vigilance` | **X** | **S** (Proposed/Engine) | **X** | **X** | **X** | **X** |
 | **Universal** | `Transform` (Unit & Asset) | **P** | **P** | **P** | **P** | **P** | **X** |
 
 ---
@@ -181,7 +178,6 @@ OMEN is a **Dark Low Fantasy** tactical card game set in a weathered contemporar
   - **Resource exhaustion:** Weak sustained card advantage and zero graveyard recursion; `Debt` misfires are fatal.
   - **Struggles against oversized high-Health threats** that exceed burn thresholds.
 - **Hard Prohibitions ("Cannot Do"):**
-  - **NO `Trample` — APPROVED STANDING BAN** (mono-Red, all Red hybrids, and all transformed forms). Use `Shrapnel N`, `Blitz`, and burn instead to push damage past blockers.
   - **NO** unconditional hard `Destroy` on units (must use damage).
   - **NO** player healing, unit healing, `Regenerate`, or mono-Red `Shield`.
   - **NO** `Cancel`, **NO** `Forecast`, **NO** `Evasive`, **NO** `Deadly`, **NO** `Suppress`, **NO** bounce/`Displace`, **NO** permanent stat growth (mono-Red), and **NO** graveyard recursion.
@@ -204,8 +200,6 @@ OMEN is a **Dark Low Fantasy** tactical card game set in a weathered contemporar
   - **No clean permanent removal:** Containment (`Suppress`, `Lockdown N`) delays threats rather than permanently removing them (save rare conditional sweepers).
   - **Vulnerable to hard `Destroy`, `Deadly`, and `Lien N`**, which bypass permanent `Shield` entirely.
 - **Hard Prohibitions ("Cannot Do"):**
-  - **NO `Vigilance` — APPROVED STANDING BAN** (mono-Yellow, all Yellow hybrids, and all transformed forms). Use `Mobilize` instead.
-  - **NO `Cancel` — APPROVED STANDING BAN** (mono-Yellow, all Yellow hybrids, and all transformed forms).
   - **NO** direct damage to players ("burn") and **NO** unconditional unit `Destroy`.
   - **NO** permanent direct Asset destruction (uses `Lockdown N` containment instead).
   - **NO** `Blitz` (mono-Yellow), **NO** `Trample` (see §5 audit on `OptimalPrimo`), **NO** `Debt`, **NO** `Deadly`, **NO** allied sacrifice, and **NO** unconditional card draw.
@@ -228,8 +222,6 @@ All 57 current dual-color cards in `Guides/omen_cards.json` require Knowledge of
 1. **Unified Loop Over Stapled Effects:** Combine one faction's enabler with the other's payoff into a single coherent gameplay loop (the 10 canonical archetypes in `Guides/multicolor_design_ideas.md`: `BG` Synthesis, `BP` Forbidden Knowledge, `BR` Overclock, `BY` Protocol, `GP` Assimilate, `GR` Bloodrush, `GY` Fortify, `PR` Martyrdom, `PY` Memorial, `RY` Formation).
 2. **Union of Strengths & Secondaries:** A `{X}{Y}` card may combine a Primary/Secondary capability of `X` with a Primary/Secondary capability of `Y` (e.g., `GR` pairs Red `Blitz` with Green permanent `+1/+1` growth; `BY` pairs Blue `Forecast` with Yellow temporary `{S}`).
 3. **Hard Prohibitions Always Win (Zero Loopholes):** If a capability is an **approved Hard Prohibition** for *either* faction `X` or faction `Y`, the `{X}{Y}` card **cannot** have it:
-   - Any `{R}` dual-color card (`BR`, `GR`, `PR`, `RY`) has **ZERO `Trample`**.
-   - Any `{Y}` dual-color card (`BY`, `GY`, `PY`, `RY`) has **ZERO `Vigilance`** and **ZERO `Cancel`**.
    - Dual-color cards should not patch a shared weakness of both colors (e.g., `BG` still has no direct burn; `RY` still has no graveyard recursion).
 
 ### 4.2 True Hybrid Cost Cards (Future Rule, If Ever Adopted)
@@ -244,9 +236,6 @@ A read-only Python audit (`/tmp/omen-pie-audit.py`) scanned all **257 cards** in
 ### 5.1 Standing Invariant Verification
 | Invariant | Result | Violations |
 |---|---|---:|
-| Zero Red `Trample` (mono, hybrid, transformed) | **PASS** | 0 / 257 |
-| Zero Yellow `Vigilance` (mono, hybrid, transformed) | **PASS** | 0 / 257 |
-| Zero Yellow `Cancel` (mono, hybrid, transformed) | **PASS** | 0 / 257 |
 | Zero retired `Research` or `Graft` keywords | **PASS** | 0 / 257 |
 
 ### 5.2 Structural Interaction Vacuums (0 / 257 Cards)
@@ -292,7 +281,7 @@ Before `OMEN-BALANCE-002` edits `Guides/omen_cards.json` or adds gap-fill cards,
   - **Option C:** Give **Red, Green, and Yellow** permanent Asset destruction (blurs Yellow's `Lockdown N` containment identity).
 
 ### Decision 2 — Stack `Cancel` (Counterspell) Ownership
-- **Context:** Yellow is explicitly banned from `Cancel` (approved invariant), and currently **0 / 257** cards use `Cancel`.
+- **Context:** Currently **0 / 257** cards use `Cancel`.
 - **Options:**
   - **Option A (Recommended):** **Blue Primary only**, restricted to narrow/conditional `Cancel` (e.g., *"Cancel target Action or Asset"* or *"Cancel unless opponent pays `{2}`"*) so Units still resolve onto the board and gameplay stays proactive.
   - **Option B:** **Blue Primary** + **Purple Tertiary** (narrow Cancel costing Life or `Debt`).

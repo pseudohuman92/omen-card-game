@@ -730,7 +730,7 @@ def cmd_merge(args: argparse.Namespace) -> int:
             )
 
         if args.cleanup and wt_path.is_dir():
-            _git(["worktree", "remove", str(wt_path)], root)
+            _git(["worktree", "remove", "--force", str(wt_path)], root)
 
         print(
             f"MERGED | goal={args.goal} | branch={branch} | old_main={expected_main_sha[:12]} "

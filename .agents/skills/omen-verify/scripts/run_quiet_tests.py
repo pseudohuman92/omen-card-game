@@ -203,7 +203,7 @@ def cmd_python(args: argparse.Namespace) -> int:
 def cmd_protocol(args: argparse.Namespace) -> int:
     root = Path(args.root).resolve()
     log_path = Path(args.log_file) if args.log_file else default_log_path("protocol")
-    rc1, out1, t1 = run_and_capture([sys.executable, "Scripts/protocol_schema.py"], root, log_path)
+    rc1, out1, t1 = run_and_capture([sys.executable, "Scripts/protocol_schema.py", "--check"], root, log_path)
     rc2, out2, t2 = run_and_capture(
         [sys.executable, "-m", "unittest", "discover", "-s", "Scripts", "-p", "test_protocol_schema.py", "-v"],
         root,
