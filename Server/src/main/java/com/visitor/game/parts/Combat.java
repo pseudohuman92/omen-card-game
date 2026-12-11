@@ -125,6 +125,10 @@ public class Combat extends Stack {
     // Does nothing if called with non-positive amount of damage
     public void dealDamage(UUID sourceId, UUID targetId, Damage damage) {
         if (ended || damage == null || targetId == null || damage.amount <= 0) return;
+        if (((Game) this).hasActiveLiveReplacements()) {
+            ((Game) this).executeLiveDamageThroughCoordinator(sourceId, targetId, damage);
+            return;
+        }
         Card source = getCard(sourceId);
         if (isPlayer(targetId)) {
             getPlayer(targetId).receiveDamage(damage, source);

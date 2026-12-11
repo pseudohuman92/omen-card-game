@@ -23,6 +23,441 @@ public class Game extends ClientActions {
     // This in-memory set is not persisted and does not authorize legacy gameplay.
     private final java.util.Set<com.visitor.game.events.EventId> committedStagedCardAttemptIds =
             new java.util.HashSet<>();
+    private final com.visitor.game.events.LiveEventCoordinator liveEventCoordinator =
+            new com.visitor.game.events.LiveEventCoordinator();
+
+    public com.visitor.game.events.LiveEventCoordinator liveEventCoordinator() {
+        return liveEventCoordinator;
+    }
+
+    public boolean hasActiveLiveReplacements() {
+        return liveEventCoordinator.hasActiveReplacements();
+    }
+
+    public com.visitor.game.events.EventAbilities.RulesView liveRulesView() {
+        return cardId -> {
+            Card card = getCard(cardId);
+            if (card == null || card.controller == null) return null;
+            return new com.visitor.game.events.SourceSnapshot(
+                    card.getId(), card.controller, card.zone.name(), card.getBattlefieldGeneration());
+        };
+    }
+
+    public void registerLiveMandatoryReplacement(Card source,
+            com.visitor.game.events.EventAbilities.Replacement<?> replacement) {
+        if (source == null || source.controller == null)
+            throw new IllegalArgumentException("Invalid replacement source card");
+        com.visitor.game.events.SourceSnapshot snap = new com.visitor.game.events.SourceSnapshot(
+                source.getId(), source.controller, source.zone.name(), source.getBattlefieldGeneration());
+        liveEventCoordinator.registerMandatoryReplacement(snap, replacement);
+    }
+
+    public void registerLiveOptionalReplacement(Card source,
+            com.visitor.game.events.EventAbilities.Replacement<?> replacement, String approvedText) {
+        if (source == null || source.controller == null)
+            throw new IllegalArgumentException("Invalid replacement source card");
+        com.visitor.game.events.SourceSnapshot snap = new com.visitor.game.events.SourceSnapshot(
+                source.getId(), source.controller, source.zone.name(), source.getBattlefieldGeneration());
+        liveEventCoordinator.registerOptionalReplacement(snap, replacement, approvedText);
+    }
+
+    public void setLiveOptionalPreference(UUID actor, UUID abilityId,
+            com.visitor.game.events.OptionalReplacementPreferences.Choice choice) {
+        if (isEnded()) throw new IllegalStateException("Ended match");
+        liveEventCoordinator.setPreference(actor, abilityId, choice, liveRulesView());
+    }
+
+    public int unregisterLiveReplacementsForSource(UUID cardId, long battlefieldGeneration) {
+        if (cardId == null || battlefieldGeneration < 0) return 0;
+        return liveEventCoordinator.unregisterForSource(cardId, battlefieldGeneration);
+    }
+
+    public int rebindLiveReplacementController(UUID cardId, long battlefieldGeneration, UUID newControllerId) {
+        if (cardId == null || newControllerId == null || battlefieldGeneration < 0) return 0;
+        return liveEventCoordinator.rebindController(cardId, battlefieldGeneration, newControllerId);
+    }
+
+    public int resetLiveReplacementPreferences(UUID cardId) {
+        if (cardId == null) return 0;
+        return liveEventCoordinator.resetPreferencesForSource(cardId);
+    }
+
+    /** Build an isolated full-Game declarative rules view over all zones, units, and player resources. */
+    public com.visitor.game.events.StagedGamePlan beginStagedGamePlan() {
+        if (!isMatchThread() || isEnded())
+            throw new IllegalStateException("Active match owner required");
+        java.util.Map<UUID, com.visitor.game.events.StagedGamePlan.CardState> cardStates =
+                new java.util.LinkedHashMap<>();
+        java.util.Map<UUID, java.util.Map<Zone, java.util.List<UUID>>> playerZones =
+                new java.util.LinkedHashMap<>();
+        java.util.List<UUID> stackIds = new java.util.ArrayList<>();
+        java.util.Map<UUID, com.visitor.game.events.StagedGamePlan.PlayerResourceState> resMap =
+                new java.util.LinkedHashMap<>();
+        java.util.Map<UUID, com.visitor.game.events.StagedDamagePlan.UnitSnapshot> unitSnaps =
+                new java.util.LinkedHashMap<>();
+        java.util.Map<UUID, com.visitor.game.events.StagedDamagePlan.PlayerSnapshot> playerSnaps =
+                new java.util.LinkedHashMap<>();
+
+        java.util.List<UUID> playerOrder = new java.util.ArrayList<>(players.keySet());
+        java.util.Collections.sort(playerOrder);
+        for (UUID playerId : playerOrder) {
+            com.visitor.game.Player p = players.get(playerId);
+            java.util.Map<Zone, java.util.List<UUID>> zm = new java.util.EnumMap<>(Zone.class);
+            for (Zone z : new Zone[]{Zone.Deck, Zone.Hand, Zone.Play, Zone.Discard_Pile}) {
+                java.util.List<UUID> ids = new java.util.ArrayList<>();
+                java.util.List<Card> src = z == Zone.Deck ? p.deck
+                        : z == Zone.Hand ? p.hand
+                        : z == Zone.Play ? p.playArea
+                        : p.discardPile;
+                for (Card c : src) {
+                    ids.add(c.getId());
+                    cardStates.put(c.getId(), new com.visitor.game.events.StagedGamePlan.CardState(
+                            c.getId(), c.controller, c.zone, c.getBattlefieldGeneration(),
+                            c.hasType(Card.CardType.Unit)));
+                    if (z == Zone.Play && c.damagable != null) {
+                        unitSnaps.put(c.getId(), new com.visitor.game.events.StagedDamagePlan.UnitSnapshot(
+                                c.getId(), c.controller, c.getBattlefieldGeneration(),
+                                c.damagable.transformCombatSnapshot(), c.getContinuousHealthBonus(),
+                                c.hasType(Card.CardType.Unit), c.hasType(Card.CardType.Spell),
+                                c.isAttacking(),
+                                c.hasCombatAbility(Card.Keyword.Trample),
+                                c.hasCombatAbility(Card.Keyword.Lifelink),
+                                c.hasCombatAbility(Card.Keyword.Drain),
+                                c.hasCombatAbility(Card.Keyword.Deadly)));
+                    }
+                }
+                zm.put(z, ids);
+            }
+            playerZones.put(playerId, zm);
+            java.util.Map<com.visitor.protocol.Types.Knowledge, Integer> km =
+                    new java.util.EnumMap<>(com.visitor.protocol.Types.Knowledge.class);
+            for (com.visitor.protocol.Types.Knowledge k : com.visitor.protocol.Types.Knowledge.values()) {
+                if (k != com.visitor.protocol.Types.Knowledge.NONE
+                        && k != com.visitor.protocol.Types.Knowledge.UNRECOGNIZED) {
+                    int cnt = p.getKnowledgeCount(k);
+                    if (cnt > 0) km.put(k, cnt);
+                }
+            }
+            resMap.put(playerId, new com.visitor.game.events.StagedGamePlan.PlayerResourceState(
+                    playerId, p.damagable.getHealth(), p.getRegularEnergy(), p.getTurnlyEnergy(),
+                    p.getMaxEnergy(), getDebtDue(playerId), km));
+            playerSnaps.put(playerId, new com.visitor.game.events.StagedDamagePlan.PlayerSnapshot(
+                    playerId, p.damagable.getHealth(), p.damagable.getShield(), 0));
+        }
+        for (Card c : stack) {
+            stackIds.add(c.getId());
+            cardStates.put(c.getId(), new com.visitor.game.events.StagedGamePlan.CardState(
+                    c.getId(), c.controller, c.zone, c.getBattlefieldGeneration(),
+                    c.hasType(Card.CardType.Unit)));
+        }
+        com.visitor.game.events.StagedDamagePlan dmgPlan =
+                new com.visitor.game.events.StagedDamagePlan(unitSnaps, playerSnaps);
+        return new com.visitor.game.events.StagedGamePlan(
+                cardStates, playerZones, stackIds, resMap, dmgPlan);
+    }
+
+    /** Single match-owner commit boundary for a validated declarative StagedGamePlan.CommitLog. */
+    public void commitStagedGamePlan(com.visitor.game.events.StagedGamePlan.CommitLog log) {
+        if (!isMatchThread() || isEnded())
+            throw new IllegalStateException("Active match owner required");
+        requireNoSuspendedParentMutation();
+        java.util.Objects.requireNonNull(log, "log");
+
+        // Pre-validate every referenced card and player before mutating live state.
+        for (com.visitor.game.events.StagedGamePlan.ZoneMoveOp op : log.zoneMoves) {
+            Card card = getCard(op.cardId);
+            if (card == null) throw new IllegalStateException("Staged move card missing: " + op.cardId);
+            if (op.toZone != Zone.None && op.toZone != Zone.Stack && getPlayer(op.toController) == null)
+                throw new IllegalStateException("Staged move controller missing: " + op.toController);
+        }
+        for (com.visitor.game.events.StagedGamePlan.ResourceOp op : log.resourceOps) {
+            if (getPlayer(op.playerId) == null)
+                throw new IllegalStateException("Staged resource player missing: " + op.playerId);
+        }
+
+        beginBufferedEventPublication();
+        beginBufferedOutboundMessages();
+        boolean committed = false;
+        try {
+            // 1. Apply damage packets in explicit causal order before resulting zone moves/deaths.
+            for (com.visitor.game.events.StagedDamagePlan.Packet packet : log.damageResult.packets) {
+                if (packet.requested <= 0) continue;
+                Card source = packet.sourceId == null ? null : getCard(packet.sourceId);
+                com.visitor.card.containers.Damage dmg = new com.visitor.card.containers.Damage(
+                        packet.requested, false, packet.combat);
+                if (packet.targetIsPlayer) {
+                    com.visitor.game.Player targetPlayer = getPlayer(packet.targetId);
+                    if (targetPlayer != null) {
+                        targetPlayer.damagable.receiveDamage(dmg, source);
+                    }
+                } else {
+                    Card targetCard = getCard(packet.targetId);
+                    if (targetCard != null && targetCard.damagable != null) {
+                        targetCard.damagable.receiveDamage(dmg, source);
+                    }
+                }
+            }
+
+            // 2. Apply zone moves (single departure cleanup, controller rebinds, death/sacrifice events).
+            for (com.visitor.game.events.StagedGamePlan.ZoneMoveOp op : log.zoneMoves) {
+                Card card = getCard(op.cardId);
+                if (card == null) continue;
+                if (op.sacrifice) addEvent(com.visitor.game.Event.sacrifice(card));
+                if (op.death) {
+                    if (card.hasType(Card.CardType.Unit)) recordUnitDeath(op.fromController);
+                    addEvent(com.visitor.game.Event.death(card, op.combatKillerId));
+                }
+                if (op.leftPlay) card.leavePlay();
+                extractCard(op.cardId);
+                if (op.toZone == Zone.None) {
+                    card.zone = Zone.None;
+                } else if (op.toZone == Zone.Deck && op.toTopOfDeck) {
+                    card.controller = op.toController;
+                    getPlayer(op.toController).putToTopOfDeck(card);
+                } else {
+                    putTo(op.toController, card, op.toZone);
+                }
+                if (op.controllerChangedInPlay) {
+                    clearCombatParticipationOnControlChange(card);
+                    if (triggeringCards.values().stream().anyMatch(cards -> cards.contains(card)))
+                        addTriggeringCard(op.toController, card);
+                    rebindLiveReplacementController(card.getId(), card.getBattlefieldGeneration(), op.toController);
+                    rebindTypedDrawTriggerController(card.getId(), card.getBattlefieldGeneration(), op.toController);
+                }
+                if (op.enteredPlay) card.enterPlay();
+            }
+
+            // 3. Apply player resource deltas.
+            for (com.visitor.game.events.StagedGamePlan.ResourceOp op : log.resourceOps) {
+                com.visitor.game.Player p = getPlayer(op.playerId);
+                switch (op.kind) {
+                    case HEALTH_DELTA:
+                        if (op.amount > 0) p.addHealth(op.amount);
+                        else if (op.amount < 0) p.damagable.loseHealth(-op.amount);
+                        break;
+                    case ENERGY_DELTA:
+                        if (op.amount > 0) p.addEnergy(op.amount, false);
+                        else if (op.amount < 0) p.removeEnergy(-op.amount);
+                        break;
+                    case TURNLY_ENERGY_DELTA:
+                        p.addEnergy(op.amount, true);
+                        break;
+                    case MAX_ENERGY_DELTA:
+                        if (op.amount > 0) p.addMaxEnergy(op.amount);
+                        else if (op.amount < 0) p.removeMaxEnergy(-op.amount);
+                        break;
+                    case DEBT_DELTA:
+                        if (op.amount > 0) incurDebt(op.playerId, op.amount);
+                        break;
+                    case KNOWLEDGE_ADD:
+                        if (op.amount > 0 && op.knowledgeColor != null) {
+                            p.addKnowledge(new com.visitor.helpers.CounterMap<>(op.knowledgeColor, op.amount));
+                        }
+                        break;
+                }
+            }
+
+            // 4. Record committed facts, buffer triggers, legacy events, and outbound messages.
+            liveEventCoordinator.recordCommittedFacts(log.facts);
+            if (!log.capturedTriggers.isEmpty()) {
+                pendingTypedDrawTriggers.addAll(log.capturedTriggers);
+            }
+            for (com.visitor.game.Event e : log.legacyEvents) addEvent(e, false);
+            for (com.visitor.game.events.StagedGamePlan.OutboundMessage msg : log.outboundMessages) {
+                send(msg.playerId, msg.message.toBuilder());
+            }
+            committed = true;
+        } finally {
+            if (!committed) {
+                abortBufferedEventPublication();
+                abortBufferedOutboundMessages();
+            }
+        }
+        commitBufferedEventPublication();
+        commitBufferedOutboundMessages();
+
+        // 5. Settle terminal claims after buffers have flushed.
+        for (com.visitor.game.events.StagedGamePlan.TerminalClaim claim : log.terminalClaims) {
+            if (isEnded()) break;
+            if (claim.win) claimAlternateVictory(claim.playerId);
+            else gameEnd(claim.playerId, false);
+        }
+        for (UUID lethalPlayer : log.damageResult.lethalPlayers) {
+            if (isEnded()) break;
+            com.visitor.game.Player lp = getPlayer(lethalPlayer);
+            if (lp != null && lp.damagable.getHealth() <= 0) gameEnd(lethalPlayer, false);
+        }
+    }
+
+    /** Route live draws through the match-owned replacement coordinator. */
+    public Arraylist<UUID> executeLiveDrawThroughCoordinator(UUID playerId, int count) {
+        Arraylist<UUID> drawn = new Arraylist<>();
+        if (ended || count <= 0 || getPlayer(playerId) == null) return drawn;
+        com.visitor.game.Player player = getPlayer(playerId);
+        com.visitor.game.events.EventCause cause = new com.visitor.game.events.EventCause(
+                com.visitor.game.events.EventCause.Kind.RULE, null, null);
+        for (int i = 0; i < count; i++) {
+            if (ended) break;
+            com.visitor.game.events.TypedAttempts.DrawOne root =
+                    new com.visitor.game.events.TypedAttempts.DrawOne(
+                            com.visitor.game.events.EventId.fresh(), null, cause, playerId);
+            com.visitor.game.events.ReplacementChildContinuation.State state =
+                    liveEventCoordinator.evaluateSingleAttempt(root, liveRulesView());
+            if (!state.complete())
+                throw new IllegalStateException("Optional draw replacement requires interactive session");
+            for (com.visitor.game.events.EventAttempt finalAttempt : state.committedAttempts()) {
+                if (ended) break;
+                if (finalAttempt instanceof com.visitor.game.events.TypedAttempts.DrawOne) {
+                    UUID drawPlayerId = ((com.visitor.game.events.TypedAttempts.DrawOne) finalAttempt).playerId();
+                    com.visitor.game.Player targetPlayer = getPlayer(drawPlayerId);
+                    if (targetPlayer == null) continue;
+                    if (targetPlayer.deck.isEmpty()) {
+                        gameEnd(drawPlayerId, false);
+                        break;
+                    }
+                    UUID topCardId = targetPlayer.deck.get(0).getId();
+                    if (isMatchThread()) {
+                        transferDeckCardsAtomically(drawPlayerId, java.util.Collections.singletonList(topCardId));
+                    } else {
+                        targetPlayer.draw(1);
+                    }
+                    liveEventCoordinator.recordCommittedFact(new com.visitor.game.events.TypedFacts.CardDrawn(
+                            finalAttempt.id(), finalAttempt.cause(),
+                            liveEventCoordinator.committedFacts().size(), drawPlayerId, topCardId));
+                    drawn.add(topCardId);
+                    if (targetPlayer.deck.isEmpty()) {
+                        gameEnd(drawPlayerId, false);
+                    }
+                }
+            }
+        }
+        return drawn;
+    }
+
+    /** Route live damage through the match-owned replacement coordinator. */
+    public void executeLiveDamageThroughCoordinator(UUID sourceId, UUID targetId,
+            com.visitor.card.containers.Damage damage) {
+        if (ended || damage == null || targetId == null || damage.amount <= 0) return;
+        UUID affected = isPlayer(targetId) ? targetId
+                : (getCard(targetId) != null ? getCard(targetId).controller : null);
+        com.visitor.game.events.EventCause cause = new com.visitor.game.events.EventCause(
+                damage.combat ? com.visitor.game.events.EventCause.Kind.COMBAT
+                        : com.visitor.game.events.EventCause.Kind.ACTION,
+                sourceId, null);
+        com.visitor.game.events.TypedAttempts.DealDamage root =
+                new com.visitor.game.events.TypedAttempts.DealDamage(
+                        com.visitor.game.events.EventId.fresh(), null, cause, affected,
+                        sourceId, targetId, damage.amount, damage.combat);
+        com.visitor.game.events.ReplacementChildContinuation.State state =
+                liveEventCoordinator.evaluateSingleAttempt(root, liveRulesView());
+        if (!state.complete())
+            throw new IllegalStateException("Optional damage replacement requires interactive session");
+        for (com.visitor.game.events.EventAttempt finalAttempt : state.committedAttempts()) {
+            if (ended) break;
+            if (finalAttempt instanceof com.visitor.game.events.TypedAttempts.DealDamage) {
+                com.visitor.game.events.TypedAttempts.DealDamage resolved =
+                        (com.visitor.game.events.TypedAttempts.DealDamage) finalAttempt;
+                if (resolved.amount() <= 0) continue;
+                com.visitor.card.containers.Damage finalDamage = new com.visitor.card.containers.Damage(
+                        resolved.amount(), damage.mayKill, resolved.combat());
+                Card source = resolved.sourceId() == null ? null : getCard(resolved.sourceId());
+                if (isPlayer(resolved.targetId())) {
+                    com.visitor.game.Player tp = getPlayer(resolved.targetId());
+                    int before = tp.damagable.getHealth();
+                    tp.receiveDamage(finalDamage, source);
+                    int actual = Math.max(0, before - tp.damagable.getHealth());
+                    if (actual > 0) {
+                        liveEventCoordinator.recordCommittedFact(
+                                new com.visitor.game.events.TypedFacts.DamageDealt(
+                                        resolved.id(), resolved.cause(),
+                                        liveEventCoordinator.committedFacts().size(),
+                                        resolved.targetId(), actual, resolved.combat(),
+                                        source == null ? null : liveRulesView().source(source.getId())));
+                    }
+                } else {
+                    Card tc = getCard(resolved.targetId());
+                    if (tc != null && tc.damagable != null) {
+                        int before = tc.getHealth();
+                        tc.receiveDamage(finalDamage, source);
+                        int actual = Math.max(0, before - tc.getHealth());
+                        if (actual > 0) {
+                            liveEventCoordinator.recordCommittedFact(
+                                    new com.visitor.game.events.TypedFacts.DamageDealt(
+                                            resolved.id(), resolved.cause(),
+                                            liveEventCoordinator.committedFacts().size(),
+                                            resolved.targetId(), actual, resolved.combat(),
+                                            source == null ? null : liveRulesView().source(source.getId())));
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    /** Route live destruction through the match-owned replacement coordinator. */
+    public boolean executeLiveDestroyThroughCoordinator(Card card, UUID combatKillerId, boolean sacrifice) {
+        if (ended || card == null || card.zone != Zone.Play) return false;
+        com.visitor.game.events.EventCause cause = new com.visitor.game.events.EventCause(
+                sacrifice ? com.visitor.game.events.EventCause.Kind.COST
+                        : (combatKillerId != null ? com.visitor.game.events.EventCause.Kind.COMBAT
+                        : com.visitor.game.events.EventCause.Kind.RULE),
+                combatKillerId, null);
+        com.visitor.game.events.TypedAttempts.MoveCard root =
+                new com.visitor.game.events.TypedAttempts.MoveCard(
+                        com.visitor.game.events.EventId.fresh(), null, cause, card.controller,
+                        card.getId(), Zone.Play.name(), Zone.Discard_Pile.name());
+        com.visitor.game.events.ReplacementChildContinuation.State state =
+                liveEventCoordinator.evaluateSingleAttempt(root, liveRulesView());
+        if (!state.complete())
+            throw new IllegalStateException("Optional zone replacement requires interactive session");
+        if (state.committedAttempts().isEmpty()) {
+            // Prevented destruction: card remains in Play with zero cleanup or death fact.
+            return false;
+        }
+        for (com.visitor.game.events.EventAttempt finalAttempt : state.committedAttempts()) {
+            if (ended) break;
+            if (finalAttempt instanceof com.visitor.game.events.TypedAttempts.MoveCard) {
+                com.visitor.game.events.TypedAttempts.MoveCard move =
+                        (com.visitor.game.events.TypedAttempts.MoveCard) finalAttempt;
+                Card live = getCard(move.cardId());
+                if (live == null || live.zone != Zone.Play) continue;
+                com.visitor.game.events.SourceSnapshot preExit =
+                        new com.visitor.game.events.SourceSnapshot(
+                                live.getId(), live.controller, live.zone.name(),
+                                live.getBattlefieldGeneration());
+                Zone dest = Zone.valueOf(move.toZone());
+                if (dest == Zone.Discard_Pile) {
+                    PreparedDeath prepared = isMatchThread()
+                            ? prepareDeathObservation(live.getId(), combatKillerId) : null;
+                    if (sacrifice) addEvent(com.visitor.game.Event.sacrifice(live));
+                    if (live.hasType(Card.CardType.Unit)) recordUnitDeath(live.controller);
+                    addEvent(com.visitor.game.Event.death(live, combatKillerId));
+                    live.destroy();
+                    if (prepared != null) publishDeathObservation(prepared);
+                    liveEventCoordinator.recordCommittedFact(new com.visitor.game.events.TypedFacts.CardMoved(
+                            move.id(), move.cause(), liveEventCoordinator.committedFacts().size(),
+                            live.getId(), Zone.Play.name(), Zone.Discard_Pile.name(), preExit));
+                    liveEventCoordinator.recordCommittedFact(new com.visitor.game.events.TypedFacts.CardDied(
+                            com.visitor.game.events.EventId.fresh(), move.cause(),
+                            liveEventCoordinator.committedFacts().size(),
+                            live.getId(), preExit, combatKillerId));
+                } else if (dest == Zone.None) {
+                    // Redirected to Purge/Exile: leaves play once, NO CardDied, NO Event.death.
+                    purge(live.getId());
+                    liveEventCoordinator.recordCommittedFact(new com.visitor.game.events.TypedFacts.CardMoved(
+                            move.id(), move.cause(), liveEventCoordinator.committedFacts().size(),
+                            live.getId(), Zone.Play.name(), Zone.None.name(), preExit));
+                } else {
+                    // Redirected to Hand/Deck: leaves play once, NO CardDied, NO Event.death.
+                    live.moveToZone(dest);
+                    liveEventCoordinator.recordCommittedFact(new com.visitor.game.events.TypedFacts.CardMoved(
+                            move.id(), move.cause(), liveEventCoordinator.committedFacts().size(),
+                            live.getId(), Zone.Play.name(), dest.name(), preExit));
+                }
+            }
+        }
+        return true;
+    }
 
 
     /** Begin an isolated event value transaction on this match's owner worker.
@@ -2929,6 +3364,7 @@ public class Game extends ClientActions {
         }
         if (currentlyResolving == oldCard) currentlyResolving = newCard;
         replaceTriggeringCard(oldCard, newCard);
+        resetLiveReplacementPreferences(oldCard.getId());
     }
 
     /** Explicit factory injection for isolated tests; production remains source-owned. */

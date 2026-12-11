@@ -27,6 +27,9 @@ public class Actions extends PlayerDelegators {
         if (ended || count <= 0 || getPlayer(playerId) == null) return new Arraylist<>();
         if(!isMatchThread() && typedStackStateRequiresOwner())
             throw new IllegalStateException("Match owner required for typed draw");
+        if (((Game) this).hasActiveLiveReplacements()) {
+            return ((Game) this).executeLiveDrawThroughCoordinator(playerId, count);
+        }
         com.visitor.game.Player player = getPlayer(playerId);
         // Player.draw enters the owner batch for live rules execution.
         // Legacy fixture calls retain their synchronous path.
@@ -110,6 +113,10 @@ public class Actions extends PlayerDelegators {
         if (c == null || c.zone != Play) return;
         UUID combatKiller=combat && c.damagable!=null
                 ? c.damagable.getLastCombatDamageSource() : null;
+        if (((Game) this).hasActiveLiveReplacements()) {
+            ((Game) this).executeLiveDestroyThroughCoordinator(c, combatKiller, isPayingAdditionalCost());
+            return;
+        }
         // Capture the pre-exit incarnation and eligible self-death observers
         // before legacy leavePlay deregisters the source.
         Game.PreparedDeath prepared=isMatchThread()
@@ -151,8 +158,16 @@ public class Actions extends PlayerDelegators {
             if (card.hasType(Card.CardType.Unit)) recordUnitDeath(card.controller);
             addEvent(Event.death(card, null));
         }
-        for (Card card : live) card.destroy();
-        if(isMatchThread())((Game)this).publishSimultaneousDeathObservations(prepared);
+        // Depart all simultaneous victims before running checkLethalUnits so an
+        // earlier victim's moveToZone cannot re-trigger a single-unit destroy on
+        // a sibling victim that is already part of this simultaneous batch.
+        for (Card card : live) {
+            card.leavePlay();
+            extractCard(card.getId());
+            putTo(card.controller, card, Discard_Pile);
+        }
+        if (isMatchThread()) ((Game) this).publishSimultaneousDeathObservations(prepared);
+        checkLethalUnits();
     }
 
     public void loot(UUID playerId, int x) {
@@ -359,6 +374,9 @@ public class Actions extends PlayerDelegators {
             clearCombatParticipationOnControlChange(c);
             if (triggeringCards.values().stream().anyMatch(cards -> cards.contains(c)))
                 addTriggeringCard(newController, c);
+            ((Game) this).rebindLiveReplacementController(c.getId(), c.getBattlefieldGeneration(), newController);
+            if (isMatchThread())
+                ((Game) this).rebindTypedDrawTriggerController(c.getId(), c.getBattlefieldGeneration(), newController);
         }
         if (enteringPlay) c.enterPlay();
         if (leftPlay || changedControllerInPlay || enteringPlay) checkLethalUnits();
