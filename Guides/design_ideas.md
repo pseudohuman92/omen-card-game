@@ -6,7 +6,8 @@ Whenever there are pending design choices, ask the user before finalizing the de
 
 **Status:** Design backlog and adopted mechanic history. Individual sections indicate approval and implementation status.  
 **Authoritative card database:** [omen_cards.json](omen_cards.json) on the `main` branch.  
-**Authoritative rulebook:** [OMEN_Comprehensive_Rulebook.md](OMEN_Comprehensive_Rulebook.md) (quick reference: [OMEN_Rules_Reference.md](OMEN_Rules_Reference.md)).
+**Authoritative rulebook:** [OMEN_Comprehensive_Rulebook.md](OMEN_Comprehensive_Rulebook.md) (quick reference: [OMEN_Rules_Reference.md](OMEN_Rules_Reference.md)).  
+**Authoritative color pie:** [OMEN_Color_Pie.md](OMEN_Color_Pie.md) (faction mechanical strengths, weaknesses, hard prohibitions, dual-color/hybrid/colorless rules, 257-card audit, and escalated boundary decisions).
 
 ## 1. Debt — Borrowing from the future
 
