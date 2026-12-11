@@ -36,24 +36,18 @@
 | `OMEN-MECHANICS-001` | P2 | Planned (design-only: 5 new candidate mechanics per faction) | None | [MECHANICS-001](goals/OMEN-MECHANICS-001.md) |
 | `OMEN-TUTORIAL-002` | P2 | Planned (implement server-backed 7-ch tutorial per `TUTORIAL-001`) | `TUTORIAL-001` (done), `CLIENT-UI-001` | [TUTORIAL-002](goals/OMEN-TUTORIAL-002.md) |
 | `OMEN-ART-003` | P2 | Planned (regenerate old/letterboxed/low-res card art — `ART-002` Tier 3) | `ART-002` (done) | [ART-003](goals/OMEN-ART-003.md) |
-| `OMEN-ART-004` | P2 | Planned (generate replacement Essence cost number icons) | `CLIENT-HYGIENE-001` | [ART-004](goals/OMEN-ART-004.md) |
+| `OMEN-ART-004` | P2 | Planned (generate replacement Essence cost number icons) | `CLIENT-HYGIENE-001` (done) | [ART-004](goals/OMEN-ART-004.md) |
+| `OMEN-CLIENT-UI-KIT-001` | P2 | Planned (design & create client UI asset kit) | `CLIENT-HYGIENE-001` (done) | [UI-KIT-001](goals/OMEN-CLIENT-UI-KIT-001.md) |
+| `OMEN-ART-GUIDE-001` | P2 | Planned (revise art guidelines for distinct faction identities) | None | [ART-GUIDE-001](goals/OMEN-ART-GUIDE-001.md) |
+| `OMEN-WEB-002` | P2 | Planned (modern card game webpage redesign) | `WEB-001` | [WEB-002](goals/OMEN-WEB-002.md) |
+| `OMEN-SET-001` | P2 | Planned (move multicolored cards to Set 2; rulings first) | `SERVER-001` (done) | [SET-001](goals/OMEN-SET-001.md) |
 | `OMEN-CLIENT-TOUCH-001` | P2 | Verified (Automated) / Pending External Device Check | `MOBILE-EXPORT-001` (for device test) | [TOUCH-001](goals/OMEN-CLIENT-TOUCH-001.md) |
 | `OMEN-SEC-001` | P1 | Deferred by user | Explicit resumption + auth design | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-NET-001` | P2 | Planned (blocked by `SEC-001`) | `SEC-001`, `QA-001` | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-REPLAY-RECOVERY-001` | — | Future / Deferred | Separate from `EVENT-001` | [HISTORY](GOALS_HISTORY.md) |
-| `OMEN-SERVER-001` | P1 | Complete (`68af7ce`; ≥45-card legality, draft eviction, 5 starters; 1302 Srv, 11 Cli, 120 Int) | None | [SERVER-001](goals/OMEN-SERVER-001.md) |
-| `OMEN-CLIENT-HYGIENE-001` | P2 | Complete (`b0fcc69`; -32.2 MB assets, 0 `.tmp`, Action nameplate, OMEN name; 11 Cli, 120 Int) | None | [HYGIENE-001](goals/OMEN-CLIENT-HYGIENE-001.md) |
-| `OMEN-TUTORIAL-001` | P2 | Complete (`44315c5`; 7-ch design spec, 31/31 cards, DD-1..DD-6 approved) | `PROTO-001` (done) | [TUTORIAL-001](goals/OMEN-TUTORIAL-001.md) |
-| `OMEN-ART-002` | P2 | Complete (`88cac35`; 2 orphans deleted, 22 Tier 1 crops, 7 Tier 2 regens; 0 issues; 1292 Srv, 11 Cli, 120 Int, 59 Py) | `ART-QA-002` (done) | [ART-002](goals/OMEN-ART-002.md) |
-| `OMEN-CI-001` | P1 | Complete (`572d51c`; 9 workflows + `publish_protocol_report.py` deleted, `pages.yml` + 2 desktop stripped; 59 Py) | None | [CI-001](goals/OMEN-CI-001.md) |
-| `OMEN-ENGINE-004` | P1 | Complete (`1390a34`; Citadel turn-start, Retaliate, dead hooks; 1292 Srv, 120 Int, 66 Py) | None | [ENGINE-004](goals/OMEN-ENGINE-004.md) |
-| `OMEN-DOCS-001` | P1 | Complete (`0ab6025`; 184 links, 14 aliases, 0 deletions) | `DOCS-002` | [DOCS-001](goals/OMEN-DOCS-001.md) |
-| `OMEN-QA-003` | P1 | Complete (`bb1477e`; 6 fixes, 1287 Srv, 11 Cli, 120 Int) | `QA-002`, `ENGINE-001`, `CLIENT-004` | [QA-003](goals/OMEN-QA-003.md) |
-| `OMEN-QA-002` | P1 | Complete (`64d33ef`; 1284 Srv, 11 Cli, 120 Int, 66 Py) | `QA-001`, `INFRA-PARALLEL-AGENTS` | [QA-002](goals/OMEN-QA-002.md) |
-| `OMEN-AUDIT-001` | P1 | Complete (`45ffbf7`; 9 proposals registered) | None | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
-| `OMEN-RULES-001` | P1 | Complete (`6e2b78b`; 306 rules, 61/61 Py) | None | [RULES-001](goals/OMEN-RULES-001.md) |
-| `OMEN-DOCS-002` | P1 | Complete (`c153744`; Impl Guide rewrite) | None | [DOCS-002](goals/OMEN-DOCS-002.md) |
-| `OMEN-ART-001` | P2 | Closed (client on raw GitHub; `sync-art.py` folded → `WEB-001`/`CI-001`) | — | [WEB-001](goals/OMEN-WEB-001.md) |
+| `OMEN-SERVER-001`, `CLIENT-HYGIENE-001`, `TUTORIAL-001` | — | Complete (Wave 3B: `68af7ce`, `b0fcc69`, `44315c5`) | — | `goals/*.md` |
+| `OMEN-ART-002`, `CI-001`, `ENGINE-004` | — | Complete (Wave 3A: `88cac35`, `572d51c`, `1390a34`) | — | `goals/*.md` |
+| `OMEN-DOCS-001`, `QA-003`, `QA-002`, `AUDIT-001`, `RULES-001`, `DOCS-002` | — | Complete (Wave 2; `ART-001` closed → `WEB-001`/`CI-001`) | — | `goals/*.md` |
 | `OMEN-CARDS-001`, `ENGINE-001`, `CLIENT-004`, `ART-QA-002`, `INFRA-PARALLEL-AGENTS` | — | Complete (Wave 1) | — | `goals/*.md` |
 | `OMEN-QA-001`, `PROTO-001`, `CLIENT-001..003`, `CURSORS-001`, `POPUP-001`, `PREVIEW-001`, `KEYWORD-ICONS-001..002` | — | Complete (Wave 0) | — | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-CARD-TEST-001`, `OMEN-AGENT-001`, `OMEN-AGENT-002` | — | Retired / Cancelled | — | [HISTORY](GOALS_HISTORY.md) |

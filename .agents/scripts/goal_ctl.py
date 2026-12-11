@@ -319,7 +319,7 @@ def build_wave_plan(
     else:
         max_per_wave = base_max
     if max_parallel_override is not None:
-        max_per_wave = max(1, min(max_per_wave, max_parallel_override))
+        max_per_wave = max(1, max_parallel_override)
 
     remaining = list(goals)
     placed_ids: set[str] = set()

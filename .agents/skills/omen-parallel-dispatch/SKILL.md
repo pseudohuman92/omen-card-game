@@ -19,7 +19,7 @@ This validates:
 - Only `Active` / `Resumed` goals are scheduled; DAG prerequisites are satisfied.
 - Declared write prefixes are disjoint (overlapping core goals such as `OMEN-ENGINE-001` and `OMEN-EVENT-001` are serialized so zero quota is burned resolving semantic merge conflicts).
 - Live quota pools (`agy usage --json`) route tracks to whichever pool (`Gemini` vs. `Claude`) has higher `min(5h, weekly)` remaining headroom so **both** weekly Ultra caps are harvested evenly across the week.
-- Caps waves at **2–3 cleanly disjoint goals** (stepping down to 1–2 if 5-hour headroom <25%) to avoid rework and redundant post-advance re-tests.
+- Maximizes wave batch size (user-authorized 2026-12-10): pass `--max-parallel 8` to pack **all cleanly disjoint ready goals** into one parallel wave while still strictly serializing overlapping write prefixes and unmet DAG dependencies.
 
 ## 2. Spawn Isolated Worktrees
 For every goal in Wave 1:
