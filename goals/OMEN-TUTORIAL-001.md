@@ -1,7 +1,7 @@
 # Goal: OMEN-TUTORIAL-001 — Server-Backed Interactive Tutorial Design
 
 - **Goal ID:** `OMEN-TUTORIAL-001`
-- **Status:** `Design Complete` (design-only specification delivered in `Guides/docs/INTERACTIVE_TUTORIAL_DESIGN.md`; awaiting user approval of DD-1 through DD-6 before authorizing follow-on runtime implementation)
+- **Status:** `Design Complete — Approved (DD-1..DD-6)` (design-only specification delivered in `Guides/docs/INTERACTIVE_TUTORIAL_DESIGN.md`; user approved all 6 recommended rulings DD-1..DD-6 on 2026-12-10; runtime implementation remains separate until scheduled)
 - **Priority:** `P2`
 - **Branch:** `work/omen-tutorial-001`
 - **Dependencies:** `OMEN-PROTO-001` (complete)
@@ -26,15 +26,15 @@ Design an authoritative **server-backed interactive tutorial** to teach OMEN gam
 - [x] Surface and escalate all material design decisions (e.g., guided free-play vs. strict scripted steps, discrete short scenarios vs. one continuous match, desktop + mobile touch prompt UX, persistence/completion tracking) with concrete options and recommendations.
 - [x] Deliver `Guides/docs/INTERACTIVE_TUTORIAL_DESIGN.md` with phased implementation milestones, verification/visual-evidence plan, and explicit separation of design approval from runtime implementation.
 
-## Escalated Design Decisions (Awaiting User Approval)
+## Approved Design Decisions (User Approved 2026-12-10)
 
-Full options, trade-offs, and recommendations are documented in `Guides/docs/INTERACTIVE_TUTORIAL_DESIGN.md` Section 4:
-- **DD-1 (Step Enforcement):** Recommend **Hybrid** (strict scripted `TutorialStepGuard` in Ch. 1–6; guided free-play skirmish in Ch. 7).
-- **DD-2 (Match Continuity):** Recommend **Discrete Short Scenario Checkpoints** with Chapter Selector inside one tutorial WebSocket session.
-- **DD-3 (Desktop + Mobile Touch UX):** Recommend **Adaptive Responsive Layout** (380px docked left panel on desktop; collapsible top banner on narrow/touch viewports; unified tap/drag copy via `TouchInput`).
-- **DD-4 (Progress Persistence):** Recommend **Local Client Config (`user://tutorial_progress.cfg`)** for Phase 1, decoupled for future server-side profile storage.
-- **DD-5 (Protocol Surface):** Recommend **Dedicated Additive Protobuf Messages** (`GameType.TUTORIAL = 8`, `JoinQueue.tutorialScenarioId = 5`, `TutorialControl = 17`, `TutorialStateUpdate = 11`).
-- **DD-6 (Offline Fallback):** Recommend **Server-Only** (retire broken `TutorialGameSocket` simulation so players never learn stale/contradictory rules).
+Full options, trade-offs, and recommendations are documented in `Guides/docs/INTERACTIVE_TUTORIAL_DESIGN.md` Section 4 (all 6 recommended options approved by user 2026-12-10):
+- **DD-1 (Step Enforcement):** **Approved — Hybrid** (strict scripted `TutorialStepGuard` in Ch. 1–6; guided free-play skirmish in Ch. 7).
+- **DD-2 (Match Continuity):** **Approved — Discrete Short Scenario Checkpoints** with Chapter Selector inside one tutorial WebSocket session.
+- **DD-3 (Desktop + Mobile Touch UX):** **Approved — Adaptive Responsive Layout** (380px docked left panel on desktop; collapsible top banner on narrow/touch viewports; unified tap/drag copy via `TouchInput`).
+- **DD-4 (Progress Persistence):** **Approved — Local Client Config (`user://tutorial_progress.cfg`)** for Phase 1, decoupled for future server-side profile storage.
+- **DD-5 (Protocol Surface):** **Approved — Dedicated Additive Protobuf Messages** (`GameType.TUTORIAL = 8`, `JoinQueue.tutorialScenarioId = 5`, `TutorialControl = 17`, `TutorialStateUpdate = 11`).
+- **DD-6 (Offline Fallback):** **Approved — Server-Only** (retire broken `TutorialGameSocket` simulation so players never learn stale/contradictory rules).
 
 ## Local Verification (2026-12-10)
 

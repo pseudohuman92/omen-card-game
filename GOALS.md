@@ -16,13 +16,12 @@
 | Goal ID | Priority | Status | Dependencies | Tracker |
 | :--- | :--- | :--- | :--- | :--- |
 | `OMEN-EVENT-001` | P1 | **Active** (Wave 4A; `ENGINE-004` done) | `QA-001`, `PROTO-001`, `ENGINE-004` (done) | [EVENT-001](goals/OMEN-EVENT-001.md) |
-| `OMEN-SERVER-001` | P1 | Planned (**Wave 3B**: deck legality, draft leak, starters) | None | [SERVER-001](goals/OMEN-SERVER-001.md) |
-| `OMEN-CLIENT-HYGIENE-001` | P2 | Planned (**Wave 3B**: `.tmp`/bloat/nameplate; deploy trigger) | None | [HYGIENE-001](goals/OMEN-CLIENT-HYGIENE-001.md) |
-| `OMEN-TUTORIAL-001` | P2 | Planned (**Wave 3B**: design-only tutorial spec) | `PROTO-001` (done) | [TUTORIAL-001](goals/OMEN-TUTORIAL-001.md) |
+| `OMEN-SERVER-001` | P1 | **Active** (**Wave 3B**: deck legality ≥45, draft leak, starters) | None | [SERVER-001](goals/OMEN-SERVER-001.md) |
+| `OMEN-CLIENT-HYGIENE-001` | P2 | **Active** (**Wave 3B**: `.tmp`/bloat/nameplate; deploy trigger) | None | [HYGIENE-001](goals/OMEN-CLIENT-HYGIENE-001.md) |
 | `OMEN-WEB-001` | P2 | Planned (**Wave 4A**: site sync + `ART-001` `sync-art.py`; deploy trigger) | `RULES-001` (done) | [WEB-001](goals/OMEN-WEB-001.md) |
 | `OMEN-AUDIO-001` | P2 | Planned (**Wave 4A**: design-only SFX spec) | None | [AUDIO-001](goals/OMEN-AUDIO-001.md) |
 | `OMEN-ENGINE-002` | P1 | Planned (**Wave 4B**: deterministic replay) | `ENGINE-001` (done), `EVENT-001` | [ENGINE-002](goals/OMEN-ENGINE-002.md) |
-| `OMEN-CLIENT-UI-001` | P2 | Planned (**Wave 4B**: UI overhaul; deploy trigger) | `CLIENT-HYGIENE-001` | [UI-001](goals/OMEN-CLIENT-UI-001.md) |
+| `OMEN-CLIENT-UI-001` | P2 | Planned (**Wave 4B**: UI overhaul + reuse `DeckBuilder` post-draft; deploy trigger) | `CLIENT-HYGIENE-001` | [UI-001](goals/OMEN-CLIENT-UI-001.md) |
 | `OMEN-MOBILE-EXPORT-001` | P3 | Planned (**Wave 4B**: Android/iOS presets & packaging) | `CLIENT-HYGIENE-001` | [MOBILE-001](goals/OMEN-MOBILE-EXPORT-001.md) |
 | `OMEN-PROTO-002` | P1 | Planned (**Wave 5A**: 5 legacy `PendingDecision` prompts) | `EVENT-001` | [PROTO-002](goals/OMEN-PROTO-002.md) |
 | `OMEN-REVEAL-001` | P1 | Planned (**Wave 5A**: revealed-card visibility; after `PROTO-002`) | `PROTO-002` | [REVEAL-001](goals/OMEN-REVEAL-001.md) |
@@ -38,6 +37,7 @@
 | `OMEN-SEC-001` | P1 | Deferred by user | Explicit resumption + auth design | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-NET-001` | P2 | Planned (blocked by `SEC-001`) | `SEC-001`, `QA-001` | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-REPLAY-RECOVERY-001` | — | Future / Deferred | Separate from `EVENT-001` | [HISTORY](GOALS_HISTORY.md) |
+| `OMEN-TUTORIAL-001` | P2 | Complete (`44315c5`; 7-ch design spec, 31/31 cards, DD-1..DD-6 approved) | `PROTO-001` (done) | [TUTORIAL-001](goals/OMEN-TUTORIAL-001.md) |
 | `OMEN-ART-002` | P2 | Complete (`88cac35`; 2 orphans deleted, 22 Tier 1 crops, 7 Tier 2 regens; 0 issues; 1292 Srv, 11 Cli, 120 Int, 59 Py) | `ART-QA-002` (done) | [ART-002](goals/OMEN-ART-002.md) |
 | `OMEN-CI-001` | P1 | Complete (`572d51c`; 9 workflows + `publish_protocol_report.py` deleted, `pages.yml` + 2 desktop stripped; 59 Py) | None | [CI-001](goals/OMEN-CI-001.md) |
 | `OMEN-ENGINE-004` | P1 | Complete (`1390a34`; Citadel turn-start, Retaliate, dead hooks; 1292 Srv, 120 Int, 66 Py) | None | [ENGINE-004](goals/OMEN-ENGINE-004.md) |
