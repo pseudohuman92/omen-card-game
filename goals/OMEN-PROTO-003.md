@@ -1,7 +1,7 @@
 # Goal: OMEN-PROTO-003 — Delta / Change-Based Server-to-Client Game State Communication
 
 - **Goal ID:** `OMEN-PROTO-003`
-- **Status:** `Planned` (registered by user 2026-12-10; P2)
+- **Status:** `In Progress (Phase 2)` (user approved all 5 recommendations 2026-12-11: structural per-viewer diff, monotonic `revision` + `RequestResync`, permanent dual-mode coexistence w/ kill switch, full `GameStateP` in prompts/`RevealCards`/`GameEnd`, field-level `CardPatchOp` + `Player.debt`)
 - **Priority:** `P2`
 - **Branch:** `work/omen-proto-003`
 - **Dependencies:** `OMEN-PROTO-001` (done), `OMEN-ENGINE-001` (done), `OMEN-EVENT-001` (committed facts & buffered outward messaging), `OMEN-PROTO-002` (serialize protobuf schema edits)
