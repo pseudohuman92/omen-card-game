@@ -286,6 +286,7 @@ static func run(ctx):
 	board.update_game_state(applied_state)
 	var debt_panel = preload("res://src/GameBoard/InformationPanel.gd").new()
 	ctx.root.add_child(debt_panel)
+	debt_panel.configure(false)
 	debt_panel.update_player(applied_state.get_player())
 	ctx.expect(debt_panel._debt_badge.visible and debt_panel._debt_label.text == "DEBT 3",
 		"Delta Player.debt update lights up InformationPanel DebtBadge")
@@ -343,4 +344,125 @@ static func run(ctx):
 
 	board.queue_free()
 	await ctx.get_tree().process_frame
+
+	# OMEN-CLIENT-UX-001: Collapsible In-Match Action Log (public events, zero hidden-zone leakage, zero HUD overlap).
+	var BoardActionLog = preload("res://src/GameBoard/BoardActionLog.gd")
+	var log_tracker = BoardActionLog.new()
+	var s1 = ctx.populate_state(GS.ServerGameMessages.GameStateP.new())
+	s1.get_player().set_health(30)
+	s1.get_player().set_shield(2)
+	s1.get_player().set_maxEnergy(2)
+	s1.get_player().set_studiesLeft(1)
+	s1.get_opponent().set_username("Rival")
+	s1.get_opponent().set_health(30)
+	s1.get_opponent().set_shield(3)
+	s1.get_opponent().set_handSize(4)
+	# Hidden opponent hand card — must NEVER leak into Action Log!
+	var secret_hand_card = s1.get_opponent().add_hand()
+	secret_hand_card.set_id("opp-secret-1")
+	secret_hand_card.set_name("TopSecretOpponentCard")
+	secret_hand_card.set_controller("opponent")
+	var asset_before = s1.get_player().add_play()
+	asset_before.set_id("aegis-1")
+	asset_before.set_name("Sunspire Beacon")
+	asset_before.add_types("Asset")
+	asset_before.set_controller("player")
+	log_tracker.record_snapshot(null, s1)
+	ctx.expect(log_tracker.entries.size() == 1 and log_tracker.entries[0].text.contains("Turn 1"),
+		"Action Log records initial Turn 1 entry")
+
+	# Snapshot 2: Player studies (+1 Energy, +1 {R}), plays card onto Stack, asset transforms, opponent takes Shield+HP damage, secret hand changes.
+	var s2 = GS.ServerGameMessages.GameStateP.new()
+	s2.from_bytes(s1.to_bytes())
+	s2.get_player().set_maxEnergy(3)
+	s2.get_player().set_studiesLeft(0)
+	var k_red = s2.get_player().add_knowledgePool()
+	k_red.set_knowledge(GS.Types.Knowledge.RED)
+	k_red.set_count(1)
+	var stack_card = s2.add_stack()
+	stack_card.set_id("spell-1")
+	stack_card.set_name("Flame Strike")
+	stack_card.add_types("Action")
+	stack_card.set_controller("player")
+	s2.get_player().get_play()[0].set_name("Sunspire Sentinel")
+	s2.get_player().get_play()[0].clear_types()
+	s2.get_player().get_play()[0].add_types("Unit")
+	s2.get_opponent().set_shield(0)
+	s2.get_opponent().set_health(27)
+	# Mutate secret opponent hand contents to ensure zero leakage.
+	var secret_hand_card2 = s2.get_opponent().add_hand()
+	secret_hand_card2.set_id("opp-secret-2")
+	secret_hand_card2.set_name("AnotherHiddenCard")
+	secret_hand_card2.set_controller("opponent")
+	var added_s2 = log_tracker.record_snapshot(s1, s2)
+	var joined_s2 := ""
+	for e in added_s2:
+		joined_s2 += e.text + "\n"
+	ctx.expect(joined_s2.contains("You studied") and joined_s2.contains("+1 Energy"),
+		"Action Log records Study resource gain")
+	ctx.expect(joined_s2.contains("You played Flame Strike"),
+		"Action Log records cards played onto the Stack")
+	ctx.expect(joined_s2.contains("Sunspire Beacon transformed into Sunspire Sentinel"),
+		"Action Log records card Transforms in play")
+	ctx.expect(joined_s2.contains("Rival took 3 damage") and joined_s2.contains("3 Shield absorbed"),
+		"Action Log records combat/life damage and Shield absorption")
+	ctx.expect(not joined_s2.contains("TopSecretOpponentCard") and not joined_s2.contains("AnotherHiddenCard"),
+		"Action Log NEVER leaks hidden opponent hand card names")
+
+	# Snapshot 3: Turn transitions to opponent, Flame Strike resolves into discard, opponent discards public card, Sunspire Sentinel is purged.
+	var s3 = GS.ServerGameMessages.GameStateP.new()
+	s3.from_bytes(s2.to_bytes())
+	s3.set_turnPlayer("opponent")
+	s3.clear_stack()
+	var resolved_discard = s3.get_player().add_discardPile()
+	resolved_discard.set_id("spell-1")
+	resolved_discard.set_name("Flame Strike")
+	resolved_discard.set_controller("player")
+	s3.get_player().clear_play()
+	var opp_disc = s3.get_opponent().add_discardPile()
+	opp_disc.set_id("opp-disc-1")
+	opp_disc.set_name("Cinder Militant")
+	opp_disc.set_controller("opponent")
+	var added_s3 = log_tracker.record_snapshot(s2, s3)
+	var joined_s3 := ""
+	for e in added_s3:
+		joined_s3 += e.text + "\n"
+	ctx.expect(joined_s3.contains("Turn 2") and joined_s3.contains("Rival's Turn"),
+		"Action Log records turn transitions")
+	ctx.expect(joined_s3.contains("Flame Strike resolved"),
+		"Action Log records stack resolution")
+	ctx.expect(joined_s3.contains("Rival discarded Cinder Militant"),
+		"Action Log records public discard pile entries")
+	ctx.expect(joined_s3.contains("Sunspire Sentinel was purged"),
+		"Action Log records public purges from play")
+
+	# Live GameBoard Action Log drawer toggle, unread counter, and zero-overlap geometry check.
+	var prev_log_default := O.action_log_visible_by_default
+	O.action_log_visible_by_default = false
+	var log_board = load("res://src/GameBoard/GameBoard.tscn").instantiate()
+	log_board.set_script(ctx.VisualTestBoard)
+	ctx.root.add_child(log_board)
+	await ctx.get_tree().process_frame
+	log_board.initialize_game_state(s1)
+	log_board.update_game_state(s2)
+	await ctx.get_tree().process_frame
+	var log_btn := log_board.find_child("ActionLogToggleButton", true, false) as Button
+	var log_drawer := log_board.find_child("ActionLogDrawer", true, false) as PanelContainer
+	ctx.expect(is_instance_valid(log_btn) and is_instance_valid(log_drawer),
+		"GameBoard mounts ActionLogToggleButton and ActionLogDrawer")
+	ctx.expect(not log_drawer.visible and log_btn.text.begins_with("LOG ("),
+		"Collapsed Action Log starts hidden when default=false and shows unread count badge")
+	log_board.set_action_log_open(true, false)
+	await ctx.get_tree().process_frame
+	ctx.expect(log_drawer.visible and log_btn.text == "LOG" and log_drawer.get_rendered_texts().size() >= 4,
+		"Expanding Action Log displays recorded public entries and clears unread badge")
+	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "action_log_open")
+	var drawer_rect := log_drawer.get_global_rect()
+	for protected_name in ["OpponentHandMask", "PlayerHand", "GamePhaseIndicator", "TurnDirectionIndicator", "OpponentInformationPanel", "PlayerInformationPanel"]:
+		var node := log_board.find_child(protected_name, true, false) as Control
+		if is_instance_valid(node):
+			ctx.expect(not drawer_rect.intersects(node.get_global_rect()),
+				"ActionLogDrawer does not overlap " + protected_name)
+	log_board.queue_free()
+	O.action_log_visible_by_default = prev_log_default
 	await ctx.get_tree().process_frame

@@ -134,6 +134,56 @@ static func run(ctx):
 	ctx.expect(RelatedPreview.CREATED.get("Bioinformatics", []) == ["set2.DirectedEvolution"],
 		"RelatedCardPreview maps Bioinformatics to set2.DirectedEvolution")
 
+	# OMEN-CLIENT-UX-001: Constructed DeckBuilder clipboard export/import round-trip, aliases, and validation.
+	var DeckClipboard = preload("res://src/DeckBuilder/DeckClipboard.gd")
+	var clip_collection := [renamed_card, set1_card, set2_card]
+	var exported_text := DeckClipboard.format_deck_export("Ash Tempo", [renamed_card, renamed_card, set2_card])
+	ctx.expect(exported_text.contains("# Ash Tempo") and exported_text.contains("2;base.BlitzRobbers") and exported_text.contains("1;set2.CrimsonWarmonger"),
+		"DeckClipboard.format_deck_export emits deck name header and canonical set.CardId lines")
+	var roundtrip := DeckClipboard.parse_deck_text(exported_text, clip_collection)
+	ctx.expect(roundtrip.ok and roundtrip.name == "Ash Tempo" and roundtrip.cards.size() == 3,
+		"DeckClipboard.parse_deck_text round-trips exported canonical deck text")
+
+	# Mixed human-readable names, qtyx syntax, and legacy base.* -> set2.* alias resolution.
+	var mixed_text := "Name: Mixed Import\n2 Shock Raiders\n1x Cinder Militant\n2;base.CrimsonWarmonger\n"
+	var mixed_res := DeckClipboard.parse_deck_text(mixed_text, clip_collection)
+	ctx.expect(mixed_res.ok and mixed_res.name == "Mixed Import" and mixed_res.cards.size() == 5,
+		"DeckClipboard imports mixed human-readable names, qtyx syntax, and legacy base.* -> set2.* aliases")
+
+	# Copy-limit enforcement across canonical + display-name duplicates.
+	var over_limit := DeckClipboard.parse_deck_text("2;base.BlitzRobbers\n2 Shock Raiders\n", clip_collection)
+	ctx.expect(not over_limit.ok and not over_limit.errors.is_empty() and str(over_limit.errors[0]).contains("3-copy limit"),
+		"DeckClipboard rejects >3 copies across canonical ID and human-readable alias lines")
+
+	# Unknown card & malformed line validation.
+	var bad_import := DeckClipboard.parse_deck_text("2;set2.NonExistentCard\nnot_a_valid_line\n", clip_collection)
+	ctx.expect(not bad_import.ok and bad_import.errors.size() == 2,
+		"DeckClipboard collects clear inline errors for unknown cards and malformed lines")
+
+	# Scene-level Constructed DeckBuilder UI exposes Copy/Import controls and inline validation.
+	GS.draft_pool_decklist.clear()
+	GS.draft_pool_cards.clear()
+	GS.collection = clip_collection.duplicate()
+	GS.decklist = [renamed_card]
+	GS.deck_name = "Before Import"
+	var builder = load("res://src/DeckBuilder/DeckBuilder.tscn").instantiate()
+	builder.set_script(ctx.TestDraft)
+	ctx.root.add_child(builder)
+	await ctx.get_tree().process_frame
+	ctx.expect(is_instance_valid(builder.copy_deck_button) and builder.copy_deck_button.visible and builder.copy_deck_button.custom_minimum_size.y >= 44.0,
+		"Constructed DeckBuilder exposes Copy Deck button meeting 44px touch target")
+	ctx.expect(is_instance_valid(builder.import_deck_button) and builder.import_deck_button.visible and builder.import_deck_button.custom_minimum_size.y >= 44.0,
+		"Constructed DeckBuilder exposes Import Deck button meeting 44px touch target")
+	builder.open_import_modal("2;base.UnknownCard\n3 Shock Raiders")
+	var fail_scene_res: Dictionary = builder.import_deck_from_text("2;base.UnknownCard")
+	ctx.expect(not fail_scene_res.ok and builder.import_validation_label.visible and GS.deck_name == "Before Import" and GS.decklist.size() == 1,
+		"Invalid import shows inline validation feedback and leaves existing deck unchanged")
+	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "deck_import_modal")
+	var ok_scene_res: Dictionary = builder.import_deck_from_text("# Imported Ash\n3 Shock Raiders\n2;base.CrimsonWarmonger")
+	ctx.expect(ok_scene_res.ok and GS.deck_name == "Imported Ash" and GS.decklist.size() == 5 and builder.clipboard_feedback_label.visible,
+		"Valid import updates GS.decklist, GS.deck_name, and inline confirmation feedback")
+	builder.queue_free()
+
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://regression-saved.deck"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://regression-renamed.deck"))

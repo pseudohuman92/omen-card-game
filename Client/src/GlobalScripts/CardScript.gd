@@ -602,6 +602,7 @@ func setup_card(n, card=null):
 		set_card_property_icons(n, null)
 
 var _canonical_id_by_name := {}
+var _canonical_id_by_bare_name := {}
 var _canonical_id_loaded := false
 
 func sanitize_card_name(name) -> String:
@@ -627,6 +628,10 @@ func _ensure_canonical_card_ids() -> void:
 			_canonical_id_by_name[set_name + "." + norm_name] = cid
 			var norm_id: String = sanitize_card_name(cid.get_slice(".", 1)).to_lower()
 			_canonical_id_by_name[set_name + "." + norm_id] = cid
+			if not _canonical_id_by_bare_name.has(norm_name):
+				_canonical_id_by_bare_name[norm_name] = cid
+			if not _canonical_id_by_bare_name.has(norm_id):
+				_canonical_id_by_bare_name[norm_id] = cid
 			if set_name != "base":
 				if not _canonical_id_by_name.has("base." + norm_name):
 					_canonical_id_by_name["base." + norm_name] = cid
@@ -639,6 +644,22 @@ func canonical_card_key_from_parts(set_name: String, card_name: String) -> Strin
 	if _canonical_id_by_name.has(norm_key):
 		return _canonical_id_by_name[norm_key]
 	return set_name + "." + sanitize_card_name(card_name)
+
+func resolve_card_key_by_name(raw_name: String) -> String:
+	_ensure_canonical_card_ids()
+	var trimmed := raw_name.strip_edges()
+	if trimmed.is_empty():
+		return ""
+	var dot := trimmed.find(".")
+	if dot > 0 and dot < trimmed.length() - 1:
+		var set_part := trimmed.substr(0, dot).strip_edges()
+		var card_part := trimmed.substr(dot + 1).strip_edges()
+		var norm_key := set_part.to_lower() + "." + sanitize_card_name(card_part).to_lower()
+		if _canonical_id_by_name.has(norm_key):
+			return _canonical_id_by_name[norm_key]
+		return canonical_card_key_from_parts(set_part, card_part)
+	var bare := sanitize_card_name(trimmed).to_lower()
+	return str(_canonical_id_by_bare_name.get(bare, ""))
 
 func canonical_card_key(card) -> String:
 	return canonical_card_key_from_parts(card.get_set(), card.get_name())

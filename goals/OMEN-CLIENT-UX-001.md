@@ -24,7 +24,17 @@ Deliver three high-impact client quality-of-life UX features aligned with OMEN's
 
 ## Acceptance Criteria
 
-- [ ] Settings persistence covers audio, animation speed, and UX toggles cleanly across `MainMenu` and `OptionsOverlay`.
-- [ ] Collapsible `GameBoard` Action Log records observed public match events cleanly without leaking hidden zones or blocking gameplay (`xvfb-run -a` screenshots inspected locally).
-- [ ] `DeckBuilder` supports clipboard deck export and import (including `set2.*` & legacy alias resolution and invalid-line feedback) with headless regression coverage.
-- [ ] Pass all `11/11` Client headless suites, `Scripts/run_backend_integration.py --port 0`, and `Scripts/` Python tests.
+- [x] Settings persistence covers audio, animation speed, and UX toggles cleanly across `MainMenu` and `OptionsOverlay`.
+- [x] Collapsible `GameBoard` Action Log records observed public match events cleanly without leaking hidden zones or blocking gameplay (`xvfb-run -a` screenshots inspected locally).
+- [x] `DeckBuilder` supports clipboard deck export and import (including `set2.*` & legacy alias resolution and invalid-line feedback) with headless regression coverage.
+- [x] Pass all `11/11` Client headless suites, `Scripts/run_backend_integration.py --port 0`, and `Scripts/` Python tests.
+
+## Local Verification (2026-12-11)
+
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py client --suite all` — **PASS (`11/11` suites)** (`regression`, `menu_and_assets` 66/66, `deck_collection` 38/38, `socket_transport`, `sound_effects`, `tutorial_flow`, `incremental_updates` 81/81, `zone_movement`, `card_ui_controls`, `draft_builder`, `touch_controls`).
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python` — **PASS (`78/78` tests, 0 failures, 0 errors)**.
+- `python3 Scripts/run_backend_integration.py --root . --report /tmp/omen-ux-integration-report.json --port 0` — **PASS (`import=passed, server=passed, checks=120, failures=0`)**.
+- Graphical `xvfb-run -a` screenshots captured (`OMEN_EVIDENCE_DIR=/tmp/omen-ux-screenshots`) and visually inspected locally:
+  - `action_log_open.png`: `LOG` toggle sits below `MENU`, expanded Dark Low Fantasy Action Log drawer renders color-coded public events (`Turn 1`, study, card play, transform, damage/Shield absorb) with zero hidden-zone leakage and zero overlap with hands, phase bar, turn arrow, or right HUD.
+  - `options_overlay_ux.png`: Master/SFX/Music sliders + centered mute buttons, Animation Speed dropdown, Auto-Pass Empty Priority toggle, and Action Log Open by Default toggle render cleanly and stay synced across `MainMenu` and in-match `OptionsOverlay`.
+  - `deck_import_modal.png`: Constructed `DeckBuilder` shows side-by-side `Copy Deck` / `Import Deck` controls and Dark Low Fantasy `IMPORT DECK` modal with inline crimson validation feedback.

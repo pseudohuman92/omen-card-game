@@ -39,6 +39,10 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 		var options_width := minf(112.0, maxf(88.0, (deck_x - front_x - 12.0) / maxf(0.5, front_scale)))
 		place(controls.options_button,
 			Vector2(front_x, opponent_deck_y + 4.0), Vector2(options_width, 46.0), front_scale)
+		if controls.has("action_log_button") and is_instance_valid(controls.action_log_button):
+			place(controls.action_log_button,
+				Vector2(front_x, opponent_deck_y + 4.0 + (46.0 + 6.0) * front_scale),
+				Vector2(options_width, 46.0), front_scale)
 	var action_height = 48.0
 	var action_y = player_info_y - (action_height + 8.0) * front_scale
 	place(controls.action_buttons,
@@ -55,12 +59,13 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 		var stack_bottom = message_y - 8.0 * front_scale
 		place(controls.stack_container,
 			Vector2(stack_x, stack_y), Vector2(stack_width, maxf(0.0, stack_bottom - stack_y)))
+	var phase_y = safe_top + (viewport_size.y - safe_top - safe_bottom - 46.0) * 0.5
 	if is_instance_valid(controls.phase_indicator):
 		var phase_span = maxf(0.0, front_x - safe_left - 86.0)
 		var phase_width = minf(1080.0, phase_span)
 		var phase_size = Vector2(phase_width, 46.0)
 		var phase_x = safe_left + minf((front_x - safe_left - phase_width) * 0.5, front_x - safe_left - phase_width - 62.0)
-		var phase_y = safe_top + (viewport_size.y - safe_top - safe_bottom - phase_size.y) * 0.5
+		phase_y = safe_top + (viewport_size.y - safe_top - safe_bottom - phase_size.y) * 0.5
 		place(controls.phase_indicator,
 			Vector2(phase_x, phase_y),
 			phase_size)
@@ -86,6 +91,13 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 	place(controls.player_hand,
 		Vector2(safe_left, viewport_size.y - safe_bottom - hand_height),
 		Vector2(hand_width, hand_height))
+	if controls.has("action_log_drawer") and is_instance_valid(controls.action_log_drawer):
+		var drawer_top: float = maxf(float(opponent_info_y), safe_top + float(opponent_visible_height) + 8.0)
+		var drawer_bottom: float = float(phase_y) - 8.0
+		var drawer_width: float = minf(336.0, maxf(240.0, float(front_x) - safe_left - 24.0))
+		var drawer_x: float = float(front_x) - drawer_width - 10.0
+		var drawer_height: float = maxf(140.0, drawer_bottom - drawer_top)
+		place(controls.action_log_drawer, Vector2(drawer_x, drawer_top), Vector2(drawer_width, drawer_height))
 
 static func place(control: Control, position: Vector2, size: Vector2,
 			control_scale: float = 1.0):
