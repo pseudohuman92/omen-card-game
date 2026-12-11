@@ -1,6 +1,6 @@
 # OMEN-EVENT-001 — Baseline inventory and migration gates
 
-Status: **initial audit, not runtime migration**. Repository baseline: `04a11dd12e35834aa1213f69689c590348fb1369d22d13351950eea9bdd2a9ad`. Source: [Unified Event Abilities Implementation Guide](UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md). Search evidence below comes from GitHub code search of the named repository at audit time; counts are **matching files across the repository**, not call-site counts or an exhaustive pinned-tree census. Repeat against the publication revision before modifying code.
+Status: **initial audit, not runtime migration** (archived in `Guides/archive/` for historical provenance). Repository baseline: `04a11dd12e35834aa1213f69689c590348fb1369d22d13351950eea9bdd2a9ad`. Source: [Unified Event Abilities Implementation Guide](../docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md). Search evidence below comes from GitHub code search of the named repository at audit time; counts are **matching files across the repository**, not call-site counts or an exhaustive pinned-tree census. Repeat against the publication revision before modifying code.
 
 ## First-pass migration inventory
 

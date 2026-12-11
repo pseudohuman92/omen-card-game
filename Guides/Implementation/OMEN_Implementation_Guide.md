@@ -9,17 +9,17 @@
 When specs and code disagree, **never treat source code quirks as approved rulings**. Authority hierarchy:
 
 1. **`Guides/omen_cards.json`** — Authoritative card catalogue: stable `base.*` IDs, display names, essence costs, knowledge requirements, printed stats, structured keywords, types/supertypes/subtypes, `generatedOnly`, `transformInto`, and exact rules text.
-2. **`Guides/OMEN_Rules_Reference.md`** — Authoritative gameplay semantics and approved rulings.
+2. **`Guides/OMEN_Comprehensive_Rulebook.md`** — Authoritative numbered gameplay rules specification and approved rulings (companion quick reference: `Guides/OMEN_Rules_Reference.md`).
 3. **`Guides/OMEN_Card_Text_Conventions.md`** — Canonical wording, symbol notation, and structured keyword deduplication.
 4. **This guide (`Guides/Implementation/OMEN_Implementation_Guide.md`)** — Current-state engineering architecture, invariants, card-authoring recipes, protocol/client contracts, and local verification workflows.
 
-### Companion Technical Docs (`Guides/docs/`)
+### Companion Technical Docs (`Guides/docs/` & `Guides/archive/`)
 
 - `Guides/docs/RULES_ENGINE_GUIDE.md` — Detailed rules-engine internals.
 - `Guides/docs/MATCH_EXECUTION.md` — `MatchExecutor` threading and decision-awaiting model.
 - `Guides/docs/MATCH_REPLAY_LOG.md` — Replay recording format (`MatchRecorder`).
-- `Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md` (with `*_BASELINE.md` and `*_CALLSITE_INVENTORY.md`) — Unified event/replacement migration plan (`OMEN-EVENT-001`).
-- `Guides/docs/STRAIN_IMPLEMENTATION.md` — Strain faction mechanics notes.
+- `Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md` — Active unified event/replacement migration plan (`OMEN-EVENT-001`; historical baseline/call-site snapshots archived in `Guides/archive/`).
+- `Guides/archive/README.md` — Historical archive index (superseded snapshots preserved for provenance, including `STRAIN_IMPLEMENTATION.md`).
 
 ### Catalogue Snapshot (Verified Against `Guides/omen_cards.json` & `Server/src/main/java/com/visitor/sets/base/`)
 

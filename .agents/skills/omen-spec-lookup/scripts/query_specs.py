@@ -14,6 +14,7 @@ import sys
 from pathlib import Path
 
 GUIDE_ALIASES = {
+    "rulebook": "Guides/OMEN_Comprehensive_Rulebook.md",
     "rules": "Guides/OMEN_Rules_Reference.md",
     "conventions": "Guides/OMEN_Card_Text_Conventions.md",
     "impl": "Guides/Implementation/OMEN_Implementation_Guide.md",
@@ -21,12 +22,12 @@ GUIDE_ALIASES = {
     "multicolor": "Guides/multicolor_design_ideas.md",
     "visual": "Guides/OMEN_Visual_Aesthetic_Guidelines.md",
     "event": "Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md",
-    "event-baseline": "Guides/docs/UNIFIED_EVENT_ABILITIES_BASELINE.md",
-    "event-callsites": "Guides/docs/UNIFIED_EVENT_ABILITIES_CALLSITE_INVENTORY.md",
+    "event-baseline": "Guides/archive/UNIFIED_EVENT_ABILITIES_BASELINE.md",
+    "event-callsites": "Guides/archive/UNIFIED_EVENT_ABILITIES_CALLSITE_INVENTORY.md",
     "engine": "Guides/docs/RULES_ENGINE_GUIDE.md",
     "match": "Guides/docs/MATCH_EXECUTION.md",
     "replay": "Guides/docs/MATCH_REPLAY_LOG.md",
-    "strain": "Guides/docs/STRAIN_IMPLEMENTATION.md",
+    "strain": "Guides/archive/STRAIN_IMPLEMENTATION.md",
 }
 
 
