@@ -196,6 +196,7 @@ message CardP {
     repeated string abilityKeywords = 35;
     repeated KeywordP numberedKeywords = 36;
     TransformingP transforming = 37;
+    string flavor_text = 38;
 }
 
 message Player {

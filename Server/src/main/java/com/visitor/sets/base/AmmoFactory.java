@@ -21,7 +21,7 @@ import static com.visitor.protocol.Types.Knowledge.RED;
 public class AmmoFactory extends Asset {
 
     public AmmoFactory(Game game, UUID owner) {
-        super(game, "Ammo Factory",
+        super(game, "Salvage Ordnance Shop",
                 5, new CounterMap<>(RED, 3),
                 "At the start of your turn, create an Explosive Shot in your hand.",
                 owner);

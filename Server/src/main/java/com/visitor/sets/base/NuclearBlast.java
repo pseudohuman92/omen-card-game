@@ -13,7 +13,7 @@ import static com.visitor.protocol.Types.Knowledge.RED;
 
 public class NuclearBlast extends Ritual {
     public NuclearBlast(Game game, UUID owner) {
-        super(game, "Nuclear Blast", 6,
+        super(game, "Alchemical Cataclysm", 6,
                 new CounterMap<>(RED, 4), "Deal 10 damage to everything.",
                 owner);
 

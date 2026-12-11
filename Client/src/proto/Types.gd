@@ -2148,6 +2148,11 @@ class CardP:
 		service.func_ref = Callable(self, "new_transforming")
 		data[__transforming.tag] = service
 
+		__flavor_text = PBField.new("flavor_text", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 38, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __flavor_text
+		data[__flavor_text.tag] = service
+
 	var data = {}
 
 	var __id: PBField
@@ -2358,6 +2363,15 @@ class CardP:
 	func new_transforming() -> TransformingP:
 		__transforming.value = TransformingP.new()
 		return __transforming.value
+
+	var __flavor_text: PBField
+	func get_flavor_text() -> String:
+		return __flavor_text.value
+	func clear_flavor_text() -> void:
+		data[38].state = PB_SERVICE_STATE.UNFILLED
+		__flavor_text.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_flavor_text(value : String) -> void:
+		__flavor_text.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

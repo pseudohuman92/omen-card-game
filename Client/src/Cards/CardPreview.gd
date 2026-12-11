@@ -6,7 +6,9 @@ extends CanvasLayer
 
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const BODY_FONT = preload("res://assets/fonts/Barlow-Regular.ttf")
+const ITALIC_FONT = preload("res://assets/fonts/Barlow-Italic.ttf")
 const HEADING_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
+const LORE_PANEL_STYLE = preload("res://assets/ui/kit/styles/ui_panel_inset.tres")
 const MAIN_THEME = preload("res://src/Themes/MainTheme.tres")
 const DESCRIPTIONS = {
 	"Deadly": "Combat damage from this unit destroys damaged units.",
@@ -39,13 +41,15 @@ var _related_controls: Array[Control] = []
 var _preview_card: Control
 var _tooltip_panel: Control
 var _tooltip_scroll: ScrollContainer
+var _lore_panel: Control
+var _flavor_label: Label
 var _close_button: Button
 var _background_pressed := false
 var _touch_index := -1
 var _touch_background_pressed := false
 
 func setup(card_data, collection_card := false, square := false):
-	# Build the card and tooltip column inside a root-level overlay.
+	# Build the card and side column (Lore + keyword reminders) inside a root-level overlay.
 	layer = 130
 	var viewport_size := get_viewport().get_visible_rect().size
 	var safe := TouchInput.get_safe_insets(get_viewport())
@@ -79,10 +83,14 @@ func setup(card_data, collection_card := false, square := false):
 	for keyword in card_data.get_numberedKeywords():
 		if keyword.get_value() > 0 and DESCRIPTIONS.has(keyword.get_name()):
 			abilities.append(keyword.get_name())
+	var flavor_text := ""
+	if card_data != null and card_data.has_method("get_flavor_text"):
+		flavor_text = str(card_data.get_flavor_text()).strip_edges()
+	var has_side_panel := (not abilities.is_empty()) or (not flavor_text.is_empty())
 	var related := RELATED.related(card_data, GS.preview_catalogue)
 	var card_size := Vector2(viewport_size.y * O.card_height * O.card_aspect_ratio, viewport_size.y * O.card_height)
 	var gap := 24.0
-	var tooltip_width := minf(360.0, usable_size.x * 0.26) if not abilities.is_empty() else 0.0
+	var tooltip_width := minf(380.0, usable_size.x * 0.27) if has_side_panel else 0.0
 	var available_width := maxf(1.0, usable_size.x - 48.0 - (tooltip_width + gap if tooltip_width > 0 else 0.0) - gap * related.size())
 	var primary_width := minf((usable_size.y * 0.72) * O.card_aspect_ratio, available_width / (1.0 + 0.72 * related.size()))
 	var preview_scale := primary_width / card_size.x
@@ -108,8 +116,8 @@ func setup(card_data, collection_card := false, square := false):
 		_related_controls.append(label)
 		_related_controls.append(_add_card(surface, item.card, Vector2(x, y), card_size, preview_scale * 0.72))
 		x += related_size.x + gap
-	if not abilities.is_empty():
-		_add_tooltips(surface, abilities, Vector2(x, origin.y), tooltip_width, usable_size.y - 48.0)
+	if has_side_panel:
+		_add_tooltips(surface, abilities, flavor_text, Vector2(x, origin.y), tooltip_width, usable_size.y - 48.0)
 
 	_close_button = Button.new()
 	_close_button.name = "ClosePreviewButton"
@@ -138,12 +146,18 @@ func _add_card(surface: Control, card_data, origin: Vector2, card_size: Vector2,
 	_ignore_mouse(preview)
 	return preview
 
-func _add_tooltips(surface: Control, abilities: Array[String], position: Vector2, width: float, max_height: float):
-	var estimated_height := 65.0
-	for keyword in abilities:
-		var description: String = DESCRIPTIONS.get(keyword, "")
-		var chars_per_line := maxi(1, floori((width - 100.0) / 8.0))
-		estimated_height += 38.0 + ceili(float(description.length()) / chars_per_line) * 20.0 + 12.0
+func _add_tooltips(surface: Control, abilities: Array[String], flavor_text: String, position: Vector2, width: float, max_height: float):
+	var estimated_height := 30.0
+	if not flavor_text.is_empty():
+		var lore_chars_per_line := maxi(1, floori((width - 62.0) / 7.6))
+		var lore_lines := ceili(float(flavor_text.length()) / lore_chars_per_line)
+		estimated_height += 56.0 + lore_lines * 23.0
+	if not abilities.is_empty():
+		estimated_height += 46.0 if flavor_text.is_empty() else 58.0
+		for keyword in abilities:
+			var description: String = DESCRIPTIONS.get(keyword, "")
+			var chars_per_line := maxi(1, floori((width - 100.0) / 8.0))
+			estimated_height += 38.0 + ceili(float(description.length()) / chars_per_line) * 20.0 + 12.0
 	var panel_size := Vector2(width, minf(max_height, estimated_height))
 	var panel := PanelContainer.new()
 	panel.name = "KeywordTooltips"
@@ -163,31 +177,74 @@ func _add_tooltips(surface: Control, abilities: Array[String], position: Vector2
 	panel.add_child(margins)
 
 	var content := VBoxContainer.new()
-	content.add_theme_constant_override("separation", 10)
+	content.add_theme_constant_override("separation", 12)
 	content.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	margins.add_child(content)
 
-	var title := Label.new()
-	title.text = "KEYWORD ABILITIES"
-	title.add_theme_font_override("font", HEADING_FONT)
-	title.add_theme_font_size_override("font_size", 20)
-	title.add_theme_color_override("font_color", Color("#e8e5df"))
-	title.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	content.add_child(title)
+	if not flavor_text.is_empty():
+		var lore_panel := PanelContainer.new()
+		lore_panel.name = "LorePanel"
+		lore_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lore_panel.add_theme_stylebox_override("panel", LORE_PANEL_STYLE)
+		content.add_child(lore_panel)
+		_lore_panel = lore_panel
 
-	var scroll := ScrollContainer.new()
-	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
-	scroll.mouse_filter = Control.MOUSE_FILTER_STOP
-	content.add_child(scroll)
-	_tooltip_scroll = scroll
-	TouchInput.attach_touch_scroll(scroll)
-	var list := VBoxContainer.new()
-	list.add_theme_constant_override("separation", 12)
-	list.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	scroll.add_child(list)
-	for keyword in abilities:
-		_add_keyword_row(list, keyword, width - 54.0)
+		var lore_margins := MarginContainer.new()
+		lore_margins.add_theme_constant_override("margin_left", 12)
+		lore_margins.add_theme_constant_override("margin_right", 12)
+		lore_margins.add_theme_constant_override("margin_top", 10)
+		lore_margins.add_theme_constant_override("margin_bottom", 10)
+		lore_margins.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lore_panel.add_child(lore_margins)
+
+		var lore_box := VBoxContainer.new()
+		lore_box.add_theme_constant_override("separation", 6)
+		lore_box.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lore_margins.add_child(lore_box)
+
+		var lore_heading := Label.new()
+		lore_heading.name = "LoreHeading"
+		lore_heading.text = "LORE"
+		lore_heading.add_theme_font_override("font", HEADING_FONT)
+		lore_heading.add_theme_font_size_override("font_size", 16)
+		lore_heading.add_theme_color_override("font_color", Color("#b8aa8f"))
+		lore_heading.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lore_box.add_child(lore_heading)
+
+		var flavor_label := Label.new()
+		flavor_label.name = "FlavorTextLabel"
+		flavor_label.text = flavor_text
+		flavor_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		flavor_label.custom_minimum_size.x = width - 58.0
+		flavor_label.add_theme_font_override("font", ITALIC_FONT)
+		flavor_label.add_theme_font_size_override("font_size", 16)
+		flavor_label.add_theme_color_override("font_color", Color("#ddd6c8"))
+		flavor_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		lore_box.add_child(flavor_label)
+		_flavor_label = flavor_label
+
+	if not abilities.is_empty():
+		var title := Label.new()
+		title.text = "KEYWORD ABILITIES"
+		title.add_theme_font_override("font", HEADING_FONT)
+		title.add_theme_font_size_override("font_size", 20)
+		title.add_theme_color_override("font_color", Color("#e8e5df"))
+		title.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		content.add_child(title)
+
+		var scroll := ScrollContainer.new()
+		scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
+		scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
+		scroll.mouse_filter = Control.MOUSE_FILTER_STOP
+		content.add_child(scroll)
+		_tooltip_scroll = scroll
+		TouchInput.attach_touch_scroll(scroll)
+		var list := VBoxContainer.new()
+		list.add_theme_constant_override("separation", 12)
+		list.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		scroll.add_child(list)
+		for keyword in abilities:
+			_add_keyword_row(list, keyword, width - 54.0)
 
 func _add_keyword_row(list: VBoxContainer, keyword: String, width: float):
 	var row := HBoxContainer.new()

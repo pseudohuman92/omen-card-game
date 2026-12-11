@@ -26,7 +26,7 @@ public final class RiotbornPredator extends Unit {
         owner,
         Blitz);
     subtypes.add(Mutant);
-    subtypes.add(Berserker);
+    subtypes.add(Predator);
     addObserver(
         TypedObserver.onDealCombatDamage(this, fact -> zone == Base.Zone.Play
                     && getHealth() > 0

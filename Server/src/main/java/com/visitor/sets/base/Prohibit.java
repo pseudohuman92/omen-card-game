@@ -12,7 +12,7 @@ import static com.visitor.protocol.Types.Knowledge.YELLOW;
 
 public class Prohibit extends Cantrip {
     public Prohibit(Game game, UUID owner) {
-        super(game, "Prohibit", 2,
+        super(game, "Exclusion Order", 2,
                 new CounterMap<>(YELLOW, 3),
                 "Suppress target enemy unit twice.",
                 owner);

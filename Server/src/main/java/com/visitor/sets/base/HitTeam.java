@@ -25,8 +25,8 @@ import static com.visitor.protocol.Types.Knowledge.RED;
 public class HitTeam extends Unit {
 
     public HitTeam(Game game, UUID owner) {
-        super(game, "Hit Team",
-                2, new CounterMap(RED, 1), "Whenever this unit attacks, deal 1 damage to your opponent.\nTransform: This unit deals attack damage to your opponent on two different turns. Transform into Veteran Hit Team.",
+        super(game, "Breach Cell",
+                2, new CounterMap(RED, 1), "Whenever this unit attacks, deal 1 damage to your opponent.\nTransform: This unit deals attack damage to your opponent on two different turns. Transform into Veteran Breach Cell.",
                 2, 2,
                 owner);
         addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);

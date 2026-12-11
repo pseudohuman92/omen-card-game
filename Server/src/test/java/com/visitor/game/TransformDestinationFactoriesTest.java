@@ -43,7 +43,7 @@ public class TransformDestinationFactoriesTest {
             {"DiscardedSpecimen", "RecoveredAberration", "Reconstituted Specimen", "3", "3", "Adapt", "1", "Trample", "1"},
             {"PatientZero", "PatientOmega", "Patient Omega", "2", "3", "Adapt", "1", "Regenerate", "1"},
             {"RapidRegenerator", "ImmortalMutant", "Undying Mutant", "3", "5", "Regenerate", "3", "Trample", "1"},
-            {"Assassin", "Deathbringer", "Deathbringer", "2", "2", "Deadly", "1", "Evasive", "1"}
+            {"Assassin", "Deathbringer", "Sworn Executioner", "2", "2", "Deadly", "1", "Evasive", "1"}
         };
         try (GameTestFixture fixture = new GameTestFixture()) {
             assertEquals(26, TransformCatalog.links().size());

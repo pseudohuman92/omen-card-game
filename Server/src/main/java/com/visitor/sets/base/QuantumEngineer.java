@@ -12,7 +12,7 @@ public final class QuantumEngineer extends Unit {
     public QuantumEngineer(Game game, UUID owner) {
         super(game, "Quantum Engineer", 3, new CounterMap<>(BLUE, 3), "{Use}: Gain {2} this turn. Forecast 1.", 3, 5, owner);
         subtypes.add(CardSubtype.Human);
-        subtypes.add(CardSubtype.Technician);
+        subtypes.add(CardSubtype.Engineer);
         
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 0, text,
                 () -> { game.addEnergy(controller, 2, true); game.forecast(controller, 1); })

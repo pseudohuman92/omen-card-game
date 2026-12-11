@@ -66,7 +66,7 @@ public class TransformSourceOwnedDefinitionTest {
                     event -> {}, () -> {});
             assertThrows(IllegalStateException.class, () -> failing.execute(request));
             assertEquals(identity, live.getId());
-            assertEquals("Stormtrooper", live.name);
+            assertEquals("Cinder Militant", live.name);
             assertFalse(live.getTransformProgress().isTransformed());
         }
     }

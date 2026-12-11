@@ -22,7 +22,7 @@ public final class WeaponsDevelopmentFacility extends Asset {
     private UUID trackedController;
 
     public WeaponsDevelopmentFacility(Game game, UUID owner) {
-        super(game, "Weapons Development Facility", 2, new CounterMap<>(RED, 2),
+        super(game, "Clandestine Ordnance Shop", 2, new CounterMap<>(RED, 2),
                 "{1}, {Use}: Deal 1 damage to your opponent.\nTransform: At the end of your turn, if you have dealt damage to your opponent on three of your turns while this Asset is in play, transform into Doomsday Arsenal.", owner);
         this.trackedController = owner;
         addIntrinsicKeyword(Keyword.Transform, false);

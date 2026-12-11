@@ -1,10 +1,10 @@
 extends RefCounted
 # Explicit named creation relationships from the approved catalogue.
 const CREATED = {
-  "Ammo Factory": [
+  "Salvage Ordnance Shop": [
     "base.ExplosiveShot"
   ],
-  "Barracks": [
+  "Strike Cell Safehouse": [
     "base.Stormtrooper"
   ],
   "Crimson Warmonger": [
@@ -143,6 +143,8 @@ static func to_card(entry: Dictionary):
 	card.set_set(str(entry.id).get_slice(".", 0))
 	card.set_name(str(entry.name))
 	card.set_description(str(entry.get("text", "")))
+	if card.has_method("set_flavor_text"):
+		card.set_flavor_text(str(entry.get("flavorText", "")))
 	for type in entry.get("types", []):
 		card.add_types(type)
 	for subtype in entry.get("subtypes", []):

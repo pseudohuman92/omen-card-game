@@ -14,7 +14,7 @@ import static com.visitor.protocol.Types.Knowledge.YELLOW;
 /** Independent Command thresholds and an end-of-turn dominion victory. */
 public final class AbsoluteDominion extends Asset {
     public AbsoluteDominion(Game game, UUID owner) {
-        super(game, "Absolute Dominion", 5, new CounterMap<>(YELLOW, 3),
+        super(game, "Total Containment Mandate", 5, new CounterMap<>(YELLOW, 3),
                 "Command 3: At the start of your turn, Mobilize 1.\n" +
                 "Command 5: At the end of your turn, give this Asset a dominion counter.\n" +
                 "At the end of your turn, if this Asset has at least 5 dominion counters, you win the game.", owner);

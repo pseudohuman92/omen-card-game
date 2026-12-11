@@ -14,7 +14,7 @@ public final class PredictiveDrone extends Unit {
     public PredictiveDrone(Game game, UUID owner) {
         super(game, "Predictive Drone", 3, new CounterMap<>(BLUE, 1), "At the start of your turn, Forecast 1.", 2, 3, owner);
         subtypes.add(CardSubtype.Machine);
-        subtypes.add(CardSubtype.Researcher);
+        subtypes.add(CardSubtype.Analyst);
         addIntrinsicKeyword(Keyword.Evasive, false);
         addIntrinsicPrintedKeyword(Keyword.Forecast, 2);
         addObserver(TypedObserver.onTurnStart(this, game, true, () -> game.forecast(controller, 1)));

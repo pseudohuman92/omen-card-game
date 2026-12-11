@@ -16,7 +16,7 @@ public final class NotoriousRaiders extends Unit {
                 "Whenever this unit deals attack damage to your opponent, reveal the top card of your deck. Until end of turn, you may play it. At the end of your turn, purge it if it was not played this way.",
                 2, 2, owner);
         subtypes.add(CardSubtype.Human);
-        subtypes.add(CardSubtype.Robber);
+        subtypes.add(CardSubtype.Raider);
         playable.setFast();
         addIntrinsicKeyword(Keyword.Blitz, false);
         addIntrinsicPrintedKeyword(Keyword.Shrapnel, 1);

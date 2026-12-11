@@ -188,10 +188,10 @@ public class DeckTest {
 
     @Test public void importedDecklistResolvesCaseInsensitiveAndDisplayNameAliases() {
         Deck deck = new Deck(game, owner, new String[]{
-                "1;base.AllorNothing",
+                "1;base.BurntheBarricades",
                 "1;base.AnatomyoftheDead",
                 "1;base.ShockRaiders",
-                "1;base.FiringLine",
+                "1;base.BarricadeVolley",
                 "1;base.IncendiaryStrike",
                 "1;base.CheapShot"
         });

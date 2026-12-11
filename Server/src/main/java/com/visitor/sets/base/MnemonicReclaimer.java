@@ -25,7 +25,7 @@ public final class MnemonicReclaimer extends Unit {
         0,
         owner);
     subtypes.add(Human);
-    subtypes.add(Necromancer);
+    subtypes.add(Reclaimer);
     oncePerTurn(
         game,
         this,

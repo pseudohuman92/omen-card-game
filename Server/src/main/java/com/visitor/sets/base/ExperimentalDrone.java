@@ -19,7 +19,7 @@ public class ExperimentalDrone extends Unit {
                 "When this unit enters play, if you have less than {B}{B}{B}{B}, gain {B}. Otherwise, draw a " +
                 "card.\nTransform: You Forecast on three different turns while this unit is in play. Transform into Predictive Drone.", 1, 2, owner);
         subtypes.add(CardSubtype.Machine);
-        subtypes.add(CardSubtype.Researcher);
+        subtypes.add(CardSubtype.Experiment);
         addIntrinsicPrintedKeyword(Keyword.Forecast, 1);
         addIntrinsicKeyword(Keyword.Transform, false);
         playable.addPlay(withCost -> playedFromHandWithNonEmptyDeck =

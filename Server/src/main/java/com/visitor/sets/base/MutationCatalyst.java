@@ -13,7 +13,7 @@ import com.visitor.game.parts.Base;
 
 public final class MutationCatalyst extends Unit {
     public MutationCatalyst(Game game, UUID owner) {
-        super(game, "Mutation Inducer", 4, new CounterMap<>(GREEN, 3),
+        super(game, "Strain Graftkeeper", 4, new CounterMap<>(GREEN, 3),
                 "Whenever another allied unit survives combat damage, give it +1{A}/+1{H}.", 2, 4, owner);
         subtypes.add(Human);
         subtypes.add(Scientist);

@@ -18,9 +18,9 @@ public class Assassin extends Unit {
     private final Set<UUID> deadlyAlliesDiedThisTurn = new HashSet<>();
 
     public Assassin(Game game, UUID owner) {
-        super(game, "Assassin",
+        super(game, "Threshold Assassin",
                 1, new CounterMap<>(PURPLE, 1),
-                "Transform: Two enemy units are killed in combat by allied units with Deadly while this unit is in play. Transform into Deathbringer.",
+                "Transform: Two enemy units are killed in combat by allied units with Deadly while this unit is in play. Transform into Sworn Executioner.",
                 1, 1,
                 owner, Card.Keyword.Deadly);
         subtypes.add(CardSubtype.Human);

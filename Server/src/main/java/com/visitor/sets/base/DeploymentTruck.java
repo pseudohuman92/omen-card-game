@@ -23,7 +23,7 @@ public class DeploymentTruck extends Unit {
 
     public DeploymentTruck(Game game, UUID owner) {
         super(game, "Troop Carrier",
-                3, new CounterMap<>(RED, 2), "When this unit dies, create 2 Stormtroopers.",
+                3, new CounterMap<>(RED, 2), "When this unit dies, create 2 Cinder Militants.",
                 3, 3,
                 owner, Blitz);
         subtypes.add(CardSubtype.Machine);

@@ -26,7 +26,7 @@ public final class ShieldSystemsAnalyst extends Unit {
         1,
         owner);
     subtypes.add(Human);
-    subtypes.add(Engineer);
+    subtypes.add(Analyst);
     addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> game.addKnowledge(controller, new CounterMap<>(BLUE, 1), getId())));
   }
 }

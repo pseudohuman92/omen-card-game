@@ -14,7 +14,7 @@ import static com.visitor.protocol.Types.Knowledge.GREEN;
 /** Rewards allied permanent Attack development and the first allied Transform each turn. */
 public final class EvolutionaryOverseer extends Unit {
     public EvolutionaryOverseer(Game game, UUID owner) {
-        super(game, "Evolutionary Overseer", 3, new CounterMap<>(GREEN, 2),
+        super(game, "Ascendant Cultivator", 3, new CounterMap<>(GREEN, 2),
                 "Whenever another allied unit gains permanent Attack, heal 1{H} from it.\n" +
                 "The first time each turn another allied unit Transforms, draw a card.", 2, 4, 0, owner);
         com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this);

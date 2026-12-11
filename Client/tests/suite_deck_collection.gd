@@ -56,8 +56,8 @@ static func run(ctx):
 		"Renamed display name resolves to canonical catalog ID (Anatomy of the Dead -> base.DarkPhonebook)")
 	ctx.expect(CS.canonical_card_key_from_parts("base", "Shock Raiders") == "base.BlitzRobbers",
 		"Renamed display name resolves to canonical catalog ID (Shock Raiders -> base.BlitzRobbers)")
-	ctx.expect(CS.canonical_card_key_from_parts("base", "All or Nothing") == "base.BorrowedVictory",
-		"Renamed title resolves to canonical catalog ID (All or Nothing -> base.BorrowedVictory)")
+	ctx.expect(CS.canonical_card_key_from_parts("base", "Burn the Barricades") == "base.BorrowedVictory",
+		"Renamed title resolves to canonical catalog ID (Burn the Barricades -> base.BorrowedVictory)")
 	var renamed_card = ctx.sample_card(GS.Types, "2")
 	renamed_card.set_set("base")
 	renamed_card.set_name("Shock Raiders")
