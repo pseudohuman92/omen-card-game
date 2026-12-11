@@ -1,7 +1,7 @@
 # Goal: OMEN-CI-001 — Retire Obsolete `runner-reports` GitHub Workflows & Dead CI Scripts
 
 - **Goal ID:** `OMEN-CI-001`
-- **Status:** `In Progress — Awaiting User Sign-Off` (Wave 3A; Phase 1 audit complete, 0 workflow/script files modified)
+- **Status:** `Ready to Merge` (Wave 3A; Phase 1 audit approved, Phase 2 execution & local verification passed)
 - **Priority:** `P1`
 - **Branch:** `work/omen-ci-001`
 - **Dependencies:** None
@@ -22,15 +22,27 @@
 ## Acceptance Criteria
 
 - [x] Audit all 12 files in `.github/workflows/`, `Scripts/publish_protocol_report.py`, and `runner-reports` ledger code in `Scripts/test_impact.py`; present the exact keep (`workflow_dispatch` / `pages.yml`) vs. retire plan for user sign-off before editing `pages.yml` or deleting workflows.
-- [ ] Remove all `runner-reports` references across `.github/workflows/` and `Scripts/`, remove obsolete Drive `sync-art.py` workflow hooks, and retire `Scripts/publish_protocol_report.py`.
-- [ ] Ensure no retired test workflows auto-trigger on `push` while `pages.yml` preserves `upload-pages-artifact@v3` and valid YAML.
-- [ ] Update `Scripts/test_test_impact.py` as needed and pass `python3 -B -W error -m unittest discover -s Scripts -v`.
+- [x] Remove all `runner-reports` references across `.github/workflows/` and `Scripts/`, remove obsolete Drive `sync-art.py` workflow hooks, and retire `Scripts/publish_protocol_report.py`.
+- [x] Ensure no retired test workflows auto-trigger on `push` while `pages.yml` preserves `upload-pages-artifact@v3` and valid YAML.
+- [x] Update `Scripts/test_test_impact.py` as needed and pass `python3 -B -W error -m unittest discover -s Scripts -v`.
+
+---
+
+## Phase 2 Execution & Local Verification (2026-12-11)
+
+- **User Sign-Off:** Approved Phase 1 plan executed on `work/omen-ci-001`.
+- **Modified (5):** `.github/workflows/pages.yml`, `.github/workflows/desktop-exports.yml`, `.github/workflows/desktop-native-smoke.yml`, `Scripts/test_impact.py`, `Scripts/test_test_impact.py`.
+- **Deleted (10):** `.github/workflows/{server-tests,client-tests,integration-tests,catalogue-validation,protocol-schema,generate-protocol-bindings,native-art-tools,verify-environment,website-validation}.yml`, `Scripts/publish_protocol_report.py`.
+- **Local Verification Commands & Results:**
+  - `rg -n "runner-reports" .github/workflows Scripts` → `0` active references (only intentional safety-gate regression assertions in `Scripts/test_parallel_agent_infra.py:175,182`).
+  - `/usr/bin/python3` PyYAML `yaml.safe_load` + invariant check on `.github/workflows/*.yml` → `PASS (3/3 workflows valid)` (`pages.yml` preserves `push` + `workflow_dispatch`, `upload-pages-artifact@v3`, `deploy-pages@v4`, `rm -f _site/sync-art.py`, no `sync-art.py` run, no `contents: write`; `desktop-exports.yml` & `desktop-native-smoke.yml` are `workflow_dispatch`-only).
+  - `python3 -B -W error -m unittest discover -s Scripts -v` → `Ran 59 tests in 2.559s — OK`.
 
 ---
 
 ## Phase 1 Audit & Sign-Off Plan (2026-12-11, base `d0cfbf7`)
 
-> **Gate status:** `AWAITING_USER_SIGNOFF` — **0 workflow or script files have been modified or deleted.**
+> **Gate status:** `APPROVED_AND_EXECUTED`
 
 ### 1. All 12 `.github/workflows/*.yml` Files
 
