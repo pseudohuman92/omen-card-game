@@ -1,6 +1,7 @@
 package com.visitor.server;
 
 import com.visitor.game.AiPlayer;
+import com.visitor.game.Deck;
 import com.visitor.game.Draft;
 import com.visitor.game.Player;
 import com.visitor.game.IllegalGameActionException;
@@ -18,6 +19,7 @@ import com.visitor.protocol.ClientGameMessages.ClientGameMessage;
 
 import javax.websocket.EncodeException;
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -41,6 +43,8 @@ import static java.util.logging.Logger.getLogger;
  */
 public class GameServer {
 
+    public static final long DEFAULT_DRAFT_TTL_MILLIS = 30L * 60L * 1000L;
+
     //static MetricsDb metricsDb = new MetricsDb();
     public ConcurrentMap<String, GeneralEndpoint> playerConnections;
     public ConcurrentMap<UUID, Game> games;
@@ -49,6 +53,7 @@ public class GameServer {
     public Arraylist<QueuePlayer> Bo1ConstructedQueue;
     public Arraylist<QueuePlayer> P2DraftQueue;
     public Hashmap<UUID, QueuePlayer> P2DraftGameQueue;
+    private volatile long draftTtlMillis = DEFAULT_DRAFT_TTL_MILLIS;
 
     public GameServer() {
         playerConnections = new ConcurrentHashMap<>();
@@ -58,6 +63,36 @@ public class GameServer {
         Bo1ConstructedQueue = new Arraylist<>();
         P2DraftQueue = new Arraylist<>();
         P2DraftGameQueue = new Hashmap<>();
+    }
+
+    void setDraftTtlMillis(long draftTtlMillis) {
+        if (draftTtlMillis <= 0) {
+            throw new IllegalArgumentException("Draft TTL must be positive");
+        }
+        this.draftTtlMillis = draftTtlMillis;
+    }
+
+    public synchronized boolean evictDraft(UUID draftId) {
+        if (draftId == null) return false;
+        P2DraftGameQueue.remove(draftId);
+        Draft removed = drafts.remove(draftId);
+        if (removed != null) {
+            removed.close();
+            return true;
+        }
+        return false;
+    }
+
+    public synchronized int evictAbandonedDrafts(long nowMillis) {
+        int evicted = 0;
+        for (Draft draft : new ArrayList<>(drafts.values())) {
+            if (nowMillis - draft.getLastActivityMillis() >= draftTtlMillis) {
+                if (evictDraft(draft.getId())) {
+                    evicted++;
+                }
+            }
+        }
+        return evicted;
     }
 
     private Game newRecordedGame() {
@@ -270,6 +305,21 @@ public class GameServer {
             }
         }
         P2DraftGameQueue.entrySet().removeIf(entry -> entry.getValue().username.equals(username));
+        for (Draft draft : new ArrayList<>(drafts.values())) {
+            if (draft.hasHumanPlayer(username)) {
+                boolean anyHumanConnected = false;
+                for (String human : draft.getHumanPlayerNames()) {
+                    if (playerConnections.containsKey(human)) {
+                        anyHumanConnected = true;
+                        break;
+                    }
+                }
+                if (!anyHumanConnected) {
+                    evictDraft(draft.getId());
+                }
+            }
+        }
+        evictAbandonedDrafts(System.currentTimeMillis());
     }
 
     synchronized void removeConnection(String username, GeneralEndpoint connection) {
@@ -363,6 +413,7 @@ public class GameServer {
             game.addToHistory(waitingPlayer.username + ":\n" + Arrays.toString(waitingPlayer.decklist));
             game.addToHistory(username + ":\n" + Arrays.toString(decklist));
             game.addPlayers(new Player(game, waitingPlayer.username, waitingPlayer.decklist), new Player(game, username, decklist));
+            evictDraft(draftId);
             registerGame(game, () -> {
                 try {
                     playerConnections.get(waitingPlayer.username).send(ServerMessage.newBuilder()
@@ -381,6 +432,7 @@ public class GameServer {
     }
 
     private void joinP2DraftQueue(String username) {
+        evictAbandonedDrafts(System.currentTimeMillis());
         if (P2DraftQueue.isEmpty()) {
             System.out.println("Adding " + username + " to draft queue!");
             P2DraftQueue.add(new QueuePlayer(username, null));
@@ -406,6 +458,12 @@ public class GameServer {
     }
 
     private void startAiDraft(String username) {
+        evictAbandonedDrafts(System.currentTimeMillis());
+        for (Draft existing : new ArrayList<>(drafts.values())) {
+            if (existing.isAiDraft() && existing.hasHumanPlayer(username)) {
+                evictDraft(existing.getId());
+            }
+        }
         Draft draft = new Draft(username, "Draft AI", true);
         drafts.put(draft.getId(), draft);
         try {
@@ -426,12 +484,14 @@ public class GameServer {
         } catch (IllegalArgumentException ex) {
             return;
         }
+        String[] aiDeck = draft.getAiDecklist();
         Game game = newRecordedGame();
-        AiPlayer aiPlayer = new AiPlayer(game, "Draft AI", draft.getAiDecklist());
+        AiPlayer aiPlayer = new AiPlayer(game, "Draft AI", aiDeck);
         game.addToHistory("Game Type: AI Draft");
         game.addToHistory(username + ":\n" + Arrays.toString(humanDeck));
-        game.addToHistory("Draft AI:\n" + Arrays.toString(draft.getAiDecklist()));
+        game.addToHistory("Draft AI:\n" + Arrays.toString(aiDeck));
         game.addPlayers(aiPlayer, new Player(game, username, humanDeck));
+        evictDraft(draftId);
         registerGame(game, () -> {
             try {
                 playerConnections.get(username).send(ServerMessage.newBuilder()
@@ -446,6 +506,7 @@ public class GameServer {
     }
 
     private void join1Bo1ConstructedQueue(String username, String[] decklist) {
+        Deck.validateConstructedDecklist(decklist);
         if (Bo1ConstructedQueue.isEmpty()) {
             System.out.println("Adding " + username + " to constructed game queue!");
             Bo1ConstructedQueue.add(new QueuePlayer(username, decklist));
@@ -476,6 +537,10 @@ public class GameServer {
     }
 
     private void startAiGame(String username, String[] decklist, String[] aiDecklist) {
+        Deck.validateConstructedDecklist(decklist);
+        if (aiDecklist != null && aiDecklist.length > 0) {
+            Deck.validateConstructedDecklist(aiDecklist);
+        }
         System.out.println("Starting a new AI constructed game with " + username);
         Game game = newRecordedGame();
         game.addToHistory("Game Type: AI Best-of-1");

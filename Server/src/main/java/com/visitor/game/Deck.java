@@ -55,6 +55,9 @@ public class Deck extends Arraylist<Card> {
     }
 
 
+    public static final int CONSTRUCTED_MIN_CARDS = 45;
+    public static final int CONSTRUCTED_MAX_COPIES = 3;
+
     /** Generated-only infrastructure and all approved Transform destinations. */
     private static final Set<String> GENERATED_INFRASTRUCTURE = Set.of(
             "PredictionTerminal", "IncubationPod", "BoneAltar",
@@ -62,9 +65,90 @@ public class Deck extends Arraylist<Card> {
 
     public static boolean isGeneratedOnly(String name) {
         if (name == null) return false;
-        String id = name.startsWith("base.") ? name.substring("base.".length()) : name;
+        String trimmed = name.trim();
+        String lower = trimmed.toLowerCase(java.util.Locale.ROOT);
+        if (lower.startsWith("token.") || lower.equals("unittoken") || lower.endsWith(".unittoken")) {
+            return true;
+        }
+        String id = trimmed.startsWith("base.") ? trimmed.substring("base.".length()) : trimmed;
         return GENERATED_INFRASTRUCTURE.contains(id)
                 || TransformCatalog.isTransformDestination("base." + id);
+    }
+
+    /**
+     * Validates a Constructed decklist per OMEN rule §1302.3:
+     * minimum 45 cards, no maximum, at most 3 copies per canonical card,
+     * valid deck-buildable {@code base.*} card IDs only, and no generated-only or token cards.
+     *
+     * @throws IllegalArgumentException if any rule is violated
+     */
+    public static void validateConstructedDecklist(String[] decklist) {
+        if (decklist == null || decklist.length == 0) {
+            throw new IllegalArgumentException(
+                    "Constructed deck must contain at least " + CONSTRUCTED_MIN_CARDS + " cards");
+        }
+        java.util.Map<String, Integer> counts = new java.util.HashMap<>();
+        int totalCards = 0;
+        for (String entry : decklist) {
+            if (entry == null) {
+                throw new IllegalArgumentException("Null decklist entry");
+            }
+            String[] tokens = entry.split(";", -1);
+            if (tokens.length != 2 || tokens[0].isBlank() || tokens[1].isBlank()) {
+                throw new IllegalArgumentException("Invalid decklist entry: " + entry);
+            }
+            int count;
+            try {
+                count = parseInt(tokens[0].trim());
+            } catch (NumberFormatException e) {
+                throw new IllegalArgumentException("Invalid decklist count: " + entry, e);
+            }
+            if (count <= 0) {
+                throw new IllegalArgumentException("Decklist count must be positive: " + entry);
+            }
+            String rawName = tokens[1].trim()
+                    .replace(" ", "")
+                    .replace("-", "")
+                    .replace("'", "");
+            String canonical = HelperFunctions.resolveCardName(rawName);
+            if (isGeneratedOnly(canonical)) {
+                throw new IllegalArgumentException(
+                        "Generated-only or token card is not legal in Constructed: " + canonical);
+            }
+            if (!canonical.startsWith(HelperFunctions.COLLECTION_SET + ".")) {
+                throw new IllegalArgumentException(
+                        "Card is not in the legal Constructed set: " + canonical);
+            }
+            validateConstructibleCardClass(canonical);
+            if (count > CONSTRUCTED_MAX_COPIES) {
+                throw new IllegalArgumentException("Constructed deck exceeds maximum of "
+                        + CONSTRUCTED_MAX_COPIES + " copies for " + canonical + ": " + count);
+            }
+            int updated = counts.merge(canonical, count, Integer::sum);
+            if (updated > CONSTRUCTED_MAX_COPIES) {
+                throw new IllegalArgumentException("Constructed deck exceeds maximum of "
+                        + CONSTRUCTED_MAX_COPIES + " copies for " + canonical + ": " + updated);
+            }
+            totalCards += count;
+        }
+        if (totalCards < CONSTRUCTED_MIN_CARDS) {
+            throw new IllegalArgumentException("Constructed deck must contain at least "
+                    + CONSTRUCTED_MIN_CARDS + " cards (got " + totalCards + ")");
+        }
+    }
+
+    private static void validateConstructibleCardClass(String canonical) {
+        try {
+            Class<?> cardClass = Class.forName("com.visitor.sets." + canonical);
+            if (!Card.class.isAssignableFrom(cardClass)
+                    || java.lang.reflect.Modifier.isAbstract(cardClass.getModifiers())
+                    || com.visitor.sets.token.UnitToken.class.isAssignableFrom(cardClass)) {
+                throw new IllegalArgumentException("Card is not a legal Constructed card: " + canonical);
+            }
+            cardClass.getConstructor(Game.class, UUID.class);
+        } catch (ClassNotFoundException | NoSuchMethodException e) {
+            throw new IllegalArgumentException("Unknown card in decklist: " + canonical, e);
+        }
     }
 
     public Arraylist<Card> extractFromTop(int count) {

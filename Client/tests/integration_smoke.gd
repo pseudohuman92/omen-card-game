@@ -70,6 +70,25 @@ func _knowledge_count(player, knowledge: int) -> int:
 			total += group.get_count()
 	return total
 
+func _needs_play_targets(card) -> bool:
+	for group in card.get_playTargets():
+		if group.get_maxTargets() > 0:
+			return true
+	return false
+
+func _find_playable_unit(state, excluded_id: String):
+	var fallback = null
+	for candidate in state.get_player().get_hand():
+		if candidate.get_id() == excluded_id or not candidate.get_canPlay():
+			continue
+		if not candidate.get_types().has("Unit") or _needs_play_targets(candidate):
+			continue
+		if "Blitz" in str(candidate.get_description()):
+			return candidate
+		if fallback == null:
+			fallback = candidate
+	return fallback
+
 func _cleanup() -> void:
 	if is_instance_valid(_match_socket):
 		_match_socket.close()
@@ -111,18 +130,16 @@ func _run() -> void:
 		"3;base.FireAtWill",
 		"3;base.FlameStrike",
 		"3;base.HitTeam",
-		"3;base.Prefire",
+		"3;base.RecklessMercenary",
 		"3;base.TacticalGenius",
 		"3;base.Barracks",
 		"3;base.DeploymentTruck",
 		"3;base.FlameSweep",
-		"3;base.CrimsonWarmonger",
-		"3;base.AmmoFactory",
-		"3;base.NuclearBlast"
+		"3;base.InsurgentCommander",
+		"3;base.Prefire",
+		"3;base.AmmoFactory"
 	]
-	# This deterministic integration fixture is not a constructed-deck legality sample:
-	# it guarantees an affordable, studyable Blitz unit for the live play/combat path.
-	GS.game_decklist = ["48;base.Stormtrooper"]
+	GS.game_decklist = pvp_decklist
 	GS.ai_decklist = []
 	var scenario := OS.get_environment("OMEN_INTEGRATION_SCENARIO")
 	if scenario == "draft":
@@ -474,14 +491,74 @@ func _run() -> void:
 			_expect(study_applied, "Authoritative study grants one essence and the chosen red knowledge", "live_study_authoritative")
 
 			if study_applied:
-				var playable_card = null
-				for candidate in studied_state.get_player().get_hand():
-					if candidate.get_id() != study_card.get_id() and candidate.get_canPlay():
-						playable_card = candidate
-						break
+				var playable_card = _find_playable_unit(studied_state, study_card.get_id())
+				if playable_card == null:
+					# With a legal 3-copy Constructed deck, Turn 1 may lack a 1-cost unit;
+					# advance turns and study until a playable unit is available.
+					for wait_step in range(96):
+						if reconnect_error["failed"] or ended["received"]:
+							break
+						var step_ready = await _wait_until(func():
+							var st = resumed["state"]
+							return reconnect_error["failed"] or ended["received"] or (SS.callback is Callable and SS.callback.is_valid() and SS.select_from_type != null) or (st != null and st.get_activePlayer() == GS.playerId and st.get_phase() not in [GS.Types.Phase.BEGIN, GS.Types.Phase.END])
+							, 5.0)
+						if not step_ready or reconnect_error["failed"] or ended["received"]:
+							break
+						var cur = resumed["state"]
+						if cur == null:
+							break
+						if SS.callback is Callable and SS.callback.is_valid() and SS.select_from_type != null:
+							SS.selected_single = SS.selection_targets.slice(0, SS.min_select)
+							SS.submit_selection()
+							if not await _wait_until(func(): return resumed["state"] != cur or reconnect_error["failed"] or ended["received"], 5.0):
+								break
+							continue
+						if cur.get_turnPlayer() == GS.playerId and cur.get_activePlayer() == GS.playerId and cur.get_phase() == GS.Types.Phase.MAIN_BEFORE:
+							playable_card = _find_playable_unit(cur, "")
+							if playable_card != null:
+								break
+							var extra_study = null
+							for candidate in cur.get_player().get_hand():
+								if not candidate.get_canStudy():
+									continue
+								for offered in candidate.get_knowledgeCost():
+									if offered.get_knowledge() == GS.Types.Knowledge.RED and offered.get_count() > 0:
+										extra_study = candidate
+										break
+								if extra_study != null:
+									break
+							if extra_study != null:
+								var extra_cmd := GS.ClientGameMessages.ClientGameMessage.new()
+								var extra_req = extra_cmd.new_studyCard()
+								extra_req.set_cardId(extra_study.get_id())
+								extra_req.set_selectedKnowledge(GS.Types.Knowledge.RED)
+								if _match_socket.send_message(extra_cmd) != OK:
+									break
+								if not await _wait_until(func(): return resumed["state"] != cur or reconnect_error["failed"] or ended["received"], 5.0):
+									break
+								playable_card = _find_playable_unit(resumed["state"], extra_study.get_id())
+								if playable_card != null:
+									break
+								cur = resumed["state"]
+						var adv := GS.ClientGameMessages.ClientGameMessage.new()
+						match cur.get_phase():
+							GS.Types.Phase.ATTACK:
+								adv.new_selectAttackers()
+							GS.Types.Phase.BLOCK:
+								adv.new_selectBlockers()
+							GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER, GS.Types.Phase.ATTACK_PLAY, GS.Types.Phase.BLOCK_PLAY:
+								adv.new_pass()
+							_:
+								break
+						if _match_socket.send_message(adv) != OK:
+							break
+						if not await _wait_until(func(): return resumed["state"] != cur or (SS.callback is Callable and SS.callback.is_valid() and SS.select_from_type != null) or reconnect_error["failed"] or ended["received"], 5.0):
+							break
+					studied_state = resumed["state"]
 				_expect(playable_card != null, "A distinct hand card is payable after studying", "live_play_candidate")
 				if playable_card != null:
 					live_play_card_id = playable_card.get_id()
+					var played_cost := int(str(playable_card.get_cost()))
 					var energy_before_play = studied_state.get_player().get_energy()
 					var play_command := GS.ClientGameMessages.ClientGameMessage.new()
 					var play_request = play_command.new_playCard()
@@ -531,7 +608,7 @@ func _run() -> void:
 						play_resolved = _has_card_id(resumed["state"].get_player().get_play(), live_play_card_id)
 					_expect(resolution_driver_ok and play_resolved, "The paid card resolves into the player's battlefield", "live_play_resolved")
 					if play_resolved:
-						_expect(resumed["state"].get_player().get_energy() == energy_before_play - 1, "Playing the card deducts one paid essence", "live_play_paid_essence")
+						_expect(resumed["state"].get_player().get_energy() == energy_before_play - played_cost, "Playing the card deducts its paid essence cost", "live_play_paid_essence")
 						if is_instance_valid(evidence_board):
 							await get_tree().process_frame
 							await get_tree().create_timer(evidence_board.card_move_duration + 0.1).timeout
@@ -546,38 +623,47 @@ func _run() -> void:
 			return state != null and (state.get_phase() != before.get_phase() or state.get_activePlayer() != before.get_activePlayer() or state.get_turnPlayer() != before.get_turnPlayer())
 			, 20.0)
 		_expect(advanced, "Authoritative priority or phase advances after pass", "ai_pass_progress")
-	# Drive legal empty combat selections and passes until the turn changes.
+	# Drive legal combat selections and passes until we declare an attack and the turn changes.
 	var turn_start = resumed["state"].get_turnPlayer()
 	var turn_changed := false
 	var drive_ok := true
 	var blitz_attack_eligible := false
 	var nonempty_attack_submitted := false
 	var nonempty_attack_acknowledged := false
-	for step in range(24):
+	for step in range(72):
 		var ready = await _wait_until(func():
 			var state = resumed["state"]
-			return ended["received"] or reconnect_error["failed"] or (state != null and (state.get_turnPlayer() != turn_start or state.get_activePlayer() == GS.playerId))
+			return ended["received"] or reconnect_error["failed"] or (SS.callback is Callable and SS.callback.is_valid() and SS.select_from_type != null) or (state != null and ((state.get_turnPlayer() != turn_start and nonempty_attack_acknowledged) or state.get_activePlayer() == GS.playerId))
 			, 2.0)
 		if not ready or ended["received"] or reconnect_error["failed"]:
 			break
 		var current = resumed["state"]
+		if SS.callback is Callable and SS.callback.is_valid() and SS.select_from_type != null:
+			SS.selected_single = SS.selection_targets.slice(0, SS.min_select)
+			SS.submit_selection()
+			if not await _wait_until(func(): return resumed["state"] != current or reconnect_error["failed"] or ended["received"], 2.0):
+				drive_ok = false
+				break
+			continue
 		if current.get_turnPlayer() != turn_start:
 			turn_changed = true
-			break
+			if nonempty_attack_acknowledged:
+				break
+		if current.get_activePlayer() != GS.playerId:
+			continue
 		var command := GS.ClientGameMessages.ClientGameMessage.new()
 		match current.get_phase():
 			GS.Types.Phase.ATTACK:
 				var attack_selection = command.new_selectAttackers()
-				if not live_play_card_id.is_empty():
+				if not live_play_card_id.is_empty() and not nonempty_attack_acknowledged:
 					for attacker in current.get_player().get_play():
-						if attacker.get_id() == live_play_card_id:
+						if attacker.get_id() == live_play_card_id and attacker.get_canAttack():
 							# The server only exposes canAttack during the authoritative ATTACK phase.
-							blitz_attack_eligible = attacker.get_canAttack()
-							if blitz_attack_eligible:
-								var assignment = attack_selection.add_attackers()
-								assignment.set_attackerId(live_play_card_id)
-								assignment.set_attacksTo(current.get_opponent().get_id())
-								nonempty_attack_submitted = true
+							blitz_attack_eligible = true
+							var assignment = attack_selection.add_attackers()
+							assignment.set_attackerId(live_play_card_id)
+							assignment.set_attacksTo(current.get_opponent().get_id())
+							nonempty_attack_submitted = true
 							break
 			GS.Types.Phase.BLOCK:
 				command.new_selectBlockers()
@@ -599,8 +685,8 @@ func _run() -> void:
 				await get_tree().process_frame
 				await preload("res://tests/VisualEvidence.gd").capture(get_tree(), "live_combat")
 	_expect(drive_ok, "Turn driver sends legal phase commands", "ai_turn_commands")
-	_expect(blitz_attack_eligible, "Resolved Blitz unit is authoritatively eligible during ATTACK phase", "live_blitz_ready")
-	_expect(nonempty_attack_submitted, "A live Blitz unit is declared as a non-empty attacker", "live_nonempty_attack")
+	_expect(blitz_attack_eligible, "Resolved unit is authoritatively eligible during ATTACK phase", "live_blitz_ready")
+	_expect(nonempty_attack_submitted, "A live unit is declared as a non-empty attacker", "live_nonempty_attack")
 	_expect(nonempty_attack_acknowledged, "Authoritative snapshot records the declared attacker", "live_attack_authoritative")
 	_expect(turn_changed, "Authoritative turn ownership changes", "ai_turn_change")
 	if is_instance_valid(evidence_board):
@@ -766,7 +852,14 @@ func _run() -> void:
 			GS.Types.Phase.MAIN_BEFORE, GS.Types.Phase.MAIN_AFTER:
 				var playable = null
 				for candidate in current.get_player().get_hand():
-					if candidate.get_canPlay():
+					if not candidate.get_canPlay():
+						continue
+					var requires_target := false
+					for group in candidate.get_playTargets():
+						if group.get_maxTargets() > 0:
+							requires_target = true
+							break
+					if not requires_target:
 						playable = candidate
 						break
 				if playable != null:
@@ -1386,6 +1479,23 @@ func _draft_smoke():
 			return draft["match"] != null or draft["error"]
 			, 0.5)
 		_expect(not excess_response and draft["match"] == null and not draft["error"] and profile.get_ready_state() == WebSocketPeer.STATE_OPEN, "Excess drafted copies do not initialize a match", "draft_excess_rejected")
+		socket.close()
+		var draft_closed = await _wait_until(func(): return socket._client.get_ready_state() == WebSocketPeer.STATE_CLOSED and not socket._polling, 6.0)
+		_expect(draft_closed and not progress["failed"] and progress["completed"] == 1, "Draft transport closes without failure or duplicate completion", "draft_transport_closed")
+		socket.queue_free()
+		# Reconnect to the completed draft and destroy its owning node while open,
+		# before AI_DRAFT_GAME submission evicts the completed draft from the server.
+		var departing = preload("res://src/Draft/DraftSocket.gd").new()
+		add_child(departing)
+		var departing_peer = departing._client
+		var departing_open = departing.connect_to_server() == OK
+		if departing_open:
+			departing_open = await _wait_until(func(): return departing_peer.get_ready_state() == WebSocketPeer.STATE_OPEN, 5.0)
+		_expect(departing_open, "Completed draft reconnects before scene destruction", "draft_scene_reconnect")
+		var departing_id = departing.get_instance_id()
+		departing.queue_free()
+		var detached_closed = await _wait_until(func(): return not is_instance_id_valid(departing_id) and departing_peer.get_ready_state() == WebSocketPeer.STATE_CLOSED, 6.0)
+		_expect(detached_closed and departing_peer.get_close_code() >= 0, "Destroyed draft node completes detached closing handshake", "draft_scene_close")
 		var submitted := false
 		if progress["completed"] == 1 and pool_count.call(progress["state"]) == 40:
 			var deck_request := GS.ClientMessages.ClientMessage.new()
@@ -1401,22 +1511,6 @@ func _draft_smoke():
 			return draft["match"] != null or draft["error"]
 			, 15.0)
 		_expect(match_started and not draft["error"] and draft["match"] != null, "Submitted draft deck initializes AI match", "draft_deck_accepted")
-		socket.close()
-		var draft_closed = await _wait_until(func(): return socket._client.get_ready_state() == WebSocketPeer.STATE_CLOSED and not socket._polling, 6.0)
-		_expect(draft_closed and not progress["failed"] and progress["completed"] == 1, "Draft transport closes without failure or duplicate completion", "draft_transport_closed")
-		socket.queue_free()
-		# Reconnect to the completed draft and destroy its owning node while open.
-		var departing = preload("res://src/Draft/DraftSocket.gd").new()
-		add_child(departing)
-		var departing_peer = departing._client
-		var departing_open = departing.connect_to_server() == OK
-		if departing_open:
-			departing_open = await _wait_until(func(): return departing_peer.get_ready_state() == WebSocketPeer.STATE_OPEN, 5.0)
-		_expect(departing_open, "Completed draft reconnects before scene destruction", "draft_scene_reconnect")
-		var departing_id = departing.get_instance_id()
-		departing.queue_free()
-		var detached_closed = await _wait_until(func(): return not is_instance_id_valid(departing_id) and departing_peer.get_ready_state() == WebSocketPeer.STATE_CLOSED, 6.0)
-		_expect(detached_closed and departing_peer.get_close_code() >= 0, "Destroyed draft node completes detached closing handshake", "draft_scene_close")
 		if draft["match"] != null:
 			var initial_match = draft["match"]
 			var peer = WebSocketPeer.new()

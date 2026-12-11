@@ -1,17 +1,17 @@
 Yellow Deck
 3;base.PathofEnlightenment
-3;base.Disassemble
 3;base.ProtectiveField
 3;base.Sentry
 3;base.ShieldBarrage
+3;base.Disassemble
 3;base.Drone
-3;base.MassUpgrade
+3;base.EmergencyResupply
 3;base.Prohibit
+3;base.SecurityOfficer
 3;base.AirBlaster
 3;base.Banish
-3;base.Reassembler
+3;base.MassUpgrade
 3;base.ShieldDome
+3;base.ShieldTechnician
 3;base.Dropship
 3;base.OrbitalStrike
-3;base.Fortress
-3;base.OptimalPrimo

@@ -100,4 +100,136 @@ public class GameServerDraftQueueTest {
         server.removeConnection("player", replacement);
         assertFalse(server.P2DraftGameQueue.containsKey(draft));
     }
+
+    private static class RecordingGeneralEndpoint extends GeneralEndpoint {
+        final java.util.List<com.visitor.protocol.ServerMessages.ServerMessage> sent = new java.util.ArrayList<>();
+        @Override public void send(com.visitor.protocol.ServerMessages.ServerMessage.Builder builder) {
+            sent.add(builder.build());
+        }
+        @Override public void send(com.visitor.protocol.ServerMessages.ServerMessage message) {
+            sent.add(message);
+        }
+    }
+
+    private static void completeAiDraft(GameServer server, Draft draft, UUID humanId, RecordingDraftEndpoint humanSocket) {
+        server.addDraftConnection(draft.getId(), humanId, humanSocket);
+        for (int pick = 0; pick < Draft.TOTAL_ROUNDS * 2; pick++) {
+            assertNotNull("Expected offer for pick " + pick, humanSocket.latest);
+            assertTrue("Expected PickCard offer", humanSocket.latest.hasPickCard());
+            UUID candidateId = UUID.fromString(humanSocket.latest.getPickCard().getCandidates(0).getId());
+            server.draftPick(draft.getId(), humanId, candidateId);
+        }
+        assertTrue("AI draft must be completed after 40 picks", draft.isCompleted());
+    }
+
+    private static void completeP2Draft(GameServer server, Draft draft, UUID firstId, RecordingDraftEndpoint firstSocket,
+                                        UUID secondId, RecordingDraftEndpoint secondSocket) {
+        server.addDraftConnection(draft.getId(), firstId, firstSocket);
+        server.addDraftConnection(draft.getId(), secondId, secondSocket);
+        for (int pick = 0; pick < Draft.TOTAL_ROUNDS * 2; pick++) {
+            UUID c1 = UUID.fromString(firstSocket.latest.getPickCard().getCandidates(0).getId());
+            UUID c2 = UUID.fromString(secondSocket.latest.getPickCard().getCandidates(0).getId());
+            server.draftPick(draft.getId(), firstId, c1);
+            server.draftPick(draft.getId(), secondId, c2);
+        }
+        assertTrue("P2 draft must be completed after 40 picks", draft.isCompleted());
+    }
+
+    @Test public void completedAiDraftIsDeterministicallyEvictedWhenMatchStarts() {
+        GameServer server = new GameServer();
+        RecordingGeneralEndpoint profile = new RecordingGeneralEndpoint();
+        server.playerConnections.put("alice", profile);
+
+        server.joinQueue("alice", com.visitor.protocol.Types.GameType.AI_DRAFT, new String[0], new String[0], null);
+        assertTrue(server.drafts.size() == 1);
+        Draft draft = server.drafts.values().iterator().next();
+        UUID humanId = UUID.fromString(draft.toDraftState("alice", false).getPlayerId());
+        RecordingDraftEndpoint draftSocket = new RecordingDraftEndpoint();
+        completeAiDraft(server, draft, humanId, draftSocket);
+
+        // Invalid deck submission must NOT evict the completed draft so the player can retry.
+        server.joinQueue("alice", com.visitor.protocol.Types.GameType.AI_DRAFT_GAME, new String[0], new String[0], draft.getId());
+        assertTrue("Invalid draft deck submission must keep draft alive for retry", server.drafts.containsKey(draft.getId()));
+        assertFalse(draft.isClosed());
+
+        // Valid deck submission launches the AI match and immediately evicts & closes the draft.
+        String[] legalPool = draft.getDecklist("alice");
+        server.joinQueue("alice", com.visitor.protocol.Types.GameType.AI_DRAFT_GAME, legalPool, new String[0], draft.getId());
+        assertFalse("Completed AI draft must be evicted once match starts", server.drafts.containsKey(draft.getId()));
+        assertTrue("Evicted draft must be closed", draft.isClosed());
+        assertTrue("AI draft match must be registered", server.games.size() == 1);
+        server.games.values().forEach(com.visitor.game.parts.Game::close);
+    }
+
+    @Test public void completedP2DraftIsDeterministicallyEvictedWhenBothPlayersSubmitDecks() {
+        GameServer server = new GameServer();
+        RecordingGeneralEndpoint p1 = new RecordingGeneralEndpoint();
+        RecordingGeneralEndpoint p2 = new RecordingGeneralEndpoint();
+        server.playerConnections.put("alice", p1);
+        server.playerConnections.put("bob", p2);
+
+        server.joinQueue("alice", com.visitor.protocol.Types.GameType.P2_DRAFT, new String[0], new String[0], null);
+        server.joinQueue("bob", com.visitor.protocol.Types.GameType.P2_DRAFT, new String[0], new String[0], null);
+        assertTrue(server.drafts.size() == 1);
+        Draft draft = server.drafts.values().iterator().next();
+        UUID aliceId = UUID.fromString(draft.toDraftState("alice", false).getPlayerId());
+        UUID bobId = UUID.fromString(draft.toDraftState("bob", false).getPlayerId());
+        completeP2Draft(server, draft, aliceId, new RecordingDraftEndpoint(), bobId, new RecordingDraftEndpoint());
+
+        String[] aliceDeck = draft.getDecklist("alice");
+        String[] bobDeck = draft.getDecklist("bob");
+        server.joinQueue("alice", com.visitor.protocol.Types.GameType.P2_DRAFT_GAME, aliceDeck, new String[0], draft.getId());
+        assertTrue("Draft must remain while waiting for second player's deck", server.drafts.containsKey(draft.getId()));
+
+        server.joinQueue("bob", com.visitor.protocol.Types.GameType.P2_DRAFT_GAME, bobDeck, new String[0], draft.getId());
+        assertFalse("Completed P2 draft must be evicted once both players launch match", server.drafts.containsKey(draft.getId()));
+        assertFalse(server.P2DraftGameQueue.containsKey(draft.getId()));
+        assertTrue(draft.isClosed());
+        assertTrue(server.games.size() == 1);
+        server.games.values().forEach(com.visitor.game.parts.Game::close);
+    }
+
+    @Test public void abandonedDraftsAreEvictedOnDisconnectSupersededStartAndTtl() {
+        GameServer server = new GameServer();
+        RecordingGeneralEndpoint alice = new RecordingGeneralEndpoint();
+        RecordingGeneralEndpoint bob = new RecordingGeneralEndpoint();
+        server.playerConnections.put("alice", alice);
+        server.playerConnections.put("bob", bob);
+
+        // 1. Starting a second AI draft evicts the player's prior AI draft.
+        server.joinQueue("alice", com.visitor.protocol.Types.GameType.AI_DRAFT, new String[0], new String[0], null);
+        Draft firstAiDraft = server.drafts.values().iterator().next();
+        server.joinQueue("alice", com.visitor.protocol.Types.GameType.AI_DRAFT, new String[0], new String[0], null);
+        assertFalse("Prior AI draft must be evicted when starting a new AI draft", server.drafts.containsKey(firstAiDraft.getId()));
+        assertTrue(firstAiDraft.isClosed());
+        assertTrue(server.drafts.size() == 1);
+
+        // 2. Disconnecting the sole human player evicts their AI draft.
+        Draft secondAiDraft = server.drafts.values().iterator().next();
+        server.removeConnection("alice");
+        assertFalse("Abandoned AI draft must be evicted on profile disconnect", server.drafts.containsKey(secondAiDraft.getId()));
+        assertTrue(secondAiDraft.isClosed());
+
+        // 3. P2 draft stays alive while one human remains connected, then evicts once both disconnect.
+        server.playerConnections.put("alice", alice);
+        server.joinQueue("alice", com.visitor.protocol.Types.GameType.P2_DRAFT, new String[0], new String[0], null);
+        server.joinQueue("bob", com.visitor.protocol.Types.GameType.P2_DRAFT, new String[0], new String[0], null);
+        Draft p2Draft = server.drafts.values().iterator().next();
+        server.removeConnection("alice");
+        assertTrue("P2 draft remains alive while second human is still connected", server.drafts.containsKey(p2Draft.getId()));
+        server.removeConnection("bob");
+        assertFalse("P2 draft must be evicted once all humans disconnect", server.drafts.containsKey(p2Draft.getId()));
+        assertTrue(p2Draft.isClosed());
+
+        // 4. Deterministic TTL eviction sweeps stale drafts without sleeping.
+        server.setDraftTtlMillis(1000L);
+        Draft stale = new Draft("charlie", "dana");
+        stale.touch(10_000L);
+        server.drafts.put(stale.getId(), stale);
+        assertTrue(server.evictAbandonedDrafts(10_500L) == 0);
+        assertTrue(server.drafts.containsKey(stale.getId()));
+        assertTrue(server.evictAbandonedDrafts(11_000L) == 1);
+        assertFalse(server.drafts.containsKey(stale.getId()));
+        assertTrue(stale.isClosed());
+    }
 }
