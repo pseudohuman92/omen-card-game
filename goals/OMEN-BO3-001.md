@@ -1,7 +1,7 @@
 # Goal: OMEN-BO3-001 — Best-of-3 Match Variants & 15-Card Sideboarding
 
 - **Goal ID:** `OMEN-BO3-001`
-- **Status:** `Planned` (registered by user 2026-12-11; P2)
+- **Status:** `Approved / Queued (Wave 9A)` (rules approved by user 2026-12-11: **BO3-1A** max 3 copies across main+sideboard combined, **BO3-2** loser of previous game automatically plays first, **BO3-3A** asymmetric swaps keeping main ≥45 & sideboard ≤15 + 120s timer + auto-revert, **BO3-4A** Draft Bo3 uses remaining 40-card drafted pool as sideboard)
 - **Priority:** `P2`
 - **Branch:** `work/omen-bo3-001`
 - **Dependencies:** `OMEN-SEC-001`, `OMEN-DB-001`, `OMEN-RANK-001`, `OMEN-RUNS-001`

@@ -1,7 +1,7 @@
 # Goal: OMEN-RANK-001 — Matchmaking Rank System
 
 - **Goal ID:** `OMEN-RANK-001`
-- **Status:** `Planned` (registered by user 2026-12-11; P2)
+- **Status:** `Approved / Queued (Wave 9A)` (approved by user 2026-12-11: **RANK-1A** Dark Low Fantasy rank tiers `Initiate -> Operative -> Analyst -> Warden -> Arbiter -> Sovereign -> Apex`)
 - **Priority:** `P2`
 - **Branch:** `work/omen-rank-001`
 - **Dependencies:** `OMEN-SEC-001` (authenticated player identity), `OMEN-DB-001` (persistent player profiles & match logs)

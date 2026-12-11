@@ -1,7 +1,7 @@
 # Goal: OMEN-STORE-001 — In-Game Cosmetics Store
 
 - **Goal ID:** `OMEN-STORE-001`
-- **Status:** `Planned` (registered by user 2026-12-11; P3)
+- **Status:** `Approved / Queued (Wave 9B)` (approved by user 2026-12-11: **STORE-1A** earned in-game cosmetic currency from matches/runs/ranks + pluggable external-checkout receipt seam; strictly cosmetics-only)
 - **Priority:** `P3`
 - **Branch:** `work/omen-store-001`
 - **Dependencies:** `OMEN-SEC-001`, `OMEN-DB-001`, `OMEN-EMOTES-001`, `OMEN-CARD-VARIANTS-001`, `OMEN-THEMES-001`

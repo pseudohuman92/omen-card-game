@@ -1,7 +1,7 @@
 # Goal: OMEN-RUNS-001 — 7-Win / 3-Loss Tournament Runs (Constructed & Draft)
 
 - **Goal ID:** `OMEN-RUNS-001`
-- **Status:** `Planned` (registered by user 2026-12-11; P2)
+- **Status:** `Approved / Queued (Wave 9A)` (rules approved by user 2026-12-11: **RUN-1B** allow editing Draft Run deck between matches using cards from the same 40-card drafted pool; Constructed Run deck stays locked)
 - **Priority:** `P2`
 - **Branch:** `work/omen-runs-001`
 - **Dependencies:** `OMEN-SEC-001`, `OMEN-DB-001`, `OMEN-RANK-001`
