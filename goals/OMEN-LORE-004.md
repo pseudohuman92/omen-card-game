@@ -4,7 +4,7 @@
 - **Status:** `Planned` (registered by user 2026-12-10; P2; implements `OMEN-LORE-001` R2.1–R2.2 & R3.1–R3.3)
 - **Priority:** `P2`
 - **Branch:** `work/omen-lore-004`
-- **Dependencies:** `OMEN-LORE-001` (done, `bf4078b`), `OMEN-LORE-002`, `OMEN-LORE-003`
+- **Dependencies:** `OMEN-LORE-001` (done, `bf4078b`), `OMEN-LORE-002` (Aegis org lore + folded `LORE-003` hygiene)
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Guides/omen_cards.json`

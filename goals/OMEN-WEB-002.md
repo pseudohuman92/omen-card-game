@@ -1,10 +1,10 @@
 # Goal: OMEN-WEB-002 — Modern Card Game Webpage Redesign (incl. Folded `WEB-001` Sync & `sync-art.py`)
 
 - **Goal ID:** `OMEN-WEB-002`
-- **Status:** `Planned` (Wave 4B; P2 — absorbs `OMEN-WEB-001` rules sync, `sync-art.py` Drive removal, and `check-site.py` guards)
+- **Status:** `Planned` (Wave 5A; P2 — absorbs `OMEN-WEB-001` rules sync, `sync-art.py` Drive removal, and `check-site.py` guards)
 - **Priority:** `P2`
 - **Branch:** `work/omen-web-002`
-- **Dependencies:** `OMEN-RULES-001` (done), `OMEN-ART-GUIDE-001` (distinct faction visual identities), `OMEN-LORE-001` (lore/flavor audit)
+- **Dependencies:** `OMEN-RULES-001` (done), `OMEN-ART-GUIDE-001` (done), `OMEN-LORE-002` (Aegis org lore + canon hygiene)
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Website/`

@@ -1,7 +1,7 @@
 # Goal: OMEN-CARDS-002 — Card Text Polish & Token JSON Schema Completeness
 
 - **Goal ID:** `OMEN-CARDS-002`
-- **Status:** `Planned` (registered by user 2026-12-10; P2; implements `OMEN-BALANCE-001` P2 & `OMEN-LORE-001` R1.5)
+- **Status:** `Closed (Folded into OMEN-BALANCE-002)` (2026-12-10: card text grammar polish, `Bat`/`Zombie` token JSON entries, and Shield-absorption ruling folded into `OMEN-BALANCE-002` so `Guides/omen_cards.json` and `Server/sets/` are updated once cleanly)
 - **Priority:** `P2`
 - **Branch:** `work/omen-cards-002`
 - **Dependencies:** `OMEN-BALANCE-001` (done, `4d04dbd`), `OMEN-LORE-001` (done, `bf4078b`)

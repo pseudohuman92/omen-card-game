@@ -4,7 +4,7 @@
 - **Status:** `Planned` (registered by user 2026-12-10; P2; follows `OMEN-ART-002` Tier 1+2 completion)
 - **Priority:** `P2`
 - **Branch:** `work/omen-art-003`
-- **Dependencies:** `OMEN-ART-002` (done, `88cac35`), `OMEN-ART-GUIDE-001` (distinct faction visual identities)
+- **Dependencies:** `OMEN-ART-002` (done, `88cac35`), `OMEN-ART-GUIDE-001` (done, `b5a59eb`), `OMEN-LORE-004` (final card names/themes), `OMEN-SET-001` (final Set 2 layout)
 - **Recommended Quota Track:** `Orchestrator (Neon Medium -> Hydrogen Medium)` / `Claude Sonnet 5.5` (parent `generate_image` required for PNG generation)
 - **Declared Write Prefixes:**
   - `Card Art/`

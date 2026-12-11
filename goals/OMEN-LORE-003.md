@@ -1,7 +1,7 @@
 # Goal: OMEN-LORE-003 — Lore Canon Hygiene, Dead-Link Cleanup & Dual-Pair Parity
 
 - **Goal ID:** `OMEN-LORE-003`
-- **Status:** `Planned` (registered by user 2026-12-10; P2; implements `OMEN-LORE-001` R1.1–R1.4 & R2.3)
+- **Status:** `Closed (Folded into OMEN-LORE-002)` (2026-12-10: canon hygiene, dead-link cleanup, `Edda`/`Oren Vale` ruling, 10/10 dual-pair parity, and diegetic Tomes/Knowledge/Essence notes folded into `OMEN-LORE-002` so `Lore/` is updated once cleanly)
 - **Priority:** `P2`
 - **Branch:** `work/omen-lore-003`
 - **Dependencies:** `OMEN-LORE-001` (done, `bf4078b`)
