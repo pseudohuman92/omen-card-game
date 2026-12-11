@@ -612,6 +612,8 @@ public class Game extends ClientActions {
 
         players.put(p1.getId(), p1);
         players.put(p2.getId(), p2);
+        primarySeatId = p1.getId();
+        secondarySeatId = p2.getId();
 
         p1.deck.shuffle();
         p2.deck.shuffle();
@@ -736,6 +738,8 @@ public class Game extends ClientActions {
             liveEventCoordinator.initializePlayerBucket(p2.getId());
             players.put(p1.getId(), p1);
             players.put(p2.getId(), p2);
+            primarySeatId = p1.getId();
+            secondarySeatId = p2.getId();
             setFullSnapshotOnlyPlayer(p2.getId());
             p1.clock.pause();
             p2.clock.pause();
@@ -881,6 +885,11 @@ public class Game extends ClientActions {
     /** Validate that player-perspective snapshots redact opponent hand, deck colors, and hidden candidates. */
     public void validatePerspectivePrivacyInvariants() {
         MatchStateInvariants.validatePerspectivePrivacy(this);
+    }
+
+    /** Validate that read-only spectator snapshots leak zero hidden information from either seat. */
+    public void validateSpectatorPrivacyInvariants() {
+        MatchStateInvariants.validateSpectatorPrivacy(this);
     }
 
 

@@ -120,6 +120,18 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 			opp_anchor_x = minf(opp_anchor_x, controls.action_log_drawer.position.x)
 		controls.emote_overlay.layout_in_board(
 			viewport_size, front_x, opponent_info_y, player_info_y, front_height, front_scale, hand_height, safe_insets, opp_anchor_x)
+	if controls.has("spectator_hud_pill") and is_instance_valid(controls.spectator_hud_pill):
+		var pill_y: float = safe_top + opponent_visible_height + 6.0
+		var max_pill_w: float = maxf(260.0, float(front_x) - safe_left - 24.0)
+		var pill_min: Vector2 = controls.spectator_hud_pill.get_combined_minimum_size()
+		var pill_w: float = minf(max_pill_w, maxf(360.0, pill_min.x + 12.0))
+		place(controls.spectator_hud_pill, Vector2(safe_left + 14.0, pill_y), Vector2(pill_w, 44.0))
+	if controls.has("spectator_sideboard_banner") and is_instance_valid(controls.spectator_sideboard_banner):
+		var banner_w: float = minf(560.0, maxf(300.0, float(front_x) - safe_left - 32.0))
+		var banner_h: float = 72.0
+		var banner_x: float = safe_left + maxf(16.0, (float(front_x) - safe_left - banner_w) * 0.5)
+		var banner_y: float = maxf(safe_top + opponent_visible_height + 58.0, phase_y - banner_h - 14.0)
+		place(controls.spectator_sideboard_banner, Vector2(banner_x, banner_y), Vector2(banner_w, banner_h))
 
 static func place(control: Control, position: Vector2, size: Vector2,
 			control_scale: float = 1.0):

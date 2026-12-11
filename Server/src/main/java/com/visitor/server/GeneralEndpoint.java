@@ -322,6 +322,40 @@ public class GeneralEndpoint {
             case EQUIPCOSMETIC:
                 gameServer.equipCosmetic(sessionId, playerName, cm.getEquipCosmetic());
                 break;
+            case CREATEPRIVATELOBBY: {
+                com.visitor.protocol.ClientMessages.CreatePrivateLobby req = cm.getCreatePrivateLobby();
+                if (req.getDecklistCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES
+                        || req.getSideboardCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
+                    EndpointSecuritySupport.closePolicyViolation(this.session,
+                            "Decklist exceeds maximum allowed entry count");
+                    return;
+                }
+                if (req.getVariantPreferencesCount() > 0 && sessionId != null) {
+                    gameServer.applyBatchVariantPreferences(sessionId, req.getVariantPreferencesList());
+                }
+                gameServer.createPrivateLobby(sessionId, playerName, req);
+                break;
+            }
+            case JOINPRIVATELOBBY: {
+                com.visitor.protocol.ClientMessages.JoinPrivateLobby req = cm.getJoinPrivateLobby();
+                if (req.getDecklistCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES
+                        || req.getSideboardCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
+                    EndpointSecuritySupport.closePolicyViolation(this.session,
+                            "Decklist exceeds maximum allowed entry count");
+                    return;
+                }
+                if (req.getVariantPreferencesCount() > 0 && sessionId != null) {
+                    gameServer.applyBatchVariantPreferences(sessionId, req.getVariantPreferencesList());
+                }
+                gameServer.joinPrivateLobby(sessionId, playerName, req);
+                break;
+            }
+            case CANCELPRIVATELOBBY:
+                gameServer.cancelPrivateLobby(sessionId, playerName, cm.getCancelPrivateLobby().getRoomCode());
+                break;
+            case JOINSPECTATE:
+                gameServer.joinSpectate(sessionId, playerName, cm.getJoinSpectate().getMatchOrRoomCode());
+                break;
             default:
                 LOG.warning(() -> "Unexpected profile message sessionId=" + sessionId
                         + " payload=" + cm.getPayloadCase());

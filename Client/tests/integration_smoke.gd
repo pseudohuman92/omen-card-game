@@ -968,6 +968,7 @@ func _run() -> void:
 	await _draft_smoke()
 	await _tournament_run_smoke(pvp_decklist)
 	await _bo3_sideboard_smoke()
+	await _private_lobby_and_spectator_smoke(pvp_decklist)
 	_finish()
 
 func _send_raw_profile_auth(peer: WebSocketPeer, display_name: String) -> void:
@@ -2039,3 +2040,213 @@ func _bo3_sideboard_smoke() -> void:
 	prof.close()
 
 
+func _private_lobby_and_spectator_smoke(deck_lines: Array) -> void:
+	# End-to-end live Jetty verification for OMEN-SOCIAL-001:
+	# Host creates private Constructed room -> Guest joins by room code -> Spectator joins via room code
+	# & /spectate/{gameId} -> zero hidden-info leak on both seats -> live update on Keep ->
+	# forbidden Pass from spectator rejected with 1008 -> second spectator receives terminal GameEnd
+	# and private match emits zero RankUpdateP.
+	var peers := [WebSocketPeer.new(), WebSocketPeer.new(), WebSocketPeer.new(), WebSocketPeer.new()]
+	var uids := []
+	var st := {
+		"auth_sent": [false, false, false, false],
+		"tokens": ["", "", "", ""],
+		"login": [false, false, false, false],
+		"room_code": "",
+		"new_games": [null, null],
+		"spec_resp": null,
+		"error": false,
+	}
+	var all_connected := true
+	for i in range(4):
+		var uid := "omen-integration-" + str(Time.get_ticks_usec()) + "-soc-" + str(i)
+		uids.append(uid)
+		if peers[i].connect_to_url(GS.get_server_base() + "/profiles/" + uid.uri_encode()) != OK:
+			all_connected = false
+	_expect(all_connected, "Four independent profiles connect for private lobby + spectator smoke", "social_profiles_connect")
+
+	var poll_profiles = func():
+		for i in range(4):
+			peers[i].poll()
+			if peers[i].get_ready_state() == WebSocketPeer.STATE_OPEN and not st["auth_sent"][i]:
+				st["auth_sent"][i] = true
+				_send_raw_profile_auth(peers[i], uids[i])
+			while peers[i].get_available_packet_count() > 0:
+				var msg := GS.ServerMessages.ServerMessage.new()
+				if msg.from_bytes(peers[i].get_packet()) != GS.ServerMessages.PB_ERR.NO_ERRORS:
+					st["error"] = true
+					continue
+				if msg.has_loginResponse():
+					st["tokens"][i] = msg.get_loginResponse().get_sessionToken()
+					st["login"][i] = true
+				elif msg.has_privateLobbyUpdate():
+					var lob = msg.get_privateLobbyUpdate().get_lobby()
+					if i == 0 and lob.get_status() == GS.Types.PrivateLobbyStatus.PRIVATE_LOBBY_WAITING:
+						st["room_code"] = lob.get_room_code()
+				elif msg.has_newGame() and i < 2:
+					st["new_games"][i] = msg.get_newGame()
+				elif msg.has_joinSpectateResponse() and i == 2:
+					st["spec_resp"] = msg.get_joinSpectateResponse()
+
+	var logged := await _wait_until(func():
+		poll_profiles.call()
+		return st["error"] or (st["login"][0] and st["login"][1] and st["login"][2] and st["login"][3])
+		, 10.0)
+	_expect(logged and not st["error"], "All four social smoke profiles authenticate", "social_profiles_login")
+
+	# Host creates private Constructed Bo1 room with spectators enabled
+	var create_cm := GS.ClientMessages.ClientMessage.new()
+	var create_req = create_cm.new_createPrivateLobby()
+	create_req.set_format(GS.Types.PrivateLobbyFormat.PRIVATE_LOBBY_CONSTRUCTED)
+	create_req.set_best_of_three(false)
+	create_req.set_allow_spectators(true)
+	for line in deck_lines:
+		create_req.add_decklist(line)
+	peers[0].send(create_cm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+
+	var got_code := await _wait_until(func():
+		poll_profiles.call()
+		return st["error"] or not str(st["room_code"]).is_empty()
+		, 8.0)
+	var room_code: String = str(st["room_code"])
+	_expect(got_code and room_code.length() == 6, "Host creates private lobby and receives 6-char room code", "social_create_room")
+
+	# Guest joins by room code
+	var join_cm := GS.ClientMessages.ClientMessage.new()
+	var join_req = join_cm.new_joinPrivateLobby()
+	join_req.set_room_code(room_code)
+	for line in deck_lines:
+		join_req.add_decklist(line)
+	peers[1].send(join_cm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+
+	var both_started := await _wait_until(func():
+		poll_profiles.call()
+		return st["error"] or (st["new_games"][0] != null and st["new_games"][1] != null)
+		, 10.0)
+	var ng0 = st["new_games"][0]
+	var ng1 = st["new_games"][1]
+	_expect(both_started and ng0 != null and ng1 != null
+		and ng0.get_is_private() and ng0.get_allow_spectators()
+		and ng0.get_room_code() == room_code
+		and ng0.get_game().get_id() == ng1.get_game().get_id(),
+		"Host and Guest pair directly via private room code",
+		"social_join_pair")
+
+	if both_started and ng0 != null and ng1 != null:
+		var match_id: String = ng0.get_game().get_id()
+		var p0_id: String = ng0.get_game().get_player().get_id()
+		var p1_id: String = ng1.get_game().get_player().get_id()
+		var gp := [WebSocketPeer.new(), WebSocketPeer.new()]
+		var gp_auth := [false, false]
+		var gp_ends := [null, null]
+		gp[0].connect_to_url(GS.get_server_base() + "/games/" + p0_id.uri_encode() + "/" + match_id.uri_encode())
+		gp[1].connect_to_url(GS.get_server_base() + "/games/" + p1_id.uri_encode() + "/" + match_id.uri_encode())
+
+		# Spectator 1 requests JoinSpectate by room code
+		var js_cm := GS.ClientMessages.ClientMessage.new()
+		js_cm.new_joinSpectate().set_match_or_room_code(room_code)
+		peers[2].send(js_cm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+		var got_js := await _wait_until(func():
+			poll_profiles.call()
+			return st["error"] or st["spec_resp"] != null
+			, 8.0)
+		var jsr = st["spec_resp"]
+		_expect(got_js and jsr != null and jsr.get_success() and jsr.get_is_spectator()
+			and jsr.get_game().get_player().get_hand().is_empty()
+			and jsr.get_game().get_opponent().get_hand().is_empty()
+			and jsr.get_game().get_player().get_deckColors().is_empty()
+			and jsr.get_game().get_opponent().get_deckColors().is_empty(),
+			"JoinSpectate returns redacted spectator snapshot with zero hidden cards or deck colors",
+			"social_join_spectate_redacted")
+
+		# Connect Spectator 1 (tests forbidden write rejection) & Spectator 2 (watches to terminal GameEnd)
+		var sp1 := WebSocketPeer.new()
+		var sp2 := WebSocketPeer.new()
+		sp1.connect_to_url(GS.get_server_base() + "/spectate/" + match_id.uri_encode())
+		sp2.connect_to_url(GS.get_server_base() + "/spectate/" + match_id.uri_encode())
+		var live := {
+			"sp1_auth": false, "sp2_auth": false,
+			"sp1_frames": 0, "sp2_frames": 0,
+			"sp2_status_count": 0, "sp2_end": null,
+			"sp2_leaked": false,
+		}
+		var poll_all = func():
+			poll_profiles.call()
+			for j in range(2):
+				gp[j].poll()
+				if gp[j].get_ready_state() == WebSocketPeer.STATE_OPEN and not gp_auth[j]:
+					gp_auth[j] = true
+					_send_raw_game_auth(gp[j], st["tokens"][j])
+				while gp[j].get_available_packet_count() > 0:
+					var gm := GS.ServerGameMessages.ServerGameMessage.new()
+					if gm.from_bytes(gp[j].get_packet()) == GS.ServerGameMessages.PB_ERR.NO_ERRORS:
+						if gm.has_gameEnd():
+							gp_ends[j] = gm.get_gameEnd()
+			sp1.poll()
+			if sp1.get_ready_state() == WebSocketPeer.STATE_OPEN and not live["sp1_auth"]:
+				live["sp1_auth"] = true
+				_send_raw_game_auth(sp1, st["tokens"][2])
+			while sp1.get_available_packet_count() > 0:
+				var m1 := GS.ServerGameMessages.ServerGameMessage.new()
+				if m1.from_bytes(sp1.get_packet()) == GS.ServerGameMessages.PB_ERR.NO_ERRORS:
+					live["sp1_frames"] += 1
+			sp2.poll()
+			if sp2.get_ready_state() == WebSocketPeer.STATE_OPEN and not live["sp2_auth"]:
+				live["sp2_auth"] = true
+				_send_raw_game_auth(sp2, st["tokens"][3])
+			while sp2.get_available_packet_count() > 0:
+				var m2 := GS.ServerGameMessages.ServerGameMessage.new()
+				if m2.from_bytes(sp2.get_packet()) == GS.ServerGameMessages.PB_ERR.NO_ERRORS:
+					live["sp2_frames"] += 1
+					if m2.has_updateGameStateP():
+						var gs_snap = m2.get_updateGameStateP().get_game()
+						if not gs_snap.get_player().get_hand().is_empty() or not gs_snap.get_opponent().get_hand().is_empty() \
+								or not gs_snap.get_player().get_deckColors().is_empty() or not gs_snap.get_opponent().get_deckColors().is_empty():
+							live["sp2_leaked"] = true
+					elif m2.has_spectatorStatusUpdate():
+						live["sp2_status_count"] = maxi(int(live["sp2_status_count"]), int(m2.get_spectatorStatusUpdate().get_spectator_count()))
+					elif m2.has_gameEnd():
+						live["sp2_end"] = m2.get_gameEnd()
+
+		var specs_ready := await _wait_until(func():
+			poll_all.call()
+			return gp_auth[0] and gp_auth[1] and live["sp1_frames"] >= 1 and live["sp2_frames"] >= 2
+			, 10.0)
+		_expect(specs_ready and not live["sp2_leaked"] and int(live["sp2_status_count"]) >= 2,
+			"Live /spectate sockets receive redacted state and spectator count updates",
+			"social_live_spectate_stream")
+
+		# Forbidden write action (Pass) from Spectator 1 closes socket with 1008 while match continues!
+		var bad_pass := GS.ClientGameMessages.ClientGameMessage.new()
+		bad_pass.new_pass()
+		sp1.send(bad_pass.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+		var sp1_closed := await _wait_until(func():
+			poll_all.call()
+			return sp1.get_ready_state() == WebSocketPeer.STATE_CLOSED
+			, 5.0)
+		_expect(sp1_closed and sp1.get_close_code() == 1008
+			and gp[0].get_ready_state() == WebSocketPeer.STATE_OPEN
+			and sp2.get_ready_state() == WebSocketPeer.STATE_OPEN,
+			"Forbidden write frame on /spectate closes offending spectator with 1008 without interrupting match",
+			"social_spectate_write_rejected")
+
+		# Host concedes -> Spectator 2 receives terminal GameEnd(is_spectator=true) and Host gets zero RankUpdateP
+		var concede_cm := GS.ClientGameMessages.ClientGameMessage.new()
+		concede_cm.new_concede()
+		gp[0].send(concede_cm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+		var ended_ok := await _wait_until(func():
+			poll_all.call()
+			return live["sp2_end"] != null and gp_ends[0] != null
+			, 10.0)
+		_expect(ended_ok and live["sp2_end"] != null and live["sp2_end"].get_is_spectator()
+			and gp_ends[0] != null and gp_ends[0].get_rankUpdate() == null,
+			"Private match end sends redacted GameEnd to spectator and omits Ranked MMR RankUpdateP",
+			"social_terminal_and_unranked")
+
+		sp1.close()
+		sp2.close()
+		gp[0].close()
+		gp[1].close()
+
+	for peer in peers:
+		peer.close()

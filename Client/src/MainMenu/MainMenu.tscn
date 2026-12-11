@@ -165,12 +165,21 @@ text = "DRAFT VS AI"
 script = ExtResource("1_ctsd2")
 
 [node name="TournamentRuns" type="Button" parent="VBoxContainer" unique_id=1942856101]
-custom_minimum_size = Vector2(420, 56)
+custom_minimum_size = Vector2(420, 54)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 theme_override_fonts/font = ExtResource("5_nav_font")
-theme_override_font_sizes/font_size = 22
+theme_override_font_sizes/font_size = 21
 text = "TOURNAMENT RUNS"
+script = ExtResource("1_ctsd2")
+
+[node name="PrivateLobby" type="Button" parent="VBoxContainer"]
+custom_minimum_size = Vector2(420, 52)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_fonts/font = ExtResource("5_nav_font")
+theme_override_font_sizes/font_size = 21
+text = "PRIVATE / SPECTATE"
 script = ExtResource("1_ctsd2")
 
 [node name="TierDivider" type="HSeparator" parent="VBoxContainer"]
@@ -360,6 +369,7 @@ access = 1
 [connection signal="pressed" from="VBoxContainer/PlayDraft" to="VBoxContainer/PlayDraft" method="_on_pressed"]
 [connection signal="pressed" from="VBoxContainer/PlayDraftAI" to="VBoxContainer/PlayDraftAI" method="_on_pressed"]
 [connection signal="pressed" from="VBoxContainer/TournamentRuns" to="VBoxContainer/TournamentRuns" method="_on_pressed"]
+[connection signal="pressed" from="VBoxContainer/PrivateLobby" to="VBoxContainer/PrivateLobby" method="_on_pressed"]
 [connection signal="pressed" from="VBoxContainer/PlayMulti" to="VBoxContainer/PlayMulti" method="_on_pressed"]
 [connection signal="pressed" from="VBoxContainer/PlayAI" to="VBoxContainer/PlayAI" method="_on_pressed"]
 [connection signal="pressed" from="VBoxContainer/PlayAIVsAI" to="VBoxContainer/PlayAIVsAI" method="_on_pressed"]

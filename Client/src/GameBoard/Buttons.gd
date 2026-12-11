@@ -3,7 +3,13 @@ extends Button
 # One script serves each named match action button. Visibility follows phase
 # and selection state; presses route to either the game socket or SelectionState.
 
+const SocialStateStore = preload("res://src/MainMenu/SocialStateStore.gd")
+
 func _process(_delta):
+	if GS.is_spectating_ai_match or SocialStateStore.is_spectating():
+		set_visible(false)
+		set_disabled(true)
+		return
 	var board = find_parent("GameBoard")
 	set_disabled(GS.is_waiting or (name == "Pass" and is_instance_valid(board) and board.auto_pass_pending))
 	match name:
@@ -27,7 +33,7 @@ func _process(_delta):
 func _on_pressed():
 	# Submit completes an ordinary target group or a combat declaration, depending
 	# on the current server phase.
-	if disabled:
+	if disabled or GS.is_spectating_ai_match or SocialStateStore.is_spectating():
 		return
 	SFX.play(&"ui_cancel" if name == "Cancel" else &"ui_confirm")
 	match name:

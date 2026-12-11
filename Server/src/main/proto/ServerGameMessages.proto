@@ -30,6 +30,8 @@ message GameEnd {
     RunStateP runUpdate = 5;
     SeriesStateP series = 6;
     bool seriesComplete = 7;
+    bool is_spectator = 8;
+    string winner_player_id = 9;
 }
 
 //This will be send when a player needs order a list of cards
@@ -140,6 +142,15 @@ message EmoteEvent {
     int64 sent_at_ms = 3;
 }
 
+message SpectatorStatusUpdate {
+    string match_id = 1;
+    string room_code = 2;
+    int32 spectator_count = 3;
+    bool is_spectator = 4;
+    bool sideboarding = 5;
+    SeriesStateP series = 6;
+}
+
 message ServerGameMessage {
     oneof payload {
         UpdateGameStateP         updateGameStateP = 1;
@@ -157,5 +168,6 @@ message ServerGameMessage {
         SideboardUpdate         sideboardUpdate = 13;
         SeriesNextGame          seriesNextGame = 14;
         EmoteEvent              emoteEvent = 15;
+        SpectatorStatusUpdate   spectatorStatusUpdate = 16;
     }
 }

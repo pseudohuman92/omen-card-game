@@ -134,6 +134,9 @@ message SendEmote {
     string emote_id = 1;
 }
 
+message LeaveSpectate {
+}
+
 
 message ClientGameMessage {
     oneof payload {
@@ -159,5 +162,6 @@ message ClientGameMessage {
         SubmitSideboard                 submitSideboard = 20;
         ForfeitSeries                   forfeitSeries = 21;
         SendEmote                       sendEmote = 22;
+        LeaveSpectate                   leaveSpectate = 23;
     }
 }

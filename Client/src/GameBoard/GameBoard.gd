@@ -58,6 +58,7 @@ var _match_loading_started_msec := 0
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
+const SocialStateStore = preload("res://src/MainMenu/SocialStateStore.gd")
 const MATCH_LOADING_TIMEOUT_MS := 20000
 @export_range(0.0, 2.0, 0.01) var card_move_duration := 0.20
 var _card_movement
@@ -73,6 +74,11 @@ var _sideboard_overlay: Control
 var _emote_button: Button
 var _mute_emotes_button: Button
 var _emote_overlay: Control
+var _spectator_hud_pill: PanelContainer
+var _spectator_hud_label: Label
+var _leave_spectate_button: Button
+var _spectator_sideboard_banner: PanelContainer
+var _spectator_sideboard_label: Label
 var _deck_touch_state := {}
 var _tutorial_target_touches := {}
 const CARD_ZONES = ["PlayerHand", "PlayerUnitArea", "PlayerAssetArea", "PlayerDiscard", "OpponentHand", "OpponentUnitArea", "OpponentAssetArea", "OpponentDiscard", "Stack"]
@@ -86,6 +92,7 @@ func _ready():
 	if OS.get_cmdline_user_args().has("--ai-vs-ai-demo"):
 		GS.queue_type = GS.Types.GameType.AI_VS_AI
 		GS.game_decklist = GS.ai_vs_ai_demo_decklist.duplicate()
+	var pending_direct := SocialStateStore.consume_pending_direct_match()
 	GS.close_connections()
 	_match_loading_started_msec = Time.get_ticks_msec()
 	_apply_reference_board_composition()
@@ -95,6 +102,31 @@ func _ready():
 		_prepare_tutorial_client()
 		return
 	preload("res://src/MainMenu/RankBadgePanel.gd").clear_last_rank_update()
+	if not pending_direct.is_empty() and pending_direct.get("game") != null:
+		var is_spec := bool(pending_direct.get("is_spectator", false))
+		var room_code := str(pending_direct.get("room_code", ""))
+		var spec_count := int(pending_direct.get("spectator_count", 0))
+		GS.gameType = int(pending_direct.get("game_type", GS.Types.GameType.BO1_CONSTRUCTED))
+		GS.aiId = str(pending_direct.get("ai_id", ""))
+		if pending_direct.get("series") != null:
+			Bo3StateStore.store_series_from_proto(pending_direct.get("series"))
+		else:
+			Bo3StateStore.clear_series_state()
+		SocialStateStore.set_match_social_meta(
+			room_code,
+			bool(pending_direct.get("is_private", false)),
+			bool(pending_direct.get("allow_spectators", false)),
+			spec_count)
+		if is_spec:
+			SocialStateStore.set_spectator_session(true, pending_direct["game"].get_id(), room_code, spec_count)
+			GS.is_waiting = true
+		else:
+			SocialStateStore.clear_spectator_session()
+			GS.is_spectating_ai_match = false
+		initialize_game_state(pending_direct["game"])
+		return
+	SocialStateStore.clear_spectator_session()
+	SocialStateStore.set_match_social_meta("", false, false, 0)
 	Bo3StateStore.clear_series_state()
 	var socket = preload("res://src/MainMenu/RankedProfileSocket.gd").new()
 	socket.connect("initialize_game_state", initialize_game_state)
@@ -257,6 +289,7 @@ func _apply_reference_board_composition():
 	_create_turn_direction_indicator()
 	_create_bo3_series_ui()
 	_create_emote_ui()
+	_create_spectator_hud_ui()
 	_setup_board_area_overlay()
 	var divider = _find_board_node("PlayAreaSeparator")
 	if divider is ColorRect:
@@ -786,6 +819,8 @@ func _refresh_series_pill() -> void:
 	_series_pill.visible = true
 
 func _on_sideboard_updated(sb_dict: Dictionary) -> void:
+	if SocialStateStore.is_spectating():
+		return
 	_clock_running = false
 	_update_game_clocks()
 	var result_panel := _find_board_node("AiVsAiResult") as Control
@@ -823,15 +858,148 @@ func _on_series_next_game_started(_series_dict: Dictionary, next_state, _ai_id: 
 		_emote_overlay.clear_active_popups()
 	_update_action_log_button_label()
 	_refresh_series_pill()
+	_refresh_spectator_hud()
 	update_game_state(next_state)
 
 func _on_sideboard_submitted(main_lines: Array, sb_lines: Array, ready: bool) -> void:
+	if SocialStateStore.is_spectating() or GS.is_spectating_ai_match:
+		return
 	if GS.gameSocket and GS.gameSocket.has_method("submit_sideboard"):
 		GS.gameSocket.submit_sideboard(main_lines, sb_lines, ready)
 
 func _on_forfeit_series_requested() -> void:
+	if SocialStateStore.is_spectating() or GS.is_spectating_ai_match:
+		return
 	if GS.gameSocket and GS.gameSocket.has_method("forfeit_series"):
 		GS.gameSocket.forfeit_series()
+
+func _create_spectator_hud_ui() -> void:
+	if not is_instance_valid(_board_hud_root):
+		return
+	if not is_instance_valid(_spectator_hud_pill):
+		_spectator_hud_pill = PanelContainer.new()
+		_spectator_hud_pill.name = "SpectatorHudPill"
+		_spectator_hud_pill.visible = false
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("#0E151AD9")
+		style.border_color = Color("#52B8D8")
+		style.set_border_width_all(1)
+		style.set_corner_radius_all(5)
+		style.shadow_color = Color(0, 0, 0, 0.65)
+		style.shadow_size = 8
+		style.shadow_offset = Vector2(0, 3)
+		style.content_margin_left = 12.0
+		style.content_margin_right = 10.0
+		style.content_margin_top = 4.0
+		style.content_margin_bottom = 4.0
+		_spectator_hud_pill.add_theme_stylebox_override("panel", style)
+
+		var row := HBoxContainer.new()
+		row.name = "SpectatorHudRow"
+		row.alignment = BoxContainer.ALIGNMENT_CENTER
+		row.add_theme_constant_override("separation", 10)
+		_spectator_hud_pill.add_child(row)
+
+		var dot := ColorRect.new()
+		dot.name = "SpectatorLiveDot"
+		dot.custom_minimum_size = Vector2(10, 10)
+		dot.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+		dot.color = Color("#52B8D8")
+		dot.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		row.add_child(dot)
+
+		_spectator_hud_label = Label.new()
+		_spectator_hud_label.name = "SpectatorHudLabel"
+		_spectator_hud_label.text = "SPECTATING"
+		_spectator_hud_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_spectator_hud_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_spectator_hud_label.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
+		_spectator_hud_label.add_theme_font_size_override("font_size", 16)
+		_spectator_hud_label.add_theme_color_override("font_color", Color("#DDF2FA"))
+		row.add_child(_spectator_hud_label)
+
+		_leave_spectate_button = Button.new()
+		_leave_spectate_button.name = "LeaveSpectateButton"
+		_leave_spectate_button.text = "LEAVE SPECTATE"
+		_leave_spectate_button.custom_minimum_size = Vector2(138, 34)
+		_leave_spectate_button.theme = O.get_active_theme()
+		_leave_spectate_button.theme_type_variation = &"GhostButton"
+		_leave_spectate_button.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
+		_leave_spectate_button.add_theme_font_size_override("font_size", 15)
+		_leave_spectate_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		_leave_spectate_button.pressed.connect(leave_spectate_mode)
+		row.add_child(_leave_spectate_button)
+
+		_board_hud_root.add_child(_spectator_hud_pill)
+
+	if not is_instance_valid(_spectator_sideboard_banner):
+		_spectator_sideboard_banner = PanelContainer.new()
+		_spectator_sideboard_banner.name = "SpectatorSideboardBanner"
+		_spectator_sideboard_banner.visible = false
+		_spectator_sideboard_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var sb_style := StyleBoxFlat.new()
+		sb_style.bg_color = Color("#11161AE8")
+		sb_style.border_color = Color("#C8A24B")
+		sb_style.set_border_width_all(1)
+		sb_style.set_corner_radius_all(6)
+		sb_style.content_margin_left = 18.0
+		sb_style.content_margin_right = 18.0
+		sb_style.content_margin_top = 12.0
+		sb_style.content_margin_bottom = 12.0
+		_spectator_sideboard_banner.add_theme_stylebox_override("panel", sb_style)
+
+		_spectator_sideboard_label = Label.new()
+		_spectator_sideboard_label.name = "SpectatorSideboardLabel"
+		_spectator_sideboard_label.text = "PLAYERS ARE SIDEBOARDING BETWEEN GAMES\nNext game will start automatically."
+		_spectator_sideboard_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_spectator_sideboard_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_spectator_sideboard_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_spectator_sideboard_label.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
+		_spectator_sideboard_label.add_theme_font_size_override("font_size", 18)
+		_spectator_sideboard_label.add_theme_color_override("font_color", Color("#F3DFA8"))
+		_spectator_sideboard_banner.add_child(_spectator_sideboard_label)
+		_board_hud_root.add_child(_spectator_sideboard_banner)
+
+	_refresh_spectator_hud()
+
+func _refresh_spectator_hud() -> void:
+	var is_live_spec := SocialStateStore.is_spectating()
+	var room_code := SocialStateStore.get_active_room_code()
+	var spec_count := SocialStateStore.get_spectator_count()
+	var sideboarding := SocialStateStore.is_spectator_sideboarding()
+	if is_instance_valid(_spectator_hud_pill):
+		if is_live_spec:
+			_spectator_hud_pill.visible = true
+			if is_instance_valid(_spectator_hud_label):
+				_spectator_hud_label.text = SocialStateStore.format_spectator_hud_label(
+					room_code, spec_count, sideboarding, GS.gameId)
+			if is_instance_valid(_leave_spectate_button):
+				_leave_spectate_button.visible = true
+		elif SocialStateStore.is_private_match() and not room_code.is_empty():
+			_spectator_hud_pill.visible = true
+			if is_instance_valid(_spectator_hud_label):
+				var suffix := ("  ·  %d WATCHING" % spec_count) if spec_count > 0 else ""
+				_spectator_hud_label.text = "PRIVATE ROOM  ·  %s%s" % [room_code.to_upper(), suffix]
+			if is_instance_valid(_leave_spectate_button):
+				_leave_spectate_button.visible = false
+		else:
+			_spectator_hud_pill.visible = false
+	if is_instance_valid(_spectator_sideboard_banner):
+		_spectator_sideboard_banner.visible = is_live_spec and sideboarding
+	_layout_board_hud()
+
+func _on_spectator_status_updated(_status_dict: Dictionary) -> void:
+	_refresh_series_pill()
+	_refresh_spectator_hud()
+
+func leave_spectate_mode() -> void:
+	SFX.play(&"ui_cancel")
+	if is_instance_valid(GS.gameSocket) and GS.gameSocket.has_method("leave_spectate"):
+		GS.gameSocket.leave_spectate()
+	SocialStateStore.clear_spectator_session()
+	GS.is_spectating_ai_match = false
+	if is_inside_tree():
+		get_tree().change_scene_to_file("res://src/MainMenu/MainMenu.tscn")
 
 func _create_emote_ui() -> void:
 	if not is_instance_valid(_board_hud_root):
@@ -878,9 +1046,10 @@ func _create_emote_ui() -> void:
 	_sync_emote_controls_state()
 
 func _sync_emote_controls_state() -> void:
+	var spectating: bool = bool(GS.is_spectating_ai_match) or SocialStateStore.is_spectating()
 	var muted: bool = is_instance_valid(_emote_overlay) and bool(_emote_overlay.is_opponent_muted())
 	if is_instance_valid(_emote_button):
-		_emote_button.visible = not GS.is_spectating_ai_match
+		_emote_button.visible = not spectating
 		_emote_button.set_pressed_no_signal(is_instance_valid(_emote_overlay) and bool(_emote_overlay.is_tray_open()))
 	if is_instance_valid(_mute_emotes_button):
 		_mute_emotes_button.set_pressed_no_signal(muted)
@@ -908,8 +1077,8 @@ func _on_emote_selected(emote_id: String) -> void:
 	send_emote(emote_id)
 
 func send_emote(emote_id: String) -> int:
-	if GS.is_spectating_ai_match or emote_id.is_empty():
-		return ERR_UNAUTHORIZED if GS.is_spectating_ai_match else ERR_INVALID_PARAMETER
+	if GS.is_spectating_ai_match or SocialStateStore.is_spectating() or emote_id.is_empty():
+		return ERR_UNAUTHORIZED if (GS.is_spectating_ai_match or SocialStateStore.is_spectating()) else ERR_INVALID_PARAMETER
 	if GS.gameSocket and GS.gameSocket.has_method("send_emote"):
 		var err: int = int(GS.gameSocket.send_emote(emote_id))
 		if err == OK:
@@ -956,6 +1125,8 @@ func _layout_board_hud():
 		"emote_button": _emote_button,
 		"mute_emotes_button": _mute_emotes_button,
 		"emote_overlay": _emote_overlay,
+		"spectator_hud_pill": _spectator_hud_pill,
+		"spectator_sideboard_banner": _spectator_sideboard_banner,
 		"action_buttons": _action_buttons,
 		"selection_message_panel": _selection_message_panel,
 		"stack_container": _stack_container,
@@ -1000,6 +1171,7 @@ func initialize_game_state(new_state):
 		_find_board_node("AiVsAiResult").hide()
 	_sync_emote_controls_state()
 	_refresh_series_pill()
+	_refresh_spectator_hud()
 	update_game_state(new_state)
 	if is_instance_valid(_board_hud_root):
 		_board_hud_root.visible = true
@@ -1013,6 +1185,7 @@ func initialize_game_socket():
 	gameSocket.connect("series_next_game_started", _on_series_next_game_started)
 	gameSocket.connect("series_state_updated", func(_s): _refresh_series_pill())
 	gameSocket.connect("emote_received", _on_emote_received)
+	gameSocket.connect("spectator_status_updated", _on_spectator_status_updated)
 	GS.gameSocket = gameSocket
 	gameSocket.connect_to_server()
 	_find_board_node("LoadingPanel").set_visible(false)
@@ -1024,16 +1197,20 @@ func show_game_result(won):
 	_update_game_clocks()
 	if is_instance_valid(_sideboard_overlay):
 		_sideboard_overlay.hide()
+	if is_instance_valid(_spectator_sideboard_banner):
+		_spectator_sideboard_banner.hide()
 	_refresh_series_pill()
+	_refresh_spectator_hud()
 	var state = GS.gameState
 	if state == null:
 		return
-	_find_board_node("AiVsAiResultText").text = preload("res://src/GameBoard/BoardResultText.gd").format_result(state, won, GS.is_spectating_ai_match)
+	var is_spec: bool = bool(GS.is_spectating_ai_match) or SocialStateStore.is_spectating()
+	_find_board_node("AiVsAiResultText").text = preload("res://src/GameBoard/BoardResultText.gd").format_result(state, won, is_spec)
 	_find_board_node("AiVsAiResult").set_visible(true)
 	_update_rank_delta_overlay()
 
 func _is_ranked_pvp_match() -> bool:
-	if tutorial_mode or GS.is_spectating_ai_match:
+	if tutorial_mode or GS.is_spectating_ai_match or SocialStateStore.is_spectating() or SocialStateStore.is_private_match():
 		return false
 	return GS.gameType == GS.Types.GameType.BO1_CONSTRUCTED \
 		or GS.gameType == GS.Types.GameType.P2_DRAFT_GAME \
@@ -1186,7 +1363,7 @@ func _apply_game_state_visual(new_state, skip_collisions: bool) -> void:
 	preload("res://src/GameBoard/BoardPhasePresentation.gd").maybe_spawn_banner(self, previous_state, new_state)
 	_snapshot_game_clocks(new_state)
 	_state_revision += 1
-	if new_state.get_activePlayer() != GS.playerId:
+	if GS.is_spectating_ai_match or SocialStateStore.is_spectating() or new_state.get_activePlayer() != GS.playerId:
 		GS.is_waiting = true
 
 	_sync_player(new_state.get_player(), "Player")
@@ -1209,7 +1386,7 @@ func _apply_game_state_visual(new_state, skip_collisions: bool) -> void:
 	else:
 		_sync_arrows(GS.block_arrow_targets.values(), true)
 
-	if O.smart_pass and not tutorial_mode:
+	if O.smart_pass and not tutorial_mode and not GS.is_spectating_ai_match and not SocialStateStore.is_spectating():
 		check_smart_pass_deferred(new_state, _state_revision)
 
 func _animate_damage(state, previous_state = null, skip_collisions: bool = false) -> void:
@@ -1379,10 +1556,13 @@ func check_smart_pass_deferred(new_state, revision):
 	if revision != _state_revision:
 		return
 	auto_pass_pending = false
-	if O.smart_pass and GS.pending_decision.is_empty() and not GS.popup_cards:
+	if O.smart_pass and not GS.is_spectating_ai_match and not SocialStateStore.is_spectating() \
+			and GS.pending_decision.is_empty() and not GS.popup_cards:
 		check_smart_pass(new_state)
 
 func check_smart_pass(new_state):
+	if GS.is_spectating_ai_match or SocialStateStore.is_spectating():
+		return
 	if not GS.is_waiting and new_state.get_activePlayer() == GS.playerId:
 		if new_state.get_phase() == GS.Types.Phase.ATTACK and not GS.can_attack():
 			GS.gameSocket.select_attackers()
@@ -1500,4 +1680,5 @@ func _format_clock(time_msec: int) -> String:
 func _exit_tree():
 	_state_revision += 1
 	SFX.set_board_damage_presentation_active(false)
+	SocialStateStore.clear_spectator_session()
 	GS.close_connections()

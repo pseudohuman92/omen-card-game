@@ -1578,6 +1578,294 @@ class EquipCosmetic:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+class CreatePrivateLobby:
+	func _init():
+		var service
+
+		__format = PBField.new("format", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __format
+		data[__format.tag] = service
+
+		__best_of_three = PBField.new("best_of_three", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __best_of_three
+		data[__best_of_three.tag] = service
+
+		__allow_spectators = PBField.new("allow_spectators", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __allow_spectators
+		data[__allow_spectators.tag] = service
+
+		var __decklist_default: Array[String] = []
+		__decklist = PBField.new("decklist", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 4, true, __decklist_default)
+		service = PBServiceField.new()
+		service.field = __decklist
+		data[__decklist.tag] = service
+
+		var __sideboard_default: Array[String] = []
+		__sideboard = PBField.new("sideboard", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 5, true, __sideboard_default)
+		service = PBServiceField.new()
+		service.field = __sideboard
+		data[__sideboard.tag] = service
+
+		var __variant_preferences_default: Array[CardVariantPreferenceP] = []
+		__variant_preferences = PBField.new("variant_preferences", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 6, true, __variant_preferences_default)
+		service = PBServiceField.new()
+		service.field = __variant_preferences
+		service.func_ref = Callable(self, "add_variant_preferences")
+		data[__variant_preferences.tag] = service
+
+	var data = {}
+
+	var __format: PBField
+	func get_format():
+		return __format.value
+	func clear_format() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__format.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_format(value) -> void:
+		__format.value = value
+
+	var __best_of_three: PBField
+	func get_best_of_three() -> bool:
+		return __best_of_three.value
+	func clear_best_of_three() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__best_of_three.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_best_of_three(value : bool) -> void:
+		__best_of_three.value = value
+
+	var __allow_spectators: PBField
+	func get_allow_spectators() -> bool:
+		return __allow_spectators.value
+	func clear_allow_spectators() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__allow_spectators.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_allow_spectators(value : bool) -> void:
+		__allow_spectators.value = value
+
+	var __decklist: PBField
+	func get_decklist() -> Array[String]:
+		return __decklist.value
+	func clear_decklist() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__decklist.value = []
+	func add_decklist(value : String) -> void:
+		__decklist.value.append(value)
+
+	var __sideboard: PBField
+	func get_sideboard() -> Array[String]:
+		return __sideboard.value
+	func clear_sideboard() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__sideboard.value = []
+	func add_sideboard(value : String) -> void:
+		__sideboard.value.append(value)
+
+	var __variant_preferences: PBField
+	func get_variant_preferences() -> Array[CardVariantPreferenceP]:
+		return __variant_preferences.value
+	func clear_variant_preferences() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__variant_preferences.value = []
+	func add_variant_preferences() -> CardVariantPreferenceP:
+		var element = CardVariantPreferenceP.new()
+		__variant_preferences.value.append(element)
+		return element
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class JoinPrivateLobby:
+	func _init():
+		var service
+
+		__room_code = PBField.new("room_code", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __room_code
+		data[__room_code.tag] = service
+
+		var __decklist_default: Array[String] = []
+		__decklist = PBField.new("decklist", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 2, true, __decklist_default)
+		service = PBServiceField.new()
+		service.field = __decklist
+		data[__decklist.tag] = service
+
+		var __sideboard_default: Array[String] = []
+		__sideboard = PBField.new("sideboard", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 3, true, __sideboard_default)
+		service = PBServiceField.new()
+		service.field = __sideboard
+		data[__sideboard.tag] = service
+
+		var __variant_preferences_default: Array[CardVariantPreferenceP] = []
+		__variant_preferences = PBField.new("variant_preferences", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 4, true, __variant_preferences_default)
+		service = PBServiceField.new()
+		service.field = __variant_preferences
+		service.func_ref = Callable(self, "add_variant_preferences")
+		data[__variant_preferences.tag] = service
+
+	var data = {}
+
+	var __room_code: PBField
+	func get_room_code() -> String:
+		return __room_code.value
+	func clear_room_code() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__room_code.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_room_code(value : String) -> void:
+		__room_code.value = value
+
+	var __decklist: PBField
+	func get_decklist() -> Array[String]:
+		return __decklist.value
+	func clear_decklist() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__decklist.value = []
+	func add_decklist(value : String) -> void:
+		__decklist.value.append(value)
+
+	var __sideboard: PBField
+	func get_sideboard() -> Array[String]:
+		return __sideboard.value
+	func clear_sideboard() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__sideboard.value = []
+	func add_sideboard(value : String) -> void:
+		__sideboard.value.append(value)
+
+	var __variant_preferences: PBField
+	func get_variant_preferences() -> Array[CardVariantPreferenceP]:
+		return __variant_preferences.value
+	func clear_variant_preferences() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__variant_preferences.value = []
+	func add_variant_preferences() -> CardVariantPreferenceP:
+		var element = CardVariantPreferenceP.new()
+		__variant_preferences.value.append(element)
+		return element
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class CancelPrivateLobby:
+	func _init():
+		var service
+
+		__room_code = PBField.new("room_code", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __room_code
+		data[__room_code.tag] = service
+
+	var data = {}
+
+	var __room_code: PBField
+	func get_room_code() -> String:
+		return __room_code.value
+	func clear_room_code() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__room_code.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_room_code(value : String) -> void:
+		__room_code.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class JoinSpectate:
+	func _init():
+		var service
+
+		__match_or_room_code = PBField.new("match_or_room_code", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __match_or_room_code
+		data[__match_or_room_code.tag] = service
+
+	var data = {}
+
+	var __match_or_room_code: PBField
+	func get_match_or_room_code() -> String:
+		return __match_or_room_code.value
+	func clear_match_or_room_code() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__match_or_room_code.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_match_or_room_code(value : String) -> void:
+		__match_or_room_code.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 class ClientMessage:
 	func _init():
 		var service
@@ -1678,6 +1966,30 @@ class ClientMessage:
 		service.func_ref = Callable(self, "new_equipCosmetic")
 		data[__equipCosmetic.tag] = service
 
+		__createPrivateLobby = PBField.new("createPrivateLobby", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 17, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __createPrivateLobby
+		service.func_ref = Callable(self, "new_createPrivateLobby")
+		data[__createPrivateLobby.tag] = service
+
+		__joinPrivateLobby = PBField.new("joinPrivateLobby", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 18, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __joinPrivateLobby
+		service.func_ref = Callable(self, "new_joinPrivateLobby")
+		data[__joinPrivateLobby.tag] = service
+
+		__cancelPrivateLobby = PBField.new("cancelPrivateLobby", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 19, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __cancelPrivateLobby
+		service.func_ref = Callable(self, "new_cancelPrivateLobby")
+		data[__cancelPrivateLobby.tag] = service
+
+		__joinSpectate = PBField.new("joinSpectate", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 20, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __joinSpectate
+		service.func_ref = Callable(self, "new_joinSpectate")
+		data[__joinSpectate.tag] = service
+
 	var data = {}
 
 	var __joinQueue: PBField
@@ -1720,6 +2032,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__joinQueue.value = JoinQueue.new()
 		return __joinQueue.value
 
@@ -1763,6 +2083,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__registerGameConnection.value = RegisterGameConnection.new()
 		return __registerGameConnection.value
 
@@ -1806,6 +2134,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__loadGame.value = LoadGame.new()
 		return __loadGame.value
 
@@ -1849,6 +2185,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__getCollection.value = GetCollection.new()
 		return __getCollection.value
 
@@ -1892,6 +2236,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__authenticate.value = Authenticate.new()
 		return __authenticate.value
 
@@ -1935,6 +2287,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__startRun.value = StartRun.new()
 		return __startRun.value
 
@@ -1978,6 +2338,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__queueRunMatch.value = QueueRunMatch.new()
 		return __queueRunMatch.value
 
@@ -2021,6 +2389,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__cancelRunQueue.value = CancelRunQueue.new()
 		return __cancelRunQueue.value
 
@@ -2064,6 +2440,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__resignRun.value = ResignRun.new()
 		return __resignRun.value
 
@@ -2107,6 +2491,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__getActiveRuns.value = GetActiveRuns.new()
 		return __getActiveRuns.value
 
@@ -2150,6 +2542,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__updateDraftRunDeck.value = UpdateDraftRunDeck.new()
 		return __updateDraftRunDeck.value
 
@@ -2193,6 +2593,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__setCardVariantPreference.value = SetCardVariantPreference.new()
 		return __setCardVariantPreference.value
 
@@ -2236,6 +2644,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__getCardVariants.value = GetCardVariants.new()
 		return __getCardVariants.value
 
@@ -2279,6 +2695,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__getStoreCatalog.value = GetStoreCatalog.new()
 		return __getStoreCatalog.value
 
@@ -2322,6 +2746,14 @@ class ClientMessage:
 		data[15].state = PB_SERVICE_STATE.FILLED
 		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__purchaseCosmetic.value = PurchaseCosmetic.new()
 		return __purchaseCosmetic.value
 
@@ -2365,8 +2797,220 @@ class ClientMessage:
 		__purchaseCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		data[16].state = PB_SERVICE_STATE.FILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = EquipCosmetic.new()
 		return __equipCosmetic.value
+
+	var __createPrivateLobby: PBField
+	func has_createPrivateLobby() -> bool:
+		return data[17].state == PB_SERVICE_STATE.FILLED
+	func get_createPrivateLobby() -> CreatePrivateLobby:
+		return __createPrivateLobby.value
+	func clear_createPrivateLobby() -> void:
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_createPrivateLobby() -> CreatePrivateLobby:
+		__joinQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__registerGameConnection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__loadGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__startRun.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__queueRunMatch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__cancelRunQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__resignRun.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__getActiveRuns.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__updateDraftRunDeck.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__setCardVariantPreference.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__getCardVariants.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__getStoreCatalog.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		data[17].state = PB_SERVICE_STATE.FILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = CreatePrivateLobby.new()
+		return __createPrivateLobby.value
+
+	var __joinPrivateLobby: PBField
+	func has_joinPrivateLobby() -> bool:
+		return data[18].state == PB_SERVICE_STATE.FILLED
+	func get_joinPrivateLobby() -> JoinPrivateLobby:
+		return __joinPrivateLobby.value
+	func clear_joinPrivateLobby() -> void:
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_joinPrivateLobby() -> JoinPrivateLobby:
+		__joinQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__registerGameConnection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__loadGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__startRun.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__queueRunMatch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__cancelRunQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__resignRun.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__getActiveRuns.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__updateDraftRunDeck.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__setCardVariantPreference.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__getCardVariants.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__getStoreCatalog.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		data[18].state = PB_SERVICE_STATE.FILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = JoinPrivateLobby.new()
+		return __joinPrivateLobby.value
+
+	var __cancelPrivateLobby: PBField
+	func has_cancelPrivateLobby() -> bool:
+		return data[19].state == PB_SERVICE_STATE.FILLED
+	func get_cancelPrivateLobby() -> CancelPrivateLobby:
+		return __cancelPrivateLobby.value
+	func clear_cancelPrivateLobby() -> void:
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_cancelPrivateLobby() -> CancelPrivateLobby:
+		__joinQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__registerGameConnection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__loadGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__startRun.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__queueRunMatch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__cancelRunQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__resignRun.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__getActiveRuns.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__updateDraftRunDeck.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__setCardVariantPreference.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__getCardVariants.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__getStoreCatalog.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		data[19].state = PB_SERVICE_STATE.FILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = CancelPrivateLobby.new()
+		return __cancelPrivateLobby.value
+
+	var __joinSpectate: PBField
+	func has_joinSpectate() -> bool:
+		return data[20].state == PB_SERVICE_STATE.FILLED
+	func get_joinSpectate() -> JoinSpectate:
+		return __joinSpectate.value
+	func clear_joinSpectate() -> void:
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_joinSpectate() -> JoinSpectate:
+		__joinQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__registerGameConnection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__loadGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__startRun.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__queueRunMatch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__cancelRunQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__resignRun.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__getActiveRuns.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__updateDraftRunDeck.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__setCardVariantPreference.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__getCardVariants.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__getStoreCatalog.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		data[20].state = PB_SERVICE_STATE.FILLED
+		__joinSpectate.value = JoinSpectate.new()
+		return __joinSpectate.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -8113,6 +8757,216 @@ class StorePurchaseReceiptP:
 		__purchasedAtEpochMs.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
 	func set_purchasedAtEpochMs(value : int) -> void:
 		__purchasedAtEpochMs.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+enum PrivateLobbyFormat {
+	PRIVATE_LOBBY_FORMAT_UNSPECIFIED = 0,
+	PRIVATE_LOBBY_CONSTRUCTED = 1,
+	PRIVATE_LOBBY_DRAFT = 2
+}
+
+enum PrivateLobbyStatus {
+	PRIVATE_LOBBY_STATUS_UNSPECIFIED = 0,
+	PRIVATE_LOBBY_WAITING = 1,
+	PRIVATE_LOBBY_STARTED = 2,
+	PRIVATE_LOBBY_CANCELLED = 3,
+	PRIVATE_LOBBY_EXPIRED = 4,
+	PRIVATE_LOBBY_REJECTED = 5
+}
+
+class PrivateLobbyStateP:
+	func _init():
+		var service
+
+		__room_code = PBField.new("room_code", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __room_code
+		data[__room_code.tag] = service
+
+		__format = PBField.new("format", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __format
+		data[__format.tag] = service
+
+		__best_of_three = PBField.new("best_of_three", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __best_of_three
+		data[__best_of_three.tag] = service
+
+		__allow_spectators = PBField.new("allow_spectators", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __allow_spectators
+		data[__allow_spectators.tag] = service
+
+		__status = PBField.new("status", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __status
+		data[__status.tag] = service
+
+		__host_display_name = PBField.new("host_display_name", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __host_display_name
+		data[__host_display_name.tag] = service
+
+		__guest_display_name = PBField.new("guest_display_name", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __guest_display_name
+		data[__guest_display_name.tag] = service
+
+		__match_id = PBField.new("match_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __match_id
+		data[__match_id.tag] = service
+
+		__draft_id = PBField.new("draft_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __draft_id
+		data[__draft_id.tag] = service
+
+		__expires_at_epoch_ms = PBField.new("expires_at_epoch_ms", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __expires_at_epoch_ms
+		data[__expires_at_epoch_ms.tag] = service
+
+		__error_message = PBField.new("error_message", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 11, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __error_message
+		data[__error_message.tag] = service
+
+		__is_host = PBField.new("is_host", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 12, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __is_host
+		data[__is_host.tag] = service
+
+	var data = {}
+
+	var __room_code: PBField
+	func get_room_code() -> String:
+		return __room_code.value
+	func clear_room_code() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__room_code.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_room_code(value : String) -> void:
+		__room_code.value = value
+
+	var __format: PBField
+	func get_format():
+		return __format.value
+	func clear_format() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__format.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_format(value) -> void:
+		__format.value = value
+
+	var __best_of_three: PBField
+	func get_best_of_three() -> bool:
+		return __best_of_three.value
+	func clear_best_of_three() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__best_of_three.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_best_of_three(value : bool) -> void:
+		__best_of_three.value = value
+
+	var __allow_spectators: PBField
+	func get_allow_spectators() -> bool:
+		return __allow_spectators.value
+	func clear_allow_spectators() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__allow_spectators.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_allow_spectators(value : bool) -> void:
+		__allow_spectators.value = value
+
+	var __status: PBField
+	func get_status():
+		return __status.value
+	func clear_status() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__status.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_status(value) -> void:
+		__status.value = value
+
+	var __host_display_name: PBField
+	func get_host_display_name() -> String:
+		return __host_display_name.value
+	func clear_host_display_name() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__host_display_name.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_host_display_name(value : String) -> void:
+		__host_display_name.value = value
+
+	var __guest_display_name: PBField
+	func get_guest_display_name() -> String:
+		return __guest_display_name.value
+	func clear_guest_display_name() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__guest_display_name.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_guest_display_name(value : String) -> void:
+		__guest_display_name.value = value
+
+	var __match_id: PBField
+	func get_match_id() -> String:
+		return __match_id.value
+	func clear_match_id() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__match_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_match_id(value : String) -> void:
+		__match_id.value = value
+
+	var __draft_id: PBField
+	func get_draft_id() -> String:
+		return __draft_id.value
+	func clear_draft_id() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__draft_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_draft_id(value : String) -> void:
+		__draft_id.value = value
+
+	var __expires_at_epoch_ms: PBField
+	func get_expires_at_epoch_ms() -> int:
+		return __expires_at_epoch_ms.value
+	func clear_expires_at_epoch_ms() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__expires_at_epoch_ms.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_expires_at_epoch_ms(value : int) -> void:
+		__expires_at_epoch_ms.value = value
+
+	var __error_message: PBField
+	func get_error_message() -> String:
+		return __error_message.value
+	func clear_error_message() -> void:
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__error_message.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_error_message(value : String) -> void:
+		__error_message.value = value
+
+	var __is_host: PBField
+	func get_is_host() -> bool:
+		return __is_host.value
+	func clear_is_host() -> void:
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__is_host.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_is_host(value : bool) -> void:
+		__is_host.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

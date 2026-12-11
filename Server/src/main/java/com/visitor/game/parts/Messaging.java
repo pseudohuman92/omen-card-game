@@ -227,10 +227,181 @@ public class Messaging extends ZoneAndLegality {
         deliverBuiltMessage(playerId,message);
     }
 
+    public transient java.util.Map<UUID, GameEndpointInterface> spectatorConnections = new java.util.LinkedHashMap<>();
+    private final java.util.Map<UUID, ViewerSyncState> spectatorSyncStates = new java.util.HashMap<>();
+
+    public void addSpectatorConnection(UUID spectatorSessionId, GameEndpointInterface connection) {
+        if (ended || spectatorSessionId == null || connection == null) return;
+        GameEndpointInterface previous = spectatorConnections.put(spectatorSessionId, connection);
+        if (previous != null && previous != connection) {
+            previous.closeReplaced();
+        }
+        ViewerSyncState state = spectatorSyncState(spectatorSessionId);
+        state.lastPublishedSnapshot = null;
+        resyncSpectator(spectatorSessionId);
+    }
+
+    /** Attach a spectator transferred from a Bo3 series with an already-sent initial snapshot baseline. */
+    public void attachSpectatorWithBaseline(UUID spectatorSessionId,
+                                            GameEndpointInterface connection,
+                                            Types.GameStateP baselineSnapshot) {
+        if (ended || spectatorSessionId == null || connection == null) return;
+        spectatorConnections.put(spectatorSessionId, connection);
+        ViewerSyncState state = spectatorSyncState(spectatorSessionId);
+        if (baselineSnapshot != null) {
+            state.revision = Math.max(1L, baselineSnapshot.getRevision());
+            state.lastPublishedSnapshot = baselineSnapshot;
+        } else {
+            state.lastPublishedSnapshot = null;
+        }
+    }
+
+    public void removeSpectatorConnection(UUID spectatorSessionId, GameEndpointInterface expected) {
+        if (spectatorSessionId == null) return;
+        if (expected == null || spectatorConnections.get(spectatorSessionId) == expected) {
+            spectatorConnections.remove(spectatorSessionId);
+            spectatorSyncStates.remove(spectatorSessionId);
+        }
+    }
+
+    public int getSpectatorCount() {
+        return spectatorConnections.size();
+    }
+
+    public java.util.Map<UUID, GameEndpointInterface> snapshotSpectatorConnections() {
+        return java.util.Collections.unmodifiableMap(new java.util.LinkedHashMap<>(spectatorConnections));
+    }
+
+    public void clearSpectatorConnections() {
+        spectatorConnections.clear();
+        spectatorSyncStates.clear();
+    }
+
+    private ViewerSyncState spectatorSyncState(UUID spectatorSessionId) {
+        return spectatorSyncStates.computeIfAbsent(spectatorSessionId, k -> new ViewerSyncState());
+    }
+
+    protected Types.GameStateP nextSpectatorSnapshot(UUID spectatorSessionId) {
+        ViewerSyncState state = spectatorSyncState(spectatorSessionId);
+        long nextRev = state.revision + 1L;
+        Types.GameStateP snap = toSpectatorGameState().setRevision(nextRev).build();
+        state.revision = nextRev;
+        state.lastPublishedSnapshot = snap;
+        return snap;
+    }
+
+    protected void deliverSpectatorMessage(UUID spectatorSessionId,
+                                           GameEndpointInterface endpoint,
+                                           ServerGameMessages.ServerGameMessage message) {
+        if (endpoint == null || message == null) return;
+        try {
+            endpoint.send(message.toBuilder(), spectatorSessionId);
+        } catch (IOException | EncodeException ex) {
+            getLogger(Game.class.getName()).log(SEVERE, null, ex);
+        }
+    }
+
+    public final void resyncSpectator(UUID spectatorSessionId) {
+        if (ended || spectatorSessionId == null) return;
+        GameEndpointInterface endpoint = spectatorConnections.get(spectatorSessionId);
+        if (endpoint == null) return;
+        Types.GameStateP snap = nextSpectatorSnapshot(spectatorSessionId);
+        ServerGameMessages.ServerGameMessage fullMsg = ServerGameMessages.ServerGameMessage.newBuilder()
+                .setUpdateGameStateP(ServerGameMessages.UpdateGameStateP.newBuilder()
+                        .setGame(snap))
+                .build();
+        deliverSpectatorMessage(spectatorSessionId, endpoint, fullMsg);
+    }
+
+    public final void updateSpectators() {
+        if (ended || spectatorConnections.isEmpty() || bufferedOutboundMessages != null) {
+            return;
+        }
+        Types.GameStateP baseSnap = toSpectatorGameState().build();
+        for (java.util.Map.Entry<UUID, GameEndpointInterface> entry : new java.util.ArrayList<>(spectatorConnections.entrySet())) {
+            UUID spectatorId = entry.getKey();
+            GameEndpointInterface endpoint = entry.getValue();
+            if (spectatorId == null || endpoint == null) continue;
+            ViewerSyncState state = spectatorSyncState(spectatorId);
+            long nextRevision = state.revision + 1L;
+            Types.GameStateP nextSnapshot = baseSnap.toBuilder().setRevision(nextRevision).build();
+            ServerGameMessages.ServerGameMessage fullMsg = ServerGameMessages.ServerGameMessage.newBuilder()
+                    .setUpdateGameStateP(ServerGameMessages.UpdateGameStateP.newBuilder()
+                            .setGame(nextSnapshot))
+                    .build();
+            if (isDeltaSyncEnabled()
+                    && state.lastPublishedSnapshot != null
+                    && state.revision > 0L) {
+                Types.GameStateDeltaP delta = com.visitor.game.GameStateDeltaBuilder.buildDelta(
+                        state.lastPublishedSnapshot, nextSnapshot);
+                ServerGameMessages.ServerGameMessage deltaMsg = ServerGameMessages.ServerGameMessage.newBuilder()
+                        .setApplyGameStateDeltaP(ServerGameMessages.ApplyGameStateDeltaP.newBuilder()
+                                .setDelta(delta))
+                        .build();
+                if (deltaMsg.getSerializedSize() < Math.ceil(
+                        fullMsg.getSerializedSize() * com.visitor.game.GameStateDeltaBuilder.DEFAULT_FALLBACK_RATIO)) {
+                    state.revision = nextRevision;
+                    state.lastPublishedSnapshot = nextSnapshot;
+                    deliverSpectatorMessage(spectatorId, endpoint, deltaMsg);
+                    continue;
+                }
+            }
+            state.revision = nextRevision;
+            state.lastPublishedSnapshot = nextSnapshot;
+            deliverSpectatorMessage(spectatorId, endpoint, fullMsg);
+        }
+    }
+
+    public final void broadcastSpectatorStatus(String roomCode, boolean sideboarding, Types.SeriesStateP seriesState) {
+        if (ended) return;
+        int count = spectatorConnections.size();
+        String safeRoomCode = roomCode == null ? "" : roomCode;
+        if (!spectatorConnections.isEmpty()) {
+            ServerGameMessages.SpectatorStatusUpdate.Builder specStatus = ServerGameMessages.SpectatorStatusUpdate.newBuilder()
+                    .setMatchId(id.toString())
+                    .setRoomCode(safeRoomCode)
+                    .setSpectatorCount(count)
+                    .setIsSpectator(true)
+                    .setSideboarding(sideboarding);
+            if (seriesState != null) {
+                specStatus.setSeries(seriesState);
+            }
+            ServerGameMessages.ServerGameMessage msg = ServerGameMessages.ServerGameMessage.newBuilder()
+                    .setSpectatorStatusUpdate(specStatus)
+                    .build();
+            for (java.util.Map.Entry<UUID, GameEndpointInterface> entry : new java.util.ArrayList<>(spectatorConnections.entrySet())) {
+                deliverSpectatorMessage(entry.getKey(), entry.getValue(), msg);
+            }
+        }
+        if (!safeRoomCode.isEmpty() || count > 0) {
+            ServerGameMessages.SpectatorStatusUpdate.Builder playerStatus = ServerGameMessages.SpectatorStatusUpdate.newBuilder()
+                    .setMatchId(id.toString())
+                    .setRoomCode(safeRoomCode)
+                    .setSpectatorCount(count)
+                    .setIsSpectator(false)
+                    .setSideboarding(sideboarding);
+            if (seriesState != null) {
+                playerStatus.setSeries(seriesState);
+            }
+            ServerGameMessages.ServerGameMessage playerMsg = ServerGameMessages.ServerGameMessage.newBuilder()
+                    .setSpectatorStatusUpdate(playerStatus)
+                    .build();
+            for (UUID recipientId : players.keySet()) {
+                GameEndpointInterface endpoint = connections.get(recipientId);
+                if (endpoint == null) continue;
+                try {
+                    endpoint.send(playerMsg.toBuilder(), recipientId);
+                } catch (IOException | EncodeException ex) {
+                    getLogger(Game.class.getName()).log(SEVERE, null, ex);
+                }
+            }
+        }
+    }
+
     /**
-     * Broadcast a validated in-match sticker emote directly to all connected match participants.
-     * Deliberately bypasses {@code lastMessages}, snapshot revisions, and {@code MatchRecorder}
-     * so reconnect/resync state and deterministic replays remain untouched.
+     * Broadcast a validated in-match sticker emote directly to all connected match participants
+     * and live spectators. Deliberately bypasses {@code lastMessages}, snapshot revisions, and
+     * {@code MatchRecorder} so reconnect/resync state and deterministic replays remain untouched.
      */
     public boolean broadcastEmote(UUID senderId, String emoteId, long sentAtMs) {
         if (ended || senderId == null || emoteId == null || !players.containsKey(senderId)) {
@@ -252,6 +423,9 @@ public class Messaging extends ZoneAndLegality {
             } catch (IOException | EncodeException ex) {
                 getLogger(Game.class.getName()).log(SEVERE, null, ex);
             }
+        }
+        for (java.util.Map.Entry<UUID, GameEndpointInterface> entry : new java.util.ArrayList<>(spectatorConnections.entrySet())) {
+            deliverSpectatorMessage(entry.getKey(), entry.getValue(), emoteMessage);
         }
         return true;
     }
@@ -439,7 +613,7 @@ public class Messaging extends ZoneAndLegality {
         // The event-dispatch layer overrides this hook.
     }
 
-    /** Show temporarily visible cards to both players and record hidden-zone visibility. */
+    /** Show temporarily visible cards to both players and live spectators, recording hidden-zone visibility. */
     public void revealCards(Arraylist<Card> cards, String message) {
         if (cards != null) {
             for (Card card : cards) {
@@ -459,6 +633,25 @@ public class Messaging extends ZoneAndLegality {
                 reveal.addCards(visible);
             }
             send(playerId, ServerGameMessages.ServerGameMessage.newBuilder().setRevealCards(reveal));
+        }
+        if (!spectatorConnections.isEmpty() && bufferedOutboundMessages == null) {
+            Set<String> specHidden = spectatorHiddenCardIds();
+            for (java.util.Map.Entry<UUID, GameEndpointInterface> entry : new java.util.ArrayList<>(spectatorConnections.entrySet())) {
+                UUID specId = entry.getKey();
+                ServerGameMessages.RevealCards.Builder reveal = ServerGameMessages.RevealCards.newBuilder()
+                        .setGame(nextSpectatorSnapshot(specId))
+                        .setMessageP(message != null ? message : "");
+                if (cards != null) {
+                    for (Card card : cards) {
+                        if (card == null) continue;
+                        Types.CardP.Builder visible = card.toCardMessage();
+                        sanitizeCardForSpectator(visible, specHidden);
+                        reveal.addCards(visible);
+                    }
+                }
+                deliverSpectatorMessage(specId, entry.getValue(),
+                        ServerGameMessages.ServerGameMessage.newBuilder().setRevealCards(reveal).build());
+            }
         }
     }
 
@@ -577,16 +770,21 @@ public class Messaging extends ZoneAndLegality {
         // terminal state, cancelling prompts, writing the recorder or sending.
         // A serializer failure therefore cannot publish a one-sided outcome.
         UUID opponentId=getOpponentId(playerId);
+        UUID resolvedWinnerId = win ? playerId : opponentId;
         ServerGameMessages.ServerGameMessage winnerView=
                 ServerGameMessages.ServerGameMessage.newBuilder()
                         .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
                                 .setGame(nextSnapshotForPrompt(playerId,true)).setWin(win)
-                                .setReason(effectiveReason)).build();
+                                .setReason(effectiveReason)
+                                .setWinnerPlayerId(resolvedWinnerId != null ? resolvedWinnerId.toString() : "")).build();
         ServerGameMessages.ServerGameMessage opponentView=
                 ServerGameMessages.ServerGameMessage.newBuilder()
                         .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
                                 .setGame(nextSnapshotForPrompt(opponentId,true)).setWin(!win)
-                                .setReason(effectiveReason)).build();
+                                .setReason(effectiveReason)
+                                .setWinnerPlayerId(resolvedWinnerId != null ? resolvedWinnerId.toString() : "")).build();
+        Types.GameStateP spectatorTerminalBase = !spectatorConnections.isEmpty()
+                ? toSpectatorGameState().build() : null;
         // Terminal settlement cancels unanswered replacement prompts without
         // inventing Apply/Decline outcomes or committing suspended draw children.
         ((Game)this).cancelRegisteredDrawOperation();
@@ -594,7 +792,7 @@ public class Messaging extends ZoneAndLegality {
         ((Game)this).cancelRegisteredDamageParent();
         ((Game)this).cancelPendingOptionalReplacements();
         ended = true;
-        winnerId = win ? playerId : opponentId;
+        winnerId = resolvedWinnerId;
         if (matchRecorder != null)
             matchRecorder.terminal((Game)this, winnerId);
         com.visitor.server.GameServer serverRef = resolveGameServer();
@@ -608,12 +806,15 @@ public class Messaging extends ZoneAndLegality {
                 if (keepSocketsOpen) {
                     // Sockets are now owned by the active Bo3Series during sideboarding.
                     connections.clear();
+                    clearSpectatorConnections();
                     close();
                 } else {
                     try {
                         connections.values().stream().distinct().forEach(GameEndpointInterface::close);
+                        spectatorConnections.values().stream().distinct().forEach(GameEndpointInterface::close);
                     } finally {
                         connections.clear();
+                        clearSpectatorConnections();
                         serverRef.removeGame(id, history);
                         close();
                     }
@@ -624,11 +825,33 @@ public class Messaging extends ZoneAndLegality {
         try {
             send(playerId,winnerView.toBuilder());
             send(opponentId,opponentView.toBuilder());
+            if (spectatorTerminalBase != null && !spectatorConnections.isEmpty()) {
+                UUID primarySeat = getPrimarySpectatorSeatId();
+                boolean seat1Won = primarySeat != null && primarySeat.equals(winnerId);
+                for (java.util.Map.Entry<UUID, GameEndpointInterface> entry : new java.util.ArrayList<>(spectatorConnections.entrySet())) {
+                    UUID specId = entry.getKey();
+                    ViewerSyncState st = spectatorSyncState(specId);
+                    long nextRev = st.revision + 1L;
+                    st.revision = nextRev;
+                    Types.GameStateP snap = spectatorTerminalBase.toBuilder().setRevision(nextRev).build();
+                    ServerGameMessages.ServerGameMessage specEnd = ServerGameMessages.ServerGameMessage.newBuilder()
+                            .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
+                                    .setGame(snap)
+                                    .setWin(seat1Won)
+                                    .setReason(effectiveReason)
+                                    .setIsSpectator(true)
+                                    .setWinnerPlayerId(winnerId != null ? winnerId.toString() : ""))
+                            .build();
+                    deliverSpectatorMessage(specId, entry.getValue(), specEnd);
+                }
+            }
         } finally {
             try {
                 connections.values().stream().distinct().forEach(GameEndpointInterface::close);
+                spectatorConnections.values().stream().distinct().forEach(GameEndpointInterface::close);
             } finally {
                 connections.clear();
+                clearSpectatorConnections();
                 if (serverRef != null) serverRef.removeGame(id, history);
                 close();
             }
@@ -639,9 +862,10 @@ public class Messaging extends ZoneAndLegality {
         if (ended) return;
         if (bufferedOutboundMessages!=null)
             throw new IllegalStateException("Recorder snapshot cannot run during outbound staging");
-        // Record complete information once, then send each player their own filtered perspective.
+        // Record complete information once, then send each player and spectator their filtered view.
         if (matchRecorder != null) matchRecorder.snapshot((Game) this);
         players.keySet().forEach(this::updatePlayer);
+        updateSpectators();
     }
 
     public final void updatePlayer(UUID playerId) {
@@ -746,6 +970,103 @@ public class Messaging extends ZoneAndLegality {
         redactCandidates(b.getOpponentBuilder(), hidden);
         for (Types.CardP.Builder card : b.getStackBuilderList()) redactCandidates(card, hidden);
         return b;
+    }
+
+    /**
+     * Build a strictly read-only spectator projection of the match ({@code OMEN-SOCIAL-001}).
+     *
+     * <p>Both seats' unrevealed hands and remaining deck compositions/orders are strictly hidden;
+     * only public zones, counts, and explicitly publicly revealed hand cards are included, with all
+     * actionable flags and prospective target candidate lists stripped.
+     */
+    public Types.GameStateP.Builder toSpectatorGameState() {
+        UUID seat1Id = getPrimarySpectatorSeatId();
+        UUID seat2Id = getSecondarySpectatorSeatId();
+        Player seat1 = seat1Id != null ? getPlayer(seat1Id) : null;
+        Player seat2 = seat2Id != null ? getPlayer(seat2Id) : null;
+        if (seat1 == null || seat2 == null) {
+            throw new IllegalStateException("Spectator snapshot requires two initialized players");
+        }
+        Set<UUID> publiclyRevealed = getPubliclyRevealedHandCardIds();
+        Types.GameStateP.Builder b = Types.GameStateP.newBuilder()
+                .setId(id.toString())
+                .setPlayer(seat1.toPlayerMessage(false, publiclyRevealed))
+                .setOpponent(seat2.toPlayerMessage(false, publiclyRevealed))
+                .setTurnPlayer(turnPlayer != null ? turnPlayer.toString() : "")
+                .setActivePlayer(activePlayer != null ? activePlayer.toString() : "")
+                .setPhase(phase != null ? phase : Types.Phase.NOPHASE);
+        for (Card card : stack) {
+            b.addStack(card.toCardMessage());
+        }
+        for (UUID attacker : attackers) {
+            b.addAttackers(attacker.toString());
+        }
+        for (UUID blocker : blockers) {
+            b.addBlockers(blocker.toString());
+        }
+
+        Set<String> hidden = spectatorHiddenCardIds();
+        sanitizePlayerForSpectator(b.getPlayerBuilder(), hidden);
+        sanitizePlayerForSpectator(b.getOpponentBuilder(), hidden);
+        for (Types.CardP.Builder card : b.getStackBuilderList()) {
+            sanitizeCardForSpectator(card, hidden);
+        }
+        return b;
+    }
+
+    private Set<String> spectatorHiddenCardIds() {
+        Set<String> hidden = new java.util.HashSet<>();
+        for (Player player : players.values()) {
+            if (player == null) continue;
+            player.deck.forEach(card -> hidden.add(card.getId().toString()));
+            for (Card card : player.hand) {
+                if (card != null && !isCardPubliclyRevealed(card.getId())) {
+                    hidden.add(card.getId().toString());
+                }
+            }
+        }
+        return hidden;
+    }
+
+    private void sanitizePlayerForSpectator(Types.Player.Builder player, Set<String> hidden) {
+        player.clearDeckColors();
+        for (Types.CardP.Builder card : player.getHandBuilderList()) {
+            sanitizeCardForSpectator(card, hidden);
+        }
+        for (Types.CardP.Builder card : player.getPlayBuilderList()) {
+            sanitizeCardForSpectator(card, hidden);
+        }
+        for (Types.CardP.Builder card : player.getDiscardPileBuilderList()) {
+            sanitizeCardForSpectator(card, hidden);
+        }
+    }
+
+    private void sanitizeCardForSpectator(Types.CardP.Builder card, Set<String> hidden) {
+        if (card.hasPlayable()) {
+            card.getPlayableBuilder().setCanPlay(false).clearPlayTargets();
+        }
+        if (card.hasStudiable()) {
+            card.getStudiableBuilder().setCanStudy(false);
+        }
+        if (card.hasActivatable()) {
+            card.getActivatableBuilder().setCanActivate(false).clearActivateTargets();
+        }
+        if (card.hasDamagable()) {
+            card.getDamagableBuilder().setCanAttack(false).setCanBlock(false);
+            if (card.getDamagable().hasCombat()) {
+                card.getDamagableBuilder().getCombatBuilder().clearPossibleBlockTargets();
+            }
+        }
+        if (card.getTargetsCount() > 0 && !hidden.isEmpty()) {
+            java.util.List<String> visibleTargets = card.getTargetsList().stream()
+                    .filter(tid -> !hidden.contains(tid)).collect(Collectors.toList());
+            card.clearTargets().addAllTargets(visibleTargets);
+        }
+        if (card.getAttachmentsCount() > 0 && !hidden.isEmpty()) {
+            java.util.List<String> visibleAttachments = card.getAttachmentsList().stream()
+                    .filter(aid -> !hidden.contains(aid)).collect(Collectors.toList());
+            card.clearAttachments().addAllAttachments(visibleAttachments);
+        }
     }
 
     private Set<String> hiddenCardIds(UUID playerId) {

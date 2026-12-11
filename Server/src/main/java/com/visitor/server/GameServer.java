@@ -84,20 +84,30 @@ public class GameServer {
     public static final long DEFAULT_DRAFT_TTL_MILLIS = 30L * 60L * 1000L;
     public static final long DEFAULT_TUTORIAL_TTL_MILLIS = 15L * 60L * 1000L;
     public static final long DEFAULT_SHUTDOWN_TIMEOUT_MILLIS = 5_000L;
+    public static final int MAX_SPECTATORS_PER_MATCH = 32;
 
     public static final class GameMetadata {
         public final Types.GameType gameType;
         public final java.util.Map<UUID, UUID> seatOwners;
         public final UUID spectatorOwnerSessionId;
         public final java.util.Map<UUID, UUID> seatRunIds;
+        public final boolean privateMatch;
+        public final boolean allowSpectators;
+        public final String roomCode;
         public final long startedAtEpochMs;
 
         GameMetadata(Types.GameType gameType, java.util.Map<UUID, UUID> seatOwners, UUID spectatorOwnerSessionId) {
-            this(gameType, seatOwners, spectatorOwnerSessionId, Collections.emptyMap());
+            this(gameType, seatOwners, spectatorOwnerSessionId, Collections.emptyMap(), false, false, "");
         }
 
         GameMetadata(Types.GameType gameType, java.util.Map<UUID, UUID> seatOwners,
                      UUID spectatorOwnerSessionId, java.util.Map<UUID, UUID> seatRunIds) {
+            this(gameType, seatOwners, spectatorOwnerSessionId, seatRunIds, false, false, "");
+        }
+
+        GameMetadata(Types.GameType gameType, java.util.Map<UUID, UUID> seatOwners,
+                     UUID spectatorOwnerSessionId, java.util.Map<UUID, UUID> seatRunIds,
+                     boolean privateMatch, boolean allowSpectators, String roomCode) {
             this.gameType = gameType;
             this.seatOwners = seatOwners == null
                     ? Collections.emptyMap()
@@ -106,6 +116,9 @@ public class GameServer {
             this.seatRunIds = seatRunIds == null || seatRunIds.isEmpty()
                     ? Collections.emptyMap()
                     : Collections.unmodifiableMap(new java.util.HashMap<>(seatRunIds));
+            this.privateMatch = privateMatch;
+            this.allowSpectators = allowSpectators;
+            this.roomCode = roomCode == null ? "" : roomCode;
             this.startedAtEpochMs = System.currentTimeMillis();
         }
 
@@ -164,6 +177,7 @@ public class GameServer {
     private final RunMatchmakingQueue draftRunMatchmaker;
     private final RunMatchmakingQueue constructedBo3RunMatchmaker;
     private final RunMatchmakingQueue draftBo3RunMatchmaker;
+    private final PrivateLobbyManager privateLobbyManager;
     private final EmoteRateLimiter emoteRateLimiter;
     private final com.visitor.store.CosmeticStoreService cosmeticStoreService;
     private final ScheduledExecutorService matchmakingSweepExecutor;
@@ -219,6 +233,7 @@ public class GameServer {
         this.draftRunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.DRAFT, () -> this.clockMillis.getAsLong());
         this.constructedBo3RunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.CONSTRUCTED, () -> this.clockMillis.getAsLong());
         this.draftBo3RunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.DRAFT, () -> this.clockMillis.getAsLong());
+        this.privateLobbyManager = new PrivateLobbyManager(() -> this.clockMillis.getAsLong());
         this.emoteRateLimiter = new EmoteRateLimiter(() -> this.clockMillis.getAsLong());
         this.cosmeticStoreService = new com.visitor.store.CosmeticStoreService(
                 this.persistenceProvider.profiles(), () -> this.clockMillis.getAsLong());
@@ -236,6 +251,7 @@ public class GameServer {
             if (!shuttingDown.get()) {
                 try {
                     tryPairQueuedPlayers();
+                    evictExpiredPrivateLobbies();
                 } catch (RuntimeException ex) {
                     LOG.log(Level.WARNING, "Matchmaking sweep error", ex);
                 }
@@ -245,6 +261,15 @@ public class GameServer {
 
     public void setClockMillis(LongSupplier clockMillis) {
         this.clockMillis = clockMillis == null ? System::currentTimeMillis : clockMillis;
+        this.privateLobbyManager.setClockMillis(this.clockMillis);
+    }
+
+    public PrivateLobbyManager getPrivateLobbyManager() {
+        return privateLobbyManager;
+    }
+
+    public void setPrivateLobbyTtlMillis(long ttlMillis) {
+        privateLobbyManager.setLobbyTtlMillis(ttlMillis);
     }
 
     public EmoteRateLimiter getEmoteRateLimiter() {
@@ -403,6 +428,7 @@ public class GameServer {
         synchronized (this) {
             matchmakingSweepExecutor.shutdownNow();
             bo3TimerExecutor.shutdownNow();
+            privateLobbyManager.clear();
             matchRankSettlements.clear();
             matchRunSettlements.clear();
             constructedRunMatchmaker.clear();
@@ -452,7 +478,9 @@ public class GameServer {
             series.cancelSideboardTimer();
             Set<GameEndpointInterface> seriesEps = Collections.newSetFromMap(new IdentityHashMap<>());
             seriesEps.addAll(series.snapshotConnections().values());
+            seriesEps.addAll(series.snapshotSpectatorConnections().values());
             series.clearConnections();
+            series.clearSpectatorConnections();
             for (GameEndpointInterface ep : seriesEps) {
                 if (ep == null) continue;
                 try {
@@ -546,13 +574,17 @@ public class GameServer {
     }
 
     private int closeGameSockets(Game game) {
-        if (game == null || game.connections == null) {
+        if (game == null) {
             return 0;
         }
         Set<GameEndpointInterface> endpoints = Collections.newSetFromMap(new IdentityHashMap<>());
         try {
-            endpoints.addAll(new ArrayList<>(game.connections.values()));
-            game.connections.clear();
+            if (game.connections != null) {
+                endpoints.addAll(new ArrayList<>(game.connections.values()));
+                game.connections.clear();
+            }
+            endpoints.addAll(new ArrayList<>(game.snapshotSpectatorConnections().values()));
+            game.clearSpectatorConnections();
         } catch (RuntimeException ignored) {
             // Best-effort snapshot if the match thread is concurrently mutating connections.
         }
@@ -703,7 +735,7 @@ public class GameServer {
         Game game = games.get(gameID);
         if (game == null) return CompletableFuture.completedFuture(null);
         return observe(game.executeAction(() -> {
-            if (games.get(gameID) != game) return;
+            if (games.get(gameID) != game || !game.isPlayer(playerId)) return;
             game.stopActiveClock();
             try {
                 action.accept(game);
@@ -1259,6 +1291,7 @@ public class GameServer {
             return;
         }
         sessionConnections.remove(sessionId, connection);
+        privateLobbyManager.cancelByHostSession(sessionId);
         constructedRunMatchmaker.removeBySession(sessionId);
         draftRunMatchmaker.removeBySession(sessionId);
         constructedBo3RunMatchmaker.removeBySession(sessionId);
@@ -1682,17 +1715,36 @@ public class GameServer {
             java.util.Map<UUID, UUID> owners = new java.util.HashMap<>();
             if (waitingPlayer.sessionId != null) owners.put(p1.getId(), waitingPlayer.sessionId);
             if (sessionId != null) owners.put(p2.getId(), sessionId);
+            PrivateLobbyManager.PrivateDraftSettings privateDraft =
+                    privateLobbyManager.consumePrivateDraftSettings(draftId);
+            boolean isPrivate = privateDraft != null;
+            boolean allowSpec = isPrivate && privateDraft.allowSpectators;
+            String roomCode = isPrivate ? privateDraft.roomCode : "";
             evictDraft(draftId);
-            registerGame(game, new GameMetadata(Types.GameType.P2_DRAFT_GAME, owners, null), () -> {
+            if (!roomCode.isEmpty()) {
+                privateLobbyManager.registerActiveMatch(roomCode, game.getId());
+            }
+            GameMetadata meta = new GameMetadata(
+                    Types.GameType.P2_DRAFT_GAME, owners, null, Collections.emptyMap(),
+                    isPrivate, allowSpec, roomCode);
+            registerGame(game, meta, () -> {
                 sendProfileMessageSafely(waitingPlayer.sessionId, waitingPlayer.username,
                         ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
                                 .setGameType(Types.GameType.P2_DRAFT_GAME)
-                                .setGame(game.toGameState(p1.getId(), false))),
+                                .setGame(game.toGameState(p1.getId(), false))
+                                .setRoomCode(roomCode)
+                                .setAllowSpectators(allowSpec)
+                                .setIsPrivate(isPrivate)
+                                .setIsSpectator(false)),
                         "draft match " + game.getId());
                 sendProfileMessageSafely(sessionId, username,
                         ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
                                 .setGameType(Types.GameType.P2_DRAFT_GAME)
-                                .setGame(game.toGameState(p2.getId(), false))),
+                                .setGame(game.toGameState(p2.getId(), false))
+                                .setRoomCode(roomCode)
+                                .setAllowSpectators(allowSpec)
+                                .setIsPrivate(isPrivate)
+                                .setIsSpectator(false)),
                         "draft match " + game.getId());
             });
         }
@@ -2065,13 +2117,18 @@ public class GameServer {
                     waitingPool,
                     Arrays.asList(waiting.decklist),
                     Arrays.asList(waiting.sideboard));
+            PrivateLobbyManager.PrivateDraftSettings privateDraft =
+                    privateLobbyManager.consumePrivateDraftSettings(draftId);
             evictDraft(draftId);
             startBo3Series(
                     Types.GameType.P2_BO3_DRAFT_GAME,
                     true,
                     waiting.sessionId, waiting.username, false, null, waitingConfig,
                     sessionId, username, false, null, config,
-                    null);
+                    null,
+                    privateDraft != null,
+                    privateDraft != null && privateDraft.allowSpectators,
+                    privateDraft != null ? privateDraft.roomCode : "");
         }
     }
 
@@ -2113,9 +2170,26 @@ public class GameServer {
                                      UUID session2, String username2, boolean ai2, UUID runId2,
                                      Bo3SideboardValidator.ValidatedDeckConfig config2,
                                      Types.RunFormat runFormatOrNull) {
+        return startBo3Series(seriesType, isDraft,
+                session1, username1, ai1, runId1, config1,
+                session2, username2, ai2, runId2, config2,
+                runFormatOrNull, false, false, "");
+    }
+
+    private Bo3Series startBo3Series(Types.GameType seriesType,
+                                     boolean isDraft,
+                                     UUID session1, String username1, boolean ai1, UUID runId1,
+                                     Bo3SideboardValidator.ValidatedDeckConfig config1,
+                                     UUID session2, String username2, boolean ai2, UUID runId2,
+                                     Bo3SideboardValidator.ValidatedDeckConfig config2,
+                                     Types.RunFormat runFormatOrNull,
+                                     boolean privateMatch,
+                                     boolean allowSpectators,
+                                     String roomCode) {
         UUID seriesId = UUID.randomUUID();
         UUID seat1Id = UUID.randomUUID();
         UUID seat2Id = UUID.randomUUID();
+        String safeRoomCode = roomCode == null ? "" : roomCode;
         Bo3Series.SeatState seat1 = new Bo3Series.SeatState(seat1Id, session1, username1, ai1, runId1, config1);
         Bo3Series.SeatState seat2 = new Bo3Series.SeatState(seat2Id, session2, username2, ai2, runId2, config2);
         Bo3Series series = new Bo3Series(seriesId, seriesType, isDraft, seat1, seat2, clockMillis.getAsLong());
@@ -2123,6 +2197,7 @@ public class GameServer {
 
         Game game1 = newRecordedGame(seriesId);
         LOG.info(() -> "Starting Bo3 series seriesId=" + seriesId + " type=" + seriesType
+                + " private=" + privateMatch + " roomCode=" + safeRoomCode
                 + " players=" + EndpointSecuritySupport.sanitizeForLog(username1)
                 + "," + EndpointSecuritySupport.sanitizeForLog(username2));
         game1.addToHistory("Game Type: Best-of-3 (" + seriesType + ") — Game 1");
@@ -2147,12 +2222,22 @@ public class GameServer {
         if (runId1 != null) runIds.put(seat1Id, runId1);
         if (runId2 != null) runIds.put(seat2Id, runId2);
 
-        registerGame(game1, new GameMetadata(seriesType, owners, null, runIds), () -> {
+        if (!safeRoomCode.isEmpty()) {
+            privateLobbyManager.registerActiveMatch(safeRoomCode, seriesId);
+        }
+        GameMetadata meta = new GameMetadata(
+                seriesType, owners, null, runIds, privateMatch, allowSpectators, safeRoomCode);
+
+        registerGame(game1, meta, () -> {
             if (!ai1) {
                 NewGame.Builder ng1 = NewGame.newBuilder()
                         .setGameType(seriesType)
                         .setGame(game1.toGameState(seat1Id, false))
-                        .setSeries(series.toSeriesStateProto(seat1Id));
+                        .setSeries(series.toSeriesStateProto(seat1Id))
+                        .setRoomCode(safeRoomCode)
+                        .setAllowSpectators(allowSpectators)
+                        .setIsPrivate(privateMatch)
+                        .setIsSpectator(false);
                 if (ai2) ng1.setAiId(seat2Id.toString());
                 if (runId1 != null) ng1.setRunId(runId1.toString());
                 if (runFormatOrNull != null) ng1.setRunFormat(runFormatOrNull);
@@ -2164,7 +2249,11 @@ public class GameServer {
                 NewGame.Builder ng2 = NewGame.newBuilder()
                         .setGameType(seriesType)
                         .setGame(game1.toGameState(seat2Id, false))
-                        .setSeries(series.toSeriesStateProto(seat2Id));
+                        .setSeries(series.toSeriesStateProto(seat2Id))
+                        .setRoomCode(safeRoomCode)
+                        .setAllowSpectators(allowSpectators)
+                        .setIsPrivate(privateMatch)
+                        .setIsSpectator(false);
                 if (ai1) ng2.setAiId(seat1Id.toString());
                 if (runId2 != null) ng2.setRunId(runId2.toString());
                 if (runFormatOrNull != null) ng2.setRunFormat(runFormatOrNull);
@@ -2201,9 +2290,12 @@ public class GameServer {
             series.recordLastSnapshot(secondarySeatId, secondaryEndView.getGameEnd().getGame());
         }
         series.captureConnections(finishedGame.connections);
+        Map<UUID, GameEndpointInterface> liveSpectators = finishedGame.snapshotSpectatorConnections();
+        series.captureSpectatorConnections(liveSpectators);
 
         boolean seriesComplete = series.recordGameOutcome(gameWinnerSeatId);
         GameMetadata meta = gameMetadata.get(seriesId);
+        String roomCode = meta != null ? meta.roomCode : "";
 
         ServerGameMessage.Builder primaryBuilder = primaryEndView.toBuilder();
         primaryBuilder.getGameEndBuilder()
@@ -2215,8 +2307,14 @@ public class GameServer {
                 .setSeries(series.toSeriesStateProto(secondarySeatId))
                 .setSeriesComplete(seriesComplete);
 
+        Types.GameStateP specEndSnap = !liveSpectators.isEmpty()
+                ? finishedGame.toSpectatorGameState().build() : null;
+        UUID specWinnerId = seriesComplete ? series.getSeriesWinnerSeatId() : gameWinnerSeatId;
+        boolean seat1Won = series.seat1.seatId.equals(specWinnerId);
+
         if (seriesComplete) {
             bo3Series.remove(seriesId, series);
+            privateLobbyManager.unregisterActiveMatch(seriesId);
             emoteRateLimiter.clearMatch(seriesId);
             completedBo3Series.put(seriesId, series);
             UUID seriesWinnerSeatId = series.getSeriesWinnerSeatId();
@@ -2224,16 +2322,46 @@ public class GameServer {
                     primarySeatId, primaryBuilder, secondarySeatId, secondaryBuilder);
             deliverBo3EndpointMessage(finishedGame.connections.get(primarySeatId), primaryBuilder, primarySeatId);
             deliverBo3EndpointMessage(finishedGame.connections.get(secondarySeatId), secondaryBuilder, secondarySeatId);
+            if (specEndSnap != null) {
+                ServerGameMessage.Builder specEnd = ServerGameMessage.newBuilder()
+                        .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
+                                .setGame(specEndSnap)
+                                .setWin(seat1Won)
+                                .setReason(reason == null ? ServerGameMessages.GameEndReason.GAME_END_UNSPECIFIED : reason)
+                                .setSeries(series.toSpectatorSeriesStateProto())
+                                .setSeriesComplete(true)
+                                .setIsSpectator(true)
+                                .setWinnerPlayerId(specWinnerId != null ? specWinnerId.toString() : ""));
+                for (Map.Entry<UUID, GameEndpointInterface> entry : liveSpectators.entrySet()) {
+                    deliverBo3EndpointMessage(entry.getValue(), specEnd.clone(), entry.getKey());
+                }
+            }
+            series.clearSpectatorConnections();
             return false;
         }
 
         // Series continues into between-game sideboarding on the SAME open WebSockets.
         deliverBo3EndpointMessage(finishedGame.connections.get(primarySeatId), primaryBuilder, primarySeatId);
         deliverBo3EndpointMessage(finishedGame.connections.get(secondarySeatId), secondaryBuilder, secondarySeatId);
+        if (specEndSnap != null) {
+            ServerGameMessage.Builder specInterEnd = ServerGameMessage.newBuilder()
+                    .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
+                            .setGame(specEndSnap)
+                            .setWin(seat1Won)
+                            .setReason(reason == null ? ServerGameMessages.GameEndReason.GAME_END_UNSPECIFIED : reason)
+                            .setSeries(series.toSpectatorSeriesStateProto())
+                            .setSeriesComplete(false)
+                            .setIsSpectator(true)
+                            .setWinnerPlayerId(specWinnerId != null ? specWinnerId.toString() : ""));
+            for (Map.Entry<UUID, GameEndpointInterface> entry : liveSpectators.entrySet()) {
+                deliverBo3EndpointMessage(entry.getValue(), specInterEnd.clone(), entry.getKey());
+            }
+        }
         games.remove(seriesId, finishedGame);
 
         scheduleBo3SideboardTimer(series);
         sendSideboardUpdateToHumans(series);
+        broadcastBo3SideboardSpectatorStatus(series, roomCode);
         return true;
     }
 
@@ -2245,7 +2373,7 @@ public class GameServer {
         if (meta == null || seriesWinnerSeatId == null) {
             return;
         }
-        if (isRankedPvpGameType(meta.gameType)) {
+        if (isRankedMatch(meta)) {
             MatchRankSettlement rankSettlement = settlePvpMatchRank(seriesId, meta, seriesWinnerSeatId);
             if (rankSettlement != null) {
                 Types.RankUpdateP updA = rankSettlement.updatesBySeatId.get(seatA);
@@ -2383,6 +2511,9 @@ public class GameServer {
         games.put(series.seriesId, nextGame);
 
         Map<UUID, GameEndpointInterface> liveConnections = series.snapshotConnections();
+        Map<UUID, GameEndpointInterface> liveSpectators = series.snapshotSpectatorConnections();
+        GameMetadata meta = gameMetadata.get(series.seriesId);
+        String roomCode = meta != null ? meta.roomCode : "";
         observe(nextGame.executeControl(() -> {
             if (nextGame.isEnded()) {
                 return;
@@ -2415,6 +2546,20 @@ public class GameServer {
                             seat.seatId);
                 }
             }
+            if (!liveSpectators.isEmpty()) {
+                Types.GameStateP specInitial = nextGame.toSpectatorGameState().setRevision(1L).build();
+                Types.SeriesStateP specSeries = series.toSpectatorSeriesStateProto();
+                for (Map.Entry<UUID, GameEndpointInterface> entry : liveSpectators.entrySet()) {
+                    nextGame.attachSpectatorWithBaseline(entry.getKey(), entry.getValue(), specInitial);
+                    ServerGameMessages.SeriesNextGame.Builder specNext = ServerGameMessages.SeriesNextGame.newBuilder()
+                            .setSeries(specSeries)
+                            .setGame(specInitial);
+                    deliverBo3EndpointMessage(entry.getValue(),
+                            ServerGameMessage.newBuilder().setSeriesNextGame(specNext),
+                            entry.getKey());
+                }
+                nextGame.broadcastSpectatorStatus(roomCode, false, specSeries);
+            }
         }));
     }
 
@@ -2430,6 +2575,7 @@ public class GameServer {
             return false;
         }
         bo3Series.remove(seriesId, series);
+        privateLobbyManager.unregisterActiveMatch(seriesId);
         emoteRateLimiter.clearMatch(seriesId);
         completedBo3Series.put(seriesId, series);
 
@@ -2437,6 +2583,9 @@ public class GameServer {
         GameMetadata meta = gameMetadata.remove(seriesId);
         if (activeGame != null && activeGame.connections != null) {
             series.captureConnections(activeGame.connections);
+        }
+        if (activeGame != null) {
+            series.captureSpectatorConnections(activeGame.snapshotSpectatorConnections());
         }
 
         UUID winnerSeatId = series.getSeriesWinnerSeatId();
@@ -2454,14 +2603,16 @@ public class GameServer {
                         .setWin(seat1Id.equals(winnerSeatId))
                         .setReason(effectiveReason)
                         .setSeries(series.toSeriesStateProto(seat1Id))
-                        .setSeriesComplete(true));
+                        .setSeriesComplete(true)
+                        .setWinnerPlayerId(winnerSeatId != null ? winnerSeatId.toString() : ""));
         ServerGameMessage.Builder end2 = ServerGameMessage.newBuilder()
                 .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
                         .setGame(snap2)
                         .setWin(seat2Id.equals(winnerSeatId))
                         .setReason(effectiveReason)
                         .setSeries(series.toSeriesStateProto(seat2Id))
-                        .setSeriesComplete(true));
+                        .setSeriesComplete(true)
+                        .setWinnerPlayerId(winnerSeatId != null ? winnerSeatId.toString() : ""));
 
         attachFinalBo3Settlements(seriesId, meta, winnerSeatId, seat1Id, end1, seat2Id, end2);
 
@@ -2469,9 +2620,30 @@ public class GameServer {
         deliverBo3EndpointMessage(eps.get(seat1Id), end1, seat1Id);
         deliverBo3EndpointMessage(eps.get(seat2Id), end2, seat2Id);
 
+        Map<UUID, GameEndpointInterface> specEps = series.snapshotSpectatorConnections();
+        if (!specEps.isEmpty()) {
+            Types.GameStateP specSnap = (activeGame != null && !activeGame.isEnded())
+                    ? activeGame.toSpectatorGameState().build()
+                    : series.toSpectatorPlaceholderGameState();
+            ServerGameMessage.Builder specEnd = ServerGameMessage.newBuilder()
+                    .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
+                            .setGame(specSnap)
+                            .setWin(seat1Id.equals(winnerSeatId))
+                            .setReason(effectiveReason)
+                            .setSeries(series.toSpectatorSeriesStateProto())
+                            .setSeriesComplete(true)
+                            .setIsSpectator(true)
+                            .setWinnerPlayerId(winnerSeatId != null ? winnerSeatId.toString() : ""));
+            for (Map.Entry<UUID, GameEndpointInterface> entry : specEps.entrySet()) {
+                deliverBo3EndpointMessage(entry.getValue(), specEnd.clone(), entry.getKey());
+            }
+        }
+
         Set<GameEndpointInterface> uniqueEps = Collections.newSetFromMap(new IdentityHashMap<>());
         uniqueEps.addAll(eps.values());
+        uniqueEps.addAll(specEps.values());
         series.clearConnections();
+        series.clearSpectatorConnections();
         for (GameEndpointInterface ep : uniqueEps) {
             if (ep != null) {
                 ep.close();
@@ -2485,6 +2657,7 @@ public class GameServer {
             if (activeGame.connections != null) {
                 activeGame.connections.clear();
             }
+            activeGame.clearSpectatorConnections();
             turnCount = activeGame.currentGlobalTurn();
             matchSeed = activeGame.getMatchSeed();
             replayFile = activeGame.getMatchLogPath();
@@ -2526,13 +2699,16 @@ public class GameServer {
 
     private void abortSoloBo3Series(UUID seriesId) {
         Bo3Series series = bo3Series.remove(seriesId);
+        privateLobbyManager.unregisterActiveMatch(seriesId);
         emoteRateLimiter.clearMatch(seriesId);
         if (series != null) {
             series.cancelSideboardTimer();
             series.revertDecksToRegistered();
             Set<GameEndpointInterface> uniqueEps = Collections.newSetFromMap(new IdentityHashMap<>());
             uniqueEps.addAll(series.snapshotConnections().values());
+            uniqueEps.addAll(series.snapshotSpectatorConnections().values());
             series.clearConnections();
+            series.clearSpectatorConnections();
             for (GameEndpointInterface ep : uniqueEps) {
                 if (ep != null) {
                     ep.closeImmediately();
@@ -2559,7 +2735,7 @@ public class GameServer {
         if (winnerSeatId == null) {
             return;
         }
-        if (isRankedPvpGameType(meta.gameType)) {
+        if (isRankedMatch(meta)) {
             MatchRankSettlement settlement = settlePvpMatchRank(gameID, meta, winnerSeatId);
             if (settlement != null) {
                 Types.RankUpdateP update = settlement.updatesBySeatId.get(targetSeatId);
@@ -2586,6 +2762,11 @@ public class GameServer {
                 || gameType == Types.GameType.P2_BO3_DRAFT_GAME;
     }
 
+    /** Private lobby matches never modify Ranked Constructed or Draft MMR/tier. */
+    private static boolean isRankedMatch(GameMetadata meta) {
+        return meta != null && !meta.privateMatch && isRankedPvpGameType(meta.gameType);
+    }
+
     private static UUID resolveWinnerSeatId(GameMetadata meta, UUID targetSeatId, boolean targetWon) {
         if (targetWon) {
             return targetSeatId;
@@ -2599,7 +2780,7 @@ public class GameServer {
     }
 
     private MatchRankSettlement settlePvpMatchRank(UUID gameID, GameMetadata meta, UUID winnerSeatId) {
-        if (gameID == null || meta == null || winnerSeatId == null || !isRankedPvpGameType(meta.gameType)) {
+        if (gameID == null || meta == null || winnerSeatId == null || !isRankedMatch(meta)) {
             return null;
         }
         return matchRankSettlements.computeIfAbsent(gameID, id -> computeAndPersistPvpRank(meta, winnerSeatId));
@@ -2667,6 +2848,7 @@ public class GameServer {
     }
 
     public void removeGame(UUID gameID, Arraylist<String> history) {
+        privateLobbyManager.unregisterActiveMatch(gameID);
         Game game = games.get(gameID);
         GameMetadata meta = gameMetadata.remove(gameID);
         if (game != null) {
@@ -2706,6 +2888,523 @@ public class GameServer {
             matchRankSettlements.remove(gameID);
             matchRunSettlements.remove(gameID);
         }
+    }
+
+    // ── Private Match Lobbies & Read-Only Spectator Mode (OMEN-SOCIAL-001) ───
+
+    public synchronized Types.PrivateLobbyStateP createPrivateLobby(
+            UUID sessionId,
+            String username,
+            com.visitor.protocol.ClientMessages.CreatePrivateLobby req) {
+        if (isShuttingDown() || req == null) {
+            return sendPrivateLobbyRejection(sessionId, username, "",
+                    Types.PrivateLobbyFormat.PRIVATE_LOBBY_FORMAT_UNSPECIFIED,
+                    false, false, "Server is shutting down.");
+        }
+        Types.PrivateLobbyFormat format = req.getFormat();
+        boolean bestOfThree = req.getBestOfThree();
+        boolean allowSpectators = req.getAllowSpectators();
+        if (format != Types.PrivateLobbyFormat.PRIVATE_LOBBY_CONSTRUCTED
+                && format != Types.PrivateLobbyFormat.PRIVATE_LOBBY_DRAFT) {
+            return sendPrivateLobbyRejection(sessionId, username, "", format, bestOfThree, allowSpectators,
+                    "Unsupported private lobby format.");
+        }
+
+        String[] validatedDeck = new String[0];
+        String[] validatedSideboard = new String[0];
+        if (format == Types.PrivateLobbyFormat.PRIVATE_LOBBY_CONSTRUCTED) {
+            String[] rawDeck = req.getDecklistList().toArray(new String[0]);
+            String[] rawSideboard = req.getSideboardList().toArray(new String[0]);
+            try {
+                if (bestOfThree) {
+                    Bo3SideboardValidator.ValidatedDeckConfig cfg =
+                            Bo3SideboardValidator.validateConstructedRegistration(rawDeck, rawSideboard);
+                    validatedDeck = cfg.mainDeckArray();
+                    validatedSideboard = cfg.sideboardArray();
+                } else {
+                    Deck.validateConstructedDecklist(rawDeck);
+                    validatedDeck = rawDeck;
+                }
+            } catch (IllegalArgumentException ex) {
+                return sendPrivateLobbyRejection(sessionId, username, "", format, bestOfThree, allowSpectators,
+                        ex.getMessage() == null ? "Invalid decklist." : ex.getMessage());
+            }
+        }
+
+        PrivateLobbyManager.LobbyEntry entry = privateLobbyManager.createLobby(
+                sessionId, username, format, bestOfThree, allowSpectators, validatedDeck, validatedSideboard);
+        Types.PrivateLobbyStateP state = entry.toProto(
+                Types.PrivateLobbyStatus.PRIVATE_LOBBY_WAITING, true, "", "", "", "");
+        sendPrivateLobbyUpdate(sessionId, username, state);
+        LOG.info(() -> "Created private lobby roomCode=" + entry.roomCode + " format=" + format
+                + " bo3=" + bestOfThree + " allowSpectators=" + allowSpectators
+                + " host=" + EndpointSecuritySupport.sanitizeForLog(username));
+        return state;
+    }
+
+    public synchronized Types.PrivateLobbyStateP joinPrivateLobby(
+            UUID sessionId,
+            String username,
+            com.visitor.protocol.ClientMessages.JoinPrivateLobby req) {
+        if (isShuttingDown() || req == null) {
+            return sendPrivateLobbyRejection(sessionId, username, "",
+                    Types.PrivateLobbyFormat.PRIVATE_LOBBY_FORMAT_UNSPECIFIED,
+                    false, false, "Server is shutting down.");
+        }
+        PrivateLobbyManager.JoinOutcome inspection =
+                privateLobbyManager.inspectForJoin(req.getRoomCode(), sessionId, username);
+        if (!inspection.isOk()) {
+            Types.PrivateLobbyStatus status = inspection.expired
+                    ? Types.PrivateLobbyStatus.PRIVATE_LOBBY_EXPIRED
+                    : Types.PrivateLobbyStatus.PRIVATE_LOBBY_REJECTED;
+            Types.PrivateLobbyStateP rejected = Types.PrivateLobbyStateP.newBuilder()
+                    .setRoomCode(PrivateLobbyManager.normalizeRoomCode(req.getRoomCode()))
+                    .setStatus(status)
+                    .setErrorMessage(inspection.errorMessage)
+                    .setIsHost(false)
+                    .build();
+            sendPrivateLobbyUpdate(sessionId, username, rejected);
+            return rejected;
+        }
+
+        PrivateLobbyManager.LobbyEntry lobby = inspection.lobby;
+        String[] guestDeck = new String[0];
+        String[] guestSideboard = new String[0];
+        Bo3SideboardValidator.ValidatedDeckConfig hostBo3Config = null;
+        Bo3SideboardValidator.ValidatedDeckConfig guestBo3Config = null;
+        if (lobby.format == Types.PrivateLobbyFormat.PRIVATE_LOBBY_CONSTRUCTED) {
+            String[] rawDeck = req.getDecklistList().toArray(new String[0]);
+            String[] rawSideboard = req.getSideboardList().toArray(new String[0]);
+            try {
+                if (lobby.bestOfThree) {
+                    hostBo3Config = Bo3SideboardValidator.validateConstructedRegistration(
+                            lobby.hostDecklist, lobby.hostSideboard);
+                    guestBo3Config = Bo3SideboardValidator.validateConstructedRegistration(
+                            rawDeck, rawSideboard);
+                    guestDeck = guestBo3Config.mainDeckArray();
+                    guestSideboard = guestBo3Config.sideboardArray();
+                } else {
+                    Deck.validateConstructedDecklist(rawDeck);
+                    guestDeck = rawDeck;
+                }
+            } catch (IllegalArgumentException ex) {
+                return sendPrivateLobbyRejection(sessionId, username, lobby.roomCode, lobby.format,
+                        lobby.bestOfThree, lobby.allowSpectators,
+                        ex.getMessage() == null ? "Invalid decklist." : ex.getMessage());
+            }
+        }
+
+        // Consume waiting lobby atomically now that both decks validated cleanly.
+        PrivateLobbyManager.LobbyEntry consumed = privateLobbyManager.consumeWaitingLobby(lobby.roomCode);
+        if (consumed == null) {
+            return sendPrivateLobbyRejection(sessionId, username, lobby.roomCode, lobby.format,
+                    lobby.bestOfThree, lobby.allowSpectators, "This private lobby has already started.");
+        }
+
+        String matchIdStr = "";
+        String draftIdStr = "";
+        if (consumed.format == Types.PrivateLobbyFormat.PRIVATE_LOBBY_DRAFT) {
+            Draft draft = startPrivateP2Draft(consumed, sessionId, username);
+            draftIdStr = draft.getId().toString();
+        } else if (consumed.bestOfThree) {
+            Bo3Series series = startBo3Series(
+                    Types.GameType.BO3_CONSTRUCTED,
+                    false,
+                    consumed.hostSessionId, consumed.hostUsername, false, null, hostBo3Config,
+                    sessionId, username, false, null, guestBo3Config,
+                    null,
+                    true,
+                    consumed.allowSpectators,
+                    consumed.roomCode);
+            matchIdStr = series.seriesId.toString();
+        } else {
+            Game game = startPrivateBo1ConstructedMatch(consumed, sessionId, username, guestDeck);
+            matchIdStr = game.getId().toString();
+        }
+
+        Types.PrivateLobbyStateP hostStarted = consumed.toProto(
+                Types.PrivateLobbyStatus.PRIVATE_LOBBY_STARTED, true, username, matchIdStr, draftIdStr, "");
+        Types.PrivateLobbyStateP guestStarted = consumed.toProto(
+                Types.PrivateLobbyStatus.PRIVATE_LOBBY_STARTED, false, username, matchIdStr, draftIdStr, "");
+        sendPrivateLobbyUpdate(consumed.hostSessionId, consumed.hostUsername, hostStarted);
+        sendPrivateLobbyUpdate(sessionId, username, guestStarted);
+        return guestStarted;
+    }
+
+    public synchronized Types.PrivateLobbyStateP cancelPrivateLobby(
+            UUID sessionId,
+            String username,
+            String rawRoomCode) {
+        PrivateLobbyManager.CancelOutcome outcome =
+                privateLobbyManager.cancelLobby(rawRoomCode, sessionId, username);
+        if (!outcome.isOk()) {
+            return sendPrivateLobbyRejection(sessionId, username,
+                    PrivateLobbyManager.normalizeRoomCode(rawRoomCode),
+                    Types.PrivateLobbyFormat.PRIVATE_LOBBY_FORMAT_UNSPECIFIED,
+                    false, false, outcome.errorMessage);
+        }
+        PrivateLobbyManager.LobbyEntry cancelled = outcome.cancelled;
+        Types.PrivateLobbyStateP state = cancelled.toProto(
+                Types.PrivateLobbyStatus.PRIVATE_LOBBY_CANCELLED, true, "", "", "", "");
+        sendPrivateLobbyUpdate(sessionId, username, state);
+        LOG.info(() -> "Cancelled private lobby roomCode=" + cancelled.roomCode
+                + " host=" + EndpointSecuritySupport.sanitizeForLog(username));
+        return state;
+    }
+
+    public synchronized int evictExpiredPrivateLobbies() {
+        List<PrivateLobbyManager.LobbyEntry> expired = privateLobbyManager.evictExpiredLobbies();
+        for (PrivateLobbyManager.LobbyEntry entry : expired) {
+            Types.PrivateLobbyStateP state = entry.toProto(
+                    Types.PrivateLobbyStatus.PRIVATE_LOBBY_EXPIRED, true, "", "", "",
+                    "This private lobby expired due to inactivity.");
+            sendPrivateLobbyUpdate(entry.hostSessionId, entry.hostUsername, state);
+        }
+        return expired.size();
+    }
+
+    private Game startPrivateBo1ConstructedMatch(PrivateLobbyManager.LobbyEntry lobby,
+                                                 UUID guestSessionId,
+                                                 String guestUsername,
+                                                 String[] guestDeck) {
+        Game game = newRecordedGame();
+        LOG.info(() -> "Starting private Bo1 match matchId=" + game.getId()
+                + " roomCode=" + lobby.roomCode
+                + " allowSpectators=" + lobby.allowSpectators
+                + " players=" + EndpointSecuritySupport.sanitizeForLog(lobby.hostUsername)
+                + "," + EndpointSecuritySupport.sanitizeForLog(guestUsername));
+        game.addToHistory("Game Type: Private Best-of-1 (" + lobby.roomCode + ")");
+        game.addToHistory(lobby.hostUsername + ":\n" + Arrays.toString(lobby.hostDecklist));
+        game.addToHistory(guestUsername + ":\n" + Arrays.toString(guestDeck));
+        Player p1 = new Player(game, lobby.hostUsername, lobby.hostDecklist);
+        Player p2 = new Player(game, guestUsername, guestDeck);
+        applyPlayerCosmetics(p1, lobby.hostSessionId);
+        applyPlayerCosmetics(p2, guestSessionId);
+        game.addPlayers(p1, p2);
+        Map<UUID, UUID> owners = new LinkedHashMap<>();
+        if (lobby.hostSessionId != null) owners.put(p1.getId(), lobby.hostSessionId);
+        if (guestSessionId != null) owners.put(p2.getId(), guestSessionId);
+        GameMetadata meta = new GameMetadata(
+                Types.GameType.BO1_CONSTRUCTED, owners, null, Collections.emptyMap(),
+                true, lobby.allowSpectators, lobby.roomCode);
+        privateLobbyManager.registerActiveMatch(lobby.roomCode, game.getId());
+        registerGame(game, meta, () -> {
+            sendProfileMessageSafely(lobby.hostSessionId, lobby.hostUsername,
+                    ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                            .setGameType(Types.GameType.BO1_CONSTRUCTED)
+                            .setGame(game.toGameState(p1.getId(), false))
+                            .setRoomCode(lobby.roomCode)
+                            .setAllowSpectators(lobby.allowSpectators)
+                            .setIsPrivate(true)
+                            .setIsSpectator(false)),
+                    "private constructed match " + game.getId());
+            sendProfileMessageSafely(guestSessionId, guestUsername,
+                    ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                            .setGameType(Types.GameType.BO1_CONSTRUCTED)
+                            .setGame(game.toGameState(p2.getId(), false))
+                            .setRoomCode(lobby.roomCode)
+                            .setAllowSpectators(lobby.allowSpectators)
+                            .setIsPrivate(true)
+                            .setIsSpectator(false)),
+                    "private constructed match " + game.getId());
+        });
+        return game;
+    }
+
+    private Draft startPrivateP2Draft(PrivateLobbyManager.LobbyEntry lobby,
+                                      UUID guestSessionId,
+                                      String guestUsername) {
+        Draft draft = new Draft(lobby.hostUsername, guestUsername);
+        drafts.put(draft.getId(), draft);
+        privateLobbyManager.registerPrivateDraft(
+                draft.getId(), lobby.roomCode, lobby.bestOfThree, lobby.allowSpectators);
+        Map<UUID, UUID> seatOwners = new LinkedHashMap<>();
+        UUID p1Id = draft.getHumanPlayerId(lobby.hostUsername);
+        UUID p2Id = draft.getHumanPlayerId(guestUsername);
+        if (p1Id != null && lobby.hostSessionId != null) seatOwners.put(p1Id, lobby.hostSessionId);
+        if (p2Id != null && guestSessionId != null) seatOwners.put(p2Id, guestSessionId);
+        if (!seatOwners.isEmpty()) {
+            draftSeatOwners.put(draft.getId(), seatOwners);
+        }
+        LOG.info(() -> "Starting private draft draftId=" + draft.getId()
+                + " roomCode=" + lobby.roomCode
+                + " players=" + EndpointSecuritySupport.sanitizeForLog(lobby.hostUsername)
+                + "," + EndpointSecuritySupport.sanitizeForLog(guestUsername));
+        sendProfileMessageSafely(lobby.hostSessionId, lobby.hostUsername,
+                ServerMessage.newBuilder().setNewDraft(ServerMessages.NewDraft.newBuilder()
+                        .setDraft(draft.toDraftState(lobby.hostUsername, false))
+                        .setRoomCode(lobby.roomCode)
+                        .setIsPrivate(true)
+                        .setBestOfThree(lobby.bestOfThree)
+                        .setAllowSpectators(lobby.allowSpectators)),
+                "private draft " + draft.getId());
+        sendProfileMessageSafely(guestSessionId, guestUsername,
+                ServerMessage.newBuilder().setNewDraft(ServerMessages.NewDraft.newBuilder()
+                        .setDraft(draft.toDraftState(guestUsername, false))
+                        .setRoomCode(lobby.roomCode)
+                        .setIsPrivate(true)
+                        .setBestOfThree(lobby.bestOfThree)
+                        .setAllowSpectators(lobby.allowSpectators)),
+                "private draft " + draft.getId());
+        return draft;
+    }
+
+    public synchronized ServerMessages.JoinSpectateResponse joinSpectate(
+            UUID sessionId,
+            String username,
+            String rawMatchOrRoomCode) {
+        if (isShuttingDown()) {
+            return sendSpectateRejection(sessionId, username, "Server is shutting down.");
+        }
+        UUID matchId = resolveSpectatableMatchId(rawMatchOrRoomCode);
+        if (matchId == null) {
+            return sendSpectateRejection(sessionId, username, "Live match not found or has already ended.");
+        }
+        GameMetadata meta = gameMetadata.get(matchId);
+        Game game = games.get(matchId);
+        Bo3Series series = bo3Series.get(matchId);
+        boolean active = (game != null && !game.isEnded()) || (series != null && !series.isCompleted());
+        if (meta == null || !active) {
+            return sendSpectateRejection(sessionId, username, "Live match not found or has already ended.");
+        }
+        if (!meta.allowSpectators) {
+            return sendSpectateRejection(sessionId, username, "Spectating is disabled for this match.");
+        }
+        if (sessionId != null && meta.seatOwners.containsValue(sessionId)) {
+            return sendSpectateRejection(sessionId, username, "You are already a participant in this match.");
+        }
+        int currentSpectators = currentSpectatorCount(game, series);
+        if (currentSpectators >= MAX_SPECTATORS_PER_MATCH) {
+            return sendSpectateRejection(sessionId, username, "This match has reached the spectator limit.");
+        }
+
+        Types.GameStateP snapshot;
+        if (game != null && !game.isEnded()) {
+            try {
+                CompletableFuture<Types.GameStateP> future = new CompletableFuture<>();
+                observe(game.executeControl(() -> {
+                    if (game.isEnded()) {
+                        future.complete(null);
+                    } else {
+                        future.complete(game.toSpectatorGameState().setRevision(1L).build());
+                    }
+                }));
+                snapshot = future.get(3, TimeUnit.SECONDS);
+            } catch (Exception ex) {
+                LOG.log(Level.WARNING, "Failed to capture spectator snapshot matchId=" + matchId, ex);
+                return sendSpectateRejection(sessionId, username, "Unable to attach to match right now.");
+            }
+            if (snapshot == null) {
+                return sendSpectateRejection(sessionId, username, "Live match not found or has already ended.");
+            }
+        } else if (series != null && !series.isCompleted()) {
+            snapshot = series.toSpectatorPlaceholderGameState();
+        } else {
+            return sendSpectateRejection(sessionId, username, "Live match not found or has already ended.");
+        }
+
+        ServerMessages.JoinSpectateResponse.Builder resp = ServerMessages.JoinSpectateResponse.newBuilder()
+                .setSuccess(true)
+                .setMatchId(matchId.toString())
+                .setRoomCode(meta.roomCode)
+                .setGameType(meta.gameType)
+                .setGame(snapshot)
+                .setSpectatorCount(currentSpectators)
+                .setIsSpectator(true);
+        if (series != null) {
+            resp.setSeries(series.toSpectatorSeriesStateProto());
+        }
+        ServerMessages.JoinSpectateResponse built = resp.build();
+        sendProfileMessageSafely(sessionId, username,
+                ServerMessage.newBuilder().setJoinSpectateResponse(built),
+                "join spectate " + matchId);
+        return built;
+    }
+
+    private UUID resolveSpectatableMatchId(String raw) {
+        if (raw == null) {
+            return null;
+        }
+        String trimmed = raw.trim();
+        if (trimmed.isEmpty()) {
+            return null;
+        }
+        try {
+            return UUID.fromString(trimmed);
+        } catch (IllegalArgumentException ignored) {
+        }
+        return privateLobbyManager.resolveActiveMatchByRoomCode(trimmed);
+    }
+
+    private int currentSpectatorCount(Game game, Bo3Series series) {
+        if (series != null && series.isSideboarding()) {
+            return series.getSpectatorCount();
+        }
+        if (game != null) {
+            return game.getSpectatorCount();
+        }
+        return series != null ? series.getSpectatorCount() : 0;
+    }
+
+    CompletableFuture<Void> addAuthenticatedSpectatorConnection(UUID gameID,
+                                                                UUID spectatorSessionId,
+                                                                GameEndpointInterface connection) {
+        Game game = games.get(gameID);
+        Bo3Series series = bo3Series.get(gameID);
+        GameMetadata meta = gameMetadata.get(gameID);
+        boolean active = (game != null && !game.isEnded()) || (series != null && !series.isCompleted());
+        if (isShuttingDown() || spectatorSessionId == null || !active || meta == null
+                || !meta.allowSpectators
+                || meta.seatOwners.containsValue(spectatorSessionId)) {
+            connection.closeUnauthorized();
+            return CompletableFuture.completedFuture(null);
+        }
+        if (series != null && series.isSideboarding()) {
+            if (series.getSpectatorCount() >= MAX_SPECTATORS_PER_MATCH
+                    && !series.snapshotSpectatorConnections().containsKey(spectatorSessionId)) {
+                connection.closeUnauthorized();
+                return CompletableFuture.completedFuture(null);
+            }
+            series.addSpectatorConnection(spectatorSessionId, connection);
+            broadcastBo3SideboardSpectatorStatus(series, meta.roomCode);
+            return CompletableFuture.completedFuture(null);
+        }
+        if (game == null) {
+            connection.closeUnauthorized();
+            return CompletableFuture.completedFuture(null);
+        }
+        return observe(game.executeControl(() -> {
+            if (game.isEnded()) {
+                connection.closeUnauthorized();
+                return;
+            }
+            if (game.getSpectatorCount() >= MAX_SPECTATORS_PER_MATCH
+                    && !game.snapshotSpectatorConnections().containsKey(spectatorSessionId)) {
+                connection.closeUnauthorized();
+                return;
+            }
+            game.addSpectatorConnection(spectatorSessionId, connection);
+            if (series != null) {
+                series.addSpectatorConnection(spectatorSessionId, connection);
+            }
+            game.broadcastSpectatorStatus(meta.roomCode, false,
+                    series != null ? series.toSpectatorSeriesStateProto() : null);
+        }));
+    }
+
+    CompletableFuture<Void> removeSpectatorConnection(UUID gameID,
+                                                      UUID spectatorSessionId,
+                                                      GameEndpointInterface expected) {
+        Bo3Series series = bo3Series.get(gameID);
+        GameMetadata meta = gameMetadata.get(gameID);
+        String roomCode = meta != null ? meta.roomCode : "";
+        if (series != null) {
+            series.removeSpectatorConnection(spectatorSessionId, expected);
+            if (series.isSideboarding()) {
+                broadcastBo3SideboardSpectatorStatus(series, roomCode);
+            }
+        }
+        Game game = games.get(gameID);
+        if (game == null) {
+            return CompletableFuture.completedFuture(null);
+        }
+        return observe(game.executeControl(() -> {
+            game.removeSpectatorConnection(spectatorSessionId, expected);
+            if (!game.isEnded()) {
+                game.broadcastSpectatorStatus(roomCode, false,
+                        series != null ? series.toSpectatorSeriesStateProto() : null);
+            }
+        }));
+    }
+
+    CompletableFuture<Void> resyncSpectator(UUID gameID, UUID spectatorSessionId) {
+        Bo3Series series = bo3Series.get(gameID);
+        GameMetadata meta = gameMetadata.get(gameID);
+        String roomCode = meta != null ? meta.roomCode : "";
+        if (series != null && series.isSideboarding()) {
+            GameEndpointInterface ep = series.snapshotSpectatorConnections().get(spectatorSessionId);
+            if (ep != null) {
+                ServerGameMessage statusMsg = ServerGameMessage.newBuilder()
+                        .setSpectatorStatusUpdate(ServerGameMessages.SpectatorStatusUpdate.newBuilder()
+                                .setMatchId(series.seriesId.toString())
+                                .setRoomCode(roomCode)
+                                .setSpectatorCount(series.getSpectatorCount())
+                                .setIsSpectator(true)
+                                .setSideboarding(true)
+                                .setSeries(series.toSpectatorSeriesStateProto()))
+                        .build();
+                deliverBo3EndpointMessage(ep, statusMsg.toBuilder(), spectatorSessionId);
+            }
+            return CompletableFuture.completedFuture(null);
+        }
+        Game game = games.get(gameID);
+        if (game == null) {
+            return CompletableFuture.completedFuture(null);
+        }
+        return observe(game.executeControl(() -> {
+            if (!game.isEnded()) {
+                game.resyncSpectator(spectatorSessionId);
+            }
+        }));
+    }
+
+    private void broadcastBo3SideboardSpectatorStatus(Bo3Series series, String roomCode) {
+        if (series == null) return;
+        String safeCode = roomCode == null ? "" : roomCode;
+        int count = series.getSpectatorCount();
+        Types.SeriesStateP seriesProto = series.toSpectatorSeriesStateProto();
+        ServerGameMessage specMsg = ServerGameMessage.newBuilder()
+                .setSpectatorStatusUpdate(ServerGameMessages.SpectatorStatusUpdate.newBuilder()
+                        .setMatchId(series.seriesId.toString())
+                        .setRoomCode(safeCode)
+                        .setSpectatorCount(count)
+                        .setIsSpectator(true)
+                        .setSideboarding(true)
+                        .setSeries(seriesProto))
+                .build();
+        for (Map.Entry<UUID, GameEndpointInterface> entry : series.snapshotSpectatorConnections().entrySet()) {
+            deliverBo3EndpointMessage(entry.getValue(), specMsg.toBuilder(), entry.getKey());
+        }
+    }
+
+    private Types.PrivateLobbyStateP sendPrivateLobbyRejection(UUID sessionId,
+                                                               String username,
+                                                               String roomCode,
+                                                               Types.PrivateLobbyFormat format,
+                                                               boolean bestOfThree,
+                                                               boolean allowSpectators,
+                                                               String errorMessage) {
+        Types.PrivateLobbyStateP state = Types.PrivateLobbyStateP.newBuilder()
+                .setRoomCode(roomCode == null ? "" : roomCode)
+                .setFormat(format == null ? Types.PrivateLobbyFormat.PRIVATE_LOBBY_FORMAT_UNSPECIFIED : format)
+                .setBestOfThree(bestOfThree)
+                .setAllowSpectators(allowSpectators)
+                .setStatus(Types.PrivateLobbyStatus.PRIVATE_LOBBY_REJECTED)
+                .setErrorMessage(errorMessage == null ? "Request rejected." : errorMessage)
+                .build();
+        sendPrivateLobbyUpdate(sessionId, username, state);
+        return state;
+    }
+
+    private void sendPrivateLobbyUpdate(UUID sessionId, String username, Types.PrivateLobbyStateP state) {
+        sendProfileMessageSafely(sessionId, username,
+                ServerMessage.newBuilder().setPrivateLobbyUpdate(
+                        ServerMessages.PrivateLobbyUpdate.newBuilder().setLobby(state)),
+                "private lobby " + state.getRoomCode());
+    }
+
+    private ServerMessages.JoinSpectateResponse sendSpectateRejection(UUID sessionId,
+                                                                      String username,
+                                                                      String errorMessage) {
+        ServerMessages.JoinSpectateResponse resp = ServerMessages.JoinSpectateResponse.newBuilder()
+                .setSuccess(false)
+                .setErrorMessage(errorMessage == null ? "Unable to spectate match." : errorMessage)
+                .setIsSpectator(false)
+                .build();
+        sendProfileMessageSafely(sessionId, username,
+                ServerMessage.newBuilder().setJoinSpectateResponse(resp),
+                "spectate rejection");
+        return resp;
     }
 
     private void enqueueCompletedMatchLog(UUID matchId,

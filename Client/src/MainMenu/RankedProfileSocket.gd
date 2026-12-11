@@ -4,12 +4,17 @@ const RankBadgePanel = preload("res://src/MainMenu/RankBadgePanel.gd")
 const RunStateStore = preload("res://src/Runs/RunStateStore.gd")
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
 const StoreState = preload("res://src/Store/StoreState.gd")
+const SocialStateStore = preload("res://src/MainMenu/SocialStateStore.gd")
 
 signal active_runs_received(active_runs, recent_completed)
 signal run_state_updated(run_dict, rejected, error_message)
 signal store_catalog_received(catalog_dict)
 signal purchase_result_received(result_dict)
 signal equip_cosmetic_received(equip_dict)
+signal private_lobby_updated(lobby_dict)
+signal join_spectate_received(spectate_dict)
+signal private_game_started(new_game_proto)
+signal private_draft_started(new_draft_proto)
 
 func joinQueue(type):
 	var pending_run_id := RunStateStore.consume_pending_run_match_id()
@@ -36,6 +41,41 @@ func joinQueue(type):
 				jq.add_aiSideboard(str(c))
 		return send_message(cm)
 	return super.joinQueue(type)
+
+func create_private_lobby(format_enum: int, best_of_three: bool, allow_spectators: bool,
+		decklist: Array = [], sideboard: Array = []):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_createPrivateLobby()
+	req.set_format(format_enum)
+	req.set_best_of_three(best_of_three)
+	req.set_allow_spectators(allow_spectators)
+	for entry in decklist:
+		req.add_decklist(str(entry))
+	for entry in sideboard:
+		req.add_sideboard(str(entry))
+	return send_message(cm)
+
+func join_private_lobby(room_code: String, decklist: Array = [], sideboard: Array = []):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_joinPrivateLobby()
+	req.set_room_code(room_code.strip_edges())
+	for entry in decklist:
+		req.add_decklist(str(entry))
+	for entry in sideboard:
+		req.add_sideboard(str(entry))
+	return send_message(cm)
+
+func cancel_private_lobby(room_code: String = ""):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_cancelPrivateLobby()
+	req.set_room_code(room_code.strip_edges())
+	return send_message(cm)
+
+func join_spectate(match_or_room_code: String):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_joinSpectate()
+	req.set_match_or_room_code(match_or_room_code.strip_edges())
+	return send_message(cm)
 
 func get_active_runs():
 	var cm = GS.ClientMessages.ClientMessage.new()
@@ -123,6 +163,53 @@ func decode_proto_message(data):
 				Bo3StateStore.store_series_from_proto(ng.get_series())
 			else:
 				Bo3StateStore.clear_series_state()
+			SocialStateStore.set_match_social_meta(
+				str(ng.get_room_code()),
+				bool(ng.get_is_private()),
+				bool(ng.get_allow_spectators()),
+				int(ng.get_spectator_count()))
+			if bool(ng.get_is_spectator()):
+				SocialStateStore.set_spectator_session(
+					true,
+					ng.get_game().get_id() if ng.get_game() != null else "",
+					str(ng.get_room_code()),
+					int(ng.get_spectator_count()))
+			else:
+				SocialStateStore.clear_spectator_session()
+			if bool(ng.get_is_private()):
+				private_game_started.emit(ng)
+		elif probe.has_newDraft():
+			var nd = probe.get_newDraft()
+			if bool(nd.get_is_private()):
+				private_draft_started.emit(nd)
+		elif probe.has_privateLobbyUpdate():
+			GS.is_waiting = false
+			var lobby_dict := SocialStateStore.store_lobby_from_proto(probe.get_privateLobbyUpdate().get_lobby())
+			private_lobby_updated.emit(lobby_dict)
+			return
+		elif probe.has_joinSpectateResponse():
+			GS.is_waiting = false
+			var jsr = probe.get_joinSpectateResponse()
+			var parsed := {
+				"success": bool(jsr.get_success()),
+				"error_message": str(jsr.get_error_message()),
+				"match_id": str(jsr.get_match_id()),
+				"room_code": str(jsr.get_room_code()),
+				"game_type": int(jsr.get_game_type()),
+				"game": jsr.get_game(),
+				"series": jsr.get_series(),
+				"spectator_count": int(jsr.get_spectator_count()),
+				"is_spectator": bool(jsr.get_is_spectator()),
+			}
+			if parsed["success"]:
+				SocialStateStore.set_spectator_session(
+					true, parsed["match_id"], parsed["room_code"], parsed["spectator_count"])
+				if jsr.get_series() != null:
+					Bo3StateStore.store_series_from_proto(jsr.get_series())
+				else:
+					Bo3StateStore.clear_series_state()
+			join_spectate_received.emit(parsed)
+			return
 		elif probe.has_activeRunsResponse():
 			GS.is_waiting = false
 			var parsed := RunStateStore.store_from_active_runs_response(probe.get_activeRunsResponse())

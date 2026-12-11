@@ -40,6 +40,8 @@ static func reconcile(zone, node_name, cards, square, setup, cache):
 	cache[node_name] = values
 	return created
 
+const SocialStateStore = preload("res://src/MainMenu/SocialStateStore.gd")
+
 ## Project public and hidden player zones in the original reconciliation order.
 static func sync_player_zones(player, prefix, sync_zone: Callable) -> void:
 	if prefix == "Opponent":
@@ -53,7 +55,19 @@ static func sync_player_zones(player, prefix, sync_zone: Callable) -> void:
 			hand.append(null)
 		sync_zone.call("OpponentHand", hand, false, not revealed.is_empty())
 	else:
-		sync_zone.call("PlayerHand", player.get_hand() if player else [])
+		var revealed_self: Array = player.get_hand() if player else []
+		var self_hand_size: int = player.get_handSize() if player else 0
+		if SocialStateStore.is_spectating() or self_hand_size > revealed_self.size():
+			var target_size: int = maxi(self_hand_size, revealed_self.size())
+			var hidden_hand: Array = []
+			for card in revealed_self:
+				if hidden_hand.size() < target_size:
+					hidden_hand.append(card)
+			while hidden_hand.size() < target_size:
+				hidden_hand.append(null)
+			sync_zone.call("PlayerHand", hidden_hand, false, not revealed_self.is_empty())
+		else:
+			sync_zone.call("PlayerHand", revealed_self)
 	var zones = partition_play(player.get_play() if player else [])
 	sync_zone.call(prefix + "UnitArea", zones.units, true)
 	sync_zone.call(prefix + "AssetArea", zones.assets, true)

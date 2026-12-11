@@ -29,10 +29,19 @@ message NewGame {
     string runId = 4;
     RunFormat runFormat = 5;
     SeriesStateP series = 6;
+    bool is_spectator = 7;
+    string room_code = 8;
+    int32 spectator_count = 9;
+    bool allow_spectators = 10;
+    bool is_private = 11;
 }
 
 message NewDraft {
     DraftState draft = 1;
+    string room_code = 2;
+    bool is_private = 3;
+    bool best_of_three = 4;
+    bool allow_spectators = 5;
 }
 
 message GetCollectionResponse{
@@ -92,6 +101,22 @@ message EquipCosmeticResponse {
     CardVariantPreferenceP updatedCardVariant = 8;
 }
 
+message PrivateLobbyUpdate {
+    PrivateLobbyStateP lobby = 1;
+}
+
+message JoinSpectateResponse {
+    bool success = 1;
+    string error_message = 2;
+    string match_id = 3;
+    string room_code = 4;
+    GameType game_type = 5;
+    GameStateP game = 6;
+    SeriesStateP series = 7;
+    int32 spectator_count = 8;
+    bool is_spectator = 9;
+}
+
 message ServerMessage {
     oneof payload {
         LoginResponse           loginResponse = 1;
@@ -104,6 +129,8 @@ message ServerMessage {
         StoreCatalogResponse    storeCatalogResponse = 8;
         PurchaseResult          purchaseResult = 9;
         EquipCosmeticResponse   equipCosmeticResponse = 10;
+        PrivateLobbyUpdate      privateLobbyUpdate = 11;
+        JoinSpectateResponse    joinSpectateResponse = 12;
     }
 }
 

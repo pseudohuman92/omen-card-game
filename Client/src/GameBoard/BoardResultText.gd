@@ -1,10 +1,17 @@
 extends RefCounted
 
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
+const SocialStateStore = preload("res://src/MainMenu/SocialStateStore.gd")
 
 static func format_result(state, won: bool, spectator: bool) -> String:
 	if spectator:
 		var winner = state.get_player().get_username() if won else state.get_opponent().get_username()
+		if SocialStateStore.is_spectating():
+			if Bo3StateStore.has_active_series():
+				var s := Bo3StateStore.get_series_state()
+				return "MATCH COMPLETE  (Bo3 · %d–%d)\n%s WINS\nClick Leave Spectate or press Escape." % [
+					int(s.get("player_wins", 0)), int(s.get("opponent_wins", 0)), winner.to_upper()]
+			return "MATCH COMPLETE\n%s WINS\nClick Leave Spectate or press Escape." % winner.to_upper()
 		return "AI VS AI MATCH COMPLETE\n%s WINS\nPress Escape for options." % winner.to_upper()
 	if Bo3StateStore.has_active_series():
 		var s := Bo3StateStore.get_series_state()

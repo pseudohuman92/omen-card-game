@@ -779,6 +779,16 @@ class GameEnd:
 		service.field = __seriesComplete
 		data[__seriesComplete.tag] = service
 
+		__is_spectator = PBField.new("is_spectator", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __is_spectator
+		data[__is_spectator.tag] = service
+
+		__winner_player_id = PBField.new("winner_player_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __winner_player_id
+		data[__winner_player_id.tag] = service
+
 	var data = {}
 
 	var __game: PBField
@@ -847,6 +857,24 @@ class GameEnd:
 		__seriesComplete.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
 	func set_seriesComplete(value : bool) -> void:
 		__seriesComplete.value = value
+
+	var __is_spectator: PBField
+	func get_is_spectator() -> bool:
+		return __is_spectator.value
+	func clear_is_spectator() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__is_spectator.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_is_spectator(value : bool) -> void:
+		__is_spectator.value = value
+
+	var __winner_player_id: PBField
+	func get_winner_player_id() -> String:
+		return __winner_player_id.value
+	func clear_winner_player_id() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__winner_player_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_winner_player_id(value : String) -> void:
+		__winner_player_id.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -2147,6 +2175,119 @@ class EmoteEvent:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+class SpectatorStatusUpdate:
+	func _init():
+		var service
+
+		__match_id = PBField.new("match_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __match_id
+		data[__match_id.tag] = service
+
+		__room_code = PBField.new("room_code", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __room_code
+		data[__room_code.tag] = service
+
+		__spectator_count = PBField.new("spectator_count", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __spectator_count
+		data[__spectator_count.tag] = service
+
+		__is_spectator = PBField.new("is_spectator", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __is_spectator
+		data[__is_spectator.tag] = service
+
+		__sideboarding = PBField.new("sideboarding", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __sideboarding
+		data[__sideboarding.tag] = service
+
+		__series = PBField.new("series", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __series
+		service.func_ref = Callable(self, "new_series")
+		data[__series.tag] = service
+
+	var data = {}
+
+	var __match_id: PBField
+	func get_match_id() -> String:
+		return __match_id.value
+	func clear_match_id() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__match_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_match_id(value : String) -> void:
+		__match_id.value = value
+
+	var __room_code: PBField
+	func get_room_code() -> String:
+		return __room_code.value
+	func clear_room_code() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__room_code.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_room_code(value : String) -> void:
+		__room_code.value = value
+
+	var __spectator_count: PBField
+	func get_spectator_count() -> int:
+		return __spectator_count.value
+	func clear_spectator_count() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__spectator_count.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_spectator_count(value : int) -> void:
+		__spectator_count.value = value
+
+	var __is_spectator: PBField
+	func get_is_spectator() -> bool:
+		return __is_spectator.value
+	func clear_is_spectator() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__is_spectator.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_is_spectator(value : bool) -> void:
+		__is_spectator.value = value
+
+	var __sideboarding: PBField
+	func get_sideboarding() -> bool:
+		return __sideboarding.value
+	func clear_sideboarding() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__sideboarding.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_sideboarding(value : bool) -> void:
+		__sideboarding.value = value
+
+	var __series: PBField
+	func get_series() -> SeriesStateP:
+		return __series.value
+	func clear_series() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__series.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_series() -> SeriesStateP:
+		__series.value = SeriesStateP.new()
+		return __series.value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 class ServerGameMessage:
 	func _init():
 		var service
@@ -2241,6 +2382,12 @@ class ServerGameMessage:
 		service.func_ref = Callable(self, "new_emoteEvent")
 		data[__emoteEvent.tag] = service
 
+		__spectatorStatusUpdate = PBField.new("spectatorStatusUpdate", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 16, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __spectatorStatusUpdate
+		service.func_ref = Callable(self, "new_spectatorStatusUpdate")
+		data[__spectatorStatusUpdate.tag] = service
+
 	var data = {}
 
 	var __updateGameStateP: PBField
@@ -2281,6 +2428,8 @@ class ServerGameMessage:
 		data[14].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__updateGameStateP.value = UpdateGameStateP.new()
 		return __updateGameStateP.value
 
@@ -2322,6 +2471,8 @@ class ServerGameMessage:
 		data[14].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__gameEnd.value = GameEnd.new()
 		return __gameEnd.value
 
@@ -2363,6 +2514,8 @@ class ServerGameMessage:
 		data[14].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__orderCards.value = OrderCards.new()
 		return __orderCards.value
 
@@ -2404,6 +2557,8 @@ class ServerGameMessage:
 		data[14].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__selectFrom.value = SelectFrom.new()
 		return __selectFrom.value
 
@@ -2445,6 +2600,8 @@ class ServerGameMessage:
 		data[14].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__selectXValue.value = SelectXValue.new()
 		return __selectXValue.value
 
@@ -2486,6 +2643,8 @@ class ServerGameMessage:
 		data[14].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__assignDamage.value = AssignDamage.new()
 		return __assignDamage.value
 
@@ -2527,6 +2686,8 @@ class ServerGameMessage:
 		data[14].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__selectKnowledge.value = SelectKnowledge.new()
 		return __selectKnowledge.value
 
@@ -2568,6 +2729,8 @@ class ServerGameMessage:
 		data[14].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__pickCard.value = PickCard.new()
 		return __pickCard.value
 
@@ -2609,6 +2772,8 @@ class ServerGameMessage:
 		data[14].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__revealCards.value = RevealCards.new()
 		return __revealCards.value
 
@@ -2650,6 +2815,8 @@ class ServerGameMessage:
 		data[14].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__optionalReplacementChoice.value = OptionalReplacementChoice.new()
 		return __optionalReplacementChoice.value
 
@@ -2691,6 +2858,8 @@ class ServerGameMessage:
 		data[14].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__tutorialStateUpdate.value = TutorialStateUpdate.new()
 		return __tutorialStateUpdate.value
 
@@ -2732,6 +2901,8 @@ class ServerGameMessage:
 		data[14].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__applyGameStateDeltaP.value = ApplyGameStateDeltaP.new()
 		return __applyGameStateDeltaP.value
 
@@ -2773,6 +2944,8 @@ class ServerGameMessage:
 		data[14].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__sideboardUpdate.value = SideboardUpdate.new()
 		return __sideboardUpdate.value
 
@@ -2814,6 +2987,8 @@ class ServerGameMessage:
 		data[14].state = PB_SERVICE_STATE.FILLED
 		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__seriesNextGame.value = SeriesNextGame.new()
 		return __seriesNextGame.value
 
@@ -2855,8 +3030,53 @@ class ServerGameMessage:
 		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[14].state = PB_SERVICE_STATE.UNFILLED
 		data[15].state = PB_SERVICE_STATE.FILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
 		__emoteEvent.value = EmoteEvent.new()
 		return __emoteEvent.value
+
+	var __spectatorStatusUpdate: PBField
+	func has_spectatorStatusUpdate() -> bool:
+		return data[16].state == PB_SERVICE_STATE.FILLED
+	func get_spectatorStatusUpdate() -> SpectatorStatusUpdate:
+		return __spectatorStatusUpdate.value
+	func clear_spectatorStatusUpdate() -> void:
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__spectatorStatusUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_spectatorStatusUpdate() -> SpectatorStatusUpdate:
+		__updateGameStateP.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__gameEnd.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__orderCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__selectFrom.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__selectXValue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__assignDamage.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__selectKnowledge.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__pickCard.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__revealCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__applyGameStateDeltaP.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__sideboardUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__seriesNextGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__emoteEvent.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		data[16].state = PB_SERVICE_STATE.FILLED
+		__spectatorStatusUpdate.value = SpectatorStatusUpdate.new()
+		return __spectatorStatusUpdate.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -8603,6 +8823,216 @@ class StorePurchaseReceiptP:
 		__purchasedAtEpochMs.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
 	func set_purchasedAtEpochMs(value : int) -> void:
 		__purchasedAtEpochMs.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+enum PrivateLobbyFormat {
+	PRIVATE_LOBBY_FORMAT_UNSPECIFIED = 0,
+	PRIVATE_LOBBY_CONSTRUCTED = 1,
+	PRIVATE_LOBBY_DRAFT = 2
+}
+
+enum PrivateLobbyStatus {
+	PRIVATE_LOBBY_STATUS_UNSPECIFIED = 0,
+	PRIVATE_LOBBY_WAITING = 1,
+	PRIVATE_LOBBY_STARTED = 2,
+	PRIVATE_LOBBY_CANCELLED = 3,
+	PRIVATE_LOBBY_EXPIRED = 4,
+	PRIVATE_LOBBY_REJECTED = 5
+}
+
+class PrivateLobbyStateP:
+	func _init():
+		var service
+
+		__room_code = PBField.new("room_code", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __room_code
+		data[__room_code.tag] = service
+
+		__format = PBField.new("format", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __format
+		data[__format.tag] = service
+
+		__best_of_three = PBField.new("best_of_three", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __best_of_three
+		data[__best_of_three.tag] = service
+
+		__allow_spectators = PBField.new("allow_spectators", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __allow_spectators
+		data[__allow_spectators.tag] = service
+
+		__status = PBField.new("status", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __status
+		data[__status.tag] = service
+
+		__host_display_name = PBField.new("host_display_name", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __host_display_name
+		data[__host_display_name.tag] = service
+
+		__guest_display_name = PBField.new("guest_display_name", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __guest_display_name
+		data[__guest_display_name.tag] = service
+
+		__match_id = PBField.new("match_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __match_id
+		data[__match_id.tag] = service
+
+		__draft_id = PBField.new("draft_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __draft_id
+		data[__draft_id.tag] = service
+
+		__expires_at_epoch_ms = PBField.new("expires_at_epoch_ms", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __expires_at_epoch_ms
+		data[__expires_at_epoch_ms.tag] = service
+
+		__error_message = PBField.new("error_message", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 11, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __error_message
+		data[__error_message.tag] = service
+
+		__is_host = PBField.new("is_host", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 12, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __is_host
+		data[__is_host.tag] = service
+
+	var data = {}
+
+	var __room_code: PBField
+	func get_room_code() -> String:
+		return __room_code.value
+	func clear_room_code() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__room_code.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_room_code(value : String) -> void:
+		__room_code.value = value
+
+	var __format: PBField
+	func get_format():
+		return __format.value
+	func clear_format() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__format.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_format(value) -> void:
+		__format.value = value
+
+	var __best_of_three: PBField
+	func get_best_of_three() -> bool:
+		return __best_of_three.value
+	func clear_best_of_three() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__best_of_three.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_best_of_three(value : bool) -> void:
+		__best_of_three.value = value
+
+	var __allow_spectators: PBField
+	func get_allow_spectators() -> bool:
+		return __allow_spectators.value
+	func clear_allow_spectators() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__allow_spectators.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_allow_spectators(value : bool) -> void:
+		__allow_spectators.value = value
+
+	var __status: PBField
+	func get_status():
+		return __status.value
+	func clear_status() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__status.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_status(value) -> void:
+		__status.value = value
+
+	var __host_display_name: PBField
+	func get_host_display_name() -> String:
+		return __host_display_name.value
+	func clear_host_display_name() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__host_display_name.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_host_display_name(value : String) -> void:
+		__host_display_name.value = value
+
+	var __guest_display_name: PBField
+	func get_guest_display_name() -> String:
+		return __guest_display_name.value
+	func clear_guest_display_name() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__guest_display_name.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_guest_display_name(value : String) -> void:
+		__guest_display_name.value = value
+
+	var __match_id: PBField
+	func get_match_id() -> String:
+		return __match_id.value
+	func clear_match_id() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__match_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_match_id(value : String) -> void:
+		__match_id.value = value
+
+	var __draft_id: PBField
+	func get_draft_id() -> String:
+		return __draft_id.value
+	func clear_draft_id() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__draft_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_draft_id(value : String) -> void:
+		__draft_id.value = value
+
+	var __expires_at_epoch_ms: PBField
+	func get_expires_at_epoch_ms() -> int:
+		return __expires_at_epoch_ms.value
+	func clear_expires_at_epoch_ms() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__expires_at_epoch_ms.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_expires_at_epoch_ms(value : int) -> void:
+		__expires_at_epoch_ms.value = value
+
+	var __error_message: PBField
+	func get_error_message() -> String:
+		return __error_message.value
+	func clear_error_message() -> void:
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__error_message.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_error_message(value : String) -> void:
+		__error_message.value = value
+
+	var __is_host: PBField
+	func get_is_host() -> bool:
+		return __is_host.value
+	func clear_is_host() -> void:
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__is_host.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_is_host(value : bool) -> void:
+		__is_host.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

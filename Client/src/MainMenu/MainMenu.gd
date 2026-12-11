@@ -7,6 +7,7 @@ const RankBadgePanel = preload("res://src/MainMenu/RankBadgePanel.gd")
 const RunStateStore = preload("res://src/Runs/RunStateStore.gd")
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
 const StoreState = preload("res://src/Store/StoreState.gd")
+const PrivateLobbyPanel = preload("res://src/MainMenu/PrivateLobbyPanel.gd")
 const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation.tres")
 
 # The artwork worker is an autoload, so it survives menu navigation.
@@ -22,6 +23,7 @@ const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation
 @onready var sfx_value: Label = $MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/SfxRow/SfxValue
 @onready var options_dimmer: ColorRect = $MenuOptionsOverlay/Dimmer
 @onready var tournament_runs_button: Button = $VBoxContainer/TournamentRuns
+@onready var private_lobby_button: Button = $VBoxContainer/PrivateLobby
 @onready var cosmetics_store_button: Button = $VBoxContainer/CosmeticsStore
 @onready var play_multi_button: Button = $VBoxContainer/PlayMulti
 @onready var play_ai_button: Button = $VBoxContainer/PlayAI
@@ -33,6 +35,7 @@ var shard_balance_label: Label
 var format_toggle_row: HBoxContainer
 var bo1_format_button: Button
 var bo3_format_button: Button
+var private_lobby_panel: Control
 
 func _ready() -> void:
 	super._ready()
@@ -47,6 +50,7 @@ func _ready() -> void:
 	_build_rank_badge_panel()
 	_build_shard_balance_badge()
 	_build_format_toggle()
+	_build_private_lobby_panel()
 	refresh_active_runs_badge()
 	refresh_store_balance_badge()
 	O.apply_current_theme(self)
@@ -60,6 +64,17 @@ func _ready() -> void:
 	_refresh_art_status()
 	if not ArtDownload.has_started:
 		ArtDownload.start()
+
+func _build_private_lobby_panel() -> void:
+	if is_instance_valid(private_lobby_panel):
+		return
+	private_lobby_panel = PrivateLobbyPanel.new()
+	add_child(private_lobby_panel)
+
+func open_private_lobby_panel(initial_tab: String = "create") -> void:
+	_build_private_lobby_panel()
+	if is_instance_valid(private_lobby_panel):
+		private_lobby_panel.open_panel(initial_tab)
 
 func _build_format_toggle() -> void:
 	var vbox := get_node_or_null("VBoxContainer") as VBoxContainer

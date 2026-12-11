@@ -373,6 +373,136 @@ public final class MatchStateInvariants {
                 assertNoHiddenLeak(card, hiddenCardIds, true);
             }
         }
+        validateSpectatorPrivacy(game);
+    }
+
+    /**
+     * Validate that serialized read-only spectator snapshots strictly hide BOTH seats' unrevealed
+     * hands, BOTH seats' remaining deck orders/color breakdowns, all actionable player flags, and
+     * all hidden card IDs from targeting/attachment metadata.
+     *
+     * @throws IllegalStateException if any spectator privacy invariant is violated
+     */
+    public static void validateSpectatorPrivacy(Game game) {
+        require(game != null && game.players != null && game.players.size() == 2,
+                "Spectator privacy validation requires an initialized 2-player match");
+
+        Types.GameStateP view = game.toSpectatorGameState().build();
+        UUID seat1Id = game.getPrimarySpectatorSeatId();
+        UUID seat2Id = game.getSecondarySpectatorSeatId();
+        require(seat1Id != null && seat2Id != null && !seat1Id.equals(seat2Id),
+                "Spectator perspective requires two distinct seats");
+
+        Player seat1 = game.getPlayer(seat1Id);
+        Player seat2 = game.getPlayer(seat2Id);
+        require(seat1 != null && seat2 != null, "Spectator seat lookup failed");
+
+        require(seat1Id.toString().equals(view.getPlayer().getId()),
+                "Spectator seat1 ID mismatch");
+        require(seat2Id.toString().equals(view.getOpponent().getId()),
+                "Spectator seat2 ID mismatch");
+
+        Set<String> allHiddenCardIds = new HashSet<>();
+        seat1.deck.forEach(card -> allHiddenCardIds.add(card.getId().toString()));
+        seat2.deck.forEach(card -> allHiddenCardIds.add(card.getId().toString()));
+        for (Card card : seat1.hand) {
+            if (!game.isCardPubliclyRevealed(card.getId())) {
+                allHiddenCardIds.add(card.getId().toString());
+            }
+        }
+        for (Card card : seat2.hand) {
+            if (!game.isCardPubliclyRevealed(card.getId())) {
+                allHiddenCardIds.add(card.getId().toString());
+            }
+        }
+
+        validateSpectatorSeat(game, seat1, view.getPlayer(), allHiddenCardIds, "seat1");
+        validateSpectatorSeat(game, seat2, view.getOpponent(), allHiddenCardIds, "seat2");
+
+        for (Types.CardP card : view.getStackList()) {
+            assertNoHiddenLeak(card, allHiddenCardIds, true);
+            assertSpectatorCardNonActionable(card, allHiddenCardIds);
+        }
+    }
+
+    private static void validateSpectatorSeat(
+            Game game,
+            Player actual,
+            Types.Player serialized,
+            Set<String> allHiddenCardIds,
+            String seatLabel) {
+        require(serialized.getHandSize() == actual.hand.size(),
+                "Spectator " + seatLabel + " public handSize mismatch");
+        require(serialized.getDeckSize() == actual.deck.size(),
+                "Spectator " + seatLabel + " public deckSize mismatch");
+        require(serialized.getDeckColorsCount() == 0,
+                "Spectator " + seatLabel + " deck color breakdown leaked");
+
+        java.util.List<String> expectedPublicHand = new java.util.ArrayList<>();
+        for (Card card : actual.hand) {
+            if (game.isCardPubliclyRevealed(card.getId())) {
+                expectedPublicHand.add(card.getId().toString());
+            }
+        }
+        require(serialized.getHandCount() == expectedPublicHand.size(),
+                "Spectator " + seatLabel + " hand count mismatch with publicly revealed cards: expected "
+                        + expectedPublicHand.size() + " got " + serialized.getHandCount());
+
+        Set<String> seenHandIds = new HashSet<>();
+        for (int i = 0; i < serialized.getHandCount(); i++) {
+            Types.CardP card = serialized.getHand(i);
+            require(expectedPublicHand.get(i).equals(card.getId()),
+                    "Spectator " + seatLabel + " serialized unauthorized or misordered hand card: " + card.getId());
+            require(seenHandIds.add(card.getId()),
+                    "Spectator " + seatLabel + " serialized duplicate revealed hand card: " + card.getId());
+            assertNoHiddenLeak(card, allHiddenCardIds, true);
+            assertSpectatorCardNonActionable(card, allHiddenCardIds);
+        }
+        for (Types.CardP card : serialized.getPlayList()) {
+            assertNoHiddenLeak(card, allHiddenCardIds, true);
+            assertSpectatorCardNonActionable(card, allHiddenCardIds);
+        }
+        for (Types.CardP card : serialized.getDiscardPileList()) {
+            assertNoHiddenLeak(card, allHiddenCardIds, true);
+            assertSpectatorCardNonActionable(card, allHiddenCardIds);
+        }
+    }
+
+    private static void assertSpectatorCardNonActionable(Types.CardP card, Set<String> allHiddenCardIds) {
+        if (card.hasPlayable()) {
+            require(!card.getPlayable().getCanPlay(),
+                    "Spectator card exposes playable canPlay flag: " + card.getId());
+            require(card.getPlayable().getPlayTargetsCount() == 0,
+                    "Spectator card exposes playable playTargets: " + card.getId());
+        }
+        if (card.hasStudiable()) {
+            require(!card.getStudiable().getCanStudy(),
+                    "Spectator card exposes studiable canStudy flag: " + card.getId());
+        }
+        if (card.hasActivatable()) {
+            require(!card.getActivatable().getCanActivate(),
+                    "Spectator card exposes activatable canActivate flag: " + card.getId());
+            require(card.getActivatable().getActivateTargetsCount() == 0,
+                    "Spectator card exposes activatable activateTargets: " + card.getId());
+        }
+        if (card.hasDamagable()) {
+            require(!card.getDamagable().getCanAttack(),
+                    "Spectator card exposes damagable canAttack flag: " + card.getId());
+            require(!card.getDamagable().getCanBlock(),
+                    "Spectator card exposes damagable canBlock flag: " + card.getId());
+            if (card.getDamagable().hasCombat()) {
+                require(card.getDamagable().getCombat().getPossibleBlockTargetsCount() == 0,
+                        "Spectator card exposes possibleBlockTargets: " + card.getId());
+            }
+        }
+        for (String targetId : card.getTargetsList()) {
+            require(!allHiddenCardIds.contains(targetId),
+                    "Spectator card targets leaks hidden card ID: " + targetId);
+        }
+        for (String attachmentId : card.getAttachmentsList()) {
+            require(!allHiddenCardIds.contains(attachmentId),
+                    "Spectator card attachments leaks hidden card ID: " + attachmentId);
+        }
     }
 
     private static void validatePlayerZone(

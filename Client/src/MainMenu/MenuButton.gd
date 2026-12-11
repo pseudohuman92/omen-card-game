@@ -50,6 +50,10 @@ func _on_pressed():
 			get_tree().change_scene_to_file("res://src/Store/Store.tscn")
 		"TournamentRuns":
 			get_tree().change_scene_to_file("res://src/Runs/TournamentRuns.tscn")
+		"PrivateLobby":
+			var menu := find_parent("MainMenu")
+			if is_instance_valid(menu) and menu.has_method("open_private_lobby_panel"):
+				menu.open_private_lobby_panel("create")
 		"LearnToPlay":
 			GS.queue_type = GS.Types.GameType.TUTORIAL
 			get_tree().change_scene_to_file("res://src/Tutorial/Tutorial.tscn")

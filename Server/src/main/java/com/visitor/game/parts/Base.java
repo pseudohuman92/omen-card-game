@@ -58,6 +58,35 @@ public class Base implements AutoCloseable {
 
     public final UUID getWinnerId() { return winnerId; }
     java.util.Map<UUID, Player> players;
+    protected UUID primarySeatId;
+    protected UUID secondarySeatId;
+
+    public final UUID getPrimarySpectatorSeatId() {
+        if (primarySeatId != null && players != null && players.containsKey(primarySeatId)) {
+            return primarySeatId;
+        }
+        if (players == null || players.isEmpty()) {
+            return null;
+        }
+        return players.keySet().iterator().next();
+    }
+
+    public final UUID getSecondarySpectatorSeatId() {
+        UUID primary = getPrimarySpectatorSeatId();
+        if (secondarySeatId != null && players != null && players.containsKey(secondarySeatId)
+                && !secondarySeatId.equals(primary)) {
+            return secondarySeatId;
+        }
+        if (players == null || players.size() < 2) {
+            return null;
+        }
+        for (UUID pid : players.keySet()) {
+            if (!pid.equals(primary)) {
+                return pid;
+            }
+        }
+        return null;
+    }
 
     public final com.visitor.card.CardVariantRegistry.CardVariantSpec resolvePlayerCardVariant(
             UUID playerId, String canonicalCardId) {
@@ -154,6 +183,42 @@ public class Base implements AutoCloseable {
 
     public final java.util.Set<UUID> getRevealedCardIdsFor(UUID viewerId) {
         return cardVisibility.getRevealedCardsFor(viewerId);
+    }
+
+    /**
+     * Returns {@code true} iff the hidden-zone card has been explicitly revealed publicly to all
+     * match players (e.g. {@code revealCardToAllPlayers} / public bounce / public reveal prompt).
+     * Private single-player hand peeks (e.g. Ledger Audit / Compliance Hold) return {@code false}.
+     */
+    public final boolean isCardPubliclyRevealed(UUID cardId) {
+        if (cardId == null || players == null || players.size() < 2) {
+            return false;
+        }
+        for (UUID pid : players.keySet()) {
+            if (!cardVisibility.isRevealedTo(cardId, pid)) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    /** Set of hand-zone card UUIDs currently revealed publicly to both players (safe for spectators). */
+    public final java.util.Set<UUID> getPubliclyRevealedHandCardIds() {
+        if (players == null || players.size() < 2) {
+            return java.util.Collections.emptySet();
+        }
+        java.util.Set<UUID> result = new java.util.HashSet<>();
+        for (Player player : players.values()) {
+            if (player == null || player.hand == null) {
+                continue;
+            }
+            for (Card card : player.hand) {
+                if (card != null && isCardPubliclyRevealed(card.getId())) {
+                    result.add(card.getId());
+                }
+            }
+        }
+        return java.util.Collections.unmodifiableSet(result);
     }
 
     public final void clearCardVisibility(UUID cardId) {

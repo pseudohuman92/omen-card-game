@@ -87,6 +87,30 @@ message EquipCosmetic {
     string targetCardId = 2;
 }
 
+message CreatePrivateLobby {
+    PrivateLobbyFormat format = 1;
+    bool best_of_three = 2;
+    bool allow_spectators = 3;
+    repeated string decklist = 4;
+    repeated string sideboard = 5;
+    repeated CardVariantPreferenceP variant_preferences = 6;
+}
+
+message JoinPrivateLobby {
+    string room_code = 1;
+    repeated string decklist = 2;
+    repeated string sideboard = 3;
+    repeated CardVariantPreferenceP variant_preferences = 4;
+}
+
+message CancelPrivateLobby {
+    string room_code = 1;
+}
+
+message JoinSpectate {
+    string match_or_room_code = 1;
+}
+
 message ClientMessage {
     oneof payload {
         JoinQueue                       joinQueue = 1;
@@ -105,6 +129,10 @@ message ClientMessage {
         GetStoreCatalog                 getStoreCatalog = 14;
         PurchaseCosmetic                purchaseCosmetic = 15;
         EquipCosmetic                   equipCosmetic = 16;
+        CreatePrivateLobby              createPrivateLobby = 17;
+        JoinPrivateLobby                joinPrivateLobby = 18;
+        CancelPrivateLobby              cancelPrivateLobby = 19;
+        JoinSpectate                    joinSpectate = 20;
     }
 }
 

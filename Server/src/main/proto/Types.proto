@@ -568,3 +568,33 @@ message StorePurchaseReceiptP {
     int64 purchasedAtEpochMs = 7;
 }
 
+enum PrivateLobbyFormat {
+    PRIVATE_LOBBY_FORMAT_UNSPECIFIED = 0;
+    PRIVATE_LOBBY_CONSTRUCTED = 1;
+    PRIVATE_LOBBY_DRAFT = 2;
+}
+
+enum PrivateLobbyStatus {
+    PRIVATE_LOBBY_STATUS_UNSPECIFIED = 0;
+    PRIVATE_LOBBY_WAITING = 1;
+    PRIVATE_LOBBY_STARTED = 2;
+    PRIVATE_LOBBY_CANCELLED = 3;
+    PRIVATE_LOBBY_EXPIRED = 4;
+    PRIVATE_LOBBY_REJECTED = 5;
+}
+
+message PrivateLobbyStateP {
+    string room_code = 1;
+    PrivateLobbyFormat format = 2;
+    bool best_of_three = 3;
+    bool allow_spectators = 4;
+    PrivateLobbyStatus status = 5;
+    string host_display_name = 6;
+    string guest_display_name = 7;
+    string match_id = 8;
+    string draft_id = 9;
+    int64 expires_at_epoch_ms = 10;
+    string error_message = 11;
+    bool is_host = 12;
+}
+

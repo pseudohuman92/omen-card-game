@@ -116,6 +116,7 @@ public final class Bo3Series {
     private long sideboardDeadlineEpochMs;
     private ScheduledFuture<?> sideboardTimerFuture;
     private final Map<UUID, GameEndpointInterface> connections = new LinkedHashMap<>();
+    private final Map<UUID, GameEndpointInterface> spectatorConnections = new LinkedHashMap<>();
     private final Map<UUID, Types.GameStateP> lastSnapshots = new LinkedHashMap<>();
     private boolean revertedToRegistered;
 
@@ -252,6 +253,63 @@ public final class Bo3Series {
 
     public synchronized void clearConnections() {
         connections.clear();
+    }
+
+    public synchronized void addSpectatorConnection(UUID spectatorSessionId, GameEndpointInterface endpoint) {
+        if (spectatorSessionId == null || endpoint == null) return;
+        GameEndpointInterface previous = spectatorConnections.put(spectatorSessionId, endpoint);
+        if (previous != null && previous != endpoint) {
+            previous.closeReplaced();
+        }
+    }
+
+    public synchronized void removeSpectatorConnection(UUID spectatorSessionId, GameEndpointInterface expected) {
+        if (spectatorSessionId == null) return;
+        if (expected == null) {
+            spectatorConnections.remove(spectatorSessionId);
+        } else {
+            spectatorConnections.remove(spectatorSessionId, expected);
+        }
+    }
+
+    public synchronized void captureSpectatorConnections(Map<UUID, GameEndpointInterface> liveSpectators) {
+        if (liveSpectators == null) return;
+        for (Map.Entry<UUID, GameEndpointInterface> entry : liveSpectators.entrySet()) {
+            if (entry.getKey() != null && entry.getValue() != null) {
+                spectatorConnections.put(entry.getKey(), entry.getValue());
+            }
+        }
+    }
+
+    public synchronized Map<UUID, GameEndpointInterface> snapshotSpectatorConnections() {
+        return Collections.unmodifiableMap(new LinkedHashMap<>(spectatorConnections));
+    }
+
+    public synchronized void clearSpectatorConnections() {
+        spectatorConnections.clear();
+    }
+
+    public synchronized int getSpectatorCount() {
+        return spectatorConnections.size();
+    }
+
+    /** Public-only series metadata for spectators (seat1=player, seat2=opponent, zero deck info). */
+    public synchronized Types.SeriesStateP toSpectatorSeriesStateProto() {
+        return toSeriesStateProto(seat1.seatId);
+    }
+
+    /** Minimal redacted placeholder snapshot used when a spectator joins during between-game sideboarding. */
+    public synchronized Types.GameStateP toSpectatorPlaceholderGameState() {
+        return Types.GameStateP.newBuilder()
+                .setId(seriesId.toString())
+                .setPhase(Types.Phase.NOPHASE)
+                .setPlayer(Types.Player.newBuilder()
+                        .setId(seat1.seatId.toString())
+                        .setUsername(seat1.username))
+                .setOpponent(Types.Player.newBuilder()
+                        .setId(seat2.seatId.toString())
+                        .setUsername(seat2.username))
+                .build();
     }
 
     public synchronized void recordLastSnapshot(UUID seatId, Types.GameStateP state) {
