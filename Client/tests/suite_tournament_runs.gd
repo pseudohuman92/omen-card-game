@@ -176,7 +176,7 @@ static func run(ctx) -> void:
 		"Queued Draft Run disables Edit Deck button and toggles Play button to Cancel Queue")
 
 	# Trophy Completion Modal (7W)
-	var trophy_run := active_runs[0].duplicate(true)
+	var trophy_run: Dictionary = active_runs[0].duplicate(true)
 	trophy_run["wins"] = 7
 	trophy_run["losses"] = 1
 	trophy_run["status"] = "COMPLETED_TROPHY"

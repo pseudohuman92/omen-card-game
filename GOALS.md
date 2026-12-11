@@ -9,20 +9,19 @@
 - **Wave 7B (Complete — 3/3):** `OMEN-SET-001` (`1035e1d`), `OMEN-DB-001` (`87fe771`), `OMEN-NET-001` (`a47dd01`).
 - **Wave 8A–8B (Complete — 5/5):** `OMEN-CLIENT-UX-001` (`2c8e2b8`), `OMEN-ENGINE-003` (`7d5ecf6`), `OMEN-THEMES-001` (`ea7996e`), `OMEN-QA-004` (`7eedafa`), and `OMEN-ART-003` (`59d9ec9`, all 139/139 legacy/low-res/letterboxed/near-dup cards regenerated at `750×1050` Dark Low Fantasy; `272/272` strict audit pass, `0` low-res) complete.
 - **Wave 9A (Complete — 3/3):** `OMEN-RANK-001` (`2772b28`), `OMEN-RUNS-001` (`8fb8049`), and `OMEN-BO3-001` (`c40f805`) complete.
-- **Wave 9B (Cosmetics, Social & Toolchain — Active):** `OMEN-EMOTES-001` (P3 emotes, active) → `OMEN-CARD-VARIANTS-001` (P3 alt art/foiling) → `OMEN-STORE-001` (P3 `STORE-1A` cosmetics store) → `OMEN-SOCIAL-001` (P3 private lobbies/spectator) → `OMEN-INFRA-001` (P3 Java/Jetty/Maven/Proto).
+- **Wave 9B (Cosmetics, Social & Toolchain — 1/5 Complete):** `OMEN-EMOTES-001` (`6681784`) complete; active: `OMEN-CARD-VARIANTS-001` (P3 alt art/foiling) → `OMEN-STORE-001` (P3 `STORE-1A` cosmetics store) → `OMEN-SOCIAL-001` (P3 private lobbies/spectator) → `OMEN-INFRA-001` (P3 Java/Jetty/Maven/Proto).
 
 ## Goal Register
 
 | Goal ID | Priority | Status | Dependencies | Tracker |
 | :--- | :--- | :--- | :--- | :--- |
-| `OMEN-EMOTES-001` | P3 | Active (**Wave 9B**: in-match sticker emotes & mute) | `CLIENT-UI-001`, `CLIENT-ANIM-001`, `SEC-001` (done) | [EMOTES-001](goals/OMEN-EMOTES-001.md) |
-| `OMEN-CARD-VARIANTS-001` | P3 | Planned (**Wave 9B**: alternate art & card foiling) | `CLIENT-ANIM-001`, `LORE-006`, `DB-001`, `SET-001` (done) | [VARIANTS-001](goals/OMEN-CARD-VARIANTS-001.md) |
-| `OMEN-STORE-001` | P3 | Approved / Queued (**Wave 9B**: `STORE-1A` cosmetics store) | `SEC-001`, `DB-001`, `THEMES-001` (done), `EMOTES-001`, `CARD-VARIANTS-001` | [STORE-001](goals/OMEN-STORE-001.md) |
+| `OMEN-CARD-VARIANTS-001` | P3 | Active (**Wave 9B**: alternate art & card foiling) | `CLIENT-ANIM-001`, `LORE-006`, `DB-001`, `SET-001` (done) | [VARIANTS-001](goals/OMEN-CARD-VARIANTS-001.md) |
+| `OMEN-STORE-001` | P3 | Approved / Queued (**Wave 9B**: `STORE-1A` cosmetics store) | `SEC-001`, `DB-001`, `THEMES-001`, `EMOTES-001` (done), `CARD-VARIANTS-001` | [STORE-001](goals/OMEN-STORE-001.md) |
 | `OMEN-SOCIAL-001` | P3 | Planned (**Wave 9B**: private lobbies & spectator) | `PROTO-002`, `REVEAL-001` (done) | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
 | `OMEN-INFRA-001` | P3 | Planned (**Wave 9B**: Java/Jetty/Maven/Proto) | `QA-001`, `PROTO-001` (done) | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-REPLAY-RECOVERY-001` | — | Deferred | — | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-WEB-001`, `LORE-003`, `CARDS-002` | — | Closed (folded → `WEB-002`, `LORE-002`, `BALANCE-002`) | — | `goals/*.md` |
-| `OMEN-ART-003`, `OMEN-BO3-001`, `OMEN-RUNS-001`, `OMEN-RANK-001`, `QA-004`, `THEMES-001`, `ENGINE-003`, `CLIENT-UX-001`, `NET-001`, `SET-001`, `DB-001`, `SEC-001`, `CLIENT-ANIM-001`, `LORE-006`, `PROTO-003`, `BALANCE-002`, `WEB-002`, `AUDIO-002`, `TUTORIAL-002`, `AI-001`, `AI-002`, `CLIENT-UI-001`, `SERVER-OBS-001`, `CLIENT-TOUCH-001` | — | Complete (Wave 6–9A: `59d9ec9`, `c40f805`, `8fb8049`, `2772b28`, `7eedafa`, `ea7996e`, `7d5ecf6`, `2c8e2b8`, `a47dd01`, `1035e1d`, `87fe771`, `e1f9131`, `dd3a1e7`, `0ca06ed`, `ef840de`, `d487e6e`, `153b682`, `d837118`, `cedbae1`, `df026d7`, `c6da24a`, `aed4f5b`, `b6d5350`; `TOUCH-001` closed) | — | `goals/*.md` |
+| `OMEN-EMOTES-001`, `OMEN-ART-003`, `OMEN-BO3-001`, `OMEN-RUNS-001`, `OMEN-RANK-001`, `QA-004`, `THEMES-001`, `ENGINE-003`, `CLIENT-UX-001`, `NET-001`, `SET-001`, `DB-001`, `SEC-001`, `CLIENT-ANIM-001`, `LORE-006`, `PROTO-003`, `BALANCE-002`, `WEB-002`, `AUDIO-002`, `TUTORIAL-002`, `AI-001`, `AI-002`, `CLIENT-UI-001`, `SERVER-OBS-001`, `CLIENT-TOUCH-001` | — | Complete (Wave 6–9B: `6681784`, `59d9ec9`, `c40f805`, `8fb8049`, `2772b28`, `7eedafa`, `ea7996e`, `7d5ecf6`, `2c8e2b8`, `a47dd01`, `1035e1d`, `87fe771`, `e1f9131`, `dd3a1e7`, `0ca06ed`, `ef840de`, `d487e6e`, `153b682`, `d837118`, `cedbae1`, `df026d7`, `c6da24a`, `aed4f5b`, `b6d5350`; `TOUCH-001` closed) | — | `goals/*.md` |
 | `OMEN-PROTO-002`, `COLOR-PIE-001`, `MECHANICS-002`, `LORE-004`, `REVEAL-001`, `LORE-005` | — | Complete (Wave 5: `3e1bac5`, `7642542`, `adbe121`, `f480ed0`, `fbeb327`, `43846b2`) | — | `goals/*.md` |
 | `OMEN-ENGINE-002`, `CLIENT-UI-KIT-001`, `ART-004`, `LORE-002`, `MECHANICS-001` | — | Complete (Wave 4B: `ed1b81f`, `2765b0d`, `ce01266`, `9a33f24`, `14d6a5b`) | — | `goals/*.md` |
 | `OMEN-EVENT-001`, `ART-GUIDE-001`, `MOBILE-EXPORT-001`, `LORE-001`, `BALANCE-001`, `AUDIO-001` | — | Complete (Wave 4A: `0695f69`, `b5a59eb`, `799fb42`, `bf4078b`, `4d04dbd`, `bddad20`) | — | `goals/*.md` |

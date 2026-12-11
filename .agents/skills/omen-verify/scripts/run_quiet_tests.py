@@ -119,7 +119,7 @@ def stage_client_assets_zero_copy(root: Path) -> None:
 
     images_dst = client_dir / "assets" / "card-images"
     images_dst.mkdir(parents=True, exist_ok=True)
-    for sub in ("base", "placeholders"):
+    for sub in ("base", "set2", "variants", "placeholders"):
         src_dir = root / "Card Art" / sub
         dst_link = images_dst / sub
         if src_dir.is_dir() and not dst_link.exists() and not dst_link.is_symlink():
