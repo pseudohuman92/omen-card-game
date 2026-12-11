@@ -429,9 +429,15 @@ public class GameServer {
             case ASSIGNDAMAGERESPONSE:
             case SELECTKNOWLEDGERESPONSE:
             case OPTIONALREPLACEMENTCHOICERESPONSE:
+            case REQUESTRESYNC:
                 return observe(game.executeControl(() -> {
                     if (game.isEnded()) return;
-                    if (message.hasConcede()) {
+                    if (message.hasRequestResync()) {
+                        if (game.isPlayer(sender)) {
+                            com.visitor.protocol.ClientGameMessages.RequestResync req = message.getRequestResync();
+                            game.resyncPlayer(sender, req.getLastKnownRevision(), req.getReason());
+                        }
+                    } else if (message.hasConcede()) {
                         if (game.isPlayer(sender)) {
                             game.addToHistory(sender, message);
                             game.gameEnd(sender, false, com.visitor.protocol.ServerGameMessages.GameEndReason.GAME_END_CONCEDE);
@@ -1040,6 +1046,9 @@ public class GameServer {
         session.touch();
         if (message.hasTutorialControl()) {
             return handleTutorialControl(gameID, session, message.getTutorialControl());
+        }
+        if (message.hasRequestResync()) {
+            return handleGameMessage(gameID, sender, message);
         }
         if (message.hasConcede()) {
             endTutorialSession(gameID);

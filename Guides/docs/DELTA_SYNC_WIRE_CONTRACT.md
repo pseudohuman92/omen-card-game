@@ -1,9 +1,9 @@
 # OMEN-PROTO-003: Delta / Change-Based Server-to-Client Game State Wire Contract
 
 - **Goal:** `OMEN-PROTO-003` — Delta / Change-Based Server-to-Client Game State Communication
-- **Phase:** Phase 1 — Audit, Payload Sizing, Wire Contract Proposal & Mandatory Design Escalation
-- **Baseline Branch / Commit:** `work/omen-proto-003` @ `fbeb3272d097` (includes `OMEN-PROTO-001`, `OMEN-PROTO-002`, `OMEN-ENGINE-001`, `OMEN-REVEAL-001`, and `OMEN-EVENT-001` foundations)
-- **Status:** **Awaiting User Sign-Off on Design Decisions 1–5 before Phase 2 Implementation**
+- **Phase:** Phase 2 — Approved Implementation
+- **Baseline Branch / Commit:** `work/omen-proto-003` (rebased onto `origin/main` incl. `OMEN-CLIENT-UI-001`, `OMEN-AUDIO-002`, `OMEN-TUTORIAL-002`, `OMEN-AI-002`)
+- **Status:** **Approved (2026-12-11) — All 5 Design Decisions Approved; Tags Shifted to `ServerGameMessage = 12` / `ClientGameMessage = 18` to Preserve `OMEN-TUTORIAL-002` Tags `11` / `17`**
 
 ---
 
@@ -251,7 +251,8 @@ message ApplyGameStateDeltaP {
 message ServerGameMessage {
     oneof payload {
         // ... existing tags 1-10 unchanged ...
-        ApplyGameStateDeltaP applyGameStateDeltaP = 11;
+        // tag 11 = TutorialStateUpdate (OMEN-TUTORIAL-002)
+        ApplyGameStateDeltaP applyGameStateDeltaP = 12;
     }
 }
 
@@ -264,7 +265,8 @@ message RequestResync {
 message ClientGameMessage {
     oneof payload {
         // ... existing tags 1-16 unchanged ...
-        RequestResync requestResync = 17;
+        // tag 17 = TutorialControl (OMEN-TUTORIAL-002)
+        RequestResync requestResync = 18;
     }
 }
 ```

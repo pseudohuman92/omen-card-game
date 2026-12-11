@@ -250,10 +250,14 @@ public class MatchSerializationTest {
 
     @Test public void snapshotsAndNumericPromptHideOpponentHand() throws Exception {
         done(game.executeControl(game::updatePlayers));
-        assertEquals(f.player.hand.size(),a.messages.get(a.messages.size()-1).getUpdateGameStateP().getGame().getPlayer().getHandCount());
-        assertEquals(0,a.messages.get(a.messages.size()-1).getUpdateGameStateP().getGame().getOpponent().getHandCount());
-        assertEquals(f.opponent.hand.size(),b.messages.get(b.messages.size()-1).getUpdateGameStateP().getGame().getPlayer().getHandCount());
-        assertEquals(0,b.messages.get(b.messages.size()-1).getUpdateGameStateP().getGame().getOpponent().getHandCount());
+        ServerGameMessage aSnap = game.getLastMessage(f.player.getId());
+        ServerGameMessage bSnap = game.getLastMessage(f.opponent.getId());
+        assertEquals(f.player.hand.size(),aSnap.getUpdateGameStateP().getGame().getPlayer().getHandCount());
+        assertEquals(0,aSnap.getUpdateGameStateP().getGame().getOpponent().getHandCount());
+        assertEquals(f.opponent.hand.size(),bSnap.getUpdateGameStateP().getGame().getPlayer().getHandCount());
+        assertEquals(0,bSnap.getUpdateGameStateP().getGame().getOpponent().getHandCount());
+        ServerGameMessage aWire = a.messages.get(a.messages.size()-1);
+        assertTrue(aWire.hasUpdateGameStateP() || aWire.hasApplyGameStateDeltaP());
         CompletableFuture<Void> resolving=prompt();
         ServerGameMessage request=a.messages.stream().filter(ServerGameMessage::hasSelectXValue).reduce((first,last)->last).get();
         assertEquals(0,request.getSelectXValue().getGame().getOpponent().getHandCount());
@@ -329,7 +333,9 @@ public class MatchSerializationTest {
         done(server.handleGameMessage(game.getId(),f.player.getId(),answer(1)));
         done(resolving);
         assertEquals(1,selected.get());
-        assertTrue(fresh.messages.get(fresh.messages.size()-1).hasUpdateGameStateP());
+        ServerGameMessage lastFresh = fresh.messages.get(fresh.messages.size()-1);
+        assertTrue(lastFresh.hasUpdateGameStateP() || lastFresh.hasApplyGameStateDeltaP());
+        assertTrue(game.getLastMessage(f.player.getId()).hasUpdateGameStateP());
         assertEquals(1,game.writers.size());
     }
 

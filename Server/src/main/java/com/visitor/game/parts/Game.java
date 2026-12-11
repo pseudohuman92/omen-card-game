@@ -3580,6 +3580,7 @@ public class Game extends ClientActions {
             liveEventCoordinator.initializePlayerBucket(p2.getId());
             players.put(p1.getId(), p1);
             players.put(p2.getId(), p2);
+            setFullSnapshotOnlyPlayer(p2.getId());
             p1.clock.pause();
             p2.clock.pause();
 

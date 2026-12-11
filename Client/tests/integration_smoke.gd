@@ -1006,6 +1006,12 @@ func _pvp_concede_smoke() -> void:
 						continue
 					if response.has_updateGameStateP():
 						live["states"][j] = response.get_updateGameStateP().get_game()
+					elif response.has_applyGameStateDeltaP():
+						var applied = preload("res://src/GlobalScripts/GameStateDeltaApplier.gd").apply(live["states"][j], response.get_applyGameStateDeltaP().get_delta())
+						if applied != null:
+							live["states"][j] = applied
+						else:
+							live["error"] = true
 					elif response.has_gameEnd():
 						live["ends"][j] += 1
 						live["wins"][j] = response.get_gameEnd().get_win()
@@ -1224,6 +1230,12 @@ func _natural_pvp():
 						continue
 					if response.has_updateGameStateP():
 						live["states"][j] = response.get_updateGameStateP().get_game()
+					elif response.has_applyGameStateDeltaP():
+						var applied = preload("res://src/GlobalScripts/GameStateDeltaApplier.gd").apply(live["states"][j], response.get_applyGameStateDeltaP().get_delta())
+						if applied != null:
+							live["states"][j] = applied
+						else:
+							live["error"] = true
 					elif response.has_selectFrom():
 						live["choices"][j] = response.get_selectFrom()
 						live["states"][j] = response.get_selectFrom().get_game()
@@ -1527,6 +1539,8 @@ func _draft_smoke():
 						terminal["error"] = true
 					elif response.has_updateGameStateP():
 						terminal["snapshot"] = response.get_updateGameStateP().get_game().get_id() == initial_match.get_id()
+					elif response.has_applyGameStateDeltaP():
+						terminal["snapshot"] = response.get_applyGameStateDeltaP().get_delta().get_gameId() == initial_match.get_id()
 					elif response.has_gameEnd():
 						terminal["count"] += 1
 						terminal["win"] = response.get_gameEnd().get_win()

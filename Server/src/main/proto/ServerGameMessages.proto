@@ -116,6 +116,10 @@ message TutorialStateUpdate {
     bool canRestart = 18;
 }
 
+message ApplyGameStateDeltaP {
+    GameStateDeltaP delta = 1;
+}
+
 message ServerGameMessage {
     oneof payload {
         UpdateGameStateP         updateGameStateP = 1;
@@ -129,5 +133,6 @@ message ServerGameMessage {
         RevealCards             revealCards = 9;
         OptionalReplacementChoice optionalReplacementChoice = 10;
         TutorialStateUpdate     tutorialStateUpdate = 11;
+        ApplyGameStateDeltaP    applyGameStateDeltaP = 12;
     }
 }

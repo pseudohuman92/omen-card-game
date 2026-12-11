@@ -112,6 +112,12 @@ message TutorialControl {
 }
 
 
+message RequestResync {
+    uint64 lastKnownRevision = 1;
+    string reason = 2;
+}
+
+
 message ClientGameMessage {
     oneof payload {
         PlayCard                        playCard = 1;
@@ -131,5 +137,6 @@ message ClientGameMessage {
         PickCardResponse                pickCardResponse = 15;
         OptionalReplacementChoiceResponse optionalReplacementChoiceResponse = 16;
         TutorialControl                 tutorialControl = 17;
+        RequestResync                   requestResync = 18;
     }
 }
