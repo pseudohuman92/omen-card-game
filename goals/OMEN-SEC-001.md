@@ -1,7 +1,7 @@
 # Goal: OMEN-SEC-001 — Authentication & Session Security
 
 - **Goal ID:** `OMEN-SEC-001`
-- **Status:** `In Progress (Phase 1 — Security Audit & Auth Design Gate)` (unblocked by user 2026-12-11; P1)
+- **Status:** `Approved / Queued (Phase 2 starts right after OMEN-LORE-006 merges)` (user approved all 5 recommendations `D1`–`D5` Option A 2026-12-11: 256-bit `SecureRandom` opaque session tokens, first-message protobuf `Authenticate`, strict `sessionId` + `GameType` seat binding + takeover, reverse-proxy TLS/WSS + `OMEN_ALLOWED_ORIGINS`, inbound frame/rate/idle hardening + serialized draft executor)
 - **Priority:** `P1`
 - **Branch:** `work/omen-sec-001`
 - **Dependencies:** `OMEN-QA-001` (done), explicit user unblocking (2026-12-11)
