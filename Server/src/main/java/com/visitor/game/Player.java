@@ -68,6 +68,46 @@ public class Player implements Targetable {
         clock.start();
     }
 
+    /** Create a tutorial participant with a stable UUID and deterministic ordered deck. */
+    public Player(Game game, UUID fixedId, String username, java.util.List<String> orderedDeck) {
+        this.game = game;
+        this.username = username;
+        this.originalDecklist = orderedDeck == null ? new String[0]
+                : orderedDeck.stream().map(c -> "1;" + c).toArray(String[]::new);
+        this.id = fixedId != null ? fixedId : (game != null ? game.nextUuid() : randomUUID());
+        this.deck = Deck.createOrdered(game, this.id, orderedDeck);
+        energy = 0;
+        turnlyEnergy = 0;
+        maxEnergy = 0;
+        numOfStudiesLeft = 1;
+        studiesThisTurn = 0;
+        hand = new Arraylist<>();
+        discardPile = new Arraylist<>();
+        playArea = new Arraylist<>();
+        knowledgePool = new CounterMap<>();
+        damagable = new Damagable(game, null, 30);
+        damagable.setPlayerId(this.id);
+        clock = new Clock(20 * 60, () -> game.gameEnd(this.id, false, com.visitor.protocol.ServerGameMessages.GameEndReason.GAME_END_TIMEOUT), tick -> game.executeControl(() -> {
+            if (!game.isEnded()) tick.run();
+        }));
+        clock.start();
+    }
+
+    /** Configure starting resources and health for a deterministic tutorial checkpoint. */
+    public void setTutorialState(int health, int currentEnergy, int maxEnergyValue,
+                                 CounterMap<Knowledge> knowledge, int studiesLeft) {
+        damagable.setHealth(health);
+        this.energy = Math.max(0, currentEnergy);
+        this.turnlyEnergy = 0;
+        this.maxEnergy = Math.max(0, maxEnergyValue);
+        this.knowledgePool = new CounterMap<>();
+        if (knowledge != null) {
+            this.knowledgePool.merge(knowledge);
+        }
+        this.numOfStudiesLeft = Math.max(0, studiesLeft);
+        this.studiesThisTurn = 0;
+    }
+
     public Arraylist<UUID> draw(int count) {
         game.requireOwnerForTypedMutation();
         if(game.isMatchThread()) {

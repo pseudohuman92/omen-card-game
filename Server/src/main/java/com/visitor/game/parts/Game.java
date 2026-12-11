@@ -19,10 +19,35 @@ import static com.visitor.protocol.Types.Phase.REDRAW;
 public class Game extends ClientActions {
     private static final Logger LOG = Logger.getLogger(Game.class.getName());
 
+    private volatile boolean clocksDisabled;
+
     /** Create a deterministic match whose RNG and entity UUIDs derive from {@code seed}. */
     public Game(long seed) {
         this();
         reseed(seed);
+    }
+
+    /** Create a match reusing a stable match UUID (used for in-place tutorial chapter resets). */
+    public Game(UUID fixedId) {
+        this();
+        if (fixedId != null) {
+            this.id = fixedId;
+        }
+    }
+
+    public void disableClocks() {
+        this.clocksDisabled = true;
+        if (players != null) {
+            players.values().forEach(player -> {
+                if (player != null && player.clock != null) {
+                    player.clock.pause();
+                }
+            });
+        }
+    }
+
+    public boolean areClocksDisabled() {
+        return clocksDisabled;
     }
 
     public boolean awaitExecutorTermination(long timeout, TimeUnit unit) throws InterruptedException {
@@ -3527,12 +3552,150 @@ public class Game extends ClientActions {
     }
 
     public void startActiveClock() {
+        if (clocksDisabled) {
+            stopActiveClock();
+            return;
+        }
         com.visitor.game.events.PendingOptionalReplacement pending=
                 isMatchThread()?pendingRegisteredOptionalDecision():null;
         UUID clockOwner=pending==null?activePlayer:pending.controllerId();
         if(activePlayer!=null && !activePlayer.equals(clockOwner))
             getPlayer(activePlayer).clock.pause();
         if(clockOwner!=null)getPlayer(clockOwner).clock.activate();
+    }
+
+    /**
+     * Initialize a deterministic tutorial match without shuffling decks or starting clocks.
+     * Runs atomically on the match thread and invokes {@code checkpointSetup} before publishing state.
+     */
+    public void setupTutorialMatch(com.visitor.game.Player p1, com.visitor.game.Player p2,
+                                   UUID startingTurnPlayer, int p1OpeningDraw, int p2OpeningDraw,
+                                   java.util.function.Consumer<Game> checkpointSetup) {
+        Runnable setup = () -> {
+            if (!isMatchThread() || isEnded()) {
+                throw new IllegalStateException("Active match owner required for tutorial setup");
+            }
+            disableClocks();
+            liveEventCoordinator.initializePlayerBucket(p1.getId());
+            liveEventCoordinator.initializePlayerBucket(p2.getId());
+            players.put(p1.getId(), p1);
+            players.put(p2.getId(), p2);
+            p1.clock.pause();
+            p2.clock.pause();
+
+            phase = REDRAW;
+            turnPlayer = startingTurnPlayer != null ? startingTurnPlayer : p1.getId();
+            activePlayer = turnPlayer;
+            turnCount = 0;
+            passCount = 0;
+            if (matchRecorder != null) matchRecorder.start(this, p1, p2);
+
+            java.util.List<DrawChild> ordered = new java.util.ArrayList<>();
+            if (p1OpeningDraw > 0) {
+                for (UUID cardId : openingDrawIds(p1, p1OpeningDraw)) {
+                    ordered.add(new DrawChild(p1.getId(), cardId));
+                }
+            }
+            if (p2OpeningDraw > 0) {
+                for (UUID cardId : openingDrawIds(p2, p2OpeningDraw)) {
+                    ordered.add(new DrawChild(p2.getId(), cardId));
+                }
+            }
+            if (!ordered.isEmpty()) {
+                transferDrawChildrenAtomically(ordered);
+            }
+            if (checkpointSetup != null) {
+                checkpointSetup.accept(this);
+            }
+            updatePlayers();
+        };
+        if (isMatchThread()) setup.run();
+        else executeControl(setup).join();
+    }
+
+    /** Set phase, turn owner, active player, and turn count during tutorial checkpoint setup. */
+    public void setTutorialPhase(com.visitor.protocol.Types.Phase nextPhase,
+                                 UUID nextTurnPlayer, UUID nextActivePlayer, int nextTurnCount) {
+        requireOwnerForTypedMutation();
+        this.phase = nextPhase;
+        this.turnPlayer = nextTurnPlayer;
+        this.activePlayer = nextActivePlayer;
+        this.turnCount = nextTurnCount;
+        this.passCount = 0;
+    }
+
+    /** Configure a player's starting health, essence, persistent knowledge, and studies for a tutorial checkpoint. */
+    public void setTutorialPlayerState(UUID playerId, int health, int energy, int maxEnergy,
+                                       com.visitor.helpers.CounterMap<com.visitor.protocol.Types.Knowledge> knowledge,
+                                       int studiesLeft) {
+        requireOwnerForTypedMutation();
+        com.visitor.game.Player player = getPlayer(playerId);
+        if (player == null) {
+            throw new IllegalArgumentException("Unknown tutorial player: " + playerId);
+        }
+        player.setTutorialState(health, energy, maxEnergy, knowledge, studiesLeft);
+    }
+
+    /** Place a card directly onto the battlefield during tutorial checkpoint setup. */
+    public Card placeTutorialCardInPlay(UUID playerId, String cardName, boolean depleted, boolean deploying) {
+        requireOwnerForTypedMutation();
+        com.visitor.game.Player player = getPlayer(playerId);
+        if (player == null) {
+            throw new IllegalArgumentException("Unknown tutorial player: " + playerId);
+        }
+        String canonical = com.visitor.helpers.HelperFunctions.resolveCardName(cardName);
+        Card card = com.visitor.helpers.HelperFunctions.createCard(this, playerId, canonical);
+        if (card == null) {
+            throw new IllegalArgumentException("Unknown tutorial card: " + cardName);
+        }
+        card.zone = Zone.Play;
+        player.playArea.add(card);
+        card.enterPlay();
+        if (!deploying && card.damagable != null) {
+            card.damagable.newTurn();
+        }
+        if (depleted) {
+            card.deplete();
+        }
+        return card;
+    }
+
+    /** Place a card directly into a player's hand during tutorial checkpoint setup. */
+    public Card placeTutorialCardInHand(UUID playerId, String cardName) {
+        requireOwnerForTypedMutation();
+        com.visitor.game.Player player = getPlayer(playerId);
+        if (player == null) {
+            throw new IllegalArgumentException("Unknown tutorial player: " + playerId);
+        }
+        String canonical = com.visitor.helpers.HelperFunctions.resolveCardName(cardName);
+        Card card = com.visitor.helpers.HelperFunctions.createCard(this, playerId, canonical);
+        if (card == null) {
+            throw new IllegalArgumentException("Unknown tutorial card: " + cardName);
+        }
+        card.zone = Zone.Hand;
+        player.hand.add(card);
+        return card;
+    }
+
+    public com.visitor.protocol.Types.Phase getPhase() {
+        return phase;
+    }
+
+    public UUID getActivePlayer() {
+        return activePlayer;
+    }
+
+    public int getStackSize() {
+        return stack == null ? 0 : stack.size();
+    }
+
+    public com.visitor.game.Player getPlayerView(UUID playerId) {
+        return getPlayer(playerId);
+    }
+
+    public int getPlayerHealth(UUID playerId) {
+        com.visitor.game.Player player = getPlayer(playerId);
+        return player == null || player.damagable == null ? 0 : player.damagable.getHealth();
     }
 
     public void purge(UUID controller, UUID cardId) {

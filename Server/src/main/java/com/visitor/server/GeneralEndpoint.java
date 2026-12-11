@@ -102,7 +102,8 @@ public class GeneralEndpoint {
                 try {
                     gameServer.joinQueue(playerName, jqm.getGameType(), jqm.getDecklistList().toArray(new String[jqm.getDecklistCount()]),
                             jqm.getAiDecklistList().toArray(new String[jqm.getAiDecklistCount()]),
-                            draftId.equals("") ? null : UUID.fromString(draftId));
+                            draftId.equals("") ? null : UUID.fromString(draftId),
+                            jqm.getTutorialScenarioId());
                 } catch (IllegalArgumentException e) {
                     LOG.warning(() -> "Rejected JOINQUEUE player=" + playerName + " reason=" + e.getMessage());
                     Session current = this.session;

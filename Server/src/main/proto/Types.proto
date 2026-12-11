@@ -36,6 +36,7 @@ enum GameType {
     AI_VS_AI = 5;
     AI_DRAFT = 6;
     AI_DRAFT_GAME = 7;
+    TUTORIAL = 8;
 }
  
 message Table

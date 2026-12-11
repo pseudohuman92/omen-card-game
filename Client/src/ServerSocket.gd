@@ -34,9 +34,13 @@ func joinQueue(type):
 	jq.set_gameType(type)
 	if type == GS.Types.GameType.P2_DRAFT_GAME or type == GS.Types.GameType.AI_DRAFT_GAME:
 		jq.set_draftId(GS.draft_id)
-	GS.game_decklist.map(func(c): jq.add_decklist(c))
-	if type == GS.Types.GameType.AI_BO1_CONSTRUCTED or type == GS.Types.GameType.AI_VS_AI:
-		GS.ai_decklist.map(func(c): jq.add_aiDecklist(c))
+	if type == GS.Types.GameType.TUTORIAL:
+		if not GS.tutorial_scenario_id.is_empty():
+			jq.set_tutorialScenarioId(GS.tutorial_scenario_id)
+	else:
+		GS.game_decklist.map(func(c): jq.add_decklist(c))
+		if type == GS.Types.GameType.AI_BO1_CONSTRUCTED or type == GS.Types.GameType.AI_VS_AI:
+			GS.ai_decklist.map(func(c): jq.add_aiDecklist(c))
 	send_message(cm)
 
 func decode_proto_message(data):

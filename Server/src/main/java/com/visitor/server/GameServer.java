@@ -6,10 +6,15 @@ import com.visitor.game.Draft;
 import com.visitor.game.Player;
 import com.visitor.game.IllegalGameActionException;
 import com.visitor.game.parts.Game;
+import com.visitor.game.tutorial.TutorialScenarioCatalog;
+import com.visitor.game.tutorial.TutorialSession;
+import com.visitor.game.tutorial.TutorialStepGuard;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
 import com.visitor.helpers.Hashmap;
+import com.visitor.protocol.ClientGameMessages.TutorialControl;
 import com.visitor.protocol.ServerGameMessages.ServerGameMessage;
+import com.visitor.protocol.ServerGameMessages.TutorialStateUpdate;
 import com.visitor.protocol.ServerMessages;
 import com.visitor.protocol.ServerMessages.LoginResponse;
 import com.visitor.protocol.ServerMessages.NewGame;
@@ -41,6 +46,7 @@ import static com.visitor.game.IllegalGameActionException.parseId;
 
 import static com.visitor.protocol.Types.GameType.AI_BO1_CONSTRUCTED;
 import static com.visitor.protocol.Types.GameType.AI_VS_AI;
+import static com.visitor.protocol.Types.GameType.TUTORIAL;
 import static java.util.logging.Level.SEVERE;
 
 /**
@@ -52,17 +58,21 @@ public class GameServer {
 
     private static final Logger LOG = Logger.getLogger(GameServer.class.getName());
     public static final long DEFAULT_DRAFT_TTL_MILLIS = 30L * 60L * 1000L;
+    public static final long DEFAULT_TUTORIAL_TTL_MILLIS = 15L * 60L * 1000L;
     public static final long DEFAULT_SHUTDOWN_TIMEOUT_MILLIS = 5_000L;
 
     //static MetricsDb metricsDb = new MetricsDb();
     public ConcurrentMap<String, GeneralEndpoint> playerConnections;
     public ConcurrentMap<UUID, Game> games;
     public ConcurrentMap<UUID, Draft> drafts;
+    public ConcurrentMap<UUID, TutorialSession> tutorialSessions;
+    private ConcurrentMap<UUID, GameEndpointInterface> tutorialEndpoints;
     public Arraylist<String> chatLog;
     public Arraylist<QueuePlayer> Bo1ConstructedQueue;
     public Arraylist<QueuePlayer> P2DraftQueue;
     public Hashmap<UUID, QueuePlayer> P2DraftGameQueue;
     private volatile long draftTtlMillis = DEFAULT_DRAFT_TTL_MILLIS;
+    private volatile long tutorialTtlMillis = DEFAULT_TUTORIAL_TTL_MILLIS;
     private final long startedAtEpochMs;
     private final AtomicBoolean shuttingDown = new AtomicBoolean(false);
     private final AtomicReference<Thread> shutdownHook = new AtomicReference<>();
@@ -77,6 +87,8 @@ public class GameServer {
         chatLog = new Arraylist<>();
         games = new ConcurrentHashMap<>();
         drafts = new ConcurrentHashMap<>();
+        tutorialSessions = new ConcurrentHashMap<>();
+        tutorialEndpoints = new ConcurrentHashMap<>();
         Bo1ConstructedQueue = new Arraylist<>();
         P2DraftQueue = new Arraylist<>();
         P2DraftGameQueue = new Hashmap<>();
@@ -181,6 +193,14 @@ public class GameServer {
             games.clear();
             activeDrafts = new ArrayList<>(drafts.values());
             drafts.clear();
+            tutorialSessions.clear();
+            for (GameEndpointInterface ep : new ArrayList<>(tutorialEndpoints.values())) {
+                try {
+                    ep.closeImmediately();
+                } catch (RuntimeException ignored) {
+                }
+            }
+            tutorialEndpoints.clear();
             activeProfiles = new ArrayList<>(playerConnections.values());
             playerConnections.clear();
         }
@@ -630,6 +650,10 @@ public class GameServer {
     }
 
     synchronized void joinQueue(String username, Types.GameType gameType, String[] decklist, String[] aiDecklist, UUID draftId) {
+        joinQueue(username, gameType, decklist, aiDecklist, draftId, "");
+    }
+
+    synchronized void joinQueue(String username, Types.GameType gameType, String[] decklist, String[] aiDecklist, UUID draftId, String tutorialScenarioId) {
         if (isShuttingDown()) {
             LOG.warning(() -> "Rejected queue join during shutdown player=" + username + " gameType=" + gameType);
             return;
@@ -655,6 +679,9 @@ public class GameServer {
                 break;
             case AI_DRAFT_GAME:
                 startAiDraftGame(draftId, username, decklist);
+                break;
+            case TUTORIAL:
+                startTutorialGame(username, tutorialScenarioId);
                 break;
         }
 
@@ -874,6 +901,289 @@ public class GameServer {
                 games.remove(gameID, game);
                 game.close();
             }));
+        }
+    }
+
+    // ── Server-Backed Interactive Tutorial Lifecycle ─────────────────────────
+
+    void setTutorialTtlMillis(long ttlMillis) {
+        if (ttlMillis <= 0) {
+            throw new IllegalArgumentException("Tutorial TTL must be positive");
+        }
+        this.tutorialTtlMillis = ttlMillis;
+    }
+
+    public boolean hasTutorialSession(UUID gameID) {
+        return gameID != null && tutorialSessions.containsKey(gameID);
+    }
+
+    public TutorialSession getTutorialSession(UUID gameID) {
+        return gameID == null ? null : tutorialSessions.get(gameID);
+    }
+
+    public TutorialStateUpdate getLastTutorialUpdate(UUID gameID) {
+        TutorialSession session = getTutorialSession(gameID);
+        return session == null ? null : session.getLastUpdate();
+    }
+
+    public synchronized int evictAbandonedTutorials(long nowMillis) {
+        int evicted = 0;
+        for (TutorialSession session : new ArrayList<>(tutorialSessions.values())) {
+            if (nowMillis - session.getLastActivityMillis() >= tutorialTtlMillis) {
+                endTutorialSession(session.getGameId());
+                evicted++;
+            }
+        }
+        return evicted;
+    }
+
+    /** Start a new server-backed tutorial session for {@code username} at {@code scenarioId}. */
+    public synchronized TutorialSession startTutorialGame(String username, String scenarioId) {
+        evictAbandonedTutorials(System.currentTimeMillis());
+        for (TutorialSession existing : new ArrayList<>(tutorialSessions.values())) {
+            if (username.equals(existing.getUsername())) {
+                endTutorialSession(existing.getGameId());
+            }
+        }
+        TutorialScenarioCatalog.ScenarioDefinition scenario = TutorialScenarioCatalog.getById(scenarioId);
+        UUID gameId = UUID.randomUUID();
+        UUID playerId = UUID.randomUUID();
+        UUID opponentId = UUID.randomUUID();
+        TutorialSession session = new TutorialSession(gameId, username, playerId, opponentId, scenario);
+        tutorialSessions.put(gameId, session);
+
+        Game game = buildTutorialGame(gameId, username, playerId, opponentId, scenario);
+        session.buildUpdate(game);
+        LOG.info(() -> "Starting tutorial matchId=" + gameId + " scenario=" + scenario.scenarioId + " player=" + username);
+        registerGame(game, () -> {
+            GeneralEndpoint conn = playerConnections.get(username);
+            if (conn == null) return;
+            try {
+                conn.send(ServerMessage.newBuilder()
+                        .setNewGame(NewGame.newBuilder()
+                                .setGameType(TUTORIAL)
+                                .setAiId(opponentId.toString())
+                                .setGame(game.toGameState(username))));
+            } catch (IOException | EncodeException ex) {
+                LOG.log(SEVERE, "Could not start tutorial matchId=" + gameId + " player=" + username, ex);
+            }
+        });
+        return session;
+    }
+
+    private Game buildTutorialGame(UUID gameId, String username, UUID playerId, UUID opponentId,
+                                   TutorialScenarioCatalog.ScenarioDefinition scenario) {
+        Game game = new Game(gameId);
+        game.disableClocks();
+        game.addToHistory("Game Type: Tutorial (" + scenario.scenarioId + ")");
+        Player human = new Player(game, playerId, username, scenario.playerDeck);
+        Player opponent = new Player(game, opponentId, scenario.opponentName, scenario.opponentDeck);
+        game.setupTutorialMatch(human, opponent, playerId,
+                scenario.playerOpeningDraw, scenario.opponentOpeningDraw,
+                scenario.checkpointSetup != null ? g -> scenario.checkpointSetup.accept(g, playerId) : null);
+        return game;
+    }
+
+    public CompletableFuture<Void> addTutorialConnection(UUID gameID, GameEndpointInterface connection,
+                                                         UUID playerId, UUID opponentId) {
+        TutorialSession session = tutorialSessions.get(gameID);
+        if (session == null || isShuttingDown()
+                || !session.getPlayerId().equals(playerId)
+                || !session.getOpponentId().equals(opponentId)) {
+            connection.closeImmediately();
+            return CompletableFuture.completedFuture(null);
+        }
+        session.touch();
+        tutorialEndpoints.put(gameID, connection);
+        Game game = games.get(gameID);
+        if (game == null || game.isEnded()) {
+            // Reconnect after chapter completion: resend cached state + TutorialStateUpdate.
+            try {
+                connection.resendLastMessage(playerId);
+                sendTutorialUpdateToEndpoint(connection, session.buildUpdate(game));
+            } catch (IOException | EncodeException e) {
+                LOG.log(SEVERE, "Could not resume completed tutorial matchId=" + gameID, e);
+            }
+            return CompletableFuture.completedFuture(null);
+        }
+        return observe(game.executeControl(() -> {
+            if (game.isEnded()) {
+                try {
+                    sendTutorialUpdateToEndpoint(connection, session.buildUpdate(game));
+                } catch (IOException e) {
+                    LOG.log(SEVERE, "Could not send tutorial update matchId=" + gameID, e);
+                }
+                return;
+            }
+            game.addConnection(playerId, connection);
+            game.addConnection(opponentId, connection);
+            try {
+                connection.resendLastMessage(playerId);
+                sendTutorialUpdateToEndpoint(connection, session.buildUpdate(game));
+            } catch (IOException | EncodeException e) {
+                LOG.log(SEVERE, "Could not resume tutorial connection matchId=" + gameID, e);
+            }
+        }));
+    }
+
+    public void removeTutorialConnection(UUID gameID, UUID playerId, UUID opponentId, GameEndpointInterface expected) {
+        tutorialEndpoints.remove(gameID, expected);
+        removeGameConnection(gameID, playerId, expected);
+        removeGameConnection(gameID, opponentId, expected);
+    }
+
+    public CompletableFuture<Void> handleTutorialMessage(UUID gameID, UUID sender, ClientGameMessage message) {
+        TutorialSession session = tutorialSessions.get(gameID);
+        if (session == null) {
+            return handleGameMessage(gameID, sender, message);
+        }
+        session.touch();
+        if (message.hasTutorialControl()) {
+            return handleTutorialControl(gameID, session, message.getTutorialControl());
+        }
+        if (message.hasConcede()) {
+            endTutorialSession(gameID);
+            return CompletableFuture.completedFuture(null);
+        }
+        Game game = games.get(gameID);
+        if (game == null || game.isEnded()) {
+            sendTutorialStateOnly(gameID, session, game);
+            return CompletableFuture.completedFuture(null);
+        }
+        TutorialStepGuard.ValidationResult result = TutorialStepGuard.validate(session, game, sender, message);
+        if (!result.allowed) {
+            session.recordNudge(result.nudgeText);
+            return observe(game.executeControl(() -> {
+                if (!game.isEnded()) {
+                    game.updatePlayer(sender);
+                }
+                sendTutorialStateOnly(gameID, session, game);
+            }));
+        }
+        session.clearNudge();
+        return handleGameMessage(gameID, sender, message).thenRun(() -> {
+            Game current = games.get(gameID);
+            session.evaluateProgress(current != null ? current : game);
+            sendTutorialStateOnly(gameID, session, current != null ? current : game);
+        });
+    }
+
+    public CompletableFuture<Void> handleTutorialOpponentMessage(UUID gameID, UUID opponentId, ClientGameMessage message) {
+        TutorialSession session = tutorialSessions.get(gameID);
+        if (session == null) return CompletableFuture.completedFuture(null);
+        Game game = games.get(gameID);
+        if (game == null || game.isEnded()) return CompletableFuture.completedFuture(null);
+        return handleGameMessage(gameID, opponentId, message).thenRun(() -> {
+            Game current = games.get(gameID);
+            session.evaluateProgress(current != null ? current : game);
+            sendTutorialStateOnly(gameID, session, current != null ? current : game);
+        });
+    }
+
+    public TutorialStateUpdate evaluateTutorialAfterState(UUID gameID, ServerGameMessage outbound) {
+        TutorialSession session = tutorialSessions.get(gameID);
+        if (session == null) return null;
+        Game game = games.get(gameID);
+        session.evaluateProgress(game);
+        return session.buildUpdate(game);
+    }
+
+    private CompletableFuture<Void> handleTutorialControl(UUID gameID, TutorialSession session, TutorialControl control) {
+        switch (control.getAction()) {
+            case TUTORIAL_ACK_STEP:
+                session.acknowledgeStep();
+                sendTutorialStateOnly(gameID, session, games.get(gameID));
+                return CompletableFuture.completedFuture(null);
+            case TUTORIAL_RESTART_CHAPTER:
+                loadTutorialScenario(gameID, session, session.getScenario());
+                return CompletableFuture.completedFuture(null);
+            case TUTORIAL_NEXT_CHAPTER: {
+                String nextId = TutorialScenarioCatalog.nextScenarioId(session.getScenario().scenarioId);
+                if (nextId != null) {
+                    loadTutorialScenario(gameID, session, TutorialScenarioCatalog.getById(nextId));
+                } else {
+                    sendTutorialStateOnly(gameID, session, games.get(gameID));
+                }
+                return CompletableFuture.completedFuture(null);
+            }
+            case TUTORIAL_JUMP_CHAPTER: {
+                String targetId = control.getTargetScenarioId();
+                TutorialScenarioCatalog.ScenarioDefinition target = TutorialScenarioCatalog.getById(targetId);
+                loadTutorialScenario(gameID, session, target);
+                return CompletableFuture.completedFuture(null);
+            }
+            case TUTORIAL_SKIP:
+                endTutorialSession(gameID);
+                return CompletableFuture.completedFuture(null);
+            default:
+                return CompletableFuture.completedFuture(null);
+        }
+    }
+
+    /** Rebuild the tutorial {@link Game} in-place on the same {@code gameID} and WebSocket. */
+    public synchronized void loadTutorialScenario(UUID gameID, TutorialSession session,
+                                                  TutorialScenarioCatalog.ScenarioDefinition nextScenario) {
+        Game oldGame = games.remove(gameID);
+        if (oldGame != null) {
+            if (oldGame.connections != null) {
+                oldGame.connections.clear();
+            }
+            oldGame.close();
+        }
+        session.resetToScenario(nextScenario);
+        Game freshGame = buildTutorialGame(gameID, session.getUsername(),
+                session.getPlayerId(), session.getOpponentId(), nextScenario);
+        games.put(gameID, freshGame);
+        GameEndpointInterface endpoint = tutorialEndpoints.get(gameID);
+        if (endpoint != null) {
+            observe(freshGame.executeControl(() -> {
+                freshGame.addConnection(session.getPlayerId(), endpoint);
+                freshGame.addConnection(session.getOpponentId(), endpoint);
+                freshGame.updatePlayer(session.getPlayerId());
+                sendTutorialStateOnly(gameID, session, freshGame);
+            }));
+        } else {
+            session.buildUpdate(freshGame);
+        }
+    }
+
+    public synchronized void endTutorialSession(UUID gameID) {
+        if (gameID == null) return;
+        tutorialSessions.remove(gameID);
+        GameEndpointInterface endpoint = tutorialEndpoints.remove(gameID);
+        Game game = games.remove(gameID);
+        if (game != null) {
+            if (game.connections != null) {
+                game.connections.clear();
+            }
+            game.close();
+        }
+        if (endpoint != null) {
+            endpoint.closeImmediately();
+        }
+    }
+
+    private void sendTutorialStateOnly(UUID gameID, TutorialSession session, Game game) {
+        TutorialStateUpdate update = session.buildUpdate(game);
+        GameEndpointInterface endpoint = tutorialEndpoints.get(gameID);
+        if (endpoint != null) {
+            try {
+                sendTutorialUpdateToEndpoint(endpoint, update);
+            } catch (IOException e) {
+                LOG.log(SEVERE, "Could not push tutorial state update matchId=" + gameID, e);
+            }
+        }
+    }
+
+    private void sendTutorialUpdateToEndpoint(GameEndpointInterface endpoint, TutorialStateUpdate update) throws IOException {
+        if (endpoint instanceof TutorialEndpoint) {
+            ((TutorialEndpoint) endpoint).sendTutorialUpdate(update);
+        } else {
+            try {
+                endpoint.send(ServerGameMessage.newBuilder().setTutorialStateUpdate(update), null);
+            } catch (EncodeException e) {
+                throw new IOException(e);
+            }
         }
     }
 

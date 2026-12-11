@@ -37,6 +37,7 @@ func _on_pressed():
 			GS.draft_pool_cards.clear()
 			get_tree().change_scene_to_file("res://src/DeckBuilder/DeckBuilder.tscn")
 		"LearnToPlay":
+			GS.queue_type = GS.Types.GameType.TUTORIAL
 			get_tree().change_scene_to_file("res://src/Tutorial/Tutorial.tscn")
 		"PlayDraft":
 			GS.queue_type = GS.Types.GameType.P2_DRAFT

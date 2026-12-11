@@ -19,6 +19,7 @@ signal update_game_state(new_state)
 signal game_ended(win)
 signal decision_requested(kind, request)
 signal connection_failed(reason)
+signal tutorial_state_updated(update)
 
 func play_card(id, use_free_play = null):
 	# Free-play credits require an explicit choice when the card can also be paid for.
@@ -137,6 +138,14 @@ func select_from():
 	SS.clear_selection_data()
 	send_message(cm)
 
+func send_tutorial_control(action: int, target_scenario_id: String = ""):
+	var cm = GS.ClientGameMessages.ClientGameMessage.new()
+	var ctrl = cm.new_tutorialControl()
+	ctrl.set_action(action)
+	if not target_scenario_id.is_empty():
+		ctrl.set_targetScenarioId(target_scenario_id)
+	return send_message(cm)
+
 func decode_proto_message(data):
 	# The server is authoritative: every branch either publishes its new snapshot
 	# or configures the UI to answer the included decision request.
@@ -152,6 +161,9 @@ func decode_proto_message(data):
 	if message.has_updateGameStateP():
 		var lr = message.get_updateGameStateP()
 		update_game_state.emit(lr.get_game())
+
+	elif message.has_tutorialStateUpdate():
+		tutorial_state_updated.emit(message.get_tutorialStateUpdate())
 
 	elif message.has_selectFrom():
 		# SelectionState owns the current target group and completion callback.
@@ -186,8 +198,9 @@ func decode_proto_message(data):
 
 	elif message.has_gameEnd():
 		var lr = message.get_gameEnd()
-		_game_ended = true
-		GS.is_waiting = true
+		if GS.gameType != GS.Types.GameType.TUTORIAL:
+			_game_ended = true
+			GS.is_waiting = true
 		update_game_state.emit(lr.get_game())
 		SFX.finish_match(lr.get_game().get_id(), lr.get_win(), lr.get_reason())
 		game_ended.emit(lr.get_win())

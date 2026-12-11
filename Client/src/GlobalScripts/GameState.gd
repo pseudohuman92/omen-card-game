@@ -45,6 +45,7 @@ var playerId : String
 var gameId : String
 var draft_id : String
 var aiId : String
+var tutorial_scenario_id : String = ""
 
 var queue_type
 var gameType
@@ -140,6 +141,8 @@ func get_game_URL():
 			return base+"/games/"+playerId+"/"+gameId
 		Types.GameType.P2_DRAFT, Types.GameType.AI_DRAFT:
 			return base+"/drafts/"+playerId+"/"+gameId
+		Types.GameType.TUTORIAL:
+			return base+"/tutorial/"+playerId+"/"+gameId+"/"+aiId
 
 func get_phase_name():
 	if !gameState or gameState.get_phase() == Types.Phase.NOPHASE:

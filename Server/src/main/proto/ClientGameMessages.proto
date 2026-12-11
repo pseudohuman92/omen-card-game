@@ -97,6 +97,21 @@ message OptionalReplacementChoiceResponse {
 }
 
 
+enum TutorialControlAction {
+    TUTORIAL_CONTROL_ACTION_UNSPECIFIED = 0;
+    TUTORIAL_ACK_STEP = 1;
+    TUTORIAL_RESTART_CHAPTER = 2;
+    TUTORIAL_NEXT_CHAPTER = 3;
+    TUTORIAL_JUMP_CHAPTER = 4;
+    TUTORIAL_SKIP = 5;
+}
+
+message TutorialControl {
+    TutorialControlAction action = 1;
+    string targetScenarioId = 2;
+}
+
+
 message ClientGameMessage {
     oneof payload {
         PlayCard                        playCard = 1;
@@ -115,5 +130,6 @@ message ClientGameMessage {
         SelectKnowledgeResponse         selectKnowledgeResponse = 14;
         PickCardResponse                pickCardResponse = 15;
         OptionalReplacementChoiceResponse optionalReplacementChoiceResponse = 16;
+        TutorialControl                 tutorialControl = 17;
     }
 }

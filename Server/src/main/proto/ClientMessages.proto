@@ -10,6 +10,7 @@ message JoinQueue {
     GameType gameType = 2;
     string draftId = 3; //To be used when starting a draft game between two matched opponents
     repeated string aiDecklist = 4;
+    string tutorialScenarioId = 5;
 }
 
 message LoadGame {

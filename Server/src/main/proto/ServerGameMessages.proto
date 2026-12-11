@@ -95,6 +95,27 @@ message PickCard {
 
 //TODO: Add draft state update message so you can instantly show that they picked the card.
 
+message TutorialStateUpdate {
+    string scenarioId = 1;
+    int32 chapterIndex = 2;
+    int32 chapterTotal = 3;
+    int32 stepIndex = 4;
+    int32 stepTotal = 5;
+    string chapterTitle = 6;
+    string promptTitle = 7;
+    string promptBody = 8;
+    string hintText = 9;
+    string feedbackText = 10;
+    string nudgeText = 11;
+    string primaryTarget = 12;
+    repeated string secondaryTargets = 13;
+    bool awaitingAck = 14;
+    bool chapterComplete = 15;
+    bool tutorialComplete = 16;
+    bool canSkip = 17;
+    bool canRestart = 18;
+}
+
 message ServerGameMessage {
     oneof payload {
         UpdateGameStateP         updateGameStateP = 1;
@@ -107,5 +128,6 @@ message ServerGameMessage {
         PickCard                pickCard = 8;
         RevealCards             revealCards = 9;
         OptionalReplacementChoice optionalReplacementChoice = 10;
+        TutorialStateUpdate     tutorialStateUpdate = 11;
     }
 }

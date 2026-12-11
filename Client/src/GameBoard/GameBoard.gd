@@ -544,21 +544,12 @@ func _update_phase_indicator(state):
 
 
 func _prepare_tutorial_client():
-	GS.gameType = GS.Types.GameType.BO1_CONSTRUCTED
-	GS.playerId = "tutorial-player"
+	GS.gameType = GS.Types.GameType.TUTORIAL
 	GS.is_waiting = false
 	GS.is_spectating_ai_match = false
 	GS.connection_error = ""
 	GS.pending_decision = ""
 	GS.clear_popup()
-	if is_instance_valid(_action_buttons):
-		_action_buttons.hide()
-	var socket = preload("res://src/Tutorial/TutorialGameSocket.gd").new()
-	socket.name = "TutorialGameSocket"
-	socket.action_requested.connect(_on_tutorial_socket_action)
-	add_child(socket)
-	GS.gameSocket = socket
-	_create_tutorial_submit_button()
 	_find_board_node("LoadingPanel").hide()
 	_find_board_node("AiVsAiResult").hide()
 	_find_board_node("OptionsOverlay").hide()

@@ -713,7 +713,8 @@ enum GameType {
 	AI_BO1_CONSTRUCTED = 4,
 	AI_VS_AI = 5,
 	AI_DRAFT = 6,
-	AI_DRAFT_GAME = 7
+	AI_DRAFT_GAME = 7,
+	TUTORIAL = 8
 }
 
 class Table:

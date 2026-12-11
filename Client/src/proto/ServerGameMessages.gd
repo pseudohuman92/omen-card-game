@@ -1577,6 +1577,286 @@ class PickCard:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+class TutorialStateUpdate:
+	func _init():
+		var service
+
+		__scenarioId = PBField.new("scenarioId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __scenarioId
+		data[__scenarioId.tag] = service
+
+		__chapterIndex = PBField.new("chapterIndex", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __chapterIndex
+		data[__chapterIndex.tag] = service
+
+		__chapterTotal = PBField.new("chapterTotal", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __chapterTotal
+		data[__chapterTotal.tag] = service
+
+		__stepIndex = PBField.new("stepIndex", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __stepIndex
+		data[__stepIndex.tag] = service
+
+		__stepTotal = PBField.new("stepTotal", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __stepTotal
+		data[__stepTotal.tag] = service
+
+		__chapterTitle = PBField.new("chapterTitle", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __chapterTitle
+		data[__chapterTitle.tag] = service
+
+		__promptTitle = PBField.new("promptTitle", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __promptTitle
+		data[__promptTitle.tag] = service
+
+		__promptBody = PBField.new("promptBody", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __promptBody
+		data[__promptBody.tag] = service
+
+		__hintText = PBField.new("hintText", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __hintText
+		data[__hintText.tag] = service
+
+		__feedbackText = PBField.new("feedbackText", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __feedbackText
+		data[__feedbackText.tag] = service
+
+		__nudgeText = PBField.new("nudgeText", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 11, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __nudgeText
+		data[__nudgeText.tag] = service
+
+		__primaryTarget = PBField.new("primaryTarget", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 12, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __primaryTarget
+		data[__primaryTarget.tag] = service
+
+		var __secondaryTargets_default: Array[String] = []
+		__secondaryTargets = PBField.new("secondaryTargets", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 13, true, __secondaryTargets_default)
+		service = PBServiceField.new()
+		service.field = __secondaryTargets
+		data[__secondaryTargets.tag] = service
+
+		__awaitingAck = PBField.new("awaitingAck", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 14, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __awaitingAck
+		data[__awaitingAck.tag] = service
+
+		__chapterComplete = PBField.new("chapterComplete", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 15, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __chapterComplete
+		data[__chapterComplete.tag] = service
+
+		__tutorialComplete = PBField.new("tutorialComplete", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 16, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __tutorialComplete
+		data[__tutorialComplete.tag] = service
+
+		__canSkip = PBField.new("canSkip", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 17, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __canSkip
+		data[__canSkip.tag] = service
+
+		__canRestart = PBField.new("canRestart", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 18, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __canRestart
+		data[__canRestart.tag] = service
+
+	var data = {}
+
+	var __scenarioId: PBField
+	func get_scenarioId() -> String:
+		return __scenarioId.value
+	func clear_scenarioId() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__scenarioId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_scenarioId(value : String) -> void:
+		__scenarioId.value = value
+
+	var __chapterIndex: PBField
+	func get_chapterIndex() -> int:
+		return __chapterIndex.value
+	func clear_chapterIndex() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__chapterIndex.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_chapterIndex(value : int) -> void:
+		__chapterIndex.value = value
+
+	var __chapterTotal: PBField
+	func get_chapterTotal() -> int:
+		return __chapterTotal.value
+	func clear_chapterTotal() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__chapterTotal.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_chapterTotal(value : int) -> void:
+		__chapterTotal.value = value
+
+	var __stepIndex: PBField
+	func get_stepIndex() -> int:
+		return __stepIndex.value
+	func clear_stepIndex() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__stepIndex.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_stepIndex(value : int) -> void:
+		__stepIndex.value = value
+
+	var __stepTotal: PBField
+	func get_stepTotal() -> int:
+		return __stepTotal.value
+	func clear_stepTotal() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__stepTotal.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_stepTotal(value : int) -> void:
+		__stepTotal.value = value
+
+	var __chapterTitle: PBField
+	func get_chapterTitle() -> String:
+		return __chapterTitle.value
+	func clear_chapterTitle() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__chapterTitle.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_chapterTitle(value : String) -> void:
+		__chapterTitle.value = value
+
+	var __promptTitle: PBField
+	func get_promptTitle() -> String:
+		return __promptTitle.value
+	func clear_promptTitle() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__promptTitle.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_promptTitle(value : String) -> void:
+		__promptTitle.value = value
+
+	var __promptBody: PBField
+	func get_promptBody() -> String:
+		return __promptBody.value
+	func clear_promptBody() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__promptBody.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_promptBody(value : String) -> void:
+		__promptBody.value = value
+
+	var __hintText: PBField
+	func get_hintText() -> String:
+		return __hintText.value
+	func clear_hintText() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__hintText.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_hintText(value : String) -> void:
+		__hintText.value = value
+
+	var __feedbackText: PBField
+	func get_feedbackText() -> String:
+		return __feedbackText.value
+	func clear_feedbackText() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__feedbackText.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_feedbackText(value : String) -> void:
+		__feedbackText.value = value
+
+	var __nudgeText: PBField
+	func get_nudgeText() -> String:
+		return __nudgeText.value
+	func clear_nudgeText() -> void:
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__nudgeText.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_nudgeText(value : String) -> void:
+		__nudgeText.value = value
+
+	var __primaryTarget: PBField
+	func get_primaryTarget() -> String:
+		return __primaryTarget.value
+	func clear_primaryTarget() -> void:
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__primaryTarget.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_primaryTarget(value : String) -> void:
+		__primaryTarget.value = value
+
+	var __secondaryTargets: PBField
+	func get_secondaryTargets() -> Array[String]:
+		return __secondaryTargets.value
+	func clear_secondaryTargets() -> void:
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__secondaryTargets.value = []
+	func add_secondaryTargets(value : String) -> void:
+		__secondaryTargets.value.append(value)
+
+	var __awaitingAck: PBField
+	func get_awaitingAck() -> bool:
+		return __awaitingAck.value
+	func clear_awaitingAck() -> void:
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__awaitingAck.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_awaitingAck(value : bool) -> void:
+		__awaitingAck.value = value
+
+	var __chapterComplete: PBField
+	func get_chapterComplete() -> bool:
+		return __chapterComplete.value
+	func clear_chapterComplete() -> void:
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__chapterComplete.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_chapterComplete(value : bool) -> void:
+		__chapterComplete.value = value
+
+	var __tutorialComplete: PBField
+	func get_tutorialComplete() -> bool:
+		return __tutorialComplete.value
+	func clear_tutorialComplete() -> void:
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialComplete.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_tutorialComplete(value : bool) -> void:
+		__tutorialComplete.value = value
+
+	var __canSkip: PBField
+	func get_canSkip() -> bool:
+		return __canSkip.value
+	func clear_canSkip() -> void:
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__canSkip.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_canSkip(value : bool) -> void:
+		__canSkip.value = value
+
+	var __canRestart: PBField
+	func get_canRestart() -> bool:
+		return __canRestart.value
+	func clear_canRestart() -> void:
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__canRestart.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_canRestart(value : bool) -> void:
+		__canRestart.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 class ServerGameMessage:
 	func _init():
 		var service
@@ -1641,6 +1921,12 @@ class ServerGameMessage:
 		service.func_ref = Callable(self, "new_optionalReplacementChoice")
 		data[__optionalReplacementChoice.tag] = service
 
+		__tutorialStateUpdate = PBField.new("tutorialStateUpdate", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 11, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __tutorialStateUpdate
+		service.func_ref = Callable(self, "new_tutorialStateUpdate")
+		data[__tutorialStateUpdate.tag] = service
+
 	var data = {}
 
 	var __updateGameStateP: PBField
@@ -1671,6 +1957,8 @@ class ServerGameMessage:
 		data[9].state = PB_SERVICE_STATE.UNFILLED
 		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
 		__updateGameStateP.value = UpdateGameStateP.new()
 		return __updateGameStateP.value
 
@@ -1702,6 +1990,8 @@ class ServerGameMessage:
 		data[9].state = PB_SERVICE_STATE.UNFILLED
 		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
 		__gameEnd.value = GameEnd.new()
 		return __gameEnd.value
 
@@ -1733,6 +2023,8 @@ class ServerGameMessage:
 		data[9].state = PB_SERVICE_STATE.UNFILLED
 		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
 		__orderCards.value = OrderCards.new()
 		return __orderCards.value
 
@@ -1764,6 +2056,8 @@ class ServerGameMessage:
 		data[9].state = PB_SERVICE_STATE.UNFILLED
 		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
 		__selectFrom.value = SelectFrom.new()
 		return __selectFrom.value
 
@@ -1795,6 +2089,8 @@ class ServerGameMessage:
 		data[9].state = PB_SERVICE_STATE.UNFILLED
 		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
 		__selectXValue.value = SelectXValue.new()
 		return __selectXValue.value
 
@@ -1826,6 +2122,8 @@ class ServerGameMessage:
 		data[9].state = PB_SERVICE_STATE.UNFILLED
 		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
 		__assignDamage.value = AssignDamage.new()
 		return __assignDamage.value
 
@@ -1857,6 +2155,8 @@ class ServerGameMessage:
 		data[9].state = PB_SERVICE_STATE.UNFILLED
 		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
 		__selectKnowledge.value = SelectKnowledge.new()
 		return __selectKnowledge.value
 
@@ -1888,6 +2188,8 @@ class ServerGameMessage:
 		data[9].state = PB_SERVICE_STATE.UNFILLED
 		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
 		__pickCard.value = PickCard.new()
 		return __pickCard.value
 
@@ -1919,6 +2221,8 @@ class ServerGameMessage:
 		data[9].state = PB_SERVICE_STATE.FILLED
 		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
 		__revealCards.value = RevealCards.new()
 		return __revealCards.value
 
@@ -1950,8 +2254,43 @@ class ServerGameMessage:
 		__revealCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[9].state = PB_SERVICE_STATE.UNFILLED
 		data[10].state = PB_SERVICE_STATE.FILLED
+		__tutorialStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
 		__optionalReplacementChoice.value = OptionalReplacementChoice.new()
 		return __optionalReplacementChoice.value
+
+	var __tutorialStateUpdate: PBField
+	func has_tutorialStateUpdate() -> bool:
+		return data[11].state == PB_SERVICE_STATE.FILLED
+	func get_tutorialStateUpdate() -> TutorialStateUpdate:
+		return __tutorialStateUpdate.value
+	func clear_tutorialStateUpdate() -> void:
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_tutorialStateUpdate() -> TutorialStateUpdate:
+		__updateGameStateP.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__gameEnd.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__orderCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__selectFrom.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__selectXValue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__assignDamage.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__selectKnowledge.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__pickCard.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__revealCards.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__optionalReplacementChoice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		data[11].state = PB_SERVICE_STATE.FILLED
+		__tutorialStateUpdate.value = TutorialStateUpdate.new()
+		return __tutorialStateUpdate.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -2004,7 +2343,8 @@ enum GameType {
 	AI_BO1_CONSTRUCTED = 4,
 	AI_VS_AI = 5,
 	AI_DRAFT = 6,
-	AI_DRAFT_GAME = 7
+	AI_DRAFT_GAME = 7,
+	TUTORIAL = 8
 }
 
 class Table:

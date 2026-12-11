@@ -58,6 +58,36 @@ public class Deck extends Arraylist<Card> {
         }
     }
 
+    /**
+     * Create an ordered deck (index 0 = top) without shuffling. Enforces generated-only
+     * restrictions and canonical card resolution identically to constructed decklists.
+     */
+    public static Deck createOrdered(Game game, UUID playerId, List<String> orderedCardNames) {
+        Deck deck = new Deck(game, playerId, new String[0]);
+        if (orderedCardNames == null) {
+            return deck;
+        }
+        for (String raw : orderedCardNames) {
+            if (raw == null || raw.isBlank()) {
+                throw new IllegalArgumentException("Blank card entry in ordered deck");
+            }
+            String name = HelperFunctions.resolveCardName(raw.trim()
+                    .replace(" ", "")
+                    .replace("-", "")
+                    .replace("'", ""));
+            if (isGeneratedOnly(name)) {
+                throw new IllegalArgumentException("Generated-only card cannot be imported into a deck: " + name);
+            }
+            Card c = HelperFunctions.createCard(game, playerId, name);
+            if (c == null) {
+                throw new IllegalArgumentException("Unknown card in ordered deck: " + name);
+            }
+            c.zone = Game.Zone.Deck;
+            deck.add(c);
+        }
+        return deck;
+    }
+
 
     public static final int CONSTRUCTED_MIN_CARDS = 45;
     public static final int CONSTRUCTED_MAX_COPIES = 3;

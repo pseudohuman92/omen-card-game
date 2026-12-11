@@ -709,6 +709,11 @@ class JoinQueue:
 		service.field = __aiDecklist
 		data[__aiDecklist.tag] = service
 
+		__tutorialScenarioId = PBField.new("tutorialScenarioId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __tutorialScenarioId
+		data[__tutorialScenarioId.tag] = service
+
 	var data = {}
 
 	var __decklist: PBField
@@ -746,6 +751,15 @@ class JoinQueue:
 		__aiDecklist.value = []
 	func add_aiDecklist(value : String) -> void:
 		__aiDecklist.value.append(value)
+
+	var __tutorialScenarioId: PBField
+	func get_tutorialScenarioId() -> String:
+		return __tutorialScenarioId.value
+	func clear_tutorialScenarioId() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__tutorialScenarioId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_tutorialScenarioId(value : String) -> void:
+		__tutorialScenarioId.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -1034,7 +1048,8 @@ enum GameType {
 	AI_BO1_CONSTRUCTED = 4,
 	AI_VS_AI = 5,
 	AI_DRAFT = 6,
-	AI_DRAFT_GAME = 7
+	AI_DRAFT_GAME = 7,
+	TUTORIAL = 8
 }
 
 class Table:
