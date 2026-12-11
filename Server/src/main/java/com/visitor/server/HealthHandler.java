@@ -28,8 +28,11 @@ public final class HealthHandler {
     }
 
     public static String buildHealthJson(GameServer server, long nowEpochMs) {
-        boolean ready = server != null && server.isReady();
-        String status = ready ? "ok" : "shutting_down";
+        boolean shuttingDown = server == null || server.isShuttingDown();
+        boolean persistenceReady = server != null && server.isPersistenceHealthy();
+        boolean ready = !shuttingDown && persistenceReady;
+        String status = ready ? "ok" : (shuttingDown ? "shutting_down" : "degraded");
+        String persistenceBackend = server == null ? "none" : server.getPersistenceBackendName();
         int activeMatches = server == null ? 0 : server.getActiveMatchCount();
         int activeDrafts = server == null ? 0 : server.getActiveDraftCount();
         int activeConnections = server == null ? 0 : server.getActiveConnectionCount();
@@ -39,6 +42,8 @@ public final class HealthHandler {
         return "{"
                 + "\"status\":\"" + status + "\","
                 + "\"ready\":" + ready + ","
+                + "\"persistenceBackend\":\"" + persistenceBackend + "\","
+                + "\"persistenceReady\":" + persistenceReady + ","
                 + "\"activeMatches\":" + activeMatches + ","
                 + "\"activeDrafts\":" + activeDrafts + ","
                 + "\"activeConnections\":" + activeConnections + ","

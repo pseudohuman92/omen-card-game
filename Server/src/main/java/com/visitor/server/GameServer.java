@@ -12,6 +12,12 @@ import com.visitor.game.tutorial.TutorialStepGuard;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
 import com.visitor.helpers.Hashmap;
+import com.visitor.persistence.AsyncMatchLogWriter;
+import com.visitor.persistence.MatchSummaryRecord;
+import com.visitor.persistence.PersistenceConfig;
+import com.visitor.persistence.PersistenceFactory;
+import com.visitor.persistence.PersistenceProvider;
+import com.visitor.persistence.PlayerProfileRecord;
 import com.visitor.protocol.ClientGameMessages.TutorialControl;
 import com.visitor.protocol.ServerGameMessages.ServerGameMessage;
 import com.visitor.protocol.ServerGameMessages.TutorialStateUpdate;
@@ -24,11 +30,14 @@ import com.visitor.protocol.ClientGameMessages.ClientGameMessage;
 
 import javax.websocket.EncodeException;
 import java.io.IOException;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.IdentityHashMap;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
@@ -40,6 +49,7 @@ import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 import static com.visitor.game.IllegalGameActionException.parseId;
@@ -65,6 +75,7 @@ public class GameServer {
         public final Types.GameType gameType;
         public final java.util.Map<UUID, UUID> seatOwners;
         public final UUID spectatorOwnerSessionId;
+        public final long startedAtEpochMs;
 
         GameMetadata(Types.GameType gameType, java.util.Map<UUID, UUID> seatOwners, UUID spectatorOwnerSessionId) {
             this.gameType = gameType;
@@ -72,10 +83,13 @@ public class GameServer {
                     ? Collections.emptyMap()
                     : Collections.unmodifiableMap(new java.util.HashMap<>(seatOwners));
             this.spectatorOwnerSessionId = spectatorOwnerSessionId;
+            this.startedAtEpochMs = System.currentTimeMillis();
         }
     }
 
-    //static MetricsDb metricsDb = new MetricsDb();
+    private final PersistenceConfig persistenceConfig;
+    private final PersistenceProvider persistenceProvider;
+    private final AsyncMatchLogWriter asyncMatchLogWriter;
     private final SessionRegistry sessionRegistry;
     public ConcurrentMap<String, GeneralEndpoint> playerConnections;
     final ConcurrentMap<UUID, GeneralEndpoint> sessionConnections;
@@ -101,8 +115,20 @@ public class GameServer {
     }
 
     GameServer(long startedAtEpochMs) {
+        this(startedAtEpochMs, PersistenceConfig.fromEnvironment(), null);
+    }
+
+    public GameServer(long startedAtEpochMs, PersistenceConfig persistenceConfig, PersistenceProvider persistenceProvider) {
         this.startedAtEpochMs = startedAtEpochMs;
-        this.sessionRegistry = new SessionRegistry();
+        this.persistenceConfig = persistenceConfig == null ? PersistenceConfig.fromEnvironment() : persistenceConfig;
+        this.persistenceProvider = persistenceProvider != null
+                ? persistenceProvider
+                : PersistenceFactory.create(this.persistenceConfig);
+        this.asyncMatchLogWriter = new AsyncMatchLogWriter(
+                this.persistenceProvider.matchLogs(),
+                this.persistenceProvider.profiles(),
+                this.persistenceConfig.matchQueueCapacity);
+        this.sessionRegistry = new SessionRegistry(this.persistenceProvider.sessions());
         playerConnections = new ConcurrentHashMap<>();
         sessionConnections = new ConcurrentHashMap<>();
         chatLog = new Arraylist<>();
@@ -120,6 +146,22 @@ public class GameServer {
 
     public SessionRegistry getSessionRegistry() {
         return sessionRegistry;
+    }
+
+    public PersistenceProvider getPersistenceProvider() {
+        return persistenceProvider;
+    }
+
+    public AsyncMatchLogWriter getAsyncMatchLogWriter() {
+        return asyncMatchLogWriter;
+    }
+
+    public String getPersistenceBackendName() {
+        return persistenceProvider.backendName();
+    }
+
+    public boolean isPersistenceHealthy() {
+        return persistenceProvider.isHealthy();
     }
 
     public long getStartedAtEpochMs() {
@@ -143,7 +185,7 @@ public class GameServer {
     }
 
     public boolean isReady() {
-        return !shuttingDown.get();
+        return !shuttingDown.get() && persistenceProvider.isHealthy();
     }
 
     public boolean isShuttingDown() {
@@ -291,6 +333,14 @@ public class GameServer {
             }
         }
 
+        long remainingFlushNanos = Math.max(TimeUnit.MILLISECONDS.toNanos(100L), deadlineNanos - System.nanoTime());
+        AsyncMatchLogWriter.FlushReport flushReport = asyncMatchLogWriter.shutdownAndFlush(remainingFlushNanos);
+        try {
+            persistenceProvider.close();
+        } catch (RuntimeException e) {
+            LOG.log(Level.WARNING, "Error closing persistence provider during shutdown", e);
+        }
+
         long durationMillis = TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - startNanos);
         ShutdownReport report = new ShutdownReport(
                 false,
@@ -299,7 +349,9 @@ public class GameServer {
                 activeDrafts.size(),
                 closedProfileConnections + closedMatchSockets,
                 allExecutorsTerminated,
-                durationMillis);
+                durationMillis,
+                flushReport.flushedCount,
+                flushReport.pendingCount);
         LOG.info(() -> "Graceful shutdown finished " + report);
         return report;
     }
@@ -356,10 +408,19 @@ public class GameServer {
         public final int closedSockets;
         public final boolean allExecutorsTerminated;
         public final long durationMillis;
+        public final int flushedMatchLogs;
+        public final int pendingMatchLogs;
 
         public ShutdownReport(boolean alreadyShutDown, int closedMatches, int terminatedExecutors,
                               int closedDrafts, int closedSockets, boolean allExecutorsTerminated,
                               long durationMillis) {
+            this(alreadyShutDown, closedMatches, terminatedExecutors, closedDrafts, closedSockets,
+                    allExecutorsTerminated, durationMillis, 0, 0);
+        }
+
+        public ShutdownReport(boolean alreadyShutDown, int closedMatches, int terminatedExecutors,
+                              int closedDrafts, int closedSockets, boolean allExecutorsTerminated,
+                              long durationMillis, int flushedMatchLogs, int pendingMatchLogs) {
             this.alreadyShutDown = alreadyShutDown;
             this.closedMatches = closedMatches;
             this.terminatedExecutors = terminatedExecutors;
@@ -367,6 +428,8 @@ public class GameServer {
             this.closedSockets = closedSockets;
             this.allExecutorsTerminated = allExecutorsTerminated;
             this.durationMillis = durationMillis;
+            this.flushedMatchLogs = flushedMatchLogs;
+            this.pendingMatchLogs = pendingMatchLogs;
         }
 
         @Override
@@ -377,6 +440,8 @@ public class GameServer {
                     + " closedDrafts=" + closedDrafts
                     + " closedSockets=" + closedSockets
                     + " allExecutorsTerminated=" + allExecutorsTerminated
+                    + " flushedMatchLogs=" + flushedMatchLogs
+                    + " pendingMatchLogs=" + pendingMatchLogs
                     + " durationMs=" + durationMillis;
         }
     }
@@ -606,6 +671,15 @@ public class GameServer {
         GeneralEndpoint previous = sessionConnections.put(record.sessionId, connection);
         if (previous != null && previous != connection) {
             previous.closeReplaced();
+        }
+        try {
+            if (!persistenceProvider.profiles().findById(record.sessionId).isPresent()) {
+                long now = System.currentTimeMillis();
+                persistenceProvider.profiles().upsert(
+                        PlayerProfileRecord.newProfile(record.sessionId, record.displayName, now));
+            }
+        } catch (RuntimeException ex) {
+            LOG.log(Level.WARNING, "Failed to ensure player profile sessionId=" + record.sessionId, ex);
         }
         UUID ownedGameId = null;
         UUID ownedPlayerId = null;
@@ -1184,13 +1258,80 @@ public class GameServer {
 
     public void removeGame(UUID gameID, Arraylist<String> history) {
         Game game = games.get(gameID);
-        gameMetadata.remove(gameID);
+        GameMetadata meta = gameMetadata.remove(gameID);
         if (game != null) {
             observe(game.executeControl(() -> {
+                Path replayFile = game.getMatchLogPath();
+                boolean ended = game.isEnded();
+                UUID winnerSeatId = game.getWinnerId();
+                int turnCount = game.currentGlobalTurn();
+                long matchSeed = game.getMatchSeed();
+                Map<String, String> participantNames = new LinkedHashMap<>();
+                if (meta != null) {
+                    for (Map.Entry<UUID, UUID> seatOwner : meta.seatOwners.entrySet()) {
+                        UUID sessionOwnerId = seatOwner.getValue();
+                        SessionRegistry.SessionRecord rec = sessionRegistry.getBySessionId(sessionOwnerId);
+                        if (rec != null && sessionOwnerId != null) {
+                            participantNames.put(sessionOwnerId.toString(), rec.displayName);
+                        }
+                    }
+                }
                 games.remove(gameID, game);
                 game.close();
+                if (ended && (meta == null || meta.gameType != TUTORIAL)) {
+                    enqueueCompletedMatchLog(gameID, meta, matchSeed, turnCount, winnerSeatId,
+                            participantNames, replayFile);
+                }
             }));
         }
+    }
+
+    private void enqueueCompletedMatchLog(UUID matchId,
+                                          GameMetadata meta,
+                                          long matchSeed,
+                                          int turnCount,
+                                          UUID winnerSeatId,
+                                          Map<String, String> participantNames,
+                                          Path replayFile) {
+        long endedAt = System.currentTimeMillis();
+        long startedAt = meta != null ? meta.startedAtEpochMs : endedAt;
+        String gameTypeName = meta != null && meta.gameType != null ? meta.gameType.name() : "UNKNOWN";
+        List<UUID> participantPlayerIds = new ArrayList<>();
+        Map<UUID, Boolean> humanOutcomes = new LinkedHashMap<>();
+        UUID winnerOwnerOrSeat = winnerSeatId;
+        if (meta != null && !meta.seatOwners.isEmpty()) {
+            for (Map.Entry<UUID, UUID> seatOwner : meta.seatOwners.entrySet()) {
+                UUID seatId = seatOwner.getKey();
+                UUID sessionOwnerId = seatOwner.getValue();
+                if (sessionOwnerId != null) {
+                    if (!participantPlayerIds.contains(sessionOwnerId)) {
+                        participantPlayerIds.add(sessionOwnerId);
+                    }
+                    if (winnerSeatId != null) {
+                        humanOutcomes.put(sessionOwnerId, winnerSeatId.equals(seatId));
+                        if (winnerSeatId.equals(seatId)) {
+                            winnerOwnerOrSeat = sessionOwnerId;
+                        }
+                    }
+                }
+            }
+        }
+        MatchSummaryRecord summary = new MatchSummaryRecord(
+                matchId,
+                gameTypeName,
+                matchSeed,
+                startedAt,
+                endedAt,
+                turnCount,
+                winnerOwnerOrSeat,
+                "",
+                participantPlayerIds,
+                participantNames,
+                null,
+                persistenceConfig.computeSummaryExpiryEpochSec(endedAt));
+        long replayExpiresAt = persistenceConfig.computeReplayExpiryEpochSec(endedAt);
+        asyncMatchLogWriter.enqueue(new AsyncMatchLogWriter.PendingMatchWrite(
+                summary, replayFile, null, replayExpiresAt, humanOutcomes));
     }
 
     // ── Server-Backed Interactive Tutorial Lifecycle ─────────────────────────
@@ -1480,6 +1621,20 @@ public class GameServer {
 
     private void sendTutorialStateOnly(UUID gameID, TutorialSession session, Game game) {
         TutorialStateUpdate update = session.buildUpdate(game);
+        if (update.getChapterComplete()) {
+            UUID ownerSessionId = tutorialOwners.get(gameID);
+            if (ownerSessionId != null) {
+                try {
+                    persistenceProvider.profiles().markTutorialChapterCompleted(
+                            ownerSessionId,
+                            update.getScenarioId(),
+                            update.getTutorialComplete(),
+                            System.currentTimeMillis());
+                } catch (RuntimeException e) {
+                    LOG.log(Level.WARNING, "Failed to persist tutorial progress sessionId=" + ownerSessionId, e);
+                }
+            }
+        }
         GameEndpointInterface endpoint = tutorialEndpoints.get(gameID);
         if (endpoint != null) {
             try {

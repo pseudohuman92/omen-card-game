@@ -1,25 +1,30 @@
 package com.visitor.server;
 
+import com.visitor.persistence.SessionRepository;
+
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
 import java.util.Base64;
+import java.util.Optional;
 import java.util.UUID;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.function.LongSupplier;
+import java.util.logging.Level;
+import java.util.logging.Logger;
 
 /**
- * In-memory ephemeral session store implementing {@code D1 (Option A)}:
- * server-issued 256-bit {@link SecureRandom} opaque session tokens keyed by
- * SHA-256 hash so raw tokens are never stored in maps or emitted to logs.
- *
- * <p>Designed for seamless future plug-in of a persistent {@code SessionRepository}
- * ({@code OMEN-DB-001}) without changing endpoint authentication semantics.
+ * Session store implementing {@code OMEN-SEC-001 D1 (Option A)} and {@code OMEN-DB-001}:
+ * server-issued 256-bit {@link SecureRandom} opaque session tokens keyed by SHA-256 hash so
+ * raw tokens are never stored at rest or emitted to logs. Optionally backed by a persistent
+ * {@link SessionRepository} (e.g., DynamoDB {@code omen_sessions}) with throttled TTL touches.
  */
 public final class SessionRegistry {
+    private static final Logger LOG = Logger.getLogger(SessionRegistry.class.getName());
     public static final long DEFAULT_SESSION_TTL_MILLIS = 24L * 60L * 60L * 1000L;
+    static final long TOUCH_THROTTLE_MILLIS = 5L * 60L * 1000L;
     private static final int TOKEN_BYTES = 32; // 256 bits
     private static final int MAX_TOKEN_LENGTH = 128;
 
@@ -32,13 +37,20 @@ public final class SessionRegistry {
         public final String displayName;
         public final long createdAtMillis;
         private volatile long lastAccessedMillis;
+        private volatile long lastPersistedTouchMillis;
 
         SessionRecord(UUID sessionId, String tokenHashHex, String displayName, long nowMillis) {
+            this(sessionId, tokenHashHex, displayName, nowMillis, nowMillis);
+        }
+
+        SessionRecord(UUID sessionId, String tokenHashHex, String displayName,
+                      long createdAtMillis, long lastAccessedMillis) {
             this.sessionId = sessionId;
             this.tokenHashHex = tokenHashHex;
             this.displayName = displayName;
-            this.createdAtMillis = nowMillis;
-            this.lastAccessedMillis = nowMillis;
+            this.createdAtMillis = createdAtMillis;
+            this.lastAccessedMillis = lastAccessedMillis;
+            this.lastPersistedTouchMillis = lastAccessedMillis;
         }
 
         public long getLastAccessedMillis() {
@@ -47,6 +59,14 @@ public final class SessionRegistry {
 
         void touch(long nowMillis) {
             this.lastAccessedMillis = nowMillis;
+        }
+
+        boolean shouldPersistTouch(long nowMillis) {
+            return (nowMillis - lastPersistedTouchMillis) >= TOUCH_THROTTLE_MILLIS;
+        }
+
+        void markTouchPersisted(long nowMillis) {
+            this.lastPersistedTouchMillis = nowMillis;
         }
     }
 
@@ -63,16 +83,29 @@ public final class SessionRegistry {
     private final ConcurrentMap<String, SessionRecord> byTokenHash = new ConcurrentHashMap<>();
     private final ConcurrentMap<UUID, SessionRecord> bySessionId = new ConcurrentHashMap<>();
     private final LongSupplier clockMillis;
+    private final SessionRepository repository;
     private volatile long sessionTtlMillis;
 
     public SessionRegistry() {
         this(System::currentTimeMillis,
-                Long.getLong("omen.sessionTtlMillis", DEFAULT_SESSION_TTL_MILLIS));
+                Long.getLong("omen.sessionTtlMillis", DEFAULT_SESSION_TTL_MILLIS),
+                null);
+    }
+
+    public SessionRegistry(SessionRepository repository) {
+        this(System::currentTimeMillis,
+                Long.getLong("omen.sessionTtlMillis", DEFAULT_SESSION_TTL_MILLIS),
+                repository);
     }
 
     SessionRegistry(LongSupplier clockMillis, long sessionTtlMillis) {
-        this.clockMillis = clockMillis;
+        this(clockMillis, sessionTtlMillis, null);
+    }
+
+    public SessionRegistry(LongSupplier clockMillis, long sessionTtlMillis, SessionRepository repository) {
+        this.clockMillis = clockMillis == null ? System::currentTimeMillis : clockMillis;
         this.sessionTtlMillis = Math.max(1_000L, sessionTtlMillis);
+        this.repository = repository;
     }
 
     public void setSessionTtlMillis(long ttlMillis) {
@@ -94,11 +127,21 @@ public final class SessionRegistry {
         SessionRecord record = new SessionRecord(sessionId, tokenHash, sanitizedName, now);
         byTokenHash.put(tokenHash, record);
         bySessionId.put(sessionId, record);
+        if (repository != null) {
+            long expiresAtEpochSec = computeExpiresAtEpochSec(now);
+            try {
+                repository.save(new com.visitor.persistence.SessionRecord(
+                        tokenHash, sessionId, sanitizedName, now, now, expiresAtEpochSec));
+            } catch (RuntimeException e) {
+                LOG.log(Level.WARNING, "Failed to persist new session sessionId=" + sessionId, e);
+            }
+        }
         return new IssuedSession(record, rawToken);
     }
 
     /**
      * Validate a raw bearer token and refresh its sliding TTL.
+     * Hydrates from {@link SessionRepository} on cache miss so sessions survive restarts.
      * Returns {@code null} if the token is missing, malformed, unknown, or expired.
      */
     public SessionRecord authenticateToken(String rawToken) {
@@ -106,16 +149,43 @@ public final class SessionRegistry {
             return null;
         }
         String tokenHash = sha256Hex(rawToken);
+        long now = clockMillis.getAsLong();
         SessionRecord record = byTokenHash.get(tokenHash);
+        if (record == null && repository != null) {
+            try {
+                Optional<com.visitor.persistence.SessionRecord> persisted = repository.findByTokenHash(tokenHash);
+                if (persisted.isPresent()) {
+                    com.visitor.persistence.SessionRecord p = persisted.get();
+                    if ((p.expiresAtEpochSec <= 0L || (now / 1000L) < p.expiresAtEpochSec)
+                            && (now - p.lastActivityEpochMs) < sessionTtlMillis) {
+                        record = new SessionRecord(
+                                p.sessionId, p.tokenHashHex, p.displayName,
+                                p.createdAtEpochMs, p.lastActivityEpochMs);
+                        byTokenHash.put(tokenHash, record);
+                        bySessionId.put(p.sessionId, record);
+                    }
+                }
+            } catch (RuntimeException e) {
+                LOG.log(Level.WARNING, "Failed to hydrate session from repository", e);
+            }
+        }
         if (record == null) {
             return null;
         }
-        long now = clockMillis.getAsLong();
         if (now - record.getLastAccessedMillis() >= sessionTtlMillis) {
             invalidate(record.sessionId);
             return null;
         }
         record.touch(now);
+        if (repository != null && record.shouldPersistTouch(now)) {
+            long expiresAtEpochSec = computeExpiresAtEpochSec(now);
+            try {
+                repository.touchExpiration(tokenHash, now, expiresAtEpochSec);
+                record.markTouchPersisted(now);
+            } catch (RuntimeException e) {
+                LOG.log(Level.WARNING, "Failed to touch persisted session sessionId=" + record.sessionId, e);
+            }
+        }
         return record;
     }
 
@@ -128,6 +198,13 @@ public final class SessionRegistry {
         SessionRecord removed = bySessionId.remove(sessionId);
         if (removed != null) {
             byTokenHash.remove(removed.tokenHashHex, removed);
+            if (repository != null) {
+                try {
+                    repository.revokeByTokenHash(removed.tokenHashHex);
+                } catch (RuntimeException e) {
+                    LOG.log(Level.WARNING, "Failed to revoke persisted session sessionId=" + sessionId, e);
+                }
+            }
         }
     }
 
@@ -147,9 +224,14 @@ public final class SessionRegistry {
         return bySessionId.size();
     }
 
+    /** Clears process-local session cache without revoking durable repository records. */
     public void clear() {
         byTokenHash.clear();
         bySessionId.clear();
+    }
+
+    private long computeExpiresAtEpochSec(long nowMillis) {
+        return Math.max(1L, (nowMillis + sessionTtlMillis + 999L) / 1000L);
     }
 
     static String sha256Hex(String value) {

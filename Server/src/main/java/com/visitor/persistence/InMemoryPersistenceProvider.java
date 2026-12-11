@@ -1,0 +1,308 @@
+package com.visitor.persistence;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
+import java.util.Comparator;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.ConcurrentMap;
+import java.util.function.LongSupplier;
+
+/**
+ * Thread-safe offline {@link PersistenceProvider} default ({@code OMEN_DB_BACKEND=memory}).
+ * Requires zero external services or AWS credentials.
+ */
+public final class InMemoryPersistenceProvider implements PersistenceProvider {
+    private final LongSupplier clockMillis;
+    private final InMemoryProfileRepository profileRepository;
+    private final InMemoryDeckRepository deckRepository;
+    private final InMemoryReplayBlobStore replayBlobStore;
+    private final InMemoryMatchLogRepository matchLogRepository;
+    private final InMemorySessionRepository sessionRepository;
+
+    public InMemoryPersistenceProvider() {
+        this(System::currentTimeMillis);
+    }
+
+    public InMemoryPersistenceProvider(LongSupplier clockMillis) {
+        this.clockMillis = clockMillis == null ? System::currentTimeMillis : clockMillis;
+        this.profileRepository = new InMemoryProfileRepository();
+        this.deckRepository = new InMemoryDeckRepository();
+        this.replayBlobStore = new InMemoryReplayBlobStore(this.clockMillis);
+        this.matchLogRepository = new InMemoryMatchLogRepository(this.replayBlobStore, this.clockMillis);
+        this.sessionRepository = new InMemorySessionRepository(this.clockMillis);
+    }
+
+    @Override
+    public String backendName() {
+        return PersistenceConfig.BACKEND_MEMORY;
+    }
+
+    @Override
+    public ProfileRepository profiles() {
+        return profileRepository;
+    }
+
+    @Override
+    public DeckRepository decks() {
+        return deckRepository;
+    }
+
+    @Override
+    public MatchLogRepository matchLogs() {
+        return matchLogRepository;
+    }
+
+    @Override
+    public SessionRepository sessions() {
+        return sessionRepository;
+    }
+
+    @Override
+    public ReplayBlobStore replayBlobStore() {
+        return replayBlobStore;
+    }
+
+    @Override
+    public boolean isHealthy() {
+        return true;
+    }
+
+    @Override
+    public void close() {
+        // Nothing external to release.
+    }
+
+    public static final class InMemoryProfileRepository implements ProfileRepository {
+        private final ConcurrentMap<UUID, PlayerProfileRecord> profiles = new ConcurrentHashMap<>();
+
+        @Override
+        public Optional<PlayerProfileRecord> findById(UUID playerId) {
+            return playerId == null ? Optional.empty() : Optional.ofNullable(profiles.get(playerId));
+        }
+
+        @Override
+        public PlayerProfileRecord upsert(PlayerProfileRecord profile) {
+            profiles.put(profile.playerId, profile);
+            return profile;
+        }
+
+        @Override
+        public void recordMatchOutcome(UUID playerId, boolean won, long completedAtEpochMs) {
+            if (playerId == null) return;
+            profiles.compute(playerId, (id, existing) -> {
+                PlayerProfileRecord base = existing != null
+                        ? existing
+                        : PlayerProfileRecord.newProfile(id, "", completedAtEpochMs);
+                return base.withMatchOutcome(won, completedAtEpochMs);
+            });
+        }
+
+        @Override
+        public void markTutorialChapterCompleted(UUID playerId, String scenarioId,
+                                                 boolean tutorialComplete, long updatedAtEpochMs) {
+            if (playerId == null) return;
+            profiles.compute(playerId, (id, existing) -> {
+                PlayerProfileRecord base = existing != null
+                        ? existing
+                        : PlayerProfileRecord.newProfile(id, "", updatedAtEpochMs);
+                return base.withTutorialChapterCompleted(scenarioId, tutorialComplete, updatedAtEpochMs);
+            });
+        }
+    }
+
+    public static final class InMemoryDeckRepository implements DeckRepository {
+        private final ConcurrentMap<UUID, ConcurrentMap<UUID, SavedDeckRecord>> byPlayer = new ConcurrentHashMap<>();
+
+        @Override
+        public List<SavedDeckRecord> listByPlayer(UUID playerId) {
+            if (playerId == null) return Collections.emptyList();
+            Map<UUID, SavedDeckRecord> decks = byPlayer.get(playerId);
+            if (decks == null || decks.isEmpty()) return Collections.emptyList();
+            List<SavedDeckRecord> result = new ArrayList<>(decks.values());
+            result.sort(Comparator.comparingLong((SavedDeckRecord d) -> d.updatedAtEpochMs).reversed()
+                    .thenComparing(d -> d.deckId.toString()));
+            return Collections.unmodifiableList(result);
+        }
+
+        @Override
+        public Optional<SavedDeckRecord> findById(UUID playerId, UUID deckId) {
+            if (playerId == null || deckId == null) return Optional.empty();
+            Map<UUID, SavedDeckRecord> decks = byPlayer.get(playerId);
+            return decks == null ? Optional.empty() : Optional.ofNullable(decks.get(deckId));
+        }
+
+        @Override
+        public SavedDeckRecord save(SavedDeckRecord deck) {
+            byPlayer.computeIfAbsent(deck.playerId, k -> new ConcurrentHashMap<>()).put(deck.deckId, deck);
+            return deck;
+        }
+
+        @Override
+        public boolean delete(UUID playerId, UUID deckId) {
+            if (playerId == null || deckId == null) return false;
+            Map<UUID, SavedDeckRecord> decks = byPlayer.get(playerId);
+            return decks != null && decks.remove(deckId) != null;
+        }
+    }
+
+    public static final class InMemoryReplayBlobStore implements ReplayBlobStore {
+        private static final class StoredBlob {
+            final byte[] bytes;
+            final long expiresAtEpochSec;
+
+            StoredBlob(byte[] bytes, long expiresAtEpochSec) {
+                this.bytes = bytes;
+                this.expiresAtEpochSec = expiresAtEpochSec;
+            }
+        }
+
+        private final ConcurrentMap<UUID, StoredBlob> blobs = new ConcurrentHashMap<>();
+        private final LongSupplier clockMillis;
+
+        public InMemoryReplayBlobStore(LongSupplier clockMillis) {
+            this.clockMillis = clockMillis == null ? System::currentTimeMillis : clockMillis;
+        }
+
+        @Override
+        public String saveReplayBlob(UUID matchId, byte[] gzippedPayload, long expiresAtEpochSec) {
+            if (matchId == null || gzippedPayload == null || gzippedPayload.length == 0) {
+                return null;
+            }
+            blobs.put(matchId, new StoredBlob(Arrays.copyOf(gzippedPayload, gzippedPayload.length), expiresAtEpochSec));
+            return "memory:blob:" + matchId;
+        }
+
+        @Override
+        public Optional<byte[]> loadReplayBlob(UUID matchId) {
+            if (matchId == null) return Optional.empty();
+            StoredBlob blob = blobs.get(matchId);
+            if (blob == null) return Optional.empty();
+            long nowSec = clockMillis.getAsLong() / 1000L;
+            if (blob.expiresAtEpochSec > 0L && nowSec >= blob.expiresAtEpochSec) {
+                blobs.remove(matchId, blob);
+                return Optional.empty();
+            }
+            return Optional.of(Arrays.copyOf(blob.bytes, blob.bytes.length));
+        }
+
+        @Override
+        public void deleteReplayBlob(UUID matchId) {
+            if (matchId != null) {
+                blobs.remove(matchId);
+            }
+        }
+    }
+
+    public static final class InMemoryMatchLogRepository implements MatchLogRepository {
+        private final ConcurrentMap<UUID, MatchSummaryRecord> summaries = new ConcurrentHashMap<>();
+        private final ConcurrentMap<UUID, ConcurrentMap<UUID, MatchSummaryRecord>> byPlayer = new ConcurrentHashMap<>();
+        private final ReplayBlobStore replayBlobStore;
+        private final LongSupplier clockMillis;
+
+        public InMemoryMatchLogRepository(ReplayBlobStore replayBlobStore, LongSupplier clockMillis) {
+            this.replayBlobStore = replayBlobStore;
+            this.clockMillis = clockMillis == null ? System::currentTimeMillis : clockMillis;
+        }
+
+        @Override
+        public void saveMatchSummary(MatchSummaryRecord summary) {
+            summaries.put(summary.matchId, summary);
+            for (UUID playerId : summary.participantPlayerIds) {
+                if (playerId != null) {
+                    byPlayer.computeIfAbsent(playerId, k -> new ConcurrentHashMap<>())
+                            .put(summary.matchId, summary);
+                }
+            }
+        }
+
+        @Override
+        public Optional<MatchSummaryRecord> findMatchSummary(UUID matchId) {
+            if (matchId == null) return Optional.empty();
+            MatchSummaryRecord rec = summaries.get(matchId);
+            if (rec == null || isExpired(rec)) {
+                return Optional.empty();
+            }
+            return Optional.of(rec);
+        }
+
+        @Override
+        public List<MatchSummaryRecord> listRecentMatchesForPlayer(UUID playerId, int limit) {
+            if (playerId == null || limit <= 0) return Collections.emptyList();
+            Map<UUID, MatchSummaryRecord> map = byPlayer.get(playerId);
+            if (map == null || map.isEmpty()) return Collections.emptyList();
+            List<MatchSummaryRecord> list = new ArrayList<>();
+            for (MatchSummaryRecord rec : map.values()) {
+                if (!isExpired(rec)) {
+                    list.add(rec);
+                }
+            }
+            list.sort(Comparator.comparingLong((MatchSummaryRecord m) -> m.endedAtEpochMs).reversed()
+                    .thenComparing(m -> m.matchId.toString()));
+            if (list.size() > limit) {
+                return Collections.unmodifiableList(new ArrayList<>(list.subList(0, limit)));
+            }
+            return Collections.unmodifiableList(list);
+        }
+
+        @Override
+        public String saveReplay(UUID matchId, byte[] gzippedJsonl, long expiresAtEpochSec) {
+            return replayBlobStore.saveReplayBlob(matchId, gzippedJsonl, expiresAtEpochSec);
+        }
+
+        @Override
+        public Optional<byte[]> loadReplay(UUID matchId) {
+            return replayBlobStore.loadReplayBlob(matchId);
+        }
+
+        private boolean isExpired(MatchSummaryRecord rec) {
+            long nowSec = clockMillis.getAsLong() / 1000L;
+            return rec.expiresAtEpochSec > 0L && nowSec >= rec.expiresAtEpochSec;
+        }
+    }
+
+    public static final class InMemorySessionRepository implements SessionRepository {
+        private final ConcurrentMap<String, SessionRecord> sessions = new ConcurrentHashMap<>();
+        private final LongSupplier clockMillis;
+
+        public InMemorySessionRepository(LongSupplier clockMillis) {
+            this.clockMillis = clockMillis == null ? System::currentTimeMillis : clockMillis;
+        }
+
+        @Override
+        public Optional<SessionRecord> findByTokenHash(String sha256HexToken) {
+            if (sha256HexToken == null || sha256HexToken.isEmpty()) return Optional.empty();
+            SessionRecord rec = sessions.get(sha256HexToken);
+            if (rec == null) return Optional.empty();
+            long nowSec = clockMillis.getAsLong() / 1000L;
+            if (rec.expiresAtEpochSec > 0L && nowSec >= rec.expiresAtEpochSec) {
+                sessions.remove(sha256HexToken, rec);
+                return Optional.empty();
+            }
+            return Optional.of(rec);
+        }
+
+        @Override
+        public void save(SessionRecord record) {
+            sessions.put(record.tokenHashHex, record);
+        }
+
+        @Override
+        public void touchExpiration(String sha256HexToken, long lastActivityEpochMs, long expiresAtEpochSec) {
+            if (sha256HexToken == null) return;
+            sessions.computeIfPresent(sha256HexToken,
+                    (k, existing) -> existing.withTouchedExpiration(lastActivityEpochMs, expiresAtEpochSec));
+        }
+
+        @Override
+        public void revokeByTokenHash(String sha256HexToken) {
+            if (sha256HexToken != null) {
+                sessions.remove(sha256HexToken);
+            }
+        }
+    }
+}
