@@ -114,9 +114,11 @@ func setup(card_data, collection_card := false, square := false):
 	_close_button = Button.new()
 	_close_button.name = "ClosePreviewButton"
 	_close_button.text = "CLOSE"
-	_close_button.custom_minimum_size = Vector2(104, 48)
-	_close_button.size = Vector2(104, 48)
-	_close_button.position = Vector2(viewport_size.x - safe_right - 120.0, safe_top + 16.0)
+	_close_button.icon = preload("res://assets/ui/kit/icons/png_64/ui_icon_close_64.png")
+	_close_button.expand_icon = true
+	_close_button.custom_minimum_size = Vector2(118, 48)
+	_close_button.size = Vector2(118, 48)
+	_close_button.position = Vector2(viewport_size.x - safe_right - 134.0, safe_top + 16.0)
 	_close_button.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_close_button.add_theme_font_override("font", HEADING_FONT)
 	_close_button.add_theme_font_size_override("font_size", 20)
@@ -148,16 +150,7 @@ func _add_tooltips(surface: Control, abilities: Array[String], position: Vector2
 	panel.position = position
 	panel.size = panel_size
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#171b1f")
-	style.border_color = Color("#805453")
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(4)
-	style.content_margin_left = 12.0
-	style.content_margin_right = 12.0
-	style.content_margin_top = 9.0
-	style.content_margin_bottom = 9.0
-	panel.add_theme_stylebox_override("panel", style)
+	panel.add_theme_stylebox_override("panel", preload("res://assets/ui/kit/styles/ui_panel_tooltip.tres"))
 	surface.add_child(panel)
 	_tooltip_panel = panel
 

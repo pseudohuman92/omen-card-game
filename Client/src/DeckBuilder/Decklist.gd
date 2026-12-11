@@ -21,9 +21,17 @@ func clear():
 		remove_child(child)
 		child.queue_free()
 
-func _process(delta):
+func _process(_delta):
+	var builder = find_parent("DeckBuilder")
+	if is_instance_valid(builder) and builder.has_method("is_draft_mode") and builder.is_draft_mode():
+		return
 	# Other deck-builder widgets mark the shared list dirty after an edit.
 	if GS.decklist_changed:
 		populate(GS.decklist)
-		find_parent("DeckBuilder").find_child("DeckName").update()
+		if is_instance_valid(builder):
+			var deck_name_node = builder.find_child("DeckName", true, false)
+			if is_instance_valid(deck_name_node):
+				deck_name_node.update()
+			if builder.has_method("update_deck_count"):
+				builder.update_deck_count()
 		GS.decklist_changed = false

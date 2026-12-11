@@ -1,15 +1,15 @@
 [gd_resource type="StyleBoxTexture" format=3 uid="uid://by0rvqvrgari"]
 
-[ext_resource type="Texture2D" uid="uid://b62dq5k31mdlo" path="res://assets/ui/library/panels/radar_transparent.png" id="1_slot"]
+[ext_resource type="Texture2D" path="res://assets/ui/kit/surfaces/panels/ui_panel_inset.png" id="1_slot"]
 
 [resource]
+content_margin_left = 4.0
+content_margin_top = 4.0
+content_margin_right = 4.0
+content_margin_bottom = 4.0
 texture = ExtResource("1_slot")
-texture_margin_left = 10.0
-texture_margin_top = 10.0
-texture_margin_right = 10.0
-texture_margin_bottom = 10.0
-modulate_color = Color(0.9, 0.91, 0.9, 1)
-content_margin_left = 2.0
-content_margin_top = 2.0
-content_margin_right = 2.0
-content_margin_bottom = 2.0
+texture_margin_left = 12.0
+texture_margin_top = 12.0
+texture_margin_right = 12.0
+texture_margin_bottom = 12.0
+modulate_color = Color(0.95, 0.96, 0.97, 1)

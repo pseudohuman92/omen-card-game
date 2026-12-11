@@ -5,17 +5,9 @@
 [ext_resource type="Theme" uid="uid://y7aot7vogdr6" path="res://src/Themes/MainTheme.tres" id="3_theme"]
 [ext_resource type="Texture2D" uid="uid://bij2elpga8pt3" path="res://assets/backgrounds/omen_board_background.png" id="4_background"]
 [ext_resource type="Texture2D" uid="uid://yiewfd1uc166" path="res://assets/ui/omen_components/logo/omen_nav_logo.png" id="5_logo"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_background"]
-bg_color = Color(0.065, 0.08, 0.09, 1)
-border_width_left = 2
-border_width_top = 2
-border_width_right = 2
-border_width_bottom = 2
-border_color = Color(0.42, 0.48, 0.5, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_fill"]
-bg_color = Color(0.2, 0.68, 0.78, 1)
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_panel_elevated.tres" id="6_panel_elevated"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_divider_ornate_h.tres" id="7_divider_ornate"]
+[ext_resource type="FontVariation" path="res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres" id="8_heading_font"]
 
 [node name="CardArtLoading" type="Control" unique_id=822833317]
 layout_mode = 3
@@ -28,7 +20,7 @@ theme = ExtResource("3_theme")
 script = ExtResource("1_script")
 
 [node name="Background" type="TextureRect" parent="." unique_id=1701286929]
-modulate = Color(0.31, 0.34, 0.36, 1)
+modulate = Color(0.28, 0.3, 0.32, 1)
 layout_mode = 0
 anchor_right = 1.0
 anchor_bottom = 1.0
@@ -45,7 +37,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.03, 0.04, 0.05, 0.72)
+color = Color(0.043137, 0.05098, 0.058824, 0.76)
 
 [node name="Logo" type="TextureRect" parent="." unique_id=1445328978]
 layout_mode = 0
@@ -70,42 +62,52 @@ grow_horizontal = 2
 grow_vertical = 2
 
 [node name="Panel" type="PanelContainer" parent="Center" unique_id=387298914]
-custom_minimum_size = Vector2(760, 300)
+custom_minimum_size = Vector2(760, 290)
 layout_mode = 2
+theme_override_styles/panel = ExtResource("6_panel_elevated")
 
 [node name="Margin" type="MarginContainer" parent="Center/Panel" unique_id=1838701050]
 layout_mode = 2
-theme_override_constants/margin_left = 44
-theme_override_constants/margin_top = 34
-theme_override_constants/margin_right = 44
-theme_override_constants/margin_bottom = 34
+theme_override_constants/margin_left = 40
+theme_override_constants/margin_top = 28
+theme_override_constants/margin_right = 40
+theme_override_constants/margin_bottom = 28
 
 [node name="VBox" type="VBoxContainer" parent="Center/Panel/Margin" unique_id=1937621145]
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 
 [node name="Heading" type="Label" parent="Center/Panel/Margin/VBox" unique_id=2030380532]
 layout_mode = 2
-theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.952941, 0.941176, 0.917647, 1)
+theme_override_fonts/font = ExtResource("8_heading_font")
+theme_override_font_sizes/font_size = 28
 text = "PREPARING CARD ART"
 horizontal_alignment = 1
 
+[node name="Divider" type="HSeparator" parent="Center/Panel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+theme_override_styles/separator = ExtResource("7_divider_ornate")
+
 [node name="Status" type="Label" parent="Center/Panel/Margin/VBox" unique_id=637305872]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.839216, 0.831373, 0.807843, 1)
+theme_override_font_sizes/font_size = 18
 text = "Checking card art..."
 horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="Progress" type="ProgressBar" parent="Center/Panel/Margin/VBox" unique_id=754184691]
-custom_minimum_size = Vector2(0, 28)
+custom_minimum_size = Vector2(0, 24)
 layout_mode = 2
-theme_override_styles/background = SubResource("StyleBoxFlat_progress_background")
-theme_override_styles/fill = SubResource("StyleBoxFlat_progress_fill")
 max_value = 1.0
 show_percentage = false
 
 [node name="Detail" type="Label" parent="Center/Panel/Margin/VBox" unique_id=619939497]
 layout_mode = 2
+theme_override_colors/font_color = Color(0.607843, 0.635294, 0.65098, 1)
+theme_override_font_sizes/font_size = 15
 text = "Reading card database..."
 horizontal_alignment = 1
 autowrap_mode = 3
@@ -113,7 +115,7 @@ autowrap_mode = 3
 [node name="Actions" type="HBoxContainer" parent="Center/Panel/Margin/VBox" unique_id=1774614187]
 visible = false
 layout_mode = 2
-theme_override_constants/separation = 18
+theme_override_constants/separation = 16
 alignment = 1
 
 [node name="Retry" type="Button" parent="Center/Panel/Margin/VBox/Actions" unique_id=1229083963]
@@ -124,6 +126,7 @@ text = "RETRY DOWNLOAD"
 [node name="Continue" type="Button" parent="Center/Panel/Margin/VBox/Actions" unique_id=1085740685]
 custom_minimum_size = Vector2(220, 48)
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 text = "CONTINUE TO GAME"
 
 [node name="CardArtDownloader" type="Node" parent="." unique_id=1152743886]

@@ -33,6 +33,8 @@ func _on_pressed():
 	print("Click")
 	match name:
 		"DeckBuilder":
+			GS.draft_pool_decklist.clear()
+			GS.draft_pool_cards.clear()
 			get_tree().change_scene_to_file("res://src/DeckBuilder/DeckBuilder.tscn")
 		"LearnToPlay":
 			get_tree().change_scene_to_file("res://src/Tutorial/Tutorial.tscn")

@@ -1,9 +1,9 @@
 # OMEN — Client UI Audit & Coherent Overhaul Plan (`OMEN-CLIENT-UI-001`)
 
-**Status:** Phase 1 Complete — Awaiting User Sign-Off on **Section 5: Design System Approval Gate** before Phase 2 production UI mutations.  
-**Audit Date:** 2026-12-11 (Base `main` SHA `7ae58c8c5b47`)  
+**Status:** Phase 2 & Phase 3 Complete — All 6 Option A Design System Rulings Implemented & Locally Verified (2026-12-11).  
+**Audit Date:** 2026-12-11 (Rebased onto `origin/main` `fbeb327`)  
 **Visual Authority:** `Guides/OMEN_Visual_Aesthetic_Guidelines.md` (Dark Low Fantasy), `Guides/docs/CLIENT_UI_ASSET_KIT.md` (`OMEN-CLIENT-UI-KIT-001`), `Client/AGENTS.md`  
-**Graphical Evidence:** 11 full-resolution `1920×1080` Godot 4.7.2 `xvfb-run -a` viewport captures inspected locally under `/tmp/omen-ui-audit/` (temporary audit artifacts, not committed).
+**Graphical Evidence:** 11 before-overhaul (`/tmp/omen-ui-audit/`) and 10 matching after-overhaul (`/tmp/omen-ui-after/`) `1920×1080` Godot 4.7.2 `xvfb-run -a` viewport captures inspected locally (temporary artifacts, not committed).
 
 ---
 
@@ -165,3 +165,21 @@ Before Phase 2 mutates any production file under `Client/src/`, please review an
 6. **Card Variant Polish (`11_card_variants_sheet.png`):**
    - **Proposal:** (a) Add a subtle dark translucent pill backing behind `SquareCard` right-edge keyword numerals so `1`/`2` values remain legible over bright/detailed art; (b) add `OVERRUN_TRIM_ELLIPSIS` + subtle faction left-accent bar on `DecklistCard` rows for instant faction scanning; (c) keep `OMEN-ART-004` EssenceCost/inline icons as-is.
    - **Options:** **(A — Recommended)** Apply both `SquareCard` keyword-pill backing and `DecklistCard` faction accent + ellipsis (zero new PNG assets needed; zero `Client/assets/**` deploy trigger); **(B)** Also introduce split dual-faction border PNGs for hybrid cards in `Client/assets/card-components/Borders/` (triggers `pages.yml` deploy review and requires new border assets).
+
+---
+
+## 6. Approved Rulings & Phase 3 After-Overhaul Visual Verification (2026-12-11)
+
+- **User Sign-Off (2026-12-10):** Option A approved for all 6 decisions above (`#C8A24B` amber-gold primary/active accent incl. Phase Bar, `#B8443E` crimson danger/exit actions, Main Menu 2-tier elevated card + Options/Audio modal, `InformationPanel` untinted icons + amber/crimson rails + dynamic Debt badge, centered modal `Popup` + explicit `Close` button, unified `DeckBuilder` draft mode with inline `−`/`+` steppers, `SquareCard` keyword numeral pills + `DecklistCard` faction accent/ellipsis, zero `Client/assets/**` edits).
+- **After-Overhaul Inspection (`/tmp/omen-ui-after/`, 10/10 `1920×1080` captures inspected locally via `view_file`):**
+  - `01_startup_loading.png`: Clean elevated brushed-steel panel, ornate divider, amber-gold progress bar, clear heading/subtitle contrast.
+  - `02_main_menu.png`: Legacy floating decals removed; centered 2-tier Play (`PrimaryButton`) vs. Utility (`Button`/`GhostButton`) hierarchy with ornate divider and top-right `OPTIONS` gear button.
+  - `03_deck_builder.png`: Kit sidebar panel, recessed `DeckName`/`Search` fields, deck-count badge, faction left-accented `DecklistCard` rows with ellipsis clipping, `Page 1 / 1` counter, and clear button hierarchy.
+  - `04_draft.png`: Kit `ui_panel_card_slot` frames around candidate cards (no stretched hexagons) and structured faction-accented `YOUR PICKS` rows with canonical display names.
+  - `05_draft_deck_builder.png`: Unified `DeckBuilder.tscn` in draft mode; initial inspection caught `DraftPoolBadge` stretching inside `AspectRatioContainer` — fixed by parenting under `CardImage` (`TextureRect`), verified crisp `2 / 2` bottom-right corner pills + `12 / 30–40 cards` counter + 44×44 `−`/`+` steppers + search/filters.
+  - `06_game_board.png`: Amber-gold `MAIN 1` phase chip and turn triangle, untinted painterly HUD icons, amber Player / crimson-slate Opponent rails, dynamic `DEBT 2` badge, resting half-height hand preserved, and dark translucent pills behind `SquareCard` numbered keyword values.
+  - `07_card_preview_modal.png`: Neutral obsidian `KEYWORD ABILITIES` tooltip (`ui_panel_tooltip.tres`) and steel `CLOSE` button with `×` icon.
+  - `08_selection_popup.png`: Centered `ui_panel_modal.tres` (~82%×78%) with clean inset header and explicit top-right `CLOSE` button.
+  - `09_options_pause.png`: `ui_panel_modal.tres`, inset `OPTIONS` title, sound icon + amber `HSlider`, amber `RESUME MATCH` (`PrimaryButton`) vs. crimson `RETURN TO MAIN MENU` (`DangerButton`).
+  - `10_tutorial.png`: Elevated brushed-steel coach card, inset header, amber-gold left-accented `YOUR NEXT MOVE` box, and themed step `ProgressBar`.
+

@@ -10,29 +10,28 @@ const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation
 const BODY_FONT = preload("res://assets/fonts/Barlow-Regular.ttf")
 const ARROW_OVERLAY = preload("res://src/Tutorial/TutorialArrowOverlay.gd")
 const GAME_BOARD_SCENE = preload("res://src/GameBoard/GameBoard.tscn")
-const PANEL_STYLE = preload("res://assets/ui/styles/panel_standard.tres")
-const PRIMARY_BUTTON_NORMAL = preload("res://assets/ui/styles/button_primary_default.tres")
-const PRIMARY_BUTTON_HOVER = preload("res://assets/ui/styles/button_primary_hover.tres")
-const PRIMARY_BUTTON_PRESSED = preload("res://assets/ui/styles/button_primary_pressed.tres")
-const PRIMARY_BUTTON_DISABLED = preload("res://assets/ui/styles/button_primary_disabled.tres")
-const SECONDARY_BUTTON_NORMAL = preload("res://assets/ui/styles/button_secondary_default.tres")
-const SECONDARY_BUTTON_HOVER = preload("res://assets/ui/styles/button_secondary_hover.tres")
-const SECONDARY_BUTTON_PRESSED = preload("res://assets/ui/styles/button_secondary_pressed.tres")
-const SECONDARY_BUTTON_DISABLED = preload("res://assets/ui/styles/button_secondary_disabled.tres")
-const BUTTON_FOCUS = preload("res://assets/ui/styles/button_focus.tres")
-const HEADER_BANNER = preload("res://assets/ui/library/panels/radar_transparent.png")
-const PROMPT_PANEL = preload("res://assets/ui/library/panels/red_panel_transparent.png")
+const PANEL_STYLE = preload("res://assets/ui/kit/styles/ui_panel_elevated.tres")
+const INSET_STYLE = preload("res://assets/ui/kit/styles/ui_panel_inset.tres")
+const PRIMARY_BUTTON_NORMAL = preload("res://assets/ui/kit/styles/ui_btn_primary_normal.tres")
+const PRIMARY_BUTTON_HOVER = preload("res://assets/ui/kit/styles/ui_btn_primary_hover.tres")
+const PRIMARY_BUTTON_PRESSED = preload("res://assets/ui/kit/styles/ui_btn_primary_pressed.tres")
+const PRIMARY_BUTTON_DISABLED = preload("res://assets/ui/kit/styles/ui_btn_primary_disabled.tres")
+const SECONDARY_BUTTON_NORMAL = preload("res://assets/ui/kit/styles/ui_btn_secondary_normal.tres")
+const SECONDARY_BUTTON_HOVER = preload("res://assets/ui/kit/styles/ui_btn_secondary_hover.tres")
+const SECONDARY_BUTTON_PRESSED = preload("res://assets/ui/kit/styles/ui_btn_secondary_pressed.tres")
+const SECONDARY_BUTTON_DISABLED = preload("res://assets/ui/kit/styles/ui_btn_secondary_disabled.tres")
+const BUTTON_FOCUS = preload("res://assets/ui/kit/styles/ui_btn_focus_ring.tres")
 const NUMBERED_KEYWORDS = ["Regenerate", "Adapt"]
 
-const INK := Color("#111719")
-const PANEL := Color("#1d2526")
-const PANEL_LIGHT := Color("#293234")
-const PAPER := Color("#e7e2d8")
-const MUTED := Color("#a9aaa5")
-const BRASS := Color("#d3aa6c")
-const RED := Color("#b53d3c")
-const GREEN := Color("#9ad27b")
-const BLUE := Color("#82bddb")
+const INK := Color("#121619")
+const PANEL := Color("#1B2024")
+const PANEL_LIGHT := Color("#242B30")
+const PAPER := Color("#EDEBE5")
+const MUTED := Color("#A9AAA5")
+const BRASS := Color("#C8A24B")
+const RED := Color("#B8443E")
+const GREEN := Color("#84C497")
+const BLUE := Color("#7CC0E4")
 
 const CARD_LIBRARY := {
 	# Real base-set card names/art with compact local rule data for scripted steps.
@@ -250,6 +249,7 @@ var _selected_card_title: Label
 var _selected_card_details: Label
 var _restart_button: Button
 var _progress_label: Label
+var _progress_bar: ProgressBar
 
 var _opponent_info_button: Button
 var _opponent_hand_button: Button
@@ -342,7 +342,7 @@ func _fit_coach_panel() -> void:
 
 func _build_header(parent: VBoxContainer) -> void:
 	var header_frame := PanelContainer.new()
-	header_frame.add_theme_stylebox_override("panel", _make_asset_box(HEADER_BANNER, 24, 18, 13, 9))
+	header_frame.add_theme_stylebox_override("panel", INSET_STYLE)
 	parent.add_child(header_frame)
 	var header := HBoxContainer.new()
 	header.add_theme_constant_override("separation", 8)
@@ -503,7 +503,19 @@ func _build_coach_panel(content: VBoxContainer) -> void:
 	content.add_child(_coach_body)
 
 	var prompt_panel := _make_panel()
-	prompt_panel.add_theme_stylebox_override("panel", _make_asset_box(PROMPT_PANEL, 22, 20, 14, 10))
+	var prompt_style := StyleBoxFlat.new()
+	prompt_style.bg_color = Color("#121619")
+	prompt_style.border_color = BRASS
+	prompt_style.border_width_left = 3
+	prompt_style.border_width_top = 1
+	prompt_style.border_width_right = 1
+	prompt_style.border_width_bottom = 1
+	prompt_style.set_corner_radius_all(3)
+	prompt_style.content_margin_left = 12.0
+	prompt_style.content_margin_right = 12.0
+	prompt_style.content_margin_top = 8.0
+	prompt_style.content_margin_bottom = 8.0
+	prompt_panel.add_theme_stylebox_override("panel", prompt_style)
 	content.add_child(prompt_panel)
 	var prompt_content := VBoxContainer.new()
 	prompt_content.add_theme_constant_override("separation", 5)
@@ -514,6 +526,7 @@ func _build_coach_panel(content: VBoxContainer) -> void:
 	prompt_content.add_child(_coach_hint)
 
 	_selected_card_panel = _make_panel()
+	_selected_card_panel.add_theme_stylebox_override("panel", INSET_STYLE)
 	_selected_card_panel.visible = false
 	content.add_child(_selected_card_panel)
 	var details := VBoxContainer.new()
@@ -529,8 +542,14 @@ func _build_coach_panel(content: VBoxContainer) -> void:
 	_coach_feedback_label = _make_label("", 15, BODY_FONT, GREEN)
 	_coach_feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	content.add_child(_coach_feedback_label)
-	_progress_label = _make_label("0 STEPS COMPLETE", 13, NAV_FONT, GREEN)
+	_progress_label = _make_label("0 STEPS COMPLETE", 13, NAV_FONT, MUTED)
 	content.add_child(_progress_label)
+	_progress_bar = ProgressBar.new()
+	_progress_bar.custom_minimum_size = Vector2(0, 10)
+	_progress_bar.max_value = maxf(1.0, float(_total_steps()))
+	_progress_bar.value = 0.0
+	_progress_bar.show_percentage = false
+	content.add_child(_progress_bar)
 	_restart_button = _make_button("RESTART TUTORIAL", false)
 	_restart_button.custom_minimum_size.y = 36
 	_restart_button.visible = false
@@ -1073,7 +1092,12 @@ func _refresh_highlight() -> void:
 
 
 func _refresh_progress() -> void:
-	_progress_label.text = "%d / %d STEPS COMPLETE" % [_completed_steps(), _total_steps()]
+	var completed := _completed_steps()
+	var total := _total_steps()
+	_progress_label.text = "%d / %d STEPS COMPLETE" % [completed, total]
+	if is_instance_valid(_progress_bar):
+		_progress_bar.max_value = maxf(1.0, float(total))
+		_progress_bar.value = float(completed)
 
 
 func _refresh_arrow_positions() -> void:

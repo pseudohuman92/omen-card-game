@@ -6,10 +6,18 @@ const TOTAL_ROUNDS := 20
 const TOTAL_PICKS := TOTAL_ROUNDS * 2
 const CARD_BUTTON_SIZE := Vector2(284, 394)
 const CARD_VIEW_SIZE := Vector2(260, 364)
-const PICK_STYLE = preload("res://assets/ui/styles/button_secondary_default.tres")
-const PICK_HOVER_STYLE = preload("res://assets/ui/styles/button_secondary_hover.tres")
-const PICK_DISABLED_STYLE = preload("res://assets/ui/styles/button_secondary_disabled.tres")
+const PICK_STYLE = preload("res://assets/ui/kit/styles/ui_panel_card_slot.tres")
+const PICK_HOVER_STYLE = preload("res://assets/ui/kit/styles/ui_btn_primary_hover.tres")
+const PICK_DISABLED_STYLE = preload("res://assets/ui/kit/styles/ui_panel_inset.tres")
+const PICK_ROW_STYLE = preload("res://assets/ui/kit/styles/ui_panel_inset.tres")
 const PICK_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres")
+const FACTION_ACCENTS := {
+	"B": Color("#7CC0E4"),
+	"G": Color("#84C497"),
+	"P": Color("#C49CDC"),
+	"R": Color("#E07870"),
+	"Y": Color("#E2BE6A"),
+}
 
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const BASE_MARGIN_H := 48.0
@@ -251,12 +259,26 @@ func _on_pick_pressed(button: Button, card_id: String, card_name: String) -> voi
 
 func _on_draft_completed(draft_state) -> void:
 	# The server's decklist is the authoritative pool; card snapshots provide
-	# visuals, while the separate builder decides which copies to submit.
+	# visuals, while DeckBuilder in draft mode decides which copies to submit.
 	GS.draft_id = draft_state.get_id()
 	GS.draft_pool_decklist = draft_state.get_decklist().duplicate()
 	GS.draft_pool_cards = _picked_cards.duplicate()
 	GS.draft_is_ai = _ai_draft
-	get_tree().change_scene_to_file("res://src/Draft/DraftDeckBuilder.tscn")
+	get_tree().change_scene_to_file("res://src/DeckBuilder/DeckBuilder.tscn")
+
+func _resolve_pick_display_name(card_key: String) -> String:
+	var card_class: String = card_key.get_slice(".", 1)
+	for picked_card in _picked_cards:
+		if CS.canonical_card_key(picked_card) == card_key or CS.sanitize_card_name(picked_card.get_name()) == card_class:
+			return picked_card.get_name()
+	if GS.preview_catalogue.is_empty():
+		var data = JSON.parse_string(FileAccess.get_file_as_string("res://assets/card-data/omen_cards.json"))
+		if data is Dictionary and data.get("cards") is Array:
+			GS.preview_catalogue = data.cards
+	for entry in GS.preview_catalogue:
+		if entry is Dictionary and str(entry.get("id", "")) == card_key:
+			return str(entry.get("name", card_class))
+	return card_class.to_snake_case().replace("_", " ").capitalize()
 
 func _render_decklist(lines: Array) -> void:
 	# Sort rows by color for scanning while preserving the server's card keys.
@@ -272,12 +294,7 @@ func _render_decklist(lines: Array) -> void:
 	for line in sorted_lines:
 		var quantity := maxi(1, int(line.get_slice(";", 0)))
 		var card_key: String = str(line).get_slice(";", 1)
-		var card_class: String = card_key.get_slice(".", 1)
-		var display_name: String = card_class.to_snake_case().replace("_", " ").capitalize()
-		for picked_card in _picked_cards:
-			if CS.sanitize_card_name(picked_card.get_name()) == card_class:
-				display_name = picked_card.get_name()
-				break
+		var display_name := _resolve_pick_display_name(card_key)
 		_add_pick_row(card_key, display_name, quantity)
 
 func _sort_draft_lines(a: String, b: String) -> bool:
@@ -294,24 +311,47 @@ func _draft_color_key(card_class: String) -> String:
 	return "Z"
 
 func _add_pick_row(card_key: String, display_name: String, quantity: int) -> void:
-	var row := HBoxContainer.new()
-	row.custom_minimum_size.y = 31
-	row.add_theme_constant_override("separation", 4)
-	deck_list.add_child(row)
 	var color_code := _draft_color_key(card_key.get_slice(".", 1))
+	var panel := PanelContainer.new()
+	panel.custom_minimum_size.y = 36
+	var style := StyleBoxFlat.new()
+	style.bg_color = Color("#121619")
+	style.border_color = FACTION_ACCENTS.get(color_code, Color("#636E77"))
+	style.border_width_left = 3
+	style.border_width_top = 1
+	style.border_width_right = 1
+	style.border_width_bottom = 1
+	style.set_corner_radius_all(3)
+	style.content_margin_left = 8.0
+	style.content_margin_right = 8.0
+	style.content_margin_top = 4.0
+	style.content_margin_bottom = 4.0
+	panel.add_theme_stylebox_override("panel", style)
+	deck_list.add_child(panel)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 6)
+	panel.add_child(row)
+	var qty_label := Label.new()
+	qty_label.text = "%dx" % quantity
+	qty_label.custom_minimum_size.x = 26.0
+	qty_label.add_theme_font_override("font", PICK_FONT)
+	qty_label.add_theme_font_size_override("font_size", 16)
+	qty_label.add_theme_color_override("font_color", Color("#C8A24B"))
+	row.add_child(qty_label)
 	if color_code != "Z":
 		var icon := TextureRect.new()
 		icon.texture = load(CS.text_icons["{%s}" % color_code])
-		icon.custom_minimum_size = Vector2(20, 20)
+		icon.custom_minimum_size = Vector2(18, 18)
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		row.add_child(icon)
 	var label := Label.new()
-	label.text = "%d × %s" % [quantity, display_name]
+	label.text = display_name
 	label.tooltip_text = display_name
 	label.clip_text = true
+	label.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 	label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	label.add_theme_font_size_override("font_size", 17)
+	label.add_theme_font_size_override("font_size", 16)
 	row.add_child(label)
 
 func _add_deck_line(value: String, muted := false) -> void:

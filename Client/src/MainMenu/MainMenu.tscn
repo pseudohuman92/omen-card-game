@@ -7,22 +7,11 @@
 [ext_resource type="Texture2D" uid="uid://bij2elpga8pt3" path="res://assets/backgrounds/omen_board_background.png" id="3_rk3ij"]
 [ext_resource type="FontVariation" path="res://assets/fonts/BarlowCondensed-SemiBold-Navigation.tres" id="5_nav_font"]
 [ext_resource type="Texture2D" uid="uid://yiewfd1uc166" path="res://assets/ui/omen_components/logo/omen_nav_logo.png" id="6_omen_logo"]
-[ext_resource type="StyleBox" path="res://assets/ui/styles/panel_standard.tres" id="7_menu_panel"]
-[ext_resource type="Texture2D" uid="uid://dai0sjaxwek1k" path="res://assets/ui/library/panels/city_wide_transparent.png" id="9_city_panel"]
-[ext_resource type="Texture2D" uid="uid://b62dq5k31mdlo" path="res://assets/ui/library/panels/radar_transparent.png" id="10_radar_panel"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_panel_elevated.tres" id="7_menu_panel"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_divider_ornate_h.tres" id="8_divider_ornate"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_panel_modal.tres" id="9_modal_panel"]
+[ext_resource type="Texture2D" path="res://assets/ui/kit/icons/png_64/ui_icon_settings_64.png" id="10_settings_icon"]
 [ext_resource type="Script" path="res://src/MainMenu/MenuLayout.gd" id="11_menu_layout"]
-
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_art_progress_background"]
-bg_color = Color(0.065, 0.08, 0.09, 0.9)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.42, 0.48, 0.5, 1)
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_art_progress_fill"]
-bg_color = Color(0.2, 0.68, 0.78, 1)
 
 [node name="MainMenu" type="Control" unique_id=1811934586]
 clip_contents = true
@@ -73,7 +62,7 @@ anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
-color = Color(0.043137, 0.05098, 0.054902, 0.38)
+color = Color(0.043137, 0.05098, 0.054902, 0.48)
 
 [node name="OmenLogo" type="TextureRect" parent="." unique_id=136084654]
 layout_mode = 1
@@ -81,46 +70,31 @@ anchors_preset = 5
 anchor_left = 0.5
 anchor_right = 0.5
 offset_left = -230.0
-offset_top = 56.0
+offset_top = 48.0
 offset_right = 230.0
-offset_bottom = 222.0
+offset_bottom = 204.0
 grow_horizontal = 2
 mouse_filter = 2
 texture = ExtResource("6_omen_logo")
 expand_mode = 1
 stretch_mode = 5
 
-[node name="CityDossier" type="TextureRect" parent="." unique_id=1569834481]
-modulate = Color(0.8, 0.82, 0.84, 0.7)
+[node name="OptionsButton" type="Button" parent="."]
+custom_minimum_size = Vector2(138, 48)
 layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = -710.0
-offset_top = 380.0
-offset_right = -300.0
-offset_bottom = 617.0
-grow_horizontal = 2
-mouse_filter = 2
-texture = ExtResource("9_city_panel")
-expand_mode = 1
-stretch_mode = 5
-
-[node name="RadarDossier" type="TextureRect" parent="." unique_id=1164779563]
-modulate = Color(0.78, 0.81, 0.84, 0.72)
-layout_mode = 1
-anchors_preset = 5
-anchor_left = 0.5
-anchor_right = 0.5
-offset_left = 320.0
-offset_top = 455.0
-offset_right = 560.0
-offset_bottom = 600.0
-grow_horizontal = 2
-mouse_filter = 2
-texture = ExtResource("10_radar_panel")
-expand_mode = 1
-stretch_mode = 5
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -162.0
+offset_top = 24.0
+offset_right = -24.0
+offset_bottom = 72.0
+grow_horizontal = 0
+theme_override_fonts/font = ExtResource("5_nav_font")
+theme_override_font_sizes/font_size = 18
+text = "OPTIONS"
+icon = ExtResource("10_settings_icon")
+expand_icon = true
 
 [node name="MenuFrame" type="Panel" parent="." unique_id=131890620]
 layout_mode = 1
@@ -129,10 +103,10 @@ anchor_left = 0.5
 anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
-offset_left = -260.0
-offset_top = -310.0
-offset_right = 260.0
-offset_bottom = 310.0
+offset_left = -256.0
+offset_top = -278.0
+offset_right = 256.0
+offset_bottom = 294.0
 grow_horizontal = 2
 grow_vertical = 2
 mouse_filter = 2
@@ -146,70 +120,79 @@ anchor_top = 0.5
 anchor_right = 0.5
 anchor_bottom = 0.5
 offset_left = -210.0
-offset_top = -239.0
+offset_top = -240.0
 offset_right = 210.0
-offset_bottom = 239.0
+offset_bottom = 264.0
 grow_horizontal = 2
 grow_vertical = 2
 theme_override_constants/separation = 12
 script = ExtResource("11_menu_layout")
 
-[node name="DeckBuilder" type="Button" parent="VBoxContainer" unique_id=1398576471]
-custom_minimum_size = Vector2(420, 58)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("5_nav_font")
-theme_override_font_sizes/font_size = 22
-text = "DECK BUILDER"
-script = ExtResource("1_ctsd2")
-
-[node name="LearnToPlay" type="Button" parent="VBoxContainer" unique_id=1601309397]
-custom_minimum_size = Vector2(420, 58)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("5_nav_font")
-theme_override_font_sizes/font_size = 22
-text = "LEARN TO PLAY"
-script = ExtResource("1_ctsd2")
-
-[node name="PlayDraft" type="Button" parent="VBoxContainer" unique_id=461236225]
-custom_minimum_size = Vector2(420, 58)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("5_nav_font")
-theme_override_font_sizes/font_size = 22
-text = "DRAFT"
-script = ExtResource("1_ctsd2")
-
-[node name="PlayDraftAI" type="Button" parent="VBoxContainer" unique_id=904360391]
-custom_minimum_size = Vector2(420, 58)
-layout_mode = 2
-theme_override_fonts/font = ExtResource("5_nav_font")
-theme_override_font_sizes/font_size = 22
-text = "DRAFT VS AI"
-script = ExtResource("1_ctsd2")
-
 [node name="PlayMulti" type="Button" parent="VBoxContainer" unique_id=924503278]
-custom_minimum_size = Vector2(420, 58)
+custom_minimum_size = Vector2(420, 56)
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 theme_override_fonts/font = ExtResource("5_nav_font")
 theme_override_font_sizes/font_size = 22
 text = "JOIN QUEUE"
 script = ExtResource("1_ctsd2")
 
 [node name="PlayAI" type="Button" parent="VBoxContainer" unique_id=1605140457]
-custom_minimum_size = Vector2(420, 58)
+custom_minimum_size = Vector2(420, 56)
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 theme_override_fonts/font = ExtResource("5_nav_font")
 theme_override_font_sizes/font_size = 22
 text = "SOLITAIRE"
 script = ExtResource("1_ctsd2")
 
-[node name="PlayAIVsAI" type="Button" parent="VBoxContainer" unique_id=2070063338]
-custom_minimum_size = Vector2(420, 58)
+[node name="PlayDraft" type="Button" parent="VBoxContainer" unique_id=461236225]
+custom_minimum_size = Vector2(420, 56)
 layout_mode = 2
+theme_type_variation = &"PrimaryButton"
 theme_override_fonts/font = ExtResource("5_nav_font")
 theme_override_font_sizes/font_size = 22
-text = "AI VS AI"
+text = "DRAFT"
 script = ExtResource("1_ctsd2")
 
+[node name="PlayDraftAI" type="Button" parent="VBoxContainer" unique_id=904360391]
+custom_minimum_size = Vector2(420, 56)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_fonts/font = ExtResource("5_nav_font")
+theme_override_font_sizes/font_size = 22
+text = "DRAFT VS AI"
+script = ExtResource("1_ctsd2")
+
+[node name="TierDivider" type="HSeparator" parent="VBoxContainer"]
+custom_minimum_size = Vector2(0, 10)
+layout_mode = 2
+theme_override_styles/separator = ExtResource("8_divider_ornate")
+
+[node name="DeckBuilder" type="Button" parent="VBoxContainer" unique_id=1398576471]
+custom_minimum_size = Vector2(420, 54)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_nav_font")
+theme_override_font_sizes/font_size = 21
+text = "DECK BUILDER"
+script = ExtResource("1_ctsd2")
+
+[node name="LearnToPlay" type="Button" parent="VBoxContainer" unique_id=1601309397]
+custom_minimum_size = Vector2(420, 54)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_nav_font")
+theme_override_font_sizes/font_size = 21
+text = "LEARN TO PLAY"
+script = ExtResource("1_ctsd2")
+
+[node name="PlayAIVsAI" type="Button" parent="VBoxContainer" unique_id=2070063338]
+custom_minimum_size = Vector2(420, 48)
+layout_mode = 2
+theme_type_variation = &"GhostButton"
+theme_override_fonts/font = ExtResource("5_nav_font")
+theme_override_font_sizes/font_size = 19
+text = "AI VS AI"
+script = ExtResource("1_ctsd2")
 
 [node name="ArtDownloadStatus" type="MarginContainer" parent="."]
 layout_mode = 1
@@ -251,9 +234,99 @@ custom_minimum_size = Vector2(0, 16)
 layout_mode = 2
 max_value = 1.0
 show_percentage = false
-theme_override_styles/background = SubResource("StyleBoxFlat_art_progress_background")
-theme_override_styles/fill = SubResource("StyleBoxFlat_art_progress_fill")
 mouse_filter = 2
+
+[node name="MenuOptionsOverlay" type="Control" parent="."]
+visible = false
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 1
+
+[node name="Dimmer" type="ColorRect" parent="MenuOptionsOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.02, 0.025, 0.03, 0.82)
+
+[node name="CenterContainer" type="CenterContainer" parent="MenuOptionsOverlay"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="OptionsPanel" type="PanelContainer" parent="MenuOptionsOverlay/CenterContainer"]
+custom_minimum_size = Vector2(520, 0)
+layout_mode = 2
+theme_override_styles/panel = ExtResource("9_modal_panel")
+
+[node name="Margin" type="MarginContainer" parent="MenuOptionsOverlay/CenterContainer/OptionsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 28
+theme_override_constants/margin_top = 24
+theme_override_constants/margin_right = 28
+theme_override_constants/margin_bottom = 24
+
+[node name="VBox" type="VBoxContainer" parent="MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin"]
+layout_mode = 2
+theme_override_constants/separation = 16
+
+[node name="Title" type="Label" parent="MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_nav_font")
+theme_override_font_sizes/font_size = 32
+text = "OPTIONS & AUDIO"
+horizontal_alignment = 1
+
+[node name="Divider" type="HSeparator" parent="MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 8)
+layout_mode = 2
+theme_override_styles/separator = ExtResource("8_divider_ornate")
+
+[node name="SfxRow" type="HBoxContainer" parent="MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="SfxLabel" type="Label" parent="MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/SfxRow"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_fonts/font = ExtResource("5_nav_font")
+theme_override_font_sizes/font_size = 20
+text = "SOUND EFFECTS"
+vertical_alignment = 1
+
+[node name="SfxVolume" type="HSlider" parent="MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/SfxRow"]
+custom_minimum_size = Vector2(200, 44)
+layout_mode = 2
+size_flags_horizontal = 3
+min_value = 0.1
+value = 40.0
+
+[node name="SfxValue" type="Label" parent="MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/SfxRow"]
+custom_minimum_size = Vector2(52, 0)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_nav_font")
+theme_override_font_sizes/font_size = 20
+text = "40%"
+horizontal_alignment = 2
+vertical_alignment = 1
+
+[node name="CloseOptions" type="Button" parent="MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox"]
+custom_minimum_size = Vector2(0, 50)
+layout_mode = 2
+theme_type_variation = &"PrimaryButton"
+theme_override_fonts/font = ExtResource("5_nav_font")
+theme_override_font_sizes/font_size = 20
+text = "CLOSE"
 
 [node name="FileDialog" type="FileDialog" parent="." unique_id=683069732]
 title = "Open a File"
@@ -263,6 +336,7 @@ ok_button_text = "Open"
 file_mode = 0
 access = 1
 
+[connection signal="pressed" from="OptionsButton" to="." method="_on_options_pressed"]
 [connection signal="pressed" from="VBoxContainer/DeckBuilder" to="VBoxContainer/DeckBuilder" method="_on_pressed"]
 [connection signal="pressed" from="VBoxContainer/LearnToPlay" to="VBoxContainer/LearnToPlay" method="_on_pressed"]
 [connection signal="pressed" from="VBoxContainer/PlayDraft" to="VBoxContainer/PlayDraft" method="_on_pressed"]
@@ -271,5 +345,6 @@ access = 1
 [connection signal="pressed" from="VBoxContainer/PlayAI" to="VBoxContainer/PlayAI" method="_on_pressed"]
 [connection signal="pressed" from="VBoxContainer/PlayAIVsAI" to="VBoxContainer/PlayAIVsAI" method="_on_pressed"]
 [connection signal="file_selected" from="FileDialog" to="VBoxContainer/PlayMulti" method="_on_file_dialog_file_selected"]
-
 [connection signal="pressed" from="ArtDownloadStatus/ArtDownloadVBox/ArtDownloadRow/ArtDownloadRetry" to="." method="_on_art_retry_pressed"]
+[connection signal="value_changed" from="MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/SfxRow/SfxVolume" to="." method="_on_sfx_volume_changed"]
+[connection signal="pressed" from="MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/CloseOptions" to="." method="_on_close_options_pressed"]

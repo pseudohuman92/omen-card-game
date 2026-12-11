@@ -107,6 +107,27 @@ func setup(card=null, square=false):
 			_hover_lift.reset()
 	_was_attacking = attacking_now
 	CS.setup_card(self, card)
+	_style_keyword_value_pills()
+
+func _style_keyword_value_pills() -> void:
+	var card_image := find_child("CardImage", true, false) as Control
+	if not is_instance_valid(card_image):
+		return
+	var column := card_image.get_node_or_null("CardPropertyIcons") as Control
+	if not is_instance_valid(column):
+		return
+	for child in column.get_children():
+		if child is Label and child.name.ends_with("Value"):
+			var pill := StyleBoxFlat.new()
+			pill.bg_color = Color(0.055, 0.067, 0.078, 0.84)
+			pill.border_color = Color(0.45, 0.50, 0.54, 0.72)
+			pill.set_border_width_all(1)
+			pill.set_corner_radius_all(4)
+			pill.content_margin_left = 3.0
+			pill.content_margin_right = 3.0
+			pill.content_margin_top = 1.0
+			pill.content_margin_bottom = 1.0
+			child.add_theme_stylebox_override("normal", pill)
 
 func get_border_color():
 	# Borders communicate legal choices and combat state from the current snapshot.

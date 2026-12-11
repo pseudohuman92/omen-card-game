@@ -269,14 +269,12 @@ func _create_options_button():
 	var button := Button.new()
 	button.name = "BoardOptionsButton"
 	button.text = "MENU"
-	button.custom_minimum_size = Vector2(96, 46)
+	button.icon = preload("res://assets/ui/kit/icons/png_64/ui_icon_settings_64.png")
+	button.expand_icon = true
+	button.custom_minimum_size = Vector2(104, 46)
 	button.theme = preload("res://src/Themes/MainTheme.tres")
 	button.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
-	button.add_theme_font_size_override("font_size", 20)
-	button.add_theme_stylebox_override("normal", preload("res://assets/ui/styles/button_secondary_default.tres"))
-	button.add_theme_stylebox_override("hover", preload("res://assets/ui/styles/button_secondary_hover.tres"))
-	button.add_theme_stylebox_override("pressed", preload("res://assets/ui/styles/button_secondary_pressed.tres"))
-	button.add_theme_stylebox_override("disabled", preload("res://assets/ui/styles/button_secondary_disabled.tres"))
+	button.add_theme_font_size_override("font_size", 18)
 	button.pressed.connect(_on_board_options_pressed)
 	_board_hud_root.add_child(button)
 	_options_button = button
@@ -527,11 +525,11 @@ func _create_turn_direction_indicator() -> void:
 	_turn_direction_frame.add_child(_turn_direction_arrow)
 	var glow = Polygon2D.new()
 	glow.polygon = PackedVector2Array([Vector2(0, -16), Vector2(16, 12), Vector2(-16, 12)])
-	glow.color = Color(0.40, 0.87, 0.96, 0.22)
+	glow.color = Color(0.784, 0.635, 0.294, 0.28)
 	_turn_direction_arrow.add_child(glow)
 	var triangle = Polygon2D.new()
 	triangle.polygon = PackedVector2Array([Vector2(0, -12), Vector2(12, 9), Vector2(-12, 9)])
-	triangle.color = Color("#67DDF5")
+	triangle.color = Color("#C8A24B")
 	_turn_direction_arrow.add_child(triangle)
 
 func _update_turn_direction_indicator(state) -> void:

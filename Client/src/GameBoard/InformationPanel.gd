@@ -6,12 +6,15 @@ extends Control
 const FRAME = preload("res://assets/ui/kit/surfaces/panels/ui_panel_standard.tres")
 const FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres")
 const ICONS = "res://assets/ui/kit/icons/png_64/ui_icon_%s_64.png"
+const PLAYER_ACCENT := Color("#C8A24B")
+const OPPONENT_ACCENT := Color("#8F322D")
+const OPPONENT_SUBTITLE := Color("#C46C66")
 const FACTIONS = {
-	"B": {"name": "PARALLAX", "icon": "Blue", "color": Color("#62c6ee")},
-	"G": {"name": "STRAIN", "icon": "Green", "color": Color("#78cb96")},
-	"P": {"name": "COVENANT", "icon": "Purple", "color": Color("#c68ce1")},
-	"R": {"name": "ASH", "icon": "Red", "color": Color("#de7874")},
-	"Y": {"name": "AEGIS", "icon": "Yellow", "color": Color("#e2c26f")},
+	"B": {"name": "PARALLAX", "icon": "Blue", "color": Color("#7CC0E4")},
+	"G": {"name": "STRAIN", "icon": "Green", "color": Color("#84C497")},
+	"P": {"name": "COVENANT", "icon": "Purple", "color": Color("#C49CDC")},
+	"R": {"name": "ASH", "icon": "Red", "color": Color("#E07870")},
+	"Y": {"name": "AEGIS", "icon": "Yellow", "color": Color("#E2BE6A")},
 }
 const CODES = ["B", "G", "P", "R", "Y"]
 const UNAVAILABLE_KNOWLEDGE_TINT := Color(0.28, 0.28, 0.28)
@@ -23,6 +26,9 @@ var _health_label: Label
 var _health_damage_tween: Tween
 var _energy_label: Label
 var _studies_label: Label
+var _debt_badge: PanelContainer
+var _debt_label: Label
+var _debt_amount := 0
 var _knowledge_labels := {}
 var _knowledge_icons := {}
 var _knowledge_hit_areas := {}
@@ -42,18 +48,20 @@ func configure(is_opponent: bool) -> void:
 	mouse_filter = Control.MOUSE_FILTER_PASS
 	var main_y := 60.0 if mirrored else 8.0
 	var lower_y := 8.0 if mirrored else 67.0
+	var role_color := OPPONENT_SUBTITLE if mirrored else PLAYER_ACCENT
 	_name_label = _add_text("OPPONENT" if mirrored else "PLAYER", Vector2(17, main_y + 7), Vector2(93, 24), 19)
-	_add_text("OPPONENT" if mirrored else "PLAYER", Vector2(18, main_y + 31), Vector2(92, 14), 10, Color("#75c9e5"))
-	_add_icon("health", Vector2(121, main_y + 13), Vector2(25, 25), Color("#d45c5e"))
-	_add_text("HEALTH", Vector2(150, main_y + 5), Vector2(52, 14), 10, Color("#b5aaa5"))
+	_add_text("OPPONENT" if mirrored else "PLAYER", Vector2(18, main_y + 31), Vector2(92, 14), 10, role_color)
+	_add_icon("health", Vector2(121, main_y + 13), Vector2(25, 25), Color.WHITE)
+	_add_text("HEALTH", Vector2(150, main_y + 5), Vector2(52, 14), 10, Color("#B5AAA5"))
 	_health_label = _add_text("20", Vector2(149, main_y + 17), Vector2(53, 30), 28)
-	_add_icon("energy", Vector2(211, main_y + 13), Vector2(24, 24), Color("#5dd6e8"))
-	_add_text("ESSENCE", Vector2(239, main_y + 5), Vector2(49, 14), 10, Color("#91d5df"))
+	_add_icon("energy", Vector2(211, main_y + 13), Vector2(24, 24), Color.WHITE)
+	_add_text("ESSENCE", Vector2(239, main_y + 5), Vector2(49, 14), 10, Color("#9EAAB2"))
 	_energy_label = _add_text("0/0", Vector2(239, main_y + 18), Vector2(47, 28), 20)
-	_add_icon("study", Vector2(294, main_y + 13), Vector2(24, 24), Color("#c9d479"))
-	_add_text("STUDY", Vector2(322, main_y + 5), Vector2(36, 14), 10, Color("#c9d479"))
+	_add_icon("study", Vector2(294, main_y + 13), Vector2(24, 24), Color.WHITE)
+	_add_text("STUDY", Vector2(322, main_y + 5), Vector2(36, 14), 10, Color("#C8A24B"))
 	_studies_label = _add_text("1", Vector2(321, main_y + 17), Vector2(37, 30), 25)
-	_add_text("KNOWLEDGE", Vector2(17, lower_y + 3), Vector2(104, 13), 11, Color("#b8aaa0"))
+	_add_text("KNOWLEDGE", Vector2(17, lower_y + 3), Vector2(104, 13), 11, Color("#B8AAA0"))
+	_build_debt_badge(lower_y)
 	for index in range(CODES.size()):
 		var code: String = CODES[index]
 		var faction: Dictionary = FACTIONS[code]
@@ -80,34 +88,79 @@ func configure(is_opponent: bool) -> void:
 		_knowledge_hit_areas[code] = hit_area
 	queue_redraw()
 
+func _build_debt_badge(lower_y: float) -> void:
+	_debt_badge = PanelContainer.new()
+	_debt_badge.name = "DebtBadge"
+	_debt_badge.visible = false
+	_debt_badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_debt_badge.position = Vector2(268.0, lower_y + 1.0)
+	_debt_badge.size = Vector2(90.0, 17.0)
+	var pill := StyleBoxFlat.new()
+	pill.bg_color = Color("#9C3546")
+	pill.border_color = Color("#D87989")
+	pill.set_border_width_all(1)
+	pill.set_corner_radius_all(3)
+	pill.content_margin_left = 5.0
+	pill.content_margin_right = 5.0
+	pill.content_margin_top = 0.0
+	pill.content_margin_bottom = 0.0
+	_debt_badge.add_theme_stylebox_override("panel", pill)
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 4)
+	row.alignment = BoxContainer.ALIGNMENT_CENTER
+	row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_debt_badge.add_child(row)
+	var icon := TextureRect.new()
+	icon.texture = load(ICONS % "debt")
+	icon.custom_minimum_size = Vector2(13, 13)
+	icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	row.add_child(icon)
+	_debt_label = Label.new()
+	_debt_label.text = "DEBT 0"
+	_debt_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_debt_label.add_theme_font_override("font", FONT)
+	_debt_label.add_theme_font_size_override("font_size", 11)
+	_debt_label.add_theme_color_override("font_color", Color("#F8EFEA"))
+	row.add_child(_debt_label)
+	add_child(_debt_badge)
+
+func update_debt(amount: int) -> void:
+	_debt_amount = maxi(0, amount)
+	if is_instance_valid(_debt_badge) and is_instance_valid(_debt_label):
+		_debt_badge.visible = _debt_amount > 0
+		_debt_label.text = "DEBT %d" % _debt_amount
+
 func _draw() -> void:
 	draw_style_box(FRAME, Rect2(Vector2.ZERO, size))
 	if _valid_target:
 		draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), Color("#70f09d"), false, 4.0)
 	elif _touch_drop_active:
-		var drop_fill := Color(0.41, 0.85, 0.90, 0.24 if _touch_drop_hovered else 0.10)
+		var drop_fill := Color(0.784, 0.635, 0.294, 0.24 if _touch_drop_hovered else 0.12)
 		draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), drop_fill, true)
-		draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), Color("#68d8e6"), false, 4.0 if _touch_drop_hovered else 2.0)
+		draw_rect(Rect2(Vector2(3, 3), size - Vector2(6, 6)), PLAYER_ACCENT, false, 4.0 if _touch_drop_hovered else 2.0)
 	var main_y := 60.0 if mirrored else 8.0
 	var lower_y := 8.0 if mirrored else 67.0
-	draw_rect(Rect2(8, main_y, 356, 52), Color("#0b1118e8"))
-	draw_rect(Rect2(8, lower_y, 356, 45), Color("#0b1118e8"))
-	draw_rect(Rect2(8, main_y, 3, 52), Color("#368fbb"))
-	draw_rect(Rect2(8, lower_y, 3, 45), Color("#368fbb"))
-	draw_line(Vector2(12, 57), Vector2(360, 57), Color("#6e7677"), 1)
+	var rail_color := OPPONENT_ACCENT if mirrored else PLAYER_ACCENT
+	draw_rect(Rect2(8, main_y, 356, 52), Color("#101417eb"))
+	draw_rect(Rect2(8, lower_y, 356, 45), Color("#101417eb"))
+	draw_rect(Rect2(8, main_y, 3, 52), rail_color)
+	draw_rect(Rect2(8, lower_y, 3, 45), rail_color)
+	draw_line(Vector2(12, 57), Vector2(360, 57), Color("#3D464D"), 1)
 	for x in [116.0, 205.0, 288.0]:
-		draw_line(Vector2(x, main_y + 6), Vector2(x, main_y + 46), Color("#657579"), 1)
+		draw_line(Vector2(x, main_y + 6), Vector2(x, main_y + 46), Color("#3D464D"), 1)
 	for index in range(1, CODES.size()):
 		var x := 13.0 + 69.0 * index
-		draw_line(Vector2(x, lower_y + 18), Vector2(x, lower_y + 43), Color("#455055"), 1)
+		draw_line(Vector2(x, lower_y + 18), Vector2(x, lower_y + 43), Color("#2E353B"), 1)
 	if _choosing_knowledge:
 		for index in range(CODES.size()):
 			var code: String = CODES[index]
 			if _knowledge_choices.has(CS.to_knowledge_type(code)):
 				var x := 15.0 + 69.0 * index
 				var rect := Rect2(x, lower_y + 15, 65, 32)
-				draw_rect(rect, Color(0.37, 0.46, 0.20, 0.36))
-				draw_rect(rect, Color.GREEN_YELLOW, false, 2.0)
+				draw_rect(rect, Color(0.784, 0.635, 0.294, 0.28))
+				draw_rect(rect, PLAYER_ACCENT, false, 2.0)
 
 func update_player(player) -> void:
 	var username: String = player.get_username() if player else ""
@@ -118,6 +171,10 @@ func update_player(player) -> void:
 	_health_label.text = str(player.get_health()) if player else "0"
 	_energy_label.text = "%d/%d" % [player.get_energy(), player.get_maxEnergy()] if player else "0/0"
 	_studies_label.text = str(player.get_studiesLeft()) if player else "0"
+	var debt := 0
+	if player and player.has_method("get_debt"):
+		debt = int(player.call("get_debt"))
+	update_debt(debt)
 
 func animate_health_damage() -> void:
 	# Repeated hits restart the pulse without leaving a stale tint or scale.

@@ -89,6 +89,9 @@ func populate():
 	if empty_state:
 		empty_state.visible = coll.is_empty()
 		empty_state.text = "No cards found. Clear search or filters." if filter_text or not filters.is_empty() else "No cards available."
+	var builder = find_parent("DeckBuilder")
+	if is_instance_valid(builder) and builder.has_method("update_page_status"):
+		builder.update_page_status(page, max_page)
 	if coll.is_empty():
 		return
 	var visible_cards = coll.slice(page*card_count, (page+1)*card_count)
@@ -104,6 +107,8 @@ func populate():
 		slot.size_flags_vertical = Control.SIZE_EXPAND_FILL
 		slot.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		add_child(slot)
+	if is_instance_valid(builder) and builder.has_method("_refresh_collection_draft_badges"):
+		builder.call("_refresh_collection_draft_badges")
 
 func clear():
 	for child in get_children():
