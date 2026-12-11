@@ -10,6 +10,7 @@ var max_page = 0
 var card_count = 32
 var filters = []
 var filter_text = ""
+var set_filter := "all"
 var _swipe_touch_index := -1
 var _swipe_start := Vector2.ZERO
 var _swipe_consumed := false
@@ -74,6 +75,11 @@ func contains_text(card):
 	var query = filter_text.to_lower()
 	return card.get_name().to_lower().contains(query) or card.get_description().to_lower().contains(query)
 
+func matches_set_filter(card) -> bool:
+	if set_filter == "all" or set_filter.is_empty():
+		return true
+	return str(card.get_set()).to_lower() == set_filter
+
 func populate():
 	# Clamp the old page after filtering; keep placeholder slots in the final row
 	# so the grid height does not jump between pages.
@@ -81,6 +87,8 @@ func populate():
 	var coll = GS.collection
 	for f in filters:
 		coll = coll.filter(f)
+	if set_filter != "all" and not set_filter.is_empty():
+		coll = coll.filter(matches_set_filter)
 	if filter_text:
 		coll = coll.filter(contains_text)
 	max_page = maxi(0, ceili(float(coll.size()) / card_count) - 1)
@@ -88,7 +96,7 @@ func populate():
 	var empty_state = get_parent().get_node_or_null("EmptyState") if get_parent() else null
 	if empty_state:
 		empty_state.visible = coll.is_empty()
-		empty_state.text = "No cards found. Clear search or filters." if filter_text or not filters.is_empty() else "No cards available."
+		empty_state.text = "No cards found. Clear search or filters." if filter_text or not filters.is_empty() or set_filter != "all" else "No cards available."
 	var builder = find_parent("DeckBuilder")
 	if is_instance_valid(builder) and builder.has_method("update_page_status"):
 		builder.update_page_status(page, max_page)

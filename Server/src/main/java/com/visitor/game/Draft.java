@@ -32,6 +32,26 @@ public class Draft {
     private static final Logger LOG = Logger.getLogger(Draft.class.getName());
     public static final List<String> cardClasses = HelperFunctions.getClassesInPackage("com.visitor.sets." + HelperFunctions.COLLECTION_SET).stream()
             .filter(name -> !Deck.isGeneratedOnly(name)).toList();
+
+    /** Builds the qualified {@code set.ClassName} draft pool for the given set codes. */
+    public static List<String> poolForSets(java.util.Collection<String> sets) {
+        java.util.Collection<String> targetSets = (sets == null || sets.isEmpty())
+                ? List.of(HelperFunctions.COLLECTION_SET)
+                : sets;
+        java.util.List<String> pool = new java.util.ArrayList<>();
+        for (String setCode : targetSets) {
+            if (setCode == null || setCode.isBlank()) continue;
+            String normalized = setCode.trim().toLowerCase(java.util.Locale.ROOT);
+            for (String name : HelperFunctions.getClassesInPackage("com.visitor.sets." + normalized)) {
+                String qualified = normalized + "." + name;
+                if (!Deck.isGeneratedOnly(qualified)) {
+                    pool.add(qualified);
+                }
+            }
+        }
+        return java.util.Collections.unmodifiableList(pool);
+    }
+
     public transient Hashmap<UUID, DraftEndpoint> connections;
     public transient Hashmap<UUID, ArrayBlockingQueue<Object>> responses;
     Hashmap<UUID, Player> players;
@@ -48,6 +68,7 @@ public class Draft {
     private final DraftAi draftAi;
     private final UUID aiPlayerId;
     private final java.util.concurrent.ExecutorService pickExecutor;
+    private final List<String> draftPool;
 
     // Card factories and protobuf legality fields require a Game even before play starts.
     private final Game game = new Game(); //Dummy game
@@ -55,11 +76,16 @@ public class Draft {
     public static final int TOTAL_ROUNDS = 20;
 
     public Draft(String playerName1, String playerName2) {
-        this(playerName1, playerName2, false);
+        this(playerName1, playerName2, false, HelperFunctions.getDefaultLegalSets());
     }
 
     public Draft(String playerName1, String playerName2, boolean secondPlayerIsAi) {
+        this(playerName1, playerName2, secondPlayerIsAi, HelperFunctions.getDefaultLegalSets());
+    }
+
+    public Draft(String playerName1, String playerName2, boolean secondPlayerIsAi, java.util.Collection<String> legalSets) {
         id = randomUUID();
+        draftPool = poolForSets(legalSets);
         players = new Hashmap<>();
         connections = new Hashmap<>();
         lastMessages = new Hashmap<>();
@@ -94,6 +120,10 @@ public class Draft {
         });
     }
 
+    public List<String> getDraftPool() {
+        return draftPool;
+    }
+
     /** Serializes inbound draft pick commands on this draft's single daemon thread ({@code D5 / SEC-07}). */
     public void executePick(Runnable task) {
         if (closed || task == null || pickExecutor.isShutdown()) {
@@ -124,21 +154,21 @@ public class Draft {
     }
 
     private Arraylist<Card> getRandomCards(UUID playerId, int count) {
-        if (count < 0 || count > cardClasses.size())
+        if (count < 0 || count > draftPool.size())
             throw new IllegalArgumentException("Draft pack size exceeds available unique legal cards: " + count);
         Arraylist<Card> cards = new Arraylist<>();
         Arraylist<Integer> indexes = new Arraylist<>();
-        LOG.finer(() -> "Draft pack selection draftId=" + id + " playerId=" + playerId + " poolSize=" + cardClasses.size());
+        LOG.finer(() -> "Draft pack selection draftId=" + id + " playerId=" + playerId + " poolSize=" + draftPool.size());
         while (indexes.size() < count) {
             int rand;
             do {
-                rand = (int) (cardClasses.size() * Math.random());
+                rand = (int) (draftPool.size() * Math.random());
             } while (indexes.contains(rand));
             indexes.add(rand);
         }
 
         for (int i : indexes) {
-            cards.add(HelperFunctions.createCard(game, playerId, HelperFunctions.COLLECTION_SET + "." + cardClasses.get(i)));
+            cards.add(HelperFunctions.createCard(game, playerId, draftPool.get(i)));
         }
 
         LOG.finer(() -> "Generated draft pack draftId=" + id + " playerId=" + playerId + " indexes=" + indexes + " cards=" + cards);

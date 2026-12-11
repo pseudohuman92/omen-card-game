@@ -92,7 +92,7 @@ def main() -> int:
 
     source_entries: list[tuple[str, pathlib.Path]] = []
     if args.source.is_dir():
-        for subdir in ('base', 'token', 'placeholders'):
+        for subdir in ('base', 'set2', 'token', 'placeholders'):
             folder = args.source / subdir
             if folder.is_dir():
                 for png in folder.rglob('*.png'):

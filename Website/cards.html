@@ -31,10 +31,10 @@
     <section class="archive-section section-wrap" id="cards">
       <div class="section-heading">
         <div>
-          <div class="section-kicker">FIELD RECORDS <span>/ BASE SET ARCHIVE</span></div>
+          <div class="section-kicker">FIELD RECORDS <span>/ CARD ARCHIVE</span></div>
           <h1>The Card <em>Gallery.</em></h1>
         </div>
-        <p>Every deck-buildable card is free from day one. Generated-only cards are created or transformed during play. Filter by faction, dual-faction hybrids, type, Essence, or keyword.</p>
+        <p>Every deck-buildable card is free from day one. Generated-only cards are created or transformed during play. Filter by set, faction, dual-faction hybrids, type, Essence, or keyword.</p>
       </div>
 
       <div class="archive-controls" aria-label="Card filters">
@@ -55,6 +55,14 @@
         </div>
 
         <div class="archive-dropdowns">
+          <label class="filter-field">
+            <span>Set</span>
+            <select id="set-filter">
+              <option value="all">All sets</option>
+              <option value="base">Set 1</option>
+              <option value="set2">Set 2</option>
+            </select>
+          </label>
           <label class="filter-field">
             <span>Faction Mode</span>
             <select id="faction-match">

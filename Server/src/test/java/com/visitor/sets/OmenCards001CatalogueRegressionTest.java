@@ -1,6 +1,7 @@
 package com.visitor.sets;
 
 import com.visitor.sets.base.*;
+import com.visitor.sets.set2.*;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
@@ -84,10 +85,14 @@ public class OmenCards001CatalogueRegressionTest extends OmenCards001TestSupport
         JsonArray cards = root.getAsJsonArray("cards");
         assertEquals(272, cards.size());
 
-        List<String> packageClasses = HelperFunctions.getClassesInPackage("com.visitor.sets.base");
+        List<String> baseClasses = HelperFunctions.getClassesInPackage("com.visitor.sets.base");
+        List<String> set2Classes = HelperFunctions.getClassesInPackage("com.visitor.sets.set2");
         Set<String> runtimeIds = new HashSet<>();
-        for (String cls : packageClasses) runtimeIds.add("base." + cls);
-        assertEquals("Exact 272 Java card classes in com.visitor.sets.base", 272, runtimeIds.size());
+        for (String cls : baseClasses) runtimeIds.add("base." + cls);
+        for (String cls : set2Classes) runtimeIds.add("set2." + cls);
+        assertEquals("Exact 205 Java card classes in com.visitor.sets.base", 205, baseClasses.size());
+        assertEquals("Exact 67 Java card classes in com.visitor.sets.set2", 67, set2Classes.size());
+        assertEquals("Exact 272 Java card classes across base + set2", 272, runtimeIds.size());
 
         Set<String> enumKeywordNames = new HashSet<>();
         for (Card.Keyword kw : Card.Keyword.values()) enumKeywordNames.add(kw.name());
@@ -102,11 +107,14 @@ public class OmenCards001CatalogueRegressionTest extends OmenCards001TestSupport
         for (JsonElement element : cards) {
             JsonObject spec = element.getAsJsonObject();
             String id = spec.get("id").getAsString();
+            String expectedSet = spec.get("set").getAsString();
+            assertEquals("Card ID prefix must match set field for " + id, expectedSet, id.substring(0, id.indexOf('.')));
             assertTrue("Duplicate JSON card ID: " + id, jsonIds.add(id));
             assertTrue("Missing Java class for " + id, runtimeIds.contains(id));
 
             Card card = HelperFunctions.createCard(g, a.getId(), id);
             assertNotNull("Failed to instantiate " + id, card);
+            assertEquals(id + " CardP.set", expectedSet, card.toCardMessage().build().getSet());
             assertEquals(id + " name", spec.get("name").getAsString(), card.name);
             assertEquals(id + " text", spec.get("text").getAsString(), card.text);
 
@@ -226,10 +234,11 @@ public class OmenCards001CatalogueRegressionTest extends OmenCards001TestSupport
                     TransformCatalog.isTransformDestination(id));
         }
 
-        assertEquals(239, Draft.cardClasses.size());
+        assertEquals(172, Draft.cardClasses.size());
         for (String cls : Draft.cardClasses) {
             assertFalse("Generated-only leaked into Draft.cardClasses: " + cls, expectedGeneratedOnly.contains("base." + cls));
         }
+        assertEquals(239, Draft.poolForSets(HelperFunctions.ALL_SETS).size());
     }
 
 

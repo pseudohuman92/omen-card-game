@@ -110,16 +110,38 @@ public class Deck extends Arraylist<Card> {
     }
 
     /**
-     * Validates a Constructed decklist per OMEN rule §1302.3:
+     * Validates a Constructed decklist per OMEN rule §1302.3 using the active default legal sets
+     * (Set 1 {@code base} only by default, or Set 1 + Set 2 when {@code -Domen.sets.includeSet2=true}):
      * minimum 45 cards, no maximum, at most 3 copies per canonical card,
-     * valid deck-buildable {@code base.*} card IDs only, and no generated-only or token cards.
+     * valid deck-buildable card IDs in the active legal sets only, and no generated-only or token cards.
      *
      * @throws IllegalArgumentException if any rule is violated
      */
     public static void validateConstructedDecklist(String[] decklist) {
+        validateConstructedDecklist(decklist, HelperFunctions.getDefaultLegalSets());
+    }
+
+    /**
+     * Validates a Constructed decklist against an explicit collection of legal set codes
+     * (e.g., {@code List.of("base")} or {@code List.of("base", "set2")}).
+     *
+     * @throws IllegalArgumentException if any rule is violated
+     */
+    public static void validateConstructedDecklist(String[] decklist, java.util.Collection<String> legalSets) {
         if (decklist == null || decklist.length == 0) {
             throw new IllegalArgumentException(
                     "Constructed deck must contain at least " + CONSTRUCTED_MIN_CARDS + " cards");
+        }
+        Set<String> allowedSets = new HashSet<>();
+        if (legalSets != null) {
+            for (String set : legalSets) {
+                if (set != null && !set.isBlank()) {
+                    allowedSets.add(set.trim().toLowerCase(java.util.Locale.ROOT));
+                }
+            }
+        }
+        if (allowedSets.isEmpty()) {
+            allowedSets.add(HelperFunctions.COLLECTION_SET);
         }
         java.util.Map<String, Integer> counts = new java.util.HashMap<>();
         int totalCards = 0;
@@ -149,7 +171,9 @@ public class Deck extends Arraylist<Card> {
                 throw new IllegalArgumentException(
                         "Generated-only or token card is not legal in Constructed: " + canonical);
             }
-            if (!canonical.startsWith(HelperFunctions.COLLECTION_SET + ".")) {
+            int dot = canonical.indexOf('.');
+            String cardSet = dot > 0 ? canonical.substring(0, dot).toLowerCase(java.util.Locale.ROOT) : "";
+            if (!allowedSets.contains(cardSet)) {
                 throw new IllegalArgumentException(
                         "Card is not in the legal Constructed set: " + canonical);
             }

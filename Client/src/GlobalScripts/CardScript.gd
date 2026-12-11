@@ -627,6 +627,11 @@ func _ensure_canonical_card_ids() -> void:
 			_canonical_id_by_name[set_name + "." + norm_name] = cid
 			var norm_id: String = sanitize_card_name(cid.get_slice(".", 1)).to_lower()
 			_canonical_id_by_name[set_name + "." + norm_id] = cid
+			if set_name != "base":
+				if not _canonical_id_by_name.has("base." + norm_name):
+					_canonical_id_by_name["base." + norm_name] = cid
+				if not _canonical_id_by_name.has("base." + norm_id):
+					_canonical_id_by_name["base." + norm_id] = cid
 
 func canonical_card_key_from_parts(set_name: String, card_name: String) -> String:
 	_ensure_canonical_card_ids()
@@ -662,8 +667,12 @@ func read_deck_file(path):
 			file.close()
 			return {"error": "Invalid deck entry on line %d." % line_number}
 		var count = count_text.to_int()
-		var set_name = line.substr(separator + 1, dot - separator - 1)
-		var card_name = line.substr(dot + 1)
+		var raw_set_name = line.substr(separator + 1, dot - separator - 1)
+		var raw_card_name = line.substr(dot + 1)
+		var resolved_key = canonical_card_key_from_parts(raw_set_name, raw_card_name)
+		var resolved_dot = resolved_key.find(".")
+		var set_name = resolved_key.substr(0, resolved_dot) if resolved_dot > 0 else raw_set_name
+		var card_name = resolved_key.substr(resolved_dot + 1) if resolved_dot > 0 else raw_card_name
 		var key = set_name + "." + card_name
 		counts[key] = counts.get(key, 0) + count
 		if count < 1 or counts[key] > 3:

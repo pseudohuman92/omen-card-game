@@ -16,7 +16,7 @@ CLIENT = (
     "touch_controls",
 )
 TEST = re.compile(r"Server/src/test/java/(com/visitor/(?:[A-Za-z0-9_]+/)*[A-Za-z0-9_]+Test)\.java")
-SET_CARD = re.compile(r"Server/src/main/java/com/visitor/sets/(?:base|token)/([A-Za-z0-9_]+)\.java")
+SET_CARD = re.compile(r"Server/src/main/java/com/visitor/sets/(?:base|set2|token)/([A-Za-z0-9_]+)\.java")
 
 # Explicit subsystem dependencies. Shared autoloads, themes, protocol and
 # unclassified paths deliberately fall back to all suites.

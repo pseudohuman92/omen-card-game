@@ -67,6 +67,20 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(server_selection([], "."), [])
         self.assertEqual(server_selection(["Server/src/test/java/com/visitor/game/ClockTestSupport.java"], "."), [])
 
+    def test_set2_card_matches_set_card_impact(self):
+        with tempfile.TemporaryDirectory() as root:
+            for rel in (
+                "Server/src/main/java/com/visitor/sets/set2/CrimsonWarmonger.java",
+                "Server/src/test/java/com/visitor/game/CardCatalogTest.java",
+                "Server/src/test/java/com/visitor/sets/OmenCards001CatalogueRegressionTest.java",
+            ):
+                p = Path(root) / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                p.touch()
+            selected = server_selection(["Server/src/main/java/com/visitor/sets/set2/CrimsonWarmonger.java"], root)
+            self.assertIn("com.visitor.game.CardCatalogTest", selected)
+            self.assertIn("com.visitor.sets.OmenCards001CatalogueRegressionTest", selected)
+
     def test_lore_does_not_impact_server(self):
         from test_impact import server_relevant_paths
         lore = ["Lore/README.md", "Lore/factions/aegis-directorate.md"]

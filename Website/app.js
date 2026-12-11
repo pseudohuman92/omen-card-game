@@ -260,6 +260,7 @@ function renderActiveFilters() {
 
   for (const [id, label, def] of [
     ['card-search', 'Search', ''],
+    ['set-filter', 'Set', 'all'],
     ['faction-match', 'Faction mode', 'any'],
     ['type-filter', 'Type', 'all'],
     ['cost-filter', 'Essence', 'all'],
@@ -286,6 +287,7 @@ function renderActiveFilters() {
 function renderCards() {
   if (!$('#card-grid')) return;
   const q = normalise($('#card-search').value.trim());
+  const setFilter = $('#set-filter') ? $('#set-filter').value : 'all';
   const type = $('#type-filter').value;
   const factions = [...document.querySelectorAll('input[name=faction]:checked')].map(o => o.value);
   const factionMatch = $('#faction-match').value;
@@ -297,6 +299,7 @@ function renderCards() {
 
   const filterIds = [
     'card-search',
+    'set-filter',
     'type-filter',
     'cost-filter',
     'keyword-filter',
@@ -325,6 +328,8 @@ function renderCards() {
   state.filtered = state.all
     .filter(c => {
       if (q && !normalise(cardSearchText(c)).includes(q)) return false;
+      const cardSet = (c.set || (c.id || '').split('.')[0] || 'base').toLowerCase();
+      if (setFilter !== 'all' && cardSet !== setFilter) return false;
       if (type !== 'all' && ![...(c.types || []), ...(c.supertypes || [])].includes(type)) return false;
 
       const reqKeys = Object.keys(c.knowledgeRequirements || {});
@@ -589,6 +594,7 @@ async function loadCards() {
     if (p.has('q') && !p.has('card-search')) $('#card-search').value = p.get('q');
     for (const id of [
       'card-search',
+      'set-filter',
       'type-filter',
       'cost-filter',
       'keyword-filter',
@@ -638,6 +644,7 @@ if ($('#card-grid')) {
     renderCards();
   });
   [
+    'set-filter',
     'type-filter',
     'cost-filter',
     'keyword-filter',
@@ -675,8 +682,9 @@ if ($('#card-grid')) {
   );
   $('#reset-filters').addEventListener('click', () => {
     $('#card-search').value = '';
-    for (const id of ['type-filter', 'cost-filter', 'keyword-filter', 'knowledge-filter', 'knowledge-color']) {
-      $('#' + id).value = 'all';
+    for (const id of ['set-filter', 'type-filter', 'cost-filter', 'keyword-filter', 'knowledge-filter', 'knowledge-color']) {
+      const el = $('#' + id);
+      if (el) el.value = 'all';
     }
     document.querySelectorAll('input[name=faction]').forEach(el => {
       el.checked = false;

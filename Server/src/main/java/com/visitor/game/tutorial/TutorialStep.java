@@ -86,18 +86,20 @@ public final class TutorialStep {
 
     public static Card findByCanonicalId(Iterable<Card> cards, String canonicalId) {
         if (cards == null || canonicalId == null) return null;
-        String suffix = canonicalId.startsWith("base.") ? canonicalId.substring("base.".length()) : canonicalId;
+        String resolved = com.visitor.helpers.HelperFunctions.resolveCardName(canonicalId);
+        int dot = resolved.indexOf('.');
+        String suffix = dot > 0 ? resolved.substring(dot + 1) : resolved;
         for (Card c : cards) {
             if (c == null) continue;
             if (c.getTransformProgress() != null && c.getTransformProgress().isTransformed()) {
                 String dest = c.toCardMessage().getTransforming().getDestinationFormId();
-                if (canonicalId.equals(dest) || ("base." + suffix).equals(dest)) {
+                if (canonicalId.equals(dest) || resolved.equals(dest) || ("base." + suffix).equals(dest)) {
                     return c;
                 }
                 continue;
             }
             String simple = c.getClass().getSimpleName();
-            if (simple.equals(suffix) || ("base." + simple).equals(canonicalId)) {
+            if (simple.equals(suffix) || ("base." + simple).equals(canonicalId) || ("set2." + simple).equals(resolved)) {
                 return c;
             }
         }

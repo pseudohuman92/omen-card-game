@@ -25,6 +25,17 @@ import static java.util.logging.Logger.getLogger;
 public class HelperFunctions {
 
     public static final String COLLECTION_SET = "base";
+    public static final String SET2_CODE = "set2";
+    public static final List<String> ALL_SETS = List.of(COLLECTION_SET, SET2_CODE);
+    public static final String INCLUDE_SET2_PROPERTY = "omen.sets.includeSet2";
+
+    public static boolean isSet2EnabledByDefault() {
+        return Boolean.getBoolean(INCLUDE_SET2_PROPERTY);
+    }
+
+    public static List<String> getDefaultLegalSets() {
+        return isSet2EnabledByDefault() ? ALL_SETS : List.of(COLLECTION_SET);
+    }
 
     public static Runnable runIf(boolean b, Runnable runnable, Runnable elseRun) {
         return () -> {
@@ -122,12 +133,25 @@ public class HelperFunctions {
                 Player p1 = new Player(g, "catalog", new String[0]);
                 Player p2 = new Player(g, "catalog", new String[0]);
                 g.addPlayers(p1, p2);
-                for (String simpleName : getClassesInPackage("com.visitor.sets." + COLLECTION_SET)) {
-                    String canonical = COLLECTION_SET + "." + simpleName;
-                    map.put(COLLECTION_SET + "." + normalizeCardToken(simpleName), canonical);
-                    Card c = createCardDirect(g, p1.getId(), canonical);
-                    if (c != null && c.name != null && !c.name.isBlank()) {
-                        map.putIfAbsent(COLLECTION_SET + "." + normalizeCardToken(c.name), canonical);
+                for (String setCode : ALL_SETS) {
+                    for (String simpleName : getClassesInPackage("com.visitor.sets." + setCode)) {
+                        String canonical = setCode + "." + simpleName;
+                        String normSimple = normalizeCardToken(simpleName);
+                        map.put(setCode + "." + normSimple, canonical);
+                        Card c = createCardDirect(g, p1.getId(), canonical);
+                        String normDisplay = (c != null && c.name != null && !c.name.isBlank())
+                                ? normalizeCardToken(c.name)
+                                : null;
+                        if (normDisplay != null) {
+                            map.putIfAbsent(setCode + "." + normDisplay, canonical);
+                        }
+                        if (!COLLECTION_SET.equals(setCode)) {
+                            // Legacy alias support: base.<Card> -> set2.<Card> for saved decks & replays.
+                            map.putIfAbsent(COLLECTION_SET + "." + normSimple, canonical);
+                            if (normDisplay != null) {
+                                map.putIfAbsent(COLLECTION_SET + "." + normDisplay, canonical);
+                            }
+                        }
                     }
                 }
             }
@@ -138,7 +162,8 @@ public class HelperFunctions {
 
     /**
      * Resolves a set-qualified card name (exact class name, case-insensitive class name,
-     * or sanitized display-name alias) to its canonical {@code set.ClassName} identifier.
+     * sanitized display-name alias, or legacy {@code base.<Card>} alias for Set 2 cards)
+     * to its canonical {@code set.ClassName} identifier.
      */
     public static String resolveCardName(String cardName) {
         if (cardName == null || cardName.isBlank()) {
@@ -148,7 +173,7 @@ public class HelperFunctions {
             forName("com.visitor.sets." + cardName);
             return cardName;
         } catch (ClassNotFoundException ignored) {
-            // Fall through to case-insensitive and display-name alias lookup.
+            // Fall through to case-insensitive, display-name, and legacy base->set2 alias lookup.
         }
         int dot = cardName.indexOf('.');
         if (dot <= 0 || dot >= cardName.length() - 1) {
@@ -176,14 +201,21 @@ public class HelperFunctions {
     }
 
     public static Arraylist<Card> getCollection() {
+        return getCollection(ALL_SETS);
+    }
+
+    public static Arraylist<Card> getCollection(java.util.Collection<String> sets) {
         Arraylist<Card> cards = new Arraylist<>();
+        java.util.Collection<String> targetSets = (sets == null || sets.isEmpty()) ? ALL_SETS : sets;
         try (Game g = new Game()) {
             Player p1 = new Player(g, "asd", new String[0]);
             Player p2 = new Player(g, "asd", new String[0]);
             g.addPlayers(p1, p2);
-            getClassesInPackage("com.visitor.sets." + COLLECTION_SET).stream()
-                    .filter(s -> !com.visitor.game.TransformCatalog.isTransformDestination(COLLECTION_SET + "." + s))
-                    .forEach(s -> cards.add(createCardDirect(g, p1.getId(), COLLECTION_SET + "." + s)));
+            for (String setCode : targetSets) {
+                getClassesInPackage("com.visitor.sets." + setCode).stream()
+                        .filter(s -> !com.visitor.game.TransformCatalog.isTransformDestination(setCode + "." + s))
+                        .forEach(s -> cards.add(createCardDirect(g, p1.getId(), setCode + "." + s)));
+            }
             return cards;
         }
     }

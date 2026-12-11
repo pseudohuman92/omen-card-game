@@ -57,7 +57,7 @@ public final class TutorialScenarioCatalog {
             "base.OracleofSingularity",
             "base.WeaponsDevelopmentFacility",
             "base.DoomsdayArsenal",
-            "base.Bloodrunner",
+            "set2.Bloodrunner",
             "base.TotalWar",
             "base.TheTheoryofEverything",
             "base.TheFinalEvolution",
@@ -598,7 +598,7 @@ public final class TutorialScenarioCatalog {
 
     private static ScenarioDefinition buildChapter6() {
         List<String> playerDeck = Arrays.asList(
-                "base.Bloodrunner", "base.TotalWar", "base.TheTheoryofEverything",
+                "set2.Bloodrunner", "base.TotalWar", "base.TheTheoryofEverything",
                 "base.TheFinalEvolution", "base.TheGreatOffering", "base.AbsoluteDominion"
         );
         List<String> opponentDeck = Arrays.asList(
@@ -611,7 +611,7 @@ public final class TutorialScenarioCatalog {
             game.setTutorialPlayerState(playerId, 18, 2, 2,
                     new CounterMap<>(Knowledge.RED, 1).add(Knowledge.PURPLE, 1), 0);
             game.setTutorialPlayerState(oppId, 2, 2, 2, new CounterMap<>(Knowledge.YELLOW, 1), 0);
-            game.placeTutorialCardInHand(playerId, "base.Bloodrunner");
+            game.placeTutorialCardInHand(playerId, "set2.Bloodrunner");
         };
         List<TutorialStep> steps = Arrays.asList(
                 new TutorialStep(
@@ -621,9 +621,9 @@ public final class TutorialScenarioCatalog {
                         "Play Bloodrunner from your hand.",
                         "Bloodrunner is on the Stack.",
                         "Play Bloodrunner from your hand.",
-                        "hand:base.Bloodrunner", Collections.singletonList("zone:play_area"), false,
-                        (g, p, m) -> isPlayOf(g, p, m, "base.Bloodrunner"),
-                        (g, p) -> g.getStackSize() > 0 || hasCardInPlay(g, p, "base.Bloodrunner")
+                        "hand:set2.Bloodrunner", Collections.singletonList("zone:play_area"), false,
+                        (g, p, m) -> isPlayOf(g, p, m, "set2.Bloodrunner"),
+                        (g, p) -> g.getStackSize() > 0 || hasCardInPlay(g, p, "set2.Bloodrunner")
                 ),
                 new TutorialStep(
                         "ch6_resolve_bloodrunner",
@@ -634,7 +634,7 @@ public final class TutorialScenarioCatalog {
                         "Select Pass to resolve Bloodrunner.",
                         "button:pass", Collections.singletonList("stack_item"), false,
                         (g, p, m) -> m.hasPass(),
-                        (g, p) -> hasCardInPlay(g, p, "base.Bloodrunner") && g.getStackSize() == 0
+                        (g, p) -> hasCardInPlay(g, p, "set2.Bloodrunner") && g.getStackSize() == 0
                 ),
                 new TutorialStep(
                         "ch6_enter_attack",
@@ -654,9 +654,9 @@ public final class TutorialScenarioCatalog {
                         "Declare Bloodrunner as your attacker.",
                         "Bloodrunner charges in!",
                         "Select Bloodrunner as your attacker and confirm.",
-                        "play:base.Bloodrunner", Collections.singletonList("button:declare_attackers"), false,
+                        "play:set2.Bloodrunner", Collections.singletonList("button:declare_attackers"), false,
                         (g, p, m) -> m.hasSelectAttackers() && m.getSelectAttackers().getAttackersCount() == 1
-                                && matchesCardInZone(g, p, Base.Zone.Play, m.getSelectAttackers().getAttackers(0).getAttackerId(), "base.Bloodrunner"),
+                                && matchesCardInZone(g, p, Base.Zone.Play, m.getSelectAttackers().getAttackers(0).getAttackerId(), "set2.Bloodrunner"),
                         (g, p) -> g.getPhase() == Phase.ATTACK_PLAY
                 ),
                 new TutorialStep(
@@ -774,7 +774,8 @@ public final class TutorialScenarioCatalog {
         if (card == null || !playerId.equals(card.controller) || card.zone != zone) {
             return false;
         }
-        String suffix = canonicalId.startsWith("base.") ? canonicalId.substring("base.".length()) : canonicalId;
+        int dot = canonicalId.indexOf('.');
+        String suffix = dot > 0 ? canonicalId.substring(dot + 1) : canonicalId;
         return card.getClass().getSimpleName().equals(suffix);
     }
 

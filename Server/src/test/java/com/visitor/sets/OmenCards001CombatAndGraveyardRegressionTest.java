@@ -3,6 +3,7 @@ package com.visitor.sets;
 import com.visitor.game.events.TestFacts;
 
 import com.visitor.sets.base.*;
+import com.visitor.sets.set2.*;
 
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;

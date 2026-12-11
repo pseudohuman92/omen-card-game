@@ -15,7 +15,7 @@ import com.visitor.protocol.ClientGameMessages;
 import com.visitor.protocol.ServerGameMessages;
 import com.visitor.protocol.Types;
 import com.visitor.sets.base.ArtofWar;
-import com.visitor.sets.base.CrimsonWarmonger;
+import com.visitor.sets.set2.CrimsonWarmonger;
 import com.visitor.sets.base.ExplosiveShot;
 import com.visitor.sets.base.HitTeam;
 import com.visitor.sets.base.NeuralAnalyst;

@@ -6,6 +6,7 @@ import com.visitor.game.Player;
 import com.visitor.helpers.Arraylist;
 import com.visitor.protocol.Types;
 import com.visitor.sets.base.*;
+import com.visitor.sets.set2.*;
 import com.visitor.sets.token.UnitToken;
 import org.junit.Test;
 
