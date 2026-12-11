@@ -18,18 +18,17 @@
 | :--- | :--- | :--- | :--- | :--- |
 | `OMEN-REVEAL-001` | P1 | In Progress (**Wave 5B**: revealed-card visibility) | `PROTO-002` (done) | [REVEAL-001](goals/OMEN-REVEAL-001.md) |
 | `OMEN-WEB-002` | P2 | Phase 1 Done / Awaiting Design Sign-Off (`D1`–`D4`) | `RULES-001`, `ART-GUIDE-001`, `LORE-002` (done) | [WEB-002](goals/OMEN-WEB-002.md) |
-| `OMEN-LORE-004` | P2 | Phase 1 Done / Awaiting Sign-Off (4 renames) | `LORE-001`, `LORE-002`, `COLOR-PIE-001` (done) | [LORE-004](goals/OMEN-LORE-004.md) |
 | `OMEN-PROTO-003` | P2 | Planned (**Wave 6A**: delta sync) | `EVENT-001`, `PROTO-002` (done), `REVEAL-001` | [PROTO-003](goals/OMEN-PROTO-003.md) |
-| `OMEN-BALANCE-002` | P1 | In Progress (**Phase 1**: balance + folded `CARDS-002` diff table) | `BALANCE-001`, `EVENT-001`, `COLOR-PIE-001` (done) | [BALANCE-002](goals/OMEN-BALANCE-002.md) |
-| `OMEN-SET-001` | P2 | In Progress (**Phase 1**: Set 2 multicolor inventory) | `SERVER-001` (done) | [SET-001](goals/OMEN-SET-001.md) |
-| `OMEN-CLIENT-UI-001` | P2 | In Progress (**Phase 1**: UI screenshot audit) | `UI-KIT-001`, `ART-004` (done) | [UI-001](goals/OMEN-CLIENT-UI-001.md) |
+| `OMEN-BALANCE-002` | P1 | Phase 1 Done / Awaiting Diff Sign-Off | `BALANCE-001`, `EVENT-001`, `COLOR-PIE-001` (done) | [BALANCE-002](goals/OMEN-BALANCE-002.md) |
+| `OMEN-SET-001` | P2 | Phase 1 Done / Awaiting Sign-Off (4 Set 2 decisions) | `SERVER-001` (done) | [SET-001](goals/OMEN-SET-001.md) |
+| `OMEN-CLIENT-UI-001` | P2 | Phase 1 Done / Awaiting Design Sign-Off (6 UI choices) | `UI-KIT-001`, `ART-004` (done) | [UI-001](goals/OMEN-CLIENT-UI-001.md) |
 | `OMEN-LORE-005` | P2 | In Progress (**Wave 5B**: develop OMEN lore further) | `LORE-002` (done) | [LORE-005](goals/OMEN-LORE-005.md) |
-| `OMEN-LORE-006` | P2 | Planned (**Wave 6A**: lore renames, subtypes & modal flavor text) | `LORE-004`, `LORE-005` | [LORE-006](goals/OMEN-LORE-006.md) |
+| `OMEN-LORE-006` | P2 | Planned (**Wave 6A**: lore renames, subtypes & modal flavor text) | `LORE-004` (done), `LORE-005` | [LORE-006](goals/OMEN-LORE-006.md) |
 | `OMEN-SERVER-OBS-001` | P2 | Planned (**Wave 6B**: logs, `/health`, shutdown) | `SERVER-001` (done) | [OBS-001](goals/OMEN-SERVER-OBS-001.md) |
 | `OMEN-ART-003` | P2 | Planned (**Wave 6B**: regen old art after `LORE-006`/`SET-001`) | `ART-002`, `ART-GUIDE-001` (done), `LORE-006`, `SET-001` | [ART-003](goals/OMEN-ART-003.md) |
 | `OMEN-AUDIO-002` | P2 | Planned (**Wave 7**: Tier 1 SFX impl + fixes) | `AUDIO-001` (done) | [AUDIO-002](goals/OMEN-AUDIO-002.md) |
-| `OMEN-ENGINE-003` | P2 | In Progress (**Phase 1**: rules & card-DSL audit) | `EVENT-001`, `ENGINE-002` (done) | [ENGINE-003](goals/OMEN-ENGINE-003.md) |
-| `OMEN-QA-004` | P2 | In Progress (**Phase 1**: server test suite audit) | `EVENT-001` (done) | [QA-004](goals/OMEN-QA-004.md) |
+| `OMEN-ENGINE-003` | P2 | Phase 1 Done / Awaiting Sign-Off (`D1`–`D6`) | `EVENT-001`, `ENGINE-002` (done) | [ENGINE-003](goals/OMEN-ENGINE-003.md) |
+| `OMEN-QA-004` | P2 | Phase 1 Done / Awaiting Sign-Off (5 test trade-offs) | `EVENT-001` (done) | [QA-004](goals/OMEN-QA-004.md) |
 | `OMEN-TUTORIAL-002` | P2 | Planned (**Wave 7**: 7-ch server tutorial) | `TUTORIAL-001` (done), `CLIENT-UI-001` | [TUTORIAL-002](goals/OMEN-TUTORIAL-002.md) |
 | `OMEN-CLIENT-UX-001` | P2 | Planned (**Wave 7**: settings, Action Log, deck I/O) | `CLIENT-UI-001`, `PROTO-003` | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
 | `OMEN-AI-001` | P2 | Planned (**Wave 7**: seeded AI-vs-AI sim) | `ENGINE-002` (done) | [HISTORY](GOALS_HISTORY.md) |
@@ -39,7 +38,7 @@
 | `OMEN-CLIENT-TOUCH-001` | P2 | Verified (Automated) / Pending Device Check | `MOBILE-EXPORT-001` (done) | [TOUCH-001](goals/OMEN-CLIENT-TOUCH-001.md) |
 | `OMEN-SEC-001`, `NET-001`, `REPLAY-RECOVERY-001` | — | Deferred / Blocked (`NET-001` on `SEC-001`) | — | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-WEB-001`, `LORE-003`, `CARDS-002` | — | Closed (folded → `WEB-002`, `LORE-002`, `BALANCE-002`) | — | `goals/*.md` |
-| `OMEN-PROTO-002`, `COLOR-PIE-001`, `MECHANICS-002` | — | Complete (Wave 5A/5B: `3e1bac5`, `7642542`, `adbe121`) | — | `goals/*.md` |
+| `OMEN-PROTO-002`, `COLOR-PIE-001`, `MECHANICS-002`, `LORE-004` | — | Complete (Wave 5A/5B: `3e1bac5`, `7642542`, `adbe121`, `f480ed0`) | — | `goals/*.md` |
 | `OMEN-ENGINE-002`, `CLIENT-UI-KIT-001`, `ART-004`, `LORE-002`, `MECHANICS-001` | — | Complete (Wave 4B: `ed1b81f`, `2765b0d`, `ce01266`, `9a33f24`, `14d6a5b`) | — | `goals/*.md` |
 | `OMEN-EVENT-001`, `ART-GUIDE-001`, `MOBILE-EXPORT-001`, `LORE-001`, `BALANCE-001`, `AUDIO-001` | — | Complete (Wave 4A: `0695f69`, `b5a59eb`, `799fb42`, `bf4078b`, `4d04dbd`, `bddad20`) | — | `goals/*.md` |
 | `OMEN-SERVER-001`, `CLIENT-HYGIENE-001`, `TUTORIAL-001` | — | Complete (Wave 3B: `68af7ce`, `b0fcc69`, `44315c5`) | — | `goals/*.md` |
