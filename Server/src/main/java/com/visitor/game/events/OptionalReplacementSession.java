@@ -23,6 +23,15 @@ public final class OptionalReplacementSession {
             EventFoundation.Registry registry,
             List<MixedReplacementResolver.Binding> bindings,
             EventAbilities.RulesView view) {
+        this(resolver, suspended, registry, bindings, view, UUID.randomUUID());
+    }
+
+    public OptionalReplacementSession(MixedReplacementResolver resolver,
+            MixedReplacementResolver.Step suspended,
+            EventFoundation.Registry registry,
+            List<MixedReplacementResolver.Binding> bindings,
+            EventAbilities.RulesView view,
+            UUID decisionId) {
         this.resolver=Objects.requireNonNull(resolver,"resolver");
         this.suspended=Objects.requireNonNull(suspended,"suspended");
         this.registry=Objects.requireNonNull(registry,"registry");
@@ -42,7 +51,7 @@ public final class OptionalReplacementSession {
                 approvedText=binding.approvedText;
             }
         if(!found)throw new IllegalArgumentException("Missing pending ability binding");
-        decision=new PendingOptionalReplacement(UUID.randomUUID(),
+        decision=new PendingOptionalReplacement(Objects.requireNonNull(decisionId,"decisionId"),
                 suspended.pendingAbility(),suspended.pendingController(),
                 suspended.attempt().id(),suspended.pendingSource(),
                 OptionalReplacementPreferences.Choice.ASK_EVERY_TIME,

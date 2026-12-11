@@ -17,6 +17,7 @@ public final class ReplacementBatchSession {
     private final List<MixedReplacementResolver.Binding> bindings;
     private final OptionalReplacementPreferences preferences;
     private final EventAbilities.RulesView view;
+    private final java.util.function.Supplier<UUID> decisionIdSupplier;
     private final List<EventAttempt> completed=new ArrayList<>();
     private final java.util.Set<EventId> committedIds=new java.util.HashSet<>();
     private int nextRoot;
@@ -26,6 +27,13 @@ public final class ReplacementBatchSession {
     public ReplacementBatchSession(List<? extends EventAttempt> roots,
             EventFoundation.Registry registry,List<MixedReplacementResolver.Binding> bindings,
             OptionalReplacementPreferences preferences,EventAbilities.RulesView view) {
+        this(roots, registry, bindings, preferences, view, UUID::randomUUID);
+    }
+
+    public ReplacementBatchSession(List<? extends EventAttempt> roots,
+            EventFoundation.Registry registry,List<MixedReplacementResolver.Binding> bindings,
+            OptionalReplacementPreferences preferences,EventAbilities.RulesView view,
+            java.util.function.Supplier<UUID> decisionIdSupplier) {
         Objects.requireNonNull(roots,"roots");
         this.roots=Collections.unmodifiableList(new ArrayList<>(roots));
         if(this.roots.contains(null))throw new IllegalArgumentException("Null parent root");
@@ -37,6 +45,7 @@ public final class ReplacementBatchSession {
         if(this.bindings.contains(null))throw new IllegalArgumentException("Null binding");
         this.preferences=Objects.requireNonNull(preferences,"preferences");
         this.view=Objects.requireNonNull(view,"view");
+        this.decisionIdSupplier=Objects.requireNonNull(decisionIdSupplier,"decisionIdSupplier");
     }
 
     public void start() {
@@ -62,7 +71,7 @@ public final class ReplacementBatchSession {
 
     private void advance() {
         while(current==null && nextRoot<roots.size()) {
-            current=new MixedReplacementOperation(registry,bindings,preferences,view);
+            current=new MixedReplacementOperation(registry,bindings,preferences,view,decisionIdSupplier);
             current.start(roots.get(nextRoot++));
             if(current.complete())appendCompleted();
         }

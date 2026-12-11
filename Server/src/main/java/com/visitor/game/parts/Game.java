@@ -6,7 +6,6 @@ import com.visitor.helpers.Arraylist;
 import java.util.UUID;
 
 import static com.visitor.protocol.Types.Phase.REDRAW;
-import static java.lang.Math.random;
 import static java.lang.System.out;
 
 
@@ -17,6 +16,12 @@ import static java.lang.System.out;
  * as the single entry point for a running match.
  */
 public class Game extends ClientActions {
+
+    /** Create a deterministic match whose RNG and entity UUIDs derive from {@code seed}. */
+    public Game(long seed) {
+        this();
+        reseed(seed);
+    }
 
     private java.util.function.BiFunction<Card, String, com.visitor.game.TransformFormDefinition> transformCopyFactory;
     // Match-owned replay identity gate for isolated typed card batches.
@@ -1106,7 +1111,7 @@ public class Game extends ClientActions {
                 sourceId,target,amount,false));
         com.visitor.game.events.ReplacementBatchSession parent=
                 new com.visitor.game.events.ReplacementBatchSession(
-                        roots,registry,bindings,preferences,view);
+                        roots,registry,bindings,preferences,view,this::nextUuid);
         parent.start();
         if(!sameLiveCardState(before,snapshotLiveCardPreState()))
             throw new IllegalStateException("Damage evaluation changed authoritative pre-state");
@@ -1308,7 +1313,7 @@ public class Game extends ClientActions {
                 cardId,from.name(),to.name()));
         com.visitor.game.events.ReplacementBatchSession parent=
                 new com.visitor.game.events.ReplacementBatchSession(
-                        roots,registry,bindings,preferences,view);
+                        roots,registry,bindings,preferences,view,this::nextUuid);
         parent.start();
         if(!sameLiveCardState(before,snapshotLiveCardPreState())
                 || !allZoneOrder.equals(beginInactiveZonePlan().initial()))
@@ -3429,7 +3434,7 @@ public class Game extends ClientActions {
         p2.deck.shuffle();
 
         phase = REDRAW;
-        turnPlayer = (random() < 0.5) ? p1.getId() : p2.getId();
+        turnPlayer = nextBoolean() ? p1.getId() : p2.getId();
         activePlayer = turnPlayer;
         turnCount = 0;
         passCount = 0;

@@ -38,6 +38,11 @@ public final class LiveEventCoordinator {
     private boolean bufferedNeedsFlush;
     private int dispatchDepth;
     private final List<Map<UUID, List<BooleanSupplier>>> terminalClaims = new ArrayList<>();
+    private java.util.function.Supplier<UUID> uuidSupplier = UUID::randomUUID;
+
+    public void setUuidSupplier(java.util.function.Supplier<UUID> uuidSupplier) {
+        this.uuidSupplier = Objects.requireNonNull(uuidSupplier, "uuidSupplier");
+    }
 
     public EventFoundation.Registry registry() {
         return registry;
@@ -150,7 +155,7 @@ public final class LiveEventCoordinator {
             List<EventAttempt> roots, EventAbilities.RulesView view) {
         Objects.requireNonNull(roots, "roots");
         Objects.requireNonNull(view, "view");
-        return new ReplacementBatchSession(roots, registry, bindingsSnapshot(), preferences, view);
+        return new ReplacementBatchSession(roots, registry, bindingsSnapshot(), preferences, view, uuidSupplier);
     }
 
     public long nextFactSequence() {

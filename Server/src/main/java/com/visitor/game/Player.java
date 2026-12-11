@@ -28,6 +28,7 @@ public class Player implements Targetable {
 
     public String username;
     private final UUID id;
+    private final String[] originalDecklist;
     private int energy;
     private int turnlyEnergy;
     private int maxEnergy;
@@ -47,7 +48,8 @@ public class Player implements Targetable {
     public Player(Game game, String username, String[] decklist) {
         this.game = game;
         this.username = username;
-        id = randomUUID();
+        this.originalDecklist = decklist == null ? new String[0] : java.util.Arrays.copyOf(decklist, decklist.length);
+        id = game != null ? game.nextUuid() : randomUUID();
         this.deck = new Deck(game, id, decklist);
         energy = 0;
         turnlyEnergy = 0;
@@ -393,9 +395,14 @@ public class Player implements Targetable {
         extractFromTopOfDeck(i);
     }
 
+    public String[] getOriginalDecklist() {
+        return java.util.Arrays.copyOf(originalDecklist, originalDecklist.length);
+    }
+
     public Card extractAtRandom(Arraylist<Card> list) {
         if (list == null || list.isEmpty()) return null;
-        Card c = list.remove((int) (Math.random() * list.size()));
+        int index = game != null ? game.nextInt(list.size()) : (int) (Math.random() * list.size());
+        Card c = list.remove(index);
         if (c != null) c.zone = Base.Zone.None;
         return c;
     }

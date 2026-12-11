@@ -56,7 +56,7 @@ public class Effect {
         this.game = game;
         this.card = card;
         this.zone = Objects.requireNonNullElse(zone, Base.Zone.None);
-        this.id = UUID.randomUUID();
+        this.id = game != null ? game.nextUuid() : UUID.randomUUID();
         this.minTargets = minTargets;
         this.maxTargets = maxTargets;
         this.predicate = predicate != null ? predicate : Predicates::none;
@@ -159,7 +159,7 @@ public class Effect {
     private void runEffect(Arraylist<UUID> selectedTargets, Map<UUID, Base.Zone> selectedZones) {
         if (game.isEnded()) return;
         if (maxTargets < 1) {
-            targetsEffect.accept(UUID.randomUUID());
+            targetsEffect.accept(game != null ? game.nextUuid() : UUID.randomUUID());
         } else {
             for (int i = 0; i < selectedTargets.size(); i++) {
                 if (game.isEnded()) break;

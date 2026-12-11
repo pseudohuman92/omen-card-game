@@ -153,7 +153,7 @@ public class GameServer {
                     if (game.isEnded()) return;
                     if (message.hasConcede()) {
                         if (game.isPlayer(sender)) {
-                            game.addToHistory(message);
+                            game.addToHistory(sender, message);
                             game.gameEnd(sender, false);
                         }
                     } else if (message.hasOptionalReplacementChoiceResponse()) {
@@ -175,7 +175,7 @@ public class GameServer {
                                     game.answerRegisteredOptionalReplacement(sender,
                                             parseId(choice.getDecisionId()),
                                             parseId(choice.getAbilityId()),answer);
-                            game.addToHistory(message);
+                            game.addToHistory(sender, message);
                             if(next!=null)game.publishOptionalReplacementChoice(next);
                             else if(!game.isEnded() && !game.hasEnclosingActionInProgress()) {
                                 game.placeCompletedTriggersAtCheckpoint();
@@ -188,13 +188,13 @@ public class GameServer {
                         }
                     } else {
                         if (game.acceptResponse(sender, message)) {
-                            game.addToHistory(message);
+                            game.addToHistory(sender, message);
                         }
                     }
                 }));
             default:
                 return takeGameAction(gameID, sender, current -> {
-                    current.addToHistory(message);
+                    current.addToHistory(sender, message);
                     switch (message.getPayloadCase()) {
                         case PLAYCARD:
                             current.playCard(sender, parseId(message.getPlayCard().getCardId()),

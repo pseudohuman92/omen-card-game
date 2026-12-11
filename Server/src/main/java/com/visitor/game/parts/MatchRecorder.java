@@ -29,6 +29,7 @@ final class MatchRecorder implements AutoCloseable {
     private static final Logger LOG = Logger.getLogger(MatchRecorder.class.getName());
     private static final JsonFormat.Printer JSON = JsonFormat.printer().omittingInsignificantWhitespace();
     private static final Gson GSON = new Gson();
+    private final Path file;
     private final BufferedWriter writer;
     private UUID firstPlayerId;
     private UUID secondPlayerId;
@@ -62,9 +63,12 @@ final class MatchRecorder implements AutoCloseable {
 
     boolean isTransactionOpen() { return pendingLines != null; }
 
+    private MatchRecorder(Path file, BufferedWriter writer) {
+        this.file = file;
+        this.writer = writer;
+    }
 
-
-    private MatchRecorder(BufferedWriter writer) { this.writer = writer; }
+    Path getFile() { return file; }
 
     static MatchRecorder create(UUID matchId) {
         try {
@@ -73,8 +77,19 @@ final class MatchRecorder implements AutoCloseable {
             String timestamp = DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss").withZone(java.time.ZoneOffset.UTC)
                     .format(Instant.now());
             Path file = dir.resolve(timestamp + "-" + matchId + ".jsonl");
-            return new MatchRecorder(Files.newBufferedWriter(file, StandardOpenOption.CREATE_NEW,
+            return new MatchRecorder(file, Files.newBufferedWriter(file, StandardOpenOption.CREATE_NEW,
                     StandardOpenOption.WRITE));
+        } catch (IOException e) {
+            LOG.log(Level.WARNING, "Could not open match replay log", e);
+            return null;
+        }
+    }
+
+    static MatchRecorder create(Path file) {
+        try {
+            if (file.getParent() != null) Files.createDirectories(file.getParent());
+            return new MatchRecorder(file, Files.newBufferedWriter(file, StandardOpenOption.CREATE,
+                    StandardOpenOption.TRUNCATE_EXISTING, StandardOpenOption.WRITE));
         } catch (IOException e) {
             LOG.log(Level.WARNING, "Could not open match replay log", e);
             return null;
@@ -87,12 +102,16 @@ final class MatchRecorder implements AutoCloseable {
         secondPlayerId = second.getId();
         try {
             write("{\"type\":\"start\",\"matchId\":" + quote(game.id.toString())
+                    + ",\"seed\":" + game.getMatchSeed()
+                    + ",\"turnPlayerId\":" + quote(game.turnPlayer.toString())
                     + ",\"players\":[" + playerStart(first) + "," + playerStart(second) + "]}");
         } catch (IOException e) { fail(e); }
     }
 
     private String playerStart(Player player) throws IOException {
-        return "{\"id\":" + quote(player.getId().toString()) + ",\"name\":" + quote(player.username)
+        return "{\"id\":" + quote(player.getId().toString())
+                + ",\"name\":" + quote(player.username)
+                + ",\"decklist\":" + GSON.toJson(player.getOriginalDecklist())
                 + ",\"startingDeck\":" + deck(player) + "}";
     }
 
@@ -137,9 +156,14 @@ final class MatchRecorder implements AutoCloseable {
     }
 
     void action(Object action) {
+        action(null, action);
+    }
+
+    void action(UUID sender, Object action) {
         try {
             String body = action instanceof Message ? JSON.print((Message) action) : quote(String.valueOf(action));
-            write("{\"type\":\"action\",\"sequence\":" + sequence++ + ",\"message\":" + body + "}");
+            String senderField = sender == null ? "" : ",\"sender\":" + quote(sender.toString());
+            write("{\"type\":\"action\",\"sequence\":" + sequence++ + senderField + ",\"message\":" + body + "}");
         } catch (IOException e) { fail(e); }
     }
 

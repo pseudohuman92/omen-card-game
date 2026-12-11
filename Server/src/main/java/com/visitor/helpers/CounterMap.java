@@ -5,14 +5,14 @@
  */
 package com.visitor.helpers;
 
-import java.util.HashMap;
+import java.util.LinkedHashMap;
 import java.util.function.Consumer;
 
 /**
  * @param <Key>
  * @author pseudo
  */
-public class CounterMap<Key> extends HashMap<Key, Integer> {
+public class CounterMap<Key> extends LinkedHashMap<Key, Integer> {
 
 
     /**
