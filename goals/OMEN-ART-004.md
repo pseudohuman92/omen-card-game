@@ -4,7 +4,7 @@
 - **Status:** `Planned` (registered by user 2026-12-10; P2)
 - **Priority:** `P2`
 - **Branch:** `work/omen-art-004`
-- **Dependencies:** `OMEN-CLIENT-HYGIENE-001` (cleans dead legacy number icons under `Client/assets/Icons/Numbers/`)
+- **Dependencies:** `OMEN-CLIENT-HYGIENE-001` (done, `b0fcc69`), `OMEN-ART-GUIDE-001` (distinct faction visual identities)
 - **Recommended Quota Track:** `Orchestrator (High/Pro)` / `Claude Opus 5.5` (parent `generate_image` required for PNG generation)
 - **Declared Write Prefixes:**
   - `Client/assets/Icons/Numbers/`

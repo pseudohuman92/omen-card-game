@@ -1,7 +1,7 @@
 # Goal: OMEN-WEB-001 — Website Rules Sync, Art Sync Migration & Automated Validation
 
 - **Goal ID:** `OMEN-WEB-001`
-- **Status:** `Planned` (Wave 4A; P2 website polish — absorbs remaining `OMEN-ART-001` `Website/sync-art.py` Drive removal)
+- **Status:** `Closed (Folded into OMEN-WEB-002)` (2026-12-10: rules/257-card sync, Drive `sync-art.py` retirement, and `check-site.py` drift guards folded into the modern website redesign `OMEN-WEB-002` so `Website/` is rebuilt once cleanly)
 - **Priority:** `P2`
 - **Branch:** `work/omen-web-001`
 - **Dependencies:** `OMEN-RULES-001` (done)

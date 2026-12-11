@@ -4,7 +4,7 @@
 - **Status:** `Planned` (registered by user 2026-12-10; P2; feeds into `OMEN-CLIENT-UI-001`)
 - **Priority:** `P2`
 - **Branch:** `work/omen-client-ui-kit-001`
-- **Dependencies:** `OMEN-CLIENT-HYGIENE-001` (done, `b0fcc69`)
+- **Dependencies:** `OMEN-CLIENT-HYGIENE-001` (done, `b0fcc69`), `OMEN-ART-GUIDE-001` (distinct faction visual identities)
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5` (parent `generate_image` required for PNG asset generation)
 - **Declared Write Prefixes:**
   - `Client/assets/ui/kit/`

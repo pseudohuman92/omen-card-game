@@ -1,10 +1,10 @@
 # Goal: OMEN-CLIENT-UI-001 — Comprehensive Game UI Audit & Coherent Interface Overhaul
 
 - **Goal ID:** `OMEN-CLIENT-UI-001`
-- **Status:** `Planned` (registered by user 2026-12-10; queue after active `OMEN-CLIENT-004` and `OMEN-CLIENT-TOUCH-001` land to avoid `Client/` merge conflicts)
+- **Status:** `Planned` (Wave 5B; consumes `OMEN-CLIENT-UI-KIT-001` & `OMEN-ART-004` + reuses `DeckBuilder` post-draft)
 - **Priority:** `P2`
 - **Branch:** `work/omen-client-ui-001`
-- **Dependencies:** `OMEN-CLIENT-003` (complete), `OMEN-CLIENT-004`, `OMEN-CLIENT-TOUCH-001`
+- **Dependencies:** `OMEN-CLIENT-HYGIENE-001` (done, `b0fcc69`), `OMEN-CLIENT-UI-KIT-001`, `OMEN-ART-004`
 - **Recommended Quota Track:** `Orchestrator (Neon Medium -> Hydrogen Medium)` / `Claude Sonnet 5.5` (`omen-scout` `model: flash` for scene/theme inventory)
 - **Declared Write Prefixes:**
   - `Client/src/Themes/`

@@ -4,7 +4,7 @@
 - **Status:** `Planned` (design-only; registered by user 2026-12-10; P2)
 - **Priority:** `P2`
 - **Branch:** `work/omen-mechanics-001`
-- **Dependencies:** None (`Guides/design_ideas.md`, `Guides/multicolor_design_ideas.md`, `Guides/OMEN_Rules_Reference.md`, `Guides/omen_cards.json` authoritative; pairs well with `OMEN-BALANCE-001`)
+- **Dependencies:** `OMEN-BALANCE-001`, `OMEN-LORE-001` (informs mechanical gaps & thematic identity)
 - **Recommended Quota Track:** `Orchestrator (Neon Medium -> Hydrogen Medium)` / `Claude Opus 5.5 -> Sonnet 5.5`
 - **Declared Write Prefixes:**
   - `Guides/docs/FACTION_CANDIDATE_MECHANICS.md`
