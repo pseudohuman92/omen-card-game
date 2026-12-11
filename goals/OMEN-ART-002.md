@@ -8,9 +8,8 @@
 - **Recommended Quota Track:** `Gemini 4 Hydrogen (Medium)` / `Claude Sonnet 5.5` (with `omen-scout` `model: flash` for metadata/audit triage)
 - **Declared Write Prefixes:**
   - `Card Art/`
-  - `Guides/OMEN_Card_Artwork_Status.txt`
   - `goals/OMEN-ART-002.md`
-- **Parallelism:** Disjoint from `Server/`, `Client/src/`, and `Scripts/`; safe to run in parallel with Server/Client gameplay goals (serialize with `OMEN-ART-001` or any goal touching `Card Art/`).
+- **Parallelism:** Disjoint from `Server/`, `Client/src/`, `Website/`, `.github/`, and `Scripts/`; safe to run in parallel with Server/CI/Docs goals.
 
 ## Scope & Standing Invariants
 
@@ -28,5 +27,5 @@ Inspect all 257 OMEN card illustrations under `Card Art/` against `Guides/omen_c
 - [ ] Run `python3 -B -W error Scripts/artwork_audit.py` and visually inspect the card art catalog (starting with all 7 flagged border-review candidates, the 2 orphaned files, and systematic faction-by-faction visual review across `Card Art/`).
 - [ ] Compile a clear triage list of cards requiring regeneration (defect category: black borders/framing, off-theme/faction mismatch, anatomy/artifact flaws, low clarity, or mismatch with current `Guides/omen_cards.json` name/type/flavor) and confirm any ambiguous replacements with the user.
 - [ ] Regenerate every approved/necessary card illustration adhering to `Guides/OMEN_Visual_Aesthetic_Guidelines.md` and exact `5:7` PNG dimensions/padding, inspecting each output visually before replacing the file under `Card Art/`.
-- [ ] Update `Guides/OMEN_Card_Artwork_Status.txt` and resolve the 2 orphaned artwork entries cleanly.
+- [ ] Resolve the 2 orphaned artwork entries cleanly and record the final audit summary in `goals/OMEN-ART-002.md` (`Guides/archive/OMEN_Card_Artwork_Status.txt` is archived; `Scripts/artwork_audit.py` is authoritative).
 - [ ] Re-run `python3 -B -W error Scripts/artwork_audit.py` and `python3 -B -W error -m unittest discover -s Scripts -v` with 0 missing assets, 0 unintended borders, 0 duplicates, and all tests passing.

@@ -15,11 +15,11 @@
   - `Client/src/GameBoard/`
   - `Guides/docs/UNIFIED_EVENT_ABILITIES_`
   - `goals/OMEN-EVENT-001.md`
-- **Conflicts With (Serialize):** `OMEN-ENGINE-001` (shared `Server/src/main/java/com/visitor/game/`).
+- **Conflicts With (Serialize):** `OMEN-ENGINE-004`, `OMEN-SERVER-OBS-001`, `OMEN-CLIENT-UI-001` (shared `Turns.java`/`Card.java`/`GameBoard/`).
 
 ## Authoritative Spec & Approved Rulings (2026-12-09 / 2026-12-10)
 
-Authoritative guide: [Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md](../Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md). Call-site baseline: [Guides/docs/UNIFIED_EVENT_ABILITIES_CALLSITE_INVENTORY.md](../Guides/docs/UNIFIED_EVENT_ABILITIES_CALLSITE_INVENTORY.md) (604 mechanical matches; per-call semantic classification still open).
+Authoritative guide: [Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md](../Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md). Call-site baseline: [Guides/archive/UNIFIED_EVENT_ABILITIES_CALLSITE_INVENTORY.md](../Guides/archive/UNIFIED_EVENT_ABILITIES_CALLSITE_INVENTORY.md) (604 mechanical matches; per-call semantic classification still open).
 
 1. **Mandatory replacement order (Option C):** Deterministic ability-registration order, re-evaluating remaining applicability after each rewrite, once-per-lineage consumption.
 2. **Optional replacements & preferences (Option A):** Ability controller chooses Apply/Decline (both consume for lineage); mandatory and optional share registration order; per-ability Auto-Yes / Auto-No / Ask Every Time scoped to current controller and battlefield incarnation (reset on control change, zone exit/reentry, Transform to new identity, copy); preference edits affect future decisions only.
