@@ -362,7 +362,11 @@ public class Draft {
 
     public String[] getAiDecklist() {
         if (aiPlayerId == null) throw new IllegalStateException("Draft has no AI player");
-        return players.get(aiPlayerId).deck.toDeckList().toArray(new String[0]);
+        Deck aiDeck = players.get(aiPlayerId).deck;
+        if (draftAi != null && aiDeck.size() >= DraftAi.MIN_DRAFT_DECK_SIZE) {
+            return draftAi.buildDecklist(aiDeck);
+        }
+        return aiDeck.toDeckList().toArray(new String[0]);
     }
 
     public DraftAi getDraftAi() {
