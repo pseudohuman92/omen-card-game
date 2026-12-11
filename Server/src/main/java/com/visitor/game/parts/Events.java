@@ -44,7 +44,7 @@ public class Events extends Messaging {
         if (hasActiveRecordedActionTransaction())
             throw new IllegalStateException("Alternate victory during staged transaction");
         if (!liveEventCoordinator.hasActiveTerminalClaimScope()) {
-            if (stillValid.getAsBoolean()) gameEnd(winner, true);
+            if (stillValid.getAsBoolean()) gameEnd(winner, true, com.visitor.protocol.ServerGameMessages.GameEndReason.GAME_END_ALT_VICTORY);
             return;
         }
         liveEventCoordinator.recordTerminalClaim(winner, stillValid);
@@ -86,7 +86,7 @@ public class Events extends Messaging {
                 turnPlayer,
                 turnPlayer == null ? null : getOpponentId(turnPlayer),
                 () -> ended,
-                winner -> gameEnd(winner, true));
+                winner -> gameEnd(winner, true, com.visitor.protocol.ServerGameMessages.GameEndReason.GAME_END_ALT_VICTORY));
     }
 
     void processBeginEvents() {

@@ -19,7 +19,10 @@ static func collect(state, previous_state, damage_values: Dictionary, informatio
 		if player == null:
 			continue
 		var player_key: String = "player:" + player.get_id()
-		current[player_key] = player.get_health()
+		current[player_key] = {
+			"health": player.get_health(),
+			"shield": player.get_shield(),
+		}
 		for discarded_card in player.get_discardPile():
 			current_discard[discarded_card.get_id()] = true
 		for card in player.get_play() + player.get_discardPile():
@@ -36,7 +39,13 @@ static func collect(state, previous_state, damage_values: Dictionary, informatio
 		if not damage_values.has(key):
 			continue
 		if key.begins_with("player:"):
-			if current[key] >= damage_values[key]:
+			var p_before = damage_values[key]
+			var p_before_hp: int = int(p_before.health) if typeof(p_before) == TYPE_DICTIONARY else int(p_before)
+			var p_before_sh: int = int(p_before.get("shield", 0)) if typeof(p_before) == TYPE_DICTIONARY else 0
+			var p_after: Dictionary = current[key]
+			var p_after_hp: int = int(p_after.health)
+			var p_after_sh: int = int(p_after.shield)
+			if p_after_hp >= p_before_hp and p_after_sh >= p_before_sh:
 				continue
 			var player_id: String = key.trim_prefix("player:")
 			var panel = information_panels.get("Player" if player_id == state.get_player().get_id() else "Opponent")
@@ -45,11 +54,21 @@ static func collect(state, previous_state, damage_values: Dictionary, informatio
 				for source_card in linked_cards:
 					if source_card.get_combat() and source_card.get_combat().get_attackTarget() == player_id:
 						found_attackers[source_card.get_id()] = true
+				var p_meta := {
+					"health_before": p_before_hp,
+					"health_after": p_after_hp,
+					"shield_before": p_before_sh,
+					"shield_after": p_after_sh,
+				}
 				if found_attackers.is_empty():
-					damage_events.append({"kind": "player", "panel": panel, "source": ""})
+					var ev := {"kind": "player", "panel": panel, "source": ""}
+					ev.merge(p_meta)
+					damage_events.append(ev)
 				else:
 					for attacker_id in found_attackers:
-						damage_events.append({"kind": "player", "panel": panel, "source": attacker_id})
+						var ev := {"kind": "player", "panel": panel, "source": attacker_id}
+						ev.merge(p_meta)
+						damage_events.append(ev)
 			continue
 		var before: Dictionary = damage_values[key]
 		var after: Dictionary = current[key]
@@ -74,7 +93,15 @@ static func collect(state, previous_state, damage_values: Dictionary, informatio
 				damage_events.append({"kind": "collision", "source": pair[0], "target": pair[1]})
 				animated_collisions[pair_key] = true
 		else:
-			damage_events.append({"kind": "card", "source": "", "target": card_id})
+			damage_events.append({
+				"kind": "card",
+				"source": "",
+				"target": card_id,
+				"health_before": int(before.health),
+				"health_after": int(after.health),
+				"shield_before": int(before.shield),
+				"shield_after": int(after.shield),
+			})
 	return {"values": current, "events": damage_events}
 
 static func _find_blocker_for_attacker(cards: Array, attacker_id: String) -> String:

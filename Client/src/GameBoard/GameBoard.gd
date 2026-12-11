@@ -78,6 +78,7 @@ func _ready():
 	_match_loading_started_msec = Time.get_ticks_msec()
 	_apply_reference_board_composition()
 	SFX.reset_match()
+	SFX.set_board_damage_presentation_active(true)
 	if tutorial_mode:
 		_prepare_tutorial_client()
 		return
@@ -1059,4 +1060,5 @@ func _format_clock(time_msec: int) -> String:
 
 func _exit_tree():
 	_state_revision += 1
+	SFX.set_board_damage_presentation_active(false)
 	GS.close_connections()

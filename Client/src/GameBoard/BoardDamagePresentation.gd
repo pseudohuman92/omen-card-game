@@ -13,8 +13,22 @@ static func schedule(board: Node, state, previous_state, values, panels, play_ev
 			sequence.tween_interval(0.46)
 	return result.values
 
+static func _sound_for_event(event: Dictionary) -> StringName:
+	var kind: String = str(event.get("kind", ""))
+	if kind == "collision":
+		return &"combat_clash"
+	var shield_before: int = int(event.get("shield_before", 0))
+	var shield_after: int = int(event.get("shield_after", 0))
+	var health_before: int = int(event.get("health_before", 0))
+	var health_after: int = int(event.get("health_after", 0))
+	if shield_after < shield_before and health_after >= health_before:
+		return &"shield_break" if shield_after <= 0 else &"shield_absorb"
+	if kind == "player":
+		return &"damage"
+	return &"damage_unit"
+
 static func play(event: Dictionary, find_view: Callable, flash: Callable, impact: Callable, impact_at: Callable) -> void:
-	SFX.play(&"damage")
+	SFX.play(_sound_for_event(event))
 	if event.kind == "collision":
 		var attacker: Control = find_view.call(event.source)
 		var blocker: Control = find_view.call(event.target)

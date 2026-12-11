@@ -379,10 +379,28 @@ public class Messaging extends Connections {
                 ServerGameMessages.ServerGameMessage.newBuilder().setSelectKnowledge(b)), 1);
     }
 
+    private volatile ServerGameMessages.GameEndReason pendingGameEndReason =
+            ServerGameMessages.GameEndReason.GAME_END_UNSPECIFIED;
+
+    public void gameEnd(UUID playerId, boolean win, ServerGameMessages.GameEndReason reason) {
+        ServerGameMessages.GameEndReason previous = this.pendingGameEndReason;
+        this.pendingGameEndReason =
+                reason == null ? ServerGameMessages.GameEndReason.GAME_END_UNSPECIFIED : reason;
+        try {
+            gameEnd(playerId, win);
+        } finally {
+            this.pendingGameEndReason = previous;
+        }
+    }
+
     public void gameEnd(UUID playerId, boolean win) {
+        ServerGameMessages.GameEndReason effectiveReason =
+                this.pendingGameEndReason == null
+                        ? ServerGameMessages.GameEndReason.GAME_END_UNSPECIFIED
+                        : this.pendingGameEndReason;
         if (ended) return;
         if (!isMatchThread()) {
-            executeControl(() -> gameEnd(playerId, win));
+            executeControl(() -> gameEnd(playerId, win, effectiveReason));
             return;
         }
         if (ended) return;
@@ -397,11 +415,13 @@ public class Messaging extends Connections {
         ServerGameMessages.ServerGameMessage winnerView=
                 ServerGameMessages.ServerGameMessage.newBuilder()
                         .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
-                                .setGame(toGameState(playerId,true)).setWin(win)).build();
+                                .setGame(toGameState(playerId,true)).setWin(win)
+                                .setReason(effectiveReason)).build();
         ServerGameMessages.ServerGameMessage opponentView=
                 ServerGameMessages.ServerGameMessage.newBuilder()
                         .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
-                                .setGame(toGameState(opponentId,true)).setWin(!win)).build();
+                                .setGame(toGameState(opponentId,true)).setWin(!win)
+                                .setReason(effectiveReason)).build();
         // Terminal settlement cancels unanswered replacement prompts without
         // inventing Apply/Decline outcomes or committing suspended draw children.
         ((Game)this).cancelRegisteredDrawOperation();

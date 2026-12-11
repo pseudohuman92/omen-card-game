@@ -726,6 +726,16 @@ class UpdateGameStateP:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+enum GameEndReason {
+	GAME_END_UNSPECIFIED = 0,
+	GAME_END_HEALTH = 1,
+	GAME_END_DECK_OUT = 2,
+	GAME_END_CONCEDE = 3,
+	GAME_END_TIMEOUT = 4,
+	GAME_END_DEBT = 5,
+	GAME_END_ALT_VICTORY = 6
+}
+
 class GameEnd:
 	func _init():
 		var service
@@ -740,6 +750,11 @@ class GameEnd:
 		service = PBServiceField.new()
 		service.field = __win
 		data[__win.tag] = service
+
+		__reason = PBField.new("reason", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __reason
+		data[__reason.tag] = service
 
 	var data = {}
 
@@ -761,6 +776,15 @@ class GameEnd:
 		__win.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
 	func set_win(value : bool) -> void:
 		__win.value = value
+
+	var __reason: PBField
+	func get_reason():
+		return __reason.value
+	func clear_reason() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__reason.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_reason(value) -> void:
+		__reason.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

@@ -302,7 +302,7 @@ public class Game extends ClientActions {
         for (UUID lethalPlayer : log.damageResult.lethalPlayers) {
             if (isEnded()) break;
             com.visitor.game.Player lp = getPlayer(lethalPlayer);
-            if (lp != null && lp.damagable.getHealth() <= 0) gameEnd(lethalPlayer, false);
+            if (lp != null && lp.damagable.getHealth() <= 0) gameEnd(lethalPlayer, false, com.visitor.protocol.ServerGameMessages.GameEndReason.GAME_END_HEALTH);
         }
     }
 
@@ -329,7 +329,7 @@ public class Game extends ClientActions {
                     com.visitor.game.Player targetPlayer = getPlayer(drawPlayerId);
                     if (targetPlayer == null) continue;
                     if (targetPlayer.deck.isEmpty()) {
-                        gameEnd(drawPlayerId, false);
+                        gameEnd(drawPlayerId, false, com.visitor.protocol.ServerGameMessages.GameEndReason.GAME_END_DECK_OUT);
                         break;
                     }
                     UUID topCardId = targetPlayer.deck.get(0).getId();
@@ -343,7 +343,7 @@ public class Game extends ClientActions {
                             liveEventCoordinator.committedFacts().size(), drawPlayerId, topCardId));
                     drawn.add(topCardId);
                     if (targetPlayer.deck.isEmpty()) {
-                        gameEnd(drawPlayerId, false);
+                        gameEnd(drawPlayerId, false, com.visitor.protocol.ServerGameMessages.GameEndReason.GAME_END_DECK_OUT);
                     }
                 }
             }
