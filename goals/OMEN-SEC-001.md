@@ -1,7 +1,7 @@
 # Goal: OMEN-SEC-001 — Authentication & Session Security
 
 - **Goal ID:** `OMEN-SEC-001`
-- **Status:** `Approved / Queued (Phase 2 starts right after OMEN-LORE-006 merges)` (user approved all 5 recommendations `D1`–`D5` Option A 2026-12-11: 256-bit `SecureRandom` opaque session tokens, first-message protobuf `Authenticate`, strict `sessionId` + `GameType` seat binding + takeover, reverse-proxy TLS/WSS + `OMEN_ALLOWED_ORIGINS`, inbound frame/rate/idle hardening + serialized draft executor)
+- **Status:** `In Progress (Phase 2 Implementation)` (user approved all 5 recommendations `D1`–`D5` Option A 2026-12-11: 256-bit `SecureRandom` opaque session tokens, first-message protobuf `Authenticate`, strict `sessionId` + `GameType` seat binding + takeover, reverse-proxy TLS/WSS + `OMEN_ALLOWED_ORIGINS`, inbound frame/rate/idle hardening + serialized draft executor)
 - **Priority:** `P1`
 - **Branch:** `work/omen-sec-001`
 - **Dependencies:** `OMEN-QA-001` (done), explicit user unblocking (2026-12-11)
@@ -28,6 +28,22 @@ Audit all WebSocket endpoints, session establishment, reconnect ownership, unaut
 
 ## Acceptance Criteria
 
-- [ ] **Phase 1:** Deliver `Guides/docs/SECURITY_AUTH_DESIGN.md` with full endpoint/session/privacy audit and numbered auth/session/transport design decisions for explicit user sign-off.
+- [x] **Phase 1:** Deliver `Guides/docs/SECURITY_AUTH_DESIGN.md` with full endpoint/session/privacy audit and numbered auth/session/transport design decisions for explicit user sign-off.
 - [ ] **Phase 2:** Implement approved player authentication & session ownership on connect/reconnect, prevent unauthorized match/draft/tutorial access and commands, verify private-information isolation, and document transport security requirements.
 - [ ] Pass full local verification (`mvn -B -o test`, `Scripts/protocol_schema.py --check`, `Client/` 11/11 headless suites, `Scripts/run_backend_integration.py --port 0`, `Scripts/` Python tests).
+
+## Phase 1 Audit Summary & Sign-Off Gate (2026-12-11)
+
+- **Deliverable:** `Guides/docs/SECURITY_AUTH_DESIGN.md` (read-only audit; zero mutations to `Server/`, `Client/`, `Scripts/`, `Website/`, or `GOALS.md`).
+- **Confirmed Findings (15 total):**
+  - **5 Critical:** `SEC-01` caller-supplied `/profiles/{playerId}` identity & `LoginResponse` active-match leak; `SEC-02` unauthenticated `/games` seat hijack; `SEC-03` cross-mode `/ai` & `/ai-vs-ai` PvP hijack + opponent hand leak; `SEC-04` unauthenticated `/drafts` seat hijack; `SEC-05` unauthenticated `/tutorial` hijack & control bypass.
+  - **5 High:** `SEC-06` missing WebSocket `Origin` validation (CSWSH); `SEC-07` `DraftEndpoint` per-frame `new Thread(...).start()` DoS + 5 MiB limits + infinite idle timeout + missing rate limits; `SEC-08` malformed protobuf/UUID handling & log injection; `SEC-09` stale-socket reconnect split-brain; `SEC-10` plaintext transport & unvalidated web `VISITOR_SERVER_URL`.
+  - **3 Medium:** `SEC-11` `AI_VS_AI` deck validation bypass & queue spoofing; `SEC-12` `optionalEventSummary` hidden-zone card-name edge case & async notification NPEs (core `Messaging.toGameState` / `MatchStateInvariants.validatePerspectivePrivacy` verified strong); `SEC-13` `/health` operational metadata & missing `X-Content-Type-Options`.
+  - **2 Low:** `SEC-14` low-entropy client guest ID (`randi_range(1, 100000)`); `SEC-15` unused legacy `LoadGame`/`RegisterGameConnection` proto messages.
+- **Decisions Awaiting Explicit User Sign-Off (`D1`–`D5` — all recommend Option A):**
+  - `D1`: Server-issued 256-bit `SecureRandom` opaque ephemeral session tokens (guest-first, account-ready).
+  - `D2`: First-message protobuf `Authenticate` / `session_token` (Godot Desktop + WASM browser compatible; zero tokens in URLs).
+  - `D3`: Strict `sessionId` + `GameType` seat binding with authenticated single-active-session reconnect takeover (`4001` close on prior socket).
+  - `D4`: Reverse-proxy TLS/WSS termination + configurable `OMEN_ALLOWED_ORIGINS` (dev localhost + empty-Origin native exemption) + client `wss://` enforcement in production.
+  - `D5`: Tight inbound frame limits (`64 KiB` gameplay / `256 KiB` profile), serialized draft executor, token-bucket rate limits, finite idle/auth timeouts, and fail-closed `VIOLATED_POLICY (1008)` on malformed input.
+- **Phase 1 Local Verification:** `python3 -B -W error -m unittest discover -s Scripts -v` → `77/77 OK` (1.9s).
