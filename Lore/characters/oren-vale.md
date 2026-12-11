@@ -1,8 +1,8 @@
 # Oren Vale Character Dossier
 
-**STATUS: CANON — author-approved 2026-12-07.** Biography, psychology, everyday behaviour, private vulnerabilities, secrets, relationships and dialogue style are established character canon. Illustrative dialogue is a voice reference, not an utterance already spoken. Future arcs remain hypothetical.
+**STATUS: CANON — author-approved 2026-12-07; updated 2026-12-10.** Biography, psychology, everyday behaviour, private vulnerabilities, secrets, relationships and dialogue style are established character canon. Illustrative dialogue is a voice reference, not an utterance already spoken. Future arcs remain hypothetical.
 
-**Canon source:** [Aegis Directorate faction bible](../factions/aegis-directorate.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
+**Canon source:** [Aegis Directorate faction bible](../factions/aegis-directorate.md). **Setting:** contemporary Omen during the canonical Unsealing; real supernatural and anomalous phenomena are surfacing, though their ultimate origin remains unresolved.
 
 ## Function
 
@@ -26,7 +26,7 @@ Has quietly documented cases where a threat classification contradicted what he 
 
 ## Relationships
 
-Hana may become an investigator of his records; Elian's policies shape his directives. Rhea Calder is a possible opposing negotiator, not an established acquaintance.
+Hana may become an investigator of his records; Elian's policies shape his directives. **Edda Vale** ([Primordial Strain](edda-vale.md)) is an **estranged relative** on the opposite side of the containment line—a personal fracture that sharpens the human cost of every exclusion order he enforces, without establishing any secret collaboration or recent contact. Rhea Calder is a possible opposing negotiator, not an established acquaintance.
 
 ## Dialogue voice
 
@@ -42,4 +42,4 @@ The Unsealing confronts Oren Vale with the moment when following a standing cont
 
 ## Continuity
 
-Preserve the established role, biography, psychology, secrets, voice and relationship dynamics. Possible cross-faction acquaintances remain hypothetical unless separately established. Future actions and story arcs are not historical events. Exact age, birthplace, nationality, gender where unspecified, and first appearance remain undecided.
+Preserve the established role, biography, psychology, secrets, voice and relationship dynamics, including his canonical estranged-relative tie to Edda Vale (exact degree of kinship and shared family history remain open unless later specified). Possible cross-faction acquaintances remain hypothetical unless separately established. Future actions and story arcs are not historical events. Exact age, birthplace, nationality, gender where unspecified, and first appearance remain undecided.

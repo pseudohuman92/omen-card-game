@@ -1,8 +1,8 @@
 # Edda Vale Character Dossier
 
-**STATUS: CANON — author-approved 2026-12-07.** The biography, psychology, everyday behaviour, private vulnerabilities, secrets, relationship dynamics and dialogue style in this dossier are established character canon. Illustrative dialogue is a voice reference, not a line already spoken in the story. Future decisions and proposed story arcs remain hypothetical, not completed events.
+**STATUS: CANON — author-approved 2026-12-07; updated 2026-12-10.** The biography, psychology, everyday behaviour, private vulnerabilities, secrets, relationship dynamics and dialogue style in this dossier are established character canon. Illustrative dialogue is a voice reference, not a line already spoken in the story. Future decisions and proposed story arcs remain hypothetical, not completed events.
 
-**Canon source:** [Primordial Strain faction bible](../factions/primordial-strain.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
+**Canon source:** [Primordial Strain faction bible](../factions/primordial-strain.md). **Setting:** contemporary Omen during the canonical Unsealing; real supernatural and anomalous phenomena are surfacing, though their ultimate origin remains unresolved.
 
 ## Function
 
@@ -26,7 +26,7 @@ Maintains private notes on a failed intervention she fears could be repeated by 
 
 ## Relationships
 
-Sable Korr disputes her restraint; Tomas Reed is a trusted Tracker whose autonomy she sometimes underestimates. Nadi Rahal may share her patient-rights aims and Dr. Corin Hale could align on clinical consent, without any canon meeting.
+Sable Korr disputes her restraint; Tomas Reed is a trusted Tracker whose autonomy she sometimes underestimates. **Oren Vale** ([Aegis Directorate](oren-vale.md)) is an **estranged relative** across a rival faction—a family fracture driven by irreconcilable convictions over containment versus bodily autonomy, with no recent contact or reconciliation established. Nadi Rahal may share her patient-rights aims and Dr. Corin Hale could align on clinical consent, without any canon meeting.
 
 ## Dialogue voice
 
@@ -42,4 +42,4 @@ The Unsealing tests whether Edda Vale's fierce protection of bodily autonomy can
 
 ## Continuity
 
-Preserve the established faction role, biography, psychological profile, private information, voice and relationships described above. Cross-faction connections phrased as possible or hypothetical remain potential future meetings, not established acquaintance. Future arcs and example scenes remain unwritten possibilities. Exact age, birthplace, nationality, gender where not already established, and first appearance remain undecided.
+Preserve the established faction role, biography, psychological profile, private information, voice and relationships described above, including her canonical estranged-relative tie to Oren Vale (exact degree of kinship and shared family history remain open unless later specified). Cross-faction connections phrased as possible or hypothetical remain potential future meetings, not established acquaintance. Future arcs and example scenes remain unwritten possibilities. Exact age, birthplace, nationality, gender where not already established, and first appearance remain undecided.
