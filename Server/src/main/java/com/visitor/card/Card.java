@@ -78,12 +78,64 @@ public abstract class Card implements Targetable {
         UUID claimedController = controller;
         game.claimAlternateVictory(claimedController, () -> zone == Base.Zone.Play
                 && battlefieldGeneration == claimedGeneration
-                && claimedController.equals(controller) && condition.getAsBoolean());
+                && claimedController.equals(controller)
+                && !isLockedDown()
+                && condition.getAsBoolean());
     }
 
     protected boolean depleted;
     protected CounterMap<String> counters;
     public Arraylist<UUID> attachments;
+    private boolean impulsePurgeAtEndOfTurn;
+    private int temporaryCostTax;
+    private int costTaxRemainingControllerTurns;
+
+    public final boolean isLockedDown() {
+        return hasCounters("lockdown", 1);
+    }
+
+    public final int getCounterCount(String name) {
+        return name == null ? 0 : counters.getOrDefault(name, 0);
+    }
+
+    public final void markImpulseUntilEndOfTurn() {
+        impulsePurgeAtEndOfTurn = true;
+    }
+
+    public final boolean isImpulseCard() {
+        return impulsePurgeAtEndOfTurn;
+    }
+
+    public final void clearImpulseFlag() {
+        impulsePurgeAtEndOfTurn = false;
+    }
+
+    public final void applyCostTax(int amount, int controllerTurnEnds) {
+        if (amount <= 0 || controllerTurnEnds <= 0) return;
+        temporaryCostTax += amount;
+        costTaxRemainingControllerTurns = Math.max(costTaxRemainingControllerTurns, controllerTurnEnds);
+    }
+
+    public final int getCostTax() {
+        return temporaryCostTax;
+    }
+
+    public final void clearCostTax() {
+        temporaryCostTax = 0;
+        costTaxRemainingControllerTurns = 0;
+    }
+
+    public final void onControllerTurnEnd() {
+        if (zone == Play && hasCounters("lockdown", 1)) {
+            removeCounters("lockdown", 1);
+        }
+        if (costTaxRemainingControllerTurns > 0) {
+            costTaxRemainingControllerTurns--;
+            if (costTaxRemainingControllerTurns <= 0) {
+                temporaryCostTax = 0;
+            }
+        }
+    }
 
     protected Activatable activatable;
     protected boolean supportsEventObservers;
@@ -239,6 +291,9 @@ public abstract class Card implements Targetable {
             studiable.clear();
         turnlyKeywords.clear();
         counters.clear();
+        impulsePurgeAtEndOfTurn = false;
+        temporaryCostTax = 0;
+        costTaxRemainingControllerTurns = 0;
     }
 
     /**
@@ -295,6 +350,10 @@ public abstract class Card implements Targetable {
 
     public final void dispatchFact(EventFact fact) {
         if (!supportsEventObservers || fact == null) return;
+        if (isLockedDown()) {
+            if (fact instanceof TypedFacts.TurnEnded) untilTurnEndObservers.clear();
+            return;
+        }
         java.util.List<TypedObserver<?>> permanent = new java.util.ArrayList<>(intrinsicObservers);
         java.util.List<TypedObserver<?>> external = new java.util.ArrayList<>(externallyGrantedObservers);
         java.util.List<TypedObserver<?>> temporary = new java.util.ArrayList<>(untilTurnEndObservers);
@@ -1160,11 +1219,11 @@ public abstract class Card implements Targetable {
 
     public enum Keyword {
         Deadly, Defender, FirstStrike, Trample, Evasive, Vigilance, Lifelink, Reach,
-        Drain, Unblockable, Blitz, Decay, Regenerate, Killer, Adapt, Harvest, Forecast, Transform, Debt, Insight, Mobilize, Command, Retaliate;
+        Drain, Unblockable, Blitz, Decay, Regenerate, Killer, Adapt, Harvest, Forecast, Transform, Debt, Insight, Mobilize, Command, Retaliate, Shrapnel;
 
         /** These abilities are printed with a value (for example, "Adapt 2"). */
         public boolean isNumbered() {
-            return this == Regenerate || this == Adapt || this == Forecast || this == Debt || this == Mobilize;
+            return this == Regenerate || this == Adapt || this == Forecast || this == Debt || this == Mobilize || this == Shrapnel;
         }
     }
 
@@ -1199,9 +1258,9 @@ public abstract class Card implements Targetable {
         Insect, Plant, Wurm, Wolf, Drone,
         Human, Mutant, Beast, Scavenger, Experiment, Predator, Aberration, Scientist, Chimera, Demon, Occultist, Mercenary,
         Alien, Amalgam, Analyst, Architect, Artillerist, Assassin, Brawler, Champion,
-        Colossus, Defender, Demolitionist, Enforcer, Entity, Machine, Necromancer,
+        Colossus, Defender, Demolitionist, Enforcer, Entity, Gunner, Insurgent, Machine, Necromancer,
         Officer, Operative, Overseer, Raider, Reclaimer, Recruiter, Regenerator, Researcher,
-        Robber, Scholar, Scout, Sentry, Soldier, Spawn, Strategist, Survivor,
+        Robber, Sapper, Scholar, Scout, Sentry, Soldier, Spawn, Strategist, Survivor,
         Technician, Transport, Undead, Vampire, Warmonger,
         Sentinel, Anomaly, Guardian, Engineer, Commander, Berserker, Oracle, Abomination, Collector, Cultist;
     }

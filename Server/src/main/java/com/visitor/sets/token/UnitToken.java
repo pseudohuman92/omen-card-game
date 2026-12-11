@@ -42,11 +42,15 @@ public class UnitToken extends Unit {
     }
 
     public static UnitToken Zombie_2_2(Game game, UUID owner) {
-        return new UnitToken(game, "Zombie", CardSubtype.Zombie, 2, new CounterMap<>(PURPLE, 1), "", 2, 2, owner, Decay);
+        UnitToken token = new UnitToken(game, "Zombie", CardSubtype.Zombie, 2, new CounterMap<>(PURPLE, 1), "", 2, 2, owner, Decay);
+        token.subtypes.add(0, CardSubtype.Undead);
+        return token;
     }
 
     public static UnitToken Bat_1_1(Game game, UUID owner) {
-        return new UnitToken(game, "Bat", CardSubtype.Bat, 1, new CounterMap<>(PURPLE, 1), "", 1, 1, owner, Evasive);
+        UnitToken token = new UnitToken(game, "Bat", CardSubtype.Bat, 1, new CounterMap<>(PURPLE, 1), "", 1, 1, owner, Evasive);
+        token.subtypes.add(0, CardSubtype.Beast);
+        return token;
     }
 
     public static UnitToken Spirit_1_1(Game game, UUID owner) {

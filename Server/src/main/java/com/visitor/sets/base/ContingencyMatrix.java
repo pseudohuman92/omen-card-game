@@ -17,23 +17,22 @@ public final class ContingencyMatrix extends Cantrip {
         "Contingency Matrix",
         3,
         cost(BLUE, 2, YELLOW, 1),
-        "Give target allied unit 2{S} until end of turn. Draw a card.\n" +
-                "{B}{B}{Y}{Y} - Draw an additional card.",
+        "Suppress target enemy unit.\n"
+            + "{B}{B}{Y}{Y} - Draw a card.",
         owner);
+    addIntrinsicPrintedKeyword(Keyword.Forecast, 2);
     playable.addTargetSingleUnit(
-        Base.Zone.Play,
-        Predicates.isAllyUnit(controller),
-        id -> {
-          Card unit = game.getCard(id);
-          if (unit != null && unit.zone == Base.Zone.Play) com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 2, true);
-        },
-        "Choose an allied unit.",
+        Base.Zone.Both_Play,
+        Predicates.isEnemyUnit(controller),
+        id -> com.visitor.sets.MulticolorEffects.suppress(game, id),
+        "Choose an enemy unit.",
         false);
     playable.addResolveEffect(
         () -> {
-          boolean upgraded = game.getKnowledgeCount(controller, BLUE) >= 2
-              && game.getKnowledgeCount(controller, YELLOW) >= 2;
-          game.draw(controller, upgraded ? 2 : 1);
+          if (game.getKnowledgeCount(controller, BLUE) >= 2
+              && game.getKnowledgeCount(controller, YELLOW) >= 2) {
+            game.draw(controller, 1);
+          }
         });
   }
 }

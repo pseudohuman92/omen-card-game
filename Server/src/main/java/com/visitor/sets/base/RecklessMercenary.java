@@ -14,8 +14,8 @@ import static com.visitor.protocol.Types.Knowledge.RED;
 public final class RecklessMercenary extends Unit {
  public RecklessMercenary(Game game, UUID owner) {
   super(game, "Reckless Mercenary", 2, new CounterMap<>(RED, 1),
-   "Transform: This unit has dealt a total of at least 8 attack damage to your opponent. Transform into Infamous Mercenary.",
-   4, 3, owner);
+   "Transform: This unit has dealt a total of at least 6 attack damage to your opponent. Transform into Infamous Mercenary.",
+   3, 3, owner);
         addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
   subtypes.add(CardSubtype.Human); subtypes.add(CardSubtype.Mercenary);
   addIntrinsicPrintedKeyword(Keyword.Debt, 3);
@@ -24,7 +24,7 @@ public final class RecklessMercenary extends Unit {
     && !getTransformProgress().isTransformed()
     && game.getOpponentId(controller).equals(fact.targetId()) && fact.actualAmount() > 0, fact -> {
     getTransformProgress().creditEvent(fact.actualAmount());
-    if (getTransformProgress().reached(8))
+    if (getTransformProgress().reached(6))
      game.enqueuePendingTransform(new PendingTransform(this,
       "base.RecklessMercenary", "base.InfamousMercenary"));
    }));

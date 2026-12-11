@@ -16,11 +16,11 @@ import static com.visitor.game.IllegalGameActionException.require;
 
 public final class EmergencyResupply extends Cantrip {
     public EmergencyResupply(Game game, UUID owner) {
-        super(game, "Emergency Resupply", 2, new CounterMap<>(YELLOW, 1), "Draw a card.\nIf you control a unit with Shield, draw an additional card.", owner);
+        super(game, "Emergency Resupply", 2, new CounterMap<>(YELLOW, 1),
+                "Mobilize 1. Draw a card.\nIf an allied unit's Shield absorbed damage this turn, draw an additional card.", owner);
         playable.addResolveEffect(() -> {
-            int cards = game.getAllFrom(controller, Base.Zone.Play,
-                    target -> Predicates.isAllyUnit(controller).test(target)
-                            && ((Card) target).getShield() > 0).isEmpty() ? 1 : 2;
+            game.mobilize(controller, getId(), 1);
+            int cards = game.hasShieldAbsorbedThisTurn(controller) ? 2 : 1;
             game.draw(controller, cards);
         });
     }

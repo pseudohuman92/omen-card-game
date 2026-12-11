@@ -40,7 +40,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 24);
+            war.addCounters("assault", 14);
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
             assertNull(game.losingPlayer);
             war.addCounters("assault", 1);
@@ -54,7 +54,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
-            offering.addCounters("soul", 19);
+            offering.addCounters("soul", 13);
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
             assertNull(game.losingPlayer);
             offering.addCounters("soul", 1);
@@ -94,6 +94,7 @@ public class AlternateVictoryPositiveThresholdTest {
                     incubator.getTransformProgress().creditEvent(1);
                 assertTrue(game.enqueuePendingTransform(new com.visitor.game.PendingTransform(
                         incubator, "base.EvolutionaryIncubator", "base.TheProgenitor")));
+                f.setPhase(com.visitor.protocol.Types.Phase.MAIN_BEFORE, f.player.getId(), f.player.getId());
                 game.changePhase();
                 com.visitor.card.Card evolved = game.getCard(incubator.getId());
                 assertTrue(evolved instanceof com.visitor.sets.base.TheProgenitor);
@@ -107,12 +108,12 @@ public class AlternateVictoryPositiveThresholdTest {
             com.visitor.card.Card wounded = evolvedUnits.get(2);
             assertTrue(wounded.getHealth() >= 8);
             int maxHealth = wounded.getMaxHealth();
-            int lostHealth = wounded.getHealth() - 6;
+            int lostHealth = wounded.getHealth() - 4;
             wounded.loseHealth(lostHealth);
             assertEquals(maxHealth, wounded.getMaxHealth());
-            assertEquals(6, wounded.getHealth());
+            assertEquals(4, wounded.getHealth());
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
-            assertNull("Current Health 6 must not satisfy the 7-Health threshold", game.losingPlayer);
+            assertNull("Current Health 4 must not satisfy the 5-Health threshold", game.losingPlayer);
             wounded.heal(lostHealth);
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
             assertEquals(f.player.getId(), game.losingPlayer);
@@ -187,7 +188,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
-            offering.addCounters("soul", 20);
+            offering.addCounters("soul", 14);
             game.destroy(offering.getId());
             game.flushFacts();
             assertNotEquals(Base.Zone.Play, offering.zone);
@@ -215,20 +216,20 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 23);
+            war.addCounters("assault", 13);
             Stormtrooper ally = f.play(new Stormtrooper(game, f.player.getId()), f.player);
             Stormtrooper enemy = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             com.visitor.helpers.Arraylist<com.visitor.card.Card> attackers = new com.visitor.helpers.Arraylist<>();
             attackers.add(ally);
             attackers.add(enemy);
             game.publishFact(TestFacts.attack(attackers), true);
-            assertTrue("Only allied attacker earns an assault counter", war.hasCounters("assault", 24));
+            assertTrue("Only allied attacker earns an assault counter", war.hasCounters("assault", 14));
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
             assertNull(game.losingPlayer);
             com.visitor.helpers.Arraylist<com.visitor.card.Card> alliedAttack = new com.visitor.helpers.Arraylist<>();
             alliedAttack.add(ally);
             game.publishFact(TestFacts.attack(alliedAttack), true);
-            assertTrue(war.hasCounters("assault", 25));
+            assertTrue(war.hasCounters("assault", 15));
             game.publishFact(TestFacts.turnEnd(f.opponent.getId()), true);
             assertNull(game.losingPlayer);
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -254,7 +255,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             game.destroy(war.getId());
             game.flushFacts();
             assertNotEquals(Base.Zone.Play, war.zone);
@@ -267,15 +268,15 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 23);
+            war.addCounters("assault", 13);
             Stormtrooper attacker = f.play(new Stormtrooper(game, f.player.getId()), f.player);
             Stormtrooper defender = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             defender.addAttackAndHealth(0, 20, false);
             game.killerAttack(attacker.getId(), attacker.getId());
-            assertTrue("Same-controller target rejected", war.hasCounters("assault", 23));
+            assertTrue("Same-controller target rejected", war.hasCounters("assault", 13));
             game.killerAttack(attacker.getId(), defender.getId());
             assertTrue("Accepted Killer attack counts once, not once per damage wave",
-                    war.hasCounters("assault", 24));
+                    war.hasCounters("assault", 14));
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
             assertNull(game.losingPlayer);
         }
@@ -285,7 +286,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 23);
+            war.addCounters("assault", 13);
             Stormtrooper attacker = f.play(new Stormtrooper(game, f.player.getId()), f.player);
             Stormtrooper offPlay = f.hand(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             TheGreatOffering enemyAsset = f.play(new TheGreatOffering(game, f.opponent.getId()), f.opponent);
@@ -293,7 +294,7 @@ public class AlternateVictoryPositiveThresholdTest {
             game.killerAttack(attacker.getId(), offPlay.getId());
             game.killerAttack(attacker.getId(), enemyAsset.getId());
             assertTrue("Neither an off-Play unit nor an enemy Asset is a legal Killer target",
-                    war.hasCounters("assault", 23));
+                    war.hasCounters("assault", 13));
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
             assertNull(game.losingPlayer);
         }
@@ -308,6 +309,7 @@ public class AlternateVictoryPositiveThresholdTest {
                 EvolutionaryIncubator incubator = f.play(new EvolutionaryIncubator(game, f.player.getId()), f.player);
                 assertTrue(game.enqueuePendingTransform(new com.visitor.game.PendingTransform(
                         incubator, "base.EvolutionaryIncubator", "base.TheProgenitor")));
+                f.setPhase(com.visitor.protocol.Types.Phase.MAIN_BEFORE, f.player.getId(), f.player.getId());
                 game.changePhase();
                 com.visitor.card.Card evolved = game.getCard(incubator.getId());
                 assertTrue(evolved.getTransformProgress().isTransformed());
@@ -325,7 +327,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture()) {
             TotalWar war = f.play(new TotalWar(f.game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 23);
+            war.addCounters("assault", 13);
             Stormtrooper attacker = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
             Stormtrooper defender = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             int beforeHealth = defender.getHealth();
@@ -333,7 +335,7 @@ public class AlternateVictoryPositiveThresholdTest {
             ended.setAccessible(true);
             ended.setBoolean(f.game, true);
             f.game.killerAttack(attacker.getId(), defender.getId());
-            assertTrue("Terminal match cannot earn an assault counter", war.hasCounters("assault", 23));
+            assertTrue("Terminal match cannot earn an assault counter", war.hasCounters("assault", 13));
             assertEquals("Terminal match cannot deal Killer damage", beforeHealth, defender.getHealth());
         }
     }
@@ -479,7 +481,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             Stormtrooper remover = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             remover.addObserver(TypedObserver.on(remover, TypedFacts.TurnEnded.class, e -> true, e -> game.destroy(war.getId())));
             remover.enterPlay();
@@ -511,7 +513,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> {
                         game.destroy(war.getId());
@@ -660,13 +662,13 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> war.removeCounters("assault", 1)));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
-            assertTrue(war.hasCounters("assault", 24));
-            assertFalse(war.hasCounters("assault", 25));
+            assertTrue(war.hasCounters("assault", 14));
+            assertFalse(war.hasCounters("assault", 15));
             assertNull("Threshold reduced after claim prevents victory", game.losingPlayer);
         }
     }
@@ -676,13 +678,13 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
-            offering.addCounters("soul", 20);
+            offering.addCounters("soul", 14);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> offering.removeCounters("soul", 1)));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
-            assertTrue(offering.hasCounters("soul", 19));
-            assertFalse(offering.hasCounters("soul", 20));
+            assertTrue(offering.hasCounters("soul", 13));
+            assertFalse(offering.hasCounters("soul", 14));
             assertNull("Threshold reduced after claim prevents victory", game.losingPlayer);
         }
     }
@@ -708,7 +710,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             Stormtrooper unrelated = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.destroy(unrelated.getId())));
@@ -723,13 +725,13 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar original = f.play(new TotalWar(game, f.player.getId()), f.player);
             original.enterPlay();
-            original.addCounters("assault", 25);
+            original.addCounters("assault", 15);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> {
                         game.destroy(original.getId());
                         TotalWar replacement = f.play(new TotalWar(game, f.player.getId()), f.player);
                         replacement.enterPlay();
-                        replacement.addCounters("assault", 25);
+                        replacement.addCounters("assault", 15);
                     }));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -741,7 +743,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> {
                         war.moveToZone(Base.Zone.Hand);
@@ -759,7 +761,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
-            offering.addCounters("soul", 20);
+            offering.addCounters("soul", 14);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> {
                         offering.moveToZone(Base.Zone.Discard_Pile);
@@ -797,13 +799,13 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> {
                         war.moveToZone(Base.Zone.Discard_Pile);
                         war.moveToZone(Base.Zone.Play);
                         war.enterPlay();
-                        war.addCounters("assault", 25);
+                        war.addCounters("assault", 15);
                     }));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -817,13 +819,13 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
-            offering.addCounters("soul", 20);
+            offering.addCounters("soul", 14);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> {
                         offering.moveToZone(Base.Zone.Hand);
                         offering.moveToZone(Base.Zone.Play);
                         offering.enterPlay();
-                        offering.addCounters("soul", 20);
+                        offering.addCounters("soul", 14);
                     }));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -858,14 +860,14 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> once.compareAndSet(false, true), e -> {
                         war.moveToZone(Base.Zone.Hand);
                         war.moveToZone(Base.Zone.Play);
                         war.enterPlay();
-                        war.addCounters("assault", 25);
+                        war.addCounters("assault", 15);
                     }));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -880,14 +882,14 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
-            offering.addCounters("soul", 20);
+            offering.addCounters("soul", 14);
             java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> once.compareAndSet(false, true), e -> {
                         offering.moveToZone(Base.Zone.Hand);
                         offering.moveToZone(Base.Zone.Play);
                         offering.enterPlay();
-                        offering.addCounters("soul", 20);
+                        offering.addCounters("soul", 14);
                     }));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -902,14 +904,14 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> once.compareAndSet(false, true), e -> {
                         war.moveToZone(Base.Zone.Discard_Pile);
                         war.moveToZone(Base.Zone.Play);
                         war.enterPlay();
-                        war.addCounters("assault", 25);
+                        war.addCounters("assault", 15);
                     }));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -924,14 +926,14 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
-            offering.addCounters("soul", 20);
+            offering.addCounters("soul", 14);
             java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> once.compareAndSet(false, true), e -> {
                         offering.moveToZone(Base.Zone.Discard_Pile);
                         offering.moveToZone(Base.Zone.Play);
                         offering.enterPlay();
-                        offering.addCounters("soul", 20);
+                        offering.addCounters("soul", 14);
                     }));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -945,13 +947,13 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> war.removeCounters("assault", 1)));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
-            assertFalse(war.hasCounters("assault", 25));
+            assertFalse(war.hasCounters("assault", 15));
             assertNull("Nested response invalidates a pending threshold claim", game.losingPlayer);
         }
     }
@@ -961,13 +963,13 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
-            offering.addCounters("soul", 20);
+            offering.addCounters("soul", 14);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> offering.removeCounters("soul", 1)));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
-            assertFalse(offering.hasCounters("soul", 20));
+            assertFalse(offering.hasCounters("soul", 14));
             assertNull("Nested response invalidates a pending threshold claim", game.losingPlayer);
         }
     }
@@ -993,7 +995,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
@@ -1002,7 +1004,7 @@ public class AlternateVictoryPositiveThresholdTest {
                     }));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
-            assertTrue(war.hasCounters("assault", 25));
+            assertTrue(war.hasCounters("assault", 15));
             assertEquals("Restored threshold at shared checkpoint still wins", f.player.getId(), game.losingPlayer);
         }
     }
@@ -1012,7 +1014,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
-            offering.addCounters("soul", 20);
+            offering.addCounters("soul", 14);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
@@ -1021,7 +1023,7 @@ public class AlternateVictoryPositiveThresholdTest {
                     }));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
-            assertTrue(offering.hasCounters("soul", 20));
+            assertTrue(offering.hasCounters("soul", 14));
             assertEquals("Restored threshold at shared checkpoint still wins", f.player.getId(), game.losingPlayer);
         }
     }
@@ -1052,19 +1054,19 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         war.moveToZone(Base.Zone.Hand);
                         war.moveToZone(Base.Zone.Play);
                         war.enterPlay();
-                        war.addCounters("assault", 25);
+                        war.addCounters("assault", 15);
                     }));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
             assertEquals(Base.Zone.Play, war.zone);
-            assertTrue(war.hasCounters("assault", 25));
+            assertTrue(war.hasCounters("assault", 15));
             assertNull("Nested response reentry invalidates original battlefield claim", game.losingPlayer);
         }
     }
@@ -1074,19 +1076,19 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
-            offering.addCounters("soul", 20);
+            offering.addCounters("soul", 14);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         offering.moveToZone(Base.Zone.Hand);
                         offering.moveToZone(Base.Zone.Play);
                         offering.enterPlay();
-                        offering.addCounters("soul", 20);
+                        offering.addCounters("soul", 14);
                     }));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
             assertEquals(Base.Zone.Play, offering.zone);
-            assertTrue(offering.hasCounters("soul", 20));
+            assertTrue(offering.hasCounters("soul", 14));
             assertNull("Nested response reentry invalidates original battlefield claim", game.losingPlayer);
         }
     }
@@ -1117,7 +1119,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             Stormtrooper unrelated = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
@@ -1158,14 +1160,14 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         war.moveToZone(Base.Zone.Discard_Pile);
                         war.moveToZone(Base.Zone.Play);
                         war.enterPlay();
-                        war.addCounters("assault", 25);
+                        war.addCounters("assault", 15);
                     }));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -1179,14 +1181,14 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
-            offering.addCounters("soul", 20);
+            offering.addCounters("soul", 14);
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> true, e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnStarted.class, e -> true, e -> {
                         offering.moveToZone(Base.Zone.Discard_Pile);
                         offering.moveToZone(Base.Zone.Play);
                         offering.enterPlay();
-                        offering.addCounters("soul", 20);
+                        offering.addCounters("soul", 14);
                     }));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -1223,7 +1225,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             java.util.concurrent.atomic.AtomicBoolean once = new java.util.concurrent.atomic.AtomicBoolean();
             Stormtrooper responder = f.play(new Stormtrooper(game, f.opponent.getId()), f.opponent);
             responder.addObserver(TypedObserver.on(responder, TypedFacts.TurnEnded.class, e -> once.compareAndSet(false, true), e -> game.publishFact(TestFacts.turnStart(f.opponent.getId()), true)));
@@ -1231,7 +1233,7 @@ public class AlternateVictoryPositiveThresholdTest {
                         war.moveToZone(Base.Zone.Discard_Pile);
                         war.moveToZone(Base.Zone.Play);
                         war.enterPlay();
-                        war.addCounters("assault", 25);
+                        war.addCounters("assault", 15);
                     }));
             responder.enterPlay();
             game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
@@ -1245,7 +1247,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             f.setPhase(com.visitor.protocol.Types.Phase.MAIN_AFTER,
                     f.player.getId(), f.player.getId());
             game.pass(f.player.getId());
@@ -1263,7 +1265,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
-            offering.addCounters("soul", 20);
+            offering.addCounters("soul", 14);
             f.setPhase(com.visitor.protocol.Types.Phase.MAIN_AFTER,
                     f.player.getId(), f.player.getId());
             game.pass(f.player.getId());
@@ -1300,7 +1302,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TotalWar war = f.play(new TotalWar(game, f.player.getId()), f.player);
             war.enterPlay();
-            war.addCounters("assault", 25);
+            war.addCounters("assault", 15);
             f.setPhase(com.visitor.protocol.Types.Phase.MAIN_AFTER,
                     f.player.getId(), f.player.getId());
             game.pass(f.player.getId());
@@ -1318,7 +1320,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
-            offering.addCounters("soul", 20);
+            offering.addCounters("soul", 14);
             f.setPhase(com.visitor.protocol.Types.Phase.MAIN_AFTER,
                     f.player.getId(), f.player.getId());
             game.pass(f.player.getId());
@@ -1328,7 +1330,7 @@ public class AlternateVictoryPositiveThresholdTest {
             offering.moveToZone(Base.Zone.Hand);
             offering.moveToZone(Base.Zone.Play);
             offering.enterPlay();
-            offering.addCounters("soul", 20);
+            offering.addCounters("soul", 14);
             game.pass(f.opponent.getId());
             assertEquals(f.player.getId(), game.losingPlayer);
         }
@@ -1338,7 +1340,7 @@ public class AlternateVictoryPositiveThresholdTest {
         try (GameTestFixture f = new GameTestFixture(game)) {
             TheGreatOffering offering = f.play(new TheGreatOffering(game, f.player.getId()), f.player);
             offering.enterPlay();
-            offering.addCounters("soul", 20);
+            offering.addCounters("soul", 14);
             Stormtrooper controllerChanger = f.play(new Stormtrooper(game, f.player.getId()), f.player);
             controllerChanger.addObserver(
                     TypedObserver.on(controllerChanger, TypedFacts.TurnEnded.class, event -> true, event -> offering.controller = f.opponent.getId()));

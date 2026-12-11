@@ -68,6 +68,23 @@ public class Turns extends Actions {
         if (ended) return;
         if (getPlayer(turnPlayer).consumeLastStand()) destroyAttackedUnits(turnPlayer);
         if (ended) return;
+        // Purge any unplayed impulse cards from the turn player's hand before hand-size discard.
+        com.visitor.game.Player endingPlayer = getPlayer(turnPlayer);
+        if (endingPlayer != null) {
+            for (com.visitor.card.Card card : new com.visitor.helpers.Arraylist<>(endingPlayer.hand)) {
+                if (ended) return;
+                if (card.zone == Zone.Hand && card.isImpulseCard()) {
+                    ((Game) this).purge(card.getId());
+                }
+            }
+            for (com.visitor.card.Card card : new com.visitor.helpers.Arraylist<>(endingPlayer.playArea)) {
+                card.onControllerTurnEnd();
+            }
+            for (com.visitor.card.Card card : new com.visitor.helpers.Arraylist<>(endingPlayer.hand)) {
+                card.onControllerTurnEnd();
+            }
+        }
+        if (ended) return;
         players.values().forEach(com.visitor.game.Player::endTurn);
         if (getPlayer(turnPlayer).getHandSize() > 7) {
             discard(turnPlayer, getPlayer(turnPlayer).hand.size() - 7);
@@ -97,12 +114,38 @@ public class Turns extends Actions {
         if (current == null) return;
         for (com.visitor.card.Card card : new com.visitor.helpers.Arraylist<>(current.playArea)) {
             if (ended) return;
-            if (card.zone == Zone.Play && turnPlayer.equals(card.controller)) {
+            if (card.zone == Zone.Play && turnPlayer.equals(card.controller) && !card.isLockedDown()) {
                 card.onPreRefreshTurnStart(turnCount);
             }
         }
         if (ended) return;
         processPendingTransformsAtCheckpoint();
+    }
+
+    private void processLienUpkeep(UUID playerId) {
+        com.visitor.game.Player current = getPlayer(playerId);
+        if (current == null) return;
+        for (com.visitor.card.Card card : new com.visitor.helpers.Arraylist<>(current.playArea)) {
+            if (ended) return;
+            if (card.zone != Zone.Play || !playerId.equals(card.controller)) continue;
+            int lien = card.getCounterCount("lien");
+            if (lien <= 0) continue;
+            boolean paid = false;
+            if (hasEnergy(playerId, lien)) {
+                com.visitor.helpers.Arraylist<com.visitor.card.properties.Targetable> choices =
+                        new com.visitor.helpers.Arraylist<>(card);
+                com.visitor.helpers.Arraylist<UUID> pick = selectFromList(
+                        playerId, choices, t -> true, 0, 1,
+                        "Select " + card.name + " to pay {" + lien + "} for Lien, or confirm empty to sacrifice it.");
+                if (!ended && !pick.isEmpty() && hasEnergy(playerId, lien)) {
+                    removeEnergy(playerId, lien);
+                    paid = true;
+                }
+            }
+            if (!ended && !paid && card.zone == Zone.Play && playerId.equals(card.controller)) {
+                payAdditionalCosts(() -> destroy(card.getId()));
+            }
+        }
     }
 
     private void newTurn() {
@@ -125,7 +168,9 @@ public class Turns extends Actions {
             draw(turnPlayer, 1);
             if (ended) return;
         }
-        // Rule 403.1 Step 5: Other start-of-turn abilities
+        // Rule 403.1 Step 5: Lien upkeep tax and other start-of-turn abilities
+        processLienUpkeep(turnPlayer);
+        if (ended) return;
         processBeginEvents();
         if (ended) return;
         changePhase();

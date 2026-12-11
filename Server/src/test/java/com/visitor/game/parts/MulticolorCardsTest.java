@@ -69,6 +69,43 @@ public class MulticolorCardsTest {
       assertTrue(message, result.size() >= min);
       return result;
     }
+
+    @Override
+    public Arraylist<UUID> selectFromZoneWithPlayers(
+        UUID player,
+        Base.Zone zone,
+        Predicate<Targetable> validTarget,
+        Predicate<Player> validPlayer,
+        int min,
+        int max,
+        String message) {
+      Arraylist<UUID> result = new Arraylist<>();
+      for (Targetable target : getAllFrom(player, zone, validTarget)) {
+        if (result.size() == max) break;
+        result.add(target.getId());
+      }
+      if (result.size() < max) {
+        for (Player p : players.values()) {
+          if (result.size() == max) break;
+          if (validPlayer.test(p)) result.add(p.getId());
+        }
+      }
+      assertTrue(message, result.size() >= min);
+      return result;
+    }
+
+    @Override
+    public void forecast(UUID playerId, int count) {
+      if (count <= 0) return;
+      com.visitor.game.Player p = getPlayer(playerId);
+      if (p == null) return;
+      Arraylist<Card> inspected = p.deck.getFromTop(count);
+      if (inspected.isEmpty()) return;
+      java.util.List<UUID> top = new java.util.ArrayList<>();
+      for (Card c : inspected) top.add(c.getId());
+      p.deck.reorderForecast(inspected.size(), top, java.util.Collections.emptyList());
+      onForecastCompleted(playerId, inspected.size(), 0);
+    }
   }
 
   private GameTestFixture f;
@@ -216,15 +253,14 @@ public class MulticolorCardsTest {
   @Test
   public void blueGreenEntryKnowledgeAndGrowth() {
     UnitToken ally = board(unit(f.player), f.player);
+    UnitToken enemy = board(unit(f.opponent), f.opponent);
     SynapticSymbiote symbiote = play(new SynapticSymbiote(f.game, f.player.getId()));
-    assertEquals(2, symbiote.getAttack()); // Printed 1/2 + its own entry {B} gain.
+    assertEquals(2, symbiote.getAttack()); // Printed 1/2 + its own entry {B} gain (once per turn).
     gain(GREEN);
-    assertEquals(3, symbiote.getAttack());
-    gain(BLUE);
-    assertEquals(4, symbiote.getAttack());
+    assertEquals(2, symbiote.getAttack()); // Capped at first knowledge gain each turn.
     newTurn();
     gain(BLUE);
-    assertEquals(5, symbiote.getAttack());
+    assertEquals(3, symbiote.getAttack());
 
     NeurogeneticCultivator cultivator = play(new NeurogeneticCultivator(f.game, f.player.getId()));
     assertEquals(4, ally.getAttack());
@@ -232,19 +268,22 @@ public class MulticolorCardsTest {
     play(new EvolutionaryInsight(f.game, f.player.getId()), ids(ally));
     assertEquals(before - 2, f.player.deck.size());
     assertEquals(5, ally.getAttack());
-    play(new DirectedEvolution(f.game, f.player.getId()), ids(ally));
-    assertEquals(7, ally.getAttack());
+    play(new DirectedEvolution(f.game, f.player.getId()), ids(ally), ids(enemy));
+    assertEquals(6, ally.getAttack()); // {B}{B}{G}{G} grants +1/+1 before biting enemy.
+    assertEquals(Discard_Pile, enemy.zone);
     GenomeArchive archive = board(new GenomeArchive(f.game, f.player.getId()), f.player);
+    newTurn();
     gain(BLUE);
-    assertEquals(8, ally.getAttack());
+    assertEquals(7, ally.getAttack());
     gain(BLUE);
-    assertEquals(9, ally.getAttack());
+    assertEquals(7, ally.getAttack()); // GenomeArchive capped at first knowledge gain each turn.
     archive.moveToZone(Hand);
   }
 
   @Test
   public void knowledgeShieldsAndDrawUpgrades() {
     UnitToken ally = board(unit(f.player), f.player);
+    UnitToken enemy = board(unit(f.opponent), f.opponent);
     board(new PredictiveShielding(f.game, f.player.getId()), f.player);
     board(new KnowledgeBastion(f.game, f.player.getId()), f.player);
     gain(BLUE);
@@ -259,9 +298,10 @@ public class MulticolorCardsTest {
     assertEquals(before - 1, f.player.deck.size());
     assertEquals(6, ally.getShield());
     before = f.player.deck.size();
-    play(new ContingencyMatrix(f.game, f.player.getId()), ids(ally));
-    assertEquals(before - 2, f.player.deck.size());
-    assertEquals(8, ally.getShield());
+    play(new ContingencyMatrix(f.game, f.player.getId()), ids(enemy));
+    assertTrue(enemy.isDepleted());
+    assertTrue(enemy.hasCounters("suppression", 1));
+    assertEquals(before - 1, f.player.deck.size()); // {B}{B}{Y}{Y} draws 1 card.
     play(new ReinforcedTissue(f.game, f.player.getId()), ids(ally));
     assertEquals(10, ally.getShield());
     assertEquals(4, ally.getAttack());
@@ -361,20 +401,22 @@ public class MulticolorCardsTest {
     UnitToken enemy = board(unit(f.opponent), f.opponent);
     hit(enemy, armored, 1);
     hit(enemy, rampart, 1);
-    assertEquals(2, armored.getAttack());
-    assertEquals(3, rampart.getHealth());
-    hit(enemy, armored, 1);
-    assertEquals(3, armored.getAttack()); // Own +1/+1; Reactive Bioarmor gives +0/+1.
+    // Option 1: ArmoredSurvivor & BastionEvolution explicitly trigger on Shield absorption;
+    // LivingRampart preserves the global "survives damage" invariant (ignores fully Shield-absorbed hit).
+    assertEquals(3, armored.getAttack());
     assertEquals(5, armored.damagable.getMaxHealth());
-    hit(enemy, rampart, 1);
-    assertEquals(3, rampart.getHealth()); // Living Rampart heals 1; Reactive Bioarmor raises maxHealth to 4.
-    assertEquals(4, rampart.damagable.getMaxHealth());
-    assertEquals(1, rampart.getAttack());
+    assertEquals(4, rampart.getHealth()); // BastionEvolution +0/+1 on Shield absorb; LivingRampart itself does not heal.
+    // Second hit same turn: ArmoredSurvivor is once-per-turn (does not grow again), BastionEvolution gives +0/+1.
     hit(enemy, armored, 1);
-    assertEquals(4, armored.getAttack());
+    assertEquals(3, armored.getAttack());
+    assertEquals(6, armored.damagable.getMaxHealth());
+    hit(enemy, rampart, 1);
+    assertEquals(4, rampart.getHealth()); // Living Rampart heals 1; Reactive Bioarmor raises maxHealth to 5.
+    assertEquals(5, rampart.damagable.getMaxHealth());
+    assertEquals(1, rampart.getAttack());
     newTurn();
     hit(enemy, armored, 1);
-    assertEquals(5, armored.getAttack());
+    assertEquals(4, armored.getAttack());
   }
 
   @Test
@@ -438,11 +480,10 @@ public class MulticolorCardsTest {
     play(new CombustionFormula(f.game, f.player.getId()), ids(enemy));
     assertEquals(Discard_Pile, enemy.zone);
     assertEquals(before - 1, f.player.deck.size());
-    enemy = board(unit(f.opponent), f.opponent);
-    before = f.player.deck.size();
-    play(new CalculatedAssault(f.game, f.player.getId()), ids(enemy));
-    assertEquals(Discard_Pile, enemy.zone);
-    assertEquals(before - 1, f.player.deck.size());
+    CalculatedAssault ballistic = play(new CalculatedAssault(f.game, f.player.getId()));
+    assertEquals(Play, ballistic.zone);
+    assertTrue(ballistic.hasType(Card.CardType.Asset));
+    ballistic.moveToZone(Hand);
     enemy = board(unit(f.opponent), f.opponent);
     before = f.player.deck.size();
     play(new CoveringFire(f.game, f.player.getId()), ids(enemy), ids(ally));
@@ -552,15 +593,16 @@ public class MulticolorCardsTest {
   @Test
   public void baseBranchesUsePrintedEffectsUntilBothUpgradeColorsArePresent() {
     UnitToken ally = board(unit(f.player), f.player);
+    UnitToken enemy0 = board(unit(f.opponent), f.opponent);
     knowledge(BLUE, 2, GREEN, 1);
-    int before = f.player.deck.size();
-    play(new DirectedEvolution(f.game, f.player.getId()), ids(ally));
-    assertEquals(4, ally.getAttack());
-    assertEquals(before - 1, f.player.deck.size());
+    play(new DirectedEvolution(f.game, f.player.getId()), ids(ally), ids(enemy0));
+    assertEquals(3, ally.getAttack()); // Base mode does not buff +1/+1 before biting.
+    assertEquals(Discard_Pile, enemy0.zone);
+    assertEquals(3, f.game.getKnowledgeCount(f.player.getId(), BLUE));
     knowledge(BLUE, 1, GREEN, 1);
-    before = f.player.deck.size();
+    int before = f.player.deck.size();
     play(new EvolutionaryInsight(f.game, f.player.getId()), ids(ally));
-    assertEquals(5, ally.getAttack());
+    assertEquals(4, ally.getAttack());
     assertEquals(before - 1, f.player.deck.size());
 
     knowledge(BLUE, 1, YELLOW, 1);
@@ -569,17 +611,22 @@ public class MulticolorCardsTest {
     assertEquals(2, ally.getShield());
     assertEquals(before - 1, f.player.deck.size());
     knowledge(BLUE, 2, YELLOW, 1);
+    UnitToken enemy2 = board(unit(f.opponent), f.opponent);
     before = f.player.deck.size();
-    play(new ContingencyMatrix(f.game, f.player.getId()), ids(ally));
-    assertEquals(4, ally.getShield());
-    assertEquals(before - 1, f.player.deck.size());
+    play(new ContingencyMatrix(f.game, f.player.getId()), ids(enemy2));
+    assertTrue(enemy2.isDepleted());
+    assertTrue(enemy2.hasCounters("suppression", 1));
+    assertEquals(before, f.player.deck.size()); // Base mode does not draw.
+    f.game.destroy(enemy2.getId());
+    f.game.flushFacts();
 
     knowledge(BLUE, 1, RED, 2);
     UnitToken enemy = board(unit(f.opponent), f.opponent);
-    before = f.player.deck.size();
-    play(new CalculatedAssault(f.game, f.player.getId()), ids(enemy));
-    assertEquals(1, enemy.getHealth());
-    assertEquals(before - 1, f.player.deck.size());
+    CalculatedAssault ballistic = play(new CalculatedAssault(f.game, f.player.getId()));
+    assertEquals(Play, ballistic.zone);
+    gain(BLUE);
+    assertEquals(2, enemy.getHealth()); // First {B} gain deals 1 damage to enemy.
+    ballistic.moveToZone(Hand);
     f.game.destroy(enemy.getId());
     f.game.flushFacts();
     knowledge(RED, 1, YELLOW, 1);
@@ -599,7 +646,7 @@ public class MulticolorCardsTest {
     enemy = board(unit(f.opponent), f.opponent);
     play(new FeralAssault(f.game, f.player.getId()), ids(ally), ids(enemy));
     assertEquals(Discard_Pile, enemy.zone);
-    assertEquals(5, ally.getAttack());
+    assertEquals(4, ally.getAttack());
   }
 
   @Test

@@ -474,3 +474,18 @@ Five mono-faction Assets introduce alternate victory through 15 Blue knowledge, 
 - If both players simultaneously satisfy terminal victory conditions at the same rules checkpoint, the player whose turn it is wins. Sequentially resolved terminal outcomes are not simultaneous; stop processing after the first terminal result. Preserve ordinary defeat conditions and response windows for unrelated effects; alternate-win claims themselves are not respondable. This turn-player tiebreaker supersedes the previously approved simultaneous-draw ruling; it requires no draw outcome in the wire protocol.
 
 These rulings supersede earlier open questions. No printed card text, costs, thresholds or other card definitions change.
+
+
+## Approved balance pass, interaction keywords & §13.14 rulings (`OMEN-BALANCE-002`, 2026-12-11)
+
+The authoritative catalogue now contains **272** records (**239** main-deckable, **33** `generatedOnly`, including `base.Bat` and `base.Zombie`) and **26** Transform pairs, preserving all stable `base.*` IDs.
+
+- **§13.14 Shield-Absorption vs. *"survives damage"* (Option 1 — Approved):** *"Survives damage"* and all damage-taken triggers (`Adapt`, `Evolutionary Incubator`, `Living Rampart`, `Drain`, etc.) strictly require at least 1 point of actual Health damage dealt after Shield absorption; fully Shield-absorbed damage never counts as *"survives damage"*. To resolve the `GREEN+YELLOW` Fortify bridge without altering this global invariant, `base.ArmoredSurvivor` (once per turn) and `base.BastionEvolution` explicitly trigger on `"survives damage or its Shield absorbs damage"`.
+- **§13.14 `base.ProtectiveField` Permanent vs. Temporary Shield:** Base mode (`"Give target allied unit 1{S} until end of turn."`) grants temporary Shield (increases current Shield only; expires at end of turn; does not replenish). The `{Y}{Y}` threshold replacement (`"Give it 1{S} instead."`) omits duration per OMEN's permanent-by-default convention and grants permanent Shield (increases both current and maximum Shield; replenishes at its controller's turn start).
+- **`Shrapnel N` (Red numbered combat keyword):** Whenever a unit with `Shrapnel N` is blocked, it deals `N` damage to the defending player immediately upon blocker declaration.
+- **`Displace N` (Blue positional removal):** Move target enemy unit or Asset from Play into its controller's deck as the `N`th card from the top (1-indexed; clamped to the bottom of the deck if fewer than `N - 1` cards are in the deck), running ordinary leave-play cleanup.
+- **`Lien N` (Purple upkeep tax):** Place `N` Lien counters on target enemy unit or Asset. At the start of its controller's turn (after essence refresh, Debt repayment, and normal draw), its controller must pay `{N}` or sacrifice that permanent. Lien persists while the permanent remains in Play and clears upon leaving Play.
+- **`Lockdown N` (Yellow Asset containment):** Place `N` Lockdown counters on target enemy Asset. While an Asset has one or more Lockdown counters, its activated abilities, triggered/observer abilities, Transform checks, and alternate-victory claims are disabled. At the end of its controller's turn, remove one Lockdown counter.
+- **Impulse play (`Spoils of War`, `Notorious Raiders`):** Reveal the top `N` cards of your deck (without drawing or triggering draw-out loss); until end of turn you may play them (they cannot be studied). At the end of your turn, before hand-size discard, purge any of those cards not played this way.
+- **Alternate-victory threshold updates:** `The Final Evolution` now requires three transformed allied units each with at least `5{A}` and `5{H}`; `The Great Offering` requires `14` soul counters; `Total War` requires `15` assault counters.
+

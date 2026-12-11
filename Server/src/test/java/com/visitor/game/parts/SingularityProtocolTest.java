@@ -26,7 +26,7 @@ public class SingularityProtocolTest {
             assertEquals("Singularity Protocol", card.name);
             assertEquals(5, card.getCost());
             assertEquals("The first time each turn you gain {B}, Forecast 2.\n" +
-                "Whenever you play an Action with a printed cost greater than the essence paid to play it, deal 1 damage to target enemy unit.", card.text);
+                "The first time each turn you play a card for less than its printed cost, give target enemy unit -2{A}/-0{H} until end of turn and draw a card.", card.text);
         }
     }
 }

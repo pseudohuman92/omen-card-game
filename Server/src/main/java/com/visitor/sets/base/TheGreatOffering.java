@@ -19,7 +19,7 @@ public final class TheGreatOffering extends Asset {
         super(game, "The Great Offering", 4, new CounterMap<>(PURPLE, 3),
                 "Whenever you sacrifice an allied unit, give this Asset a soul counter.\n" +
                 "{1}, {Use}, Sacrifice an allied unit: Forecast 1.\n" +
-                "At the end of your turn, if this Asset has at least 20 soul counters, you win the game.", owner);
+                "At the end of your turn, if this Asset has at least 14 soul counters, you win the game.", owner);
         addObserver(TypedObserver.on(this, TypedFacts.CardSacrificed.class, event -> zone == Base.Zone.Play && event.wasUnit()
                         && controller.equals(event.before().controllerId()), event -> addCounters("soul", 1)));
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, text)
@@ -29,7 +29,7 @@ public final class TheGreatOffering extends Asset {
                 .addAbility("Forecast 1", () -> game.forecast(controller, 1), false)
                 .setDepleting().setSlow());
         addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller)
-                        && hasCounters("soul", 20), event -> claimBattlefieldVictory(() ->
-                        zone == Base.Zone.Play && hasCounters("soul", 20))));
+                        && hasCounters("soul", 14), event -> claimBattlefieldVictory(() ->
+                        zone == Base.Zone.Play && hasCounters("soul", 14))));
     }
 }

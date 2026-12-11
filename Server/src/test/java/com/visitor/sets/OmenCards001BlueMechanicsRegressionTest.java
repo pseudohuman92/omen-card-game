@@ -131,13 +131,18 @@ public class OmenCards001BlueMechanicsRegressionTest extends OmenCards001TestSup
         assertEquals(3, enemy.getHealth());
         resolveTop();
 
+        int enemyAttackBefore = enemy.getAttack();
+        int handBefore = a.hand.size();
         // Now at 7{B} (after AcceleratedLearning), AbsoluteUnderstanding (printed 7, {B}4, Insight 3) costs 4.
         AbsoluteUnderstanding understanding = f.hand(new AbsoluteUnderstanding(g, a.getId()), a);
         assertEquals(4, understanding.getCost());
         int energyBefore = a.getEnergy();
         g.playCard(a.getId(), understanding.getId(), new Arraylist<>());
         assertEquals(energyBefore - 4, a.getEnergy());
-        assertEquals("Singularity Protocol deals 1 damage when essencePaid < printedCost", 2, enemy.getHealth());
+        assertEquals("Singularity Protocol gives -2{A}/-0{H} until end of turn when essencePaid < printedCost",
+                Math.max(0, enemyAttackBefore - 2), enemy.getAttack());
+        assertEquals("Singularity Protocol draws a card when essencePaid < printedCost",
+                handBefore + 1, a.hand.size());
         resolveTop();
     }
 

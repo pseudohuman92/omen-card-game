@@ -99,6 +99,7 @@ public class CardLifecycleThresholdRegressionTest {
             }
         };
         try (GameTestFixture f = new GameTestFixture(recording)) {
+            f.player.addKnowledge(new com.visitor.helpers.CounterMap<>(com.visitor.protocol.Types.Knowledge.YELLOW, 3));
             BarrierRecyclingSystem system = f.play(new BarrierRecyclingSystem(f.game, f.player.getId()), f.player);
             system.enterPlay();
             Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);

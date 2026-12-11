@@ -225,7 +225,7 @@ public final class MulticolorEffects {
     int discount = Math.min(insightCap, excessBlue);
     int effective = Math.max(0, printed - discount);
     playable.setCost(effective);
-    return effective;
+    return playable.getCost();
   }
 
   public static void installInsight(

@@ -1,7 +1,7 @@
 # Goal: OMEN-BALANCE-002 — Card Pool Balance, Interaction, Text Polish & Token Schema (incl. Folded `CARDS-002`)
 
 - **Goal ID:** `OMEN-BALANCE-002`
-- **Status:** `In Progress (Phase 1 Diff Proposal Complete — Awaiting User Sign-Off for Phase 2)` (Wave 5B; P1 — implements `OMEN-BALANCE-001` P0/P1 proposals + `OMEN-COLOR-PIE-001` approved Option A rulings + folded `OMEN-CARDS-002` text/token polish)
+- **Status:** `Done — Ready for Merge` (Wave 5B; P1 — implemented all user-approved `OMEN-BALANCE-001` P0/P1 proposals + `OMEN-COLOR-PIE-001` Option A rulings + folded `OMEN-CARDS-002` text/token polish)
 - **Priority:** `P1`
 - **Branch:** `work/omen-balance-002`
 - **Dependencies:** `OMEN-BALANCE-001` (done, `4d04dbd`), `OMEN-EVENT-001` (done, `0695f69`), `OMEN-LORE-001` (done, `bf4078b`), `OMEN-COLOR-PIE-001` (done, all 7 Option A rulings approved 2026-12-10)
@@ -37,5 +37,17 @@ Execute the P0/P1 card pool balance & interaction pass from `CARD_POOL_ANALYSIS.
 ## Acceptance Criteria
 
 - [x] Present exact before/after card diff table + Shield-absorption ruling (preserving stable `base.*` IDs and color-pie invariants) in `Guides/docs/BALANCE_PASS_DIFF_PROPOSAL.md` for explicit user approval before modifying `Guides/omen_cards.json` or `Server/`.
-- [ ] Implement all approved balance, interaction, text-polish, and `Bat`/`Zombie` token schema changes across `Guides/omen_cards.json`, `Guides/OMEN_Rules_Reference.md`, `Server/src/main/java/com/visitor/sets/`, and `Client/decks/` with consolidated regressions.
-- [ ] Pass full local verification (`mvn -B -o test`, `Scripts/artwork_audit.py`, `Client/` 11/11 headless suites, `Scripts/run_backend_integration.py --port 0`, `Scripts/` Python tests).
+- [x] Implement all approved balance, interaction, text-polish, and `Bat`/`Zombie` token schema changes across `Guides/omen_cards.json`, `Guides/OMEN_Rules_Reference.md`, `Server/src/main/java/com/visitor/sets/`, `Card Art/base/`, and `Server/src/test/java/com/visitor/` with consolidated regressions.
+- [x] Pass full local verification (`mvn -B -o test`, `Scripts/artwork_audit.py --strict`, `Client/` 11/11 headless suites, `Scripts/run_backend_integration.py --port 0`, `Scripts/` Python tests).
+
+## Phase 2 Implementation & Local Verification (2026-12-11)
+
+- **Catalog & Art Delta:** 257 → **272** cards (239 main-deckable, 33 `generatedOnly` incl. `base.Bat` & `base.Zombie`); **37** existing cards modified with zero `base.*` ID renames; **15** new card classes + **15** `750x1050` Dark Low Fantasy artworks installed in `Card Art/base/`; `Card Art/base/A Soul for A Soul.png` renamed to `Card Art/base/A Soul for a Soul.png`.
+- **Engine Primitives:** Added `Shrapnel N` numbered keyword, `Displace N` deck-tuck, `Lien N` turn-start upkeep tax, `Lockdown N` Asset ability/observer/Transform/alt-win disable, impulse reveal + EOT purge, temporary hand cost tax (`ComplianceHold`), composite discard target zones (`Both_Discard_Pile`, `Opponent_Discard_Pile`), and `shieldAbsorbedThisTurn` turn history.
+- **Local Verification Results:**
+  - `python3 Scripts/artwork_audit.py --strict` → **PASS** (272/272, 0 missing, 0 orphaned, 0 issues, 0 exact duplicates)
+  - `python3 -B -W error -m unittest discover -s Scripts -v` → **PASS** (77/77)
+  - `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py server --root /tmp/omen-wt/omen-balance-002` → **PASS** (1411/1411, 0 failures, 0 errors, 0 skipped; includes 16 new tests in `OmenBalance002RegressionTest`)
+  - `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py client --suite all --root /tmp/omen-wt/omen-balance-002` → **PASS** (11/11 headless suites)
+  - `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py integration --root /tmp/omen-wt/omen-balance-002` → **PASS** (120/120 checks, `--port 0`)
+

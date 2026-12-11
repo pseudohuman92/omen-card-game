@@ -17,11 +17,12 @@ import static com.visitor.game.IllegalGameActionException.require;
 public final class SpoilsofWar extends Ritual {
     public SpoilsofWar(Game game, UUID owner) {
         super(game, "Spoils of War", 3, new CounterMap<>(RED, 2),
-                "If your opponent lost {H} this turn, draw 2 cards.\n" +
-                "{R}{R}{R} - If your opponent lost {H} this turn, draw 3 cards instead.", owner);
+                "Reveal the top 2 cards of your deck. Until end of turn, you may play them. At the end of your turn, purge any of those cards not played this way.\n" +
+                "{R}{R}{R} - If your opponent lost {H} this turn, reveal the top 3 cards instead.", owner);
         playable.addResolveEffect(() -> {
-            if (game.hasLostHealthThisTurn(game.getOpponentId(controller)))
-                game.draw(controller, game.getKnowledgeCount(controller, RED) >= 3 ? 3 : 2);
+            int count = (game.getKnowledgeCount(controller, RED) >= 3
+                    && game.hasLostHealthThisTurn(game.getOpponentId(controller))) ? 3 : 2;
+            game.impulseRevealTop(controller, count);
         });
     }
 }

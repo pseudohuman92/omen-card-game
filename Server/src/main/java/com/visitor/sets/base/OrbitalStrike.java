@@ -13,17 +13,26 @@ import static com.visitor.protocol.Types.Knowledge.YELLOW;
 
 public class OrbitalStrike extends Ritual {
     public OrbitalStrike(Game game, UUID owner) {
-        super(game, "Orbital Strike", 4,
-                new CounterMap<>(YELLOW, 2),
-                "Destroy all units without shields. Remove all shields from units with shields.",
+        super(game, "Orbital Strike", 5,
+                new CounterMap<>(YELLOW, 3),
+                "Destroy all units without Shield, then remove all {S} from remaining units and deplete them.",
                 owner);
-                playable.addResolveEffect(() -> {
-                    game.forEachInZone(owner, Base.Zone.Both_Play, Predicates::isUnit, id -> {
-                        if (game.getCard(id).getShields() > 0)
-                            game.getCard(id).removeShields(game.getCard(id).getShields());
-                        else
-                            game.destroy(id);
-                    });
-                });
+        playable.addResolveEffect(() -> {
+            game.forEachInZone(controller, Base.Zone.Both_Play, Predicates::isUnit, id -> {
+                com.visitor.card.Card unit = game.getCard(id);
+                if (unit != null && unit.zone == Base.Zone.Play && unit.getShields() <= 0) {
+                    game.destroy(id);
+                }
+            });
+            game.forEachInZone(controller, Base.Zone.Both_Play, Predicates::isUnit, id -> {
+                com.visitor.card.Card unit = game.getCard(id);
+                if (unit != null && unit.zone == Base.Zone.Play) {
+                    if (unit.getShields() > 0) {
+                        unit.removeShields(unit.getShields());
+                    }
+                    unit.deplete();
+                }
+            });
+        });
     }
 }

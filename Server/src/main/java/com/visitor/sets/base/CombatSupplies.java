@@ -16,7 +16,20 @@ import static com.visitor.game.IllegalGameActionException.require;
 
 public final class CombatSupplies extends Cantrip {
     public CombatSupplies(Game game, UUID owner) {
-        super(game, "Combat Supplies", 2, new CounterMap<>(RED, 1), "Draw a card.\nIf you attacked with a unit this turn, draw an additional card.", owner);
-        playable.addResolveEffect(() -> game.draw(controller, game.hasAttackedThisTurn(controller) ? 2 : 1));
+        super(game, "Combat Supplies", 2, new CounterMap<>(RED, 1),
+                "Discard a card, then draw 2 cards.\nIf you attacked with a unit this turn, target allied unit gains +1{A}/+0{H} until end of turn.", owner);
+        playable.addResolveEffect(() -> {
+            if (!game.getAllFrom(controller, Base.Zone.Hand, t -> true).isEmpty()) {
+                game.discard(controller, 1);
+            }
+            game.draw(controller, 2);
+            if (!game.isEnded() && game.hasAttackedThisTurn(controller)) {
+                Card ally = com.visitor.sets.MulticolorEffects.chooseAlly(
+                        game, this, false, "Choose an allied unit to gain +1{A}/+0{H} until end of turn.");
+                if (ally != null) {
+                    ally.addAttackAndHealth(1, 0, true);
+                }
+            }
+        });
     }
 }

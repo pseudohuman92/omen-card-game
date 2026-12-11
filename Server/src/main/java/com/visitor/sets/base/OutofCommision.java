@@ -25,7 +25,7 @@ public class OutofCommision extends Cantrip {
     public OutofCommision(Game game, UUID owner) {
         super(game, "Marked for Death",
                 2, new CounterMap(PURPLE, 2),
-                "Destroy target enemy unit with cost 4 or less.",
+                "Destroy target enemy unit with cost {4} or less.",
                 owner);
         playable.addTargetSingleUnit(Base.Zone.Both_Play, and(Predicates.isEnemy(controller),
                 c->{ return ((Card) c).getCost() <= 4; }), game::destroy, "Choose a unit to destroy.", false);

@@ -12,7 +12,7 @@ import java.util.UUID;
 public final class AcceleratedMutation extends Ritual {
     public AcceleratedMutation(Game game, UUID owner) {
         super(game, "Accelerated Mutation", 2, new CounterMap<>(Knowledge.GREEN, 1),
-                "Give a allied unit +1{A}/+2{H}. Heal 2{H} from it.", owner);
+                "Give an allied unit +1{A}/+2{H}. Heal 2{H} from it.", owner);
         playable.addTargetSingleUnit(Base.Zone.Both_Play, Predicates.isAllyUnit(controller), id -> {
             Card target = game.getCard(id);
             if (target != null && target.zone == Base.Zone.Play && target.controller.equals(controller)) {
