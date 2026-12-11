@@ -967,6 +967,7 @@ func _run() -> void:
 	await _natural_pvp()
 	await _draft_smoke()
 	await _tournament_run_smoke(pvp_decklist)
+	await _bo3_sideboard_smoke()
 	_finish()
 
 func _send_raw_profile_auth(peer: WebSocketPeer, display_name: String) -> void:
@@ -1848,4 +1849,160 @@ func _tournament_run_smoke(decklist: Array) -> void:
 
 	reconn.close()
 	peers[0].close()
+
+func _bo3_sideboard_smoke() -> void:
+	# Live end-to-end OMEN-BO3-001 smoke: AI_BO3_CONSTRUCTED with 45-card main + 15-card sideboard,
+	# Game 1 concede -> SideboardUpdate (BO3-2 youPlayFirstNext=true, AI auto-ready) ->
+	# 48+12 asymmetric sideboard swap -> SeriesNextGame (Game 2 on same socket, loser starts, 43-card library) ->
+	# Game 2 concede -> final GameEnd(seriesComplete=true).
+	var main_45 := [
+		"3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
+		"3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
+		"3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
+		"3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
+		"3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.Prefire",
+	]
+	var sb_15 := [
+		"3;base.AmmoFactory", "3;base.NuclearBlast", "3;base.AirBlaster",
+		"3;base.Banish", "3;base.Disassemble",
+	]
+	var uid := "omen-integration-bo3-" + str(Time.get_ticks_usec())
+	var prof := WebSocketPeer.new()
+	prof.inbound_buffer_size = 8 * 1024 * 1024
+	prof.connect_to_url(GS.get_server_base() + "/profiles/" + uid.uri_encode())
+	var pstate := {"auth_sent": false, "token": "", "new_game": null, "error": false}
+	var poll_prof = func():
+		prof.poll()
+		if prof.get_ready_state() == WebSocketPeer.STATE_OPEN and not pstate["auth_sent"]:
+			pstate["auth_sent"] = true
+			_send_raw_profile_auth(prof, uid)
+		while prof.get_available_packet_count() > 0:
+			var sm := GS.ServerMessages.ServerMessage.new()
+			if sm.from_bytes(prof.get_packet()) != GS.ServerMessages.PB_ERR.NO_ERRORS:
+				pstate["error"] = true
+			elif sm.has_loginResponse():
+				pstate["token"] = sm.get_loginResponse().get_sessionToken()
+			elif sm.has_newGame():
+				pstate["new_game"] = sm.get_newGame()
+
+	var logged_in := await _wait_until(func():
+		poll_prof.call()
+		return not str(pstate["token"]).is_empty() or pstate["error"]
+		, 10.0)
+	_expect(logged_in and not pstate["error"], "Bo3 integration profile authenticates cleanly", "bo3_profile_auth")
+	if not logged_in or pstate["error"]:
+		prof.close()
+		return
+
+	var jq_cm := GS.ClientMessages.ClientMessage.new()
+	var jq := jq_cm.new_joinQueue()
+	jq.set_gameType(GS.ClientMessages.GameType.AI_BO3_CONSTRUCTED)
+	for line in main_45:
+		jq.add_decklist(line)
+	for line in sb_15:
+		jq.add_sideboard(line)
+	prof.send(jq_cm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+
+	var got_ng := await _wait_until(func():
+		poll_prof.call()
+		return pstate["new_game"] != null or pstate["error"]
+		, 15.0)
+	var ng = pstate["new_game"]
+	_expect(got_ng and ng != null and ng.get_series() != null and ng.get_series().get_bestOf() == 3,
+		"AI_BO3_CONSTRUCTED returns NewGame with Bo3 SeriesStateP", "bo3_new_game_series")
+	if not got_ng or ng == null:
+		prof.close()
+		return
+
+	var series_id: String = ng.get_game().get_id()
+	var player_id: String = ng.get_game().get_player().get_id()
+	var ai_id: String = ng.get_aiId()
+	var mp := WebSocketPeer.new()
+	mp.connect_to_url(GS.get_server_base() + "/ai/" + player_id + "/" + series_id + "/" + ai_id)
+	var mstate := {
+		"auth_sent": false, "snap": false, "mid_end": false,
+		"sb": null, "next_game": null, "final_end": null, "error": false
+	}
+	var poll_match = func():
+		poll_prof.call()
+		mp.poll()
+		if mp.get_ready_state() == WebSocketPeer.STATE_OPEN and not mstate["auth_sent"]:
+			mstate["auth_sent"] = true
+			_send_raw_game_auth(mp, str(pstate["token"]))
+		while mp.get_available_packet_count() > 0:
+			var gm := GS.ServerGameMessages.ServerGameMessage.new()
+			if gm.from_bytes(mp.get_packet()) != GS.ServerGameMessages.PB_ERR.NO_ERRORS:
+				mstate["error"] = true
+			elif gm.has_updateGameStateP() or gm.has_applyGameStateDeltaP():
+				mstate["snap"] = true
+			elif gm.has_sideboardUpdate():
+				mstate["sb"] = gm.get_sideboardUpdate().get_state()
+			elif gm.has_seriesNextGame():
+				mstate["next_game"] = gm.get_seriesNextGame()
+			elif gm.has_gameEnd():
+				var ge = gm.get_gameEnd()
+				if ge.get_seriesComplete():
+					mstate["final_end"] = ge
+				else:
+					mstate["mid_end"] = true
+
+	var got_snap := await _wait_until(func():
+		poll_match.call()
+		return mstate["snap"] or mstate["error"]
+		, 10.0)
+	_expect(got_snap and not mstate["error"], "Bo3 match WebSocket receives initial Game 1 snapshot", "bo3_game1_snapshot")
+
+	# Concede Game 1 -> intermediate GameEnd(seriesComplete=false) + SideboardUpdate on SAME open WebSocket!
+	var c1 := GS.ClientGameMessages.ClientGameMessage.new()
+	c1.new_concede()
+	mp.send(c1.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+	var got_sb := await _wait_until(func():
+		poll_match.call()
+		return (mstate["mid_end"] and mstate["sb"] != null) or mstate["error"]
+		, 10.0)
+	var sb = mstate["sb"]
+	_expect(got_sb and sb != null and sb.get_youPlayFirstNext() and sb.get_opponentReady()
+		and mp.get_ready_state() == WebSocketPeer.STATE_OPEN,
+		"Game 1 end transitions to live SideboardUpdate on the same open socket with BO3-2 loser-first & AI ready",
+		"bo3_live_sideboard_update")
+	if got_sb and sb != null:
+		# Submit 48-card asymmetric swap (board IN 3;base.AmmoFactory) + Ready=true
+		var sub_cm := GS.ClientGameMessages.ClientGameMessage.new()
+		var sub := sub_cm.new_submitSideboard()
+		for line in main_45:
+			sub.add_mainDeck(line)
+		sub.add_mainDeck("3;base.AmmoFactory")
+		for line in sb_15:
+			if line != "3;base.AmmoFactory":
+				sub.add_sideboard(line)
+		sub.set_ready(true)
+		mp.send(sub_cm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+
+		var got_g2 := await _wait_until(func():
+			poll_match.call()
+			return mstate["next_game"] != null or mstate["error"]
+			, 10.0)
+		var g2 = mstate["next_game"]
+		_expect(got_g2 and g2 != null and g2.get_series().get_currentGameNumber() == 2
+			and g2.get_game().get_turnPlayer() == player_id
+			and g2.get_game().get_player().get_deckSize() == 43,
+			"Live Bo3 Game 2 launches on same socket with loser starting first (BO3-2) and 48-card swapped deck (43 left)",
+			"bo3_live_game2_transition")
+
+		# Concede Game 2 -> final GameEnd(seriesComplete=true)
+		var c2 := GS.ClientGameMessages.ClientGameMessage.new()
+		c2.new_concede()
+		mp.send(c2.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+		var got_fin := await _wait_until(func():
+			poll_match.call()
+			return mstate["final_end"] != null or mstate["error"]
+			, 10.0)
+		var fin = mstate["final_end"]
+		_expect(got_fin and fin != null and fin.get_seriesComplete() and fin.get_series().get_opponentWins() == 2,
+			"Bo3 Game 2 end emits terminal GameEnd(seriesComplete=true, 0-2)",
+			"bo3_live_series_complete")
+
+	mp.close()
+	prof.close()
+
 

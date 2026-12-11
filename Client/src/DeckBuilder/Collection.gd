@@ -103,8 +103,10 @@ func populate():
 	if coll.is_empty():
 		return
 	var visible_cards = coll.slice(page*card_count, (page+1)*card_count)
+	var card_script = preload("res://src/DeckBuilder/DeckBuilderCollectionCard.gd")
 	for card in visible_cards:
 		var c = GS.CollectionCardScene.instantiate()
+		c.set_script(card_script)
 		c.setup(card)
 		add_child(c)
 	# Keep the final row at the same height as all other pages.

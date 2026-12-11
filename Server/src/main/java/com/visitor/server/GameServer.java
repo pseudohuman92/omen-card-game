@@ -1,6 +1,7 @@
 package com.visitor.server;
 
 import com.visitor.game.AiPlayer;
+import com.visitor.game.Bo3SideboardValidator;
 import com.visitor.game.Deck;
 import com.visitor.game.Draft;
 import com.visitor.game.Player;
@@ -21,7 +22,9 @@ import com.visitor.persistence.PersistenceProvider;
 import com.visitor.persistence.PlayerProfileRecord;
 import com.visitor.persistence.PlayerRankRecord;
 import com.visitor.persistence.TournamentRunRecord;
+import com.visitor.protocol.ClientGameMessages;
 import com.visitor.protocol.ClientGameMessages.TutorialControl;
+import com.visitor.protocol.ServerGameMessages;
 import com.visitor.protocol.ServerGameMessages.ServerGameMessage;
 import com.visitor.protocol.ServerGameMessages.TutorialStateUpdate;
 import com.visitor.protocol.ServerMessages;
@@ -54,6 +57,7 @@ import java.util.concurrent.Executor;
 import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
 import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -137,6 +141,8 @@ public class GameServer {
     final ConcurrentMap<UUID, GeneralEndpoint> sessionConnections;
     public ConcurrentMap<UUID, Game> games;
     final ConcurrentMap<UUID, GameMetadata> gameMetadata;
+    public final ConcurrentMap<UUID, Bo3Series> bo3Series = new ConcurrentHashMap<>();
+    private final ConcurrentMap<UUID, Bo3Series> completedBo3Series = new ConcurrentHashMap<>();
     public ConcurrentMap<UUID, Draft> drafts;
     final ConcurrentMap<UUID, java.util.Map<UUID, UUID>> draftSeatOwners;
     public ConcurrentMap<UUID, TutorialSession> tutorialSessions;
@@ -144,14 +150,21 @@ public class GameServer {
     private ConcurrentMap<UUID, GameEndpointInterface> tutorialEndpoints;
     public Arraylist<String> chatLog;
     public Arraylist<QueuePlayer> Bo1ConstructedQueue;
+    public Arraylist<QueuePlayer> Bo3ConstructedQueue;
     public Arraylist<QueuePlayer> P2DraftQueue;
     public Hashmap<UUID, QueuePlayer> P2DraftGameQueue;
+    public Hashmap<UUID, QueuePlayer> P2Bo3DraftGameQueue;
     private volatile LongSupplier clockMillis = System::currentTimeMillis;
+    private volatile long sideboardDurationMillis = Bo3Series.DEFAULT_SIDEBOARD_DURATION_MS;
     private final RankedMatchmakingQueue constructedMatchmaker;
+    private final RankedMatchmakingQueue bo3ConstructedMatchmaker;
     private final RankedMatchmakingQueue draftMatchmaker;
     private final RunMatchmakingQueue constructedRunMatchmaker;
     private final RunMatchmakingQueue draftRunMatchmaker;
+    private final RunMatchmakingQueue constructedBo3RunMatchmaker;
+    private final RunMatchmakingQueue draftBo3RunMatchmaker;
     private final ScheduledExecutorService matchmakingSweepExecutor;
+    private final ScheduledExecutorService bo3TimerExecutor;
     private final ConcurrentMap<UUID, MatchRankSettlement> matchRankSettlements = new ConcurrentHashMap<>();
     private final ConcurrentMap<UUID, MatchRunSettlement> matchRunSettlements = new ConcurrentHashMap<>();
     private final Set<String> claimedDraftSeats = ConcurrentHashMap.newKeySet();
@@ -192,12 +205,22 @@ public class GameServer {
         tutorialOwners = new ConcurrentHashMap<>();
         tutorialEndpoints = new ConcurrentHashMap<>();
         Bo1ConstructedQueue = new Arraylist<>();
+        Bo3ConstructedQueue = new Arraylist<>();
         P2DraftQueue = new Arraylist<>();
         P2DraftGameQueue = new Hashmap<>();
+        P2Bo3DraftGameQueue = new Hashmap<>();
         this.constructedMatchmaker = new RankedMatchmakingQueue(Bo1ConstructedQueue, () -> this.clockMillis.getAsLong());
+        this.bo3ConstructedMatchmaker = new RankedMatchmakingQueue(Bo3ConstructedQueue, () -> this.clockMillis.getAsLong());
         this.draftMatchmaker = new RankedMatchmakingQueue(P2DraftQueue, () -> this.clockMillis.getAsLong());
         this.constructedRunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.CONSTRUCTED, () -> this.clockMillis.getAsLong());
         this.draftRunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.DRAFT, () -> this.clockMillis.getAsLong());
+        this.constructedBo3RunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.CONSTRUCTED, () -> this.clockMillis.getAsLong());
+        this.draftBo3RunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.DRAFT, () -> this.clockMillis.getAsLong());
+        this.bo3TimerExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "omen-bo3-sideboard-timer");
+            t.setDaemon(true);
+            return t;
+        });
         this.matchmakingSweepExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "omen-matchmaking-sweep");
             t.setDaemon(true);
@@ -216,6 +239,22 @@ public class GameServer {
 
     public void setClockMillis(LongSupplier clockMillis) {
         this.clockMillis = clockMillis == null ? System::currentTimeMillis : clockMillis;
+    }
+
+    public void setSideboardDurationMillis(long durationMillis) {
+        this.sideboardDurationMillis = Math.max(50L, durationMillis);
+    }
+
+    public long getSideboardDurationMillis() {
+        return sideboardDurationMillis;
+    }
+
+    public Bo3Series getBo3Series(UUID seriesId) {
+        return seriesId == null ? null : bo3Series.get(seriesId);
+    }
+
+    public Bo3Series getCompletedBo3Series(UUID seriesId) {
+        return seriesId == null ? null : completedBo3Series.get(seriesId);
     }
 
     public RunMatchmakingQueue getConstructedRunMatchmaker() {
@@ -345,16 +384,26 @@ public class GameServer {
         List<Draft> activeDrafts;
         List<GeneralEndpoint> activeProfiles;
 
+        List<Bo3Series> activeBo3;
+
         synchronized (this) {
             matchmakingSweepExecutor.shutdownNow();
+            bo3TimerExecutor.shutdownNow();
             matchRankSettlements.clear();
             matchRunSettlements.clear();
             constructedRunMatchmaker.clear();
             draftRunMatchmaker.clear();
+            constructedBo3RunMatchmaker.clear();
+            draftBo3RunMatchmaker.clear();
             claimedDraftSeats.clear();
             Bo1ConstructedQueue.clear();
+            Bo3ConstructedQueue.clear();
             P2DraftQueue.clear();
             P2DraftGameQueue.clear();
+            P2Bo3DraftGameQueue.clear();
+            activeBo3 = new ArrayList<>(bo3Series.values());
+            bo3Series.clear();
+            completedBo3Series.clear();
             activeGames = new ArrayList<>(games.values());
             games.clear();
             gameMetadata.clear();
@@ -385,6 +434,21 @@ public class GameServer {
                 + " timeoutMs=" + effectiveTimeout);
 
         int closedMatchSockets = 0;
+        for (Bo3Series series : activeBo3) {
+            series.cancelSideboardTimer();
+            Set<GameEndpointInterface> seriesEps = Collections.newSetFromMap(new IdentityHashMap<>());
+            seriesEps.addAll(series.snapshotConnections().values());
+            series.clearConnections();
+            for (GameEndpointInterface ep : seriesEps) {
+                if (ep == null) continue;
+                try {
+                    ep.closeImmediately();
+                    closedMatchSockets++;
+                } catch (RuntimeException e) {
+                    LOG.log(SEVERE, "Error closing Bo3 socket during shutdown seriesId=" + series.seriesId, e);
+                }
+            }
+        }
         for (Game game : activeGames) {
             closedMatchSockets += closeGameSockets(game);
             try {
@@ -567,6 +631,7 @@ public class GameServer {
     public synchronized boolean evictDraft(UUID draftId) {
         if (draftId == null) return false;
         P2DraftGameQueue.remove(draftId);
+        P2Bo3DraftGameQueue.remove(draftId);
         draftSeatOwners.remove(draftId);
         String prefix = draftId.toString() + ":";
         claimedDraftSeats.removeIf(k -> k.startsWith(prefix));
@@ -592,7 +657,15 @@ public class GameServer {
 
     private Game newRecordedGame() {
         Game game = new Game();
+        game.setOwnerServer(this);
         game.enableRecording();
+        return game;
+    }
+
+    private Game newRecordedGame(UUID fixedGameId) {
+        Game game = new Game(fixedGameId);
+        game.setOwnerServer(this);
+        game.enableRecording(UUID.randomUUID());
         return game;
     }
 
@@ -640,6 +713,25 @@ public class GameServer {
      * use the action lane so they cannot run inside another action awaiting a choice.
      */
     CompletableFuture<Void> handleGameMessage(UUID gameID, UUID sender, ClientGameMessage message) {
+        Bo3Series series = bo3Series.get(gameID);
+        if (series != null) {
+            if (message.hasSubmitSideboard()) {
+                handleSubmitSideboard(series, sender, message.getSubmitSideboard());
+                return CompletableFuture.completedFuture(null);
+            }
+            if (message.hasForfeitSeries()) {
+                forfeitBo3Series(series.seriesId, sender, ServerGameMessages.GameEndReason.GAME_END_CONCEDE);
+                return CompletableFuture.completedFuture(null);
+            }
+            if (series.isSideboarding()) {
+                if (message.hasConcede()) {
+                    forfeitBo3Series(series.seriesId, sender, ServerGameMessages.GameEndReason.GAME_END_CONCEDE);
+                } else if (message.hasRequestResync() && series.hasSeat(sender)) {
+                    sendSideboardUpdateToSeat(series, sender, false, "");
+                }
+                return CompletableFuture.completedFuture(null);
+            }
+        }
         Game game = games.get(gameID);
         if (game == null) return CompletableFuture.completedFuture(null);
         switch (message.getPayloadCase()) {
@@ -772,6 +864,13 @@ public class GameServer {
     }
 
     ServerGameMessage getLastMessage(UUID gameID, UUID playerId) {
+        Bo3Series series = bo3Series.get(gameID);
+        if (series != null && series.isSideboarding() && series.hasSeat(playerId)) {
+            return ServerGameMessage.newBuilder()
+                    .setSideboardUpdate(ServerGameMessages.SideboardUpdate.newBuilder()
+                            .setState(series.toSideboardStateProto(playerId, clockMillis.getAsLong(), false, "")))
+                    .build();
+        }
         Game game = games.get(gameID);
         return game == null ? null : game.getLastMessage(playerId);
     }
@@ -807,7 +906,10 @@ public class GameServer {
         for (java.util.Map.Entry<UUID, GameMetadata> entry : gameMetadata.entrySet()) {
             UUID gid = entry.getKey();
             Game game = games.get(gid);
-            if (game == null || game.isEnded()) {
+            Bo3Series activeSeries = bo3Series.get(gid);
+            boolean gameActive = (game != null && !game.isEnded())
+                    || (activeSeries != null && !activeSeries.isCompleted());
+            if (!gameActive) {
                 continue;
             }
             for (java.util.Map.Entry<UUID, UUID> seat : entry.getValue().seatOwners.entrySet()) {
@@ -853,10 +955,19 @@ public class GameServer {
         sessionConnections.remove(sessionId, connection);
         constructedRunMatchmaker.removeBySession(sessionId);
         draftRunMatchmaker.removeBySession(sessionId);
+        constructedBo3RunMatchmaker.removeBySession(sessionId);
+        draftBo3RunMatchmaker.removeBySession(sessionId);
         for (int i = 0; i < Bo1ConstructedQueue.size(); i++) {
             QueuePlayer p = Bo1ConstructedQueue.get(i);
             if (sessionId.equals(p.sessionId)) {
                 Bo1ConstructedQueue.remove(p);
+                i--;
+            }
+        }
+        for (int i = 0; i < Bo3ConstructedQueue.size(); i++) {
+            QueuePlayer p = Bo3ConstructedQueue.get(i);
+            if (sessionId.equals(p.sessionId)) {
+                Bo3ConstructedQueue.remove(p);
                 i--;
             }
         }
@@ -868,6 +979,7 @@ public class GameServer {
             }
         }
         P2DraftGameQueue.entrySet().removeIf(entry -> sessionId.equals(entry.getValue().sessionId));
+        P2Bo3DraftGameQueue.entrySet().removeIf(entry -> sessionId.equals(entry.getValue().sessionId));
         for (Draft draft : new ArrayList<>(drafts.values())) {
             java.util.Map<UUID, UUID> owners = draftSeatOwners.get(draft.getId());
             if (owners != null && owners.containsValue(sessionId)) {
@@ -934,6 +1046,13 @@ public class GameServer {
                 i--;
             }
         }
+        for (int i = 0; i < Bo3ConstructedQueue.size(); i++) {
+            QueuePlayer p = Bo3ConstructedQueue.get(i);
+            if (p.username.equals(username)) {
+                Bo3ConstructedQueue.remove(p);
+                i--;
+            }
+        }
         for (int i = 0; i < P2DraftQueue.size(); i++) {
             QueuePlayer p = P2DraftQueue.get(i);
             if (p.username.equals(username)) {
@@ -942,6 +1061,7 @@ public class GameServer {
             }
         }
         P2DraftGameQueue.entrySet().removeIf(entry -> entry.getValue().username.equals(username));
+        P2Bo3DraftGameQueue.entrySet().removeIf(entry -> entry.getValue().username.equals(username));
         for (Draft draft : new ArrayList<>(drafts.values())) {
             if (draft.hasHumanPlayer(username)) {
                 boolean anyHumanConnected = false;
@@ -966,9 +1086,15 @@ public class GameServer {
     CompletableFuture<Void> addAuthenticatedGameConnection(UUID gameID, UUID playerId, UUID sessionId,
                                                            GameEndpointInterface connection) {
         Game game = games.get(gameID);
+        Bo3Series series = bo3Series.get(gameID);
         GameMetadata meta = gameMetadata.get(gameID);
-        if (sessionId == null || game == null || meta == null || isShuttingDown()
-                || (meta.gameType != Types.GameType.BO1_CONSTRUCTED && meta.gameType != Types.GameType.P2_DRAFT_GAME)
+        boolean validType = meta != null && (meta.gameType == Types.GameType.BO1_CONSTRUCTED
+                || meta.gameType == Types.GameType.P2_DRAFT_GAME
+                || meta.gameType == Types.GameType.BO3_CONSTRUCTED
+                || meta.gameType == Types.GameType.P2_BO3_DRAFT_GAME);
+        boolean exists = game != null || (series != null && !series.isCompleted());
+        if (sessionId == null || !exists || meta == null || isShuttingDown()
+                || !validType
                 || !sessionId.equals(meta.seatOwners.get(playerId))) {
             connection.closeUnauthorized();
             return CompletableFuture.completedFuture(null);
@@ -979,11 +1105,18 @@ public class GameServer {
     CompletableFuture<Void> addAuthenticatedAiConnection(UUID gameID, UUID playerId, UUID aiId, UUID sessionId,
                                                          GameEndpointInterface connection) {
         Game game = games.get(gameID);
+        Bo3Series series = bo3Series.get(gameID);
         GameMetadata meta = gameMetadata.get(gameID);
-        if (sessionId == null || game == null || meta == null || isShuttingDown()
-                || (meta.gameType != AI_BO1_CONSTRUCTED && meta.gameType != Types.GameType.AI_DRAFT_GAME)
+        boolean validType = meta != null && (meta.gameType == AI_BO1_CONSTRUCTED
+                || meta.gameType == Types.GameType.AI_DRAFT_GAME
+                || meta.gameType == Types.GameType.AI_BO3_CONSTRUCTED
+                || meta.gameType == Types.GameType.AI_BO3_DRAFT_GAME);
+        boolean aiValid = (game != null && game.isAiPlayer(aiId))
+                || (series != null && !series.isCompleted() && aiId != null && aiId.equals(series.getAiSeatId()));
+        if (sessionId == null || meta == null || isShuttingDown()
+                || !validType
                 || !sessionId.equals(meta.seatOwners.get(playerId))
-                || !game.isAiPlayer(aiId)) {
+                || !aiValid) {
             connection.closeUnauthorized();
             return CompletableFuture.completedFuture(null);
         }
@@ -1011,8 +1144,35 @@ public class GameServer {
     }
 
     CompletableFuture<Void> addGameConnections(UUID gameID, GameEndpointInterface connection, UUID... players) {
+        if (isShuttingDown()) {
+            connection.close();
+            return CompletableFuture.completedFuture(null);
+        }
+        Bo3Series series = bo3Series.get(gameID);
+        if (series != null && series.isSideboarding()) {
+            for (UUID player : players) {
+                if (!series.hasSeat(player)) {
+                    connection.close();
+                    return CompletableFuture.completedFuture(null);
+                }
+            }
+            for (UUID player : players) {
+                series.setConnection(player, connection);
+            }
+            for (UUID player : players) {
+                Bo3Series.SeatState seat = series.getSeat(player);
+                if (seat != null && !seat.ai) {
+                    try {
+                        connection.resendLastMessage(player);
+                    } catch (IOException | EncodeException e) {
+                        LOG.log(SEVERE, "Could not resume sideboarding connection seriesId=" + gameID + " playerId=" + player, e);
+                    }
+                }
+            }
+            return CompletableFuture.completedFuture(null);
+        }
         Game game = games.get(gameID);
-        if (game == null || isShuttingDown()) {
+        if (game == null) {
             connection.close();
             return CompletableFuture.completedFuture(null);
         }
@@ -1021,7 +1181,12 @@ public class GameServer {
             for (UUID player : players) {
                 if (!game.isPlayer(player)) { connection.close(); return; }
             }
-            for (UUID player : players) game.addConnection(player, connection);
+            for (UUID player : players) {
+                game.addConnection(player, connection);
+                if (series != null) {
+                    series.setConnection(player, connection);
+                }
+            }
             for (UUID player : players) {
                 try {
                     connection.resendLastMessage(player);
@@ -1033,6 +1198,10 @@ public class GameServer {
     }
 
     CompletableFuture<Void> removeGameConnection(UUID gameID, UUID playerId, GameEndpointInterface expected) {
+        Bo3Series series = bo3Series.get(gameID);
+        if (series != null) {
+            series.removeConnection(playerId, expected);
+        }
         Game game = games.get(gameID);
         if (game == null) return CompletableFuture.completedFuture(null);
         return observe(game.executeControl(() -> game.removeConnection(playerId, expected)));
@@ -1048,15 +1217,22 @@ public class GameServer {
     }
 
     synchronized void joinQueue(String username, Types.GameType gameType, String[] decklist, String[] aiDecklist, UUID draftId) {
-        joinQueue(null, username, gameType, decklist, aiDecklist, draftId, "");
+        joinQueue(null, username, gameType, decklist, new String[0], aiDecklist, new String[0], draftId, "");
     }
 
     synchronized void joinQueue(String username, Types.GameType gameType, String[] decklist, String[] aiDecklist, UUID draftId, String tutorialScenarioId) {
-        joinQueue(null, username, gameType, decklist, aiDecklist, draftId, tutorialScenarioId);
+        joinQueue(null, username, gameType, decklist, new String[0], aiDecklist, new String[0], draftId, tutorialScenarioId);
     }
 
     synchronized void joinQueue(UUID sessionId, String username, Types.GameType gameType, String[] decklist,
                                 String[] aiDecklist, UUID draftId, String tutorialScenarioId) {
+        joinQueue(sessionId, username, gameType, decklist, new String[0], aiDecklist, new String[0], draftId, tutorialScenarioId);
+    }
+
+    synchronized void joinQueue(UUID sessionId, String username, Types.GameType gameType,
+                                String[] decklist, String[] sideboard,
+                                String[] aiDecklist, String[] aiSideboard,
+                                UUID draftId, String tutorialScenarioId) {
         if (isShuttingDown()) {
             LOG.warning(() -> "Rejected queue join during shutdown player=" + EndpointSecuritySupport.sanitizeForLog(username)
                     + " gameType=" + gameType);
@@ -1065,8 +1241,14 @@ public class GameServer {
         if (decklist != null && decklist.length > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
             throw new IllegalArgumentException("Decklist exceeds maximum allowed entry count");
         }
+        if (sideboard != null && sideboard.length > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
+            throw new IllegalArgumentException("Sideboard exceeds maximum allowed entry count");
+        }
         if (aiDecklist != null && aiDecklist.length > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
             throw new IllegalArgumentException("AI decklist exceeds maximum allowed entry count");
+        }
+        if (aiSideboard != null && aiSideboard.length > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
+            throw new IllegalArgumentException("AI sideboard exceeds maximum allowed entry count");
         }
         if (sessionId != null) {
             enforceSessionConcurrencyLimits(sessionId, gameType);
@@ -1075,11 +1257,17 @@ public class GameServer {
             case AI_BO1_CONSTRUCTED:
                 startAiGame(sessionId, username, decklist, aiDecklist);
                 break;
+            case AI_BO3_CONSTRUCTED:
+                startAiBo3Game(sessionId, username, decklist, sideboard, aiDecklist, aiSideboard);
+                break;
             case AI_VS_AI:
                 startAiVsAiGame(sessionId, username, decklist, aiDecklist);
                 break;
             case BO1_CONSTRUCTED:
                 join1Bo1ConstructedQueue(sessionId, username, decklist);
+                break;
+            case BO3_CONSTRUCTED:
+                joinBo3ConstructedQueue(sessionId, username, decklist, sideboard);
                 break;
             case P2_DRAFT:
                 joinP2DraftQueue(sessionId, username);
@@ -1090,8 +1278,14 @@ public class GameServer {
             case P2_DRAFT_GAME:
                 joinP2DraftGameQueue(sessionId, draftId, username, decklist);
                 break;
+            case P2_BO3_DRAFT_GAME:
+                joinP2Bo3DraftGameQueue(sessionId, draftId, username, decklist, sideboard);
+                break;
             case AI_DRAFT_GAME:
                 startAiDraftGame(sessionId, draftId, username, decklist);
+                break;
+            case AI_BO3_DRAFT_GAME:
+                startAiBo3DraftGame(sessionId, draftId, username, decklist, sideboard);
                 break;
             case TUTORIAL:
                 startTutorialGame(sessionId, username, tutorialScenarioId);
@@ -1103,7 +1297,9 @@ public class GameServer {
         for (java.util.Map.Entry<UUID, GameMetadata> entry : new ArrayList<>(gameMetadata.entrySet())) {
             UUID gid = entry.getKey();
             Game game = games.get(gid);
-            if (game == null || game.isEnded()) {
+            Bo3Series series = bo3Series.get(gid);
+            boolean active = (game != null && !game.isEnded()) || (series != null && !series.isCompleted());
+            if (!active) {
                 gameMetadata.remove(gid, entry.getValue());
                 continue;
             }
@@ -1114,13 +1310,17 @@ public class GameServer {
                 continue;
             }
             boolean isPvp = meta.gameType == Types.GameType.BO1_CONSTRUCTED
-                    || meta.gameType == Types.GameType.P2_DRAFT_GAME;
+                    || meta.gameType == Types.GameType.P2_DRAFT_GAME
+                    || meta.gameType == Types.GameType.BO3_CONSTRUCTED
+                    || meta.gameType == Types.GameType.P2_BO3_DRAFT_GAME;
             if (isPvp) {
                 throw new IllegalArgumentException("Session already has an active match");
             }
             // Replace prior solo match cleanly so a session cannot spawn unbounded solo matches.
             if (meta.gameType == TUTORIAL) {
                 endTutorialSession(gid);
+            } else if (series != null) {
+                abortSoloBo3Series(gid);
             } else {
                 removeGame(gid, null);
             }
@@ -1214,6 +1414,10 @@ public class GameServer {
             startBo1ConstructedMatch(pair.first, pair.second);
             started++;
         }
+        for (RankedMatchmakingQueue.MatchedPair pair : bo3ConstructedMatchmaker.matchWaitingPlayers()) {
+            startBo3ConstructedMatch(pair.first, pair.second);
+            started++;
+        }
         for (RankedMatchmakingQueue.MatchedPair pair : draftMatchmaker.matchWaitingPlayers()) {
             startP2Draft(pair.first, pair.second);
             started++;
@@ -1224,6 +1428,16 @@ public class GameServer {
             }
         }
         for (RunMatchmakingQueue.MatchedRunPair pair : draftRunMatchmaker.matchWaitingRuns()) {
+            if (startRunMatch(pair.first, pair.second)) {
+                started++;
+            }
+        }
+        for (RunMatchmakingQueue.MatchedRunPair pair : constructedBo3RunMatchmaker.matchWaitingRuns()) {
+            if (startRunMatch(pair.first, pair.second)) {
+                started++;
+            }
+        }
+        for (RunMatchmakingQueue.MatchedRunPair pair : draftBo3RunMatchmaker.matchWaitingRuns()) {
             if (startRunMatch(pair.first, pair.second)) {
                 started++;
             }
@@ -1443,8 +1657,578 @@ public class GameServer {
         });
     }
 
+    // ── Best-of-3 Match Variants & 15-Card Sideboarding (OMEN-BO3-001) ──────
+
+    public boolean isBo3SeriesGame(UUID gameId) {
+        return gameId != null && bo3Series.containsKey(gameId);
+    }
+
+    private void joinBo3ConstructedQueue(UUID sessionId, String username, String[] decklist, String[] sideboard) {
+        Bo3SideboardValidator.ValidatedDeckConfig validated =
+                Bo3SideboardValidator.validateConstructedRegistration(decklist, sideboard);
+        if (bo3ConstructedMatchmaker.containsPlayer(sessionId, username)) {
+            return;
+        }
+        int mmr = resolvePlayerMmr(sessionId, false);
+        QueuePlayer incoming = new QueuePlayer(
+                username,
+                validated.mainDeckArray(),
+                validated.sideboardArray(),
+                sessionId,
+                mmr,
+                clockMillis.getAsLong());
+        RankedMatchmakingQueue.MatchedPair matched = bo3ConstructedMatchmaker.enqueueAndTryMatch(incoming);
+        if (matched == null) {
+            LOG.info(() -> "Queued player=" + EndpointSecuritySupport.sanitizeForLog(username)
+                    + " queue=BO3_CONSTRUCTED mmr=" + mmr);
+        } else {
+            startBo3ConstructedMatch(matched.first, matched.second);
+        }
+    }
+
+    private void startBo3ConstructedMatch(QueuePlayer first, QueuePlayer second) {
+        Bo3SideboardValidator.ValidatedDeckConfig config1 =
+                Bo3SideboardValidator.validateConstructedRegistration(first.decklist, first.sideboard);
+        Bo3SideboardValidator.ValidatedDeckConfig config2 =
+                Bo3SideboardValidator.validateConstructedRegistration(second.decklist, second.sideboard);
+        startBo3Series(
+                Types.GameType.BO3_CONSTRUCTED,
+                false,
+                first.sessionId, first.username, false, null, config1,
+                second.sessionId, second.username, false, null, config2,
+                null);
+    }
+
+    private void startAiBo3Game(UUID sessionId, String username,
+                                String[] decklist, String[] sideboard,
+                                String[] aiDecklist, String[] aiSideboard) {
+        Bo3SideboardValidator.ValidatedDeckConfig humanConfig =
+                Bo3SideboardValidator.validateConstructedRegistration(decklist, sideboard);
+        String[] effectiveAiMain = (aiDecklist == null || aiDecklist.length == 0)
+                ? AiPlayer.defaultDecklist() : aiDecklist;
+        String[] effectiveAiSb = (aiDecklist == null || aiDecklist.length == 0)
+                ? new String[0] : aiSideboard;
+        Bo3SideboardValidator.ValidatedDeckConfig aiConfig =
+                Bo3SideboardValidator.validateConstructedRegistration(effectiveAiMain, effectiveAiSb);
+        startBo3Series(
+                Types.GameType.AI_BO3_CONSTRUCTED,
+                false,
+                null, "AI Player", true, null, aiConfig,
+                sessionId, username, false, null, humanConfig,
+                null);
+    }
+
+    private void joinP2Bo3DraftGameQueue(UUID sessionId, UUID draftId, String username,
+                                         String[] decklist, String[] sideboard) {
+        Draft draft = drafts.get(draftId);
+        if (draft == null || !draft.isCompleted() || !sessionOwnsDraft(sessionId, draftId)) return;
+        Bo3SideboardValidator.ValidatedDeckConfig config;
+        try {
+            List<String> pool = resolveDraftPoolForSession(draft, draftId, sessionId, username);
+            config = Bo3SideboardValidator.validateDraftRegistration(
+                    pool,
+                    decklist == null ? Collections.emptyList() : Arrays.asList(decklist),
+                    sideboard == null ? Collections.emptyList() : Arrays.asList(sideboard));
+        } catch (IllegalArgumentException e) {
+            LOG.warning(() -> "Rejected Bo3 draft deck draftId=" + draftId
+                    + " player=" + EndpointSecuritySupport.sanitizeForLog(username)
+                    + " reason=" + e.getMessage());
+            return;
+        }
+        if (!P2Bo3DraftGameQueue.containsKey(draftId)) {
+            LOG.info(() -> "Queued player=" + EndpointSecuritySupport.sanitizeForLog(username)
+                    + " queue=P2_BO3_DRAFT_GAME draftId=" + draftId);
+            P2Bo3DraftGameQueue.put(draftId, new QueuePlayer(
+                    username, config.mainDeckArray(), config.sideboardArray(),
+                    sessionId, resolvePlayerMmr(sessionId, true), clockMillis.getAsLong()));
+        } else {
+            QueuePlayer queued = P2Bo3DraftGameQueue.get(draftId);
+            if ((sessionId != null && sessionId.equals(queued.sessionId))
+                    || (sessionId == null && queued.username.equals(username))) {
+                return;
+            }
+            QueuePlayer waiting = P2Bo3DraftGameQueue.remove(draftId);
+            List<String> waitingPool = resolveDraftPoolForSession(draft, draftId, waiting.sessionId, waiting.username);
+            Bo3SideboardValidator.ValidatedDeckConfig waitingConfig = Bo3SideboardValidator.validateDraftRegistration(
+                    waitingPool,
+                    Arrays.asList(waiting.decklist),
+                    Arrays.asList(waiting.sideboard));
+            evictDraft(draftId);
+            startBo3Series(
+                    Types.GameType.P2_BO3_DRAFT_GAME,
+                    true,
+                    waiting.sessionId, waiting.username, false, null, waitingConfig,
+                    sessionId, username, false, null, config,
+                    null);
+        }
+    }
+
+    private void startAiBo3DraftGame(UUID sessionId, UUID draftId, String username,
+                                      String[] decklist, String[] sideboard) {
+        Draft draft = drafts.get(draftId);
+        if (draft == null || !draft.isAiDraft() || !draft.isCompleted() || !sessionOwnsDraft(sessionId, draftId)) return;
+        Bo3SideboardValidator.ValidatedDeckConfig humanConfig;
+        Bo3SideboardValidator.ValidatedDeckConfig aiConfig;
+        try {
+            List<String> humanPool = resolveDraftPoolForSession(draft, draftId, sessionId, username);
+            humanConfig = Bo3SideboardValidator.validateDraftRegistration(
+                    humanPool,
+                    decklist == null ? Collections.emptyList() : Arrays.asList(decklist),
+                    sideboard == null ? Collections.emptyList() : Arrays.asList(sideboard));
+            String[] aiMain = draft.getAiDecklist();
+            String[] aiPool = draft.getDecklist("Draft AI");
+            aiConfig = Bo3SideboardValidator.validateDraftRegistration(
+                    Arrays.asList(aiPool),
+                    Arrays.asList(aiMain),
+                    Collections.emptyList());
+        } catch (IllegalArgumentException ex) {
+            LOG.warning(() -> "Rejected AI Bo3 draft deck draftId=" + draftId + " reason=" + ex.getMessage());
+            return;
+        }
+        evictDraft(draftId);
+        startBo3Series(
+                Types.GameType.AI_BO3_DRAFT_GAME,
+                true,
+                null, "Draft AI", true, null, aiConfig,
+                sessionId, username, false, null, humanConfig,
+                null);
+    }
+
+    private Bo3Series startBo3Series(Types.GameType seriesType,
+                                     boolean isDraft,
+                                     UUID session1, String username1, boolean ai1, UUID runId1,
+                                     Bo3SideboardValidator.ValidatedDeckConfig config1,
+                                     UUID session2, String username2, boolean ai2, UUID runId2,
+                                     Bo3SideboardValidator.ValidatedDeckConfig config2,
+                                     Types.RunFormat runFormatOrNull) {
+        UUID seriesId = UUID.randomUUID();
+        UUID seat1Id = UUID.randomUUID();
+        UUID seat2Id = UUID.randomUUID();
+        Bo3Series.SeatState seat1 = new Bo3Series.SeatState(seat1Id, session1, username1, ai1, runId1, config1);
+        Bo3Series.SeatState seat2 = new Bo3Series.SeatState(seat2Id, session2, username2, ai2, runId2, config2);
+        Bo3Series series = new Bo3Series(seriesId, seriesType, isDraft, seat1, seat2, clockMillis.getAsLong());
+        bo3Series.put(seriesId, series);
+
+        Game game1 = newRecordedGame(seriesId);
+        LOG.info(() -> "Starting Bo3 series seriesId=" + seriesId + " type=" + seriesType
+                + " players=" + EndpointSecuritySupport.sanitizeForLog(username1)
+                + "," + EndpointSecuritySupport.sanitizeForLog(username2));
+        game1.addToHistory("Game Type: Best-of-3 (" + seriesType + ") — Game 1");
+        game1.addToHistory(username1 + ":\n" + Arrays.toString(seat1.getCurrentMainDeckArray()));
+        game1.addToHistory(username2 + ":\n" + Arrays.toString(seat2.getCurrentMainDeckArray()));
+
+        Player p1 = ai1
+                ? new AiPlayer(game1, seat1Id, username1, seat1.getCurrentMainDeckArray())
+                : new Player(game1, seat1Id, username1, seat1.getCurrentMainDeckArray());
+        Player p2 = ai2
+                ? new AiPlayer(game1, seat2Id, username2, seat2.getCurrentMainDeckArray())
+                : new Player(game1, seat2Id, username2, seat2.getCurrentMainDeckArray());
+        game1.addPlayers(p1, p2);
+
+        Map<UUID, UUID> owners = new LinkedHashMap<>();
+        if (session1 != null) owners.put(seat1Id, session1);
+        if (session2 != null) owners.put(seat2Id, session2);
+
+        Map<UUID, UUID> runIds = new LinkedHashMap<>();
+        if (runId1 != null) runIds.put(seat1Id, runId1);
+        if (runId2 != null) runIds.put(seat2Id, runId2);
+
+        registerGame(game1, new GameMetadata(seriesType, owners, null, runIds), () -> {
+            if (!ai1) {
+                NewGame.Builder ng1 = NewGame.newBuilder()
+                        .setGameType(seriesType)
+                        .setGame(game1.toGameState(seat1Id, false))
+                        .setSeries(series.toSeriesStateProto(seat1Id));
+                if (ai2) ng1.setAiId(seat2Id.toString());
+                if (runId1 != null) ng1.setRunId(runId1.toString());
+                if (runFormatOrNull != null) ng1.setRunFormat(runFormatOrNull);
+                sendProfileMessageSafely(session1, username1,
+                        ServerMessage.newBuilder().setNewGame(ng1),
+                        "Bo3 series " + seriesId);
+            }
+            if (!ai2) {
+                NewGame.Builder ng2 = NewGame.newBuilder()
+                        .setGameType(seriesType)
+                        .setGame(game1.toGameState(seat2Id, false))
+                        .setSeries(series.toSeriesStateProto(seat2Id));
+                if (ai1) ng2.setAiId(seat1Id.toString());
+                if (runId2 != null) ng2.setRunId(runId2.toString());
+                if (runFormatOrNull != null) ng2.setRunFormat(runFormatOrNull);
+                sendProfileMessageSafely(session2, username2,
+                        ServerMessage.newBuilder().setNewGame(ng2),
+                        "Bo3 series " + seriesId);
+            }
+        });
+        return series;
+    }
+
+    /**
+     * Authoritative Bo3 game-end interceptor invoked from {@link com.visitor.game.parts.Messaging#gameEnd}.
+     *
+     * @return {@code true} if the series continues into between-game sideboarding (keep sockets open),
+     *         or {@code false} if the series is now complete (close sockets and finalize match).
+     */
+    public boolean handleBo3GameEnded(UUID seriesId,
+                                      Game finishedGame,
+                                      UUID gameWinnerSeatId,
+                                      ServerGameMessages.GameEndReason reason,
+                                      UUID primarySeatId,
+                                      ServerGameMessage primaryEndView,
+                                      UUID secondarySeatId,
+                                      ServerGameMessage secondaryEndView) {
+        Bo3Series series = bo3Series.get(seriesId);
+        if (series == null) {
+            return false;
+        }
+        if (primaryEndView != null && primaryEndView.hasGameEnd()) {
+            series.recordLastSnapshot(primarySeatId, primaryEndView.getGameEnd().getGame());
+        }
+        if (secondaryEndView != null && secondaryEndView.hasGameEnd()) {
+            series.recordLastSnapshot(secondarySeatId, secondaryEndView.getGameEnd().getGame());
+        }
+        series.captureConnections(finishedGame.connections);
+
+        boolean seriesComplete = series.recordGameOutcome(gameWinnerSeatId);
+        GameMetadata meta = gameMetadata.get(seriesId);
+
+        ServerGameMessage.Builder primaryBuilder = primaryEndView.toBuilder();
+        primaryBuilder.getGameEndBuilder()
+                .setSeries(series.toSeriesStateProto(primarySeatId))
+                .setSeriesComplete(seriesComplete);
+
+        ServerGameMessage.Builder secondaryBuilder = secondaryEndView.toBuilder();
+        secondaryBuilder.getGameEndBuilder()
+                .setSeries(series.toSeriesStateProto(secondarySeatId))
+                .setSeriesComplete(seriesComplete);
+
+        if (seriesComplete) {
+            bo3Series.remove(seriesId, series);
+            completedBo3Series.put(seriesId, series);
+            UUID seriesWinnerSeatId = series.getSeriesWinnerSeatId();
+            attachFinalBo3Settlements(seriesId, meta, seriesWinnerSeatId,
+                    primarySeatId, primaryBuilder, secondarySeatId, secondaryBuilder);
+            deliverBo3EndpointMessage(finishedGame.connections.get(primarySeatId), primaryBuilder, primarySeatId);
+            deliverBo3EndpointMessage(finishedGame.connections.get(secondarySeatId), secondaryBuilder, secondarySeatId);
+            return false;
+        }
+
+        // Series continues into between-game sideboarding on the SAME open WebSockets.
+        deliverBo3EndpointMessage(finishedGame.connections.get(primarySeatId), primaryBuilder, primarySeatId);
+        deliverBo3EndpointMessage(finishedGame.connections.get(secondarySeatId), secondaryBuilder, secondarySeatId);
+        games.remove(seriesId, finishedGame);
+
+        scheduleBo3SideboardTimer(series);
+        sendSideboardUpdateToHumans(series);
+        return true;
+    }
+
+    private void attachFinalBo3Settlements(UUID seriesId,
+                                           GameMetadata meta,
+                                           UUID seriesWinnerSeatId,
+                                           UUID seatA, ServerGameMessage.Builder builderA,
+                                           UUID seatB, ServerGameMessage.Builder builderB) {
+        if (meta == null || seriesWinnerSeatId == null) {
+            return;
+        }
+        if (isRankedPvpGameType(meta.gameType)) {
+            MatchRankSettlement rankSettlement = settlePvpMatchRank(seriesId, meta, seriesWinnerSeatId);
+            if (rankSettlement != null) {
+                Types.RankUpdateP updA = rankSettlement.updatesBySeatId.get(seatA);
+                if (updA != null) builderA.getGameEndBuilder().setRankUpdate(updA);
+                Types.RankUpdateP updB = rankSettlement.updatesBySeatId.get(seatB);
+                if (updB != null) builderB.getGameEndBuilder().setRankUpdate(updB);
+            }
+        }
+        if (meta.isRunMatch()) {
+            MatchRunSettlement runSettlement = settleRunMatch(seriesId, meta, seriesWinnerSeatId);
+            if (runSettlement != null) {
+                Types.RunStateP runA = runSettlement.updatesBySeatId.get(seatA);
+                if (runA != null) builderA.getGameEndBuilder().setRunUpdate(runA);
+                Types.RunStateP runB = runSettlement.updatesBySeatId.get(seatB);
+                if (runB != null) builderB.getGameEndBuilder().setRunUpdate(runB);
+            }
+        }
+    }
+
+    private void deliverBo3EndpointMessage(GameEndpointInterface endpoint,
+                                           ServerGameMessage.Builder builder,
+                                           UUID targetSeatId) {
+        if (endpoint == null || builder == null || targetSeatId == null) {
+            return;
+        }
+        try {
+            endpoint.send(builder, targetSeatId);
+        } catch (IOException | EncodeException e) {
+            LOG.log(SEVERE, "Failed to deliver Bo3 message targetSeat=" + targetSeatId, e);
+        }
+    }
+
+    private void handleSubmitSideboard(Bo3Series series, UUID senderSeatId, ClientGameMessages.SubmitSideboard req) {
+        if (series == null || senderSeatId == null || req == null) {
+            return;
+        }
+        if (req.getMainDeckCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES
+                || req.getSideboardCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
+            sendSideboardUpdateToSeat(series, senderSeatId, true, "Sideboard submission exceeds entry limit.");
+            return;
+        }
+        Bo3Series.SubmissionResult result = series.submitSideboard(
+                senderSeatId, req.getMainDeckList(), req.getSideboardList(), req.getReady());
+        if (!result.accepted) {
+            sendSideboardUpdateToSeat(series, senderSeatId, true, result.errorMessage);
+            return;
+        }
+        if (result.bothReady) {
+            startNextBo3Game(series);
+        } else {
+            sendSideboardUpdateToSeat(series, senderSeatId, false, "");
+            Bo3Series.SeatState opp = series.getOpponent(senderSeatId);
+            if (opp != null && !opp.ai) {
+                sendSideboardUpdateToSeat(series, opp.seatId, false, "");
+            }
+        }
+    }
+
+    private void sendSideboardUpdateToHumans(Bo3Series series) {
+        if (!series.seat1.ai) {
+            sendSideboardUpdateToSeat(series, series.seat1.seatId, false, "");
+        }
+        if (!series.seat2.ai) {
+            sendSideboardUpdateToSeat(series, series.seat2.seatId, false, "");
+        }
+    }
+
+    private void sendSideboardUpdateToSeat(Bo3Series series, UUID seatId, boolean rejected, String errorMessage) {
+        Bo3Series.SeatState seat = series.getSeat(seatId);
+        if (seat == null || seat.ai) {
+            return;
+        }
+        GameEndpointInterface ep = series.snapshotConnections().get(seatId);
+        if (ep == null) {
+            return;
+        }
+        Types.SideboardStateP state = series.toSideboardStateProto(
+                seatId, clockMillis.getAsLong(), rejected, errorMessage);
+        deliverBo3EndpointMessage(ep,
+                ServerGameMessage.newBuilder()
+                        .setSideboardUpdate(ServerGameMessages.SideboardUpdate.newBuilder().setState(state)),
+                seatId);
+    }
+
+    private void scheduleBo3SideboardTimer(Bo3Series series) {
+        long durationMs = sideboardDurationMillis;
+        long deadline = clockMillis.getAsLong() + durationMs;
+        int expectedNextGame = series.getCurrentGameNumber() + 1;
+        ScheduledFuture<?> future = bo3TimerExecutor.schedule(() -> {
+            if (!shuttingDown.get() && series.handleSideboardTimeout(expectedNextGame)) {
+                startNextBo3Game(series);
+            }
+        }, durationMs, TimeUnit.MILLISECONDS);
+        series.setSideboardTimerFuture(future, deadline);
+    }
+
+    /** Deterministic timer expiry trigger for unit tests and clock-driven expiration. */
+    public synchronized boolean expireBo3SideboardTimer(UUID seriesId) {
+        Bo3Series series = bo3Series.get(seriesId);
+        if (series == null || !series.isSideboarding()) {
+            return false;
+        }
+        int expectedNextGame = series.getCurrentGameNumber() + 1;
+        if (!series.handleSideboardTimeout(expectedNextGame)) {
+            return false;
+        }
+        startNextBo3Game(series);
+        return true;
+    }
+
+    private synchronized void startNextBo3Game(Bo3Series series) {
+        if (shuttingDown.get() || series == null || bo3Series.get(series.seriesId) != series || !series.isSideboarding()) {
+            return;
+        }
+        int gameNum = series.beginNextGame();
+        UUID startingSeatId = series.getNextStartingPlayerId();
+        Game nextGame = newRecordedGame(series.seriesId);
+        LOG.info(() -> "Starting Bo3 Game " + gameNum + " seriesId=" + series.seriesId
+                + " starterSeat=" + startingSeatId);
+        nextGame.addToHistory("Game Type: Best-of-3 (" + series.seriesType + ") — Game " + gameNum);
+        nextGame.addToHistory(series.seat1.username + ":\n" + Arrays.toString(series.seat1.getCurrentMainDeckArray()));
+        nextGame.addToHistory(series.seat2.username + ":\n" + Arrays.toString(series.seat2.getCurrentMainDeckArray()));
+
+        Player p1 = series.seat1.ai
+                ? new AiPlayer(nextGame, series.seat1.seatId, series.seat1.username, series.seat1.getCurrentMainDeckArray())
+                : new Player(nextGame, series.seat1.seatId, series.seat1.username, series.seat1.getCurrentMainDeckArray());
+        Player p2 = series.seat2.ai
+                ? new AiPlayer(nextGame, series.seat2.seatId, series.seat2.username, series.seat2.getCurrentMainDeckArray())
+                : new Player(nextGame, series.seat2.seatId, series.seat2.username, series.seat2.getCurrentMainDeckArray());
+
+        // BO3-2: Loser of the immediately preceding game automatically plays first.
+        nextGame.addPlayers(p1, p2, startingSeatId);
+        games.put(series.seriesId, nextGame);
+
+        Map<UUID, GameEndpointInterface> liveConnections = series.snapshotConnections();
+        observe(nextGame.executeControl(() -> {
+            if (nextGame.isEnded()) {
+                return;
+            }
+            for (Map.Entry<UUID, GameEndpointInterface> entry : liveConnections.entrySet()) {
+                nextGame.addConnection(entry.getKey(), entry.getValue());
+            }
+            UUID aiSeatId = series.getAiSeatId();
+            String aiIdStr = aiSeatId != null ? aiSeatId.toString() : "";
+            for (Bo3Series.SeatState seat : new Bo3Series.SeatState[]{series.seat1, series.seat2}) {
+                GameEndpointInterface ep = liveConnections.get(seat.seatId);
+                if (ep == null) {
+                    continue;
+                }
+                ServerGameMessage initialUpdate = nextGame.getLastMessage(seat.seatId);
+                if (seat.ai) {
+                    if (initialUpdate != null) {
+                        deliverBo3EndpointMessage(ep, initialUpdate.toBuilder(), seat.seatId);
+                    }
+                } else {
+                    Types.GameStateP initialState = (initialUpdate != null && initialUpdate.hasUpdateGameStateP())
+                            ? initialUpdate.getUpdateGameStateP().getGame()
+                            : nextGame.toGameState(seat.seatId, false).setRevision(1L).build();
+                    ServerGameMessages.SeriesNextGame.Builder nextMsg = ServerGameMessages.SeriesNextGame.newBuilder()
+                            .setSeries(series.toSeriesStateProto(seat.seatId))
+                            .setGame(initialState)
+                            .setAiId(aiIdStr);
+                    deliverBo3EndpointMessage(ep,
+                            ServerGameMessage.newBuilder().setSeriesNextGame(nextMsg),
+                            seat.seatId);
+                }
+            }
+        }));
+    }
+
+    /** Forfeits an entire active Bo3 series cleanly (during live play OR during sideboarding). */
+    public synchronized boolean forfeitBo3Series(UUID seriesId,
+                                                 UUID forfeitingSeatId,
+                                                 ServerGameMessages.GameEndReason reason) {
+        Bo3Series series = bo3Series.get(seriesId);
+        if (series == null || forfeitingSeatId == null || !series.hasSeat(forfeitingSeatId)) {
+            return false;
+        }
+        if (!series.forfeitSeries(forfeitingSeatId)) {
+            return false;
+        }
+        bo3Series.remove(seriesId, series);
+        completedBo3Series.put(seriesId, series);
+
+        Game activeGame = games.remove(seriesId);
+        GameMetadata meta = gameMetadata.remove(seriesId);
+        if (activeGame != null && activeGame.connections != null) {
+            series.captureConnections(activeGame.connections);
+        }
+
+        UUID winnerSeatId = series.getSeriesWinnerSeatId();
+        UUID seat1Id = series.seat1.seatId;
+        UUID seat2Id = series.seat2.seatId;
+        ServerGameMessages.GameEndReason effectiveReason =
+                reason == null ? ServerGameMessages.GameEndReason.GAME_END_CONCEDE : reason;
+
+        Types.GameStateP snap1 = resolveForfeitSnapshot(activeGame, series, seat1Id);
+        Types.GameStateP snap2 = resolveForfeitSnapshot(activeGame, series, seat2Id);
+
+        ServerGameMessage.Builder end1 = ServerGameMessage.newBuilder()
+                .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
+                        .setGame(snap1)
+                        .setWin(seat1Id.equals(winnerSeatId))
+                        .setReason(effectiveReason)
+                        .setSeries(series.toSeriesStateProto(seat1Id))
+                        .setSeriesComplete(true));
+        ServerGameMessage.Builder end2 = ServerGameMessage.newBuilder()
+                .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
+                        .setGame(snap2)
+                        .setWin(seat2Id.equals(winnerSeatId))
+                        .setReason(effectiveReason)
+                        .setSeries(series.toSeriesStateProto(seat2Id))
+                        .setSeriesComplete(true));
+
+        attachFinalBo3Settlements(seriesId, meta, winnerSeatId, seat1Id, end1, seat2Id, end2);
+
+        Map<UUID, GameEndpointInterface> eps = series.snapshotConnections();
+        deliverBo3EndpointMessage(eps.get(seat1Id), end1, seat1Id);
+        deliverBo3EndpointMessage(eps.get(seat2Id), end2, seat2Id);
+
+        Set<GameEndpointInterface> uniqueEps = Collections.newSetFromMap(new IdentityHashMap<>());
+        uniqueEps.addAll(eps.values());
+        series.clearConnections();
+        for (GameEndpointInterface ep : uniqueEps) {
+            if (ep != null) {
+                ep.close();
+            }
+        }
+
+        int turnCount = 0;
+        long matchSeed = 0L;
+        Path replayFile = null;
+        if (activeGame != null) {
+            if (activeGame.connections != null) {
+                activeGame.connections.clear();
+            }
+            turnCount = activeGame.currentGlobalTurn();
+            matchSeed = activeGame.getMatchSeed();
+            replayFile = activeGame.getMatchLogPath();
+            activeGame.close();
+        }
+        Map<String, String> participantNames = new LinkedHashMap<>();
+        if (meta != null) {
+            for (Map.Entry<UUID, UUID> seatOwner : meta.seatOwners.entrySet()) {
+                UUID sessionOwnerId = seatOwner.getValue();
+                SessionRegistry.SessionRecord rec = sessionRegistry.getBySessionId(sessionOwnerId);
+                if (rec != null && sessionOwnerId != null) {
+                    participantNames.put(sessionOwnerId.toString(), rec.displayName);
+                }
+            }
+        }
+        enqueueCompletedMatchLog(seriesId, meta, matchSeed, turnCount, winnerSeatId, participantNames, replayFile);
+        return true;
+    }
+
+    private Types.GameStateP resolveForfeitSnapshot(Game activeGame, Bo3Series series, UUID seatId) {
+        if (activeGame != null && !activeGame.isEnded()) {
+            try {
+                return activeGame.toGameState(seatId, true).build();
+            } catch (RuntimeException ignored) {
+            }
+        }
+        Types.GameStateP cached = series.getLastSnapshot(seatId);
+        if (cached != null) {
+            return cached;
+        }
+        Bo3Series.SeatState self = series.getSeat(seatId);
+        Bo3Series.SeatState opp = series.getOpponent(seatId);
+        return Types.GameStateP.newBuilder()
+                .setId(series.seriesId.toString())
+                .setPlayer(Types.Player.newBuilder().setId(self.seatId.toString()).setUsername(self.username))
+                .setOpponent(Types.Player.newBuilder().setId(opp.seatId.toString()).setUsername(opp.username))
+                .build();
+    }
+
+    private void abortSoloBo3Series(UUID seriesId) {
+        Bo3Series series = bo3Series.remove(seriesId);
+        if (series != null) {
+            series.cancelSideboardTimer();
+            series.revertDecksToRegistered();
+            Set<GameEndpointInterface> uniqueEps = Collections.newSetFromMap(new IdentityHashMap<>());
+            uniqueEps.addAll(series.snapshotConnections().values());
+            series.clearConnections();
+            for (GameEndpointInterface ep : uniqueEps) {
+                if (ep != null) {
+                    ep.closeImmediately();
+                }
+            }
+        }
+        removeGame(seriesId, null);
+    }
+
     void enrichGameEndWithRankUpdate(UUID gameID, UUID targetSeatId, ServerGameMessage.Builder builder) {
         if (gameID == null || targetSeatId == null || builder == null || !builder.hasGameEnd()) {
+            return;
+        }
+        if (builder.getGameEnd().hasSeries()) {
+            // Bo3 settlements are attached atomically once upon seriesComplete in handleBo3GameEnded/forfeitBo3Series.
             return;
         }
         GameMetadata meta = gameMetadata.get(gameID);
@@ -1477,7 +2261,10 @@ public class GameServer {
     }
 
     private static boolean isRankedPvpGameType(Types.GameType gameType) {
-        return gameType == Types.GameType.BO1_CONSTRUCTED || gameType == Types.GameType.P2_DRAFT_GAME;
+        return gameType == Types.GameType.BO1_CONSTRUCTED
+                || gameType == Types.GameType.P2_DRAFT_GAME
+                || gameType == Types.GameType.BO3_CONSTRUCTED
+                || gameType == Types.GameType.P2_BO3_DRAFT_GAME;
     }
 
     private static UUID resolveWinnerSeatId(GameMetadata meta, UUID targetSeatId, boolean targetWon) {
@@ -1517,7 +2304,8 @@ public class GameServer {
                 || winnerSessionId.equals(loserSessionId)) {
             return null;
         }
-        boolean isDraft = meta.gameType == Types.GameType.P2_DRAFT_GAME;
+        boolean isDraft = meta.gameType == Types.GameType.P2_DRAFT_GAME
+                || meta.gameType == Types.GameType.P2_BO3_DRAFT_GAME;
         Types.RankLadder ladder = isDraft
                 ? Types.RankLadder.RANK_LADDER_DRAFT
                 : Types.RankLadder.RANK_LADDER_CONSTRUCTED;
@@ -1654,7 +2442,10 @@ public class GameServer {
 
     private boolean isRunQueued(UUID runId) {
         return runId != null
-                && (constructedRunMatchmaker.containsRun(runId) || draftRunMatchmaker.containsRun(runId));
+                && (constructedRunMatchmaker.containsRun(runId)
+                || draftRunMatchmaker.containsRun(runId)
+                || constructedBo3RunMatchmaker.containsRun(runId)
+                || draftBo3RunMatchmaker.containsRun(runId));
     }
 
     private boolean isRunInActiveMatch(UUID runId) {
@@ -1665,7 +2456,8 @@ public class GameServer {
                 continue;
             }
             Game game = games.get(entry.getKey());
-            if (game != null && !game.isEnded()) {
+            Bo3Series series = bo3Series.get(entry.getKey());
+            if ((game != null && !game.isEnded()) || (series != null && !series.isCompleted())) {
                 return true;
             }
         }
@@ -1680,11 +2472,15 @@ public class GameServer {
                 continue;
             }
             Game game = games.get(entry.getKey());
-            if (game == null || game.isEnded()) {
+            Bo3Series series = bo3Series.get(entry.getKey());
+            boolean active = (game != null && !game.isEnded()) || (series != null && !series.isCompleted());
+            if (!active) {
                 continue;
             }
             if (meta.gameType == Types.GameType.BO1_CONSTRUCTED
-                    || meta.gameType == Types.GameType.P2_DRAFT_GAME) {
+                    || meta.gameType == Types.GameType.P2_DRAFT_GAME
+                    || meta.gameType == Types.GameType.BO3_CONSTRUCTED
+                    || meta.gameType == Types.GameType.P2_BO3_DRAFT_GAME) {
                 return true;
             }
         }
@@ -1722,6 +2518,12 @@ public class GameServer {
     }
 
     public synchronized TournamentRunRecord startConstructedRun(UUID sessionId, String username, String[] decklist) {
+        return startConstructedRun(sessionId, username, decklist, new String[0], false);
+    }
+
+    public synchronized TournamentRunRecord startConstructedRun(UUID sessionId, String username,
+                                                                String[] decklist, String[] sideboard,
+                                                                boolean bestOfThree) {
         if (isShuttingDown() || sessionId == null) {
             return null;
         }
@@ -1732,23 +2534,29 @@ public class GameServer {
             sendRunError(sessionId, username, existing, "You already have an active Constructed run.");
             return null;
         }
-        List<String> normalizedDeck;
+        Bo3SideboardValidator.ValidatedDeckConfig validated;
         try {
-            normalizedDeck = TournamentRunValidator.validateAndNormalizeConstructedDeck(decklist);
+            validated = Bo3SideboardValidator.validateConstructedRegistration(decklist, sideboard);
         } catch (IllegalArgumentException ex) {
             sendRunError(sessionId, username, null, ex.getMessage());
             return null;
         }
         long now = clockMillis.getAsLong();
         TournamentRunRecord created = TournamentRunRecord.newConstructedRun(
-                UUID.randomUUID(), sessionId, normalizedDeck, now);
+                UUID.randomUUID(), sessionId, validated.mainDeck, validated.sideboard, bestOfThree, now);
         persistenceProvider.runs().save(created);
-        LOG.info(() -> "Started Constructed tournament run runId=" + created.runId + " sessionId=" + sessionId);
+        LOG.info(() -> "Started Constructed tournament run runId=" + created.runId
+                + " bestOfThree=" + bestOfThree + " sessionId=" + sessionId);
         sendRunUpdate(sessionId, username, created);
         return created;
     }
 
     public synchronized TournamentRunRecord startDraftRun(UUID sessionId, String username, UUID draftId, String[] decklist) {
+        return startDraftRun(sessionId, username, draftId, decklist, false);
+    }
+
+    public synchronized TournamentRunRecord startDraftRun(UUID sessionId, String username, UUID draftId,
+                                                          String[] decklist, boolean bestOfThree) {
         if (isShuttingDown() || sessionId == null) {
             return null;
         }
@@ -1787,7 +2595,7 @@ public class GameServer {
 
         long now = clockMillis.getAsLong();
         TournamentRunRecord created = TournamentRunRecord.newDraftRun(
-                UUID.randomUUID(), sessionId, draftId, normalizedPool, normalizedDeck, now);
+                UUID.randomUUID(), sessionId, draftId, normalizedPool, normalizedDeck, bestOfThree, now);
         persistenceProvider.runs().save(created);
         claimedDraftSeats.add(claimKey);
 
@@ -1795,6 +2603,7 @@ public class GameServer {
             evictDraft(draftId);
         }
         LOG.info(() -> "Started Draft tournament run runId=" + created.runId
+                + " bestOfThree=" + bestOfThree
                 + " draftId=" + draftId + " sessionId=" + sessionId);
         sendRunUpdate(sessionId, username, created);
         return created;
@@ -1886,13 +2695,23 @@ public class GameServer {
             sendRunUpdate(sessionId, username, run);
             return true;
         }
-        if (constructedRunMatchmaker.containsSession(sessionId) || draftRunMatchmaker.containsSession(sessionId)) {
+        if (constructedRunMatchmaker.containsSession(sessionId)
+                || draftRunMatchmaker.containsSession(sessionId)
+                || constructedBo3RunMatchmaker.containsSession(sessionId)
+                || draftBo3RunMatchmaker.containsSession(sessionId)) {
             sendRunError(sessionId, username, run, "Session is already queued for another tournament run match.");
             return false;
         }
-        RunMatchmakingQueue queue = run.format == TournamentRunRecord.Format.DRAFT
-                ? draftRunMatchmaker
-                : constructedRunMatchmaker;
+        RunMatchmakingQueue queue;
+        if (run.bestOfThree) {
+            queue = run.format == TournamentRunRecord.Format.DRAFT
+                    ? draftBo3RunMatchmaker
+                    : constructedBo3RunMatchmaker;
+        } else {
+            queue = run.format == TournamentRunRecord.Format.DRAFT
+                    ? draftRunMatchmaker
+                    : constructedRunMatchmaker;
+        }
         RunMatchmakingQueue.RunQueueEntry entry = new RunMatchmakingQueue.RunQueueEntry(
                 sessionId,
                 username,
@@ -1905,6 +2724,7 @@ public class GameServer {
         RunMatchmakingQueue.MatchedRunPair matched = queue.enqueueAndTryMatch(entry);
         if (matched == null) {
             LOG.info(() -> "Queued tournament run match runId=" + runId + " format=" + run.format
+                    + " bestOfThree=" + run.bestOfThree
                     + " record=" + run.wins + "W-" + run.losses + "L sessionId=" + sessionId);
             sendRunUpdate(sessionId, username, run);
             return true;
@@ -1921,7 +2741,9 @@ public class GameServer {
             return false;
         }
         boolean removed = constructedRunMatchmaker.removeByRun(runId)
-                || draftRunMatchmaker.removeByRun(runId);
+                || draftRunMatchmaker.removeByRun(runId)
+                || constructedBo3RunMatchmaker.removeByRun(runId)
+                || draftBo3RunMatchmaker.removeByRun(runId);
         sendRunUpdate(sessionId, username, run);
         return removed;
     }
@@ -1945,6 +2767,8 @@ public class GameServer {
         }
         constructedRunMatchmaker.removeByRun(runId);
         draftRunMatchmaker.removeByRun(runId);
+        constructedBo3RunMatchmaker.removeByRun(runId);
+        draftBo3RunMatchmaker.removeByRun(runId);
         TournamentRunRecord resigned = persistenceProvider.runs()
                 .resignRun(sessionId, runId, clockMillis.getAsLong())
                 .orElse(run);
@@ -1979,15 +2803,35 @@ public class GameServer {
         }
         TournamentRunRecord run1 = persistenceProvider.runs().findById(first.sessionId, first.runId).orElse(null);
         TournamentRunRecord run2 = persistenceProvider.runs().findById(second.sessionId, second.runId).orElse(null);
-        if (run1 == null || !run1.isActive() || run2 == null || !run2.isActive()) {
+        if (run1 == null || !run1.isActive() || run2 == null || !run2.isActive()
+                || run1.bestOfThree != run2.bestOfThree) {
             return false;
         }
+        Types.RunFormat protoFormat = TournamentRunValidator.toProtoFormat(first.format);
+        if (run1.bestOfThree) {
+            boolean isDraft = first.format == TournamentRunRecord.Format.DRAFT;
+            Types.GameType bo3Type = isDraft ? Types.GameType.P2_BO3_DRAFT_GAME : Types.GameType.BO3_CONSTRUCTED;
+            Bo3SideboardValidator.ValidatedDeckConfig cfg1 = isDraft
+                    ? Bo3SideboardValidator.validateDraftRegistration(run1.draftPool, run1.activeDeck, Collections.emptyList())
+                    : Bo3SideboardValidator.validateConstructedRegistration(
+                            run1.activeDeck.toArray(new String[0]), run1.sideboard.toArray(new String[0]));
+            Bo3SideboardValidator.ValidatedDeckConfig cfg2 = isDraft
+                    ? Bo3SideboardValidator.validateDraftRegistration(run2.draftPool, run2.activeDeck, Collections.emptyList())
+                    : Bo3SideboardValidator.validateConstructedRegistration(
+                            run2.activeDeck.toArray(new String[0]), run2.sideboard.toArray(new String[0]));
+            startBo3Series(
+                    bo3Type, isDraft,
+                    first.sessionId, first.username, false, first.runId, cfg1,
+                    second.sessionId, second.username, false, second.runId, cfg2,
+                    protoFormat);
+            return true;
+        }
+
         String[] deck1 = run1.activeDeck.toArray(new String[0]);
         String[] deck2 = run2.activeDeck.toArray(new String[0]);
         Types.GameType gameType = first.format == TournamentRunRecord.Format.DRAFT
                 ? Types.GameType.P2_DRAFT_GAME
                 : Types.GameType.BO1_CONSTRUCTED;
-        Types.RunFormat protoFormat = TournamentRunValidator.toProtoFormat(first.format);
 
         Game game = newRecordedGame();
         LOG.info(() -> "Starting Tournament Run match matchId=" + game.getId()

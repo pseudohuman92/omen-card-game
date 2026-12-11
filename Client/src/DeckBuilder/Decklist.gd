@@ -1,9 +1,11 @@
 extends VBoxContainer
 
-# Visual deck list derived from GS.decklist. Consecutive copies of the same
-# set/card are collapsed into one row with a quantity.
+# Visual deck list derived from GS.decklist (Main tab) or Bo3StateStore editor sideboard
+# (Sideboard tab). Consecutive copies of the same set/card collapse into one row.
 
-func populate(cards):
+const ListCardScript = preload("res://src/DeckBuilder/DeckBuilderListCard.gd")
+
+func populate(cards, zone_name: String = "main", builder = null):
 	clear()
 	var i = 0
 	while i < cards.size():
@@ -13,7 +15,17 @@ func populate(cards):
 			i += 1
 			count += 1
 		var c = GS.DecklistCardScene.instantiate()
-		c.setup(card, count)
+		if is_instance_valid(builder) and builder.has_method("move_card_between_zones"):
+			c.set_script(ListCardScript)
+			c.setup_constructed_row(
+				card,
+				count,
+				zone_name,
+				builder.remove_card_from_active_zone,
+				builder.move_card_between_zones
+			)
+		else:
+			c.setup(card, count)
 		add_child(c)
 
 func clear():
@@ -27,7 +39,12 @@ func _process(_delta):
 		return
 	# Other deck-builder widgets mark the shared list dirty after an edit.
 	if GS.decklist_changed:
-		populate(GS.decklist)
+		var zone_name := "main"
+		var active_cards: Array = GS.decklist
+		if is_instance_valid(builder) and builder.has_method("get_active_zone"):
+			zone_name = builder.get_active_zone()
+			active_cards = builder.get_active_zone_cards()
+		populate(active_cards, zone_name, builder)
 		if is_instance_valid(builder):
 			var deck_name_node = builder.find_child("DeckName", true, false)
 			if is_instance_valid(deck_name_node):

@@ -5,6 +5,8 @@ const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const OptionsPanelBuilder = preload("res://src/GlobalScripts/OptionsPanelBuilder.gd")
 const RankBadgePanel = preload("res://src/MainMenu/RankBadgePanel.gd")
 const RunStateStore = preload("res://src/Runs/RunStateStore.gd")
+const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
+const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation.tres")
 
 # The artwork worker is an autoload, so it survives menu navigation.
 @onready var art_container: MarginContainer = $ArtDownloadStatus
@@ -19,9 +21,14 @@ const RunStateStore = preload("res://src/Runs/RunStateStore.gd")
 @onready var sfx_value: Label = $MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/SfxRow/SfxValue
 @onready var options_dimmer: ColorRect = $MenuOptionsOverlay/Dimmer
 @onready var tournament_runs_button: Button = $VBoxContainer/TournamentRuns
+@onready var play_multi_button: Button = $VBoxContainer/PlayMulti
+@onready var play_ai_button: Button = $VBoxContainer/PlayAI
 var _anim_speed_option: OptionButton
 var _options_refs: Dictionary = {}
 var rank_badge_panel: PanelContainer
+var format_toggle_row: HBoxContainer
+var bo1_format_button: Button
+var bo3_format_button: Button
 
 func _ready() -> void:
 	super._ready()
@@ -33,6 +40,7 @@ func _ready() -> void:
 		options_panel.custom_minimum_size.x = maxf(options_panel.custom_minimum_size.x, 600.0)
 	_build_options_controls()
 	_build_rank_badge_panel()
+	_build_format_toggle()
 	refresh_active_runs_badge()
 	O.apply_current_theme(self)
 	if not O.settings_changed.is_connected(_sync_sfx_slider):
@@ -45,6 +53,62 @@ func _ready() -> void:
 	_refresh_art_status()
 	if not ArtDownload.has_started:
 		ArtDownload.start()
+
+func _build_format_toggle() -> void:
+	var vbox := get_node_or_null("VBoxContainer") as VBoxContainer
+	if not is_instance_valid(vbox) or vbox.get_node_or_null("MatchFormatToggle") != null:
+		return
+	format_toggle_row = HBoxContainer.new()
+	format_toggle_row.name = "MatchFormatToggle"
+	format_toggle_row.custom_minimum_size = Vector2(420, 44)
+	format_toggle_row.add_theme_constant_override("separation", 8)
+
+	bo1_format_button = Button.new()
+	bo1_format_button.name = "FormatBo1Button"
+	bo1_format_button.text = "BEST OF 1"
+	bo1_format_button.custom_minimum_size = Vector2(0, 44)
+	bo1_format_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bo1_format_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	bo1_format_button.add_theme_font_override("font", NAV_FONT)
+	bo1_format_button.add_theme_font_size_override("font_size", 17)
+	bo1_format_button.pressed.connect(func():
+		SFX.play(&"ui_confirm")
+		set_match_format("bo1")
+	)
+	format_toggle_row.add_child(bo1_format_button)
+
+	bo3_format_button = Button.new()
+	bo3_format_button.name = "FormatBo3Button"
+	bo3_format_button.text = "BEST OF 3 · SIDEBOARD"
+	bo3_format_button.custom_minimum_size = Vector2(0, 44)
+	bo3_format_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	bo3_format_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	bo3_format_button.add_theme_font_override("font", NAV_FONT)
+	bo3_format_button.add_theme_font_size_override("font_size", 17)
+	bo3_format_button.pressed.connect(func():
+		SFX.play(&"ui_confirm")
+		set_match_format("bo3")
+	)
+	format_toggle_row.add_child(bo3_format_button)
+
+	vbox.add_child(format_toggle_row)
+	vbox.move_child(format_toggle_row, 0)
+	_refresh_format_toggle()
+
+func set_match_format(fmt: String) -> void:
+	Bo3StateStore.set_match_format(fmt)
+	_refresh_format_toggle()
+
+func _refresh_format_toggle() -> void:
+	var is_bo3 := Bo3StateStore.is_bo3_selected()
+	if is_instance_valid(bo1_format_button):
+		bo1_format_button.theme_type_variation = &"GhostButton" if is_bo3 else &"PrimaryButton"
+	if is_instance_valid(bo3_format_button):
+		bo3_format_button.theme_type_variation = &"PrimaryButton" if is_bo3 else &"GhostButton"
+	if is_instance_valid(play_multi_button):
+		play_multi_button.text = "JOIN QUEUE (Bo3)" if is_bo3 else "JOIN QUEUE"
+	if is_instance_valid(play_ai_button):
+		play_ai_button.text = "SOLITAIRE (Bo3)" if is_bo3 else "SOLITAIRE"
 
 func refresh_active_runs_badge() -> void:
 	if not is_instance_valid(tournament_runs_button):

@@ -177,6 +177,8 @@ public final class DynamoDbTournamentRunRepository implements TournamentRunRepos
         item.put("losses", AttributeValue.fromN(Integer.toString(run.losses)));
         item.put("activeDeck", toStringList(run.activeDeck));
         item.put("draftPool", toStringList(run.draftPool));
+        item.put("sideboard", toStringList(run.sideboard));
+        item.put("bestOfThree", AttributeValue.fromBool(run.bestOfThree));
         item.put("matchIds", toStringList(run.matchIds));
         if (run.sourceDraftId != null) {
             item.put("sourceDraftId", AttributeValue.fromS(run.sourceDraftId.toString()));
@@ -197,6 +199,8 @@ public final class DynamoDbTournamentRunRepository implements TournamentRunRepos
         int losses = (int) parseLong(item.get("losses"), 0L);
         List<String> activeDeck = fromStringList(item.get("activeDeck"));
         List<String> draftPool = fromStringList(item.get("draftPool"));
+        List<String> sideboard = fromStringList(item.get("sideboard"));
+        boolean bestOfThree = item.containsKey("bestOfThree") && Boolean.TRUE.equals(item.get("bestOfThree").bool());
         List<String> matchIds = fromStringList(item.get("matchIds"));
         String sourceDraftRaw = getString(item, "sourceDraftId", "");
         UUID sourceDraftId = sourceDraftRaw.isEmpty() ? null : UUID.fromString(sourceDraftRaw);
@@ -207,7 +211,7 @@ public final class DynamoDbTournamentRunRepository implements TournamentRunRepos
         return new TournamentRunRecord(
                 runId, playerId, format, status, wins, losses,
                 activeDeck, draftPool, matchIds, sourceDraftId,
-                createdAt, updatedAt, completedAt, version);
+                createdAt, updatedAt, completedAt, version, sideboard, bestOfThree);
     }
 
     private static AttributeValue toStringList(List<String> values) {

@@ -28,6 +28,8 @@ message GameEnd {
     GameEndReason reason = 3;
     RankUpdateP rankUpdate = 4;
     RunStateP runUpdate = 5;
+    SeriesStateP series = 6;
+    bool seriesComplete = 7;
 }
 
 //This will be send when a player needs order a list of cards
@@ -122,6 +124,16 @@ message ApplyGameStateDeltaP {
     GameStateDeltaP delta = 1;
 }
 
+message SideboardUpdate {
+    SideboardStateP state = 1;
+}
+
+message SeriesNextGame {
+    SeriesStateP series = 1;
+    GameStateP game = 2;
+    string aiId = 3;
+}
+
 message ServerGameMessage {
     oneof payload {
         UpdateGameStateP         updateGameStateP = 1;
@@ -136,5 +148,7 @@ message ServerGameMessage {
         OptionalReplacementChoice optionalReplacementChoice = 10;
         TutorialStateUpdate     tutorialStateUpdate = 11;
         ApplyGameStateDeltaP    applyGameStateDeltaP = 12;
+        SideboardUpdate         sideboardUpdate = 13;
+        SeriesNextGame          seriesNextGame = 14;
     }
 }

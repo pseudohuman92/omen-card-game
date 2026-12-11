@@ -37,6 +37,10 @@ enum GameType {
     AI_DRAFT = 6;
     AI_DRAFT_GAME = 7;
     TUTORIAL = 8;
+    BO3_CONSTRUCTED = 9;
+    AI_BO3_CONSTRUCTED = 10;
+    P2_BO3_DRAFT_GAME = 11;
+    AI_BO3_DRAFT_GAME = 12;
 }
  
 message Table
@@ -443,4 +447,49 @@ message RunStateP {
     int64 updatedAtEpochMs = 14;
     int64 completedAtEpochMs = 15;
     string sourceDraftId = 16;
+    repeated string sideboard = 17;
+    bool bestOfThree = 18;
+}
+
+enum SeriesPhase {
+    SERIES_PHASE_UNSPECIFIED = 0;
+    SERIES_PHASE_PLAYING = 1;
+    SERIES_PHASE_SIDEBOARDING = 2;
+    SERIES_PHASE_COMPLETED = 3;
+}
+
+message SeriesStateP {
+    string seriesId = 1;
+    GameType seriesType = 2;
+    int32 bestOf = 3;
+    int32 currentGameNumber = 4;
+    int32 playerWins = 5;
+    int32 opponentWins = 6;
+    SeriesPhase phase = 7;
+    string nextStartingPlayerId = 8;
+    bool seriesComplete = 9;
+    bool seriesWin = 10;
+}
+
+message SideboardStateP {
+    string seriesId = 1;
+    int32 nextGameNumber = 2;
+    int32 playerWins = 3;
+    int32 opponentWins = 4;
+    repeated string currentMainDeck = 5;
+    repeated string currentSideboard = 6;
+    repeated string registeredMainDeck = 7;
+    repeated string registeredSideboard = 8;
+    int32 minMainDeckSize = 9;
+    int32 maxMainDeckSize = 10;
+    int32 maxSideboardSize = 11;
+    int32 maxCopiesPerCard = 12;
+    bool isDraft = 13;
+    int64 deadlineEpochMs = 14;
+    int32 remainingSeconds = 15;
+    bool playerReady = 16;
+    bool opponentReady = 17;
+    bool youPlayFirstNext = 18;
+    string errorMessage = 19;
+    bool rejected = 20;
 }

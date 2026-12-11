@@ -79,6 +79,11 @@ public final class DynamoDbDeckRepository implements DeckRepository {
             cards.add(AttributeValue.fromS(entry));
         }
         item.put("cardEntries", AttributeValue.fromL(cards));
+        List<AttributeValue> sideboard = new ArrayList<>(deck.sideboardEntries.size());
+        for (String entry : deck.sideboardEntries) {
+            sideboard.add(AttributeValue.fromS(entry));
+        }
+        item.put("sideboardEntries", AttributeValue.fromL(sideboard));
         item.put("createdAtEpochMs", AttributeValue.fromN(Long.toString(deck.createdAtEpochMs)));
         item.put("updatedAtEpochMs", AttributeValue.fromN(Long.toString(deck.updatedAtEpochMs)));
         client.putItem(PutItemRequest.builder()
@@ -118,9 +123,17 @@ public final class DynamoDbDeckRepository implements DeckRepository {
                 }
             }
         }
+        List<String> sideboard = new ArrayList<>();
+        if (item.containsKey("sideboardEntries") && item.get("sideboardEntries").hasL()) {
+            for (AttributeValue v : item.get("sideboardEntries").l()) {
+                if (v.s() != null) {
+                    sideboard.add(v.s());
+                }
+            }
+        }
         long createdAt = parseLong(item.get("createdAtEpochMs"), 0L);
         long updatedAt = parseLong(item.get("updatedAtEpochMs"), createdAt);
-        return new SavedDeckRecord(playerId, deckId, name, entries, createdAt, updatedAt);
+        return new SavedDeckRecord(playerId, deckId, name, entries, sideboard, createdAt, updatedAt);
     }
 
     private static long parseLong(AttributeValue val, long fallback) {

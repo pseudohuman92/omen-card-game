@@ -591,12 +591,20 @@ public class Game extends ClientActions {
 
     /** Shuffle before recording the ordered starting decks, then deal opening hands and publish state. */
     public void addPlayers(com.visitor.game.Player p1, com.visitor.game.Player p2) {
-        Runnable setup=() -> initializePlayers(p1,p2);
+        addPlayers(p1, p2, null);
+    }
+
+    /**
+     * Shuffle and initialize both players, optionally forcing a deterministic starting turn player
+     * (used by {@code BO3-2} so the loser of the previous game automatically plays first).
+     */
+    public void addPlayers(com.visitor.game.Player p1, com.visitor.game.Player p2, UUID forcedStartingPlayerId) {
+        Runnable setup=() -> initializePlayers(p1,p2,forcedStartingPlayerId);
         if(isMatchThread())setup.run();
         else executeControl(setup).join();
     }
 
-    private void initializePlayers(com.visitor.game.Player p1,com.visitor.game.Player p2) {
+    private void initializePlayers(com.visitor.game.Player p1,com.visitor.game.Player p2,UUID forcedStartingPlayerId) {
         if(!isMatchThread() || isEnded())
             throw new IllegalStateException("Active match owner required for setup");
         liveEventCoordinator.initializePlayerBucket(p1.getId());
@@ -609,7 +617,14 @@ public class Game extends ClientActions {
         p2.deck.shuffle();
 
         phase = REDRAW;
-        turnPlayer = nextBoolean() ? p1.getId() : p2.getId();
+        if (forcedStartingPlayerId != null) {
+            if (!forcedStartingPlayerId.equals(p1.getId()) && !forcedStartingPlayerId.equals(p2.getId())) {
+                throw new IllegalArgumentException("Forced starting player is not in match: " + forcedStartingPlayerId);
+            }
+            turnPlayer = forcedStartingPlayerId;
+        } else {
+            turnPlayer = nextBoolean() ? p1.getId() : p2.getId();
+        }
         activePlayer = turnPlayer;
         turnCount = 0;
         passCount = 0;

@@ -91,6 +91,7 @@ public class Deck extends Arraylist<Card> {
 
     public static final int CONSTRUCTED_MIN_CARDS = 45;
     public static final int CONSTRUCTED_MAX_COPIES = 3;
+    public static final int CONSTRUCTED_MAX_SIDEBOARD = 15;
 
     /** Generated-only infrastructure, unit tokens, and all approved Transform destinations. */
     private static final Set<String> GENERATED_INFRASTRUCTURE = Set.of(
@@ -128,10 +129,44 @@ public class Deck extends Arraylist<Card> {
      * @throws IllegalArgumentException if any rule is violated
      */
     public static void validateConstructedDecklist(String[] decklist, java.util.Collection<String> legalSets) {
-        if (decklist == null || decklist.length == 0) {
+        validateConstructedDeckWithSideboard(decklist, null, legalSets);
+    }
+
+    /**
+     * Validates a Constructed main deck and optional 0-15 card sideboard per approved ruling {@code BO3-1A}:
+     * main deck >= 45 cards, sideboard 0..15 cards, and at most 3 copies per canonical card across
+     * main deck + sideboard combined, legal sets only, and no generated-only or token cards.
+     *
+     * @throws IllegalArgumentException if any rule is violated
+     */
+    public static void validateConstructedDeckWithSideboard(String[] mainDeck, String[] sideboard) {
+        validateConstructedDeckWithSideboard(mainDeck, sideboard, HelperFunctions.getDefaultLegalSets());
+    }
+
+    public static void validateConstructedDeckWithSideboard(String[] mainDeck,
+                                                            String[] sideboard,
+                                                            java.util.Collection<String> legalSets) {
+        if (mainDeck == null || mainDeck.length == 0) {
             throw new IllegalArgumentException(
                     "Constructed deck must contain at least " + CONSTRUCTED_MIN_CARDS + " cards");
         }
+        Set<String> allowedSets = resolveAllowedSets(legalSets);
+        java.util.Map<String, Integer> combinedCounts = new java.util.HashMap<>();
+        int mainTotal = parseAndAccumulateConstructedZone(mainDeck, allowedSets, combinedCounts, "deck");
+        if (mainTotal < CONSTRUCTED_MIN_CARDS) {
+            throw new IllegalArgumentException("Constructed deck must contain at least "
+                    + CONSTRUCTED_MIN_CARDS + " cards (got " + mainTotal + ")");
+        }
+        if (sideboard != null && sideboard.length > 0) {
+            int sideboardTotal = parseAndAccumulateConstructedZone(sideboard, allowedSets, combinedCounts, "sideboard");
+            if (sideboardTotal > CONSTRUCTED_MAX_SIDEBOARD) {
+                throw new IllegalArgumentException("Constructed sideboard may contain at most "
+                        + CONSTRUCTED_MAX_SIDEBOARD + " cards (got " + sideboardTotal + ")");
+            }
+        }
+    }
+
+    static Set<String> resolveAllowedSets(java.util.Collection<String> legalSets) {
         Set<String> allowedSets = new HashSet<>();
         if (legalSets != null) {
             for (String set : legalSets) {
@@ -143,21 +178,27 @@ public class Deck extends Arraylist<Card> {
         if (allowedSets.isEmpty()) {
             allowedSets.add(HelperFunctions.COLLECTION_SET);
         }
-        java.util.Map<String, Integer> counts = new java.util.HashMap<>();
+        return allowedSets;
+    }
+
+    private static int parseAndAccumulateConstructedZone(String[] entries,
+                                                         Set<String> allowedSets,
+                                                         java.util.Map<String, Integer> combinedCounts,
+                                                         String zoneLabel) {
         int totalCards = 0;
-        for (String entry : decklist) {
+        for (String entry : entries) {
             if (entry == null) {
-                throw new IllegalArgumentException("Null decklist entry");
+                throw new IllegalArgumentException("Null " + zoneLabel + " entry");
             }
             String[] tokens = entry.split(";", -1);
             if (tokens.length != 2 || tokens[0].isBlank() || tokens[1].isBlank()) {
-                throw new IllegalArgumentException("Invalid decklist entry: " + entry);
+                throw new IllegalArgumentException("Invalid " + zoneLabel + " entry: " + entry);
             }
             int count;
             try {
                 count = parseInt(tokens[0].trim());
             } catch (NumberFormatException e) {
-                throw new IllegalArgumentException("Invalid decklist count: " + entry, e);
+                throw new IllegalArgumentException("Invalid " + zoneLabel + " count: " + entry, e);
             }
             if (count <= 0) {
                 throw new IllegalArgumentException("Decklist count must be positive: " + entry);
@@ -182,20 +223,17 @@ public class Deck extends Arraylist<Card> {
                 throw new IllegalArgumentException("Constructed deck exceeds maximum of "
                         + CONSTRUCTED_MAX_COPIES + " copies for " + canonical + ": " + count);
             }
-            int updated = counts.merge(canonical, count, Integer::sum);
+            int updated = combinedCounts.merge(canonical, count, Integer::sum);
             if (updated > CONSTRUCTED_MAX_COPIES) {
-                throw new IllegalArgumentException("Constructed deck exceeds maximum of "
-                        + CONSTRUCTED_MAX_COPIES + " copies for " + canonical + ": " + updated);
+                throw new IllegalArgumentException("Constructed deck + sideboard exceeds maximum of "
+                        + CONSTRUCTED_MAX_COPIES + " combined copies for " + canonical + ": " + updated);
             }
             totalCards += count;
         }
-        if (totalCards < CONSTRUCTED_MIN_CARDS) {
-            throw new IllegalArgumentException("Constructed deck must contain at least "
-                    + CONSTRUCTED_MIN_CARDS + " cards (got " + totalCards + ")");
-        }
+        return totalCards;
     }
 
-    private static void validateConstructibleCardClass(String canonical) {
+    static void validateConstructibleCardClass(String canonical) {
         try {
             Class<?> cardClass = Class.forName("com.visitor.sets." + canonical);
             if (!Card.class.isAssignableFrom(cardClass)

@@ -131,7 +131,10 @@ public class AiEndpoint implements GameEndpointInterface {
         if (playerId != null && playerId.equals(targetId)) {
             Session current = session;
             if (current != null && current.isOpen()) {
-                boolean isTerminal = message.hasGameEnd();
+                boolean isBo3Intermediate = message.hasGameEnd()
+                        && message.getGameEnd().hasSeries()
+                        && !message.getGameEnd().getSeriesComplete();
+                boolean isTerminal = message.hasGameEnd() && !isBo3Intermediate;
                 if (isTerminal) {
                     trace("OMEN_AI_TERMINAL_SEND_BEGIN");
                     terminalSent = true;

@@ -566,9 +566,33 @@ public class Messaging extends ZoneAndLegality {
         ((Game)this).cancelPendingOptionalReplacements();
         ended = true;
         winnerId = win ? playerId : opponentId;
+        if (matchRecorder != null)
+            matchRecorder.terminal((Game)this, winnerId);
+        com.visitor.server.GameServer serverRef = resolveGameServer();
+        if (serverRef != null && serverRef.isBo3SeriesGame(id)) {
+            boolean keepSocketsOpen = false;
+            try {
+                keepSocketsOpen = serverRef.handleBo3GameEnded(
+                        id, (Game) this, winnerId, effectiveReason,
+                        playerId, winnerView, opponentId, opponentView);
+            } finally {
+                if (keepSocketsOpen) {
+                    // Sockets are now owned by the active Bo3Series during sideboarding.
+                    connections.clear();
+                    close();
+                } else {
+                    try {
+                        connections.values().stream().distinct().forEach(GameEndpointInterface::close);
+                    } finally {
+                        connections.clear();
+                        serverRef.removeGame(id, history);
+                        close();
+                    }
+                }
+            }
+            return;
+        }
         try {
-            if (matchRecorder != null)
-                matchRecorder.terminal((Game)this, winnerId);
             send(playerId,winnerView.toBuilder());
             send(opponentId,opponentView.toBuilder());
         } finally {
@@ -576,7 +600,7 @@ public class Messaging extends ZoneAndLegality {
                 connections.values().stream().distinct().forEach(GameEndpointInterface::close);
             } finally {
                 connections.clear();
-                if (gameServer != null) gameServer.removeGame(id, history);
+                if (serverRef != null) serverRef.removeGame(id, history);
                 close();
             }
         }

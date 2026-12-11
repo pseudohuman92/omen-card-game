@@ -4,8 +4,18 @@ extends RefCounted
 ## and human-readable `qty Card Name` / `qtyx Card Name` lines.
 
 const MAX_COPIES_PER_CARD := 3
+const MAX_SIDEBOARD_CARDS := 15
 
-static func format_deck_export(deck_name: String, cards: Array) -> String:
+static func _is_sideboard_header(trimmed_line: String) -> bool:
+	var lower := trimmed_line.strip_edges().to_lower()
+	return lower == "# sideboard" \
+		or lower == "#sideboard" \
+		or lower == "[sideboard]" \
+		or lower == "sideboard" \
+		or lower == "sideboard:" \
+		or lower == "// sideboard"
+
+static func format_deck_export(deck_name: String, cards: Array, sideboard_cards: Array = []) -> String:
 	var clean_name := deck_name.strip_edges().replace("\n", " ").replace("\r", " ")
 	var counts: Dictionary = {}
 	for card in cards:
@@ -20,6 +30,19 @@ static func format_deck_export(deck_name: String, cards: Array) -> String:
 		lines.append("# " + clean_name)
 	for key in keys:
 		lines.append("%d;%s" % [int(counts[key]), str(key)])
+	if not sideboard_cards.is_empty():
+		var sb_counts: Dictionary = {}
+		for card in sideboard_cards:
+			if card == null:
+				continue
+			var key := CS.canonical_card_key(card)
+			sb_counts[key] = int(sb_counts.get(key, 0)) + 1
+		var sb_keys := sb_counts.keys()
+		sb_keys.sort()
+		if not sb_keys.is_empty():
+			lines.append("# Sideboard")
+			for key in sb_keys:
+				lines.append("%d;%s" % [int(sb_counts[key]), str(key)])
 	return "\n".join(lines)
 
 static func parse_deck_text(raw_text: String, collection: Array) -> Dictionary:
@@ -28,6 +51,8 @@ static func parse_deck_text(raw_text: String, collection: Array) -> Dictionary:
 		"name": "",
 		"cards": [],
 		"entries": [],
+		"sideboard_cards": [],
+		"sideboard_entries": [],
 		"errors": [],
 	}
 	var normalized := raw_text.replace("\r\n", "\n").replace("\r", "\n")
@@ -50,14 +75,21 @@ static func parse_deck_text(raw_text: String, collection: Array) -> Dictionary:
 	var counts: Dictionary = {}
 	var parsed_cards: Array = []
 	var parsed_entries: Array = []
+	var parsed_sb_cards: Array = []
+	var parsed_sb_entries: Array = []
 	var errors: Array[String] = []
 	var deck_name := ""
 	var seen_any_non_empty := false
+	var in_sideboard := false
 
 	for idx in range(raw_lines.size()):
 		var line_num := idx + 1
 		var line := raw_lines[idx].strip_edges()
 		if line.is_empty():
+			continue
+		if _is_sideboard_header(line):
+			in_sideboard = true
+			seen_any_non_empty = true
 			continue
 		if line.begins_with("//"):
 			continue
@@ -118,13 +150,23 @@ static func parse_deck_text(raw_text: String, collection: Array) -> Dictionary:
 		var lower_canonical := canonical_key.to_lower()
 		var next_total: int = int(counts.get(lower_canonical, 0)) + qty
 		if next_total > MAX_COPIES_PER_CARD:
-			errors.append("Line %d: \"%s\" exceeds %d-copy limit (%d)." % [line_num, match_card.get_name(), MAX_COPIES_PER_CARD, next_total])
+			errors.append("Line %d: \"%s\" exceeds %d-copy limit (%d across Main + Sideboard)." % [line_num, match_card.get_name(), MAX_COPIES_PER_CARD, next_total])
+			continue
+
+		if in_sideboard and parsed_sb_cards.size() + qty > MAX_SIDEBOARD_CARDS:
+			errors.append("Line %d: sideboard exceeds %d-card limit (%d)." % [line_num, MAX_SIDEBOARD_CARDS, parsed_sb_cards.size() + qty])
 			continue
 
 		counts[lower_canonical] = next_total
-		parsed_entries.append({"count": qty, "key": canonical_key, "name": match_card.get_name()})
-		for _i in range(qty):
-			parsed_cards.append(match_card)
+		var entry_dict := {"count": qty, "key": canonical_key, "name": match_card.get_name()}
+		if in_sideboard:
+			parsed_sb_entries.append(entry_dict)
+			for _i in range(qty):
+				parsed_sb_cards.append(match_card)
+		else:
+			parsed_entries.append(entry_dict)
+			for _i in range(qty):
+				parsed_cards.append(match_card)
 
 	if parsed_cards.is_empty() and errors.is_empty():
 		errors.append("Deck list is empty. Paste `qty;set.CardId` or `qty Card Name` lines.")
@@ -133,9 +175,12 @@ static func parse_deck_text(raw_text: String, collection: Array) -> Dictionary:
 	result["errors"] = errors
 	if errors.is_empty():
 		parsed_cards.sort_custom(CS.compare_cost_name_cardP)
+		parsed_sb_cards.sort_custom(CS.compare_cost_name_cardP)
 		result["ok"] = true
 		result["cards"] = parsed_cards
 		result["entries"] = parsed_entries
+		result["sideboard_cards"] = parsed_sb_cards
+		result["sideboard_entries"] = parsed_sb_entries
 	return result
 
 static func _starts_with_digit(s: String) -> bool:

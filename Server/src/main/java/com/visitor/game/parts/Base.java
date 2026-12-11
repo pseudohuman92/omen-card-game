@@ -389,7 +389,21 @@ public class Base implements AutoCloseable {
         if (matchRecorder != null) matchRecorder.action(sender, message);
     }
 
+    protected com.visitor.server.GameServer ownerServer;
+
+    public void setOwnerServer(com.visitor.server.GameServer server) {
+        this.ownerServer = server;
+    }
+
+    protected com.visitor.server.GameServer resolveGameServer() {
+        return ownerServer != null ? ownerServer : com.visitor.server.GeneralEndpoint.gameServer;
+    }
+
     public void enableRecording() { matchRecorder = MatchRecorder.create(id); }
+
+    public void enableRecording(UUID recordingId) {
+        matchRecorder = MatchRecorder.create(recordingId != null ? recordingId : id);
+    }
 
     public void enableRecording(java.nio.file.Path file) { matchRecorder = MatchRecorder.create(file); }
 

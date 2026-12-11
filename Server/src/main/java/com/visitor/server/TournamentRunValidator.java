@@ -132,6 +132,8 @@ public final class TournamentRunValidator {
                 .setLosses(run.losses)
                 .addAllActiveDeck(run.activeDeck)
                 .addAllDraftPool(run.draftPool)
+                .addAllSideboard(run.sideboard)
+                .setBestOfThree(run.bestOfThree)
                 .addAllMatchIds(run.matchIds)
                 .setDeckLocked(run.isDeckLocked())
                 .setInQueue(inQueue)

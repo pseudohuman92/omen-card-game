@@ -57,6 +57,7 @@ var _clock_running := true
 var _match_loading_started_msec := 0
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
+const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
 const MATCH_LOADING_TIMEOUT_MS := 20000
 @export_range(0.0, 2.0, 0.01) var card_move_duration := 0.20
 var _card_movement
@@ -66,6 +67,9 @@ var _action_log = preload("res://src/GameBoard/BoardActionLog.gd").new()
 var _action_log_button: Button
 var _action_log_drawer: PanelContainer
 var _action_log_unread := 0
+var _series_pill: PanelContainer
+var _series_pill_label: Label
+var _sideboard_overlay: Control
 var _deck_touch_state := {}
 var _tutorial_target_touches := {}
 const CARD_ZONES = ["PlayerHand", "PlayerUnitArea", "PlayerAssetArea", "PlayerDiscard", "OpponentHand", "OpponentUnitArea", "OpponentAssetArea", "OpponentDiscard", "Stack"]
@@ -88,6 +92,7 @@ func _ready():
 		_prepare_tutorial_client()
 		return
 	preload("res://src/MainMenu/RankBadgePanel.gd").clear_last_rank_update()
+	Bo3StateStore.clear_series_state()
 	var socket = preload("res://src/MainMenu/RankedProfileSocket.gd").new()
 	socket.connect("initialize_game_state", initialize_game_state)
 	socket.connect("got_login_response", func(): socket.joinQueue(GS.queue_type))
@@ -247,6 +252,7 @@ func _apply_reference_board_composition():
 	_setup_loading_panel_touch()
 	_create_phase_indicator()
 	_create_turn_direction_indicator()
+	_create_bo3_series_ui()
 	_setup_board_area_overlay()
 	var divider = _find_board_node("PlayAreaSeparator")
 	if divider is ColorRect:
@@ -725,6 +731,101 @@ func set_tutorial_submit_enabled(enabled: bool):
 			and SS.selected_single.is_empty()) or (GS.gameState.get_phase() == GS.Types.Phase.BLOCK \
 			and SS.selected.is_empty())
 
+func _create_bo3_series_ui() -> void:
+	if is_instance_valid(_board_hud_root) and not is_instance_valid(_series_pill):
+		_series_pill = PanelContainer.new()
+		_series_pill.name = "Bo3SeriesPill"
+		_series_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_series_pill.visible = false
+		var style := StyleBoxFlat.new()
+		style.bg_color = Color("#111416")
+		style.border_color = Color("#C8A24B")
+		style.set_border_width_all(1)
+		style.set_corner_radius_all(5)
+		style.shadow_color = Color(0, 0, 0, 0.65)
+		style.shadow_size = 8
+		style.shadow_offset = Vector2(0, 3)
+		style.content_margin_left = 10.0
+		style.content_margin_right = 10.0
+		style.content_margin_top = 4.0
+		style.content_margin_bottom = 4.0
+		_series_pill.add_theme_stylebox_override("panel", style)
+		_series_pill_label = Label.new()
+		_series_pill_label.name = "Bo3SeriesPillLabel"
+		_series_pill_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		_series_pill_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+		_series_pill_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_series_pill_label.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
+		_series_pill_label.add_theme_font_size_override("font_size", 16)
+		_series_pill_label.add_theme_color_override("font_color", Color("#E2BE6A"))
+		_series_pill.add_child(_series_pill_label)
+		_board_hud_root.add_child(_series_pill)
+	if not is_instance_valid(_sideboard_overlay):
+		var sb_layer := CanvasLayer.new()
+		sb_layer.name = "Bo3SideboardLayer"
+		sb_layer.layer = 95
+		add_child(sb_layer)
+		_sideboard_overlay = preload("res://src/GameBoard/SideboardOverlay.gd").new()
+		_sideboard_overlay.sideboard_submitted.connect(_on_sideboard_submitted)
+		_sideboard_overlay.forfeit_series_requested.connect(_on_forfeit_series_requested)
+		sb_layer.add_child(_sideboard_overlay)
+	_refresh_series_pill()
+
+func _refresh_series_pill() -> void:
+	if not is_instance_valid(_series_pill) or not is_instance_valid(_series_pill_label):
+		return
+	if tutorial_mode or not Bo3StateStore.has_active_series():
+		_series_pill.visible = false
+		return
+	_series_pill_label.text = Bo3StateStore.format_series_pill(Bo3StateStore.get_series_state())
+	_series_pill.visible = true
+
+func _on_sideboard_updated(sb_dict: Dictionary) -> void:
+	_clock_running = false
+	_update_game_clocks()
+	var result_panel := _find_board_node("AiVsAiResult") as Control
+	if is_instance_valid(result_panel):
+		result_panel.hide()
+	_hide_rank_delta_panel()
+	_refresh_series_pill()
+	if is_instance_valid(_sideboard_overlay):
+		_sideboard_overlay.apply_sideboard_state(sb_dict)
+
+func _on_series_next_game_started(_series_dict: Dictionary, next_state, _ai_id: String) -> void:
+	if is_instance_valid(_sideboard_overlay):
+		_sideboard_overlay.hide()
+	var result_panel := _find_board_node("AiVsAiResult") as Control
+	if is_instance_valid(result_panel):
+		result_panel.hide()
+	_hide_rank_delta_panel()
+	# Reset visual caches so Game 2 / Game 3 renders cleanly with zero phantom cards from prior games.
+	_zone_bytes.clear()
+	_display_values.clear()
+	_damage_values.clear()
+	_presented_state = null
+	_queued_combat_states.clear()
+	_combat_presentation_busy = false
+	remove_target_arrows(false)
+	remove_target_arrows(true)
+	GS.block_arrow_targets.clear()
+	SS.clear_selection_data()
+	GS.clear_popup()
+	_action_log.reset()
+	_action_log_unread = 0
+	if is_instance_valid(_action_log_drawer):
+		_action_log_drawer.clear_entries()
+	_update_action_log_button_label()
+	_refresh_series_pill()
+	update_game_state(next_state)
+
+func _on_sideboard_submitted(main_lines: Array, sb_lines: Array, ready: bool) -> void:
+	if GS.gameSocket and GS.gameSocket.has_method("submit_sideboard"):
+		GS.gameSocket.submit_sideboard(main_lines, sb_lines, ready)
+
+func _on_forfeit_series_requested() -> void:
+	if GS.gameSocket and GS.gameSocket.has_method("forfeit_series"):
+		GS.gameSocket.forfeit_series()
+
 func _layout_board_hud():
 	if not is_instance_valid(_board_hud_root):
 		return
@@ -740,6 +841,7 @@ func _layout_board_hud():
 		"options_button": _options_button,
 		"action_log_button": _action_log_button,
 		"action_log_drawer": _action_log_drawer,
+		"series_pill": _series_pill,
 		"action_buttons": _action_buttons,
 		"selection_message_panel": _selection_message_panel,
 		"stack_container": _stack_container,
@@ -780,6 +882,7 @@ func initialize_game_state(new_state):
 	else:
 		_find_board_node("LoadingPanel").hide()
 		_find_board_node("AiVsAiResult").hide()
+	_refresh_series_pill()
 	update_game_state(new_state)
 	if is_instance_valid(_board_hud_root):
 		_board_hud_root.visible = true
@@ -789,6 +892,9 @@ func initialize_game_socket():
 	gameSocket.sync_baseline_from_state(GS.gameState)
 	gameSocket.connect("update_game_state", update_game_state)
 	gameSocket.connect("game_ended", show_game_result)
+	gameSocket.connect("sideboard_updated", _on_sideboard_updated)
+	gameSocket.connect("series_next_game_started", _on_series_next_game_started)
+	gameSocket.connect("series_state_updated", func(_s): _refresh_series_pill())
 	GS.gameSocket = gameSocket
 	gameSocket.connect_to_server()
 	_find_board_node("LoadingPanel").set_visible(false)
@@ -798,6 +904,9 @@ func initialize_game_socket():
 func show_game_result(won):
 	_clock_running = false
 	_update_game_clocks()
+	if is_instance_valid(_sideboard_overlay):
+		_sideboard_overlay.hide()
+	_refresh_series_pill()
 	var state = GS.gameState
 	if state == null:
 		return
@@ -808,7 +917,10 @@ func show_game_result(won):
 func _is_ranked_pvp_match() -> bool:
 	if tutorial_mode or GS.is_spectating_ai_match:
 		return false
-	return GS.gameType == GS.Types.GameType.BO1_CONSTRUCTED or GS.gameType == GS.Types.GameType.P2_DRAFT_GAME
+	return GS.gameType == GS.Types.GameType.BO1_CONSTRUCTED \
+		or GS.gameType == GS.Types.GameType.P2_DRAFT_GAME \
+		or GS.gameType == GS.Types.GameType.BO3_CONSTRUCTED \
+		or GS.gameType == GS.Types.GameType.P2_BO3_DRAFT_GAME
 
 func _hide_rank_delta_panel() -> void:
 	var existing = _find_board_node("RankDeltaPanel")

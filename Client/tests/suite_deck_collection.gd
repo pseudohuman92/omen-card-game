@@ -188,3 +188,4 @@ static func run(ctx):
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://regression-saved.deck"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://regression-renamed.deck"))
 	await ctx.get_tree().process_frame
+	await load("res://tests/suite_bo3_sideboard.gd").run(ctx)

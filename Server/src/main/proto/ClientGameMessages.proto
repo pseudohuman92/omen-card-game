@@ -121,6 +121,15 @@ message AuthenticateGame {
     string sessionToken = 1;
 }
 
+message SubmitSideboard {
+    repeated string mainDeck = 1;
+    repeated string sideboard = 2;
+    bool ready = 3;
+}
+
+message ForfeitSeries {
+}
+
 
 message ClientGameMessage {
     oneof payload {
@@ -143,5 +152,7 @@ message ClientGameMessage {
         TutorialControl                 tutorialControl = 17;
         RequestResync                   requestResync = 18;
         AuthenticateGame                authenticate = 19;
+        SubmitSideboard                 submitSideboard = 20;
+        ForfeitSeries                   forfeitSeries = 21;
     }
 }

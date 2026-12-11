@@ -11,6 +11,8 @@ message JoinQueue {
     string draftId = 3; //To be used when starting a draft game between two matched opponents
     repeated string aiDecklist = 4;
     string tutorialScenarioId = 5;
+    repeated string sideboard = 6;
+    repeated string aiSideboard = 7;
 }
 
 // DEPRECATED (SEC-15): unsupported legacy message; rejected with VIOLATED_POLICY (1008). Tag preserved.
@@ -35,6 +37,8 @@ message StartRun {
     RunFormat format = 1;
     repeated string decklist = 2;
     string draftId = 3;
+    repeated string sideboard = 4;
+    bool bestOfThree = 5;
 }
 
 message QueueRunMatch {

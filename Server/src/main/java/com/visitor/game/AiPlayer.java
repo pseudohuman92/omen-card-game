@@ -32,7 +32,11 @@ public class AiPlayer extends Player {
     }
 
     public AiPlayer(Game game, String username, String[] decklist) {
-        super(game, username, decklist == null || decklist.length == 0
+        this(game, null, username, decklist);
+    }
+
+    public AiPlayer(Game game, UUID fixedId, String username, String[] decklist) {
+        super(game, fixedId, username, decklist == null || decklist.length == 0
                 ? Arrays.copyOf(DEFAULT_DECKLIST, DEFAULT_DECKLIST.length)
                 : Arrays.copyOf(decklist, decklist.length));
     }

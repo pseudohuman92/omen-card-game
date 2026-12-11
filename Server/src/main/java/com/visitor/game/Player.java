@@ -46,10 +46,15 @@ public class Player implements Targetable {
 
 
     public Player(Game game, String username, String[] decklist) {
+        this(game, null, username, decklist);
+    }
+
+    /** Create a match participant with an optional fixed seat UUID (reused across Bo3 games). */
+    public Player(Game game, UUID fixedId, String username, String[] decklist) {
         this.game = game;
         this.username = username;
         this.originalDecklist = decklist == null ? new String[0] : java.util.Arrays.copyOf(decklist, decklist.length);
-        id = game != null ? game.nextUuid() : randomUUID();
+        id = fixedId != null ? fixedId : (game != null ? game.nextUuid() : randomUUID());
         this.deck = new Deck(game, id, decklist);
         energy = 0;
         turnlyEnergy = 0;

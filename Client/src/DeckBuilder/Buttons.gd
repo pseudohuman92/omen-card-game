@@ -1,5 +1,8 @@
 extends Button
 
+const DeckSideboardFile = preload("res://src/DeckBuilder/DeckSideboardFile.gd")
+const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
+
 func _on_pressed():
 	match name:
 		"Save":
@@ -8,6 +11,7 @@ func _on_pressed():
 			load_()
 		"New":
 			GS.decklist = []
+			Bo3StateStore.clear_editor_sideboard()
 			GS.deck_name = "New Deck"
 			GS.decklist_changed = true
 		"Back":
@@ -28,33 +32,16 @@ func save():
 		CS.show_error("Enter a deck name before saving.")
 		return
 	var path = "user://" + deck_name.validate_filename() + ".deck"
-	var file = FileAccess.open(path, FileAccess.WRITE)
-	if file == null:
-		CS.show_error("Could not save deck: " + error_string(FileAccess.get_open_error()))
-		return
-	file.store_line(deck_name)
-	var counts = {}
-	for card in GS.decklist:
-		var key = CS.canonical_card_key(card)
-		counts[key] = counts.get(key, 0) + 1
-	for key in counts:
-		file.store_line(str(counts[key]) + ";" + key)
-	file.flush()
-	var error = file.get_error()
-	file.close()
-	if error != OK:
-		CS.show_error("Could not finish saving deck: " + error_string(error))
+	var res := DeckSideboardFile.write_deck_file(path, deck_name, GS.decklist, Bo3StateStore.get_editor_sideboard())
+	if not bool(res.get("ok", false)):
+		CS.show_error(str(res.get("error", "Could not save deck.")))
 
 func load_():
 	find_parent("DeckBuilder").find_child("LoadDeckDialog").show()
 
-func _on_file_dialog_file_selected(path):
-	var result = CS.read_deck_file(path)
-	if result.has("error"):
-		CS.show_error(result.error)
-		return
-	var cards = []
-	for entry in result.entries:
+func _resolve_entries_from_collection(entries: Array) -> Dictionary:
+	var cards: Array = []
+	for entry in entries:
 		var target_key = CS.canonical_card_key_from_parts(entry.set, entry.card).to_lower()
 		var match_card = null
 		for card in GS.collection:
@@ -62,11 +49,26 @@ func _on_file_dialog_file_selected(path):
 				match_card = card
 				break
 		if match_card == null:
-			CS.show_error("Card not found in your collection: " + entry.set + "." + entry.card)
-			return
+			return {"error": "Card not found in your collection: " + entry.set + "." + entry.card}
 		for i in entry.count:
 			cards.append(match_card)
 	cards.sort_custom(CS.compare_cost_name_cardP)
-	GS.decklist = cards
+	return {"cards": cards}
+
+func _on_file_dialog_file_selected(path):
+	var result = DeckSideboardFile.read_deck_file(path)
+	if result.has("error"):
+		CS.show_error(result.error)
+		return
+	var main_res := _resolve_entries_from_collection(result.entries)
+	if main_res.has("error"):
+		CS.show_error(main_res.error)
+		return
+	var sb_res := _resolve_entries_from_collection(result.get("sideboard_entries", []))
+	if sb_res.has("error"):
+		CS.show_error(sb_res.error)
+		return
+	GS.decklist = main_res.cards
+	Bo3StateStore.set_editor_sideboard(sb_res.cards)
 	GS.deck_name = result.name
 	GS.decklist_changed = true

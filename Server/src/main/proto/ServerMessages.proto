@@ -22,6 +22,7 @@ message NewGame {
     GameStateP game = 3;
     string runId = 4;
     RunFormat runFormat = 5;
+    SeriesStateP series = 6;
 }
 
 message NewDraft {

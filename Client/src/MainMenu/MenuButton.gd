@@ -1,5 +1,8 @@
 extends Button
 
+const DeckSideboardFile = preload("res://src/DeckBuilder/DeckSideboardFile.gd")
+const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
+
 # Main-menu routing. Constructed games read saved deck lists before opening the
 # board; draft and tutorial modes go directly to their own scenes.
 
@@ -8,19 +11,25 @@ func _on_file_dialog_file_selected(path):
 	# The menu connects this dialog once; the clicked button already set queue_type.
 	if not is_inside_tree():
 		return
-	var result = CS.read_deck_file(path)
+	var result = DeckSideboardFile.read_deck_file(path)
 	if result.has("error"):
 		CS.show_error(result.error)
 		return
 	if GS.awaiting_ai_decklist:
 		GS.ai_decklist = result.lines
+		Bo3StateStore.set_ai_sideboard(result.get("sideboard_lines", []))
 		GS.awaiting_ai_decklist = false
 	else:
 		GS.game_decklist = result.lines
-		if GS.queue_type == GS.Types.GameType.AI_BO1_CONSTRUCTED or GS.queue_type == GS.Types.GameType.AI_VS_AI:
+		Bo3StateStore.set_game_sideboard(result.get("sideboard_lines", []))
+		Bo3StateStore.set_registered_decks(result.lines, result.get("sideboard_lines", []))
+		var needs_ai_deck: bool = GS.queue_type == GS.Types.GameType.AI_BO1_CONSTRUCTED \
+			or GS.queue_type == GS.Types.GameType.AI_BO3_CONSTRUCTED \
+			or GS.queue_type == GS.Types.GameType.AI_VS_AI
+		if needs_ai_deck:
 			GS.awaiting_ai_decklist = true
 			var dialog = find_parent("MainMenu").find_child("FileDialog")
-			dialog.title = "Choose AI deck" if GS.queue_type == GS.Types.GameType.AI_BO1_CONSTRUCTED else "Choose second AI deck"
+			dialog.title = "Choose second AI deck" if GS.queue_type == GS.Types.GameType.AI_VS_AI else "Choose AI deck"
 			dialog.show()
 			return
 	# FileDialog emits this signal during viewport input dispatch. Defer the
@@ -52,12 +61,12 @@ func _on_pressed():
 			get_tree().change_scene_to_file("res://src/Draft/Draft.tscn")
 		"PlayMulti":
 			preload("res://src/Runs/RunStateStore.gd").set_pending_run_match_id("")
-			GS.queue_type = GS.Types.GameType.BO1_CONSTRUCTED
+			GS.queue_type = GS.Types.GameType.BO3_CONSTRUCTED if Bo3StateStore.is_bo3_selected() else GS.Types.GameType.BO1_CONSTRUCTED
 			GS.awaiting_ai_decklist = false
 			_show_deck_dialog()
 		"PlayAI":
 			preload("res://src/Runs/RunStateStore.gd").set_pending_run_match_id("")
-			GS.queue_type = GS.Types.GameType.AI_BO1_CONSTRUCTED
+			GS.queue_type = GS.Types.GameType.AI_BO3_CONSTRUCTED if Bo3StateStore.is_bo3_selected() else GS.Types.GameType.AI_BO1_CONSTRUCTED
 			GS.awaiting_ai_decklist = false
 			_show_deck_dialog()
 		"PlayAIVsAI":
@@ -68,7 +77,8 @@ func _on_pressed():
 
 func _show_deck_dialog():
 	var dialog = find_parent("MainMenu").find_child("FileDialog")
-	dialog.title = "Choose player deck" if GS.queue_type == GS.Types.GameType.AI_BO1_CONSTRUCTED else "Choose first AI deck" if GS.queue_type == GS.Types.GameType.AI_VS_AI else "Choose deck"
+	var is_solo_ai: bool = GS.queue_type == GS.Types.GameType.AI_BO1_CONSTRUCTED or GS.queue_type == GS.Types.GameType.AI_BO3_CONSTRUCTED
+	dialog.title = "Choose player deck" if is_solo_ai else "Choose first AI deck" if GS.queue_type == GS.Types.GameType.AI_VS_AI else "Choose deck"
 	if OS.has_feature("web"):
 		# Browser file dialogs cannot browse the user's native filesystem. The
 		# exported sample decks remain available through Godot's resource dialog.

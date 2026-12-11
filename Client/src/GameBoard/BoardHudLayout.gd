@@ -98,6 +98,14 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 		var drawer_x: float = float(front_x) - drawer_width - 10.0
 		var drawer_height: float = maxf(140.0, drawer_bottom - drawer_top)
 		place(controls.action_log_drawer, Vector2(drawer_x, drawer_top), Vector2(drawer_width, drawer_height))
+	if controls.has("series_pill") and is_instance_valid(controls.series_pill):
+		var pill_w := 204.0
+		var pill_h := 46.0
+		var phase_left: float = controls.phase_indicator.position.x if is_instance_valid(controls.phase_indicator) else (safe_left + 230.0)
+		if phase_left - safe_left >= pill_w + 24.0:
+			place(controls.series_pill, Vector2(safe_left + 14.0, phase_y), Vector2(pill_w, pill_h))
+		else:
+			place(controls.series_pill, Vector2(safe_left + 12.0, safe_top + 8.0), Vector2(pill_w, 38.0))
 
 static func place(control: Control, position: Vector2, size: Vector2,
 			control_scale: float = 1.0):

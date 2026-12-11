@@ -188,12 +188,16 @@ public class GeneralEndpoint {
                 String draftId = jqm.getDraftId();
                 try {
                     if (jqm.getDecklistCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES
-                            || jqm.getAiDecklistCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
+                            || jqm.getAiDecklistCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES
+                            || jqm.getSideboardCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES
+                            || jqm.getAiSideboardCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
                         throw new IllegalArgumentException("Decklist exceeds maximum allowed entry count");
                     }
                     gameServer.joinQueue(sessionId, playerName, jqm.getGameType(),
                             jqm.getDecklistList().toArray(new String[jqm.getDecklistCount()]),
+                            jqm.getSideboardList().toArray(new String[jqm.getSideboardCount()]),
                             jqm.getAiDecklistList().toArray(new String[jqm.getAiDecklistCount()]),
+                            jqm.getAiSideboardList().toArray(new String[jqm.getAiSideboardCount()]),
                             draftId.isEmpty() ? null : UUID.fromString(draftId),
                             jqm.getTutorialScenarioId());
                 } catch (IllegalArgumentException e) {
@@ -224,15 +228,18 @@ public class GeneralEndpoint {
             case STARTRUN: {
                 com.visitor.protocol.ClientMessages.StartRun req = cm.getStartRun();
                 try {
-                    if (req.getDecklistCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
+                    if (req.getDecklistCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES
+                            || req.getSideboardCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
                         throw new IllegalArgumentException("Decklist exceeds maximum allowed entry count");
                     }
                     String[] deckArr = req.getDecklistList().toArray(new String[req.getDecklistCount()]);
+                    String[] sbArr = req.getSideboardList().toArray(new String[req.getSideboardCount()]);
+                    boolean bo3 = req.getBestOfThree();
                     if (req.getFormat() == com.visitor.protocol.Types.RunFormat.RUN_FORMAT_DRAFT) {
                         UUID draftUuid = req.getDraftId().isEmpty() ? null : UUID.fromString(req.getDraftId());
-                        gameServer.startDraftRun(sessionId, playerName, draftUuid, deckArr);
+                        gameServer.startDraftRun(sessionId, playerName, draftUuid, deckArr, bo3);
                     } else if (req.getFormat() == com.visitor.protocol.Types.RunFormat.RUN_FORMAT_CONSTRUCTED) {
-                        gameServer.startConstructedRun(sessionId, playerName, deckArr);
+                        gameServer.startConstructedRun(sessionId, playerName, deckArr, sbArr, bo3);
                     } else {
                         gameServer.sendRunError(sessionId, playerName, null, "Unsupported tournament run format.");
                     }

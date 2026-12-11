@@ -8,17 +8,22 @@ const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const DeckClipboard = preload("res://src/DeckBuilder/DeckClipboard.gd")
 const RunStateStore = preload("res://src/Runs/RunStateStore.gd")
+const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
 const MODAL_PANEL_STYLE = preload("res://assets/ui/kit/styles/ui_panel_modal.tres")
 const MAIN_THEME = preload("res://src/Themes/MainTheme.tres")
 const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres")
 const BODY_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
 const MIN_DECK_SIZE := 30
 const MAX_DECK_SIZE := 40
+const CONSTRUCTED_MIN_MAIN := 45
+const CONSTRUCTED_MAX_SIDEBOARD := 15
+const CONSTRUCTED_MAX_COPIES := 3
 
 var _base_panel_margins := Vector4(20.0, 20.0, 20.0, 20.0)
 var _draft_mode := false
 var _run_edit_mode := false
 var _editing_run_id := ""
+var _active_zone := "main"
 var _pool: Dictionary = {}
 var _selected: Dictionary = {}
 var _cards_by_key: Dictionary = {}
@@ -27,11 +32,15 @@ var _submitted := false
 
 var deck_list: VBoxContainer
 var submit_button: Button
+var play_draft_bo3_button: Button
 var start_draft_run_button: Button
 var deck_count_label: Label
 var error_label: Label
 var page_status_label: Label
 var set_filter_button: OptionButton
+var zone_tabs_row: HBoxContainer
+var main_tab_button: Button
+var sideboard_tab_button: Button
 var copy_import_row: HBoxContainer
 var copy_deck_button: Button
 var import_deck_button: Button
@@ -54,6 +63,18 @@ func is_draft_mode() -> bool:
 func is_run_edit_mode() -> bool:
 	return _run_edit_mode
 
+func get_active_zone() -> String:
+	return _active_zone
+
+func get_active_zone_cards() -> Array:
+	return Bo3StateStore.get_editor_sideboard() if _active_zone == "sideboard" else GS.decklist
+
+func set_active_zone(zone: String) -> void:
+	_active_zone = "sideboard" if zone == "sideboard" else "main"
+	_update_zone_tab_visuals()
+	GS.decklist_changed = true
+	update_deck_count()
+
 func _ready():
 	_setup_mobile_layout()
 	get_viewport().size_changed.connect(_apply_safe_area)
@@ -64,6 +85,7 @@ func _ready():
 	page_status_label = find_child("PageStatus", true, false) as Label
 	set_filter_button = find_child("SetFilter", true, false) as OptionButton
 	_setup_set_filter()
+	_setup_zone_tabs()
 	_setup_clipboard_controls()
 	_setup_draft_run_controls()
 	_editing_run_id = RunStateStore.get_editing_run_id()
@@ -85,6 +107,157 @@ func _ready():
 	else:
 		GS.socket.get_collection()
 	update_deck_count()
+
+func _setup_zone_tabs() -> void:
+	var deck_scroll := find_child("DecklistScroll", true, false) as Control
+	var sidebar_vbox := deck_scroll.get_parent() as VBoxContainer if is_instance_valid(deck_scroll) else null
+	if not is_instance_valid(sidebar_vbox) or sidebar_vbox.get_node_or_null("ZoneTabsRow") != null:
+		return
+	zone_tabs_row = HBoxContainer.new()
+	zone_tabs_row.name = "ZoneTabsRow"
+	zone_tabs_row.add_theme_constant_override("separation", 6)
+
+	main_tab_button = Button.new()
+	main_tab_button.name = "MainTabButton"
+	main_tab_button.text = "MAIN (0)"
+	main_tab_button.custom_minimum_size = Vector2(0, 44)
+	main_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	main_tab_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	main_tab_button.add_theme_font_override("font", NAV_FONT)
+	main_tab_button.add_theme_font_size_override("font_size", 16)
+	main_tab_button.pressed.connect(func():
+		SFX.play(&"ui_confirm")
+		set_active_zone("main")
+	)
+	zone_tabs_row.add_child(main_tab_button)
+
+	sideboard_tab_button = Button.new()
+	sideboard_tab_button.name = "SideboardTabButton"
+	sideboard_tab_button.text = "SIDEBOARD (0/15)"
+	sideboard_tab_button.custom_minimum_size = Vector2(0, 44)
+	sideboard_tab_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	sideboard_tab_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	sideboard_tab_button.add_theme_font_override("font", NAV_FONT)
+	sideboard_tab_button.add_theme_font_size_override("font_size", 16)
+	sideboard_tab_button.pressed.connect(func():
+		SFX.play(&"ui_confirm")
+		set_active_zone("sideboard")
+	)
+	zone_tabs_row.add_child(sideboard_tab_button)
+
+	sidebar_vbox.add_child(zone_tabs_row)
+	sidebar_vbox.move_child(zone_tabs_row, deck_scroll.get_index())
+	_update_zone_tab_visuals()
+
+func _update_zone_tab_visuals() -> void:
+	if is_instance_valid(main_tab_button):
+		main_tab_button.text = "MAIN (%d)" % GS.decklist.size()
+		main_tab_button.theme_type_variation = &"PrimaryButton" if _active_zone == "main" else &"GhostButton"
+	if is_instance_valid(sideboard_tab_button):
+		var sb_count := Bo3StateStore.get_editor_sideboard().size()
+		sideboard_tab_button.text = "SIDEBOARD (%d/%d)" % [sb_count, CONSTRUCTED_MAX_SIDEBOARD]
+		sideboard_tab_button.theme_type_variation = &"PrimaryButton" if _active_zone == "sideboard" else &"GhostButton"
+
+func _count_canonical_in(cards: Array, target_key: String) -> int:
+	var n := 0
+	var lower_target := target_key.to_lower()
+	for entry in cards:
+		if entry != null and CS.canonical_card_key(entry).to_lower() == lower_target:
+			n += 1
+	return n
+
+func combined_copy_count(card) -> int:
+	if card == null:
+		return 0
+	var key := CS.canonical_card_key(card)
+	return _count_canonical_in(GS.decklist, key) + _count_canonical_in(Bo3StateStore.get_editor_sideboard(), key)
+
+func add_card_from_collection(card) -> bool:
+	if card == null or _draft_mode:
+		return false
+	if combined_copy_count(card) >= CONSTRUCTED_MAX_COPIES:
+		_set_clipboard_feedback("Max %d copies of %s across Main + Sideboard (BO3-1A)." % [CONSTRUCTED_MAX_COPIES, card.get_name()], true)
+		SFX.play(&"ui_error")
+		return false
+	if _active_zone == "sideboard":
+		var sb: Array = Bo3StateStore.get_editor_sideboard()
+		if sb.size() >= CONSTRUCTED_MAX_SIDEBOARD:
+			_set_clipboard_feedback("Sideboard is full (%d / %d)." % [CONSTRUCTED_MAX_SIDEBOARD, CONSTRUCTED_MAX_SIDEBOARD], true)
+			SFX.play(&"ui_error")
+			return false
+		sb.append(card)
+		sb.sort_custom(CS.compare_cost_name_cardP)
+		Bo3StateStore.set_editor_sideboard(sb)
+		_set_clipboard_feedback("", false)
+		GS.decklist_changed = true
+		update_deck_count()
+		return true
+	GS.decklist.append(card)
+	GS.decklist.sort_custom(CS.compare_cost_name_cardP)
+	_set_clipboard_feedback("", false)
+	GS.decklist_changed = true
+	update_deck_count()
+	return true
+
+func remove_card_from_active_zone(card, zone_name: String = "") -> bool:
+	if card == null or _draft_mode:
+		return false
+	var target_zone := _active_zone if zone_name.is_empty() else zone_name
+	var target_key := CS.canonical_card_key(card).to_lower()
+	if target_zone == "sideboard":
+		var sb: Array = Bo3StateStore.get_editor_sideboard()
+		for i in range(sb.size()):
+			if sb[i] != null and CS.canonical_card_key(sb[i]).to_lower() == target_key:
+				sb.remove_at(i)
+				Bo3StateStore.set_editor_sideboard(sb)
+				GS.decklist_changed = true
+				update_deck_count()
+				return true
+		return false
+	for i in range(GS.decklist.size()):
+		if GS.decklist[i] != null and CS.canonical_card_key(GS.decklist[i]).to_lower() == target_key:
+			GS.decklist.remove_at(i)
+			GS.decklist_changed = true
+			update_deck_count()
+			return true
+	return false
+
+func move_card_between_zones(card, from_zone: String) -> bool:
+	if card == null or _draft_mode:
+		return false
+	var target_key := CS.canonical_card_key(card).to_lower()
+	if from_zone == "main":
+		var sb: Array = Bo3StateStore.get_editor_sideboard()
+		if sb.size() >= CONSTRUCTED_MAX_SIDEBOARD:
+			_set_clipboard_feedback("Sideboard is full (%d / %d)." % [CONSTRUCTED_MAX_SIDEBOARD, CONSTRUCTED_MAX_SIDEBOARD], true)
+			SFX.play(&"ui_error")
+			return false
+		for i in range(GS.decklist.size()):
+			if GS.decklist[i] != null and CS.canonical_card_key(GS.decklist[i]).to_lower() == target_key:
+				var moved = GS.decklist[i]
+				GS.decklist.remove_at(i)
+				sb.append(moved)
+				sb.sort_custom(CS.compare_cost_name_cardP)
+				Bo3StateStore.set_editor_sideboard(sb)
+				_set_clipboard_feedback("", false)
+				GS.decklist_changed = true
+				update_deck_count()
+				return true
+		return false
+	else:
+		var sb: Array = Bo3StateStore.get_editor_sideboard()
+		for i in range(sb.size()):
+			if sb[i] != null and CS.canonical_card_key(sb[i]).to_lower() == target_key:
+				var moved = sb[i]
+				sb.remove_at(i)
+				Bo3StateStore.set_editor_sideboard(sb)
+				GS.decklist.append(moved)
+				GS.decklist.sort_custom(CS.compare_cost_name_cardP)
+				_set_clipboard_feedback("", false)
+				GS.decklist_changed = true
+				update_deck_count()
+				return true
+		return false
 
 func _setup_set_filter() -> void:
 	if not is_instance_valid(set_filter_button):
@@ -197,7 +370,7 @@ func _setup_clipboard_controls() -> void:
 
 		var hint := Label.new()
 		hint.name = "ImportHint"
-		hint.text = "Paste canonical `qty;set.CardId` or human-readable `qty Card Name` lines (max 3 copies per card)."
+		hint.text = "Paste canonical `qty;set.CardId` or `qty Card Name` lines. Add `# Sideboard` for up to 15 sideboard cards (max 3 combined copies)."
 		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 		hint.add_theme_font_override("font", BODY_FONT)
 		hint.add_theme_font_size_override("font_size", 16)
@@ -207,7 +380,7 @@ func _setup_clipboard_controls() -> void:
 		import_text_edit = TextEdit.new()
 		import_text_edit.name = "ImportTextEdit"
 		import_text_edit.custom_minimum_size = Vector2(560, 260)
-		import_text_edit.placeholder_text = "# My Ash Deck\n3;base.BlitzRobbers\n2 Crimson Warmonger"
+		import_text_edit.placeholder_text = "# My Ash Deck\n3;base.BlitzRobbers\n# Sideboard\n2;base.FlameSweep"
 		import_text_edit.add_theme_font_override("font", BODY_FONT)
 		import_text_edit.add_theme_font_size_override("font_size", 17)
 		vbox.add_child(import_text_edit)
@@ -262,7 +435,7 @@ func _set_clipboard_feedback(msg: String, is_error := false) -> void:
 	clipboard_feedback_label.add_theme_color_override("font_color", Color("#E07870") if is_error else Color("#C8A24B"))
 
 func export_current_deck_text() -> String:
-	return DeckClipboard.format_deck_export(GS.deck_name, GS.decklist)
+	return DeckClipboard.format_deck_export(GS.deck_name, GS.decklist, Bo3StateStore.get_editor_sideboard())
 
 func copy_deck_to_clipboard() -> String:
 	if GS.decklist.is_empty():
@@ -271,7 +444,9 @@ func copy_deck_to_clipboard() -> String:
 		return ""
 	var exported := export_current_deck_text()
 	DisplayServer.clipboard_set(exported)
-	_set_clipboard_feedback("Copied %d cards to clipboard." % GS.decklist.size(), false)
+	var sb_count := Bo3StateStore.get_editor_sideboard().size()
+	var msg := "Copied %d cards (+%d SB) to clipboard." % [GS.decklist.size(), sb_count] if sb_count > 0 else "Copied %d cards to clipboard." % GS.decklist.size()
+	_set_clipboard_feedback(msg, false)
 	SFX.play(&"ui_confirm")
 	return exported
 
@@ -335,6 +510,7 @@ func import_deck_from_text(raw_text: String) -> Dictionary:
 		SFX.play(&"ui_error")
 		return result
 	GS.decklist = result.cards
+	Bo3StateStore.set_editor_sideboard(result.get("sideboard_cards", []))
 	if not str(result.name).is_empty():
 		GS.deck_name = str(result.name)
 		var deck_name_edit := find_child("DeckName", true, false) as LineEdit
@@ -345,25 +521,42 @@ func import_deck_from_text(raw_text: String) -> Dictionary:
 	if is_instance_valid(import_validation_label):
 		import_validation_label.visible = false
 		import_validation_label.text = ""
-	_set_clipboard_feedback("Imported %d cards (%d unique)." % [result.cards.size(), result.entries.size()], false)
+	var sb_count := Bo3StateStore.get_editor_sideboard().size()
+	var ok_msg := "Imported %d cards (+%d SB)." % [result.cards.size(), sb_count] if sb_count > 0 else "Imported %d cards (%d unique)." % [result.cards.size(), result.entries.size()]
+	_set_clipboard_feedback(ok_msg, false)
 	SFX.play(&"ui_confirm")
 	return result
 
 func _setup_draft_run_controls() -> void:
 	var buttons_box := find_child("Buttons", true, false) as VBoxContainer
-	if not is_instance_valid(buttons_box) or buttons_box.get_node_or_null("StartDraftRun") != null:
+	if not is_instance_valid(buttons_box):
 		return
-	start_draft_run_button = Button.new()
-	start_draft_run_button.name = "StartDraftRun"
-	start_draft_run_button.text = "ENTER 7-WIN DRAFT RUN"
-	start_draft_run_button.visible = false
-	start_draft_run_button.custom_minimum_size = Vector2(0, 48)
-	start_draft_run_button.theme_type_variation = &"PrimaryButton"
-	start_draft_run_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	start_draft_run_button.pressed.connect(_on_start_draft_run_pressed)
-	buttons_box.add_child(start_draft_run_button)
-	if is_instance_valid(submit_button):
-		buttons_box.move_child(start_draft_run_button, submit_button.get_index() + 1)
+	if buttons_box.get_node_or_null("PlayDraftBo3") == null:
+		play_draft_bo3_button = Button.new()
+		play_draft_bo3_button.name = "PlayDraftBo3"
+		play_draft_bo3_button.text = "PLAY DRAFT Bo3"
+		play_draft_bo3_button.visible = false
+		play_draft_bo3_button.custom_minimum_size = Vector2(0, 46)
+		play_draft_bo3_button.theme_type_variation = &"PrimaryButton"
+		play_draft_bo3_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		play_draft_bo3_button.pressed.connect(_on_play_draft_bo3_pressed)
+		buttons_box.add_child(play_draft_bo3_button)
+		if is_instance_valid(submit_button):
+			buttons_box.move_child(play_draft_bo3_button, submit_button.get_index() + 1)
+	if buttons_box.get_node_or_null("StartDraftRun") == null:
+		start_draft_run_button = Button.new()
+		start_draft_run_button.name = "StartDraftRun"
+		start_draft_run_button.text = "ENTER 7-WIN DRAFT RUN"
+		start_draft_run_button.visible = false
+		start_draft_run_button.custom_minimum_size = Vector2(0, 48)
+		start_draft_run_button.theme_type_variation = &"PrimaryButton"
+		start_draft_run_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		start_draft_run_button.pressed.connect(_on_start_draft_run_pressed)
+		buttons_box.add_child(start_draft_run_button)
+		if is_instance_valid(play_draft_bo3_button):
+			buttons_box.move_child(start_draft_run_button, play_draft_bo3_button.get_index() + 1)
+		elif is_instance_valid(submit_button):
+			buttons_box.move_child(start_draft_run_button, submit_button.get_index() + 1)
 
 func _configure_mode_ui() -> void:
 	var deck_name_edit := find_child("DeckName", true, false) as Control
@@ -374,12 +567,16 @@ func _configure_mode_ui() -> void:
 	var back_btn := find_child("Back", true, false) as Button
 	if is_instance_valid(deck_name_edit):
 		deck_name_edit.visible = not _draft_mode
+	if is_instance_valid(zone_tabs_row):
+		zone_tabs_row.visible = not _draft_mode
 	if is_instance_valid(draft_header):
 		draft_header.visible = _draft_mode
 		draft_header.text = "EDIT DRAFT RUN DECK" if _run_edit_mode else "DRAFT DECK"
 	if is_instance_valid(submit_button):
 		submit_button.visible = _draft_mode
 		submit_button.text = "SAVE RUN DECK" if _run_edit_mode else "PLAY DRAFT DECK"
+	if is_instance_valid(play_draft_bo3_button):
+		play_draft_bo3_button.visible = _draft_mode and not _run_edit_mode
 	if is_instance_valid(start_draft_run_button):
 		start_draft_run_button.visible = _draft_mode and not _run_edit_mode
 	if is_instance_valid(back_btn):
@@ -425,6 +622,8 @@ func _init_draft_mode() -> void:
 		_set_draft_error("No completed draft is available.")
 		if is_instance_valid(submit_button):
 			submit_button.disabled = true
+		if is_instance_valid(play_draft_bo3_button):
+			play_draft_bo3_button.disabled = true
 		if is_instance_valid(start_draft_run_button):
 			start_draft_run_button.disabled = true
 		return
@@ -554,6 +753,8 @@ func _set_draft_error(msg: String) -> void:
 		error_label.visible = not msg.is_empty()
 
 func update_deck_count() -> void:
+	if not _draft_mode:
+		_update_zone_tab_visuals()
 	if not is_instance_valid(deck_count_label):
 		return
 	var count := _deck_size()
@@ -563,6 +764,8 @@ func update_deck_count() -> void:
 		deck_count_label.add_theme_color_override("font_color", Color("#C8A24B") if valid else Color("#E07870"))
 		if is_instance_valid(submit_button):
 			submit_button.disabled = _submitted or not valid
+		if is_instance_valid(play_draft_bo3_button):
+			play_draft_bo3_button.disabled = _submitted or not valid
 		if is_instance_valid(start_draft_run_button):
 			start_draft_run_button.disabled = _submitted or not valid
 		if not valid:
@@ -570,8 +773,13 @@ func update_deck_count() -> void:
 		else:
 			_set_draft_error("")
 	else:
-		deck_count_label.text = "%d cards" % count
-		deck_count_label.add_theme_color_override("font_color", Color("#C8A24B"))
+		var sb_count := Bo3StateStore.get_editor_sideboard().size()
+		if sb_count > 0 or _active_zone == "sideboard":
+			deck_count_label.text = "Main: %d cards  ·  SB: %d / %d" % [count, sb_count, CONSTRUCTED_MAX_SIDEBOARD]
+		else:
+			deck_count_label.text = "%d cards" % count
+		var legal := count >= CONSTRUCTED_MIN_MAIN and sb_count <= CONSTRUCTED_MAX_SIDEBOARD
+		deck_count_label.add_theme_color_override("font_color", Color("#C8A24B") if (legal or count == 0) else Color("#E07870"))
 
 func update_page_status(current_page: int, max_page: int) -> void:
 	if is_instance_valid(page_status_label):
@@ -583,6 +791,14 @@ func _build_selected_draft_lines() -> Array:
 		var qty := int(_selected.get(key, 0))
 		if qty > 0:
 			lines.append("%d;%s" % [qty, key])
+	return lines
+
+func _build_unused_draft_sideboard_lines() -> Array:
+	var lines: Array = []
+	for key in _sorted_pool_keys():
+		var rem := int(_pool.get(key, 0)) - int(_selected.get(key, 0))
+		if rem > 0:
+			lines.append("%d;%s" % [rem, key])
 	return lines
 
 func _on_submit_draft_pressed() -> void:
@@ -603,7 +819,26 @@ func _on_submit_draft_pressed() -> void:
 		get_tree().change_scene_to_file("res://src/Runs/TournamentRuns.tscn")
 		return
 	GS.game_decklist = lines
+	Bo3StateStore.set_game_sideboard([])
 	GS.queue_type = GS.Types.GameType.AI_DRAFT_GAME if GS.draft_is_ai else GS.Types.GameType.P2_DRAFT_GAME
+	GS.draft_pool_decklist.clear()
+	GS.draft_pool_cards.clear()
+	get_tree().change_scene_to_file("res://src/GameBoard/GameBoard.tscn")
+
+func _on_play_draft_bo3_pressed() -> void:
+	if not _draft_mode or _run_edit_mode or _submitted:
+		return
+	var total := _deck_size()
+	if total < MIN_DECK_SIZE or total > MAX_DECK_SIZE:
+		_set_draft_error("Select between %d and %d cards." % [MIN_DECK_SIZE, MAX_DECK_SIZE])
+		return
+	var lines := _build_selected_draft_lines()
+	var sb_lines := _build_unused_draft_sideboard_lines()
+	_submitted = true
+	GS.game_decklist = lines
+	Bo3StateStore.set_game_sideboard(sb_lines)
+	Bo3StateStore.set_registered_decks(lines, sb_lines)
+	GS.queue_type = GS.Types.GameType.AI_BO3_DRAFT_GAME if GS.draft_is_ai else GS.Types.GameType.P2_BO3_DRAFT_GAME
 	GS.draft_pool_decklist.clear()
 	GS.draft_pool_cards.clear()
 	get_tree().change_scene_to_file("res://src/GameBoard/GameBoard.tscn")

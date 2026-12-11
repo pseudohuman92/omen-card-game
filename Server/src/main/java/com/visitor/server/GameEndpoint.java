@@ -122,14 +122,17 @@ public class GameEndpoint implements GameEndpointInterface {
     @Override
     public void send(ServerGameMessage.Builder builder, UUID targetId) throws IOException, EncodeException {
         if (playerId == null || !playerId.equals(targetId)) return;
-        if (builder.hasGameEnd() && gameServer != null) {
+        if (builder.hasGameEnd() && gameServer != null && !builder.getGameEnd().hasSeries()) {
             gameServer.enrichGameEndWithRankUpdate(gameID, targetId, builder);
         }
         ServerGameMessage message = builder.build();
         gameServer.appendToHistory(gameID, message);
         Session current = session;
         if (current != null && current.isOpen()) {
-            boolean isTerminal = message.hasGameEnd();
+            boolean isBo3Intermediate = message.hasGameEnd()
+                    && message.getGameEnd().hasSeries()
+                    && !message.getGameEnd().getSeriesComplete();
+            boolean isTerminal = message.hasGameEnd() && !isBo3Intermediate;
             if (isTerminal) {
                 trace("OMEN_PVP_TERMINAL_SEND_BEGIN");
                 terminalSent = true;

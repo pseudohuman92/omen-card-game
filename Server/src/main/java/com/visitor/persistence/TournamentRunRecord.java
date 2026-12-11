@@ -63,6 +63,8 @@ public final class TournamentRunRecord {
     public final long updatedAtEpochMs;
     public final long completedAtEpochMs;
     public final int version;
+    public final List<String> sideboard;
+    public final boolean bestOfThree;
 
     public TournamentRunRecord(UUID runId,
                                UUID playerId,
@@ -78,6 +80,27 @@ public final class TournamentRunRecord {
                                long updatedAtEpochMs,
                                long completedAtEpochMs,
                                int version) {
+        this(runId, playerId, format, status, wins, losses, activeDeck, draftPool, matchIds,
+                sourceDraftId, createdAtEpochMs, updatedAtEpochMs, completedAtEpochMs, version,
+                Collections.emptyList(), false);
+    }
+
+    public TournamentRunRecord(UUID runId,
+                               UUID playerId,
+                               Format format,
+                               Status status,
+                               int wins,
+                               int losses,
+                               List<String> activeDeck,
+                               List<String> draftPool,
+                               List<String> matchIds,
+                               UUID sourceDraftId,
+                               long createdAtEpochMs,
+                               long updatedAtEpochMs,
+                               long completedAtEpochMs,
+                               int version,
+                               List<String> sideboard,
+                               boolean bestOfThree) {
         this.runId = Objects.requireNonNull(runId, "runId");
         this.playerId = Objects.requireNonNull(playerId, "playerId");
         this.format = Objects.requireNonNull(format, "format");
@@ -98,11 +121,24 @@ public final class TournamentRunRecord {
         this.updatedAtEpochMs = updatedAtEpochMs;
         this.completedAtEpochMs = completedAtEpochMs;
         this.version = Math.max(1, version);
+        this.sideboard = sideboard == null || sideboard.isEmpty()
+                ? Collections.emptyList()
+                : Collections.unmodifiableList(new ArrayList<>(sideboard));
+        this.bestOfThree = bestOfThree;
     }
 
     public static TournamentRunRecord newConstructedRun(UUID runId,
                                                         UUID playerId,
                                                         List<String> lockedDeck,
+                                                        long nowEpochMs) {
+        return newConstructedRun(runId, playerId, lockedDeck, Collections.emptyList(), false, nowEpochMs);
+    }
+
+    public static TournamentRunRecord newConstructedRun(UUID runId,
+                                                        UUID playerId,
+                                                        List<String> lockedDeck,
+                                                        List<String> lockedSideboard,
+                                                        boolean bestOfThree,
                                                         long nowEpochMs) {
         return new TournamentRunRecord(
                 runId,
@@ -118,7 +154,9 @@ public final class TournamentRunRecord {
                 nowEpochMs,
                 nowEpochMs,
                 0L,
-                1);
+                1,
+                lockedSideboard,
+                bestOfThree);
     }
 
     public static TournamentRunRecord newDraftRun(UUID runId,
@@ -126,6 +164,16 @@ public final class TournamentRunRecord {
                                                   UUID sourceDraftId,
                                                   List<String> draftPool,
                                                   List<String> initialActiveDeck,
+                                                  long nowEpochMs) {
+        return newDraftRun(runId, playerId, sourceDraftId, draftPool, initialActiveDeck, false, nowEpochMs);
+    }
+
+    public static TournamentRunRecord newDraftRun(UUID runId,
+                                                  UUID playerId,
+                                                  UUID sourceDraftId,
+                                                  List<String> draftPool,
+                                                  List<String> initialActiveDeck,
+                                                  boolean bestOfThree,
                                                   long nowEpochMs) {
         return new TournamentRunRecord(
                 runId,
@@ -141,7 +189,9 @@ public final class TournamentRunRecord {
                 nowEpochMs,
                 nowEpochMs,
                 0L,
-                1);
+                1,
+                Collections.emptyList(),
+                bestOfThree);
     }
 
     /** Convenience alias for the locked/active deck played in matches. */
@@ -203,7 +253,9 @@ public final class TournamentRunRecord {
                 createdAtEpochMs,
                 nextUpdated,
                 nextCompleted,
-                version + 1);
+                version + 1,
+                sideboard,
+                bestOfThree);
     }
 
     /**
@@ -232,7 +284,9 @@ public final class TournamentRunRecord {
                 createdAtEpochMs,
                 Math.max(updatedAtEpochMs, nowEpochMs),
                 completedAtEpochMs,
-                version + 1);
+                version + 1,
+                sideboard,
+                bestOfThree);
     }
 
     /** Transitions an active run to {@link Status#RESIGNED}. Terminal runs are returned unchanged. */
@@ -255,6 +309,8 @@ public final class TournamentRunRecord {
                 createdAtEpochMs,
                 effectiveTime,
                 effectiveTime,
-                version + 1);
+                version + 1,
+                sideboard,
+                bestOfThree);
     }
 }
