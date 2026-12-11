@@ -57,6 +57,7 @@ const EDGE_ICON_TOP = 42.0
 const STUDIED_ICON_PATH = KEYWORD_ICON_DIR + "studied.png"
 const CARD_FRAME_DIR = "res://assets/card-components/Borders/"
 const NAMEPLATE_DIR = "res://assets/card-components/Nameplates/"
+const NAMEPLATE_TYPES = ["Unit", "Action", "Tome", "Asset"]
 const NAMEPLATE_FACTIONS = {
 	"B": "Parallax", "G": "Strain", "P": "Covenant", "R": "Ash", "Y": "Aegis",
 }
@@ -201,7 +202,14 @@ func get_card_image(set_name, card_name):
 	return texture
 
 func get_placeholder_image(type):
-	return load("res://assets/card-images/placeholders/"+type+".png")
+	var path := "res://assets/card-images/placeholders/" + str(type) + ".png"
+	if ResourceLoader.exists(path, "Texture2D"):
+		return load(path)
+	if type == "Action":
+		var action_fallback := "res://assets/card-images/placeholders/Spell.png"
+		if ResourceLoader.exists(action_fallback, "Texture2D"):
+			return load(action_fallback)
+	return load("res://assets/card-images/placeholders/Asset.png")
 
 func to_knowledge_string(knowledge):
 	match knowledge:
@@ -311,19 +319,28 @@ func set_stylebox_knowledge_color(field, node, color):
 		elif style_box is StyleBoxFlat:
 			style_box.bg_color = color)
 
+func _resolve_placeholder_type(card) -> String:
+	for subtype in card.get_subtypes():
+		if ResourceLoader.exists("res://assets/card-images/placeholders/" + str(subtype) + ".png", "Texture2D"):
+			return str(subtype)
+	var types = card.get_types()
+	return str(types[0]) if not types.is_empty() else "Asset"
+
+func _resolve_nameplate_type(card) -> String:
+	var types = card.get_types()
+	for type in NAMEPLATE_TYPES:
+		if types.has(type):
+			return type
+	for type in types:
+		if ResourceLoader.exists(NAMEPLATE_DIR + str(type) + "/Colorless.png", "Texture2D"):
+			return str(type)
+	return "Asset"
+
 func load_card_image(c):
-	# Ritual and Cantrip use subtype placeholders when their art is unavailable.
 	var image = get_card_image(c.card.get_set(), c.card.get_name())
-	var type
-	if c.card.get_types().has("Spell") and c.card.get_subtypes().has("Ritual"):
-		type = "Ritual"
-	elif c.card.get_types().has("Spell") and c.card.get_subtypes().has("Cantrip"):
-		type = "Cantrip"
-	else:
-		type = c.card.get_types()[0]
 	var tint = Color.WHITE
 	if image == null:
-		image = get_placeholder_image(type)
+		image = get_placeholder_image(_resolve_placeholder_type(c.card))
 		tint = Color.GRAY
 	set_card_art(c.find_child("Artwork"), image, tint)
 
@@ -334,11 +351,7 @@ func set_nameplate(card_view, card):
 	if card == null:
 		plate.hide()
 		return
-	var plate_type = "Asset"
-	for type in ["Unit", "Spell", "Tome", "Asset"]:
-		if card.get_types().has(type):
-			plate_type = type
-			break
+	var plate_type := _resolve_nameplate_type(card)
 	var present = {}
 	for group in card.get_knowledgeCost():
 		if group.get_count() > 0:
@@ -533,11 +546,7 @@ func _set_type_line_background(card_view, card) -> void:
 	var background = card_view.find_child("TypeLine", true, false) as TextureRect
 	if background == null:
 		return
-	var plate_type := "Asset"
-	for type in ["Unit", "Spell", "Tome", "Asset"]:
-		if card.get_types().has(type):
-			plate_type = type
-			break
+	var plate_type := _resolve_nameplate_type(card)
 	var path := NAMEPLATE_DIR + plate_type + "/Colorless.png"
 	background.texture = load(path) if ResourceLoader.exists(path, "Texture2D") else null
 
