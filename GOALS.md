@@ -33,6 +33,8 @@
 | `OMEN-AI-002` | P2 | Planned (**Wave 5B+**: strategy-driven AI/Draft improvements) | `AI-001`, `REVEAL-001` | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-SOCIAL-001` | P3 | Planned (**Wave 5B+**: private lobbies & spectator mode) | `SERVER-001`, `PROTO-002`, `REVEAL-001` | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
 | `OMEN-INFRA-001` | P3 | Planned (narrowed: Java/Jetty/Jakarta/Maven/Protobuf) | `QA-001`, `PROTO-001` (done) | [HISTORY](GOALS_HISTORY.md) |
+| `OMEN-BALANCE-001` | P2 | Planned (analysis-only: card pool mechanics, cohesion & balance) | None | [BALANCE-001](goals/OMEN-BALANCE-001.md) |
+| `OMEN-LORE-001` | P2 | Planned (analysis-only: game lore & flavor audit) | None | [LORE-001](goals/OMEN-LORE-001.md) |
 | `OMEN-CLIENT-TOUCH-001` | P2 | Verified (Automated) / Pending External Device Check | `MOBILE-EXPORT-001` (for device test) | [TOUCH-001](goals/OMEN-CLIENT-TOUCH-001.md) |
 | `OMEN-SEC-001` | P1 | Deferred by user | Explicit resumption + auth design | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-NET-001` | P2 | Planned (blocked by `SEC-001`) | `SEC-001`, `QA-001` | [HISTORY](GOALS_HISTORY.md) |
