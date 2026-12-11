@@ -1,7 +1,7 @@
 # Goal: OMEN-COLOR-PIE-001 — Define Faction Mechanical Color Pies (Strengths, Weaknesses & Prohibitions)
 
 - **Goal ID:** `OMEN-COLOR-PIE-001`
-- **Status:** `Ready for Merge` (Wave 5A; design-authority spec delivered 2026-12-11; 7 escalated pie boundary decisions flagged for user sign-off before `OMEN-BALANCE-002`)
+- **Status:** `Complete` (Wave 5A; merged `7642542`; Ash Trample / Aegis Vigilance+Cancel bans removed `6f8c548`; all 7 Section 6 Option A rulings approved by user 2026-12-10)
 - **Priority:** `P1`
 - **Branch:** `work/omen-color-pie-001`
 - **Dependencies:** `OMEN-BALANCE-001` (done, `4d04dbd`), `OMEN-MECHANICS-001` (done, `14d6a5b`), `OMEN-LORE-002` (done, `9a33f24`)

@@ -269,11 +269,11 @@ A read-only Python audit (`/tmp/omen-pie-audit.py`) scanned all **257 cards** in
 
 ---
 
-## 6. Escalated Pie Boundary Decisions (For User Sign-Off)
+## 6. Approved Pie Boundary Rulings (User Approved 2026-12-10 — All Option A)
 
-Before `OMEN-BALANCE-002` edits `Guides/omen_cards.json` or adds gap-fill cards, the following **7 material color-pie boundary decisions** require explicit user approval:
+> **User Ruling (2026-12-10):** **Option A (Recommended)** is **APPROVED** for all **7 decisions** below (`Decisions 1–7`), authorizing `OMEN-BALANCE-002` to draft exact card diffs under these boundaries.
 
-### Decision 1 — Permanent Asset Destruction Ownership
+### Decision 1 — Permanent Asset Destruction Ownership (**APPROVED: Option A**)
 - **Context:** Round-1 approved soft/taxed Asset answers for Blue (`Displace N`), Purple (`Lien N`), and Yellow (`Lockdown N`). Currently **0 / 257** cards permanently destroy an Asset.
 - **Options:**
   - **Option A (Recommended):** **Red Primary** (demolition/sabotage) + **Green Secondary** (biological reclamation/overgrowth). Blue (`Displace`), Purple (`Lien`), and Yellow (`Lockdown`) never get permanent direct Asset destruction — preserving five distinct Asset-interaction identities.

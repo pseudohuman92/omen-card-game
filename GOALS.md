@@ -20,7 +20,7 @@
 | `OMEN-WEB-002` | P2 | Phase 1 Done / Awaiting Design Sign-Off (`D1`–`D4`) | `RULES-001`, `ART-GUIDE-001`, `LORE-002` (done) | [WEB-002](goals/OMEN-WEB-002.md) |
 | `OMEN-LORE-004` | P2 | Phase 1 Done / Awaiting Sign-Off (4 renames) | `LORE-001`, `LORE-002`, `COLOR-PIE-001` (done) | [LORE-004](goals/OMEN-LORE-004.md) |
 | `OMEN-PROTO-003` | P2 | Planned (**Wave 6A**: delta sync) | `EVENT-001`, `PROTO-002` (done), `REVEAL-001` | [PROTO-003](goals/OMEN-PROTO-003.md) |
-| `OMEN-BALANCE-002` | P1 | Planned (**Wave 6A**: balance + folded `CARDS-002`) | `BALANCE-001`, `EVENT-001`, `COLOR-PIE-001` (done) | [BALANCE-002](goals/OMEN-BALANCE-002.md) |
+| `OMEN-BALANCE-002` | P1 | In Progress (**Phase 1**: balance + folded `CARDS-002` diff table) | `BALANCE-001`, `EVENT-001`, `COLOR-PIE-001` (done) | [BALANCE-002](goals/OMEN-BALANCE-002.md) |
 | `OMEN-SET-001` | P2 | In Progress (**Phase 1**: Set 2 multicolor inventory) | `SERVER-001` (done) | [SET-001](goals/OMEN-SET-001.md) |
 | `OMEN-CLIENT-UI-001` | P2 | In Progress (**Phase 1**: UI screenshot audit) | `UI-KIT-001`, `ART-004` (done) | [UI-001](goals/OMEN-CLIENT-UI-001.md) |
 | `OMEN-SERVER-OBS-001` | P2 | Planned (**Wave 6B**: logs, `/health`, shutdown) | `SERVER-001` (done) | [OBS-001](goals/OMEN-SERVER-OBS-001.md) |
