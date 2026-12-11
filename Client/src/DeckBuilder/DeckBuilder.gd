@@ -5,6 +5,12 @@ extends Node2D
 # authoritative submission into a draft match).
 
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
+const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
+const DeckClipboard = preload("res://src/DeckBuilder/DeckClipboard.gd")
+const MODAL_PANEL_STYLE = preload("res://assets/ui/kit/styles/ui_panel_modal.tres")
+const MAIN_THEME = preload("res://src/Themes/MainTheme.tres")
+const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres")
+const BODY_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
 const MIN_DECK_SIZE := 30
 const MAX_DECK_SIZE := 40
 
@@ -22,6 +28,15 @@ var deck_count_label: Label
 var error_label: Label
 var page_status_label: Label
 var set_filter_button: OptionButton
+var copy_import_row: HBoxContainer
+var copy_deck_button: Button
+var import_deck_button: Button
+var clipboard_feedback_label: Label
+var import_overlay: Control
+var import_panel: PanelContainer
+var import_dimmer: ColorRect
+var import_text_edit: TextEdit
+var import_validation_label: Label
 
 const SET_FILTER_OPTIONS := [
 	{"label": "All Sets", "code": "all"},
@@ -42,6 +57,7 @@ func _ready():
 	page_status_label = find_child("PageStatus", true, false) as Label
 	set_filter_button = find_child("SetFilter", true, false) as OptionButton
 	_setup_set_filter()
+	_setup_clipboard_controls()
 	_draft_mode = not GS.draft_pool_decklist.is_empty()
 	_configure_mode_ui()
 	if _draft_mode:
@@ -79,6 +95,250 @@ func _on_set_filter_selected(index: int) -> void:
 		coll.page = 0
 		coll.populate()
 
+func _setup_clipboard_controls() -> void:
+	var buttons_box := find_child("Buttons", true, false) as VBoxContainer
+	var load_btn := find_child("Load", true, false) as Control
+	if is_instance_valid(buttons_box) and buttons_box.get_node_or_null("CopyImportRow") == null:
+		copy_import_row = HBoxContainer.new()
+		copy_import_row.name = "CopyImportRow"
+		copy_import_row.add_theme_constant_override("separation", 8)
+
+		copy_deck_button = Button.new()
+		copy_deck_button.name = "CopyDeck"
+		copy_deck_button.text = "Copy Deck"
+		copy_deck_button.custom_minimum_size = Vector2(0, TouchInput.MIN_TOUCH_TARGET_SIZE)
+		copy_deck_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		copy_deck_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		copy_deck_button.pressed.connect(_on_copy_deck_pressed)
+		copy_import_row.add_child(copy_deck_button)
+
+		import_deck_button = Button.new()
+		import_deck_button.name = "ImportDeck"
+		import_deck_button.text = "Import Deck"
+		import_deck_button.custom_minimum_size = Vector2(0, TouchInput.MIN_TOUCH_TARGET_SIZE)
+		import_deck_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		import_deck_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		import_deck_button.pressed.connect(_on_import_deck_pressed)
+		copy_import_row.add_child(import_deck_button)
+
+		buttons_box.add_child(copy_import_row)
+		var insert_at := load_btn.get_index() + 1 if is_instance_valid(load_btn) else buttons_box.get_child_count() - 1
+		buttons_box.move_child(copy_import_row, insert_at)
+
+		clipboard_feedback_label = Label.new()
+		clipboard_feedback_label.name = "ClipboardFeedback"
+		clipboard_feedback_label.visible = false
+		clipboard_feedback_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		clipboard_feedback_label.add_theme_font_override("font", BODY_FONT)
+		clipboard_feedback_label.add_theme_font_size_override("font_size", 15)
+		buttons_box.add_child(clipboard_feedback_label)
+		buttons_box.move_child(clipboard_feedback_label, copy_import_row.get_index() + 1)
+
+	if get_node_or_null("ImportDeckLayer") == null:
+		var layer := CanvasLayer.new()
+		layer.name = "ImportDeckLayer"
+		layer.layer = 90
+		add_child(layer)
+
+		import_overlay = Control.new()
+		import_overlay.name = "ImportDeckOverlay"
+		import_overlay.visible = false
+		import_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		import_overlay.theme = MAIN_THEME
+		layer.add_child(import_overlay)
+
+		import_dimmer = ColorRect.new()
+		import_dimmer.name = "Dimmer"
+		import_dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		import_dimmer.color = Color(0.015, 0.02, 0.024, 0.84)
+		import_dimmer.gui_input.connect(_on_import_dimmer_input)
+		import_overlay.add_child(import_dimmer)
+
+		var center := CenterContainer.new()
+		center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+		center.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		import_overlay.add_child(center)
+
+		import_panel = PanelContainer.new()
+		import_panel.name = "ImportDeckPanel"
+		import_panel.custom_minimum_size = Vector2(620, 0)
+		import_panel.add_theme_stylebox_override("panel", MODAL_PANEL_STYLE)
+		center.add_child(import_panel)
+
+		var margin := MarginContainer.new()
+		margin.add_theme_constant_override("margin_left", 24)
+		margin.add_theme_constant_override("margin_top", 20)
+		margin.add_theme_constant_override("margin_right", 24)
+		margin.add_theme_constant_override("margin_bottom", 20)
+		import_panel.add_child(margin)
+
+		var vbox := VBoxContainer.new()
+		vbox.add_theme_constant_override("separation", 12)
+		margin.add_child(vbox)
+
+		var title := Label.new()
+		title.name = "ImportTitle"
+		title.text = "IMPORT DECK"
+		title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		title.add_theme_font_override("font", NAV_FONT)
+		title.add_theme_font_size_override("font_size", 28)
+		title.add_theme_color_override("font_color", Color("#F3EFE6"))
+		vbox.add_child(title)
+
+		var hint := Label.new()
+		hint.name = "ImportHint"
+		hint.text = "Paste canonical `qty;set.CardId` or human-readable `qty Card Name` lines (max 3 copies per card)."
+		hint.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		hint.add_theme_font_override("font", BODY_FONT)
+		hint.add_theme_font_size_override("font_size", 16)
+		hint.add_theme_color_override("font_color", Color("#AEB4B2"))
+		vbox.add_child(hint)
+
+		import_text_edit = TextEdit.new()
+		import_text_edit.name = "ImportTextEdit"
+		import_text_edit.custom_minimum_size = Vector2(560, 260)
+		import_text_edit.placeholder_text = "# My Ash Deck\n3;base.BlitzRobbers\n2 Crimson Warmonger"
+		import_text_edit.add_theme_font_override("font", BODY_FONT)
+		import_text_edit.add_theme_font_size_override("font_size", 17)
+		vbox.add_child(import_text_edit)
+
+		import_validation_label = Label.new()
+		import_validation_label.name = "ImportValidationLabel"
+		import_validation_label.visible = false
+		import_validation_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+		import_validation_label.add_theme_font_override("font", BODY_FONT)
+		import_validation_label.add_theme_font_size_override("font_size", 16)
+		import_validation_label.add_theme_color_override("font_color", Color("#E07870"))
+		vbox.add_child(import_validation_label)
+
+		var btn_row := HBoxContainer.new()
+		btn_row.add_theme_constant_override("separation", 10)
+		vbox.add_child(btn_row)
+
+		var paste_btn := Button.new()
+		paste_btn.name = "PasteClipboardButton"
+		paste_btn.text = "PASTE CLIPBOARD"
+		paste_btn.custom_minimum_size = Vector2(0, 48)
+		paste_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		paste_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		paste_btn.pressed.connect(_on_paste_clipboard_pressed)
+		btn_row.add_child(paste_btn)
+
+		var confirm_btn := Button.new()
+		confirm_btn.name = "ConfirmImportButton"
+		confirm_btn.text = "IMPORT"
+		confirm_btn.theme_type_variation = &"PrimaryButton"
+		confirm_btn.custom_minimum_size = Vector2(0, 48)
+		confirm_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		confirm_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		confirm_btn.pressed.connect(_on_confirm_import_pressed)
+		btn_row.add_child(confirm_btn)
+
+		var cancel_btn := Button.new()
+		cancel_btn.name = "CancelImportButton"
+		cancel_btn.text = "CANCEL"
+		cancel_btn.theme_type_variation = &"GhostButton"
+		cancel_btn.custom_minimum_size = Vector2(0, 48)
+		cancel_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		cancel_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		cancel_btn.pressed.connect(_close_import_modal)
+		btn_row.add_child(cancel_btn)
+
+func _set_clipboard_feedback(msg: String, is_error := false) -> void:
+	if not is_instance_valid(clipboard_feedback_label):
+		return
+	clipboard_feedback_label.text = msg
+	clipboard_feedback_label.visible = not msg.is_empty()
+	clipboard_feedback_label.add_theme_color_override("font_color", Color("#E07870") if is_error else Color("#C8A24B"))
+
+func export_current_deck_text() -> String:
+	return DeckClipboard.format_deck_export(GS.deck_name, GS.decklist)
+
+func copy_deck_to_clipboard() -> String:
+	if GS.decklist.is_empty():
+		_set_clipboard_feedback("Add cards to your deck before copying.", true)
+		SFX.play(&"ui_error")
+		return ""
+	var exported := export_current_deck_text()
+	DisplayServer.clipboard_set(exported)
+	_set_clipboard_feedback("Copied %d cards to clipboard." % GS.decklist.size(), false)
+	SFX.play(&"ui_confirm")
+	return exported
+
+func _on_copy_deck_pressed() -> void:
+	copy_deck_to_clipboard()
+
+func open_import_modal(initial_text: String = "") -> void:
+	if not is_instance_valid(import_overlay):
+		return
+	if is_instance_valid(import_validation_label):
+		import_validation_label.visible = false
+		import_validation_label.text = ""
+	if is_instance_valid(import_text_edit):
+		var seed_text := initial_text
+		if seed_text.is_empty():
+			seed_text = DisplayServer.clipboard_get()
+		import_text_edit.text = seed_text
+	import_overlay.show()
+	MotionTokens.animate_modal_open(self, import_dimmer, import_panel, 0.18)
+
+func _on_import_deck_pressed() -> void:
+	SFX.play(&"ui_confirm")
+	open_import_modal()
+
+func _on_paste_clipboard_pressed() -> void:
+	if is_instance_valid(import_text_edit):
+		import_text_edit.text = DisplayServer.clipboard_get()
+	SFX.play(&"ui_confirm")
+
+func _close_import_modal() -> void:
+	SFX.play(&"ui_cancel")
+	if is_instance_valid(import_overlay):
+		import_overlay.hide()
+
+func _on_import_dimmer_input(event: InputEvent) -> void:
+	TouchInput.record_pointer_event(event)
+	if TouchInput.is_emulated_mouse(event):
+		return
+	if TouchInput.is_desktop_left_press(event) or (event is InputEventScreenTouch and not event.pressed and not TouchInput.is_touch_canceled(event)):
+		_close_import_modal()
+		if is_instance_valid(import_dimmer):
+			import_dimmer.accept_event()
+
+func _on_confirm_import_pressed() -> void:
+	var raw_text := import_text_edit.text if is_instance_valid(import_text_edit) else ""
+	var result := import_deck_from_text(raw_text)
+	if result.ok and is_instance_valid(import_overlay):
+		import_overlay.hide()
+
+func import_deck_from_text(raw_text: String) -> Dictionary:
+	var result := DeckClipboard.parse_deck_text(raw_text, GS.collection)
+	if not result.ok:
+		var shown_errors: Array = result.errors.slice(0, 6)
+		if result.errors.size() > 6:
+			shown_errors.append("...and %d more error(s)." % (result.errors.size() - 6))
+		var msg := "\n".join(shown_errors)
+		if is_instance_valid(import_validation_label):
+			import_validation_label.text = msg
+			import_validation_label.visible = true
+		_set_clipboard_feedback(shown_errors[0], true)
+		SFX.play(&"ui_error")
+		return result
+	GS.decklist = result.cards
+	if not str(result.name).is_empty():
+		GS.deck_name = str(result.name)
+		var deck_name_edit := find_child("DeckName", true, false) as LineEdit
+		if is_instance_valid(deck_name_edit):
+			deck_name_edit.text = GS.deck_name
+	GS.decklist_changed = true
+	update_deck_count()
+	if is_instance_valid(import_validation_label):
+		import_validation_label.visible = false
+		import_validation_label.text = ""
+	_set_clipboard_feedback("Imported %d cards (%d unique)." % [result.cards.size(), result.entries.size()], false)
+	SFX.play(&"ui_confirm")
+	return result
+
 func _configure_mode_ui() -> void:
 	var deck_name_edit := find_child("DeckName", true, false) as Control
 	var draft_header := find_child("DraftHeader", true, false) as Control
@@ -97,6 +357,10 @@ func _configure_mode_ui() -> void:
 		load_btn.visible = not _draft_mode
 	if is_instance_valid(new_btn):
 		new_btn.visible = not _draft_mode
+	if is_instance_valid(copy_import_row):
+		copy_import_row.visible = not _draft_mode
+	if is_instance_valid(clipboard_feedback_label):
+		clipboard_feedback_label.visible = false
 	if is_instance_valid(set_filter_button):
 		set_filter_button.visible = not _draft_mode
 	if is_instance_valid(error_label):

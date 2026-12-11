@@ -2,7 +2,7 @@ extends "res://src/GameBoard/MainContainer.gd"
 
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
-const LABEL_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
+const OptionsPanelBuilder = preload("res://src/GlobalScripts/OptionsPanelBuilder.gd")
 
 # The artwork worker is an autoload, so it survives menu navigation.
 @onready var art_container: MarginContainer = $ArtDownloadStatus
@@ -17,6 +17,7 @@ const LABEL_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
 @onready var sfx_value: Label = $MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/SfxRow/SfxValue
 @onready var options_dimmer: ColorRect = $MenuOptionsOverlay/Dimmer
 var _anim_speed_option: OptionButton
+var _options_refs: Dictionary = {}
 
 func _ready() -> void:
 	super._ready()
@@ -24,7 +25,11 @@ func _ready() -> void:
 		art_retry.custom_minimum_size = Vector2(maxf(art_retry.custom_minimum_size.x, 120.0), maxf(art_retry.custom_minimum_size.y, 46.0))
 	if is_instance_valid(options_dimmer):
 		options_dimmer.gui_input.connect(_on_options_dimmer_input)
-	_ensure_animation_speed_row()
+	if is_instance_valid(options_panel):
+		options_panel.custom_minimum_size.x = maxf(options_panel.custom_minimum_size.x, 560.0)
+	_build_options_controls()
+	if not O.settings_changed.is_connected(_sync_sfx_slider):
+		O.settings_changed.connect(_sync_sfx_slider)
 	_sync_sfx_slider()
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
@@ -34,37 +39,12 @@ func _ready() -> void:
 	if not ArtDownload.has_started:
 		ArtDownload.start()
 
-func _ensure_animation_speed_row() -> void:
+func _build_options_controls() -> void:
 	if not is_instance_valid(sfx_slider):
 		return
-	var sfx_row := sfx_slider.get_parent()
-	if not is_instance_valid(sfx_row) or not is_instance_valid(sfx_row.get_parent()):
-		return
-	var parent := sfx_row.get_parent()
-	if parent.get_node_or_null("AnimSpeedRow") != null:
-		_anim_speed_option = parent.find_child("AnimSpeedOption", true, false) as OptionButton
-		return
-	var row := HBoxContainer.new()
-	row.name = "AnimSpeedRow"
-	row.add_theme_constant_override("separation", 14)
-	var lbl := Label.new()
-	lbl.name = "AnimSpeedLabel"
-	lbl.text = "ANIMATIONS"
-	lbl.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	lbl.add_theme_font_override("font", LABEL_FONT)
-	lbl.add_theme_font_size_override("font_size", 22)
-	row.add_child(lbl)
-	_anim_speed_option = OptionButton.new()
-	_anim_speed_option.name = "AnimSpeedOption"
-	_anim_speed_option.custom_minimum_size = Vector2(210.0, TouchInput.MIN_TOUCH_TARGET_SIZE)
-	_anim_speed_option.size_flags_horizontal = Control.SIZE_EXPAND_FILL
-	for i in range(MotionTokens.SPEED_LABELS.size()):
-		_anim_speed_option.add_item(MotionTokens.SPEED_LABELS[i], i)
-	_anim_speed_option.item_selected.connect(_on_animation_speed_selected)
-	row.add_child(_anim_speed_option)
-	parent.add_child(row)
-	parent.move_child(row, sfx_row.get_index() + 1)
+	var sfx_row := sfx_slider.get_parent() as HBoxContainer
+	_options_refs = OptionsPanelBuilder.build(sfx_row, sfx_slider, sfx_value, 20)
+	_anim_speed_option = _options_refs.get("anim_speed_option") as OptionButton
 
 func _on_animation_speed_selected(index: int) -> void:
 	O.set_animation_speed(index)
@@ -86,19 +66,15 @@ func _apply_safe_area() -> void:
 		art_container.add_theme_constant_override("margin_bottom", int(roundf(16.0 + float(safe["bottom"]))))
 
 func _exit_tree() -> void:
+	if O.settings_changed.is_connected(_sync_sfx_slider):
+		O.settings_changed.disconnect(_sync_sfx_slider)
 	if ArtDownload.progress_changed.is_connected(_on_art_progress):
 		ArtDownload.progress_changed.disconnect(_on_art_progress)
 	if ArtDownload.finished.is_connected(_on_art_finished):
 		ArtDownload.finished.disconnect(_on_art_finished)
 
 func _sync_sfx_slider() -> void:
-	if is_instance_valid(sfx_slider):
-		var bus_index := AudioServer.get_bus_index("SFX")
-		if bus_index >= 0:
-			sfx_slider.set_value_no_signal(0.0 if AudioServer.is_bus_mute(bus_index) else db_to_linear(AudioServer.get_bus_volume_db(bus_index)) * 100.0)
-		_update_sfx_value(sfx_slider.value)
-	if is_instance_valid(_anim_speed_option):
-		_anim_speed_option.select(clampi(O.animation_speed, MotionTokens.SPEED_NORMAL, MotionTokens.SPEED_REDUCED))
+	OptionsPanelBuilder.sync(_options_refs)
 
 func _on_options_pressed() -> void:
 	SFX.play(&"ui_confirm")
@@ -127,7 +103,7 @@ func _on_sfx_volume_changed(value: float) -> void:
 
 func _update_sfx_value(value: float) -> void:
 	if is_instance_valid(sfx_value):
-		sfx_value.text = "%d%%" % roundi(value)
+		sfx_value.text = "MUTE" if O.sfx_muted else "%d%%" % roundi(value)
 
 func _refresh_art_status() -> void:
 	art_container.visible = not _art_is_complete(ArtDownload.last_total, ArtDownload.last_completed, ArtDownload.last_failed_count, ArtDownload.last_problem)

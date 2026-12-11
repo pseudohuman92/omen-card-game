@@ -62,6 +62,10 @@ const MATCH_LOADING_TIMEOUT_MS := 20000
 var _card_movement
 var _battle_left_spacer: Control
 var _options_button: Button
+var _action_log = preload("res://src/GameBoard/BoardActionLog.gd").new()
+var _action_log_button: Button
+var _action_log_drawer: PanelContainer
+var _action_log_unread := 0
 var _deck_touch_state := {}
 var _tutorial_target_touches := {}
 const CARD_ZONES = ["PlayerHand", "PlayerUnitArea", "PlayerAssetArea", "PlayerDiscard", "OpponentHand", "OpponentUnitArea", "OpponentAssetArea", "OpponentDiscard", "Stack"]
@@ -237,6 +241,7 @@ func _apply_reference_board_composition():
 	_prepare_information_panels()
 	_setup_deck_count_hover()
 	_create_options_button()
+	_create_action_log_ui()
 	_setup_touch_scroll_containers()
 	_setup_loading_panel_touch()
 	_create_phase_indicator()
@@ -286,6 +291,66 @@ func _on_board_options_pressed():
 	var options := _find_board_node("OptionsOverlay") as Control
 	if is_instance_valid(options):
 		options.visible = not options.visible
+
+func _create_action_log_ui() -> void:
+	if not is_instance_valid(_board_hud_root):
+		return
+	if not is_instance_valid(_action_log_button):
+		var button := Button.new()
+		button.name = "ActionLogToggleButton"
+		button.text = "LOG"
+		button.toggle_mode = true
+		button.custom_minimum_size = Vector2(104, 46)
+		button.theme = preload("res://src/Themes/MainTheme.tres")
+		button.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
+		button.add_theme_font_size_override("font_size", 18)
+		button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		button.toggled.connect(_on_action_log_toggled)
+		_board_hud_root.add_child(button)
+		_action_log_button = button
+	if not is_instance_valid(_action_log_drawer):
+		var drawer := preload("res://src/GameBoard/ActionLogDrawer.gd").new()
+		drawer.close_requested.connect(_on_action_log_close_requested)
+		_board_hud_root.add_child(drawer)
+		_action_log_drawer = drawer
+	var default_open: bool = bool(O.action_log_visible_by_default) and not tutorial_mode
+	set_action_log_open(default_open, false)
+
+func set_action_log_open(open_state: bool, play_sound := false) -> void:
+	if is_instance_valid(_action_log_drawer):
+		_action_log_drawer.visible = open_state
+	if is_instance_valid(_action_log_button):
+		_action_log_button.set_pressed_no_signal(open_state)
+	if open_state:
+		_action_log_unread = 0
+	_update_action_log_button_label()
+	if play_sound:
+		SFX.play(&"ui_confirm" if open_state else &"ui_cancel")
+
+func _on_action_log_toggled(pressed: bool) -> void:
+	set_action_log_open(pressed, true)
+
+func _on_action_log_close_requested() -> void:
+	set_action_log_open(false, true)
+
+func _update_action_log_button_label() -> void:
+	if not is_instance_valid(_action_log_button):
+		return
+	var is_open := is_instance_valid(_action_log_drawer) and _action_log_drawer.visible
+	if not is_open and _action_log_unread > 0:
+		_action_log_button.text = "LOG (%d)" % mini(_action_log_unread, 99)
+	else:
+		_action_log_button.text = "LOG"
+
+func _record_action_log(previous_state, new_state) -> void:
+	var added: Array[Dictionary] = _action_log.record_snapshot(previous_state, new_state)
+	if added.is_empty():
+		return
+	if is_instance_valid(_action_log_drawer):
+		_action_log_drawer.append_entries(added)
+		if not _action_log_drawer.visible:
+			_action_log_unread += added.size()
+			_update_action_log_button_label()
 
 func _setup_touch_scroll_containers():
 	if _player_hand is ScrollContainer:
@@ -671,6 +736,8 @@ func _layout_board_hud():
 		"opponent_front": _opponent_front,
 		"player_front": _player_front,
 		"options_button": _options_button,
+		"action_log_button": _action_log_button,
+		"action_log_drawer": _action_log_drawer,
 		"action_buttons": _action_buttons,
 		"selection_message_panel": _selection_message_panel,
 		"stack_container": _stack_container,
@@ -694,6 +761,11 @@ func _place_board_hud_control(control: Control, position: Vector2, size: Vector2
 
 func initialize_game_state(new_state):
 	_match_loading_started_msec = 0
+	_action_log.reset()
+	_action_log_unread = 0
+	if is_instance_valid(_action_log_drawer):
+		_action_log_drawer.clear_entries()
+	_update_action_log_button_label()
 	# Establish IDs before creating the match socket or displaying any zones.
 	GS.gameState = new_state
 	GS.gameId = new_state.get_id()
@@ -794,6 +866,7 @@ func _apply_game_state_visual(new_state, skip_collisions: bool) -> void:
 	_sync_zone("Stack", new_state.get_stack())
 	_animate_zone_changes(origins, previous_state, new_state, stack_top_rect)
 	_animate_damage(new_state, previous_state, skip_collisions)
+	_record_action_log(previous_state, new_state)
 	_presented_state = new_state
 
 	_sync_local_block_selections()
