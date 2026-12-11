@@ -1,7 +1,7 @@
 # Goal: OMEN-QA-004 — Analyze & Refactor Server Regression Tests
 
 - **Goal ID:** `OMEN-QA-004`
-- **Status:** `Planned` (registered by user 2026-12-10; P2)
+- **Status:** `Approved / Queued (Phase 2 starts right after OMEN-ENGINE-003 merges)` (user approved all 5 recommendations 2026-12-11: consolidate tiny `<=3 @Test` files preserving `test_impact.py` accuracy, prune 14 unused `sets/test/*.java` stubs, optimize `DeterministicMatchReplayTest` w/ zero horizon loss, add `Guides/docs/*.md` to `is_non_runtime_meta()`, keep `Server/pom.xml` single-JVM)
 - **Priority:** `P2`
 - **Branch:** `work/omen-qa-004`
 - **Dependencies:** `OMEN-EVENT-001` (complete)
