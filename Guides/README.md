@@ -59,6 +59,7 @@ This directory holds OMEN's authoritative card database, gameplay rulebook, engi
 - [`UI_AUDIT_AND_OVERHAUL.md`](docs/UI_AUDIT_AND_OVERHAUL.md) — Dark Low Fantasy client UI audit and design-system overhaul (`OMEN-CLIENT-UI-001`).
 - [`CLIENT_UI_ASSET_KIT.md`](docs/CLIENT_UI_ASSET_KIT.md) — 69-asset / 87-PNG client UI kit and companion `.tres` `StyleBoxTexture` presets (`OMEN-CLIENT-UI-KIT-001`).
 - [`CLIENT_THEMES_DESIGN.md`](docs/CLIENT_THEMES_DESIGN.md) — 7 WCAG-verified switchable Dark Low Fantasy client themes, 5 board backdrops, and 6 card-back accents (`OMEN-THEMES-001`).
+- [`COSMETICS_STORE_DESIGN.md`](docs/COSMETICS_STORE_DESIGN.md) — Strictly cosmetics-only storefront, Omen Shards currency policy, atomic idempotent ledger, and pluggable checkout receipt seam (`OMEN-STORE-001`, `STORE-1A`).
 - [`CLIENT_ANIMATIONS_PLAN.md`](docs/CLIENT_ANIMATIONS_PLAN.md) — Client motion audit, Dark Low Fantasy card/combat animations, and motion settings (`OMEN-CLIENT-ANIM-001`).
 - [`CLIENT_SOUND_EFFECTS_DESIGN.md`](docs/CLIENT_SOUND_EFFECTS_DESIGN.md) — Client sound-effect taxonomy, mixing, and playback architecture (`OMEN-AUDIO-001` / `OMEN-AUDIO-002`).
 - [`INTERACTIVE_TUTORIAL_DESIGN.md`](docs/INTERACTIVE_TUTORIAL_DESIGN.md) — Server-backed interactive tutorial flow and lesson architecture (`OMEN-TUTORIAL-001` / `OMEN-TUTORIAL-002`).
