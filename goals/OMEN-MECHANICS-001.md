@@ -35,3 +35,9 @@ Design **25 new candidate mechanics (5 per faction)** across all five OMEN facti
   - **Ash Front (Red):** `Shrapnel N` (R1), `Sabotage` (R2)
   - **Aegis Directorate (Yellow):** `Overwatch N` (Y1), `Lockdown N` (Y2)
 - **Verification:** `python3 -B -W error -m unittest discover -s Scripts -v` → **77/77 tests PASS** (0 failures, 0 warnings).
+- **User Approved Selections (2026-12-10):**
+  - **Parallax (Blue) — 2/2 Approved (Complete):** `Extrapolate` (B1), `Displace N` (B2).
+  - **Primordial Strain (Green) — 0/2 Approved:** 2 open slots → delegated to `OMEN-MECHANICS-002`.
+  - **Hollow Covenant (Purple) — 1/2 Approved:** `Lien N` (P2) approved; 1 open slot → delegated to `OMEN-MECHANICS-002`.
+  - **Ash Front (Red) — 1/2 Approved:** `Shrapnel N` (R1) approved; 1 open slot → delegated to `OMEN-MECHANICS-002`.
+  - **Aegis Directorate (Yellow) — 1/2 Approved:** `Lockdown N` (Y2) approved; 1 open slot → delegated to `OMEN-MECHANICS-002`.
