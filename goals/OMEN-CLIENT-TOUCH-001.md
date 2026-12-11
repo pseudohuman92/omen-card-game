@@ -1,7 +1,7 @@
 # Goal: OMEN-CLIENT-TOUCH-001 — Mobile Touchscreen Controls & Responsive Touch UX
 
 - **Goal ID:** `OMEN-CLIENT-TOUCH-001`
-- **Status:** `Verified (Automated) / Pending External Device Check` (code + 65/65 automated headless/graphical/integration tests merged to `main` 2026-12-10; only external physical mobile/Android check remains, gated on `OMEN-MOBILE-EXPORT-001`; does not block `OMEN-CLIENT-UI-001`)
+- **Status:** `Complete (Closed 2026-12-11 per user direction)` (code + 65/65 automated headless/graphical/integration tests merged to `main`; physical mobile device check waived by user)
 - **Priority:** `P2`
 - **Branch:** `work/omen-client-touch-001`
 - **Dependencies:** None
