@@ -11,6 +11,8 @@ const DeltaApplier = preload("res://src/GlobalScripts/GameStateDeltaApplier.gd")
 var _client = WebSocketPeer.new()
 var _write_mode = WebSocketPeer.WRITE_MODE_BINARY
 var _polling = false
+var _should_authenticate = false
+var _auth_sent = false
 var _game_ended = false
 var _reveal_count = 0
 var _last_revision: int = 0
@@ -427,6 +429,8 @@ func request_decision(kind, request):
 func connect_to_server():
 	GS.connection_error = ""
 	GS.is_waiting = true
+	_should_authenticate = true
+	_auth_sent = false
 	var url = GS.get_game_URL()
 	if url == null or str(url).is_empty():
 		_fail("This game type has no configured match endpoint.")
@@ -437,10 +441,21 @@ func connect_to_server():
 		_fail("Could not connect to the match: %s" % error_string(error))
 	return error
 
+func _send_authenticate() -> void:
+	var cm = GS.ClientGameMessages.ClientGameMessage.new()
+	var auth = cm.new_authenticate()
+	auth.set_sessionToken(GS.session_token)
+	var error = Transport.send_bytes(_client, cm.to_bytes(), _write_mode)
+	if error != OK:
+		_fail("Could not authenticate match session: %s" % error_string(error))
+
 func _process(_delta):
 	if not _polling:
 		return
 	var state = Transport.poll_state(_client)
+	if state == WebSocketPeer.STATE_OPEN and _should_authenticate and not _auth_sent:
+		_auth_sent = true
+		_send_authenticate()
 	if state == WebSocketPeer.STATE_OPEN or state == WebSocketPeer.STATE_CLOSING:
 		# Terminal frames may already be queued while the close handshake is pending.
 		_client_received()

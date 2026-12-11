@@ -22,6 +22,7 @@ public final class HealthHandler {
         resp.setContentType("application/json");
         resp.setCharacterEncoding(StandardCharsets.UTF_8.name());
         resp.setHeader("Cache-Control", "no-store");
+        resp.setHeader("X-Content-Type-Options", "nosniff");
         resp.getWriter().write(body);
         resp.getWriter().flush();
     }

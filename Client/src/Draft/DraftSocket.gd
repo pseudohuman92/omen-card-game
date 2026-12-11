@@ -13,6 +13,8 @@ signal connection_failed(reason)
 
 var _client := WebSocketPeer.new()
 var _polling := false
+var _should_authenticate := false
+var _auth_sent := false
 var _closing := false
 var _close_deadline := 0
 var _completed := false
@@ -23,6 +25,8 @@ var _decision_id := ""
 
 func connect_to_server() -> Error:
 	_closing = false
+	_should_authenticate = true
+	_auth_sent = false
 	var url = GS.get_game_URL()
 	if url == null or str(url).is_empty():
 		_fail("This draft has no configured endpoint.")
@@ -32,6 +36,14 @@ func connect_to_server() -> Error:
 	if error != OK:
 		_fail("Could not connect to the draft: %s" % error_string(error))
 	return error
+
+func _send_authenticate() -> void:
+	var cm = GS.ClientGameMessages.ClientGameMessage.new()
+	var auth = cm.new_authenticate()
+	auth.set_sessionToken(GS.session_token)
+	var error := Transport.send_bytes(_client, cm.to_bytes())
+	if error != OK:
+		_fail("Could not authenticate draft session: %s" % error_string(error))
 
 func pick_card(card_id: String) -> Error:
 	# The server sends the next offer after both players have committed a pick.
@@ -55,6 +67,9 @@ func _process(_delta: float) -> void:
 	if not _polling:
 		return
 	var state = Transport.poll_state(_client)
+	if state == WebSocketPeer.STATE_OPEN and _should_authenticate and not _auth_sent:
+		_auth_sent = true
+		_send_authenticate()
 	if state != WebSocketPeer.STATE_CONNECTING:
 		_receive_packets()
 	if _closing and state != WebSocketPeer.STATE_CLOSED and Time.get_ticks_msec() >= _close_deadline:

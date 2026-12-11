@@ -14,6 +14,7 @@ import java.io.IOException;
 import java.nio.ByteBuffer;
 import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
 
@@ -26,12 +27,15 @@ import static java.util.logging.Level.SEVERE;
  * enforcing {@link com.visitor.game.tutorial.TutorialStepGuard}, driving
  * {@link ScriptedTutorialOpponent}, and keeping the socket open across chapter transitions.
  */
-@ServerEndpoint(value = "/tutorial/{playerId}/{gameID}/{opponentId}")
+@ServerEndpoint(value = "/tutorial/{playerId}/{gameID}/{opponentId}", configurator = OmenEndpointConfigurator.class)
 public class TutorialEndpoint implements GameEndpointInterface {
     private static final Logger LOG = Logger.getLogger(TutorialEndpoint.class.getName());
     private static final int ACTION_DELAY_MS = Math.max(0, Integer.getInteger("visitor.tutorial.actionDelayMillis", 350));
 
     volatile Session session;
+    private volatile boolean authenticated;
+    private volatile ScheduledFuture<?> authTimeoutFuture;
+    private TokenBucketRateLimiter rateLimiter;
     UUID playerId;
     UUID gameID;
     UUID opponentId;
@@ -42,28 +46,70 @@ public class TutorialEndpoint implements GameEndpointInterface {
                        @PathParam("playerId") String playerId,
                        @PathParam("opponentId") String opponentId) throws IOException {
         this.session = session;
-        this.playerId = UUID.fromString(playerId);
-        this.gameID = UUID.fromString(gameID);
-        this.opponentId = UUID.fromString(opponentId);
+        this.authenticated = false;
+        this.rateLimiter = TokenBucketRateLimiter.forGameplay();
+        this.playerId = EndpointSecuritySupport.parseUuidOrClose(session, playerId, "playerId");
+        if (this.playerId == null) return;
+        this.gameID = EndpointSecuritySupport.parseUuidOrClose(session, gameID, "gameID");
+        if (this.gameID == null) return;
+        this.opponentId = EndpointSecuritySupport.parseUuidOrClose(session, opponentId, "opponentId");
+        if (this.opponentId == null) return;
         session.getBasicRemote().setBatchingAllowed(false);
         session.getAsyncRemote().setBatchingAllowed(false);
-        session.setMaxIdleTimeout(0);
-        GeneralEndpoint.getGameServer().addTutorialConnection(this.gameID, this, this.playerId, this.opponentId);
+        session.setMaxIdleTimeout(EndpointSecuritySupport.gameIdleTimeoutMillis());
+        session.setMaxBinaryMessageBufferSize(EndpointSecuritySupport.MAX_GAME_FRAME_BYTES);
+        this.authTimeoutFuture = EndpointSecuritySupport.scheduleAuthTimeout(session, () -> this.authenticated);
     }
 
-    @OnMessage(maxMessageSize = 5242880)
+    @OnMessage(maxMessageSize = EndpointSecuritySupport.MAX_GAME_FRAME_BYTES)
     public void onMessage(Session session, byte[] bytes) {
+        if (rateLimiter != null && !rateLimiter.tryConsume()) {
+            EndpointSecuritySupport.closePolicyViolation(session, "Rate limit exceeded");
+            return;
+        }
+        ClientGameMessage message;
         try {
-            ClientGameMessage message = ClientGameMessage.parseFrom(bytes);
+            message = ClientGameMessage.parseFrom(bytes);
+        } catch (InvalidProtocolBufferException e) {
+            LOG.warning(() -> "Invalid tutorial message matchId=" + gameID + " playerId=" + playerId);
+            EndpointSecuritySupport.closePolicyViolation(session, "Malformed tutorial message");
+            return;
+        }
+        if (!authenticated) {
+            if (!message.hasAuthenticate()) {
+                EndpointSecuritySupport.closePolicyViolation(session, "Authentication required");
+                return;
+            }
+            GameServer server = GeneralEndpoint.getGameServer();
+            SessionRegistry.SessionRecord record = server.getSessionRegistry()
+                    .authenticateToken(message.getAuthenticate().getSessionToken());
+            if (record == null) {
+                EndpointSecuritySupport.closePolicyViolation(session, "Invalid session token");
+                return;
+            }
+            this.authenticated = true;
+            EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+            this.authTimeoutFuture = null;
+            server.addAuthenticatedTutorialConnection(this.gameID, this, this.playerId, this.opponentId, record.sessionId);
+            return;
+        }
+        if (message.hasAuthenticate()) {
+            EndpointSecuritySupport.closePolicyViolation(session, "Already authenticated");
+            return;
+        }
+        try {
             gameServer.handleTutorialMessage(gameID, playerId, message);
-        } catch (InvalidProtocolBufferException | IllegalArgumentException e) {
-            LOG.log(SEVERE, "Invalid tutorial message matchId=" + gameID + " playerId=" + playerId, e);
+        } catch (IllegalArgumentException e) {
+            LOG.warning(() -> "Rejected tutorial message matchId=" + gameID + " playerId=" + playerId);
+            EndpointSecuritySupport.closePolicyViolation(session, "Invalid tutorial command");
         }
     }
 
     @OnClose
     public void onClose(Session session) {
-        if (gameServer != null) {
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
+        if (authenticated && gameServer != null && gameID != null && playerId != null && opponentId != null) {
             gameServer.removeTutorialConnection(gameID, playerId, opponentId, this);
         }
     }
@@ -79,7 +125,7 @@ public class TutorialEndpoint implements GameEndpointInterface {
         if (gameServer != null) {
             gameServer.appendToHistory(gameID, message);
         }
-        if (playerId.equals(targetId)) {
+        if (playerId != null && playerId.equals(targetId)) {
             sendBinary(message);
             if (!message.hasTutorialStateUpdate() && gameServer != null) {
                 TutorialStateUpdate tutorialUpdate = gameServer.evaluateTutorialAfterState(gameID, message);
@@ -89,7 +135,7 @@ public class TutorialEndpoint implements GameEndpointInterface {
                             .build());
                 }
             }
-        } else if (opponentId.equals(targetId) && gameServer != null) {
+        } else if (opponentId != null && opponentId.equals(targetId) && gameServer != null) {
             TutorialSession tutorialSession = gameServer.getTutorialSession(gameID);
             if (tutorialSession != null) {
                 ClientGameMessage response = ScriptedTutorialOpponent.getResponse(tutorialSession, message, opponentId);
@@ -129,6 +175,8 @@ public class TutorialEndpoint implements GameEndpointInterface {
 
     @Override
     public void closeImmediately() {
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
         Session current = session;
         session = null;
         if (current == null) return;
@@ -142,12 +190,32 @@ public class TutorialEndpoint implements GameEndpointInterface {
     }
 
     @Override
+    public void closeUnauthorized() {
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
+        Session current = session;
+        session = null;
+        if (current == null) return;
+        EndpointSecuritySupport.closePolicyViolation(current, "Unauthorized");
+    }
+
+    @Override
+    public void closeReplaced() {
+        EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+        this.authTimeoutFuture = null;
+        Session current = session;
+        session = null;
+        if (current == null) return;
+        EndpointSecuritySupport.closeReplaced(current);
+    }
+
+    @Override
     public void resendLastMessage(UUID targetId) throws IOException, EncodeException {
         if (gameServer == null) return;
         ServerGameMessage message = gameServer.getLastMessage(gameID, targetId);
         if (message != null) {
             send(message.toBuilder(), targetId);
-        } else if (playerId.equals(targetId)) {
+        } else if (playerId != null && playerId.equals(targetId)) {
             TutorialStateUpdate cached = gameServer.getLastTutorialUpdate(gameID);
             if (cached != null) {
                 sendTutorialUpdate(cached);
