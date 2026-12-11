@@ -1,7 +1,7 @@
 # Goal: OMEN-SET-001 — Move Multicolored Cards to Set 2
 
 - **Goal ID:** `OMEN-SET-001`
-- **Status:** `Planned` (registered by user 2026-12-10; P2)
+- **Status:** `Approved / Queued (Phase 2 starts immediately after OMEN-LORE-006 merges)` (user approved 2026-12-11: **1B** migrate IDs to `set2.<Card>` + legacy alias map + `Card Art/set2/`, **2A** `"set2"` / `"Set 2"`, **3A** move 10 dual-color choice+creation Tomes to Set 2 [67 cards] & keep 10 pure `Gain {X}{Y}` + `UniversalCompendium` in Set 1, **4A** Set 1 only by default + Set 1+2 toggle & replace `AiPlayer` `CrimsonWarmonger`)
 - **Priority:** `P2`
 - **Branch:** `work/omen-set-001`
 - **Dependencies:** `OMEN-SERVER-001` (done, `68af7ce`)
