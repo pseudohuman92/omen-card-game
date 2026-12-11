@@ -1,7 +1,7 @@
 # Goal: OMEN-ENGINE-003 — Rules-Engine Refactor & Card-Authoring Streamlining
 
 - **Goal ID:** `OMEN-ENGINE-003`
-- **Status:** `Planned` (expanded 2026-12-10 per user direction: full rules-engine refactor to streamline development and make implementing new cards correctly easier)
+- **Status:** `Approved / Queued (Phase 2 starts right after OMEN-BALANCE-002/LORE-006/SET-001 merge)` (user approved all 6 recommendations `D1`–`D6` 2026-12-11: thin `Game` facade, `EventStagingEngine` first, replace `Hashmap`/`UUIDHelper`/`HelperFunctions.runIf*`/`Arraylist` + bridge `CounterMap`, fluent Java-9 builders, explicit constructors + `omen_cards.json` parity test, phased vertical card migration batches)
 - **Priority:** `P2`
 - **Branch:** `work/omen-engine-003`
 - **Dependencies:** `OMEN-QA-001` (done), `OMEN-ENGINE-001` (done), `OMEN-EVENT-001`, `OMEN-CARDS-001` (prefer `OMEN-ENGINE-002` replay safeguard first)
