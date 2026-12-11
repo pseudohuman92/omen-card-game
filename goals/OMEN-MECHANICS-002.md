@@ -1,7 +1,7 @@
 # Goal: OMEN-MECHANICS-002 — Design Round-2 Candidate Mechanics for Unapproved Faction Slots
 
 - **Goal ID:** `OMEN-MECHANICS-002`
-- **Status:** `Completed (Ready for Merge)` (Wave 5B; design-only; registered by user 2026-12-10; P2)
+- **Status:** `Complete` (Wave 5B; merged `adbe121`; all 5 recommended Round-2 mechanics approved by user 2026-12-10: `Overgrow`, `Gorge N`, `Bloodpact N`, `Surge {N}`, `Escort N` — completing 10/10 faction mechanic slots)
 - **Priority:** `P2`
 - **Branch:** `work/omen-mechanics-002`
 - **Dependencies:** `OMEN-MECHANICS-001` (done, `14d6a5b`), `OMEN-COLOR-PIE-001` (authoritative faction strengths, weaknesses & prohibitions)

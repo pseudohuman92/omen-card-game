@@ -22,11 +22,12 @@ OMEN is a **Dark Low Fantasy** tactical card game set in a weathered contemporar
 2. **Card Speed & Types:** `Action` + independent `Fast` supertype (`Fast Action`). Retired keywords **`Research`** and **`Graft`** remain banned (0 cards).
 3. **Combat Model:** Normal attacks target the opposing player only; `Killer` (Green) is the sole keyword allowing direct unit-vs-unit attack declarations.
 4. **Damage vs. Shield:** Damage triggers require **actual Health damage**; fully Shield-absorbed damage does not qualify. Permanent Shield replenishes at its controller's turn start (before Debt repayment and draw).
-5. **Approved Round-1 Expansion Mechanics Integrated:**
+5. **Approved Expansion Mechanics Integrated (10/10 Slots Complete):**
    - **Parallax (Blue):** `Extrapolate` (top-of-deck discounted play), `Displace N` (tuck enemy unit or Asset Nth from top).
-   - **Covenant (Purple):** `Lien N` (upkeep tax on enemy unit or Asset: pay `{N}` or sacrifice).
-   - **Ash (Red):** `Shrapnel N` (when blocked, deal N damage to opposing player).
-   - **Aegis (Yellow):** `Lockdown N` (disable enemy Asset's abilities and Transform for N turns).
+   - **Primordial Strain (Green):** `Overgrow` (modal: destroy target enemy Asset, or give target allied unit `+1{A}/+1{H}` and `Reach` until EOT), `Gorge N` (whenever an enemy unit dealt damage by this unit this turn dies, `+N{A}/+N{H}` and heal `N{H}` from it).
+   - **Hollow Covenant (Purple):** `Lien N` (upkeep tax on enemy unit or Asset: pay `{N}` or sacrifice), `Bloodpact N` (pay `N{H}` on play for bonus effect).
+   - **Ash (Red):** `Shrapnel N` (when blocked, deal N damage to opposing player), `Surge {N}` (alternate accelerated/amped cost or burst effect).
+   - **Aegis (Yellow):** `Lockdown N` (disable enemy Asset's abilities and Transform for N turns), `Escort N` (protective Shield/formation pairing).
 6. **Canon World Framing:** Aegis is a **private/transnational security, containment, and defense consortium** (never a sovereign nation, monarchy, or state regime).
 
 ---
