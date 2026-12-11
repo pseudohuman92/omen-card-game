@@ -1,0 +1,38 @@
+{
+  "channel": "Pre-release",
+  "latestTag": "v0.1.0-prerelease",
+  "latestLabel": "v0.1.0 Pre-release",
+  "updated": "2026-12-11",
+  "itchUrl": "https://pseudohuman.itch.io/omen",
+  "releasesUrl": "https://github.com/pseudohuman92/omen-card-game/releases",
+  "releaseNotesUrl": "https://github.com/pseudohuman92/omen-card-game/releases/tag/v0.1.0-prerelease",
+  "checksumsUrl": "https://github.com/pseudohuman92/omen-card-game/releases/download/v0.1.0-prerelease/SHA256SUMS.txt",
+  "changelogUrl": "changelog.html",
+  "platforms": [
+    {
+      "id": "windows",
+      "name": "Windows",
+      "format": "Executable (.exe)",
+      "size": "389.2 MB",
+      "cta": "Download for Windows",
+      "url": "https://github.com/pseudohuman92/omen-card-game/releases/download/v0.1.0-prerelease/OMEN-Windows.exe"
+    },
+    {
+      "id": "macos",
+      "name": "macOS",
+      "format": "ZIP archive",
+      "size": "342.2 MB",
+      "cta": "Download for macOS",
+      "url": "https://github.com/pseudohuman92/omen-card-game/releases/download/v0.1.0-prerelease/OMEN-macOS.zip"
+    },
+    {
+      "id": "linux",
+      "name": "Linux",
+      "format": "64-bit executable",
+      "size": "73.5 MB",
+      "cta": "Download for Linux",
+      "url": "https://github.com/pseudohuman92/omen-card-game/releases/download/v0.1.0-prerelease/OMEN-Linux.x86_64"
+    }
+  ],
+  "notes": "Pre-release software may contain bugs. On Linux, mark the binary executable before launching. On macOS, extract the ZIP archive first. For the latest live build features including Set 2, Ranked Ladder, Tournament Runs, Best-of-3 Sideboarding, Themes, and Emotes, see the Changelog or play in your browser on itch.io."
+}

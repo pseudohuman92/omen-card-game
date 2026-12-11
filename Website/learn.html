@@ -4,7 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0c0d">
-  <meta name="description" content="Learn to play Omen: interactive 7-lesson tutorial, crossover guides for experienced TCG players, and complete rules reference.">
+  <meta name="description" content="Learn to play Omen: interactive 7-lesson tutorial, 11 TCG crossover guides, and the complete authoritative rules reference.">
+  <link rel="canonical" href="https://pseudohuman92.github.io/omen-card-game/learn.html">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Omen">
+  <meta property="og:title" content="Learn to Play — Omen">
+  <meta property="og:description" content="Choose your Omen learning path: 7-lesson interactive tutorial, 11 crossover guides, or complete rules reference.">
+  <meta property="og:url" content="https://pseudohuman92.github.io/omen-card-game/learn.html">
+  <meta property="og:image" content="https://pseudohuman92.github.io/omen-card-game/assets/client/tutorial/screenshots/01-board-overview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Learn to Play — Omen">
+  <meta name="twitter:description" content="Learn Omen through interactive lessons, TCG crossover guides, and the full rules reference.">
+  <meta name="twitter:image" content="https://pseudohuman92.github.io/omen-card-game/assets/client/tutorial/screenshots/01-board-overview.jpg">
   <title>Learn to Play — Omen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -37,13 +49,14 @@
         <nav class="learning-paths" aria-label="Choose a learning path">
           <a href="tutorial.html">New to card games <span>Start with your interactive 7-lesson first match</span></a>
           <a href="learn-games.html">Already play a card game <span>Browse 11 crossover guides from Magic, Hearthstone, LoR &amp; more</span></a>
-          <a href="rules.html#setup">Rules reference <span>Read Study, turn structure, stack timing, and keywords</span></a>
+          <a href="rules.html#setup">Rules reference <span>Read Study, Best-of-3 sideboarding, stack timing, and keywords</span></a>
         </nav>
       </div>
     </section>
 
     <nav class="section-wrap legacy-rules-links" aria-label="Rules shortcuts">
       Quick jump:
+      <a href="rules.html#formats">Formats &amp; Bo3</a> ·
       <a href="rules.html#study">Study</a> ·
       <a href="rules.html#turn">Turn order</a> ·
       <a href="rules.html#timing">Stack &amp; Fast</a> ·
@@ -61,16 +74,12 @@
       <a href="learn.html">Learn to play</a>
       <a href="cards.html">Card archive</a>
       <a href="quiz.html">Quiz</a>
+      <a href="changelog.html">Changelog</a>
       <a href="https://github.com/pseudohuman92/omen-card-game" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
     <small>© <span id="year"></span> Omen</small>
   </footer>
 
-  <script>
-    document.getElementById('menu-toggle').addEventListener('click', e =>
-      e.currentTarget.setAttribute('aria-expanded', String(document.querySelector('.nav-links').classList.toggle('is-open')))
-    );
-    if (document.getElementById('year')) document.getElementById('year').textContent = new Date().getFullYear();
-  </script>
+  <script src="site.js"></script>
 </body>
 </html>

@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Validate assembled OMEN website links, assets, CSS URLs, landmarks, retired terms, and omen_cards.json parity."""
+"""Validate assembled OMEN website links, assets, WebP art, emotes, SEO/OG tags, CSS fallbacks, landmarks, retired terms, and omen_cards.json parity."""
 from html.parser import HTMLParser
 from pathlib import Path
 from urllib.parse import parse_qs, unquote, urlsplit
@@ -20,16 +20,31 @@ FORBIDDEN_PATTERNS = [
 
 CSS_URL_RE = re.compile(r'url\(\s*["\']?([^"\')]+)["\']?\s*\)')
 
+EXPECTED_EMOTES = [
+    'emote_adapt.png',
+    'emote_gg.png',
+    'emote_salute.png',
+    'emote_shock.png',
+    'emote_thinking.png',
+    'emote_well_played.png',
+]
+
 
 class Page(HTMLParser):
     def __init__(self, path: Path):
         super().__init__()
         self.text = path.read_text(encoding='utf-8')
+        self.lines = len(self.text.splitlines())
         self.ids: set[str] = set()
         self.links: list[str] = []
         self.card_refs: list[str] = []
         self.titles: list[str] = []
         self.h1s: list[str] = []
+        self.meta_names: dict[str, str] = {}
+        self.meta_props: dict[str, str] = {}
+        self.canonical: str | None = None
+        self.icon_href: str | None = None
+        self.scripts: list[str] = []
         self._in_title = False
         self._in_h1 = False
         self._buf: list[str] = []
@@ -41,8 +56,22 @@ class Page(HTMLParser):
             self.ids.add(attr_map['id'])
         if tag in ('a', 'link') and attr_map.get('href'):
             self.links.append(attr_map['href'])
+        if tag == 'link':
+            rel = (attr_map.get('rel') or '').lower().split()
+            if 'canonical' in rel and attr_map.get('href'):
+                self.canonical = attr_map['href']
+            if 'icon' in rel and attr_map.get('href'):
+                self.icon_href = attr_map['href']
+        if tag == 'meta':
+            content = (attr_map.get('content') or '').strip()
+            if attr_map.get('name'):
+                self.meta_names[attr_map['name'].lower()] = content
+            if attr_map.get('property'):
+                self.meta_props[attr_map['property'].lower()] = content
         if tag in ('img', 'script') and attr_map.get('src'):
             self.links.append(attr_map['src'])
+        if tag == 'script' and attr_map.get('src'):
+            self.scripts.append(attr_map['src'])
         if attr_map.get('data-open-card'):
             self.card_refs.append(attr_map['data-open-card'])
         if tag == 'title':
@@ -77,7 +106,7 @@ def main() -> int:
     if not pages:
         errors.append(f'No HTML pages found under {root}')
 
-    # 1. Dynamic omen_cards.json parity (never hardcode card counts).
+    # 1. Dynamic omen_cards.json parity & 272-card WebP art + emote coverage.
     valid_card_ids: set[str] = set()
     if not site_db.is_file():
         errors.append(f'Missing {site_db.relative_to(root)}')
@@ -92,7 +121,29 @@ def main() -> int:
                     f'omen_cards.json drift: site has {len(site_cards)} cards, Guides/omen_cards.json has {len(guides_cards)}'
                 )
 
-    # 2. HTML links, anchors, landmarks, nav parity, and card IDs.
+        web_manifest_path = root / 'assets/artwork-web.json'
+        if not web_manifest_path.is_file():
+            errors.append('Missing assets/artwork-web.json (run Website/optimise-art.py)')
+        else:
+            web_manifest = json.loads(web_manifest_path.read_text(encoding='utf-8'))
+            missing_art = sorted(valid_card_ids - set(web_manifest.keys()))
+            if missing_art:
+                errors.append(
+                    f'artwork-web.json missing {len(missing_art)} cards (first 5: {", ".join(missing_art[:5])})'
+                )
+            else:
+                for cid, entry in web_manifest.items():
+                    for kind in ('thumb', 'detail'):
+                        rel = entry.get(kind)
+                        if not rel or not (root / rel).is_file():
+                            errors.append(f'Missing optimised WebP {kind} for {cid}: {rel}')
+
+    emotes_dir = root / 'assets/client/ui/emotes'
+    for emote_file in EXPECTED_EMOTES:
+        if not (emotes_dir / emote_file).is_file():
+            errors.append(f'Missing synced emote asset assets/client/ui/emotes/{emote_file}')
+
+    # 2. HTML links, anchors, landmarks, SEO/OG/favicon tags, nav parity, and card IDs.
     for path, page in pages.items():
         if not any(page.titles):
             errors.append(f'{path.name}: missing non-empty <title>')
@@ -100,6 +151,23 @@ def main() -> int:
             errors.append(f'{path.name}: missing non-empty <h1> landmark')
         if 'lore.html' not in page.links:
             errors.append(f'{path.name}: missing lore.html navigation link')
+        if not page.meta_names.get('description'):
+            errors.append(f'{path.name}: missing non-empty <meta name="description">')
+        if not page.canonical or not page.canonical.startswith('https://'):
+            errors.append(f'{path.name}: missing absolute <link rel="canonical">')
+        if not page.icon_href:
+            errors.append(f'{path.name}: missing <link rel="icon">')
+        for og_key in ('og:title', 'og:description', 'og:url', 'og:image'):
+            if not page.meta_props.get(og_key):
+                errors.append(f'{path.name}: missing <meta property="{og_key}">')
+        if not page.meta_names.get('twitter:card'):
+            errors.append(f'{path.name}: missing <meta name="twitter:card">')
+        if 'site.js' not in page.scripts:
+            errors.append(f'{path.name}: missing shared site.js script')
+        if re.search(r"getElementById\(\s*['\"]menu-toggle['\"]\s*\)", page.text):
+            errors.append(f'{path.name}: duplicated inline #menu-toggle script (use site.js)')
+        if path.name.startswith('learn-') and path.name != 'learn-games.html' and page.lines < 80:
+            errors.append(f'{path.name}: crossover page appears minified ({page.lines} lines)')
 
         for link in page.links:
             u = urlsplit(link)
@@ -121,7 +189,28 @@ def main() -> int:
             if valid_card_ids and cid not in valid_card_ids:
                 errors.append(f'{path.name}: unknown data-open-card={cid}')
 
-    # 3. CSS url(...) integrity.
+    # 3. SEO sitemap.xml, robots.txt & releases.json manifest checks.
+    robots_path = root / 'robots.txt'
+    sitemap_path = root / 'sitemap.xml'
+    releases_path = root / 'releases.json'
+    if not robots_path.is_file() or 'sitemap.xml' not in robots_path.read_text(encoding='utf-8'):
+        errors.append('Missing or invalid robots.txt (must reference sitemap.xml)')
+    if not sitemap_path.is_file():
+        errors.append('Missing sitemap.xml')
+    else:
+        sm_text = sitemap_path.read_text(encoding='utf-8')
+        for path in pages:
+            expected_loc = 'omen-card-game/</loc>' if path.name == 'index.html' else f'/{path.name}</loc>'
+            if expected_loc not in sm_text:
+                errors.append(f'sitemap.xml missing route for {path.name}')
+    if not releases_path.is_file():
+        errors.append('Missing releases.json manifest')
+    else:
+        rel_data = json.loads(releases_path.read_text(encoding='utf-8'))
+        if not isinstance(rel_data.get('platforms'), list) or len(rel_data['platforms']) < 3:
+            errors.append('releases.json must list at least 3 desktop platforms')
+
+    # 4. CSS url(...) integrity & color-mix() solid fallback check.
     for css_path in sorted(root.rglob('*.css')):
         css_text = css_path.read_text(encoding='utf-8')
         for raw_url in CSS_URL_RE.findall(css_text):
@@ -132,7 +221,14 @@ def main() -> int:
             if not target.exists():
                 errors.append(f'{css_path.name}: missing CSS url({raw_url})')
 
-    # 4. Forbidden/retired terms across HTML, CSS, JS, and Website/sync-art.py.
+        # Ensure every color-mix() background declaration has a preceding solid background fallback in the same rule
+        for block in css_text.split('}'):
+            if 'color-mix(' in block:
+                bg_decls = re.findall(r'\bbackground\s*:\s*([^;]+);', block)
+                if len(bg_decls) < 2 or 'color-mix(' in bg_decls[0]:
+                    errors.append(f'{css_path.name}: color-mix() rule missing preceding solid background fallback')
+
+    # 5. Forbidden/retired terms across HTML, CSS, JS, and Website/sync-art.py.
     scan_files = [
         *sorted(root.rglob('*.html')),
         *sorted(root.rglob('*.css')),
@@ -148,13 +244,33 @@ def main() -> int:
             if pattern.search(text):
                 errors.append(f'{file_path.name}: forbidden {label}')
 
-    # 5. Ash Front color-pie invariant: no Trample in Ash faction section.
+    # 6. Domain & Wave 9 parity checks.
     factions_page = root / 'factions.html'
     if factions_page.is_file():
         ftext = factions_page.read_text(encoding='utf-8')
         ash_match = re.search(r'<section[^>]*id="ash"[^>]*>.*?</section>', ftext, re.S)
         if ash_match and re.search(r'\bTrample\b', ash_match.group(0), re.I):
             errors.append('factions.html: Ash Front section mentions Trample (violates color-pie invariant)')
+
+    index_page = root / 'index.html'
+    if index_page.is_file():
+        itext = index_page.read_text(encoding='utf-8')
+        if 'v0.1.0-prerelease' in itext:
+            errors.append('index.html: hardcoded v0.1.0-prerelease metadata should load from releases.json')
+        for required_term in ('Ranked Ladder', 'Tournament Runs', 'Best-of-3', 'High-Contrast', 'emote_salute.png'):
+            if required_term not in itext:
+                errors.append(f'index.html: missing Wave 9 spotlight "{required_term}"')
+
+    rules_page = root / 'rules.html'
+    if rules_page.is_file():
+        rtext = rules_page.read_text(encoding='utf-8')
+        for required_term in ('Shrapnel N', 'Displace N', 'Lien N', 'Lockdown N', '120-second', '§13.14', 'Impulse play', 'Alternate victory'):
+            if required_term not in rtext:
+                errors.append(f'rules.html: missing Wave 9 rules coverage "{required_term}"')
+
+    lore_page = pages.get((root / 'lore.html').resolve())
+    if lore_page and len(lore_page.card_refs) < 15:
+        errors.append(f'lore.html: expected >=15 character-to-card data-open-card links, found {len(lore_page.card_refs)}')
 
     print(f'Checked {len(pages)} HTML pages, {len(valid_card_ids)} cards; {len(errors)} problems')
     for error in errors:

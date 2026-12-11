@@ -4,7 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0c0d">
-  <meta name="description" content="Explore Omen's Dark Low Fantasy world: The Unsealing, the Meridian Discrepancy, five incompatible factions, and all fifteen canonical character dossiers.">
+  <meta name="description" content="Explore Omen's Dark Low Fantasy world: The Unsealing, the Meridian Discrepancy, five incompatible factions, and all fifteen canonical character dossiers cross-linked to their cards.">
+  <link rel="canonical" href="https://pseudohuman92.github.io/omen-card-game/lore.html">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Omen">
+  <meta property="og:title" content="World &amp; Lore — Omen">
+  <meta property="og:description" content="The Unsealing, Meridian Discrepancy, five faction institutional bibles, and all fifteen canonical character dossiers cross-linked to the card archive.">
+  <meta property="og:url" content="https://pseudohuman92.github.io/omen-card-game/lore.html">
+  <meta property="og:image" content="https://pseudohuman92.github.io/omen-card-game/assets/client/tutorial/screenshots/01-board-overview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="World &amp; Lore — Omen">
+  <meta name="twitter:description" content="Explore Omen's Dark Low Fantasy canon and fifteen character dossiers linked directly to the cards that quote them.">
+  <meta name="twitter:image" content="https://pseudohuman92.github.io/omen-card-game/assets/client/tutorial/screenshots/01-board-overview.jpg">
   <title>World &amp; Lore — Omen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -138,7 +150,7 @@
     <section class="section-wrap lore-chapter" id="characters">
       <div class="section-kicker">CHAPTER 04 / CANONICAL CHARACTERS</div>
       <h2>People of the Unsealing</h2>
-      <p>Fifteen lives shaped by competing promises. Filter by faction to inspect every canonical dossier.</p>
+      <p>Fifteen lives shaped by competing promises. Filter by faction or open any cross-linked card cited in their field records.</p>
 
       <div class="lore-filter-bar" role="group" aria-label="Filter character dossiers by faction">
         <button type="button" class="lore-filter-btn" data-faction-filter="all" aria-pressed="true" style="--accent:#b34838">All (15)</button>
@@ -155,18 +167,31 @@
           <h3>Mara Vey</h3>
           <span class="character-role">Methods Council Convenor</span>
           <p>A rigorous statistician confronting the human and ethical fallout of an anomalous clinical trial she personally authorised.</p>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.AbsoluteUnderstanding" data-open-card="base.AbsoluteUnderstanding">Absolute Understanding ↗</a>
+            <a class="character-card-link" href="cards.html?card=base.CognitiveOverseer" data-open-card="base.CognitiveOverseer">Cognitive Director ↗</a>
+          </div>
         </article>
         <article class="character-card" id="ilya-sorn" data-faction="parallax" style="--lore-accent:#4e9bb8">
           <span class="character-faction">Parallax Institute</span>
           <h3>Ilya Sorn</h3>
           <span class="character-role">Discrepancy Archivist</span>
           <p>Pushes for open access to contradictory anomalous evidence while wrestling with the privacy and safety costs of disclosure.</p>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.TheTheoryofEverything" data-open-card="base.TheTheoryofEverything">The Unified Theorem ↗</a>
+          </div>
         </article>
         <article class="character-card" id="nadi-rahal" data-faction="parallax" style="--lore-accent:#4e9bb8">
           <span class="character-faction">Parallax Institute</span>
           <h3>Nadi Rahal</h3>
           <span class="character-role">Patient Advocate</span>
           <p>A former clinical participant fighting inside the Institute to reclaim custody of her own medical records and testimony.</p>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.CognitiveSuppression" data-open-card="base.CognitiveSuppression">Cognitive Suppression ↗</a>
+          </div>
         </article>
 
         <article class="character-card" id="edda-vale" data-faction="strain" style="--lore-accent:#82914a">
@@ -174,19 +199,35 @@
           <h3>Edda Vale</h3>
           <span class="character-role">Veteran Graftkeeper</span>
           <p>Protects vulnerable Nest patients through practical chimeric care and firmly opposes compulsory modification.</p>
-          <div class="character-bond">Canonical tie: Estranged relative of Oren Vale (Aegis Directorate).</div>
+          <div class="character-bond">Canonical tie: Estranged relative of <a href="#oren-vale">Oren Vale</a> (Aegis Directorate).</div>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.ExperimentalSerum" data-open-card="base.ExperimentalSerum">Mutagenic Serum ↗</a>
+            <a class="character-card-link" href="cards.html?card=base.TissueTransplant" data-open-card="base.TissueTransplant">Tissue Transplant ↗</a>
+            <a class="character-card-link" href="cards.html?card=base.EvolutionaryIncubator" data-open-card="base.EvolutionaryIncubator">Evolutionary Incubator ↗</a>
+          </div>
         </article>
         <article class="character-card" id="sable-korr" data-faction="strain" style="--lore-accent:#82914a">
           <span class="character-faction">Primordial Strain</span>
           <h3>Sable Korr</h3>
           <span class="character-role">Ascendant Organiser</span>
           <p>Argues that biological and chimeric adaptation must accelerate deliberately if the Nests are to survive containment sweeps.</p>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.ExperimentalSerum" data-open-card="base.ExperimentalSerum">Mutagenic Serum ↗</a>
+            <a class="character-card-link" href="cards.html?card=base.EvolutionaryIncubator" data-open-card="base.EvolutionaryIncubator">Evolutionary Incubator ↗</a>
+            <a class="character-card-link" href="cards.html?card=base.EvolutionaryOverseer" data-open-card="base.EvolutionaryOverseer">Ascendant Cultivator ↗</a>
+          </div>
         </article>
         <article class="character-card" id="tomas-reed" data-faction="strain" style="--lore-accent:#82914a">
           <span class="character-faction">Primordial Strain</span>
           <h3>Tomas Reed</h3>
           <span class="character-role">Tracker</span>
           <p>An unaltered resident raised inside a Nest who believes community belonging depends on mutual care, never biology.</p>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.SurvivaloftheFittest" data-open-card="base.SurvivaloftheFittest">Survival of the Fittest ↗</a>
+          </div>
         </article>
 
         <article class="character-card" id="selene-voss" data-faction="covenant" style="--lore-accent:#8e68aa">
@@ -194,18 +235,31 @@
           <h3>Selene Voss</h3>
           <span class="character-role">Senior Witness</span>
           <p>Defends the strict credibility of sworn occult obligations — insisting that without binding witnesses, every pact collapses into predation.</p>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.GreaterSacrifice" data-open-card="base.GreaterSacrifice">Rite of Revelation ↗</a>
+            <a class="character-card-link" href="cards.html?card=base.TheUnhallowed" data-open-card="base.TheUnhallowed">The Unhallowed ↗</a>
+          </div>
         </article>
         <article class="character-card" id="corin-hale" data-faction="covenant" style="--lore-accent:#8e68aa">
           <span class="character-faction">Hollow Covenant</span>
           <h3>Corin Hale</h3>
           <span class="character-role">Physician of the Threshold</span>
           <p>A mortuary practitioner who challenges contracts signed under mortal duress at the boundary between death and restoration.</p>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.Ressurrector" data-open-card="base.Ressurrector">Mortuary Reanimator ↗</a>
+          </div>
         </article>
         <article class="character-card" id="nera-quill" data-faction="covenant" style="--lore-accent:#8e68aa">
           <span class="character-faction">Hollow Covenant</span>
           <h3>Nera Quill</h3>
           <span class="character-role">Junior Keeper of Accounts</span>
           <p>Uncovers and investigates a wax-sealed Covenant ledger entry that predates her own birth.</p>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.SoulArchivist" data-open-card="base.SoulArchivist">Soul Archivist ↗</a>
+          </div>
         </article>
 
         <article class="character-card" id="rhea-calder" data-faction="ash" style="--lore-accent:#c25542">
@@ -213,18 +267,31 @@
           <h3>Rhea Calder</h3>
           <span class="character-role">Coalition Organiser</span>
           <p>A former logistics officer determined to keep revolutionary cells accountable to the neighbourhoods they claim to defend.</p>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.TacticalGenius" data-open-card="base.TacticalGenius">Field Tactician ↗</a>
+          </div>
         </article>
         <article class="character-card" id="jax-orin" data-faction="ash" style="--lore-accent:#c25542">
           <span class="character-faction">Ash Front</span>
           <h3>Jax Orin</h3>
           <span class="character-role">Demolition Specialist</span>
           <p>Distrusts institutional negotiation after watching bureaucratic delays cost civilian lives during containment closures.</p>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.FlameSweep" data-open-card="base.FlameSweep">Scorched Earth ↗</a>
+            <a class="character-card-link" href="cards.html?card=base.BorrowedVictory" data-open-card="base.BorrowedVictory">Burn the Barricades ↗</a>
+          </div>
         </article>
         <article class="character-card" id="mina-sol" data-faction="ash" style="--lore-accent:#c25542">
           <span class="character-faction">Ash Front</span>
           <h3>Mina Sol</h3>
           <span class="character-role">Electrician &amp; Assembly Delegate</span>
           <p>Measures liberation by whether power, water, and workshops stay running for ordinary people on Cinder Row.</p>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.FlameSweep" data-open-card="base.FlameSweep">Scorched Earth ↗</a>
+          </div>
         </article>
 
         <article class="character-card" id="elian-rusk" data-faction="aegis" style="--lore-accent:#c4a34f">
@@ -232,19 +299,35 @@
           <h3>Elian Rusk</h3>
           <span class="character-role">Consortium Director</span>
           <p>A former civil engineer who prioritises reliable protective shield grids and operational continuity above public popularity.</p>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.OptimalPrimo" data-open-card="base.OptimalPrimo">Directorate Apex Rig ↗</a>
+            <a class="character-card-link" href="cards.html?card=base.DirectorateHeadquarters" data-open-card="base.DirectorateHeadquarters">Directorate Headquarters ↗</a>
+          </div>
         </article>
         <article class="character-card" id="hana-saye" data-faction="aegis" style="--lore-accent:#c4a34f">
           <span class="character-faction">Aegis Directorate</span>
           <h3>Hana Saye</h3>
           <span class="character-role">Internal Assurance Inspector</span>
           <p>Pushes inside Aegis’s private oversight apparatus for formal review and appeal of indefinite containment restrictions.</p>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.Prohibit" data-open-card="base.Prohibit">Exclusion Order ↗</a>
+            <a class="character-card-link" href="cards.html?card=set2.SanctuaryofRemains" data-open-card="set2.SanctuaryofRemains">Reliquary of the Fallen ↗</a>
+            <a class="character-card-link" href="cards.html?card=base.DirectorateHeadquarters" data-open-card="base.DirectorateHeadquarters">Directorate Headquarters ↗</a>
+          </div>
         </article>
         <article class="character-card" id="oren-vale" data-faction="aegis" style="--lore-accent:#c4a34f">
           <span class="character-faction">Aegis Directorate</span>
           <h3>Oren Vale</h3>
           <span class="character-role">Checkpoint Lieutenant</span>
           <p>Struggles at the perimeter to reconcile contracted civilian safety with harsh exclusion orders against altered residents.</p>
-          <div class="character-bond">Canonical tie: Estranged relative of Edda Vale (Primordial Strain).</div>
+          <div class="character-bond">Canonical tie: Estranged relative of <a href="#edda-vale">Edda Vale</a> (Primordial Strain).</div>
+          <div class="character-cards">
+            <span class="character-cards-label">Referenced on cards</span>
+            <a class="character-card-link" href="cards.html?card=base.SecurityOfficer" data-open-card="base.SecurityOfficer">Security Officer ↗</a>
+            <a class="character-card-link" href="cards.html?card=set2.LivingRampart" data-open-card="set2.LivingRampart">Living Rampart ↗</a>
+          </div>
         </article>
       </div>
     </section>
@@ -266,11 +349,21 @@
       <a href="learn.html">Learn to play</a>
       <a href="cards.html">Card archive</a>
       <a href="quiz.html">Quiz</a>
+      <a href="changelog.html">Changelog</a>
       <a href="https://github.com/pseudohuman92/omen-card-game" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
     <small>© <span id="year"></span> Omen</small>
   </footer>
 
+  <div class="modal" id="card-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-backdrop" data-close="true"></div>
+    <div class="modal-panel">
+      <button class="modal-close" type="button" data-close="true" aria-label="Close">×</button>
+      <div id="modal-body"></div>
+    </div>
+  </div>
+
+  <script src="site.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

@@ -255,10 +255,46 @@
 }
 
 .character-bond {
-  margin-top: auto;
+  margin-top: 4px;
   padding-top: 10px;
   border-top: 1px solid var(--line);
   font: 600 11px/1.4 var(--mono);
+  color: var(--focus);
+}
+
+.character-cards {
+  margin-top: auto;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+}
+
+.character-cards-label {
+  width: 100%;
+  font: 600 10px/1.2 var(--mono);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.character-card-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 32px;
+  padding: 4px 10px;
+  background: var(--raised);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius);
+  font: 600 11px/1.2 var(--mono);
+  color: var(--paper-bright);
+  transition: border-color 0.16s ease, color 0.16s ease;
+}
+
+.character-card-link:hover {
+  border-color: var(--lore-accent, var(--focus));
   color: var(--focus);
 }
 

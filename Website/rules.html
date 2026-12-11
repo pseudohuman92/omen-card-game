@@ -4,7 +4,19 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#0b0c0d">
-  <meta name="description" content="Complete Omen rules reference: Study, Essence and persistent Knowledge, turn structure, initiative and stack, combat, Shield absorption, and searchable keywords.">
+  <meta name="description" content="Complete Omen rules reference: Study, Essence and persistent Knowledge, Constructed & Draft deck sizes, Best-of-3 sideboarding, §13.14 Shield absorption, Impulse play, Alternate Victory, and Shrapnel/Displace/Lien/Lockdown keywords.">
+  <link rel="canonical" href="https://pseudohuman92.github.io/omen-card-game/rules.html">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Omen">
+  <meta property="og:title" content="Rules Reference — Omen">
+  <meta property="og:description" content="Authoritative Omen rules: Study, persistent Knowledge, Best-of-3 15-card sideboarding, Shield absorption vs survives damage, Impulse play, Alternate Victory, and complete keyword glossary.">
+  <meta property="og:url" content="https://pseudohuman92.github.io/omen-card-game/rules.html">
+  <meta property="og:image" content="https://pseudohuman92.github.io/omen-card-game/assets/client/tutorial/screenshots/01-board-overview.jpg">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Rules Reference — Omen">
+  <meta name="twitter:description" content="Complete Omen rules reference including Best-of-3 sideboarding, §13.14 Shield rulings, Impulse play, and all interaction keywords.">
+  <meta name="twitter:image" content="https://pseudohuman92.github.io/omen-card-game/assets/client/tutorial/screenshots/01-board-overview.jpg">
   <title>Rules Reference — Omen</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -30,9 +42,9 @@
 
   <main>
     <section class="rules-header section-wrap">
-      <div class="section-kicker">FIELD MANUAL <span>/ CORE RULES</span></div>
+      <div class="section-kicker">FIELD MANUAL <span>/ CORE RULES &amp; WAVE 9 PARITY</span></div>
       <h1>Rules <em>Reference.</em></h1>
-      <p>Synchronised with Omen’s current mechanics: Study, Essence and persistent Knowledge, Action and independent Fast timing, canonical turn-start ordering, Shields, Tomes, and combat keywords.</p>
+      <p>Synchronised with Omen’s authoritative rules reference: Study, Essence and persistent Knowledge, Constructed &amp; Draft formats, Best-of-3 sideboarding, §13.14 Shield rulings, Impulse play, Alternate Victory, and all combat and interaction keywords.</p>
     </section>
 
     <div class="learn-layout section-wrap">
@@ -40,23 +52,24 @@
         <nav class="learn-nav" aria-label="Rules contents">
           <span class="section-kicker">SECTIONS</span>
           <a href="#setup">01 / Getting started</a>
-          <a href="#resources">02 / Resources</a>
-          <a href="#study">03 / Studying</a>
-          <a href="#cards">04 / Card types</a>
-          <a href="#turn">05 / Turn structure</a>
-          <a href="#timing">06 / Initiative &amp; stack</a>
-          <a href="#combat">07 / Combat</a>
-          <a href="#damage">08 / Damage &amp; shields</a>
-          <a href="#abilities">09 / Abilities</a>
-          <a href="#keywords">10 / Keywords</a>
-          <a href="#practice">11 / AI draft practice</a>
+          <a href="#formats">02 / Formats &amp; Best-of-3</a>
+          <a href="#resources">03 / Resources</a>
+          <a href="#study">04 / Studying</a>
+          <a href="#cards">05 / Card types</a>
+          <a href="#turn">06 / Turn structure</a>
+          <a href="#timing">07 / Initiative &amp; stack</a>
+          <a href="#combat">08 / Combat</a>
+          <a href="#damage">09 / Damage &amp; shields</a>
+          <a href="#abilities">10 / Abilities &amp; alt wins</a>
+          <a href="#keywords">11 / Keywords</a>
+          <a href="#practice">12 / AI draft practice</a>
         </nav>
       </aside>
 
       <div class="learn-content">
         <section id="setup">
           <h2>Getting started</h2>
-          <p><strong>Every card is free from day one.</strong> You have access to the entire deck-buildable card pool without buying packs, unlocking cards, or grinding. Build your deck around your strategy, not your budget.</p>
+          <p><strong>Every card is free from day one.</strong> You have access to the entire 272-card archive (239 main-deckable cards across Set 1 and Set 2 plus 33 generated-only cards) without buying packs, unlocking cards, or grinding. Build your deck around your strategy, not your budget.</p>
           <p>Omen is a two-player, turn-based card game. Reduce your opponent’s Health to zero (or achieve an alternate victory condition) to win. Each player has a deck, hand, battlefield (Play), discard pile, and resource pool.</p>
           <div class="learn-grid three">
             <article><strong>30</strong>Starting health</article>
@@ -64,6 +77,21 @@
             <article><strong>0</strong>Starting essence &amp; knowledge</article>
           </div>
           <p>At match start, both players make an opening redraw decision. The opening turn skips the automatic draw; every subsequent turn begins with one card drawn by the turn player. End-of-turn hand size limit is seven.</p>
+        </section>
+
+        <section id="formats">
+          <h2>Formats, deck sizes &amp; Best-of-3</h2>
+          <p>Omen supports Best-of-1 (Bo1) and Best-of-3 (Bo3) match variants across Constructed and Draft play, alongside a 7-tier Ranked Ladder (<code>Initiate → Operative → Analyst → Warden → Arbiter → Sovereign → Apex</code>) and 7-Win / 3-Loss Tournament Runs.</p>
+          <div class="learn-grid three">
+            <article><strong>45+</strong>Constructed main deck (0–15 sideboard)</article>
+            <article><strong>30–40</strong>Draft main deck (from 40-card pool)</article>
+            <article><strong>3 Max</strong>Copies per card (Main + Sideboard)</article>
+          </div>
+          <div class="learn-example">
+            <h3>Best-of-3 &amp; 120-second Sideboarding</h3>
+            <p>The first player to win two games wins the series (<code>2–0</code> or <code>2–1</code>). Game 1’s starting player is chosen uniformly at random; in Games 2 and 3, the <strong>loser of the immediately preceding game automatically plays first</strong>.</p>
+            <p>Between games, players enter a server-authoritative <strong>120-second sideboarding window</strong>. Asymmetric swaps are permitted provided the post-sideboard Main Deck remains legal (<code>&gt;=45</code> Constructed / <code>30–40</code> Draft), Constructed Sideboards remain <code>&lt;=15</code> cards (Draft uses remaining <code>0–10</code> drafted cards as its Sideboard), and the exact multiset union of Main + Sideboard matches the registered pool. Decks automatically revert to their registered starting lists at match end, and Ranked MMR / Tournament Run records settle atomically once per completed Bo3 match.</p>
+          </div>
         </section>
 
         <section id="resources">
@@ -104,7 +132,7 @@
           <h3>Insight, Forecast &amp; Debt</h3>
           <p>Insight discounts Essence costs using surplus Blue Knowledge. Forecast arranges upcoming draws privately. Debt grants immediate power that must be repaid after Essence refresh on your next turn.</p>
           <h3>Tomes</h3>
-          <p>Tomes are study-only cards: they consume your regular Study, purge themselves, and apply their printed Knowledge or card-creation effects alongside the normal Essence increase.</p>
+          <p>Tomes are study-only cards: they consume your regular Study, purge themselves, and apply their printed Knowledge or card-creation effects alongside the normal Essence increase. Set 2 adds 10 Dual-Faction Choice Tomes offering either of two Knowledge colours plus a borderland card.</p>
         </section>
 
         <section id="cards">
@@ -123,12 +151,12 @@
         <section id="turn">
           <h2>Anatomy of a turn</h2>
           <ol class="turn-flow">
-            <li><b>Begin</b><span>Resolve Aegis Asset Transform checks first, then refresh Essence and replenish the turn player’s and their units’ permanent Shield, repay any due Debt, draw a card (skipped on the opening turn of the match), and process other start-of-turn abilities.</span></li>
+            <li><b>Begin</b><span>Resolve Aegis Asset Transform checks first, then refresh Essence and replenish the turn player’s and their units’ permanent Shield, repay any due Debt, draw a card (skipped on the opening turn of the match), resolve Lien upkeep demands, and process other start-of-turn abilities.</span></li>
             <li><b>Main before combat</b><span>Study, play eligible cards, and activate abilities while holding initiative.</span></li>
             <li><b>Attack</b><span>Declare ready, eligible attackers against the opposing player. A response window follows.</span></li>
-            <li><b>Block</b><span>The defender assigns up to one eligible, ready blocker per attacker; another response window precedes combat damage. If no attackers are declared, combat is skipped.</span></li>
+            <li><b>Block</b><span>The defender assigns up to one eligible, ready blocker per attacker (triggering Shrapnel immediately on blocker declaration); another response window precedes combat damage. If no attackers are declared, combat is skipped.</span></li>
             <li><b>Main after combat</b><span>Continue eligible main-phase plays and activations.</span></li>
-            <li><b>End</b><span>Resolve end-of-turn triggers, expire temporary Essence and temporary Shield, clear studied marks, and discard down to seven cards.</span></li>
+            <li><b>End</b><span>Resolve end-of-turn triggers (including Lockdown counter removal and purging unplayed Impulse cards before hand-size discard), expire temporary Essence and temporary Shield, clear studied marks, and discard down to seven cards.</span></li>
           </ol>
         </section>
 
@@ -141,7 +169,7 @@
               <span>02 / Fast response — resolves first</span>
               <span>01 / Original play — resolves after</span>
             </div>
-            <p>Newest stack entries resolve before older entries. Alternate-victory conditions settle immediately without opening a response window; if both players meet a win condition simultaneously, the turn player wins.</p>
+            <p>Newest stack entries resolve before older entries. Alternate-victory conditions settle immediately without opening a response window; if both players meet a terminal win condition simultaneously at the same rules checkpoint, the turn player wins.</p>
           </div>
           <p>To play a card, satisfy its timing, Essence, Knowledge, targeting, and additional cost requirements. Free-play effects bypass Essence cost only, not Knowledge or targeting requirements.</p>
         </section>
@@ -149,7 +177,7 @@
         <section id="combat">
           <h2>Attack &amp; defend</h2>
           <p>Declare ready, eligible units against the opposing player only (Killer is a separate main-phase exception). Attacking normally depletes a unit. Newly deployed units cannot attack on the same turn unless they have Blitz.</p>
-          <p>The defender may assign one eligible, non-depleted blocker per attacker. Evasive attackers can only be blocked by Evasive or Reach units; Unblockable attackers cannot be blocked.</p>
+          <p>The defender may assign one eligible, non-depleted blocker per attacker. Whenever a unit with <strong>Shrapnel N</strong> is blocked, it deals <code>N</code> damage to the defending player immediately upon blocker declaration. Evasive attackers can only be blocked by Evasive or Reach units; Unblockable attackers cannot be blocked.</p>
           <div class="learn-grid">
             <article><h3>Unblocked</h3><p>The attacker deals its Attack damage directly to the opposing player.</p></article>
             <article><h3>Blocked</h3><p>Attacker and blocker deal combat damage to each other. First Strike damage occurs in an earlier stage with lethal checks between stages.</p></article>
@@ -158,7 +186,11 @@
 
         <section id="damage">
           <h2>Damage, health &amp; shields</h2>
-          <p>Incoming damage is absorbed by Temporary Shield first, then Permanent Shield, then Temporary Health, then ordinary Health. Permanent Shield replenishes at the start of its controller’s turn; lost ordinary Health does not automatically recover. Fully shield-absorbed damage does not trigger Health-damage abilities.</p>
+          <p>Incoming damage is absorbed by Temporary Shield first, then Permanent Shield, then Temporary Health, then ordinary Health. Permanent Shield replenishes at the start of its controller’s turn; temporary Shield expires at turn end and does not replenish (for example, <code>Protective Field</code> grants temporary Shield at base and permanent Shield at its <code>{Y}{Y}</code> threshold). Lost ordinary Health does not automatically recover.</p>
+          <div class="learn-example">
+            <h3>§13.14 Shield absorption vs. “survives damage”</h3>
+            <p><strong>“Survives damage”</strong> and all damage-taken triggers (<code>Adapt</code>, <code>Drain</code>, <code>Evolutionary Incubator</code>, etc.) strictly require <strong>at least 1 point of actual Health damage</strong> dealt after Shield absorption. Fully Shield-absorbed damage never counts as “survives damage” — unless a card explicitly states <em>“survives damage or its Shield absorbs damage”</em> (such as <code>Armored Survivor</code> and <code>Bastion Evolution</code>).</p>
+          </div>
           <div class="learn-example">
             <h3>Example / 4 incoming damage</h3>
             <div class="learn-grid three">
@@ -171,9 +203,20 @@
         </section>
 
         <section id="abilities">
-          <h2>Abilities &amp; card text</h2>
+          <h2>Abilities, Impulse play &amp; alternate victory</h2>
           <p>Triggered abilities respond to game events such as entering play, studying, attacking, or dying. Activated abilities require their listed costs, conditions, and legal targets; the Use symbol denotes an activation.</p>
           <p>Repeated Knowledge icons followed by a dash indicate a threshold bonus, never an extra payment. Death and sacrifice are distinct events, and Purge is not death. Effective Attack cannot drop below zero.</p>
+          <div class="learn-example">
+            <h3>Impulse play</h3>
+            <p>Effects such as <code>Spoils of War</code> and <code>Notorious Raiders</code> reveal the top <code>N</code> cards of your deck (without drawing or triggering draw-out loss). Until end of turn, you may play those revealed cards normally (they cannot be studied). At end of turn, before hand-size discard, any of those cards not played are purged.</p>
+          </div>
+          <div class="learn-example">
+            <h3>Alternate victory conditions</h3>
+            <p>Alternate-victory claims settle immediately and are <strong>not respondable</strong>. If both players simultaneously satisfy terminal win conditions at the same checkpoint, the <strong>turn player wins</strong>.</p>
+            <p><strong>The Final Evolution:</strong> Control three distinct allied transformed units in Play, each with at least <code>5{A}</code> and <code>5{H}</code> (current Attack and current remaining Health; copies of transformed forms qualify).</p>
+            <p><strong>The Great Offering:</strong> Accumulate <code>14</code> soul counters.</p>
+            <p><strong>Total War:</strong> Accumulate <code>15</code> assault counters (counting both ordinary attacking declarations and accepted Killer attacks, once per attacking allied unit).</p>
+          </div>
           <div class="learn-example">
             <h3>Advanced interactions</h3>
             <p>Insight discounts lock when a play is accepted. Conditional Knowledge thresholds snapshot before resolution while continuous Knowledge effects update dynamically. Units with targeted entry triggers may still be played with no legal target (skipping that trigger). Transform preserves identity, damage, suppression counters, spent Shield, and combat state; Asset-to-Unit transforms ready the resulting unit.</p>
@@ -181,29 +224,33 @@
         </section>
 
         <section id="keywords">
-          <h2>Combat &amp; study keywords</h2>
+          <h2>Combat, study &amp; interaction keywords</h2>
           <label for="keyword-search">Filter keywords</label>
-          <input id="keyword-search" type="search" placeholder="Search keywords…" class="keyword-search">
+          <input id="keyword-search" type="search" placeholder="Search keywords (e.g. Shrapnel, Displace, Lien, Lockdown)…" class="keyword-search">
           <div id="keyword-list">
-            <details><summary>Adapt</summary><p>Primordial Strain survival keyword rewarding units that endure or trigger biological growth conditions.</p></details>
+            <details><summary>Adapt</summary><p>Primordial Strain survival keyword rewarding units that endure actual Health damage or trigger biological growth conditions.</p></details>
             <details><summary>Blitz</summary><p>May attack on the turn it enters play.</p></details>
             <details><summary>Command N</summary><p>Active while you control at least N other ready allied units (or N ready allied units for non-unit sources). Continuous Command bonuses update immediately.</p></details>
             <details><summary>Deadly</summary><p>Combat damage dealt to a unit is lethal even if it does not reduce Health to zero.</p></details>
             <details><summary>Debt N</summary><p>Incur N Debt on resolution. Pay all due Debt after Essence refresh on your next turn, before drawing or studying, or lose the match.</p></details>
             <details><summary>Decay</summary><p>At the start of its controller’s turn, reduces Attack, maximum Health, and current Health by 1.</p></details>
             <details><summary>Defender</summary><p>Cannot attack.</p></details>
-            <details><summary>Drain</summary><p>Damage dealt by this unit heals the unit itself.</p></details>
+            <details><summary>Displace N</summary><p>Blue positional removal: move target enemy unit or Asset from Play into its controller’s deck as the Nth card from the top (1-indexed; clamped to the bottom of the deck if fewer than N − 1 cards are in the deck), running ordinary leave-play cleanup.</p></details>
+            <details><summary>Drain</summary><p>Health damage dealt by this unit heals the unit itself.</p></details>
             <details><summary>Evasive</summary><p>Can only be blocked by units with Evasive or Reach.</p></details>
             <details><summary>First Strike</summary><p>Deals combat damage in the earlier combat damage stage, before normal combat damage.</p></details>
             <details><summary>Forecast N</summary><p>Privately inspect up to N top cards of your deck, place any on the bottom, and arrange the rest on top. Printed Forecast resolves before ordinary card text.</p></details>
             <details><summary>Harvest</summary><p>Primordial Strain triggered keyword that yields bonuses when its printed death or combat condition is met.</p></details>
             <details><summary>Insight N</summary><p>Reduces Essence cost by 1 per Blue Knowledge above the printed Blue requirement, capped at N (minimum 0).</p></details>
             <details><summary>Killer</summary><p>Allows a unit to initiate a direct main-phase combat attack against a target enemy unit.</p></details>
+            <details><summary>Lien N</summary><p>Purple upkeep tax: place N Lien counters on target enemy unit or Asset. At the start of its controller’s turn (after Essence refresh, Debt repayment, and normal draw), its controller must pay {N} Essence or sacrifice that permanent. Persists in Play and clears upon leaving Play.</p></details>
             <details><summary>Lifelink</summary><p>Damage dealt by this source heals its controller.</p></details>
+            <details><summary>Lockdown N</summary><p>Yellow Asset containment: place N Lockdown counters on target enemy Asset. While an Asset has one or more Lockdown counters, its activated abilities, triggered/observer abilities, Transform checks, and alternate-victory claims are disabled. At the end of its controller’s turn, remove one Lockdown counter.</p></details>
             <details><summary>Mobilize N</summary><p>Select up to N other distinct depleted allied units. Ready each unless suppressed (in which case remove one suppression counter instead). Triggers on entering play, not Transform.</p></details>
             <details><summary>Reach</summary><p>May block attackers with Evasive.</p></details>
             <details><summary>Regenerate</summary><p>Restores Health according to the unit’s turn regeneration cycle.</p></details>
             <details><summary>Retaliate</summary><p>Triggers once after a completed blocking combat if the source survives lethal checks, even if all damage was absorbed by Shield.</p></details>
+            <details><summary>Shrapnel N</summary><p>Red numbered combat keyword: whenever a unit with Shrapnel N is blocked, it deals N damage to the defending player immediately upon blocker declaration.</p></details>
             <details><summary>Suppress</summary><p>Deplete an enemy unit and add a suppression counter. Each normal ready step or Mobilize removes one counter instead of readying it. Counters stack and persist through Transform.</p></details>
             <details><summary>Trample</summary><p>Excess combat damage over lethal spills over to the defending player.</p></details>
             <details><summary>Transform</summary><p>Automatically converts into the designated generated-only form when its condition is met, preserving identity, damage, modifications, and combat state.</p></details>
@@ -215,7 +262,7 @@
 
         <section id="practice">
           <h2>Unlimited drafts against AI</h2>
-          <p>Practise drafting in the Omen client with zero entry fees or daily limits. Experiment with faction pairs, test synergies, and refine your deckbuilding at your own pace.</p>
+          <p>Practise 40-card drafts against AI opponents in the Omen client with zero entry fees or daily limits. Build 30–40 card Draft decks, test Set 2 dual-faction pairs, or take a locked Draft pool into Best-of-3 and 7W/3L Tournament Runs.</p>
           <a class="button button-quiet" href="cards.html">Explore the Card Gallery ↗</a>
         </section>
       </div>
@@ -231,22 +278,12 @@
       <a href="learn.html">Learn to play</a>
       <a href="cards.html">Card archive</a>
       <a href="quiz.html">Quiz</a>
+      <a href="changelog.html">Changelog</a>
       <a href="https://github.com/pseudohuman92/omen-card-game" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
     </div>
     <small>© <span id="year"></span> Omen</small>
   </footer>
 
-  <script>
-    document.getElementById('menu-toggle').addEventListener('click', e =>
-      e.currentTarget.setAttribute('aria-expanded', String(document.querySelector('.nav-links').classList.toggle('is-open')))
-    );
-    document.getElementById('keyword-search')?.addEventListener('input', e => {
-      const q = e.target.value.toLowerCase().trim();
-      for (const item of document.querySelectorAll('#keyword-list details')) {
-        item.hidden = !item.textContent.toLowerCase().includes(q);
-      }
-    });
-    if (document.getElementById('year')) document.getElementById('year').textContent = new Date().getFullYear();
-  </script>
+  <script src="site.js"></script>
 </body>
 </html>

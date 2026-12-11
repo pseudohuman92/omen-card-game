@@ -28,20 +28,18 @@ jobs:
           cp -R Website/. _site/
           mkdir -p _site/assets/client _site/assets/card-images
           cp Guides/omen_cards.json _site/assets/omen_cards.json
-          for dir in ui/omen_components/logo card-backs card-components/Icons backgrounds fonts icons ui/kit tutorial/screenshots; do
+          for dir in ui/omen_components/logo card-backs card-components/Icons backgrounds fonts icons ui/kit ui/emotes tutorial/screenshots; do
             if [ -d "Client/assets/$dir" ]; then
               mkdir -p "_site/assets/client/$dir"
               cp -R "Client/assets/$dir/." "_site/assets/client/$dir/"
             fi
           done
-          if [ -d Client/assets/card-images ]; then
-            cp -R Client/assets/card-images/. _site/assets/card-images/
-          fi
+          python3 Website/sync-art.py --dest _site --source "Card Art" --database Guides/omen_cards.json
           find _site -type f \( -name '*.import' -o -name '*.zip' \) -delete
           rm -f _site/sync-art.py
           touch _site/.nojekyll
           python3 -m pip install --user Pillow
-          python3 Website/optimise-art.py
+          python3 Website/optimise-art.py _site
       - name: Validate website source
         run: |
           for file in Website/*.js; do node --check "$file"; done

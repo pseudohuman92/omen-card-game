@@ -1,7 +1,15 @@
-/* OMEN — Interactive Faction Showcase, Card Gallery, Modal & Lore Filters */
+/* OMEN — Interactive Faction Showcase, 272-Card Gallery, Web Deckbuilder, Modal, Releases & Lore Cross-Links */
 
 const CARD_DATA_URL = 'assets/omen_cards.json';
+const RELEASES_URL = 'releases.json';
 const NEUTRAL_CARD_BACK = 'assets/client/card-backs/Card%20Back.png';
+const DECK_STORAGE_KEY = 'omen_web_deck_v1';
+const CONSTRUCTED_MIN_MAIN = 45;
+const MAX_SIDEBOARD_CARDS = 15;
+const MAX_COPIES_PER_CARD = 3;
+
+const NUMBERED_KEYWORDS = new Set(['Insight', 'Forecast', 'Debt', 'Mobilize', 'Command', 'Shrapnel']);
+const TEXT_KEYWORDS = ['Displace', 'Lien', 'Lockdown', 'Suppress'];
 
 const FACTIONS = {
   BLUE: {
@@ -13,7 +21,7 @@ const FACTIONS = {
     verb: 'Observes',
     motto: 'Record what cannot agree.',
     palette: '6500K clinical cyan-steel · reticle glass',
-    mechanics: 'Insight · Forecast · Card Draw · Knowledge Scaling',
+    mechanics: 'Insight · Forecast · Displace · Card Draw · Knowledge Scaling',
     description:
       'Clandestine observatories, teaching hospitals, and neural-optics archives measuring real anomalies that refuse ordinary physics. Parallax promises clarity and mastery of the unknown — at the cost of turning human lives into experimental subjects.',
     signatures: ['base.ParallaxEntity', 'base.AbsoluteUnderstanding', 'base.ExperimentalBreakthrough']
@@ -27,7 +35,7 @@ const FACTIONS = {
     verb: 'Adapts',
     motto: 'No body is owed to anyone.',
     palette: 'Overcast mossy olive · wet concrete & sutures',
-    mechanics: 'Adapt · Harvest · Transform · Regenerate · Killer',
+    mechanics: 'Adapt · Harvest · Transform · Regenerate · Killer · Trample',
     description:
       'Flooded factories, canal-margin Nests, and mutual-aid clinics where chimeric biology and visceral mutation shelter people whose bodies have become evidence against them. Survival rewrites the flesh — and threatens to erase familiar human boundaries.',
     signatures: ['base.AlphaPredator', 'base.FleshboundColossus', 'base.Bonebreaker']
@@ -41,7 +49,7 @@ const FACTIONS = {
     verb: 'Bargains',
     motto: 'A promise survives its speaker.',
     palette: 'Tenebristic obsidian · amethyst smoke & crimson wax',
-    mechanics: 'Deadly · Drain · Debt · Forecast · Death Triggers',
+    mechanics: 'Deadly · Drain · Debt · Lien · Forecast · Death Triggers',
     description:
       'Subterranean record vaults, disused mortuaries, and candlelit chapels where necromancy, vampiric bloodlines, and demonic pacts are bound in duplicate ledgers. Life and death are negotiable obligations — and every contract collects its due.',
     signatures: ['base.Assassin', 'base.InfernalContract', 'base.EternalSpawn']
@@ -55,7 +63,7 @@ const FACTIONS = {
     verb: 'Destroys',
     motto: 'Nothing built above us without us.',
     palette: 'Backlit combustion · scorched rust & sodium flare',
-    mechanics: 'Blitz · Direct Damage · Attack Triggers · Debt',
+    mechanics: 'Blitz · Shrapnel · Impulse Play · Direct Damage · Debt',
     description:
       'Barricaded manufacturing quarters, cooperative machine shops, and kitbashed strike cells refusing imposed helplessness. Ash fights with scavenged armour, volatile alchemical-industrial munitions, and urgent collective defiance.',
     signatures: ['base.BlitzRobbers', 'base.DeploymentTruck', 'base.HitTeam']
@@ -69,15 +77,47 @@ const FACTIONS = {
     verb: 'Controls',
     motto: 'Continuity is care.',
     palette: 'Hazard amber-gold · brushed steel & hexagonal barriers',
-    mechanics: 'Shield · Mobilize · Command · Suppress · Retaliate',
+    mechanics: 'Shield · Mobilize · Command · Suppress · Lockdown · Retaliate',
     description:
       'A private, transnational security, containment, and defense consortium operating contracted municipal shield grids, private checkpoints, and orbital R&D facilities. Aegis sells continuity of ordinary life — in exchange for permanent registration and control.',
     signatures: ['base.AegisCommander', 'base.OptimalPrimo', 'base.Drone']
   }
 };
 
+const LORE_CHARACTERS = [
+  { slug: 'mara-vey', name: 'Mara Vey', faction: 'BLUE', factionName: 'Parallax Institute' },
+  { slug: 'ilya-sorn', name: 'Ilya Sorn', faction: 'BLUE', factionName: 'Parallax Institute' },
+  { slug: 'nadi-rahal', name: 'Nadi Rahal', faction: 'BLUE', factionName: 'Parallax Institute' },
+  { slug: 'edda-vale', name: 'Edda Vale', faction: 'GREEN', factionName: 'Primordial Strain' },
+  { slug: 'sable-korr', name: 'Sable Korr', faction: 'GREEN', factionName: 'Primordial Strain' },
+  { slug: 'tomas-reed', name: 'Tomas Reed', faction: 'GREEN', factionName: 'Primordial Strain' },
+  { slug: 'selene-voss', name: 'Selene Voss', faction: 'PURPLE', factionName: 'Hollow Covenant' },
+  { slug: 'corin-hale', name: 'Corin Hale', faction: 'PURPLE', factionName: 'Hollow Covenant' },
+  { slug: 'nera-quill', name: 'Nera Quill', faction: 'PURPLE', factionName: 'Hollow Covenant' },
+  { slug: 'rhea-calder', name: 'Rhea Calder', faction: 'RED', factionName: 'Ash Front' },
+  { slug: 'jax-orin', name: 'Jax Orin', faction: 'RED', factionName: 'Ash Front' },
+  { slug: 'mina-sol', name: 'Mina Sol', faction: 'RED', factionName: 'Ash Front' },
+  { slug: 'elian-rusk', name: 'Elian Rusk', faction: 'YELLOW', factionName: 'Aegis Directorate' },
+  { slug: 'hana-saye', name: 'Hana Saye', faction: 'YELLOW', factionName: 'Aegis Directorate' },
+  { slug: 'oren-vale', name: 'Oren Vale', faction: 'YELLOW', factionName: 'Aegis Directorate' }
+];
+
+const BORDERLANDS = [
+  { key: 'BLUE+GREEN', colors: ['BLUE', 'GREEN'], label: 'Xenobiology', c1: '#4e9bb8', c2: '#82914a' },
+  { key: 'BLUE+PURPLE', colors: ['BLUE', 'PURPLE'], label: 'Forbidden Archives', c1: '#4e9bb8', c2: '#8e68aa' },
+  { key: 'BLUE+RED', colors: ['BLUE', 'RED'], label: 'Overclocked Sabotage', c1: '#4e9bb8', c2: '#c25542' },
+  { key: 'BLUE+YELLOW', colors: ['BLUE', 'YELLOW'], label: 'Surveillance Grids', c1: '#4e9bb8', c2: '#c4a34f' },
+  { key: 'GREEN+PURPLE', colors: ['GREEN', 'PURPLE'], label: 'Ossuary Nests', c1: '#82914a', c2: '#8e68aa' },
+  { key: 'GREEN+RED', colors: ['GREEN', 'RED'], label: 'Feral Insurgency', c1: '#82914a', c2: '#c25542' },
+  { key: 'GREEN+YELLOW', colors: ['GREEN', 'YELLOW'], label: 'Quarantine Perimeter', c1: '#82914a', c2: '#c4a34f' },
+  { key: 'PURPLE+RED', colors: ['PURPLE', 'RED'], label: 'Blood Debt & Fury', c1: '#8e68aa', c2: '#c25542' },
+  { key: 'PURPLE+YELLOW', colors: ['PURPLE', 'YELLOW'], label: 'Contract Enforcement', c1: '#8e68aa', c2: '#c4a34f' },
+  { key: 'RED+YELLOW', colors: ['RED', 'YELLOW'], label: 'Breach & Hold', c1: '#c25542', c2: '#c4a34f' }
+];
+
 const NEUTRAL = { name: 'Factionless', colour: '#a8a69d', rim: '#a8a69d' };
-const state = { all: [], filtered: [], page: 0, pageSize: 24 };
+const state = { all: [], byId: new Map(), filtered: [], page: 0, pageSize: 24 };
+const deckState = { name: 'Untitled Omen Deck', main: {}, sideboard: {}, activeZone: 'main' };
 let artManifest = {};
 let cardTrail = [];
 let previousFocus = null;
@@ -85,6 +125,56 @@ let previousFocus = null;
 const $ = (selector, root = document) => root.querySelector(selector);
 const esc = value =>
   String(value ?? '').replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+
+function escapeRegex(value) {
+  return String(value ?? '').replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+function normalise(value) {
+  return String(value ?? '')
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '');
+}
+
+function cardSetCode(card) {
+  return (card.set || (card.id || '').split('.')[0] || 'base').toLowerCase();
+}
+
+function cardSetLabel(card) {
+  if (card.generatedOnly) return 'GENERATED ONLY';
+  return cardSetCode(card) === 'set2' ? 'SET 2' : 'BASE SET';
+}
+
+function normalizeKeywordName(key) {
+  return key === 'FirstStrike' ? 'First Strike' : key;
+}
+
+function extractedTextKeywords(card) {
+  const text = card.text || '';
+  if (!text) return [];
+  const printed = new Set(Object.keys(card.keywords || {}).map(k => normalizeKeywordName(k).toLowerCase()));
+  return TEXT_KEYWORDS.filter(kw => !printed.has(kw.toLowerCase()) && new RegExp(`\\b${kw}\\b`, 'i').test(text));
+}
+
+function cardKeywordNames(card) {
+  const printed = Object.keys(card.keywords || {}).map(normalizeKeywordName);
+  return [...new Set([...printed, ...extractedTextKeywords(card)])];
+}
+
+function formatKeywords(card) {
+  const printed = Object.entries(card.keywords || {}).map(([key, val]) => {
+    const label = normalizeKeywordName(key);
+    return `${label}${val > 1 || NUMBERED_KEYWORDS.has(key) ? ` ${val}` : ''}`;
+  });
+  return [...printed, ...extractedTextKeywords(card)];
+}
+
+function matchingLoreCharacters(card) {
+  const flavor = card.flavorText || '';
+  if (!flavor) return [];
+  return LORE_CHARACTERS.filter(ch => new RegExp(`\\b${escapeRegex(ch.name)}\\b`, 'i').test(flavor));
+}
 
 function factionFor(card) {
   const req = Object.keys(card.knowledgeRequirements || {});
@@ -107,13 +197,6 @@ function factionCode(card) {
   return req.length === 1 ? req[0] : req.length ? req.join('+') : 'neutral';
 }
 
-function normalise(value) {
-  return String(value ?? '')
-    .toLowerCase()
-    .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
-}
-
 function cardSearchText(card) {
   return [
     card.name,
@@ -121,8 +204,11 @@ function cardSearchText(card) {
     ...(card.types || []),
     ...(card.subtypes || []),
     card.text,
+    card.flavorText,
+    formatKeywords(card).join(' '),
     Object.keys(card.keywords || {}).join(' '),
-    Object.keys(card.knowledgeRequirements || {}).join(' ')
+    Object.keys(card.knowledgeRequirements || {}).join(' '),
+    cardSetLabel(card)
   ].join(' ');
 }
 
@@ -203,11 +289,398 @@ function rulesMarkup(value) {
   });
 }
 
-function formatKeywords(card) {
-  return Object.entries(card.keywords || {}).map(
-    ([key, val]) => `${key}${val > 1 || ['Insight', 'Forecast', 'Debt', 'Mobilize', 'Command'].includes(key) ? ` ${val}` : ''}`
-  );
+function matchesMinFilter(statValue, filterValue) {
+  if (filterValue === 'all') return true;
+  if (statValue == null) return false;
+  if (filterValue.endsWith('+')) return statValue >= Number(filterValue.slice(0, -1));
+  return statValue === Number(filterValue);
 }
+
+/* ==========================================================================
+   WEB DECKBUILDER (Client DeckClipboard.gd compatible `# Sideboard` format)
+   ========================================================================== */
+
+function totalZoneCount(map) {
+  return Object.values(map).reduce((sum, n) => sum + Number(n || 0), 0);
+}
+
+function combinedCardCopies(cardId) {
+  return Number(deckState.main[cardId] || 0) + Number(deckState.sideboard[cardId] || 0);
+}
+
+function saveDeckStorage() {
+  try {
+    localStorage.setItem(
+      DECK_STORAGE_KEY,
+      JSON.stringify({ name: deckState.name, main: deckState.main, sideboard: deckState.sideboard })
+    );
+  } catch (_) {
+    /* ignore storage quota / private mode errors */
+  }
+}
+
+function loadDeckStorage() {
+  try {
+    const raw = localStorage.getItem(DECK_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (typeof parsed.name === 'string' && parsed.name.trim()) deckState.name = parsed.name.trim();
+    if (parsed.main && typeof parsed.main === 'object') {
+      for (const [id, qty] of Object.entries(parsed.main)) {
+        const card = state.byId.get(id);
+        const count = Math.max(0, Math.min(MAX_COPIES_PER_CARD, Number(qty) || 0));
+        if (card && !card.generatedOnly && count > 0) deckState.main[id] = count;
+      }
+    }
+    if (parsed.sideboard && typeof parsed.sideboard === 'object') {
+      let sbTotal = 0;
+      for (const [id, qty] of Object.entries(parsed.sideboard)) {
+        const card = state.byId.get(id);
+        const room = Math.min(MAX_COPIES_PER_CARD - Number(deckState.main[id] || 0), MAX_SIDEBOARD_CARDS - sbTotal);
+        const count = Math.max(0, Math.min(room, Number(qty) || 0));
+        if (card && !card.generatedOnly && count > 0) {
+          deckState.sideboard[id] = count;
+          sbTotal += count;
+        }
+      }
+    }
+  } catch (_) {
+    /* ignore corrupted local storage */
+  }
+}
+
+function setDeckFeedback(message, isError = false) {
+  const el = $('#deck-feedback');
+  if (!el) return;
+  el.textContent = message;
+  el.classList.toggle('is-error', isError);
+}
+
+function addCardToDeck(cardId, zone = deckState.activeZone) {
+  const card = state.byId.get(cardId);
+  if (!card) return false;
+  if (card.generatedOnly) {
+    setDeckFeedback(`${card.name} is generated-only and cannot be added to a deck.`, true);
+    return false;
+  }
+  const targetZone = zone === 'sideboard' ? 'sideboard' : 'main';
+  if (combinedCardCopies(cardId) >= MAX_COPIES_PER_CARD) {
+    setDeckFeedback(`${card.name} is already at the ${MAX_COPIES_PER_CARD}-copy limit (Main + Sideboard).`, true);
+    return false;
+  }
+  if (targetZone === 'sideboard' && totalZoneCount(deckState.sideboard) >= MAX_SIDEBOARD_CARDS) {
+    setDeckFeedback(`Sideboard is full (${MAX_SIDEBOARD_CARDS} / ${MAX_SIDEBOARD_CARDS} cards).`, true);
+    return false;
+  }
+  const bucket = deckState[targetZone];
+  bucket[cardId] = (bucket[cardId] || 0) + 1;
+  saveDeckStorage();
+  setDeckFeedback(`Added ${card.name} to ${targetZone === 'sideboard' ? 'Sideboard' : 'Main Deck'}.`, false);
+  renderDeckbuilder();
+  updateCardGridDeckBadges();
+  return true;
+}
+
+function removeCardFromDeck(cardId, zone) {
+  const targetZone = zone === 'sideboard' ? 'sideboard' : 'main';
+  const bucket = deckState[targetZone];
+  if (!bucket[cardId]) return;
+  bucket[cardId]--;
+  if (bucket[cardId] <= 0) delete bucket[cardId];
+  saveDeckStorage();
+  renderDeckbuilder();
+  updateCardGridDeckBadges();
+}
+
+function formatDeckExport() {
+  const cleanName = String(deckState.name || '').trim().replace(/[\r\n]+/g, ' ');
+  const lines = [];
+  if (cleanName) lines.push(`# ${cleanName}`);
+
+  const mainKeys = Object.keys(deckState.main)
+    .filter(id => deckState.main[id] > 0)
+    .sort((a, b) => a.localeCompare(b));
+  for (const id of mainKeys) {
+    lines.push(`${deckState.main[id]};${id}`);
+  }
+
+  const sbKeys = Object.keys(deckState.sideboard)
+    .filter(id => deckState.sideboard[id] > 0)
+    .sort((a, b) => a.localeCompare(b));
+  if (sbKeys.length) {
+    lines.push('# Sideboard');
+    for (const id of sbKeys) {
+      lines.push(`${deckState.sideboard[id]};${id}`);
+    }
+  }
+  return lines.join('\n');
+}
+
+function isSideboardHeader(line) {
+  const lower = line.trim().toLowerCase();
+  return ['# sideboard', '#sideboard', '[sideboard]', 'sideboard', 'sideboard:', '// sideboard'].includes(lower);
+}
+
+function parseDeckCardLine(line) {
+  const semi = line.indexOf(';');
+  if (semi > 0) {
+    const qtyStr = line.slice(0, semi).trim();
+    const rest = line.slice(semi + 1).trim();
+    const dot = rest.indexOf('.');
+    if (/^\d+$/.test(qtyStr) && dot > 0 && dot < rest.length - 1) {
+      return { valid: true, qty: Number(qtyStr), identifier: rest, isCanonical: true };
+    }
+    return { valid: false };
+  }
+  const m = line.match(/^(\d+)\s*[xX]?\s+(.+)$/);
+  if (!m) return { valid: false };
+  const identifier = m[2].trim();
+  const isCanonical = identifier.includes('.') && !identifier.includes(' ');
+  return { valid: true, qty: Number(m[1]), identifier, isCanonical };
+}
+
+function parseDeckImport(rawText) {
+  const byLowerId = new Map();
+  const byLowerName = new Map();
+  for (const c of state.all) {
+    byLowerId.set(c.id.toLowerCase(), c);
+    byLowerName.set(normalise(c.name), c);
+  }
+
+  const lines = String(rawText || '').replace(/\r\n?/g, '\n').split('\n');
+  const nextMain = {};
+  const nextSb = {};
+  const combined = {};
+  const errors = [];
+  let deckName = '';
+  let inSideboard = false;
+  let seenContent = false;
+  let sbCount = 0;
+
+  lines.forEach((rawLine, idx) => {
+    const lineNum = idx + 1;
+    const line = rawLine.trim();
+    if (!line) return;
+    if (isSideboardHeader(line)) {
+      inSideboard = true;
+      seenContent = true;
+      return;
+    }
+    if (line.startsWith('//')) return;
+    if (line.startsWith('#')) {
+      const candidate = line.slice(1).trim();
+      if (!deckName && candidate) deckName = candidate;
+      seenContent = true;
+      return;
+    }
+    if (line.toLowerCase().startsWith('name:')) {
+      const candidate = line.slice(5).trim();
+      if (candidate) deckName = candidate;
+      seenContent = true;
+      return;
+    }
+
+    const parsed = parseDeckCardLine(line);
+    if (!parsed.valid) {
+      if (!seenContent && !deckName && !line.includes(';') && !/^\d/.test(line)) {
+        deckName = line;
+        seenContent = true;
+        return;
+      }
+      seenContent = true;
+      errors.push(`Line ${lineNum}: invalid format "${line}" (expected qty;set.CardId or qty Card Name).`);
+      return;
+    }
+    seenContent = true;
+
+    if (parsed.qty < 1) {
+      errors.push(`Line ${lineNum}: copy count must be at least 1.`);
+      return;
+    }
+
+    let card = null;
+    if (parsed.isCanonical) {
+      const lower = parsed.identifier.toLowerCase();
+      card = byLowerId.get(lower) || byLowerId.get(lower.replace(/^base\./, 'set2.')) || null;
+    } else {
+      card = byLowerName.get(normalise(parsed.identifier)) || null;
+    }
+
+    if (!card) {
+      errors.push(`Line ${lineNum}: unknown card "${parsed.identifier}".`);
+      return;
+    }
+    if (card.generatedOnly) {
+      errors.push(`Line ${lineNum}: "${card.name}" is generated-only and cannot be included in a deck.`);
+      return;
+    }
+
+    const nextTotal = (combined[card.id] || 0) + parsed.qty;
+    if (nextTotal > MAX_COPIES_PER_CARD) {
+      errors.push(`Line ${lineNum}: "${card.name}" exceeds ${MAX_COPIES_PER_CARD}-copy limit (${nextTotal} across Main + Sideboard).`);
+      return;
+    }
+    if (inSideboard && sbCount + parsed.qty > MAX_SIDEBOARD_CARDS) {
+      errors.push(`Line ${lineNum}: sideboard exceeds ${MAX_SIDEBOARD_CARDS}-card limit (${sbCount + parsed.qty}).`);
+      return;
+    }
+
+    combined[card.id] = nextTotal;
+    if (inSideboard) {
+      nextSb[card.id] = (nextSb[card.id] || 0) + parsed.qty;
+      sbCount += parsed.qty;
+    } else {
+      nextMain[card.id] = (nextMain[card.id] || 0) + parsed.qty;
+    }
+  });
+
+  if (!Object.keys(nextMain).length && !Object.keys(nextSb).length && !errors.length) {
+    errors.push('Deck list is empty. Paste qty;set.CardId or qty Card Name lines.');
+  }
+
+  return { ok: errors.length === 0, name: deckName, main: nextMain, sideboard: nextSb, errors };
+}
+
+function updateCardGridDeckBadges() {
+  if (!$('#card-grid')) return;
+  $('#card-grid')
+    .querySelectorAll('.catalog-card[data-card-id]')
+    .forEach(el => {
+      const id = el.dataset.cardId;
+      const m = deckState.main[id] || 0;
+      const s = deckState.sideboard[id] || 0;
+      const badge = el.querySelector('.deck-count-pill');
+      if (badge) {
+        if (m || s) {
+          badge.hidden = false;
+          badge.textContent = [m ? `M×${m}` : '', s ? `SB×${s}` : ''].filter(Boolean).join(' · ');
+        } else {
+          badge.hidden = true;
+          badge.textContent = '';
+        }
+      }
+    });
+}
+
+function renderDeckbuilder() {
+  const drawer = $('#deckbuilder-drawer');
+  const toggleBtn = $('#toggle-deckbuilder');
+  const mainCount = totalZoneCount(deckState.main);
+  const sbCount = totalZoneCount(deckState.sideboard);
+
+  if (toggleBtn) {
+    toggleBtn.textContent = `Deckbuilder (${mainCount}/${CONSTRUCTED_MIN_MAIN} · SB ${sbCount}/${MAX_SIDEBOARD_CARDS})`;
+  }
+  if (!drawer) return;
+
+  const nameInput = $('#deck-name');
+  if (nameInput && nameInput.value !== deckState.name) nameInput.value = deckState.name;
+
+  const mainTab = $('#deck-tab-main');
+  const sbTab = $('#deck-tab-sideboard');
+  if (mainTab) {
+    mainTab.textContent = `Main (${mainCount})`;
+    mainTab.setAttribute('aria-selected', String(deckState.activeZone === 'main'));
+  }
+  if (sbTab) {
+    sbTab.textContent = `Sideboard (${sbCount}/${MAX_SIDEBOARD_CARDS})`;
+    sbTab.setAttribute('aria-selected', String(deckState.activeZone === 'sideboard'));
+  }
+
+  const legalBadge = $('#deck-legality');
+  if (legalBadge) {
+    const okMain = mainCount >= CONSTRUCTED_MIN_MAIN;
+    const okSb = sbCount <= MAX_SIDEBOARD_CARDS;
+    if (okMain && okSb) {
+      legalBadge.textContent = `CONSTRUCTED LEGAL · ${mainCount} MAIN / ${sbCount} SIDEBOARD`;
+      legalBadge.className = 'deck-legality is-legal';
+    } else {
+      const need = Math.max(0, CONSTRUCTED_MIN_MAIN - mainCount);
+      legalBadge.textContent = `NEED ${need} MORE MAIN CARD${need === 1 ? '' : 'S'} (${mainCount}/${CONSTRUCTED_MIN_MAIN} MIN · SB ${sbCount}/${MAX_SIDEBOARD_CARDS})`;
+      legalBadge.className = 'deck-legality';
+    }
+  }
+
+  // Essence curve (Main deck)
+  const curveEl = $('#deck-curve');
+  if (curveEl) {
+    const buckets = [0, 0, 0, 0, 0, 0, 0];
+    let tomeCount = 0;
+    for (const [id, qty] of Object.entries(deckState.main)) {
+      const card = state.byId.get(id);
+      if (!card) continue;
+      if (card.essenceCost == null) {
+        tomeCount += qty;
+      } else {
+        const idx = Math.min(6, Math.max(0, Number(card.essenceCost)));
+        buckets[idx] += qty;
+      }
+    }
+    const peak = Math.max(1, ...buckets);
+    const labels = ['0', '1', '2', '3', '4', '5', '6+'];
+    curveEl.innerHTML = `<div class="curve-bars">${buckets
+      .map(
+        (count, i) => `<div class="curve-col">
+          <span class="curve-num">${count || ''}</span>
+          <div class="curve-track"><span class="curve-fill" style="height:${Math.round((count / peak) * 100)}%"></span></div>
+          <span class="curve-label">${labels[i]}</span>
+        </div>`
+      )
+      .join('')}</div>${tomeCount ? `<div class="curve-meta">Study Tomes in Main Deck: <b>${tomeCount}</b></div>` : ''}`;
+  }
+
+  // Active zone entries
+  const listEl = $('#deck-list');
+  if (listEl) {
+    const activeMap = deckState.activeZone === 'sideboard' ? deckState.sideboard : deckState.main;
+    const entries = Object.entries(activeMap)
+      .filter(([, qty]) => qty > 0)
+      .map(([id, qty]) => ({ id, qty, card: state.byId.get(id) }))
+      .filter(e => e.card)
+      .sort((a, b) => (a.card.essenceCost ?? -1) - (b.card.essenceCost ?? -1) || a.card.name.localeCompare(b.card.name));
+
+    if (!entries.length) {
+      listEl.innerHTML = `<div class="deck-empty">No cards in ${deckState.activeZone === 'sideboard' ? 'Sideboard' : 'Main Deck'} yet. Click <b>+ Main</b> or <b>+ SB</b> on any deck card in the gallery.</div>`;
+    } else {
+      listEl.innerHTML = entries
+        .map(({ id, qty, card }) => {
+          const f = factionFor(card);
+          const cost = card.essenceCost == null ? 'T' : card.essenceCost;
+          return `<div class="deck-row" style="--accent:${f.colour}">
+            <span class="deck-row-cost">${esc(cost)}</span>
+            <button type="button" class="deck-row-name" data-open-deck-card="${esc(id)}">${esc(card.name)}</button>
+            <div class="deck-row-qty">
+              <button type="button" data-deck-dec="${esc(id)}" aria-label="Remove one ${esc(card.name)}">−</button>
+              <span>${qty}</span>
+              <button type="button" data-deck-inc="${esc(id)}" aria-label="Add one ${esc(card.name)}">+</button>
+            </div>
+          </div>`;
+        })
+        .join('');
+    }
+  }
+
+  // Keep export textarea synced when not actively focused for typing import
+  const codeBox = $('#deck-code-box');
+  if (codeBox && document.activeElement !== codeBox) {
+    codeBox.value = formatDeckExport();
+  }
+}
+
+function toggleDeckbuilderDrawer(forceOpen) {
+  const drawer = $('#deckbuilder-drawer');
+  const toggleBtn = $('#toggle-deckbuilder');
+  if (!drawer) return;
+  const open = typeof forceOpen === 'boolean' ? forceOpen : !drawer.classList.contains('is-open');
+  drawer.classList.toggle('is-open', open);
+  drawer.setAttribute('aria-hidden', String(!open));
+  if (toggleBtn) toggleBtn.setAttribute('aria-expanded', String(open));
+  if (open) renderDeckbuilder();
+}
+
+/* ==========================================================================
+   CARD GALLERY RENDERING
+   ========================================================================== */
 
 function cardMarkup(card) {
   const f = factionFor(card);
@@ -221,6 +694,22 @@ function cardMarkup(card) {
   const reqText = Object.entries(card.knowledgeRequirements || {})
     .map(([k, v]) => `${k[0]}${v}`)
     .join(' ');
+  const setCode = cardSetCode(card);
+  const setBadge = card.generatedOnly
+    ? '<span class="set-badge set-badge-gen">GENERATED</span>'
+    : setCode === 'set2'
+      ? '<span class="set-badge set-badge-2">SET 2</span>'
+      : '';
+  const m = deckState.main[card.id] || 0;
+  const s = deckState.sideboard[card.id] || 0;
+  const deckLabel = [m ? `M×${m}` : '', s ? `SB×${s}` : ''].filter(Boolean).join(' · ');
+  const deckControls = !card.generatedOnly
+    ? `<div class="card-deck-actions">
+        <button type="button" class="deck-add-btn" data-add-main="${esc(card.id)}" aria-label="Add ${esc(card.name)} to Main Deck">+ Main</button>
+        <button type="button" class="deck-add-btn" data-add-sb="${esc(card.id)}" aria-label="Add ${esc(card.name)} to Sideboard">+ SB</button>
+        <span class="deck-count-pill"${deckLabel ? '' : ' hidden'}>${esc(deckLabel)}</span>
+      </div>`
+    : '';
 
   return `<article class="catalog-card" role="button" tabindex="0" data-card-id="${esc(card.id)}" style="--accent:${f.colour};--rim:${f.rim}">
     <div class="catalog-card-top">
@@ -232,12 +721,21 @@ function cardMarkup(card) {
       <h3>${esc(card.name)}</h3>
       <div class="catalog-card-type">${esc([...(card.supertypes || []), ...(card.types || []), ...(card.subtypes || [])].join(' / '))}</div>
       <p class="catalog-card-text">${rulesMarkup(description)}</p>
+      ${deckControls}
       <div class="card-footer">
-        <span>${esc(card.generatedOnly ? 'GENERATED' : reqText || 'NEUTRAL')}</span>
+        <span class="card-footer-tags">${setBadge}<span>${esc(card.generatedOnly ? 'TOKEN / EVOLVED' : reqText || 'NEUTRAL')}</span></span>
         ${statMarkup}
       </div>
     </div>
   </article>`;
+}
+
+function syncBorderlandChips(factions, factionMatch) {
+  const sortedKey = [...factions].filter(f => f !== 'neutral').sort().join('+');
+  document.querySelectorAll('.borderland-chip[data-borderland]').forEach(btn => {
+    const active = factionMatch === 'hybrid' && sortedKey === btn.dataset.borderland;
+    btn.setAttribute('aria-pressed', String(active));
+  });
 }
 
 function renderActiveFilters() {
@@ -263,10 +761,14 @@ function renderActiveFilters() {
     ['set-filter', 'Set', 'all'],
     ['faction-match', 'Faction mode', 'any'],
     ['type-filter', 'Type', 'all'],
+    ['subtype-filter', 'Subtype', 'all'],
     ['cost-filter', 'Essence', 'all'],
     ['keyword-filter', 'Keyword', 'all'],
     ['knowledge-color', 'Knowledge colour', 'all'],
     ['knowledge-filter', 'Knowledge', 'all'],
+    ['atk-filter', 'Attack', 'all'],
+    ['hp-filter', 'Health', 'all'],
+    ['shield-filter', 'Shield', 'all'],
     ['availability-filter', 'Availability', 'deck']
   ]) {
     const el = $('#' + id);
@@ -284,35 +786,45 @@ function renderActiveFilters() {
   }
 }
 
+const ARCHIVE_FILTER_IDS = [
+  'card-search',
+  'set-filter',
+  'type-filter',
+  'subtype-filter',
+  'cost-filter',
+  'keyword-filter',
+  'knowledge-filter',
+  'knowledge-color',
+  'atk-filter',
+  'hp-filter',
+  'shield-filter',
+  'availability-filter',
+  'sort-filter',
+  'view-filter',
+  'page-size',
+  'faction-match'
+];
+
 function renderCards() {
   if (!$('#card-grid')) return;
   const q = normalise($('#card-search').value.trim());
   const setFilter = $('#set-filter') ? $('#set-filter').value : 'all';
   const type = $('#type-filter').value;
+  const subtype = $('#subtype-filter') ? $('#subtype-filter').value : 'all';
   const factions = [...document.querySelectorAll('input[name=faction]:checked')].map(o => o.value);
   const factionMatch = $('#faction-match').value;
   const keyword = $('#keyword-filter').value;
   const knowledge = $('#knowledge-filter').value;
   const color = $('#knowledge-color').value;
+  const atkFilter = $('#atk-filter') ? $('#atk-filter').value : 'all';
+  const hpFilter = $('#hp-filter') ? $('#hp-filter').value : 'all';
+  const shieldFilter = $('#shield-filter') ? $('#shield-filter').value : 'all';
   const availability = $('#availability-filter').value;
   const cost = $('#cost-filter').value;
+  const sortMode = $('#sort-filter').value;
 
-  const filterIds = [
-    'card-search',
-    'set-filter',
-    'type-filter',
-    'cost-filter',
-    'keyword-filter',
-    'knowledge-filter',
-    'knowledge-color',
-    'availability-filter',
-    'sort-filter',
-    'view-filter',
-    'page-size',
-    'faction-match'
-  ];
   const url = new URL(location.href);
-  filterIds.forEach(id => {
+  ARCHIVE_FILTER_IDS.forEach(id => {
     const el = $('#' + id);
     if (el) url.searchParams.set(id, el.value);
   });
@@ -323,14 +835,17 @@ function renderCards() {
 
   $('#card-grid').classList.toggle('list-view', $('#view-filter').value === 'list');
   state.pageSize = Number($('#page-size').value) || 24;
+  syncBorderlandChips(factions, factionMatch);
   renderActiveFilters();
+
+  const normalizedKeywordFilter = keyword === 'all' ? 'all' : normalizeKeywordName(keyword);
 
   state.filtered = state.all
     .filter(c => {
       if (q && !normalise(cardSearchText(c)).includes(q)) return false;
-      const cardSet = (c.set || (c.id || '').split('.')[0] || 'base').toLowerCase();
-      if (setFilter !== 'all' && cardSet !== setFilter) return false;
+      if (setFilter !== 'all' && cardSetCode(c) !== setFilter) return false;
       if (type !== 'all' && ![...(c.types || []), ...(c.supertypes || [])].includes(type)) return false;
+      if (subtype !== 'all' && !(c.subtypes || []).includes(subtype)) return false;
 
       const reqKeys = Object.keys(c.knowledgeRequirements || {});
       const actual = factionCode(c).split('+');
@@ -349,19 +864,36 @@ function renderCards() {
         }
       }
 
-      if (keyword !== 'all' && !Object.hasOwn(c.keywords || {}, keyword) && !new RegExp(`\\b${keyword}\\b`, 'i').test(c.text || '')) {
-        return false;
+      if (normalizedKeywordFilter !== 'all') {
+        const kwNames = cardKeywordNames(c).map(k => k.toLowerCase());
+        const target = normalizedKeywordFilter.toLowerCase();
+        if (!kwNames.includes(target) && !new RegExp(`\\b${escapeRegex(normalizedKeywordFilter)}\\b`, 'i').test(c.text || '')) {
+          return false;
+        }
       }
 
       const k = color === 'all' ? Object.values(c.knowledgeRequirements || {}).reduce((a, b) => a + b, 0) : (c.knowledgeRequirements || {})[color] || 0;
       if (color !== 'all' && knowledge === 'all' && !k) return false;
       if (knowledge === '4+' ? k < 4 : knowledge !== 'all' && k !== Number(knowledge)) return false;
+
+      const stats = c.printedStats || null;
+      if (!matchesMinFilter(stats ? stats.attack : null, atkFilter)) return false;
+      if (!matchesMinFilter(stats ? stats.health : null, hpFilter)) return false;
+      if (!matchesMinFilter(stats ? stats.shield : null, shieldFilter)) return false;
+
       if ((availability === 'deck' && c.generatedOnly) || (availability === 'generated' && !c.generatedOnly)) return false;
       if (cost === '5+' && (c.essenceCost ?? -1) < 5) return false;
       if (cost !== 'all' && cost !== '5+' && String(c.essenceCost) !== cost) return false;
       return true;
     })
-    .sort((a, b) => ($('#sort-filter').value === 'cost' ? (a.essenceCost ?? Infinity) - (b.essenceCost ?? Infinity) : 0) || a.name.localeCompare(b.name));
+    .sort((a, b) => {
+      if (sortMode === 'cost') return (a.essenceCost ?? Infinity) - (b.essenceCost ?? Infinity) || a.name.localeCompare(b.name);
+      if (sortMode === 'cost-desc') return (b.essenceCost ?? -1) - (a.essenceCost ?? -1) || a.name.localeCompare(b.name);
+      if (sortMode === 'attack-desc') return (b.printedStats?.attack ?? -1) - (a.printedStats?.attack ?? -1) || a.name.localeCompare(b.name);
+      if (sortMode === 'health-desc') return (b.printedStats?.health ?? -1) - (a.printedStats?.health ?? -1) || a.name.localeCompare(b.name);
+      if (sortMode === 'shield-desc') return (b.printedStats?.shield ?? -1) - (a.printedStats?.shield ?? -1) || a.name.localeCompare(b.name);
+      return a.name.localeCompare(b.name);
+    });
 
   const pages = Math.max(1, Math.ceil(state.filtered.length / state.pageSize));
   state.page = Math.min(state.page, pages - 1);
@@ -380,10 +912,24 @@ function renderCards() {
   $('#card-grid')
     .querySelectorAll('[data-card-id]')
     .forEach(el => {
-      const open = () => openCard(state.all.find(c => c.id === el.dataset.cardId));
-      el.addEventListener('click', open);
+      const open = () => openCard(state.byId.get(el.dataset.cardId));
+      el.addEventListener('click', event => {
+        const mainBtn = event.target.closest('[data-add-main]');
+        if (mainBtn) {
+          event.stopPropagation();
+          addCardToDeck(mainBtn.dataset.addMain, 'main');
+          return;
+        }
+        const sbBtn = event.target.closest('[data-add-sb]');
+        if (sbBtn) {
+          event.stopPropagation();
+          addCardToDeck(sbBtn.dataset.addSb, 'sideboard');
+          return;
+        }
+        open();
+      });
       el.addEventListener('keydown', e => {
-        if (e.key === 'Enter' || e.key === ' ') {
+        if ((e.key === 'Enter' || e.key === ' ') && e.target === el) {
           e.preventDefault();
           open();
         }
@@ -391,10 +937,15 @@ function renderCards() {
     });
 }
 
+/* ==========================================================================
+   CARD DETAIL MODAL (Set 2 Badges, flavorText, Lore Cross-Links, ID History)
+   ========================================================================== */
+
 function openCard(card, follow = false) {
   const modal = $('#card-modal');
   if (!card || !modal) return;
   if (!follow) cardTrail = [];
+  modal.dataset.currentCardId = card.id;
 
   if ($('#card-grid')) {
     const u = new URL(location.href);
@@ -406,8 +957,11 @@ function openCard(card, follow = false) {
   const keys = formatKeywords(card);
   const req = Object.entries(card.knowledgeRequirements || {}).map(([k, v]) => `${k} ${v}`);
   const stats = card.printedStats;
-  const transformTarget = card.transformInto ? state.all.find(c => c.id === card.transformInto) : null;
+  const setLabel = cardSetLabel(card);
+  const transformTarget = card.transformInto ? state.byId.get(card.transformInto) : null;
   const transformSource = state.all.find(c => c.transformInto === card.id) || null;
+  const loreChars = matchingLoreCharacters(card);
+  const reqCodes = Object.keys(card.knowledgeRequirements || {}).filter(code => FACTIONS[code]);
 
   const panel = modal.querySelector('.modal-panel');
   if (panel) panel.style.setProperty('--accent', f.colour);
@@ -424,25 +978,46 @@ function openCard(card, follow = false) {
         </div>`
       : '';
 
+  const flavorMarkup = card.flavorText
+    ? `<blockquote class="modal-flavor">“${esc(card.flavorText)}”</blockquote>`
+    : '';
+
+  const loreLinkItems = [
+    ...loreChars.map(ch => `<a class="modal-lore-chip" href="lore.html#${esc(ch.slug)}">Dossier: ${esc(ch.name)} ↗</a>`),
+    ...reqCodes.map(code => `<a class="modal-lore-chip" href="factions.html#${esc(FACTIONS[code].id)}">Faction: ${esc(FACTIONS[code].name)} ↗</a>`)
+  ];
+  const loreBar = loreLinkItems.length ? `<div class="modal-lore-links">${loreLinkItems.join('')}</div>` : '';
+
+  const deckBar =
+    $('#deckbuilder-drawer') && !card.generatedOnly
+      ? `<div class="modal-deck-actions">
+          <button type="button" class="button button-primary" data-modal-add-main="${esc(card.id)}">+ Add to Main Deck</button>
+          <button type="button" class="button button-quiet" data-modal-add-sb="${esc(card.id)}">+ Add to Sideboard</button>
+        </div>`
+      : '';
+
   const permHref = `cards.html?card=${encodeURIComponent(card.id)}`;
 
   $('#modal-body').innerHTML = `<div class="modal-grid">
     <div>${cardArt(card, true)}</div>
     <div>
-      <div class="modal-kicker" style="--accent:${f.colour}">${esc(f.name)} / ${esc(card.generatedOnly ? 'GENERATED ONLY' : 'BASE SET')}</div>
+      <div class="modal-kicker" style="--accent:${f.colour}">${esc(f.name)} / ${esc(setLabel)}</div>
       <h2 class="modal-title" id="modal-title">${esc(card.name)}</h2>
       <div class="modal-sub">${esc([...(card.supertypes || []), ...(card.types || []), ...(card.subtypes || [])].join(' / '))}</div>
       <div class="modal-rule"></div>
       <div class="modal-facts">
         <div><b>${card.essenceCost == null ? '—' : esc(card.essenceCost)}</b><span>ESSENCE COST</span></div>
         <div><b>${req.length ? esc(req.join(' / ')) : '—'}</b><span>KNOWLEDGE</span></div>
-        <div><b>${card.generatedOnly ? 'Generated' : 'Deck card'}</b><span>AVAILABILITY</span></div>
+        <div><b>${card.generatedOnly ? 'Generated' : cardSetCode(card) === 'set2' ? 'Set 2 Deck' : 'Set 1 Deck'}</b><span>AVAILABILITY</span></div>
       </div>
       ${stats ? `<div class="modal-stats"><span><b>ATTACK</b> ${esc(stats.attack)}</span><span><b>HEALTH</b> ${esc(stats.health)}</span><span><b>SHIELD</b> ${esc(stats.shield)}</span></div>` : ''}
       ${keys.length ? `<div class="modal-tags">${keys.map(k => `<span>${esc(k)}</span>`).join('')}</div>` : ''}
       <div class="modal-rule"></div>
       <p class="modal-rules">${rulesMarkup(card.text || 'No additional rules text.')}</p>
+      ${flavorMarkup}
+      ${loreBar}
       ${transformBar}
+      ${deckBar}
       <div class="modal-footer-links">
         ${cardTrail.length ? '<button type="button" data-back-card>← Back to previous card</button>' : ''}
         <a href="${esc(permHref)}">Permanent card link ↗</a>
@@ -478,7 +1053,10 @@ function closeModal() {
   else $('#card-search')?.focus();
 }
 
-/* Interactive 5-Faction Showcase (index.html) */
+/* ==========================================================================
+   INTERACTIVE 5-FACTION SHOWCASE & RELEASE MANIFEST (index.html)
+   ========================================================================== */
+
 function renderFactionShowcase(code) {
   const stage = $('#faction-stage');
   const faction = FACTIONS[code];
@@ -492,7 +1070,7 @@ function renderFactionShowcase(code) {
 
   const sigMarkup = faction.signatures
     .map(cardId => {
-      const card = state.all.find(c => c.id === cardId);
+      const card = state.byId.get(cardId);
       const name = card?.name || cardId.split('.')[1];
       const urls = card
         ? cardArtUrls(card, false)
@@ -526,12 +1104,58 @@ function renderFactionShowcase(code) {
 
   stage.querySelectorAll('[data-open-card]').forEach(btn => {
     btn.addEventListener('click', () => {
-      const card = state.all.find(c => c.id === btn.dataset.openCard);
+      const card = state.byId.get(btn.dataset.openCard);
       if (card) openCard(card);
       else location.href = `cards.html?card=${encodeURIComponent(btn.dataset.openCard)}`;
     });
   });
 }
+
+async function loadReleaseManifest() {
+  const host = $('#download-options');
+  if (!host) return;
+  try {
+    const res = await fetch(RELEASES_URL, { cache: 'no-cache' });
+    if (!res.ok) return;
+    const manifest = await res.json();
+    if (!Array.isArray(manifest.platforms)) return;
+
+    const kicker = $('#download-kicker');
+    if (kicker && manifest.channel && manifest.latestLabel) {
+      kicker.innerHTML = `PLAY OR INSTALL <span>/ ${esc(manifest.latestLabel.toUpperCase())}</span>`;
+    }
+
+    host.innerHTML = manifest.platforms
+      .map(
+        p => `<div class="download-option">
+          <h3>${esc(p.name)}</h3>
+          <p>${esc(p.format)} · ${esc(manifest.latestLabel)} · ${esc(p.size)}</p>
+          <a class="button button-primary" href="${esc(p.url)}">${esc(p.cta)}</a>
+        </div>`
+      )
+      .join('');
+
+    const notesEl = $('#download-notes');
+    if (notesEl) {
+      notesEl.innerHTML = `<a href="${esc(manifest.itchUrl)}" target="_blank" rel="noopener noreferrer">Play on itch.io ↗</a> ·
+        <a href="${esc(manifest.changelogUrl || 'changelog.html')}">Changelog &amp; patch notes ↗</a> ·
+        <a href="${esc(manifest.releaseNotesUrl)}" target="_blank" rel="noopener noreferrer">GitHub release notes ↗</a> ·
+        <a href="${esc(manifest.checksumsUrl)}" target="_blank" rel="noopener noreferrer">SHA-256 checksums ↗</a> ·
+        <a href="${esc(manifest.releasesUrl)}" target="_blank" rel="noopener noreferrer">All releases ↗</a>`;
+    }
+
+    const sourceNote = $('#download-source-note');
+    if (sourceNote && manifest.notes) {
+      sourceNote.textContent = manifest.notes;
+    }
+  } catch (_) {
+    /* keep static fallback links */
+  }
+}
+
+/* ==========================================================================
+   LORE FILTERS & CARD CROSS-LINKS (lore.html)
+   ========================================================================== */
 
 function initLoreFilters() {
   const buttons = document.querySelectorAll('.lore-filter-btn[data-faction-filter]');
@@ -548,6 +1172,26 @@ function initLoreFilters() {
   });
 }
 
+function wireOpenCardTriggers() {
+  document.querySelectorAll('[data-open-card]').forEach(el => {
+    if (el.dataset.openCardBound) return;
+    el.dataset.openCardBound = '1';
+    el.addEventListener('click', event => {
+      const card = state.byId.get(el.dataset.openCard);
+      if (card && $('#card-modal')) {
+        event.preventDefault();
+        openCard(card);
+      } else if (el.tagName === 'BUTTON') {
+        location.href = `cards.html?card=${encodeURIComponent(el.dataset.openCard)}`;
+      }
+    });
+  });
+}
+
+/* ==========================================================================
+   BOOT & DATA LOAD
+   ========================================================================== */
+
 async function loadCards() {
   try {
     const response = await fetch('assets/artwork-web.json');
@@ -562,6 +1206,7 @@ async function loadCards() {
     const payload = await response.json();
     if (!Array.isArray(payload.cards)) throw new Error('Card database shape was unexpected');
     state.all = payload.cards;
+    state.byId = new Map(state.all.map(c => [c.id, c]));
 
     document.querySelectorAll('[data-card-count], #stat-cards').forEach(el => {
       el.textContent = state.all.length.toLocaleString();
@@ -572,44 +1217,53 @@ async function loadCards() {
       renderFactionShowcase(activeBtn?.dataset.factionCode || 'BLUE');
     }
 
-    document.querySelectorAll('.hero-fan [data-open-card]').forEach(btn => {
-      btn.addEventListener('click', () => {
-        const card = state.all.find(c => c.id === btn.dataset.openCard);
-        if (card) openCard(card);
-        else location.href = `cards.html?card=${encodeURIComponent(btn.dataset.openCard)}`;
-      });
-    });
+    wireOpenCardTriggers();
 
     if (!$('#card-grid')) return;
 
+    // Populate dynamic filter dropdowns
     const types = [...new Set(state.all.flatMap(c => [...(c.types || []), ...(c.supertypes || [])]))].sort();
     $('#type-filter').insertAdjacentHTML('beforeend', types.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join(''));
 
-    const keywords = [
-      ...new Set(state.all.flatMap(c => [...Object.keys(c.keywords || {}), ...(/\bSuppress\b/i.test(c.text || '') ? ['Suppress'] : [])]))
-    ].sort();
+    const subtypeEl = $('#subtype-filter');
+    if (subtypeEl) {
+      const subtypes = [...new Set(state.all.flatMap(c => c.subtypes || []))].sort();
+      subtypeEl.insertAdjacentHTML('beforeend', subtypes.map(s => `<option value="${esc(s)}">${esc(s)}</option>`).join(''));
+    }
+
+    const keywords = [...new Set(state.all.flatMap(cardKeywordNames))].sort();
     $('#keyword-filter').insertAdjacentHTML('beforeend', keywords.map(k => `<option value="${esc(k)}">${esc(k)}</option>`).join(''));
 
+    // Render 10 Borderland quick filter chips
+    const borderlandHost = $('#borderland-chips');
+    if (borderlandHost) {
+      borderlandHost.innerHTML = BORDERLANDS.map(
+        b => `<button type="button" class="borderland-chip" data-borderland="${esc(b.key)}" aria-pressed="false" style="--c1:${b.c1};--c2:${b.c2}">${esc(b.label)}</button>`
+      ).join('');
+      borderlandHost.querySelectorAll('.borderland-chip').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const pair = btn.dataset.borderland.split('+');
+          const alreadyActive = btn.getAttribute('aria-pressed') === 'true';
+          document.querySelectorAll('input[name=faction]').forEach(cb => {
+            cb.checked = !alreadyActive && pair.includes(cb.value);
+          });
+          $('#faction-match').value = alreadyActive ? 'any' : 'hybrid';
+          state.page = 0;
+          renderCards();
+        });
+      });
+    }
+
+    // Hydrate URL params
     const p = new URLSearchParams(location.search);
     if (p.has('q') && !p.has('card-search')) $('#card-search').value = p.get('q');
-    for (const id of [
-      'card-search',
-      'set-filter',
-      'type-filter',
-      'cost-filter',
-      'keyword-filter',
-      'knowledge-filter',
-      'knowledge-color',
-      'availability-filter',
-      'sort-filter',
-      'view-filter',
-      'page-size',
-      'faction-match'
-    ]) {
+    for (const id of ARCHIVE_FILTER_IDS) {
       if (p.has(id)) {
         const el = $('#' + id);
-        if (el && (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === p.get(id)))) {
-          el.value = p.get(id);
+        let rawVal = p.get(id);
+        if (id === 'keyword-filter' && rawVal === 'FirstStrike') rawVal = 'First Strike';
+        if (el && (el.tagName !== 'SELECT' || [...el.options].some(o => o.value === rawVal))) {
+          el.value = rawVal;
         }
       }
     }
@@ -617,9 +1271,28 @@ async function loadCards() {
       o.checked = p.getAll('faction').includes(o.value);
     }
 
+    // Mobile collapsible <details> disclosure for advanced filters
+    const advancedDetails = $('#advanced-filters');
+    if (advancedDetails && window.innerWidth <= 860) {
+      const hasAdvancedParam = [
+        'subtype-filter',
+        'cost-filter',
+        'keyword-filter',
+        'knowledge-filter',
+        'knowledge-color',
+        'atk-filter',
+        'hp-filter',
+        'shield-filter'
+      ].some(id => p.has(id) && p.get(id) !== 'all') || (p.has('availability-filter') && p.get('availability-filter') !== 'deck');
+      advancedDetails.open = hasAdvancedParam;
+    }
+
+    loadDeckStorage();
+    renderDeckbuilder();
     renderCards();
+
     if (p.has('card')) {
-      const card = state.all.find(c => c.id === p.get('card'));
+      const card = state.byId.get(p.get('card'));
       if (card) openCard(card);
       else $('#results-count').textContent += ' — linked card not found';
     }
@@ -631,7 +1304,10 @@ async function loadCards() {
   }
 }
 
-/* Event Wiring */
+/* ==========================================================================
+   EVENT WIRING
+   ========================================================================== */
+
 if ($('#faction-stage')) {
   document.querySelectorAll('.faction-tab').forEach(btn => {
     btn.addEventListener('click', () => renderFactionShowcase(btn.dataset.factionCode));
@@ -643,19 +1319,7 @@ if ($('#card-grid')) {
     state.page = 0;
     renderCards();
   });
-  [
-    'set-filter',
-    'type-filter',
-    'cost-filter',
-    'keyword-filter',
-    'knowledge-filter',
-    'knowledge-color',
-    'availability-filter',
-    'sort-filter',
-    'view-filter',
-    'page-size',
-    'faction-match'
-  ].forEach(id => {
+  ARCHIVE_FILTER_IDS.filter(id => id !== 'card-search').forEach(id => {
     const el = $('#' + id);
     if (el) {
       el.addEventListener('change', () => {
@@ -682,7 +1346,18 @@ if ($('#card-grid')) {
   );
   $('#reset-filters').addEventListener('click', () => {
     $('#card-search').value = '';
-    for (const id of ['set-filter', 'type-filter', 'cost-filter', 'keyword-filter', 'knowledge-filter', 'knowledge-color']) {
+    for (const id of [
+      'set-filter',
+      'type-filter',
+      'subtype-filter',
+      'cost-filter',
+      'keyword-filter',
+      'knowledge-filter',
+      'knowledge-color',
+      'atk-filter',
+      'hp-filter',
+      'shield-filter'
+    ]) {
       const el = $('#' + id);
       if (el) el.value = 'all';
     }
@@ -699,60 +1374,150 @@ if ($('#card-grid')) {
   });
 }
 
+if ($('#deckbuilder-drawer')) {
+  $('#toggle-deckbuilder')?.addEventListener('click', () => toggleDeckbuilderDrawer());
+  $('#close-deckbuilder')?.addEventListener('click', () => toggleDeckbuilderDrawer(false));
+
+  $('#deck-name')?.addEventListener('input', event => {
+    deckState.name = event.target.value;
+    saveDeckStorage();
+    const codeBox = $('#deck-code-box');
+    if (codeBox && document.activeElement !== codeBox) codeBox.value = formatDeckExport();
+  });
+
+  $('#deck-tab-main')?.addEventListener('click', () => {
+    deckState.activeZone = 'main';
+    renderDeckbuilder();
+  });
+  $('#deck-tab-sideboard')?.addEventListener('click', () => {
+    deckState.activeZone = 'sideboard';
+    renderDeckbuilder();
+  });
+
+  $('#deck-list')?.addEventListener('click', event => {
+    const inc = event.target.closest('[data-deck-inc]');
+    if (inc) {
+      addCardToDeck(inc.dataset.deckInc, deckState.activeZone);
+      return;
+    }
+    const dec = event.target.closest('[data-deck-dec]');
+    if (dec) {
+      removeCardFromDeck(dec.dataset.deckDec, deckState.activeZone);
+      return;
+    }
+    const openBtn = event.target.closest('[data-open-deck-card]');
+    if (openBtn) {
+      const card = state.byId.get(openBtn.dataset.openDeckCard);
+      if (card) openCard(card);
+    }
+  });
+
+  $('#deck-copy-btn')?.addEventListener('click', async () => {
+    const text = formatDeckExport();
+    const codeBox = $('#deck-code-box');
+    if (codeBox) codeBox.value = text;
+    if (!text.trim() || (!Object.keys(deckState.main).length && !Object.keys(deckState.sideboard).length)) {
+      setDeckFeedback('Add cards before copying a decklist.', true);
+      return;
+    }
+    try {
+      if (navigator.clipboard?.writeText) await navigator.clipboard.writeText(text);
+      setDeckFeedback('Decklist copied (Godot DeckBuilder compatible).', false);
+    } catch (_) {
+      setDeckFeedback('Decklist generated in the box below — select and copy.', false);
+    }
+  });
+
+  $('#deck-import-btn')?.addEventListener('click', () => {
+    const codeBox = $('#deck-code-box');
+    if (!codeBox) return;
+    const parsed = parseDeckImport(codeBox.value);
+    if (!parsed.ok) {
+      setDeckFeedback(parsed.errors.slice(0, 2).join(' '), true);
+      return;
+    }
+    deckState.name = parsed.name || deckState.name || 'Imported Deck';
+    deckState.main = parsed.main;
+    deckState.sideboard = parsed.sideboard;
+    saveDeckStorage();
+    setDeckFeedback(
+      `Imported ${totalZoneCount(deckState.main)} Main + ${totalZoneCount(deckState.sideboard)} Sideboard cards.`,
+      false
+    );
+    renderDeckbuilder();
+    updateCardGridDeckBadges();
+  });
+
+  $('#deck-clear-btn')?.addEventListener('click', () => {
+    deckState.main = {};
+    deckState.sideboard = {};
+    saveDeckStorage();
+    setDeckFeedback('Decklist cleared.', false);
+    renderDeckbuilder();
+    updateCardGridDeckBadges();
+  });
+}
+
 if ($('#card-modal')) {
   $('#card-modal').addEventListener('click', e => {
     if (e.target.dataset.close) closeModal();
     if (e.target.dataset.transform) {
-      const currentTitle = $('#modal-title')?.textContent;
-      const currentCard = state.all.find(c => c.name === currentTitle);
-      if (currentCard) cardTrail.push(currentCard.id);
-      openCard(
-        state.all.find(c => c.id === e.target.dataset.transform),
-        true
-      );
+      const currentId = $('#card-modal')?.dataset.currentCardId;
+      if (currentId) cardTrail.push(currentId);
+      openCard(state.byId.get(e.target.dataset.transform), true);
     }
     if (e.target.hasAttribute('data-back-card')) {
-      openCard(
-        state.all.find(c => c.id === cardTrail.pop()),
-        true
-      );
+      openCard(state.byId.get(cardTrail.pop()), true);
+    }
+    if (e.target.dataset.modalAddMain) {
+      addCardToDeck(e.target.dataset.modalAddMain, 'main');
+    }
+    if (e.target.dataset.modalAddSb) {
+      addCardToDeck(e.target.dataset.modalAddSb, 'sideboard');
     }
   });
 
   document.addEventListener('keydown', e => {
-    if (!$('#card-modal').classList.contains('is-open')) return;
-    if (e.key === 'Escape') closeModal();
-    if (e.key === 'Tab') {
-      const focusables = [...$('#card-modal').querySelectorAll('button,a[href],input,select,[tabindex="0"]')];
-      if (!focusables.length) return;
-      if (e.shiftKey && document.activeElement === focusables[0]) {
-        e.preventDefault();
-        focusables.at(-1).focus();
-      } else if (!e.shiftKey && document.activeElement === focusables.at(-1)) {
-        e.preventDefault();
-        focusables[0].focus();
+    if ($('#card-modal').classList.contains('is-open')) {
+      if (e.key === 'Escape') closeModal();
+      if (e.key === 'Tab') {
+        const focusables = [...$('#card-modal').querySelectorAll('button,a[href],input,select,[tabindex="0"]')];
+        if (!focusables.length) return;
+        if (e.shiftKey && document.activeElement === focusables[0]) {
+          e.preventDefault();
+          focusables.at(-1).focus();
+        } else if (!e.shiftKey && document.activeElement === focusables.at(-1)) {
+          e.preventDefault();
+          focusables[0].focus();
+        }
       }
+      return;
+    }
+    if (e.key === 'Escape' && $('#deckbuilder-drawer')?.classList.contains('is-open')) {
+      toggleDeckbuilderDrawer(false);
     }
   });
 }
 
-const menuToggle = $('#menu-toggle');
-if (menuToggle) {
-  menuToggle.addEventListener('click', () => {
-    const nav = $('.nav-links');
-    const open = nav.classList.toggle('is-open');
-    menuToggle.setAttribute('aria-expanded', String(open));
-  });
+// Fallback chrome init in case site.js was not loaded
+if (!window.__omenSiteChromeInit) {
+  const menuToggle = $('#menu-toggle');
+  if (menuToggle) {
+    menuToggle.addEventListener('click', () => {
+      const nav = $('.nav-links');
+      const open = nav.classList.toggle('is-open');
+      menuToggle.setAttribute('aria-expanded', String(open));
+    });
+  }
+  document.querySelectorAll('.nav-links a').forEach(a =>
+    a.addEventListener('click', () => {
+      $('.nav-links')?.classList.remove('is-open');
+      menuToggle?.setAttribute('aria-expanded', 'false');
+    })
+  );
+  if ($('#year')) $('#year').textContent = new Date().getFullYear();
 }
 
-document.querySelectorAll('.nav-links a').forEach(a =>
-  a.addEventListener('click', () => {
-    $('.nav-links')?.classList.remove('is-open');
-    menuToggle?.setAttribute('aria-expanded', 'false');
-  })
-);
-
-if ($('#year')) $('#year').textContent = new Date().getFullYear();
-
 initLoreFilters();
+loadReleaseManifest();
 loadCards();
