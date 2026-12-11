@@ -16,7 +16,7 @@ static func signature(cards: Array, setup: bool) -> Array:
 	var values = []
 	if setup:
 		for card in cards:
-			values.append(card.to_bytes())
+			values.append(card.to_bytes() if card != null else PackedByteArray())
 	else:
 		values.append(cards.size())
 	return values
@@ -43,9 +43,15 @@ static func reconcile(zone, node_name, cards, square, setup, cache):
 ## Project public and hidden player zones in the original reconciliation order.
 static func sync_player_zones(player, prefix, sync_zone: Callable) -> void:
 	if prefix == "Opponent":
-		var hand = []
-		hand.resize(player.get_handSize() if player else 0)
-		sync_zone.call("OpponentHand", hand, false, false)
+		var hand_size: int = player.get_handSize() if player else 0
+		var revealed: Array = player.get_hand() if player else []
+		var hand: Array = []
+		for card in revealed:
+			if hand.size() < hand_size:
+				hand.append(card)
+		while hand.size() < hand_size:
+			hand.append(null)
+		sync_zone.call("OpponentHand", hand, false, not revealed.is_empty())
 	else:
 		sync_zone.call("PlayerHand", player.get_hand() if player else [])
 	var zones = partition_play(player.get_play() if player else [])

@@ -41,10 +41,15 @@ public class Putters extends Extractors {
             return;
         }
         boolean leftPlay = card.zone == Zone.Play;
+        Zone fromZone = card.zone;
+        UUID ownerId = card.controller;
         if (leftPlay) card.leavePlay();
         Card extracted = extractCard(cardId);
         if (extracted == null) return;
+        consumeLastExtractedZone(extracted.getId());
         getPlayer(extracted.controller).putToBottomOfDeck(extracted);
+        if (fromZone == Zone.Hand) clearHandVisibilityForHiddenExit(ownerId);
+        else if (fromZone != Zone.Deck) clearCardVisibility(extracted.getId());
         if (leftPlay) checkLethalUnits();
     }
 
@@ -63,10 +68,15 @@ public class Putters extends Extractors {
             return;
         }
         boolean leftPlay = card.zone == Zone.Play;
+        Zone fromZone = card.zone;
+        UUID ownerId = card.controller;
         if (leftPlay) card.leavePlay();
         Card extracted = extractCard(cardId);
         if (extracted == null) return;
+        consumeLastExtractedZone(extracted.getId());
         getPlayer(extracted.controller).putToTopOfDeck(extracted);
+        if (fromZone == Zone.Hand) clearHandVisibilityForHiddenExit(ownerId);
+        else if (fromZone != Zone.Deck) clearCardVisibility(extracted.getId());
         if (leftPlay) checkLethalUnits();
     }
 
@@ -77,13 +87,18 @@ public class Putters extends Extractors {
         boolean leftPlay = false;
         for (Card card : new Arraylist<>(toBottom)) {
             if (card == null || isUnplacedResolvingCard(card)) continue;
+            Zone fromZone = card.zone;
+            UUID ownerId = card.controller;
             if (card.zone == Zone.Play) {
                 card.leavePlay();
                 leftPlay = true;
             }
             extractCard(card.getId());
+            consumeLastExtractedZone(card.getId());
             card.controller = playerId;
             player.putToBottomOfDeck(card);
+            if (fromZone == Zone.Hand) clearHandVisibilityForHiddenExit(ownerId);
+            else if (fromZone != Zone.Deck) clearCardVisibility(card.getId());
         }
         if (leftPlay) checkLethalUnits();
     }
@@ -95,6 +110,21 @@ public class Putters extends Extractors {
         return false;
     }
 
+    private void updateVisibilityOnPut(UUID playerId, Card c, Zone zone) {
+        Zone fromZone = consumeLastExtractedZone(c.getId());
+        if ((fromZone == Zone.Play || fromZone == Zone.Discard_Pile || fromZone == Zone.Stack)
+                && zone == Zone.Hand) {
+            revealCardToAllPlayers(c);
+        } else if (fromZone == Zone.Hand && zone == Zone.Deck) {
+            clearHandVisibilityForHiddenExit(playerId);
+            clearCardVisibility(c.getId());
+        } else if (fromZone == Zone.Deck && zone != Zone.Hand) {
+            clearCardVisibility(c.getId());
+        } else if (zone != Zone.Hand && zone != Zone.Deck) {
+            clearCardVisibility(c.getId());
+        }
+    }
+
     public void putTo(UUID playerId, Card c, Zone zone) {
         if (ended || c == null || !isConcreteStorageZone(playerId, zone)) return;
         if (zone != Zone.Stack) c.controller = playerId;
@@ -102,6 +132,7 @@ public class Putters extends Extractors {
         Arraylist<Card> destination = (Arraylist<Card>) getZone(playerId, zone);
         c.zone = zone;
         if (!destination.contains(c)) destination.add(c);
+        updateVisibilityOnPut(playerId, c, zone);
     }
 
     public void putTo(UUID playerId, Card c, Zone zone, int index) {
@@ -114,6 +145,7 @@ public class Putters extends Extractors {
             int bounded = Math.max(0, Math.min(index, destination.size()));
             destination.add(bounded, c);
         }
+        updateVisibilityOnPut(playerId, c, zone);
     }
 
     public void putTo(UUID playerId, Arraylist<Card> cards, Zone zone) {

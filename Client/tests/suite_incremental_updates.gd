@@ -181,6 +181,59 @@ static func run(ctx):
 	equal_state.get_player().get_knowledgePool().clear()
 	board.update_game_state(equal_state)
 	ctx.expect(not board.find_child("PlayerKnowledgeDisplay").find_child("BContainer").visible, "Removed knowledge groups are hidden")
+
+	# Revealed opponent-hand cards project alongside hidden backs without breaking resting layout.
+	var opp_revealed = ctx.sample_card(GS.ServerGameMessages)
+	opp_revealed.set_id("opp-revealed-1")
+	opp_revealed.set_name("Aegis Recruit")
+	opp_revealed.set_controller("opponent")
+	opp_revealed.set_Zone("Hand")
+	equal_state.get_opponent().set_handSize(3)
+	equal_state.get_opponent().get_hand().clear()
+	equal_state.get_opponent().get_hand().append(opp_revealed)
+	projected.clear()
+	zones.sync_player_zones(equal_state.get_opponent(), "Opponent", func(name, cards, square = false, setup = true): projected.append([name, cards, square, setup]))
+	ctx.expect(projected[0][0] == "OpponentHand" and projected[0][1] == [opp_revealed, null, null] and projected[0][3] == true,
+		"Opponent zone projection places revealed cards alongside remaining hidden card backs")
+	board.update_game_state(equal_state)
+	await ctx.get_tree().process_frame
+	ctx.expect(opponent_hand.get_child_count() == 3, "Opponent hand renders total handSize views when partially revealed")
+	var revealed_view = opponent_hand.get_child(0)
+	var hidden_back_1 = opponent_hand.get_child(1)
+	var hidden_back_2 = opponent_hand.get_child(2)
+	ctx.expect(revealed_view.find_child("InternalContainer").card != null and revealed_view.find_child("InternalContainer").card.get_id() == "opp-revealed-1",
+		"Revealed opponent hand slot carries authoritative card data")
+	ctx.expect(hidden_back_1.find_child("InternalContainer").card == null and hidden_back_2.find_child("InternalContainer").card == null,
+		"Unrevealed opponent hand slots remain hidden card backs")
+	ctx.expect(absf(revealed_view.rotation) < deg_to_rad(30.0),
+		"Revealed opponent hand card renders upright rather than upside-down")
+	ctx.expect(absf(rad_to_deg(hidden_back_1.rotation) - 180.0) < 30.0,
+		"Hidden opponent hand card back keeps 180-degree opponent fan orientation")
+	ctx.expect(revealed_view.position.y > hidden_back_1.position.y,
+		"Revealed opponent hand card shifts down so its top half (name, cost, art) is visible inside the resting hand mask")
+	var visual_board = load("res://src/GameBoard/GameBoard.tscn").instantiate()
+	visual_board.set_script(ctx.VisualTestBoard)
+	ctx.root.add_child(visual_board)
+	visual_board.initialize_game_state(equal_state)
+	await ctx.get_tree().process_frame
+	var opp_mask = visual_board.find_child("OpponentHandMask", true, false)
+	var expected_mask_height: float = visual_board.get_viewport_rect().size.y * O.card_height * 0.5
+	ctx.expect(opp_mask != null and absf(opp_mask.size.y - expected_mask_height) < 2.0,
+		"Opponent resting hand mask preserves half-height allocation")
+	visual_board.queue_free()
+
+	# Adding another hidden card preserves the existing revealed card view and hidden backs.
+	equal_state.get_opponent().set_handSize(4)
+	board.update_game_state(equal_state)
+	ctx.expect(opponent_hand.get_child_count() == 4 and opponent_hand.get_child(0) == revealed_view and opponent_hand.get_child(1) == hidden_back_1,
+		"Growing a partially revealed opponent hand preserves existing revealed and hidden views")
+
+	# Clearing revealed state returns cleanly to hidden card backs.
+	equal_state.get_opponent().get_hand().clear()
+	equal_state.get_opponent().set_handSize(2)
+	board.update_game_state(equal_state)
+	ctx.expect(opponent_hand.get_child_count() == 2 and opponent_hand.get_child(0).find_child("InternalContainer").card == null,
+		"Clearing revealed opponent hand cards restores hidden card backs")
 	board.queue_free()
 	await ctx.get_tree().process_frame
 	await ctx.get_tree().process_frame

@@ -147,7 +147,7 @@ final class MatchRecorder implements AutoCloseable {
             UUID secondId = secondPlayerId;
             // Reuse the normal board serializer, then add the fields it intentionally hides live.
             Types.GameStateP.Builder state = game.toGameState(firstId, false);
-            state.getOpponentBuilder().addAllHand(game.getPlayer(secondId).toPlayerMessage(true).getHandList());
+            state.getOpponentBuilder().clearHand().addAllHand(game.getPlayer(secondId).toPlayerMessage(true).getHandList());
             String decks = "{" + quote(firstId.toString()) + ":" + deck(game.getPlayer(firstId)) + ","
                     + quote(secondId.toString()) + ":" + deck(game.getPlayer(secondId)) + "}";
             write("{\"type\":\"snapshot\",\"sequence\":" + sequence++ + ",\"state\":"

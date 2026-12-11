@@ -18,9 +18,17 @@ public class Extractors extends Getters {
 
     public Card extractCard(UUID targetID) {
         for (Player player : players.values()) {
+            Card existing = player.getCard(targetID);
+            Zone fromZone = existing != null ? existing.zone : null;
             Card c = player.extractCard(targetID);
             if (c != null) {
                 c.zone = Zone.None;
+                recordLastExtractedZone(c.getId(), fromZone);
+                if (fromZone == Zone.Hand) {
+                    onCardExitedHand(player.getId(), c, false);
+                } else if (fromZone != Zone.Deck) {
+                    clearCardVisibility(c.getId());
+                }
                 return c;
             }
         }
@@ -29,6 +37,8 @@ public class Extractors extends Getters {
                 stack.remove(c);
                 onLegacyStackCardExtracted(c);
                 c.zone = Zone.None;
+                recordLastExtractedZone(c.getId(), Zone.Stack);
+                clearCardVisibility(c.getId());
                 return c;
             }
         }

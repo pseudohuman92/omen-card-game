@@ -275,8 +275,15 @@ public class Messaging extends Connections {
         // The event-dispatch layer overrides this hook.
     }
 
-    /** Show temporarily visible cards to both players without changing their zones. */
+    /** Show temporarily visible cards to both players and record hidden-zone visibility. */
     public void revealCards(Arraylist<Card> cards, String message) {
+        if (cards != null) {
+            for (Card card : cards) {
+                if (card != null && (card.zone == Zone.Hand || card.zone == Zone.Deck)) {
+                    revealCardToAllPlayers(card);
+                }
+            }
+        }
         for (UUID playerId : players.keySet()) {
             ServerGameMessages.RevealCards.Builder reveal = ServerGameMessages.RevealCards.newBuilder()
                     .setGame(toGameState(playerId, true))
@@ -438,7 +445,7 @@ public class Messaging extends Connections {
                         .setGame(toGameState(playerId, false))));
     }
 
-    /** Build the board from one player's perspective, including only their own visible hand. */
+    /** Build the board from one player's perspective, including own hand and authorized revealed opponent-hand cards. */
     public Types.GameStateP.Builder toGameState(UUID playerId, boolean noAction) {
         Player viewer = playerId != null ? getPlayer(playerId) : null;
         UUID opponentId = playerId != null ? this.getOpponentId(playerId) : null;
@@ -446,11 +453,12 @@ public class Messaging extends Connections {
         if (viewer == null || opponent == null) {
             throw new IllegalArgumentException("Unknown player perspective: " + playerId);
         }
+        Set<UUID> revealedForViewer = getRevealedCardIdsFor(playerId);
         Types.GameStateP.Builder b =
                 Types.GameStateP.newBuilder()
                         .setId(id.toString())
                         .setPlayer(viewer.toPlayerMessage(true))
-                        .setOpponent(opponent.toPlayerMessage(false))
+                        .setOpponent(opponent.toPlayerMessage(false, revealedForViewer))
                         .setTurnPlayer(turnPlayer.toString())
                         .setActivePlayer(activePlayer.toString())
                         .setPhase(phase);

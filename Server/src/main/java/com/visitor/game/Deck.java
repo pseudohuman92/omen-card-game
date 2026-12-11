@@ -168,6 +168,9 @@ public class Deck extends Arraylist<Card> {
             if (pred.test(get(i))) {
                 Card c = remove(i);
                 c.zone = Base.Zone.None;
+                if (game != null) {
+                    game.clearCardVisibility(c.getId());
+                }
                 return c;
             }
         }
@@ -227,6 +230,17 @@ public class Deck extends Arraylist<Card> {
         int at = 0;
         for (UUID id : top) add(at++, cards.get(id));
         for (UUID id : bottom) add(cards.get(id));
+        if (game != null && inspectedCount > 0) {
+            // Private Forecast reordering invalidates any opponent knowledge of inspected deck cards.
+            for (Card card : cards.values()) {
+                if (card != null && card.controller != null) {
+                    UUID opponentId = game.getOpponentId(card.controller);
+                    if (opponentId != null) {
+                        game.clearCardVisibilityForViewer(card.getId(), opponentId);
+                    }
+                }
+            }
+        }
     }
 
     private Random rng() {
@@ -239,6 +253,9 @@ public class Deck extends Arraylist<Card> {
 
     public void shuffle(Random rand) {
         Collections.shuffle(this, rand);
+        if (game != null) {
+            game.clearCardVisibilityForCards(this);
+        }
     }
 
     public void putToIndex(int index, Card... cards) {

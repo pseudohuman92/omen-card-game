@@ -394,7 +394,7 @@ public final class MatchReplayVerifier {
                     MatchStateInvariants.validate(game);
                 }
                 Types.GameStateP.Builder state = game.toGameState(first.getId(), false);
-                state.getOpponentBuilder().addAllHand(second.toPlayerMessage(true).getHandList());
+                state.getOpponentBuilder().clearHand().addAllHand(second.toPlayerMessage(true).getHandList());
                 finalStateRef.set(normalizeState(state.build()));
                 firstDeckRef.set(snapshotDeck(first));
                 secondDeckRef.set(snapshotDeck(second));
