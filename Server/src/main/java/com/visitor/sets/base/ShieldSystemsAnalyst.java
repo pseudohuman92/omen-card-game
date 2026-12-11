@@ -1,12 +1,13 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import static com.visitor.card.Card.CardSubtype.*;
 import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.sets.MulticolorEffects.*;
 
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -26,8 +27,6 @@ public final class ShieldSystemsAnalyst extends Unit {
         owner);
     subtypes.add(Human);
     subtypes.add(Engineer);
-    triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
-        event -> zone == Base.Zone.Play && event.data.get(0) == this,
-        event -> game.addKnowledge(controller, new CounterMap<>(BLUE, 1), getId())));
+    addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> game.addKnowledge(controller, new CounterMap<>(BLUE, 1), getId())));
   }
 }

@@ -5,10 +5,11 @@
  */
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -33,20 +34,16 @@ public class TacticalGenius extends Unit {
         addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Strategist);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Attack,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
-                        && ((com.visitor.helpers.Arraylist<?>) event.data.get(0)).stream()
+        addObserver(TypedObserver.on(this, TypedFacts.AttackersDeclared.class, event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                        && event.attackerIds().stream().map(game::getCard)
                                 .filter(value -> value instanceof Card && ((Card) value).controller.equals(controller))
-                                .count() >= 3,
-                event -> {
+                                .count() >= 3, event -> {
                     if (getTransformProgress().creditQualifiedTurn(game.currentGlobalTurn(), true)
                             && getTransformProgress().reached(2))
                         game.enqueuePendingTransform(new PendingTransform(this,
                                 "base.TacticalGenius", "base.WarStrategist"));
                 }));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
-                event -> zone == Base.Zone.Play && event.data.get(0) == this,
-                event -> game.getAllFrom(controller, Base.Zone.Play, Predicates.isAllyUnit(controller)).forEach(c -> {
+        addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> game.getAllFrom(controller, Base.Zone.Play, Predicates.isAllyUnit(controller)).forEach(c -> {
                     game.addAttackAndHealth(c.getId(), 1, 0, true);
                     game.addCombatAbility(c.getId(), Blitz, true);
                 })));

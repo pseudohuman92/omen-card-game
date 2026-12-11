@@ -1,7 +1,8 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.card.Card;
-import com.visitor.game.Event;
 import com.visitor.sets.base.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -56,10 +57,10 @@ public class MobilizeCommandCardsTest {
             Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
             Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             int shield = ally.getShield();
-            f.game.addEvent(Event.mobilized(coordinator.getId(), ally), true);
+            f.game.publishFact(TestFacts.mobilized(coordinator.getId(), ally), true);
             assertEquals(shield + 1, ally.getShield());
             int enemyShield = enemy.getShield();
-            f.game.addEvent(Event.mobilized(coordinator.getId(), enemy), true);
+            f.game.publishFact(TestFacts.mobilized(coordinator.getId(), enemy), true);
             assertEquals(enemyShield, enemy.getShield());
         }
     }

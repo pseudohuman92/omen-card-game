@@ -1,16 +1,19 @@
 package com.visitor.card;
 
 import com.visitor.card.properties.*;
-import com.visitor.game.Event;
 import com.visitor.game.Transforming;
 import com.visitor.game.Player;
+import com.visitor.game.events.EventCause;
+import com.visitor.game.events.EventFact;
+import com.visitor.game.events.EventId;
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
 import com.visitor.helpers.HelperFunctions;
 import com.visitor.card.containers.Damage;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.protocol.Types;
 import com.visitor.game.parts.Base;
 import com.visitor.helpers.Predicates;
@@ -83,7 +86,10 @@ public abstract class Card implements Targetable {
     public Arraylist<UUID> attachments;
 
     protected Activatable activatable;
-    protected Triggering triggering;
+    protected boolean supportsEventObservers;
+    private final java.util.List<TypedObserver<?>> intrinsicObservers = new java.util.ArrayList<>();
+    private final java.util.List<TypedObserver<?>> externallyGrantedObservers = new java.util.ArrayList<>();
+    private final java.util.List<TypedObserver<?>> untilTurnEndObservers = new java.util.ArrayList<>();
     public Damagable damagable;
     protected Playable playable;
     protected Studiable studiable;
@@ -141,8 +147,8 @@ public abstract class Card implements Targetable {
             depleted = false;
         if (source.activatable != null && activatable != null)
             activatable.copyExternalRuntimeStateFrom(source.activatable);
-        if (source.triggering != null && triggering != null)
-            triggering.copyExternalRuntimeStateFrom(source.triggering);
+        if (source.supportsEventObservers && supportsEventObservers)
+            copyExternalObserverStateFrom(source);
         if (source.attachable != null && attachable != null)
             attachable.copyRuntimeStateFrom(source.attachable);
     }
@@ -240,29 +246,108 @@ public abstract class Card implements Targetable {
      */
     public void enterPlay() {
         if (damagable != null) damagable.resetForBattlefieldEntry();
-        if (triggering != null) {
-            triggering.register();
+        if (supportsEventObservers) {
+            game.registerObserverCard(controller, this);
         }
         if (attachable != null) {
             attachable.attach();
         }
-        game.addEvent(Event.enterPlay(this), true);
+        game.publishFact(new TypedFacts.CardEnteredPlay(
+                EventId.fresh(), new EventCause(EventCause.Kind.RULE, getId(), null),
+                game.liveEventCoordinator().nextFactSequence(), getId(), controller), true);
     }
 
     /**
      * Gets called by Card.moveToZone() if old Zone is play and new zone is not Play
      */
 
-    public void deregister(){
-        if (triggering != null) {
-            triggering.deregister();
+    public void deregister() {
+        if (supportsEventObservers) {
+            untilTurnEndObservers.clear();
+            game.unregisterObserverCard(this);
         }
     }
 
-    public final void watchUntilTurnEnd(EventChecker checker) {
-        if (zone != Play || triggering == null)
+    public final boolean supportsEventObservers() {
+        return supportsEventObservers;
+    }
+
+    public final Card addObserver(TypedObserver<?> observer) {
+        if (observer == null) throw new IllegalArgumentException("Missing observer");
+        intrinsicObservers.add(observer);
+        return this;
+    }
+
+    /** Externally granted permanent observer, retained across an in-place Transform. */
+    public final Card addExternallyGrantedObserver(TypedObserver<?> observer) {
+        if (observer == null) throw new IllegalArgumentException("Missing granted observer");
+        externallyGrantedObservers.add(observer);
+        return this;
+    }
+
+    public final void watchUntilTurnEnd(TypedObserver<?> observer) {
+        if (zone != Play || !supportsEventObservers)
             throw new IllegalStateException("Only a card in play can watch until turn end");
-        triggering.addEventCheckerUntilTurnEnd(checker);
+        if (observer == null) throw new IllegalArgumentException("Missing turn-scoped observer");
+        observer.untilTurnEnd();
+        untilTurnEndObservers.add(observer);
+    }
+
+    public final void dispatchFact(EventFact fact) {
+        if (!supportsEventObservers || fact == null) return;
+        java.util.List<TypedObserver<?>> permanent = new java.util.ArrayList<>(intrinsicObservers);
+        java.util.List<TypedObserver<?>> external = new java.util.ArrayList<>(externallyGrantedObservers);
+        java.util.List<TypedObserver<?>> temporary = new java.util.ArrayList<>(untilTurnEndObservers);
+        try {
+            for (TypedObserver<?> observer : permanent) {
+                if (game.isEnded()) break;
+                observer.dispatch(game, fact);
+            }
+            for (TypedObserver<?> observer : external) {
+                if (game.isEnded()) break;
+                observer.dispatch(game, fact);
+            }
+            for (TypedObserver<?> observer : temporary) {
+                if (game.isEnded()) break;
+                observer.dispatch(game, fact);
+            }
+        } finally {
+            if (fact instanceof TypedFacts.TurnEnded) untilTurnEndObservers.clear();
+        }
+    }
+
+    public final void copyExternalObserverStateFrom(Card source) {
+        if (source == null) throw new IllegalArgumentException("Missing source observer state");
+        for (TypedObserver<?> observer : source.externallyGrantedObservers) {
+            observer.rebindCard(this);
+            externallyGrantedObservers.add(observer);
+        }
+        for (TypedObserver<?> observer : source.untilTurnEndObservers) {
+            observer.rebindCard(this);
+            untilTurnEndObservers.add(observer);
+        }
+    }
+
+    public final java.util.List<TypedObserver<?>> snapshotIntrinsicObservers() {
+        return new java.util.ArrayList<>(intrinsicObservers);
+    }
+
+    public final void restoreIntrinsicObservers(java.util.Collection<TypedObserver<?>> snapshot) {
+        if (snapshot == null || snapshot.contains(null))
+            throw new IllegalArgumentException("Invalid observer snapshot");
+        intrinsicObservers.clear();
+        intrinsicObservers.addAll(snapshot);
+    }
+
+    public final void replaceIntrinsicObservers(java.util.Collection<TypedObserver<?>> replacements) {
+        if (replacements == null || replacements.contains(null))
+            throw new IllegalArgumentException("Invalid intrinsic observer replacement");
+        intrinsicObservers.clear();
+        intrinsicObservers.addAll(replacements);
+    }
+
+    public final void resetIntrinsicObservers() {
+        intrinsicObservers.clear();
     }
 
     public void leavePlay() {
@@ -277,8 +362,8 @@ public abstract class Card implements Targetable {
         game.removeCombatParticipantOnExit(getId());
         game.resetKiller(getId());
         if (damagable != null) damagable.clearAttackHistory();
-        if (triggering != null) {
-            game.addToDeregister(this);
+        if (supportsEventObservers) {
+            game.deferDeregisterObserverCard(this);
         }
         if (attachable != null) {
             attachable.removeFromAttached();
@@ -303,11 +388,11 @@ public abstract class Card implements Targetable {
     /** Adapt triggers once each turn after this card survives damage. */
     protected final void adapt(int amount) {
         addIntrinsicPrintedKeyword(Keyword.Adapt, amount);
-        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, () -> adaptedThisTurn = false));
-        triggering.addEventChecker(EventChecker.damageChecker(game, this,
-                (source, target, damage) -> target.equals(getId()) && damage.amount > 0
+        addObserver(TypedObserver.onAnyTurnStart(this, () -> adaptedThisTurn = false).asLifecycle());
+        addObserver(TypedObserver.onDamage(this,
+                fact -> fact.targetId().equals(getId()) && fact.actualAmount() > 0
                         && zone == Base.Zone.Play && getHealth() > 0 && !adaptedThisTurn,
-                (source, target, damage) -> {
+                fact -> {
                     adaptedThisTurn = true;
                     addAttackAndHealth(amount, amount, false);
                 }));
@@ -318,10 +403,13 @@ public abstract class Card implements Targetable {
     }
 
     protected final void harvest(Consumer<Card> effect) {
-        triggering.addEventChecker(EventChecker.deathChecker(game, this, dead -> {
-            if (zone == Base.Zone.Play && dead.hasType(CardType.Unit)
-                    && !dead.getId().equals(getId()) && dead.controller.equals(controller)) effect.accept(dead);
-        }));
+        addObserver(TypedObserver.onDeath(this,
+                fact -> zone == Base.Zone.Play && fact.wasUnit()
+                        && !fact.cardId().equals(getId()) && fact.before().controllerId().equals(controller),
+                fact -> {
+                    Card dead = game.getCard(fact.cardId());
+                    if (dead != null) effect.accept(dead);
+                }));
     }
 
     protected final boolean anotherFriendlyUnit(Targetable target) {
@@ -338,10 +426,10 @@ public abstract class Card implements Targetable {
     }
 
     protected final void onCombatKill(Runnable effect) {
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Death,
-                event -> zone == Base.Zone.Play && getId().equals(event.getCombatKillerId())
-                        && !((Card) event.data.get(0)).getId().equals(getId()),
-                event -> effect.run()));
+        addObserver(TypedObserver.onDeath(this,
+                fact -> zone == Base.Zone.Play && getId().equals(fact.combatKillerId())
+                        && !fact.cardId().equals(getId()),
+                fact -> effect.run()));
     }
 
     public void destroy() {
@@ -386,10 +474,6 @@ public abstract class Card implements Targetable {
         runIfNotNull(studiable, () -> studiable.study(player, regular, knowledge));
     }
 
-    public final void checkEvent(Event e) {
-        runIfNotNull(triggering, () -> triggering.checkEvent(e));
-    }
-
     public final void resolve() {
         runIfNotNull(playable, () -> playable.resolve());
     }
@@ -404,7 +488,9 @@ public abstract class Card implements Targetable {
         damagable.heal(healAmount);
         int restored = Math.max(0, getHealth() - before);
         if (restored > 0 && zone == Base.Zone.Play)
-            game.addEvent(com.visitor.game.Event.healthHealed(this, restored));
+            game.publishFact(new TypedFacts.HealthHealed(
+                    EventId.fresh(), new EventCause(EventCause.Kind.ACTION, getId(), null),
+                    game.liveEventCoordinator().nextFactSequence(), getId(), controller, restored));
     }
 
     public final int getAttack() {
@@ -414,7 +500,9 @@ public abstract class Card implements Targetable {
     public void addAttackAndHealth(int attack, int health, boolean turnly) {
         runIfNotNull(damagable, () -> damagable.addAttackAndHealth(attack, health, turnly));
         if (!turnly && attack > 0 && zone == Base.Zone.Play && hasType(CardType.Unit))
-            game.addEvent(com.visitor.game.Event.permanentAttackGained(this, attack));
+            game.publishFact(new TypedFacts.PermanentAttackGained(
+                    EventId.fresh(), new EventCause(EventCause.Kind.ACTION, getId(), null),
+                    game.liveEventCoordinator().nextFactSequence(), getId(), controller, attack));
     }
 
     //TODO: Refactor these like above
@@ -500,7 +588,7 @@ public abstract class Card implements Targetable {
         private final java.util.Set<Keyword> keywords;
         private final CounterMap<Keyword> intrinsicNumberedKeywords;
         private final java.util.List<ActivatedAbility> abilities;
-        private final java.util.List<EventChecker> handlers;
+        private final java.util.List<TypedObserver<?>> handlers;
         private final Damagable damagable;
         private final Damagable.TransformCombatSnapshot combat;
         private final int playableCost;
@@ -511,7 +599,7 @@ public abstract class Card implements Targetable {
             keywords = card.getIntrinsicKeywords();
             intrinsicNumberedKeywords = new CounterMap<>(); intrinsicNumberedKeywords.merge(card.intrinsicNumberedKeywords);
             abilities = card.activatable == null ? java.util.Collections.emptyList() : card.activatable.snapshotIntrinsicAbilities();
-            handlers = card.triggering == null ? java.util.Collections.emptyList() : card.triggering.snapshotIntrinsicEventCheckers();
+            handlers = !card.supportsEventObservers ? java.util.Collections.emptyList() : card.snapshotIntrinsicObservers();
             damagable = card.damagable;
             combat = card.damagable == null ? null : card.damagable.transformCombatSnapshot();
             playableCost = card.playable == null ? -1 : card.playable.getCost();
@@ -530,7 +618,7 @@ public abstract class Card implements Targetable {
         replaceIntrinsicKeywords(state.keywords);
         intrinsicNumberedKeywords.clear(); intrinsicNumberedKeywords.merge(state.intrinsicNumberedKeywords);
         if (activatable != null) activatable.restoreIntrinsicAbilities(state.abilities);
-        if (triggering != null) triggering.restoreIntrinsicEventCheckers(state.handlers);
+        if (supportsEventObservers) restoreIntrinsicObservers(state.handlers);
         damagable = state.damagable;
         if (damagable != null) damagable.restoreTransformCombatSnapshot(state.combat);
         if (playable != null && state.playableCost >= 0) playable.setCost(state.playableCost);
@@ -890,16 +978,15 @@ public abstract class Card implements Targetable {
 
     /** Replace destination-bound printed runtime handlers while preserving external grants. */
     public Activatable activatableForTransform() { return activatable; }
-    public Triggering triggeringForTransform() { return triggering; }
 
     public void replaceIntrinsicRuntimeAbilities(java.util.Collection<ActivatedAbility> abilities,
-            java.util.Collection<EventChecker> handlers) {
-        if (activatable == null || triggering == null)
+            java.util.Collection<TypedObserver<?>> handlers) {
+        if (activatable == null || !supportsEventObservers)
             throw new IllegalStateException("Card has no activated or triggered ability container");
         abilities.forEach(ability -> ability.rebindCard(this));
         handlers.forEach(handler -> handler.rebindCard(this));
         activatable.replaceIntrinsicAbilities(abilities);
-        triggering.replaceIntrinsicEventCheckers(handlers);
+        replaceIntrinsicObservers(handlers);
     }
 
     /** Reconcile each attachment currently hosted by this card using its ordinary removal callback. */
@@ -992,7 +1079,7 @@ public abstract class Card implements Targetable {
         }
 
         if (transforming != null && transforming.shouldSerialize()) builder.setTransforming(transforming.toMessage());
-        if (triggering != null) builder.setTriggering(Types.TriggeringP.getDefaultInstance());
+        if (supportsEventObservers) builder.setTriggering(Types.TriggeringP.getDefaultInstance());
         if (attachable != null) builder.setAttachable(Types.AttachableP.getDefaultInstance());
 
         return builder;

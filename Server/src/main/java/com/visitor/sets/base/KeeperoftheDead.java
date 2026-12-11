@@ -1,10 +1,11 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.types.Unit;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -16,12 +17,11 @@ import static com.visitor.protocol.Types.Knowledge.PURPLE;
 public final class KeeperoftheDead extends Unit {
     public KeeperoftheDead(Game game, UUID owner) {
         super(game, "Keeper of the Dead", 4, new CounterMap<>(PURPLE, 2), "The first time each turn another allied unit dies, Forecast 1. You may return a unit card with cost {3} or less from your discard pile to your hand.", 3, 5, 0, owner);
-        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this, triggering);
+        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Necromancer);
         addIntrinsicKeyword(Keyword.Deadly, false);
-        triggering.addEventChecker(EventChecker.deathChecker(game, this, dead -> {
-            if (zone != Base.Zone.Play || !com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this)
+        addObserver(TypedObserver.lifecycle(this, TypedFacts.CardDied.class, fact -> true, fact -> { Card dead = game.getCard(fact.cardId()); if (dead == null) return; if (zone != Base.Zone.Play || !com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this)
                     || !dead.hasType(CardType.Unit)
                     || !dead.controller.equals(controller) || dead.getId().equals(getId())) return;
             com.visitor.sets.MulticolorEffects.claimOncePerTurn(game, this);
@@ -37,7 +37,6 @@ public final class KeeperoftheDead extends Unit {
                 if (returned != null && returned.zone == Base.Zone.Discard_Pile) {
                     com.visitor.sets.MulticolorEffects.returnFromDiscardToHand(game, controller, returned);
                 }
-            }
-        }));
+            } }));
     }
 }

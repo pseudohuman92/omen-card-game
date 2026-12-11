@@ -1,5 +1,8 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+import com.visitor.game.events.TypedFacts;
+
 import com.visitor.card.Card;
 import java.util.Arrays;
 import java.util.UUID;
@@ -385,14 +388,14 @@ public class GameInactiveZoneTransactionTest {
     @Test public void authoritativeDrawAndLegacyEventsCommitTogether() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
             Card first=f.player.deck.get(0);
-            com.visitor.game.Event event=com.visitor.game.Event.turnStart(f.player.getId());
+            com.visitor.game.events.EventFact event=TestFacts.turnStart(f.player.getId());
             f.game.executeAction(()->{
-                int queueBefore=f.game.eventQueue.size();
-                f.game.transferDeckCardsWithBufferedEvents(f.player.getId(),
+                int queueBefore=f.game.liveEventCoordinator().pendingFactCount();
+                f.game.transferDeckCardsWithBufferedFacts(f.player.getId(),
                         java.util.Collections.singletonList(first.getId()),
                         java.util.Collections.singletonList(event),false);
-                assertEquals(queueBefore+1,f.game.eventQueue.size());
-                assertSame(event,f.game.eventQueue.get(queueBefore));
+                assertEquals(queueBefore+1,f.game.liveEventCoordinator().pendingFactCount());
+                assertSame(event,f.game.liveEventCoordinator().pendingFactsView().get(queueBefore));
             }).join();
             assertEquals(Base.Zone.Hand,first.zone);
         }
@@ -403,16 +406,16 @@ public class GameInactiveZoneTransactionTest {
             Card first=f.player.deck.get(0);
             int deckBefore=f.player.deck.size(),handBefore=f.player.hand.size();
             f.game.executeAction(()->{
-                int queueBefore=f.game.eventQueue.size();
+                int queueBefore=f.game.liveEventCoordinator().pendingFactCount();
                 int factsBefore=f.game.committedDrawFacts().size();
-                assertThrows(IllegalArgumentException.class,()->f.game.transferDeckCardsWithBufferedEvents(
+                assertThrows(IllegalArgumentException.class,()->f.game.transferDeckCardsWithBufferedFacts(
                         f.player.getId(),Arrays.asList(first.getId(),UUID.randomUUID()),
                         java.util.Collections.singletonList(
-                                com.visitor.game.Event.turnStart(f.player.getId())),false));
-                assertEquals(queueBefore,f.game.eventQueue.size());
+                                TestFacts.turnStart(f.player.getId())),false));
+                assertEquals(queueBefore,f.game.liveEventCoordinator().pendingFactCount());
                 assertEquals(factsBefore,f.game.committedDrawFacts().size());
-                f.game.beginBufferedEventPublication();
-                f.game.abortBufferedEventPublication();
+                f.game.beginBufferedFactPublication();
+                f.game.abortBufferedFactPublication();
             }).join();
             assertEquals(deckBefore,f.player.deck.size());
             assertEquals(handBefore,f.player.hand.size());
@@ -429,19 +432,19 @@ public class GameInactiveZoneTransactionTest {
                             .setUpdateGameStateP(com.visitor.protocol.ServerGameMessages.UpdateGameStateP
                                     .newBuilder().setGame(f.game.toGameState(f.player.getId(),false))).build();
             f.game.executeAction(()->{
-                int queueBefore=f.game.eventQueue.size();
+                int queueBefore=f.game.liveEventCoordinator().pendingFactCount();
                 int factsBefore=f.game.committedDrawFacts().size();
                 com.visitor.protocol.ServerGameMessages.ServerGameMessage previous=
                         f.game.getLastMessage(f.player.getId());
                 assertThrows(IllegalArgumentException.class,()->f.game.transferDeckCardsWithBufferedEffects(
                         f.player.getId(),Arrays.asList(first.getId(),UUID.randomUUID()),
-                        java.util.Collections.singletonList(com.visitor.game.Event.turnStart(f.player.getId())),
+                        java.util.Collections.singletonList(TestFacts.turnStart(f.player.getId())),
                         java.util.Collections.singletonMap(f.player.getId(),message)));
-                assertEquals(queueBefore,f.game.eventQueue.size());
+                assertEquals(queueBefore,f.game.liveEventCoordinator().pendingFactCount());
                 assertEquals(previous,f.game.getLastMessage(f.player.getId()));
                 assertEquals(factsBefore,f.game.committedDrawFacts().size());
-                f.game.beginBufferedEventPublication();
-                f.game.abortBufferedEventPublication();
+                f.game.beginBufferedFactPublication();
+                f.game.abortBufferedFactPublication();
                 f.game.beginBufferedOutboundMessages();
                 f.game.abortBufferedOutboundMessages();
             }).join();
@@ -464,7 +467,7 @@ public class GameInactiveZoneTransactionTest {
                             .setUpdateGameStateP(com.visitor.protocol.ServerGameMessages.UpdateGameStateP
                                     .newBuilder().setGame(f.game.toGameState(f.player.getId(),false))).build();
             f.game.executeAction(()->{
-                int queueBefore=f.game.eventQueue.size();
+                int queueBefore=f.game.liveEventCoordinator().pendingFactCount();
                 int factsBefore=f.game.committedDrawFacts().size();
                 int framesBefore=f.game.committedDrawFrames().size();
                 com.visitor.protocol.ServerGameMessages.ServerGameMessage previous=
@@ -479,9 +482,9 @@ public class GameInactiveZoneTransactionTest {
                                                 com.visitor.game.events.EventId.fresh(),root.id(),cause,UUID.randomUUID())),
                                     lineage);
                             return com.visitor.game.events.ReplacementChildContinuation.Outcome.commit(attempt,lineage);
-                        },java.util.Collections.singletonList(com.visitor.game.Event.turnStart(f.player.getId())),
+                        },java.util.Collections.singletonList(TestFacts.turnStart(f.player.getId())),
                         java.util.Collections.singletonMap(f.player.getId(),message)));
-                assertEquals(queueBefore,f.game.eventQueue.size());
+                assertEquals(queueBefore,f.game.liveEventCoordinator().pendingFactCount());
                 assertEquals(previous,f.game.getLastMessage(f.player.getId()));
                 assertEquals(factsBefore,f.game.committedDrawFacts().size());
                 assertEquals(framesBefore,f.game.committedDrawFrames().size());
@@ -540,14 +543,14 @@ public class GameInactiveZoneTransactionTest {
             Card first=f.player.deck.get(0);
             int deckBefore=f.player.deck.size(),discardBefore=f.player.discardPile.size();
             f.game.executeAction(()->{
-                int queueBefore=f.game.eventQueue.size();
-                assertThrows(IllegalArgumentException.class,()->f.game.transferInactiveCardsWithBufferedEvents(
+                int queueBefore=f.game.liveEventCoordinator().pendingFactCount();
+                assertThrows(IllegalArgumentException.class,()->f.game.transferInactiveCardsWithBufferedFacts(
                         f.player.getId(),Arrays.asList(first.getId(),UUID.randomUUID()),
                         Base.Zone.Deck,Base.Zone.Discard_Pile,
-                        java.util.Collections.singletonList(com.visitor.game.Event.turnStart(f.player.getId()))));
-                assertEquals(queueBefore,f.game.eventQueue.size());
-                f.game.beginBufferedEventPublication();
-                f.game.abortBufferedEventPublication();
+                        java.util.Collections.singletonList(TestFacts.turnStart(f.player.getId()))));
+                assertEquals(queueBefore,f.game.liveEventCoordinator().pendingFactCount());
+                f.game.beginBufferedFactPublication();
+                f.game.abortBufferedFactPublication();
             }).join();
             assertEquals(deckBefore,f.player.deck.size());
             assertEquals(discardBefore,f.player.discardPile.size());
@@ -558,14 +561,14 @@ public class GameInactiveZoneTransactionTest {
     @Test public void inactiveZoneEventBatchPublishesAfterActualCardTransfer() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
             Card first=f.player.deck.get(0);
-            com.visitor.game.Event event=com.visitor.game.Event.turnStart(f.player.getId());
+            com.visitor.game.events.EventFact event=TestFacts.turnStart(f.player.getId());
             f.game.executeAction(()->{
-                int before=f.game.eventQueue.size();
-                f.game.transferInactiveCardsWithBufferedEvents(f.player.getId(),
+                int before=f.game.liveEventCoordinator().pendingFactCount();
+                f.game.transferInactiveCardsWithBufferedFacts(f.player.getId(),
                         java.util.Collections.singletonList(first.getId()),
                         Base.Zone.Deck,Base.Zone.Discard_Pile,java.util.Collections.singletonList(event));
-                assertEquals(before+1,f.game.eventQueue.size());
-                assertSame(event,f.game.eventQueue.get(before));
+                assertEquals(before+1,f.game.liveEventCoordinator().pendingFactCount());
+                assertSame(event,f.game.liveEventCoordinator().pendingFactsView().get(before));
             }).join();
             assertEquals(Base.Zone.Discard_Pile,first.zone);
         }
@@ -596,12 +599,12 @@ public class GameInactiveZoneTransactionTest {
             f.player.deck.add(first);
             try {
                 f.game.executeAction(()->{
-                    int queueBefore=f.game.eventQueue.size();
-                    assertThrows(IllegalArgumentException.class,()->f.game.transferInactiveCardsWithBufferedEvents(
+                    int queueBefore=f.game.liveEventCoordinator().pendingFactCount();
+                    assertThrows(IllegalArgumentException.class,()->f.game.transferInactiveCardsWithBufferedFacts(
                             f.player.getId(),java.util.Collections.singletonList(first.getId()),
                             Base.Zone.Deck,Base.Zone.Discard_Pile,
-                            java.util.Collections.singletonList(com.visitor.game.Event.turnStart(f.player.getId()))));
-                    assertEquals(queueBefore,f.game.eventQueue.size());
+                            java.util.Collections.singletonList(TestFacts.turnStart(f.player.getId()))));
+                    assertEquals(queueBefore,f.game.liveEventCoordinator().pendingFactCount());
                     assertTrue(f.player.discardPile.stream().noneMatch(c->c==first));
                 }).join();
                 assertEquals(Base.Zone.Deck,first.zone);
@@ -619,18 +622,18 @@ public class GameInactiveZoneTransactionTest {
                     .setUpdateGameStateP(com.visitor.protocol.ServerGameMessages.UpdateGameStateP
                     .newBuilder().setGame(f.game.toGameState(f.player.getId(),false))).build();
             f.game.executeAction(()->{
-                int queueBefore=f.game.eventQueue.size();
+                int queueBefore=f.game.liveEventCoordinator().pendingFactCount();
                 com.visitor.protocol.ServerGameMessages.ServerGameMessage previous=
                         f.game.getLastMessage(f.player.getId());
                 assertThrows(IllegalArgumentException.class,()->f.game.transferInactiveCardsWithBufferedEffects(
                         f.player.getId(),Arrays.asList(first.getId(),UUID.randomUUID()),
                         Base.Zone.Deck,Base.Zone.Discard_Pile,
-                        java.util.Collections.singletonList(com.visitor.game.Event.turnStart(f.player.getId())),
+                        java.util.Collections.singletonList(TestFacts.turnStart(f.player.getId())),
                         java.util.Collections.singletonMap(f.player.getId(),message)));
-                assertEquals(queueBefore,f.game.eventQueue.size());
+                assertEquals(queueBefore,f.game.liveEventCoordinator().pendingFactCount());
                 assertEquals(previous,f.game.getLastMessage(f.player.getId()));
-                f.game.beginBufferedEventPublication();
-                f.game.abortBufferedEventPublication();
+                f.game.beginBufferedFactPublication();
+                f.game.abortBufferedFactPublication();
                 f.game.beginBufferedOutboundMessages();
                 f.game.abortBufferedOutboundMessages();
             }).join();
@@ -643,20 +646,20 @@ public class GameInactiveZoneTransactionTest {
     @Test public void inactiveZoneDualOutboxPublishesOnlyAfterRealTransfer() throws Exception {
         try(GameTestFixture f=new GameTestFixture()) {
             Card first=f.player.deck.get(0);
-            com.visitor.game.Event event=com.visitor.game.Event.turnStart(f.player.getId());
+            com.visitor.game.events.EventFact event=TestFacts.turnStart(f.player.getId());
             com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
                     com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder()
                     .setUpdateGameStateP(com.visitor.protocol.ServerGameMessages.UpdateGameStateP
                     .newBuilder().setGame(f.game.toGameState(f.player.getId(),false))).build();
             f.game.executeAction(()->{
-                int before=f.game.eventQueue.size();
+                int before=f.game.liveEventCoordinator().pendingFactCount();
                 f.game.transferInactiveCardsWithBufferedEffects(f.player.getId(),
                         java.util.Collections.singletonList(first.getId()),
                         Base.Zone.Deck,Base.Zone.Discard_Pile,
                         java.util.Collections.singletonList(event),
                         java.util.Collections.singletonMap(f.player.getId(),message));
-                assertEquals(before+1,f.game.eventQueue.size());
-                assertSame(event,f.game.eventQueue.get(before));
+                assertEquals(before+1,f.game.liveEventCoordinator().pendingFactCount());
+                assertSame(event,f.game.liveEventCoordinator().pendingFactsView().get(before));
                 assertEquals(message,f.game.getLastMessage(f.player.getId()));
                 assertEquals(Base.Zone.Discard_Pile,first.zone);
             }).join();
@@ -672,13 +675,13 @@ public class GameInactiveZoneTransactionTest {
             com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
                     com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build();
             f.game.executeAction(()->{
-                int queued=f.game.eventQueue.size();
+                int queued=f.game.liveEventCoordinator().pendingFactCount();
                 assertThrows(IllegalArgumentException.class,()->f.game.transferInactiveCardsWithBufferedEffects(
                         f.player.getId(),java.util.Collections.singletonList(first.getId()),
                         Base.Zone.Deck,Base.Zone.Discard_Pile,
-                        java.util.Collections.singletonList(com.visitor.game.Event.turnStart(f.player.getId())),
+                        java.util.Collections.singletonList(TestFacts.turnStart(f.player.getId())),
                         java.util.Collections.singletonMap(unknown,message)));
-                assertEquals(queued,f.game.eventQueue.size());
+                assertEquals(queued,f.game.liveEventCoordinator().pendingFactCount());
                 assertNull(f.game.getLastMessage(unknown));
             }).join();
             assertEquals(before,new java.util.ArrayList<>(f.player.deck));
@@ -696,13 +699,13 @@ public class GameInactiveZoneTransactionTest {
             com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
                     com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build();
             f.game.executeAction(()->{
-                int queued=f.game.eventQueue.size();
+                int queued=f.game.liveEventCoordinator().pendingFactCount();
                 int facts=f.game.committedDrawFacts().size();
                 assertThrows(IllegalArgumentException.class,()->f.game.transferDeckCardsWithBufferedEffects(
                         f.player.getId(),java.util.Collections.singletonList(first.getId()),
-                        java.util.Collections.singletonList(com.visitor.game.Event.turnStart(f.player.getId())),
+                        java.util.Collections.singletonList(TestFacts.turnStart(f.player.getId())),
                         java.util.Collections.singletonMap(unknown,message)));
-                assertEquals(queued,f.game.eventQueue.size());
+                assertEquals(queued,f.game.liveEventCoordinator().pendingFactCount());
                 assertEquals(facts,f.game.committedDrawFacts().size());
                 assertNull(f.game.getLastMessage(unknown));
             }).join();
@@ -721,10 +724,10 @@ public class GameInactiveZoneTransactionTest {
             target.addAttackAndHealth(0,3,false);
             int health=target.getHealth(),shield=target.getShield();
             f.game.executeAction(()->{
-                int queue=f.game.eventQueue.size();
+                int queue=f.game.liveEventCoordinator().pendingFactCount();
                 assertThrows(IllegalArgumentException.class,()->f.game.dealNonlethalCardDamageAtomically(
                         source.getId(),Arrays.asList(target.getId(),UUID.randomUUID()),1));
-                assertEquals(queue,f.game.eventQueue.size());
+                assertEquals(queue,f.game.liveEventCoordinator().pendingFactCount());
             }).join();
             assertEquals(health,target.getHealth());
             assertEquals(shield,target.getShield());
@@ -759,10 +762,10 @@ public class GameInactiveZoneTransactionTest {
             f.player.playArea.remove(source);
             try {
                 f.game.executeAction(()->{
-                    int events=f.game.eventQueue.size();
+                    int events=f.game.liveEventCoordinator().pendingFactCount();
                     assertThrows(IllegalArgumentException.class,()->f.game.dealNonlethalCardDamageAtomically(
                             source.getId(),java.util.Collections.singletonList(target.getId()),1));
-                    assertEquals(events,f.game.eventQueue.size());
+                    assertEquals(events,f.game.liveEventCoordinator().pendingFactCount());
                 }).join();
                 assertEquals(before,target.getHealth());
             } finally {f.player.playArea.add(source);}
@@ -783,10 +786,10 @@ public class GameInactiveZoneTransactionTest {
             f.opponent.playArea.add(second);
             try {
                 f.game.executeAction(()->{
-                    int events=f.game.eventQueue.size();
+                    int events=f.game.liveEventCoordinator().pendingFactCount();
                     assertThrows(IllegalArgumentException.class,()->f.game.dealNonlethalCardDamageAtomically(
                             source.getId(),Arrays.asList(first.getId(),second.getId()),1));
-                    assertEquals(events,f.game.eventQueue.size());
+                    assertEquals(events,f.game.liveEventCoordinator().pendingFactCount());
                 }).join();
                 assertEquals(before,first.getHealth());
             } finally {f.opponent.playArea.remove(f.opponent.playArea.size()-1);}
@@ -822,10 +825,10 @@ public class GameInactiveZoneTransactionTest {
             second.addShield(1,false);
             int health=first.getHealth(),shield=second.getShield();
             f.game.executeAction(()->{
-                int events=f.game.eventQueue.size();
+                int events=f.game.liveEventCoordinator().pendingFactCount();
                 assertThrows(IllegalArgumentException.class,()->f.game.dealNonlethalCardDamageAtomically(
                         source.getId(),Arrays.asList(first.getId(),second.getId()),2));
-                assertEquals(events,f.game.eventQueue.size());
+                assertEquals(events,f.game.liveEventCoordinator().pendingFactCount());
             }).join();
             assertEquals(health,first.getHealth());
             assertEquals(shield,second.getShield());
@@ -843,13 +846,13 @@ public class GameInactiveZoneTransactionTest {
             com.visitor.protocol.ServerGameMessages.ServerGameMessage message=
                     com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build();
             f.game.executeAction(()->{
-                int queued=f.game.eventQueue.size();
+                int queued=f.game.liveEventCoordinator().pendingFactCount();
                 com.visitor.protocol.ServerGameMessages.ServerGameMessage previous=
                         f.game.getLastMessage(f.player.getId());
                 assertThrows(IllegalArgumentException.class,()->f.game.dealNonlethalCardDamageWithBufferedEffects(
                         source.getId(),Arrays.asList(target.getId(),UUID.randomUUID()),1,
                         java.util.Collections.singletonMap(f.player.getId(),message)));
-                assertEquals(queued,f.game.eventQueue.size());
+                assertEquals(queued,f.game.liveEventCoordinator().pendingFactCount());
                 assertEquals(previous,f.game.getLastMessage(f.player.getId()));
             }).join();
             assertEquals(health,target.getHealth());
@@ -866,12 +869,12 @@ public class GameInactiveZoneTransactionTest {
             int health=target.getHealth();
             UUID unknown=UUID.randomUUID();
             f.game.executeAction(()->{
-                int queued=f.game.eventQueue.size();
+                int queued=f.game.liveEventCoordinator().pendingFactCount();
                 assertThrows(IllegalArgumentException.class,()->f.game.dealNonlethalCardDamageWithBufferedEffects(
                         source.getId(),java.util.Collections.singletonList(target.getId()),1,
                         java.util.Collections.singletonMap(unknown,
                                 com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build())));
-                assertEquals(queued,f.game.eventQueue.size());
+                assertEquals(queued,f.game.liveEventCoordinator().pendingFactCount());
                 assertNull(f.game.getLastMessage(unknown));
             }).join();
             assertEquals(health,target.getHealth());

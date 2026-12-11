@@ -5,8 +5,9 @@
  */
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -31,13 +32,11 @@ public class BlitzRobbers extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Robber);
         playable.setFast();
-        triggering.addEventChecker(EventChecker.dealCombatDamageChecker(game, this, (c, tid, d) -> game.isPlayer(tid) && d.amount > 0, (c, tid, d) -> game.draw(controller, 1)));
-        triggering.addEventChecker(EventChecker.dealCombatDamageChecker(game, this,
-                (source, target, damage) -> zone == Base.Zone.Play
+        addObserver(TypedObserver.onDealCombatDamage(this, fact -> game.isPlayer(fact.targetId()) && fact.actualAmount() > 0, fact -> game.draw(controller, 1)));
+        addObserver(TypedObserver.onDealCombatDamage(this, fact -> zone == Base.Zone.Play
                         && !getTransformProgress().isTransformed()
-                        && game.getOpponentId(controller).equals(target) && damage.amount > 0,
-                (source, target, damage) -> {
-                    getTransformProgress().creditEvent(damage.amount);
+                        && game.getOpponentId(controller).equals(fact.targetId()) && fact.actualAmount() > 0, fact -> {
+                    getTransformProgress().creditEvent(fact.actualAmount());
                     if (getTransformProgress().reached(3))
                         game.enqueuePendingTransform(new PendingTransform(this,
                                 "base.BlitzRobbers", "base.NotoriousRaiders"));

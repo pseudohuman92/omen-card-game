@@ -6,7 +6,6 @@ import static com.visitor.protocol.Types.Knowledge.GREEN;
 import com.visitor.game.parts.Game;
 import java.util.UUID;
 import static com.visitor.card.Card.CardSubtype.*;
-import com.visitor.card.containers.EventChecker;
 
 public final class FleshboundColossus extends Unit {
     public FleshboundColossus(Game game, UUID owner) {

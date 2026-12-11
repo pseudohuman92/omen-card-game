@@ -1,8 +1,10 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+import com.visitor.game.events.TypedFacts;
+
 import com.visitor.card.Card;
 import com.visitor.card.containers.Damage;
-import com.visitor.game.Event;
 import com.visitor.sets.base.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -13,13 +15,14 @@ public class ActionDamageAttributionRegressionTest {
         try (GameTestFixture f = new GameTestFixture()) {
             ExplosiveShot action = f.hand(new ExplosiveShot(f.game, f.player.getId()), f.player);
             Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            Event damage = Event.damage(action, enemy.getId(), new Damage(2), enemy);
-            assertSame(action, damage.data.get(0));
-            assertEquals(enemy.getId(), damage.data.get(1));
-            assertEquals(2, ((Damage) damage.data.get(2)).amount);
-            assertSame(enemy, damage.data.get(3));
+            TypedFacts.DamageDealt damage = TestFacts.damage(action, enemy.getId(), new Damage(2), enemy);
+            assertEquals(action.getId(), damage.sourceCardId());
+            assertEquals(enemy.getId(), damage.targetId());
+            assertEquals(2, damage.actualAmount());
+            assertTrue(damage.targetIsUnit());
             enemy.moveToZone(Base.Zone.Discard_Pile);
-            assertSame(enemy, damage.data.get(3));
+            assertEquals(enemy.getId(), damage.targetId());
+            assertTrue(damage.targetIsUnit());
         }
     }
 
@@ -31,14 +34,14 @@ public class ActionDamageAttributionRegressionTest {
         try (GameTestFixture f = new GameTestFixture()) {
             ExplosiveShot action = f.hand(new ExplosiveShot(f.game, f.player.getId()), f.player);
             Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            Event damage = Event.damage(action, enemy.getId(), new Damage(2), enemy);
-            Event kill = Event.actionUnitKilled(action, enemy);
+            TypedFacts.DamageDealt damage = TestFacts.damage(action, enemy.getId(), new Damage(2), enemy);
+            TypedFacts.ActionUnitKilled kill = TestFacts.actionUnitKilled(action, enemy);
             action.controller = f.opponent.getId();
             enemy.controller = f.player.getId();
-            assertEquals(f.player.getId(), damage.getDamageSourceControllerAtEvent());
-            assertEquals(f.opponent.getId(), damage.getDamageTargetControllerAtEvent());
-            assertEquals(f.player.getId(), kill.getDamageSourceControllerAtEvent());
-            assertEquals(f.opponent.getId(), kill.getDamageTargetControllerAtEvent());
+            assertEquals(f.player.getId(), damage.sourceControllerId());
+            assertEquals(f.opponent.getId(), damage.targetControllerId());
+            assertEquals(f.player.getId(), kill.sourceControllerId());
+            assertEquals(f.opponent.getId(), kill.targetControllerId());
         }
     }
 
@@ -49,10 +52,10 @@ public class ActionDamageAttributionRegressionTest {
             ExplosiveShot action = f.hand(new ExplosiveShot(f.game, f.player.getId()), f.player);
             Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             int before = f.player.hand.size();
-            Event kill = Event.actionUnitKilled(action, enemy);
+            TypedFacts.ActionUnitKilled kill = TestFacts.actionUnitKilled(action, enemy);
             action.controller = f.opponent.getId();
             enemy.controller = f.player.getId();
-            f.game.addEvent(kill, true);
+            f.game.publishFact(kill, true);
             assertEquals("A queued allied Action kill must retain its event-time controller",
                     before + 1, f.player.hand.size());
         }
@@ -114,10 +117,10 @@ public class ActionDamageAttributionRegressionTest {
             int health=blocker.getHealth(),shield=blocker.getShield();
             int playerHealth=f.opponent.damagable.getHealth();
             game.executeAction(()->{
-                int events=game.eventQueue.size();
+                int events=game.liveEventCoordinator().pendingFactCount();
                 assertThrows(IllegalStateException.class,()->game.dealNonterminalTrampleAtomically(
                         attacker.getId(),blocker.getId(),3));
-                assertEquals(events,game.eventQueue.size());
+                assertEquals(events,game.liveEventCoordinator().pendingFactCount());
             }).join();
             assertEquals(health,blocker.getHealth());
             assertEquals(shield,blocker.getShield());
@@ -149,10 +152,10 @@ public class ActionDamageAttributionRegressionTest {
             attacker.setAttacking(f.opponent.getId());
             int before=blocker.getHealth();
             f.game.executeAction(()->{
-                int queued=f.game.eventQueue.size();
+                int queued=f.game.liveEventCoordinator().pendingFactCount();
                 assertThrows(IllegalArgumentException.class,()->f.game.dealNonterminalTrampleAtomically(
                         attacker.getId(),blocker.getId(),100));
-                assertEquals(queued,f.game.eventQueue.size());
+                assertEquals(queued,f.game.liveEventCoordinator().pendingFactCount());
             }).join();
             assertEquals(before,blocker.getHealth());
             assertFalse(f.game.isEnded());
@@ -169,10 +172,10 @@ public class ActionDamageAttributionRegressionTest {
             f.opponent.playArea.remove(blocker);
             try {
                 f.game.executeAction(()->{
-                    int events=f.game.eventQueue.size();
+                    int events=f.game.liveEventCoordinator().pendingFactCount();
                     assertThrows(IllegalArgumentException.class,()->f.game.dealNonterminalTrampleAtomically(
                             attacker.getId(),blocker.getId(),3));
-                    assertEquals(events,f.game.eventQueue.size());
+                    assertEquals(events,f.game.liveEventCoordinator().pendingFactCount());
                 }).join();
                 assertEquals(health,blocker.getHealth());
             } finally {f.opponent.playArea.add(blocker);}
@@ -204,10 +207,10 @@ public class ActionDamageAttributionRegressionTest {
             blocker.addAttackAndHealth(0,4,false);
             int health=blocker.getHealth();
             f.game.executeAction(()->{
-                int events=f.game.eventQueue.size();
+                int events=f.game.liveEventCoordinator().pendingFactCount();
                 assertThrows(IllegalArgumentException.class,()->f.game.dealNonterminalTrampleAtomically(
                         attacker.getId(),blocker.getId(),2));
-                assertEquals(events,f.game.eventQueue.size());
+                assertEquals(events,f.game.liveEventCoordinator().pendingFactCount());
             }).join();
             assertEquals(health,blocker.getHealth());
         }
@@ -222,12 +225,12 @@ public class ActionDamageAttributionRegressionTest {
             int blockerHealth=blocker.getHealth(),playerHealth=f.opponent.damagable.getHealth();
             java.util.UUID unknown=java.util.UUID.randomUUID();
             f.game.executeAction(()->{
-                int events=f.game.eventQueue.size();
+                int events=f.game.liveEventCoordinator().pendingFactCount();
                 assertThrows(IllegalArgumentException.class,()->f.game.dealNonterminalTrampleWithBufferedEffects(
                         attacker.getId(),blocker.getId(),3,
                         java.util.Collections.singletonMap(unknown,
                                 com.visitor.protocol.ServerGameMessages.ServerGameMessage.newBuilder().build())));
-                assertEquals(events,f.game.eventQueue.size());
+                assertEquals(events,f.game.liveEventCoordinator().pendingFactCount());
             }).join();
             assertEquals(blockerHealth,blocker.getHealth());
             assertEquals(playerHealth,f.opponent.damagable.getHealth());

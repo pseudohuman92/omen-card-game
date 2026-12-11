@@ -1,8 +1,9 @@
 package com.visitor.sets.base;
 
-import com.visitor.card.containers.EventChecker;
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -22,9 +23,7 @@ public class ParallaxEntity extends Unit {
         subtypes.add(CardSubtype.Alien);
         subtypes.add(CardSubtype.Entity);
         MulticolorEffects.installInsight(game, this, playable, INSIGHT_CAP);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
-                event -> zone == Base.Zone.Play && event.data.get(0) == this,
-                event -> game.draw(controller,
+        addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> game.draw(controller,
                         Math.min(3, game.getKnowledgeCount(controller, BLUE) / 2))));
     }
 

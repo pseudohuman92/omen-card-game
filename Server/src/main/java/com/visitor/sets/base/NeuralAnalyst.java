@@ -1,8 +1,9 @@
 package com.visitor.sets.base;
 
-import com.visitor.card.containers.EventChecker;
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -20,19 +21,15 @@ public class NeuralAnalyst extends Unit {
         addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Analyst);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Knowledge_Gained,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
-                        && controller.equals(event.data.get(0))
-                        && !event.isStudyKnowledgeGain() && event.getGainedKnowledge(BLUE) > 0,
-                event -> {
+        addObserver(TypedObserver.on(this, TypedFacts.KnowledgeGained.class, event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                        && controller.equals(event.playerId())
+                        && !event.isStudyKnowledgeGain() && event.getGainedKnowledge(BLUE) > 0, event -> {
                     getTransformProgress().creditEvent(1);
                     if (getTransformProgress().reached(3))
                         game.enqueuePendingTransform(new PendingTransform(this,
                                 "base.NeuralAnalyst", "base.NeuralAscendant"));
                 }));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Knowledge_Gained,
-                e -> zone == Base.Zone.Play && controller.equals(e.data.get(0)),
-                e -> {
+        addObserver(TypedObserver.on(this, TypedFacts.KnowledgeGained.class, e -> zone == Base.Zone.Play && controller.equals(e.playerId()), e -> {
                     int bonus = game.getKnowledgeCount(controller, BLUE) >= 5 ? 2 : 1;
                     game.addAttackAndHealth(getId(), bonus, bonus, true);
                 }));

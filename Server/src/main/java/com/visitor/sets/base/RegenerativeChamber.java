@@ -1,10 +1,11 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.types.*;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.containers.*;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.*;
@@ -21,15 +22,14 @@ public final class RegenerativeChamber extends Asset {
                 "Whenever an allied unit survives damage, heal 1{H} from it.\n" +
                 "{G}{G}{G} - Give that unit +1{A}/+0{H}.", owner);
 
-        triggering.addEventChecker(EventChecker.damageChecker(game, this,
-                (source, target, damage) -> {
-                    Card unit = game.getCard(target);
-                    return zone == Base.Zone.Play && damage.amount > 0
+        addObserver(TypedObserver.onDamage(this, fact -> {
+                    Card unit = game.getCard(fact.targetId());
+                    return zone == Base.Zone.Play && fact.actualAmount() > 0
                             && unit != null && unit.zone == Base.Zone.Play
                             && unit.hasType(CardType.Unit) && unit.controller.equals(controller)
                             && unit.getHealth() > 0;
-                }, (source, target, damage) -> {
-                    Card unit = game.getCard(target);
+                }, fact -> {
+                    Card unit = game.getCard(fact.targetId());
                     if (unit == null || unit.zone != Base.Zone.Play) return;
                     unit.heal(1);
                     if (game.getKnowledgeCount(controller, GREEN) >= 3)

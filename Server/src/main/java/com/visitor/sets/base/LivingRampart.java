@@ -1,10 +1,11 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import static com.visitor.card.Card.CardSubtype.*;
 import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.sets.MulticolorEffects.*;
 
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -24,16 +25,11 @@ public final class LivingRampart extends Unit {
         owner);
     subtypes.add(Mutant);
     subtypes.add(Guardian);
-    triggering.addEventChecker(
-        EventChecker.damageChecker(
-            game,
-            this,
-            (source, target, damage) ->
-                zone == Base.Zone.Play
-                    && getId().equals(target)
-                    && damage.combat
-                    && damage.amount > 0
-                    && getHealth() > 0,
-            (source, target, damage) -> heal(1)));
+    addObserver(
+        TypedObserver.onDamage(this, fact -> zone == Base.Zone.Play
+                    && getId().equals(fact.targetId())
+                    && fact.combat()
+                    && fact.actualAmount() > 0
+                    && getHealth() > 0, fact -> heal(1)));
   }
 }

@@ -1,5 +1,7 @@
 package com.visitor.sets;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.sets.base.*;
 
 import com.google.gson.JsonArray;
@@ -12,7 +14,6 @@ import com.visitor.card.properties.Playable;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.types.Spell;
 import com.visitor.game.Draft;
-import com.visitor.game.Event;
 import com.visitor.game.IllegalGameActionException;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.Player;
@@ -147,16 +148,16 @@ public class OmenCards001BlueMechanicsRegressionTest extends OmenCards001TestSup
         board(new QuantumReactor(g, a.getId()), a);
 
         int energyAtTwoBlue = a.getEnergy();
-        g.addEvent(Event.turnStart(a.getId()), true);
+        g.publishFact(TestFacts.turnStart(a.getId()), true);
         assertEquals(energyAtTwoBlue, a.getEnergy());
 
         a.knowledgePool.put(BLUE, 3);
-        g.addEvent(Event.turnStart(a.getId()), true);
+        g.publishFact(TestFacts.turnStart(a.getId()), true);
         assertEquals(energyAtTwoBlue + 1, a.getEnergy());
 
         a.knowledgePool.put(BLUE, 9);
         int beforeNineBlue = a.getEnergy();
-        g.addEvent(Event.turnStart(a.getId()), true);
+        g.publishFact(TestFacts.turnStart(a.getId()), true);
         assertEquals("Capped at {2} temporary essence", beforeNineBlue + 2, a.getEnergy());
 
         // First Insight play this turn draws 1 card; second Insight play same turn does not.
@@ -201,20 +202,20 @@ public class OmenCards001BlueMechanicsRegressionTest extends OmenCards001TestSup
                 1, playedDrone.getTransformProgress().total());
 
         g.forecast(a.getId(), 1);
-        g.processEvents();
+        g.flushFacts();
         assertEquals(1, playedDrone.getTransformProgress().total());
         assertEquals(1, directDrone.getTransformProgress().total());
 
         turnCount.setInt(g, 2);
         g.forecast(a.getId(), 1);
-        g.processEvents();
+        g.flushFacts();
         assertEquals(2, playedDrone.getTransformProgress().total());
         assertEquals(2, directDrone.getTransformProgress().total());
 
         ExperimentalDrone directDrone2 = board(new ExperimentalDrone(g, a.getId()), a);
         turnCount.setInt(g, 3);
         g.forecast(a.getId(), 1);
-        g.processEvents();
+        g.flushFacts();
         assertEquals(1, directDrone2.getTransformProgress().total());
         assertTrue(g.pendingTransformCount() >= 1);
         g.changePhase();

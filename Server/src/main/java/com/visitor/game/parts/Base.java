@@ -1,7 +1,6 @@
 package com.visitor.game.parts;
 
 import com.visitor.card.Card;
-import com.visitor.game.Event;
 import com.visitor.game.Player;
 import com.visitor.game.MatchExecutor;
 import com.visitor.game.PendingDecision;
@@ -72,8 +71,13 @@ public class Base implements AutoCloseable {
     }
     int passCount;
     UUID id;
-    Hashmap<UUID, Arraylist<Card>> triggeringCards;
-    Arraylist<Event> eventQueue;
+    protected final com.visitor.game.events.LiveEventCoordinator liveEventCoordinator =
+            new com.visitor.game.events.LiveEventCoordinator();
+
+    public com.visitor.game.events.LiveEventCoordinator liveEventCoordinator() {
+        return liveEventCoordinator;
+    }
+
     private final Map<UUID, Integer> unitDeathsThisTurn = new HashMap<>();
     private final Map<UUID, Integer> attacksThisTurn = new HashMap<>();
     private final Map<UUID, Integer> healthLostThisTurn = new HashMap<>();
@@ -98,7 +102,6 @@ public class Base implements AutoCloseable {
     protected void onDebtIncurred(UUID player, int amount) {}
 
 
-    Arraylist<Card> toDeregister;
     private int costPaymentDepth;
     protected final int getCostPaymentDepth() { return costPaymentDepth; }
 
@@ -124,10 +127,6 @@ public class Base implements AutoCloseable {
         connections = new Hashmap<UUID, GameEndpointInterface>();
         stack = new Arraylist<>();
         lastMessages = new ConcurrentHashMap<>();
-        triggeringCards = new Hashmap<>();
-        toDeregister = new Arraylist<>();
-
-        eventQueue = new Arraylist<>();
         attackers = new Arraylist<>();
         blockers = new Arraylist<>();
     }

@@ -5,9 +5,10 @@
  */
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.types.Asset;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -26,14 +27,10 @@ public class Prefire extends Asset {
                 3, new CounterMap<>(RED, 1),
                 "Whenever an allied unit attacks, deal 1 damage to your opponent.",
                 owner);
-        triggering.addEventChecker(EventChecker.attackChecker(game, this,
-                attackers -> zone == Base.Zone.Play && attackers.stream().anyMatch(c -> controller.equals(c.controller)),
-                attackers -> {
-                    for (Card attacker : attackers) {
+        addObserver(TypedObserver.onAttack(this, fact -> { com.visitor.helpers.Arraylist<Card> attackers = game.getAllCardsById(new com.visitor.helpers.Arraylist<>(fact.attackerIds())); return zone == Base.Zone.Play && attackers.stream().anyMatch(c -> controller.equals(c.controller)); }, fact -> { com.visitor.helpers.Arraylist<Card> attackers = game.getAllCardsById(new com.visitor.helpers.Arraylist<>(fact.attackerIds())); for (Card attacker : attackers) {
                         if (controller.equals(attacker.controller)) {
                             game.dealDamage(getId(), game.getOpponentId(controller), 1);
                         }
-                    }
-                }));
+                    } }));
     }
 }

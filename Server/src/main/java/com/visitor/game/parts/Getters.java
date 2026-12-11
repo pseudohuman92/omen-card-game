@@ -235,7 +235,7 @@ public class Getters extends Base {
     }
 
 
-    Arraylist<Card> getAllCardsById(List<UUID> list) {
+    public Arraylist<Card> getAllCardsById(List<UUID> list) {
         return new Arraylist<>(list.stream().map(this::getCard).collect(Collectors.toList()));
     }
 

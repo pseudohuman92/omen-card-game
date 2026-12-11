@@ -1,8 +1,9 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
-import com.visitor.game.Event;
 import com.visitor.sets.base.Stormtrooper;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -16,8 +17,7 @@ public class KillerAttackEntryRegressionTest {
             attacker.addAttackAndHealth(0, 3, false);
             defender.addAttackAndHealth(0, 3, false);
             Stormtrooper observer = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            observer.triggeringForTransform().addEventChecker(EventChecker.of(f.game, observer,
-                    Event.EventType.Attack, event -> true, event -> {
+            observer.addObserver(TypedObserver.on(observer, TypedFacts.AttackersDeclared.class, event -> true, event -> {
                         attacker.moveToZone(Base.Zone.Hand);
                         f.game.possessTo(f.player.getId(), attacker.getId(), Base.Zone.Play);
                     }));
@@ -36,8 +36,7 @@ public class KillerAttackEntryRegressionTest {
             attacker.addAttackAndHealth(0, 3, false);
             defender.addAttackAndHealth(0, 3, false);
             Stormtrooper observer = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            observer.triggeringForTransform().addEventChecker(EventChecker.of(f.game, observer,
-                    Event.EventType.Attack, event -> true, event -> {
+            observer.addObserver(TypedObserver.on(observer, TypedFacts.AttackersDeclared.class, event -> true, event -> {
                         defender.moveToZone(Base.Zone.Hand);
                         f.game.possessTo(f.opponent.getId(), defender.getId(), Base.Zone.Play);
                     }));

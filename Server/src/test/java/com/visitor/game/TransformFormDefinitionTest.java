@@ -1,8 +1,12 @@
 package com.visitor.game;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.card.Card;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.game.parts.GameTestFixture;
 import com.visitor.sets.base.Stormtrooper;
 import org.junit.Test;
@@ -20,8 +24,7 @@ public class TransformFormDefinitionTest {
             live.activatableForTransform().addExternallyGrantedAbility(external);
             ActivatedAbility evolved = new ActivatedAbility(fixture.game, live, 0, "evolved");
             AtomicInteger triggered = new AtomicInteger();
-            EventChecker handler = EventChecker.of(fixture.game, live, Event.EventType.Transform,
-                    event -> true, event -> triggered.incrementAndGet());
+            TypedObserver<?> handler = TypedObserver.on(live, TypedFacts.CardTransformed.class, event -> true, event -> triggered.incrementAndGet());
             Stormtrooper destinationPrototype = new Stormtrooper(fixture.game, fixture.player.getId());
             destinationPrototype.name = "Evolved Stormtrooper";
             TransformFormDefinition definition = new TransformFormDefinition(destinationPrototype,
@@ -32,7 +35,7 @@ public class TransformFormDefinitionTest {
             assertEquals(live.getId(), active.getId());
             assertSame(evolved, active.activatableForTransform().getActivatableAbility(evolved.id));
             assertSame(external, active.activatableForTransform().getActivatableAbility(external.id));
-            active.triggeringForTransform().checkEvent(Event.transform(active,
+            active.dispatchFact(TestFacts.transform(active,
                     "base.ExperimentalDrone", "base.PredictiveDrone"));
             assertEquals(1, triggered.get());
         }
@@ -112,8 +115,7 @@ public class TransformFormDefinitionTest {
                         destination.text = "Destination form";
                         if (destination.damagable != null)
                             destination.damagable.applyTransformedPrintedStats(2, 3, 0);
-                        EventChecker handler = EventChecker.of(fixture.game, destination, Event.EventType.Transform,
-                                event -> true, event -> transformTriggers.incrementAndGet());
+                        TypedObserver<?> handler = TypedObserver.on(destination, TypedFacts.CardTransformed.class, event -> true, event -> transformTriggers.incrementAndGet());
                         return new TransformFormDefinition(destinationId, destination,
                                 Collections.emptyList(), Collections.singletonList(handler));
                     };
@@ -151,7 +153,7 @@ public class TransformFormDefinitionTest {
             assertTrue(copy.getTransformProgress().isTransformed());
             assertEquals(sourceId, copy.getTransforming().sourceFormId());
             assertEquals(destinationId, copy.getTransforming().destinationFormId());
-            copy.triggeringForTransform().checkEvent(Event.transform(copy, sourceId, destinationId));
+            copy.dispatchFact(TestFacts.transform(copy, sourceId, destinationId));
             assertEquals(2, transformTriggers.get());
 
             Card secondCopy = copy.freshCopy(fixture.player.getId());

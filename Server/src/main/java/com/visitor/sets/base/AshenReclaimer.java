@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 import com.visitor.helpers.Predicates;
@@ -19,9 +20,7 @@ public class AshenReclaimer extends Unit {
                 "Whenever another allied unit dies, this unit gains +1{A}/+0{H} until end of turn.", 3, 4, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Reclaimer);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Death,
-                e -> Predicates.isAllyUnit(controller).test((Card) e.data.get(0))
-                        && !((Card) e.data.get(0)).getId().equals(getId()),
-                e -> game.addAttackAndHealth(getId(), 1, 0, true)));
+        addObserver(TypedObserver.on(this, TypedFacts.CardDied.class, e -> Predicates.isAllyUnit(controller).test(game.getCard(e.cardId()))
+                        && !e.cardId().equals(getId()), e -> game.addAttackAndHealth(getId(), 1, 0, true)));
     }
 }

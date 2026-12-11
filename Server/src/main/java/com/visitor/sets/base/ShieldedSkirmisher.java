@@ -1,12 +1,13 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import static com.visitor.card.Card.CardSubtype.*;
 import static com.visitor.card.Card.Keyword.*;
 import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.sets.MulticolorEffects.*;
 
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -27,20 +28,14 @@ public final class ShieldedSkirmisher extends Unit {
         Blitz);
     subtypes.add(Human);
     subtypes.add(Soldier);
-    triggering.addEventChecker(
-        EventChecker.attackChecker(
-            game,
-            this,
-            attackers -> zone == Base.Zone.Play && attackers.hasOne(c -> c.getId().equals(getId())),
-            attackers -> {
-              Card unit =
+    addObserver(
+        TypedObserver.onAttack(this, fact -> { com.visitor.helpers.Arraylist<Card> attackers = game.getAllCardsById(new com.visitor.helpers.Arraylist<>(fact.attackerIds())); return zone == Base.Zone.Play && attackers.hasOne(c -> c.getId().equals(getId())); }, fact -> { com.visitor.helpers.Arraylist<Card> attackers = game.getAllCardsById(new com.visitor.helpers.Arraylist<>(fact.attackerIds())); Card unit =
                   chooseOtherAttacker(
                       game,
                       controller,
                       getId(),
-                      attackers,
+                      fact.attackerIds(),
                       "Choose another attacking allied unit to gain Shield 1.");
-              if (unit != null) com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 1, true);
-            }));
+              if (unit != null) com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 1, true); }));
   }
 }

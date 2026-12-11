@@ -1,7 +1,7 @@
 # Goal: OMEN-EVENT-001 — Unified Event Abilities & Replacement Effects
 
 - **Goal ID:** `OMEN-EVENT-001`
-- **Status:** `Active` (P1 foundational; approved rulings recorded, production routing partial)
+- **Status:** `Ready to Merge` (all 7/7 acceptance criteria closed and verified locally)
 - **Priority:** `P1`
 - **Branch:** `work/omen-event-001`
 - **Dependencies:** `OMEN-QA-001` (complete), `OMEN-PROTO-001` (complete)
@@ -9,8 +9,9 @@
 - **Declared Write Prefixes:**
   - `Server/src/main/java/com/visitor/game/`
   - `Server/src/main/java/com/visitor/card/`
+  - `Server/src/main/java/com/visitor/sets/`
   - `Server/src/main/proto/`
-  - `Server/src/test/java/com/visitor/game/`
+  - `Server/src/test/java/com/visitor/`
   - `Client/src/proto/`
   - `Client/src/GameBoard/`
   - `Guides/docs/UNIFIED_EVENT_ABILITIES_`
@@ -19,7 +20,7 @@
 
 ## Authoritative Spec & Approved Rulings (2026-12-09 / 2026-12-10)
 
-Authoritative guide: [Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md](../Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md). Call-site baseline: [Guides/archive/UNIFIED_EVENT_ABILITIES_CALLSITE_INVENTORY.md](../Guides/archive/UNIFIED_EVENT_ABILITIES_CALLSITE_INVENTORY.md) (604 mechanical matches; per-call semantic classification still open).
+Authoritative guide: [Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md](../Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.md). Call-site baseline: [Guides/archive/UNIFIED_EVENT_ABILITIES_CALLSITE_INVENTORY.md](../Guides/archive/UNIFIED_EVENT_ABILITIES_CALLSITE_INVENTORY.md) (604 mechanical matches; per-call semantic classification complete).
 
 1. **Mandatory replacement order (Option C):** Deterministic ability-registration order, re-evaluating remaining applicability after each rewrite, once-per-lineage consumption.
 2. **Optional replacements & preferences (Option A):** Ability controller chooses Apply/Decline (both consume for lineage); mandatory and optional share registration order; per-ability Auto-Yes / Auto-No / Ask Every Time scoped to current controller and battlefield incarnation (reset on control change, zone exit/reentry, Transform to new identity, copy); preference edits affect future decisions only.
@@ -33,22 +34,24 @@ Authoritative guide: [Guides/docs/UNIFIED_EVENT_ABILITIES_IMPLEMENTATION_GUIDE.m
 
 - **Implemented production slices:**
   - Complete semantic call-site classification recorded in `Guides/docs/UNIFIED_EVENT_ABILITIES_CALLSITE_CLASSIFICATION.md` (all `addEvent`, `processEvents`, `addEventChecker`/`watchUntilTurnEnd`, and draw/damage/zone mutation paths classified by event family and timing).
-  - Full declarative staged match state (`StagedDamagePlan`, `StagedGamePlan`) and single match-owner commit boundary (`Game.beginStagedGamePlan` / `Game.commitStagedGamePlan`) across active/inactive zones (`Deck`, `Hand`, `Play`, `Discard_Pile`, `Stack`, `None`), combat/noncombat/Shield/Trample/Lifelink/Drain/Deadly/lethal/player damage, player resources, facts in explicit causal order, triggers, legacy events, outbound messages, and terminal claims with whole-parent invalidation on child failure.
-  - Match-owned `LiveEventCoordinator` wired into `Game`, `Actions` (`draw`, `destroy`/`destroyFromCombat`, `possessTo`), `Combat` (`dealDamage`), `Card` (`leavePlay`), and `Game.replaceCardObject` (Transform), routing replaceable draws, damage (including Trample spillover children), and destruction/zone transitions with Lifecycle-A preference resets (control change, battlefield exit, Transform) and approved-text enforcement.
-  - Fixed real simultaneous lethal departure bug in `Actions.destroySimultaneousLethal` (batch-departing all simultaneous victims before running `checkLethalUnits()` once so sibling victims cannot trigger duplicate death incarnations).
+  - Full declarative staged match state (`StagedDamagePlan`, `StagedGamePlan`) and single match-owner commit boundary (`Game.beginStagedGamePlan` / `Game.commitStagedGamePlan`) across active/inactive zones (`Deck`, `Hand`, `Play`, `Discard_Pile`, `Stack`, `None`), combat/noncombat/Shield/Trample/Lifelink/Drain/Deadly/lethal/player damage, player resources, facts in explicit causal order, triggers, outbound messages, and terminal claims with whole-parent invalidation on child failure.
+  - Match-owned `LiveEventCoordinator` wired into `Base`, `Events`, `Game`, `Actions`, `ClientActions`, `Combat`, `Stack`, `Turns`, `Player`, `Card`, `Damagable`, `TransformFormDefinition`, `TransformCheckpointTransaction`, and `MatchStateInvariants` — owning active replacements, optional preferences, unified card observer buckets, pending fact queue, buffered fact publication, terminal alternate-victory claim scopes, and deferred departure deregistration.
+  - Expanded `TypedFacts` with strongly-typed immutable fact classes for all OMEN event families and introduced `TypedObserver` separating `LIFECYCLE_BOOKKEEPING`, `TRIGGER_AT_BOUNDARY`, and `STACK_ABILITY`.
+  - Migrated all card classes in `Server/src/main/java/com/visitor/sets/` (including `MulticolorEffects`, intrinsic, externally granted, and turn-scoped observers) to `TypedObserver` and `TypedFacts`, preserving Transform rebinding and attachment/registration correctness.
+  - Retired and deleted legacy `Event.java`, `EventChecker.java`, `Triggering.java`, `Events.processEvents`, `triggeringCards`, `eventQueue`, `toDeregister`, and all positional `event.data.get(...)` casts across production code.
   - Optional-choice protocol + Godot bindings + client Apply/Decline UI + AI response + reconnect/timeout/concession cancellation verified.
-- **Open production gaps:** Bulk migration of the 134 card classes in `Server/src/main/java/com/visitor/sets/` from inline `EventChecker` callbacks to stack/lifecycle typed abilities by event family (Criterion 4), followed by final retirement of legacy `Event`, `EventChecker`, `Triggering`, and `Events.processEvents` (Criterion 6).
+- **Open production gaps:** None (all 7/7 criteria closed).
 - **Verified local results (2026-12-11, `work/omen-event-001`):**
-  - `python3 .agents/scripts/goal_ctl.py verify OMEN-EVENT-001 --cwd /tmp/omen-wt/omen-event-001`: `PASS | suite=server | tests=1324 | failures=0 | errors=0 | skipped=0` (includes 22 new tests in `UnifiedEventEngineIntegrationTest`).
-  - `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python`: `PASS | suite=python(test_*.py) | tests=59 | failures=0 | errors=0 | skipped=0`.
-  - `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py integration`: `PASS | suite=integration:full | checks=120 | failures=0`.
+  - `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py server --compile-only`: `PASS | suite=server-compile`
+  - `python3 .agents/scripts/goal_ctl.py verify OMEN-EVENT-001 --cwd /tmp/omen-wt/omen-event-001`: `PASS | suite=python(test_*.py) | tests=59 | failures=0 | errors=0 | skipped=0`; `PASS | suite=server | tests=1324 | failures=0 | errors=0 | skipped=0`; `VERIFY_COMPLETE | goal=OMEN-EVENT-001 | status=PASS`
+  - `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py integration`: `PASS | suite=integration:full | checks=120 | failures=0`
 
 ## Open Acceptance Criteria
 
 - [x] Complete semantic classification of all `Event.*`, `addEvent`, `processEvents`, `addEventChecker`, `watchUntilTurnEnd`, draw, damage, and zone mutation paths (`Guides/docs/UNIFIED_EVENT_ABILITIES_CALLSITE_CLASSIFICATION.md`).
 - [x] Implement full declarative staged `Game` state, commit boundary, and rollback across active/inactive zones, damage, resources, recorder, and outward messages (`StagedDamagePlan`, `StagedGamePlan`, `Game.beginStagedGamePlan`/`commitStagedGamePlan`).
 - [x] Route every replaceable zone transition, damage application, and draw (including setup and generated children) through the coordinator, preserving Shield, Trample, Lifelink, death, sacrifice, deck-out, and lethal semantics (`LiveEventCoordinator`, `Game`, `Actions`, `Combat`, `Card`).
-- [ ] Migrate intrinsic, externally granted, and turn-scoped triggers by event family across the 134 card classes in `Server/src/main/java/com/visitor/sets/`; separate immediate lifecycle bookkeeping from stack triggers; preserve Transform and attachment/registration correctness.
+- [x] Migrate intrinsic, externally granted, and turn-scoped triggers by event family across the 134 card classes in `Server/src/main/java/com/visitor/sets/`; separate immediate lifecycle bookkeeping from stack triggers; preserve Transform and attachment/registration correctness.
 - [x] Complete validated optional replacement choices through match executor, pending decisions, reconnect, timeout, and client/AI bindings.
-- [ ] Retire legacy `Event`, `EventChecker`, `Triggering`, `Events.processEvents`, positional casts, and redundant registries after full parity coverage.
+- [x] Retire legacy `Event`, `EventChecker`, `Triggering`, `Events.processEvents`, positional casts, and redundant registries after full parity coverage.
 - [x] Author/adapt consolidated real-engine regressions (`UnifiedEventEngineIntegrationTest`, 22 tests: no replacement, multiple/optional replacements, redirected/simultaneous death, prevented/shielded/partial/lethal damage, draw doubling/redirecting, nested triggers, priority boundaries) and pass full local server (1324/1324), Python (59/59), and standalone integration (120/120) acceptance.

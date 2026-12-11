@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -23,15 +24,9 @@ public final class AegisMarshal extends Unit {
         subtypes.add(CardSubtype.Guardian);
         addIntrinsicKeyword(Keyword.Reach, false);
         addIntrinsicKeyword(Keyword.Retaliate, false);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Blocker_Combat_Survived,
-                event -> zone == Base.Zone.Play && event.data.get(0) == this,
-                event -> game.mobilize(controller, getId(), 2)));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_Start,
-                event -> true,
-                event -> grantedBlockShieldKeys.clear()));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
-                event -> true,
-                event -> grantedBlockShieldKeys.clear()));
+        addObserver(TypedObserver.lifecycle(this, TypedFacts.BlockerCombatSurvived.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> game.mobilize(controller, getId(), 2)));
+        addObserver(TypedObserver.lifecycle(this, TypedFacts.TurnStarted.class, event -> true, event -> grantedBlockShieldKeys.clear()));
+        addObserver(TypedObserver.lifecycle(this, TypedFacts.TurnEnded.class, event -> true, event -> grantedBlockShieldKeys.clear()));
     }
 
     @Override public int getContinuousKeywordBonus(Card target, Keyword keyword) {

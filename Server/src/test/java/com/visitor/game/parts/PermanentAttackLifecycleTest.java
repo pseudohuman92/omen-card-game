@@ -1,6 +1,5 @@
 package com.visitor.game.parts;
 
-import com.visitor.game.Event;
 import com.visitor.sets.base.*;
 import org.junit.Test;
 import static org.junit.Assert.*;

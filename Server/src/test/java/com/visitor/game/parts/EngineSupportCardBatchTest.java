@@ -1,7 +1,8 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.card.Card;
-import com.visitor.game.Event;
 import com.visitor.sets.base.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -31,9 +32,9 @@ public class EngineSupportCardBatchTest {
             Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
             ally.addKeyword(Card.Keyword.Blitz, false);
             int before = f.opponent.damagable.getHealth();
-            f.game.addEvent(Event.enterPlay(ally), true);
+            f.game.publishFact(TestFacts.enterPlay(ally), true);
             assertEquals(before - 1, f.opponent.damagable.getHealth());
-            f.game.addEvent(Event.enterPlay(new Stormtrooper(f.game, f.opponent.getId())), true);
+            f.game.publishFact(TestFacts.enterPlay(new Stormtrooper(f.game, f.opponent.getId())), true);
             assertEquals(before - 1, f.opponent.damagable.getHealth());
         }
     }

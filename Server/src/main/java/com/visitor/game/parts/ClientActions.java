@@ -1,7 +1,6 @@
 package com.visitor.game.parts;
 
 import com.visitor.card.Card;
-import com.visitor.game.Event;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
 import com.visitor.protocol.Types;
@@ -90,7 +89,10 @@ public class ClientActions extends Turns {
             throw failure;
         }
         if (useFreePlay) player.useFreePlayCredit();
-        addEvent(Event.playCard(card, essencePaid), true);
+        publishFact(new com.visitor.game.events.TypedFacts.CardPlayed(
+                com.visitor.game.events.EventId.fresh(),
+                new com.visitor.game.events.EventCause(com.visitor.game.events.EventCause.Kind.ACTION, card.getId(), null),
+                liveEventCoordinator.nextFactSequence(), card.getId(), card.controller, essencePaid), true);
         activePlayer = getOpponentId(playerId);
     }
 
@@ -143,7 +145,10 @@ public class ClientActions extends Turns {
         if (regular) passCount = 0;
         card.study(getPlayer(playerId), regular, knowledge);
         getPlayer(playerId).registerStudy();
-        addEvent(Event.study(playerId, card), regular);
+        publishFact(new com.visitor.game.events.TypedFacts.CardStudied(
+                com.visitor.game.events.EventId.fresh(),
+                new com.visitor.game.events.EventCause(com.visitor.game.events.EventCause.Kind.ACTION, card.getId(), null),
+                liveEventCoordinator.nextFactSequence(), playerId, card.getId()), regular);
     }
 
     public void pass(UUID playerId) {
@@ -194,15 +199,18 @@ public class ClientActions extends Turns {
                     "Illegal or repeated attacker/attack target");
             declared.put(attacker, targetId);
         }
-        Arraylist<Card> attackingCards = new Arraylist<>();
+        java.util.List<UUID> attackingIds = new java.util.ArrayList<>();
         declared.forEach((card, target) -> {
             card.setAttacking(target);
             card.markAttackedThisTurn();
             recordUnitAttack(playerId);
             attackers.add(card.getId());
-            attackingCards.add(card);
+            attackingIds.add(card.getId());
         });
-        addEvent(Event.attack(attackingCards), true);
+        publishFact(new com.visitor.game.events.TypedFacts.AttackersDeclared(
+                com.visitor.game.events.EventId.fresh(),
+                new com.visitor.game.events.EventCause(com.visitor.game.events.EventCause.Kind.COMBAT, null, null),
+                liveEventCoordinator.nextFactSequence(), attackingIds), true);
         changePhase();
     }
 

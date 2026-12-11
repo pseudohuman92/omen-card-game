@@ -1,7 +1,8 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.card.Card;
-import com.visitor.game.Event;
 import com.visitor.sets.base.AlphaPredator;
 import com.visitor.sets.base.ApexPredator;
 import com.visitor.sets.base.Stormtrooper;
@@ -30,8 +31,8 @@ public class RestoreTransformProvenanceRegressionTest {
             AlphaPredator predator = f.play(new AlphaPredator(f.game, f.player.getId()), f.player);
             Stormtrooper first = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             Stormtrooper second = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            predator.triggeringForTransform().checkEvent(Event.death(first, predator.getId()));
-            predator.triggeringForTransform().checkEvent(Event.death(second, predator.getId()));
+            predator.dispatchFact(TestFacts.death(first, predator.getId()));
+            predator.dispatchFact(TestFacts.death(second, predator.getId()));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             Card evolved = f.game.getCard(predator.getId());

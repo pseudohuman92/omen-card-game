@@ -2,7 +2,6 @@ package com.visitor.game.parts;
 
 import com.visitor.card.Card;
 import com.visitor.card.containers.Damage;
-import com.visitor.game.Event;
 import com.visitor.sets.base.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -18,7 +17,7 @@ public class ChainReactionRuntimeTest {
             int initialHand = f.player.hand.size();
             int initialHealth = f.opponent.damagable.getHealth();
             f.game.dealDamage(source.getId(), enemy.getId(), enemy.getHealth());
-            f.game.processEvents();
+            f.game.flushFacts();
             assertEquals(Base.Zone.Discard_Pile, enemy.zone);
             assertEquals(initialHealth - 1, f.opponent.damagable.getHealth());
             assertEquals(initialHand + 1, f.player.hand.size());
@@ -38,11 +37,11 @@ public class ChainReactionRuntimeTest {
             int health = f.opponent.damagable.getHealth();
             int hand = f.player.hand.size();
             f.game.dealDamage(allied.getId(), enemy.getId(), 2);
-            f.game.processEvents();
+            f.game.flushFacts();
             assertEquals(health, f.opponent.damagable.getHealth());
             assertEquals(hand, f.player.hand.size());
             f.game.dealDamage(opposing.getId(), ally.getId(), 1);
-            f.game.processEvents();
+            f.game.flushFacts();
             assertEquals(health, f.opponent.damagable.getHealth());
             assertEquals(hand, f.player.hand.size());
         }
@@ -58,7 +57,7 @@ public class ChainReactionRuntimeTest {
             int hand = f.player.hand.size();
             int health = f.opponent.damagable.getHealth();
             f.game.dealDamage(action.getId(), enemy.getId(), 1);
-            f.game.processEvents();
+            f.game.flushFacts();
             assertEquals(health - 1, f.opponent.damagable.getHealth());
             assertEquals(hand, f.player.hand.size());
             assertEquals(Base.Zone.Play, enemy.zone);

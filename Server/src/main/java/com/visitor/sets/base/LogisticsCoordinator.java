@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.types.Unit;
-import com.visitor.card.containers.EventChecker;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -20,11 +21,9 @@ public final class LogisticsCoordinator extends Unit {
         subtypes.add(CardSubtype.Officer);
         addIntrinsicKeyword(Card.Keyword.Command, false);
         addIntrinsicPrintedKeyword(Card.Keyword.Mobilize, 1);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Mobilized,
-                event -> zone == Base.Zone.Play && event.data.size() >= 2
-                        && event.data.get(1) instanceof Card && event.data.get(1) != this
-                        && controller.equals(((Card) event.data.get(1)).controller),
-                event -> com.visitor.sets.MulticolorEffects.grantShield(game, controller, ((Card) event.data.get(1)).getId(), 1, true)));
+        addObserver(TypedObserver.on(this, TypedFacts.CardMobilized.class, event -> zone == Base.Zone.Play 
+                        && !event.targetCardId().equals(getId())
+                        && controller.equals(event.targetControllerId()), event -> com.visitor.sets.MulticolorEffects.grantShield(game, controller, event.targetCardId(), 1, true)));
     }
 
     @Override public int getContinuousHealthBonusFor(Card target) {

@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.types.Asset;
-import com.visitor.card.containers.EventChecker;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -18,12 +19,8 @@ public final class DirectorateHeadquarters extends Asset {
                 "Command 4: At the end of your turn, Mobilize 2.\n" +
                 "Command 6: Allied units gain +2{A}/+2{H}.", owner);
         addIntrinsicKeyword(Card.Keyword.Command, false);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_Start,
-                event -> zone == Base.Zone.Play && event.playersTurnStart(controller) && readyAllies() >= 2,
-                event -> game.draw(controller, 1)));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
-                event -> zone == Base.Zone.Play && event.playersTurnEnd(controller) && readyAllies() >= 4,
-                event -> game.mobilize(controller, getId(), 2)));
+        addObserver(TypedObserver.on(this, TypedFacts.TurnStarted.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller) && readyAllies() >= 2, event -> game.draw(controller, 1)));
+        addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller) && readyAllies() >= 4, event -> game.mobilize(controller, getId(), 2)));
     }
 
     private int readyAllies() {

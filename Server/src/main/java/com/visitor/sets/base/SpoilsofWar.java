@@ -4,7 +4,6 @@ import com.visitor.card.Card;
 import com.visitor.card.types.*;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.containers.*;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.*;

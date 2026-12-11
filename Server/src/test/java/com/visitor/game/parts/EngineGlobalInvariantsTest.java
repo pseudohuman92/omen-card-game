@@ -1,5 +1,7 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.containers.ActivatedAbility;
 import com.visitor.card.properties.Activatable;
@@ -241,14 +243,20 @@ public class EngineGlobalInvariantsTest {
                 f.game.attackers.clear();
             }
 
-            // Cross-controller duplicate trigger registration must fail invariant verification.
-            f.game.triggeringCards.get(f.player.getId()).add(unit);
-            f.game.triggeringCards.get(f.opponent.getId()).add(unit);
+            // Cross-controller duplicate observer registration must fail invariant verification.
+            java.lang.reflect.Field bucketsField = com.visitor.game.events.LiveEventCoordinator.class
+                    .getDeclaredField("observerBuckets");
+            bucketsField.setAccessible(true);
+            @SuppressWarnings("unchecked")
+            java.util.Map<UUID, java.util.List<Card>> rawBuckets =
+                    (java.util.Map<UUID, java.util.List<Card>>) bucketsField.get(f.game.liveEventCoordinator());
+            rawBuckets.get(f.player.getId()).add(unit);
+            rawBuckets.get(f.opponent.getId()).add(unit);
             try {
                 assertThrows(IllegalStateException.class, f.game::validateMatchStateInvariants);
             } finally {
-                f.game.triggeringCards.get(f.player.getId()).remove(unit);
-                f.game.triggeringCards.get(f.opponent.getId()).remove(unit);
+                rawBuckets.get(f.player.getId()).remove(unit);
+                rawBuckets.get(f.opponent.getId()).remove(unit);
             }
             f.game.validateMatchStateInvariants();
         }
@@ -1020,8 +1028,7 @@ public class EngineGlobalInvariantsTest {
             AtomicInteger fires = new AtomicInteger();
             Card watcher = new com.visitor.card.types.Asset(
                     f.game, "Watcher", 0, new CounterMap<>(), "", f.player.getId()) {{
-                triggering.addEventChecker(com.visitor.card.containers.EventChecker.startOfTurnChecker(
-                        f.game, this, fires::incrementAndGet));
+                addObserver(TypedObserver.onAnyTurnStart(this, fires::incrementAndGet));
             }};
             f.game.putTo(f.player.getId(), watcher, Base.Zone.Play);
             watcher.enterPlay();
@@ -1029,23 +1036,23 @@ public class EngineGlobalInvariantsTest {
 
             // Repeated enterPlay/register must remain idempotent under the same controller.
             watcher.deregister();
-            f.game.processEvents();
+            f.game.flushFacts();
             f.game.validateMatchStateInvariants();
 
             // Re-enter and transfer control on battlefield via possessTo; verify registry moves once.
             watcher.enterPlay();
-            assertEquals(1, Collections.frequency(f.game.triggeringCards.get(f.player.getId()), watcher));
-            assertEquals(0, Collections.frequency(f.game.triggeringCards.get(f.opponent.getId()), watcher));
+            assertEquals(1, Collections.frequency(f.game.liveEventCoordinator().observerBucketsView().get(f.player.getId()), watcher));
+            assertEquals(0, Collections.frequency(f.game.liveEventCoordinator().observerBucketsView().get(f.opponent.getId()), watcher));
 
             f.game.possessTo(f.opponent.getId(), watcher.getId(), Base.Zone.Play);
-            assertEquals(0, Collections.frequency(f.game.triggeringCards.get(f.player.getId()), watcher));
-            assertEquals(1, Collections.frequency(f.game.triggeringCards.get(f.opponent.getId()), watcher));
+            assertEquals(0, Collections.frequency(f.game.liveEventCoordinator().observerBucketsView().get(f.player.getId()), watcher));
+            assertEquals(1, Collections.frequency(f.game.liveEventCoordinator().observerBucketsView().get(f.opponent.getId()), watcher));
             f.game.validateMatchStateInvariants();
 
             f.game.destroy(watcher.getId());
-            f.game.processEvents();
-            assertEquals(0, Collections.frequency(f.game.triggeringCards.get(f.opponent.getId()), watcher));
-            assertTrue(f.game.toDeregister.isEmpty());
+            f.game.flushFacts();
+            assertEquals(0, Collections.frequency(f.game.liveEventCoordinator().observerBucketsView().get(f.opponent.getId()), watcher));
+            assertTrue(f.game.liveEventCoordinator().pendingDeregisterView().isEmpty());
             f.game.validateMatchStateInvariants();
         }
     }
@@ -1116,8 +1123,8 @@ public class EngineGlobalInvariantsTest {
             // Unknown winner alternate-victory claim and unknown controller trigger registration must no-op safely.
             f.game.claimAlternateVictory(unknown, () -> true);
             assertFalse(f.game.isEnded());
-            f.game.addTriggeringCard(unknown, unit);
-            f.game.addTriggeringCard(f.player.getId(), null);
+            f.game.registerObserverCard(unknown, unit);
+            f.game.registerObserverCard(f.player.getId(), null);
 
             // Null keys/values on Connections ConcurrentHashMap wrappers must not throw NPE.
             f.game.setLastMessage(null, ServerGameMessage.newBuilder().build());

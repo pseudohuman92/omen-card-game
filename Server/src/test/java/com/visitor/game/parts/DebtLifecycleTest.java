@@ -1,6 +1,7 @@
 package com.visitor.game.parts;
 
-import com.visitor.game.Event;
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.sets.base.PactKeeper;
 import org.junit.Test;
 import java.util.UUID;
@@ -102,9 +103,9 @@ public class DebtLifecycleTest {
             PactKeeper keeper = fixture.play(new PactKeeper(game, fixture.player.getId()), fixture.player);
             fixture.player.deck.clear(); // Forecast on an empty deck requires no decision.
             int health = fixture.player.damagable.getHealth();
-            keeper.triggeringForTransform().checkEvent(Event.debtIncurred(fixture.opponent.getId(), 2));
+            keeper.dispatchFact(TestFacts.debtIncurred(fixture.opponent.getId(), 2));
             assertEquals(health, fixture.player.damagable.getHealth());
-            keeper.triggeringForTransform().checkEvent(Event.debtIncurred(fixture.player.getId(), 2));
+            keeper.dispatchFact(TestFacts.debtIncurred(fixture.player.getId(), 2));
             assertEquals(health + 1, fixture.player.damagable.getHealth());
             assertEquals(0, keeper.getTransformProgress().total());
             assertEquals(0, game.pendingTransformCount());
@@ -115,7 +116,7 @@ public class DebtLifecycleTest {
         DebtGame game = new DebtGame();
         try (GameTestFixture fixture = new GameTestFixture(game)) {
             PactKeeper keeper = fixture.play(new PactKeeper(game, fixture.player.getId()), fixture.player);
-            keeper.triggeringForTransform().register();
+            game.registerObserverCard(fixture.player.getId(), keeper);
             fixture.player.deck.clear();
             int health = fixture.player.damagable.getHealth();
             game.incurDebt(fixture.opponent.getId(), 2);
@@ -132,7 +133,7 @@ public class DebtLifecycleTest {
         try (GameTestFixture fixture = new GameTestFixture(game)) {
             UUID player = fixture.player.getId();
             PactKeeper keeper = fixture.play(new PactKeeper(game, player), fixture.player);
-            keeper.triggeringForTransform().register();
+            game.registerObserverCard(fixture.player.getId(), keeper);
             // The incurrence trigger Forecasts; an empty deck avoids a remote
             // choice while preserving real event dispatch and repayment checks.
             fixture.player.deck.clear();
@@ -154,7 +155,7 @@ public class DebtLifecycleTest {
         try (GameTestFixture fixture = new GameTestFixture(game)) {
             com.visitor.sets.base.PactAscendant ascendant = fixture.play(
                     new com.visitor.sets.base.PactAscendant(game, fixture.player.getId()), fixture.player);
-            ascendant.triggeringForTransform().register();
+            game.registerObserverCard(fixture.player.getId(), ascendant);
             fixture.player.deck.clear();
             int health = fixture.player.damagable.getHealth();
             game.incurDebt(fixture.opponent.getId(), 2);
@@ -169,14 +170,14 @@ public class DebtLifecycleTest {
         DebtGame game = new DebtGame();
         try (GameTestFixture fixture = new GameTestFixture(game)) {
             PactKeeper keeper = fixture.play(new PactKeeper(game, fixture.player.getId()), fixture.player);
-            keeper.triggeringForTransform().checkEvent(Event.debtRepaid(fixture.opponent.getId(), 5));
+            keeper.dispatchFact(TestFacts.debtRepaid(fixture.opponent.getId(), 5));
             assertEquals(0, keeper.getTransformProgress().total());
-            keeper.triggeringForTransform().checkEvent(Event.debtRepaid(fixture.player.getId(), 2));
+            keeper.dispatchFact(TestFacts.debtRepaid(fixture.player.getId(), 2));
             assertEquals(2, keeper.getTransformProgress().total());
-            keeper.triggeringForTransform().checkEvent(Event.debtRepaid(fixture.player.getId(), 4));
+            keeper.dispatchFact(TestFacts.debtRepaid(fixture.player.getId(), 4));
             assertEquals(6, keeper.getTransformProgress().total());
             assertEquals(1, game.pendingTransformCount());
-            keeper.triggeringForTransform().checkEvent(Event.debtRepaid(fixture.player.getId(), 1));
+            keeper.dispatchFact(TestFacts.debtRepaid(fixture.player.getId(), 1));
             assertEquals(1, game.pendingTransformCount());
         }
     }

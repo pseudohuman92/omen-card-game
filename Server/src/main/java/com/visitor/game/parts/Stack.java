@@ -78,7 +78,7 @@ public class Stack extends Events {
         c.zone = Zone.Stack;
         stack.add(0, c);
         stackOrder.add(0,c);
-        processEvents();
+        flushFacts();
     }
 
     /**
@@ -95,7 +95,7 @@ public class Stack extends Events {
         if(hasSuspendedParentOperation())throw new IllegalStateException("Parent operation suspended");
         java.util.Objects.requireNonNull(triggers,"triggers");
         if(triggers.contains(null))throw new IllegalArgumentException("Null typed trigger");
-        if(isDispatchingLegacyEvents() || currentlyResolving != null)
+        if(isDispatchingFacts() || currentlyResolving != null)
             throw new IllegalStateException("Typed placement inside an enclosing event or card");
         if(typedAbilityStack.isEmpty()) {
             stackOrder.clear();
@@ -120,7 +120,7 @@ public class Stack extends Events {
         if(!isMatchThread() || ended)throw new IllegalStateException("Active match owner required");
         if(hasActiveRecordedActionTransaction())
             throw new IllegalStateException("Typed resolution during staged transaction");
-        if(isDispatchingLegacyEvents() || currentlyResolving != null)
+        if(isDispatchingFacts() || currentlyResolving != null)
             throw new IllegalStateException("Typed resolution inside an enclosing event or card");
         if(passCount!=2 || typedAbilityStack.isEmpty())
             throw new IllegalStateException("Typed stack is not ready to resolve");
@@ -146,7 +146,7 @@ public class Stack extends Events {
     protected final void bindTypedTriggerExecutor(
             java.util.function.Consumer<com.visitor.game.events.EventAbilities.CapturedTrigger> executor) {
         if(!isMatchThread() || ended)throw new IllegalStateException("Active match owner required");
-        if(hasActiveRecordedActionTransaction() || currentlyResolving!=null || isDispatchingLegacyEvents())
+        if(hasActiveRecordedActionTransaction() || currentlyResolving!=null || isDispatchingFacts())
             throw new IllegalStateException("Cannot rebind typed executor during resolution");
         typedTriggerExecutor=java.util.Objects.requireNonNull(executor,"executor");
     }
@@ -157,7 +157,7 @@ public class Stack extends Events {
     protected final void resolveTopTypedTriggerAtCheckpoint() {
         if(!isMatchThread() || ended)throw new IllegalStateException("Active match owner required");
         if(typedTriggerExecutor==null)throw new IllegalStateException("No typed trigger executor");
-        if(hasActiveRecordedActionTransaction() || currentlyResolving!=null || isDispatchingLegacyEvents())
+        if(hasActiveRecordedActionTransaction() || currentlyResolving!=null || isDispatchingFacts())
             throw new IllegalStateException("Typed resolution during enclosing operation");
         if(passCount!=2 || typedAbilityStack.isEmpty())
             throw new IllegalStateException("Typed stack not ready");
@@ -229,7 +229,7 @@ public class Stack extends Events {
         if(!isMatchThread() && typedStackStateRequiresOwner())
             throw new IllegalStateException("Match owner required for typed stack resolution");
         if(hasActiveRecordedActionTransaction() || hasSuspendedParentOperation()
-                || isDispatchingLegacyEvents() || currentlyResolving!=null)
+                || isDispatchingFacts() || currentlyResolving!=null)
             throw new IllegalStateException("Stack resolution during enclosing operation");
         if(passCount!=2)return;
         if(typedAbilityStack.isEmpty()) {
@@ -244,7 +244,7 @@ public class Stack extends Events {
         if(top instanceof com.visitor.game.events.EventAbilities.CapturedTrigger) {
             resolveTopTypedTriggerAtCheckpoint();
             if(!ended) {
-                processEvents();
+                flushFacts();
                 if(!ended)afterStackItemResolved();
             }
             return;
@@ -256,7 +256,7 @@ public class Stack extends Events {
         currentlyResolving=resolving;
         try {
             if(resolving.zone==Zone.Stack)resolving.resolve();
-            if(!ended)processEvents();
+            if(!ended)flushFacts();
         } finally {
             currentlyResolving=null;
             if(!ended) {

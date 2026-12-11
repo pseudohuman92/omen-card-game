@@ -1,11 +1,12 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.Card.Keyword;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -27,15 +28,11 @@ public final class ProbabilityEngine extends Asset {
         addIntrinsicKeyword(Keyword.Transform, false);
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, "{1}, {Use}: Forecast 1.",
                 () -> game.forecast(controller, 1)).setDepleting().setSlow());
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Forecast_Completed,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+        addObserver(TypedObserver.on(this, TypedFacts.ForecastCompleted.class, event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
                         && game.isControllerTurn(controller)
-                        && controller.equals(event.data.get(0)) && (Integer) event.data.get(1) > 0,
-                event -> recordQualifiedTurn(game.currentGlobalTurn())));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
-                event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-                        && !getTransformProgress().isTransformed(),
-                event -> evaluateTurnEndTransform(controller)));
+                        && controller.equals(event.playerId()) && event.inspectedCount() > 0, event -> recordQualifiedTurn(game.currentGlobalTurn())));
+        addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller)
+                        && !getTransformProgress().isTransformed(), event -> evaluateTurnEndTransform(controller)));
     }
 
     private void checkControllerContinuity() {

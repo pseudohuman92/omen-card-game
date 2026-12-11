@@ -5,9 +5,10 @@
  */
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.types.Asset;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
@@ -26,7 +27,7 @@ public class BloodPrice extends Asset {
                 2, new CounterMap<>(PURPLE, 1),
                 "At the start of your turn, Forecast 1. Draw a card and lose {H} equal to its printed cost.",
                 owner);
-        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, true, () -> {
+        addObserver(TypedObserver.onTurnStart(this, game, true, () -> {
             game.forecast(controller, 1);
             Arraylist<UUID> drawn = game.draw(controller, 1);
             if (!drawn.isEmpty()) {

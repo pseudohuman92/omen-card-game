@@ -26,7 +26,7 @@ public abstract class Attachment extends Card {
         playable = new Playable(game, this, cost).setSlow().setPersistent();
         studiable = new Studiable(game, this);
         activatable = new Activatable(game, this);
-        triggering = new Triggering(game, this);
+        supportsEventObservers = true;
 
         setAttachable(validTarget, afterAttachEffect, afterRemoveEffect);
     }

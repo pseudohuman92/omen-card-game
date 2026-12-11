@@ -1,8 +1,9 @@
 package com.visitor.sets.base;
 
-import com.visitor.card.containers.EventChecker;
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 
@@ -19,12 +20,9 @@ public class KnowledgeHarvester extends Unit {
                 "{B}{B}{B}{B}{B} - Gain {2} instead.", 1, 3, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Scholar);
-        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this,
-                () -> gainedEssenceThisTurn = false));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Knowledge_Gained,
-                e -> controller.equals(e.data.get(0)) && e.getGainedKnowledge(BLUE) > 0
-                        && !e.isStudyKnowledgeGain() && !gainedEssenceThisTurn,
-                e -> {
+        addObserver(TypedObserver.onAnyTurnStart(this, () -> gainedEssenceThisTurn = false));
+        addObserver(TypedObserver.lifecycle(this, TypedFacts.KnowledgeGained.class, e -> controller.equals(e.playerId()) && e.getGainedKnowledge(BLUE) > 0
+                        && !e.isStudyKnowledgeGain() && !gainedEssenceThisTurn, e -> {
                     gainedEssenceThisTurn = true;
                     game.addEnergy(controller, game.getKnowledgeCount(controller, BLUE) >= 5 ? 2 : 1, true);
                 }));

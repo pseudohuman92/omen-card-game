@@ -1,10 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+
 import com.visitor.card.Card;
 import com.visitor.card.containers.Damage;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -17,14 +17,10 @@ public final class WarEconomy extends Asset {
     public WarEconomy(Game game, UUID owner) {
         super(game, "War Economy", 2, new CounterMap<>(RED, 2),
                 "The first time each turn an allied unit deals attack damage to your opponent, gain {2} this turn.", owner);
-        MulticolorEffects.oncePerTurn(game, this, triggering, Event.EventType.Damage,
-                event -> zone == Base.Zone.Play && event.data.get(0) instanceof Card
-                        && ((Card)event.data.get(0)).hasType(Card.CardType.Unit)
-                        && controller.equals(((Card)event.data.get(0)).controller)
-                        && game.getOpponentId(controller).equals(event.data.get(1))
-                        && event.data.get(2) instanceof Damage
-                        && ((Damage)event.data.get(2)).combat
-                        && ((Damage)event.data.get(2)).amount > 0,
-                event -> game.addEnergy(controller, 2, true));
+        MulticolorEffects.oncePerTurn(game, this, TypedFacts.DamageDealt.class, event -> zone == Base.Zone.Play && event.sourceCardId() != null && game.getCard(event.sourceCardId()).hasType(Card.CardType.Unit)
+                        && controller.equals(event.sourceControllerId())
+                        && game.getOpponentId(controller).equals(event.targetId())
+                        && event.combat()
+                        && event.actualAmount() > 0, event -> game.addEnergy(controller, 2, true));
     }
 }

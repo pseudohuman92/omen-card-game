@@ -5,8 +5,9 @@
  */
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Asset;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 
@@ -24,7 +25,6 @@ public class AmmoFactory extends Asset {
                 5, new CounterMap<>(RED, 3),
                 "At the start of your turn, create an Explosive Shot in your hand.",
                 owner);
-        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, true,
-                () -> game.draw(controller, new ExplosiveShot(game, controller))));
+        addObserver(TypedObserver.onTurnStart(this, game, true, () -> game.draw(controller, new ExplosiveShot(game, controller))));
     }
 }

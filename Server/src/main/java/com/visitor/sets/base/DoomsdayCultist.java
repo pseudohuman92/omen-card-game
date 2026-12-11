@@ -1,10 +1,11 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
@@ -24,14 +25,11 @@ public final class DoomsdayCultist extends Unit {
                 3, 2, owner, Blitz);
         subtypes.add(Human);
         subtypes.add(Cultist);
-        triggering.addEventChecker(EventChecker.selfDeathChecker(game, this,
-                () -> game.dealDamage(getId(), game.getOpponentId(controller), 3)));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
-                event -> ((Card) event.data.get(0)).getId().equals(getId())
+        addObserver(TypedObserver.onSelfDeath(this, () -> game.dealDamage(getId(), game.getOpponentId(controller), 3)));
+        addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> event.cardId().equals(getId())
                         && zone == com.visitor.game.parts.Base.Zone.Play
                         && game.getKnowledgeCount(controller, PURPLE) >= 2
-                        && game.getKnowledgeCount(controller, RED) >= 2,
-                event -> {
+                        && game.getKnowledgeCount(controller, RED) >= 2, event -> {
                     Arraylist<Targetable> choice = new Arraylist<>(this);
                     if (!game.selectFromList(controller, choice,
                             target -> target.getId().equals(getId()), 0, 1,

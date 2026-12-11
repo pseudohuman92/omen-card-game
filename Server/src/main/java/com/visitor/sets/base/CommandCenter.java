@@ -1,10 +1,12 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.types.*;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.containers.*;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.*;
@@ -21,14 +23,11 @@ public final class CommandCenter extends Asset {
                 "The first time each turn an allied unit survives combat as a blocker, draw a card.\n" +
                 "Command 3: Whenever an allied unit survives combat as a blocker, give it 1{S} until end of turn.",
                 owner);
-        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this, triggering);
+        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this);
         addIntrinsicKeyword(Command, false);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Blocker_Combat_Survived,
-                event -> zone == Base.Zone.Play && !event.data.isEmpty() && event.data.get(0) instanceof Card
-                        && ((Card) event.data.get(0)).hasType(CardType.Unit)
-                        && controller.equals(((Card) event.data.get(0)).controller),
-                event -> {
-                    Card survivor = (Card) event.data.get(0);
+        addObserver(TypedObserver.lifecycle(this, TypedFacts.BlockerCombatSurvived.class, event -> zone == Base.Zone.Play && game.getCard(event.cardId()).hasType(CardType.Unit)
+                        && controller.equals(event.controllerId()), event -> {
+                    Card survivor = game.getCard(event.cardId());
                     if (com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this)) {
                         com.visitor.sets.MulticolorEffects.claimOncePerTurn(game, this);
                         game.draw(controller, 1);

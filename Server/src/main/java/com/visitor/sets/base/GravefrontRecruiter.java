@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 import com.visitor.helpers.Predicates;
@@ -20,8 +21,6 @@ public class GravefrontRecruiter extends Unit {
         super(game, "Gravefront Summoner", 2, new CounterMap<>(RED, 1).add(PURPLE, 2), "Whenever an allied unit with Blitz dies, create a Bat.", 2, 2, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Recruiter);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Death,
-                e -> Predicates.isAllyUnit(controller).test((Card) e.data.get(0)) && e.hadCombatAbility(Blitz),
-                e -> UnitToken.Bat_1_1(game, controller).resolve()));
+        addObserver(TypedObserver.on(this, TypedFacts.CardDied.class, e -> Predicates.isAllyUnit(controller).test(game.getCard(e.cardId())) && e.hadCombatAbility(Blitz), e -> UnitToken.Bat_1_1(game, controller).resolve()));
     }
 }

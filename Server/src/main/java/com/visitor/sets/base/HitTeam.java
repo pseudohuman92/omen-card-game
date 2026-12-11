@@ -5,8 +5,11 @@
  */
 package com.visitor.sets.base;
 
+import com.visitor.card.Card;
+
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -29,14 +32,10 @@ public class HitTeam extends Unit {
         addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Operative);
-        triggering.addEventChecker(EventChecker.attackChecker(game, this,
-                l -> zone == Base.Zone.Play && l.hasOne(c-> c.getId().equals(getId())),
-                l -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
-        triggering.addEventChecker(EventChecker.dealCombatDamageChecker(game, this,
-                (source, targetId, damage) -> zone == Base.Zone.Play
+        addObserver(TypedObserver.onAttack(this, fact -> { com.visitor.helpers.Arraylist<Card> l = game.getAllCardsById(new com.visitor.helpers.Arraylist<>(fact.attackerIds())); return zone == Base.Zone.Play && l.hasOne(c-> c.getId().equals(getId())); }, fact -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
+        addObserver(TypedObserver.onDealCombatDamage(this, fact -> zone == Base.Zone.Play
                         && !getTransformProgress().isTransformed()
-                        && game.getOpponentId(controller).equals(targetId) && damage.amount > 0,
-                (source, targetId, damage) -> {
+                        && game.getOpponentId(controller).equals(fact.targetId()) && fact.actualAmount() > 0, fact -> {
                     if (getTransformProgress().creditQualifiedTurn(game.currentGlobalTurn(), true)
                             && getTransformProgress().reached(2))
                         game.enqueuePendingTransform(new PendingTransform(this,

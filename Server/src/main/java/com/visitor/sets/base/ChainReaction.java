@@ -1,10 +1,11 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.containers.Damage;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -17,24 +18,15 @@ public final class ChainReaction extends Asset {
         super(game, "Chain Reaction", 4, new CounterMap<>(RED, 3),
                 "Whenever an Action you control deals damage to an enemy unit, deal 1 damage to your opponent.\n" +
                 "Whenever an Action you control kills an enemy unit, create an Explosive Shot in your hand.", owner);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Damage,
-                event -> zone == Base.Zone.Play && event.data.get(0) instanceof Card
-                        && event.data.get(2) instanceof Damage
-                        && ((Damage) event.data.get(2)).amount > 0
-                        && ((Card) event.data.get(0)).hasType(Card.CardType.Spell)
-                        && controller.equals(event.getDamageSourceControllerAtEvent())
-                        && event.data.get(1) instanceof UUID
-                        && event.data.size() > 3 && event.data.get(3) instanceof Card
-                        && game.getOpponentId(controller).equals(event.getDamageTargetControllerAtEvent())
-                        && ((Card) event.data.get(3)).hasType(Card.CardType.Unit),
-                event -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Action_Unit_Killed,
-                event -> zone == Base.Zone.Play && event.data.get(0) instanceof Card
-                        && event.data.get(1) instanceof Card
-                        && ((Card) event.data.get(0)).hasType(Card.CardType.Spell)
-                        && controller.equals(event.getDamageSourceControllerAtEvent())
-                        && ((Card) event.data.get(1)).hasType(Card.CardType.Unit)
-                        && game.getOpponentId(controller).equals(event.getDamageTargetControllerAtEvent()),
-                event -> game.putTo(controller, new ExplosiveShot(game, controller), Base.Zone.Hand)));
+        addObserver(TypedObserver.on(this, TypedFacts.DamageDealt.class, event -> zone == Base.Zone.Play && event.sourceCardId() != null && event.actualAmount() > 0
+                        && game.getCard(event.sourceCardId()).hasType(Card.CardType.Spell)
+                        && controller.equals(event.sourceControllerId())
+                        && event.targetIsUnit() && game.getOpponentId(controller).equals(event.targetControllerId())
+                        && event.targetIsUnit(), event -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
+        addObserver(TypedObserver.on(this, TypedFacts.ActionUnitKilled.class, event -> zone == Base.Zone.Play 
+                        && game.getCard(event.sourceCardId()).hasType(Card.CardType.Spell)
+                        && controller.equals(event.sourceControllerId())
+                        && game.getCard(event.targetCardId()).hasType(Card.CardType.Unit)
+                        && game.getOpponentId(controller).equals(event.targetControllerId()), event -> game.putTo(controller, new ExplosiveShot(game, controller), Base.Zone.Hand)));
     }
 }

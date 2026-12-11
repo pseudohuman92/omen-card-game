@@ -1,6 +1,7 @@
 package com.visitor.game.parts;
 
-import com.visitor.game.Event;
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.sets.base.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -15,17 +16,17 @@ public class CardLifecycleThresholdRegressionTest {
             Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             ally.addAttackAndHealth(0, 2, false);
             f.game.dealDamage(enemy.getId(), ally.getId(), 1);
-            f.game.processEvents();
+            f.game.flushFacts();
             int wounded = ally.getHealth();
             assertTrue(wounded < ally.getMaxHealth());
             ally.addAttackAndHealth(1, 0, true);
-            f.game.processEvents();
+            f.game.flushFacts();
             assertEquals(wounded, ally.getHealth());
             enemy.addAttackAndHealth(1, 0, false);
-            f.game.processEvents();
+            f.game.flushFacts();
             assertEquals(wounded, ally.getHealth());
             ally.addAttackAndHealth(1, 0, false);
-            f.game.processEvents();
+            f.game.flushFacts();
             assertEquals(wounded + 1, ally.getHealth());
         }
     }
@@ -38,9 +39,9 @@ public class CardLifecycleThresholdRegressionTest {
             war.enterPlay();
             dominion.addCounters("dominion", 4);
             war.addCounters("assault", 24);
-            f.game.addEvent(Event.turnEnd(f.opponent.getId()), true);
+            f.game.publishFact(TestFacts.turnEnd(f.opponent.getId()), true);
             assertFalse(f.game.isEnded());
-            f.game.addEvent(Event.turnEnd(f.player.getId()), true);
+            f.game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
             assertFalse(f.game.isEnded());
             assertTrue(dominion.hasCounters("dominion", 4));
             assertTrue(war.hasCounters("assault", 24));
@@ -55,8 +56,8 @@ public class CardLifecycleThresholdRegressionTest {
                 Stormtrooper unit = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
                 unit.addAttackAndHealth(10, 10, false);
             }
-            f.game.processEvents();
-            f.game.addEvent(Event.turnEnd(f.player.getId()), true);
+            f.game.flushFacts();
+            f.game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
             assertFalse(f.game.isEnded());
         }
     }
@@ -74,17 +75,17 @@ public class CardLifecycleThresholdRegressionTest {
             TheIronCitadel asset = f.play(new TheIronCitadel(f.game, f.player.getId()), f.player);
             ApexPredator ally = f.play(new ApexPredator(f.game, f.player.getId()), f.player);
             ApexPredator enemy = f.play(new ApexPredator(f.game, f.opponent.getId()), f.opponent);
-            f.game.addEvent(Event.transform(asset, "base.CitadelConstructionSite", "base.TheIronCitadel"), true);
-            f.game.addEvent(Event.transform(enemy, "base.AlphaPredator", "base.ApexPredator"), true);
+            f.game.publishFact(TestFacts.transform(asset, "base.CitadelConstructionSite", "base.TheIronCitadel"), true);
+            f.game.publishFact(TestFacts.transform(enemy, "base.AlphaPredator", "base.ApexPredator"), true);
             assertEquals("Asset and enemy Transform must not consume the draw", 0, draws[0]);
-            Event alliedTransform = Event.transform(ally, "base.AlphaPredator", "base.ApexPredator");
-            f.game.addEvent(alliedTransform, true);
-            f.game.addEvent(alliedTransform, true);
+            com.visitor.game.events.EventFact alliedTransform = TestFacts.transform(ally, "base.AlphaPredator", "base.ApexPredator");
+            f.game.publishFact(alliedTransform, true);
+            f.game.publishFact(alliedTransform, true);
             assertEquals("Only the first allied unit Transform draws", 1, draws[0]);
             java.lang.reflect.Field turnCount = Base.class.getDeclaredField("turnCount");
             turnCount.setAccessible(true);
             turnCount.setInt(f.game, f.game.currentGlobalTurn() + 1);
-            f.game.addEvent(alliedTransform, true);
+            f.game.publishFact(alliedTransform, true);
             assertEquals("Next global turn permits a new draw", 2, draws[0]);
         }
     }
@@ -102,16 +103,16 @@ public class CardLifecycleThresholdRegressionTest {
             system.enterPlay();
             Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
             Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            f.game.addEvent(Event.shieldDamageAbsorbed(enemy, 1), true);
+            f.game.publishFact(TestFacts.shieldDamageAbsorbed(enemy, 1), true);
             assertEquals(0, draws[0]);
-            f.game.addEvent(Event.shieldDamageAbsorbed(ally, 1), true);
-            f.game.addEvent(Event.shieldDamageAbsorbed(ally, 1), true);
+            f.game.publishFact(TestFacts.shieldDamageAbsorbed(ally, 1), true);
+            f.game.publishFact(TestFacts.shieldDamageAbsorbed(ally, 1), true);
             assertEquals(1, draws[0]);
             // The opponent's turn is still a new global turn, even without a controller Turn_Start event.
             java.lang.reflect.Field turnCount = Base.class.getDeclaredField("turnCount");
             turnCount.setAccessible(true);
             turnCount.setInt(f.game, f.game.currentGlobalTurn() + 1);
-            f.game.addEvent(Event.shieldDamageAbsorbed(ally, 1), true);
+            f.game.publishFact(TestFacts.shieldDamageAbsorbed(ally, 1), true);
             assertEquals(2, draws[0]);
         }
     }
@@ -121,18 +122,18 @@ public class CardLifecycleThresholdRegressionTest {
             WarEconomy economy = f.play(new WarEconomy(f.game, f.player.getId()), f.player);
             economy.enterPlay();
             Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            Event hit = Event.damage(ally, f.opponent.getId(), new com.visitor.card.containers.Damage(1, false, true));
+            com.visitor.game.events.EventFact hit = TestFacts.damage(ally, f.opponent.getId(), new com.visitor.card.containers.Damage(1, false, true));
             int initial = f.player.getEnergy();
-            f.game.addEvent(hit, true);
+            f.game.publishFact(hit, true);
             int rewarded = f.player.getEnergy();
             assertEquals(initial + 2, rewarded);
-            f.game.addEvent(Event.turnStart(f.player.getId()), true);
-            f.game.addEvent(hit, true);
+            f.game.publishFact(TestFacts.turnStart(f.player.getId()), true);
+            f.game.publishFact(hit, true);
             assertEquals("Same global turn must not reward twice", rewarded, f.player.getEnergy());
             java.lang.reflect.Field turnCount = Base.class.getDeclaredField("turnCount");
             turnCount.setAccessible(true);
             turnCount.setInt(f.game, f.game.currentGlobalTurn() + 1);
-            f.game.addEvent(hit, true);
+            f.game.publishFact(hit, true);
             assertEquals(rewarded + 2, f.player.getEnergy());
         }
     }

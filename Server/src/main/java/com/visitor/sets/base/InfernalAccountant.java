@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -22,12 +23,8 @@ public final class InfernalAccountant extends Unit {
                 2, 3, owner);
         subtypes.add(Demon);
         subtypes.add(Collector);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Debt_Incurred,
-                event -> zone == Base.Zone.Play && controller.equals(event.data.get(0)),
-                event -> UnitToken.Bat_1_1(game, controller).resolve()));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Debt_Repaid,
-                event -> zone == Base.Zone.Play && controller.equals(event.data.get(0)),
-                event -> game.getAllFrom(controller, Base.Zone.Play,
+        addObserver(TypedObserver.on(this, TypedFacts.DebtIncurred.class, event -> zone == Base.Zone.Play && controller.equals(event.playerId()), event -> UnitToken.Bat_1_1(game, controller).resolve()));
+        addObserver(TypedObserver.on(this, TypedFacts.DebtRepaid.class, event -> zone == Base.Zone.Play && controller.equals(event.playerId()), event -> game.getAllFrom(controller, Base.Zone.Play,
                         target -> Predicates.isAllyUnit(controller).test(target)
                                 && ((Card) target).hasSubtype(Card.CardSubtype.Bat))
                         .forEach(bat -> ((Card) bat).addAttackAndHealth(1, 1, false))));

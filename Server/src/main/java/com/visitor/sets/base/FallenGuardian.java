@@ -1,11 +1,12 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import static com.visitor.card.Card.CardSubtype.*;
 import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.sets.MulticolorEffects.*;
 
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
 import com.visitor.game.parts.Game;
 import java.util.UUID;
@@ -24,11 +25,8 @@ public final class FallenGuardian extends Unit {
         owner);
     subtypes.add(Human);
     subtypes.add(Guardian);
-    triggering.addEventChecker(
-        EventChecker.selfDeathChecker(
-            game,
-            this,
-            () -> {
+    addObserver(
+        TypedObserver.onSelfDeath(this, () -> {
               Card unit =
                   chooseAlly(game, this, true, "Choose another allied unit to gain Shield 2.");
               if (unit != null) com.visitor.sets.MulticolorEffects.grantShield(game, controller, unit.getId(), 2, true);

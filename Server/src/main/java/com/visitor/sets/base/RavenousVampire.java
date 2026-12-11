@@ -5,10 +5,11 @@
  */
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.properties.Damagable;
 import com.visitor.card.types.Unit;
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 import com.visitor.sets.token.UnitToken;
@@ -29,9 +30,7 @@ public class RavenousVampire extends Unit {
                 owner, Card.Keyword.Drain, Card.Keyword.Evasive);
         subtypes.add(CardSubtype.Vampire);
         subtypes.add(CardSubtype.Predator);
-        triggering.addEventChecker(EventChecker.dealCombatDamageChecker(game, this,
-                (c, tid, d) -> d.amount > 0 && tid.equals(game.getOpponentId(controller)),
-                (c, tid, d) -> {
+        addObserver(TypedObserver.onDealCombatDamage(this, fact -> fact.actualAmount() > 0 && fact.targetId().equals(game.getOpponentId(controller)), fact -> {
                     UnitToken.Bat_1_1(game, controller).resolve();
                     UnitToken.Bat_1_1(game, controller).resolve();
                 }));

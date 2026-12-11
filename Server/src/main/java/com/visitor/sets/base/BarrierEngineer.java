@@ -1,10 +1,11 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.types.Unit;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -19,10 +20,7 @@ public final class BarrierEngineer extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Engineer);
 
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
-                event -> event.data.get(0) instanceof Card
-                        && ((Card) event.data.get(0)).getId().equals(getId()),
-                event -> {
+        addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> event.cardId().equals(getId()), event -> {
                     if (game.getAllFrom(controller, Base.Zone.Play,
                             target -> Predicates.isAllyUnit(controller).test(target)
                                     && !target.getId().equals(getId())).isEmpty()) return;

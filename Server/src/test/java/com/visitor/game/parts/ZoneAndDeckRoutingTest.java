@@ -1,5 +1,7 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.card.Card;
 import com.visitor.card.containers.Damage;
 import com.visitor.game.Player;
@@ -158,11 +160,11 @@ public class ZoneAndDeckRoutingTest {
 
     @Test public void emptyDiscardDoesNotQueueEventsOrRequestSelection() {
         String before=f.snapshot();
-        int events=f.game.eventQueue.size();
+        int events=f.game.liveEventCoordinator().pendingFactCount();
         f.game.discard(f.player.getId(),0);
         f.game.discardAll(f.player.getId(),new Arraylist<Card>());
         assertEquals(before,f.snapshot());
-        assertEquals(events,f.game.eventQueue.size());
+        assertEquals(events,f.game.liveEventCoordinator().pendingFactCount());
     }
 
     @Test public void missingCardZoneMovesAreNoOps() {
@@ -198,12 +200,12 @@ public class ZoneAndDeckRoutingTest {
     @Test public void invalidBulkDiscardIsAtomic() {
         Card own=f.player.hand.get(0), foreign=f.opponent.hand.get(0);
         String before=f.snapshot();
-        int events=f.game.eventQueue.size();
+        int events=f.game.liveEventCoordinator().pendingFactCount();
         f.game.discardAll(f.player.getId(),new Arraylist<>(Arrays.asList(own,foreign)));
         f.game.discardAll(f.player.getId(),new Arraylist<>(Arrays.asList(own,own)));
         f.game.discardAll(f.player.getId(),new Arraylist<>(Arrays.asList(own,null)));
         assertEquals(before,f.snapshot());
-        assertEquals(events,f.game.eventQueue.size());
+        assertEquals(events,f.game.liveEventCoordinator().pendingFactCount());
         assertStableZones();
     }
 
@@ -218,10 +220,13 @@ public class ZoneAndDeckRoutingTest {
         assertEquals(Arrays.asList(first,second),selected);
         assertEquals(max,first.getHealth());
         assertTrue(f.player.discardPile.containsAll(selected));
-        com.visitor.game.Event event=f.game.eventQueue.get(f.game.eventQueue.size()-1);
-        assertEquals(com.visitor.game.Event.EventType.Discard,event.type);
-        assertEquals(f.player.getId(),event.data.get(0));
-        assertEquals(selected,event.data.get(1));
+        com.visitor.game.events.EventFact rawEvent=f.game.liveEventCoordinator().pendingFactsView().get(f.game.liveEventCoordinator().pendingFactCount()-1);
+        assertTrue(rawEvent instanceof com.visitor.game.events.TypedFacts.CardsDiscarded);
+        com.visitor.game.events.TypedFacts.CardsDiscarded event=(com.visitor.game.events.TypedFacts.CardsDiscarded) rawEvent;
+        assertEquals(f.player.getId(),event.playerId());
+        java.util.List<java.util.UUID> expectedIds = new java.util.ArrayList<>();
+        selected.forEach(c -> expectedIds.add(c.getId()));
+        assertEquals(expectedIds,event.discardedCardIds());
         assertStableZones();
     }
 
@@ -272,9 +277,9 @@ public class ZoneAndDeckRoutingTest {
         card.moveToZone(Base.Zone.Hand);
         card.moveToZone(Base.Zone.Play);
         card.enterPlay();
-        f.game.processEvents();
-        assertTrue(f.game.triggeringCards.get(f.player.getId()).contains(card));
-        assertEquals(1,java.util.Collections.frequency(f.game.triggeringCards.get(f.player.getId()),card));
+        f.game.flushFacts();
+        assertTrue(f.game.liveEventCoordinator().observerBucketsView().get(f.player.getId()).contains(card));
+        assertEquals(1,java.util.Collections.frequency(f.game.liveEventCoordinator().observerBucketsView().get(f.player.getId()),card));
         assertStableZones();
     }
 
@@ -285,9 +290,9 @@ public class ZoneAndDeckRoutingTest {
         f.game.possessTo(f.opponent.getId(),card.getId(),Base.Zone.Hand);
         card.moveToZone(Base.Zone.Play);
         card.enterPlay();
-        f.game.processEvents();
-        assertFalse(f.game.triggeringCards.get(f.player.getId()).contains(card));
-        assertTrue(f.game.triggeringCards.get(f.opponent.getId()).contains(card));
+        f.game.flushFacts();
+        assertFalse(f.game.liveEventCoordinator().observerBucketsView().get(f.player.getId()).contains(card));
+        assertTrue(f.game.liveEventCoordinator().observerBucketsView().get(f.opponent.getId()).contains(card));
         assertStableZones();
     }
 
@@ -295,8 +300,8 @@ public class ZoneAndDeckRoutingTest {
         Card card=f.player.hand.get(0);
         f.game.possessTo(f.opponent.getId(),card.getId(),Base.Zone.Play);
         assertTrue(f.opponent.playArea.contains(card));
-        assertTrue(f.game.triggeringCards.get(f.opponent.getId()).contains(card));
-        assertFalse(f.game.triggeringCards.get(f.player.getId()).contains(card));
+        assertTrue(f.game.liveEventCoordinator().observerBucketsView().get(f.opponent.getId()).contains(card));
+        assertFalse(f.game.liveEventCoordinator().observerBucketsView().get(f.player.getId()).contains(card));
         assertStableZones();
     }
 
@@ -305,7 +310,7 @@ public class ZoneAndDeckRoutingTest {
         f.game.discard(f.player.getId(),card.getId());
         f.game.possessTo(f.player.getId(),card.getId(),Base.Zone.Play);
         assertTrue(f.player.playArea.contains(card));
-        assertTrue(f.game.triggeringCards.get(f.player.getId()).contains(card));
+        assertTrue(f.game.liveEventCoordinator().observerBucketsView().get(f.player.getId()).contains(card));
         assertStableZones();
     }
 
@@ -313,8 +318,8 @@ public class ZoneAndDeckRoutingTest {
         Card card=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
         card.enterPlay();
         f.game.possessTo(f.opponent.getId(),card.getId(),Base.Zone.Play);
-        assertFalse(f.game.triggeringCards.get(f.player.getId()).contains(card));
-        assertTrue(f.game.triggeringCards.get(f.opponent.getId()).contains(card));
+        assertFalse(f.game.liveEventCoordinator().observerBucketsView().get(f.player.getId()).contains(card));
+        assertTrue(f.game.liveEventCoordinator().observerBucketsView().get(f.opponent.getId()).contains(card));
         assertStableZones();
     }
 
@@ -322,9 +327,9 @@ public class ZoneAndDeckRoutingTest {
         Card card=f.play(new Stormtrooper(f.game,f.player.getId()),f.player);
         card.enterPlay();
         f.game.possessTo(f.opponent.getId(),card.getId(),Base.Zone.Hand);
-        f.game.processEvents();
-        assertFalse(f.game.triggeringCards.get(f.player.getId()).contains(card));
-        assertFalse(f.game.triggeringCards.get(f.opponent.getId()).contains(card));
+        f.game.flushFacts();
+        assertFalse(f.game.liveEventCoordinator().observerBucketsView().get(f.player.getId()).contains(card));
+        assertFalse(f.game.liveEventCoordinator().observerBucketsView().get(f.opponent.getId()).contains(card));
         assertTrue(f.opponent.hand.contains(card));
         assertStableZones();
     }

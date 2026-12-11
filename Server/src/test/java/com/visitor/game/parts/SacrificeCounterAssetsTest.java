@@ -1,6 +1,7 @@
 package com.visitor.game.parts;
 
-import com.visitor.game.Event;
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.sets.base.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -19,13 +20,13 @@ public class SacrificeCounterAssetsTest {
             offering.enterPlay();
             Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
             Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            f.game.addEvent(Event.sacrifice(enemy), true);
+            f.game.publishFact(TestFacts.sacrifice(enemy), true);
             assertFalse(funeral.hasCounters("ritual", 1));
             assertFalse(offering.hasCounters("soul", 1));
-            f.game.addEvent(Event.sacrifice(ally), true);
+            f.game.publishFact(TestFacts.sacrifice(ally), true);
             assertTrue(funeral.hasCounters("ritual", 1));
             assertTrue(offering.hasCounters("soul", 1));
-            f.game.addEvent(Event.death(ally), true);
+            f.game.publishFact(TestFacts.death(ally), true);
             assertFalse(funeral.hasCounters("ritual", 2));
             assertFalse(offering.hasCounters("soul", 2));
         }

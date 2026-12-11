@@ -1,6 +1,7 @@
 package com.visitor.game.parts;
 
-import com.visitor.game.Event;
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.sets.base.SingularityProtocol;
 import com.visitor.sets.base.Stormtrooper;
 import org.junit.Test;
@@ -11,12 +12,12 @@ public class SingularityProtocolTest {
     @Test public void acceptedPlayPaymentIsRecorded() throws Exception {
         try (GameTestFixture f = new GameTestFixture()) {
             Stormtrooper card = new Stormtrooper(f.game, f.player.getId());
-            Event free = Event.playCard(card, 0);
-            Event paid = Event.playCard(card, 3);
-            assertEquals(0, free.getEssencePaid());
-            assertEquals(3, paid.getEssencePaid());
-            assertSame(card, free.data.get(0));
-            assertThrows(IllegalArgumentException.class, () -> Event.playCard(card, -1));
+            com.visitor.game.events.TypedFacts.CardPlayed free = TestFacts.playCard(card, 0);
+            com.visitor.game.events.TypedFacts.CardPlayed paid = TestFacts.playCard(card, 3);
+            assertEquals(0, free.essencePaid());
+            assertEquals(3, paid.essencePaid());
+            assertEquals(card.getId(), free.cardId());
+            assertThrows(IllegalArgumentException.class, () -> TestFacts.playCard(card, -1));
         }
     }
     @Test public void approvedPrintedCharacteristics() throws Exception {

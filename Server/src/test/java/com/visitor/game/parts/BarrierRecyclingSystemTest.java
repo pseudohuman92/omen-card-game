@@ -1,6 +1,7 @@
 package com.visitor.game.parts;
 
-import com.visitor.game.Event;
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.sets.base.BarrierRecyclingSystem;
 import com.visitor.sets.base.Stormtrooper;
 import org.junit.Test;
@@ -25,13 +26,13 @@ public class BarrierRecyclingSystemTest {
             Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             int energy = f.player.getEnergy();
             int hand = f.player.hand.size();
-            f.game.addEvent(Event.shieldDamageAbsorbed(enemy, 1), true);
+            f.game.publishFact(TestFacts.shieldDamageAbsorbed(enemy, 1), true);
             assertEquals(energy, f.player.getEnergy());
             assertEquals(hand, f.player.hand.size());
-            f.game.addEvent(Event.shieldDamageAbsorbed(ally, 1), true);
+            f.game.publishFact(TestFacts.shieldDamageAbsorbed(ally, 1), true);
             assertEquals(energy + 1, f.player.getEnergy());
             assertEquals(hand + 1, f.player.hand.size());
-            f.game.addEvent(Event.shieldDamageAbsorbed(ally, 1), true);
+            f.game.publishFact(TestFacts.shieldDamageAbsorbed(ally, 1), true);
             assertEquals(energy + 1, f.player.getEnergy());
             assertEquals(hand + 1, f.player.hand.size());
         }

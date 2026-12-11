@@ -1,5 +1,10 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.game.PendingTransform;
 import com.visitor.sets.base.Stormtrooper;
 import org.junit.Test;
@@ -162,7 +167,7 @@ public class TransformCheckpointStateAndContractTest {
                 field.setInt(f.game, turn);
                 incubator.getTransformProgress().creditQualifiedTurn(f.game.currentGlobalTurn(), true);
             }
-            incubator.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(controller));
+            incubator.dispatchFact(TestFacts.turnEnd(controller));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             com.visitor.card.Card evolved = f.game.getCard(identity);
@@ -309,24 +314,20 @@ public class TransformCheckpointStateAndContractTest {
                     new com.visitor.sets.base.AlphaPredator(f.game, f.player.getId()), f.player);
             java.util.concurrent.atomic.AtomicInteger external = new java.util.concurrent.atomic.AtomicInteger();
             java.util.concurrent.atomic.AtomicInteger temporary = new java.util.concurrent.atomic.AtomicInteger();
-            source.triggeringForTransform().addExternallyGrantedEventChecker(
-                    com.visitor.card.containers.EventChecker.of(f.game, source,
-                            com.visitor.game.Event.EventType.Turn_End, event -> true,
-                            event -> external.incrementAndGet()));
-            source.triggeringForTransform().addEventCheckerUntilTurnEnd(
-                    com.visitor.card.containers.EventChecker.of(f.game, source,
-                            com.visitor.game.Event.EventType.Turn_End, event -> true,
-                            event -> temporary.incrementAndGet()));
+            source.addExternallyGrantedObserver(
+                    TypedObserver.on(source, TypedFacts.TurnEnded.class, event -> true, event -> external.incrementAndGet()));
+            source.watchUntilTurnEnd(
+                    TypedObserver.on(source, TypedFacts.TurnEnded.class, event -> true, event -> temporary.incrementAndGet()));
             java.util.UUID id = source.getId();
             assertTrue(f.game.enqueuePendingTransform(new com.visitor.game.PendingTransform(
                     source, "base.AlphaPredator", "base.ApexPredator")));
             f.game.changePhase();
             com.visitor.card.Card evolved = f.game.getCard(id);
             assertTrue(evolved instanceof com.visitor.sets.base.ApexPredator);
-            evolved.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            evolved.dispatchFact(TestFacts.turnEnd(f.player.getId()));
             assertEquals(1, external.get());
             assertEquals(1, temporary.get());
-            evolved.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            evolved.dispatchFact(TestFacts.turnEnd(f.player.getId()));
             assertEquals(2, external.get());
             assertEquals(1, temporary.get());
         }

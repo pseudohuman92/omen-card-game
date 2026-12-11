@@ -1,7 +1,9 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.types.Unit;
 import com.visitor.game.PendingTransform;
@@ -23,9 +25,8 @@ public final class SoulArchivist extends Unit {
         subtypes.add(Human);
         subtypes.add(Necromancer);
         addIntrinsicKeyword(Transform, false);
-        MulticolorEffects.registerOncePerTurnReset(game, this, triggering);
-        triggering.addEventChecker(EventChecker.deathChecker(game, this, dead -> {
-            if (zone != Base.Zone.Play || !MulticolorEffects.canClaimOncePerTurn(game, this)
+        MulticolorEffects.registerOncePerTurnReset(game, this);
+        addObserver(TypedObserver.lifecycle(this, TypedFacts.CardDied.class, fact -> true, fact -> { Card dead = game.getCard(fact.cardId()); if (dead == null) return; if (zone != Base.Zone.Play || !MulticolorEffects.canClaimOncePerTurn(game, this)
                     || !dead.hasType(CardType.Unit)
                     || !dead.controller.equals(controller) || dead.getId().equals(getId())) return;
             MulticolorEffects.claimOncePerTurn(game, this);
@@ -42,8 +43,7 @@ public final class SoulArchivist extends Unit {
                 if (returned != null && returned.zone == Base.Zone.Discard_Pile) {
                     MulticolorEffects.returnFromDiscardToHand(game, controller, returned);
                 }
-            }
-        }));
+            } }));
     }
 
     public void onUnitReturnedFromDiscardToHand() {

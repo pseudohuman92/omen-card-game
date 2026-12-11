@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.Arraylist;
@@ -19,12 +20,9 @@ public class Barracks extends Asset {
                 3, new CounterMap<>(RED, 1),
                 "At the end of your turn, if you declared an attack with at least two allied units this turn, create a Stormtrooper.",
                 owner);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Attack,
-                event -> zone == Base.Zone.Play && !event.data.isEmpty()
-                        && event.data.get(0) instanceof Arraylist,
-                event -> {
+        addObserver(TypedObserver.lifecycle(this, TypedFacts.AttackersDeclared.class, event -> zone == Base.Zone.Play && !event.attackerIds().isEmpty(), event -> {
                     @SuppressWarnings("unchecked")
-                    Arraylist<Card> attackers = (Arraylist<Card>) event.data.get(0);
+                    Arraylist<Card> attackers = game.getAllCardsById(new com.visitor.helpers.Arraylist<>(event.attackerIds()));
                     long alliedCount = attackers.stream()
                             .filter(c -> c != null && controller.equals(c.controller))
                             .count();
@@ -32,10 +30,8 @@ public class Barracks extends Asset {
                         declaredTwoPlusAttackersTurn = game.currentGlobalTurn();
                     }
                 }));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
-                event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-                        && hadTwoPlusAlliedAttackersThisTurn(),
-                event -> new Stormtrooper(game, controller).resolve()));
+        addObserver(TypedObserver.lifecycle(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller)
+                        && hadTwoPlusAlliedAttackersThisTurn(), event -> new Stormtrooper(game, controller).resolve()));
     }
 
     private boolean hadTwoPlusAlliedAttackersThisTurn() {

@@ -1,11 +1,11 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.Card.Keyword;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -26,12 +26,10 @@ public final class CitadelConstructionSite extends Asset {
         addIntrinsicKeyword(Keyword.Transform, false);
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, "{1}, {Use}: Gain 2{S} until end of turn.",
                 () -> game.addShield(controller, 2, true)).setDepleting().setSlow());
-        triggering.addEventChecker(EventChecker.damageChecker(game, this,
-                (source, targetId, damage) -> {
+        addObserver(TypedObserver.onDamage(this, fact -> {
                     checkControllerContinuity();
-                    return zone == Base.Zone.Play && targetId.equals(controller) && damage.amount > 0;
-                },
-                (source, targetId, damage) -> controllerDamagedDuringInterval = true));
+                    return zone == Base.Zone.Play && fact.targetId().equals(controller) && fact.actualAmount() > 0;
+                }, fact -> controllerDamagedDuringInterval = true));
     }
 
     @Override

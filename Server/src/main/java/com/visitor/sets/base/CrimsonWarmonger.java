@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 import com.visitor.helpers.Predicates;
@@ -21,11 +22,9 @@ public class CrimsonWarmonger extends Unit {
                         "create 2 Stormtroopers.", 5, 5, owner, Blitz);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Warmonger);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Death,
-                e -> Predicates.isAllyUnit(controller).test((Card) e.data.get(0))
-                        && !((Card) e.data.get(0)).getId().equals(getId()),
-                e -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
-        triggering.addEventChecker(EventChecker.selfDeathChecker(game, this, () -> {
+        addObserver(TypedObserver.on(this, TypedFacts.CardDied.class, e -> Predicates.isAllyUnit(controller).test(game.getCard(e.cardId()))
+                        && !e.cardId().equals(getId()), e -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
+        addObserver(TypedObserver.onSelfDeath(this, () -> {
             for (int i = 0; i < 2; i++) new Stormtrooper(game, controller).resolve();
         }));
     }

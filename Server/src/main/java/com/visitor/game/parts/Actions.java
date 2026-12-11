@@ -2,7 +2,10 @@ package com.visitor.game.parts;
 
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.Card;
-import com.visitor.game.Event;
+import com.visitor.game.events.EventCause;
+import com.visitor.game.events.EventId;
+import com.visitor.game.events.SourceSnapshot;
+import com.visitor.game.events.TypedFacts;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.HelperFunctions;
 import com.visitor.helpers.Predicates;
@@ -118,12 +121,23 @@ public class Actions extends PlayerDelegators {
             return;
         }
         // Capture the pre-exit incarnation and eligible self-death observers
-        // before legacy leavePlay deregisters the source.
+        // before leavePlay deregisters the source.
         Game.PreparedDeath prepared=isMatchThread()
                 ? ((Game)this).prepareDeathObservation(targetId,combatKiller) : null;
-        if (isPayingAdditionalCost()) addEvent(Event.sacrifice(c));
+        SourceSnapshot preExit = new SourceSnapshot(c.getId(), c.controller, c.zone.name(), c.getBattlefieldGeneration());
+        java.util.EnumSet<Card.Keyword> keywordsAtDeath = java.util.EnumSet.noneOf(Card.Keyword.class);
+        c.getCombatKeywords().keySet().forEach(keywordsAtDeath::add);
+        java.util.EnumSet<Card.CardType> typesAtDeath = java.util.EnumSet.noneOf(Card.CardType.class);
+        typesAtDeath.addAll(c.types);
+        if (isPayingAdditionalCost()) {
+            publishFact(new TypedFacts.CardSacrificed(
+                    EventId.fresh(), new EventCause(EventCause.Kind.COST, c.getId(), null),
+                    liveEventCoordinator.nextFactSequence(), c.getId(), preExit, c.hasType(Card.CardType.Unit)));
+        }
         if (c.hasType(Card.CardType.Unit)) recordUnitDeath(c.controller);
-        addEvent(Event.death(c,combatKiller));
+        publishFact(new TypedFacts.CardDied(
+                EventId.fresh(), new EventCause(combat ? EventCause.Kind.COMBAT : EventCause.Kind.RULE, combatKiller, null),
+                liveEventCoordinator.nextFactSequence(), c.getId(), preExit, combatKiller, keywordsAtDeath, typesAtDeath));
         c.destroy();
         if(prepared!=null)((Game)this).publishDeathObservation(prepared);
     }
@@ -131,8 +145,6 @@ public class Actions extends PlayerDelegators {
     /**
      * Pre-exit observation boundary for simultaneous lethal checks. Capture
      * every participant before any departure can deregister its observers.
-     * This is not yet a whole-parent rollback transaction: legacy destruction
-     * and nested attachment effects still require staged Game integration.
      */
     private void destroySimultaneousLethal(java.util.List<UUID> victims) {
         if (ended || victims == null || victims.isEmpty()) return;
@@ -151,12 +163,21 @@ public class Actions extends PlayerDelegators {
         java.util.List<Game.PreparedDeath> prepared = isMatchThread()
                 ? ((Game)this).prepareSimultaneousDeathObservations(new java.util.ArrayList<>(unique))
                 : java.util.Collections.emptyList();
-        // No victim has left Play during preparation. Keep legacy event order,
-        // but do not recapture an already-departed source.
         for (Card card : live) {
-            if (isPayingAdditionalCost()) addEvent(Event.sacrifice(card));
+            SourceSnapshot preExit = new SourceSnapshot(card.getId(), card.controller, card.zone.name(), card.getBattlefieldGeneration());
+            java.util.EnumSet<Card.Keyword> keywordsAtDeath = java.util.EnumSet.noneOf(Card.Keyword.class);
+            card.getCombatKeywords().keySet().forEach(keywordsAtDeath::add);
+            java.util.EnumSet<Card.CardType> typesAtDeath = java.util.EnumSet.noneOf(Card.CardType.class);
+            typesAtDeath.addAll(card.types);
+            if (isPayingAdditionalCost()) {
+                publishFact(new TypedFacts.CardSacrificed(
+                        EventId.fresh(), new EventCause(EventCause.Kind.COST, card.getId(), null),
+                        liveEventCoordinator.nextFactSequence(), card.getId(), preExit, card.hasType(Card.CardType.Unit)));
+            }
             if (card.hasType(Card.CardType.Unit)) recordUnitDeath(card.controller);
-            addEvent(Event.death(card, null));
+            publishFact(new TypedFacts.CardDied(
+                    EventId.fresh(), new EventCause(EventCause.Kind.RULE, null, null),
+                    liveEventCoordinator.nextFactSequence(), card.getId(), preExit, null, keywordsAtDeath, typesAtDeath));
         }
         // Depart all simultaneous victims before running checkLethalUnits so an
         // earlier victim's moveToZone cannot re-trigger a single-unit destroy on
@@ -224,13 +245,20 @@ public class Actions extends PlayerDelegators {
             selected.add(card);
         }
         if(isMatchThread()) {
-            ((Game)this).transferInactiveCardsWithBufferedEvents(playerId,
-                    new java.util.ArrayList<>(ids),Hand,Discard_Pile,
-                    java.util.Collections.singletonList(Event.discard(playerId,selected)));
+            java.util.List<UUID> discardedIds = new java.util.ArrayList<>(ids);
+            ((Game)this).transferInactiveCardsWithBufferedFacts(playerId,
+                    discardedIds,Hand,Discard_Pile,
+                    java.util.Collections.singletonList(new TypedFacts.CardsDiscarded(
+                            EventId.fresh(), new EventCause(EventCause.Kind.ACTION, null, null),
+                            liveEventCoordinator.nextFactSequence(), playerId, discardedIds)));
         } else {
             Arraylist<Card> discarded=player.discardAll(ids);
             discarded.forEach(c -> { if(c.damagable!=null)c.damagable.restoreHealthToMax(); });
-            addEvent(Event.discard(playerId,discarded));
+            java.util.List<UUID> discardedIds = new java.util.ArrayList<>();
+            discarded.forEach(c -> discardedIds.add(c.getId()));
+            publishFact(new TypedFacts.CardsDiscarded(
+                    EventId.fresh(), new EventCause(EventCause.Kind.ACTION, null, null),
+                    liveEventCoordinator.nextFactSequence(), playerId, discardedIds));
         }
     }
 
@@ -264,7 +292,9 @@ public class Actions extends PlayerDelegators {
             if (!seen.add(id)) continue;
             Card card = getCard(id);
             if (card != null && eligible.test(card) && card.readyByMobilize())
-                addEvent(Event.mobilized(sourceId, card), true);
+                publishFact(new TypedFacts.CardMobilized(
+                        EventId.fresh(), new EventCause(EventCause.Kind.ACTION, sourceId, null),
+                        liveEventCoordinator.nextFactSequence(), sourceId, card.getId(), card.controller), true);
         }
     }
 
@@ -372,8 +402,8 @@ public class Actions extends PlayerDelegators {
         putTo(newController, c, zone);
         if (changedControllerInPlay) {
             clearCombatParticipationOnControlChange(c);
-            if (triggeringCards.values().stream().anyMatch(cards -> cards.contains(c)))
-                addTriggeringCard(newController, c);
+            if (liveEventCoordinator.isCardRegistered(c))
+                registerObserverCard(newController, c);
             ((Game) this).rebindLiveReplacementController(c.getId(), c.getBattlefieldGeneration(), newController);
             if (isMatchThread())
                 ((Game) this).rebindTypedDrawTriggerController(c.getId(), c.getBattlefieldGeneration(), newController);
@@ -409,7 +439,7 @@ public class Actions extends PlayerDelegators {
                 || (secondDeadly && secondAttack > 0 && first.getHealth() < firstHealth)))
             lethal.add(cardId);
         destroySimultaneousLethal(lethal);
-        processEvents();
+        flushFacts();
     }
 
     /** Apply both noncombat hits using pre-hit attack, then process lethal damage. */
@@ -431,7 +461,7 @@ public class Actions extends PlayerDelegators {
         if (second.zone == Play && second.getHealth() <= 0) lethal.add(secondId);
         if (first.zone == Play && first.getHealth() <= 0) lethal.add(firstId);
         destroySimultaneousLethal(lethal);
-        processEvents();
+        flushFacts();
     }
 
     public Card discardAtRandom(UUID controller) {

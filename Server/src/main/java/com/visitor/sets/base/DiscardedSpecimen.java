@@ -1,12 +1,14 @@
 package com.visitor.sets.base;
 
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
+import com.visitor.game.events.EventFact;
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
+import java.util.Arrays;
 import java.util.UUID;
 import static com.visitor.protocol.Types.Knowledge.GREEN;
 
@@ -19,12 +21,12 @@ public final class DiscardedSpecimen extends Unit {
         subtypes.add(CardSubtype.Experiment);
         adapt(1);
         addIntrinsicKeyword(Keyword.Transform, false);
-        for (Event.EventType eventType : new Event.EventType[]{
-                Event.EventType.Enter_Play, Event.EventType.Permanent_Attack_Gained,
-                Event.EventType.Death, Event.EventType.Mobilized, Event.EventType.Turn_End}) {
-            triggering.addEventChecker(EventChecker.of(game, this, eventType,
-                    event -> canRequestTransform(),
-                    event -> requestTransformIfQualified()));
+        for (Class<? extends EventFact> factType : Arrays.asList(
+                TypedFacts.CardEnteredPlay.class, TypedFacts.PermanentAttackGained.class,
+                TypedFacts.CardDied.class, TypedFacts.CardMobilized.class, TypedFacts.TurnEnded.class)) {
+            addObserver(TypedObserver.lifecycle(this, factType,
+                    fact -> canRequestTransform(),
+                    fact -> requestTransformIfQualified()));
         }
     }
 

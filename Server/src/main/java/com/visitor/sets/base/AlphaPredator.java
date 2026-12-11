@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -23,13 +24,11 @@ public final class AlphaPredator extends Unit {
         subtypes.add(Predator);
         killer();
         addIntrinsicKeyword(Keyword.Transform, false);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Death,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
-                        && getId().equals(event.getCombatKillerId())
-                        && ((Card) event.data.get(0)).hasType(CardType.Unit)
-                        && !controller.equals(((Card) event.data.get(0)).controller),
-                event -> {
-                    Card victim = (Card) event.data.get(0);
+        addObserver(TypedObserver.on(this, TypedFacts.CardDied.class, event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                        && getId().equals(event.combatKillerId())
+                        && event.wasUnit()
+                        && !controller.equals(event.before().controllerId()), event -> {
+                    Card victim = game.getCard(event.cardId());
                     String victimKey = victim.getId() + "#" + victim.getBattlefieldGeneration();
                     if (combatVictims.add(victimKey)) {
                         getTransformProgress().creditEvent(1);

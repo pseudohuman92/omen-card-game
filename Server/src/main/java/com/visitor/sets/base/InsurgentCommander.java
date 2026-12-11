@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -19,14 +20,14 @@ public final class InsurgentCommander extends Unit {
                 2, 3, 0, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Commander);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
-                event -> zone == Base.Zone.Play && event.data.get(0) instanceof Card
-                        && event.data.get(0) != this
-                        && ((Card) event.data.get(0)).zone == Base.Zone.Play
-                        && ((Card) event.data.get(0)).hasType(Card.CardType.Unit)
-                        && controller.equals(((Card) event.data.get(0)).controller)
-                        && ((Card) event.data.get(0)).hasKeyword(Card.Keyword.Blitz),
-                event -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
+        addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> {
+                    Card entered = game.getCard(event.cardId());
+                    return zone == Base.Zone.Play && !event.cardId().equals(getId())
+                            && entered != null && entered.zone == Base.Zone.Play
+                            && entered.hasType(Card.CardType.Unit)
+                            && controller.equals(event.controllerId())
+                            && entered.hasKeyword(Card.Keyword.Blitz);
+                }, event -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
     }
 
     @Override public int getContinuousAttackBonusFor(Card target) {

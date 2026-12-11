@@ -47,7 +47,7 @@ public final class GameTestFixture implements AutoCloseable {
 
     public String snapshot() {
         return view(player) + view(opponent)
-                + "passes=" + game.passCount + ";events=" + game.eventQueue.size();
+                + "passes=" + game.passCount + ";events=" + game.liveEventCoordinator().pendingFactCount();
     }
 
     private String view(Player player) {

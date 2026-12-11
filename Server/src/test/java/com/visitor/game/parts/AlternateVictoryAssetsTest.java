@@ -1,7 +1,8 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.card.Card;
-import com.visitor.game.Event;
 import com.visitor.helpers.Arraylist;
 import com.visitor.sets.base.*;
 import org.junit.Test;
@@ -31,12 +32,12 @@ public class AlternateVictoryAssetsTest {
             dominion.enterPlay();
             for (int i = 0; i < 4; i++) f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
             f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            f.game.addEvent(Event.turnEnd(f.player.getId()), true);
+            f.game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
             assertFalse(dominion.hasCounters("dominion", 1));
             f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            f.game.addEvent(Event.turnEnd(f.player.getId()), true);
+            f.game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
             assertTrue(dominion.hasCounters("dominion", 1));
-            f.game.addEvent(Event.turnEnd(f.opponent.getId()), true);
+            f.game.publishFact(TestFacts.turnEnd(f.opponent.getId()), true);
             assertFalse(dominion.hasCounters("dominion", 2));
         }
     }
@@ -52,7 +53,7 @@ public class AlternateVictoryAssetsTest {
             attackers.add(a);
             attackers.add(b);
             attackers.add(enemy);
-            f.game.addEvent(Event.attack(attackers), true);
+            f.game.publishFact(TestFacts.attack(attackers), true);
             assertTrue(war.hasCounters("assault", 2));
             assertFalse(war.hasCounters("assault", 3));
             war.moveToZone(Base.Zone.Hand);

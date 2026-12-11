@@ -1,7 +1,8 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.containers.ActivatedAbility;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -16,8 +17,6 @@ public final class NotoriousRaiders extends Unit {
         subtypes.add(CardSubtype.Robber);
         playable.setFast();
         addIntrinsicKeyword(Keyword.Blitz, false);
-        triggering.addEventChecker(EventChecker.dealCombatDamageChecker(game, this,
-                (source, target, dealt) -> game.isPlayer(target) && dealt.amount > 0,
-                (source, target, dealt) -> game.draw(controller, 1)));
+        addObserver(TypedObserver.onDealCombatDamage(this, fact -> game.isPlayer(fact.targetId()) && fact.actualAmount() > 0, fact -> game.draw(controller, 1)));
     }
 }

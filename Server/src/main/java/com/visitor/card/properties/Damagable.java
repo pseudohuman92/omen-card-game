@@ -1,7 +1,10 @@
 package com.visitor.card.properties;
 
 import com.visitor.card.Card;
-import com.visitor.game.Event;
+import com.visitor.game.events.EventCause;
+import com.visitor.game.events.EventId;
+import com.visitor.game.events.SourceSnapshot;
+import com.visitor.game.events.TypedFacts;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.Arraylist;
@@ -128,7 +131,9 @@ public class Damagable {
     public final void unsetBlocking() {
         if (card != null && blockedAttacker != null && card.zone == Base.Zone.Play && getHealth() > 0
                 && !receivedDeadlyCombatDamage)
-            game.addEvent(Event.blockerCombatSurvived(card));
+            game.publishFact(new TypedFacts.BlockerCombatSurvived(
+                    EventId.fresh(), new EventCause(EventCause.Kind.COMBAT, card.getId(), null),
+                    game.liveEventCoordinator().nextFactSequence(), card.getId(), card.controller));
         blockedAttacker = null;
         receivedDeadlyCombatDamage = false;
     }
@@ -186,7 +191,10 @@ public class Damagable {
         boolean shieldedBefore = getShield() > 0;
         removeShield(absorbed, false);
         if (card != null && card.zone == Base.Zone.Play && absorbed > 0)
-            game.addEvent(Event.shieldDamageAbsorbed(card, absorbed));
+            game.publishFact(new TypedFacts.ShieldDamageAbsorbed(
+                    EventId.fresh(), new EventCause(damage.combat ? EventCause.Kind.COMBAT : EventCause.Kind.ACTION,
+                            source == null ? null : source.getId(), null),
+                    game.liveEventCoordinator().nextFactSequence(), card.getId(), card.controller, absorbed));
         int damageAmount = damage.amount - absorbed;
 
         if (damageAmount <= 0) {
@@ -239,15 +247,33 @@ public class Damagable {
                 && source != null && source.hasCombatAbility(Deadly)))) {
             if (!damage.combat && dealtDamageAmount > 0 && source != null
                     && source.hasType(Card.CardType.Spell) && card.hasType(Card.CardType.Unit))
-                game.addEvent(Event.actionUnitKilled(source, card));
+                game.publishFact(new TypedFacts.ActionUnitKilled(
+                        EventId.fresh(), new EventCause(EventCause.Kind.ACTION, source.getId(), null),
+                        game.liveEventCoordinator().nextFactSequence(),
+                        source.getId(), source.controller, card.getId(), card.controller));
             if (damage.combat) game.destroyFromCombat(card.getId());
             else game.destroy(card.getId());
         }
 
         if (card != null && card.zone == Base.Zone.Play && dealtDamageAmount > 0 && getHealth() > 0)
-            game.addEvent(Event.healthDamageSurvived(card, dealtDamageAmount));
-        game.addEvent(Event.damage(source, playerId != null ? playerId : card.getId(),
-                new Damage(dealtDamageAmount, damage.mayKill, damage.combat).withShieldedBefore(shieldedBefore), card));
+            game.publishFact(new TypedFacts.HealthDamageSurvived(
+                    EventId.fresh(), new EventCause(damage.combat ? EventCause.Kind.COMBAT : EventCause.Kind.ACTION,
+                            source == null ? null : source.getId(), null),
+                    game.liveEventCoordinator().nextFactSequence(), card.getId(), card.controller, dealtDamageAmount));
+        if (dealtDamageAmount > 0) {
+            SourceSnapshot sourceSnap = source == null ? null
+                    : new SourceSnapshot(source.getId(), source.controller, source.zone.name(), source.getBattlefieldGeneration());
+            game.publishFact(new TypedFacts.DamageDealt(
+                    EventId.fresh(),
+                    new EventCause(damage.combat ? EventCause.Kind.COMBAT : EventCause.Kind.ACTION,
+                            source == null ? null : source.getId(), null),
+                    game.liveEventCoordinator().nextFactSequence(),
+                    playerId != null ? playerId : card.getId(),
+                    dealtDamageAmount, damage.combat, damage.mayKill, shieldedBefore,
+                    sourceSnap,
+                    card == null ? playerId : card.controller,
+                    card != null && card.hasType(Card.CardType.Unit)));
+        }
     }
 
     public final void clearTurnly() {

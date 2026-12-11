@@ -71,7 +71,7 @@ public class Turns extends Actions {
             discard(turnPlayer, getPlayer(turnPlayer).hand.size() - 7);
             if (ended) return;
         }
-        processEvents();
+        flushFacts();
         if (ended) return;
         changePhase();
     }

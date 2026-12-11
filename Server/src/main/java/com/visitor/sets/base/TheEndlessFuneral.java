@@ -1,11 +1,12 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -18,11 +19,8 @@ public final class TheEndlessFuneral extends Asset {
         super(game, "The Endless Funeral", 4, new CounterMap<>(PURPLE, 3),
                 "Whenever you sacrifice an allied unit, give this Asset a ritual counter.\n" +
                 "{Use}, Remove three ritual counters from this Asset: Return target unit card with cost {4} or less from your discard pile to play.", owner);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Sacrifice,
-                event -> zone == Base.Zone.Play && event.data.get(0) instanceof Card
-                        && ((Card) event.data.get(0)).hasType(Card.CardType.Unit)
-                        && controller.equals(((Card) event.data.get(0)).controller),
-                event -> addCounters("ritual", 1)));
+        addObserver(TypedObserver.on(this, TypedFacts.CardSacrificed.class, event -> zone == Base.Zone.Play && event.wasUnit()
+                        && controller.equals(event.before().controllerId()), event -> addCounters("ritual", 1)));
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 0, text)
                 .addCanActivateAdditional(() -> hasCounters("ritual", 3))
                 .addAbility("Remove three ritual counters", () -> removeCounters("ritual", 3), true)

@@ -12,7 +12,6 @@ import com.visitor.card.properties.Playable;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.types.Spell;
 import com.visitor.game.Draft;
-import com.visitor.game.Event;
 import com.visitor.game.IllegalGameActionException;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.Player;

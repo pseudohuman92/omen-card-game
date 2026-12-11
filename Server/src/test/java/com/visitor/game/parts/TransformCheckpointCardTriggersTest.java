@@ -1,5 +1,7 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.game.PendingTransform;
 import com.visitor.sets.base.Stormtrooper;
 import org.junit.Test;
@@ -33,7 +35,7 @@ public class TransformCheckpointCardTriggersTest {
                 field.setInt(f.game, turn);
                 incubator.getTransformProgress().creditQualifiedTurn(f.game.currentGlobalTurn(), true);
             }
-            incubator.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            incubator.dispatchFact(TestFacts.turnEnd(f.player.getId()));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             assertEquals(0, f.game.pendingTransformCount());
@@ -58,7 +60,7 @@ public class TransformCheckpointCardTriggersTest {
                 field.setInt(f.game, turn);
                 altar.getTransformProgress().creditQualifiedTurn(f.game.currentGlobalTurn(), true);
             }
-            altar.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            altar.dispatchFact(TestFacts.turnEnd(f.player.getId()));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             assertEquals(0, f.game.pendingTransformCount());
@@ -83,7 +85,7 @@ public class TransformCheckpointCardTriggersTest {
                 field.setInt(f.game, turn);
                 facility.getTransformProgress().creditQualifiedTurn(f.game.currentGlobalTurn(), true);
             }
-            facility.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            facility.dispatchFact(TestFacts.turnEnd(f.player.getId()));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             assertEquals(0, f.game.pendingTransformCount());
@@ -128,10 +130,10 @@ public class TransformCheckpointCardTriggersTest {
             field.setAccessible(true);
             for (int turn = 0; turn < 3; turn++) {
                 field.setInt(f.game, turn);
-                engine.triggeringForTransform().checkEvent(
-                        com.visitor.game.Event.forecastCompleted(f.player.getId(), 1));
+                engine.dispatchFact(
+                        TestFacts.forecastCompleted(f.player.getId(), 1));
             }
-            engine.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            engine.dispatchFact(TestFacts.turnEnd(f.player.getId()));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             assertEquals(0, f.game.pendingTransformCount());
@@ -148,9 +150,9 @@ public class TransformCheckpointCardTriggersTest {
             com.visitor.sets.base.PactKeeper keeper = f.play(
                     new com.visitor.sets.base.PactKeeper(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
-            keeper.triggeringForTransform().checkEvent(com.visitor.game.Event.debtRepaid(f.player.getId(), 2));
+            keeper.dispatchFact(TestFacts.debtRepaid(f.player.getId(), 2));
             assertEquals(0, f.game.pendingTransformCount());
-            keeper.triggeringForTransform().checkEvent(com.visitor.game.Event.debtRepaid(f.player.getId(), 4));
+            keeper.dispatchFact(TestFacts.debtRepaid(f.player.getId(), 4));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             assertEquals(0, f.game.pendingTransformCount());
@@ -179,13 +181,13 @@ public class TransformCheckpointCardTriggersTest {
                     new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             assertTrue(commander.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             allies[3].deplete();
-            commander.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            commander.dispatchFact(TestFacts.turnEnd(f.player.getId()));
             assertEquals(0, f.game.pendingTransformCount());
             allies[3].newTurn();
-            commander.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.opponent.getId()));
+            commander.dispatchFact(TestFacts.turnEnd(f.opponent.getId()));
             assertEquals(0, f.game.pendingTransformCount());
             enemy.deplete();
-            commander.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            commander.dispatchFact(TestFacts.turnEnd(f.player.getId()));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.installSourceOwnedTransforms();
             f.game.changePhase();
@@ -207,17 +209,17 @@ public class TransformCheckpointCardTriggersTest {
             f.game.installSourceOwnedTransforms();
             assertTrue(team.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             com.visitor.card.containers.Damage combat = new com.visitor.card.containers.Damage(2, true, true);
-            team.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(team, enemy.getId(), combat));
-            team.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(team, f.opponent.getId(), new com.visitor.card.containers.Damage(2)));
+            team.dispatchFact(TestFacts.damage(team, enemy.getId(), combat));
+            team.dispatchFact(TestFacts.damage(team, f.opponent.getId(), new com.visitor.card.containers.Damage(2)));
             assertEquals(0, f.game.pendingTransformCount());
-            team.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(team, f.opponent.getId(), combat));
-            team.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(team, f.opponent.getId(), combat));
+            team.dispatchFact(TestFacts.damage(team, f.opponent.getId(), combat));
+            team.dispatchFact(TestFacts.damage(team, f.opponent.getId(), combat));
             assertEquals(1, team.getTransformProgress().total());
             assertEquals(0, f.game.pendingTransformCount());
             java.lang.reflect.Field turn = Base.class.getDeclaredField("turnCount");
             turn.setAccessible(true);
             turn.setInt(f.game, f.game.currentGlobalTurn() + 1);
-            team.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(team, f.opponent.getId(), combat));
+            team.dispatchFact(TestFacts.damage(team, f.opponent.getId(), combat));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             com.visitor.card.Card transformed = f.game.getCard(team.getId());
@@ -236,16 +238,16 @@ public class TransformCheckpointCardTriggersTest {
                     new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             f.game.installSourceOwnedTransforms();
             assertTrue(mercenary.hasKeyword(com.visitor.card.Card.Keyword.Transform));
-            mercenary.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(
+            mercenary.dispatchFact(TestFacts.damage(
                     mercenary, enemy.getId(), new com.visitor.card.containers.Damage(5, true, true)));
-            mercenary.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(
+            mercenary.dispatchFact(TestFacts.damage(
                     mercenary, f.opponent.getId(), new com.visitor.card.containers.Damage(5)));
             assertEquals(0, mercenary.getTransformProgress().total());
-            mercenary.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(
+            mercenary.dispatchFact(TestFacts.damage(
                     mercenary, f.opponent.getId(), new com.visitor.card.containers.Damage(3, true, true)));
             assertEquals(3, mercenary.getTransformProgress().total());
             assertEquals(0, f.game.pendingTransformCount());
-            mercenary.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(
+            mercenary.dispatchFact(TestFacts.damage(
                     mercenary, f.opponent.getId(), new com.visitor.card.containers.Damage(5, true, true)));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
@@ -265,16 +267,16 @@ public class TransformCheckpointCardTriggersTest {
                     new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             f.game.installSourceOwnedTransforms();
             assertTrue(robbers.hasKeyword(com.visitor.card.Card.Keyword.Transform));
-            robbers.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(
+            robbers.dispatchFact(TestFacts.damage(
                     robbers, enemy.getId(), new com.visitor.card.containers.Damage(4, true, true)));
-            robbers.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(
+            robbers.dispatchFact(TestFacts.damage(
                     robbers, f.opponent.getId(), new com.visitor.card.containers.Damage(4)));
             assertEquals(0, robbers.getTransformProgress().total());
-            robbers.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(
+            robbers.dispatchFact(TestFacts.damage(
                     robbers, f.opponent.getId(), new com.visitor.card.containers.Damage(1, true, true)));
             assertEquals(1, robbers.getTransformProgress().total());
             assertEquals(0, f.game.pendingTransformCount());
-            robbers.triggeringForTransform().checkEvent(com.visitor.game.Event.damage(
+            robbers.dispatchFact(TestFacts.damage(
                     robbers, f.opponent.getId(), new com.visitor.card.containers.Damage(2, true, true)));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
@@ -292,18 +294,18 @@ public class TransformCheckpointCardTriggersTest {
                     new com.visitor.sets.base.ExperimentalDrone(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
             assertTrue(drone.hasKeyword(com.visitor.card.Card.Keyword.Transform));
-            drone.triggeringForTransform().checkEvent(com.visitor.game.Event.forecastCompleted(f.opponent.getId(), 1));
-            drone.triggeringForTransform().checkEvent(com.visitor.game.Event.forecastCompleted(f.player.getId(), 1));
-            drone.triggeringForTransform().checkEvent(com.visitor.game.Event.forecastCompleted(f.player.getId(), 2));
+            drone.dispatchFact(TestFacts.forecastCompleted(f.opponent.getId(), 1));
+            drone.dispatchFact(TestFacts.forecastCompleted(f.player.getId(), 1));
+            drone.dispatchFact(TestFacts.forecastCompleted(f.player.getId(), 2));
             assertEquals(1, drone.getTransformProgress().total());
             assertEquals(0, f.game.pendingTransformCount());
             java.lang.reflect.Field turn = Base.class.getDeclaredField("turnCount");
             turn.setAccessible(true);
             turn.setInt(f.game, f.game.currentGlobalTurn() + 1);
-            drone.triggeringForTransform().checkEvent(com.visitor.game.Event.forecastCompleted(f.player.getId(), 1));
+            drone.dispatchFact(TestFacts.forecastCompleted(f.player.getId(), 1));
             assertEquals(0, f.game.pendingTransformCount());
             turn.setInt(f.game, f.game.currentGlobalTurn() + 1);
-            drone.triggeringForTransform().checkEvent(com.visitor.game.Event.forecastCompleted(f.player.getId(), 1));
+            drone.dispatchFact(TestFacts.forecastCompleted(f.player.getId(), 1));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             com.visitor.card.Card evolved = f.game.getCard(drone.getId());
@@ -320,10 +322,10 @@ public class TransformCheckpointCardTriggersTest {
             f.game.installSourceOwnedTransforms();
             assertTrue(analyst.hasKeyword(com.visitor.card.Card.Keyword.Transform));
             com.visitor.helpers.CounterMap<com.visitor.protocol.Types.Knowledge> blue = new com.visitor.helpers.CounterMap<>(com.visitor.protocol.Types.Knowledge.BLUE, 1);
-            analyst.triggeringForTransform().checkEvent(com.visitor.game.Event.knowledgeGained(f.player.getId(), blue, true));
-            analyst.triggeringForTransform().checkEvent(com.visitor.game.Event.knowledgeGained(f.opponent.getId(), blue, false));
+            analyst.dispatchFact(TestFacts.knowledgeGained(f.player.getId(), blue, true));
+            analyst.dispatchFact(TestFacts.knowledgeGained(f.opponent.getId(), blue, false));
             assertEquals(0, analyst.getTransformProgress().total());
-            for (int i = 0; i < 3; i++) analyst.triggeringForTransform().checkEvent(com.visitor.game.Event.knowledgeGained(f.player.getId(), blue, false));
+            for (int i = 0; i < 3; i++) analyst.dispatchFact(TestFacts.knowledgeGained(f.player.getId(), blue, false));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             com.visitor.card.Card evolved = f.game.getCard(analyst.getId());
@@ -339,9 +341,9 @@ public class TransformCheckpointCardTriggersTest {
             com.visitor.sets.base.Stormtrooper ally = f.play(new com.visitor.sets.base.Stormtrooper(f.game, f.player.getId()), f.player);
             com.visitor.sets.base.Stormtrooper enemy = f.play(new com.visitor.sets.base.Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             f.game.installSourceOwnedTransforms();
-            painter.triggeringForTransform().checkEvent(com.visitor.game.Event.sacrifice(enemy));
+            painter.dispatchFact(TestFacts.sacrifice(enemy));
             assertEquals(0, painter.getTransformProgress().total());
-            for (int i = 0; i < 3; i++) painter.triggeringForTransform().checkEvent(com.visitor.game.Event.sacrifice(ally));
+            for (int i = 0; i < 3; i++) painter.dispatchFact(TestFacts.sacrifice(ally));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             com.visitor.card.Card evolved = f.game.getCard(painter.getId());
@@ -358,13 +360,13 @@ public class TransformCheckpointCardTriggersTest {
             com.visitor.sets.base.Assassin enemy = f.play(new com.visitor.sets.base.Assassin(f.game, f.opponent.getId()), f.opponent);
             f.game.installSourceOwnedTransforms();
             assertTrue(assassin.hasKeyword(com.visitor.card.Card.Keyword.Transform));
-            assassin.triggeringForTransform().checkEvent(com.visitor.game.Event.death(enemy));
-            assassin.triggeringForTransform().checkEvent(com.visitor.game.Event.death(ally, enemy.getId()));
+            assassin.dispatchFact(TestFacts.death(enemy));
+            assassin.dispatchFact(TestFacts.death(ally, enemy.getId()));
             assertEquals(0, assassin.getTransformProgress().total());
-            assassin.triggeringForTransform().checkEvent(com.visitor.game.Event.death(enemy, ally.getId()));
+            assassin.dispatchFact(TestFacts.death(enemy, ally.getId()));
             assertEquals(1, assassin.getTransformProgress().total());
             assertEquals(0, f.game.pendingTransformCount());
-            assassin.triggeringForTransform().checkEvent(com.visitor.game.Event.death(enemy, ally.getId()));
+            assassin.dispatchFact(TestFacts.death(enemy, ally.getId()));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             com.visitor.card.Card evolved = f.game.getCard(assassin.getId());
@@ -381,14 +383,14 @@ public class TransformCheckpointCardTriggersTest {
             Stormtrooper second = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             Stormtrooper ally = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
-            predator.triggeringForTransform().checkEvent(com.visitor.game.Event.death(first));
-            predator.triggeringForTransform().checkEvent(com.visitor.game.Event.death(ally, predator.getId()));
+            predator.dispatchFact(TestFacts.death(first));
+            predator.dispatchFact(TestFacts.death(ally, predator.getId()));
             assertEquals(0, predator.getTransformProgress().total());
-            predator.triggeringForTransform().checkEvent(com.visitor.game.Event.death(first, predator.getId()));
-            predator.triggeringForTransform().checkEvent(com.visitor.game.Event.death(first, predator.getId()));
+            predator.dispatchFact(TestFacts.death(first, predator.getId()));
+            predator.dispatchFact(TestFacts.death(first, predator.getId()));
             assertEquals(1, predator.getTransformProgress().total());
             assertEquals(0, f.game.pendingTransformCount());
-            predator.triggeringForTransform().checkEvent(com.visitor.game.Event.death(second, predator.getId()));
+            predator.dispatchFact(TestFacts.death(second, predator.getId()));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             com.visitor.card.Card evolved = f.game.getCard(predator.getId());
@@ -424,13 +426,13 @@ public class TransformCheckpointCardTriggersTest {
             f.game.installSourceOwnedTransforms();
             specimen.addAttackAndHealth(4, 0, true);
             prime.addAttackAndHealth(5, 0, true);
-            specimen.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
-            prime.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            specimen.dispatchFact(TestFacts.turnEnd(f.player.getId()));
+            prime.dispatchFact(TestFacts.turnEnd(f.player.getId()));
             assertEquals(0, f.game.pendingTransformCount());
             specimen.addAttackAndHealth(2, 0, false);
             prime.addAttackAndHealth(4, 0, false);
-            specimen.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
-            prime.triggeringForTransform().checkEvent(com.visitor.game.Event.turnEnd(f.player.getId()));
+            specimen.dispatchFact(TestFacts.turnEnd(f.player.getId()));
+            prime.dispatchFact(TestFacts.turnEnd(f.player.getId()));
             assertEquals(2, f.game.pendingTransformCount());
             f.game.changePhase();
             assertTrue(f.game.getCard(specimen.getId()) instanceof com.visitor.sets.base.RecoveredAberration);
@@ -444,14 +446,14 @@ public class TransformCheckpointCardTriggersTest {
             com.visitor.helpers.Arraylist<com.visitor.card.Card> attackers = new com.visitor.helpers.Arraylist<>();
             for (int i = 0; i < 3; i++) attackers.add(f.play(new Stormtrooper(f.game, f.player.getId()), f.player));
             f.game.installSourceOwnedTransforms();
-            genius.triggeringForTransform().checkEvent(com.visitor.game.Event.attack(attackers));
-            genius.triggeringForTransform().checkEvent(com.visitor.game.Event.attack(attackers));
+            genius.dispatchFact(TestFacts.attack(attackers));
+            genius.dispatchFact(TestFacts.attack(attackers));
             assertEquals(1, genius.getTransformProgress().total());
             assertEquals(0, f.game.pendingTransformCount());
             java.lang.reflect.Field turn = Base.class.getDeclaredField("turnCount");
             turn.setAccessible(true);
             turn.setInt(f.game, f.game.currentGlobalTurn() + 1);
-            genius.triggeringForTransform().checkEvent(com.visitor.game.Event.attack(attackers));
+            genius.dispatchFact(TestFacts.attack(attackers));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             assertTrue(f.game.getCard(genius.getId()) instanceof com.visitor.sets.base.WarStrategist);
@@ -466,10 +468,10 @@ public class TransformCheckpointCardTriggersTest {
             ally.addKeyword(com.visitor.card.Card.Keyword.Insight, false);
             enemy.addKeyword(com.visitor.card.Card.Keyword.Insight, false);
             f.game.installSourceOwnedTransforms();
-            architect.triggeringForTransform().checkEvent(com.visitor.game.Event.playCard(enemy));
-            architect.triggeringForTransform().checkEvent(com.visitor.game.Event.playCard(architect));
+            architect.dispatchFact(TestFacts.playCard(enemy));
+            architect.dispatchFact(TestFacts.playCard(architect));
             assertEquals(0, architect.getTransformProgress().total());
-            for (int i = 0; i < 3; i++) architect.triggeringForTransform().checkEvent(com.visitor.game.Event.playCard(ally));
+            for (int i = 0; i < 3; i++) architect.dispatchFact(TestFacts.playCard(ally));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             assertTrue(f.game.getCard(architect.getId()) instanceof com.visitor.sets.base.RealityShaper);
@@ -480,15 +482,15 @@ public class TransformCheckpointCardTriggersTest {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.PatientZero patient = f.play(new com.visitor.sets.base.PatientZero(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
-            patient.triggeringForTransform().checkEvent(com.visitor.game.Event.healthDamageSurvived(patient, 1));
-            patient.triggeringForTransform().checkEvent(com.visitor.game.Event.healthDamageSurvived(patient, 1));
+            patient.dispatchFact(TestFacts.healthDamageSurvived(patient, 1));
+            patient.dispatchFact(TestFacts.healthDamageSurvived(patient, 1));
             assertEquals(1, patient.getTransformProgress().total());
             java.lang.reflect.Field turn = Base.class.getDeclaredField("turnCount");
             turn.setAccessible(true);
             turn.setInt(f.game, f.game.currentGlobalTurn() + 1);
-            patient.triggeringForTransform().checkEvent(com.visitor.game.Event.healthDamageSurvived(patient, 1));
+            patient.dispatchFact(TestFacts.healthDamageSurvived(patient, 1));
             turn.setInt(f.game, f.game.currentGlobalTurn() + 1);
-            patient.triggeringForTransform().checkEvent(com.visitor.game.Event.healthDamageSurvived(patient, 1));
+            patient.dispatchFact(TestFacts.healthDamageSurvived(patient, 1));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             assertTrue(f.game.getCard(patient.getId()) instanceof com.visitor.sets.base.PatientOmega);
@@ -499,11 +501,11 @@ public class TransformCheckpointCardTriggersTest {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.RapidRegenerator rapid = f.play(new com.visitor.sets.base.RapidRegenerator(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
-            rapid.triggeringForTransform().checkEvent(com.visitor.game.Event.healthHealed(rapid, 2));
-            rapid.triggeringForTransform().checkEvent(com.visitor.game.Event.healthHealed(rapid, 3));
+            rapid.dispatchFact(TestFacts.healthHealed(rapid, 2));
+            rapid.dispatchFact(TestFacts.healthHealed(rapid, 3));
             assertEquals(5, rapid.getTransformProgress().total());
             assertEquals(0, f.game.pendingTransformCount());
-            rapid.triggeringForTransform().checkEvent(com.visitor.game.Event.healthHealed(rapid, 1));
+            rapid.dispatchFact(TestFacts.healthHealed(rapid, 1));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             assertTrue(f.game.getCard(rapid.getId()) instanceof com.visitor.sets.base.ImmortalMutant);
@@ -514,9 +516,9 @@ public class TransformCheckpointCardTriggersTest {
         try (GameTestFixture f = new GameTestFixture()) {
             com.visitor.sets.base.SecurityOfficer officer = f.play(new com.visitor.sets.base.SecurityOfficer(f.game, f.player.getId()), f.player);
             f.game.installSourceOwnedTransforms();
-            officer.triggeringForTransform().checkEvent(com.visitor.game.Event.shieldDamageAbsorbed(officer, 2));
+            officer.dispatchFact(TestFacts.shieldDamageAbsorbed(officer, 2));
             assertEquals(0, f.game.pendingTransformCount());
-            officer.triggeringForTransform().checkEvent(com.visitor.game.Event.shieldDamageAbsorbed(officer, 1));
+            officer.dispatchFact(TestFacts.shieldDamageAbsorbed(officer, 1));
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();
             assertTrue(f.game.getCard(officer.getId()) instanceof com.visitor.sets.base.AegisMarshal);
@@ -545,10 +547,10 @@ public class TransformCheckpointCardTriggersTest {
                     new com.visitor.sets.base.Barracks(game, f.player.getId()), f.player);
             assertTrue(alliedAsset.hasType(com.visitor.card.Card.CardType.Asset));
             assertFalse(alliedAsset.hasType(com.visitor.card.Card.CardType.Unit));
-            sculptor.triggeringForTransform().checkEvent(com.visitor.game.Event.sacrifice(alliedAsset));
-            sculptor.triggeringForTransform().checkEvent(com.visitor.game.Event.sacrifice(enemy));
+            sculptor.dispatchFact(TestFacts.sacrifice(alliedAsset));
+            sculptor.dispatchFact(TestFacts.sacrifice(enemy));
             assertEquals("Neither an Asset nor an enemy Unit qualifies", 0, game.forecastCalls);
-            sculptor.triggeringForTransform().checkEvent(com.visitor.game.Event.sacrifice(ally));
+            sculptor.dispatchFact(TestFacts.sacrifice(ally));
             assertEquals("Exactly one Forecast for an allied sacrificed Unit", 1, game.forecastCalls);
             assertEquals(f.player.getId(), game.lastForecastPlayer);
             assertEquals(0, game.pendingTransformCount());
