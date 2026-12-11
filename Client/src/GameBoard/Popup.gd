@@ -142,9 +142,13 @@ func _process(_delta):
 			cards.populate(GS.popup_cards)
 		displayed_cards = GS.popup_cards.duplicate()
 		displayed_message = GS.popup_message
+		var was_visible := visible
 		popup_setup = true
 		_update_close_button_visibility()
 		show()
+		if not was_visible:
+			var MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
+			MotionTokens.animate_modal_open(self, null, _dialog, 0.18)
 	if popup_setup:
 		find_child("PopupText", true, false).text = GS.popup_message
 		_update_close_button_visibility()

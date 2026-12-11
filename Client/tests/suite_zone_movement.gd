@@ -161,3 +161,129 @@ static func run(ctx):
 	await ctx.get_tree().process_frame
 	await ctx.get_tree().process_frame
 	ctx.expect(not is_instance_valid(animation) and not is_instance_valid(exit_ghost), "Scene exit releases the animation layer and moving cards")
+
+	# --- OMEN-CLIENT-ANIM-001 Phase 2 motion regressions ---
+	var MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
+	var saved_speed: int = O.animation_speed
+	var saved_sfx: float = O.sfx_volume
+	O.set_animation_speed(MotionTokens.SPEED_NORMAL, false)
+	ctx.expect(is_equal_approx(MotionTokens.duration(0.20), 0.20), "Normal speed preserves 200ms STANDARD token")
+	O.set_animation_speed(MotionTokens.SPEED_FAST, false)
+	ctx.expect(is_equal_approx(MotionTokens.duration(0.20), 0.11), "Fast speed scales STANDARD token by 0.55x")
+	O.set_animation_speed(MotionTokens.SPEED_REDUCED, false)
+	ctx.expect(is_equal_approx(MotionTokens.duration(0.20), 0.0) and MotionTokens.is_reduced_motion(), "Reduced Motion scales durations to 0ms")
+	O.set_animation_speed(MotionTokens.SPEED_NORMAL, false)
+
+	var arc_p0 := Vector2(100.0, 500.0)
+	var arc_p2 := Vector2(500.0, 500.0)
+	var arc_ctrl: Vector2 = MotionTokens.arc_control_point(arc_p0, arc_p2)
+	ctx.expect(MotionTokens.bezier_quad(arc_p0, arc_ctrl, arc_p2, 0.0).is_equal_approx(arc_p0), "Bezier arc starts at exact origin")
+	ctx.expect(MotionTokens.bezier_quad(arc_p0, arc_ctrl, arc_p2, 1.0).is_equal_approx(arc_p2), "Bezier arc ends at exact destination")
+	ctx.expect(MotionTokens.bezier_quad(arc_p0, arc_ctrl, arc_p2, 0.5).y < 500.0, "Bezier arc lifts upward at midpoint")
+
+	# D4 persistence round-trip using a temporary user:// path.
+	var tmp_cfg := "user://test_omen_anim_settings.cfg"
+	O.set_animation_speed(MotionTokens.SPEED_FAST, false)
+	O.set_sfx_volume(65.0, false)
+	ctx.expect(O.save_settings(tmp_cfg) == OK, "Options.save_settings writes settings.cfg cleanly")
+	O.set_animation_speed(MotionTokens.SPEED_NORMAL, false)
+	O.set_sfx_volume(20.0, false)
+	ctx.expect(O.load_settings(tmp_cfg) == OK, "Options.load_settings reads persisted settings.cfg")
+	ctx.expect(O.animation_speed == MotionTokens.SPEED_FAST and is_equal_approx(O.sfx_volume, 65.0),
+		"Persisted animation_speed and sfx_volume round-trip accurately")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tmp_cfg))
+	O.set_animation_speed(MotionTokens.SPEED_NORMAL, false)
+
+	# Board VFX: Shield absorb (amber hex, NO crimson flash, single SFX), Shield break, Heal badge, Turn banner, Deck draw, Reduced Motion.
+	var anim_state = ctx.populate_state(GS.ServerGameMessages.GameStateP.new())
+	anim_state.set_turnPlayer("player")
+	anim_state.set_activePlayer("player")
+	anim_state.set_phase(GS.Types.Phase.MAIN_BEFORE)
+	anim_state.get_player().set_deckSize(10)
+	var warded = ctx.sample_card(GS.ServerGameMessages)
+	warded.set_id("warded-unit")
+	warded.get_combat().set_health(5)
+	warded.get_combat().set_shield(3)
+	anim_state.get_player().get_play().append(warded)
+	var anim_board = load("res://src/GameBoard/GameBoard.tscn").instantiate()
+	anim_board.set_script(ctx.TestBoard)
+	anim_board.card_move_duration = 0.20
+	ctx.root.add_child(anim_board)
+	anim_board.initialize_game_state(anim_state)
+	await ctx.get_tree().process_frame
+	await ctx.get_tree().process_frame
+
+	# In-match OptionsOverlay exposes AnimSpeedOption with >=44px touch height.
+	var anim_opt := anim_board.find_child("AnimSpeedOption", true, false) as OptionButton
+	ctx.expect(is_instance_valid(anim_opt) and anim_opt.item_count == 3 and anim_opt.custom_minimum_size.y >= 44.0,
+		"In-match OptionsOverlay exposes 3-state AnimSpeedOption meeting 44px touch target")
+
+	# Shield absorb (3 -> 1, HP unchanged): amber hex VFX + badge, NO crimson self_modulate flash, exact 1 shield_absorb SFX.
+	var shield_sounds: Array[StringName] = []
+	var on_sfx := func(effect: StringName):
+		if effect in [&"shield_absorb", &"shield_break", &"damage", &"damage_unit"]:
+			shield_sounds.append(effect)
+	SFX.effect_played.connect(on_sfx)
+	var warded_view: Control = anim_board.find_child("PlayerUnitArea", true, false).get_child(0)
+	warded.get_combat().set_shield(1)
+	anim_board.update_game_state(anim_state)
+	await ctx.get_tree().process_frame
+	var vfx_layer: Control = anim_board._card_movement.get_vfx_overlay()
+	var shield_nodes := vfx_layer.get_children().filter(func(c): return c.name.begins_with("ShieldVfx_"))
+	var badge_nodes := vfx_layer.get_children().filter(func(c): return c.name.begins_with("FloatingBadge_"))
+	ctx.expect(shield_nodes.size() >= 1 and not bool(shield_nodes[0].get_meta("shield_broken", true)),
+		"Shield absorb spawns non-broken hexagonal amber ShieldVfx")
+	ctx.expect(badge_nodes.size() >= 1 and badge_nodes[0].text == "-2 SHD",
+		"Shield absorb spawns floating -2 SHD badge")
+	ctx.expect(warded_view.self_modulate == Color.WHITE,
+		"Pure shield absorb does NOT flash unit crimson")
+	ctx.expect(shield_sounds == [&"shield_absorb"],
+		"Shield absorb emits shield_absorb SFX exactly once (OMEN-AUDIO-002)")
+
+	# Shield break (1 -> 0): broken hex shard VFX + exact 1 shield_break SFX.
+	shield_sounds.clear()
+	warded.get_combat().set_shield(0)
+	anim_board.update_game_state(anim_state)
+	await ctx.get_tree().process_frame
+	var broken_nodes := vfx_layer.get_children().filter(func(c): return c.name.begins_with("ShieldVfx_") and bool(c.get_meta("shield_broken", false)))
+	ctx.expect(broken_nodes.size() >= 1, "Shield break spawns shattering hexagonal ShieldVfx")
+	ctx.expect(shield_sounds == [&"shield_break"], "Shield break emits shield_break SFX exactly once (OMEN-AUDIO-002)")
+	SFX.effect_played.disconnect(on_sfx)
+
+	# Heal spawns floating +2 sage-emerald badge without damage SFX.
+	warded.get_combat().set_health(7)
+	anim_board.update_game_state(anim_state)
+	await ctx.get_tree().process_frame
+	var heal_badges := vfx_layer.get_children().filter(func(c): return c.name.begins_with("FloatingBadge_") and c.text == "+2")
+	ctx.expect(heal_badges.size() >= 1, "Unit heal spawns floating +2 badge")
+
+	# Turn change spawns non-blocking TurnBannerLayer.
+	anim_state.set_turnPlayer("opponent")
+	anim_board.update_game_state(anim_state)
+	await ctx.get_tree().process_frame
+	var banner := anim_board.get_node_or_null("TurnBannerLayer")
+	var banner_panel := banner.get_node_or_null("TurnBannerPanel") as Control if is_instance_valid(banner) else null
+	ctx.expect(is_instance_valid(banner_panel) and banner_panel.mouse_filter == Control.MOUSE_FILTER_IGNORE,
+		"Turn transition spawns non-blocking TurnBannerPanel")
+
+	# Deck-to-Hand draw after initial deal animates from deck.
+	var drawn = ctx.sample_card(GS.ServerGameMessages)
+	drawn.set_id("drawn-card")
+	anim_state.get_player().set_deckSize(9)
+	anim_state.get_player().get_hand().append(drawn)
+	anim_board.update_game_state(anim_state)
+	ctx.expect(anim_board._card_movement.motions.has("drawn-card"),
+		"Post-deal draw animates new hand card from deck")
+
+	# Reduced Motion resolves zone movement synchronously with zero active motions.
+	O.set_animation_speed(MotionTokens.SPEED_REDUCED, false)
+	anim_state.get_player().get_hand().erase(drawn)
+	anim_state.get_stack().append(drawn)
+	anim_board.update_game_state(anim_state)
+	ctx.expect(not anim_board._card_movement.motions.has("drawn-card"),
+		"Reduced Motion completes zone movement synchronously")
+
+	anim_board.queue_free()
+	await ctx.get_tree().process_frame
+	O.set_animation_speed(saved_speed, false)
+	O.set_sfx_volume(saved_sfx, false)

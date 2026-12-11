@@ -56,8 +56,9 @@ var _clock_initialized := false
 var _clock_running := true
 var _match_loading_started_msec := 0
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
+const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const MATCH_LOADING_TIMEOUT_MS := 20000
-@export_range(0.0, 2.0, 0.01) var card_move_duration := 0.28
+@export_range(0.0, 2.0, 0.01) var card_move_duration := 0.20
 var _card_movement
 var _battle_left_spacer: Control
 var _options_button: Button
@@ -736,12 +737,18 @@ func update_game_state(new_state):
 		var detected = preload("res://src/GameBoard/BoardDamageEvents.gd").collect(new_state, _presented_state, _damage_values, _information_panels)
 		var collisions: Array = detected.events.filter(func(event): return event.kind == "collision" and _combat_pair_leaves_play(new_state, event))
 		if not collisions.is_empty():
+			var stagger := MotionTokens.duration(MotionTokens.DAMAGE_STAGGER)
+			if stagger <= 0.0:
+				for event in collisions:
+					_play_damage_event(event)
+				_apply_game_state_visual(new_state, true)
+				return
 			_combat_presentation_busy = true
 			# Keep battlefield views intact until the last collision has finished.
 			var sequence := create_tween()
 			for event in collisions:
 				sequence.tween_callback(_play_damage_event.bind(event))
-				sequence.tween_interval(0.46)
+				sequence.tween_interval(stagger)
 			await sequence.finished
 			if not is_inside_tree():
 				return
@@ -772,9 +779,11 @@ func _apply_game_state_visual(new_state, skip_collisions: bool) -> void:
 	# Capture before reconciliation detaches obsolete source views. Initial deal
 	# has no previous visible positions and intentionally does not animate.
 	var origins = _capture_card_origins() if not _zone_bytes.is_empty() else {}
+	var stack_top_rect := _capture_stack_top_rect()
 	GS.gameState = new_state
 	_update_phase_indicator(new_state)
 	_update_turn_direction_indicator(new_state)
+	preload("res://src/GameBoard/BoardPhasePresentation.gd").maybe_spawn_banner(self, previous_state, new_state)
 	_snapshot_game_clocks(new_state)
 	_state_revision += 1
 	if new_state.get_activePlayer() != GS.playerId:
@@ -783,7 +792,7 @@ func _apply_game_state_visual(new_state, skip_collisions: bool) -> void:
 	_sync_player(new_state.get_player(), "Player")
 	_sync_player(new_state.get_opponent(), "Opponent")
 	_sync_zone("Stack", new_state.get_stack())
-	_animate_zone_changes(origins)
+	_animate_zone_changes(origins, previous_state, new_state, stack_top_rect)
 	_animate_damage(new_state, previous_state, skip_collisions)
 	_presented_state = new_state
 
@@ -806,8 +815,15 @@ func _animate_damage(state, previous_state = null, skip_collisions: bool = false
 	_damage_values = preload("res://src/GameBoard/BoardDamagePresentation.gd").schedule(self, state, previous_state, _damage_values, _information_panels, _play_damage_event, skip_collisions)
 
 
+func _ensure_vfx_overlay() -> Control:
+	if not is_instance_valid(_card_movement):
+		_card_movement = preload("res://src/GameBoard/CardMovement.gd").new()
+		_card_movement.name = "CardMovement"
+		add_child(_card_movement)
+	return _card_movement.get_vfx_overlay()
+
 func _play_damage_event(event: Dictionary) -> void:
-	preload("res://src/GameBoard/BoardDamagePresentation.gd").play(event, _find_card_view, _flash_damage, _animate_card_impact, _animate_card_impact_at)
+	preload("res://src/GameBoard/BoardDamagePresentation.gd").play(event, _find_card_view, _flash_damage, _animate_card_impact, _animate_card_impact_at, self, _ensure_vfx_overlay())
 
 
 func _find_attacker_for_player(cards: Array, player_id: String) -> String:
@@ -857,12 +873,41 @@ func _capture_card_origins():
 	return preload("res://src/GameBoard/BoardMotionPlan.gd").origins(CARD_ZONES, _find_board_node, _card_movement, _screen_card_rect)
 
 
+func _capture_stack_top_rect() -> Rect2:
+	var stack := _find_board_node("Stack") as Control
+	if is_instance_valid(stack) and stack.get_child_count() > 0:
+		var top_view := stack.get_child(stack.get_child_count() - 1) as Control
+		if is_instance_valid(top_view):
+			return _screen_card_rect(top_view)
+	return Rect2()
+
 func _screen_card_rect(view):
 	return preload("res://src/GameBoard/BoardCardGeometry.gd").screen_card_rect(view)
 
-func _animate_zone_changes(origins):
+func _total_knowledge(player) -> int:
+	if player == null:
+		return 0
+	var total := 0
+	for group in player.get_knowledgePool():
+		total += int(group.get_count())
+	return total
+
+func _animate_zone_changes(origins, previous_state = null, new_state = null, stack_top_rect: Rect2 = Rect2()):
 	var destinations = preload("res://src/GameBoard/BoardMotionPlan.gd").destinations(CARD_ZONES, _find_board_node)
-	_card_movement = preload("res://src/GameBoard/BoardMotionPlan.gd").reconcile(self, _card_movement, origins, destinations, card_move_duration)
+	var context := {"stack_top_rect": stack_top_rect}
+	if previous_state != null and new_state != null:
+		var prev_p = previous_state.get_player()
+		var next_p = new_state.get_player()
+		if prev_p != null and next_p != null:
+			context["player_drew"] = next_p.get_deckSize() < prev_p.get_deckSize()
+			context["player_studied"] = next_p.get_maxEnergy() > prev_p.get_maxEnergy() or _total_knowledge(next_p) > _total_knowledge(prev_p)
+			var deck_node := _find_board_node("PlayerDeck") as Control
+			if is_instance_valid(deck_node):
+				context["player_deck_rect"] = _screen_card_rect(deck_node)
+			var info_panel = _information_panels.get("Player", null)
+			if is_instance_valid(info_panel):
+				context["player_info_center"] = info_panel.get_global_rect().get_center()
+	_card_movement = preload("res://src/GameBoard/BoardMotionPlan.gd").reconcile(self, _card_movement, origins, destinations, card_move_duration, context)
 
 
 func _card_center(id, view):
