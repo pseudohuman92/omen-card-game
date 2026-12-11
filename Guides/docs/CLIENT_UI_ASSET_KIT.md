@@ -1,6 +1,6 @@
 # OMEN — Client UI Asset Kit Specification (`OMEN-CLIENT-UI-KIT-001`)
 
-**Status:** Phase 1 Specification — **Awaiting User Approval** before Phase 2 PNG generation  
+**Status:** Approved & Phase 2 Complete (2026-12-11 — all 69 kit assets / 87 PNGs + 46 companion `.tres` `StyleBoxTexture` presets generated, inspected, and verified)  
 **Target Directory:** `Client/assets/ui/kit/`  
 **Downstream Consumer:** `OMEN-CLIENT-UI-001` (Godot 4.7 theme, HUD, menus, deckbuilder, modals, and mobile touch layout)  
 **Visual Authority:** `Guides/OMEN_Visual_Aesthetic_Guidelines.md` (Section 3, Section 4, Section 7.3, Section 8, Section 10)
@@ -271,10 +271,10 @@ After generating and packaging all 69 PNGs under `Client/assets/ui/kit/`:
 
 ---
 
-## 6. Key Design Decisions for User Sign-Off (Approval Gate)
+## 6. Design Decisions — Approved & Executed (2026-12-11)
 
-Before Phase 2 PNG generation begins, please confirm:
-1. **Primary Accent Shift (Amber-Gold vs. Ash Red):** Approve elevating **muted industrial amber-gold (`#C8A24B`)** as the primary interactive CTA accent so **crimson (`#B8443E`)** is reserved unambiguously for danger/destructive actions and errors (resolving the current primary/danger color collision in `STYLE_TOKENS.md`).
-2. **Hybrid Generation Split (Track 1 Procedural Chrome + Track 2 `generate_image` Icons/Badges):** Approve generating the 46 geometric 9-slice surfaces/buttons/tabs/scrollbars/dividers/faction-bars deterministically via supersampled Pillow/vector rendering (for artifact-free 9-slice seams) and generating the 23 tactile HUD medallions & `1:1` UI icons via parent `generate_image` in 2 transparent-gap batches.
-3. **Backward-Compatible `InformationPanel.gd` Paths:** Approve replacing `kit/surfaces/panels/ui_panel_standard.png` (downsizing from `1024×768` to crisp `256×256` 9-slice) and fixing `kit/icons/png_64/ui_icon_{health,energy,study}_64.png` in-place to strict `64×64` (`1:1`) so `InformationPanel.gd` continues resolving without breaking `Client/src/` before `OMEN-CLIENT-UI-001`.
-4. **Asset Scope (69 PNGs across 7 Categories):** Approve the 69-asset manifest (17 buttons, 9 panels/modals/tooltips/fields, 4 tabs, 6 scrollbars, 12 badges/banners/faction bars, 3 dividers, 18 `1:1` UI icons) or specify any additions/removals.
+All 4 design decisions were approved by the user and executed in Phase 2:
+1. **Primary Accent Shift (Amber-Gold vs. Ash Red):** **Approved & Implemented.** Muted industrial amber-gold (`#C8A24B`) drives primary CTAs, active tabs, and focus outlines; crimson (`#B8443E`) is reserved strictly for danger/destructive actions and alerts.
+2. **Hybrid Generation Split (Track 1 Procedural Chrome + Track 2 `generate_image` Icons/Badges):** **Approved & Implemented.** All 46 nine-slice chrome PNGs + 46 companion `.tres` presets under `Client/assets/ui/kit/styles/` were rendered deterministically at 2× supersampling with LANCZOS downscale; all 23 tactile HUD badges (`128×128`) and `1:1` UI icons (`256×256` + `64×64`) were extracted from the 2 composite sheets with anti-aliased dark-fringe de-matting and zero white halo.
+3. **Backward-Compatible `InformationPanel.gd` Paths:** **Approved & Implemented.** `kit/surfaces/panels/ui_panel_standard.png` (`256×256`, `ui_panel_standard.tres` updated to `24/24/24/24` / `20/20/20/20`) and `kit/icons/png_64/ui_icon_{health,energy,study}_64.png` (`64×64` strict `1:1`) were replaced in-place.
+4. **Asset Scope (69 Unique Assets / 87 PNGs + 46 `.tres` Styles):** **Approved & Delivered.** 17 buttons, 9 surfaces, 4 tabs, 6 scrollbars, 12 badges/banners/faction bars, 3 dividers, and 18 `1:1` icons (`256×256` & `64×64`), all verified with 0 `transparent_padding`, 0 `non_square_icon`, 0 `empty_alpha`, and 0 `decode_failed`.

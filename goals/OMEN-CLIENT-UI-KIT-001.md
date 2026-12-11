@@ -1,7 +1,7 @@
 # Goal: OMEN-CLIENT-UI-KIT-001 — Design & Create Client UI Asset Kit
 
 - **Goal ID:** `OMEN-CLIENT-UI-KIT-001`
-- **Status:** `In Progress` (Phase 1 audit & spec complete 2026-12-11 — **awaiting user approval** of `Guides/docs/CLIENT_UI_ASSET_KIT.md` before Phase 2 PNG generation; feeds into `OMEN-CLIENT-UI-001`)
+- **Status:** `Done (Ready for Merge)` (Phase 2 complete 2026-12-11 — all 69 kit assets / 87 PNGs + 46 companion `.tres` presets generated, visually inspected, and verified; ready for `OMEN-CLIENT-UI-001`)
 - **Priority:** `P2`
 - **Branch:** `work/omen-client-ui-kit-001`
 - **Dependencies:** `OMEN-CLIENT-HYGIENE-001` (done, `b0fcc69`), `OMEN-ART-GUIDE-001` (distinct faction visual identities)
@@ -21,12 +21,18 @@ Design and create a cohesive, production-ready **UI asset kit** for the Godot cl
 ## Acceptance Criteria
 
 - [x] Audit existing assets under `Client/assets/ui/` and deliver a concrete UI asset kit inventory & visual style specification in `Guides/docs/CLIENT_UI_ASSET_KIT.md` for user approval before generating the full kit.
-- [ ] Generate and package all approved UI kit PNGs under `Client/assets/ui/kit/` with clean 9-slice bounds, `1:1` icon ratios, crisp outlines, and zero unintended transparent margins; inspect every PNG locally.
-- [ ] Verify clean Godot import (`godot --headless --editor --path Client --import --quit`), `python3 -B -W error Scripts/client_asset_audit.py`, and `python3 -B -W error -m unittest discover -s Scripts -v`.
+- [x] Generate and package all approved UI kit PNGs under `Client/assets/ui/kit/` with clean 9-slice bounds, `1:1` icon ratios, crisp outlines, and zero unintended transparent margins; inspect every PNG locally.
+- [x] Verify clean Godot import (`godot --headless --editor --path Client --import --quit`), `python3 -B -W error Scripts/client_asset_audit.py`, and `python3 -B -W error -m unittest discover -s Scripts -v`.
 
 ## Progress & Local Verification
 
-- **Phase 1 Audit & Kit Spec (2026-12-11):** Audited `Client/assets/ui/` (63 `library/` PNGs, 21 `styles/` `.tres`, 4 seed `kit/` files, 6 cursors, 2 logos), `Client/src/Themes/`, and `Client/src/` references; delivered 69-asset manifest & deterministic generation runbook in `Guides/docs/CLIENT_UI_ASSET_KIT.md` (46 Track 1 procedural 9-slice chrome PNGs + 23 Track 2 parent `generate_image` badges & `1:1` icons in 2 transparent-gap batches).
-- **Local Verification:** `python3 -B -W error -m unittest discover -s Scripts -v` → **77/77 OK** (`2.688s`).
-- **Phase 2 Handoff:** Blocked solely on user sign-off of the 4 design decisions in `Guides/docs/CLIENT_UI_ASSET_KIT.md` Section 6 (amber-gold primary CTA vs. crimson danger, Track 1/Track 2 split, in-place `InformationPanel.gd` path fixes, 69-asset scope). Upon approval, execute Track 1 procedural chrome builder + Track 2 parent `generate_image` Batches 1–2, inspect every PNG, and run full Phase 2 verification.
+- **Phase 1 Audit & Kit Spec (2026-12-11):** Audited `Client/assets/ui/`, `Client/src/Themes/`, and `Client/src/` references; delivered 69-asset manifest & deterministic generation runbook in `Guides/docs/CLIENT_UI_ASSET_KIT.md`. All 4 design decisions approved by user.
+- **Phase 2 Asset Delivery (2026-12-11):**
+  - **Track 1 (Procedural 9-Slice Chrome):** Generated 46 PNGs at 2× supersampling (LANCZOS downscale) across `buttons/` (17), `surfaces/` (9, replacing `surfaces/panels/ui_panel_standard.png` in-place @ `256×256` and updating `ui_panel_standard.tres` margins to `24/24/24/24` & content `20/20/20/20`), `tabs/` (4), `scrollbars/` (6), `badges/` (2 turn banners + 5 faction trim bars with Section 2.3 corner hardware), and `dividers/` (3), plus 46 companion `StyleBoxTexture` `.tres` presets under `Client/assets/ui/kit/styles/`.
+  - **Track 2 (Tactile Badges & `1:1` Icons):** Extracted 23 assets from parent-generated Batches 1–2 with flood-fill `#FFFFFF` removal and anti-aliased dark-fringe de-matting (zero white halo): 5 HUD counter badges (`128×128`) in `badges/` + 18 `1:1` icons in both `icons/png_256/` (`256×256`) and `icons/png_64/` (`64×64`, fixing `health`/`energy`/`study` in-place). Total: **69 unique assets (87 PNGs + 47 `.tres` files)**.
+  - **Visual Inspection:** Rendered and visually inspected both Track 1 chrome and Track 2 badge/icon contact sheets on dark backgrounds (`/tmp/omen-ui-kit-verify/`).
+- **Local Verification (2026-12-11):**
+  - `python3 -B -W error Scripts/client_asset_audit.py` → **87/87 kit PNGs clean** (`0` `transparent_padding`, `0` `non_square_icon`, `0` `empty_alpha`, `0` `decode_failed`).
+  - `godot --headless --editor --path Client --import --quit` → **PASS** (exit 0).
+  - `python3 .agents/scripts/goal_ctl.py verify OMEN-CLIENT-UI-KIT-001 --cwd /tmp/omen-wt/omen-client-ui-kit-001` → **PASS**: `python(test_*.py)` **77/77** (5.7s) + **11/11** Godot headless suites (`regression`, `menu_and_assets`, `deck_collection`, `socket_transport`, `sound_effects`, `tutorial_flow`, `incremental_updates`, `zone_movement`, `card_ui_controls`, `draft_builder`, `touch_controls`).
 
