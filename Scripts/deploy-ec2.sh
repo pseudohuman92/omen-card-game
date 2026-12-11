@@ -108,7 +108,10 @@ exec 9>"$remote_base/deploy.lock"
 flock -n 9 || remote_fail 'another deployment is already running'
 remote_source="$remote_base/source"
 if [[ ! -e "$remote_source" ]]; then
-    git clone --branch "$remote_branch" "$remote_repo_url" "$remote_source"
+    git clone --filter=blob:none --no-checkout --sparse --branch "$remote_branch" "$remote_repo_url" "$remote_source"
+    git -C "$remote_source" sparse-checkout init --cone
+    git -C "$remote_source" sparse-checkout set Server
+    git -C "$remote_source" checkout "$remote_branch"
 fi
 [[ -d "$remote_source/.git" ]] || remote_fail "not a Git checkout: $remote_source"
 case "$(git -C "$remote_source" remote get-url origin)" in
@@ -116,6 +119,8 @@ case "$(git -C "$remote_source" remote get-url origin)" in
     *) remote_fail "unexpected origin URL in $remote_source" ;;
 esac
 [[ -z "$(git -C "$remote_source" status --porcelain)" ]] || remote_fail "source checkout has local changes: $remote_source"
+git -C "$remote_source" sparse-checkout init --cone
+git -C "$remote_source" sparse-checkout set Server
 git -C "$remote_source" fetch --prune origin "$remote_branch"
 if git -C "$remote_source" show-ref --verify --quiet "refs/heads/$remote_branch"; then
     git -C "$remote_source" switch "$remote_branch"
@@ -124,7 +129,7 @@ else
 fi
 git -C "$remote_source" pull --ff-only origin "$remote_branch"
 if [[ -f "$remote_source/.gitmodules" ]]; then
-    git -C "$remote_source" submodule update --init --recursive
+    git -C "$remote_source" submodule update --init --recursive -- Server
 fi
 remote_commit=$(git -C "$remote_source" rev-parse HEAD)
 [[ "$remote_commit" == "$(git -C "$remote_source" rev-parse "origin/$remote_branch")" ]] || remote_fail 'local branch has unpublished commits'
@@ -144,7 +149,7 @@ trap remote_cleanup EXIT
 if [[ ! -f "$remote_release/.built" ]]; then
     [[ ! -e "$remote_release" ]] || remote_fail "incomplete release already exists: $remote_release"
     remote_staging=$(mktemp -d "$remote_base/releases/.build.XXXXXXXX")
-    git -C "$remote_source" archive "$remote_commit" | tar -x -C "$remote_staging"
+    git -C "$remote_source" archive "$remote_commit" -- Server | tar -x -C "$remote_staging"
     [[ -f "$remote_staging/Server/pom.xml" ]] || remote_fail 'missing Server/pom.xml'
     # Archive omits gitlinks. Only use the exact pinned submodule revision.
     proto_entry=$(git -C "$remote_source" ls-tree "$remote_commit" Server/src/main/proto)
