@@ -16,12 +16,14 @@
 
 ## Scope & Standing Invariants
 
-Bridge the 0% lore-to-card gap and resolve aesthetic/naming holdovers identified in `Guides/docs/LORE_AND_FLAVOR_ANALYSIS.md` §4 (R2.1–R2.2, R3.1–R3.3) — **escalating exact rename/re-theme tables for user approval before mutating `Guides/omen_cards.json` or `Card Art/`**:
-1. **Aesthetic & Naming Refinements (preserving `base.*` IDs and mechanics):** Re-theme off-setting holdovers (`Demon`, `Alien`, `Vampire`, `Stormtrooper`, `Nuclear Blast`, `Orbital Strike`, `Neural Ascendant` collision with Strain's Ascendants, `Mobile Citadel` collision with `The Iron Citadel`, and `Human/Robber`) and sync card art filenames/illustrations cleanly.
-2. **Canonical Character/Site/Incident Cycle Design (`Guides/docs/LORE_CARD_CYCLE_DESIGN.md`):** Design the 15-card Canonical Character cycle (3/faction from `Lore/characters/`), 5 Canonical Site Assets (`Meridian Annex`, `Weir Nests`, `Ninth Ledger House`, `Cinder Row`, `Bastion Nine`), and 5 Historical Incident Actions.
+**User Canon Ruling (2026-12-10):** OMEN lore explicitly incorporates **supernatural elements — blending occult, fantasy, and sci-fi** within its contemporary dark-realism world. Do **NOT** strip or sanitize Demon, Vampire, Alien, Necromancer, or sci-fi cards (`Orbital Strike`, `Xenoengineering`, etc.); instead, ground them in OMEN's shared canon.
+
+Bridge the 0% lore-to-card gap and resolve genuine naming collisions identified in `Guides/docs/LORE_AND_FLAVOR_ANALYSIS.md`:
+1. **Canon Lore-to-Card Integration (`Guides/docs/LORE_CARD_CYCLE_DESIGN.md`):** Design the 15-card Canonical Character cycle (3/faction from `Lore/characters/`), 5 Canonical Site Assets (`Meridian Annex`, `Weir Nests`, `Ninth Ledger House`, `Cinder Row`, `Bastion Nine`), and 5 Historical Incident Actions, plus explicit lore grounding for OMEN's occult/fantasy/sci-fi card archetypes.
+2. **Targeted Naming Collision Fixes Only (preserving `base.*` IDs and supernatural/sci-fi identity):** Escalate only genuine cross-faction/duplicate naming collisions (e.g., `Neural Ascendant` vs. Strain's `Ascendants`, `Mobile Citadel` vs. `The Iron Citadel`) for user sign-off before editing `Guides/omen_cards.json` or `Card Art/`.
 
 ## Acceptance Criteria
 
-- [ ] Present exact card rename/subtype re-theme table (preserving all `base.*` IDs) for explicit user sign-off before editing `Guides/omen_cards.json`, `Server/`, or `Card Art/`.
-- [ ] Apply all approved renames/re-themes across `Guides/omen_cards.json`, `Server/`, and `Card Art/` (with `Scripts/artwork_audit.py` reporting 0 missing/orphaned art) and deliver `Guides/docs/LORE_CARD_CYCLE_DESIGN.md`.
+- [ ] Deliver `Guides/docs/LORE_CARD_CYCLE_DESIGN.md` (15 Canonical Characters, 5 Sites, 5 Incidents) incorporating OMEN's occult, fantasy, and sci-fi canon.
+- [ ] Present only genuine naming-collision fixes (preserving all `base.*` IDs and supernatural/occult/fantasy/sci-fi themes) for explicit user sign-off before editing `Guides/omen_cards.json`, `Server/`, or `Card Art/`.
 - [ ] Pass full local verification (`mvn -B -o test`, `Scripts/artwork_audit.py`, `Client/` headless suites, and `Scripts/` Python tests).
