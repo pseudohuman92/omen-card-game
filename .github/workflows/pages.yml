@@ -1,11 +1,5 @@
 name: Deploy Omen website
 on:
-  push:
-    branches: [main]
-    paths:
-      - 'Website/**'
-      - 'Guides/omen_cards.json'
-      - 'Client/assets/**'
   workflow_dispatch:
 permissions:
   contents: read

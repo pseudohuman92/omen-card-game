@@ -31,10 +31,9 @@ Each worker receives `/tmp/omen-wt/<goal-id-lowercase>` on `work/<goal-id-lowerc
 Keep the Coordinator ultra-thin (never read source files or raw logs in the Coordinator; run the Coordinator itself on **`Orchestrator (Neon Medium -> Hydrogen Medium)`** or **`Claude Sonnet 5.5`**, switching pools between waves to keep Gemini & Claude weekly balances even).
 
 1. **Launch Wave 1 workers in ONE parallel `invoke_subagent` call** (`Workspace: "inherit"`, pinned to each goal's `/tmp/omen-wt/<goal-id-lowercase>` `Cwd`):
-   - **Economy-first `Model` ladder (user-authorized):**
-     - **Read-only audits & codebase scans (`omen-scout`):** `Model: "flash"` (or `flash_lite` for pure mechanical extraction).
-     - **Card batches, UI cleanup, QA, and test suites (`OMEN-CARDS-001`, `OMEN-ART-QA-002`, `OMEN-CLIENT-*`):** `Model: "flash"` (or `"inherit"` when Coordinator runs on `Gemini 4 Hydrogen Medium` / `Claude Sonnet 5.5`).
-     - **Heavy core engine / transaction goals (`OMEN-ENGINE-001`, `OMEN-EVENT-001`):** `Model: "inherit"` on `Orchestrator (Neon Medium -> Hydrogen Medium)` or `Claude Opus 5.5 -> Sonnet 5.5`. Escalate to `pro` / `High` effort or `/boost` **only after 2 failed attempts** on an isolated defect.
+   - **High-power default `Model` ladder (user-authorized 2026-12-10):**
+     - **Implementation, design & analysis workers (`omen-goal-worker`):** `Model: "pro"` by default across all tracks (step down to `inherit`/`flash` only if 5-hour or weekly headroom drops below 25%).
+     - **Read-only audits & codebase scans (`omen-scout`):** `Model: "inherit"` (or `flash` when headroom <25%).
      - **Verification:** Rely on deterministic local suites (`goal_ctl.py verify`, 0 LLM quota) rather than spawning an extra LLM verifier agent. Avoid `/teamwork`.
    - **Worker brief must specify:** Goal ID, exact `Cwd`, branch `work/<goal-id-lowercase>`, allowed write prefixes, strict prohibition on editing `GOALS.md` or pushing to `main`, and requirement to return ONLY the `<=25-line` receipt.
 2. **Reuse idle workers (`send_message`)** for close follow-ups on the same goal instead of spawning new conversations; wait reactively without polling.
