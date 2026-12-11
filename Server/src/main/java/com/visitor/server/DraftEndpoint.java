@@ -27,6 +27,7 @@ public class DraftEndpoint {
     private static final Logger LOG = Logger.getLogger(DraftEndpoint.class.getName());
 
     volatile Session session;
+    volatile OutboundFrameSender outboundSender;
     private volatile boolean authenticated;
     private volatile ScheduledFuture<?> authTimeoutFuture;
     private TokenBucketRateLimiter rateLimiter;
@@ -46,6 +47,8 @@ public class DraftEndpoint {
         session.getAsyncRemote().setBatchingAllowed(false);
         session.setMaxIdleTimeout(EndpointSecuritySupport.gameIdleTimeoutMillis());
         session.setMaxBinaryMessageBufferSize(EndpointSecuritySupport.MAX_GAME_FRAME_BYTES);
+        this.outboundSender = GeneralEndpoint.getGameServer().newOutboundSender(
+                session, "draft draftId=" + this.draftID + " playerId=" + this.playerId);
         this.authTimeoutFuture = EndpointSecuritySupport.scheduleAuthTimeout(session, () -> this.authenticated);
     }
 
@@ -92,6 +95,12 @@ public class DraftEndpoint {
     public void onClose(Session session) {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
+        if (sender != null) {
+            sender.dispose();
+        }
+        this.session = null;
         if (authenticated && gameServer != null && draftID != null && playerId != null) {
             gameServer.removeDraftConnection(draftID, playerId, this);
         }
@@ -106,7 +115,19 @@ public class DraftEndpoint {
         Session current = this.session;
         if (current == null || !current.isOpen()) return;
         ServerGameMessage message = builder.build();
-        current.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
+        OutboundFrameSender sender = getOrCreateOutboundSender(current);
+        sender.enqueue(message.toByteArray());
+    }
+
+    private OutboundFrameSender getOrCreateOutboundSender(Session current) {
+        OutboundFrameSender sender = this.outboundSender;
+        if (sender != null && sender.getSession() == current) {
+            return sender;
+        }
+        OutboundFrameSender created = GeneralEndpoint.getGameServer().newOutboundSender(
+                current, "draft draftId=" + this.draftID + " playerId=" + this.playerId);
+        this.outboundSender = created;
+        return created;
     }
 
     public void close() {
@@ -121,6 +142,9 @@ public class DraftEndpoint {
     public void closeReplaced() {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
+        if (sender != null) sender.dispose();
         Session current = session;
         session = null;
         if (current == null) return;
@@ -130,8 +154,14 @@ public class DraftEndpoint {
     private void closeWithReason(CloseReason reason) {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
         Session current = session;
         session = null;
+        if (sender != null) {
+            sender.closeWithReason(reason);
+            return;
+        }
         if (current == null) return;
         try {
             if (current.isOpen()) {
@@ -147,7 +177,8 @@ public class DraftEndpoint {
         if (current == null || !current.isOpen() || gameServer == null) return;
         ServerGameMessage lastMessage = gameServer.getDraftLastMessage(draftID, playerId);
         if (lastMessage != null) {
-            current.getBasicRemote().sendBinary(ByteBuffer.wrap(lastMessage.toByteArray()));
+            OutboundFrameSender sender = getOrCreateOutboundSender(current);
+            sender.enqueue(lastMessage.toByteArray());
         }
     }
 

@@ -33,6 +33,7 @@ public class TutorialEndpoint implements GameEndpointInterface {
     private static final int ACTION_DELAY_MS = Math.max(0, Integer.getInteger("visitor.tutorial.actionDelayMillis", 350));
 
     volatile Session session;
+    volatile OutboundFrameSender outboundSender;
     private volatile boolean authenticated;
     private volatile ScheduledFuture<?> authTimeoutFuture;
     private TokenBucketRateLimiter rateLimiter;
@@ -58,6 +59,8 @@ public class TutorialEndpoint implements GameEndpointInterface {
         session.getAsyncRemote().setBatchingAllowed(false);
         session.setMaxIdleTimeout(EndpointSecuritySupport.gameIdleTimeoutMillis());
         session.setMaxBinaryMessageBufferSize(EndpointSecuritySupport.MAX_GAME_FRAME_BYTES);
+        this.outboundSender = GeneralEndpoint.getGameServer().newOutboundSender(
+                session, "tutorial matchId=" + this.gameID + " playerId=" + this.playerId);
         this.authTimeoutFuture = EndpointSecuritySupport.scheduleAuthTimeout(session, () -> this.authenticated);
     }
 
@@ -109,6 +112,12 @@ public class TutorialEndpoint implements GameEndpointInterface {
     public void onClose(Session session) {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
+        if (sender != null) {
+            sender.dispose();
+        }
+        this.session = null;
         if (authenticated && gameServer != null && gameID != null && playerId != null && opponentId != null) {
             gameServer.removeTutorialConnection(gameID, playerId, opponentId, this);
         }
@@ -156,11 +165,23 @@ public class TutorialEndpoint implements GameEndpointInterface {
         sendBinary(ServerGameMessage.newBuilder().setTutorialStateUpdate(update).build());
     }
 
-    private synchronized void sendBinary(ServerGameMessage message) throws IOException {
+    private void sendBinary(ServerGameMessage message) throws IOException {
         Session current = session;
         if (current != null && current.isOpen()) {
-            current.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
+            OutboundFrameSender sender = getOrCreateOutboundSender(current);
+            sender.enqueue(message.toByteArray());
         }
+    }
+
+    private OutboundFrameSender getOrCreateOutboundSender(Session current) {
+        OutboundFrameSender sender = this.outboundSender;
+        if (sender != null && sender.getSession() == current) {
+            return sender;
+        }
+        OutboundFrameSender created = GeneralEndpoint.getGameServer().newOutboundSender(
+                current, "tutorial matchId=" + this.gameID + " playerId=" + this.playerId);
+        this.outboundSender = created;
+        return created;
     }
 
     @Override
@@ -177,8 +198,14 @@ public class TutorialEndpoint implements GameEndpointInterface {
     public void closeImmediately() {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
         Session current = session;
         session = null;
+        if (sender != null) {
+            sender.closeWithReason(CloseReason.CloseCodes.NORMAL_CLOSURE, "Tutorial ended");
+            return;
+        }
         if (current == null) return;
         try {
             if (current.isOpen()) {
@@ -193,6 +220,9 @@ public class TutorialEndpoint implements GameEndpointInterface {
     public void closeUnauthorized() {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
+        if (sender != null) sender.dispose();
         Session current = session;
         session = null;
         if (current == null) return;
@@ -203,6 +233,9 @@ public class TutorialEndpoint implements GameEndpointInterface {
     public void closeReplaced() {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
+        if (sender != null) sender.dispose();
         Session current = session;
         session = null;
         if (current == null) return;

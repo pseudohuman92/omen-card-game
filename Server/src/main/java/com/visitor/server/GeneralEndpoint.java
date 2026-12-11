@@ -31,6 +31,7 @@ public class GeneralEndpoint {
     }
 
     private volatile Session session;
+    volatile OutboundFrameSender outboundSender;
     private volatile String playerName;
     private volatile UUID sessionId;
     private volatile boolean authenticated;
@@ -48,7 +49,8 @@ public class GeneralEndpoint {
         session.getAsyncRemote().setBatchingAllowed(false);
         session.setMaxIdleTimeout(EndpointSecuritySupport.profileIdleTimeoutMillis());
         session.setMaxBinaryMessageBufferSize(EndpointSecuritySupport.MAX_PROFILE_FRAME_BYTES);
-        getGameServer();
+        GameServer server = getGameServer();
+        this.outboundSender = server.newOutboundSender(session, "profile player=" + this.playerName);
         this.authTimeoutFuture = EndpointSecuritySupport.scheduleAuthTimeout(session, () -> this.authenticated);
         LOG.fine(() -> "Profile socket opened awaiting authentication");
     }
@@ -109,6 +111,11 @@ public class GeneralEndpoint {
     public void onClose(Session session) {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
+        if (sender != null) {
+            sender.dispose();
+        }
         LOG.info(() -> "Profile disconnected sessionId=" + sessionId);
         if (gameServer != null && sessionId != null) {
             gameServer.removeAuthenticatedConnection(sessionId, this);
@@ -124,8 +131,14 @@ public class GeneralEndpoint {
     public void closeForShutdown() {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
         Session current = this.session;
         this.session = null;
+        if (sender != null) {
+            sender.closeWithReason(CloseReason.CloseCodes.GOING_AWAY, "Server shutting down");
+            return;
+        }
         if (current == null) return;
         EndpointSecuritySupport.closeWithReason(current, CloseReason.CloseCodes.GOING_AWAY, "Server shutting down");
     }
@@ -133,8 +146,13 @@ public class GeneralEndpoint {
     public void closeReplaced() {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
         Session current = this.session;
         this.session = null;
+        if (sender != null) {
+            sender.dispose();
+        }
         if (current == null) return;
         EndpointSecuritySupport.closeReplaced(current);
     }
@@ -144,11 +162,22 @@ public class GeneralEndpoint {
         if (current == null || !current.isOpen()) return;
         LOG.fine(() -> "Profile response sessionId=" + sessionId + " bytes=" + message.getSerializedSize()
                 + " payload=" + message.getPayloadCase());
-        current.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
+        OutboundFrameSender sender = getOrCreateOutboundSender(current);
+        sender.enqueue(message.toByteArray());
     }
 
     public void send(ServerMessage.Builder builder) throws IOException, EncodeException {
         send(builder.build());
+    }
+
+    private OutboundFrameSender getOrCreateOutboundSender(Session current) {
+        OutboundFrameSender sender = this.outboundSender;
+        if (sender != null && sender.getSession() == current) {
+            return sender;
+        }
+        OutboundFrameSender created = getGameServer().newOutboundSender(current, "profile sessionId=" + sessionId);
+        this.outboundSender = created;
+        return created;
     }
 
     private void handleMessage(ClientMessage cm) {

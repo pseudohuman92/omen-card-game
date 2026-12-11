@@ -28,6 +28,7 @@ public class AiEndpoint implements GameEndpointInterface {
         if (TRACE) LOG.info(event + " matchId=" + gameID + " playerId=" + playerId);
     }
     volatile Session session;
+    volatile OutboundFrameSender outboundSender;
     private volatile boolean terminalSent;
     private volatile boolean authenticated;
     private volatile ScheduledFuture<?> authTimeoutFuture;
@@ -51,6 +52,8 @@ public class AiEndpoint implements GameEndpointInterface {
         session.getAsyncRemote().setBatchingAllowed(false);
         session.setMaxIdleTimeout(EndpointSecuritySupport.gameIdleTimeoutMillis());
         session.setMaxBinaryMessageBufferSize(EndpointSecuritySupport.MAX_GAME_FRAME_BYTES);
+        this.outboundSender = GeneralEndpoint.getGameServer().newOutboundSender(
+                session, "ai matchId=" + this.gameID + " playerId=" + this.playerId);
         this.authTimeoutFuture = EndpointSecuritySupport.scheduleAuthTimeout(session, () -> this.authenticated);
     }
 
@@ -103,6 +106,12 @@ public class AiEndpoint implements GameEndpointInterface {
     public void onClose(Session session) {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
+        if (sender != null) {
+            sender.dispose();
+        }
+        this.session = null;
         trace("OMEN_AI_CLOSE_CALLBACK");
         if (authenticated && gameServer != null && gameID != null && playerId != null && aiId != null) {
             gameServer.removeGameConnection(gameID, playerId, this);
@@ -122,12 +131,13 @@ public class AiEndpoint implements GameEndpointInterface {
         if (playerId != null && playerId.equals(targetId)) {
             Session current = session;
             if (current != null && current.isOpen()) {
-                if (message.hasGameEnd()) trace("OMEN_AI_TERMINAL_SEND_BEGIN");
-                current.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
-                if (message.hasGameEnd()) {
+                boolean isTerminal = message.hasGameEnd();
+                if (isTerminal) {
+                    trace("OMEN_AI_TERMINAL_SEND_BEGIN");
                     terminalSent = true;
-                    trace("OMEN_AI_TERMINAL_SEND_COMPLETE");
                 }
+                OutboundFrameSender sender = getOrCreateOutboundSender(current);
+                sender.enqueue(message.toByteArray(), isTerminal ? () -> trace("OMEN_AI_TERMINAL_SEND_COMPLETE") : null);
             } else if (message.hasGameEnd()) trace("OMEN_AI_TERMINAL_SESSION_UNAVAILABLE");
         } else if (aiId != null && aiId.equals(targetId)) {
             ClientGameMessage response = AiPlayer.getResponse(message, aiId);
@@ -136,19 +146,38 @@ public class AiEndpoint implements GameEndpointInterface {
         }
     }
 
+    private OutboundFrameSender getOrCreateOutboundSender(Session current) {
+        OutboundFrameSender sender = this.outboundSender;
+        if (sender != null && sender.getSession() == current) {
+            return sender;
+        }
+        OutboundFrameSender created = GeneralEndpoint.getGameServer().newOutboundSender(
+                current, "ai matchId=" + this.gameID + " playerId=" + this.playerId);
+        this.outboundSender = created;
+        return created;
+    }
+
     @Override
     public void close() {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
         trace("OMEN_AI_CLOSE_REQUESTED");
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
         Session current = session;
         session = null;
-        if (current == null) return;
+        if (current == null) {
+            if (sender != null) sender.dispose();
+            return;
+        }
         // Give polling clients a bounded opportunity to consume the final frame.
         // Match cleanup remains synchronous; only transport closure is deferred.
         if (terminalSent) {
-            CompletableFuture.delayedExecutor(1, TimeUnit.SECONDS).execute(() -> closeSession(current, null));
-        } else closeSession(current, null);
+            CompletableFuture.delayedExecutor(1, TimeUnit.SECONDS)
+                    .execute(() -> closeSenderOrSession(sender, current, null));
+        } else {
+            closeSenderOrSession(sender, current, null);
+        }
     }
 
     @Override
@@ -156,16 +185,24 @@ public class AiEndpoint implements GameEndpointInterface {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
         trace("OMEN_AI_CLOSE_REQUESTED");
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
         Session current = session;
         session = null;
-        if (current == null) return;
-        closeSession(current, new CloseReason(CloseReason.CloseCodes.GOING_AWAY, "Server shutting down"));
+        if (current == null) {
+            if (sender != null) sender.dispose();
+            return;
+        }
+        closeSenderOrSession(sender, current, new CloseReason(CloseReason.CloseCodes.GOING_AWAY, "Server shutting down"));
     }
 
     @Override
     public void closeUnauthorized() {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
+        if (sender != null) sender.dispose();
         Session current = session;
         session = null;
         if (current == null) return;
@@ -176,10 +213,21 @@ public class AiEndpoint implements GameEndpointInterface {
     public void closeReplaced() {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
+        if (sender != null) sender.dispose();
         Session current = session;
         session = null;
         if (current == null) return;
         EndpointSecuritySupport.closeReplaced(current);
+    }
+
+    private void closeSenderOrSession(OutboundFrameSender sender, Session current, CloseReason reason) {
+        if (sender != null) {
+            sender.closeWithReason(reason);
+        } else {
+            closeSession(current, reason);
+        }
     }
 
     private void closeSession(Session current, CloseReason reason) {
