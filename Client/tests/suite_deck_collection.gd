@@ -79,6 +79,61 @@ static func run(ctx):
 	ctx.expect(GS.decklist.size() == 2 and GS.decklist[0].get_name() == "Shock Raiders",
 		"DeckBuilder still loads legacy display-name deck entries")
 	renamed_button.free()
+
+	# Set 2 (OMEN-SET-001): Collection set_filter (all / base / set2), legacy base.<Card> -> set2.<Card> deck loading, and RelatedCardPreview set2 IDs.
+	var set1_card = ctx.sample_card(GS.Types, "2")
+	set1_card.set_set("base")
+	set1_card.set_name("Cinder Militant")
+	var set2_card = ctx.sample_card(GS.Types, "6")
+	set2_card.set_set("set2")
+	set2_card.set_name("Crimson Warmonger")
+	var set_coll = load("res://src/DeckBuilder/Collection.gd").new()
+	GS.collection = [set1_card, set2_card]
+	set_coll.set_filter = "all"
+	set_coll.populate()
+	var non_placeholder_all := 0
+	for child in set_coll.get_children():
+		if child.has_method("setup"):
+			non_placeholder_all += 1
+	ctx.expect(non_placeholder_all == 2, "Set filter 'all' shows both Set 1 and Set 2 cards")
+	set_coll.set_filter = "base"
+	set_coll.populate()
+	var set1_visible := []
+	for child in set_coll.get_children():
+		if child.has_method("setup"):
+			set1_visible.append(child.card.get_set())
+	ctx.expect(set1_visible == ["base"], "Set filter 'base' shows only Set 1 cards")
+	set_coll.set_filter = "set2"
+	set_coll.populate()
+	var set2_visible := []
+	for child in set_coll.get_children():
+		if child.has_method("setup"):
+			set2_visible.append(child.card.get_set())
+	ctx.expect(set2_visible == ["set2"], "Set filter 'set2' shows only Set 2 cards")
+	set_coll.free()
+
+	ctx.expect(CS.canonical_card_key_from_parts("base", "CrimsonWarmonger") == "set2.CrimsonWarmonger",
+		"Legacy base.CrimsonWarmonger resolves to set2.CrimsonWarmonger")
+	ctx.expect(CS.canonical_card_key_from_parts("base", "Bioinformatics") == "set2.Bioinformatics",
+		"Legacy base.Bioinformatics resolves to set2.Bioinformatics")
+	ctx.write_deck(path, "LegacySet2\n2;base.CrimsonWarmonger\n")
+	var legacy_set2_parsed = CS.read_deck_file(path)
+	ctx.expect(not legacy_set2_parsed.has("error") and legacy_set2_parsed.lines == ["2;set2.CrimsonWarmonger"],
+		"read_deck_file normalizes legacy base.<Set2Card> entries to set2.<Set2Card>")
+	var set2_btn = load("res://src/DeckBuilder/Buttons.gd").new()
+	GS.collection = [set1_card, set2_card]
+	GS.decklist = []
+	set2_btn._on_file_dialog_file_selected(path)
+	ctx.expect(GS.decklist.size() == 2 and GS.decklist[0].get_set() == "set2" and GS.decklist[0].get_name() == "Crimson Warmonger",
+		"DeckBuilder loads legacy base.<Set2Card> deck entries into Set 2 collection cards")
+	set2_btn.free()
+
+	var RelatedPreview = load("res://src/Cards/RelatedCardPreview.gd")
+	ctx.expect(RelatedPreview.CREATED.get("The Bloodworks", []) == ["set2.Bloodrunner"],
+		"RelatedCardPreview maps The Bloodworks to set2.Bloodrunner")
+	ctx.expect(RelatedPreview.CREATED.get("Bioinformatics", []) == ["set2.DirectedEvolution"],
+		"RelatedCardPreview maps Bioinformatics to set2.DirectedEvolution")
+
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://regression-saved.deck"))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path("user://regression-renamed.deck"))

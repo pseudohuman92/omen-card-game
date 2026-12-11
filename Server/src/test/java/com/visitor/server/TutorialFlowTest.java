@@ -378,12 +378,12 @@ public class TutorialFlowTest {
         server.addTutorialConnection(session.getGameId(), ep, session.getPlayerId(), session.getOpponentId()).join();
         Game game = server.games.get(session.getGameId());
 
-        Card bloodrunner = findHandCard(game, session.getPlayerId(), "base.Bloodrunner");
+        Card bloodrunner = findHandCard(game, session.getPlayerId(), "set2.Bloodrunner");
         sendAndWait(server, session, playCard(bloodrunner));
         sendAndWait(server, session, pass()); // resolve Bloodrunner
         sendAndWait(server, session, pass()); // enter ATTACK
 
-        Card attacker = findPlayCard(game, session.getPlayerId(), "base.Bloodrunner");
+        Card attacker = findPlayCard(game, session.getPlayerId(), "set2.Bloodrunner");
         sendAndWait(server, session, ClientGameMessage.newBuilder()
                 .setSelectAttackers(ClientGameMessages.SelectAttackers.newBuilder()
                         .addAttackers(AttackerAssignment.newBuilder()

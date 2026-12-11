@@ -9,6 +9,7 @@ import com.visitor.protocol.Types;
 import com.visitor.protocol.Types.AttackerAssignment;
 import com.visitor.protocol.Types.BlockerAssignment;
 import com.visitor.sets.base.*;
+import com.visitor.sets.set2.*;
 import com.visitor.sets.token.UnitToken;
 import org.junit.Test;
 

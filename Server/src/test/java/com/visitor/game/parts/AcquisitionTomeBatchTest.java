@@ -4,6 +4,7 @@ import com.visitor.card.Card;
 import com.visitor.helpers.CounterMap;
 import com.visitor.protocol.Types.Knowledge;
 import com.visitor.sets.base.*;
+import com.visitor.sets.set2.*;
 import org.junit.Test;
 import java.util.UUID;
 import static com.visitor.protocol.Types.Knowledge.*;

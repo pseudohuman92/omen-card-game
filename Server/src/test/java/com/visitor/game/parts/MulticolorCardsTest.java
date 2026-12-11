@@ -16,6 +16,7 @@ import com.visitor.helpers.CounterMap;
 import com.visitor.helpers.HelperFunctions;
 import com.visitor.protocol.Types;
 import com.visitor.sets.base.*;
+import com.visitor.sets.set2.*;
 import com.visitor.sets.token.UnitToken;
 import java.util.HashSet;
 import java.util.UUID;
@@ -226,7 +227,7 @@ public class MulticolorCardsTest {
     board(unit(f.opponent), f.opponent);
     discard(unit(f.player), f.player);
     for (String name : NEW_CARDS) {
-      Card card = HelperFunctions.createCard(f.game, f.player.getId(), "base." + name);
+      Card card = HelperFunctions.createCard(f.game, f.player.getId(), "set2." + name);
       assertNotNull(name, card);
       assertEquals(name, 2, card.knowledge.size());
       assertTrue(name, card.getPrintedCost() > 0);

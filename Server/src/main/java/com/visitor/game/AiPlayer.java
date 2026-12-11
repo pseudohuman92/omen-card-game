@@ -23,7 +23,7 @@ public class AiPlayer extends Player {
             "3;base.Barracks",
             "3;base.DeploymentTruck",
             "3;base.FlameSweep",
-            "3;base.CrimsonWarmonger",
+            "3;base.AshfrontSiegebreaker",
             "3;base.AmmoFactory",
             "3;base.NuclearBlast"};
 

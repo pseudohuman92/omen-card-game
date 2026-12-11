@@ -12,6 +12,7 @@ import com.visitor.helpers.HelperFunctions;
 import com.visitor.protocol.ClientGameMessages;
 import com.visitor.protocol.Types;
 import com.visitor.sets.base.*;
+import com.visitor.sets.set2.*;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;

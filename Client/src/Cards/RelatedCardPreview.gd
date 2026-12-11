@@ -32,7 +32,7 @@ const CREATED = {
     "token.Zombie"
   ],
   "The Bloodworks": [
-    "base.Bloodrunner"
+    "set2.Bloodrunner"
   ],
   "Vampireling": [
     "token.Bat"
@@ -71,34 +71,34 @@ const CREATED = {
     "base.ShieldTechnician"
   ],
   "Bioinformatics": [
-    "base.DirectedEvolution"
+    "set2.DirectedEvolution"
   ],
   "Occult Sciences": [
-    "base.ForbiddenAutopsy"
+    "set2.ForbiddenAutopsy"
   ],
   "Ballistic Theory": [
-    "base.CombustionFormula"
+    "set2.CombustionFormula"
   ],
   "Predictive Defense": [
-    "base.DefensiveCalculation"
+    "set2.DefensiveCalculation"
   ],
   "Necrobiology": [
-    "base.RecycledBiomass"
+    "set2.RecycledBiomass"
   ],
   "Combat Evolution": [
-    "base.FrenziedMutation"
+    "set2.FrenziedMutation"
   ],
   "Biological Fortification": [
-    "base.ReinforcedTissue"
+    "set2.ReinforcedTissue"
   ],
   "Rites of Ruin": [
-    "base.LastCredit"
+    "set2.LastCredit"
   ],
   "Funeral Rites": [
-    "base.FallenGuardian"
+    "set2.FallenGuardian"
   ],
   "Combined Arms": [
-    "base.CoveringFire"
+    "set2.CoveringFire"
   ],
   "Doomsday Arsenal": [
     "base.ExplosiveShot"

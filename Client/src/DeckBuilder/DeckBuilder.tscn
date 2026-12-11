@@ -214,6 +214,11 @@ clear_button_enabled = true
 alignment = 1
 script = ExtResource("9_bivu5")
 
+[node name="SetFilter" type="OptionButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
+custom_minimum_size = Vector2(0, 40)
+layout_mode = 2
+alignment = 1
+
 [node name="ColorFilter" type="HBoxContainer" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
 custom_minimum_size = Vector2(0, 46)
 layout_mode = 2

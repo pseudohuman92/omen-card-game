@@ -215,13 +215,13 @@ def main():
         report["tools"]["godot"] = version(["godot", "--version"])
 
         catalogue = guides / "omen_cards.json"
-        if not catalogue.is_file() or not (art / "base").is_dir() or not (art / "placeholders").is_dir():
+        if not catalogue.is_file() or not (art / "base").is_dir() or not (art / "set2").is_dir() or not (art / "placeholders").is_dir():
             report["error_category"] = "asset_stage"
             raise RuntimeError("required_catalogue_or_art_missing")
         assets = client / "assets"
         (assets / "card-data").mkdir(parents=True, exist_ok=True)
         shutil.copy2(catalogue, assets / "card-data" / "omen_cards.json")
-        for folder in ("base", "placeholders"):
+        for folder in ("base", "set2", "placeholders"):
             src_folder = art / folder
             dst_folder = assets / "card-images" / folder
             if dst_folder.exists() and dst_folder.resolve() == src_folder.resolve():

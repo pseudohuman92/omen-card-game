@@ -102,7 +102,7 @@ public class OmenLore006RegressionTest {
                     .text.contains("Cinder Militant"));
             assertTrue(HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base.DeploymentTruck")
                     .text.contains("Cinder Militants"));
-            assertTrue(HelperFunctions.createCard(fixture.game, fixture.player.getId(), "base.CrimsonWarmonger")
+            assertTrue(HelperFunctions.createCard(fixture.game, fixture.player.getId(), "set2.CrimsonWarmonger")
                     .text.contains("Cinder Militants"));
         }
     }
@@ -114,10 +114,10 @@ public class OmenLore006RegressionTest {
         expectedSubtypes.put("base.PredictiveDrone", Arrays.asList("Machine", "Analyst"));
         expectedSubtypes.put("base.QuantumEngineer", Arrays.asList("Human", "Engineer"));
         expectedSubtypes.put("base.Bonebreaker", Arrays.asList("Mutant", "Brawler"));
-        expectedSubtypes.put("base.MnemonicReclaimer", Arrays.asList("Human", "Reclaimer"));
-        expectedSubtypes.put("base.ShieldSystemsAnalyst", Arrays.asList("Human", "Analyst"));
-        expectedSubtypes.put("base.RiotbornPredator", Arrays.asList("Mutant", "Predator"));
-        expectedSubtypes.put("base.GravefrontRecruiter", Arrays.asList("Human", "Occultist"));
+        expectedSubtypes.put("set2.MnemonicReclaimer", Arrays.asList("Human", "Reclaimer"));
+        expectedSubtypes.put("set2.ShieldSystemsAnalyst", Arrays.asList("Human", "Analyst"));
+        expectedSubtypes.put("set2.RiotbornPredator", Arrays.asList("Mutant", "Predator"));
+        expectedSubtypes.put("set2.GravefrontRecruiter", Arrays.asList("Human", "Occultist"));
         expectedSubtypes.put("base.BlitzRobbers", Arrays.asList("Human", "Raider"));
         expectedSubtypes.put("base.NotoriousRaiders", Arrays.asList("Human", "Raider"));
         expectedSubtypes.put("base.AirBlaster", Arrays.asList("Machine", "Guardian"));

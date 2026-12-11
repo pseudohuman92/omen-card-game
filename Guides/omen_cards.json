@@ -17,7 +17,8 @@
       "text": "Additional Cost — Sacrifice an allied unit.\nDestroy target enemy unit.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "The Witness does not weigh innocence or guilt—only whether both columns of the oxblood ledger balance."
+      "flavorText": "The Witness does not weigh innocence or guilt—only whether both columns of the oxblood ledger balance.",
+      "set": "base"
     },
     {
       "id": "base.AbsoluteUnderstanding",
@@ -38,7 +39,8 @@
       "text": "Gain {B}. Draw 3 cards.\n6{B} - Draw an additional card.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "When all three clocks in Meridian Annex finally agreed, Dr. Mara Vey ordered the room sealed before anyone could read the printout."
+      "flavorText": "When all three clocks in Meridian Annex finally agreed, Dr. Mara Vey ordered the room sealed before anyone could read the printout.",
+      "set": "base"
     },
     {
       "id": "base.AcceleratedLearning",
@@ -58,7 +60,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "First-year observers learn to trust the oscilloscope before their own eyes; second-year observers learn to doubt both."
+      "flavorText": "First-year observers learn to trust the oscilloscope before their own eyes; second-year observers learn to doubt both.",
+      "set": "base"
     },
     {
       "id": "base.AcceleratedMutation",
@@ -76,7 +79,8 @@
       "text": "Give an allied unit +1{A}/+2{H}. Heal 2{H} from it.",
       "designId": "STRAIN-005",
       "supertypes": [],
-      "flavorText": "In the Weir Nests, a wound that refuses to close is given bone-graft, damp gauze, and permission to grow back meaner."
+      "flavorText": "In the Weir Nests, a wound that refuses to close is given bone-graft, damp gauze, and permission to grow back meaner.",
+      "set": "base"
     },
     {
       "id": "base.AirBlaster",
@@ -103,7 +107,8 @@
       "text": "",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Matte graphite casing, amber visor strip, and zero hesitation when an unbadged silhouette crosses the perimeter line."
+      "flavorText": "Matte graphite casing, amber visor strip, and zero hesitation when an unbadged silhouette crosses the perimeter line.",
+      "set": "base"
     },
     {
       "id": "base.AlphaPredator",
@@ -132,7 +137,8 @@
       "designId": "STRAIN-011",
       "supertypes": [],
       "transformInto": "base.ApexPredator",
-      "flavorText": "Canal runoff turned a stray hound into a silent, wet-pelted hunter that knows every blind spot of an Aegis floodlight."
+      "flavorText": "Canal runoff turned a stray hound into a silent, wet-pelted hunter that knows every blind spot of an Aegis floodlight.",
+      "set": "base"
     },
     {
       "id": "base.AmmoFactory",
@@ -150,7 +156,8 @@
       "text": "At the start of your turn, create an Explosive Shot in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Half the Cinder Row machine shop welds clinic generators; the other half packs cordite shells before curfew."
+      "flavorText": "Half the Cinder Row machine shop welds clinic generators; the other half packs cordite shells before curfew.",
+      "set": "base"
     },
     {
       "id": "base.ArtofWar",
@@ -166,10 +173,11 @@
       "text": "Study: Gain {B}{R}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Dog-eared field notes traded by grey-zone couriers—half Parallax optics schematics, half Cinder Row breach timings."
+      "flavorText": "Dog-eared field notes traded by grey-zone couriers—half Parallax optics schematics, half Cinder Row breach timings.",
+      "set": "base"
     },
     {
-      "id": "base.AshenReclaimer",
+      "id": "set2.AshenReclaimer",
       "name": "Ashen Reclaimer",
       "types": [
         "Unit"
@@ -192,7 +200,8 @@
       "text": "Whenever another allied unit dies, this unit gains +1{A}/+0{H} until end of turn.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "She walks the cooling rubble after a raid, collecting brass witness keys and spent shells in the same leather satchel."
+      "flavorText": "She walks the cooling rubble after a raid, collecting brass witness keys and spent shells in the same leather satchel.",
+      "set": "set2"
     },
     {
       "id": "base.Assassin",
@@ -221,7 +230,8 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.Deathbringer",
-      "flavorText": "He carries a wax-sealed warrant in his coat pocket and a scalpel clean enough for a mortuary table."
+      "flavorText": "He carries a wax-sealed warrant in his coat pocket and a scalpel clean enough for a mortuary table.",
+      "set": "base"
     },
     {
       "id": "base.Banish",
@@ -241,7 +251,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Three-Point Verification failed: biometric badge suspended, transit corridor locked, subject held for containment review."
+      "flavorText": "Three-Point Verification failed: biometric badge suspended, transit corridor locked, subject held for containment review.",
+      "set": "base"
     },
     {
       "id": "base.Barracks",
@@ -259,7 +270,8 @@
       "text": "At the end of your turn, if you declared an attack with at least two allied units this turn, create a Cinder Militant.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Chalked mandate schedules cover the soot-stained brick—every fighter inside can be recalled by the Street Assembly before dawn."
+      "flavorText": "Chalked mandate schedules cover the soot-stained brick—every fighter inside can be recalled by the Street Assembly before dawn.",
+      "set": "base"
     },
     {
       "id": "base.BlitzRobbers",
@@ -290,10 +302,11 @@
         "Fast"
       ],
       "transformInto": "base.NotoriousRaiders",
-      "flavorText": "Bolt-cutters, flare smoke, and ninety seconds to clear a consortium supply van before the amber beacons lock down the street."
+      "flavorText": "Bolt-cutters, flare smoke, and ninety seconds to clear a consortium supply van before the amber beacons lock down the street.",
+      "set": "base"
     },
     {
-      "id": "base.BloodAmmunition",
+      "id": "set2.BloodAmmunition",
       "name": "Blood Ammunition",
       "types": [
         "Action"
@@ -311,7 +324,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Wax-sealed bone splinters packed into improvised shells—every volley writes a fresh line in a Patron's ledger."
+      "flavorText": "Wax-sealed bone splinters packed into improvised shells—every volley writes a fresh line in a Patron's ledger.",
+      "set": "set2"
     },
     {
       "id": "base.BloodPrice",
@@ -329,10 +343,11 @@
       "text": "At the start of your turn, Forecast 1. Draw a card and lose {H} equal to its printed cost.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Every foreknowledge clause in the Ninth Ledger House is paid in living pulse before the page is turned."
+      "flavorText": "Every foreknowledge clause in the Ninth Ledger House is paid in living pulse before the page is turned.",
+      "set": "base"
     },
     {
-      "id": "base.BloodfireDemolitionist",
+      "id": "set2.BloodfireDemolitionist",
       "name": "Bloodfire Demolitionist",
       "types": [
         "Unit"
@@ -355,10 +370,11 @@
       "text": "{1}, Sacrifice another allied unit: Deal 2 damage to any enemy.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "He lights alchemical fuses with a Covenant taper, swearing the barricade will fall before the interest comes due."
+      "flavorText": "He lights alchemical fuses with a Covenant taper, swearing the barricade will fall before the interest comes due.",
+      "set": "set2"
     },
     {
-      "id": "base.Bloodrunner",
+      "id": "set2.Bloodrunner",
       "name": "Bloodrunner",
       "types": [
         "Unit"
@@ -383,7 +399,8 @@
       "text": "When this unit dies, deal 1 damage to your opponent.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Signed a deathbed credit to feed his block, then sprinted into the crossfire with a live charge under his coat."
+      "flavorText": "Signed a deathbed credit to feed his block, then sprinted into the crossfire with a live charge under his coat.",
+      "set": "set2"
     },
     {
       "id": "base.Bonebreaker",
@@ -410,7 +427,8 @@
       "text": "Whenever this unit kills another unit in combat, give it +1{A}/+1{H}.",
       "designId": "STRAIN-007",
       "supertypes": [],
-      "flavorText": "Scar-thickened knuckles and calcified forearms—proof that a quarantine baton breaks long before a Nest defender does."
+      "flavorText": "Scar-thickened knuckles and calcified forearms—proof that a quarantine baton breaks long before a Nest defender does.",
+      "set": "base"
     },
     {
       "id": "base.CarrionFeeder",
@@ -437,7 +455,8 @@
       "text": "Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.",
       "designId": "STRAIN-002",
       "supertypes": [],
-      "flavorText": "Nothing goes to waste along the flooded factory margins; the scavengers clear the culverts before the drones can sample them."
+      "flavorText": "Nothing goes to waste along the flooded factory margins; the scavengers clear the culverts before the drones can sample them.",
+      "set": "base"
     },
     {
       "id": "base.CognitiveOverseer",
@@ -462,7 +481,8 @@
       "text": "The first time each turn you gain {B}, draw a card.\n6{B} - Draw 2 cards instead.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "\"File the contradiction verbatim. An edited anomaly is merely a lie with cleaner margins.\" —Dr. Mara Vey"
+      "flavorText": "\"File the contradiction verbatim. An edited anomaly is merely a lie with cleaner margins.\" —Dr. Mara Vey",
+      "set": "base"
     },
     {
       "id": "base.Contagion",
@@ -480,10 +500,11 @@
       "text": "Destroy all units. Lose 1{H} for each enemy unit destroyed this way.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "When a Patron House calls in every defaulted seal at once, the room empties in silence and cold wax."
+      "flavorText": "When a Patron House calls in every defaulted seal at once, the room empties in silence and cold wax.",
+      "set": "base"
     },
     {
-      "id": "base.CrimsonWarmonger",
+      "id": "set2.CrimsonWarmonger",
       "name": "Crimson Warmonger",
       "types": [
         "Unit"
@@ -508,7 +529,8 @@
       "text": "Whenever another allied unit dies, deal 1 damage to your opponent.\nWhen this unit dies, create 2 Cinder Militants.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Funded by silent Patron Houses, he preaches escalation to desperate streets that cannot afford the repayment clause."
+      "flavorText": "Funded by silent Patron Houses, he preaches escalation to desperate streets that cannot afford the repayment clause.",
+      "set": "set2"
     },
     {
       "id": "base.DarkPhonebook",
@@ -524,7 +546,8 @@
       "text": "Study: Gain {G}{P}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "A stained clothbound manual passed between unlicensed apothecaries, pairing Strain tissue charts with Covenant embalming tables."
+      "flavorText": "A stained clothbound manual passed between unlicensed apothecaries, pairing Strain tissue charts with Covenant embalming tables.",
+      "set": "base"
     },
     {
       "id": "base.DeploymentTruck",
@@ -551,7 +574,8 @@
       "text": "When this unit dies, create 2 Cinder Militants.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Welded scrap steel over a scavenged municipal chassis, built to smash one concrete barricade and dump a Strike Cell into the breach."
+      "flavorText": "Welded scrap steel over a scavenged municipal chassis, built to smash one concrete barricade and dump a Strike Cell into the breach.",
+      "set": "base"
     },
     {
       "id": "base.DestructiveLeadership",
@@ -567,7 +591,8 @@
       "text": "Study: Gain {G}{R}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Annotated in red grease pencil: how shock-adapted muscle behaves under urban siege and choking smoke."
+      "flavorText": "Annotated in red grease pencil: how shock-adapted muscle behaves under urban siege and choking smoke.",
+      "set": "base"
     },
     {
       "id": "base.Disassemble",
@@ -587,7 +612,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Standard Containment Command SOP: extract the squad intact, seal the bulkhead, and let the automated pylons absorb the breach."
+      "flavorText": "Standard Containment Command SOP: extract the squad intact, seal the bulkhead, and let the automated pylons absorb the breach.",
+      "set": "base"
     },
     {
       "id": "base.DiscardedSpecimen",
@@ -616,7 +642,8 @@
       "designId": "STRAIN-004",
       "supertypes": [],
       "transformInto": "base.RecoveredAberration",
-      "flavorText": "Left outside a sealed clinical ward with a numbered plastic band still cutting into its wrist."
+      "flavorText": "Left outside a sealed clinical ward with a numbered plastic band still cutting into its wrist.",
+      "set": "base"
     },
     {
       "id": "base.Drone",
@@ -643,7 +670,8 @@
       "text": "{Y}{Y}{Y} - When this unit enters play, Suppress target enemy unit.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "It sweeps silently above the concrete T-walls, feeding threat-tier scores straight to the Bastion Nine operations bridge."
+      "flavorText": "It sweeps silently above the concrete T-walls, feeding threat-tier scores straight to the Bastion Nine operations bridge.",
+      "set": "base"
     },
     {
       "id": "base.Dropship",
@@ -671,7 +699,8 @@
       "text": "{Y}{Y}{Y} - {2}: Create a Sentry.\nCommand 3: This unit gains +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "A sealed hexagonal carrier descending through clean floodlight cones, deploying stencilled Sentry units before its skids touch concrete."
+      "flavorText": "A sealed hexagonal carrier descending through clean floodlight cones, deploying stencilled Sentry units before its skids touch concrete.",
+      "set": "base"
     },
     {
       "id": "base.EndlessSkies",
@@ -687,7 +716,8 @@
       "text": "Study: Gain {B}{Y}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "A neutral contractor's binder combining Parallax probability trees with Aegis hexagonal ward tolerances."
+      "flavorText": "A neutral contractor's binder combining Parallax probability trees with Aegis hexagonal ward tolerances.",
+      "set": "base"
     },
     {
       "id": "base.EnergyConversion",
@@ -709,7 +739,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Every recorded discrepancy leaves a measurable charge in the glass—enough to run a ward if you don't mind what it illuminates."
+      "flavorText": "Every recorded discrepancy leaves a measurable charge in the glass—enough to run a ward if you don't mind what it illuminates.",
+      "set": "base"
     },
     {
       "id": "base.EternalLaw",
@@ -725,7 +756,8 @@
       "text": "Study: Gain {P}{Y}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Bound in dark grey linen, comparing municipal defense charters with older obligations that never expire at death."
+      "flavorText": "Bound in dark grey linen, comparing municipal defense charters with older obligations that never expire at death.",
+      "set": "base"
     },
     {
       "id": "base.EternalSpawn",
@@ -752,7 +784,8 @@
       "text": "When this unit dies, Forecast 1. Create a copy of it in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "You can break its ribs and burn its coat, yet the Threshold clause brings it back to the alley by midnight."
+      "flavorText": "You can break its ribs and burn its coat, yet the Threshold clause brings it back to the alley by midnight.",
+      "set": "base"
     },
     {
       "id": "base.ExperimentalBreakthrough",
@@ -773,7 +806,8 @@
       "text": "Gain {B}. Draw a card.\n{B}{B}{B}{B}{B} - Draw an additional card.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "The quartz lens cracked down the center, and both halves reflected a room no one on the floor had ever built."
+      "flavorText": "The quartz lens cracked down the center, and both halves reflected a room no one on the floor had ever built.",
+      "set": "base"
     },
     {
       "id": "base.ExperimentalDrone",
@@ -802,7 +836,8 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.PredictiveDrone",
-      "flavorText": "Built from salvaged aluminum and exposed fiber-optics, it flies into breach wards where human memory refuses to hold."
+      "flavorText": "Built from salvaged aluminum and exposed fiber-optics, it flies into breach wards where human memory refuses to hold.",
+      "set": "base"
     },
     {
       "id": "base.ExperimentalSerum",
@@ -820,7 +855,8 @@
       "text": "Deal 1 damage to an allied unit. If it survives, give it +2{A}/+2{H}.",
       "designId": "STRAIN-006",
       "supertypes": [],
-      "flavorText": "Edda Vale locks the harsher vials behind iron; Sable Korr's cells pass them out before a raid."
+      "flavorText": "Edda Vale locks the harsher vials behind iron; Sable Korr's cells pass them out before a raid.",
+      "set": "base"
     },
     {
       "id": "base.ExplosiveShot",
@@ -840,7 +876,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Taped detonators and salvaged alchemical primer—ugly to look at, impossible to ignore."
+      "flavorText": "Taped detonators and salvaged alchemical primer—ugly to look at, impossible to ignore.",
+      "set": "base"
     },
     {
       "id": "base.FireAtWill",
@@ -858,7 +895,8 @@
       "text": "Deal 1 damage to your opponent for each unit you control.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "\"Nothing built above us without us!\" echoed down Cinder Row as every rooftop muzzle flashed at once."
+      "flavorText": "\"Nothing built above us without us!\" echoed down Cinder Row as every rooftop muzzle flashed at once.",
+      "set": "base"
     },
     {
       "id": "base.FlameStrike",
@@ -876,7 +914,8 @@
       "text": "Deal damage to any enemy equal to the number of {R} you have.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "The fiercer the district's fury, the hotter the alchemical mixture burns through composite plating."
+      "flavorText": "The fiercer the district's fury, the hotter the alchemical mixture burns through composite plating.",
+      "set": "base"
     },
     {
       "id": "base.FlameSweep",
@@ -894,7 +933,8 @@
       "text": "Deal 3 damage to each unit.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Jax Orin lit the fuel trench himself; Mina Sol spent the next assembly demanding his mandate be revoked."
+      "flavorText": "Jax Orin lit the fuel trench himself; Mina Sol spent the next assembly demanding his mandate be revoked.",
+      "set": "base"
     },
     {
       "id": "base.FleshHarvester",
@@ -921,7 +961,8 @@
       "text": "Harvest: Whenever another allied unit dies, heal 1{H} from another allied unit. Give that unit +1{A}/+0{H}.",
       "designId": "STRAIN-009",
       "supertypes": [],
-      "flavorText": "Even the fallen keep the Nest alive—viable marrow and intact grafts are salvaged before the canal mist settles."
+      "flavorText": "Even the fallen keep the Nest alive—viable marrow and intact grafts are salvaged before the canal mist settles.",
+      "set": "base"
     },
     {
       "id": "base.FleshboundColossus",
@@ -948,7 +989,8 @@
       "text": "Harvest: Whenever another allied unit dies, give this unit +1{A}/+1{H}.",
       "designId": "STRAIN-012",
       "supertypes": [],
-      "flavorText": "Three factory girders bent around its ribcage like splint-wire as it hauled itself out of the drainage pit."
+      "flavorText": "Three factory girders bent around its ribcage like splint-wire as it hauled itself out of the drainage pit.",
+      "set": "base"
     },
     {
       "id": "base.Fortress",
@@ -977,10 +1019,11 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.Citadel",
-      "flavorText": "Twelve tons of beveled composite armour rolling down the boulevard to turn an open intersection into a contracted chokepoint."
+      "flavorText": "Twelve tons of beveled composite armour rolling down the boulevard to turn an open intersection into a contracted chokepoint.",
+      "set": "base"
     },
     {
-      "id": "base.GravefrontRecruiter",
+      "id": "set2.GravefrontRecruiter",
       "name": "Gravefront Summoner",
       "types": [
         "Unit"
@@ -1003,7 +1046,8 @@
       "text": "Whenever an allied unit with Blitz dies, create a Bat.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "When a Strike Cell falls in the alley, his chalked cellar circle ensures the evening's losses still have wings."
+      "flavorText": "When a Strike Cell falls in the alley, his chalked cellar circle ensures the evening's losses still have wings.",
+      "set": "set2"
     },
     {
       "id": "base.HitTeam",
@@ -1031,7 +1075,8 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.VeteranHitTeam",
-      "flavorText": "Gas masks, spoofed maintenance badges, and a thirty-minute assembly mandate to crack the perimeter."
+      "flavorText": "Gas masks, spoofed maintenance badges, and a thirty-minute assembly mandate to crack the perimeter.",
+      "set": "base"
     },
     {
       "id": "base.HorrorsinBattle",
@@ -1047,7 +1092,8 @@
       "text": "Study: Gain {P}{R}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Printed on cheap newsprint by an independent witness who survived both a street uprising and the debt that funded it."
+      "flavorText": "Printed on cheap newsprint by an independent witness who survived both a street uprising and the debt that funded it.",
+      "set": "base"
     },
     {
       "id": "base.InfuseLife",
@@ -1067,7 +1113,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "A willing vessel pours its last warmth into the cup, and the circle's candle flames lean inward."
+      "flavorText": "A willing vessel pours its last warmth into the cup, and the circle's candle flames lean inward.",
+      "set": "base"
     },
     {
       "id": "base.JuniorResearcher",
@@ -1092,7 +1139,8 @@
       "text": "When this unit enters play, gain {B}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Paired-observer rule one: log what you saw behind the frosted glass before your partner speaks a single word."
+      "flavorText": "Paired-observer rule one: log what you saw behind the frosted glass before your partner speaks a single word.",
+      "set": "base"
     },
     {
       "id": "base.JustWar",
@@ -1108,7 +1156,8 @@
       "text": "Study: Gain {R}{Y}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Minutes from a neutral fixer's truce room, detailing how rival squads hold a shared power main without shooting each other."
+      "flavorText": "Minutes from a neutral fixer's truce room, detailing how rival squads hold a shared power main without shooting each other.",
+      "set": "base"
     },
     {
       "id": "base.KnowledgeHarvester",
@@ -1133,7 +1182,8 @@
       "text": "The first time each turn you gain {B} outside of studying, gain {1} this turn.\n{B}{B}{B}{B}{B} - Gain {2} instead.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "She transcribes incompatible witness statements until the static between them hums with usable current."
+      "flavorText": "She transcribes incompatible witness statements until the static between them hums with usable current.",
+      "set": "base"
     },
     {
       "id": "base.KnowledgeOverload",
@@ -1153,10 +1203,11 @@
       "text": "Return target enemy unit to its controller's hand.\n{B}{B}{B}{B}{B} - Put that unit on top of its controller's deck instead.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "A mortal mind can endure a frightening fact; it breaks when forced to hold two mutually exclusive facts at once."
+      "flavorText": "A mortal mind can endure a frightening fact; it breaks when forced to hold two mutually exclusive facts at once.",
+      "set": "base"
     },
     {
-      "id": "base.LastStand",
+      "id": "set2.LastStand",
       "name": "Last Stand",
       "types": [
         "Action"
@@ -1174,10 +1225,11 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "One final mandate, signed in ash and blood-ink—no retreat, no surrender, and no survivors left to audit."
+      "flavorText": "One final mandate, signed in ash and blood-ink—no retreat, no surrender, and no survivors left to audit.",
+      "set": "set2"
     },
     {
-      "id": "base.MassExecution",
+      "id": "set2.MassExecution",
       "name": "Mass Execution",
       "types": [
         "Action"
@@ -1193,7 +1245,8 @@
       "text": "Destroy any number of allied units. Deal 2 damage to your opponent for each unit destroyed this way.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "In the scorched slaughterhouse vaults, a desperate cell cashes in every sworn life at once to break the siege."
+      "flavorText": "In the scorched slaughterhouse vaults, a desperate cell cashes in every sworn life at once to break the siege.",
+      "set": "set2"
     },
     {
       "id": "base.MassUpgrade",
@@ -1211,7 +1264,8 @@
       "text": "Each allied unit gains 1{S}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Systems Directorate technicians snap fresh hexagonal ward-emitters onto every chest rig before the night shift rotates."
+      "flavorText": "Systems Directorate technicians snap fresh hexagonal ward-emitters onto every chest rig before the night shift rotates.",
+      "set": "base"
     },
     {
       "id": "base.MutationCatalyst",
@@ -1236,7 +1290,8 @@
       "text": "Whenever another allied unit survives combat damage, give it +1{A}/+1{H}.",
       "designId": "STRAIN-013",
       "supertypes": [],
-      "flavorText": "She names every scar aloud and waits for verbal consent before the first staple bites home."
+      "flavorText": "She names every scar aloud and waits for verbal consent before the first staple bites home.",
+      "set": "base"
     },
     {
       "id": "base.MysticalMixology",
@@ -1252,7 +1307,8 @@
       "text": "Study: Gain {P}{P}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Every broker in the city knows the rule: never sign an unnumbered receipt, and never read a sealed clause aloud by candlelight."
+      "flavorText": "Every broker in the city knows the rule: never sign an unnumbered receipt, and never read a sealed clause aloud by candlelight.",
+      "set": "base"
     },
     {
       "id": "base.Naturality",
@@ -1268,7 +1324,8 @@
       "text": "Study: Gain {G}{Y}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Triage handbooks smuggled across quarantine checkpoints, explaining how to rivet composite bracing without tearing living sutures."
+      "flavorText": "Triage handbooks smuggled across quarantine checkpoints, explaining how to rivet composite bracing without tearing living sutures.",
+      "set": "base"
     },
     {
       "id": "base.Necropainter",
@@ -1296,7 +1353,8 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.SoulPainter",
-      "flavorText": "She works by a single 2200K taper, tracing violet-black ink along embalmed veins until the ledger accepts the likeness."
+      "flavorText": "She works by a single 2200K taper, tracing violet-black ink along embalmed veins until the ledger accepts the likeness.",
+      "set": "base"
     },
     {
       "id": "base.NeuralAnalyst",
@@ -1324,7 +1382,8 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.NeuralAscendant",
-      "flavorText": "His nose bleeds every time the probability tree forks, yet he refuses to step back from the terminal."
+      "flavorText": "His nose bleeds every time the probability tree forks, yet he refuses to step back from the terminal.",
+      "set": "base"
     },
     {
       "id": "base.NeuromancyVolI",
@@ -1340,7 +1399,8 @@
       "text": "Study: Gain {B}{P}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Volume II was confiscated after the Meridian Discrepancy; Volume I still circulates in sealed tea-room envelopes."
+      "flavorText": "Volume II was confiscated after the Meridian Discrepancy; Volume I still circulates in sealed tea-room envelopes.",
+      "set": "base"
     },
     {
       "id": "base.NuclearBlast",
@@ -1358,7 +1418,8 @@
       "text": "Deal 10 damage to everything.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "When an insurgent cell overloads an arcane-industrial core beneath a contested block, neither side keeps the street."
+      "flavorText": "When an insurgent cell overloads an arcane-industrial core beneath a contested block, neither side keeps the street.",
+      "set": "base"
     },
     {
       "id": "base.OptimalPrimo",
@@ -1386,7 +1447,8 @@
       "text": "Command 3: This unit gains +2{A}/+2{H}.\nCommand 5: Other allied units gain +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Director Elian Rusk's proudest fabrication: a monolithic containment automaton engineered to hold a breach no human squad could survive."
+      "flavorText": "Director Elian Rusk's proudest fabrication: a monolithic containment automaton engineered to hold a breach no human squad could survive.",
+      "set": "base"
     },
     {
       "id": "base.OrbitalStrike",
@@ -1404,7 +1466,8 @@
       "text": "Destroy all units without Shield, then remove all {S} from remaining units and deplete them.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "A private orbital-relay discharge calibrated to vaporize every unshielded target inside the containment grid while leaving contracted wards intact."
+      "flavorText": "A private orbital-relay discharge calibrated to vaporize every unshielded target inside the containment grid while leaving contracted wards intact.",
+      "set": "base"
     },
     {
       "id": "base.OutofCommision",
@@ -1424,7 +1487,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "A thumbprint of plum sealing wax on a doorframe means the Patron House has stopped accepting extensions."
+      "flavorText": "A thumbprint of plum sealing wax on a doorframe means the Patron House has stopped accepting extensions.",
+      "set": "base"
     },
     {
       "id": "base.ParallaxEntity",
@@ -1452,7 +1516,8 @@
       "text": "When this unit enters play, draw a card for each {B}{B} you have, up to 3 cards.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "No camera in the Annex captures the same silhouette twice, yet every frame shows it standing closer to the observation glass."
+      "flavorText": "No camera in the Annex captures the same silhouette twice, yet every frame shows it standing closer to the observation glass.",
+      "set": "base"
     },
     {
       "id": "base.PathofEnlightenment",
@@ -1468,7 +1533,8 @@
       "text": "Study: Gain {Y}{Y}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "A worn municipal service charter outlining badge tiers, barrier maintenance, and the exact cost of uninterrupted tap water."
+      "flavorText": "A worn municipal service charter outlining badge tiers, barrier maintenance, and the exact cost of uninterrupted tap water.",
+      "set": "base"
     },
     {
       "id": "base.PatientZero",
@@ -1497,7 +1563,8 @@
       "designId": "STRAIN-001",
       "supertypes": [],
       "transformInto": "base.PatientOmega",
-      "flavorText": "The Floodline Evacuation report listed him as a biohazard; the Weir Nests list him as the man who held the sluice gate open."
+      "flavorText": "The Floodline Evacuation report listed him as a biohazard; the Weir Nests list him as the man who held the sluice gate open.",
+      "set": "base"
     },
     {
       "id": "base.PersonalRelations",
@@ -1513,7 +1580,8 @@
       "text": "Study: Gain {G}{G}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Hand-copied clinic notes on scar stabilization, clean water filtration, and surviving a flooded industrial district."
+      "flavorText": "Hand-copied clinic notes on scar stabilization, clean water filtration, and surviving a flooded industrial district.",
+      "set": "base"
     },
     {
       "id": "base.PitbornBruiser",
@@ -1538,7 +1606,8 @@
       "text": "Whenever this unit survives combat damage, give it +1{A}/+0{H}.",
       "designId": "STRAIN-003",
       "supertypes": [],
-      "flavorText": "Every bruise hardens into ridge-cartilage; every knockdown teaches his ribs a sturdier angle."
+      "flavorText": "Every bruise hardens into ridge-cartilage; every knockdown teaches his ribs a sturdier angle.",
+      "set": "base"
     },
     {
       "id": "base.Prefire",
@@ -1556,7 +1625,8 @@
       "text": "Whenever an allied unit attacks, deal 1 damage to your opponent.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Every breach begins with shrapnel and flare smoke—never let a containment grid settle into symmetry."
+      "flavorText": "Every breach begins with shrapnel and flare smoke—never let a containment grid settle into symmetry.",
+      "set": "base"
     },
     {
       "id": "base.Prick",
@@ -1576,7 +1646,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "In the grey-zone tenements, a thrown brick or a stray bolt from an alley window settles more arguments than grand doctrine."
+      "flavorText": "In the grey-zone tenements, a thrown brick or a stray bolt from an alley window settles more arguments than grand doctrine.",
+      "set": "base"
     },
     {
       "id": "base.Prohibit",
@@ -1596,7 +1667,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Inspector Hana Saye has flagged forty-two indefinite exclusion orders this quarter; not one has been overturned."
+      "flavorText": "Inspector Hana Saye has flagged forty-two indefinite exclusion orders this quarter; not one has been overturned.",
+      "set": "base"
     },
     {
       "id": "base.ProtectiveField",
@@ -1616,7 +1688,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Hard-edged amber geometry snaps into place around the responder, turning shrapnel into harmless sparks."
+      "flavorText": "Hard-edged amber geometry snaps into place around the responder, turning shrapnel into harmless sparks.",
+      "set": "base"
     },
     {
       "id": "base.PuncturingRounds",
@@ -1636,7 +1709,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Hand-lathed tungsten cores scavenged from ruined factory presses, milled specifically for Aegis ceramic vests."
+      "flavorText": "Hand-lathed tungsten cores scavenged from ruined factory presses, milled specifically for Aegis ceramic vests.",
+      "set": "base"
     },
     {
       "id": "base.QuantumReactor",
@@ -1654,7 +1728,8 @@
       "text": "At the start of your turn, gain {1} this turn for each {B}{B}{B} you have, up to {2}.\nThe first time each turn you play a card with Insight, draw a card.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "It draws no fuel from the municipal grid—only from the narrow margin where three synchronized instruments disagree."
+      "flavorText": "It draws no fuel from the municipal grid—only from the narrow margin where three synchronized instruments disagree.",
+      "set": "base"
     },
     {
       "id": "base.QuantumTechnician",
@@ -1682,7 +1757,8 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.QuantumEngineer",
-      "flavorText": "Calibrating an arcane-optical core requires steady hands, insulated gloves, and a willingness to ignore the whisper in the copper coils."
+      "flavorText": "Calibrating an arcane-optical core requires steady hands, insulated gloves, and a willingness to ignore the whisper in the copper coils.",
+      "set": "base"
     },
     {
       "id": "base.RapidRegenerator",
@@ -1712,7 +1788,8 @@
       "designId": "STRAIN-008",
       "supertypes": [],
       "transformInto": "base.ImmortalMutant",
-      "flavorText": "Steam rises off her torn jacket as the laceration knits shut in wet, uneven seams."
+      "flavorText": "Steam rises off her torn jacket as the laceration knits shut in wet, uneven seams.",
+      "set": "base"
     },
     {
       "id": "base.RavenousVampire",
@@ -1740,7 +1817,8 @@
       "text": "Whenever this unit deals attack damage to your opponent, create 2 Bats.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Behind the parlor drapes of an old Patron House, aristocratic stillness lasts only until living blood-heat crosses the threshold."
+      "flavorText": "Behind the parlor drapes of an old Patron House, aristocratic stillness lasts only until living blood-heat crosses the threshold.",
+      "set": "base"
     },
     {
       "id": "base.RealityArchitect",
@@ -1769,7 +1847,8 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.RealityShaper",
-      "flavorText": "He does not bend the world by force; he locates the hairline seam where measurement already failed and widens it."
+      "flavorText": "He does not bend the world by force; he locates the hairline seam where measurement already failed and widens it.",
+      "set": "base"
     },
     {
       "id": "base.Reanimator",
@@ -1787,7 +1866,8 @@
       "text": "Whenever an allied unit without the Bat subtype dies, create a Bat and lose 1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Formaldehyde, brass toe-tags, and whispered clauses—nothing dies inside a Covenant vault without leaving a winged receipt."
+      "flavorText": "Formaldehyde, brass toe-tags, and whispered clauses—nothing dies inside a Covenant vault without leaving a winged receipt.",
+      "set": "base"
     },
     {
       "id": "base.ResearchLaboratory",
@@ -1805,7 +1885,8 @@
       "text": "The first time each turn you gain {B}, gain {1} this turn.\n{1}, {Use}: Forecast 1.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Fluorescent tubes buzz at 6500K over three wall clocks that have not agreed since the Meridian Discrepancy."
+      "flavorText": "Fluorescent tubes buzz at 6500K over three wall clocks that have not agreed since the Meridian Discrepancy.",
+      "set": "base"
     },
     {
       "id": "base.Ressurrector",
@@ -1832,7 +1913,8 @@
       "text": "Whenever an allied non-Zombie unit dies, if it has more than 0{H}, create a Zombie.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Dr. Corin Hale insists on verifying every restored patient's name; lesser Physicians merely check that the corpse still stands."
+      "flavorText": "Dr. Corin Hale insists on verifying every restored patient's name; lesser Physicians merely check that the corpse still stands.",
+      "set": "base"
     },
     {
       "id": "base.Sentry",
@@ -1859,7 +1941,8 @@
       "text": "Command 2: This unit gains +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Stencilled serial number, standardized ceramic plate, and a shift checklist that leaves zero room for improvisation."
+      "flavorText": "Stencilled serial number, standardized ceramic plate, and a shift checklist that leaves zero room for improvisation.",
+      "set": "base"
     },
     {
       "id": "base.ShieldBarrage",
@@ -1879,7 +1962,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Systems Optimisers discovered that collapsing a hexagonal ward-shield outward clears a doorway faster than any rifle."
+      "flavorText": "Systems Optimisers discovered that collapsing a hexagonal ward-shield outward clears a doorway faster than any rifle.",
+      "set": "base"
     },
     {
       "id": "base.ShieldDome",
@@ -1899,7 +1983,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Interlocking amber pylons hum in unison, sealing the residential enclave beneath an unbroken geometric canopy."
+      "flavorText": "Interlocking amber pylons hum in unison, sealing the residential enclave beneath an unbroken geometric canopy.",
+      "set": "base"
     },
     {
       "id": "base.SiphonLife",
@@ -1919,7 +2004,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "A dry cough, a sudden chill across the collar, and two years of vitality quietly transfer to the creditor's column."
+      "flavorText": "A dry cough, a sudden chill across the collar, and two years of vitality quietly transfer to the creditor's column.",
+      "set": "base"
     },
     {
       "id": "base.Stormtrooper",
@@ -1946,7 +2032,8 @@
       "text": "When this unit dies, deal 1 damage to your opponent.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Mismatched surplus webbing, soot on the cheekbones, and a live primer pinned to the jacket in case he goes down."
+      "flavorText": "Mismatched surplus webbing, soot on the cheekbones, and a live primer pinned to the jacket in case he goes down.",
+      "set": "base"
     },
     {
       "id": "base.TacticalBriefing",
@@ -1962,7 +2049,8 @@
       "text": "Study: Gain {R}{R}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Chalk-smudged district maps folded inside a courier's boot, marking every camera blind spot and generator switch."
+      "flavorText": "Chalk-smudged district maps folded inside a courier's boot, marking every camera blind spot and generator switch.",
+      "set": "base"
     },
     {
       "id": "base.TacticalGenius",
@@ -1990,10 +2078,11 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.WarStrategist",
-      "flavorText": "Rhea Calder maps water mains and clinic feeders first—then draws the breach vector where the consortium never expects it."
+      "flavorText": "Rhea Calder maps water mains and clinic feeders first—then draws the breach vector where the consortium never expects it.",
+      "set": "base"
     },
     {
-      "id": "base.TheBloodworks",
+      "id": "set2.TheBloodworks",
       "name": "The Bloodworks",
       "types": [
         "Asset"
@@ -2009,7 +2098,8 @@
       "text": "The first time each turn an allied unit dies, create a Bloodrunner.\nWhenever you sacrifice an allied unit, deal 1 damage to your opponent.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "A condemned basement workshop where Covenant debt-brokers trade volatile munitions for freshly signed casualty rosters."
+      "flavorText": "A condemned basement workshop where Covenant debt-brokers trade volatile munitions for freshly signed casualty rosters.",
+      "set": "set2"
     },
     {
       "id": "base.ThePrimeOrganism",
@@ -2038,7 +2128,8 @@
       "designId": "STRAIN-015",
       "supertypes": [],
       "transformInto": "base.ThePerfectOrganism",
-      "flavorText": "No clinic engineered it—only decades of industrial runoff, desperate grafts, and a refusal to die quietly."
+      "flavorText": "No clinic engineered it—only decades of industrial runoff, desperate grafts, and a refusal to die quietly.",
+      "set": "base"
     },
     {
       "id": "base.TissueTransplant",
@@ -2056,7 +2147,8 @@
       "text": "Give target allied unit +2{A}/+2{H}. Heal all damage from it.\n{G}{G}{G}{G} - Give it Regenerate 1.",
       "designId": "STRAIN-010",
       "supertypes": [],
-      "flavorText": "\"No body is owed to anyone,\" Edda Vale says, wiping surgical steel, \"which means we mend our own.\""
+      "flavorText": "\"No body is owed to anyone,\" Edda Vale says, wiping surgical steel, \"which means we mend our own.\"",
+      "set": "base"
     },
     {
       "id": "base.TransformYourself",
@@ -2072,7 +2164,8 @@
       "text": "Study: Gain {B}{G}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Clinical imaging plates bound beside handwritten Nest survival logs—disagreeing on every page except the urgency."
+      "flavorText": "Clinical imaging plates bound beside handwritten Nest survival logs—disagreeing on every page except the urgency.",
+      "set": "base"
     },
     {
       "id": "base.UnstableChimera",
@@ -2099,7 +2192,8 @@
       "text": "At the end of your turn, deal 1 damage to this unit.",
       "designId": "STRAIN-014",
       "supertypes": [],
-      "flavorText": "Its mismatched limbs outgrow its heart by the hour, tearing through canvas bracing in agonizing bursts of strength."
+      "flavorText": "Its mismatched limbs outgrow its heart by the hour, tearing through canvas bracing in agonizing bursts of strength.",
+      "set": "base"
     },
     {
       "id": "base.Vampireling",
@@ -2127,10 +2221,11 @@
       "text": "When this unit dies, create a Bat.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Starved fledglings cling to condemned subway arches, waiting for an Aegis patrol to stray beyond the floodlights."
+      "flavorText": "Starved fledglings cling to condemned subway arches, waiting for an Aegis patrol to stray beyond the floodlights.",
+      "set": "base"
     },
     {
-      "id": "base.ViolentResurrection",
+      "id": "set2.ViolentResurrection",
       "name": "Violent Resurrection",
       "types": [
         "Action"
@@ -2146,7 +2241,8 @@
       "text": "Purge target unit card from your discard pile. Create a copy of that card. Give it Blitz and Decay.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Pulled back across the Threshold with a live detonator in hand—decaying too fast to care who ordered the charge."
+      "flavorText": "Pulled back across the Threshold with a live detonator in hand—decaying too fast to care who ordered the charge.",
+      "set": "set2"
     },
     {
       "id": "base.Xenoengineering",
@@ -2162,7 +2258,8 @@
       "text": "Study: Gain {B}{B}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Unclassified optical diagrams salvaged from an abandoned hillside observatory; the margins warn against testing them alone."
+      "flavorText": "Unclassified optical diagrams salvaged from an abandoned hillside observatory; the margins warn against testing them alone.",
+      "set": "base"
     },
     {
       "id": "base.ZombieAmalgam",
@@ -2189,7 +2286,8 @@
       "text": "When this unit dies, create 2 Zombies with Decay.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Stitched from unclaimed mortuary drawers after the Unclaimed Vigil, it lurches forward on three separate debts."
+      "flavorText": "Stitched from unclaimed mortuary drawers after the Unclaimed Vigil, it lurches forward on three separate debts.",
+      "set": "base"
     },
     {
       "id": "base.NeuralShutdown",
@@ -2209,7 +2307,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "A single calibrated pulse across the optical nerve leaves the target standing upright, unable to remember the step it was about to take."
+      "flavorText": "A single calibrated pulse across the optical nerve leaves the target standing upright, unable to remember the step it was about to take.",
+      "set": "base"
     },
     {
       "id": "base.CognitiveSuppression",
@@ -2231,7 +2330,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "The Containment Secretariat calls it \"sensory dampening.\" Former clinical participants like Nadi Rahal call it a cage without bars."
+      "flavorText": "The Containment Secretariat calls it \"sensory dampening.\" Former clinical participants like Nadi Rahal call it a cage without bars.",
+      "set": "base"
     },
     {
       "id": "base.CalculatedErasure",
@@ -2253,7 +2353,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "The intruder was not destroyed—merely filed six seconds earlier in a corridor that no longer connects to this door."
+      "flavorText": "The intruder was not destroyed—merely filed six seconds earlier in a corridor that no longer connects to this door.",
+      "set": "base"
     },
     {
       "id": "base.RealityRejection",
@@ -2271,7 +2372,8 @@
       "text": "Displace target enemy unit or Asset 3.\n6{B} - Displace it 5 and draw a card instead.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "When the Methods Council declares an entity statistically impossible, the ward's refractive lenses enforce the ruling."
+      "flavorText": "When the Methods Council declares an entity statistically impossible, the ward's refractive lenses enforce the ruling.",
+      "set": "base"
     },
     {
       "id": "base.PredatoryInstinct",
@@ -2291,7 +2393,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "In the overgrown culverts, hesitation is a luxury reserved for people behind Aegis concrete."
+      "flavorText": "In the overgrown culverts, hesitation is a luxury reserved for people behind Aegis concrete.",
+      "set": "base"
     },
     {
       "id": "base.SavagePounce",
@@ -2311,7 +2414,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Wet claws scrape rusted iron once—then the patrol lamp drops into the dark water."
+      "flavorText": "Wet claws scrape rusted iron once—then the patrol lamp drops into the dark water.",
+      "set": "base"
     },
     {
       "id": "base.NaturalSelection",
@@ -2329,7 +2433,8 @@
       "text": "Destroy target enemy unit with less Attack than target allied unit.\n{G}{G}{G}{G} - If the enemy unit is destroyed this way, give the allied unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Containment walls only delay the audit; in the canal ruins, the heavier silhouette keeps the corridor."
+      "flavorText": "Containment walls only delay the audit; in the canal ruins, the heavier silhouette keeps the corridor.",
+      "set": "base"
     },
     {
       "id": "base.ApexPredation",
@@ -2347,7 +2452,8 @@
       "text": "Target allied unit deals damage equal to its Attack to up to two target enemy units.\nHeal all damage from the allied unit.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Two perimeter guards opened fire at once and succeeded only in feeding the thing that stepped out of the mist."
+      "flavorText": "Two perimeter guards opened fire at once and succeeded only in feeding the thing that stepped out of the mist.",
+      "set": "base"
     },
     {
       "id": "base.PhaseInterceptor",
@@ -2374,7 +2480,8 @@
       "text": "When this unit enters play, deplete target enemy unit.\n{B}{B}{B}{B} - Return that unit to its controller's hand instead.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Its glass emitter bends incoming momentum into an adjacent reflection, leaving security teams swinging at cold air."
+      "flavorText": "Its glass emitter bends incoming momentum into an adjacent reflection, leaving security teams swinging at cold air.",
+      "set": "base"
     },
     {
       "id": "base.SingularityManifestation",
@@ -2401,7 +2508,8 @@
       "text": "6{B} - This unit gains +3{A}/+3{H} and Trample.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Cold cyan fractures spider-webbed across the concrete floor, and something geometric stepped through without casting a shadow."
+      "flavorText": "Cold cyan fractures spider-webbed across the concrete floor, and something geometric stepped through without casting a shadow.",
+      "set": "base"
     },
     {
       "id": "base.GeneticMemory",
@@ -2419,7 +2527,8 @@
       "text": "Reveal the top 3 cards of your deck. Put a unit card among them into your hand and the rest on the bottom of your deck in any order.\n{G}{G}{G} - Give that unit card +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Even after the Floodline records vanished, the survivors' marrow remembered every toxin the water carried."
+      "flavorText": "Even after the Floodline records vanished, the survivors' marrow remembered every toxin the water carried.",
+      "set": "base"
     },
     {
       "id": "base.SurvivaloftheFittest",
@@ -2437,7 +2546,8 @@
       "text": "Reveal the top 4 cards of your deck. Put a unit card among them into your hand and the rest on the bottom of your deck in any order.\n{G}{G}{G}{G} - Put up to two unit cards into your hand instead.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "\"We didn't choose adaptation out of vanity,\" Tomas Reed told the outsider. \"We chose it over being sealed in the dark.\""
+      "flavorText": "\"We didn't choose adaptation out of vanity,\" Tomas Reed told the outsider. \"We chose it over being sealed in the dark.\"",
+      "set": "base"
     },
     {
       "id": "base.RegenerativeChamber",
@@ -2455,7 +2565,8 @@
       "text": "Whenever an allied unit survives damage, heal 1{H} from it.\n{G}{G}{G} - Give that unit +1{A}/+0{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Plastic tarps, salvaged heat lamps, and humid moss—crude by hospital standards, yet it brings back bodies Aegis wrote off."
+      "flavorText": "Plastic tarps, salvaged heat lamps, and humid moss—crude by hospital standards, yet it brings back bodies Aegis wrote off.",
+      "set": "base"
     },
     {
       "id": "base.EvolutionaryCrucible",
@@ -2473,7 +2584,8 @@
       "text": "At the end of your turn, if you control a unit with greater Attack than its printed Attack, draw a card.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Under the broken clerestory skylights of the Weir Nests, Ascendant trainees test how much trauma a frame can turn into armour."
+      "flavorText": "Under the broken clerestory skylights of the Weir Nests, Ascendant trainees test how much trauma a frame can turn into armour.",
+      "set": "base"
     },
     {
       "id": "base.GraveRetrieval",
@@ -2493,7 +2605,8 @@
       "text": "Return target unit card from your discard pile to your hand. Lose 2{H}.\n{P}{P}{P} - Return up to two unit cards instead.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "The Ninth Ledger House never truly loses an asset; it simply charges interest to pull the drawer open again."
+      "flavorText": "The Ninth Ledger House never truly loses an asset; it simply charges interest to pull the drawer open again.",
+      "set": "base"
     },
     {
       "id": "base.SoulArchivist",
@@ -2521,7 +2634,8 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.KeeperoftheDead",
-      "flavorText": "Nera Quill keeps duplicate books in separate vaults—and still cannot explain the entry opened in her name before she was born."
+      "flavorText": "Nera Quill keeps duplicate books in separate vaults—and still cannot explain the entry opened in her name before she was born.",
+      "set": "base"
     },
     {
       "id": "base.GreaterSacrifice",
@@ -2541,7 +2655,8 @@
       "text": "Additional Cost — Sacrifice an allied unit.\nDraw cards equal to half the sacrificed unit's printed cost, rounded up, up to 3 cards.\n{P}{P}{P}{P} - Gain 2{H} for each card drawn this way.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Mother Selene Voss recites the clause without flinching; the heavier the offering, the clearer the Threshold speaks."
+      "flavorText": "Mother Selene Voss recites the clause without flinching; the heavier the offering, the clearer the Threshold speaks.",
+      "set": "base"
     },
     {
       "id": "base.CombatSupplies",
@@ -2561,7 +2676,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Salvage Crews deliver clean bandages and taped magazines in the same oil-stained canvas crate."
+      "flavorText": "Salvage Crews deliver clean bandages and taped magazines in the same oil-stained canvas crate.",
+      "set": "base"
     },
     {
       "id": "base.SpoilsofWar",
@@ -2579,7 +2695,8 @@
       "text": "Reveal the top 2 cards of your deck. Until end of turn, you may play them. At the end of your turn, purge any of those cards not played this way.\n{R}{R}{R} - If your opponent lost {H} this turn, reveal the top 3 cards instead.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Every cracked Aegis transit van buys Cinder Row another week of heat, insulin, and salvaged wiring."
+      "flavorText": "Every cracked Aegis transit van buys Cinder Row another week of heat, insulin, and salvaged wiring.",
+      "set": "base"
     },
     {
       "id": "base.SecurityOfficer",
@@ -2608,7 +2725,8 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.AegisMarshal",
-      "flavorText": "Lieutenant Oren Vale checks every transit badge twice—hoping the scanner never flashes a family name he recognizes."
+      "flavorText": "Lieutenant Oren Vale checks every transit badge twice—hoping the scanner never flashes a family name he recognizes.",
+      "set": "base"
     },
     {
       "id": "base.ShieldTechnician",
@@ -2636,7 +2754,8 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.BarrierEngineer",
-      "flavorText": "With a multimeter and a pouch of calibrated amber capacitors, she keeps Bastion Nine's perimeter humming through the rain."
+      "flavorText": "With a multimeter and a pouch of calibrated amber capacitors, she keeps Bastion Nine's perimeter humming through the rain.",
+      "set": "base"
     },
     {
       "id": "base.AegisCommander",
@@ -2665,7 +2784,8 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.AegisHighCommander",
-      "flavorText": "\"Continuity is care. Hold the formation, log the breach, and let no anomaly cross the line.\""
+      "flavorText": "\"Continuity is care. Hold the formation, log the breach, and let no anomaly cross the line.\"",
+      "set": "base"
     },
     {
       "id": "base.DefenseNetwork",
@@ -2683,7 +2803,8 @@
       "text": "At the end of your turn, Mobilize 1.\n{Y}{Y}{Y}{Y} - Mobilize 2 instead.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Floodlight towers and automated ward-relays cycle power down the concrete wall without a single wasted volt."
+      "flavorText": "Floodlight towers and automated ward-relays cycle power down the concrete wall without a single wasted volt.",
+      "set": "base"
     },
     {
       "id": "base.CommandCenter",
@@ -2703,7 +2824,8 @@
       "text": "The first time each turn an allied unit survives combat as a blocker, draw a card.\nCommand 3: Whenever an allied unit survives combat as a blocker, give it 1{S} until end of turn.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Tiered consoles track every badge scan and barrier impact across the enclave—silent, symmetrical, and relentlessly logged."
+      "flavorText": "Tiered consoles track every badge scan and barrier impact across the enclave—silent, symmetrical, and relentlessly logged.",
+      "set": "base"
     },
     {
       "id": "base.EmergencyResupply",
@@ -2723,7 +2845,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Sealed consortium crates drop precisely on schedule to any squad still holding a verified shield perimeter."
+      "flavorText": "Sealed consortium crates drop precisely on schedule to any squad still holding a verified shield perimeter.",
+      "set": "base"
     },
     {
       "id": "base.StrategicReinforcements",
@@ -2741,10 +2864,11 @@
       "text": "Mobilize 2.\nSearch your deck for a unit card with cost {3} or less, reveal it, and put it into your hand. Then shuffle your deck.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "When a checkpoint triggers a Class-3 alert, Containment Command dispatches fresh ceramic-plated responders within ninety seconds."
+      "flavorText": "When a checkpoint triggers a Class-3 alert, Containment Command dispatches fresh ceramic-plated responders within ninety seconds.",
+      "set": "base"
     },
     {
-      "id": "base.SynapticSymbiote",
+      "id": "set2.SynapticSymbiote",
       "name": "Synaptic Symbiote",
       "types": [
         "Unit"
@@ -2767,10 +2891,11 @@
       "text": "When this unit enters play, gain {B}.\nThe first time each turn you gain knowledge, give this unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Fluorescent biosensors map the wet chimeric tissue climbing the glass—learning faster than the ward can recalibrate."
+      "flavorText": "Fluorescent biosensors map the wet chimeric tissue climbing the glass—learning faster than the ward can recalibrate.",
+      "set": "set2"
     },
     {
-      "id": "base.DirectedEvolution",
+      "id": "set2.DirectedEvolution",
       "name": "Directed Evolution",
       "types": [
         "Action"
@@ -2788,10 +2913,11 @@
       "text": "Gain {B}. Target allied unit deals damage equal to its Attack to target enemy unit.\n{B}{B}{G}{G} - Give that allied unit +1{A}/+1{H} before it deals damage.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Parallax imaging locates the lethal cellular fault; a Strain Graftkeeper turns the flaw into living armour."
+      "flavorText": "Parallax imaging locates the lethal cellular fault; a Strain Graftkeeper turns the flaw into living armour.",
+      "set": "set2"
     },
     {
-      "id": "base.MnemonicReclaimer",
+      "id": "set2.MnemonicReclaimer",
       "name": "Mnemonic Reclaimer",
       "types": [
         "Unit"
@@ -2814,10 +2940,11 @@
       "text": "The first time each turn another allied unit dies, gain {B}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Cold cyan neural probes descend into a candlelit mortuary drawer, harvesting fading testimony before Threshold decay wipes it clean."
+      "flavorText": "Cold cyan neural probes descend into a candlelit mortuary drawer, harvesting fading testimony before Threshold decay wipes it clean.",
+      "set": "set2"
     },
     {
-      "id": "base.ForbiddenAutopsy",
+      "id": "set2.ForbiddenAutopsy",
       "name": "Forbidden Autopsy",
       "types": [
         "Action"
@@ -2833,10 +2960,11 @@
       "text": "Additional Cost — Sacrifice an allied unit.\nGain {B}. Draw a card.\n{B}{B}{P}{P} - Draw an additional card.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Parallax denies occult agency in public reports—yet still pays Covenant Keepers for quiet access to fresh Threshold subjects."
+      "flavorText": "Parallax denies occult agency in public reports—yet still pays Covenant Keepers for quiet access to fresh Threshold subjects.",
+      "set": "set2"
     },
     {
-      "id": "base.OverclockedRaider",
+      "id": "set2.OverclockedRaider",
       "name": "Overclocked Raider",
       "types": [
         "Unit"
@@ -2861,10 +2989,11 @@
       "text": "Whenever this unit attacks, if you have at least {B}{B}, it gains +2{A}/+0{H} until end of turn.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Stolen Institute optics wired straight to a Cinder Row power pack—blindingly fast until the copper melts."
+      "flavorText": "Stolen Institute optics wired straight to a Cinder Row power pack—blindingly fast until the copper melts.",
+      "set": "set2"
     },
     {
-      "id": "base.CombustionFormula",
+      "id": "set2.CombustionFormula",
       "name": "Precision Detonation",
       "types": [
         "Action"
@@ -2882,10 +3011,11 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Parallax whistleblowers leaked the barrier schematics; Ash demolitionists calculated the exact load-bearing bolt."
+      "flavorText": "Parallax whistleblowers leaked the barrier schematics; Ash demolitionists calculated the exact load-bearing bolt.",
+      "set": "set2"
     },
     {
-      "id": "base.PredictiveShielding",
+      "id": "set2.PredictiveShielding",
       "name": "Predictive Shielding",
       "types": [
         "Asset"
@@ -2901,10 +3031,11 @@
       "text": "Whenever you gain knowledge, give target allied unit 1{S} until end of turn.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Cyan trajectory lines flicker across the amber ward-grid, reinforcing the exact concrete panel three seconds before impact."
+      "flavorText": "Cyan trajectory lines flicker across the amber ward-grid, reinforcing the exact concrete panel three seconds before impact.",
+      "set": "set2"
     },
     {
-      "id": "base.DefensiveCalculation",
+      "id": "set2.DefensiveCalculation",
       "name": "Defensive Calculation",
       "types": [
         "Action"
@@ -2922,10 +3053,11 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "When Aegis Containment Command contracts Parallax analysts, every shield allocation becomes a probability curve."
+      "flavorText": "When Aegis Containment Command contracts Parallax analysts, every shield allocation becomes a probability curve.",
+      "set": "set2"
     },
     {
-      "id": "base.CorpseGrafter",
+      "id": "set2.CorpseGrafter",
       "name": "Corpse Assimilator",
       "types": [
         "Unit"
@@ -2948,10 +3080,11 @@
       "text": "{1}, {Use}, Purge a unit card from your discard pile: Give this unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "In the damp ossuaries beneath the canals, wet chimeric mycelium knits dry mortuary bone back into hungry mass."
+      "flavorText": "In the damp ossuaries beneath the canals, wet chimeric mycelium knits dry mortuary bone back into hungry mass.",
+      "set": "set2"
     },
     {
-      "id": "base.RecycledBiomass",
+      "id": "set2.RecycledBiomass",
       "name": "Recycled Biomass",
       "types": [
         "Action"
@@ -2967,10 +3100,11 @@
       "text": "Purge target unit card from any discard pile. Give target allied unit +2{A}/+2{H}.\n{G}{G}{P}{P} - Draw a card.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Covenant Physicians preserve what falls; Strain scavengers ensure the living Nest inherits every usable gram."
+      "flavorText": "Covenant Physicians preserve what falls; Strain scavengers ensure the living Nest inherits every usable gram.",
+      "set": "set2"
     },
     {
-      "id": "base.FrenziedMutation",
+      "id": "set2.FrenziedMutation",
       "name": "Frenzied Mutation",
       "types": [
         "Action"
@@ -2988,10 +3122,11 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Adrenaline, flare smoke, and shock-adapted muscle surging straight through a burning street barricade."
+      "flavorText": "Adrenaline, flare smoke, and shock-adapted muscle surging straight through a burning street barricade.",
+      "set": "set2"
     },
     {
-      "id": "base.RiotbornPredator",
+      "id": "set2.RiotbornPredator",
       "name": "Riotborn Predator",
       "types": [
         "Unit"
@@ -3016,10 +3151,11 @@
       "text": "Whenever this unit deals attack damage to your opponent, give it +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Scarred wet flesh gleaming under sodium firelight—it hits the checkpoint faster than any baseline insurgent can follow."
+      "flavorText": "Scarred wet flesh gleaming under sodium firelight—it hits the checkpoint faster than any baseline insurgent can follow.",
+      "set": "set2"
     },
     {
-      "id": "base.ArmoredSurvivor",
+      "id": "set2.ArmoredSurvivor",
       "name": "Armored Survivor",
       "types": [
         "Unit"
@@ -3042,10 +3178,11 @@
       "text": "The first time each turn this unit survives damage or its Shield absorbs damage, give it +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Bolted Aegis ceramic plates groan against living chitin beneath—two incompatible doctrines keeping one heart beating."
+      "flavorText": "Bolted Aegis ceramic plates groan against living chitin beneath—two incompatible doctrines keeping one heart beating.",
+      "set": "set2"
     },
     {
-      "id": "base.AdaptiveBulwark",
+      "id": "set2.AdaptiveBulwark",
       "name": "Adaptive Bulwark",
       "types": [
         "Asset"
@@ -3061,10 +3198,11 @@
       "text": "At the start of your turn, give target allied unit 1{S} until end of turn.\n{G}{G}{Y}{Y} - Heal 2{H} from that unit.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "At the quarantine clinic's edge, amber ward-seams and damp surgical gauze hold back the night together."
+      "flavorText": "At the quarantine clinic's edge, amber ward-seams and damp surgical gauze hold back the night together.",
+      "set": "set2"
     },
     {
-      "id": "base.FallenGuardian",
+      "id": "set2.FallenGuardian",
       "name": "Fallen Guardian",
       "types": [
         "Unit"
@@ -3087,10 +3225,11 @@
       "text": "When this unit dies, give another allied unit 2{S} until end of turn.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "His transit badge still hangs inside the cenotaph, anchoring an amber ward-field that outlived his shift."
+      "flavorText": "His transit badge still hangs inside the cenotaph, anchoring an amber ward-field that outlived his shift.",
+      "set": "set2"
     },
     {
-      "id": "base.MemorialWard",
+      "id": "set2.MemorialWard",
       "name": "Memorial Ward",
       "types": [
         "Asset"
@@ -3106,10 +3245,11 @@
       "text": "Whenever an allied unit dies, heal 1{H} from target allied unit.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Officially, Aegis charters blacklist Covenant rites; covertly, enclave cenotaphs burn violet incense beneath the floodlights."
+      "flavorText": "Officially, Aegis charters blacklist Covenant rites; covertly, enclave cenotaphs burn violet incense beneath the floodlights.",
+      "set": "set2"
     },
     {
-      "id": "base.VanguardCaptain",
+      "id": "set2.VanguardCaptain",
       "name": "Vanguard Captain",
       "types": [
         "Unit"
@@ -3132,10 +3272,11 @@
       "text": "Whenever this unit attacks, give each other attacking allied unit +1{A}/+0{H} until end of turn.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Soot-scarred hexagonal riot shields advancing through flare smoke—an uneasy utility ceasefire forged when the district grid collapsed."
+      "flavorText": "Soot-scarred hexagonal riot shields advancing through flare smoke—an uneasy utility ceasefire forged when the district grid collapsed.",
+      "set": "set2"
     },
     {
-      "id": "base.CoveringFire",
+      "id": "set2.CoveringFire",
       "name": "Covering Fire",
       "types": [
         "Action"
@@ -3153,10 +3294,11 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Ash tracer fire pins the breach while an Aegis squad snaps its amber barrier across the hospital doorway."
+      "flavorText": "Ash tracer fire pins the breach while an Aegis squad snaps its amber barrier across the hospital doorway.",
+      "set": "set2"
     },
     {
-      "id": "base.NeurogeneticCultivator",
+      "id": "set2.NeurogeneticCultivator",
       "name": "Neurogenetic Cultivator",
       "types": [
         "Unit"
@@ -3179,10 +3321,11 @@
       "text": "When this unit enters play, gain {B}.\n{B}{B}{G}{G} - Give another allied unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "She works where frosted observation glass meets damp canal moss, refusing to let either side reduce her patients to specimens."
+      "flavorText": "She works where frosted observation glass meets damp canal moss, refusing to let either side reduce her patients to specimens.",
+      "set": "set2"
     },
     {
-      "id": "base.EvolutionaryInsight",
+      "id": "set2.EvolutionaryInsight",
       "name": "Evolutionary Insight",
       "types": [
         "Action"
@@ -3198,10 +3341,11 @@
       "text": "Draw a card. Give target allied unit +1{A}/+1{H}.\n{B}{B}{G}{G} - Draw an additional card.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "The longitudinal chart revealed a frightening truth: the Nest survivors weren't mutating randomly—they were answering the city."
+      "flavorText": "The longitudinal chart revealed a frightening truth: the Nest survivors weren't mutating randomly—they were answering the city.",
+      "set": "set2"
     },
     {
-      "id": "base.GenomeArchive",
+      "id": "set2.GenomeArchive",
       "name": "Genome Archive",
       "types": [
         "Asset"
@@ -3217,10 +3361,11 @@
       "text": "The first time each turn you gain knowledge, give target allied unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Refrigerated tissue slides lined up beside discrepancy logs—valuable enough to save a Nest, dangerous enough to betray it."
+      "flavorText": "Refrigerated tissue slides lined up beside discrepancy logs—valuable enough to save a Nest, dangerous enough to betray it.",
+      "set": "set2"
     },
     {
-      "id": "base.GraveScholar",
+      "id": "set2.GraveScholar",
       "name": "Grave Scholar",
       "types": [
         "Unit"
@@ -3243,10 +3388,11 @@
       "text": "When this unit enters play, you may purge a unit card from your discard pile. If you do, gain {B}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "He cross-references yellowed Ninth Ledger House death certificates against Meridian Annex instrument printouts that shouldn't match."
+      "flavorText": "He cross-references yellowed Ninth Ledger House death certificates against Meridian Annex instrument printouts that shouldn't match.",
+      "set": "set2"
     },
     {
-      "id": "base.NecroticInquiry",
+      "id": "set2.NecroticInquiry",
       "name": "Postmortem Analysis",
       "types": [
         "Action"
@@ -3262,10 +3408,11 @@
       "text": "Return target unit card from your discard pile to your hand. Draw a card.\n{B}{B}{P}{P} - Gain {B}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "The dead rarely volunteer answers, unless you pair a brass witness key with a calibrated oscilloscope."
+      "flavorText": "The dead rarely volunteer answers, unless you pair a brass witness key with a calibrated oscilloscope.",
+      "set": "set2"
     },
     {
-      "id": "base.SoulResearchFacility",
+      "id": "set2.SoulResearchFacility",
       "name": "Thanatology Laboratory",
       "types": [
         "Asset"
@@ -3281,10 +3428,11 @@
       "text": "The first time each turn another allied unit dies, draw a card.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Overhead surgical lamps hum above oxblood ledgers—two competing theories of death sharing a single cold basement."
+      "flavorText": "Overhead surgical lamps hum above oxblood ledgers—two competing theories of death sharing a single cold basement.",
+      "set": "set2"
     },
     {
-      "id": "base.TacticalDataRunner",
+      "id": "set2.TacticalDataRunner",
       "name": "Tactical Data Runner",
       "types": [
         "Unit"
@@ -3309,10 +3457,11 @@
       "text": "Whenever this unit deals attack damage to a player, gain {B}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "She sprints through storm drains with a burner drive full of discrepancy logs and a Strike Cell clearing her exit."
+      "flavorText": "She sprints through storm drains with a burner drive full of discrepancy logs and a Strike Cell clearing her exit.",
+      "set": "set2"
     },
     {
-      "id": "base.CalculatedAssault",
+      "id": "set2.CalculatedAssault",
       "name": "Ballistic Analysis",
       "types": [
         "Asset"
@@ -3328,10 +3477,11 @@
       "text": "The first time each turn you gain {B}, deal 1 damage to any enemy.\n{1}, {Use}: Forecast 1.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Exposed-wire targeting lenses lock onto the structural seam before the salvaged mortar even leaves the tube."
+      "flavorText": "Exposed-wire targeting lenses lock onto the structural seam before the salvaged mortar even leaves the tube.",
+      "set": "set2"
     },
     {
-      "id": "base.AcceleratedWarhead",
+      "id": "set2.AcceleratedWarhead",
       "name": "Warhead Drone",
       "types": [
         "Unit"
@@ -3354,10 +3504,11 @@
       "text": "When this unit enters play, deal 2 damage to target enemy unit.\n{B}{B}{B}{R}{R} - Deal 4 damage instead.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "A fragile Parallax telemetry frame stripped of its safety governor and strapped to an Ash alchemical payload."
+      "flavorText": "A fragile Parallax telemetry frame stripped of its safety governor and strapped to an Ash alchemical payload.",
+      "set": "set2"
     },
     {
-      "id": "base.ShieldSystemsAnalyst",
+      "id": "set2.ShieldSystemsAnalyst",
       "name": "Shield Systems Analyst",
       "types": [
         "Unit"
@@ -3380,10 +3531,11 @@
       "text": "When this unit enters play, gain {B}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "He watches two monitors at once: Aegis barrier telemetry on the left, and the discrepancy readings he isn't allowed to file on the right."
+      "flavorText": "He watches two monitors at once: Aegis barrier telemetry on the left, and the discrepancy readings he isn't allowed to file on the right.",
+      "set": "set2"
     },
     {
-      "id": "base.ContingencyMatrix",
+      "id": "set2.ContingencyMatrix",
       "name": "Contingency Matrix",
       "types": [
         "Action"
@@ -3403,10 +3555,11 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Twelve failure scenarios modeled in advance—none of which account for the human conscience standing at Gate Seven."
+      "flavorText": "Twelve failure scenarios modeled in advance—none of which account for the human conscience standing at Gate Seven.",
+      "set": "set2"
     },
     {
-      "id": "base.KnowledgeBastion",
+      "id": "set2.KnowledgeBastion",
       "name": "Containment Telemetry Grid",
       "types": [
         "Asset"
@@ -3422,10 +3575,11 @@
       "text": "Whenever you Forecast, give target allied unit 2{S} until end of turn.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Glass observation towers bolted onto brutalist concrete, turning every Forecast into a harder amber wall."
+      "flavorText": "Glass observation towers bolted onto brutalist concrete, turning every Forecast into a harder amber wall.",
+      "set": "set2"
     },
     {
-      "id": "base.CarrionMutator",
+      "id": "set2.CarrionMutator",
       "name": "Carrion Mutator",
       "types": [
         "Unit"
@@ -3448,10 +3602,11 @@
       "text": "When this unit enters play, you may purge a unit card from your discard pile. If you do, give this unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "It haunts the flooded vaults between Weir Nests and Ninth Ledger House, growing thicker on every unclaimed burial."
+      "flavorText": "It haunts the flooded vaults between Weir Nests and Ninth Ledger House, growing thicker on every unclaimed burial.",
+      "set": "set2"
     },
     {
-      "id": "base.AncestralTissue",
+      "id": "set2.AncestralTissue",
       "name": "Ancestral Tissue",
       "types": [
         "Action"
@@ -3467,10 +3622,11 @@
       "text": "Return target unit card from your discard pile to your hand. Give target allied unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "A wax-sealed vial of preserved bloodline marrow—enough to save a failing mutant, if you can stomach the Patron's terms."
+      "flavorText": "A wax-sealed vial of preserved bloodline marrow—enough to save a failing mutant, if you can stomach the Patron's terms.",
+      "set": "set2"
     },
     {
-      "id": "base.DeathfedGrowth",
+      "id": "set2.DeathfedGrowth",
       "name": "Necrobiotic Reactor",
       "types": [
         "Asset"
@@ -3486,10 +3642,11 @@
       "text": "Whenever another allied unit dies, give target allied unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Surgical staples, wet roots, and candlelit mortuary vats—turning quiet decay into relentless cellular momentum."
+      "flavorText": "Surgical staples, wet roots, and candlelit mortuary vats—turning quiet decay into relentless cellular momentum.",
+      "set": "set2"
     },
     {
-      "id": "base.RiotMutant",
+      "id": "set2.RiotMutant",
       "name": "Barricade Mutant",
       "types": [
         "Unit"
@@ -3514,10 +3671,11 @@
       "text": "When this unit enters play, if you attacked with a unit this turn, give it +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Ash districts gave his family shelter from the quarantine sweeps; now he pays the debt in bent riot shields."
+      "flavorText": "Ash districts gave his family shelter from the quarantine sweeps; now he pays the debt in bent riot shields.",
+      "set": "set2"
     },
     {
-      "id": "base.FeralAssault",
+      "id": "set2.FeralAssault",
       "name": "Feral Assault",
       "types": [
         "Action"
@@ -3535,10 +3693,11 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "No tactic survives a chimeric ambush launched out of thick black smoke."
+      "flavorText": "No tactic survives a chimeric ambush launched out of thick black smoke.",
+      "set": "set2"
     },
     {
-      "id": "base.WarbornEvolution",
+      "id": "set2.WarbornEvolution",
       "name": "Combat Adaptation",
       "types": [
         "Asset"
@@ -3554,10 +3713,11 @@
       "text": "Whenever an allied unit deals attack damage to a player, give that unit +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Every street skirmish hardens the survivors—until Ash War Cadres forget they are fighting beside neighbors, not weapons."
+      "flavorText": "Every street skirmish hardens the survivors—until Ash War Cadres forget they are fighting beside neighbors, not weapons.",
+      "set": "set2"
     },
     {
-      "id": "base.LivingRampart",
+      "id": "set2.LivingRampart",
       "name": "Living Rampart",
       "types": [
         "Unit"
@@ -3580,10 +3740,11 @@
       "text": "Whenever this unit survives combat damage, heal 1{H} from it.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "He wears a salvaged checkpoint shield riveted over scar-armoured shoulders, standing where neither Edda nor Oren Vale can yield."
+      "flavorText": "He wears a salvaged checkpoint shield riveted over scar-armoured shoulders, standing where neither Edda nor Oren Vale can yield.",
+      "set": "set2"
     },
     {
-      "id": "base.ReinforcedTissue",
+      "id": "set2.ReinforcedTissue",
       "name": "Reinforced Tissue",
       "types": [
         "Action"
@@ -3601,10 +3762,11 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Composite plating stops the first blow; living Strain cartilage makes sure the second blow never lands the same way."
+      "flavorText": "Composite plating stops the first blow; living Strain cartilage makes sure the second blow never lands the same way.",
+      "set": "set2"
     },
     {
-      "id": "base.BastionEvolution",
+      "id": "set2.BastionEvolution",
       "name": "Reactive Bioarmor",
       "types": [
         "Asset"
@@ -3620,10 +3782,11 @@
       "text": "Whenever an allied unit survives damage or its Shield absorbs damage, give it +0{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Contracted medical triage was supposed to be temporary—until the enamel fused permanently with the patient's ribs."
+      "flavorText": "Contracted medical triage was supposed to be temporary—until the enamel fused permanently with the patient's ribs.",
+      "set": "set2"
     },
     {
-      "id": "base.FuneralSentinel",
+      "id": "set2.FuneralSentinel",
       "name": "Funeral Sentinel",
       "types": [
         "Unit"
@@ -3646,10 +3809,11 @@
       "text": "When this unit dies, return target unit card with cost {1} or less from your discard pile to your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "He stands motionless beside the inscribed stone ledger, guarding both the fallen officers' names and the secret budget that bound them."
+      "flavorText": "He stands motionless beside the inscribed stone ledger, guarding both the fallen officers' names and the secret budget that bound them.",
+      "set": "set2"
     },
     {
-      "id": "base.LastingTribute",
+      "id": "set2.LastingTribute",
       "name": "Final Tribute",
       "types": [
         "Action"
@@ -3665,10 +3829,11 @@
       "text": "Additional Cost — Sacrifice an allied unit.\nGive up to two other allied units 2{S} until end of turn. Draw a card.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "A quiet vigil behind locked brutalist doors—one defender's sworn clearance transferred to the squad holding the gate."
+      "flavorText": "A quiet vigil behind locked brutalist doors—one defender's sworn clearance transferred to the squad holding the gate.",
+      "set": "set2"
     },
     {
-      "id": "base.SanctuaryofRemains",
+      "id": "set2.SanctuaryofRemains",
       "name": "Reliquary of the Fallen",
       "types": [
         "Asset"
@@ -3684,10 +3849,11 @@
       "text": "Whenever another allied unit dies, give target allied unit 2{S} until end of turn. Gain 1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Inspector Hana Saye found the hidden line item under \"structural continuity\"—black mourning drapes and sealed brass drawers."
+      "flavorText": "Inspector Hana Saye found the hidden line item under \"structural continuity\"—black mourning drapes and sealed brass drawers.",
+      "set": "set2"
     },
     {
-      "id": "base.ShieldedSkirmisher",
+      "id": "set2.ShieldedSkirmisher",
       "name": "Shielded Skirmisher",
       "types": [
         "Unit"
@@ -3712,10 +3878,11 @@
       "text": "Whenever this unit attacks, give another attacking allied unit 1{S} until end of turn.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Ex-Directorate composite plates welded with Cinder Row chevrons—a defector who kept the armour and ditched the charter."
+      "flavorText": "Ex-Directorate composite plates welded with Cinder Row chevrons—a defector who kept the armour and ditched the charter.",
+      "set": "set2"
     },
     {
-      "id": "base.CoordinatedBarrage",
+      "id": "set2.CoordinatedBarrage",
       "name": "Coordinated Barrage",
       "types": [
         "Action"
@@ -3733,10 +3900,11 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "For twenty tense minutes, Salvage Crew mortars and Civic Protection shields answered the same radio frequency."
+      "flavorText": "For twenty tense minutes, Salvage Crew mortars and Civic Protection shields answered the same radio frequency.",
+      "set": "set2"
     },
     {
-      "id": "base.ForwardCommand",
+      "id": "set2.ForwardCommand",
       "name": "Forward Command",
       "types": [
         "Asset"
@@ -3752,7 +3920,8 @@
       "text": "Whenever an allied unit attacks, give another attacking allied unit 2{S} until end of turn.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "An amber beacon bolted to a scorched street barricade—proof that both sides can cooperate until the crisis ends and the badges come back out."
+      "flavorText": "An amber beacon bolted to a scorched street barricade—proof that both sides can cooperate until the crisis ends and the badges come back out.",
+      "set": "set2"
     },
     {
       "id": "base.InfernalContract",
@@ -3773,7 +3942,8 @@
       "text": "Draw 2 cards.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "\"Read every syllable aloud,\" the Witness reminded him. \"The entity on the other side of the seal certainly will.\""
+      "flavorText": "\"Read every syllable aloud,\" the Witness reminded him. \"The entity on the other side of the seal certainly will.\"",
+      "set": "base"
     },
     {
       "id": "base.SoulBroker",
@@ -3800,7 +3970,8 @@
       "text": "When this unit enters play, draw a card and lose 2{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "He buys distressed hospital debt at a discount and collects in favours no municipal court recognizes."
+      "flavorText": "He buys distressed hospital debt at a discount and collects in favours no municipal court recognizes.",
+      "set": "base"
     },
     {
       "id": "base.DeathWarrant",
@@ -3822,7 +3993,8 @@
       "supertypes": [
         "Fast"
       ],
-      "flavorText": "Signed in duplicate, stamped in dried crimson wax, and served without appeal."
+      "flavorText": "Signed in duplicate, stamped in dried crimson wax, and served without appeal.",
+      "set": "base"
     },
     {
       "id": "base.ForbiddenResurrection",
@@ -3842,7 +4014,8 @@
       "text": "Return target unit card with cost {5} or less from your discard pile to play.\n{P}{P}{P}{P} - Return a unit card with cost {7} or less instead.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "The dead walk out of the mortuary wearing their own coats—yet never quite matching the signature on file."
+      "flavorText": "The dead walk out of the mortuary wearing their own coats—yet never quite matching the signature on file.",
+      "set": "base"
     },
     {
       "id": "base.PactKeeper",
@@ -3870,7 +4043,8 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.PactAscendant",
-      "flavorText": "A gaunt silhouette draped in tarnished silver, patiently waiting for the contractor to misread a single clause."
+      "flavorText": "A gaunt silhouette draped in tarnished silver, patiently waiting for the contractor to misread a single clause.",
+      "set": "base"
     },
     {
       "id": "base.CreditorofSouls",
@@ -3899,7 +4073,8 @@
       "text": "When this unit enters play, your opponent loses 3{H} and you gain 3{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Candle flames bend toward its coat hem as it tallies arrears that outlived three generations of borrowers."
+      "flavorText": "Candle flames bend toward its coat hem as it tallies arrears that outlived three generations of borrowers.",
+      "set": "base"
     },
     {
       "id": "base.EmergencyOverdrive",
@@ -3919,7 +4094,8 @@
       "text": "Gain {3} this turn.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Tap the substation transformer past redline—if the street lights blow, at least the breach charges fire first."
+      "flavorText": "Tap the substation transformer past redline—if the street lights blow, at least the breach charges fire first.",
+      "set": "base"
     },
     {
       "id": "base.RecklessMercenary",
@@ -3949,7 +4125,8 @@
       "designId": null,
       "supertypes": [],
       "transformInto": "base.InfamousMercenary",
-      "flavorText": "He doesn't attend Street Assemblies or read manifestos, but he clears a checkpoint faster than anyone on the payroll."
+      "flavorText": "He doesn't attend Street Assemblies or read manifestos, but he clears a checkpoint faster than anyone on the payroll.",
+      "set": "base"
     },
     {
       "id": "base.BorrowedVictory",
@@ -3969,10 +4146,11 @@
       "text": "Each allied unit gains +2{A}/+0{H} and Blitz until end of turn.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "\"If they seal the quarter tonight, they'll inherit nothing but warm ash and bent rebar!\" —Jax Orin"
+      "flavorText": "\"If they seal the quarter tonight, they'll inherit nothing but warm ash and bent rebar!\" —Jax Orin",
+      "set": "base"
     },
     {
-      "id": "base.LastCredit",
+      "id": "set2.LastCredit",
       "name": "Desperate Bargain",
       "types": [
         "Action"
@@ -3990,10 +4168,11 @@
       "text": "Gain {4} this turn. Draw a card.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Cinder Row's assemblies voted down Covenant financing twice; the besieged cell signed anyway before sunrise."
+      "flavorText": "Cinder Row's assemblies voted down Covenant financing twice; the besieged cell signed anyway before sunrise.",
+      "set": "set2"
     },
     {
-      "id": "base.DoomsdayCultist",
+      "id": "set2.DoomsdayCultist",
       "name": "Doomsday Cultist",
       "types": [
         "Unit"
@@ -4018,7 +4197,8 @@
       "text": "When this unit dies, deal 3 damage to your opponent.\n{P}{P}{R}{R} - When this unit enters play, you may incur Debt {3}. If you do, give it +2{A}/+2{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Tattered coat, chalked cellar sigils, and a borrowed Debt he has zero intention of living long enough to pay."
+      "flavorText": "Tattered coat, chalked cellar sigils, and a borrowed Debt he has zero intention of living long enough to pay.",
+      "set": "set2"
     },
     {
       "id": "base.PrinciplesofPrediction",
@@ -4034,7 +4214,8 @@
       "text": "Study: Gain {B}. Create a Prediction Terminal.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Rule one of independent telemetry: synchronize three clocks, and treat the mismatch as the real message."
+      "flavorText": "Rule one of independent telemetry: synchronize three clocks, and treat the mismatch as the real message.",
+      "set": "base"
     },
     {
       "id": "base.PredictionTerminal",
@@ -4053,7 +4234,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Thermal paper spools onto the tile all night, listing contingencies for incidents that have not yet been reported."
+      "flavorText": "Thermal paper spools onto the tile all night, listing contingencies for incidents that have not yet been reported.",
+      "set": "base"
     },
     {
       "id": "base.AppliedRegeneration",
@@ -4069,7 +4251,8 @@
       "text": "Study: Gain {G}. Create an Incubation Pod.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "A grey-zone medic's guide to keeping an improvised recovery vat sterile with nothing but boiled water and salvaged coils."
+      "flavorText": "A grey-zone medic's guide to keeping an improvised recovery vat sterile with nothing but boiled water and salvaged coils.",
+      "set": "base"
     },
     {
       "id": "base.IncubationPod",
@@ -4088,7 +4271,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Warm condensation beads inside the repurposed industrial vat while stitched tissue knits in the quiet dark."
+      "flavorText": "Warm condensation beads inside the repurposed industrial vat while stitched tissue knits in the quiet dark.",
+      "set": "base"
     },
     {
       "id": "base.ScriptureoftheDeparted",
@@ -4104,7 +4288,8 @@
       "text": "Study: Gain {P}. Create a Bone Altar.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Funerary rubrics copied from subterranean stone alcoves—older than any modern city plat."
+      "flavorText": "Funerary rubrics copied from subterranean stone alcoves—older than any modern city plat.",
+      "set": "base"
     },
     {
       "id": "base.BoneAltar",
@@ -4123,7 +4308,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Dry bleached ribs set into cellar stone, polished smooth by decades of sworn witnesses laying down their tokens."
+      "flavorText": "Dry bleached ribs set into cellar stone, polished smooth by decades of sworn witnesses laying down their tokens.",
+      "set": "base"
     },
     {
       "id": "base.UrbanWarfareManual",
@@ -4139,7 +4325,8 @@
       "text": "Study: Gain {R}. Create an Ammunition Cache.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Stapled mimeograph sheets teaching civilians how to stash clean water, fuel, and spare primers before a lockdown."
+      "flavorText": "Stapled mimeograph sheets teaching civilians how to stash clean water, fuel, and spare primers before a lockdown.",
+      "set": "base"
     },
     {
       "id": "base.AmmunitionCache",
@@ -4158,7 +4345,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Hidden behind a false coal chute, stamped with a chalk chevron only Relay couriers know how to read."
+      "flavorText": "Hidden behind a false coal chute, stamped with a chalk chevron only Relay couriers know how to read.",
+      "set": "base"
     },
     {
       "id": "base.CivilDefenseProtocol",
@@ -4174,7 +4362,8 @@
       "text": "Study: Gain {Y}. Create a Shield Station.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Standard enclave emergency booklet issued to every badge-holder, detailing shelter sirens and ward-station activation."
+      "flavorText": "Standard enclave emergency booklet issued to every badge-holder, detailing shelter sirens and ward-station activation.",
+      "set": "base"
     },
     {
       "id": "base.ShieldStation",
@@ -4193,7 +4382,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "A modular amber emitter bolted to poured concrete, recharging passing patrol wards on a thirty-second cycle."
+      "flavorText": "A modular amber emitter bolted to poured concrete, recharging passing patrol wards on a thirty-second cycle.",
+      "set": "base"
     },
     {
       "id": "base.AdvancedCognitiveTheory",
@@ -4209,7 +4399,8 @@
       "text": "Study: Gain {B}. Create an Experimental Breakthrough in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Photocopied lecture notes from a defunct university wing—half the equations are crossed out with the warning \"Do not replicate.\""
+      "flavorText": "Photocopied lecture notes from a defunct university wing—half the equations are crossed out with the warning \"Do not replicate.\"",
+      "set": "base"
     },
     {
       "id": "base.EncyclopediaofMutations",
@@ -4225,7 +4416,8 @@
       "text": "Study: Gain {G}. Create a Mutagenic Serum in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "An unaligned field catalog documenting canal fauna, chimeric scar patterns, and which runoff toxins prove irreversible."
+      "flavorText": "An unaligned field catalog documenting canal fauna, chimeric scar patterns, and which runoff toxins prove irreversible.",
+      "set": "base"
     },
     {
       "id": "base.TheForbiddenTestament",
@@ -4241,7 +4433,8 @@
       "text": "Study: Gain {P}. Create an Infernal Contract in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Kept locked in a neutral antique shop's iron safe; every prior owner returned it with one extra signature inside the cover."
+      "flavorText": "Kept locked in a neutral antique shop's iron safe; every prior owner returned it with one extra signature inside the cover.",
+      "set": "base"
     },
     {
       "id": "base.ImprovisedDemolitions",
@@ -4257,7 +4450,8 @@
       "text": "Study: Gain {R}. Create an Explosive Shot in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Grease-stained diagrams for turning scrap pipe and industrial fertilizer into a doorway where concrete used to be."
+      "flavorText": "Grease-stained diagrams for turning scrap pipe and industrial fertilizer into a doorway where concrete used to be.",
+      "set": "base"
     },
     {
       "id": "base.ProtectiveEngineering",
@@ -4273,10 +4467,11 @@
       "text": "Study: Gain {Y}. Create a Shield Technician in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "A retired civil engineer's blueprint collection for modular ward-emitters and mobile barrier rigs."
+      "flavorText": "A retired civil engineer's blueprint collection for modular ward-emitters and mobile barrier rigs.",
+      "set": "base"
     },
     {
-      "id": "base.Bioinformatics",
+      "id": "set2.Bioinformatics",
       "name": "Bioinformatics",
       "types": [
         "Tome"
@@ -4289,10 +4484,11 @@
       "text": "Study: Gain {B} or {G}. Create a Directed Evolution in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Cross-indexed clinical spreadsheets linking anomaly exposure curves to rapid cellular adaptation."
+      "flavorText": "Cross-indexed clinical spreadsheets linking anomaly exposure curves to rapid cellular adaptation.",
+      "set": "set2"
     },
     {
-      "id": "base.OccultSciences",
+      "id": "set2.OccultSciences",
       "name": "Occult Sciences",
       "types": [
         "Tome"
@@ -4305,10 +4501,11 @@
       "text": "Study: Gain {B} or {P}. Create a Forbidden Autopsy in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "An uneasy synthesis of forensic pathology and ritual jurisprudence, compiled by an archivist who refused to join either side."
+      "flavorText": "An uneasy synthesis of forensic pathology and ritual jurisprudence, compiled by an archivist who refused to join either side.",
+      "set": "set2"
     },
     {
-      "id": "base.BallisticTheory",
+      "id": "set2.BallisticTheory",
       "name": "Ballistic Theory",
       "types": [
         "Tome"
@@ -4321,10 +4518,11 @@
       "text": "Study: Gain {B} or {R}. Create a Precision Detonation in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Trajectory tables scribbled beside stripped-down telemetry schematics for high-velocity urban breaches."
+      "flavorText": "Trajectory tables scribbled beside stripped-down telemetry schematics for high-velocity urban breaches.",
+      "set": "set2"
     },
     {
-      "id": "base.PredictiveDefense",
+      "id": "set2.PredictiveDefense",
       "name": "Predictive Defense",
       "types": [
         "Tome"
@@ -4337,10 +4535,11 @@
       "text": "Study: Gain {B} or {Y}. Create a Defensive Calculation in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Risk-scoring models sold by independent consultants to any enclave willing to pay for three seconds of warning."
+      "flavorText": "Risk-scoring models sold by independent consultants to any enclave willing to pay for three seconds of warning.",
+      "set": "set2"
     },
     {
-      "id": "base.Necrobiology",
+      "id": "set2.Necrobiology",
       "name": "Necrobiology",
       "types": [
         "Tome"
@@ -4353,10 +4552,11 @@
       "text": "Study: Gain {G} or {P}. Create a Recycled Biomass in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Field sketches of damp subterranean ecosystems where preserved mortuary tissue refuses to stay inert."
+      "flavorText": "Field sketches of damp subterranean ecosystems where preserved mortuary tissue refuses to stay inert.",
+      "set": "set2"
     },
     {
-      "id": "base.CombatEvolution",
+      "id": "set2.CombatEvolution",
       "name": "Combat Evolution",
       "types": [
         "Tome"
@@ -4369,10 +4569,11 @@
       "text": "Study: Gain {G} or {R}. Create a Frenzied Mutation in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Eyewitness reports from burned factory strips describing how trauma accelerates physical resilience mid-skirmish."
+      "flavorText": "Eyewitness reports from burned factory strips describing how trauma accelerates physical resilience mid-skirmish.",
+      "set": "set2"
     },
     {
-      "id": "base.BiologicalFortification",
+      "id": "set2.BiologicalFortification",
       "name": "Biological Fortification",
       "types": [
         "Tome"
@@ -4385,10 +4586,11 @@
       "text": "Study: Gain {G} or {Y}. Create a Reinforced Tissue in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Comparative stress tests measuring poured concrete and ceramic plates against living chitin under sustained fire."
+      "flavorText": "Comparative stress tests measuring poured concrete and ceramic plates against living chitin under sustained fire.",
+      "set": "set2"
     },
     {
-      "id": "base.RitesofRuin",
+      "id": "set2.RitesofRuin",
       "name": "Rites of Ruin",
       "types": [
         "Tome"
@@ -4401,10 +4603,11 @@
       "text": "Study: Gain {P} or {R}. Create a Desperate Bargain in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Intercepted manifestos and wax-sealed promissory notes documenting the steep price of desperation."
+      "flavorText": "Intercepted manifestos and wax-sealed promissory notes documenting the steep price of desperation.",
+      "set": "set2"
     },
     {
-      "id": "base.FuneralRites",
+      "id": "set2.FuneralRites",
       "name": "Funeral Rites",
       "types": [
         "Tome"
@@ -4417,10 +4620,11 @@
       "text": "Study: Gain {P} or {Y}. Create a Fallen Guardian in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Ceremonial rosters detailing how fallen responders are logged, commemorated, and quietly kept on active ward duty."
+      "flavorText": "Ceremonial rosters detailing how fallen responders are logged, commemorated, and quietly kept on active ward duty.",
+      "set": "set2"
     },
     {
-      "id": "base.CombinedArms",
+      "id": "set2.CombinedArms",
       "name": "Combined Arms",
       "types": [
         "Tome"
@@ -4433,7 +4637,8 @@
       "text": "Study: Gain {R} or {Y}. Create a Covering Fire in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "An independent observer's study of temporary ceasefire corridors where riot shields and street militias moved in lockstep."
+      "flavorText": "An independent observer's study of temporary ceasefire corridors where riot shields and street militias moved in lockstep.",
+      "set": "set2"
     },
     {
       "id": "base.UniversalCompendium",
@@ -4449,7 +4654,8 @@
       "text": "Study: Gain one of {B}, {G}, {P}, {R}, or {Y}. Forecast 1.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Compiled by night-freighters and neutral Tome fences—five incompatible truths bound between a single weathered cover."
+      "flavorText": "Compiled by night-freighters and neutral Tome fences—five incompatible truths bound between a single weathered cover.",
+      "set": "base"
     },
     {
       "id": "base.NeuralAscendant",
@@ -4475,7 +4681,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "She stopped sleeping after the Glass Ward Review; her waking mind now tracks three divergent afternoons at once."
+      "flavorText": "She stopped sleeping after the Glass Ward Review; her waking mind now tracks three divergent afternoons at once.",
+      "set": "base"
     },
     {
       "id": "base.RecoveredAberration",
@@ -4504,7 +4711,8 @@
       "designId": "STRAIN-004",
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "The ward tag finally snapped off when its second shoulder-plate pushed through the sutures."
+      "flavorText": "The ward tag finally snapped off when its second shoulder-plate pushed through the sutures.",
+      "set": "base"
     },
     {
       "id": "base.ThePerfectOrganism",
@@ -4533,7 +4741,8 @@
       "designId": "STRAIN-015",
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Every scar it ever carried has fused into living armour, towering above the concrete pilings in silent defiance."
+      "flavorText": "Every scar it ever carried has fused into living armour, towering above the concrete pilings in silent defiance.",
+      "set": "base"
     },
     {
       "id": "base.PactAscendant",
@@ -4561,7 +4770,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Once six ledgers close in its favor, the demon no longer waits behind the wax seal—it chairs the table."
+      "flavorText": "Once six ledgers close in its favor, the demon no longer waits behind the wax seal—it chairs the table.",
+      "set": "base"
     },
     {
       "id": "base.VeteranHitTeam",
@@ -4589,7 +4799,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Three cracked checkpoints and zero captured couriers—their jackets still smell of cordite and the Blackout Assembly."
+      "flavorText": "Three cracked checkpoints and zero captured couriers—their jackets still smell of cordite and the Blackout Assembly.",
+      "set": "base"
     },
     {
       "id": "base.AegisMarshal",
@@ -4618,7 +4829,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Promoted after holding the perimeter through two consecutive breaches, he carries the quiet weight of every gate he had to close."
+      "flavorText": "Promoted after holding the perimeter through two consecutive breaches, he carries the quiet weight of every gate he had to close.",
+      "set": "base"
     },
     {
       "id": "base.PredictiveDrone",
@@ -4647,7 +4859,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Its lenses rotate toward the doorway four seconds before the latch clicks."
+      "flavorText": "Its lenses rotate toward the doorway four seconds before the latch clicks.",
+      "set": "base"
     },
     {
       "id": "base.QuantumEngineer",
@@ -4673,7 +4886,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "\"The coils aren't leaking Essence,\" he muttered, wiping frost from the housing. \"They're borrowing it from Tuesday.\""
+      "flavorText": "\"The coils aren't leaking Essence,\" he muttered, wiping frost from the housing. \"They're borrowing it from Tuesday.\"",
+      "set": "base"
     },
     {
       "id": "base.RealityShaper",
@@ -4702,7 +4916,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Once an observer learns to edit the margin of error, the margin begins obeying without being asked."
+      "flavorText": "Once an observer learns to edit the margin of error, the margin begins obeying without being asked.",
+      "set": "base"
     },
     {
       "id": "base.PatientOmega",
@@ -4731,7 +4946,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "They sealed the floodgates to erase him; he walked back through the concrete wearing the storm's own resilience."
+      "flavorText": "They sealed the floodgates to erase him; he walked back through the concrete wearing the storm's own resilience.",
+      "set": "base"
     },
     {
       "id": "base.ApexPredator",
@@ -4761,7 +4977,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Even the Ash Salvage Crews leave meat on the canal steps and take the long bridge home."
+      "flavorText": "Even the Ash Salvage Crews leave meat on the canal steps and take the long bridge home.",
+      "set": "base"
     },
     {
       "id": "base.ImmortalMutant",
@@ -4791,7 +5008,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Bullets leave pale dimples that close before the brass hits the wet floor."
+      "flavorText": "Bullets leave pale dimples that close before the brass hits the wet floor.",
+      "set": "base"
     },
     {
       "id": "base.Deathbringer",
@@ -4820,7 +5038,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Two sealed contracts fulfilled without a stray drop of ink earned him the brass key to the inner vault."
+      "flavorText": "Two sealed contracts fulfilled without a stray drop of ink earned him the brass key to the inner vault.",
+      "set": "base"
     },
     {
       "id": "base.SoulPainter",
@@ -4846,7 +5065,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Her brush no longer paints the dead; it rearranges what remains of them into testimony the living cannot refute."
+      "flavorText": "Her brush no longer paints the dead; it rearranges what remains of them into testimony the living cannot refute.",
+      "set": "base"
     },
     {
       "id": "base.KeeperoftheDead",
@@ -4874,7 +5094,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "\"A promise survives its speaker,\" she murmurs, unlocking a brass drawer whose tag predates the hospital above."
+      "flavorText": "\"A promise survives its speaker,\" she murmurs, unlocking a brass drawer whose tag predates the hospital above.",
+      "set": "base"
     },
     {
       "id": "base.NotoriousRaiders",
@@ -4905,7 +5126,8 @@
         "Fast"
       ],
       "generatedOnly": true,
-      "flavorText": "Aegis Internal Assurance lists them as a Class-3 logistics hazard; Cinder Row calls them the reason the soup kitchen still has flour."
+      "flavorText": "Aegis Internal Assurance lists them as a Class-3 logistics hazard; Cinder Row calls them the reason the soup kitchen still has flour.",
+      "set": "base"
     },
     {
       "id": "base.WarStrategist",
@@ -4931,7 +5153,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "She never orders a cell into an alley she hasn't already walked with a crowbar and a burner relay."
+      "flavorText": "She never orders a cell into an alley she hasn't already walked with a crowbar and a burner relay.",
+      "set": "base"
     },
     {
       "id": "base.InfamousMercenary",
@@ -4961,7 +5184,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Consortium dispatchers recognize his silhouette on thermal feed and immediately request heavy barrier reinforcement."
+      "flavorText": "Consortium dispatchers recognize his silhouette on thermal feed and immediately request heavy barrier reinforcement.",
+      "set": "base"
     },
     {
       "id": "base.BarrierEngineer",
@@ -4987,7 +5211,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "She drafts hexagonal containment tolerances by hand—knowing a two-millimeter gap in the ward costs lives on the inside."
+      "flavorText": "She drafts hexagonal containment tolerances by hand—knowing a two-millimeter gap in the ward costs lives on the inside.",
+      "set": "base"
     },
     {
       "id": "base.Citadel",
@@ -5016,7 +5241,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "Hydraulic anchors lock into the asphalt, transforming an armoured carrier into an immovable amber-lit checkpoint."
+      "flavorText": "Hydraulic anchors lock into the asphalt, transforming an armoured carrier into an immovable amber-lit checkpoint.",
+      "set": "base"
     },
     {
       "id": "base.AegisHighCommander",
@@ -5044,7 +5270,8 @@
       "designId": null,
       "supertypes": [],
       "generatedOnly": true,
-      "flavorText": "From a locked-off bridge overlooking Bastion Nine, he allocates barriers and exclusion zones like municipal utilities."
+      "flavorText": "From a locked-off bridge overlooking Bastion Nine, he allocates barriers and exclusion zones like municipal utilities.",
+      "set": "base"
     },
     {
       "id": "base.ProbabilityEngine",
@@ -5065,7 +5292,8 @@
       },
       "text": "{1}, {Use}: Forecast 1.\nTransform: At the end of your turn, if you have completed a Forecast that inspected at least one card on three of your turns while this Asset is in play, transform into Oracle of Singularity.",
       "transformInto": "base.OracleofSingularity",
-      "flavorText": "Brass relays and etched quartz prisms calculate every outcome the Directorate of Methods refuses to publish."
+      "flavorText": "Brass relays and etched quartz prisms calculate every outcome the Directorate of Methods refuses to publish.",
+      "set": "base"
     },
     {
       "id": "base.OracleofSingularity",
@@ -5093,7 +5321,8 @@
       },
       "text": "At the start of your turn, Forecast 2.\nWhenever you gain {B}, give this unit +1{A}/+1{H} until end of turn.\nThe first time each turn you Forecast, draw a card.",
       "generatedOnly": true,
-      "flavorText": "Built to model anomalies, it quietly crossed the threshold and became the only witness left in the room."
+      "flavorText": "Built to model anomalies, it quietly crossed the threshold and became the only witness left in the room.",
+      "set": "base"
     },
     {
       "id": "base.EvolutionaryIncubator",
@@ -5114,7 +5343,8 @@
       },
       "text": "{1}, {Use}: Deal 1 damage to target allied unit.\nTransform: At the end of your turn, if an allied unit has survived actual Health damage on three of your turns while this Asset is in play, transform into The Progenitor.",
       "transformInto": "base.TheProgenitor",
-      "flavorText": "Sable Korr calls it insurance against extinction; Edda Vale calls it the line no clinic should ever cross."
+      "flavorText": "Sable Korr calls it insurance against extinction; Edda Vale calls it the line no clinic should ever cross.",
+      "set": "base"
     },
     {
       "id": "base.TheProgenitor",
@@ -5144,7 +5374,8 @@
       },
       "text": "Whenever another allied unit survives damage, give that unit +1{A}/+1{H}.",
       "generatedOnly": true,
-      "flavorText": "When the vat glass shattered, the entire machine-shop roof groaned under a silhouette no anatomy chart could name."
+      "flavorText": "When the vat glass shattered, the entire machine-shop roof groaned under a silhouette no anatomy chart could name.",
+      "set": "base"
     },
     {
       "id": "base.AltarofAscension",
@@ -5165,7 +5396,8 @@
       },
       "text": "{Use}, Sacrifice an allied unit: Gain 2{H}. Forecast 1.\nTransform: At the end of your turn, if you have sacrificed an allied unit on three of your turns while this Asset is in play, transform into The Unhallowed.",
       "transformInto": "base.TheUnhallowed",
-      "flavorText": "Three nights of sworn offerings warm the cold stone until something older than the city answers the knock."
+      "flavorText": "Three nights of sworn offerings warm the cold stone until something older than the city answers the knock.",
+      "set": "base"
     },
     {
       "id": "base.TheUnhallowed",
@@ -5194,7 +5426,8 @@
       },
       "text": "Whenever you sacrifice an allied unit, your opponent loses 2{H} and you gain 2{H}.\n{Use}, Sacrifice another allied unit: Draw a card.",
       "generatedOnly": true,
-      "flavorText": "Even Mother Selene Voss closes the ledger when it enters the room; its contract was written before ink had a name."
+      "flavorText": "Even Mother Selene Voss closes the ledger when it enters the room; its contract was written before ink had a name.",
+      "set": "base"
     },
     {
       "id": "base.WeaponsDevelopmentFacility",
@@ -5215,7 +5448,8 @@
       },
       "text": "{1}, {Use}: Deal 1 damage to your opponent.\nTransform: At the end of your turn, if you have dealt damage to your opponent on three of your turns while this Asset is in play, transform into Doomsday Arsenal.",
       "transformInto": "base.DoomsdayArsenal",
-      "flavorText": "Behind riveted storm doors, Ash welders strip salvaged Aegis ward-capacitors into volatile breach mortars."
+      "flavorText": "Behind riveted storm doors, Ash welders strip salvaged Aegis ward-capacitors into volatile breach mortars.",
+      "set": "base"
     },
     {
       "id": "base.DoomsdayArsenal",
@@ -5234,7 +5468,8 @@
       "keywords": {},
       "text": "At the start of your turn, create an Explosive Shot in your hand.\nWhenever an allied unit attacks, deal 1 damage to your opponent.\n{2}, {Use}: Deal 3 damage to any enemy.",
       "generatedOnly": true,
-      "flavorText": "When the Salvage Crews finally lift the veto, Cinder Row's basements empty enough ordnance to level a fortified enclave."
+      "flavorText": "When the Salvage Crews finally lift the veto, Cinder Row's basements empty enough ordnance to level a fortified enclave.",
+      "set": "base"
     },
     {
       "id": "base.CitadelConstructionSite",
@@ -5255,7 +5490,8 @@
       },
       "text": "{1}, {Use}: Gain 2{S} until end of turn.\nTransform: At the start of your turn, if this Asset has been in play under your control for three complete intervals between the starts of your turns during which you took no Health damage, transform into The Iron Citadel.",
       "transformInto": "base.TheIronCitadel",
-      "flavorText": "Poured concrete piers and cranes working under 4500K floodlights—three quiet shifts away from a permanent containment enclave."
+      "flavorText": "Poured concrete piers and cranes working under 4500K floodlights—three quiet shifts away from a permanent containment enclave.",
+      "set": "base"
     },
     {
       "id": "base.TheIronCitadel",
@@ -5276,7 +5512,8 @@
       },
       "text": "At the start of your turn, gain 3{S} until end of turn. Mobilize 2.\nCommand 3: Other allied units gain +1{A}/+1{H}.\n{2}, {Use}: Suppress target enemy unit twice.",
       "generatedOnly": true,
-      "flavorText": "Completed ahead of charter schedule: clean air, reliable water, unbroken amber wards, and a gate that never opens without clearance."
+      "flavorText": "Completed ahead of charter schedule: clean air, reliable water, unbroken amber wards, and a gate that never opens without clearance.",
+      "set": "base"
     },
     {
       "id": "base.RecursivePrediction",
@@ -5294,7 +5531,8 @@
       "text": "The first time each turn you Forecast, gain {1} this turn for each card you put on the bottom of your deck that way.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Discard the impossible futures and the remaining ones pay for themselves."
+      "flavorText": "Discard the impossible futures and the remaining ones pay for themselves.",
+      "set": "base"
     },
     {
       "id": "base.NeuralCollective",
@@ -5319,7 +5557,8 @@
       "text": "Whenever you play a card with Insight, give this unit +1{A}/+0{H}.\n{B}{B}{B}{B}{B} - Other allied units with Insight gain +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Twelve paired observers wired to one discrepancy log—each sworn never to ask whose memory just surfaced on the screen."
+      "flavorText": "Twelve paired observers wired to one discrepancy log—each sworn never to ask whose memory just surfaced on the screen.",
+      "set": "base"
     },
     {
       "id": "base.SingularityProtocol",
@@ -5337,7 +5576,8 @@
       "text": "The first time each turn you gain {B}, Forecast 2.\nThe first time each turn you play a card for less than its printed cost, give target enemy unit -2{A}/-0{H} until end of turn and draw a card.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Authorized only when passive telemetry fails and the Methods Council decides an anomaly must be provoked to be measured."
+      "flavorText": "Authorized only when passive telemetry fails and the Methods Council decides an anomaly must be provoked to be measured.",
+      "set": "base"
     },
     {
       "id": "base.SymbioticColony",
@@ -5355,7 +5595,8 @@
       "text": "Whenever an allied unit survives damage, heal 1{H} from another target allied unit.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Mycelial threads cross the wet concrete between cots, carrying fever-heat and immune resilience from the strong to the wounded."
+      "flavorText": "Mycelial threads cross the wet concrete between cots, carrying fever-heat and immune resilience from the strong to the wounded.",
+      "set": "base"
     },
     {
       "id": "base.EvolutionaryOverseer",
@@ -5380,7 +5621,8 @@
       "text": "Whenever another allied unit gains permanent Attack, heal 1{H} from it.\nThe first time each turn another allied unit Transforms, draw a card.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "\"Comfort is a slower quarantine,\" Sable Korr warns the Nests. \"Change now, or be catalogued later.\""
+      "flavorText": "\"Comfort is a slower quarantine,\" Sable Korr warns the Nests. \"Change now, or be catalogued later.\"",
+      "set": "base"
     },
     {
       "id": "base.LivingEcosystem",
@@ -5398,7 +5640,8 @@
       "text": "Whenever an allied unit dies, give target allied unit +1{A}/+1{H}.\n{G}{G}{G}{G}{G} - Allied units with at least 6{A} have Trample.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Moss splits the rebar, vines choke the floodlight pylons, and the ruined factory breathes again on Strain's terms."
+      "flavorText": "Moss splits the rebar, vines choke the floodlight pylons, and the ruined factory breathes again on Strain's terms.",
+      "set": "base"
     },
     {
       "id": "base.EconomyofSouls",
@@ -5416,7 +5659,8 @@
       "text": "Whenever you sacrifice an allied unit, gain {1} this turn. This ability triggers at most three times each turn.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Every bereavement in the grey-zone tenements feeds a quiet clearinghouse beneath the commuter tracks."
+      "flavorText": "Every bereavement in the grey-zone tenements feeds a quiet clearinghouse beneath the commuter tracks.",
+      "set": "base"
     },
     {
       "id": "base.InfernalAccountant",
@@ -5441,7 +5685,8 @@
       "text": "Whenever you incur Debt, create a Bat.\nWhenever you repay Debt, give each allied Bat +1{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Its tarnished abacus clicks in the dark, converting every overdue Essence mark into a fresh swarm beneath the eaves."
+      "flavorText": "Its tarnished abacus clicks in the dark, converting every overdue Essence mark into a fresh swarm beneath the eaves.",
+      "set": "base"
     },
     {
       "id": "base.TheEndlessFuneral",
@@ -5459,7 +5704,8 @@
       "text": "Whenever you sacrifice an allied unit, give this Asset a ritual counter.\n{Use}, Remove three ritual counters from this Asset: Return target unit card with cost {4} or less from your discard pile to play.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Three vigils, three sealed receipts, and the casket lid slides back as if the burial were merely a recess."
+      "flavorText": "Three vigils, three sealed receipts, and the casket lid slides back as if the burial were merely a recess.",
+      "set": "base"
     },
     {
       "id": "base.WarEconomy",
@@ -5477,7 +5723,8 @@
       "text": "The first time each turn an allied unit deals attack damage to your opponent, gain {2} this turn.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Every breached convoy puts fresh copper, fuel cells, and stolen consortium credit straight back into the street."
+      "flavorText": "Every breached convoy puts fresh copper, fuel cells, and stolen consortium credit straight back into the street.",
+      "set": "base"
     },
     {
       "id": "base.InsurgentCommander",
@@ -5502,7 +5749,8 @@
       "text": "Whenever another allied unit with Blitz enters play, deal 1 damage to your opponent.\nOther allied units with Blitz gain +1{A}/+0{H} during your turn.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Elected by raised hands under a flickering sodium lamp, and ready to resign the instant the last checkpoint falls."
+      "flavorText": "Elected by raised hands under a flickering sodium lamp, and ready to resign the instant the last checkpoint falls.",
+      "set": "base"
     },
     {
       "id": "base.ChainReaction",
@@ -5520,7 +5768,8 @@
       "text": "Whenever an Action you control deals damage to an enemy unit, deal 1 damage to your opponent.\nThe first time each turn an Action you control kills an enemy unit, create an Explosive Shot in your hand.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "One ruptured fuel line beneath a barrier pylon turns a single makeshift charge into a block-wide breach."
+      "flavorText": "One ruptured fuel line beneath a barrier pylon turns a single makeshift charge into a block-wide breach.",
+      "set": "base"
     },
     {
       "id": "base.BarrierRecyclingSystem",
@@ -5538,7 +5787,8 @@
       "text": "The first time each turn an allied unit's Shield absorbs damage, gain {1} this turn.\n{Y}{Y}{Y} - Also draw a card.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Kinetic impact absorbed by a hexagonal ward-shield feeds directly back into the enclave's reserve capacitors."
+      "flavorText": "Kinetic impact absorbed by a hexagonal ward-shield feeds directly back into the enclave's reserve capacitors.",
+      "set": "base"
     },
     {
       "id": "base.LogisticsCoordinator",
@@ -5566,7 +5816,8 @@
       "text": "Whenever another allied unit is readied by Mobilize, give it 1{S} until end of turn.\nCommand 3: Other allied units gain +0{A}/+1{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "She keeps twelve checkpoints fed, rotated, and shielded—proof that endurance is an engineering problem."
+      "flavorText": "She keeps twelve checkpoints fed, rotated, and shielded—proof that endurance is an engineering problem.",
+      "set": "base"
     },
     {
       "id": "base.DirectorateHeadquarters",
@@ -5586,7 +5837,8 @@
       "text": "Command 2: At the start of your turn, draw a card.\nCommand 4: At the end of your turn, Mobilize 2.\nCommand 6: Allied units gain +2{A}/+2{H}.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Where Elian Rusk signs municipal defense charters on the upper floors while Hana Saye audits the Seventh Gate logs below."
+      "flavorText": "Where Elian Rusk signs municipal defense charters on the upper floors while Hana Saye audits the Seventh Gate logs below.",
+      "set": "base"
     },
     {
       "id": "base.TheTheoryofEverything",
@@ -5604,7 +5856,8 @@
       "text": "At the start of your turn, Forecast 2.\nAt the end of your turn, if you have at least 15{B}, you win the game.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "\"Record what cannot agree long enough, and the contradictions stop fighting—they snap into a single, terrifying grammar.\" —Ilya Sorn"
+      "flavorText": "\"Record what cannot agree long enough, and the contradictions stop fighting—they snap into a single, terrifying grammar.\" —Ilya Sorn",
+      "set": "base"
     },
     {
       "id": "base.TheFinalEvolution",
@@ -5622,7 +5875,8 @@
       "text": "Whenever an allied unit Transforms, give it +1{A}/+1{H}.\nAt the end of your turn, if you control at least three transformed units, each with at least 5{A} and 5{H}, you win the game.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "When three reshaped titans stand unbroken beneath the open sky, no charter or concrete wall can claim the city's flesh again."
+      "flavorText": "When three reshaped titans stand unbroken beneath the open sky, no charter or concrete wall can claim the city's flesh again.",
+      "set": "base"
     },
     {
       "id": "base.TheGreatOffering",
@@ -5640,7 +5894,8 @@
       "text": "Whenever you sacrifice an allied unit, give this Asset a soul counter.\n{1}, {Use}, Sacrifice an allied unit: Forecast 1.\nAt the end of your turn, if this Asset has at least 14 soul counters, you win the game.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Twenty sworn witnesses laid their brass keys upon the vault table—and the Threshold opened wide enough to swallow the block."
+      "flavorText": "Twenty sworn witnesses laid their brass keys upon the vault table—and the Threshold opened wide enough to swallow the block.",
+      "set": "base"
     },
     {
       "id": "base.TotalWar",
@@ -5658,7 +5913,8 @@
       "text": "Whenever an allied unit attacks, give this Asset an assault counter.\nWhenever an allied unit dies during your turn, deal 1 damage to your opponent.\nAt the end of your turn, if this Asset has at least 15 assault counters, you win the game.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "When twenty-five barricades ignite across the city at once, no private charter can hold the streets together."
+      "flavorText": "When twenty-five barricades ignite across the city at once, no private charter can hold the streets together.",
+      "set": "base"
     },
     {
       "id": "base.AbsoluteDominion",
@@ -5678,7 +5934,8 @@
       "text": "Command 3: At the start of your turn, Mobilize 1.\nCommand 5: At the end of your turn, give this Asset a dominion counter.\nAt the end of your turn, if this Asset has at least 5 dominion counters, you win the game.",
       "designId": null,
       "supertypes": [],
-      "flavorText": "Every corridor verified, every perimeter locked, every discrepancy sealed behind poured concrete—continuity achieved at total cost."
+      "flavorText": "Every corridor verified, every perimeter locked, every discrepancy sealed behind poured concrete—continuity achieved at total cost.",
+      "set": "base"
     },
     {
       "id": "base.DemolitionCharge",
@@ -5698,7 +5955,8 @@
       "keywords": {},
       "text": "Destroy target enemy Asset. Deal 1 damage to its controller.\n{R}{R}{R} - Deal 2 damage instead.",
       "designId": null,
-      "flavorText": "Packed with salvaged cordite and alchemical primer—three seconds to clear the doorway, zero seconds for the concrete to argue."
+      "flavorText": "Packed with salvaged cordite and alchemical primer—three seconds to clear the doorway, zero seconds for the concrete to argue.",
+      "set": "base"
     },
     {
       "id": "base.StructuralReclamation",
@@ -5716,7 +5974,8 @@
       "keywords": {},
       "text": "Destroy target enemy Asset. Heal 2{H} from target allied unit.\n{G}{G}{G} - Also give that allied unit +1{A}/+1{H}.",
       "designId": null,
-      "flavorText": "Where an Aegis pylon cracks, wet canal moss fills the seam before morning—and the Nests harvest every intact fitting."
+      "flavorText": "Where an Aegis pylon cracks, wet canal moss fills the seam before morning—and the Nests harvest every intact fitting.",
+      "set": "base"
     },
     {
       "id": "base.ForeclosureWrit",
@@ -5736,7 +5995,8 @@
       },
       "text": "Lien target enemy unit or Asset 2.\n{P}{P}{P} - Lien it 3 instead.",
       "designId": null,
-      "flavorText": "Stamped in plum wax and nailed straight to the doorpost; until the arrears clear, nothing inside belongs to the living."
+      "flavorText": "Stamped in plum wax and nailed straight to the doorpost; until the arrears clear, nothing inside belongs to the living.",
+      "set": "base"
     },
     {
       "id": "base.ContainmentLockdown",
@@ -5756,7 +6016,8 @@
       "keywords": {},
       "text": "Lockdown target enemy Asset 2. Draw a card.\n{Y}{Y}{Y} - Lockdown it 3 instead.",
       "designId": null,
-      "flavorText": "Amber bulkheads drop on a three-second siren, sealing the anomalous hardware behind poured concrete until Internal Assurance signs off."
+      "flavorText": "Amber bulkheads drop on a three-second siren, sealing the anomalous hardware behind poured concrete until Internal Assurance signs off.",
+      "set": "base"
     },
     {
       "id": "base.SignalInterruption",
@@ -5778,7 +6039,8 @@
       },
       "text": "Cancel target Action or Asset unless its controller pays {2}.\n{B}{B}{B}{B} - Cancel it unless its controller pays {4} instead.",
       "designId": null,
-      "flavorText": "A hairline phase-shift across the glass emitter turns a coordinated order into static before it reaches the ward."
+      "flavorText": "A hairline phase-shift across the glass emitter turns a coordinated order into static before it reaches the ward.",
+      "set": "base"
     },
     {
       "id": "base.LedgerAudit",
@@ -5796,7 +6058,8 @@
       "keywords": {},
       "text": "Look at your opponent's hand and choose a non-Tome card in it. Your opponent discards that card and you lose 2{H}.",
       "designId": null,
-      "flavorText": "Every hidden reserve has a paper trail; the Ninth Ledger House simply collects the filing fee in living pulse."
+      "flavorText": "Every hidden reserve has a paper trail; the Ninth Ledger House simply collects the filing fee in living pulse.",
+      "set": "base"
     },
     {
       "id": "base.ComplianceHold",
@@ -5818,7 +6081,8 @@
       },
       "text": "Look at your opponent's hand and choose a non-Tome card in it. That card costs {2} more to play until the end of your opponent's next turn.",
       "designId": null,
-      "flavorText": "Pending Three-Point Verification, the requisition remains frozen in Bastion Nine's queue—indefinitely if the badge fails to clear."
+      "flavorText": "Pending Three-Point Verification, the requisition remains frozen in Bastion Nine's queue—indefinitely if the badge fails to clear.",
+      "set": "base"
     },
     {
       "id": "base.SoulForeclosure",
@@ -5838,7 +6102,8 @@
       "keywords": {},
       "text": "Purge up to 3 target cards from any discard piles. Heal 1{H} from you for each card purged this way.",
       "designId": null,
-      "flavorText": "When the Witness sweeps the unclaimed drawers, the Patron House takes both the residue and the quiet relief of a balanced book."
+      "flavorText": "When the Witness sweeps the unclaimed drawers, the Patron House takes both the residue and the quiet relief of a balanced book.",
+      "set": "base"
     },
     {
       "id": "base.SanctuaryQuarantine",
@@ -5858,7 +6123,8 @@
       "keywords": {},
       "text": "Purge up to 3 target cards from your opponent's discard pile. Give target allied unit 1{S} until end of turn.\n{Y}{Y}{Y} - Draw a card.",
       "designId": null,
-      "flavorText": "Standard enclave bio-hygiene: incinerate the unverified remains, sterilize the floor, and reinforce the perimeter squad's wards."
+      "flavorText": "Standard enclave bio-hygiene: incinerate the unverified remains, sterilize the floor, and reinforce the perimeter squad's wards.",
+      "set": "base"
     },
     {
       "id": "base.CinderRowBreacher",
@@ -5885,7 +6151,8 @@
       },
       "text": "When this unit enters play, deal 1 damage to target enemy unit. If that unit has Shield, remove 1{S} from it before dealing damage.",
       "designId": null,
-      "flavorText": "He carries a salvaged pry-bar and a shaped charge milled to crack amber hexagonal plates on the first knock."
+      "flavorText": "He carries a salvaged pry-bar and a shaped charge milled to crack amber hexagonal plates on the first knock.",
+      "set": "base"
     },
     {
       "id": "base.OrdnanceVanguard",
@@ -5913,7 +6180,8 @@
       },
       "text": "When this unit enters play, deal 2 damage to target enemy unit.",
       "designId": null,
-      "flavorText": "First through the smoke with a shoulder-fired mortar welded out of scavenged boiler pipe."
+      "flavorText": "First through the smoke with a shoulder-fired mortar welded out of scavenged boiler pipe.",
+      "set": "base"
     },
     {
       "id": "base.ScorchlineDemolisher",
@@ -5940,7 +6208,8 @@
       },
       "text": "Whenever this unit attacks, deal 2 damage to your opponent.",
       "designId": null,
-      "flavorText": "She doesn't wait for the barricades to clear—she rolls the primer barrels straight into the floodlight cones."
+      "flavorText": "She doesn't wait for the barricades to clear—she rolls the primer barrels straight into the floodlight cones.",
+      "set": "base"
     },
     {
       "id": "base.AshfrontSiegebreaker",
@@ -5968,7 +6237,8 @@
       },
       "text": "When this unit enters play, deal 2 damage to each enemy unit.",
       "designId": null,
-      "flavorText": "When the Street Assembly votes to break a fortified checkpoint, he brings enough cordite to rattle windows three blocks away."
+      "flavorText": "When the Street Assembly votes to break a fortified checkpoint, he brings enough cordite to rattle windows three blocks away.",
+      "set": "base"
     },
     {
       "id": "base.Bat",
@@ -5996,7 +6266,8 @@
       "text": "",
       "designId": null,
       "generatedOnly": true,
-      "flavorText": "Silent, paper-winged witnesses roosting under Covenant rafters, drawn to fresh wax and cooling blood."
+      "flavorText": "Silent, paper-winged witnesses roosting under Covenant rafters, drawn to fresh wax and cooling blood.",
+      "set": "base"
     },
     {
       "id": "base.Zombie",
@@ -6024,7 +6295,8 @@
       "text": "",
       "designId": null,
       "generatedOnly": true,
-      "flavorText": "Stitched back into motion by a mortuary clause that outlived its tenant—stiff, obedient, and rotting on borrowed time."
+      "flavorText": "Stitched back into motion by a mortuary clause that outlived its tenant—stiff, obedient, and rotting on borrowed time.",
+      "set": "base"
     }
   ]
 }

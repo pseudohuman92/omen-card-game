@@ -21,6 +21,13 @@ var submit_button: Button
 var deck_count_label: Label
 var error_label: Label
 var page_status_label: Label
+var set_filter_button: OptionButton
+
+const SET_FILTER_OPTIONS := [
+	{"label": "All Sets", "code": "all"},
+	{"label": "Set 1", "code": "base"},
+	{"label": "Set 2", "code": "set2"},
+]
 
 func is_draft_mode() -> bool:
 	return _draft_mode
@@ -33,6 +40,8 @@ func _ready():
 	deck_count_label = find_child("DeckCount", true, false) as Label
 	error_label = find_child("DraftError", true, false) as Label
 	page_status_label = find_child("PageStatus", true, false) as Label
+	set_filter_button = find_child("SetFilter", true, false) as OptionButton
+	_setup_set_filter()
 	_draft_mode = not GS.draft_pool_decklist.is_empty()
 	_configure_mode_ui()
 	if _draft_mode:
@@ -50,6 +59,25 @@ func _ready():
 	else:
 		GS.socket.get_collection()
 	update_deck_count()
+
+func _setup_set_filter() -> void:
+	if not is_instance_valid(set_filter_button):
+		return
+	set_filter_button.clear()
+	for option in SET_FILTER_OPTIONS:
+		set_filter_button.add_item(option.label)
+	set_filter_button.select(0)
+	if not set_filter_button.item_selected.is_connected(_on_set_filter_selected):
+		set_filter_button.item_selected.connect(_on_set_filter_selected)
+
+func _on_set_filter_selected(index: int) -> void:
+	if index < 0 or index >= SET_FILTER_OPTIONS.size():
+		return
+	var coll := find_child("Collection", true, false)
+	if is_instance_valid(coll):
+		coll.set_filter = SET_FILTER_OPTIONS[index].code
+		coll.page = 0
+		coll.populate()
 
 func _configure_mode_ui() -> void:
 	var deck_name_edit := find_child("DeckName", true, false) as Control
@@ -69,6 +97,8 @@ func _configure_mode_ui() -> void:
 		load_btn.visible = not _draft_mode
 	if is_instance_valid(new_btn):
 		new_btn.visible = not _draft_mode
+	if is_instance_valid(set_filter_button):
+		set_filter_button.visible = not _draft_mode
 	if is_instance_valid(error_label):
 		error_label.visible = false
 		error_label.text = ""
