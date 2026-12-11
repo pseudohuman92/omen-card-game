@@ -416,10 +416,13 @@ public class Draft {
             int quantity;
             try { quantity = Integer.parseInt(parts[0]); }
             catch (NumberFormatException e) { throw new IllegalArgumentException("Malformed draft deck quantity", e); }
-            if (quantity < 1 || !available.containsKey(parts[1]))
+            com.visitor.card.CardVariantRegistry.ParsedDeckCardToken parsed =
+                    com.visitor.card.CardVariantRegistry.parseDeckCardToken(parts[1]);
+            String canonicalKey = parsed.rawCardName.trim();
+            if (quantity < 1 || !available.containsKey(canonicalKey))
                 throw new IllegalArgumentException("Card is not in the drafted pool");
-            chosen.merge(parts[1], quantity, Integer::sum);
-            if (chosen.get(parts[1]) > available.get(parts[1]))
+            chosen.merge(canonicalKey, quantity, Integer::sum);
+            if (chosen.get(canonicalKey) > available.get(canonicalKey))
                 throw new IllegalArgumentException("Too many copies of a drafted card");
             count += quantity;
         }

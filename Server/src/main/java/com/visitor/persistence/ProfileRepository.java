@@ -14,4 +14,8 @@ public interface ProfileRepository {
     void markTutorialChapterCompleted(UUID playerId, String scenarioId, boolean tutorialComplete, long updatedAtEpochMs);
 
     void updateRank(UUID playerId, String ladder, PlayerRankRecord updatedRank, long updatedAtEpochMs);
+
+    void updateCardVariantPreference(UUID playerId, String canonicalCardId, String encodedSpec, long updatedAtEpochMs);
+
+    void grantCardVariantOwnership(UUID playerId, String ownershipKey, long updatedAtEpochMs);
 }

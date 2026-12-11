@@ -40,6 +40,7 @@ func load_():
 	find_parent("DeckBuilder").find_child("LoadDeckDialog").show()
 
 func _resolve_entries_from_collection(entries: Array) -> Dictionary:
+	var CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")
 	var cards: Array = []
 	for entry in entries:
 		var target_key = CS.canonical_card_key_from_parts(entry.set, entry.card).to_lower()
@@ -50,8 +51,13 @@ func _resolve_entries_from_collection(entries: Array) -> Dictionary:
 				break
 		if match_card == null:
 			return {"error": "Card not found in your collection: " + entry.set + "." + entry.card}
+		var art_id := str(entry.get("art_variant_id", ""))
+		var foil_style := CardVariantCatalog.sanitize_foil_style(entry.get("foil_style", CardVariantCatalog.FOIL_STANDARD))
+		var resolved_card = match_card
+		if not art_id.is_empty() or foil_style != CardVariantCatalog.FOIL_STANDARD:
+			resolved_card = CardVariantCatalog.clone_card_with_cosmetics(match_card, art_id, foil_style)
 		for i in entry.count:
-			cards.append(match_card)
+			cards.append(resolved_card)
 	cards.sort_custom(CS.compare_cost_name_cardP)
 	return {"cards": cards}
 

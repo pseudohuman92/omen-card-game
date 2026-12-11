@@ -37,12 +37,16 @@ const DESCRIPTIONS = {
 }
 
 const RELATED = preload("res://src/Cards/RelatedCardPreview.gd")
+const CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")
 var _related_controls: Array[Control] = []
 var _preview_card: Control
 var _tooltip_panel: Control
 var _tooltip_scroll: ScrollContainer
 var _lore_panel: Control
 var _flavor_label: Label
+var _cosmetic_badge: Control
+var _customize_button: Button
+var _preview_card_data
 var _close_button: Button
 var _background_pressed := false
 var _touch_index := -1
@@ -51,6 +55,7 @@ var _touch_background_pressed := false
 func setup(card_data, collection_card := false, square := false):
 	# Build the card and side column (Lore + keyword reminders) inside a root-level overlay.
 	layer = 130
+	_preview_card_data = card_data
 	var viewport_size := get_viewport().get_visible_rect().size
 	var safe := TouchInput.get_safe_insets(get_viewport())
 	var safe_left: float = safe["left"]
@@ -102,6 +107,35 @@ func setup(card_data, collection_card := false, square := false):
 		safe_top + (usable_size.y - preview_size.y) * 0.5
 	)
 	_preview_card = _add_card(surface, card_data, origin, card_size, preview_scale)
+	var cosmetic_text := CardVariantCatalog.describe_cosmetic_badge(card_data)
+	if not cosmetic_text.is_empty():
+		var badge := PanelContainer.new()
+		badge.name = "CosmeticVariantBadge"
+		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var accent: Color = CardVariantCatalog.foil_accent(CardVariantCatalog.get_card_foil_style(card_data))
+		var badge_style := StyleBoxFlat.new()
+		badge_style.bg_color = Color(0.06, 0.075, 0.09, 0.94)
+		badge_style.border_color = accent
+		badge_style.set_border_width_all(1)
+		badge_style.set_corner_radius_all(4)
+		badge_style.content_margin_left = 12.0
+		badge_style.content_margin_right = 12.0
+		badge_style.content_margin_top = 4.0
+		badge_style.content_margin_bottom = 4.0
+		badge.add_theme_stylebox_override("panel", badge_style)
+		var lbl := Label.new()
+		lbl.name = "CosmeticVariantLabel"
+		lbl.text = "✦  " + cosmetic_text
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.add_theme_font_override("font", HEADING_FONT)
+		lbl.add_theme_font_size_override("font_size", 16)
+		lbl.add_theme_color_override("font_color", accent)
+		lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		badge.add_child(lbl)
+		badge.position = Vector2(origin.x, maxf(safe_top + 12.0, origin.y - 38.0))
+		badge.size = Vector2(preview_size.x, 30.0)
+		surface.add_child(badge)
+		_cosmetic_badge = badge
 	var x := origin.x + preview_size.x + gap
 	for item in related:
 		var y := safe_top + (usable_size.y - related_size.y) * 0.5
@@ -118,6 +152,28 @@ func setup(card_data, collection_card := false, square := false):
 		x += related_size.x + gap
 	if has_side_panel:
 		_add_tooltips(surface, abilities, flavor_text, Vector2(x, origin.y), tooltip_width, usable_size.y - 48.0)
+
+	if collection_card:
+		var host_scene = get_parent()
+		if is_instance_valid(host_scene) and host_scene.has_method("open_variant_picker"):
+			_customize_button = Button.new()
+			_customize_button.name = "CustomizeStyleButton"
+			_customize_button.text = "✦ STYLE & FOIL"
+			_customize_button.theme_type_variation = &"PrimaryButton"
+			_customize_button.custom_minimum_size = Vector2(180, 48)
+			_customize_button.size = Vector2(188, 48)
+			_customize_button.position = Vector2(viewport_size.x - safe_right - 334.0, safe_top + 16.0)
+			_customize_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+			_customize_button.add_theme_font_override("font", HEADING_FONT)
+			_customize_button.add_theme_font_size_override("font_size", 19)
+			_customize_button.pressed.connect(func():
+				var target_card = _preview_card_data
+				var target_scene = host_scene
+				GS.close_bigger_popup()
+				if is_instance_valid(target_scene) and target_scene.has_method("open_variant_picker"):
+					target_scene.call("open_variant_picker", target_card)
+			)
+			surface.add_child(_customize_button)
 
 	_close_button = Button.new()
 	_close_button.name = "ClosePreviewButton"
@@ -319,10 +375,13 @@ func _ignore_mouse(node: Node):
 		_ignore_mouse(child)
 
 func _inside_content(point: Vector2) -> bool:
-	for control in [_preview_card, _tooltip_panel] + _related_controls:
+	for control in [_preview_card, _tooltip_panel, _cosmetic_badge, _customize_button] + _related_controls:
 		if is_instance_valid(control) and control.get_global_rect().has_point(point):
 			return true
 	return false
+
+func _inside_customize_button(point: Vector2) -> bool:
+	return is_instance_valid(_customize_button) and _customize_button.get_global_rect().has_point(point)
 
 func _inside_close_button(point: Vector2) -> bool:
 	return is_instance_valid(_close_button) and _close_button.get_global_rect().has_point(point)
@@ -348,6 +407,9 @@ func _input(event):
 			return
 		if event.button_index == MOUSE_BUTTON_LEFT:
 			if event.pressed:
+				if _inside_customize_button(event.position):
+					_customize_button.pressed.emit()
+					return
 				_background_pressed = (not _inside_content(event.position)) or _inside_close_button(event.position)
 			else:
 				if _background_pressed and ((not _inside_content(event.position)) or _inside_close_button(event.position)):
@@ -360,6 +422,9 @@ func _input(event):
 		get_viewport().set_input_as_handled()
 		if event.pressed:
 			if _touch_index == -1:
+				if _inside_customize_button(event.position):
+					_customize_button.pressed.emit()
+					return
 				_touch_index = event.index
 				_touch_background_pressed = (not _inside_content(event.position)) or _inside_close_button(event.position)
 		elif event.index == _touch_index:

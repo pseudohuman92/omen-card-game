@@ -56,6 +56,43 @@ public abstract class Card implements Targetable {
     private final CounterMap<Keyword> turnlyNumberedKeywords;
     private boolean adaptedThisTurn;
     private Transforming transforming;
+    private String artVariantId = "";
+    private Types.FoilStyle foilStyle = Types.FoilStyle.STANDARD;
+
+    /** Canonical set-qualified catalog identifier (e.g. {@code base.NuclearBlast}). */
+    public final String getCanonicalCardId() {
+        String pkg = getClass().getPackageName();
+        String set = pkg.substring(pkg.lastIndexOf('.') + 1);
+        return set + "." + getClass().getSimpleName();
+    }
+
+    public final String getArtVariantId() {
+        return artVariantId == null ? "" : artVariantId;
+    }
+
+    public final Types.FoilStyle getFoilStyle() {
+        return foilStyle == null ? Types.FoilStyle.STANDARD : foilStyle;
+    }
+
+    /**
+     * Apply a cosmetic art variant and foil treatment to this card instance.
+     * Unknown or invalid values gracefully fall back to standard presentation.
+     */
+    public final void setCosmeticVariant(String rawArtVariantId, Types.FoilStyle rawFoilStyle) {
+        CardVariantRegistry.CardVariantSpec normalized = CardVariantRegistry.normalizeForCard(
+                getCanonicalCardId(), rawArtVariantId, rawFoilStyle, null, java.util.Collections.emptySet());
+        this.artVariantId = normalized.artVariantId;
+        this.foilStyle = normalized.foilStyle;
+    }
+
+    public final void setCosmeticVariant(CardVariantRegistry.CardVariantSpec spec) {
+        if (spec == null) {
+            this.artVariantId = "";
+            this.foilStyle = Types.FoilStyle.STANDARD;
+            return;
+        }
+        setCosmeticVariant(spec.artVariantId, spec.foilStyle);
+    }
 
     /** Progress and form references are shared by the source and replacement objects. */
     public final com.visitor.game.TransformProgress getTransformProgress() { return transforming.progress(); }
@@ -219,6 +256,16 @@ public abstract class Card implements Targetable {
             copyExternalObserverStateFrom(source);
         if (source.attachable != null && attachable != null)
             attachable.copyRuntimeStateFrom(source.attachable);
+        // Cosmetic variants carry across Transform: check controller's destination preference first,
+        // falling back to the source card's foil and matching art variant if registered for this form.
+        String destCanonical = getCanonicalCardId();
+        CardVariantRegistry.CardVariantSpec destPref = (game != null && controller != null)
+                ? game.resolvePlayerCardVariant(controller, destCanonical)
+                : CardVariantRegistry.CardVariantSpec.STANDARD;
+        String inheritedArt = !destPref.artVariantId.isEmpty() ? destPref.artVariantId : source.artVariantId;
+        Types.FoilStyle inheritedFoil = destPref.foilStyle != Types.FoilStyle.STANDARD
+                ? destPref.foilStyle : source.foilStyle;
+        setCosmeticVariant(inheritedArt, inheritedFoil);
     }
 
     public void addCounters(String name, int count) {
@@ -1034,6 +1081,7 @@ public abstract class Card implements Targetable {
         if (!className.startsWith(prefix)) throw new IllegalStateException("Cannot copy " + className);
         Card copy = HelperFunctions.createCard(game, newController, className.substring(prefix.length()));
         if (copy == null) throw new IllegalStateException("Cannot copy " + className);
+        copy.setCosmeticVariant(artVariantId, foilStyle);
         if (transforming != null && transforming.progress().isTransformed()) {
             if (transforming.activeForm() != this)
                 throw new IllegalStateException("Only the active transformed form can be copied");
@@ -1138,6 +1186,8 @@ public abstract class Card implements Targetable {
                 .setDepleted(depleted)
                 .setDescription(getClientDescription())
                 .setFlavorText(flavorText != null ? flavorText : "")
+                .setArtVariantId(getArtVariantId())
+                .setFoilStyle(getFoilStyle())
                 .addAllTypes(types.transformToStringList())
                 .addAllSubtypes(subtypes.transformToStringList())
                 .addAllAttachments(attachments.transformToStringList())

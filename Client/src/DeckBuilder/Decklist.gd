@@ -4,25 +4,34 @@ extends VBoxContainer
 # (Sideboard tab). Consecutive copies of the same set/card collapse into one row.
 
 const ListCardScript = preload("res://src/DeckBuilder/DeckBuilderListCard.gd")
+const CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")
 
 func populate(cards, zone_name: String = "main", builder = null):
 	clear()
 	var i = 0
 	while i < cards.size():
 		var card = cards[i]
+		var card_art := CardVariantCatalog.get_card_art_variant_id(card)
+		var card_foil := CardVariantCatalog.get_card_foil_style(card)
 		var count = 0
-		while i < cards.size() and card.get_name() == cards[i].get_name() and card.get_set() == cards[i].get_set():
+		while i < cards.size() \
+				and card.get_name() == cards[i].get_name() \
+				and card.get_set() == cards[i].get_set() \
+				and card_art == CardVariantCatalog.get_card_art_variant_id(cards[i]) \
+				and card_foil == CardVariantCatalog.get_card_foil_style(cards[i]):
 			i += 1
 			count += 1
 		var c = GS.DecklistCardScene.instantiate()
 		if is_instance_valid(builder) and builder.has_method("move_card_between_zones"):
 			c.set_script(ListCardScript)
+			var style_cb: Callable = builder.open_variant_picker if builder.has_method("open_variant_picker") else Callable()
 			c.setup_constructed_row(
 				card,
 				count,
 				zone_name,
 				builder.remove_card_from_active_zone,
-				builder.move_card_between_zones
+				builder.move_card_between_zones,
+				style_cb
 			)
 		else:
 			c.setup(card, count)

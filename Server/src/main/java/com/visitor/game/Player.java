@@ -43,6 +43,45 @@ public class Player implements Targetable {
     public CounterMap<Knowledge> knowledgePool;
     public Damagable damagable;
     public Clock clock;
+    private final java.util.Map<String, com.visitor.card.CardVariantRegistry.CardVariantSpec> cardVariantPreferences = new java.util.LinkedHashMap<>();
+
+    public void applyCardVariantPreferences(
+            java.util.Map<String, com.visitor.card.CardVariantRegistry.CardVariantSpec> preferences) {
+        if (preferences == null || preferences.isEmpty()) {
+            return;
+        }
+        for (java.util.Map.Entry<String, com.visitor.card.CardVariantRegistry.CardVariantSpec> entry : preferences.entrySet()) {
+            if (entry.getKey() == null || entry.getValue() == null) continue;
+            String canonical = com.visitor.card.CardVariantRegistry.resolveCanonicalId(entry.getKey());
+            com.visitor.card.CardVariantRegistry.CardVariantSpec normalized =
+                    com.visitor.card.CardVariantRegistry.normalizeForCard(canonical, entry.getValue());
+            if (!normalized.isStandard()) {
+                cardVariantPreferences.put(canonical, normalized);
+            }
+        }
+        if (deck != null) {
+            for (Card c : deck) {
+                com.visitor.card.CardVariantRegistry.CardVariantSpec pref = resolveVariantForCard(c.getCanonicalCardId());
+                if (!pref.isStandard()) {
+                    String art = c.getArtVariantId().isEmpty() ? pref.artVariantId : c.getArtVariantId();
+                    Types.FoilStyle foil = c.getFoilStyle() == Types.FoilStyle.STANDARD ? pref.foilStyle : c.getFoilStyle();
+                    c.setCosmeticVariant(art, foil);
+                }
+            }
+        }
+    }
+
+    public com.visitor.card.CardVariantRegistry.CardVariantSpec resolveVariantForCard(String canonicalCardId) {
+        if (canonicalCardId == null || canonicalCardId.isBlank()) {
+            return com.visitor.card.CardVariantRegistry.CardVariantSpec.STANDARD;
+        }
+        com.visitor.card.CardVariantRegistry.CardVariantSpec direct = cardVariantPreferences.get(canonicalCardId);
+        if (direct != null) {
+            return direct;
+        }
+        String resolved = com.visitor.card.CardVariantRegistry.resolveCanonicalId(canonicalCardId);
+        return cardVariantPreferences.getOrDefault(resolved, com.visitor.card.CardVariantRegistry.CardVariantSpec.STANDARD);
+    }
 
 
     public Player(Game game, String username, String[] decklist) {

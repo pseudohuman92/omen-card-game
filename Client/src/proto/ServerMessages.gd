@@ -731,6 +731,19 @@ class LoginResponse:
 		service.func_ref = Callable(self, "add_activeRuns")
 		data[__activeRuns.tag] = service
 
+		var __selectedCardVariants_default: Array[CardVariantPreferenceP] = []
+		__selectedCardVariants = PBField.new("selectedCardVariants", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 9, true, __selectedCardVariants_default)
+		service = PBServiceField.new()
+		service.field = __selectedCardVariants
+		service.func_ref = Callable(self, "add_selectedCardVariants")
+		data[__selectedCardVariants.tag] = service
+
+		var __ownedCardVariants_default: Array[String] = []
+		__ownedCardVariants = PBField.new("ownedCardVariants", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 10, true, __ownedCardVariants_default)
+		service = PBServiceField.new()
+		service.field = __ownedCardVariants
+		data[__ownedCardVariants.tag] = service
+
 	var data = {}
 
 	var __gameId: PBField
@@ -808,6 +821,26 @@ class LoginResponse:
 		var element = RunStateP.new()
 		__activeRuns.value.append(element)
 		return element
+
+	var __selectedCardVariants: PBField
+	func get_selectedCardVariants() -> Array[CardVariantPreferenceP]:
+		return __selectedCardVariants.value
+	func clear_selectedCardVariants() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__selectedCardVariants.value = []
+	func add_selectedCardVariants() -> CardVariantPreferenceP:
+		var element = CardVariantPreferenceP.new()
+		__selectedCardVariants.value.append(element)
+		return element
+
+	var __ownedCardVariants: PBField
+	func get_ownedCardVariants() -> Array[String]:
+		return __ownedCardVariants.value
+	func clear_ownedCardVariants() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__ownedCardVariants.value = []
+	func add_ownedCardVariants(value : String) -> void:
+		__ownedCardVariants.value.append(value)
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -999,6 +1032,20 @@ class GetCollectionResponse:
 		service.func_ref = Callable(self, "add_cards")
 		data[__cards.tag] = service
 
+		var __availableVariants_default: Array[CardVariantCatalogEntryP] = []
+		__availableVariants = PBField.new("availableVariants", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 2, true, __availableVariants_default)
+		service = PBServiceField.new()
+		service.field = __availableVariants
+		service.func_ref = Callable(self, "add_availableVariants")
+		data[__availableVariants.tag] = service
+
+		var __selectedVariants_default: Array[CardVariantPreferenceP] = []
+		__selectedVariants = PBField.new("selectedVariants", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 3, true, __selectedVariants_default)
+		service = PBServiceField.new()
+		service.field = __selectedVariants
+		service.func_ref = Callable(self, "add_selectedVariants")
+		data[__selectedVariants.tag] = service
+
 	var data = {}
 
 	var __cards: PBField
@@ -1010,6 +1057,28 @@ class GetCollectionResponse:
 	func add_cards() -> CardP:
 		var element = CardP.new()
 		__cards.value.append(element)
+		return element
+
+	var __availableVariants: PBField
+	func get_availableVariants() -> Array[CardVariantCatalogEntryP]:
+		return __availableVariants.value
+	func clear_availableVariants() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__availableVariants.value = []
+	func add_availableVariants() -> CardVariantCatalogEntryP:
+		var element = CardVariantCatalogEntryP.new()
+		__availableVariants.value.append(element)
+		return element
+
+	var __selectedVariants: PBField
+	func get_selectedVariants() -> Array[CardVariantPreferenceP]:
+		return __selectedVariants.value
+	func clear_selectedVariants() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__selectedVariants.value = []
+	func add_selectedVariants() -> CardVariantPreferenceP:
+		var element = CardVariantPreferenceP.new()
+		__selectedVariants.value.append(element)
 		return element
 
 	func _to_string() -> String:
@@ -1167,6 +1236,112 @@ class ActiveRunsResponse:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+class CardVariantsResponse:
+	func _init():
+		var service
+
+		var __selectedVariants_default: Array[CardVariantPreferenceP] = []
+		__selectedVariants = PBField.new("selectedVariants", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 1, true, __selectedVariants_default)
+		service = PBServiceField.new()
+		service.field = __selectedVariants
+		service.func_ref = Callable(self, "add_selectedVariants")
+		data[__selectedVariants.tag] = service
+
+		var __ownedVariants_default: Array[String] = []
+		__ownedVariants = PBField.new("ownedVariants", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 2, true, __ownedVariants_default)
+		service = PBServiceField.new()
+		service.field = __ownedVariants
+		data[__ownedVariants.tag] = service
+
+		var __availableVariants_default: Array[CardVariantCatalogEntryP] = []
+		__availableVariants = PBField.new("availableVariants", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 3, true, __availableVariants_default)
+		service = PBServiceField.new()
+		service.field = __availableVariants
+		service.func_ref = Callable(self, "add_availableVariants")
+		data[__availableVariants.tag] = service
+
+		__errorMessage = PBField.new("errorMessage", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __errorMessage
+		data[__errorMessage.tag] = service
+
+		__rejected = PBField.new("rejected", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __rejected
+		data[__rejected.tag] = service
+
+	var data = {}
+
+	var __selectedVariants: PBField
+	func get_selectedVariants() -> Array[CardVariantPreferenceP]:
+		return __selectedVariants.value
+	func clear_selectedVariants() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__selectedVariants.value = []
+	func add_selectedVariants() -> CardVariantPreferenceP:
+		var element = CardVariantPreferenceP.new()
+		__selectedVariants.value.append(element)
+		return element
+
+	var __ownedVariants: PBField
+	func get_ownedVariants() -> Array[String]:
+		return __ownedVariants.value
+	func clear_ownedVariants() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__ownedVariants.value = []
+	func add_ownedVariants(value : String) -> void:
+		__ownedVariants.value.append(value)
+
+	var __availableVariants: PBField
+	func get_availableVariants() -> Array[CardVariantCatalogEntryP]:
+		return __availableVariants.value
+	func clear_availableVariants() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__availableVariants.value = []
+	func add_availableVariants() -> CardVariantCatalogEntryP:
+		var element = CardVariantCatalogEntryP.new()
+		__availableVariants.value.append(element)
+		return element
+
+	var __errorMessage: PBField
+	func get_errorMessage() -> String:
+		return __errorMessage.value
+	func clear_errorMessage() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__errorMessage.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_errorMessage(value : String) -> void:
+		__errorMessage.value = value
+
+	var __rejected: PBField
+	func get_rejected() -> bool:
+		return __rejected.value
+	func clear_rejected() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__rejected.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_rejected(value : bool) -> void:
+		__rejected.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 class ServerMessage:
 	func _init():
 		var service
@@ -1207,6 +1382,12 @@ class ServerMessage:
 		service.func_ref = Callable(self, "new_activeRunsResponse")
 		data[__activeRunsResponse.tag] = service
 
+		__cardVariantsResponse = PBField.new("cardVariantsResponse", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __cardVariantsResponse
+		service.func_ref = Callable(self, "new_cardVariantsResponse")
+		data[__cardVariantsResponse.tag] = service
+
 	var data = {}
 
 	var __loginResponse: PBField
@@ -1229,6 +1410,8 @@ class ServerMessage:
 		data[5].state = PB_SERVICE_STATE.UNFILLED
 		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
 		__loginResponse.value = LoginResponse.new()
 		return __loginResponse.value
 
@@ -1252,6 +1435,8 @@ class ServerMessage:
 		data[5].state = PB_SERVICE_STATE.UNFILLED
 		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
 		__newGame.value = NewGame.new()
 		return __newGame.value
 
@@ -1275,6 +1460,8 @@ class ServerMessage:
 		data[5].state = PB_SERVICE_STATE.UNFILLED
 		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
 		__newDraft.value = NewDraft.new()
 		return __newDraft.value
 
@@ -1298,6 +1485,8 @@ class ServerMessage:
 		data[5].state = PB_SERVICE_STATE.UNFILLED
 		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
 		__getCollectionResponse.value = GetCollectionResponse.new()
 		return __getCollectionResponse.value
 
@@ -1321,6 +1510,8 @@ class ServerMessage:
 		data[5].state = PB_SERVICE_STATE.FILLED
 		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
 		__runStateUpdate.value = RunStateUpdate.new()
 		return __runStateUpdate.value
 
@@ -1344,8 +1535,35 @@ class ServerMessage:
 		__runStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[5].state = PB_SERVICE_STATE.UNFILLED
 		data[6].state = PB_SERVICE_STATE.FILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
 		__activeRunsResponse.value = ActiveRunsResponse.new()
 		return __activeRunsResponse.value
+
+	var __cardVariantsResponse: PBField
+	func has_cardVariantsResponse() -> bool:
+		return data[7].state == PB_SERVICE_STATE.FILLED
+	func get_cardVariantsResponse() -> CardVariantsResponse:
+		return __cardVariantsResponse.value
+	func clear_cardVariantsResponse() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_cardVariantsResponse() -> CardVariantsResponse:
+		__loginResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__newGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__newDraft.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollectionResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__runStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		data[7].state = PB_SERVICE_STATE.FILLED
+		__cardVariantsResponse.value = CardVariantsResponse.new()
+		return __cardVariantsResponse.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -2707,6 +2925,166 @@ class TargetingAbility:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+enum FoilStyle {
+	STANDARD = 0,
+	BRUSHED_METAL = 1,
+	PRISM_SHEEN = 2,
+	ETCHED_GOLD = 3,
+	VOID_FOIL = 4
+}
+
+class CardVariantPreferenceP:
+	func _init():
+		var service
+
+		__cardId = PBField.new("cardId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __cardId
+		data[__cardId.tag] = service
+
+		__art_variant_id = PBField.new("art_variant_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __art_variant_id
+		data[__art_variant_id.tag] = service
+
+		__foil_style = PBField.new("foil_style", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __foil_style
+		data[__foil_style.tag] = service
+
+	var data = {}
+
+	var __cardId: PBField
+	func get_cardId() -> String:
+		return __cardId.value
+	func clear_cardId() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__cardId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_cardId(value : String) -> void:
+		__cardId.value = value
+
+	var __art_variant_id: PBField
+	func get_art_variant_id() -> String:
+		return __art_variant_id.value
+	func clear_art_variant_id() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__art_variant_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_art_variant_id(value : String) -> void:
+		__art_variant_id.value = value
+
+	var __foil_style: PBField
+	func get_foil_style():
+		return __foil_style.value
+	func clear_foil_style() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__foil_style.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_foil_style(value) -> void:
+		__foil_style.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class CardVariantCatalogEntryP:
+	func _init():
+		var service
+
+		__cardId = PBField.new("cardId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __cardId
+		data[__cardId.tag] = service
+
+		__art_variant_id = PBField.new("art_variant_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __art_variant_id
+		data[__art_variant_id.tag] = service
+
+		__label = PBField.new("label", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __label
+		data[__label.tag] = service
+
+		__unlock_sku = PBField.new("unlock_sku", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __unlock_sku
+		data[__unlock_sku.tag] = service
+
+	var data = {}
+
+	var __cardId: PBField
+	func get_cardId() -> String:
+		return __cardId.value
+	func clear_cardId() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__cardId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_cardId(value : String) -> void:
+		__cardId.value = value
+
+	var __art_variant_id: PBField
+	func get_art_variant_id() -> String:
+		return __art_variant_id.value
+	func clear_art_variant_id() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__art_variant_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_art_variant_id(value : String) -> void:
+		__art_variant_id.value = value
+
+	var __label: PBField
+	func get_label() -> String:
+		return __label.value
+	func clear_label() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__label.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_label(value : String) -> void:
+		__label.value = value
+
+	var __unlock_sku: PBField
+	func get_unlock_sku() -> String:
+		return __unlock_sku.value
+	func clear_unlock_sku() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__unlock_sku.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_unlock_sku(value : String) -> void:
+		__unlock_sku.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 class CardP:
 	func _init():
 		var service
@@ -2841,6 +3219,16 @@ class CardP:
 		service = PBServiceField.new()
 		service.field = __flavor_text
 		data[__flavor_text.tag] = service
+
+		__art_variant_id = PBField.new("art_variant_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 39, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __art_variant_id
+		data[__art_variant_id.tag] = service
+
+		__foil_style = PBField.new("foil_style", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 40, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __foil_style
+		data[__foil_style.tag] = service
 
 	var data = {}
 
@@ -3061,6 +3449,24 @@ class CardP:
 		__flavor_text.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
 	func set_flavor_text(value : String) -> void:
 		__flavor_text.value = value
+
+	var __art_variant_id: PBField
+	func get_art_variant_id() -> String:
+		return __art_variant_id.value
+	func clear_art_variant_id() -> void:
+		data[39].state = PB_SERVICE_STATE.UNFILLED
+		__art_variant_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_art_variant_id(value : String) -> void:
+		__art_variant_id.value = value
+
+	var __foil_style: PBField
+	func get_foil_style():
+		return __foil_style.value
+	func clear_foil_style() -> void:
+		data[40].state = PB_SERVICE_STATE.UNFILLED
+		__foil_style.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_foil_style(value) -> void:
+		__foil_style.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

@@ -23,6 +23,7 @@ SET_CARD = re.compile(r"Server/src/main/java/com/visitor/sets/(?:base|set2|token
 CLIENT_IMPACT = (
     ("Client/src/Tutorial/", ("tutorial_flow",)),
     ("Client/assets/sound/", ("sound_effects",)),
+    ("Client/assets/shaders/", ("card_ui_controls", "deck_collection")),
     ("Client/src/GameBoard/", ("regression", "incremental_updates", "zone_movement", "card_ui_controls", "tutorial_flow", "touch_controls")),
     ("Client/src/Draft/", ("draft_builder", "socket_transport", "touch_controls")),
     ("Client/src/DeckBuilder/", ("deck_collection", "draft_builder", "touch_controls")),
@@ -49,6 +50,7 @@ CLIENT_EXACT = {
     **ISOLATED_CLIENT_TESTS,
     "Client/tests/suite_tournament_runs.gd": ("menu_and_assets",),
     "Client/tests/suite_emotes.gd": ("card_ui_controls",),
+    "Client/tests/suite_card_variants.gd": ("deck_collection",),
     "Client/src/GlobalScripts/SoundEffects.gd": ("sound_effects", "regression", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls"),
     "Client/src/GameSocket.gd": ("regression", "socket_transport", "touch_controls"),
     "Client/src/ServerSocket.gd": ("socket_transport",),
@@ -132,6 +134,7 @@ SERVER_IMPACT = {
     "Server/src/main/java/com/visitor/game/TransformProgress.java": TRANSFORM_TESTS,
     "Server/src/main/java/com/visitor/game/Transforming.java": TRANSFORM_TESTS,
     "Server/src/main/java/com/visitor/card/CardFlavorCatalog.java": ("com.visitor.sets.OmenLore006RegressionTest",),
+    "Server/src/main/java/com/visitor/card/CardVariantRegistry.java": ("com.visitor.card.CardVariantAndFoilTest",),
 }
 
 # Non-set main files that legitimately reference concrete card classes by name.
@@ -140,6 +143,7 @@ ALLOWED_NON_SET_CARD_REFS = {
     "Deck.java": DECK_TESTS,
     "AiPlayer.java": AI_TESTS,
     "CardFlavorCatalog.java": ("com.visitor.sets.OmenLore006RegressionTest",),
+    "CardVariantRegistry.java": ("com.visitor.card.CardVariantAndFoilTest",),
 }
 
 

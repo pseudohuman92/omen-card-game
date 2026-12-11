@@ -3,6 +3,7 @@ extends RefCounted
 ## enforcing approved ruling BO3-1A (max 3 copies per canonical card across Main + Sideboard
 ## combined; max 15 cards in Sideboard).
 
+const CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")
 const MAX_COPIES_COMBINED := 3
 const MAX_SIDEBOARD_CARDS := 15
 
@@ -40,14 +41,20 @@ static func read_deck_file(path: String) -> Dictionary:
 			in_sideboard = true
 			continue
 		var separator := line.find(";")
-		var dot := line.find(".", separator + 1)
 		var count_text := line.substr(0, separator)
-		if separator <= 0 or dot <= separator + 1 or dot >= line.length() - 1 or not count_text.is_valid_int():
+		if separator <= 0 or not count_text.is_valid_int():
+			file.close()
+			return {"error": "Invalid deck entry on line %d." % line_number}
+		var raw_token := line.substr(separator + 1)
+		var parsed_token := CardVariantCatalog.parse_deck_card_token(raw_token)
+		var card_token: String = str(parsed_token["card_token"])
+		var dot := card_token.find(".")
+		if dot <= 0 or dot >= card_token.length() - 1:
 			file.close()
 			return {"error": "Invalid deck entry on line %d." % line_number}
 		var count := count_text.to_int()
-		var raw_set_name := line.substr(separator + 1, dot - separator - 1)
-		var raw_card_name := line.substr(dot + 1)
+		var raw_set_name := card_token.substr(0, dot)
+		var raw_card_name := card_token.substr(dot + 1)
 		var resolved_key := CS.canonical_card_key_from_parts(raw_set_name, raw_card_name)
 		var resolved_dot := resolved_key.find(".")
 		var set_name := resolved_key.substr(0, resolved_dot) if resolved_dot > 0 else raw_set_name
@@ -58,8 +65,16 @@ static func read_deck_file(path: String) -> Dictionary:
 		if count < 1 or int(combined_counts[lower_key]) > MAX_COPIES_COMBINED:
 			file.close()
 			return {"error": "Deck + sideboard entries must contain 1 to %d combined copies per card (line %d)." % [MAX_COPIES_COMBINED, line_number]}
-		var entry := {"count": count, "set": set_name, "card": card_name}
-		var canonical_line := "%d;%s" % [count, key]
+		var valid_art := CardVariantCatalog.sanitize_art_variant_id(key, str(parsed_token["art_variant_id"]))
+		var valid_foil := CardVariantCatalog.sanitize_foil_style(parsed_token["foil_style"])
+		var entry := {
+			"count": count,
+			"set": set_name,
+			"card": card_name,
+			"art_variant_id": valid_art,
+			"foil_style": valid_foil,
+		}
+		var canonical_line := CardVariantCatalog.format_deck_entry(count, key, valid_art, valid_foil)
 		if in_sideboard:
 			sideboard_total += count
 			if sideboard_total > MAX_SIDEBOARD_CARDS:
@@ -79,6 +94,25 @@ static func read_deck_file(path: String) -> Dictionary:
 		"sideboard_lines": sideboard_lines,
 	}
 
+static func _accumulate_variant_groups(cards: Array) -> Array:
+	var order: Array[String] = []
+	var groups: Dictionary = {}
+	for card in cards:
+		if card == null:
+			continue
+		var key := CS.canonical_card_key(card)
+		var art := CardVariantCatalog.sanitize_art_variant_id(key, CardVariantCatalog.get_card_art_variant_id(card))
+		var foil := CardVariantCatalog.get_card_foil_style(card)
+		var group_id := "%s|%s|%d" % [key, art, foil]
+		if not groups.has(group_id):
+			order.append(group_id)
+			groups[group_id] = {"key": key, "art": art, "foil": foil, "count": 0}
+		groups[group_id]["count"] = int(groups[group_id]["count"]) + 1
+	var out: Array = []
+	for gid in order:
+		out.append(groups[gid])
+	return out
+
 static func write_deck_file(path: String, deck_name: String, main_cards: Array, sideboard_cards: Array = []) -> Dictionary:
 	var clean_name := deck_name.strip_edges().replace("\n", " ").replace("\r", " ")
 	if clean_name.is_empty():
@@ -87,24 +121,12 @@ static func write_deck_file(path: String, deck_name: String, main_cards: Array, 
 	if file == null:
 		return {"ok": false, "error": "Could not save deck: " + error_string(FileAccess.get_open_error())}
 	file.store_line(clean_name)
-	var main_counts: Dictionary = {}
-	for card in main_cards:
-		if card == null:
-			continue
-		var key := CS.canonical_card_key(card)
-		main_counts[key] = int(main_counts.get(key, 0)) + 1
-	for key in main_counts:
-		file.store_line("%d;%s" % [int(main_counts[key]), str(key)])
+	for grp in _accumulate_variant_groups(main_cards):
+		file.store_line(CardVariantCatalog.format_deck_entry(int(grp["count"]), str(grp["key"]), str(grp["art"]), int(grp["foil"])))
 	if not sideboard_cards.is_empty():
 		file.store_line("# Sideboard")
-		var sb_counts: Dictionary = {}
-		for card in sideboard_cards:
-			if card == null:
-				continue
-			var key := CS.canonical_card_key(card)
-			sb_counts[key] = int(sb_counts.get(key, 0)) + 1
-		for key in sb_counts:
-			file.store_line("%d;%s" % [int(sb_counts[key]), str(key)])
+		for grp in _accumulate_variant_groups(sideboard_cards):
+			file.store_line(CardVariantCatalog.format_deck_entry(int(grp["count"]), str(grp["key"]), str(grp["art"]), int(grp["foil"])))
 	file.flush()
 	var err := file.get_error()
 	file.close()

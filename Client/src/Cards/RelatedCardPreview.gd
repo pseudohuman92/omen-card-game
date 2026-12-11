@@ -130,7 +130,15 @@ static func related(card, catalogue: Array) -> Array:
 		if not runtime_target.is_empty():
 			target = runtime_target
 	if by_id.has(target) and target != source.get("id", ""):
-		result.append({"label":"TRANSFORMS INTO","card":to_card(by_id[target])})
+		var dest_card = to_card(by_id[target])
+		var VariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")
+		VariantCatalog.apply_saved_preference_to_card(dest_card)
+		var src_foil: int = VariantCatalog.get_card_foil_style(card)
+		var dest_foil: int = VariantCatalog.get_card_foil_style(dest_card)
+		var dest_art: String = VariantCatalog.get_card_art_variant_id(dest_card)
+		if dest_foil == VariantCatalog.FOIL_STANDARD and src_foil != VariantCatalog.FOIL_STANDARD:
+			VariantCatalog.set_card_cosmetics(dest_card, dest_art, src_foil)
+		result.append({"label":"TRANSFORMS INTO","card":dest_card})
 	for id in CREATED.get(card.get_name(), []):
 		var entry: Dictionary = by_id.get(id, TOKENS.get(id, {}))
 		if not entry.is_empty():

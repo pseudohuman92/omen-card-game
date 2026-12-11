@@ -58,6 +58,17 @@ public class Base implements AutoCloseable {
 
     public final UUID getWinnerId() { return winnerId; }
     java.util.Map<UUID, Player> players;
+
+    public final com.visitor.card.CardVariantRegistry.CardVariantSpec resolvePlayerCardVariant(
+            UUID playerId, String canonicalCardId) {
+        if (playerId == null || players == null) {
+            return com.visitor.card.CardVariantRegistry.CardVariantSpec.STANDARD;
+        }
+        Player p = players.get(playerId);
+        return p == null
+                ? com.visitor.card.CardVariantRegistry.CardVariantSpec.STANDARD
+                : p.resolveVariantForCard(canonicalCardId);
+    }
     ConcurrentMap<UUID, ServerGameMessage> lastMessages;
     UUID turnPlayer;
     Arraylist<Card> stack;

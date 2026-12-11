@@ -17,6 +17,8 @@ class ImpactTests(unittest.TestCase):
             "Client/src/Runs/TournamentRuns.gd": ("menu_and_assets", "draft_builder", "touch_controls"),
             "Client/tests/suite_tournament_runs.gd": ("menu_and_assets",),
             "Client/tests/suite_emotes.gd": ("card_ui_controls",),
+            "Client/tests/suite_card_variants.gd": ("deck_collection",),
+            "Client/assets/shaders/foil_etched_gold.gdshader": ("deck_collection", "card_ui_controls"),
             "Client/src/GameSocket.gd": ("regression", "socket_transport", "touch_controls"),
             "Client/src/ServerSocket.gd": ("socket_transport",),
             "Client/src/GlobalScripts/SoundEffects.gd": ("regression", "sound_effects", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls"),

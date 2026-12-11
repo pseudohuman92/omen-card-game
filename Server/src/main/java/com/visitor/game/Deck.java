@@ -43,7 +43,11 @@ public class Deck extends Arraylist<Card> {
                 throw new IllegalArgumentException("Invalid decklist entry: " + s);
             int count = parseInt(tokens[0]);
             if (count <= 0) throw new IllegalArgumentException("Decklist count must be positive: " + s);
-            String name = HelperFunctions.resolveCardName(tokens[1].replace(" ", "")
+            com.visitor.card.CardVariantRegistry.ParsedDeckCardToken parsed =
+                    com.visitor.card.CardVariantRegistry.parseDeckCardToken(tokens[1]);
+            if (parsed.rawCardName.isBlank())
+                throw new IllegalArgumentException("Invalid decklist entry: " + s);
+            String name = HelperFunctions.resolveCardName(parsed.rawCardName.replace(" ", "")
                     .replace("-", "")
                     .replace("'", ""));
             if (isGeneratedOnly(name)) {
@@ -52,6 +56,7 @@ public class Deck extends Arraylist<Card> {
             for (int j = 0; j < count; j++) {
                 Card c = HelperFunctions.createCard(game, playerId, name);
                 if (c == null) throw new IllegalArgumentException("Unknown card in decklist: " + name);
+                c.setCosmeticVariant(parsed.rawSpec);
                 c.zone = Game.Zone.Deck;
                 add(c);
             }
@@ -71,7 +76,12 @@ public class Deck extends Arraylist<Card> {
             if (raw == null || raw.isBlank()) {
                 throw new IllegalArgumentException("Blank card entry in ordered deck");
             }
-            String name = HelperFunctions.resolveCardName(raw.trim()
+            com.visitor.card.CardVariantRegistry.ParsedDeckCardToken parsed =
+                    com.visitor.card.CardVariantRegistry.parseDeckCardToken(raw.trim());
+            if (parsed.rawCardName.isBlank()) {
+                throw new IllegalArgumentException("Blank card entry in ordered deck");
+            }
+            String name = HelperFunctions.resolveCardName(parsed.rawCardName.trim()
                     .replace(" ", "")
                     .replace("-", "")
                     .replace("'", ""));
@@ -82,6 +92,7 @@ public class Deck extends Arraylist<Card> {
             if (c == null) {
                 throw new IllegalArgumentException("Unknown card in ordered deck: " + name);
             }
+            c.setCosmeticVariant(parsed.rawSpec);
             c.zone = Game.Zone.Deck;
             deck.add(c);
         }
@@ -203,7 +214,12 @@ public class Deck extends Arraylist<Card> {
             if (count <= 0) {
                 throw new IllegalArgumentException("Decklist count must be positive: " + entry);
             }
-            String rawName = tokens[1].trim()
+            com.visitor.card.CardVariantRegistry.ParsedDeckCardToken parsedToken =
+                    com.visitor.card.CardVariantRegistry.parseDeckCardToken(tokens[1]);
+            if (parsedToken.rawCardName.isBlank()) {
+                throw new IllegalArgumentException("Invalid " + zoneLabel + " entry: " + entry);
+            }
+            String rawName = parsedToken.rawCardName.trim()
                     .replace(" ", "")
                     .replace("-", "")
                     .replace("'", "");
@@ -385,7 +401,12 @@ public class Deck extends Arraylist<Card> {
             String identifier = c.getClass().getName().substring("com.visitor.sets.".length());
             if (isGeneratedOnly(identifier))
                 throw new IllegalStateException("Generated-only card cannot be exported into a decklist: " + identifier);
-            counts.merge(identifier, 1, Integer::sum);
+            com.visitor.card.CardVariantRegistry.CardVariantSpec spec =
+                    new com.visitor.card.CardVariantRegistry.CardVariantSpec(c.getArtVariantId(), c.getFoilStyle());
+            String entryKey = spec.isStandard()
+                    ? identifier
+                    : spec.formatDeckEntry(1, identifier).substring(2);
+            counts.merge(entryKey, 1, Integer::sum);
         }
         counts.forEach((identifier, count) -> decklist.add(count + ";" + identifier));
         return decklist;

@@ -60,6 +60,22 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
         }
         putRankAttributes(item, "constructed", profile.constructedRank);
         putRankAttributes(item, "draft", profile.draftRank);
+        if (!profile.ownedCardVariants.isEmpty()) {
+            item.put("ownedCardVariants",
+                    AttributeValue.fromSs(new java.util.ArrayList<>(profile.ownedCardVariants)));
+        }
+        if (!profile.selectedCardVariants.isEmpty()) {
+            Map<String, AttributeValue> variantMap = new HashMap<>(profile.selectedCardVariants.size());
+            for (Map.Entry<String, String> entry : profile.selectedCardVariants.entrySet()) {
+                if (entry.getKey() != null && !entry.getKey().isBlank()
+                        && entry.getValue() != null && !entry.getValue().isBlank()) {
+                    variantMap.put(entry.getKey(), AttributeValue.fromS(entry.getValue()));
+                }
+            }
+            if (!variantMap.isEmpty()) {
+                item.put("selectedCardVariants", AttributeValue.fromM(variantMap));
+            }
+        }
         client.putItem(PutItemRequest.builder()
                 .tableName(tableName)
                 .item(item)
@@ -142,6 +158,23 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
                 .build());
     }
 
+    @Override
+    public void updateCardVariantPreference(UUID playerId, String canonicalCardId,
+                                            String encodedSpec, long updatedAtEpochMs) {
+        if (playerId == null || canonicalCardId == null || canonicalCardId.isBlank()) return;
+        PlayerProfileRecord base = findById(playerId)
+                .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, "", updatedAtEpochMs));
+        upsert(base.withCardVariantPreference(canonicalCardId, encodedSpec, updatedAtEpochMs));
+    }
+
+    @Override
+    public void grantCardVariantOwnership(UUID playerId, String ownershipKey, long updatedAtEpochMs) {
+        if (playerId == null || ownershipKey == null || ownershipKey.isBlank()) return;
+        PlayerProfileRecord base = findById(playerId)
+                .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, "", updatedAtEpochMs));
+        upsert(base.withOwnedCardVariant(ownershipKey, updatedAtEpochMs));
+    }
+
     private static void putRankAttributes(Map<String, AttributeValue> item, String prefix, PlayerRankRecord rank) {
         PlayerRankRecord effective = rank == null ? PlayerRankRecord.initial() : rank;
         item.put(prefix + "Rating", AttributeValue.fromN(Integer.toString(effective.rating)));
@@ -183,10 +216,22 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
         }
         PlayerRankRecord constructed = parseRankAttributes(item, "constructed");
         PlayerRankRecord draft = parseRankAttributes(item, "draft");
+        Set<String> ownedVariants = new LinkedHashSet<>();
+        if (item.containsKey("ownedCardVariants") && item.get("ownedCardVariants").hasSs()) {
+            ownedVariants.addAll(item.get("ownedCardVariants").ss());
+        }
+        Map<String, String> selectedVariants = new java.util.LinkedHashMap<>();
+        if (item.containsKey("selectedCardVariants") && item.get("selectedCardVariants").hasM()) {
+            for (Map.Entry<String, AttributeValue> e : item.get("selectedCardVariants").m().entrySet()) {
+                if (e.getKey() != null && e.getValue() != null && e.getValue().s() != null) {
+                    selectedVariants.put(e.getKey(), e.getValue().s());
+                }
+            }
+        }
         return new PlayerProfileRecord(
                 playerId, displayName, createdAt, updatedAt,
                 played, won, lost, chapters, tutorialComplete,
-                constructed, draft);
+                constructed, draft, ownedVariants, selectedVariants);
     }
 
     private static long parseLong(AttributeValue val, long fallback) {

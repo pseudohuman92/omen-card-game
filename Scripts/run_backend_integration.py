@@ -221,8 +221,10 @@ def main():
         assets = client / "assets"
         (assets / "card-data").mkdir(parents=True, exist_ok=True)
         shutil.copy2(catalogue, assets / "card-data" / "omen_cards.json")
-        for folder in ("base", "set2", "placeholders"):
+        for folder in ("base", "set2", "variants", "placeholders"):
             src_folder = art / folder
+            if not src_folder.is_dir():
+                continue
             dst_folder = assets / "card-images" / folder
             if dst_folder.exists() and dst_folder.resolve() == src_folder.resolve():
                 continue

@@ -193,6 +193,9 @@ public class GeneralEndpoint {
                             || jqm.getAiSideboardCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
                         throw new IllegalArgumentException("Decklist exceeds maximum allowed entry count");
                     }
+                    if (jqm.getVariantPreferencesCount() > 0 && sessionId != null) {
+                        gameServer.applyBatchVariantPreferences(sessionId, jqm.getVariantPreferencesList());
+                    }
                     gameServer.joinQueue(sessionId, playerName, jqm.getGameType(),
                             jqm.getDecklistList().toArray(new String[jqm.getDecklistCount()]),
                             jqm.getSideboardList().toArray(new String[jqm.getSideboardCount()]),
@@ -209,8 +212,7 @@ public class GeneralEndpoint {
                 break;
             case GETCOLLECTION:
                 LOG.fine(() -> "Collection requested sessionId=" + sessionId);
-                ServerMessages.GetCollectionResponse.Builder c = ServerMessages.GetCollectionResponse.newBuilder();
-                c.addAllCards(HelperFunctions.getCollection().transform(x -> x.toCardMessage().build()));
+                ServerMessages.GetCollectionResponse.Builder c = gameServer.buildCollectionResponse(sessionId);
                 ServerMessage.Builder b = ServerMessage.newBuilder();
                 b.setGetCollectionResponse(c);
                 try {
@@ -231,6 +233,9 @@ public class GeneralEndpoint {
                     if (req.getDecklistCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES
                             || req.getSideboardCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
                         throw new IllegalArgumentException("Decklist exceeds maximum allowed entry count");
+                    }
+                    if (req.getVariantPreferencesCount() > 0 && sessionId != null) {
+                        gameServer.applyBatchVariantPreferences(sessionId, req.getVariantPreferencesList());
                     }
                     String[] deckArr = req.getDecklistList().toArray(new String[req.getDecklistCount()]);
                     String[] sbArr = req.getSideboardList().toArray(new String[req.getSideboardCount()]);
@@ -299,6 +304,15 @@ public class GeneralEndpoint {
                 }
                 break;
             }
+            case SETCARDVARIANTPREFERENCE: {
+                com.visitor.protocol.ClientMessages.SetCardVariantPreference req = cm.getSetCardVariantPreference();
+                gameServer.setCardVariantPreference(sessionId, playerName,
+                        req.getCardId(), req.getArtVariantId(), req.getFoilStyle());
+                break;
+            }
+            case GETCARDVARIANTS:
+                gameServer.sendCardVariants(sessionId, playerName);
+                break;
             default:
                 LOG.warning(() -> "Unexpected profile message sessionId=" + sessionId
                         + " payload=" + cm.getPayloadCase());

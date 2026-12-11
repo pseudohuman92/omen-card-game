@@ -389,6 +389,8 @@ public final class GameStateDeltaBuilder {
                 && prev.getName().equals(next.getName())
                 && prev.getSet().equals(next.getSet())
                 && prev.getDescription().equals(next.getDescription())
+                && prev.getArtVariantId().equals(next.getArtVariantId())
+                && prev.getFoilStyle() == next.getFoilStyle()
                 && prev.getTypesList().equals(next.getTypesList())
                 && prev.getSubtypesList().equals(next.getSubtypesList())
                 && prev.hasTriggering() == next.hasTriggering()

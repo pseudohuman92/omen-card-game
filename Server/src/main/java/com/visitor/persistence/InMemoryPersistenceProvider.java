@@ -133,6 +133,29 @@ public final class InMemoryPersistenceProvider implements PersistenceProvider {
                         : base.withConstructedRank(updatedRank, updatedAtEpochMs);
             });
         }
+
+        @Override
+        public void updateCardVariantPreference(UUID playerId, String canonicalCardId,
+                                                String encodedSpec, long updatedAtEpochMs) {
+            if (playerId == null || canonicalCardId == null || canonicalCardId.isBlank()) return;
+            profiles.compute(playerId, (id, existing) -> {
+                PlayerProfileRecord base = existing != null
+                        ? existing
+                        : PlayerProfileRecord.newProfile(id, "", updatedAtEpochMs);
+                return base.withCardVariantPreference(canonicalCardId, encodedSpec, updatedAtEpochMs);
+            });
+        }
+
+        @Override
+        public void grantCardVariantOwnership(UUID playerId, String ownershipKey, long updatedAtEpochMs) {
+            if (playerId == null || ownershipKey == null || ownershipKey.isBlank()) return;
+            profiles.compute(playerId, (id, existing) -> {
+                PlayerProfileRecord base = existing != null
+                        ? existing
+                        : PlayerProfileRecord.newProfile(id, "", updatedAtEpochMs);
+                return base.withOwnedCardVariant(ownershipKey, updatedAtEpochMs);
+            });
+        }
     }
 
     public static final class InMemoryDeckRepository implements DeckRepository {

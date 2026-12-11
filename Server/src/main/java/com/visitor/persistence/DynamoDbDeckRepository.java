@@ -84,6 +84,18 @@ public final class DynamoDbDeckRepository implements DeckRepository {
             sideboard.add(AttributeValue.fromS(entry));
         }
         item.put("sideboardEntries", AttributeValue.fromL(sideboard));
+        if (!deck.cardVariantSpecs.isEmpty()) {
+            Map<String, AttributeValue> variantMap = new HashMap<>(deck.cardVariantSpecs.size());
+            for (Map.Entry<String, String> entry : deck.cardVariantSpecs.entrySet()) {
+                if (entry.getKey() != null && !entry.getKey().isBlank()
+                        && entry.getValue() != null && !entry.getValue().isBlank()) {
+                    variantMap.put(entry.getKey(), AttributeValue.fromS(entry.getValue()));
+                }
+            }
+            if (!variantMap.isEmpty()) {
+                item.put("cardVariantSpecs", AttributeValue.fromM(variantMap));
+            }
+        }
         item.put("createdAtEpochMs", AttributeValue.fromN(Long.toString(deck.createdAtEpochMs)));
         item.put("updatedAtEpochMs", AttributeValue.fromN(Long.toString(deck.updatedAtEpochMs)));
         client.putItem(PutItemRequest.builder()
@@ -131,9 +143,17 @@ public final class DynamoDbDeckRepository implements DeckRepository {
                 }
             }
         }
+        Map<String, String> variantSpecs = new java.util.LinkedHashMap<>();
+        if (item.containsKey("cardVariantSpecs") && item.get("cardVariantSpecs").hasM()) {
+            for (Map.Entry<String, AttributeValue> e : item.get("cardVariantSpecs").m().entrySet()) {
+                if (e.getKey() != null && e.getValue() != null && e.getValue().s() != null) {
+                    variantSpecs.put(e.getKey(), e.getValue().s());
+                }
+            }
+        }
         long createdAt = parseLong(item.get("createdAtEpochMs"), 0L);
         long updatedAt = parseLong(item.get("updatedAtEpochMs"), createdAt);
-        return new SavedDeckRecord(playerId, deckId, name, entries, sideboard, createdAt, updatedAt);
+        return new SavedDeckRecord(playerId, deckId, name, entries, sideboard, variantSpecs, createdAt, updatedAt);
     }
 
     private static long parseLong(AttributeValue val, long fallback) {

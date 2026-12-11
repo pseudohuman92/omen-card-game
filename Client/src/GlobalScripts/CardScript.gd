@@ -73,7 +73,10 @@ const CARD_FRAME_OPENING_BY_NAME = {
 	"Parallax": Rect2(0.065, 0.081, 0.870, 0.843),
 	"Strain": Rect2(0.084, 0.082, 0.831, 0.841),
 }
+const CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")
+const FoilOverlayController = preload("res://src/Cards/FoilOverlayController.gd")
 var _downloaded_art_textures: Dictionary = {}
+var _variant_art_textures: Dictionary = {}
 var _printed_stats: Dictionary = {}
 
 func _ready():
@@ -184,7 +187,40 @@ func _set_card_border_visibility(panel: Control, visible: bool):
 	else:
 		panel.add_theme_stylebox_override("panel", StyleBoxEmpty.new())
 
-func get_card_image(set_name, card_name):
+func _load_variant_texture(card_name: String, art_variant_id: String) -> Texture2D:
+	if not CardVariantCatalog.is_safe_variant_id(art_variant_id):
+		return null
+	var clean_id := art_variant_id.strip_edges().to_lower()
+	var res_path := CardVariantCatalog.VARIANT_ART_DIR + card_name + "__" + clean_id + ".png"
+	if ResourceLoader.exists(res_path, "Texture2D"):
+		var loaded := load(res_path) as Texture2D
+		if loaded != null:
+			return loaded
+	if _variant_art_textures.has(res_path):
+		return _variant_art_textures[res_path]
+	if FileAccess.file_exists(res_path):
+		var img := Image.new()
+		if img.load(ProjectSettings.globalize_path(res_path)) == OK:
+			var tex := ImageTexture.create_from_image(img)
+			_variant_art_textures[res_path] = tex
+			return tex
+	var cached_path := DOWNLOADED_ART_ROOT + "variants/" + card_name + "__" + clean_id + ".png"
+	if _variant_art_textures.has(cached_path):
+		return _variant_art_textures[cached_path]
+	if FileAccess.file_exists(cached_path):
+		var dl_img := Image.new()
+		if dl_img.load(cached_path) == OK:
+			var dl_tex := ImageTexture.create_from_image(dl_img)
+			_variant_art_textures[cached_path] = dl_tex
+			return dl_tex
+	return null
+
+func get_card_image(set_name, card_name, art_variant_id: String = ""):
+	# Prefer requested alternate art if available, gracefully falling back to standard art.
+	if not art_variant_id.is_empty():
+		var variant_tex := _load_variant_texture(str(card_name), art_variant_id)
+		if variant_tex != null:
+			return variant_tex
 	# Prefer bundled art; cache decoded downloads for repeated board updates.
 	var path = "res://assets/card-images/" + set_name + "/" + card_name + ".png"
 	if ResourceLoader.exists(path, "Texture2D"):
@@ -337,12 +373,63 @@ func _resolve_nameplate_type(card) -> String:
 	return "Asset"
 
 func load_card_image(c):
-	var image = get_card_image(c.card.get_set(), c.card.get_name())
+	var art_node = c.find_child("Artwork")
+	var art_variant_id := CardVariantCatalog.get_card_art_variant_id(c.card)
+	var used_variant := ""
+	var image: Texture2D = null
+	if not art_variant_id.is_empty():
+		image = _load_variant_texture(str(c.card.get_name()), art_variant_id)
+		if image != null:
+			used_variant = art_variant_id.strip_edges().to_lower()
+	if image == null:
+		image = get_card_image(c.card.get_set(), c.card.get_name())
 	var tint = Color.WHITE
 	if image == null:
 		image = get_placeholder_image(_resolve_placeholder_type(c.card))
 		tint = Color.GRAY
-	set_card_art(c.find_child("Artwork"), image, tint)
+	set_card_art(art_node, image, tint)
+	if is_instance_valid(art_node):
+		art_node.set_meta("resolved_art_variant_id", used_variant)
+
+func _ensure_foil_node(card_image: Control, node_name: String, is_rim: bool) -> ColorRect:
+	var overlay = card_image.get_node_or_null(node_name) as ColorRect
+	if overlay != null:
+		return overlay
+	overlay = ColorRect.new()
+	overlay.name = node_name
+	overlay.set_script(FoilOverlayController)
+	overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	overlay.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	overlay.color = Color(1.0, 1.0, 1.0, 1.0)
+	if is_rim:
+		overlay.z_index = 2
+		card_image.add_child(overlay)
+	else:
+		card_image.add_child(overlay)
+		var contents = card_image.get_node_or_null("Contents")
+		if contents != null:
+			card_image.move_child(overlay, contents.get_index())
+	return overlay
+
+func set_card_foil(card_view, card) -> void:
+	if card_view == null:
+		return
+	var card_image = card_view.find_child("CardImage") as Control
+	if card_image == null:
+		return
+	var foil_style := CardVariantCatalog.get_card_foil_style(card) if card != null else CardVariantCatalog.FOIL_STANDARD
+	if foil_style == CardVariantCatalog.FOIL_STANDARD:
+		var existing_overlay = card_image.get_node_or_null("FoilOverlay")
+		if existing_overlay != null:
+			existing_overlay.apply_foil(CardVariantCatalog.FOIL_STANDARD, false)
+		var existing_rim = card_image.get_node_or_null("FoilRim")
+		if existing_rim != null:
+			existing_rim.apply_foil(CardVariantCatalog.FOIL_STANDARD, true)
+		return
+	var foil_overlay := _ensure_foil_node(card_image, "FoilOverlay", false)
+	foil_overlay.apply_foil(foil_style, false)
+	var foil_rim := _ensure_foil_node(card_image, "FoilRim", true)
+	foil_rim.apply_foil(foil_style, true)
 
 func set_nameplate(card_view, card):
 	var plate = card_view.find_child("Nameplate", true, false) as TextureRect
@@ -555,6 +642,7 @@ func setup_card(n, card=null):
 	# Configure one scene from a card snapshot, or show its back for hidden cards.
 	CS.set_card_frame(n, card)
 	CS.set_nameplate(n, card)
+	CS.set_card_foil(n, card)
 	if card:
 		n.card = card
 		n.find_child("Contents").show()
@@ -604,6 +692,8 @@ func setup_card(n, card=null):
 		CS.set_card_art(art_node, load(GS.card_back_path))
 		if art_node is CanvasItem:
 			(art_node as CanvasItem).modulate = O.get_card_back_modulate()
+		if is_instance_valid(art_node):
+			art_node.set_meta("resolved_art_variant_id", "")
 		n.find_child("Contents").set_visible(false)
 		set_card_property_icons(n, null)
 
@@ -688,14 +778,20 @@ func read_deck_file(path):
 		if line.is_empty():
 			continue
 		var separator = line.find(";")
-		var dot = line.find(".", separator + 1)
 		var count_text = line.substr(0, separator)
-		if separator <= 0 or dot <= separator + 1 or dot >= line.length() - 1 or not count_text.is_valid_int():
+		if separator <= 0 or not count_text.is_valid_int():
+			file.close()
+			return {"error": "Invalid deck entry on line %d." % line_number}
+		var raw_token = line.substr(separator + 1)
+		var parsed_token = CardVariantCatalog.parse_deck_card_token(raw_token)
+		var card_token: String = str(parsed_token["card_token"])
+		var dot = card_token.find(".")
+		if dot <= 0 or dot >= card_token.length() - 1:
 			file.close()
 			return {"error": "Invalid deck entry on line %d." % line_number}
 		var count = count_text.to_int()
-		var raw_set_name = line.substr(separator + 1, dot - separator - 1)
-		var raw_card_name = line.substr(dot + 1)
+		var raw_set_name = card_token.substr(0, dot)
+		var raw_card_name = card_token.substr(dot + 1)
 		var resolved_key = canonical_card_key_from_parts(raw_set_name, raw_card_name)
 		var resolved_dot = resolved_key.find(".")
 		var set_name = resolved_key.substr(0, resolved_dot) if resolved_dot > 0 else raw_set_name
@@ -705,8 +801,16 @@ func read_deck_file(path):
 		if count < 1 or counts[key] > 3:
 			file.close()
 			return {"error": "Deck entries must contain one to three copies per card (line %d)." % line_number}
-		entries.append({"count": count, "set": set_name, "card": card_name})
-		lines.append(str(count) + ";" + key)
+		var valid_art := CardVariantCatalog.sanitize_art_variant_id(key, str(parsed_token["art_variant_id"]))
+		var valid_foil := CardVariantCatalog.sanitize_foil_style(parsed_token["foil_style"])
+		entries.append({
+			"count": count,
+			"set": set_name,
+			"card": card_name,
+			"art_variant_id": valid_art,
+			"foil_style": valid_foil,
+		})
+		lines.append(CardVariantCatalog.format_deck_entry(count, key, valid_art, valid_foil))
 	file.close()
 	return {"name": deck_name, "entries": entries, "lines": lines}
 

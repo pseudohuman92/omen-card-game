@@ -7,6 +7,8 @@ extends Node2D
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const DeckClipboard = preload("res://src/DeckBuilder/DeckClipboard.gd")
+const CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")
+const CardVariantPickerModal = preload("res://src/DeckBuilder/CardVariantPickerModal.gd")
 const RunStateStore = preload("res://src/Runs/RunStateStore.gd")
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
 const MODAL_PANEL_STYLE = preload("res://assets/ui/kit/styles/ui_panel_modal.tres")
@@ -44,6 +46,8 @@ var sideboard_tab_button: Button
 var copy_import_row: HBoxContainer
 var copy_deck_button: Button
 var import_deck_button: Button
+var style_picker_button: Button
+var variant_picker_modal
 var clipboard_feedback_label: Label
 var import_overlay: Control
 var import_panel: PanelContainer
@@ -87,6 +91,7 @@ func _ready():
 	_setup_set_filter()
 	_setup_zone_tabs()
 	_setup_clipboard_controls()
+	_setup_variant_picker()
 	_setup_draft_run_controls()
 	_editing_run_id = RunStateStore.get_editing_run_id()
 	_draft_mode = not GS.draft_pool_decklist.is_empty()
@@ -179,20 +184,25 @@ func add_card_from_collection(card) -> bool:
 		_set_clipboard_feedback("Max %d copies of %s across Main + Sideboard (BO3-1A)." % [CONSTRUCTED_MAX_COPIES, card.get_name()], true)
 		SFX.play(&"ui_error")
 		return false
+	var card_copy = CardVariantCatalog.clone_card_with_cosmetics(
+		card,
+		CardVariantCatalog.get_card_art_variant_id(card),
+		CardVariantCatalog.get_card_foil_style(card)
+	)
 	if _active_zone == "sideboard":
 		var sb: Array = Bo3StateStore.get_editor_sideboard()
 		if sb.size() >= CONSTRUCTED_MAX_SIDEBOARD:
 			_set_clipboard_feedback("Sideboard is full (%d / %d)." % [CONSTRUCTED_MAX_SIDEBOARD, CONSTRUCTED_MAX_SIDEBOARD], true)
 			SFX.play(&"ui_error")
 			return false
-		sb.append(card)
+		sb.append(card_copy)
 		sb.sort_custom(CS.compare_cost_name_cardP)
 		Bo3StateStore.set_editor_sideboard(sb)
 		_set_clipboard_feedback("", false)
 		GS.decklist_changed = true
 		update_deck_count()
 		return true
-	GS.decklist.append(card)
+	GS.decklist.append(card_copy)
 	GS.decklist.sort_custom(CS.compare_cost_name_cardP)
 	_set_clipboard_feedback("", false)
 	GS.decklist_changed = true
@@ -527,6 +537,80 @@ func import_deck_from_text(raw_text: String) -> Dictionary:
 	SFX.play(&"ui_confirm")
 	return result
 
+func _setup_variant_picker() -> void:
+	var buttons_box := find_child("Buttons", true, false) as VBoxContainer
+	if is_instance_valid(buttons_box) and buttons_box.get_node_or_null("StyleFoilButton") == null:
+		style_picker_button = Button.new()
+		style_picker_button.name = "StyleFoilButton"
+		style_picker_button.text = "✦ Style & Foil"
+		style_picker_button.custom_minimum_size = Vector2(0, TouchInput.MIN_TOUCH_TARGET_SIZE)
+		style_picker_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+		style_picker_button.pressed.connect(_on_sidebar_style_pressed)
+		buttons_box.add_child(style_picker_button)
+		if is_instance_valid(copy_import_row):
+			buttons_box.move_child(style_picker_button, copy_import_row.get_index() + 1)
+	if get_node_or_null("CardVariantPickerLayer") == null:
+		variant_picker_modal = CardVariantPickerModal.new()
+		variant_picker_modal.variant_applied.connect(_on_variant_applied)
+		add_child(variant_picker_modal)
+
+func _on_sidebar_style_pressed() -> void:
+	var target = null
+	if not GS.decklist.is_empty():
+		target = GS.decklist[0]
+	else:
+		for card in GS.collection:
+			if card != null and CardVariantCatalog.has_any_art_variant_or_transform_variant(CS.canonical_card_key(card)):
+				target = card
+				break
+		if target == null and not GS.collection.is_empty():
+			target = GS.collection[0]
+	if target == null:
+		_set_clipboard_feedback("Load your collection or add a card before customizing style.", true)
+		SFX.play(&"ui_error")
+		return
+	SFX.play(&"ui_confirm")
+	open_variant_picker(target)
+
+func open_variant_picker(card_proto, prefer_transform_form := false) -> void:
+	if card_proto == null or not is_instance_valid(variant_picker_modal):
+		return
+	variant_picker_modal.open_for_card(card_proto, prefer_transform_form)
+
+func _on_variant_applied(card_id: String, art_variant_id: String, foil_style: int) -> void:
+	apply_card_variant_selection(card_id, art_variant_id, foil_style)
+
+func apply_card_variant_selection(card_id: String, art_variant_id: String, foil_style: int) -> void:
+	var lower_id := card_id.to_lower()
+	CardVariantCatalog.set_preference(card_id, art_variant_id, foil_style, true)
+	if is_instance_valid(GS.socket):
+		CardVariantCatalog.send_preference_to_server(GS.socket, card_id, art_variant_id, foil_style)
+	for card in GS.collection:
+		if card != null and CS.canonical_card_key(card).to_lower() == lower_id:
+			CardVariantCatalog.set_card_cosmetics(card, art_variant_id, foil_style)
+	for card in GS.decklist:
+		if card != null and CS.canonical_card_key(card).to_lower() == lower_id:
+			CardVariantCatalog.set_card_cosmetics(card, art_variant_id, foil_style)
+	var sb: Array = Bo3StateStore.get_editor_sideboard()
+	var sb_changed := false
+	for card in sb:
+		if card != null and CS.canonical_card_key(card).to_lower() == lower_id:
+			CardVariantCatalog.set_card_cosmetics(card, art_variant_id, foil_style)
+			sb_changed = true
+	if sb_changed:
+		Bo3StateStore.set_editor_sideboard(sb)
+	var coll := find_child("Collection", true, false)
+	if is_instance_valid(coll) and not GS.collection.is_empty():
+		coll.populate()
+	GS.decklist_changed = true
+	var label_parts: Array[String] = []
+	if not art_variant_id.is_empty():
+		label_parts.append("Alt Art")
+	if foil_style != CardVariantCatalog.FOIL_STANDARD:
+		label_parts.append(CardVariantCatalog.foil_label(foil_style))
+	var summary := " + ".join(label_parts) if not label_parts.is_empty() else "Standard"
+	_set_clipboard_feedback("Applied %s style to %s." % [summary, card_id], false)
+
 func _setup_draft_run_controls() -> void:
 	var buttons_box := find_child("Buttons", true, false) as VBoxContainer
 	if not is_instance_valid(buttons_box):
@@ -589,6 +673,8 @@ func _configure_mode_ui() -> void:
 		new_btn.visible = not _draft_mode
 	if is_instance_valid(copy_import_row):
 		copy_import_row.visible = not _draft_mode
+	if is_instance_valid(style_picker_button):
+		style_picker_button.visible = not _draft_mode
 	if is_instance_valid(clipboard_feedback_label):
 		clipboard_feedback_label.visible = false
 	if is_instance_valid(set_filter_button):
@@ -894,6 +980,9 @@ func _apply_safe_area():
 func got_collection(coll):
 	# Collection tiles and the deck list read from the GS autoload.
 	GS.collection = coll
+	for card in GS.collection:
+		if card != null and not CardVariantCatalog.has_nonstandard_cosmetics(card):
+			CardVariantCatalog.apply_saved_preference_to_card(card)
 	GS.collection.sort_custom(CS.compare_color_cost_name_cardP)
 	find_child("Collection").populate()
 

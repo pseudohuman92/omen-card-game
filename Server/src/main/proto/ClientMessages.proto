@@ -13,6 +13,7 @@ message JoinQueue {
     string tutorialScenarioId = 5;
     repeated string sideboard = 6;
     repeated string aiSideboard = 7;
+    repeated CardVariantPreferenceP variantPreferences = 8;
 }
 
 // DEPRECATED (SEC-15): unsupported legacy message; rejected with VIOLATED_POLICY (1008). Tag preserved.
@@ -39,6 +40,7 @@ message StartRun {
     string draftId = 3;
     repeated string sideboard = 4;
     bool bestOfThree = 5;
+    repeated CardVariantPreferenceP variantPreferences = 6;
 }
 
 message QueueRunMatch {
@@ -61,6 +63,15 @@ message UpdateDraftRunDeck {
     repeated string decklist = 2;
 }
 
+message SetCardVariantPreference {
+    string cardId = 1;
+    string art_variant_id = 2;
+    FoilStyle foil_style = 3;
+}
+
+message GetCardVariants {
+}
+
 message ClientMessage {
     oneof payload {
         JoinQueue                       joinQueue = 1;
@@ -74,5 +85,7 @@ message ClientMessage {
         ResignRun                       resignRun = 9;
         GetActiveRuns                   getActiveRuns = 10;
         UpdateDraftRunDeck              updateDraftRunDeck = 11;
+        SetCardVariantPreference        setCardVariantPreference = 12;
+        GetCardVariants                 getCardVariants = 13;
     }
 }

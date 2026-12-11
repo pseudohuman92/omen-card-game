@@ -999,6 +999,8 @@ public class GameServer {
         } catch (RuntimeException ex) {
             LOG.log(Level.WARNING, "Failed to load active tournament runs sessionId=" + record.sessionId, ex);
         }
+        List<Types.CardVariantPreferenceP> variantPrefs = toVariantPreferenceProtos(profile);
+        Set<String> ownedVariants = profile != null ? profile.ownedCardVariants : Collections.emptySet();
         try {
             connection.send(ServerMessage.newBuilder().setLoginResponse(LoginResponse.newBuilder()
                     .setGameId(ownedGameId != null ? ownedGameId.toString() : "")
@@ -1008,10 +1010,168 @@ public class GameServer {
                     .setDisplayName(record.displayName)
                     .setConstructedRank(RatingCalculator.toProto(constructedRank))
                     .setDraftRank(RatingCalculator.toProto(draftRank))
-                    .addAllActiveRuns(activeRunProtos)));
+                    .addAllActiveRuns(activeRunProtos)
+                    .addAllSelectedCardVariants(variantPrefs)
+                    .addAllOwnedCardVariants(ownedVariants)));
         } catch (IOException | EncodeException ex) {
             LOG.log(SEVERE, "Failed to send login response sessionId=" + record.sessionId, ex);
         }
+    }
+
+    private static List<Types.CardVariantPreferenceP> toVariantPreferenceProtos(PlayerProfileRecord profile) {
+        if (profile == null || profile.selectedCardVariants.isEmpty()) {
+            return Collections.emptyList();
+        }
+        List<Types.CardVariantPreferenceP> out = new ArrayList<>(profile.selectedCardVariants.size());
+        for (Map.Entry<String, String> entry : profile.selectedCardVariants.entrySet()) {
+            String canonical = com.visitor.card.CardVariantRegistry.resolveCanonicalId(entry.getKey());
+            com.visitor.card.CardVariantRegistry.CardVariantSpec decoded =
+                    com.visitor.card.CardVariantRegistry.CardVariantSpec.decodeStorageValue(entry.getValue());
+            com.visitor.card.CardVariantRegistry.CardVariantSpec normalized =
+                    com.visitor.card.CardVariantRegistry.normalizeForCard(
+                            canonical, decoded.artVariantId, decoded.foilStyle,
+                            profile.playerId, profile.ownedCardVariants);
+            if (!normalized.isStandard()) {
+                out.add(normalized.toPreferenceProto(canonical));
+            }
+        }
+        return out;
+    }
+
+    public Map<String, com.visitor.card.CardVariantRegistry.CardVariantSpec> resolvePlayerVariantMap(UUID sessionId) {
+        if (sessionId == null) {
+            return Collections.emptyMap();
+        }
+        try {
+            PlayerProfileRecord profile = persistenceProvider.profiles().findById(sessionId).orElse(null);
+            if (profile == null || profile.selectedCardVariants.isEmpty()) {
+                return Collections.emptyMap();
+            }
+            Map<String, com.visitor.card.CardVariantRegistry.CardVariantSpec> resolved = new LinkedHashMap<>();
+            for (Map.Entry<String, String> entry : profile.selectedCardVariants.entrySet()) {
+                String canonical = com.visitor.card.CardVariantRegistry.resolveCanonicalId(entry.getKey());
+                com.visitor.card.CardVariantRegistry.CardVariantSpec decoded =
+                        com.visitor.card.CardVariantRegistry.CardVariantSpec.decodeStorageValue(entry.getValue());
+                com.visitor.card.CardVariantRegistry.CardVariantSpec normalized =
+                        com.visitor.card.CardVariantRegistry.normalizeForCard(
+                                canonical, decoded.artVariantId, decoded.foilStyle,
+                                sessionId, profile.ownedCardVariants);
+                if (!normalized.isStandard()) {
+                    resolved.put(canonical, normalized);
+                }
+            }
+            return resolved;
+        } catch (RuntimeException ex) {
+            LOG.log(Level.WARNING, "Failed to resolve card variants for sessionId=" + sessionId, ex);
+            return Collections.emptyMap();
+        }
+    }
+
+    private void applyPlayerCosmetics(Player player, UUID sessionId) {
+        if (player == null || sessionId == null) {
+            return;
+        }
+        Map<String, com.visitor.card.CardVariantRegistry.CardVariantSpec> prefs = resolvePlayerVariantMap(sessionId);
+        if (!prefs.isEmpty()) {
+            player.applyCardVariantPreferences(prefs);
+        }
+    }
+
+    public ServerMessages.GetCollectionResponse.Builder buildCollectionResponse(UUID sessionId) {
+        PlayerProfileRecord profile = sessionId == null ? null
+                : persistenceProvider.profiles().findById(sessionId).orElse(null);
+        Map<String, com.visitor.card.CardVariantRegistry.CardVariantSpec> prefs = resolvePlayerVariantMap(sessionId);
+        ServerMessages.GetCollectionResponse.Builder response = ServerMessages.GetCollectionResponse.newBuilder();
+        for (com.visitor.card.Card card : com.visitor.helpers.HelperFunctions.getCollection()) {
+            com.visitor.card.CardVariantRegistry.CardVariantSpec spec = prefs.get(card.getCanonicalCardId());
+            if (spec != null && !spec.isStandard()) {
+                card.setCosmeticVariant(spec);
+            }
+            response.addCards(card.toCardMessage().build());
+        }
+        response.addAllAvailableVariants(com.visitor.card.CardVariantRegistry.toCatalogProtos());
+        response.addAllSelectedVariants(toVariantPreferenceProtos(profile));
+        return response;
+    }
+
+    public synchronized void applyBatchVariantPreferences(UUID sessionId,
+                                                          List<Types.CardVariantPreferenceP> preferences) {
+        if (sessionId == null || preferences == null || preferences.isEmpty()) {
+            return;
+        }
+        long now = clockMillis.getAsLong();
+        PlayerProfileRecord profile = persistenceProvider.profiles().findById(sessionId).orElse(null);
+        Set<String> owned = profile != null ? profile.ownedCardVariants : Collections.emptySet();
+        int limit = Math.min(preferences.size(), 128);
+        for (int i = 0; i < limit; i++) {
+            Types.CardVariantPreferenceP pref = preferences.get(i);
+            if (pref == null || pref.getCardId() == null || pref.getCardId().isBlank()) continue;
+            String canonical = com.visitor.card.CardVariantRegistry.resolveCanonicalId(pref.getCardId());
+            com.visitor.card.CardVariantRegistry.CardVariantSpec normalized =
+                    com.visitor.card.CardVariantRegistry.normalizeForCard(
+                            canonical, pref.getArtVariantId(), pref.getFoilStyle(), sessionId, owned);
+            persistenceProvider.profiles().updateCardVariantPreference(
+                    sessionId, canonical, normalized.encodeStorageValue(), now);
+        }
+    }
+
+    public synchronized void setCardVariantPreference(UUID sessionId,
+                                                      String username,
+                                                      String rawCardId,
+                                                      String rawArtVariantId,
+                                                      Types.FoilStyle rawFoilStyle) {
+        if (sessionId == null) {
+            return;
+        }
+        long now = clockMillis.getAsLong();
+        PlayerProfileRecord profile = persistenceProvider.profiles().findById(sessionId)
+                .orElseGet(() -> persistenceProvider.profiles().upsert(
+                        PlayerProfileRecord.newProfile(sessionId, username == null ? "" : username, now)));
+        String canonical = com.visitor.card.CardVariantRegistry.resolveCanonicalId(rawCardId);
+        boolean rejected = false;
+        String errorMessage = "";
+        if (canonical.isBlank() || !canonical.contains(".")) {
+            rejected = true;
+            errorMessage = "Unknown card identifier.";
+        } else {
+            boolean ownedOk = com.visitor.card.CardVariantRegistry.isSelectionOwned(
+                    canonical, rawArtVariantId, rawFoilStyle, sessionId, profile.ownedCardVariants);
+            com.visitor.card.CardVariantRegistry.CardVariantSpec normalized =
+                    com.visitor.card.CardVariantRegistry.normalizeForCard(
+                            canonical, rawArtVariantId, rawFoilStyle, sessionId, profile.ownedCardVariants);
+            persistenceProvider.profiles().updateCardVariantPreference(
+                    sessionId, canonical, normalized.encodeStorageValue(), now);
+            if (!ownedOk) {
+                rejected = true;
+                errorMessage = "Requested cosmetic variant is not owned; reverted to standard.";
+            }
+        }
+        PlayerProfileRecord updated = persistenceProvider.profiles().findById(sessionId).orElse(profile);
+        sendCardVariantsResponse(sessionId, username, updated, rejected, errorMessage);
+    }
+
+    public synchronized void sendCardVariants(UUID sessionId, String username) {
+        if (sessionId == null) {
+            return;
+        }
+        PlayerProfileRecord profile = persistenceProvider.profiles().findById(sessionId).orElse(null);
+        sendCardVariantsResponse(sessionId, username, profile, false, "");
+    }
+
+    private void sendCardVariantsResponse(UUID sessionId,
+                                          String username,
+                                          PlayerProfileRecord profile,
+                                          boolean rejected,
+                                          String errorMessage) {
+        ServerMessages.CardVariantsResponse.Builder resp = ServerMessages.CardVariantsResponse.newBuilder()
+                .addAllSelectedVariants(toVariantPreferenceProtos(profile))
+                .addAllOwnedVariants(profile != null ? profile.ownedCardVariants : Collections.emptySet())
+                .addAllAvailableVariants(com.visitor.card.CardVariantRegistry.toCatalogProtos())
+                .setRejected(rejected)
+                .setErrorMessage(errorMessage == null ? "" : errorMessage);
+        sendProfileMessageSafely(sessionId, username,
+                ServerMessage.newBuilder().setCardVariantsResponse(resp),
+                "card variants update");
     }
 
     synchronized void removeAuthenticatedConnection(UUID sessionId, GeneralEndpoint connection) {
@@ -1436,6 +1596,8 @@ public class GameServer {
             game.addToHistory(username + ":\n" + Arrays.toString(decklist));
             Player p1 = new Player(game, waitingPlayer.username, waitingPlayer.decklist);
             Player p2 = new Player(game, username, decklist);
+            applyPlayerCosmetics(p1, waitingPlayer.sessionId);
+            applyPlayerCosmetics(p2, sessionId);
             game.addPlayers(p1, p2);
             java.util.Map<UUID, UUID> owners = new java.util.HashMap<>();
             if (waitingPlayer.sessionId != null) owners.put(p1.getId(), waitingPlayer.sessionId);
@@ -1595,6 +1757,7 @@ public class GameServer {
                 + " player=" + EndpointSecuritySupport.sanitizeForLog(username));
         AiPlayer aiPlayer = new AiPlayer(game, "Draft AI", aiDeck);
         Player human = new Player(game, username, humanDeck);
+        applyPlayerCosmetics(human, sessionId);
         game.addToHistory("Game Type: AI Draft");
         game.addToHistory(username + ":\n" + Arrays.toString(humanDeck));
         game.addToHistory("Draft AI:\n" + Arrays.toString(aiDeck));
@@ -1638,6 +1801,8 @@ public class GameServer {
         game.addToHistory(incoming.username + ":\n" + Arrays.toString(incoming.decklist));
         Player p1 = new Player(game, waitingPlayer.username, waitingPlayer.decklist);
         Player p2 = new Player(game, incoming.username, incoming.decklist);
+        applyPlayerCosmetics(p1, waitingPlayer.sessionId);
+        applyPlayerCosmetics(p2, incoming.sessionId);
         game.addPlayers(p1, p2);
         java.util.Map<UUID, UUID> owners = new java.util.HashMap<>();
         if (waitingPlayer.sessionId != null) owners.put(p1.getId(), waitingPlayer.sessionId);
@@ -1668,6 +1833,7 @@ public class GameServer {
         game.addToHistory(username + ":\n" + Arrays.toString(decklist));
         AiPlayer aiPlayer = new AiPlayer(game, "AI Player", aiDecklist);
         Player human = new Player(game, username, decklist);
+        applyPlayerCosmetics(human, sessionId);
         game.addPlayers(aiPlayer, human);
         java.util.Map<UUID, UUID> owners = new java.util.HashMap<>();
         if (sessionId != null) owners.put(human.getId(), sessionId);
@@ -1889,6 +2055,8 @@ public class GameServer {
         Player p2 = ai2
                 ? new AiPlayer(game1, seat2Id, username2, seat2.getCurrentMainDeckArray())
                 : new Player(game1, seat2Id, username2, seat2.getCurrentMainDeckArray());
+        if (!ai1) applyPlayerCosmetics(p1, session1);
+        if (!ai2) applyPlayerCosmetics(p2, session2);
         game1.addPlayers(p1, p2);
 
         Map<UUID, UUID> owners = new LinkedHashMap<>();
@@ -2127,6 +2295,8 @@ public class GameServer {
         Player p2 = series.seat2.ai
                 ? new AiPlayer(nextGame, series.seat2.seatId, series.seat2.username, series.seat2.getCurrentMainDeckArray())
                 : new Player(nextGame, series.seat2.seatId, series.seat2.username, series.seat2.getCurrentMainDeckArray());
+        if (!series.seat1.ai) applyPlayerCosmetics(p1, series.seat1.sessionId);
+        if (!series.seat2.ai) applyPlayerCosmetics(p2, series.seat2.sessionId);
 
         // BO3-2: Loser of the immediately preceding game automatically plays first.
         nextGame.addPlayers(p1, p2, startingSeatId);
@@ -2918,6 +3088,8 @@ public class GameServer {
         game.addToHistory(second.username + ":\n" + Arrays.toString(deck2));
         Player p1 = new Player(game, first.username, deck1);
         Player p2 = new Player(game, second.username, deck2);
+        applyPlayerCosmetics(p1, first.sessionId);
+        applyPlayerCosmetics(p2, second.sessionId);
         game.addPlayers(p1, p2);
 
         Map<UUID, UUID> owners = new LinkedHashMap<>();

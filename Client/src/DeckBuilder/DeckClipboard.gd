@@ -3,6 +3,7 @@ extends RefCounted
 ## Supports canonical `qty;set.CardId` lines, legacy `base.* -> set2.*` aliases,
 ## and human-readable `qty Card Name` / `qtyx Card Name` lines.
 
+const CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")
 const MAX_COPIES_PER_CARD := 3
 const MAX_SIDEBOARD_CARDS := 15
 
@@ -15,34 +16,39 @@ static func _is_sideboard_header(trimmed_line: String) -> bool:
 		or lower == "sideboard:" \
 		or lower == "// sideboard"
 
-static func format_deck_export(deck_name: String, cards: Array, sideboard_cards: Array = []) -> String:
-	var clean_name := deck_name.strip_edges().replace("\n", " ").replace("\r", " ")
-	var counts: Dictionary = {}
+static func _format_zone_lines(cards: Array) -> Array[String]:
+	var groups: Dictionary = {}
 	for card in cards:
 		if card == null:
 			continue
 		var key := CS.canonical_card_key(card)
-		counts[key] = int(counts.get(key, 0)) + 1
-	var keys := counts.keys()
-	keys.sort()
+		var art := CardVariantCatalog.sanitize_art_variant_id(key, CardVariantCatalog.get_card_art_variant_id(card))
+		var foil := CardVariantCatalog.get_card_foil_style(card)
+		var group_id := "%s|%s|%d" % [key, art, foil]
+		if not groups.has(group_id):
+			groups[group_id] = {"key": key, "art": art, "foil": foil, "count": 0}
+		groups[group_id]["count"] = int(groups[group_id]["count"]) + 1
+	var gkeys := groups.keys()
+	gkeys.sort()
+	var out: Array[String] = []
+	for gid in gkeys:
+		var g: Dictionary = groups[gid]
+		out.append(CardVariantCatalog.format_deck_entry(int(g["count"]), str(g["key"]), str(g["art"]), int(g["foil"])))
+	return out
+
+static func format_deck_export(deck_name: String, cards: Array, sideboard_cards: Array = []) -> String:
+	var clean_name := deck_name.strip_edges().replace("\n", " ").replace("\r", " ")
 	var lines: Array[String] = []
 	if not clean_name.is_empty():
 		lines.append("# " + clean_name)
-	for key in keys:
-		lines.append("%d;%s" % [int(counts[key]), str(key)])
+	for entry_line in _format_zone_lines(cards):
+		lines.append(entry_line)
 	if not sideboard_cards.is_empty():
-		var sb_counts: Dictionary = {}
-		for card in sideboard_cards:
-			if card == null:
-				continue
-			var key := CS.canonical_card_key(card)
-			sb_counts[key] = int(sb_counts.get(key, 0)) + 1
-		var sb_keys := sb_counts.keys()
-		sb_keys.sort()
-		if not sb_keys.is_empty():
+		var sb_lines := _format_zone_lines(sideboard_cards)
+		if not sb_lines.is_empty():
 			lines.append("# Sideboard")
-			for key in sb_keys:
-				lines.append("%d;%s" % [int(sb_counts[key]), str(key)])
+			for sb_line in sb_lines:
+				lines.append(sb_line)
 	return "\n".join(lines)
 
 static func parse_deck_text(raw_text: String, collection: Array) -> Dictionary:
@@ -120,6 +126,8 @@ static func parse_deck_text(raw_text: String, collection: Array) -> Dictionary:
 
 		var qty: int = int(parsed_line.qty)
 		var identifier: String = str(parsed_line.identifier)
+		var parsed_token := CardVariantCatalog.parse_deck_card_token(identifier)
+		var clean_identifier := str(parsed_token["card_token"])
 		if qty < 1:
 			errors.append("Line %d: copy count must be at least 1." % line_num)
 			continue
@@ -127,18 +135,18 @@ static func parse_deck_text(raw_text: String, collection: Array) -> Dictionary:
 		var match_card = null
 		var canonical_key := ""
 		if parsed_line.is_canonical:
-			var dot := identifier.find(".")
-			var raw_set := identifier.substr(0, dot).strip_edges()
-			var raw_card := identifier.substr(dot + 1).strip_edges()
+			var dot := clean_identifier.find(".")
+			var raw_set := clean_identifier.substr(0, dot).strip_edges()
+			var raw_card := clean_identifier.substr(dot + 1).strip_edges()
 			canonical_key = CS.canonical_card_key_from_parts(raw_set, raw_card)
 			match_card = by_key.get(canonical_key.to_lower(), null)
 		else:
-			var resolved := CS.resolve_card_key_by_name(identifier)
+			var resolved := CS.resolve_card_key_by_name(clean_identifier)
 			if not resolved.is_empty() and by_key.has(resolved.to_lower()):
 				canonical_key = resolved
 				match_card = by_key[resolved.to_lower()]
 			else:
-				var bare := CS.sanitize_card_name(identifier).to_lower()
+				var bare := CS.sanitize_card_name(clean_identifier).to_lower()
 				if by_name.has(bare):
 					match_card = by_name[bare]
 					canonical_key = CS.canonical_card_key(match_card)
@@ -157,16 +165,28 @@ static func parse_deck_text(raw_text: String, collection: Array) -> Dictionary:
 			errors.append("Line %d: sideboard exceeds %d-card limit (%d)." % [line_num, MAX_SIDEBOARD_CARDS, parsed_sb_cards.size() + qty])
 			continue
 
+		var valid_art := CardVariantCatalog.sanitize_art_variant_id(canonical_key, str(parsed_token["art_variant_id"]))
+		var valid_foil := CardVariantCatalog.sanitize_foil_style(parsed_token["foil_style"])
+		var card_for_deck = match_card
+		if not valid_art.is_empty() or valid_foil != CardVariantCatalog.FOIL_STANDARD:
+			card_for_deck = CardVariantCatalog.clone_card_with_cosmetics(match_card, valid_art, valid_foil)
+
 		counts[lower_canonical] = next_total
-		var entry_dict := {"count": qty, "key": canonical_key, "name": match_card.get_name()}
+		var entry_dict := {
+			"count": qty,
+			"key": canonical_key,
+			"name": match_card.get_name(),
+			"art_variant_id": valid_art,
+			"foil_style": valid_foil,
+		}
 		if in_sideboard:
 			parsed_sb_entries.append(entry_dict)
 			for _i in range(qty):
-				parsed_sb_cards.append(match_card)
+				parsed_sb_cards.append(card_for_deck)
 		else:
 			parsed_entries.append(entry_dict)
 			for _i in range(qty):
-				parsed_cards.append(match_card)
+				parsed_cards.append(card_for_deck)
 
 	if parsed_cards.is_empty() and errors.is_empty():
 		errors.append("Deck list is empty. Paste `qty;set.CardId` or `qty Card Name` lines.")
@@ -190,13 +210,14 @@ static func _starts_with_digit(s: String) -> bool:
 	return code >= 48 and code <= 57
 
 static func _parse_card_line(line: String) -> Dictionary:
-	# Canonical format: qty;set.CardId
+	# Canonical format: qty;set.CardId or qty;set.CardId|art=...,foil=...
 	var semi := line.find(";")
 	if semi > 0:
 		var qty_str := line.substr(0, semi).strip_edges()
 		var rest := line.substr(semi + 1).strip_edges()
-		var dot := rest.find(".")
-		if qty_str.is_valid_int() and dot > 0 and dot < rest.length() - 1:
+		var card_part := str(CardVariantCatalog.parse_deck_card_token(rest)["card_token"])
+		var dot := card_part.find(".")
+		if qty_str.is_valid_int() and dot > 0 and dot < card_part.length() - 1:
 			return {"valid": true, "qty": qty_str.to_int(), "identifier": rest, "is_canonical": true}
 		return {"valid": false}
 
@@ -214,5 +235,6 @@ static func _parse_card_line(line: String) -> Dictionary:
 		tail = tail.substr(2).strip_edges()
 	if tail.is_empty():
 		return {"valid": false}
-	var is_canonical := tail.contains(".") and not tail.contains(" ")
+	var clean_tail := str(CardVariantCatalog.parse_deck_card_token(tail)["card_token"])
+	var is_canonical := clean_tail.contains(".") and not clean_tail.contains(" ")
 	return {"valid": true, "qty": head.to_int(), "identifier": tail, "is_canonical": is_canonical}

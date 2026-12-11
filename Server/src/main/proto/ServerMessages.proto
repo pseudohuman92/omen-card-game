@@ -14,6 +14,8 @@ message LoginResponse {
     RankInfoP constructedRank = 6;
     RankInfoP draftRank = 7;
     repeated RunStateP activeRuns = 8;
+    repeated CardVariantPreferenceP selectedCardVariants = 9;
+    repeated string ownedCardVariants = 10;
 }
     
 message NewGame {
@@ -31,6 +33,8 @@ message NewDraft {
 
 message GetCollectionResponse{
     repeated CardP cards = 1;
+    repeated CardVariantCatalogEntryP availableVariants = 2;
+    repeated CardVariantPreferenceP selectedVariants = 3;
 }
 
 message RunStateUpdate {
@@ -44,6 +48,14 @@ message ActiveRunsResponse {
     repeated RunStateP recentCompletedRuns = 2;
 }
 
+message CardVariantsResponse {
+    repeated CardVariantPreferenceP selectedVariants = 1;
+    repeated string ownedVariants = 2;
+    repeated CardVariantCatalogEntryP availableVariants = 3;
+    string errorMessage = 4;
+    bool rejected = 5;
+}
+
 message ServerMessage {
     oneof payload {
         LoginResponse           loginResponse = 1;
@@ -52,5 +64,6 @@ message ServerMessage {
         GetCollectionResponse   getCollectionResponse = 4;
         RunStateUpdate          runStateUpdate = 5;
         ActiveRunsResponse      activeRunsResponse = 6;
+        CardVariantsResponse    cardVariantsResponse = 7;
     }
 }

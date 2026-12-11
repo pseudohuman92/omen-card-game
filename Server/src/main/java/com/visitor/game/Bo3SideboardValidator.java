@@ -395,7 +395,9 @@ public final class Bo3SideboardValidator {
     }
 
     public static String canonicalizeCardId(String rawCardName) {
-        String cleaned = rawCardName.trim()
+        com.visitor.card.CardVariantRegistry.ParsedDeckCardToken parsed =
+                com.visitor.card.CardVariantRegistry.parseDeckCardToken(rawCardName);
+        String cleaned = parsed.rawCardName.trim()
                 .replace(" ", "")
                 .replace("-", "")
                 .replace("'", "");
