@@ -4,7 +4,7 @@
 
 ## Execution Order & Disjoint Wave Plan (Mode B)
 
-- **Wave 3A (Quick P1 Unblockers — Disjoint):** `OMEN-ENGINE-004` (Server parity) ‖ `OMEN-ART-002` (`Card Art/`) ‖ `OMEN-CI-001` (`.github/workflows/`, `pages.yml` sign-off).
+- **Wave 3A (Quick P1 Unblockers — Complete):** `OMEN-ENGINE-004` (`1390a34`) ‖ `OMEN-CI-001` (`572d51c`) ‖ `OMEN-ART-002` (`88cac35`).
 - **Wave 3B (Hardening & Hygiene — Disjoint):** `OMEN-SERVER-001` (deck legality, draft leak, starters) ‖ `OMEN-CLIENT-HYGIENE-001` (`.tmp`/bloat/nameplate; deploy trigger) ‖ `OMEN-TUTORIAL-001` (design doc).
 - **Wave 4A (Event Core — Disjoint):** `OMEN-EVENT-001` (staged event engine) ‖ `OMEN-WEB-001` (site sync + folded `ART-001` `sync-art.py`; deploy trigger) ‖ `OMEN-AUDIO-001` (design doc).
 - **Wave 4B (Replay, UI & Mobile — Disjoint):** `OMEN-ENGINE-002` (deterministic replay) ‖ `OMEN-CLIENT-UI-001` (UI overhaul; deploy trigger) ‖ `OMEN-MOBILE-EXPORT-001` (Android/iOS presets).
@@ -16,8 +16,6 @@
 | Goal ID | Priority | Status | Dependencies | Tracker |
 | :--- | :--- | :--- | :--- | :--- |
 | `OMEN-EVENT-001` | P1 | **Active** (Wave 4A; `ENGINE-004` done) | `QA-001`, `PROTO-001`, `ENGINE-004` (done) | [EVENT-001](goals/OMEN-EVENT-001.md) |
-| `OMEN-CI-001` | P1 | **Active** (**Wave 3A**: audit done `ff7d92e`; awaiting workflow sign-off) | None | [CI-001](goals/OMEN-CI-001.md) |
-| `OMEN-ART-002` | P2 | **Active** (**Wave 3A**: 257-PNG audit done `0f62062`; awaiting triage sign-off) | `ART-QA-002` (done) | [ART-002](goals/OMEN-ART-002.md) |
 | `OMEN-SERVER-001` | P1 | Planned (**Wave 3B**: deck legality, draft leak, starters) | None | [SERVER-001](goals/OMEN-SERVER-001.md) |
 | `OMEN-CLIENT-HYGIENE-001` | P2 | Planned (**Wave 3B**: `.tmp`/bloat/nameplate; deploy trigger) | None | [HYGIENE-001](goals/OMEN-CLIENT-HYGIENE-001.md) |
 | `OMEN-TUTORIAL-001` | P2 | Planned (**Wave 3B**: design-only tutorial spec) | `PROTO-001` (done) | [TUTORIAL-001](goals/OMEN-TUTORIAL-001.md) |
@@ -40,6 +38,8 @@
 | `OMEN-SEC-001` | P1 | Deferred by user | Explicit resumption + auth design | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-NET-001` | P2 | Planned (blocked by `SEC-001`) | `SEC-001`, `QA-001` | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-REPLAY-RECOVERY-001` | — | Future / Deferred | Separate from `EVENT-001` | [HISTORY](GOALS_HISTORY.md) |
+| `OMEN-ART-002` | P2 | Complete (`88cac35`; 2 orphans deleted, 22 Tier 1 crops, 7 Tier 2 regens; 0 issues; 1292 Srv, 11 Cli, 120 Int, 59 Py) | `ART-QA-002` (done) | [ART-002](goals/OMEN-ART-002.md) |
+| `OMEN-CI-001` | P1 | Complete (`572d51c`; 9 workflows + `publish_protocol_report.py` deleted, `pages.yml` + 2 desktop stripped; 59 Py) | None | [CI-001](goals/OMEN-CI-001.md) |
 | `OMEN-ENGINE-004` | P1 | Complete (`1390a34`; Citadel turn-start, Retaliate, dead hooks; 1292 Srv, 120 Int, 66 Py) | None | [ENGINE-004](goals/OMEN-ENGINE-004.md) |
 | `OMEN-DOCS-001` | P1 | Complete (`0ab6025`; 184 links, 14 aliases, 0 deletions) | `DOCS-002` | [DOCS-001](goals/OMEN-DOCS-001.md) |
 | `OMEN-QA-003` | P1 | Complete (`bb1477e`; 6 fixes, 1287 Srv, 11 Cli, 120 Int) | `QA-002`, `ENGINE-001`, `CLIENT-004` | [QA-003](goals/OMEN-QA-003.md) |
