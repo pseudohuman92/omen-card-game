@@ -100,12 +100,16 @@ def parse_goals_index(root: Path) -> dict[str, dict]:
             continue
         cells = [c.strip() for c in line.strip("|").split("|")]
         if len(cells) >= 4:
-            gid = cells[0].strip("` ")
-            statuses[gid] = {
+            row_info = {
                 "priority": cells[1],
                 "status": cells[2],
                 "dependencies": cells[3],
             }
+            for raw_id in re.findall(r"`([^`]+)`", cells[0]):
+                gid = raw_id.strip()
+                if not gid.startswith("OMEN-"):
+                    gid = f"OMEN-{gid}"
+                statuses[gid] = row_info
     return statuses
 
 
