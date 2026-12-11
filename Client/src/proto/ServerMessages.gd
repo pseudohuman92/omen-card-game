@@ -712,6 +712,18 @@ class LoginResponse:
 		service.field = __displayName
 		data[__displayName.tag] = service
 
+		__constructedRank = PBField.new("constructedRank", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __constructedRank
+		service.func_ref = Callable(self, "new_constructedRank")
+		data[__constructedRank.tag] = service
+
+		__draftRank = PBField.new("draftRank", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __draftRank
+		service.func_ref = Callable(self, "new_draftRank")
+		data[__draftRank.tag] = service
+
 	var data = {}
 
 	var __gameId: PBField
@@ -758,6 +770,26 @@ class LoginResponse:
 		__displayName.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
 	func set_displayName(value : String) -> void:
 		__displayName.value = value
+
+	var __constructedRank: PBField
+	func get_constructedRank() -> RankInfoP:
+		return __constructedRank.value
+	func clear_constructedRank() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__constructedRank.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_constructedRank() -> RankInfoP:
+		__constructedRank.value = RankInfoP.new()
+		return __constructedRank.value
+
+	var __draftRank: PBField
+	func get_draftRank() -> RankInfoP:
+		return __draftRank.value
+	func clear_draftRank() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__draftRank.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_draftRank() -> RankInfoP:
+		__draftRank.value = RankInfoP.new()
+		return __draftRank.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -5106,6 +5138,318 @@ class DraftState:
 		__playerId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
 	func set_playerId(value : String) -> void:
 		__playerId.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+enum RankLadder {
+	RANK_LADDER_UNSPECIFIED = 0,
+	RANK_LADDER_CONSTRUCTED = 1,
+	RANK_LADDER_DRAFT = 2
+}
+
+class RankInfoP:
+	func _init():
+		var service
+
+		__rating = PBField.new("rating", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __rating
+		data[__rating.tag] = service
+
+		__rd = PBField.new("rd", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __rd
+		data[__rd.tag] = service
+
+		__tier = PBField.new("tier", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __tier
+		data[__tier.tag] = service
+
+		__division = PBField.new("division", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __division
+		data[__division.tag] = service
+
+		__wins = PBField.new("wins", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __wins
+		data[__wins.tag] = service
+
+		__losses = PBField.new("losses", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __losses
+		data[__losses.tag] = service
+
+		__provisional = PBField.new("provisional", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __provisional
+		data[__provisional.tag] = service
+
+	var data = {}
+
+	var __rating: PBField
+	func get_rating() -> int:
+		return __rating.value
+	func clear_rating() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__rating.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_rating(value : int) -> void:
+		__rating.value = value
+
+	var __rd: PBField
+	func get_rd() -> int:
+		return __rd.value
+	func clear_rd() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__rd.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_rd(value : int) -> void:
+		__rd.value = value
+
+	var __tier: PBField
+	func get_tier() -> String:
+		return __tier.value
+	func clear_tier() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__tier.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_tier(value : String) -> void:
+		__tier.value = value
+
+	var __division: PBField
+	func get_division() -> String:
+		return __division.value
+	func clear_division() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__division.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_division(value : String) -> void:
+		__division.value = value
+
+	var __wins: PBField
+	func get_wins() -> int:
+		return __wins.value
+	func clear_wins() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__wins.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_wins(value : int) -> void:
+		__wins.value = value
+
+	var __losses: PBField
+	func get_losses() -> int:
+		return __losses.value
+	func clear_losses() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__losses.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_losses(value : int) -> void:
+		__losses.value = value
+
+	var __provisional: PBField
+	func get_provisional() -> bool:
+		return __provisional.value
+	func clear_provisional() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__provisional.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_provisional(value : bool) -> void:
+		__provisional.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class RankUpdateP:
+	func _init():
+		var service
+
+		__ladder = PBField.new("ladder", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __ladder
+		data[__ladder.tag] = service
+
+		__oldRating = PBField.new("oldRating", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __oldRating
+		data[__oldRating.tag] = service
+
+		__newRating = PBField.new("newRating", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __newRating
+		data[__newRating.tag] = service
+
+		__delta = PBField.new("delta", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __delta
+		data[__delta.tag] = service
+
+		__oldTier = PBField.new("oldTier", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __oldTier
+		data[__oldTier.tag] = service
+
+		__oldDivision = PBField.new("oldDivision", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __oldDivision
+		data[__oldDivision.tag] = service
+
+		__newTier = PBField.new("newTier", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __newTier
+		data[__newTier.tag] = service
+
+		__newDivision = PBField.new("newDivision", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __newDivision
+		data[__newDivision.tag] = service
+
+		__promoted = PBField.new("promoted", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __promoted
+		data[__promoted.tag] = service
+
+		__demoted = PBField.new("demoted", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __demoted
+		data[__demoted.tag] = service
+
+		__provisional = PBField.new("provisional", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 11, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __provisional
+		data[__provisional.tag] = service
+
+	var data = {}
+
+	var __ladder: PBField
+	func get_ladder():
+		return __ladder.value
+	func clear_ladder() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__ladder.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_ladder(value) -> void:
+		__ladder.value = value
+
+	var __oldRating: PBField
+	func get_oldRating() -> int:
+		return __oldRating.value
+	func clear_oldRating() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__oldRating.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_oldRating(value : int) -> void:
+		__oldRating.value = value
+
+	var __newRating: PBField
+	func get_newRating() -> int:
+		return __newRating.value
+	func clear_newRating() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__newRating.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_newRating(value : int) -> void:
+		__newRating.value = value
+
+	var __delta: PBField
+	func get_delta() -> int:
+		return __delta.value
+	func clear_delta() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__delta.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_delta(value : int) -> void:
+		__delta.value = value
+
+	var __oldTier: PBField
+	func get_oldTier() -> String:
+		return __oldTier.value
+	func clear_oldTier() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__oldTier.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_oldTier(value : String) -> void:
+		__oldTier.value = value
+
+	var __oldDivision: PBField
+	func get_oldDivision() -> String:
+		return __oldDivision.value
+	func clear_oldDivision() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__oldDivision.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_oldDivision(value : String) -> void:
+		__oldDivision.value = value
+
+	var __newTier: PBField
+	func get_newTier() -> String:
+		return __newTier.value
+	func clear_newTier() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__newTier.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_newTier(value : String) -> void:
+		__newTier.value = value
+
+	var __newDivision: PBField
+	func get_newDivision() -> String:
+		return __newDivision.value
+	func clear_newDivision() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__newDivision.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_newDivision(value : String) -> void:
+		__newDivision.value = value
+
+	var __promoted: PBField
+	func get_promoted() -> bool:
+		return __promoted.value
+	func clear_promoted() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__promoted.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_promoted(value : bool) -> void:
+		__promoted.value = value
+
+	var __demoted: PBField
+	func get_demoted() -> bool:
+		return __demoted.value
+	func clear_demoted() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__demoted.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_demoted(value : bool) -> void:
+		__demoted.value = value
+
+	var __provisional: PBField
+	func get_provisional() -> bool:
+		return __provisional.value
+	func clear_provisional() -> void:
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__provisional.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_provisional(value : bool) -> void:
+		__provisional.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

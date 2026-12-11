@@ -172,6 +172,24 @@ public final class DynamoDbMatchLogRepository implements MatchLogRepository {
         if (summary.expiresAtEpochSec > 0L) {
             item.put("expiresAtEpochSec", AttributeValue.fromN(Long.toString(summary.expiresAtEpochSec)));
         }
+        if (!summary.rankDeltas.isEmpty()) {
+            Map<String, AttributeValue> deltasMap = new LinkedHashMap<>();
+            for (Map.Entry<String, MatchRankDeltaRecord> entry : summary.rankDeltas.entrySet()) {
+                MatchRankDeltaRecord d = entry.getValue();
+                if (d == null) continue;
+                Map<String, AttributeValue> dm = new LinkedHashMap<>();
+                dm.put("ladder", AttributeValue.fromS(d.ladder));
+                dm.put("oldRating", AttributeValue.fromN(Integer.toString(d.oldRating)));
+                dm.put("newRating", AttributeValue.fromN(Integer.toString(d.newRating)));
+                dm.put("delta", AttributeValue.fromN(Integer.toString(d.delta)));
+                dm.put("oldTier", AttributeValue.fromS(d.oldTier));
+                dm.put("newTier", AttributeValue.fromS(d.newTier));
+                deltasMap.put(entry.getKey(), AttributeValue.fromM(dm));
+            }
+            if (!deltasMap.isEmpty()) {
+                item.put("rankDeltas", AttributeValue.fromM(deltasMap));
+            }
+        }
         return item;
     }
 
@@ -206,9 +224,29 @@ public final class DynamoDbMatchLogRepository implements MatchLogRepository {
         }
         String replayPointer = item.containsKey("replayPointer") ? item.get("replayPointer").s() : null;
         long expiresAt = parseLong(item.get("expiresAtEpochSec"), 0L);
+        Map<String, MatchRankDeltaRecord> rankDeltas = new LinkedHashMap<>();
+        if (item.containsKey("rankDeltas") && item.get("rankDeltas").hasM()) {
+            for (Map.Entry<String, AttributeValue> entry : item.get("rankDeltas").m().entrySet()) {
+                AttributeValue mv = entry.getValue();
+                if (mv != null && mv.hasM()) {
+                    Map<String, AttributeValue> dm = mv.m();
+                    String ladder = dm.containsKey("ladder") && dm.get("ladder").s() != null
+                            ? dm.get("ladder").s() : MatchRankDeltaRecord.LADDER_CONSTRUCTED;
+                    int oldRating = (int) parseLong(dm.get("oldRating"), PlayerRankRecord.DEFAULT_RATING);
+                    int newRating = (int) parseLong(dm.get("newRating"), PlayerRankRecord.DEFAULT_RATING);
+                    int delta = (int) parseLong(dm.get("delta"), newRating - oldRating);
+                    String oldTier = dm.containsKey("oldTier") && dm.get("oldTier").s() != null
+                            ? dm.get("oldTier").s() : "";
+                    String newTier = dm.containsKey("newTier") && dm.get("newTier").s() != null
+                            ? dm.get("newTier").s() : "";
+                    rankDeltas.put(entry.getKey(), new MatchRankDeltaRecord(
+                            ladder, oldRating, newRating, delta, oldTier, newTier));
+                }
+            }
+        }
         return new MatchSummaryRecord(
                 matchId, gameType, matchSeed, startedAt, endedAt, turnCount,
-                winner, endReason, participants, names, replayPointer, expiresAt);
+                winner, endReason, participants, names, replayPointer, expiresAt, rankDeltas);
     }
 
     private static long parseLong(AttributeValue val, long fallback) {

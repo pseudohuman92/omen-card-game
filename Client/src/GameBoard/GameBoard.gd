@@ -87,7 +87,8 @@ func _ready():
 	if tutorial_mode:
 		_prepare_tutorial_client()
 		return
-	var socket = Websocket.new()
+	preload("res://src/MainMenu/RankBadgePanel.gd").clear_last_rank_update()
+	var socket = preload("res://src/MainMenu/RankedProfileSocket.gd").new()
 	socket.connect("initialize_game_state", initialize_game_state)
 	socket.connect("got_login_response", func(): socket.joinQueue(GS.queue_type))
 	GS.socket = socket
@@ -784,7 +785,7 @@ func initialize_game_state(new_state):
 		_board_hud_root.visible = true
 
 func initialize_game_socket():
-	var gameSocket = GameSocket.new()
+	var gameSocket = preload("res://src/GameBoard/RankedGameSocket.gd").new()
 	gameSocket.sync_baseline_from_state(GS.gameState)
 	gameSocket.connect("update_game_state", update_game_state)
 	gameSocket.connect("game_ended", show_game_result)
@@ -792,6 +793,7 @@ func initialize_game_socket():
 	gameSocket.connect_to_server()
 	_find_board_node("LoadingPanel").set_visible(false)
 	_find_board_node("AiVsAiResult").set_visible(false)
+	_hide_rank_delta_panel()
 
 func show_game_result(won):
 	_clock_running = false
@@ -801,6 +803,101 @@ func show_game_result(won):
 		return
 	_find_board_node("AiVsAiResultText").text = preload("res://src/GameBoard/BoardResultText.gd").format_result(state, won, GS.is_spectating_ai_match)
 	_find_board_node("AiVsAiResult").set_visible(true)
+	_update_rank_delta_overlay()
+
+func _is_ranked_pvp_match() -> bool:
+	if tutorial_mode or GS.is_spectating_ai_match:
+		return false
+	return GS.gameType == GS.Types.GameType.BO1_CONSTRUCTED or GS.gameType == GS.Types.GameType.P2_DRAFT_GAME
+
+func _hide_rank_delta_panel() -> void:
+	var existing = _find_board_node("RankDeltaPanel")
+	if is_instance_valid(existing):
+		existing.visible = false
+
+func _update_rank_delta_overlay() -> void:
+	var rank_badge_script = preload("res://src/MainMenu/RankBadgePanel.gd")
+	var result_text_script = preload("res://src/GameBoard/BoardResultText.gd")
+	var rank_update: Dictionary = rank_badge_script.get_last_rank_update()
+	if not _is_ranked_pvp_match() or rank_update.is_empty():
+		_hide_rank_delta_panel()
+		return
+	var formatted: Dictionary = result_text_script.format_rank_delta(rank_update)
+	if formatted.is_empty():
+		_hide_rank_delta_panel()
+		return
+	var result_layer = _find_board_node("AiVsAiResultLayer")
+	if not is_instance_valid(result_layer):
+		return
+	var panel := result_layer.get_node_or_null("RankDeltaPanel") as PanelContainer
+	if not is_instance_valid(panel):
+		panel = PanelContainer.new()
+		panel.name = "RankDeltaPanel"
+		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		panel.set_anchors_preset(Control.PRESET_CENTER)
+		panel.offset_left = -420.0
+		panel.offset_top = 124.0
+		panel.offset_right = 420.0
+		panel.offset_bottom = 268.0
+		panel.add_theme_stylebox_override("panel", preload("res://assets/ui/kit/styles/ui_panel_elevated.tres"))
+		var margin := MarginContainer.new()
+		margin.name = "Margin"
+		margin.add_theme_constant_override("margin_left", 24)
+		margin.add_theme_constant_override("margin_right", 24)
+		margin.add_theme_constant_override("margin_top", 14)
+		margin.add_theme_constant_override("margin_bottom", 14)
+		panel.add_child(margin)
+		var vbox := VBoxContainer.new()
+		vbox.name = "VBox"
+		vbox.alignment = BoxContainer.ALIGNMENT_CENTER
+		vbox.add_theme_constant_override("separation", 6)
+		margin.add_child(vbox)
+		var nav_font: Font = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation.tres")
+		var ladder_lbl := Label.new()
+		ladder_lbl.name = "LadderLabel"
+		ladder_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		ladder_lbl.add_theme_font_override("font", nav_font)
+		ladder_lbl.add_theme_font_size_override("font_size", 18)
+		ladder_lbl.add_theme_color_override("font_color", Color(0.84, 0.72, 0.48, 1.0))
+		vbox.add_child(ladder_lbl)
+		var tier_lbl := Label.new()
+		tier_lbl.name = "TierLabel"
+		tier_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		tier_lbl.add_theme_font_override("font", nav_font)
+		tier_lbl.add_theme_font_size_override("font_size", 30)
+		vbox.add_child(tier_lbl)
+		var rating_lbl := Label.new()
+		rating_lbl.name = "RatingLine"
+		rating_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		rating_lbl.add_theme_font_size_override("font_size", 22)
+		vbox.add_child(rating_lbl)
+		var notice_lbl := Label.new()
+		notice_lbl.name = "NoticeLabel"
+		notice_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		notice_lbl.add_theme_font_override("font", nav_font)
+		notice_lbl.add_theme_font_size_override("font_size", 20)
+		vbox.add_child(notice_lbl)
+		result_layer.add_child(panel)
+	var vbox_node: Node = panel.get_node("Margin/VBox")
+	var l_lbl := vbox_node.get_node("LadderLabel") as Label
+	var t_lbl := vbox_node.get_node("TierLabel") as Label
+	var r_lbl := vbox_node.get_node("RatingLine") as Label
+	var n_lbl := vbox_node.get_node("NoticeLabel") as Label
+	l_lbl.text = str(formatted.get("ladder_label", "CONSTRUCTED RANK"))
+	t_lbl.text = str(formatted.get("tier_label", "INITIATE I"))
+	t_lbl.add_theme_color_override("font_color", rank_badge_script.tier_color(str(formatted.get("tier_name", "Initiate"))))
+	r_lbl.text = str(formatted.get("rating_line", ""))
+	var delta_val := int(formatted.get("delta", 0))
+	var delta_color := Color(0.45, 0.85, 0.62, 1.0) if delta_val >= 0 else Color(0.92, 0.42, 0.40, 1.0)
+	r_lbl.add_theme_color_override("font_color", delta_color)
+	var notice_text := str(formatted.get("notice", ""))
+	n_lbl.text = notice_text
+	n_lbl.visible = not notice_text.is_empty()
+	if bool(formatted.get("promoted", false)):
+		n_lbl.add_theme_color_override("font_color", Color(0.98, 0.82, 0.40, 1.0))
+	elif bool(formatted.get("demoted", false)):
+		n_lbl.add_theme_color_override("font_color", Color(0.90, 0.48, 0.44, 1.0))
+	panel.visible = true
 
 func update_game_state(new_state):
 	if _combat_presentation_busy:

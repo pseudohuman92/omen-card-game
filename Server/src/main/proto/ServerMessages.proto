@@ -11,6 +11,8 @@ message LoginResponse {
     string sessionToken = 3;
     string sessionId = 4;
     string displayName = 5;
+    RankInfoP constructedRank = 6;
+    RankInfoP draftRank = 7;
 }
     
 message NewGame {

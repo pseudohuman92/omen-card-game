@@ -13,11 +13,13 @@ import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
 import com.visitor.helpers.Hashmap;
 import com.visitor.persistence.AsyncMatchLogWriter;
+import com.visitor.persistence.MatchRankDeltaRecord;
 import com.visitor.persistence.MatchSummaryRecord;
 import com.visitor.persistence.PersistenceConfig;
 import com.visitor.persistence.PersistenceFactory;
 import com.visitor.persistence.PersistenceProvider;
 import com.visitor.persistence.PlayerProfileRecord;
+import com.visitor.persistence.PlayerRankRecord;
 import com.visitor.protocol.ClientGameMessages.TutorialControl;
 import com.visitor.protocol.ServerGameMessages.ServerGameMessage;
 import com.visitor.protocol.ServerGameMessages.TutorialStateUpdate;
@@ -42,12 +44,15 @@ import java.util.Map;
 import java.util.Set;
 import java.util.UUID;
 import java.util.function.Consumer;
+import java.util.function.LongSupplier;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
 import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -90,6 +95,17 @@ public class GameServer {
         }
     }
 
+    private static final class MatchRankSettlement {
+        final Map<UUID, Types.RankUpdateP> updatesBySeatId;
+        final Map<String, MatchRankDeltaRecord> deltasByPlayerId;
+
+        MatchRankSettlement(Map<UUID, Types.RankUpdateP> updatesBySeatId,
+                            Map<String, MatchRankDeltaRecord> deltasByPlayerId) {
+            this.updatesBySeatId = updatesBySeatId;
+            this.deltasByPlayerId = deltasByPlayerId;
+        }
+    }
+
     private final PersistenceConfig persistenceConfig;
     private final PersistenceProvider persistenceProvider;
     private final AsyncMatchLogWriter asyncMatchLogWriter;
@@ -108,6 +124,11 @@ public class GameServer {
     public Arraylist<QueuePlayer> Bo1ConstructedQueue;
     public Arraylist<QueuePlayer> P2DraftQueue;
     public Hashmap<UUID, QueuePlayer> P2DraftGameQueue;
+    private volatile LongSupplier clockMillis = System::currentTimeMillis;
+    private final RankedMatchmakingQueue constructedMatchmaker;
+    private final RankedMatchmakingQueue draftMatchmaker;
+    private final ScheduledExecutorService matchmakingSweepExecutor;
+    private final ConcurrentMap<UUID, MatchRankSettlement> matchRankSettlements = new ConcurrentHashMap<>();
     private volatile long draftTtlMillis = DEFAULT_DRAFT_TTL_MILLIS;
     private volatile long tutorialTtlMillis = DEFAULT_TUTORIAL_TTL_MILLIS;
     private final long startedAtEpochMs;
@@ -147,6 +168,26 @@ public class GameServer {
         Bo1ConstructedQueue = new Arraylist<>();
         P2DraftQueue = new Arraylist<>();
         P2DraftGameQueue = new Hashmap<>();
+        this.constructedMatchmaker = new RankedMatchmakingQueue(Bo1ConstructedQueue, () -> this.clockMillis.getAsLong());
+        this.draftMatchmaker = new RankedMatchmakingQueue(P2DraftQueue, () -> this.clockMillis.getAsLong());
+        this.matchmakingSweepExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
+            Thread t = new Thread(r, "omen-matchmaking-sweep");
+            t.setDaemon(true);
+            return t;
+        });
+        this.matchmakingSweepExecutor.scheduleWithFixedDelay(() -> {
+            if (!shuttingDown.get()) {
+                try {
+                    tryPairQueuedPlayers();
+                } catch (RuntimeException ex) {
+                    LOG.log(Level.WARNING, "Matchmaking sweep error", ex);
+                }
+            }
+        }, 2000L, 2000L, TimeUnit.MILLISECONDS);
+    }
+
+    public void setClockMillis(LongSupplier clockMillis) {
+        this.clockMillis = clockMillis == null ? System::currentTimeMillis : clockMillis;
     }
 
     public Executor getOutboundExecutor() {
@@ -269,6 +310,8 @@ public class GameServer {
         List<GeneralEndpoint> activeProfiles;
 
         synchronized (this) {
+            matchmakingSweepExecutor.shutdownNow();
+            matchRankSettlements.clear();
             Bo1ConstructedQueue.clear();
             P2DraftQueue.clear();
             P2DraftGameQueue.clear();
@@ -706,10 +749,12 @@ public class GameServer {
         if (previous != null && previous != connection) {
             previous.closeReplaced();
         }
+        PlayerProfileRecord profile = null;
         try {
-            if (!persistenceProvider.profiles().findById(record.sessionId).isPresent()) {
-                long now = System.currentTimeMillis();
-                persistenceProvider.profiles().upsert(
+            profile = persistenceProvider.profiles().findById(record.sessionId).orElse(null);
+            if (profile == null) {
+                long now = clockMillis.getAsLong();
+                profile = persistenceProvider.profiles().upsert(
                         PlayerProfileRecord.newProfile(record.sessionId, record.displayName, now));
             }
         } catch (RuntimeException ex) {
@@ -734,13 +779,17 @@ public class GameServer {
                 break;
             }
         }
+        PlayerRankRecord constructedRank = profile != null ? profile.constructedRank : PlayerRankRecord.initial();
+        PlayerRankRecord draftRank = profile != null ? profile.draftRank : PlayerRankRecord.initial();
         try {
             connection.send(ServerMessage.newBuilder().setLoginResponse(LoginResponse.newBuilder()
                     .setGameId(ownedGameId != null ? ownedGameId.toString() : "")
                     .setPlayerId(ownedPlayerId != null ? ownedPlayerId.toString() : "")
                     .setSessionToken(rawToken != null ? rawToken : "")
                     .setSessionId(record.sessionId.toString())
-                    .setDisplayName(record.displayName)));
+                    .setDisplayName(record.displayName)
+                    .setConstructedRank(RatingCalculator.toProto(constructedRank))
+                    .setDraftRank(RatingCalculator.toProto(draftRank))));
         } catch (IOException | EncodeException ex) {
             LOG.log(SEVERE, "Failed to send login response sessionId=" + record.sessionId, ex);
         }
@@ -1088,40 +1137,75 @@ public class GameServer {
         }
     }
 
-    private void joinP2DraftQueue(UUID sessionId, String username) {
-        evictAbandonedDrafts(System.currentTimeMillis());
-        if (P2DraftQueue.isEmpty()) {
-            LOG.info(() -> "Queued player=" + EndpointSecuritySupport.sanitizeForLog(username) + " queue=P2_DRAFT");
-            P2DraftQueue.add(new QueuePlayer(username, null, sessionId));
-        } else {
-            QueuePlayer queued = P2DraftQueue.get(0);
-            if ((sessionId != null && sessionId.equals(queued.sessionId))
-                    || (sessionId == null && queued.username.equals(username))) {
-                return;
-            }
-            QueuePlayer waitingPlayer = P2DraftQueue.remove(0);
-            Draft draft = new Draft(waitingPlayer.username, username);
-            drafts.put(draft.getId(), draft);
-            java.util.Map<UUID, UUID> seatOwners = new java.util.HashMap<>();
-            UUID p1Id = draft.getHumanPlayerId(waitingPlayer.username);
-            UUID p2Id = draft.getHumanPlayerId(username);
-            if (p1Id != null && waitingPlayer.sessionId != null) seatOwners.put(p1Id, waitingPlayer.sessionId);
-            if (p2Id != null && sessionId != null) seatOwners.put(p2Id, sessionId);
-            if (!seatOwners.isEmpty()) {
-                draftSeatOwners.put(draft.getId(), seatOwners);
-            }
-            LOG.info(() -> "Starting draft draftId=" + draft.getId() + " type=P2_DRAFT players="
-                    + EndpointSecuritySupport.sanitizeForLog(waitingPlayer.username)
-                    + "," + EndpointSecuritySupport.sanitizeForLog(username));
-            sendProfileMessageSafely(waitingPlayer.sessionId, waitingPlayer.username,
-                    ServerMessage.newBuilder().setNewDraft(ServerMessages.NewDraft.newBuilder()
-                            .setDraft(draft.toDraftState(waitingPlayer.username, false))),
-                    "draft " + draft.getId());
-            sendProfileMessageSafely(sessionId, username,
-                    ServerMessage.newBuilder().setNewDraft(ServerMessages.NewDraft.newBuilder()
-                            .setDraft(draft.toDraftState(username, false))),
-                    "draft " + draft.getId());
+    private int resolvePlayerMmr(UUID sessionId, boolean draftLadder) {
+        if (sessionId == null) {
+            return PlayerRankRecord.DEFAULT_RATING;
         }
+        try {
+            PlayerProfileRecord profile = persistenceProvider.profiles().findById(sessionId).orElse(null);
+            if (profile != null) {
+                PlayerRankRecord rank = draftLadder ? profile.draftRank : profile.constructedRank;
+                if (rank != null) {
+                    return rank.rating;
+                }
+            }
+        } catch (RuntimeException ex) {
+            LOG.log(Level.WARNING, "Failed to resolve MMR for sessionId=" + sessionId, ex);
+        }
+        return PlayerRankRecord.DEFAULT_RATING;
+    }
+
+    public synchronized int tryPairQueuedPlayers() {
+        int started = 0;
+        for (RankedMatchmakingQueue.MatchedPair pair : constructedMatchmaker.matchWaitingPlayers()) {
+            startBo1ConstructedMatch(pair.first, pair.second);
+            started++;
+        }
+        for (RankedMatchmakingQueue.MatchedPair pair : draftMatchmaker.matchWaitingPlayers()) {
+            startP2Draft(pair.first, pair.second);
+            started++;
+        }
+        return started;
+    }
+
+    private void joinP2DraftQueue(UUID sessionId, String username) {
+        evictAbandonedDrafts(clockMillis.getAsLong());
+        if (draftMatchmaker.containsPlayer(sessionId, username)) {
+            return;
+        }
+        int mmr = resolvePlayerMmr(sessionId, true);
+        QueuePlayer incoming = new QueuePlayer(username, null, sessionId, mmr, clockMillis.getAsLong());
+        RankedMatchmakingQueue.MatchedPair matched = draftMatchmaker.enqueueAndTryMatch(incoming);
+        if (matched == null) {
+            LOG.info(() -> "Queued player=" + EndpointSecuritySupport.sanitizeForLog(username)
+                    + " queue=P2_DRAFT mmr=" + mmr);
+        } else {
+            startP2Draft(matched.first, matched.second);
+        }
+    }
+
+    private void startP2Draft(QueuePlayer waitingPlayer, QueuePlayer incoming) {
+        Draft draft = new Draft(waitingPlayer.username, incoming.username);
+        drafts.put(draft.getId(), draft);
+        java.util.Map<UUID, UUID> seatOwners = new java.util.HashMap<>();
+        UUID p1Id = draft.getHumanPlayerId(waitingPlayer.username);
+        UUID p2Id = draft.getHumanPlayerId(incoming.username);
+        if (p1Id != null && waitingPlayer.sessionId != null) seatOwners.put(p1Id, waitingPlayer.sessionId);
+        if (p2Id != null && incoming.sessionId != null) seatOwners.put(p2Id, incoming.sessionId);
+        if (!seatOwners.isEmpty()) {
+            draftSeatOwners.put(draft.getId(), seatOwners);
+        }
+        LOG.info(() -> "Starting draft draftId=" + draft.getId() + " type=P2_DRAFT players="
+                + EndpointSecuritySupport.sanitizeForLog(waitingPlayer.username)
+                + "," + EndpointSecuritySupport.sanitizeForLog(incoming.username));
+        sendProfileMessageSafely(waitingPlayer.sessionId, waitingPlayer.username,
+                ServerMessage.newBuilder().setNewDraft(ServerMessages.NewDraft.newBuilder()
+                        .setDraft(draft.toDraftState(waitingPlayer.username, false))),
+                "draft " + draft.getId());
+        sendProfileMessageSafely(incoming.sessionId, incoming.username,
+                ServerMessage.newBuilder().setNewDraft(ServerMessages.NewDraft.newBuilder()
+                        .setDraft(draft.toDraftState(incoming.username, false))),
+                "draft " + draft.getId());
     }
 
     private void startAiDraft(UUID sessionId, String username) {
@@ -1187,40 +1271,46 @@ public class GameServer {
 
     private void join1Bo1ConstructedQueue(UUID sessionId, String username, String[] decklist) {
         Deck.validateConstructedDecklist(decklist);
-        if (Bo1ConstructedQueue.isEmpty()) {
-            LOG.info(() -> "Queued player=" + EndpointSecuritySupport.sanitizeForLog(username) + " queue=BO1_CONSTRUCTED");
-            Bo1ConstructedQueue.add(new QueuePlayer(username, decklist, sessionId));
-        } else {
-            QueuePlayer queued = Bo1ConstructedQueue.get(0);
-            if ((sessionId != null && sessionId.equals(queued.sessionId))
-                    || (sessionId == null && queued.username.equals(username))) {
-                return;
-            }
-            QueuePlayer waitingPlayer = Bo1ConstructedQueue.remove(0);
-            Game game = newRecordedGame();
-            LOG.info(() -> "Starting match matchId=" + game.getId() + " type=BO1_CONSTRUCTED players="
-                    + EndpointSecuritySupport.sanitizeForLog(waitingPlayer.username)
-                    + "," + EndpointSecuritySupport.sanitizeForLog(username));
-            game.addToHistory("Game Type: Best-of-1");
-            game.addToHistory(waitingPlayer.username + ":\n" + Arrays.toString(waitingPlayer.decklist));
-            game.addToHistory(username + ":\n" + Arrays.toString(decklist));
-            Player p1 = new Player(game, waitingPlayer.username, waitingPlayer.decklist);
-            Player p2 = new Player(game, username, decklist);
-            game.addPlayers(p1, p2);
-            java.util.Map<UUID, UUID> owners = new java.util.HashMap<>();
-            if (waitingPlayer.sessionId != null) owners.put(p1.getId(), waitingPlayer.sessionId);
-            if (sessionId != null) owners.put(p2.getId(), sessionId);
-            registerGame(game, new GameMetadata(Types.GameType.BO1_CONSTRUCTED, owners, null), () -> {
-                sendProfileMessageSafely(waitingPlayer.sessionId, waitingPlayer.username,
-                        ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
-                                .setGame(game.toGameState(p1.getId(), false))),
-                        "constructed match " + game.getId());
-                sendProfileMessageSafely(sessionId, username,
-                        ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
-                                .setGame(game.toGameState(p2.getId(), false))),
-                        "constructed match " + game.getId());
-            });
+        if (constructedMatchmaker.containsPlayer(sessionId, username)) {
+            return;
         }
+        int mmr = resolvePlayerMmr(sessionId, false);
+        QueuePlayer incoming = new QueuePlayer(username, decklist, sessionId, mmr, clockMillis.getAsLong());
+        RankedMatchmakingQueue.MatchedPair matched = constructedMatchmaker.enqueueAndTryMatch(incoming);
+        if (matched == null) {
+            LOG.info(() -> "Queued player=" + EndpointSecuritySupport.sanitizeForLog(username)
+                    + " queue=BO1_CONSTRUCTED mmr=" + mmr);
+        } else {
+            startBo1ConstructedMatch(matched.first, matched.second);
+        }
+    }
+
+    private void startBo1ConstructedMatch(QueuePlayer waitingPlayer, QueuePlayer incoming) {
+        Game game = newRecordedGame();
+        LOG.info(() -> "Starting match matchId=" + game.getId() + " type=BO1_CONSTRUCTED players="
+                + EndpointSecuritySupport.sanitizeForLog(waitingPlayer.username)
+                + "," + EndpointSecuritySupport.sanitizeForLog(incoming.username));
+        game.addToHistory("Game Type: Best-of-1");
+        game.addToHistory(waitingPlayer.username + ":\n" + Arrays.toString(waitingPlayer.decklist));
+        game.addToHistory(incoming.username + ":\n" + Arrays.toString(incoming.decklist));
+        Player p1 = new Player(game, waitingPlayer.username, waitingPlayer.decklist);
+        Player p2 = new Player(game, incoming.username, incoming.decklist);
+        game.addPlayers(p1, p2);
+        java.util.Map<UUID, UUID> owners = new java.util.HashMap<>();
+        if (waitingPlayer.sessionId != null) owners.put(p1.getId(), waitingPlayer.sessionId);
+        if (incoming.sessionId != null) owners.put(p2.getId(), incoming.sessionId);
+        registerGame(game, new GameMetadata(Types.GameType.BO1_CONSTRUCTED, owners, null), () -> {
+            sendProfileMessageSafely(waitingPlayer.sessionId, waitingPlayer.username,
+                    ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                            .setGameType(Types.GameType.BO1_CONSTRUCTED)
+                            .setGame(game.toGameState(p1.getId(), false))),
+                    "constructed match " + game.getId());
+            sendProfileMessageSafely(incoming.sessionId, incoming.username,
+                    ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                            .setGameType(Types.GameType.BO1_CONSTRUCTED)
+                            .setGame(game.toGameState(p2.getId(), false))),
+                    "constructed match " + game.getId());
+        });
     }
 
     private void startAiGame(UUID sessionId, String username, String[] decklist, String[] aiDecklist) {
@@ -1290,6 +1380,109 @@ public class GameServer {
         });
     }
 
+    void enrichGameEndWithRankUpdate(UUID gameID, UUID targetSeatId, ServerGameMessage.Builder builder) {
+        if (gameID == null || targetSeatId == null || builder == null || !builder.hasGameEnd()) {
+            return;
+        }
+        GameMetadata meta = gameMetadata.get(gameID);
+        if (meta == null || !isRankedPvpGameType(meta.gameType)) {
+            return;
+        }
+        boolean targetWon = builder.getGameEnd().getWin();
+        UUID winnerSeatId = resolveWinnerSeatId(meta, targetSeatId, targetWon);
+        if (winnerSeatId == null) {
+            return;
+        }
+        MatchRankSettlement settlement = settlePvpMatchRank(gameID, meta, winnerSeatId);
+        if (settlement == null) {
+            return;
+        }
+        Types.RankUpdateP update = settlement.updatesBySeatId.get(targetSeatId);
+        if (update != null) {
+            builder.getGameEndBuilder().setRankUpdate(update);
+        }
+    }
+
+    private static boolean isRankedPvpGameType(Types.GameType gameType) {
+        return gameType == Types.GameType.BO1_CONSTRUCTED || gameType == Types.GameType.P2_DRAFT_GAME;
+    }
+
+    private static UUID resolveWinnerSeatId(GameMetadata meta, UUID targetSeatId, boolean targetWon) {
+        if (targetWon) {
+            return targetSeatId;
+        }
+        for (UUID seatId : meta.seatOwners.keySet()) {
+            if (!seatId.equals(targetSeatId)) {
+                return seatId;
+            }
+        }
+        return null;
+    }
+
+    private MatchRankSettlement settlePvpMatchRank(UUID gameID, GameMetadata meta, UUID winnerSeatId) {
+        if (gameID == null || meta == null || winnerSeatId == null || !isRankedPvpGameType(meta.gameType)) {
+            return null;
+        }
+        return matchRankSettlements.computeIfAbsent(gameID, id -> computeAndPersistPvpRank(meta, winnerSeatId));
+    }
+
+    private MatchRankSettlement computeAndPersistPvpRank(GameMetadata meta, UUID winnerSeatId) {
+        if (meta.seatOwners.size() != 2) {
+            return null;
+        }
+        UUID winnerSessionId = meta.seatOwners.get(winnerSeatId);
+        UUID loserSeatId = null;
+        UUID loserSessionId = null;
+        for (Map.Entry<UUID, UUID> entry : meta.seatOwners.entrySet()) {
+            if (!entry.getKey().equals(winnerSeatId)) {
+                loserSeatId = entry.getKey();
+                loserSessionId = entry.getValue();
+                break;
+            }
+        }
+        if (winnerSessionId == null || loserSeatId == null || loserSessionId == null
+                || winnerSessionId.equals(loserSessionId)) {
+            return null;
+        }
+        boolean isDraft = meta.gameType == Types.GameType.P2_DRAFT_GAME;
+        Types.RankLadder ladder = isDraft
+                ? Types.RankLadder.RANK_LADDER_DRAFT
+                : Types.RankLadder.RANK_LADDER_CONSTRUCTED;
+        String ladderName = isDraft
+                ? MatchRankDeltaRecord.LADDER_DRAFT
+                : MatchRankDeltaRecord.LADDER_CONSTRUCTED;
+
+        PlayerProfileRecord winnerProfile = persistenceProvider.profiles().findById(winnerSessionId).orElse(null);
+        PlayerProfileRecord loserProfile = persistenceProvider.profiles().findById(loserSessionId).orElse(null);
+        PlayerRankRecord winnerBefore = winnerProfile != null
+                ? (isDraft ? winnerProfile.draftRank : winnerProfile.constructedRank)
+                : PlayerRankRecord.initial();
+        PlayerRankRecord loserBefore = loserProfile != null
+                ? (isDraft ? loserProfile.draftRank : loserProfile.constructedRank)
+                : PlayerRankRecord.initial();
+
+        RatingCalculator.MatchOutcome outcome = RatingCalculator.computeMatch(ladder, winnerBefore, loserBefore);
+        long now = clockMillis.getAsLong();
+        try {
+            persistenceProvider.profiles().updateRank(winnerSessionId, ladderName, outcome.winner.newRank, now);
+            persistenceProvider.profiles().updateRank(loserSessionId, ladderName, outcome.loser.newRank, now);
+        } catch (RuntimeException ex) {
+            LOG.log(Level.WARNING, "Failed to persist PvP rank updates ladder=" + ladderName, ex);
+        }
+
+        Map<UUID, Types.RankUpdateP> bySeat = new LinkedHashMap<>();
+        bySeat.put(winnerSeatId, outcome.winner.protoUpdate);
+        bySeat.put(loserSeatId, outcome.loser.protoUpdate);
+
+        Map<String, MatchRankDeltaRecord> byPlayer = new LinkedHashMap<>();
+        byPlayer.put(winnerSessionId.toString(), outcome.winner.deltaRecord);
+        byPlayer.put(loserSessionId.toString(), outcome.loser.deltaRecord);
+
+        return new MatchRankSettlement(
+                Collections.unmodifiableMap(bySeat),
+                Collections.unmodifiableMap(byPlayer));
+    }
+
     public void removeGame(UUID gameID, Arraylist<String> history) {
         Game game = games.get(gameID);
         GameMetadata meta = gameMetadata.remove(gameID);
@@ -1315,8 +1508,12 @@ public class GameServer {
                 if (ended && (meta == null || meta.gameType != TUTORIAL)) {
                     enqueueCompletedMatchLog(gameID, meta, matchSeed, turnCount, winnerSeatId,
                             participantNames, replayFile);
+                } else {
+                    matchRankSettlements.remove(gameID);
                 }
             }));
+        } else {
+            matchRankSettlements.remove(gameID);
         }
     }
 
@@ -1327,7 +1524,7 @@ public class GameServer {
                                           UUID winnerSeatId,
                                           Map<String, String> participantNames,
                                           Path replayFile) {
-        long endedAt = System.currentTimeMillis();
+        long endedAt = clockMillis.getAsLong();
         long startedAt = meta != null ? meta.startedAtEpochMs : endedAt;
         String gameTypeName = meta != null && meta.gameType != null ? meta.gameType.name() : "UNKNOWN";
         List<UUID> participantPlayerIds = new ArrayList<>();
@@ -1350,6 +1547,11 @@ public class GameServer {
                 }
             }
         }
+        MatchRankSettlement settlement = settlePvpMatchRank(matchId, meta, winnerSeatId);
+        matchRankSettlements.remove(matchId);
+        Map<String, MatchRankDeltaRecord> rankDeltas = settlement != null
+                ? settlement.deltasByPlayerId
+                : Collections.emptyMap();
         MatchSummaryRecord summary = new MatchSummaryRecord(
                 matchId,
                 gameTypeName,
@@ -1362,7 +1564,8 @@ public class GameServer {
                 participantPlayerIds,
                 participantNames,
                 null,
-                persistenceConfig.computeSummaryExpiryEpochSec(endedAt));
+                persistenceConfig.computeSummaryExpiryEpochSec(endedAt),
+                rankDeltas);
         long replayExpiresAt = persistenceConfig.computeReplayExpiryEpochSec(endedAt);
         asyncMatchLogWriter.enqueue(new AsyncMatchLogWriter.PendingMatchWrite(
                 summary, replayFile, null, replayExpiresAt, humanOutcomes));

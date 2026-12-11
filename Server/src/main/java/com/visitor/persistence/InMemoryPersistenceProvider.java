@@ -113,6 +113,19 @@ public final class InMemoryPersistenceProvider implements PersistenceProvider {
                 return base.withTutorialChapterCompleted(scenarioId, tutorialComplete, updatedAtEpochMs);
             });
         }
+
+        @Override
+        public void updateRank(UUID playerId, String ladder, PlayerRankRecord updatedRank, long updatedAtEpochMs) {
+            if (playerId == null || updatedRank == null) return;
+            profiles.compute(playerId, (id, existing) -> {
+                PlayerProfileRecord base = existing != null
+                        ? existing
+                        : PlayerProfileRecord.newProfile(id, "", updatedAtEpochMs);
+                return MatchRankDeltaRecord.LADDER_DRAFT.equalsIgnoreCase(ladder)
+                        ? base.withDraftRank(updatedRank, updatedAtEpochMs)
+                        : base.withConstructedRank(updatedRank, updatedAtEpochMs);
+            });
+        }
     }
 
     public static final class InMemoryDeckRepository implements DeckRepository {

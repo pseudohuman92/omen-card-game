@@ -3,6 +3,7 @@ extends "res://src/GameBoard/MainContainer.gd"
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const OptionsPanelBuilder = preload("res://src/GlobalScripts/OptionsPanelBuilder.gd")
+const RankBadgePanel = preload("res://src/MainMenu/RankBadgePanel.gd")
 
 # The artwork worker is an autoload, so it survives menu navigation.
 @onready var art_container: MarginContainer = $ArtDownloadStatus
@@ -18,6 +19,7 @@ const OptionsPanelBuilder = preload("res://src/GlobalScripts/OptionsPanelBuilder
 @onready var options_dimmer: ColorRect = $MenuOptionsOverlay/Dimmer
 var _anim_speed_option: OptionButton
 var _options_refs: Dictionary = {}
+var rank_badge_panel: PanelContainer
 
 func _ready() -> void:
 	super._ready()
@@ -28,6 +30,7 @@ func _ready() -> void:
 	if is_instance_valid(options_panel):
 		options_panel.custom_minimum_size.x = maxf(options_panel.custom_minimum_size.x, 600.0)
 	_build_options_controls()
+	_build_rank_badge_panel()
 	O.apply_current_theme(self)
 	if not O.settings_changed.is_connected(_sync_sfx_slider):
 		O.settings_changed.connect(_sync_sfx_slider)
@@ -39,6 +42,25 @@ func _ready() -> void:
 	_refresh_art_status()
 	if not ArtDownload.has_started:
 		ArtDownload.start()
+
+func _build_rank_badge_panel() -> void:
+	rank_badge_panel = RankBadgePanel.new()
+	rank_badge_panel.layout_mode = 1
+	rank_badge_panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	rank_badge_panel.offset_left = 24.0
+	rank_badge_panel.offset_top = 24.0
+	rank_badge_panel.offset_right = 340.0
+	rank_badge_panel.offset_bottom = 160.0
+	add_child(rank_badge_panel)
+
+func refresh_rank_badges() -> void:
+	if is_instance_valid(rank_badge_panel):
+		rank_badge_panel.refresh_from_state()
+
+func apply_rank_summary(constructed: Dictionary, draft: Dictionary) -> void:
+	RankBadgePanel.store_summary(constructed, draft)
+	if is_instance_valid(rank_badge_panel):
+		rank_badge_panel.apply_rank_summary(constructed, draft)
 
 func _build_options_controls() -> void:
 	if not is_instance_valid(sfx_slider):
@@ -61,6 +83,11 @@ func _apply_safe_area() -> void:
 		options_button.offset_bottom = 72.0 + float(safe["top"])
 		options_button.offset_right = -(24.0 + float(safe["right"]))
 		options_button.offset_left = -(162.0 + float(safe["right"]))
+	if is_instance_valid(rank_badge_panel):
+		rank_badge_panel.offset_left = 24.0 + float(safe["left"])
+		rank_badge_panel.offset_top = 24.0 + float(safe["top"])
+		rank_badge_panel.offset_right = 340.0 + float(safe["left"])
+		rank_badge_panel.offset_bottom = 160.0 + float(safe["top"])
 	if is_instance_valid(art_container):
 		art_container.add_theme_constant_override("margin_left", int(roundf(32.0 + float(safe["left"]))))
 		art_container.add_theme_constant_override("margin_right", int(roundf(32.0 + float(safe["right"]))))

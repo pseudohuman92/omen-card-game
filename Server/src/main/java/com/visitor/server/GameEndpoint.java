@@ -122,6 +122,9 @@ public class GameEndpoint implements GameEndpointInterface {
     @Override
     public void send(ServerGameMessage.Builder builder, UUID targetId) throws IOException, EncodeException {
         if (playerId == null || !playerId.equals(targetId)) return;
+        if (builder.hasGameEnd() && gameServer != null) {
+            gameServer.enrichGameEndWithRankUpdate(gameID, targetId, builder);
+        }
         ServerGameMessage message = builder.build();
         gameServer.appendToHistory(gameID, message);
         Session current = session;

@@ -381,3 +381,34 @@ message DraftState {
     bool completed = 3;
     string playerId = 4;
 }
+
+enum RankLadder {
+    RANK_LADDER_UNSPECIFIED = 0;
+    RANK_LADDER_CONSTRUCTED = 1;
+    RANK_LADDER_DRAFT = 2;
+}
+
+message RankInfoP {
+    int32 rating = 1;
+    int32 rd = 2;
+    string tier = 3;
+    string division = 4;
+    int32 wins = 5;
+    int32 losses = 6;
+    bool provisional = 7;
+}
+
+message RankUpdateP {
+    RankLadder ladder = 1;
+    int32 oldRating = 2;
+    int32 newRating = 3;
+    int32 delta = 4;
+    string oldTier = 5;
+    string oldDivision = 6;
+    string newTier = 7;
+    string newDivision = 8;
+    bool promoted = 9;
+    bool demoted = 10;
+    bool provisional = 11;
+}
+
