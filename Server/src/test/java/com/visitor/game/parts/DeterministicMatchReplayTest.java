@@ -483,6 +483,7 @@ public class DeterministicMatchReplayTest {
             // Put the forecasted card on the bottom of the deck!
             ClientGameMessage orderResponse = ClientGameMessage.newBuilder()
                     .setOrderCardsResponse(ClientGameMessages.OrderCardsResponse.newBuilder()
+                            .setDecisionId(orderPrompt.getOrderCards().getDecisionId())
                             .addBottomCards(topCardId))
                     .build();
             game.executeControl(() -> {

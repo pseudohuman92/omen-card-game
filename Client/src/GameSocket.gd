@@ -13,6 +13,7 @@ var _polling = false
 var _game_ended = false
 var _reveal_count = 0
 var _optional_choice_dialog: ConfirmationDialog
+var _forecast_dialog: ConfirmationDialog
 
 signal update_game_state(new_state)
 signal game_ended(win)
@@ -129,6 +130,7 @@ func select_from():
 	var cm = GS.ClientGameMessages.ClientGameMessage.new()
 	var jq = cm.new_selectFromResponse()
 	jq.set_messageType(SS.select_from_type)
+	jq.set_decisionId(SS.selection_decision_id)
 	for a in SS.selected_single:
 		jq.add_selected(a)
 	GS.clear_popup()
@@ -159,6 +161,7 @@ func decode_proto_message(data):
 		SS.clear_selection_data()
 		SS.callback = select_from
 		SS.select_from_type = lr.get_messageType()
+		SS.selection_decision_id = lr.get_decisionId()
 		SS.selection_candidates = lr.get_candidates()
 		SS.process_selection(lr.get_targets())
 		update_game_state.emit(lr.get_game())
@@ -248,11 +251,14 @@ func _show_forecast_decision(request):
 	# Only the requesting player sees these private inspected cards.
 	GS.pending_decision = "forecast"
 	GS.is_waiting = true
+	if is_instance_valid(_forecast_dialog):
+		_forecast_dialog.queue_free()
 	var top_cards: Array = []
 	for card in request.get_cardsToOrder():
 		top_cards.append(card)
 	var bottom_cards: Array = []
 	var dialog = ConfirmationDialog.new()
+	_forecast_dialog = dialog
 	dialog.title = "Forecast"
 	dialog.dialog_text = "Order cards on top; move any cards to the bottom."
 	dialog.min_size = Vector2i(540, 430)
@@ -328,12 +334,19 @@ func _show_forecast_decision(request):
 	dialog.confirmed.connect(func():
 		var response = GS.ClientGameMessages.ClientGameMessage.new()
 		var partition = response.new_orderCardsResponse()
+		partition.set_decisionId(request.get_decisionId())
 		for card in top_cards: partition.add_orderedCards(card.get_id())
 		for card in bottom_cards: partition.add_bottomCards(card.get_id())
 		send_message(response)
+		if _forecast_dialog == dialog:
+			_forecast_dialog = null
 		dialog.queue_free()
 	)
-	dialog.canceled.connect(func(): dialog.queue_free())
+	dialog.canceled.connect(func():
+		if _forecast_dialog == dialog:
+			_forecast_dialog = null
+		dialog.queue_free()
+	)
 	get_tree().root.add_child(dialog)
 	redraw.call()
 	dialog.popup_centered()

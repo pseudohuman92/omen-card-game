@@ -111,8 +111,11 @@ public class GameServerLegalityTest {
         server.pass(f.game.getId(),f.opponent.getId()).join();
         java.util.concurrent.CompletableFuture<Void> resolve=server.pass(f.game.getId(),f.player.getId());
         assertTrue(a.prompt.await(3,TimeUnit.SECONDS));
+        String decisionId=f.game.getLastMessage(f.player.getId()).getSelectXValue().getDecisionId();
         server.handleGameMessage(f.game.getId(),f.player.getId(),ClientGameMessages.ClientGameMessage.newBuilder()
-                .setSelectXValueResponse(ClientGameMessages.SelectXValueResponse.newBuilder().setSelectedXValue(2)).build()).get(3,TimeUnit.SECONDS);
+                .setSelectXValueResponse(ClientGameMessages.SelectXValueResponse.newBuilder()
+                        .setDecisionId(decisionId)
+                        .setSelectedXValue(2)).build()).get(3,TimeUnit.SECONDS);
         resolve.get(3,TimeUnit.SECONDS);
         assertEquals(2,selected.get());
         assertEquals(0,f.game.toGameState(f.player.getId(),false).getStackCount());

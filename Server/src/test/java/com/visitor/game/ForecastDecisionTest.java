@@ -21,31 +21,35 @@ public class ForecastDecisionTest {
 
     @Test public void privateForecastAcceptsOnlyCompleteDisjointOrderedPartition() {
         UUID owner = UUID.randomUUID(), opponent = UUID.randomUUID();
+        String decisionId = UUID.randomUUID().toString();
         String a = UUID.randomUUID().toString(), b = UUID.randomUUID().toString(),
                 c = UUID.randomUUID().toString(), outside = UUID.randomUUID().toString();
         ServerGameMessages.OrderCards request = ServerGameMessages.OrderCards.newBuilder()
+                .setDecisionId(decisionId)
                 .setForecast(true)
                 .addCardsToOrder(Types.CardP.newBuilder().setId(a))
                 .addCardsToOrder(Types.CardP.newBuilder().setId(b))
                 .addCardsToOrder(Types.CardP.newBuilder().setId(c)).build();
         PendingDecision decision = new PendingDecision(owner,
                 ServerGameMessages.ServerGameMessage.newBuilder().setOrderCards(request).build());
-        assertFalse(decision.accept(opponent, reply(new String[]{c,a}, new String[]{b})));
-        assertFalse(decision.accept(owner, reply(new String[]{a,a}, new String[]{b})));
-        assertFalse(decision.accept(owner, reply(new String[]{a}, new String[]{b})));
-        assertFalse(decision.accept(owner, reply(new String[]{a,b}, new String[]{outside})));
-        assertFalse(decision.accept(owner, reply(new String[]{a,b}, new String[]{b})));
+        assertFalse(decision.accept(owner, reply("", new String[]{c,a}, new String[]{b})));
+        assertFalse(decision.accept(owner, reply(UUID.randomUUID().toString(), new String[]{c,a}, new String[]{b})));
+        assertFalse(decision.accept(opponent, reply(decisionId, new String[]{c,a}, new String[]{b})));
+        assertFalse(decision.accept(owner, reply(decisionId, new String[]{a,a}, new String[]{b})));
+        assertFalse(decision.accept(owner, reply(decisionId, new String[]{a}, new String[]{b})));
+        assertFalse(decision.accept(owner, reply(decisionId, new String[]{a,b}, new String[]{outside})));
+        assertFalse(decision.accept(owner, reply(decisionId, new String[]{a,b}, new String[]{b})));
         assertFalse(decision.answer.isDone());
-        assertTrue(decision.accept(owner, reply(new String[]{c,a}, new String[]{b})));
+        assertTrue(decision.accept(owner, reply(decisionId, new String[]{c,a}, new String[]{b})));
         String[][] selected = (String[][]) decision.answer.join();
         assertArrayEquals(new String[]{c,a}, selected[0]);
         assertArrayEquals(new String[]{b}, selected[1]);
-        assertFalse(decision.accept(owner, reply(new String[]{a,b,c}, new String[]{})));
+        assertFalse(decision.accept(owner, reply(decisionId, new String[]{a,b,c}, new String[]{})));
     }
 
-    private static ClientGameMessages.ClientGameMessage reply(String[] top, String[] bottom) {
+    private static ClientGameMessages.ClientGameMessage reply(String decisionId, String[] top, String[] bottom) {
         ClientGameMessages.OrderCardsResponse.Builder partition =
-                ClientGameMessages.OrderCardsResponse.newBuilder();
+                ClientGameMessages.OrderCardsResponse.newBuilder().setDecisionId(decisionId);
         for (String id : top) partition.addOrderedCards(id);
         for (String id : bottom) partition.addBottomCards(id);
         return ClientGameMessages.ClientGameMessage.newBuilder()

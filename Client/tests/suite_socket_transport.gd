@@ -124,6 +124,7 @@ static func _check_profile_draft_transport(ctx):
 				var response = GS.ServerGameMessages.ServerGameMessage.new()
 				var offer = response.new_pickCard()
 				offer.new_draft()
+				offer.set_decisionId("33333333-3333-3333-3333-333333333333")
 				offer.add_candidates().set_id("fixture-card")
 				remote.send(response.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
 			for i in range(100):
@@ -139,6 +140,18 @@ static func _check_profile_draft_transport(ctx):
 				ctx.expect(client.pick_card("stale") == ERR_INVALID_PARAMETER, "Draft rejects stale candidate")
 				ctx.expect(client.pick_card("fixture-card") == OK, "Draft accepts offered candidate")
 				ctx.expect(client.pick_card("fixture-card") == ERR_INVALID_PARAMETER, "Draft rejects duplicate pick")
+				for i in range(100):
+					remote.poll()
+					client._process(0)
+					if remote.get_available_packet_count() > 0:
+						break
+					await ctx.get_tree().create_timer(0.002).timeout
+				var pick_packet = remote.get_available_packet_count() > 0
+				ctx.expect(pick_packet, "Draft transmits binary pick response")
+				if pick_packet:
+					var pick_msg = GS.ClientGameMessages.ClientGameMessage.new()
+					pick_msg.from_bytes(remote.get_packet())
+					ctx.expect(pick_msg.has_pickCardResponse() and pick_msg.get_pickCardResponse().get_decisionId() == "33333333-3333-3333-3333-333333333333", "Draft pick echoes decisionId")
 			remote.close(1001, "fixture shutdown")
 			for i in range(100):
 				remote.poll()

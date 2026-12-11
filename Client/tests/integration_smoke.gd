@@ -1296,6 +1296,7 @@ func _natural_pvp():
 					break
 				var reply = command.new_selectFromResponse()
 				reply.set_messageType(choice.get_messageType())
+				reply.set_decisionId(choice.get_decisionId())
 				for k in range(minimum):
 					reply.add_selected(candidates[k])
 				live["choices"][index] = null

@@ -406,6 +406,7 @@ public final class AiStrategy {
         }
         List<String> selected = new ArrayList<>(choices.subList(0, Math.min(count, choices.size())));
         return message().setSelectFromResponse(ClientGameMessages.SelectFromResponse.newBuilder()
+                .setDecisionId(request.getDecisionId())
                 .setMessageType(request.getMessageType()).addAllSelected(selected)).build();
     }
 
@@ -452,7 +453,8 @@ public final class AiStrategy {
         if (chosen == null && !targets.isEmpty()) chosen = targets.get(0);
 
         ClientGameMessages.AssignDamageResponse.Builder response =
-                ClientGameMessages.AssignDamageResponse.newBuilder();
+                ClientGameMessages.AssignDamageResponse.newBuilder()
+                        .setDecisionId(request.getDecisionId());
         if (chosen != null) {
             response.addDamageAssignments(Types.DamageAssignment.newBuilder()
                     .setTargetId(chosen).setDamage(Math.max(0, request.getTotalDamage())));
@@ -462,12 +464,14 @@ public final class AiStrategy {
 
     private static ClientGameMessages.ClientGameMessage selectX(ServerGameMessages.SelectXValue request) {
         return message().setSelectXValueResponse(ClientGameMessages.SelectXValueResponse.newBuilder()
+                .setDecisionId(request.getDecisionId())
                 .setSelectedXValue(Math.max(0, request.getMaxXValue()))).build();
     }
 
     private static ClientGameMessages.ClientGameMessage selectKnowledge(ServerGameMessages.SelectKnowledge request) {
         Types.Knowledge selected = bestKnowledge(request.getKnowledgeListList(), request.getGame());
         return message().setSelectKnowledgeResponse(ClientGameMessages.SelectKnowledgeResponse.newBuilder()
+                .setDecisionId(request.getDecisionId())
                 .setSelectedKnowledge(selected)).build();
     }
 
@@ -508,6 +512,7 @@ public final class AiStrategy {
         List<String> order = new ArrayList<>();
         for (Types.CardP card : cards) order.add(card.getId());
         return message().setOrderCardsResponse(ClientGameMessages.OrderCardsResponse.newBuilder()
+                .setDecisionId(request.getDecisionId())
                 .addAllOrderedCards(order)).build();
     }
 
@@ -522,7 +527,9 @@ public final class AiStrategy {
             }
         }
         return best == null ? null : message().setPickCardResponse(
-                ClientGameMessages.PickCardResponse.newBuilder().setPickedCard(best.getId())).build();
+                ClientGameMessages.PickCardResponse.newBuilder()
+                        .setDecisionId(request.getDecisionId())
+                        .setPickedCard(best.getId())).build();
     }
 
     private static ClientGameMessages.ClientGameMessage declareAttackers(Types.GameStateP state) {

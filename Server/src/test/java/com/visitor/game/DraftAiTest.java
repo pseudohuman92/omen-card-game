@@ -79,7 +79,8 @@ public class DraftAiTest {
                         endpoint.latest.getPickCard().getCandidatesCount());
                 UUID selected = UUID.fromString(endpoint.latest.getPickCard()
                         .getCandidates(0).getId());
-                draft.draftPick(human, selected);
+                UUID decisionId = UUID.fromString(endpoint.latest.getPickCard().getDecisionId());
+                draft.draftPick(human, selected, decisionId);
             }
             assertTrue(endpoint.latest.getPickCard().getDraft().getCompleted());
             assertEquals(40, draft.players.get(human).deck.size());

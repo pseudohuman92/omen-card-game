@@ -62,7 +62,8 @@ public class NewCardsIntegrationTest {
             assertNotNull("Forecast prompt", prompt);
             assertTrue("Forecast prompt expected", prompt.hasOrderCards() && prompt.getOrderCards().getForecast());
             com.visitor.protocol.ClientGameMessages.OrderCardsResponse.Builder response =
-                    com.visitor.protocol.ClientGameMessages.OrderCardsResponse.newBuilder();
+                    com.visitor.protocol.ClientGameMessages.OrderCardsResponse.newBuilder()
+                            .setDecisionId(prompt.getOrderCards().getDecisionId());
             for (Types.CardP card : prompt.getOrderCards().getCardsToOrderList()) {
                 response.addOrderedCards(card.getId());
             }

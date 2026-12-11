@@ -32,7 +32,12 @@ public class Connections extends HigherOrder {
     }
 
     public ServerGameMessage getLastMessage(UUID playerId) {
-        return playerId == null ? null : lastMessages.get(playerId);
+        if (playerId == null) return null;
+        if (!ended && pendingDecision != null && !pendingDecision.answer.isDone()
+                && pendingDecision.getPlayerId().equals(playerId)) {
+            return pendingDecision.getRequest();
+        }
+        return lastMessages.get(playerId);
     }
 
     public boolean acceptResponse(UUID senderId, ClientGameMessage message) {

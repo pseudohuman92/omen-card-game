@@ -297,11 +297,12 @@ func run():
 	socket.decode_proto_message(end_message.to_bytes())
 	expect(ended == [true], "Game-end packet decodes without an accessor error")
 
-	# An automatic selection must retain the request's message type before replying.
+	# An automatic selection must retain the request's message type and decisionId before replying.
 	var select_message = GS.ServerGameMessages.ServerGameMessage.new()
 	var selection = select_message.new_selectFrom()
 	populate_state(selection.new_game())
 	selection.set_messageType(GS.Types.SelectFromType.PLAY)
+	selection.set_decisionId("11111111-1111-1111-1111-111111111111")
 	var requirement = selection.new_targets()
 	requirement.set_id("choice")
 	requirement.set_minTargets(1)
@@ -312,12 +313,14 @@ func run():
 	response.from_bytes(socket.sent.back())
 	expect(response.get_selectFromResponse().get_messageType() == GS.Types.SelectFromType.PLAY, "Auto-selection serializes the correct request type")
 	expect(response.get_selectFromResponse().get_selected() == ["only-target"], "Auto-selection submits the sole valid target")
+	expect(response.get_selectFromResponse().get_decisionId() == "11111111-1111-1111-1111-111111111111", "Auto-selection echoes decisionId")
 
 	# A deck search carries cards absent from the public state and keeps the choice open.
 	var deck_choice = GS.ServerGameMessages.ServerGameMessage.new()
 	var deck_prompt = deck_choice.new_selectFrom()
 	populate_state(deck_prompt.new_game()).set_phase(GS.Types.Phase.ATTACK)
 	deck_prompt.set_messageType(GS.Types.SelectFromType.LIST)
+	deck_prompt.set_decisionId("22222222-2222-2222-2222-222222222222")
 	var deck_targets = deck_prompt.new_targets()
 	deck_targets.set_targetingZone(GS.Types.SelectFromType.LIST)
 	deck_targets.set_targetMessage("Choose a unit from your deck.")
@@ -357,7 +360,7 @@ func run():
 	submit_choice._on_pressed()
 	submit_choice.free()
 	response.from_bytes(socket.sent.back())
-	expect(response.get_selectFromResponse().get_messageType() == GS.Types.SelectFromType.LIST and response.get_selectFromResponse().get_selected() == ["deck-b"], "Deck choice submits during the attack phase")
+	expect(response.get_selectFromResponse().get_messageType() == GS.Types.SelectFromType.LIST and response.get_selectFromResponse().get_selected() == ["deck-b"] and response.get_selectFromResponse().get_decisionId() == "22222222-2222-2222-2222-222222222222", "Deck choice submits during the attack phase with decisionId")
 	expect(GS.popup_cards.is_empty(), "Submitting a deck choice closes its modal")
 
 	var reveal_message = GS.ServerGameMessages.ServerGameMessage.new()

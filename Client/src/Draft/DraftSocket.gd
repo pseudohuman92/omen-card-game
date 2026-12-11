@@ -19,6 +19,7 @@ var _completed := false
 var _awaiting_pick := false
 var _candidate_ids: Array[String] = []
 var _last_offer := ""
+var _decision_id := ""
 
 func connect_to_server() -> Error:
 	_closing = false
@@ -40,7 +41,9 @@ func pick_card(card_id: String) -> Error:
 		_fail("The draft connection is not open.")
 		return ERR_UNAVAILABLE
 	var message = GS.ClientGameMessages.ClientGameMessage.new()
-	message.new_pickCardResponse().set_pickedCard(card_id)
+	var pick = message.new_pickCardResponse()
+	pick.set_pickedCard(card_id)
+	pick.set_decisionId(_decision_id)
 	var error := Transport.send_bytes(_client, message.to_bytes())
 	if error != OK:
 		_fail("Could not send draft pick: %s" % error_string(error))
@@ -84,15 +87,18 @@ func _receive_packet(packet: PackedByteArray) -> void:
 		_completed = true
 		_awaiting_pick = false
 		_candidate_ids.clear()
+		_decision_id = ""
 		draft_completed.emit(draft_state)
 		return
 	var ids: Array[String] = []
 	for card in offer.get_candidates():
 		ids.append(card.get_id())
-	var signature := "%d:%s" % [draft_state.get_decklist().size(), ",".join(ids)]
+	var decision_id: String = offer.get_decisionId()
+	var signature := "%s:%d:%s" % [decision_id, draft_state.get_decklist().size(), ",".join(ids)]
 	if signature == _last_offer:
 		return
 	_last_offer = signature
+	_decision_id = decision_id
 	_awaiting_pick = false
 	_candidate_ids = ids
 	pick_requested.emit(draft_state, offer.get_candidates(), offer.get_messageP())

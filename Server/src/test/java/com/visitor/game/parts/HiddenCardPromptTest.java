@@ -36,10 +36,13 @@ public class HiddenCardPromptTest {
             assertEquals("Private Forecast must not send the opponent a card-identifying prompt",
                     opponentBefore, f.game.getLastMessage(f.opponent.getId()));
             assertFalse("Decision must remain suspended", pending.isDone());
+            String decisionId = prompt.getOrderCards().getDecisionId();
+            assertFalse(decisionId.isEmpty());
             assertEquals(original.get(0).getId().toString(), prompt.getOrderCards().getCardsToOrder(0).getId());
             assertFalse(f.game.acceptResponse(f.opponent.getId(),
                     ClientGameMessages.ClientGameMessage.newBuilder()
                             .setOrderCardsResponse(ClientGameMessages.OrderCardsResponse.newBuilder()
+                                    .setDecisionId(decisionId)
                                     .addOrderedCards(original.get(2).getId().toString())
                                     .addOrderedCards(original.get(0).getId().toString())
                                     .addBottomCards(original.get(1).getId().toString())).build()));
@@ -47,6 +50,7 @@ public class HiddenCardPromptTest {
                     f.game.acceptResponse(f.player.getId(),
                             ClientGameMessages.ClientGameMessage.newBuilder()
                                     .setOrderCardsResponse(ClientGameMessages.OrderCardsResponse.newBuilder()
+                                            .setDecisionId(decisionId)
                                             .addOrderedCards(original.get(0).getId().toString())
                                             .addBottomCards(original.get(0).getId().toString())
                                             .addBottomCards(original.get(1).getId().toString())).build()));
@@ -54,6 +58,7 @@ public class HiddenCardPromptTest {
                     f.game.acceptResponse(f.player.getId(),
                             ClientGameMessages.ClientGameMessage.newBuilder()
                                     .setOrderCardsResponse(ClientGameMessages.OrderCardsResponse.newBuilder()
+                                            .setDecisionId(decisionId)
                                             .addOrderedCards(original.get(0).getId().toString())
                                             .addOrderedCards(original.get(1).getId().toString())
                                             .addBottomCards(original.get(3).getId().toString())).build()));
@@ -62,6 +67,7 @@ public class HiddenCardPromptTest {
             assertTrue(f.game.acceptResponse(f.player.getId(),
                     ClientGameMessages.ClientGameMessage.newBuilder()
                             .setOrderCardsResponse(ClientGameMessages.OrderCardsResponse.newBuilder()
+                                    .setDecisionId(decisionId)
                                     .addOrderedCards(original.get(2).getId().toString())
                                     .addOrderedCards(original.get(0).getId().toString())
                                     .addBottomCards(original.get(1).getId().toString())).build()));
@@ -92,6 +98,7 @@ public class HiddenCardPromptTest {
             assertTrue(f.game.acceptResponse(f.player.getId(),
                     ClientGameMessages.ClientGameMessage.newBuilder()
                             .setOrderCardsResponse(ClientGameMessages.OrderCardsResponse.newBuilder()
+                                    .setDecisionId(prompt.getOrderCards().getDecisionId())
                                     .addBottomCards(original.get(1).getId().toString())
                                     .addBottomCards(original.get(0).getId().toString())).build()));
             pending.get(3, TimeUnit.SECONDS);
@@ -115,7 +122,8 @@ public class HiddenCardPromptTest {
             assertNotNull(prompt);
             assertEquals(opponent, f.game.getLastMessage(f.opponent.getId()));
             ClientGameMessages.OrderCardsResponse.Builder response =
-                    ClientGameMessages.OrderCardsResponse.newBuilder();
+                    ClientGameMessages.OrderCardsResponse.newBuilder()
+                            .setDecisionId(prompt.getOrderCards().getDecisionId());
             for (Types.CardP card : prompt.getOrderCards().getCardsToOrderList())
                 response.addOrderedCards(card.getId());
             assertTrue(f.game.acceptResponse(f.player.getId(),
@@ -211,6 +219,7 @@ public class HiddenCardPromptTest {
 
             assertTrue(f.game.acceptResponse(f.player.getId(), ClientGameMessages.ClientGameMessage.newBuilder()
                     .setSelectFromResponse(ClientGameMessages.SelectFromResponse.newBuilder()
+                            .setDecisionId(prompt.getSelectFrom().getDecisionId())
                             .setMessageType(Types.SelectFromType.LIST)
                             .addSelected(second.getId().toString())).build()));
             pending.get(3, TimeUnit.SECONDS);

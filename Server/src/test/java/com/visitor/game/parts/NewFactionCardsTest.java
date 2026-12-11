@@ -107,7 +107,8 @@ public class NewFactionCardsTest {
             assertNotNull("Forecast prompt for " + card.name, prompt);
             assertTrue(prompt.hasOrderCards() && prompt.getOrderCards().getForecast());
             com.visitor.protocol.ClientGameMessages.OrderCardsResponse.Builder response =
-                    com.visitor.protocol.ClientGameMessages.OrderCardsResponse.newBuilder();
+                    com.visitor.protocol.ClientGameMessages.OrderCardsResponse.newBuilder()
+                            .setDecisionId(prompt.getOrderCards().getDecisionId());
             for (Types.CardP candidate : prompt.getOrderCards().getCardsToOrderList())
                 response.addOrderedCards(candidate.getId());
             assertTrue(f.game.acceptResponse(f.player.getId(),
@@ -136,7 +137,8 @@ public class NewFactionCardsTest {
             assertNotNull("Forecast prompt", prompt);
             assertTrue(prompt.hasOrderCards() && prompt.getOrderCards().getForecast());
             com.visitor.protocol.ClientGameMessages.OrderCardsResponse.Builder response =
-                    com.visitor.protocol.ClientGameMessages.OrderCardsResponse.newBuilder();
+                    com.visitor.protocol.ClientGameMessages.OrderCardsResponse.newBuilder()
+                            .setDecisionId(prompt.getOrderCards().getDecisionId());
             for (Types.CardP candidate : prompt.getOrderCards().getCardsToOrderList())
                 response.addOrderedCards(candidate.getId());
             assertTrue(f.game.acceptResponse(f.player.getId(),

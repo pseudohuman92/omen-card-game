@@ -150,6 +150,40 @@ public class Messaging extends Connections {
         throw new IllegalArgumentException("Unsupported optional event summary type");
     }
 
+    private static ServerGameMessages.ServerGameMessage.Builder withDecisionId(
+            ServerGameMessages.ServerGameMessage.Builder builder, String decisionId) {
+        switch (builder.getPayloadCase()) {
+            case SELECTFROM:
+                if (builder.getSelectFrom().getDecisionId().isEmpty()) {
+                    builder.getSelectFromBuilder().setDecisionId(decisionId);
+                }
+                break;
+            case ORDERCARDS:
+                if (builder.getOrderCards().getDecisionId().isEmpty()) {
+                    builder.getOrderCardsBuilder().setDecisionId(decisionId);
+                }
+                break;
+            case SELECTXVALUE:
+                if (builder.getSelectXValue().getDecisionId().isEmpty()) {
+                    builder.getSelectXValueBuilder().setDecisionId(decisionId);
+                }
+                break;
+            case ASSIGNDAMAGE:
+                if (builder.getAssignDamage().getDecisionId().isEmpty()) {
+                    builder.getAssignDamageBuilder().setDecisionId(decisionId);
+                }
+                break;
+            case SELECTKNOWLEDGE:
+                if (builder.getSelectKnowledge().getDecisionId().isEmpty()) {
+                    builder.getSelectKnowledgeBuilder().setDecisionId(decisionId);
+                }
+                break;
+            default:
+                throw new IllegalArgumentException("Unsupported decision prompt: " + builder.getPayloadCase());
+        }
+        return builder;
+    }
+
     private Object ask(UUID playerId, ServerGameMessages.ServerGameMessage.Builder builder) {
         if (ended) throw new java.util.concurrent.CancellationException("Match has ended");
         if(bufferedOutboundMessages!=null)
@@ -159,11 +193,12 @@ public class Messaging extends Connections {
             throw new IllegalStateException("Another decision is already pending");
         Player choosingPlayer = getPlayer(playerId);
         if (choosingPlayer == null) throw new IllegalArgumentException("Unknown decision player");
-        PendingDecision decision = new PendingDecision(playerId, builder.build());
+        ServerGameMessages.ServerGameMessage request = withDecisionId(builder, nextUuid().toString()).build();
+        PendingDecision decision = new PendingDecision(playerId, request);
         pendingDecision = decision;
         try {
             choosingPlayer.clock.activate();
-            send(playerId, builder);
+            send(playerId, request.toBuilder());
             return awaitDecision(decision);
         } finally {
             choosingPlayer.clock.pause();
