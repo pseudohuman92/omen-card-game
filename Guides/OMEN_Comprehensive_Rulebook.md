@@ -1,7 +1,7 @@
 # OMEN Comprehensive Rulebook
 
 **Status:** Authoritative Rules Specification  
-**Catalogue Baseline:** 257 cards (226 deck-buildable, 31 generated-only: 26 Transform destinations and 5 Infrastructure Assets), 23 structured keywords (6 numbered, 17 presence-based), 4 card types, 1 supertype (`Fast`).  
+**Catalogue Baseline:** 272 cards (`205` Set 1 `base` + `67` Set 2 `set2`; **239** deck-buildable [`172` base + `67` set2], **33** generated-only: `26` Transform destinations, `5` Infrastructure Assets, and `2` named token Units [`base.Bat`, `base.Zombie`]), **24** structured keywords (`7` numbered, `17` presence-based; `21` printed in `Guides/omen_cards.json` + `3` retained global engine keywords), 4 card types (`107` Units, `78` Actions, `51` Assets, `36` Tomes), 1 supertype (`Fast`, `40` cards).  
 **Scope:** This rulebook consolidates all approved gameplay semantics for OMEN. Every rule is numbered for precise citation and cross-referencing.
 
 ---
@@ -35,7 +35,7 @@
   - **101.2c.** **0 Knowledge** of every faction color (see rule 502).
   - **101.2d.** **1 regular Study allowance** per own turn (see rule 503).
   - **101.2e.** A **20-minute (1,200-second) match clock** (see rule 1202.3).
-- **101.3.** Before turn 1 begins, decks are shuffled, the first turn player is chosen at random, each player draws an opening hand of 5 cards, and the match enters the opening `REDRAW` phase (see rule 402).
+- **101.3.** Before turn 1 begins, decks are shuffled, the first turn player is chosen at random (or deterministically in Game 2/3 of a Best-of-3 series; see rule 1304.2), each player draws an opening hand of 5 cards, and the match enters the opening `REDRAW` phase (see rule 402).
 
 ### 102. Golden Rules
 - **102.1.** **Card Text Overrides General Rules:** Whenever a card's approved rules text directly contradicts a general rule in this rulebook, the card's text takes precedence for that specific interaction.
@@ -56,7 +56,7 @@
 
 ### 201. Parts of a Card
 - **201.1.** Every OMEN card definition specifies:
-  - **201.1a.** **Stable ID:** A unique identifier (for example, `base.AlphaPredator`).
+  - **201.1a.** **Stable ID:** A unique set-qualified identifier (for example, `base.AlphaPredator` for Set 1 or `set2.ArmoredSurvivor` for Set 2).
   - **201.1b.** **Name:** The card's English title (for example, `Alpha Predator`).
   - **201.1c.** **Types:** One of the four card types: `Unit`, `Asset`, `Action`, or `Tome` (see rule 202).
   - **201.1d.** **Supertypes:** An optional array of supertypes. Currently, the sole supertype is `Fast` (see rule 203).
@@ -64,8 +64,8 @@
   - **201.1f.** **Essence Cost:** A non-negative integer Essence cost paid to play the card (Tomes have no Essence cost because they are studied rather than played; see rule 503.4).
   - **201.1g.** **Knowledge Requirements:** Minimum persistent Knowledge thresholds required to play the card (see rule 502.3).
   - **201.1h.** **Printed Stats:** For Units, printed Attack (`{A}`), Health (`{H}`), and Shield (`{S}`). Non-Units have no printed combat stats.
-  - **201.1i.** **Structured Keywords:** Printed keywords from the 23-keyword catalog (see section 800).
-  - **201.1j.** **Rules Text:** Abilities, conditional upgrades, activated abilities, `Harvest:`/`Transform:`/`Command`/`Retaliate:` clauses, and one-shot instructions.
+  - **201.1i.** **Structured Keywords:** Printed keywords from the 24-keyword catalog (see section 800).
+  - **201.1j.** **Rules Text:** Abilities, conditional upgrades, activated abilities, `Harvest:`/`Transform:`/`Command`/`Retaliate:` clauses, named keyword actions (`Suppress`, `Displace`, `Lien`, `Lockdown`), and one-shot instructions.
   - **201.1k.** **Generated-Only Flag & Transform Destination:** Optional metadata marking generated-only cards and linking Transform sources to their destination stable IDs (see section 900).
 - **201.2.** **No Rarities:** OMEN has no card rarity tiers. All deck-buildable cards follow identical deck-construction availability rules (see section 1300).
 
@@ -86,18 +86,18 @@
 - **204.1.** OMEN has five factions, each associated with one Knowledge color and symbol:
   - `{B}` — **Blue** (**Parallax**)
   - `{G}` — **Green** (**The Primordial Strain**, short name **The Strain**)
-  - `{P}` — **Purple** (**Covenant**)
+  - `{P}` — **Purple** (**Hollow Covenant**)
   - `{R}` — **Red** (**Ash**)
   - `{Y}` — **Yellow** (**Aegis**)
 - **204.2.** **Canonical Faction Ordering:** Whenever Knowledge symbols from multiple factions appear together (in requirements, gains, or thresholds), they are ordered alphabetically by English color name: `{B} -> {G} -> {P} -> {R} -> {Y}`, with repeated symbols of the same color grouped together (for example, `{B}{B}{R}{R}`).
 - **204.3.** **Knowledge Quantity Notation:**
   - **204.3a.** For **1 to 5** consecutive symbols of the same color, the icon is repeated that exact number of times (for example, `{B}`, `{R}{R}`, `{B}{B}{B}{B}{B}`).
-  - **204.3b.** For **more than 5** consecutive symbols of the same color, a numeral precedes a single color icon (for example, `6{B}` on `Absolute Understanding`, `base.AbsoluteUnderstanding`, or `15{B}` on `The Theory of Everything`, `base.TheTheoryofEverything`).
+  - **204.3b.** For **more than 5** consecutive symbols of the same color, a numeral precedes a single color icon (for example, `6{B}` on `Absolute Understanding`, `base.AbsoluteUnderstanding`, or `15{B}` on `The Unified Theorem`, `base.TheTheoryofEverything`).
   - **204.3c.** In mixed-color groups, the 1–5 / >5 rule applies independently to each consecutive same-color group (for example, `6{B}{G}{G}`).
 
 ### 205. Stat Symbols, Costs, Modifiers & Canonical Terminology
 - **205.1.** **Stat Icons:** Numeric Attack, Health, and Shield quantities use `{A}`, `{H}`, and `{S}` (for example, `2{A}`, `2{H}`, `2{S}`). Variable Health quantities also use `{H}`.
-- **205.2.** **Paired Signed Stat Modifiers:** Explicit signed Attack/Health modifiers always display both Attack (first) and Health (second), including zero components: `+1{A}/+0{H}`, `+0{A}/+1{H}`, `-3{A}/-0{H}`, `+2{A}/+2{H}`. Shield grants (`2{S}`), healing (`Heal 2{H}`), and stat comparisons (`at least 7{A} and 7{H}`) are not paired modifiers.
+- **205.2.** **Paired Signed Stat Modifiers:** Explicit signed Attack/Health modifiers always display both Attack (first) and Health (second), including zero components: `+1{A}/+0{H}`, `+0{A}/+1{H}`, `-3{A}/-0{H}`, `+2{A}/+2{H}`. Shield grants (`2{S}`), healing (`Heal 2{H}`), and stat comparisons (`at least 5{A} and 5{H}`) are not paired modifiers.
 - **205.3.** **Permanent by Default:** Stat modifications and Shield grants without an explicit duration are permanent (lasting as long as the card remains in that battlefield incarnation, or permanently on the card where specified). Temporary effects explicitly state their duration (for example, `until end of turn`).
 - **205.4.** **Activated Ability Cost Notation:** Costs precede a colon (`:`), and effects follow it. When an activated ability requires both Essence and `{Use}` (depleting the source), Essence always appears before `{Use}` (for example, `{1}, {Use}: Target allied unit gains 2{S}.` on `Mobile Fortress`, `base.Fortress`).
 - **205.5.** **Knowledge-Conditional Notation:** A line beginning with Knowledge symbols followed by a dash (`{B}{B} - [Effect]`) denotes a Knowledge threshold check, **not** a payment (see rule 502.4). `instead` replaces only the specified base effect while preserving conditions and independent effects.
@@ -170,7 +170,7 @@
      - **403.1c.** The turn player's permanent Shield and the permanent Shield of each of their Units in Play replenish to their current maximum permanent Shield. Only the turn player and their in-Play Units replenish. Replenishment is not a shield-grant, healing, readying, or `Mobilize` event, and suppression does not prevent it (see rule 704.3c).
   3. **Debt Repayment:** The turn player must pay the full sum of all due `Debt` obligations (see rule 504.4). If their available Essence (including any temporary Essence available at this checkpoint) is less than the total due, **the turn player immediately loses the game before Step 4 (draw)**.
   4. **Normal Turn Draw:** The turn player draws 1 card from their Deck, **except on the first turn of the match** (turn 1 has no automatic turn draw). If a normal draw leaves the Deck empty, the turn player loses by deck exhaustion (see rule 1202.2).
-  5. **Other Start-of-Turn Abilities:** Start-of-turn triggered abilities (including newly transformed `The Iron Citadel`, `base.TheIronCitadel`, and `Absolute Dominion`, `base.AbsoluteDominion`) trigger and resolve through the normal event/trigger system.
+  5. **Lien Upkeep & Other Start-of-Turn Abilities:** Permanents with `Lien` counters require their controller to pay `{N}` (equal to the Lien counter count) or sacrifice that permanent (see rule 803.3). Then other start-of-turn triggered abilities (including newly transformed `The Iron Citadel`, `base.TheIronCitadel`, and `Total Containment Mandate`, `base.AbsoluteDominion`) trigger and resolve through the normal event/trigger system.
 - **403.2.** After `BEGIN` completes (and if the match has not ended), the turn advances to `MAIN_BEFORE` with initiative given to the turn player.
 
 ### 404. Main & Combat Phases
@@ -183,9 +183,9 @@
 
 ### 405. `END` Phase — Mandatory End-of-Turn Checkpoints
 - **405.1.** The `END` phase executes automatically in the following order:
-  1. **End-of-Turn Transform Evaluation:** End-of-turn Transform conditions—including `Aegis Commander` (`base.AegisCommander`) and the four end-of-turn Asset Transform cards (`Probability Engine`, `base.ProbabilityEngine`; `Evolutionary Incubator`, `base.EvolutionaryIncubator`; `Altar of Ascension`, `base.AltarofAscension`; `Weapons Development Facility`, `base.WeaponsDevelopmentFacility`)—are evaluated **before** other end-of-turn abilities resolve (see rules 901.6 and 902.2). For example, `Defense Network` (`base.DefenseNetwork`) readying a unit at end of turn cannot retroactively satisfy `Aegis Commander`'s Transform condition.
-  2. **End-of-Turn Abilities & Alternate-Victory Checkpoints:** End-of-turn triggered abilities (including `Regenerate` healing on the turn player's Units; see rule 801.6) and end-of-turn alternate-victory Assets (see rule 1203) are evaluated. For `Absolute Dominion` (`base.AbsoluteDominion`), its `Command 5` dominion counter is awarded before its victory condition is evaluated.
-  3. **End-of-Turn Cleanup:** Temporary Essence (`turnlyEnergy`), temporary Attack/Health modifiers, temporary Shields, temporary keyword grants, studied marks, and combat target records expire for both players. Permanent Shield does **not** replenish at turn end, and ordinary lost Unit Health does **not** automatically refill.
+  1. **End-of-Turn Transform Evaluation:** End-of-turn Transform conditions—including `Aegis Commander` (`base.AegisCommander`) and the four end-of-turn Asset Transform cards (`Probability Engine`, `base.ProbabilityEngine`; `Evolutionary Incubator`, `base.EvolutionaryIncubator`; `Altar of Ascension`, `base.AltarofAscension`; `Clandestine Ordnance Shop`, `base.WeaponsDevelopmentFacility`)—are evaluated **before** other end-of-turn abilities resolve (see rules 901.6 and 902.2). For example, `Defense Network` (`base.DefenseNetwork`) readying a unit at end of turn cannot retroactively satisfy `Aegis Commander`'s Transform condition.
+  2. **End-of-Turn Abilities, Lockdown Decrement & Alternate-Victory Checkpoints:** End-of-turn triggered abilities (including `Regenerate` healing on the turn player's Units; see rule 801.6), `Lockdown` counter decrements on the turn player's Assets (removing 1 Lockdown counter; see rule 803.4), and end-of-turn alternate-victory Assets (see rule 1203) are evaluated. For `Total Containment Mandate` (`base.AbsoluteDominion`), its `Command 5` dominion counter is awarded before its victory condition is evaluated.
+  3. **End-of-Turn Cleanup & Impulse Purge:** Any unplayed cards revealed via `Impulse` effects this turn are purged before hand-size discard (see rule 803.5). Temporary Essence (`turnlyEnergy`), temporary Attack/Health modifiers, temporary Shields, temporary keyword grants, studied marks, and combat target records expire for both players. Permanent Shield does **not** replenish at turn end, and ordinary lost Unit Health does **not** automatically refill.
   4. **Hand-Size Limit (7 Cards):** If the turn player holds more than 7 cards in Hand, they must discard cards until their Hand contains 7 cards.
   5. **Final Event Processing & Turn Handover:** Remaining end-of-turn events are processed. If the match has not ended, turn ownership passes to the opposing player and the next `BEGIN` phase starts.
 
@@ -316,6 +316,7 @@
   - **702.3a.** An `Unblockable` attacker cannot be blocked (see rule 802.16).
   - **702.3b.** An `Evasive` attacker can only be blocked by a Unit with `Evasive` or `Reach` (see rules 802.7 and 802.12).
 - **702.4.** Declaring a blocker does not deplete the blocker.
+- **702.5.** **Blocker-Declaration Triggers (`Shrapnel N`):** Whenever an attacking Unit with `Shrapnel N` is blocked, it immediately deals `N` damage to the defending player upon blocker declaration (see rule 801.7).
 
 ### 703. Combat Damage Stages
 - **703.1.** Combat damage resolves at the end of `BLOCK_PLAY` in **two stages**, with lethal/death checks and event processing between them:
@@ -332,12 +333,12 @@
   2. **Permanent Shield** (absorbed second; replenishes at controller's `BEGIN` phase);
   3. **Temporary Health** (absorbed third; expires at end of turn);
   4. **Ordinary Health** (absorbed last; does not automatically refill at turn end).
-- **704.2.** **Actual Health Damage Requirement:**
-  - **704.2a.** Damage-dealt triggers, damage-survived triggers (including `Adapt` and Strain Asset Transform), `Deadly` lethality, `Lifelink`, and `Drain` all require **actual Health damage greater than 0** after Shield absorption and prevention.
-  - **704.2b.** A hit fully absorbed by Shield emits **no** `DamageDealt` fact and satisfies neither "deals damage" nor "survives damage." Positive Shield absorption may emit a distinct shield-absorption fact where cards specifically observe Shield absorption.
+- **704.2.** **Actual Health Damage Requirement (`§13.14` Option 1 Ruling):**
+  - **704.2a.** *"Survives damage"* and all damage-taken/damage-dealt triggers (including `Adapt`, `Evolutionary Incubator`, `Living Rampart`, `Deadly` lethality, `Lifelink`, and `Drain`) strictly require **actual Health damage greater than 0** after Shield absorption and prevention.
+  - **704.2b.** A hit fully absorbed by Shield emits **no** `DamageDealt` fact and satisfies neither *"deals damage"* nor *"survives damage."* Positive Shield absorption emits a distinct `Shield_Damage_Absorbed` fact observed only by cards whose rules text explicitly checks Shield absorption (for example, `set2.ArmoredSurvivor` once per turn and `set2.BastionEvolution`, which state *"survives damage or its Shield absorbs damage"*).
 - **704.3.** **Shield Conditions & Replenishment:**
   - **704.3a.** "With Shield" or Shield-conditional text checks for **positive current Shield** (`current Shield > 0`).
-  - **704.3b.** Permanent Shield grants increase both current and maximum permanent Shield. Temporary Shield grants increase current temporary Shield only and expire during `END` cleanup.
+  - **704.3b.** Permanent Shield grants increase both current and maximum permanent Shield. Temporary Shield grants increase current temporary Shield only and expire during `END` cleanup. Per OMEN's permanent-by-default convention (`§13.14`), omitting a duration grants permanent Shield (for example, `base.ProtectiveField`'s base mode *"Give target allied unit 1{S} until end of turn."* grants temporary Shield, while its `{Y}{Y}` upgrade *"Give it 1{S} instead."* grants permanent Shield).
   - **704.3c.** Permanent Shield replenishes to its current maximum at Step 2 of its controller's `BEGIN` phase for that player and their in-Play Units only (see rule 403.1c). `Transform` does not replenish Shield (see rule 901.3).
 - **704.4.** **Health Loss vs. Damage:** Effects that explicitly cause a player or Unit to *lose Health* (such as `Blood Price`, `base.BloodPrice`, or `Decay`) bypass Shield and are **not** damage. They do not trigger damage triggers, `Drain`, `Lifelink`, or `Citadel Construction Site` damage disqualification.
 
@@ -359,9 +360,9 @@
 
 ## 800. Keywords & Faction Mechanics
 
-OMEN defines **23 approved structured keywords**: **6 numbered** and **17 presence-based**. Printed keywords are stored in `keywords` and are not duplicated in `text`, except for the four required text-prefix keywords: `Command`, `Harvest`, `Retaliate`, and `Transform`. `Suppress` is a named action in text (not a structured keyword).
+OMEN defines **24 approved structured keywords**: **7 numbered** and **17 presence-based** (`21` currently printed across `Guides/omen_cards.json` plus `3` retained global engine keywords: `Lifelink`, `Unblockable`, `Vigilance`). Printed keywords are stored in `keywords` and are not duplicated in `text`, except for the four required text-prefix keywords: `Command`, `Harvest`, `Retaliate`, and `Transform`. `Suppress`, `Displace N`, `Lien N`, `Lockdown N`, and `Impulse` play are named actions/mechanics expressed in card text (not structured keywords).
 
-### 801. Numbered Structured Keywords (6)
+### 801. Numbered Structured Keywords (7)
 
 - **801.1. `Adapt N`** *(Green / The Strain)* — Example: `Discarded Specimen` (`base.DiscardedSpecimen`, `Adapt 1`).
   - **801.1a.** Once per turn (resetting at the start of each turn), when this Unit is in Play and survives actual Health damage (> 0 Health damage with remaining Health > 0), permanently give this Unit `+N{A}/+N{H}`.
@@ -388,6 +389,10 @@ OMEN defines **23 approved structured keywords**: **6 numbered** and **17 presen
 - **801.6. `Regenerate N`** *(Green / The Strain)* — Example: `Regenerative Mutant` (`base.RapidRegenerator`, `Regenerate 2`).
   - **801.6a.** At the end of its controller's turn while this Unit is in Play, heal `N{H}` from this Unit (removing up to `N` marked damage; does not increase maximum Health).
 
+- **801.7. `Shrapnel N`** *(Red / Ash)* — Example: `Notorious Raiders` (`base.NotoriousRaiders`, `Shrapnel 1`), `Cinder Row Breacher` (`base.CinderRowBreacher`, `Shrapnel 2`), `Ordnance Vanguard` (`base.OrdnanceVanguard`, `Shrapnel 2`), `Ashfront Siegebreaker` (`base.AshfrontSiegebreaker`, `Shrapnel 3`).
+  - **801.7a.** Whenever an attacking Unit with `Shrapnel N` is blocked, it immediately deals `N` damage to the defending player upon blocker declaration (before `BLOCK_PLAY` and combat damage).
+  - **801.7b.** `Shrapnel N` damage is non-combat damage dealt by the attacking Unit to the defending player (absorbed normally by the defending player's Shield before Health).
+
 ### 802. Presence-Based Structured Keywords (17)
 
 - **802.1. `Blitz`** — Example: `Shock Raiders` (`base.BlitzRobbers`).
@@ -395,10 +400,10 @@ OMEN defines **23 approved structured keywords**: **6 numbered** and **17 presen
 
 - **802.2. `Command`** *(Yellow / Aegis; text prefix `Command N:`)* — Example: `Dropship` (`base.Dropship`), `Aegis Commander` (`base.AegisCommander`).
   - **802.2a.** Presence-based structured keyword (`"Command": 1`) with one or more `Command N:` thresholds in text.
-  - **802.2b.** `Command N` is satisfied while you control at least `N` **other** ready allied Units (for a Unit source) or at least `N` ready allied Units total (for a non-Unit Asset source, such as `Combat Intelligence Center`, `base.CommandCenter`, or `Absolute Dominion`, `base.AbsoluteDominion`). `Defender` and deployment-restricted ready allied Units count; the source itself need not be ready.
+  - **802.2b.** `Command N` is satisfied while you control at least `N` **other** ready allied Units (for a Unit source) or at least `N` ready allied Units total (for a non-Unit Asset source, such as `Combat Intelligence Center`, `base.CommandCenter`, or `Total Containment Mandate`, `base.AbsoluteDominion`). `Defender` and deployment-restricted ready allied Units count; the source itself need not be ready.
   - **802.2c.** Continuous `Command` auras recalculate immediately (including during combat) and trigger lethal checks if Health drops to 0. Multiple `Command` thresholds on one card (such as `Aegis High Commander`, `base.AegisHighCommander`, with `Command 2` and `Command 3`) are independent and cumulative (`+2{A}/+2{H}` total at `Command 3`). Triggered `Command` conditions check at the triggering event; activated conditions at acceptance; Action conditions at resolution start.
 
-- **802.3. `Deadly`** — Example: `Assassin` (`base.Assassin`).
+- **802.3. `Deadly`** — Example: `Threshold Assassin` (`base.Assassin`).
   - Any Unit that receives actual combat damage (> 0 Health damage) from a source with `Deadly` is marked with lethal combat damage and dies at the combat lethal check regardless of its remaining Health.
 
 - **802.4. `Decay`** — Example: `Deathless Spawn` (`base.EternalSpawn`).
@@ -421,7 +426,7 @@ OMEN defines **23 approved structured keywords**: **6 numbered** and **17 presen
 
 - **802.10. `Killer`** — Example: `Alpha Predator` (`base.AlphaPredator`).
   - Grants the Unit a slow, once-per-battlefield-entry activated combat action (`Killer: Attack an enemy unit.`) that depletes the Unit (unless it has `Vigilance`) and initiates a direct unit-versus-unit combat against a target enemy Unit during a main phase.
-  - `Killer` combat uses the two-stage `FirstStrike`/normal combat-damage and lethal rules, counts as an accepted attack for attack-counting effects such as `Total War` (`base.TotalWar`), and does **not** qualify as blocking combat for `Retaliate`. Leaving and re-entering Play restores `Killer`.
+  - `Killer` combat uses the two-stage `FirstStrike`/normal combat-damage and lethal rules, counts as an accepted attack for attack-counting effects such as `Total Insurrection` (`base.TotalWar`), and does **not** qualify as blocking combat for `Retaliate`. Leaving and re-entering Play restores `Killer`.
 
 - **802.11. `Lifelink`** *(global keyword; not printed on any current catalogue card)*
   - Whenever a source with `Lifelink` deals actual Health damage (> 0), its controller gains that much Health.
@@ -447,7 +452,7 @@ OMEN defines **23 approved structured keywords**: **6 numbered** and **17 presen
   - Declaring a Unit with `Vigilance` as an attacker does not deplete it.
   - **Faction Design Restriction:** `Vigilance` is never printed on or granted by Yellow/Aegis cards (including Yellow hybrids; see rule 804.5).
 
-### 803. Named Keyword Actions (Non-Structured)
+### 803. Named Keyword Actions & Text Mechanics (Non-Structured)
 - **803.1. `Suppress`** *(Yellow / Aegis)* — Example: `Prohibit` (`base.Prohibit`), `Recon Drone` (`base.Drone`).
   - **803.1a.** `Suppress` is a named action in card text, not a structured keyword. Suppressing a target enemy Unit depletes it (even if already depleted) and places **1 suppression counter** on it.
   - **803.1b.** At each normal turn-start ready step (Step 2 of `BEGIN`), a suppressed Unit consumes 1 suppression counter **instead** of readying.
@@ -456,12 +461,32 @@ OMEN defines **23 approved structured keywords**: **6 numbered** and **17 presen
   - **803.1e.** Suppression does **not** remove combat assignments and does **not** prevent permanent Shield replenishment.
   - **803.1f.** Suppression counters clear when the Unit leaves Play, and **all** suppression counters are preserved through in-place `Transform`.
 
+- **803.2. `Displace N`** *(Blue / Parallax)* — Example: `Spatial Displacement` (`base.CalculatedErasure`), `Reality Rejection` (`base.RealityRejection`).
+  - **803.2a.** Move target enemy Unit or Asset from Play into its controller's Deck as the `N`th card from the top (1-indexed: `Displace 1` puts it on top of the Deck; `Displace 3` puts it 3rd from top).
+  - **803.2b.** If the controller's Deck contains fewer than `N - 1` cards, the displaced card is clamped to the bottom of the Deck.
+  - **803.2c.** `Displace N` runs ordinary leave-play cleanup (clearing counters, marked damage, temporary modifiers, and attachments) and is **not** destruction or death.
+
+- **803.3. `Lien N`** *(Purple / Hollow Covenant)* — Example: `Foreclosure Writ` (`base.ForeclosureWrit`).
+  - **803.3a.** Place `N` Lien counters on target enemy Unit or Asset.
+  - **803.3b.** At the start of that permanent's controller's turn (Step 5 of `BEGIN`, after Essence refresh, Debt repayment, and normal draw), its controller must pay `{N}` (Essence equal to its Lien counters) or sacrifice that permanent.
+  - **803.3c.** Lien counters persist while the permanent remains in Play and clear when it leaves Play.
+
+- **803.4. `Lockdown N`** *(Yellow / Aegis)* — Example: `Containment Lockdown` (`base.ContainmentLockdown`).
+  - **803.4a.** Place `N` Lockdown counters on target enemy Asset.
+  - **803.4b.** While an Asset has one or more Lockdown counters, its activated abilities, triggered/observer abilities, `Transform` checks, and alternate-victory claims are disabled.
+  - **803.4c.** At the end of its controller's turn (Step 2 of `END`), remove 1 Lockdown counter from that Asset. Lockdown counters clear if the Asset leaves Play.
+
+- **803.5. `Impulse` Play** *(Red / Ash)* — Example: `Spoils of War` (`base.SpoilsofWar`), `Notorious Raiders` (`base.NotoriousRaiders`).
+  - **803.5a.** Reveal the top `N` cards of your Deck without drawing them (does not trigger draw triggers or deck-exhaustion loss).
+  - **803.5b.** Until end of turn, you may play those revealed cards by paying their ordinary costs and meeting their timing and Knowledge requirements; cards revealed via Impulse **cannot be studied**.
+  - **803.5c.** At the end of your turn, before hand-size discard (Step 3 of `END`), purge any of those revealed cards that were not played this way.
+
 ### 804. Faction Identities & Standing Design Restrictions
-- **804.1. Blue / Parallax:** Direct Knowledge acquisition, Knowledge scaling, `Insight`, `Forecast`, and precise interaction.
-- **804.2. Green / The Primordial Strain (The Strain):** Biological growth, survival, `Adapt`, `Regenerate`, `Harvest`, `Killer`, permanent stat development, and `Transform`.
-- **804.3. Purple / Covenant:** Death, sacrifice, `Drain`, `Decay`, recursion, `Forecast`, and `Debt` (primary).
-- **804.4. Red / Ash:** Aggression, `Blitz`, direct damage, expendable troops, and `Debt` (secondary). **Standing Restriction:** Ash has **no `Trample`** on any Red card (including Red hybrids and transformed forms).
-- **804.5. Yellow / Aegis:** Permanent Shield, `Mobilize`, `Command`, `Suppress`, `Retaliate`, and battlefield control. **Standing Restriction:** Aegis has **no `Vigilance`** and **no Cancel** on any Yellow card (including Yellow hybrids). Both mechanics remain valid global rules outside Aegis.
+- **804.1. Blue / Parallax:** Direct Knowledge acquisition, Knowledge scaling, `Insight`, `Forecast`, narrow stack `Cancel`, hand reveal/tax, and `Displace N` positional removal.
+- **804.2. Green / The Primordial Strain (The Strain):** Biological growth, survival, `Adapt`, `Regenerate`, `Harvest`, `Killer`, permanent stat development, secondary Asset destruction, and `Transform`.
+- **804.3. Purple / Hollow Covenant:** Death, sacrifice, `Drain`, `Decay`, recursion, `Forecast`, `Debt` (primary), opponent discard, graveyard purge, and `Lien N` upkeep taxation.
+- **804.4. Red / Ash:** Aggression, `Blitz`, `Shrapnel N`, direct damage, primary Asset destruction, `Impulse` play, expendable troops, and `Debt` (secondary). **Standing Restriction:** Ash has **no `Trample`** on any Red card (including Red hybrids and transformed forms).
+- **804.5. Yellow / Aegis:** Permanent Shield, `Mobilize`, `Command`, `Suppress`, `Lockdown N`, `Retaliate`, secondary graveyard containment, and battlefield control. **Standing Restriction:** Aegis has **no `Vigilance`** and **no Cancel** on any Yellow card (including Yellow hybrids). Both mechanics remain valid global rules outside Aegis.
 
 ---
 
@@ -488,13 +513,13 @@ OMEN defines **23 approved structured keywords**: **6 numbered** and **17 presen
 ### 902. Asset Transform Cycle
 - **902.1.** Five deck-buildable 2-cost Assets transform into generated-only destinations:
   - **Asset-to-Unit (3 pairs):** `Probability Engine` (`base.ProbabilityEngine`) -> `Oracle of Singularity` (`base.OracleofSingularity`); `Evolutionary Incubator` (`base.EvolutionaryIncubator`) -> `The Progenitor` (`base.TheProgenitor`); `Altar of Ascension` (`base.AltarofAscension`) -> `The Unhallowed` (`base.TheUnhallowed`).
-  - **Asset-to-Asset (2 pairs):** `Weapons Development Facility` (`base.WeaponsDevelopmentFacility`) -> `Doomsday Arsenal` (`base.DoomsdayArsenal`); `Citadel Construction Site` (`base.CitadelConstructionSite`) -> `The Iron Citadel` (`base.TheIronCitadel`).
+  - **Asset-to-Asset (2 pairs):** `Clandestine Ordnance Shop` (`base.WeaponsDevelopmentFacility`) -> `Doomsday Arsenal` (`base.DoomsdayArsenal`); `Citadel Construction Site` (`base.CitadelConstructionSite`) -> `The Iron Citadel` (`base.TheIronCitadel`).
 - **902.2.** **Asset-to-Unit Readying & Stats Exception:**
   - **902.2a.** An **Asset-to-Unit** Transform **readies** the newly transformed Unit (explicit exception to ordinary Transform depletion preservation) and uses the destination Unit's printed stats with no invented prior damage or spent Shield.
   - **902.2b.** An **Asset-to-Asset** Transform preserves depletion state.
   - **902.2c.** Both preserve instance identity, ownership, controller, zone, original deployment history, legal attachments, and applicable modifiers, and emit only a `Transform` event.
 - **902.3.** **Observation Windows & Banked Progress:**
-  - **902.3a.** Parallax (`Probability Engine`: completed `Forecast` inspecting >= 1 card), Strain (`Evolutionary Incubator`: allied Unit survives actual Health damage), Covenant (`Altar of Ascension`: allied Unit sacrificed), and Ash (`Weapons Development Facility`: actual Health damage dealt to opponent) observe only while in Play on their controller's turn, count at most 1 progress per qualifying turn (non-consecutive, threshold 3), and evaluate before other end-of-turn abilities.
+  - **902.3a.** Parallax (`Probability Engine`: completed `Forecast` inspecting >= 1 card), Strain (`Evolutionary Incubator`: allied Unit survives actual Health damage), Covenant (`Altar of Ascension`: allied Unit sacrificed), and Ash (`Clandestine Ordnance Shop`: actual Health damage dealt to opponent) observe only while in Play on their controller's turn, count at most 1 progress per qualifying turn (non-consecutive, threshold 3), and evaluate before other end-of-turn abilities.
   - **902.3b.** Leaving and re-entering Play or changing controller **preserves banked progress** but **resets the current observation window**, discarding unbanked events and open interval state. No retroactive credit is granted.
 - **902.4.** **Aegis Interval Rule (`Citadel Construction Site` -> `The Iron Citadel`):**
   - **902.4a.** Observes complete intervals from one controller turn start to the next controller turn start, continuously in Play under the same controller, requiring no actual player Health damage during the interval (shield-only damage and non-damage Health loss do not disqualify).
@@ -502,8 +527,8 @@ OMEN defines **23 approved structured keywords**: **6 numbered** and **17 presen
   - **902.4c.** The interval closes and evaluates at Step 1 of `BEGIN` (before Essence/Shield refresh; see rule 403.1). If it transforms into `The Iron Citadel`, it is eligible for its start-of-turn ability in Step 5 of that same turn.
 
 ### 903. Generated-Only Cards
-- **903.1.** A card marked `generatedOnly: true` (31 cards total: the 26 Transform destinations and the 5 Infrastructure Assets `Prediction Terminal`, `Incubation Pod`, `Bone Altar`, `Ammunition Cache`, and `Shield Station`) **cannot** be included in Constructed decklists, exported into decklists, offered in Draft packs, or produced by random card-generation effects.
-- **903.2.** Generated-only cards may enter a match only via explicit named creation (such as Infrastructure Tomes) or via `Transform`.
+- **903.1.** A card marked `generatedOnly: true` (**33** cards total: the **26** Transform destinations, the **5** Infrastructure Assets `Prediction Terminal`, `Incubation Pod`, `Bone Altar`, `Ammunition Cache`, and `Shield Station`, and the **2** named token Units `Bat` [`base.Bat`] and `Zombie` [`base.Zombie`]) **cannot** be included in Constructed decklists or sideboards, exported into decklists, offered in Draft packs, or produced by random card-generation effects.
+- **903.2.** Generated-only cards may enter a match only via explicit named creation (such as Infrastructure Tomes or token-creating effects) or via `Transform`.
 
 ---
 
@@ -590,31 +615,33 @@ OMEN uses a unified typed event pipeline: **Propose Attempt -> Apply Replacement
 - **1202.5.** **Concession:** A player may concede at any time, immediately losing the match.
 
 ### 1203. Alternate-Victory Settlement
-- **1203.1.** **Nonrespondable Settlement:** Alternate-victory claims settle directly at their established event checkpoint **without opening a player response window**. At settlement, the engine revalidates the victory condition and verifies that the same source Asset remains in Play under the same controller. Ordinary defeat conditions (including failed Debt repayment) and normal response windows for unrelated effects remain unchanged.
+- **1203.1.** **Nonrespondable Settlement:** Alternate-victory claims settle directly at their established event checkpoint **without opening a player response window**. At settlement, the engine revalidates the victory condition and verifies that the same source Asset remains in Play under the same controller and is not disabled by `Lockdown` (see rule 803.4). Ordinary defeat conditions (including failed Debt repayment) and normal response windows for unrelated effects remain unchanged.
 - **1203.2.** **Progress Counters & Copies:** Named progress counters on alternate-victory Assets clear when the Asset leaves Play. Multiple copies of an alternate-victory Asset accumulate counters independently.
-- **1203.3.** **The Five Alternate-Victory Assets:**
-  - **1203.3a. `The Theory of Everything` (`base.TheTheoryofEverything`, Blue, `{5}`, `{B}{B}{B}{B}`):** At the end of your turn, if you have at least `15{B}`, you win the game.
-  - **1203.3b. `The Final Evolution` (`base.TheFinalEvolution`, Green, `{4}`, `{G}{G}{G}`):** At the end of your turn, if you control at least three distinct allied transformed Units in Play, each with **current Attack >= `7{A}`** and **current remaining Health >= `7{H}`** (not maximum Health), you win the game. Copies of transformed forms qualify even if the copy itself never underwent `Transform`; generated-only status alone does not qualify.
-  - **1203.3c. `The Great Offering` (`base.TheGreatOffering`, Purple, `{4}`, `{P}{P}{P}`):** Gains 1 soul counter whenever you sacrifice an allied Unit (including as an activation cost; generic destruction does not count). At the end of your turn, if it has at least 20 soul counters, you win the game.
-  - **1203.3d. `Total War` (`base.TotalWar`, Red, `{4}`, `{R}{R}{R}`):** Gains 1 assault counter whenever an allied Unit attacks—counting both ordinary declared attackers and accepted `Killer` attacks, once per attacking allied Unit per accepted attack (damage packets and rejected attacks do not count). At the end of your turn, if it has at least 25 assault counters, you win the game.
-  - **1203.3e. `Absolute Dominion` (`base.AbsoluteDominion`, Yellow, `{5}`, `{Y}{Y}{Y}`):** `Command 5: At the end of your turn, give this Asset a dominion counter.` Awards its qualifying dominion counter **before** evaluating victory, so the fifth qualifying turn wins immediately at that end-of-turn checkpoint.
+- **1203.3.** **The Five Alternate-Victory Assets (`OMEN-BALANCE-002` Thresholds):**
+  - **1203.3a. `The Unified Theorem` (`base.TheTheoryofEverything`, Blue, `{5}`, `{B}{B}{B}{B}`):** At the end of your turn, if you have at least `15{B}`, you win the game.
+  - **1203.3b. `The Final Evolution` (`base.TheFinalEvolution`, Green, `{4}`, `{G}{G}{G}`):** At the end of your turn, if you control at least three distinct allied transformed Units in Play, each with **current Attack >= `5{A}`** and **current remaining Health >= `5{H}`** (not maximum Health), you win the game. Copies of transformed forms qualify even if the copy itself never underwent `Transform`; generated-only status alone does not qualify.
+  - **1203.3c. `The Great Offering` (`base.TheGreatOffering`, Purple, `{4}`, `{P}{P}{P}`):** Gains 1 soul counter whenever you sacrifice an allied Unit (including as an activation cost; generic destruction does not count). At the end of your turn, if it has at least **14** soul counters, you win the game.
+  - **1203.3d. `Total Insurrection` (`base.TotalWar`, Red, `{4}`, `{R}{R}{R}`):** Gains 1 assault counter whenever an allied Unit attacks—counting both ordinary declared attackers and accepted `Killer` attacks, once per attacking allied Unit per accepted attack (damage packets and rejected attacks do not count). At the end of your turn, if it has at least **15** assault counters, you win the game.
+  - **1203.3e. `Total Containment Mandate` (`base.AbsoluteDominion`, Yellow, `{5}`, `{Y}{Y}{Y}`):** `Command 5: At the end of your turn, give this Asset a dominion counter.` Awards its qualifying dominion counter **before** evaluating victory, so the fifth qualifying turn wins immediately at that end-of-turn checkpoint.
 
 ---
 
 ## 1300. Constructed & Draft Rules
 
-### 1301. General Deck Legality
-- **1301.1.** Every card in a decklist must be a valid, deck-buildable card from the `base` set with a positive integer quantity.
-- **1301.2.** **Generated-Only Exclusion:** Generated-only cards (the 26 Transform destinations and 5 Infrastructure Assets; see rule 903) are strictly prohibited in both Constructed and Draft decks.
+### 1301. General Deck Legality & Set Pools
+- **1301.1.** Every card in a decklist or sideboard must be a valid, deck-buildable card from the active legal set(s) with a positive integer quantity.
+  - **Set 1 (`base`):** **205** cards total (**172** deck-buildable, **33** generated-only). Legal by default in Constructed and Draft (`OMEN-SET-001` Ruling 4A).
+  - **Set 2 (`set2`):** **67** deck-buildable cards (**57** dual-faction multicolored + **10** dual-color choice+creation Tomes), enabled via opt-in Set 1 + Set 2 formats (`239` combined deck-buildable cards). Legacy `base.<Card>` IDs for migrated Set 2 cards resolve via alias to `set2.<Card>`.
+- **1301.2.** **Generated-Only Exclusion:** Generated-only cards (**33** total: the 26 Transform destinations, 5 Infrastructure Assets, and 2 named token Units `base.Bat` and `base.Zombie`; see rule 903) are strictly prohibited in Constructed Main Decks, Constructed Sideboards, and Draft pools/decks.
 - **1301.3.** **No Rarity Limits:** Because OMEN has no rarities, all deck-buildable cards share the same copy-limit rules.
 
 ### 1302. Constructed Format
-- **1302.1.** Players build decks from the deck-buildable card collection (`226` legal cards).
-- **1302.2.** **Copy Limit:** The Deck Builder enforces a maximum of **3 copies** of any single card in a Constructed deck.
-- **1302.3.** **Server Deck Loading & Queue Validation (Approved Ruling 2026-12-10):** Before enqueueing a player for `Bo1Constructed` or starting an `AiGame` (`AI_BO1_CONSTRUCTED`, including any non-empty `aiDecklist`), the match server validates that the submitted Constructed decklist contains **at least 45 cards** (with **no maximum**), at most **3 copies** of any single canonical card, only valid deck-buildable `base.*` card IDs, and **no generated-only or token cards**. Illegal Constructed decklists are rejected cleanly with `IllegalArgumentException` (closing the offending profile request with `VIOLATED_POLICY`) before match pairing without disrupting other queued players.
+- **1302.1.** Players build decks from the active legal deck-buildable collection (**172** cards in Set 1 `base` default; **239** cards across Set 1 + Set 2).
+- **1302.2.** **Copy Limit:** Constructed formats enforce a maximum of **3 copies** of any single canonical card (across Main Deck and Sideboard combined in Bo3; see rule 1304.1).
+- **1302.3.** **Server Deck Loading & Queue Validation (Approved Ruling 2026-12-10, extended by `OMEN-BO3-001`):** Before enqueueing a player for Constructed play (`BO1_CONSTRUCTED`, `BO3_CONSTRUCTED`, `AI_BO1_CONSTRUCTED`, `AI_BO3_CONSTRUCTED`, or a Constructed Tournament Run), the match server validates that the submitted Main Deck contains **at least 45 cards** (with **no maximum**), an optional Sideboard of **0 to 15 cards**, at most **3 copies** of any single canonical card combined, only legal-set deck-buildable card IDs, and **no generated-only or token cards**. Illegal decklists are rejected cleanly before match pairing without disrupting other queued players.
 
 ### 1303. Two-Player Draft Format
-- **1303.1.** **Draft Pool:** Draft offers are drawn uniformly without within-pack duplicates from the deck-buildable `base` card pool (all 31 generated-only cards are excluded).
+- **1303.1.** **Draft Pool:** Draft offers are drawn uniformly without within-pack duplicates from the active legal deck-buildable card pool (all **33** generated-only cards are excluded).
 - **1303.2.** **20-Round Pick-and-Swap Structure:**
   1. A Draft lasts **20 rounds** (`TOTAL_ROUNDS = 20`).
   2. At the start of each round, each of the two players is offered a fresh 3-card pack.
@@ -623,6 +650,25 @@ OMEN uses a unified typed event pipeline: **Propose Attempt -> Apply Replacement
   5. Each player picks 1 card from the 2-card swapped pack and adds it to their drafted pool (the 1 leftover card is discarded).
   6. After 20 rounds, each player has a **40-card drafted pool** (2 picks per round x 20 rounds).
 - **1303.3.** **Draft Deck Construction:** After the 20 rounds complete, each player constructs a match deck of **30 to 40 cards** using only cards from their drafted pool, with no card exceeding the quantity drafted. Draft matches do not impose the Constructed 3-copy cap if a player drafted more than 3 copies of a card.
+
+### 1304. Best-of-3 (Bo3) Match Variants & 15-Card Sideboarding (`OMEN-BO3-001`)
+Best-of-3 match variants operate alongside Best-of-1 across Constructed and Draft play (including Ranked queues and optional Bo3 Tournament Runs). The first player to win 2 games wins the Bo3 series (`2–0` or `2–1`).
+- **1304.1. Combined 3-Copy Limit (`BO3-1A`):** A Constructed Bo3 deck consists of a Main Deck of **at least 45 cards** (no maximum) and an optional Sideboard of **0 to 15 cards**. The **3-copy limit** per canonical card applies across the **Main Deck and Sideboard combined** (only legal-set, non-token, non-generated-only cards are permitted).
+- **1304.2. Deterministic Game 2 / Game 3 Starting Player (`BO3-2`):** The starting player of Game 1 is chosen uniformly at random by the server. In Game 2 and Game 3 of a Bo3 series, the **loser of the immediately preceding game automatically plays first** (server-authoritative; no play-or-draw modal).
+- **1304.3. Constructed Between-Game Sideboarding, Timer & Auto-Revert (`BO3-3A`):** Between games of a Constructed Bo3 series, players enter a **120-second** server-authoritative sideboarding window. Asymmetric swaps between the registered Main Deck and registered Sideboard are allowed provided that:
+  1. The post-sideboard Main Deck contains **at least 45 cards**;
+  2. The post-sideboard Sideboard contains **at most 15 cards**; and
+  3. The exact multiset union (`postMain ∪ postSideboard`) equals the player's registered pool (`registeredMain ∪ registeredSideboard`).
+  Players cannot modify their configuration after locking in (`Ready`). If the 120-second timer expires before a player locks in, the server locks their latest valid configuration (falling back to their registered configuration if needed). At match end, both players' decks **automatically revert** to their registered original Main Deck and Sideboard.
+- **1304.4. Draft Bo3 Sideboarding (`BO3-4A`):** In Draft Bo3, a player's entire **40-card drafted pool** serves as their registered pool: the registered Main Deck contains **30 to 40** cards from that drafted pool, and the remaining **0 to 10** drafted cards form the Sideboard. Between games, players may perform asymmetric swaps within the same 120-second timer provided the post-sideboard Main Deck contains **30 to 40** cards and `postMain ∪ postSideboard` equals the exact same 40-card drafted pool. Decks automatically revert at match end.
+- **1304.5. Series Scoring, Concession, Forfeit & Single Atomic Settlement:** Conceding a live game ends only that game (advancing to sideboarding if neither player has 2 wins, or concluding the series on the opponent's 2nd win). Explicitly forfeiting the series (or conceding during sideboarding) awards the Bo3 match immediately. Ranked MMR (`OMEN-RANK-001`) and Tournament Run records (`OMEN-RUNS-001`) settle atomically and idempotently **once per completed Bo3 match**, never per individual game.
+
+### 1305. Tournament Runs (`OMEN-RUNS-001`) & Ranked Matchmaking (`OMEN-RANK-001`)
+- **1305.1. 7-Win / 3-Loss Tournament Runs (`RUN-1B`):** Constructed Runs (`RUN_FORMAT_CONSTRUCTED`) and Draft Runs (`RUN_FORMAT_DRAFT`) conclude upon reaching **7 Wins** (`COMPLETED_TROPHY`), **3 Losses** (`ELIMINATED`), or explicit `ResignRun` (`RESIGNED`, blocked while in an active match). A player may maintain at most **1 active Constructed Run** and **1 active Draft Run** concurrently.
+- **1305.2. Run Deck Mutability (`RUN-1B`):**
+  - **Constructed Runs:** The registered Constructed deck is **locked** for the entire run.
+  - **Draft Runs:** The server extracts the immutable **40-card drafted pool** directly from the player's completed server-owned Draft. Between matches (while neither queued nor in-match), the player may edit their **30 to 40 card** active deck strictly as a subset of that same 40-card pool.
+- **1305.3. Run & Ranked Matchmaking:** Constructed Runs pair only against Constructed Runs and Draft Runs only against Draft Runs using record-differential expanding-window matchmaking. Ranked PvP maintains independent Constructed and Draft rating ladders across seven tiers (`Initiate`, `Operative`, `Analyst`, `Warden`, `Arbiter`, `Sovereign` with divisions `III–I`, and rating-ordered `Apex` at `2800+`), excluding AI, Tutorial, and Solitaire modes.
 
 ---
 
@@ -636,6 +682,7 @@ OMEN uses a unified typed event pipeline: **Propose Attempt -> Apply Replacement
 - **Asset:** A persistent non-combat card type in Play with ongoing, triggered, activated, or Transform abilities. (See rule 202.2.)
 - **Attempt:** A proposed, pre-mutation game event evaluated against replacement and prevention effects before commit. (See rule 1001.1.)
 - **Battlefield Incarnation:** One continuous stay of a card in Play from entry until departure. Leaving and re-entering Play creates a new incarnation. (See rule 302.2.)
+- **Best-of-3 (Bo3):** A match variant where the first player to win 2 games wins the match, with 120-second between-game sideboarding, loser-first Game 2/3, and automatic post-match deck revert. (See rule 1304.)
 - **Blitz:** Presence-based keyword allowing a Unit to attack on the turn it enters Play. (See rule 802.1.)
 - **Command (`Command N:`):** Presence-based Aegis keyword checking whether you control at least `N` other ready allied Units (or `N` ready allied Units total for non-Unit Assets). (See rule 802.2.)
 - **Controller:** The player who currently controls a card or ability. (See rule 103.2.)
@@ -647,6 +694,7 @@ OMEN uses a unified typed event pipeline: **Propose Attempt -> Apply Replacement
 - **Deplete:** To exhaust/turn a permanent sideways (for example, by attacking, paying `{Use}`, or being suppressed). (See rule 205.6.)
 - **Deployment Restriction:** The rule preventing a Unit from attacking on the turn it enters Play unless it has `Blitz`. (See rule 701.2.)
 - **Discard Pile:** A player's public pile of resolved Actions, discarded cards, and destroyed/sacrificed permanents. (See rule 301.1d.)
+- **Displace N:** Named Blue positional removal action (not a structured keyword) moving a target enemy Unit or Asset from Play into its controller's Deck as the `N`th card from the top (1-indexed, clamped to bottom), running ordinary leave-play cleanup. (See rule 803.2.)
 - **Drain:** Presence-based keyword that heals its source Unit by the amount of actual Health damage (> 0) it deals. (See rule 802.6.)
 - **Essence:** Spendable resource used to play cards, activate abilities, and repay `Debt`. Distinct from persistent Knowledge. (See rule 501.)
 - **Evasive:** Presence-based keyword restricting blockers to Units with `Evasive` or `Reach`. (See rule 802.7.)
@@ -654,15 +702,18 @@ OMEN uses a unified typed event pipeline: **Propose Attempt -> Apply Replacement
 - **Fast:** The sole card supertype, independent of card type, granting fast play timing without automatic card draw or `Blitz`. (See rule 203.1.)
 - **FirstStrike:** Presence-based keyword causing a Unit to deal combat damage in the First-Strike stage before normal-stage Units. (See rule 802.8.)
 - **Forecast N:** Numbered keyword allowing private inspection of up to `N` top cards of your Deck, putting any number on the bottom and the rest on top in any order. (See rule 801.3.)
-- **Generated-Only:** A card (`generatedOnly: true`) excluded from decklists, Draft packs, and random generation, entering play only via explicit creation or `Transform`. (See rule 903.)
+- **Generated-Only:** A card (`generatedOnly: true`) excluded from decklists, sideboards, Draft packs, and random generation, entering play only via explicit creation or `Transform`. (See rule 903.)
 - **Hand:** A player's private zone of playable/studiable cards. Subject to a 7-card limit at the turn player's `END` phase. (See rules 301.1b and 405.1.)
 - **Harvest (`Harvest:`):** Presence-based keyword marking a triggered ability that fires whenever another allied Unit dies while the source is in Play. (See rule 802.9.)
+- **Impulse Play:** Red card-access mechanic revealing the top `N` cards of your Deck (without drawing) so you may play them until end of turn (cannot be studied), purging any unplayed cards at end of turn before hand-size discard. (See rule 803.5.)
 - **Initiative (Priority):** Authority to take the next legal game action or pass. (See rule 604.)
 - **Insight N:** Numbered Parallax keyword reducing a card's Essence cost by 1 per `{B}` Knowledge above its printed `{B}` requirement, capped at `N` and floored at 0. (See rule 801.4.)
 - **Killer:** Presence-based keyword granting a slow, once-per-battlefield-entry activated combat action to attack an enemy Unit directly in a main phase. (See rule 802.10.)
 - **Knowledge:** Persistent, non-consumed faction threshold pool (`{B}`, `{G}`, `{P}`, `{R}`, `{Y}`) that gates card play and unlocks conditional upgrades. (See rule 502.)
+- **Lien N:** Named Purple upkeep-tax action (not a structured keyword) placing `N` Lien counters on a target enemy Unit or Asset; at the start of its controller's turn (Step 5 of `BEGIN`), they must pay `{N}` or sacrifice that permanent. (See rule 803.3.)
 - **Lifelink:** Presence-based keyword causing the source's controller to gain Health equal to actual Health damage (> 0) dealt by the source. (See rule 802.11.)
 - **Lineage:** An event attempt together with all replacement-generated rewrites and child attempts derived from it; each replacement ability applies or is declined at most once per lineage. (See rule 1001.3.)
+- **Lockdown N:** Named Yellow Asset-containment action (not a structured keyword) placing `N` Lockdown counters on a target enemy Asset, disabling its activated/triggered/observer abilities, `Transform` checks, and alternate-victory claims while counters remain; 1 counter is removed at the end of its controller's turn. (See rule 803.4.)
 - **Mobilize N:** Numbered Aegis keyword selecting up to `N` distinct depleted other allied Units; decrements suppression by 1 on suppressed targets (leaving them depleted) or readies unsuppressed targets. (See rule 801.5.)
 - **Owner:** The player whose deck started with a card, or for whom a generated card was created. (See rule 103.3.)
 - **Permanent:** A Unit or Asset currently in the Play zone. (See rule 202.5.)
@@ -674,12 +725,15 @@ OMEN uses a unified typed event pipeline: **Propose Attempt -> Apply Replacement
 - **Replacement Effect:** An event ability that rewrites, prevents, or expands a proposed attempt before mutation. (See section 1000.)
 - **Retaliate (`Retaliate:`):** Presence-based Aegis keyword triggering once per completed blocking combat after lethal checks if the source survived as a blocker. (See rule 802.13.)
 - **Sacrifice:** Voluntary destruction of an allied Unit (cost or explicit instruction), emitting both `Sacrificed` and (if moving to Discard) `Died` facts. (See rule 706.3.)
-- **Shield (`N{S}`):** A damage-absorbing layer consumed before Health. Temporary Shield expires at turn end; permanent Shield replenishes at Step 2 of its controller's `BEGIN` phase. (See rule 704.)
+- **Shield (`N{S}`):** A damage-absorbing layer consumed before Health. Temporary Shield expires at turn end; permanent Shield replenishes at Step 2 of its controller's `BEGIN` phase. Fully Shield-absorbed hits do not count as "survives damage." (See rule 704.)
+- **Shrapnel N:** Numbered Ash combat keyword. Whenever a Unit with `Shrapnel N` is blocked, it immediately deals `N` damage to the defending player upon blocker declaration. (See rule 801.7.)
+- **Sideboard:** Optional reserve pool of `0–15` cards in Constructed Bo3 (sharing the combined 3-copy limit with the Main Deck) or the remaining `0–10` cards of a 40-card drafted pool in Draft Bo3, used for 120-second between-game swaps. (See rule 1304.)
 - **Slow Timing:** Play/activation timing restricted to the turn player during `MAIN_BEFORE` or `MAIN_AFTER` with initiative and an empty Stack. (See rule 604.1.)
 - **Stack:** The single shared LIFO zone where played cards, activated abilities, and placed triggered abilities await resolution. (See rule 605.)
 - **Study:** A once-per-own-turn slow action on a Hand card granting +1 ordinary Essence, +1 maximum Essence, and Knowledge (purging Tomes and applying Tome rewards). (See rule 503.)
 - **Suppress:** Named Aegis action (not a structured keyword) that depletes a target enemy Unit and adds 1 suppression counter, causing future normal ready steps (or `Mobilize`) to consume a counter instead of readying. (See rule 803.1.)
 - **Tome:** A study-only, costless card type that purges itself on Study to grant Essence, Knowledge, and optional created cards. (See rules 202.4 and 503.4.)
+- **Tournament Run:** A 7-Win / 3-Loss multi-match gauntlet for Constructed (locked deck) or Draft (active 30–40 card deck editable between matches strictly from the 40-card drafted pool). (See rule 1305.)
 - **Trample:** Presence-based keyword allowing an attacking Unit's excess combat damage over a blocker's remaining Health to spill over to the defending player. (See rule 802.14.)
 - **Transform (`Transform:`):** Presence-based keyword transforming a Unit or Asset in place into its designated `transformInto` destination when its condition is met. (See rules 802.15 and 900.)
 - **Triggered Ability:** An event ability that captures when a matching committed fact occurs and is placed on the Stack at the enclosing boundary. (See section 1100.)

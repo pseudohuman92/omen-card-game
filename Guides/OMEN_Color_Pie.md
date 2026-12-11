@@ -1,8 +1,8 @@
 # OMEN — Authoritative Faction Mechanical Color Pie
 
-> **Status:** Authoritative Design Specification (`OMEN-COLOR-PIE-001`) · **Date:** 2026-12-11  
-> **Scope:** Mechanical strengths, weaknesses, hard prohibitions, capability matrix, dual-color/hybrid/colorless rules, and a full 257-card audit of `Guides/omen_cards.json` to govern `OMEN-BALANCE-002` and all future card design.  
-> **Authorization Boundary:** This document makes **zero** mutations to `Guides/omen_cards.json`, `Server/`, `Client/`, `Lore/`, `Website/`, or `Card Art/`. Controversial boundary rulings in **Section 6** require explicit user sign-off before any card-database edits occur.  
+> **Status:** Authoritative Design Specification (`OMEN-COLOR-PIE-001`, synchronized 2026-12-11 post-`OMEN-BALANCE-002` & `OMEN-SET-001`)  
+> **Scope:** Mechanical strengths, weaknesses, hard prohibitions, capability matrix, dual-color/hybrid/colorless rules, live **272-card** pool status (`205` Set 1 `base` + `67` Set 2 `set2`; `239` deck-buildable, `33` generated-only), and the historical pre-balance audit trail that governed `OMEN-BALANCE-002`.  
+> **Authorization Boundary:** This document governs card design and does not mutate `Guides/omen_cards.json`, `Server/`, `Client/`, `Lore/`, `Website/`, or `Card Art/`. Controversial boundary rulings in **Section 6** were approved by the user (all Option A, 2026-12-10) and implemented in `OMEN-BALANCE-002`.  
 > **Cross-References:** [OMEN Design Ideas](design_ideas.md) · [Multicolor Design Ideas](multicolor_design_ideas.md) · [OMEN Visual Aesthetic Guidelines](OMEN_Visual_Aesthetic_Guidelines.md) · [Card Pool Analysis](docs/CARD_POOL_ANALYSIS.md) · [Faction Candidate Mechanics](docs/FACTION_CANDIDATE_MECHANICS.md)
 
 ---
@@ -230,91 +230,79 @@ If OMEN ever introduces `either-or` hybrid requirements (playable in mono-`X` *o
 
 ---
 
-## 5. Full 257-Card Pool Audit (Existing Bends, Breaks & Vacuums)
+## 5. Live 272-Card Pool Status & Historical Pre-Balance Audit (`OMEN-BALANCE-002` / `OMEN-SET-001`)
 
-A read-only Python audit (`/tmp/omen-pie-audit.py`) scanned all **257 cards** in `Guides/omen_cards.json` (226 main-deckable, 31 generated-only; 36 Tomes, 57 dual-color, 163 mono-faction, 1 non-Tome Colorless).
+The live authoritative catalogue in `Guides/omen_cards.json` contains **272 cards**: **205** Set 1 (`base.*`: `172` deck-buildable + `33` generated-only) and **67** Set 2 (`set2.*`: `67` deck-buildable: `57` dual-color multicolored + `10` dual-color choice+creation Tomes), comprising **239** deck-buildable cards, **33** `generatedOnly` cards (`26` Transform destinations, `5` Infrastructure Assets, `2` token Units: `base.Bat` and `base.Zombie`), **179** mono-faction cards, **57** dual-color cards, **36** Colorless Tomes, and **0** non-Tome Colorless cards (`base.Prick` moved to Red in `OMEN-BALANCE-002`).
 
-### 5.1 Standing Invariant Verification
+### 5.1 Standing Invariant Verification (272-Card Pool)
 | Invariant | Result | Violations |
 |---|---|---:|
-| Zero retired `Research` or `Graft` keywords | **PASS** | 0 / 257 |
+| Zero retired `Research` or `Graft` keywords | **PASS** | 0 / 272 |
+| Zero `Trample` on Red / Ash cards (incl. hybrids & transformed forms) | **PASS** | 0 / 272 |
+| Zero `Vigilance` or `Cancel` on Yellow / Aegis cards (incl. hybrids) | **PASS** | 0 / 272 |
+| Zero non-Tome Colorless cards (Decision 6 Option A implemented) | **PASS** | 0 / 272 |
 
-### 5.2 Structural Interaction Vacuums (0 / 257 Cards)
-- **Asset Removal / Interaction:** `0 / 257` cards (all 43 main + 7 generated Assets unanswerable; Round-1 `Displace N`, `Lien N`, `Lockdown N` approved; Green/Red Asset destruction escalated in §6.1).
-- **Stack `Cancel`:** `0 / 257` cards (escalated in §6.2).
-- **Opponent Hand Disruption:** `0 / 257` cards (escalated in §6.3).
-- **Opponent Discard-Pile `Purge`:** `0 / 257` cards (escalated in §6.7).
+### 5.2 Structural Interaction Coverage (Post-`OMEN-BALANCE-002`)
+All four vacuums identified in the initial pre-balance pool audit were filled in `OMEN-BALANCE-002` following the approved Option A pie rulings in Section 6:
+- **Asset Removal & Soft Interaction:** Direct Asset destruction in Red (`base.DemolitionCharge`) and Green (`base.StructuralReclamation`), plus soft/taxed Asset interaction in Blue (`Displace N`: `base.CalculatedErasure`, `base.RealityRejection`), Purple (`Lien N`: `base.ForeclosureWrit`), and Yellow (`Lockdown N`: `base.ContainmentLockdown`).
+- **Stack `Cancel`:** Blue-only narrow stack interaction (`base.SignalInterruption`).
+- **Opponent Hand Disruption:** Purple discard / hand pressure (`base.LedgerAudit`) and Blue reveal/tax (`base.ComplianceHold`, alongside existing hand-pressure cards).
+- **Opponent Discard-Pile `Purge`:** Anti-recursion graveyard containment (`base.SanctuaryQuarantine`).
+- **Red Anti-Blocker Pressure (`Shrapnel N`):** Four Ash units carry structured `Shrapnel N` (`base.NotoriousRaiders` `1`, `base.CinderRowBreacher` `2`, `base.OrdnanceVanguard` `2`, `base.AshfrontSiegebreaker` `3`).
 
-### 5.3 Existing Card Bends & Breaks Audit Table (Advisory for `OMEN-BALANCE-002`)
+### 5.3 Historical Pre-`OMEN-BALANCE-002` Bends & Breaks Audit Table (Provenance Archive)
 
-> **Reminder:** Zero cards in `Guides/omen_cards.json` were modified by this audit.
+> **Historical Note:** The table below preserves the pre-`OMEN-BALANCE-002` baseline findings that drove the Option A pie reworks implemented in `OMEN-BALANCE-002` (`base.Prick` moved to Red, `base.RealityRejection` reworked to `Displace 3`/`5`, `base.SpoilsofWar` and `base.NotoriousRaiders` converted to Impulse play, `base.CombatSupplies` converted to rummage, `base.EmergencyResupply` and `base.BarrierRecyclingSystem` tied to Shield absorption, `base.OrbitalStrike` raised to E=5, `base.SingularityProtocol` ping replaced with `-2{A}/-0{H}` + draw, `base.ZombieAmalgam` trimmed to `3/4` without `Trample`, and `set2.ArmoredSurvivor` / `set2.BastionEvolution` updated with §13.14 wording).
 
-| Severity | Card ID | Faction | Printed Summary | Pie Finding & Rationale | Recommended Direction (`OMEN-BALANCE-002`) |
+| Severity (Pre-Balance) | Card ID | Faction | Historical Pre-Balance Summary | Pie Finding & Rationale | Resolution (`OMEN-BALANCE-002`) |
 |---|---|---|---|---|---|
-| **BREAK** | `base.Prick` | Colorless | E=0 Fast Action: *"Deal 1 damage to any enemy."* | **Colorless 0-cost Fast burn.** Strips Aegis Shields for free, kills 1/1s, enables Red triggers in every faction, and breaks Red's direct-damage exclusivity. | Escalated (§6.6): Move to Red (`{R}`), raise to E=1, or restrict to non-player / non-Shield utility. |
-| **BREAK** | `base.RealityRejection` | Blue | E=5 Action: *"Return target enemy unit to hand. \| `6{B}` - Purge that unit instead."* | **Permanent unconditional unit removal in Blue.** Directly undermines Blue's core weakness against resolved threats, even at `6{B}`. | Escalated (§6.5): Replace `6{B}` Purge with `Displace 5` / top-of-deck tuck + draw, or approve as rare `6{B}` exception. |
-| **MAJOR BEND** | `base.SpoilsofWar` | Red | E=3 Action: *"If opponent lost `{H}` this turn, draw 2 (`{R}{R}{R}`: draw 3)."* | **Cheap raw draw-3 in Red.** Erodes Red's card-exhaustion weakness and Blue's draw primacy. | Escalated (§6.4): Convert to impulse/exile-until-EOT play, cap at draw 2, or add discard/combat-damage gate. |
-| **MAJOR BEND** | `base.CombatSupplies` | Red | E=2 Fast Action: *"Draw 1; if you attacked, draw 2."* | **Fast E=2 Divination in Red** for the trivial condition of attacking. | Escalated (§6.4): Change to rummage (discard-then-draw), impulse, or E=3 slow. |
-| **MAJOR BEND** | `base.BlitzRobbers` / `base.NotoriousRaiders*` | Red | E=1 Fast 1/1 (→2/2) `Blitz`: *"Attack damage to player → draw a card."* | **Repeatable 1-cost Fast Blitz Ophidian** in Red; gives Red a Blue-style repeatable draw engine on Turn 1. | Escalated (§6.4): Gate to first-time/impulse, or trade draw for `Shrapnel` / temporary Essence. |
-| **MAJOR BEND** | `base.EmergencyResupply` | Yellow | E=2 Fast Action: *"Draw 1; if you control a unit with Shield, draw 2."* | **Fast E=2 draw-2 in Yellow** for trivially controlling any Shield unit; erodes Blue's draw primacy. | Escalated (§6.4): Tie bonus to Shield *absorbing damage* or `Command 3`, or convert to `Mobilize` + cantrip. |
-| **MAJOR BEND** | `base.OrbitalStrike` | Yellow | E=4 Action: *"Destroy all units without shields. Remove all shields from units with shields."* | **One-sided hard `Destroy` sweeper in Yellow.** Turns a symmetrical control reset into a 4-cost one-sided wipe in the Shield faction. | Rebalance cost/symmetry (e.g., E=5–6 or damage-based / symmetrical `Suppress` wipe) in `OMEN-BALANCE-002`. |
-| **BEND** | `base.SingularityProtocol` | Blue | E=5 Asset: *"First `{B}`/turn → Forecast 2. Discounted Action → deal 1 damage to enemy unit."* | **Direct unit damage in mono-Blue** (plus triggers on only 1 Action today). | Escalated (§6.5): Replace 1-damage ping with `-2{A}/-0{H}`, deplete, or `Displace`/draw payoff tied to `Extrapolate`/`Insight`. |
-| **BEND** | `base.SingularityManifestation` | Blue | E=6 5/5 `Evasive`: *"`6{B}` - +3/+3 and Trample."* | **`Trample` in mono-Blue** on an already `Evasive` 8/8 finisher. | Replace `Trample` with an on-pie `6{B}` keyword/effect (e.g., untargetable/bounce/draw) or leave as extreme `6{B}` tertiary bend. |
-| **BEND** | `base.OptimalPrimo` | Yellow | E=6 5/5/S4 `Trample` `Command` | **`Trample` in mono-Yellow** (sole Yellow `Trample` card). | Replace `Trample` with `Retaliate`/`Reach`/`Mobilize` or formally grandfather as a single top-end outlier. |
-| **BEND** | `base.DirectorateHeadquarters` & `base.BarrierRecyclingSystem` | Yellow | E=4 Asset (`Command 2`: draw every turn); E=2 Asset (Shield absorbs → `{1}` + draw) | **Repeatable card-draw creep in Yellow** (5 total mono-Yellow draw cards, 3 repeatable Assets). | Ensure Yellow's draw remains strictly defensive/board-gated (never unconditional); review E=2 `BarrierRecyclingSystem` rate. |
-| **MILD BEND** | `base.NaturalSelection` | Green | E=4 Action: *"Destroy target enemy unit with less Attack than target allied unit."* | Uses `Destroy` instead of fight/bite damage (bypasses `Shield`), though strictly board-dependent on allied Attack. | Acceptable as Tertiary board-gated removal, or convert to bite if strict Shield respect is desired. |
-| **MILD BEND** | `base.ZombieAmalgam` | Purple | E=3 4/4 `Decay` `Trample` (spawns 2 Zombies on death) | `Trample` on an efficient E=3 Purple unit (`z = +3.01` stat outlier). | Trim stats (`3/4`) or remove `Trample` so Purple `Trample` stays strictly Tertiary on E=4+ finishers (`CreditorofSouls`). |
-| **MILD BEND** | `base.ShieldBarrage` | Yellow | E=1 Fast Action: *"Remove all Shield from ally → deal that much damage to enemy unit."* | Direct unit damage in Yellow, but cleanly gated on sacrificing allied Shield and restricted to enemy units only. | **Clean / Keep** as Yellow's narrow Tertiary unit-damage template (never allow face targeting). |
-| **CLEAN (NOTE)** | `base.EnergyConversion` + 6 Blue Essence cards | Blue | 7 mono-Blue cards generate temporary Essence (`{1}`–`{4}` this turn). | Distinct OMEN identity: **Blue** (not Green) is primary for temporary Essence generation via `{B}` conversion. | **Preserve** as a signature OMEN Blue strength (distinct from MTG). |
-| **CLEAN (NOTE)** | All 57 Dual-Color cards | Dual | 10 pairs (`BG`, `BP`, `BR`, `BY`, `GP`, `GR`, `GY`, `PR`, `PY`, `RY`). | **Zero** hard-prohibition violations across all 57 dual-color cards. (`GY` `ArmoredSurvivor`/`BastionEvolution` have rules-friction with Shield, not a pie break.) | Keep; resolve `GY` Shield-vs-damage-survival wording in `OMEN-BALANCE-002`. |
+| **BREAK** | `base.Prick` | Colorless → Red | Was E=0 Colorless Fast Action: 1 damage to any enemy. | Colorless 0-cost Fast burn broke Red's direct-damage exclusivity. | **Resolved:** Moved to Red (`{R}`, E=1: 1 damage to up to two enemy units). |
+| **BREAK** | `base.RealityRejection` | Blue | Was E=5 Action: Bounce / `6{B}` Purge. | Permanent unconditional unit removal broke Blue's core weakness. | **Resolved:** Reworked to `Displace 3` (`6{B}`: `Displace 5` + draw). |
+| **MAJOR BEND** | `base.SpoilsofWar` | Red | Was E=3 Action: draw 2 / `{R}{R}{R}` draw 3. | Cheap raw draw-3 eroded Red's card-exhaustion weakness. | **Resolved:** Converted to Impulse play (reveal top 2 / `{R}{R}{R}` top 3 until EOT). |
+| **MAJOR BEND** | `base.CombatSupplies` | Red | Was E=2 Fast Action: draw 1 / attacked draw 2. | Fast E=2 Divination in Red. | **Resolved:** Converted to rummage (discard 1, draw 2; attack grants `+1{A}/+0{H}` until EOT). |
+| **MAJOR BEND** | `base.BlitzRobbers` / `base.NotoriousRaiders*` | Red | Was E=1 Fast 1/1 (→2/2) `Blitz`: repeatable draw on player hit. | Repeatable Turn-1 draw engine in Red. | **Resolved:** Base draw capped to first hit (+ `{1}`); `Notorious Raiders` uses `Shrapnel 1` + Impulse play. |
+| **MAJOR BEND** | `base.EmergencyResupply` | Yellow | Was E=2 Fast Action: draw 1 / Shield unit draw 2. | Trivial conditional draw-2 in Yellow. | **Resolved:** Reworked to `Mobilize 1. Draw a card.` + bonus draw only if an allied Shield absorbed damage this turn. |
+| **MAJOR BEND** | `base.OrbitalStrike` | Yellow | Was E=4 Action: destroy all unshielded units. | Cheap one-sided hard sweeper in Yellow. | **Resolved:** Raised to E=5 and depletes remaining shielded units after stripping Shields. |
+| **BEND** | `base.SingularityProtocol` | Blue | Was E=5 Asset: discounted Action dealt 1 damage to enemy unit. | Direct unit damage in mono-Blue. | **Resolved:** Replaced 1-damage ping with `-2{A}/-0{H}` until EOT + draw (once/turn). |
+| **BEND** | `base.SingularityManifestation` | Blue | E=6 5/5 `Evasive`: `6{B}` - `+3/+3` and `Trample`. | Extreme `6{B}` tertiary bend on a top-end finisher. | **Grandfathered:** Retained as rare `6{B}` tertiary finisher accent. |
+| **BEND** | `base.OptimalPrimo` | Yellow | E=6 5/5/S4 `Trample` `Command`. | Sole mono-Yellow `Trample` finisher. | **Grandfathered:** Retained as rare E=6 top-end outlier. |
+| **BEND** | `base.DirectorateHeadquarters` & `base.BarrierRecyclingSystem` | Yellow | Repeatable draw Assets in Yellow. | Ensure Yellow draw stays strictly defensive / board-gated. | **Resolved:** `BarrierRecyclingSystem` raised to E=3 (first Shield absorb/turn: `{1}`; `{Y}{Y}{Y}`: also draw). |
+| **MILD BEND** | `base.NaturalSelection` | Green | E=4 Action: destroy enemy unit with less Attack than allied unit. | Board-gated Tertiary removal in Green. | **Retained:** Strictly gated on allied board Attack. |
+| **MILD BEND** | `base.ZombieAmalgam` | Purple | Was E=3 4/4 `Decay` `Trample`. | Efficient E=3 Purple unit with `Trample`. | **Resolved:** Trimmed to `3/4` `Decay` (removed `Trample`). |
+| **MILD BEND** | `base.ShieldBarrage` | Yellow | E=1 Fast Action: remove allied Shield → deal that damage to enemy unit. | Narrow Shield-sacrifice unit damage (never targets player). | **Clean / Kept:** Valid Yellow Tertiary template. |
+| **CLEAN (NOTE)** | `base.EnergyConversion` + Blue Essence cards | Blue | Temporary Essence generation via `{B}` conversion. | Distinct OMEN Blue identity. | **Preserved.** |
+| **CLEAN (NOTE)** | All 57 Set 2 Dual-Color cards (`set2.*`) | Dual | 10 pairs (`BG`, `BP`, `BR`, `BY`, `GP`, `GR`, `GY`, `PR`, `PY`, `RY`). | Zero hard-prohibition violations across all 57 dual-color cards. | **Preserved & Clarified:** Migrated to `set2.*` (`OMEN-SET-001`); `set2.ArmoredSurvivor` & `set2.BastionEvolution` use explicit §13.14 Shield-absorption wording. |
 
 ---
 
-## 6. Approved Pie Boundary Rulings (User Approved 2026-12-10 — All Option A)
+## 6. Approved Pie Boundary Rulings (User Approved 2026-12-10 — All Option A; Implemented in `OMEN-BALANCE-002`)
 
-> **User Ruling (2026-12-10):** **Option A (Recommended)** is **APPROVED** for all **7 decisions** below (`Decisions 1–7`), authorizing `OMEN-BALANCE-002` to draft exact card diffs under these boundaries.
+> **User Ruling (2026-12-10):** **Option A (Recommended)** was **APPROVED** for all **7 decisions** below (`Decisions 1–7`) and implemented across the 272-card catalogue in `OMEN-BALANCE-002`.
 
 ### Decision 1 — Permanent Asset Destruction Ownership (**APPROVED: Option A**)
-- **Context:** Round-1 approved soft/taxed Asset answers for Blue (`Displace N`), Purple (`Lien N`), and Yellow (`Lockdown N`). Currently **0 / 257** cards permanently destroy an Asset.
-- **Options:**
-  - **Option A (Recommended):** **Red Primary** (demolition/sabotage) + **Green Secondary** (biological reclamation/overgrowth). Blue (`Displace`), Purple (`Lien`), and Yellow (`Lockdown`) never get permanent direct Asset destruction — preserving five distinct Asset-interaction identities.
-  - **Option B:** **Green Primary** + **Red Secondary** (same 2-color split, emphasizing Green as the primary anti-infrastructure faction).
-  - **Option C:** Give **Red, Green, and Yellow** permanent Asset destruction (blurs Yellow's `Lockdown N` containment identity).
+- **Context (Pre-Balance Baseline):** Prior to `OMEN-BALANCE-002`, zero cards permanently destroyed an Asset; Round-1 had approved soft/taxed Asset answers for Blue (`Displace N`), Purple (`Lien N`), and Yellow (`Lockdown N`).
+- **Approved Rule (Option A):** **Red Primary** (demolition/sabotage, e.g. `base.DemolitionCharge`) + **Green Secondary** (biological reclamation/overgrowth, e.g. `base.StructuralReclamation`). Blue (`Displace N`), Purple (`Lien N`), and Yellow (`Lockdown N`) never get permanent direct Asset destruction — preserving five distinct Asset-interaction identities.
 
-### Decision 2 — Stack `Cancel` (Counterspell) Ownership
-- **Context:** Currently **0 / 257** cards use `Cancel`.
-- **Options:**
-  - **Option A (Recommended):** **Blue Primary only**, restricted to narrow/conditional `Cancel` (e.g., *"Cancel target Action or Asset"* or *"Cancel unless opponent pays `{2}`"*) so Units still resolve onto the board and gameplay stays proactive.
-  - **Option B:** **Blue Primary** + **Purple Tertiary** (narrow Cancel costing Life or `Debt`).
-  - **Option C:** **Retire `Cancel` from the base set** (0 cards) and rely exclusively on `Displace N`, `Lockdown N`, `Lien N`, and hand disruption.
+### Decision 2 — Stack `Cancel` (Counterspell) Ownership (**APPROVED: Option A**)
+- **Context (Pre-Balance Baseline):** Prior to `OMEN-BALANCE-002`, zero cards used `Cancel`.
+- **Approved Rule (Option A):** **Blue Primary only**, restricted to narrow/conditional `Cancel` (e.g., `base.SignalInterruption` targeting an Action or Asset, or *"Cancel unless opponent pays `{2}`"*) so Units still resolve onto the board and gameplay stays proactive. Strictly prohibited on Yellow/Aegis.
 
-### Decision 3 — Opponent Hand Disruption Ownership
-- **Context:** Currently **0 / 257** cards interact with the opponent's hand.
-- **Options:**
-  - **Option A (Recommended):** **Purple Primary** (targeted/conditional discard, e.g., *"Look at enemy hand, choose a non-Tome card to discard"*) + **Blue Secondary** (hand reveal + temporary cost-tax like `Audit N`, never permanent discard).
-  - **Option B:** **Purple-only** discard; Blue gets zero hand interaction.
-  - **Option C:** No permanent opponent discard in OMEN (only temporary cost-tax / reveal) to avoid non-games.
+### Decision 3 — Opponent Hand Disruption Ownership (**APPROVED: Option A**)
+- **Context (Pre-Balance Baseline):** Prior to `OMEN-BALANCE-002`, zero dedicated cards interacted directly with the opponent's hand.
+- **Approved Rule (Option A):** **Purple Primary** (targeted/conditional discard, e.g. `base.LedgerAudit`) + **Blue Secondary** (hand reveal + temporary cost-tax, e.g. `base.ComplianceHold`, never permanent discard).
 
-### Decision 4 — Red & Yellow Card-Draw Boundaries
-- **Context:** Current pool gives Red cheap raw draw (`CombatSupplies` E=2 Fast draw 2, `SpoilsofWar` E=3 draw 3, `BlitzRobbers` E=1 repeatable draw) and Yellow cheap draw (`EmergencyResupply` E=2 Fast draw 2 + 3 repeatable draw Assets), eroding Blue's card-draw primacy and Red's card-exhaustion weakness.
-- **Options:**
-  - **Option A (Recommended):** Tighten **Red** to impulse (play from top until EOT), rummage (discard-then-draw), or single-card combat-damage cantrips; tighten **Yellow** to strictly defensive/Shield-absorb/`Command`-gated draw (reworking `EmergencyResupply`, `CombatSupplies`, `SpoilsofWar`).
-  - **Option B:** Keep current conditional draw-2s in Red/Yellow and differentiate Blue solely via *unconditional* draw + `Forecast`/`Extrapolate`.
+### Decision 4 — Red & Yellow Card-Draw Boundaries (**APPROVED: Option A**)
+- **Context (Pre-Balance Baseline):** Pre-balance Red had cheap raw draw (`CombatSupplies`, `SpoilsofWar`, `BlitzRobbers`) and Yellow had cheap conditional draw (`EmergencyResupply`, `BarrierRecyclingSystem`).
+- **Approved Rule (Option A):** Tighten **Red** to impulse (play from top until EOT), rummage (discard-then-draw), or single-card combat-damage cantrips; tighten **Yellow** to strictly defensive/Shield-absorb/`Command`-gated draw.
 
-### Decision 5 — Blue's `base.RealityRejection` (`6{B}` Purge) & `base.SingularityProtocol` (1 Damage Ping)
-- **Context:** `RealityRejection` gives mono-Blue permanent unit `Purge` at `6{B}`, and `SingularityProtocol` deals 1 direct damage to an enemy unit.
-- **Options:**
-  - **Option A (Recommended):** Enforce strict Blue hard prohibitions — rework `RealityRejection`'s `6{B}` upgrade to `Displace 5` (or top-of-deck + draw) and replace `SingularityProtocol`'s 1-damage ping with `-2{A}/-0{H}` or deplete/draw.
-  - **Option B:** Grandfather `RealityRejection`'s `6{B}` Purge as an ultra-steep threshold exception, and rework only `SingularityProtocol`.
+### Decision 5 — Blue's `base.RealityRejection` & `base.SingularityProtocol` (**APPROVED: Option A**)
+- **Context (Pre-Balance Baseline):** `RealityRejection` previously gave mono-Blue permanent `Purge` at `6{B}`, and `SingularityProtocol` dealt 1 direct damage to an enemy unit.
+- **Approved Rule (Option A):** Enforce strict Blue hard prohibitions — `RealityRejection` uses `Displace 3` / `6{B}: Displace 5 + draw`, and `SingularityProtocol` applies `-2{A}/-0{H}` until EOT + draw instead of direct damage.
 
-### Decision 6 — Colorless `base.Prick` & Non-Tome Colorless Policy
-- **Context:** `base.Prick` (E=0 Colorless Fast Action: 1 damage to any enemy) is the sole non-Tome Colorless card and gives every faction free Shield-stripping and burn.
-- **Options:**
-  - **Option A (Recommended):** Adopt strict Colorless guardrail (Tomes + overpriced narrow utility only; zero 0-cost Fast damage) and in `OMEN-BALANCE-002` either move `base.Prick` to **Red (`{R}`)** or rework it to **E=1** non-player / non-Shield utility.
-  - **Option B:** Keep `base.Prick` Colorless at **E=1** (*"Deal 1 damage to target unit"* — no player damage, still slower/worse than Red's `Explosive Shot`).
+### Decision 6 — Colorless `base.Prick` & Non-Tome Colorless Policy (**APPROVED: Option A**)
+- **Context (Pre-Balance Baseline):** `base.Prick` was previously an E=0 Colorless Fast Action dealing 1 damage to any enemy.
+- **Approved Rule (Option A):** Adopt strict Colorless guardrail (Tomes + overpriced narrow utility only; zero 0-cost Fast damage); `base.Prick` moved to **Red (`{R}`, E=1)** in `OMEN-BALANCE-002`.
 
-### Decision 7 — Opponent Discard-Pile `Purge` (Graveyard Hate) Ownership
-- **Context:** Currently **0 / 257** cards can purge cards from an *opponent's* discard pile, leaving Covenant recursion uncounterable.
-- **Options:**
-  - **Option A (Recommended):** **Purple Primary** (soul-collection/foreclosure) + **Yellow Secondary** (biohazard/occult containment) + **Green Tertiary** (biomass consumption, primarily via `GP`).
-  - **Option B:** **Purple + Yellow only** (keeps Green focused purely on its own discard/board).
+### Decision 7 — Opponent Discard-Pile `Purge` (Graveyard Hate) Ownership (**APPROVED: Option A**)
+- **Context (Pre-Balance Baseline):** Prior to `OMEN-BALANCE-002`, zero cards could purge cards from an opponent's discard pile.
+- **Approved Rule (Option A):** **Purple Primary** (soul-collection/foreclosure) + **Yellow Secondary** (biohazard/occult containment, e.g. `base.SanctuaryQuarantine`) + **Green Tertiary** (biomass consumption, primarily via `GP`).

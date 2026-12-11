@@ -1,11 +1,11 @@
 # Omen — Card Text Conventions and Templating Guide
 
-**Reference:** `Guides/omen_cards.json` (257 records at this revision).  
+**Reference:** `Guides/omen_cards.json` (**272** records at this revision: **205** Set 1 `base` + **67** Set 2 `set2`; **239** deck-buildable, **33** `generatedOnly`).  
 **Purpose:** Standardize card text for designers and coding agents. The JSON is authoritative for intended card definitions; [OMEN_Comprehensive_Rulebook.md](OMEN_Comprehensive_Rulebook.md) is authoritative for gameplay rules; the server is authoritative for actual runtime behavior. Flag discrepancies.
 
 ## 1. Data and resource conventions
 
-Cards use `id`, `name`, `types`, `supertypes`, `subtypes`, `essenceCost`, `knowledgeRequirements`, `printedStats`, `keywords`, `text`, and optionally `designId`. Omen has **no rarities**. Units have printed `attack`, `health`, and `shield`; non-units usually have `printedStats: null`. Tomes generally have no essence cost.
+Cards use `id`, `set` (`"base"` or `"set2"`), `name`, `types`, `supertypes`, `subtypes`, `essenceCost`, `knowledgeRequirements`, `printedStats`, `keywords`, `text`, `flavorText`, and optionally `designId`, `generatedOnly`, and `transformInto`. Omen has **no rarities**. Units have printed `attack`, `health`, and `shield`; non-units usually have `printedStats: null`. Tomes generally have no essence cost.
 
 **Knowledge and essence are separate resources.** Knowledge gates card eligibility and may scale effects. Essence pays for playing cards and activating abilities. Meeting a knowledge threshold never spends knowledge, and gaining knowledge does not automatically generate essence. A card must explicitly grant essence.
 
@@ -205,23 +205,23 @@ Use stat icons and permanent-by-default duration as specified in §2.3. Heal N{H
 
 ## 7. Named mechanics and structured keywords
 
-The authoritative keyword catalogue contains **23 structured keywords** (20 currently printed across `Guides/omen_cards.json`, plus 3 retained global engine keywords with 0 printed cards):
+The authoritative keyword catalogue contains **24 structured keywords** (**21** active in `Guides/omen_cards.json`, plus **3** retained global engine keywords with 0 printed cards):
 
 | Category | Keywords | Representation |
 |---|---|---|
-| **Active numbered (5)** | Adapt, Debt, Forecast, Mobilize, Regenerate | Store the numeric value in `keywords`, e.g. `"Adapt": 2`, `"Debt": 3` |
-| **Active presence-based (15)** | Blitz, Command, Deadly, Decay, Defender, Drain, Evasive, FirstStrike, Harvest, Insight, Killer, Reach, Retaliate, Trample, Transform | Store `1` in `keywords`, e.g. `"Blitz": 1`, `"Transform": 1` |
+| **Active numbered (7)** | Adapt, Debt, Forecast, Insight, Mobilize, Regenerate, Shrapnel | Store the numeric value in `keywords`, e.g. `"Adapt": 2`, `"Debt": 3`, `"Insight": 2`, `"Shrapnel": 2` |
+| **Active presence-based (14)** | Blitz, Command, Deadly, Decay, Defender, Drain, Evasive, FirstStrike, Harvest, Killer, Reach, Retaliate, Trample, Transform | Store `1` in `keywords`, e.g. `"Blitz": 1`, `"Transform": 1` |
 | **Retained global engine keywords (3)** | Lifelink, Unblockable, Vigilance | Valid global mechanics (0 printed cards currently; Vigilance is excluded from Aegis/Yellow) |
 
-**Retired keywords:** `Research` and `Graft` are **retired** from OMEN (0 cards in `Guides/omen_cards.json`). Do not add `Research` or `Graft` to any card. Only deprecated legacy enum entries remain in `Server/src/main/java/com/visitor/card/Card.java` (`Card.Keyword`).
+**Retired keywords:** `Research` and `Graft` are **retired** from OMEN (0 cards in `Guides/omen_cards.json` and 0 entries in `Card.Keyword`). Do not add `Research` or `Graft` to any card.
 
-**Printed keywords are represented only in `keywords` and are not repeated in `text`. The four active exceptions are `Harvest:`, `Command N:`, `Retaliate:`, and `Transform:`, whose card-specific conditions or effects must remain in `text`.** Other printed keywords (including Adapt, Insight, Forecast, Debt, Mobilize, Regenerate, Killer, and Blitz) belong exclusively in `keywords`. Conditional or activated Forecast, Debt, and Mobilize remain in `text` (and Actions express Mobilize in ordinary card text, not as a printed keyword).
+**Printed keywords are represented only in `keywords` and are not repeated in `text`. The four active exceptions are `Harvest:`, `Command N:`, `Retaliate:`, and `Transform:`, whose card-specific conditions or effects must remain in `text`.** Other printed keywords (including `Adapt`, `Insight`, `Forecast`, `Debt`, `Mobilize`, `Regenerate`, `Shrapnel`, `Killer`, and `Blitz`) belong exclusively in `keywords`. Conditional or activated `Forecast`, `Debt`, and `Mobilize` remain in `text` (and Actions express `Mobilize` in ordinary card text, not as a printed keyword).
 
 - `Harvest: Whenever another allied unit dies, [card-specific effect].`
 - `Command N: [card-specific aura or condition].`
 - `Retaliate: [card-specific effect].`
 - `Transform: [Condition]. Transform into [Name].`
-- `Adapt`: store its numbered value in `keywords` and do not duplicate `Adapt N.` in `text`.
+- `Adapt` / `Shrapnel`: store the numbered value in `keywords` and do not duplicate `Adapt N.` or `Shrapnel N.` in `text`.
 
 Examples:
 
@@ -239,7 +239,13 @@ Examples:
 }
 ```
 
-`Fast` is a supertype, not a keyword. Shield grants and `Suppress` are not entries in `keywords`; conditional or temporary keyword grants remain in `text` as abilities.
+`Fast` is a supertype, not a keyword. Shield grants and named keyword actions (`Suppress`, `Displace N`, `Lien N`, `Lockdown N`) are not entries in `keywords`; conditional or temporary keyword grants remain in `text` as abilities:
+
+- **`Displace N` (Blue):** `Displace target enemy unit or Asset N.` (and conditional upgrade `6{B} - Displace it 5 and draw a card instead.`).
+- **`Lien N` (Purple):** `Lien target enemy unit or Asset N.` (upkeep tax: pay `{N}` or sacrifice at start of controller's turn).
+- **`Lockdown N` (Yellow):** `Lockdown target enemy Asset N.` (disables Asset abilities, Transform, and alternate-victory claims; removes 1 counter at end of controller's turn).
+- **`Impulse` play (Red):** Written explicitly without a keyword prefix: `Reveal the top N cards of your deck. Until end of turn, you may play them. At the end of your turn, purge any of those cards not played this way.` (or singular `Reveal the top card... purge it if it was not played this way.`).
+- **Shield-absorption bridge (`§13.14`):** Because `"survives damage"` strictly requires actual Health damage (`> 0` after Shield absorption), cards that intentionally trigger on both actual Health damage and Shield absorption must explicitly write `"survives damage or its Shield absorbs damage"` (e.g., `set2.ArmoredSurvivor`, `set2.BastionEvolution`).
 
 ### Transform
 
@@ -445,13 +451,12 @@ These decisions supersede earlier open questions in the engine card implementati
 
 ## Approved alternate victory conditions
 
-Five mono-faction Assets introduce alternate victory through 15 Blue knowledge, three transformed allied units each with at least 7 Attack and 7 Health, 20 soul counters, 25 assault counters, or 5 dominion counters respectively. See [implementation guide](Implementation/OMEN_Implementation_Guide.md). Alternate-win triggers resolve without a player response window at their existing event checkpoint; revalidate the condition at settlement and require the same source Asset to remain in Play under the same controller. Named progress counters clear on leaving Play; copies accumulate independently. Ordinary defeat conditions including failed Debt repayment remain applicable. No new structured keyword. Absolute Dominion awards its qualifying counter before evaluating victory, so the fifth qualifying turn can win. The catalogue now contains 257 records and 26 Transform pairs.
+Five mono-faction Assets introduce alternate victory through `15{B}` (`The Unified Theorem`, `base.TheTheoryofEverything`), three transformed allied units each with at least `5{A}` and `5{H}` (`The Final Evolution`, `base.TheFinalEvolution`), `14` soul counters (`The Great Offering`, `base.TheGreatOffering`), `15` assault counters (`Total Insurrection`, `base.TotalWar`), or `5` dominion counters (`Total Containment Mandate`, `base.AbsoluteDominion`) respectively (thresholds updated from initial design in `OMEN-BALANCE-002`, 2026-12-11). See [implementation guide](Implementation/OMEN_Implementation_Guide.md). Alternate-win triggers resolve without a player response window at their existing event checkpoint; revalidate the condition at settlement and require the same source Asset to remain in Play under the same controller (and not disabled by `Lockdown`). Named progress counters clear on leaving Play; copies accumulate independently. Ordinary defeat conditions including failed Debt repayment remain applicable. No new structured keyword. `Total Containment Mandate` (`base.AbsoluteDominion`) awards its qualifying counter before evaluating victory, so the fifth qualifying turn can win.
 
+## Final approved alternate victory clarifications & `OMEN-BALANCE-002` / `OMEN-SET-001` sync
 
-## Final approved alternate victory clarifications
-
-- The Final Evolution checks current remaining Health (not maximum Health) and current Attack, each at least 7, for three distinct allied transformed units in Play. Copies of transformed forms qualify even if the copy itself never underwent Transform. Generated-only status alone does not establish eligibility.
-- Total War counts accepted Killer attacks as well as ordinary attacking unit declarations, once per attacking allied unit per accepted attack. Damage packets and rejected attacks do not count.
-- If both players simultaneously satisfy terminal victory conditions at the same rules checkpoint, the player whose turn it is wins. Sequentially resolved terminal outcomes are not simultaneous; stop processing after the first terminal result. Preserve ordinary defeat conditions and response windows for unrelated effects; alternate-win claims themselves are not respondable. This turn-player tiebreaker supersedes the previously approved simultaneous-draw ruling; it requires no draw outcome in the wire protocol.
-
-These rulings supersede earlier open questions. No printed card text, costs, thresholds or other card definitions change.
+- `The Final Evolution` checks current remaining Health (not maximum Health) and current Attack, each at least `5{A}` and `5{H}` (`OMEN-BALANCE-002`), for three distinct allied transformed units in Play. Copies of transformed forms qualify even if the copy itself never underwent Transform. Generated-only status alone does not establish eligibility.
+- `Total Insurrection` (`base.TotalWar`) counts accepted Killer attacks as well as ordinary attacking unit declarations, once per attacking allied unit per accepted attack, winning at `15` assault counters (`OMEN-BALANCE-002`). Damage packets and rejected attacks do not count.
+- `The Great Offering` (`base.TheGreatOffering`) wins at `14` soul counters (`OMEN-BALANCE-002`).
+- If both players simultaneously satisfy terminal victory conditions at the same rules checkpoint, the player whose turn it is wins. Sequentially resolved terminal outcomes are not simultaneous; stop processing after the first terminal result. Preserve ordinary defeat conditions and response windows for unrelated effects; alternate-win claims themselves are not respondable.
+- The authoritative catalogue (`Guides/omen_cards.json`) contains **272** records (**205** Set 1 `base.*` + **67** Set 2 `set2.*`; **239** deck-buildable, **33** `generatedOnly` including `base.Bat` and `base.Zombie`), **26** Transform pairs, and **24** structured keywords (`21` active incl. `Shrapnel` + `3` retained global).

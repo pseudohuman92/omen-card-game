@@ -3,7 +3,7 @@
 > **Status:** Engine-grounded quick reference for card design; defer to [OMEN_Comprehensive_Rulebook.md](OMEN_Comprehensive_Rulebook.md) as the formally approved authoritative numbered rulebook and [OMEN_Implementation_Guide.md](Implementation/OMEN_Implementation_Guide.md) for current engineering architecture.  
 > **Repository:** `pseudohuman92/omen-card-game`, branch `main`.  
 > **Audience:** Card designers, implementation agents, balance reviewers.  
-> **Sources:** Direct inspection of `Server/src/main/java/com/visitor/game/parts/{Base,Turns,ClientActions,Combat,Stack,Events}.java`, `Server/src/main/java/com/visitor/game/{Player,Event}.java`, `Server/src/main/java/com/visitor/card/Card.java`, `Server/src/main/java/com/visitor/card/properties/{Damagable,Studiable,Playable}.java`, and the repository's [engine guide](docs/RULES_ENGINE_GUIDE.md). Inspect linked code and tests before treating a subtle edge case as guaranteed.
+> **Sources:** Direct inspection of `Server/src/main/java/com/visitor/game/parts/{Base,TurnManager,ClientActions,CombatEngine,Stack,Events}.java`, `Server/src/main/java/com/visitor/game/{Player.java,events/EventFoundation.java}`, `Server/src/main/java/com/visitor/card/Card.java`, `Server/src/main/java/com/visitor/card/properties/{Damagable,Studiable,Playable}.java`, and the repository's [engine guide](docs/RULES_ENGINE_GUIDE.md). Inspect linked code and tests before treating a subtle edge case as guaranteed.
 
 ## 1. Game structure and victory
 
@@ -19,7 +19,7 @@ OMEN (preserving `com.visitor.*` Java packages) is a two-player, turn-based card
 - **Turnly card draw:** The first turn has no automatic draw. At the start of every subsequent turn, the incoming turn player draws exactly one card, after turn-start refresh and Debt repayment and before ordinary start-of-turn abilities.
 - **Other win/loss conditions:** deck exhaustion, clock expiration, failed Debt repayment, and nonrespondable alternate victory conditions (with turn-player tiebreaker for simultaneous terminal victory) are defined in [OMEN_Comprehensive_Rulebook.md](OMEN_Comprehensive_Rulebook.md).
 
-Source: [Player.java](../Server/src/main/java/com/visitor/game/Player.java), [Turns.java](../Server/src/main/java/com/visitor/game/parts/Turns.java), [engine guide](docs/RULES_ENGINE_GUIDE.md).
+Source: [Player.java](../Server/src/main/java/com/visitor/game/Player.java), [TurnManager.java](../Server/src/main/java/com/visitor/game/parts/TurnManager.java), [engine guide](docs/RULES_ENGINE_GUIDE.md).
 
 ## 2. Essence and knowledge — critical distinction
 
@@ -122,7 +122,7 @@ ATTACK_PLAY -> BLOCK -> BLOCK_PLAY -> MAIN_AFTER
 
 **Do not infer that any action is usable at any time merely because it has a low cost.** Use the card type's timing implementation and `canPlaySlow` / `canPlayFast`.
 
-Source: [Turns.java](../Server/src/main/java/com/visitor/game/parts/Turns.java), [ClientActions.java](../Server/src/main/java/com/visitor/game/parts/ClientActions.java), [Playable.java](../Server/src/main/java/com/visitor/card/properties/Playable.java).
+Source: [TurnManager.java](../Server/src/main/java/com/visitor/game/parts/TurnManager.java), [ClientActions.java](../Server/src/main/java/com/visitor/game/parts/ClientActions.java), [Playable.java](../Server/src/main/java/com/visitor/card/properties/Playable.java).
 
 ## 5. Playing cards, the stack, and targets
 
@@ -191,7 +191,7 @@ The engine processes a first-strike stage and a normal stage, with death checks 
 - **Deadly** is tracked for combat damage and can make a unit lethal even if damage would not ordinarily reduce its health to zero.
 - **Killer** is implemented as a limited activated action allowing a unit to attack an enemy unit directly in a main phase. It is not identical to an ordinary player attack.
 
-Source: [Combat.java](../Server/src/main/java/com/visitor/game/parts/Combat.java), [Damagable.java](../Server/src/main/java/com/visitor/card/properties/Damagable.java), [ClientActions.java](../Server/src/main/java/com/visitor/game/parts/ClientActions.java).
+Source: [CombatEngine.java](../Server/src/main/java/com/visitor/game/parts/CombatEngine.java), [Damagable.java](../Server/src/main/java/com/visitor/card/properties/Damagable.java), [ClientActions.java](../Server/src/main/java/com/visitor/game/parts/ClientActions.java).
 
 ## 8. Health, damage, shields, healing, and growth
 
@@ -211,7 +211,7 @@ Source: [Damagable.java](../Server/src/main/java/com/visitor/card/properties/Dam
 
 ## 9. Destruction, sacrifice, and death events
 
-`Death` and `Sacrifice` are distinct event concepts in `Event.java`. The engine also tracks the number of friendly unit deaths per controller during the current turn. Death history is cleared on a new turn.
+`Death` and `Sacrifice` are distinct event concepts in the unified event pipeline (`EventFoundation.java` / `Events.java`). The engine also tracks the number of friendly unit deaths per controller during the current turn. Death history is cleared on a new turn.
 
 A card that requires an allied unit to die as an **additional cost** should be implemented as a cost effect, not as a post-resolution effect. Sacrifice-related payoffs must check the actual sacrifice event; destruction is not automatically equivalent to sacrifice unless the relevant action emits the corresponding event.
 
@@ -219,7 +219,7 @@ Death-trigger abilities can fire even after a unit has left play because deregis
 
 **Design consequence:** wording such as `Whenever another allied unit dies`, `Whenever you sacrifice an allied unit`, and `When this unit dies` denotes materially different trigger conditions.
 
-Source: [Base.java](../Server/src/main/java/com/visitor/game/parts/Base.java), [Event.java](../Server/src/main/java/com/visitor/game/Event.java), [Events.java](../Server/src/main/java/com/visitor/game/parts/Events.java).
+Source: [Base.java](../Server/src/main/java/com/visitor/game/parts/Base.java), [EventFoundation.java](../Server/src/main/java/com/visitor/game/events/EventFoundation.java), [Events.java](../Server/src/main/java/com/visitor/game/parts/Events.java).
 
 ## 10. Triggered and activated abilities
 
@@ -229,11 +229,11 @@ Triggered processing is FIFO by event batch; for each event, the turn player's r
 
 Activated abilities use registered ability objects, activation costs (including essence and depletion), conditions, and target selection. `{Use}` in card text is a presentation convention for an activated ability; inspect the card implementation for its actual cost and timing.
 
-Source: [Event.java](../Server/src/main/java/com/visitor/game/Event.java), [Events.java](../Server/src/main/java/com/visitor/game/parts/Events.java), [Activatable.java](../Server/src/main/java/com/visitor/card/properties/Activatable.java).
+Source: [EventFoundation.java](../Server/src/main/java/com/visitor/game/events/EventFoundation.java), [Events.java](../Server/src/main/java/com/visitor/game/parts/Events.java), [Activatable.java](../Server/src/main/java/com/visitor/card/properties/Activatable.java).
 
 ## 11. Keywords and mechanics: design checklist
 
-The authoritative keyword catalogue contains **23 structured keywords** (20 active in `Guides/omen_cards.json` plus 3 retained global engine keywords: `Lifelink`, `Unblockable`, `Vigilance`). `Research` and `Graft` are **retired** (0 cards in `Guides/omen_cards.json`). **Do not assume every named mechanic in card text is automatically parsed; implement and test it in Java.**
+The authoritative keyword catalogue contains **24 structured keywords** (**21** active in `Guides/omen_cards.json` plus **3** retained global engine keywords: `Lifelink`, `Unblockable`, `Vigilance`). `Research` and `Graft` are **retired** (0 cards in `Guides/omen_cards.json`, 0 entries in `Card.Keyword`). **Do not assume every named mechanic in card text is automatically parsed; implement and test it in Java.**
 
 - **Blitz:** attacks despite deployment restriction.
 - **Vigilance:** attacks without normal depletion (global mechanic; excluded from Aegis/Yellow).
@@ -242,6 +242,7 @@ The authoritative keyword catalogue contains **23 structured keywords** (20 acti
 - **FirstStrike:** earlier combat damage step.
 - **Deadly:** lethal combat-damage condition.
 - **Trample:** excess combat damage can spill over (global mechanic; excluded from Ash/Red).
+- **Shrapnel N:** Red numbered combat keyword — whenever blocked, deals `N` damage to the defending player upon blocker declaration.
 - **Lifelink:** source's controller gains health from damage.
 - **Drain:** source heals itself from damage.
 - **Decay:** recurring attack/health deterioration.
@@ -250,7 +251,8 @@ The authoritative keyword catalogue contains **23 structured keywords** (20 acti
 - **Debt:** mandatory next-own-turn essence repayment or game loss.
 - **Insight / Forecast:** cost reduction and top-of-deck inspection/reordering keywords.
 - **Mobilize / Command / Retaliate:** Aegis primary/secondary structured keywords (see Approved Aegis mechanical expansion below).
-- **Research / Graft:** retired from active OMEN design (0 cards in `Guides/omen_cards.json`; only deprecated legacy enum entries remain in `Card.Keyword`).
+- **Named keyword actions (non-structured, in text):** `Suppress` (Yellow unit depletion/lock), `Displace N` (Blue deck-tuck removal), `Lien N` (Purple turn-start upkeep tax), `Lockdown N` (Yellow Asset disabling), and Red `Impulse` play (see `OMEN-BALANCE-002` rulings below).
+- **Research / Graft:** retired from active OMEN design (0 cards in `Guides/omen_cards.json`; removed from `Card.Keyword`).
 
 **Adapt, Harvest:** The Strain mechanics are present in the card database; confirm their Java implementations, event semantics, per-turn limits, and exact timing before creating additional cards that depend on them. Their presence in card text alone is not proof of a rules-engine keyword.
 
@@ -329,16 +331,16 @@ For detailed prose conventions see [OMEN_Card_Text_Conventions.md](OMEN_Card_Tex
 - [Implementation Guide](Implementation/OMEN_Implementation_Guide.md) — current-state engineering architecture, invariants, and verification workflows.
 - [Detailed engine guide](docs/RULES_ENGINE_GUIDE.md) — code-level walkthrough and historical baseline analysis.
 - [Base.java](../Server/src/main/java/com/visitor/game/parts/Base.java) — game state, zones, death counts, match execution.
-- [Turns.java](../Server/src/main/java/com/visitor/game/parts/Turns.java) — phases, turn draws, cleanup.
+- [TurnManager.java](../Server/src/main/java/com/visitor/game/parts/TurnManager.java) — phases, pre-refresh Transforms, turn draws, Lien upkeep, cleanup.
 - [ClientActions.java](../Server/src/main/java/com/visitor/game/parts/ClientActions.java) — legal player commands, studies, attacks, blockers.
 - [Player.java](../Server/src/main/java/com/visitor/game/Player.java) — resources, health, hand, study allowances.
 - [Studiable.java](../Server/src/main/java/com/visitor/card/properties/Studiable.java) — ordinary study and Tome purging.
 - [Playable.java](../Server/src/main/java/com/visitor/card/properties/Playable.java) — play costs, eligibility, targets, resolution.
-- [Combat.java](../Server/src/main/java/com/visitor/game/parts/Combat.java) — combat and Killer.
+- [CombatEngine.java](../Server/src/main/java/com/visitor/game/parts/CombatEngine.java) — combat stages, Shrapnel, and Killer.
 - [Damagable.java](../Server/src/main/java/com/visitor/card/properties/Damagable.java) — shields, damage, stat modifications.
 - [Stack.java](../Server/src/main/java/com/visitor/game/parts/Stack.java) — stack order and resolution.
 - [Events.java](../Server/src/main/java/com/visitor/game/parts/Events.java) — event batching and trigger dispatch.
-- [Event.java](../Server/src/main/java/com/visitor/game/Event.java) — event types and payloads.
+- [EventFoundation.java](../Server/src/main/java/com/visitor/game/events/EventFoundation.java) — unified typed event attempts, facts, and replacement contracts.
 - [Card.java](../Server/src/main/java/com/visitor/card/Card.java) — card identity, keywords, zones, capabilities.
 - [Card-text conventions](OMEN_Card_Text_Conventions.md) — prose and symbol templates.
 
@@ -464,33 +466,31 @@ These decisions supersede earlier open questions in the engine card implementati
 
 ## Approved alternate victory conditions
 
-Five mono-faction Assets introduce alternate victory through 15 Blue knowledge, three transformed allied units each with at least 7 Attack and 7 Health, 20 soul counters, 25 assault counters, or 5 dominion counters respectively. See [implementation guide](Implementation/OMEN_Implementation_Guide.md). Alternate-win triggers resolve without a player response window at their existing event checkpoint; revalidate the condition at settlement and require the same source Asset to remain in Play under the same controller. Named progress counters clear on leaving Play; copies accumulate independently. Ordinary defeat conditions including failed Debt repayment remain applicable. No new structured keyword. Absolute Dominion awards its qualifying counter before evaluating victory, so the fifth qualifying turn can win. The catalogue now contains 257 records and 26 Transform pairs.
+Five mono-faction Assets introduce alternate victory through `15{B}` (`The Unified Theorem`, `base.TheTheoryofEverything`), three transformed allied units each with at least `5{A}` and `5{H}` (`The Final Evolution`, `base.TheFinalEvolution`), `14` soul counters (`The Great Offering`, `base.TheGreatOffering`), `15` assault counters (`Total Insurrection`, `base.TotalWar`), or `5` dominion counters (`Total Containment Mandate`, `base.AbsoluteDominion`) respectively *(thresholds updated from their initial release values in `OMEN-BALANCE-002`, 2026-12-11)*. See [implementation guide](Implementation/OMEN_Implementation_Guide.md). Alternate-win triggers resolve without a player response window at their existing event checkpoint; revalidate the condition at settlement and require the same source Asset to remain in Play under the same controller (and not disabled by `Lockdown`). Named progress counters clear on leaving Play; copies accumulate independently. Ordinary defeat conditions including failed Debt repayment remain applicable. No new structured keyword. `Total Containment Mandate` (`base.AbsoluteDominion`) awards its qualifying counter before evaluating victory, so the fifth qualifying turn can win.
 
 
 ## Final approved alternate victory clarifications
 
-- The Final Evolution checks current remaining Health (not maximum Health) and current Attack, each at least 7, for three distinct allied transformed units in Play. Copies of transformed forms qualify even if the copy itself never underwent Transform. Generated-only status alone does not establish eligibility.
-- Total War counts accepted Killer attacks as well as ordinary attacking unit declarations, once per attacking allied unit per accepted attack. Damage packets and rejected attacks do not count.
+- `The Final Evolution` checks current remaining Health (not maximum Health) and current Attack, each at least `5{A}` and `5{H}` (`OMEN-BALANCE-002`), for three distinct allied transformed units in Play. Copies of transformed forms qualify even if the copy itself never underwent Transform. Generated-only status alone does not establish eligibility.
+- `Total Insurrection` (`base.TotalWar`) counts accepted Killer attacks as well as ordinary attacking unit declarations, once per attacking allied unit per accepted attack, winning at `15` assault counters (`OMEN-BALANCE-002`). Damage packets and rejected attacks do not count.
 - If both players simultaneously satisfy terminal victory conditions at the same rules checkpoint, the player whose turn it is wins. Sequentially resolved terminal outcomes are not simultaneous; stop processing after the first terminal result. Preserve ordinary defeat conditions and response windows for unrelated effects; alternate-win claims themselves are not respondable. This turn-player tiebreaker supersedes the previously approved simultaneous-draw ruling; it requires no draw outcome in the wire protocol.
 
-These rulings supersede earlier open questions. No printed card text, costs, thresholds or other card definitions change.
 
+## Approved balance pass, interaction keywords, Set 2 & §13.14 rulings (`OMEN-BALANCE-002` / `OMEN-SET-001`, 2026-12-11)
 
-## Approved balance pass, interaction keywords & §13.14 rulings (`OMEN-BALANCE-002`, 2026-12-11)
+The authoritative catalogue contains **272** records (**205** Set 1 `base.*` + **67** Set 2 `set2.*`; **239** deck-buildable [`172` base + `67` set2], **33** `generatedOnly` including `26` Transform destinations, `5` Infrastructure Assets, and `base.Bat`/`base.Zombie`) and **26** Transform pairs, preserving stable `base.*` IDs and legacy alias resolution for migrated `set2.*` cards.
 
-The authoritative catalogue now contains **272** records (**239** main-deckable, **33** `generatedOnly`, including `base.Bat` and `base.Zombie`) and **26** Transform pairs, preserving all stable `base.*` IDs.
-
-- **§13.14 Shield-Absorption vs. *"survives damage"* (Option 1 — Approved):** *"Survives damage"* and all damage-taken triggers (`Adapt`, `Evolutionary Incubator`, `Living Rampart`, `Drain`, etc.) strictly require at least 1 point of actual Health damage dealt after Shield absorption; fully Shield-absorbed damage never counts as *"survives damage"*. To resolve the `GREEN+YELLOW` Fortify bridge without altering this global invariant, `base.ArmoredSurvivor` (once per turn) and `base.BastionEvolution` explicitly trigger on `"survives damage or its Shield absorbs damage"`.
+- **§13.14 Shield-Absorption vs. *"survives damage"* (Option 1 — Approved):** *"Survives damage"* and all damage-taken triggers (`Adapt`, `Evolutionary Incubator`, `Living Rampart`, `Drain`, etc.) strictly require at least 1 point of actual Health damage dealt after Shield absorption; fully Shield-absorbed damage never counts as *"survives damage"*. To resolve the `GREEN+YELLOW` Fortify bridge without altering this global invariant, `set2.ArmoredSurvivor` (once per turn) and `set2.BastionEvolution` explicitly trigger on `"survives damage or its Shield absorbs damage"`.
 - **§13.14 `base.ProtectiveField` Permanent vs. Temporary Shield:** Base mode (`"Give target allied unit 1{S} until end of turn."`) grants temporary Shield (increases current Shield only; expires at end of turn; does not replenish). The `{Y}{Y}` threshold replacement (`"Give it 1{S} instead."`) omits duration per OMEN's permanent-by-default convention and grants permanent Shield (increases both current and maximum Shield; replenishes at its controller's turn start).
 - **`Shrapnel N` (Red numbered combat keyword):** Whenever a unit with `Shrapnel N` is blocked, it deals `N` damage to the defending player immediately upon blocker declaration.
 - **`Displace N` (Blue positional removal):** Move target enemy unit or Asset from Play into its controller's deck as the `N`th card from the top (1-indexed; clamped to the bottom of the deck if fewer than `N - 1` cards are in the deck), running ordinary leave-play cleanup.
 - **`Lien N` (Purple upkeep tax):** Place `N` Lien counters on target enemy unit or Asset. At the start of its controller's turn (after essence refresh, Debt repayment, and normal draw), its controller must pay `{N}` or sacrifice that permanent. Lien persists while the permanent remains in Play and clears upon leaving Play.
 - **`Lockdown N` (Yellow Asset containment):** Place `N` Lockdown counters on target enemy Asset. While an Asset has one or more Lockdown counters, its activated abilities, triggered/observer abilities, Transform checks, and alternate-victory claims are disabled. At the end of its controller's turn, remove one Lockdown counter.
 - **Impulse play (`Spoils of War`, `Notorious Raiders`):** Reveal the top `N` cards of your deck (without drawing or triggering draw-out loss); until end of turn you may play them (they cannot be studied). At the end of your turn, before hand-size discard, purge any of those cards not played this way.
-- **Alternate-victory threshold updates:** `The Final Evolution` now requires three transformed allied units each with at least `5{A}` and `5{H}`; `The Great Offering` requires `14` soul counters; `Total War` requires `15` assault counters.
+- **Alternate-victory threshold updates:** `The Final Evolution` requires three transformed allied units each with at least `5{A}` and `5{H}`; `The Great Offering` requires `14` soul counters; `Total Insurrection` (`base.TotalWar`) requires `15` assault counters.
 
 
-## Approved Best-of-3 & 15-card sideboarding rules (`OMEN-BO3-001`, 2026-12-11)
+## Approved Best-of-3, 15-card sideboarding & Tournament Runs rules (`OMEN-BO3-001` / `OMEN-RUNS-001`, 2026-12-11)
 
 Best-of-3 (Bo3) match variants operate alongside Best-of-1 (Bo1) across Constructed and Draft play (with optional Bo3 support in Ranked queues and Tournament Runs). The first player to win 2 games wins the Bo3 match (`2–0` or `2–1`). All four foundational rules decisions are approved:
 
@@ -503,4 +503,5 @@ Best-of-3 (Bo3) match variants operate alongside Best-of-1 (Bo1) across Construc
   Players cannot modify their configuration after locking in (`Ready`). If the 120-second timer expires before a player locks in, the server cleanly locks their latest valid configuration (falling back to their valid registered configuration if needed). At the end of the Bo3 match, both players' decks **automatically revert** to their registered original Main Deck and Sideboard.
 - **BO3-4A (Draft Bo3 Sideboarding):** In Draft Bo3, a player's entire **40-card drafted pool** serves as their registered pool: the registered Main Deck contains **30 to 40** cards from that drafted pool, and all remaining drafted cards (`0 to 10` cards) form the Sideboard. Between games, players may perform asymmetric swaps within the same 120-second timer as long as the post-sideboard Main Deck contains **30 to 40** cards and `postMain ∪ postSideboard` equals the exact same 40-card drafted pool. Decks automatically revert to the registered starting Draft configuration at match end.
 - **Series Scoring, Forfeit & Single Atomic Settlement:** Conceding a live game ends only that game (entering sideboarding if neither player has 2 wins yet, or concluding the series on the opponent's 2nd win). Explicitly forfeiting the series (or conceding during sideboarding) awards the Bo3 match victory to the opponent immediately. Ranked MMR (`OMEN-RANK-001`) and Tournament Run records (`OMEN-RUNS-001`) settle atomically and idempotently **once per completed Bo3 match**, never per individual game.
+- **RUN-1B (7-Win / 3-Loss Tournament Runs):** Constructed Runs (`RUN_FORMAT_CONSTRUCTED`, locked deck) and Draft Runs (`RUN_FORMAT_DRAFT`, 30–40 card active deck editable between matches strictly from the server-owned immutable 40-card drafted pool) conclude at **7 Wins** (`COMPLETED_TROPHY`), **3 Losses** (`ELIMINATED`), or explicit `ResignRun` (`RESIGNED`, blocked while in-match). See [`TOURNAMENT_RUNS_DESIGN.md`](docs/TOURNAMENT_RUNS_DESIGN.md).
 
