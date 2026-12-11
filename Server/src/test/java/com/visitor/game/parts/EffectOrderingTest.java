@@ -472,7 +472,7 @@ public class EffectOrderingTest {
         Card card=new TraceSpell(game,f.player.getId(),trace);
         card.zone=None;
         game.close();
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         game.addToStack(card);
         assertEquals(before,f.snapshot());
         assertEquals(None,card.zone);
@@ -554,7 +554,7 @@ public class EffectOrderingTest {
     @Test public void terminalMatchDoesNotAdvancePhaseOrQueueEvents() {
         Game game=f.game;
         game.close();
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         game.changePhase();
         game.publishFact(TestFacts.turnStart(f.player.getId()),true);
         assertEquals(before,f.snapshot());

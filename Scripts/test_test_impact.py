@@ -50,13 +50,18 @@ class ImpactTests(unittest.TestCase):
             paths = ["Server/src/main/java/com/visitor/game/DraftAi.java",
                      "Server/src/main/java/com/visitor/game/Draft.java",
                      "Server/src/main/java/com/visitor/server/DraftEndpoint.java",
+                     "Server/src/test/java/com/visitor/AiStrategyAndDraftTest.java",
                      "Server/src/test/java/com/visitor/game/DraftAiTest.java",
                      "Server/src/test/java/com/visitor/server/GameServerDraftQueueTest.java"]
             for path in paths:
                 target = Path(root) / path
                 target.parent.mkdir(parents=True, exist_ok=True)
                 target.touch()
-            expected = ["com.visitor.game.DraftAiTest", "com.visitor.server.GameServerDraftQueueTest"]
+            expected = [
+                "com.visitor.AiStrategyAndDraftTest",
+                "com.visitor.game.DraftAiTest",
+                "com.visitor.server.GameServerDraftQueueTest",
+            ]
             for path in paths[:3]:
                 self.assertEqual(server_selection([path], root), expected)
             self.assertEqual(server_selection(paths, root), expected)
@@ -72,14 +77,18 @@ class ImpactTests(unittest.TestCase):
             for rel in (
                 "Server/src/main/java/com/visitor/sets/set2/CrimsonWarmonger.java",
                 "Server/src/test/java/com/visitor/game/CardCatalogTest.java",
+                "Server/src/test/java/com/visitor/card/CardCatalogMetadataParityTest.java",
                 "Server/src/test/java/com/visitor/sets/OmenCards001CatalogueRegressionTest.java",
+                "Server/src/test/java/com/visitor/sets/OmenSet001Set2RegressionTest.java",
             ):
                 p = Path(root) / rel
                 p.parent.mkdir(parents=True, exist_ok=True)
                 p.touch()
             selected = server_selection(["Server/src/main/java/com/visitor/sets/set2/CrimsonWarmonger.java"], root)
             self.assertIn("com.visitor.game.CardCatalogTest", selected)
+            self.assertIn("com.visitor.card.CardCatalogMetadataParityTest", selected)
             self.assertIn("com.visitor.sets.OmenCards001CatalogueRegressionTest", selected)
+            self.assertIn("com.visitor.sets.OmenSet001Set2RegressionTest", selected)
 
     def test_lore_does_not_impact_server(self):
         from test_impact import server_relevant_paths
@@ -127,7 +136,11 @@ class ImpactTests(unittest.TestCase):
     def test_server_ignores_unrelated_client_history(self):
         with tempfile.TemporaryDirectory() as root:
             production = "Server/src/main/java/com/visitor/game/DraftAi.java"
-            expected = ["com.visitor.game.DraftAiTest", "com.visitor.server.GameServerDraftQueueTest"]
+            expected = [
+                "com.visitor.AiStrategyAndDraftTest",
+                "com.visitor.game.DraftAiTest",
+                "com.visitor.server.GameServerDraftQueueTest",
+            ]
             for path in [production] + ["Server/src/test/java/"+name.replace(".", "/")+".java" for name in expected]:
                 target = Path(root) / path
                 target.parent.mkdir(parents=True, exist_ok=True)
@@ -163,12 +176,14 @@ class ImpactTests(unittest.TestCase):
             "GOALS_HISTORY.md",
             "goals/OMEN-ENGINE-001.md",
             "goals/OMEN-CARDS-001.md",
+            "Guides/docs/SERVER_TEST_SUITE_AUDIT.md",
             ".agents/hooks.json",
             ".agents/scripts/goal_ctl.py",
             ".agents/skills/omen-verify/SKILL.md",
         ]
         self.assertEqual(client_selection(meta_paths), ())
         self.assertEqual(server_relevant_paths(meta_paths), [])
+        self.assertEqual(server_relevant_paths(meta_paths + ["Guides/omen_cards.json"]), ["Guides/omen_cards.json"])
         self.assertEqual(client_selection(meta_paths + ["Client/tests/sound_effects.gd"]), ("sound_effects",))
         self.assertEqual(integration_selection(meta_paths + ["Client/src/Draft/DraftSocket.gd"]), "draft")
 

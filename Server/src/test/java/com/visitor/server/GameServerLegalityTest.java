@@ -30,24 +30,13 @@ import static org.junit.Assert.*;
 public class GameServerLegalityTest {
     private GameTestFixture f;
     private GameServer server,previous;
-    private Capture a,b;
+    private TestEndpoints.RecordingGameEndpoint a,b;
     private ExecutorService workers;
-    private static class Capture implements GameEndpointInterface {
-        final List<ServerGameMessage> messages=Collections.synchronizedList(new ArrayList<>());
-        final CountDownLatch update=new CountDownLatch(1),prompt=new CountDownLatch(1);
-        @Override public void send(ServerGameMessage.Builder builder,UUID target) {
-            ServerGameMessage message=builder.build(); messages.add(message);
-            if (message.hasUpdateGameStateP() || message.hasApplyGameStateDeltaP()) update.countDown();
-            if (message.hasSelectXValue()) prompt.countDown();
-        }
-        @Override public void close() {}
-        @Override public void resendLastMessage(UUID target) {}
-    }
     @Before public void setUp() {
         f=new GameTestFixture(); server=new GameServer();
         previous=GeneralEndpoint.gameServer; GeneralEndpoint.gameServer=server;
         server.games.put(f.game.getId(),f.game);
-        a=new Capture(); b=new Capture();
+        a=new TestEndpoints.RecordingGameEndpoint(); b=new TestEndpoints.RecordingGameEndpoint();
         f.game.addConnection(f.player.getId(),a); f.game.addConnection(f.opponent.getId(),b);
         workers=Executors.newFixedThreadPool(2);
     }
@@ -56,7 +45,7 @@ public class GameServerLegalityTest {
         f.close(); GeneralEndpoint.gameServer=previous;
     }
     @Test public void rejectedPlayRefreshesOnlySenderAndRestartsClock() {
-        Card card=f.player.hand.get(0); String before=f.snapshot();
+        Card card=f.player.hand.get(0); GameTestFixture.StateSnapshot before=f.snapshot();
         server.playCard(f.game.getId(),f.player.getId(),card.getId(),new Arraylist<>()).join();
         assertEquals(before,f.snapshot()); assertTrue(f.player.clock.isActive());
         assertEquals(1,a.messages.size()); assertTrue(b.messages.isEmpty());
@@ -92,7 +81,7 @@ public class GameServerLegalityTest {
     @Test public void websocketCombatCommandRetainsItsActualSender() throws Exception {
         Card unit=f.play(new com.visitor.sets.base.Stormtrooper(f.game,f.player.getId()),f.player);
         f.setPhase(Types.Phase.ATTACK,f.player.getId(),f.player.getId());
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         GameEndpoint endpoint=new GameEndpoint();
         endpoint.gameID=f.game.getId(); endpoint.playerId=f.opponent.getId(); endpoint.authenticated=true;
         ClientGameMessages.ClientGameMessage message=ClientGameMessages.ClientGameMessage.newBuilder()
@@ -100,18 +89,18 @@ public class GameServerLegalityTest {
                         Types.AttackerAssignment.newBuilder().setAttackerId(unit.getId().toString()).setAttacksTo(f.opponent.getId().toString())))
                 .build();
         endpoint.onMessage(null,message.toByteArray());
-        assertTrue(b.update.await(3,TimeUnit.SECONDS));
+        assertTrue(b.updateLatch.await(3,TimeUnit.SECONDS));
         f.game.executeAction(() -> {}).get(3,TimeUnit.SECONDS);
         assertEquals(before,f.snapshot());
         assertFalse(unit.isDepleted()); assertTrue(a.messages.isEmpty());
     }
     @Test public void promptResponsesCanUnblockAnActionOnTheMatchWorker() throws Exception {
         AtomicInteger selected=new AtomicInteger(-1);
-        Card spell=f.hand(new PromptSpell(f.game,f.player.getId(),selected),f.player);
+        Card spell=f.hand(new TestEndpoints.PromptSpell(f.game,f.player.getId(),selected),f.player);
         server.playCard(f.game.getId(),f.player.getId(),spell.getId(),new Arraylist<>()).join();
         server.pass(f.game.getId(),f.opponent.getId()).join();
         java.util.concurrent.CompletableFuture<Void> resolve=server.pass(f.game.getId(),f.player.getId());
-        assertTrue(a.prompt.await(3,TimeUnit.SECONDS));
+        assertTrue(a.promptLatch.await(3,TimeUnit.SECONDS));
         String decisionId=f.game.getLastMessage(f.player.getId()).getSelectXValue().getDecisionId();
         server.handleGameMessage(f.game.getId(),f.player.getId(),ClientGameMessages.ClientGameMessage.newBuilder()
                 .setSelectXValueResponse(ClientGameMessages.SelectXValueResponse.newBuilder()
@@ -159,11 +148,5 @@ public class GameServerLegalityTest {
         assertTrue(studied.isStudiedThisTurn());
         f.game.validateMatchStateInvariants();
         f.game.validatePerspectivePrivacyInvariants();
-    }
-    private static class PromptSpell extends Cantrip {
-        PromptSpell(Game game,UUID owner,AtomicInteger selected) {
-            super(game,"Choose X",0,null,"",owner);
-            playable.addResolveEffect(() -> selected.set(game.selectX(owner,3)));
-        }
     }
 }

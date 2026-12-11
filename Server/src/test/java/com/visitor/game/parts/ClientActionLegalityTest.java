@@ -42,7 +42,7 @@ public class ClientActionLegalityTest {
         player.addKnowledge(new CounterMap<>(RED,3));
     }
     private void reject(Runnable action) {
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         assertThrows(IllegalGameActionException.class,action::run);
         assertEquals("Rejected command must not change match state",before,f.snapshot());
     }
@@ -92,7 +92,7 @@ public class ClientActionLegalityTest {
         f.setPhase(MAIN_BEFORE,a.getId(),a.getId());
         for (int step=0;step<100;step++) {
             UUID wrong=g.activePlayer.equals(a.getId())?b.getId():a.getId();
-            String before=f.snapshot();
+            GameTestFixture.StateSnapshot before=f.snapshot();
             assertThrows(IllegalGameActionException.class,() -> g.pass(wrong));
             assertEquals("wrong-initiative pass mutated step "+step,before,f.snapshot());
             assertEquals(0,g.passCount);

@@ -28,22 +28,6 @@ public class AllTransformPairsPriorityLifecycleTest {
         return cases;
     }
 
-    private static final class DeterministicGame extends Game {
-        @Override public com.visitor.helpers.Arraylist<UUID> selectFromZone(
-                UUID player, Base.Zone zone,
-                java.util.function.Predicate<com.visitor.card.properties.Targetable> valid,
-                int min, int max, String message) {
-            com.visitor.helpers.Arraylist<UUID> selected = new com.visitor.helpers.Arraylist<>();
-            for (com.visitor.card.properties.Targetable target : getAllFrom(player, zone, valid)) {
-                if (selected.size() >= max) break;
-                selected.add(target.getId());
-            }
-            if (selected.size() < min)
-                throw new AssertionError("Insufficient legal targets: " + message);
-            return selected;
-        }
-    }
-
     private final String sourceId;
     private final String destinationId;
 
@@ -53,7 +37,7 @@ public class AllTransformPairsPriorityLifecycleTest {
     }
 
     @Test public void productionPriorityPassesPreserveFormAcrossDiscardHandAndCopy() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             assertNotNull(sourceId, source);
             f.play(source, f.player);
@@ -117,7 +101,7 @@ public class AllTransformPairsPriorityLifecycleTest {
     }
 
     @Test public void productionPriorityPassesPreserveFormAcrossDeckHandAndOpponentCopy() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             assertNotNull(sourceId, source);
             f.play(source, f.player);
@@ -183,7 +167,7 @@ public class AllTransformPairsPriorityLifecycleTest {
 
 
     @Test public void productionPriorityTransformCopyDirectlyFromDeckPreservesOriginalAndProvenance() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             assertNotNull(sourceId, source);
             f.play(source, f.player);
@@ -234,7 +218,7 @@ public class AllTransformPairsPriorityLifecycleTest {
     }
 
     @Test public void productionPriorityTransformCopyDirectlyFromDiscard_PilePreservesOriginalAndProvenance() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             assertNotNull(sourceId, source);
             f.play(source, f.player);
@@ -286,7 +270,7 @@ public class AllTransformPairsPriorityLifecycleTest {
 
 
     @Test public void wrongPriorityPassCannotConsumeApprovedTransformOrChangeSource() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             assertNotNull(sourceId, source);
             f.play(source, f.player);
@@ -331,7 +315,7 @@ public class AllTransformPairsPriorityLifecycleTest {
 
 
     @Test public void missingExecutorBlocksAllApprovedTransformsUntilRestored() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             assertNotNull(sourceId, source);
             f.play(source, f.player);
@@ -370,7 +354,7 @@ public class AllTransformPairsPriorityLifecycleTest {
 
 
     @Test public void failingExecutorRetainsAllApprovedTransformsForProductionRetry() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             assertNotNull(sourceId, source);
             f.play(source, f.player);
@@ -416,7 +400,7 @@ public class AllTransformPairsPriorityLifecycleTest {
 
 
     @Test public void noOpExecutorCannotAcknowledgeApprovedTransformAndCanRecover() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             assertNotNull(sourceId, source);
             f.play(source, f.player);
@@ -461,7 +445,7 @@ public class AllTransformPairsPriorityLifecycleTest {
 
 
     @Test public void duplicatePendingTransformCannotReplaceOriginalAcrossPriorityPasses() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             assertNotNull(sourceId, source);
             f.play(source, f.player);
@@ -501,7 +485,7 @@ public class AllTransformPairsPriorityLifecycleTest {
 
 
     @Test public void firstPriorityPassKeepsSourceProtocolFormUntilSecondPass() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             assertNotNull(sourceId, source);
             f.play(source, f.player);
@@ -544,7 +528,7 @@ public class AllTransformPairsPriorityLifecycleTest {
 
 
     @Test public void repeatedFirstPassPlayerCannotStealSecondPriorityTransformWindow() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             assertNotNull(sourceId, source);
             f.play(source, f.player);
@@ -589,7 +573,7 @@ public class AllTransformPairsPriorityLifecycleTest {
 
 
     @Test public void completedTransformCannotBeQueuedAgainAcrossAllApprovedPairs() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             assertNotNull(sourceId, source);
             f.play(source, f.player);
@@ -624,7 +608,7 @@ public class AllTransformPairsPriorityLifecycleTest {
 
 
     @Test public void transformedInstanceRejectsFurtherProgressCreditsAfterPriorityResolution() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             assertNotNull(sourceId, source);
             f.play(source, f.player);
@@ -655,7 +639,7 @@ public class AllTransformPairsPriorityLifecycleTest {
     }
 
     @Test public void transformedOpponentCopyRejectsProgressMutationWithoutAffectingOriginal() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             assertNotNull(sourceId, source);
             f.play(source, f.player);
@@ -692,7 +676,7 @@ public class AllTransformPairsPriorityLifecycleTest {
 
 
     @Test public void allApprovedSourcesConstructConcreteDestinationWithPrintedCostAndKnowledgeParity() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             Card source = HelperFunctions.createCard(f.game, f.player.getId(), sourceId);
             Card expected = HelperFunctions.createCard(f.game, f.player.getId(), destinationId);
             assertNotNull(sourceId, source);

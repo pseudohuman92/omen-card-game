@@ -11,21 +11,8 @@ import static org.junit.Assert.*;
 
 /** Exercise every approved source-owned Transform pair at the safe checkpoint. */
 public class AllTransformPairsCheckpointRegressionTest {
-    private static final class DeterministicGame extends Game {
-        @Override public com.visitor.helpers.Arraylist<UUID> selectFromZone(UUID player, Base.Zone zone,
-                java.util.function.Predicate<com.visitor.card.properties.Targetable> valid, int min, int max, String message) {
-            com.visitor.helpers.Arraylist<UUID> result = new com.visitor.helpers.Arraylist<>();
-            for (com.visitor.card.properties.Targetable target : getAllFrom(player, zone, valid)) {
-                if (result.size() >= max) break;
-                result.add(target.getId());
-            }
-            if (result.size() < min) throw new AssertionError("Insufficient valid targets: " + message);
-            return result;
-        }
-    }
-
     @Test public void allTwentySixPairsPreserveIdentityControllerZoneAndProgress() throws Exception {
-        try (GameTestFixture f = new GameTestFixture(new DeterministicGame())) {
+        try (GameTestFixture f = new GameTestFixture(new DeterministicTestGame())) {
             assertEquals(26, TransformCatalog.links().size());
             for (Map.Entry<String, String> pair : TransformCatalog.links().entrySet()) {
                 Card source = HelperFunctions.createCard(f.game, f.player.getId(), pair.getKey());

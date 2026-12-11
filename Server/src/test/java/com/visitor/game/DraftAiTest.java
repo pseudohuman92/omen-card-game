@@ -56,14 +56,10 @@ public class DraftAiTest {
             assertSame(matchingTome, ai.choose(Arrays.asList(matchingTome, otherTome), drafted, 5));
             assertEquals(6, ai.getPacksSeen());
         } finally {
+            game.close();
             player.clock.interrupt();
             opponent.clock.interrupt();
         }
-    }
-
-    private static class CaptureEndpoint extends DraftEndpoint {
-        ServerGameMessage latest;
-        @Override public void send(ServerGameMessage.Builder builder) { latest = builder.build(); }
     }
 
     @Test(timeout=30000) public void aiCompletesFortyCardDraftWithOneHumanConnection() throws Exception {
@@ -71,7 +67,8 @@ public class DraftAiTest {
         try {
             UUID human = draft.players.values().stream()
                     .filter(p -> p.username.equals("human")).findFirst().get().getId();
-            CaptureEndpoint endpoint = new CaptureEndpoint();
+            com.visitor.server.TestEndpoints.RecordingDraftEndpoint endpoint =
+                    new com.visitor.server.TestEndpoints.RecordingDraftEndpoint();
             draft.addConnection(human, endpoint);
             for (int pick = 0; pick < Draft.TOTAL_ROUNDS * 2; pick++) {
                 assertFalse(endpoint.latest.getPickCard().getDraft().getCompleted());
@@ -118,14 +115,19 @@ public class DraftAiTest {
     }
     @Test public void oversizedDraftPackFailsBeforeRandomSelectionInsteadOfLoopingForever() throws Exception {
         Draft draft = new Draft("first", "second");
-        java.lang.reflect.Method randomCards = Draft.class.getDeclaredMethod(
-                "getRandomCards", UUID.class, int.class);
-        randomCards.setAccessible(true);
-        for (int invalid : new int[]{-1, Draft.cardClasses.size() + 1}) {
-            java.lang.reflect.InvocationTargetException error = assertThrows(
-                    java.lang.reflect.InvocationTargetException.class,
-                    () -> randomCards.invoke(draft, UUID.randomUUID(), invalid));
-            assertTrue(error.getCause() instanceof IllegalArgumentException);
+        try {
+            java.lang.reflect.Method randomCards = Draft.class.getDeclaredMethod(
+                    "getRandomCards", UUID.class, int.class);
+            randomCards.setAccessible(true);
+            for (int invalid : new int[]{-1, Draft.cardClasses.size() + 1}) {
+                java.lang.reflect.InvocationTargetException error = assertThrows(
+                        java.lang.reflect.InvocationTargetException.class,
+                        () -> randomCards.invoke(draft, UUID.randomUUID(), invalid));
+                assertTrue(error.getCause() instanceof IllegalArgumentException);
+            }
+        } finally {
+            for (Player player : draft.players.values()) player.clock.interrupt();
+            for (Player player : draft.players.values()) player.clock.join(1000);
         }
     }
 

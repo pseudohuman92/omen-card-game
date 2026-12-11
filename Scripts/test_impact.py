@@ -72,37 +72,40 @@ def client_selection(paths):
 
 
 # Explicit subsystem production boundaries; shared engine/protocol classes retain full coverage.
-DRAFT_TESTS = ("com.visitor.game.DraftAiTest", "com.visitor.server.GameServerDraftQueueTest")
+DRAFT_TESTS = (
+    "com.visitor.AiStrategyAndDraftTest",
+    "com.visitor.game.DraftAiTest",
+    "com.visitor.server.GameServerDraftQueueTest",
+)
 DECK_TESTS = (
     "com.visitor.game.DeckTest",
     "com.visitor.game.CardCatalogTest",
+    "com.visitor.card.CardCatalogMetadataParityTest",
     "com.visitor.sets.OmenCards001CatalogueRegressionTest",
+    "com.visitor.sets.OmenSet001Set2RegressionTest",
     "com.visitor.server.GameServerLegalityTest",
 )
 CARD_BASELINE_TESTS = (
     "com.visitor.game.CardCatalogTest",
+    "com.visitor.card.CardCatalogMetadataParityTest",
     "com.visitor.sets.OmenCards001CatalogueRegressionTest",
+    "com.visitor.sets.OmenSet001Set2RegressionTest",
 )
 AI_TESTS = (
+    "com.visitor.AiSimulationHarnessTest",
+    "com.visitor.AiStrategyAndDraftTest",
     "com.visitor.server.GameServerLegalityTest",
     "com.visitor.server.MatchSerializationTest",
 )
 TRANSFORM_TESTS = (
     "com.visitor.game.CardCatalogTest",
-    "com.visitor.game.PendingTransformQueueTest",
-    "com.visitor.game.PendingTransformTest",
-    "com.visitor.game.TransformActivatedAbilityOwnershipTest",
     "com.visitor.game.TransformCatalogTest",
-    "com.visitor.game.TransformCheckpointTransactionTest",
     "com.visitor.game.TransformCombatStateTest",
+    "com.visitor.game.TransformCoreModelTest",
     "com.visitor.game.TransformDestinationFactoriesTest",
-    "com.visitor.game.TransformEventMappingTest",
     "com.visitor.game.TransformFormDefinitionTest",
-    "com.visitor.game.TransformFormMetadataTest",
     "com.visitor.game.TransformKeywordAndAttachmentTest",
     "com.visitor.game.TransformProgressTest",
-    "com.visitor.game.TransformSourceOwnedDefinitionTest",
-    "com.visitor.game.TransformTriggerOwnershipTest",
     "com.visitor.game.parts.AllTransformPairsCheckpointRegressionTest",
     "com.visitor.game.parts.AllTransformPairsPriorityLifecycleTest",
     "com.visitor.game.parts.RestoreTransformProvenanceRegressionTest",
@@ -257,6 +260,7 @@ def is_non_runtime_meta(path):
     return (
         path in DOC_ONLY
         or (path.startswith("goals/") and path.endswith(".md"))
+        or (path.startswith("Guides/docs/") and path.endswith(".md"))
         or path.startswith(".agents/")
     )
 

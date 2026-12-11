@@ -103,7 +103,7 @@ public class ZoneAndDeckRoutingTest {
 
     @Test public void singleDiscardRejectsForeignAndMissingCardsWithoutMutation() {
         Card foreign=f.opponent.hand.get(0);
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         f.game.discard(f.player.getId(),foreign.getId());
         f.game.discard(f.player.getId(),java.util.UUID.randomUUID());
         assertEquals(before,f.snapshot());
@@ -127,7 +127,7 @@ public class ZoneAndDeckRoutingTest {
 
     @Test public void invalidCancellationPreservesZones() {
         Card own=f.player.hand.get(0);
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         f.game.cancel(own.getId());
         f.game.cancel(java.util.UUID.randomUUID());
         assertEquals(before,f.snapshot());
@@ -141,14 +141,14 @@ public class ZoneAndDeckRoutingTest {
 
     @Test public void randomDiscardFromEmptyHandIsNoOp() {
         f.player.hand.clear();
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         assertNull(f.game.discardAtRandom(f.player.getId()));
         assertEquals(before,f.snapshot());
     }
 
     @Test public void directCardDrawCannotDuplicateLiveCardOrChangeController() {
         Card own=f.player.hand.get(0), foreign=new Stormtrooper(f.game,f.opponent.getId());
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         f.game.draw(f.player.getId(),own);
         f.game.draw(f.player.getId(),foreign);
         assertEquals(before,f.snapshot());
@@ -159,7 +159,7 @@ public class ZoneAndDeckRoutingTest {
     }
 
     @Test public void emptyDiscardDoesNotQueueEventsOrRequestSelection() {
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         int events=f.game.liveEventCoordinator().pendingFactCount();
         f.game.discard(f.player.getId(),0);
         f.game.discardAll(f.player.getId(),new Arraylist<Card>());
@@ -169,7 +169,7 @@ public class ZoneAndDeckRoutingTest {
 
     @Test public void missingCardZoneMovesAreNoOps() {
         java.util.UUID missing=java.util.UUID.randomUUID();
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         f.game.putToTopOfDeck(missing);
         f.game.putToBottomOfDeck(missing);
         f.game.returnToHand(missing);
@@ -187,7 +187,7 @@ public class ZoneAndDeckRoutingTest {
 
     @Test public void specificDrawPreservesControllerAndRejectsInvalidTargets() {
         Card own=f.player.deck.get(0), foreign=f.opponent.deck.get(0);
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         f.game.draw(f.player.getId(),foreign.getId());
         f.game.draw(f.player.getId(),java.util.UUID.randomUUID());
         assertEquals(before,f.snapshot());
@@ -199,7 +199,7 @@ public class ZoneAndDeckRoutingTest {
 
     @Test public void invalidBulkDiscardIsAtomic() {
         Card own=f.player.hand.get(0), foreign=f.opponent.hand.get(0);
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         int events=f.game.liveEventCoordinator().pendingFactCount();
         f.game.discardAll(f.player.getId(),new Arraylist<>(Arrays.asList(own,foreign)));
         f.game.discardAll(f.player.getId(),new Arraylist<>(Arrays.asList(own,own)));
@@ -336,7 +336,7 @@ public class ZoneAndDeckRoutingTest {
 
     @Test public void gainControlRejectsInvalidDestinationBeforeExtraction() {
         Card card=f.player.hand.get(0);
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         f.game.gainControlFromZone(f.player.getId(),Base.Zone.Hand,Base.Zone.Both_Play,card.getId());
         assertEquals(before,f.snapshot());
         assertStableZones();
@@ -348,7 +348,7 @@ public class ZoneAndDeckRoutingTest {
         Card stacked=new Stormtrooper(f.game,f.player.getId());
         f.game.addToStack(stacked);
         f.game.close();
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         f.game.draw(f.player.getId(),1);
         f.game.draw(f.player.getId(),deck.getId());
         f.game.draw(f.player.getId(),new Stormtrooper(f.game,f.player.getId()));
@@ -363,7 +363,7 @@ public class ZoneAndDeckRoutingTest {
 
     @Test public void nonpositiveDrawDoesNotMutateOrEndMatch() {
         f.player.deck.clear();
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         assertTrue(f.game.draw(f.player.getId(),0).isEmpty());
         assertTrue(f.game.draw(f.player.getId(),-1).isEmpty());
         assertFalse(f.game.isEnded());
@@ -375,7 +375,7 @@ public class ZoneAndDeckRoutingTest {
         Card first=f.player.hand.get(0), second=f.opponent.hand.get(0);
         java.util.List<Card> tracked=Arrays.asList(first,second);
         f.game.close();
-        String baseline=f.snapshot();
+        GameTestFixture.StateSnapshot baseline=f.snapshot();
         for (int step=0;step<150;step++) {
             Card selected=tracked.get(random.nextInt(2));
             Player destination=random.nextBoolean()?f.player:f.opponent;
@@ -408,7 +408,7 @@ public class ZoneAndDeckRoutingTest {
             Base.Zone zone=Arrays.asList(Base.Zone.Hand,Base.Zone.Deck,Base.Zone.Discard_Pile)
                     .get(random.nextInt(3));
             boolean valid=random.nextInt(4)!=0;
-            String before=f.snapshot();
+            GameTestFixture.StateSnapshot before=f.snapshot();
             f.game.possessTo(destination.getId(),selected.getId(),valid?zone:Base.Zone.Both_Play);
             if (valid) {
                 controllers.put(selected.getId(),destination.getId());
@@ -433,7 +433,7 @@ public class ZoneAndDeckRoutingTest {
             Base.Zone zone=Arrays.asList(Base.Zone.Hand,Base.Zone.Deck,Base.Zone.Discard_Pile)
                     .get(random.nextInt(3));
             boolean valid=random.nextBoolean();
-            String before=f.snapshot();
+            GameTestFixture.StateSnapshot before=f.snapshot();
             if (valid) f.game.possessTo(destination.getId(),card.getId(),zone);
             else f.game.possessTo(destination.getId(),card.getId(),Base.Zone.Both_Play);
             if (!valid) assertEquals("invalid transfer mutated step "+step,before,f.snapshot());
@@ -451,7 +451,7 @@ public class ZoneAndDeckRoutingTest {
         java.util.Random random=new java.util.Random(903);
         Card first=f.player.hand.get(0), second=f.opponent.hand.get(0);
         for (int step=0;step<100;step++) {
-            String before=f.snapshot();
+            GameTestFixture.StateSnapshot before=f.snapshot();
             Card selected=random.nextBoolean()?first:second;
             Player destination=random.nextBoolean()?f.player:f.opponent;
             switch (random.nextInt(4)) {
@@ -472,7 +472,7 @@ public class ZoneAndDeckRoutingTest {
         Card card=f.player.hand.get(0);
         java.util.UUID id=card.getId();
         f.game.close();
-        String baseline=f.snapshot();
+        GameTestFixture.StateSnapshot baseline=f.snapshot();
         for (int step=0;step<100;step++) {
             Player destination=random.nextBoolean()?f.player:f.opponent;
             switch (random.nextInt(5)) {
@@ -502,7 +502,7 @@ public class ZoneAndDeckRoutingTest {
                 expected=next;
                 zone=destination;
             } else {
-                String before=f.snapshot();
+                GameTestFixture.StateSnapshot before=f.snapshot();
                 f.game.possessTo(next.getId(),id,Base.Zone.Both_Play);
                 assertEquals(before,f.snapshot());
             }
@@ -515,7 +515,7 @@ public class ZoneAndDeckRoutingTest {
 
     @Test public void invalidTransfersPreserveSourceMembership() {
         Card card=f.player.hand.get(0);
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         f.game.possessTo(f.opponent.getId(),card.getId(),Base.Zone.Both_Play);
         f.game.donate(card.getId(),java.util.UUID.randomUUID(),Base.Zone.Hand);
         f.game.possessTo(f.opponent.getId(),java.util.UUID.randomUUID(),Base.Zone.Hand);
@@ -602,7 +602,7 @@ public class ZoneAndDeckRoutingTest {
     @Test public void selectedDeckDrawRejectsForeignAndStaleIdentityWithoutMutation() {
         Card foreign=f.opponent.deck.get(0);
         Card selected=f.player.deck.get(0);
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         f.game.draw(f.player.getId(),foreign.getId());
         f.game.draw(f.player.getId(),java.util.UUID.randomUUID());
         assertEquals(before,f.snapshot());
@@ -613,7 +613,7 @@ public class ZoneAndDeckRoutingTest {
     @Test public void selectedDeckDrawCannotRepeatCommittedTransfer() {
         Card selected=f.player.deck.get(0);
         f.game.draw(f.player.getId(),selected.getId());
-        String after=f.snapshot();
+        GameTestFixture.StateSnapshot after=f.snapshot();
         f.game.draw(f.player.getId(),selected.getId());
         assertEquals(after,f.snapshot());
         assertStableZones();
@@ -655,7 +655,7 @@ public class ZoneAndDeckRoutingTest {
     }
 
     @Test public void nonpositiveCountDrawPreservesLiveZones() {
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         assertTrue(f.player.draw(0).isEmpty());
         assertTrue(f.player.draw(-3).isEmpty());
         assertEquals(before,f.snapshot());
@@ -664,7 +664,7 @@ public class ZoneAndDeckRoutingTest {
 
     @Test public void generatedDrawRejectsCardStillOwnedByAnotherZone() {
         Card existing=f.player.deck.get(0);
-        String before=f.snapshot();
+        GameTestFixture.StateSnapshot before=f.snapshot();
         f.game.draw(f.player.getId(),existing);
         assertEquals(before,f.snapshot());
         assertStableZones();

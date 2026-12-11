@@ -626,7 +626,7 @@ public class EngineGlobalInvariantsTest {
             CompletableFuture<Void> promptTask = f.game.executeAction(() -> chosen.set(f.game.selectX(f.player.getId(), 4)));
             ServerGameMessage prompt = waitForPrompt(f.game, f.player.getId(), ServerGameMessage::hasSelectXValue);
 
-            String before = f.snapshot();
+            GameTestFixture.StateSnapshot before = f.snapshot();
             Card handCard = f.player.hand.get(0);
             assertThrows(IllegalGameActionException.class,
                     () -> f.game.playCard(f.player.getId(), handCard.getId(), new Arraylist<>()));
@@ -936,7 +936,7 @@ public class EngineGlobalInvariantsTest {
 
             f.game.executeAction(() -> f.game.gameEnd(f.player.getId(), true)).join();
             assertTrue(f.game.isEnded());
-            String terminalSnapshot = f.snapshot();
+            GameTestFixture.StateSnapshot terminalSnapshot = f.snapshot();
             int debtBefore = f.game.getDebtDue(f.player.getId());
             int deckBefore = f.player.deck.size();
 
@@ -1171,7 +1171,7 @@ public class EngineGlobalInvariantsTest {
 
                 for (int step = 0; step < 120; step++) {
                     int op = rng.nextInt(7);
-                    String snapBefore = f.snapshot();
+                    GameTestFixture.StateSnapshot snapBefore = f.snapshot();
                     switch (op) {
                         case 0: { // addEnergy(delta, turnly)
                             boolean turnly = rng.nextBoolean();
@@ -1442,7 +1442,7 @@ public class EngineGlobalInvariantsTest {
                                 ? UUID.randomUUID()
                                 : (rng.nextBoolean() ? p1.getId() : p2.getId());
                         Player actorPlayer = game.players.get(actor);
-                        String snapBefore = snapshotMatch(game, p1, p2);
+                        GameTestFixture.StateSnapshot snapBefore = snapshotMatch(game, p1, p2);
                         int historyBefore = game.history.size();
                         boolean wasEnded = game.isEnded();
 
@@ -1540,29 +1540,11 @@ public class EngineGlobalInvariantsTest {
             Game game,
             UUID playerId,
             java.util.function.Predicate<ServerGameMessage> matcher) throws InterruptedException {
-        long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
-        while (System.nanoTime() < deadline) {
-            ServerGameMessage msg = game.getLastMessage(playerId);
-            if (msg != null && matcher.test(msg)) {
-                return msg;
-            }
-            Thread.sleep(10);
-        }
-        fail("Timed out waiting for expected prompt to " + playerId);
-        return null;
+        return GameTestFixture.awaitPrompt(game, playerId, matcher, null);
     }
 
-    private static String snapshotMatch(Game game, Player p1, Player p2) {
-        Types.GameStateP.Builder s1 = game.toGameState(p1.getId(), false);
-        s1.getPlayerBuilder().clearTime();
-        s1.getOpponentBuilder().clearTime();
-        Types.GameStateP.Builder s2 = game.toGameState(p2.getId(), false);
-        s2.getPlayerBuilder().clearTime();
-        s2.getOpponentBuilder().clearTime();
-        return s1.build().toString() + "|" + s2.build().toString()
-                + "|passes=" + game.passCount
-                + "|turn=" + game.turnCount
-                + "|ended=" + game.isEnded();
+    private static GameTestFixture.StateSnapshot snapshotMatch(Game game, Player p1, Player p2) {
+        return GameTestFixture.snapshotMatch(game, p1, p2);
     }
 
     private static class TestUnit extends Unit {

@@ -166,3 +166,44 @@ Consolidate the 41 tiny (`1–3 @Test`) single-patch files into cohesive domain-
 5. **Surefire Parallelism (`forkCount` / `parallel=classes`):**
    - *Trade-off:* Enabling Surefire multi-JVM fork parallelism (`forkCount=2`) in `Server/pom.xml` would cut wall time further, but `Server/pom.xml` is outside `OMEN-QA-004`'s declared write prefixes and some `server/` tests share static `Server.gameServer` state (safe across forked JVMs, unsafe within one JVM).
    - *Recommendation:* Keep `Server/pom.xml` untouched in `OMEN-QA-004`; pursue single-JVM algorithmic wins (structural snapshots + clock hygiene) first.
+
+---
+
+## 5. Phase 2 Execution Results (2026-12-11)
+
+All 5 recommendations above were approved and executed end-to-end on `work/omen-qa-004` (rebased onto `main` @ `d654145`, which expanded the server suite from 1,344 to 1,487 tests across 111 classes).
+
+### 5.1 Before / After Metrics (Rebased `main` @ `d654145` Baseline vs. Phase 2)
+
+| Metric | Before (Pre-Refactor @ `69aa5f0`) | After (Phase 2) | Delta |
+| --- | ---: | ---: | ---: |
+| Executed JUnit test cases (`mvn -B -o test`) | **1,487** | **1,487** | **0 (100% preserved)** |
+| `@Test` method annotations | **1,112** | **1,112** | **0 (100% preserved)** |
+| Failures / Errors / Skipped | **0 / 0 / 0** | **0 / 0 / 0** | **Clean** |
+| `*Test.java` classes | **111** | **80** | **-31 (-27.9%)** |
+| Total `.java` files under `Server/src/test/java/com/visitor/` | **133** (111 tests + 22 helpers) | **90** (80 tests + 10 helpers) | **-43 (-32.3%)** |
+| Tiny fragmented classes (`<= 3 @Test`) | **42** | **9** | **-33 (-78.6%)** |
+| Unused `sets/test/*.java` stubs | **14** | **0** | **-14 pruned** |
+| Total test + helper LOC | **29,891** | **29,415** | **-476 net LOC** |
+| Maven wall time (`run_quiet_tests.py server`) | **121.0 s** | **75.1 s** | **-45.9 s (-37.9%)** |
+| Active Surefire class-elapsed sum | **70.218 s** | **64.890 s** | **-5.328 s (-7.6%)** |
+| `ZoneAndDeckRoutingTest` elapsed | **2.659 s** | **1.085 s** | **-1.574 s (-59.2%)** |
+| `EngineGlobalInvariantsTest` elapsed | **5.343 s** | **4.712 s** | **-0.631 s (-11.8%)** |
+| `Scripts/` Python unit tests (`test_*.py`) | **77 PASS** | **78 PASS** | **+1 new meta-path check** |
+
+### 5.2 Summary of Implemented Changes
+
+1. **Shared Test Fixtures & Helpers (`Server/src/test/java/com/visitor/`):**
+   - Enhanced [`GameTestFixture`](../../Server/src/test/java/com/visitor/game/parts/GameTestFixture.java) with structural `StateSnapshot` (Protobuf `equals()` with lazy `toString()` on failure), centralized `Base.turnCount` helpers (`setGlobalTurn`, `advanceGlobalTurn`, `advanceGlobalTurnAndStart`), fluent setup helpers (`fund`, `fundMax`, `board`, `discard`, `resolveTop`, `selectGroup`, `selections`, `assignAttack`, `assignBlock`), and 1 ms prompt helpers (`awaitPrompt`, `runWithForecastTopOrder`).
+   - Added [`DeterministicTestGame`](../../Server/src/test/java/com/visitor/game/parts/DeterministicTestGame.java) and [`TestEndpoints`](../../Server/src/test/java/com/visitor/server/TestEndpoints.java) (`RecordingGameEndpoint`, `RecordingDraftEndpoint`, `PromptSpell`), deduplicating inner `DeterministicGame`/`ChoosingGame`/`Capture`/`PromptSpell` classes across `OmenCards001TestSupport`, `AllTransformPairsPriorityLifecycleTest`, `AllTransformPairsCheckpointRegressionTest`, `NewFactionCardsTest`, `NewCardsIntegrationTest`, `HiddenCardPromptTest`, `GameServerLegalityTest`, `MatchSerializationTest`, and `DraftAiTest` (also closing `Game` and interrupting `Draft` clocks in `DraftAiTest`).
+2. **Dead Stub Pruning:** Deleted all 14 unreferenced `Server/src/test/java/com/visitor/sets/test/*.java` stubs (verified 0 references across `Server/` and `Scripts/`).
+3. **Fragmented-File Consolidation (37 files -> 6 domain suites, zero assertion loss):**
+   - `game.parts.CombatKeywordRegressionTest` (8 -> 1, 18 `@Test`, 56 assertions)
+   - `game.parts.CardBatchMechanicsRegressionTest` (5 -> 1, 11 `@Test`, 53 assertions)
+   - `game.parts.AssetPayoffRegressionTest` (5 -> 1, 10 `@Test`, 44 assertions)
+   - `game.parts.EventAndDrainRegressionTest` (7 -> 1, 16 `@Test`, 51 assertions)
+   - `game.TransformCoreModelTest` (8 -> 1, 16 `@Test`, 100 assertions)
+   - `game.events.GameEventStagingSuiteTest` (4 -> 1, 19 `@Test`, 38 assertions)
+4. **Hotspot Optimization:** Structural `GameTestFixture.StateSnapshot` across fuzzers (`ZoneAndDeckRoutingTest` -59.2%, `EngineGlobalInvariantsTest` -11.8%), plus pausing player clocks and asserting byte-identical JSONL logs + single `MatchReplayVerifier.verify(log1)` in `DeterministicMatchReplayTest` with zero horizon loss (`maxCommands = 200` preserved).
+5. **`Scripts/test_impact.py` & `Scripts/test_test_impact.py`:** Excluded `Guides/docs/*.md` in `is_non_runtime_meta()` (while preserving `Guides/omen_cards.json`), updated `TRANSFORM_TESTS` (`24 -> 17` entries with `TransformCoreModelTest`), and added newly merged `AiStrategyAndDraftTest`, `AiSimulationHarnessTest`, `CardCatalogMetadataParityTest`, and `OmenSet001Set2RegressionTest` mappings with 0 missing references.
+

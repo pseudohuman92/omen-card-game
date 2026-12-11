@@ -26,36 +26,11 @@ import static org.junit.Assert.*;
 public class NewFactionCardsTest {
     private GameTestFixture f;
 
-    private static final class ChoosingGame extends Game {
-        @Override public Arraylist<UUID> selectFromZone(UUID player, Zone zone,
-                Predicate<Targetable> valid, int min, int max, String message) {
-            Arraylist<UUID> result = new Arraylist<>();
-            for (Targetable target : getAllFrom(player, zone, valid)) {
-                if (result.size() == max) break;
-                result.add(target.getId());
-            }
-            assertTrue(message, result.size() >= min);
-            return result;
-        }
-        @Override public Arraylist<UUID> selectFromList(UUID player, Arraylist<Targetable> choices,
-                Predicate<Targetable> valid, int min, int max, String message) {
-            Arraylist<UUID> result = new Arraylist<>();
-            for (Targetable target : choices) {
-                if (result.size() == max) break;
-                if (valid.test(target)) result.add(target.getId());
-            }
-            assertTrue(message, result.size() >= min);
-            return result;
-        }
-    }
-
-    @Before public void setUp() { f = new GameTestFixture(new ChoosingGame()); }
+    @Before public void setUp() { f = new GameTestFixture(new DeterministicTestGame().withDeterministicForecast(false)); }
     @After public void tearDown() throws Exception { f.close(); }
 
     private void fund(Types.Knowledge color, int amount) {
-        f.player.addKnowledge(new CounterMap<>(color, amount));
-        f.player.addEnergy(30, false);
-        f.player.addMaxEnergy(30);
+        f.fundMax(f.player, 30, new CounterMap<>(color, amount));
     }
 
     private <T extends Card> T board(T card, Player owner) {
@@ -71,17 +46,14 @@ public class NewFactionCardsTest {
         for (Types.Targeting group : card.toCardMessage().getPlayable().getPlayTargetsList()) {
             if (group.getMaxTargets() == 0) continue;
             assertTrue(card.name, targetIndex < targetGroups.length);
-            Types.TargetSelection.Builder selection = Types.TargetSelection.newBuilder().setId(group.getId());
-            for (UUID id : targetGroups[targetIndex++]) selection.addTargets(id.toString());
-            selections.add(selection.build());
+            selections.add(GameTestFixture.selectGroup(group, targetGroups[targetIndex++]));
         }
         assertEquals(card.name, targetGroups.length, targetIndex);
         f.game.playCard(f.player.getId(), card.getId(), selections);
     }
 
     private void resolve() {
-        f.game.pass(f.opponent.getId());
-        f.game.pass(f.player.getId());
+        f.resolveTop();
     }
 
     private <T extends Card> T play(T card, UUID[]... targetGroups) {
@@ -90,64 +62,12 @@ public class NewFactionCardsTest {
             resolve();
             return card;
         }
-        try {
-            // The previous Forecast prompt remains cached for reconnects. Wait for a new
-            // request instead of replying to the previous card's already completed choice.
-            com.visitor.protocol.ServerGameMessages.ServerGameMessage previous =
-                    f.game.getLastMessage(f.player.getId());
-            java.util.concurrent.CompletableFuture<Void> pending = f.game.executeAction(() -> resolve());
-            com.visitor.protocol.ServerGameMessages.ServerGameMessage prompt = null;
-            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
-            while (System.nanoTime() < deadline) {
-                prompt = f.game.getLastMessage(f.player.getId());
-                if (prompt != null && prompt != previous
-                        && prompt.hasOrderCards() && prompt.getOrderCards().getForecast()) break;
-                Thread.sleep(10);
-            }
-            assertNotNull("Forecast prompt for " + card.name, prompt);
-            assertTrue(prompt.hasOrderCards() && prompt.getOrderCards().getForecast());
-            com.visitor.protocol.ClientGameMessages.OrderCardsResponse.Builder response =
-                    com.visitor.protocol.ClientGameMessages.OrderCardsResponse.newBuilder()
-                            .setDecisionId(prompt.getOrderCards().getDecisionId());
-            for (Types.CardP candidate : prompt.getOrderCards().getCardsToOrderList())
-                response.addOrderedCards(candidate.getId());
-            assertTrue(f.game.acceptResponse(f.player.getId(),
-                    com.visitor.protocol.ClientGameMessages.ClientGameMessage.newBuilder()
-                            .setOrderCardsResponse(response).build()));
-            pending.get(3, java.util.concurrent.TimeUnit.SECONDS);
-        } catch (Exception ex) {
-            throw new AssertionError("Forecast resolution failed for " + card.name, ex);
-        }
+        f.runWithForecastTopOrder(this::resolve);
         return card;
     }
 
     private void runWithForecast(Runnable action) {
-        try {
-            com.visitor.protocol.ServerGameMessages.ServerGameMessage previous =
-                    f.game.getLastMessage(f.player.getId());
-            java.util.concurrent.CompletableFuture<Void> pending = f.game.executeAction(action);
-            com.visitor.protocol.ServerGameMessages.ServerGameMessage prompt = null;
-            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
-            while (System.nanoTime() < deadline) {
-                prompt = f.game.getLastMessage(f.player.getId());
-                if (prompt != null && prompt != previous
-                        && prompt.hasOrderCards() && prompt.getOrderCards().getForecast()) break;
-                Thread.sleep(10);
-            }
-            assertNotNull("Forecast prompt", prompt);
-            assertTrue(prompt.hasOrderCards() && prompt.getOrderCards().getForecast());
-            com.visitor.protocol.ClientGameMessages.OrderCardsResponse.Builder response =
-                    com.visitor.protocol.ClientGameMessages.OrderCardsResponse.newBuilder()
-                            .setDecisionId(prompt.getOrderCards().getDecisionId());
-            for (Types.CardP candidate : prompt.getOrderCards().getCardsToOrderList())
-                response.addOrderedCards(candidate.getId());
-            assertTrue(f.game.acceptResponse(f.player.getId(),
-                    com.visitor.protocol.ClientGameMessages.ClientGameMessage.newBuilder()
-                            .setOrderCardsResponse(response).build()));
-            pending.get(3, java.util.concurrent.TimeUnit.SECONDS);
-        } catch (Exception ex) {
-            throw new AssertionError("Forecast execution failed", ex);
-        }
+        f.runWithForecastTopOrder(action);
     }
 
     private UUID[] ids(Card... cards) {

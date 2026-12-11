@@ -22,13 +22,10 @@ public class HiddenCardPromptTest {
             ServerGameMessage opponentBefore = f.game.getLastMessage(f.opponent.getId());
             java.util.concurrent.CompletableFuture<Void> pending =
                     f.game.executeAction(() -> f.game.forecast(f.player.getId(), 3));
-            ServerGameMessage prompt = null;
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
-            while (System.nanoTime() < deadline) {
-                prompt = f.game.getLastMessage(f.player.getId());
-                if (prompt != null && prompt.hasOrderCards() && prompt.getOrderCards().getForecast()) break;
-                Thread.sleep(10);
-            }
+            ServerGameMessage prompt = f.awaitPrompt(
+                    f.player.getId(),
+                    msg -> msg.hasOrderCards() && msg.getOrderCards().getForecast(),
+                    null);
             assertNotNull(prompt);
             assertTrue(prompt.hasOrderCards());
             assertTrue(prompt.getOrderCards().getForecast());
@@ -85,13 +82,10 @@ public class HiddenCardPromptTest {
             java.util.List<Card> original = new java.util.ArrayList<>(f.player.deck);
             java.util.concurrent.CompletableFuture<Void> pending =
                     f.game.executeAction(() -> f.game.forecast(f.player.getId(), 99));
-            ServerGameMessage prompt = null;
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
-            while (System.nanoTime() < deadline) {
-                prompt = f.game.getLastMessage(f.player.getId());
-                if (prompt != null && prompt.hasOrderCards() && prompt.getOrderCards().getForecast()) break;
-                Thread.sleep(10);
-            }
+            ServerGameMessage prompt = f.awaitPrompt(
+                    f.player.getId(),
+                    msg -> msg.hasOrderCards() && msg.getOrderCards().getForecast(),
+                    null);
             assertNotNull(prompt);
             assertEquals(2, prompt.getOrderCards().getCardsToOrderCount());
             assertFalse(pending.isDone());
@@ -112,13 +106,10 @@ public class HiddenCardPromptTest {
             int deck = f.player.deck.size(), hand = f.player.hand.size();
             ServerGameMessage opponent = f.game.getLastMessage(f.opponent.getId());
             CompletableFuture<Void> pending = f.game.executeAction(() -> f.game.forecast(f.player.getId(), 2));
-            ServerGameMessage prompt = null;
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
-            while (System.nanoTime() < deadline) {
-                prompt = f.game.getLastMessage(f.player.getId());
-                if (prompt != null && prompt.hasOrderCards() && prompt.getOrderCards().getForecast()) break;
-                Thread.sleep(10);
-            }
+            ServerGameMessage prompt = f.awaitPrompt(
+                    f.player.getId(),
+                    msg -> msg.hasOrderCards() && msg.getOrderCards().getForecast(),
+                    null);
             assertNotNull(prompt);
             assertEquals(opponent, f.game.getLastMessage(f.opponent.getId()));
             ClientGameMessages.OrderCardsResponse.Builder response =
@@ -202,13 +193,7 @@ public class HiddenCardPromptTest {
                     f.game.selectFromList(f.player.getId(), candidates,
                             candidate -> candidate != invalid, 1, 2, "Choose a card.")));
 
-            ServerGameMessage prompt = null;
-            long deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(3);
-            while (System.nanoTime() < deadline) {
-                prompt = f.game.getLastMessage(f.player.getId());
-                if (prompt != null && prompt.hasSelectFrom()) break;
-                Thread.sleep(10);
-            }
+            ServerGameMessage prompt = f.awaitPrompt(f.player.getId(), ServerGameMessage::hasSelectFrom, null);
             assertNotNull(prompt);
             assertTrue(prompt.hasSelectFrom());
             assertEquals(Types.SelectFromType.LIST, prompt.getSelectFrom().getTargets().getTargetingZone());

@@ -104,18 +104,12 @@ public class MatchSerializationTest {
     }
     private CompletableFuture<Void> prompt() throws Exception {
         AtomicReference<Card> spell = new AtomicReference<>();
-        done(game.executeAction(() -> spell.set(f.hand(new PromptSpell(game,f.player.getId(),selected),f.player))));
+        done(game.executeAction(() -> spell.set(f.hand(new TestEndpoints.PromptSpell(game,f.player.getId(),selected),f.player))));
         done(server.playCard(game.getId(),f.player.getId(),spell.get().getId(),new Arraylist<>()));
         done(server.pass(game.getId(),f.opponent.getId()));
         CompletableFuture<Void> resolve = server.pass(game.getId(),f.player.getId());
         assertNotNull(a.prompts.poll(3,TimeUnit.SECONDS));
         return resolve;
-    }
-    private static class PromptSpell extends Cantrip {
-        PromptSpell(Game game,UUID owner,AtomicInteger selected) {
-            super(game,"Decision",0,null,"",owner);
-            playable.addResolveEffect(() -> selected.set(game.selectX(owner,3)));
-        }
     }
 
     @Test public void privateListPromptPreservesOfferedIdsWithoutLeakingOtherDeckIds() throws Exception {

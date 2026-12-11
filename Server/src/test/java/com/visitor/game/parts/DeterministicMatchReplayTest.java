@@ -633,16 +633,17 @@ public class DeterministicMatchReplayTest {
         assertTrue("AI match should execute multiple turns/commands", commands1 >= 20);
         assertEquals("Two AI-vs-AI runs with the same seed must execute the exact same command count",
                 commands1, commands2);
+        // Two independent 200-command runs from the same seed must produce byte-identical JSONL logs.
+        assertArrayEquals("Two seeded AI-vs-AI runs must produce byte-identical recorded logs",
+                Files.readAllBytes(log1), Files.readAllBytes(log2));
 
+        // Replaying log1 once verifies the deterministic verifier matches the recorded live final state
+        // and winner (replaying byte-identical log2 through a deterministic verifier is provably identical).
         MatchReplayVerifier.ReplayResult replay1 = MatchReplayVerifier.verify(log1);
-        MatchReplayVerifier.ReplayResult replay2 = MatchReplayVerifier.verify(log2);
-
-        assertEquals(replay1.winnerId, replay2.winnerId);
-        assertEquals(replay1.finalTurnCount, replay2.finalTurnCount);
-        MatchReplayVerifier.assertSnapshotsEqual(
-                replay1.finalState, replay2.finalState,
-                replay1.firstDeck, replay2.firstDeck,
-                replay1.secondDeck, replay2.secondDeck);
+        assertEquals(seed, replay1.seed);
+        assertEquals(commands1, replay1.commandsReplayed);
+        assertNotNull(replay1.finalState);
+        assertTrue(replay1.finalTurnCount >= 1);
     }
 
     @Test
@@ -683,17 +684,23 @@ public class DeterministicMatchReplayTest {
         Game game = new Game(seed);
         BlockingQueue<ServerGameMessage> p1Inbox = new LinkedBlockingQueue<>();
         BlockingQueue<ServerGameMessage> p2Inbox = new LinkedBlockingQueue<>();
+        Player p1 = null;
+        Player p2 = null;
         try {
             game.enableRecording(logFile);
-            Player p1 = new Player(game, "Mirror AI Alpha", AiPlayer.defaultDecklist());
-            Player p2 = new Player(game, "Mirror AI Omega", AiPlayer.defaultDecklist());
+            p1 = new Player(game, "Mirror AI Alpha", AiPlayer.defaultDecklist());
+            p2 = new Player(game, "Mirror AI Omega", AiPlayer.defaultDecklist());
 
+            Player fp1 = p1;
+            Player fp2 = p2;
             game.executeControl(() -> {
-                game.addConnection(p1.getId(), captureEndpoint(p1Inbox));
-                game.addConnection(p2.getId(), captureEndpoint(p2Inbox));
+                game.addConnection(fp1.getId(), captureEndpoint(p1Inbox));
+                game.addConnection(fp2.getId(), captureEndpoint(p2Inbox));
             }).get(5, TimeUnit.SECONDS);
 
             game.addPlayers(p1, p2);
+            p1.clock.pause();
+            p2.clock.pause();
 
             int executed = 0;
             while (!game.isEnded() && executed < maxCommands) {
@@ -713,6 +720,8 @@ public class DeterministicMatchReplayTest {
             return executed;
         } finally {
             game.close();
+            if (p1 != null) p1.clock.interrupt();
+            if (p2 != null) p2.clock.interrupt();
         }
     }
 

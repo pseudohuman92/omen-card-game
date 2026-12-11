@@ -77,65 +77,17 @@ import static org.junit.Assert.assertTrue;
  */
 abstract class OmenCards001TestSupport {
 
-    protected static final class DeterministicGame extends Game {
-        private Player primary;
-        private Player secondary;
-
-        void bindPlayers(Player primary, Player secondary) {
-            this.primary = primary;
-            this.secondary = secondary;
-        }
-
-        private Player lookupPlayer(UUID playerId) {
-            if (primary != null && primary.getId().equals(playerId)) return primary;
-            if (secondary != null && secondary.getId().equals(playerId)) return secondary;
-            throw new IllegalArgumentException("Unknown player: " + playerId);
-        }
-
-        @Override
-        public Arraylist<UUID> selectFromZone(
-                UUID player,
-                Base.Zone zone,
-                Predicate<Targetable> valid,
-                int min,
-                int max,
-                String message) {
-            Arraylist<UUID> result = new Arraylist<>();
-            for (Targetable candidate : getAllFrom(player, zone, valid)) {
-                if (result.size() >= max) break;
-                result.add(candidate.getId());
-            }
-            if (result.size() < min) {
-                throw new AssertionError("Insufficient valid targets for prompt: " + message);
-            }
-            return result;
-        }
-
-        @Override
-        public void forecast(UUID playerId, int count) {
-            if (count < 0) throw new IllegalArgumentException("Negative Forecast count");
-            com.visitor.game.Deck deck = lookupPlayer(playerId).deck;
-            Arraylist<Card> inspected = deck.getFromTop(count);
-            if (inspected.isEmpty()) return;
-            List<UUID> top = new ArrayList<>();
-            for (Card card : inspected) top.add(card.getId());
-            deck.reorderForecast(inspected.size(), top, Collections.emptyList());
-            onForecastCompleted(playerId, inspected.size(), 0);
-        }
-    }
-
     protected GameTestFixture f;
-    protected DeterministicGame g;
+    protected com.visitor.game.parts.DeterministicTestGame g;
     protected Player a;
     protected Player b;
 
     @Before
     public void setUp() {
-        g = new DeterministicGame();
+        g = new com.visitor.game.parts.DeterministicTestGame();
         f = new GameTestFixture(g);
         a = f.player;
         b = f.opponent;
-        g.bindPlayers(a, b);
         g.installSourceOwnedTransforms();
     }
 
@@ -145,61 +97,39 @@ abstract class OmenCards001TestSupport {
     }
 
     protected void fund(Player p, int energy, Types.Knowledge color, int amount) {
-        p.addEnergy(energy, false);
-        if (amount > 0) {
-            p.knowledgePool.put(color, amount);
-        }
+        f.fund(p, energy, color, amount);
     }
 
     protected <T extends Card> T board(T card, Player owner) {
-        f.play(card, owner);
-        card.enterPlay();
-        g.flushFacts();
-        return card;
+        return f.board(card, owner);
     }
 
     protected <T extends Card> T discard(T card, Player owner) {
-        card.zone = Discard_Pile;
-        owner.discardPile.add(card);
-        return card;
+        return f.discard(card, owner);
     }
 
     protected void resolveTop() {
-        g.pass(b.getId());
-        g.pass(a.getId());
+        f.resolveTop();
     }
 
     protected Types.TargetSelection selectGroup(Types.Targeting group, UUID... ids) {
-        Types.TargetSelection.Builder builder = Types.TargetSelection.newBuilder().setId(group.getId());
-        for (UUID id : ids) builder.addTargets(id.toString());
-        return builder.build();
+        return GameTestFixture.selectGroup(group, ids);
     }
 
     protected Arraylist<Types.TargetSelection> selections(Types.TargetSelection... items) {
-        Arraylist<Types.TargetSelection> list = new Arraylist<>();
-        list.addAll(Arrays.asList(items));
-        return list;
+        return GameTestFixture.selections(items);
     }
 
     protected Types.AttackerAssignment assignAttack(Card attacker, UUID targetId) {
-        return Types.AttackerAssignment.newBuilder()
-                .setAttackerId(attacker.getId().toString())
-                .setAttacksTo(targetId.toString())
-                .build();
+        return GameTestFixture.assignAttack(attacker, targetId);
     }
 
     protected Types.BlockerAssignment assignBlock(Card blocker, Card attacker) {
-        return Types.BlockerAssignment.newBuilder()
-                .setBlockerId(blocker.getId().toString())
-                .setBlockedBy(attacker.getId().toString())
-                .build();
+        return GameTestFixture.assignBlock(blocker, attacker);
     }
 
-    protected void advanceGlobalTurnAndStart(Player turnOwner) throws Exception {
-        Field turnCount = Base.class.getDeclaredField("turnCount");
-        turnCount.setAccessible(true);
-        turnCount.setInt(g, g.currentGlobalTurn() + 1);
-        g.publishFact(TestFacts.turnStart(turnOwner.getId()), true);
+    protected void advanceGlobalTurnAndStart(Player turnOwner) {
+        f.advanceGlobalTurnAndStart(turnOwner);
     }
 
     protected boolean isKillerUsed(UUID cardId) {

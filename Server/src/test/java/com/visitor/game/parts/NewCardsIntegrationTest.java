@@ -30,9 +30,7 @@ public class NewCardsIntegrationTest {
     @After public void tearDown() throws Exception { f.close(); }
 
     private void fund(CounterMap<Types.Knowledge> knowledge) {
-        f.player.addKnowledge(knowledge);
-        f.player.addEnergy(20, false);
-        f.player.addMaxEnergy(20);
+        f.fundMax(f.player, 20, knowledge);
     }
 
     private <T extends Card> T board(T card, Player owner) {
@@ -42,49 +40,20 @@ public class NewCardsIntegrationTest {
     }
 
     private void resolve() {
-        f.game.pass(f.opponent.getId());
-        f.game.pass(f.player.getId());
+        f.resolveTop();
     }
 
     /** Complete the real private Forecast prompt while stack resolution is suspended. */
     private void resolveWithForecast() {
-        try {
-            com.visitor.protocol.ServerGameMessages.ServerGameMessage previous =
-                    f.game.getLastMessage(f.player.getId());
-            java.util.concurrent.CompletableFuture<Void> pending = f.game.executeAction(() -> resolve());
-            com.visitor.protocol.ServerGameMessages.ServerGameMessage prompt = null;
-            long deadline = System.nanoTime() + java.util.concurrent.TimeUnit.SECONDS.toNanos(3);
-            while (System.nanoTime() < deadline) {
-                prompt = f.game.getLastMessage(f.player.getId());
-                if (prompt != null && prompt != previous
-                        && prompt.hasOrderCards() && prompt.getOrderCards().getForecast()) break;
-                Thread.sleep(10);
-            }
-            assertNotNull("Forecast prompt", prompt);
-            assertTrue("Forecast prompt expected", prompt.hasOrderCards() && prompt.getOrderCards().getForecast());
-            com.visitor.protocol.ClientGameMessages.OrderCardsResponse.Builder response =
-                    com.visitor.protocol.ClientGameMessages.OrderCardsResponse.newBuilder()
-                            .setDecisionId(prompt.getOrderCards().getDecisionId());
-            for (Types.CardP card : prompt.getOrderCards().getCardsToOrderList()) {
-                response.addOrderedCards(card.getId());
-            }
-            assertTrue(f.game.acceptResponse(f.player.getId(),
-                    com.visitor.protocol.ClientGameMessages.ClientGameMessage.newBuilder()
-                            .setOrderCardsResponse(response).build()));
-            pending.get(3, java.util.concurrent.TimeUnit.SECONDS);
-        } catch (Exception ex) {
-            throw new AssertionError("Forecast resolution failed", ex);
-        }
+        f.runWithForecastTopOrder(this::resolve);
     }
 
     private Types.TargetSelection select(Types.Targeting group, UUID... targets) {
-        Types.TargetSelection.Builder selection = Types.TargetSelection.newBuilder().setId(group.getId());
-        for (UUID target : targets) selection.addTargets(target.toString());
-        return selection.build();
+        return GameTestFixture.selectGroup(group, targets);
     }
 
     private Arraylist<Types.TargetSelection> selections(Types.TargetSelection... targets) {
-        return new Arraylist<>(targets);
+        return GameTestFixture.selections(targets);
     }
 
     @Test public void universalCompendiumOffersFiveColorsWithoutDoubleKnowledge() {
