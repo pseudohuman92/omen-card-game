@@ -23,12 +23,14 @@
 | `OMEN-WEB-002` | P2 | In Progress (**Phase 2**: Dark Low Fantasy site rewrite + `WEB-001`) | `RULES-001`, `ART-GUIDE-001`, `LORE-002` (done) | [WEB-002](goals/OMEN-WEB-002.md) |
 | `OMEN-ENGINE-003` | P2 | Approved / Queued (**Phase 2**: `D1`–`D6` after `SET-001`) | `EVENT-001`, `ENGINE-002` (done) | [ENGINE-003](goals/OMEN-ENGINE-003.md) |
 | `OMEN-QA-004` | P2 | Approved / Queued (**Phase 2**: 5 trade-offs approved, after `ENGINE-003`) | `EVENT-001` (done) | [QA-004](goals/OMEN-QA-004.md) |
+| `OMEN-SEC-001` | P1 | In Progress (**Phase 1**: security audit & auth design gate) | `QA-001` (done), unblocked 2026-12-11 | [SEC-001](goals/OMEN-SEC-001.md) |
+| `OMEN-NET-001` | P2 | Planned (**Wave 7**: resilience & bounded queues) | `QA-001` (done), `SEC-001` | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-ART-003` | P2 | Planned (**Wave 7**: regen old art after `LORE-006`/`SET-001`) | `ART-002`, `ART-GUIDE-001` (done), `LORE-006`, `SET-001` | [ART-003](goals/OMEN-ART-003.md) |
 | `OMEN-CLIENT-UX-001` | P2 | Planned (**Wave 7**: settings, Action Log, deck I/O) | `CLIENT-UI-001` (done), `PROTO-003` | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
 | `OMEN-SOCIAL-001` | P3 | Planned (**Wave 7**: private lobbies & spectator) | `PROTO-002`, `REVEAL-001` (done) | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
 | `OMEN-INFRA-001` | P3 | Planned (**Wave 7**: Java/Jetty/Maven/Proto) | `QA-001`, `PROTO-001` (done) | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-CLIENT-TOUCH-001` | P2 | Verified (Automated) / Pending Device Check | `MOBILE-EXPORT-001` (done) | [TOUCH-001](goals/OMEN-CLIENT-TOUCH-001.md) |
-| `OMEN-SEC-001`, `NET-001`, `REPLAY-RECOVERY-001` | — | Deferred / Blocked (`NET-001` on `SEC-001`) | — | [HISTORY](GOALS_HISTORY.md) |
+| `OMEN-REPLAY-RECOVERY-001` | — | Deferred | — | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-WEB-001`, `LORE-003`, `CARDS-002` | — | Closed (folded → `WEB-002`, `LORE-002`, `BALANCE-002`) | — | `goals/*.md` |
 | `OMEN-AUDIO-002`, `TUTORIAL-002`, `AI-001`, `AI-002`, `CLIENT-UI-001`, `SERVER-OBS-001` | — | Complete (Wave 6–7: `d837118`, `cedbae1`, `df026d7`, `c6da24a`, `aed4f5b`, `b6d5350`) | — | `goals/*.md` |
 | `OMEN-PROTO-002`, `COLOR-PIE-001`, `MECHANICS-002`, `LORE-004`, `REVEAL-001`, `LORE-005` | — | Complete (Wave 5: `3e1bac5`, `7642542`, `adbe121`, `f480ed0`, `fbeb327`, `43846b2`) | — | `goals/*.md` |
