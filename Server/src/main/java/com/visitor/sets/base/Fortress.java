@@ -30,7 +30,7 @@ public class Fortress extends Unit {
     public Fortress(Game game, UUID owner) {
         super(game, "Mobile Fortress",
                 5, new CounterMap(YELLOW, 3),
-                "{1}, {Use}: Target allied unit gains 2{S}.\nTransform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Citadel.",
+                "{1}, {Use}: Target allied unit gains 2{S}.\nTransform: This unit grants a total of at least 6{S} to other allied units. Transform into Mobile Bulwark.",
                 0, 5, 5,
                 owner, Defender);
         addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
