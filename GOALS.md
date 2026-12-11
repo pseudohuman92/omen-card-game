@@ -4,7 +4,7 @@
 
 ## Execution Order & Parallel Conflict Matrix
 
-- **Wave 2 (Docs & QA, P1):** `QA-002`, `QA-003`, `DOCS-002`, `RULES-001`, `AUDIT-001` complete; `DOCS-001` Phase 2 running. Do not start Planned/Proposed/Deferred goals without explicit authorization.
+- **Wave 2 (Docs & QA, P1 — Complete):** `QA-002`, `QA-003`, `DOCS-002`, `RULES-001`, `AUDIT-001`, `DOCS-001` all merged and verified. Do not start Planned/Proposed/Deferred goals without explicit authorization.
 - **Wave 3+ (Engine, Protocol & Downstream):** `OMEN-ENGINE-004` / `OMEN-SERVER-001` / `OMEN-CI-001` (P1) & `OMEN-EVENT-001` (P1) → `ENGINE-002` / `PROTO-002` / `REVEAL-001` → `ENGINE-003` / `PROTO-003` → `AI-001` → `AI-002`; parallel UI/Art/Web/Design: `CLIENT-UI-001`, `ART-002`, `TUTORIAL-001`, `AUDIO-001`, `WEB-001`, `SERVER-OBS-001`.
 - **Parallel safety:** Run `python3 .agents/scripts/goal_ctl.py plan <GOALS...>` before concurrent launches; serialize overlapping prefixes.
 
@@ -12,7 +12,6 @@
 
 | Goal ID | Priority | Status | Dependencies | Tracker |
 | :--- | :--- | :--- | :--- | :--- |
-| `OMEN-DOCS-001` | P1 | **Active** (Wave 2: Phase 2 docs reorg) | `OMEN-DOCS-002` (done) | [DOCS-001](goals/OMEN-DOCS-001.md) |
 | `OMEN-EVENT-001` | P1 | **Active** (Wave 3; unblocked) | `QA-001`, `PROTO-001` (done) | [EVENT-001](goals/OMEN-EVENT-001.md) |
 | `OMEN-CLIENT-TOUCH-001` | P2 | **Active** (merged; physical device check open) | None | [TOUCH-001](goals/OMEN-CLIENT-TOUCH-001.md) |
 | `OMEN-ENGINE-004` | P1 | Planned (Citadel, Retaliate, dead hooks) | None | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
@@ -41,6 +40,7 @@
 | `OMEN-SOCIAL-001` | P3 | Planned (private lobbies & spectator mode) | `SERVER-001`, `PROTO-002` | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
 | `OMEN-SEC-001` | P1 | Deferred by user | Explicit resumption + auth design | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-REPLAY-RECOVERY-001` | — | Future / Deferred | Separate from `EVENT-001` | [HISTORY](GOALS_HISTORY.md) |
+| `OMEN-DOCS-001` | P1 | Complete (`0ab6025`; 184 links, 14 aliases, 0 deletions) | `DOCS-002` | [DOCS-001](goals/OMEN-DOCS-001.md) |
 | `OMEN-QA-003` | P1 | Complete (`bb1477e`; 6 fixes, 1287 Srv, 11 Cli, 120 Int) | `QA-002`, `ENGINE-001`, `CLIENT-004` | [QA-003](goals/OMEN-QA-003.md) |
 | `OMEN-QA-002` | P1 | Complete (`64d33ef`; 1284 Srv, 11 Cli, 120 Int, 66 Py) | `QA-001`, `INFRA-PARALLEL-AGENTS` | [QA-002](goals/OMEN-QA-002.md) |
 | `OMEN-AUDIT-001` | P1 | Complete (`45ffbf7`; 9 proposals registered) | None | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
