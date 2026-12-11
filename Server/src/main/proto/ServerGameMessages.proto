@@ -11,10 +11,21 @@ message UpdateGameStateP {
     GameStateP game = 1;
 }
 
+enum GameEndReason {
+    GAME_END_UNSPECIFIED = 0;
+    GAME_END_HEALTH = 1;
+    GAME_END_DECK_OUT = 2;
+    GAME_END_CONCEDE = 3;
+    GAME_END_TIMEOUT = 4;
+    GAME_END_DEBT = 5;
+    GAME_END_ALT_VICTORY = 6;
+}
+
 //This will be send when a player loses a game
 message GameEnd {
     GameStateP game = 1;
     bool win = 2;
+    GameEndReason reason = 3;
 }
 
 //This will be send when a player needs order a list of cards

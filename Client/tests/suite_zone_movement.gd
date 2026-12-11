@@ -101,7 +101,7 @@ static func run(ctx):
 	ctx.expect(impact_calls.size() == 1 and is_equal_approx(float(impact_calls[0][2]), 0.9), "Impact presentation preserves player travel factor")
 	var damage_sounds: Array[StringName] = []
 	SFX.effect_played.connect(func(effect: StringName):
-		if effect == &"damage":
+		if effect in [&"damage", &"damage_unit", &"combat_clash"]:
 			damage_sounds.append(effect))
 	moving.get_combat().set_health(4)
 	board.update_game_state(state)

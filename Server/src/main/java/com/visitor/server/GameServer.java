@@ -414,7 +414,7 @@ public class GameServer {
                     if (message.hasConcede()) {
                         if (game.isPlayer(sender)) {
                             game.addToHistory(sender, message);
-                            game.gameEnd(sender, false);
+                            game.gameEnd(sender, false, com.visitor.protocol.ServerGameMessages.GameEndReason.GAME_END_CONCEDE);
                         }
                     } else if (message.hasOptionalReplacementChoiceResponse()) {
                         game.stopActiveClock();

@@ -62,7 +62,7 @@ public class Player implements Targetable {
         knowledgePool = new CounterMap<>();
         damagable = new Damagable(game, null, 30);
         damagable.setPlayerId(id);
-        clock = new Clock(20 * 60, () -> game.gameEnd(id, false), tick -> game.executeControl(() -> {
+        clock = new Clock(20 * 60, () -> game.gameEnd(id, false, com.visitor.protocol.ServerGameMessages.GameEndReason.GAME_END_TIMEOUT), tick -> game.executeControl(() -> {
             if (!game.isEnded()) tick.run();
         }));
         clock.start();
@@ -108,14 +108,14 @@ public class Player implements Targetable {
     public void receiveDamage(Damage damage, Card source) {
         damagable.receiveDamage(new Damage(damage.amount, false, damage.combat), source);
         if (damagable.getHealth() <= 0) {
-            game.gameEnd(id, false);
+            game.gameEnd(id, false, com.visitor.protocol.ServerGameMessages.GameEndReason.GAME_END_HEALTH);
         }
     }
 
     public void payHealth(int amount) {
         damagable.loseHealth(amount);
         if (damagable.getHealth() <= 0 && !game.isEnded()) {
-            game.gameEnd(id, false);
+            game.gameEnd(id, false, com.visitor.protocol.ServerGameMessages.GameEndReason.GAME_END_HEALTH);
         }
     }
 

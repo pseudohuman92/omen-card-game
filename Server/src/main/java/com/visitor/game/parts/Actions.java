@@ -38,7 +38,7 @@ public class Actions extends PlayerDelegators {
         // Legacy fixture calls retain their synchronous path.
         Arraylist<UUID> drawn=player.draw(count);
         if (player.deck.isEmpty()) {
-            gameEnd(playerId, false);
+            gameEnd(playerId, false, com.visitor.protocol.ServerGameMessages.GameEndReason.GAME_END_DECK_OUT);
         }
         return drawn;
     }

@@ -29,7 +29,7 @@ func _on_pressed():
 	# on the current server phase.
 	if disabled:
 		return
-	SFX.play(&"ui_confirm")
+	SFX.play(&"ui_cancel" if name == "Cancel" else &"ui_confirm")
 	match name:
 		"Keep":
 			GS.gameSocket.keep()

@@ -83,7 +83,7 @@ public class Turns extends Actions {
         int amount = getDebtDue(player);
         if (amount == 0) return true;
         if (getPlayer(player).getEnergy() < amount) {
-            gameEnd(player, false);
+            gameEnd(player, false, com.visitor.protocol.ServerGameMessages.GameEndReason.GAME_END_DEBT);
             return false;
         }
         getPlayer(player).removeEnergy(amount);

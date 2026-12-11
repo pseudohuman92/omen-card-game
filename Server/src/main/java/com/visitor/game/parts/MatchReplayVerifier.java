@@ -347,7 +347,7 @@ public final class MatchReplayVerifier {
                     }
                     game.executeControl(() -> {
                         if (!game.isEnded() && game.isPlayer(sender)) {
-                            game.gameEnd(sender, false);
+                            game.gameEnd(sender, false, com.visitor.protocol.ServerGameMessages.GameEndReason.GAME_END_CONCEDE);
                         }
                     }).get(STEP_TIMEOUT_SECONDS, TimeUnit.SECONDS);
                 } else {

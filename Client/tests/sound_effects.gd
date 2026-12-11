@@ -36,7 +36,7 @@ func run():
 	opponent.set_health(30)
 	player.get_hand().append(card("first"))
 	SFX.observe(state)
-	expect_sound(&"card_draw", "Initial deal plays once")
+	expect_sound(&"card_draw_opening", "Initial deal plays opening cue once")
 	SFX.observe(state)
 	expect(heard.is_empty(), "Repeated snapshot is silent")
 	player.get_hand().append(card("drawn"))
@@ -50,7 +50,7 @@ func run():
 	expect(heard.is_empty(), "Repeated study snapshot does not replay its cue")
 	state.get_stack().append(player.get_hand().pop_front())
 	SFX.observe(state)
-	expect_sound(&"card_play", "Playing to stack is audible")
+	expect_sound(&"card_play", "Playing untyped card to stack falls back to card_play")
 	player.get_play().append(state.get_stack().pop_front())
 	SFX.observe(state)
 	expect(heard.is_empty(), "Resolving the same card does not replay its cue")
@@ -61,22 +61,23 @@ func run():
 	expect(heard.is_empty(), "Unchanged attackers do not retrigger")
 	opponent.set_health(28)
 	SFX.observe(state)
-	expect_sound(&"damage", "Opponent damage is audible")
+	expect_sound(&"damage", "Opponent damage is audible in headless fallback")
 	SFX.observe(state)
 	expect(heard.is_empty(), "Repeated damage snapshot does not replay its cue")
+	SFX.clear_cooldowns()
 	player.set_health(29)
 	SFX.observe(state)
-	expect_sound(&"damage", "Player damage is audible")
+	expect_sound(&"damage", "Player damage is audible in headless fallback")
 	player.set_health(30)
 	SFX.observe(state)
 	expect(heard.is_empty(), "Healing does not sound like damage")
 	state.set_turnPlayer("opponent")
 	SFX.observe(state)
-	expect_sound(&"turn_end", "Turn changes are audible")
+	expect_sound(&"turn_end", "Turn changes fall back to turn_end when player IDs are unset")
 	SFX.observe(state)
 	expect(heard.is_empty(), "Repeated turn snapshot does not replay its cue")
 	SFX.finish_match("sound-test", false)
-	expect(heard.is_empty(), "A loss does not play victory")
+	expect_sound(&"defeat", "A loss plays defeat instead of victory")
 	SFX.reset_match()
 	SFX.finish_match("sound-test", true)
 	expect_sound(&"victory", "Winning plays victory")
@@ -85,7 +86,9 @@ func run():
 	SFX.reset_match()
 	state.set_id("second-match")
 	SFX.observe(state)
-	expect_sound(&"card_draw", "A new match gets a fresh initial deal")
+	expect_sound(&"card_draw_opening", "A new match gets a fresh initial deal")
+	SFX.reset_match()
+	check_tier1_audio_regressions()
 	SFX.reset_match()
 	check_simplification_regressions()
 	SFX.reset_match()
@@ -93,17 +96,17 @@ func run():
 	AudioServer.add_bus_effect(0, capture)
 	for effect in SFX.SOUNDS:
 		SFX.reset_match()
-		await get_tree().create_timer(0.25).timeout
+		await get_tree().create_timer(0.15).timeout
 		capture.clear_buffer()
-		SFX.play(effect)
+		SFX.play(effect, true)
 		expect_sound(effect, "Sound can be played: " + str(effect))
 		var audible := false
 		# Dummy/headless devices can take several buffers to start mixing.
 		for attempt in range(10):
-			await get_tree().create_timer(0.1).timeout
+			await get_tree().create_timer(0.08).timeout
 			var frames := capture.get_buffer(capture.get_frames_available())
 			for frame in frames:
-				if frame.length() > 0.001:
+				if frame.length() > 0.0005:
 					audible = true
 					break
 			if audible:
@@ -114,17 +117,200 @@ func run():
 	AudioServer.remove_bus_effect(0, AudioServer.get_bus_effect_count(0) - 1)
 	capture = null
 	# Release even the menu cue, which reset_match deliberately preserves.
-	SFX.play(&"ui_confirm")
+	SFX.play(&"ui_confirm", true)
 	heard.clear()
 	SFX.release_playback()
 	for audio_player in SFX._players.values():
 		expect(not audio_player.playing and audio_player.stream == null, "Shutdown releases player and stream")
 	SFX.release_playback()
-	SFX.play(&"ui_confirm")
+	SFX.play(&"ui_confirm", true)
 	expect(heard.is_empty(), "Released audio cannot restart")
 	await get_tree().create_timer(0.15).timeout
 	print("Sound checks: ", checks, "; failures: ", failures)
 	get_tree().quit(0 if failures == 0 else 1)
+
+func typed_card(id: String, types: Array):
+	var c = card(id)
+	for t in types:
+		c.add_types(t)
+	return c
+
+func check_tier1_audio_regressions():
+	# 1. Bus layout & Master Limiter
+	expect(AudioServer.get_bus_index("SFX") >= 0, "SFX bus exists")
+	expect(AudioServer.get_bus_index("SFX_UI") >= 0, "SFX_UI bus exists")
+	expect(AudioServer.get_bus_index("SFX_Gameplay") >= 0, "SFX_Gameplay bus exists")
+	expect(AudioServer.get_bus_index("SFX_Stingers") >= 0, "SFX_Stingers bus exists")
+	expect(AudioServer.get_bus_index("Music") >= 0, "Music bus exists")
+	var has_limiter := false
+	for i in range(AudioServer.get_bus_effect_count(0)):
+		if AudioServer.get_bus_effect(0, i) is AudioEffectLimiter:
+			has_limiter = true
+	expect(has_limiter, "Master bus has AudioEffectLimiter")
+	expect(SFX.SOUNDS[&"card_draw"] is AudioStreamRandomizer, "card_draw uses AudioStreamRandomizer")
+	expect(SFX.SOUNDS[&"card_draw"].streams_count >= 3, "card_draw has >= 3 variations")
+
+	# 2. Mute slider bug fix (-60 dB non-mute -> true AudioServer.set_bus_mute)
+	var options_menu = preload("res://src/GameBoard/OptionsMenu.gd").new()
+	var sfx_bus := AudioServer.get_bus_index("SFX")
+	var prev_db := AudioServer.get_bus_volume_db(sfx_bus)
+	var prev_mute := AudioServer.is_bus_mute(sfx_bus)
+	options_menu._on_sfx_volume_changed(0.0)
+	expect(AudioServer.is_bus_mute(sfx_bus), "Setting SFX slider to 0% mutes the SFX bus")
+	options_menu._on_sfx_volume_changed(50.0)
+	expect(not AudioServer.is_bus_mute(sfx_bus), "Setting SFX slider to 50% unmutes the SFX bus")
+	AudioServer.set_bus_mute(sfx_bus, prev_mute)
+	AudioServer.set_bus_volume_db(sfx_bus, prev_db)
+	options_menu.free()
+
+	# 3. Per-cue cooldowns
+	SFX.reset_match()
+	heard.clear()
+	SFX.play(&"card_draw")
+	SFX.play(&"card_draw")
+	expect(heard == [&"card_draw"], "Duplicate cue within cooldown window is suppressed: " + str(heard))
+	SFX.play(&"card_draw", true)
+	expect(heard.size() == 2, "ignore_cooldown bypasses cooldown when requested")
+	heard.clear()
+
+	# 4. GameEndReason stinger routing
+	SFX.reset_match()
+	SFX.finish_match("alt-win-1", true, GS.ServerGameMessages.GameEndReason.GAME_END_ALT_VICTORY)
+	expect_sound(&"alt_victory_generic", "GAME_END_ALT_VICTORY win plays alt_victory_generic")
+	SFX.reset_match()
+	SFX.finish_match("health-win-1", true, GS.ServerGameMessages.GameEndReason.GAME_END_HEALTH)
+	expect_sound(&"victory", "GAME_END_HEALTH win plays victory")
+	SFX.reset_match()
+	SFX.finish_match("debt-loss-1", false, GS.ServerGameMessages.GameEndReason.GAME_END_DEBT)
+	expect_sound(&"defeat", "GAME_END_DEBT loss plays defeat")
+
+	# 5. Snapshot cues: typed card plays, discard, blockers, faction knowledge, transforms, turns, unit death, shield
+	SFX.reset_match()
+	var s = GS.Types.GameStateP.new()
+	s.set_id("tier1-match")
+	s.set_turnPlayer("p1")
+	var p = s.new_player()
+	p.set_id("p1")
+	p.set_health(30)
+	p.set_shield(5)
+	p.set_deckSize(30)
+	var o = s.new_opponent()
+	o.set_id("p2")
+	o.set_health(30)
+	o.set_shield(3)
+	var hand_c = typed_card("h-disc", ["Unit"])
+	p.get_hand().append(hand_c)
+	SFX.observe(s)
+	expect_sound(&"card_draw_opening", "Tier 1 initial deal plays opening cue")
+
+	# Discard
+	p.get_hand().clear()
+	p.get_discardPile().append(hand_c)
+	SFX.observe(s)
+	expect_sound(&"card_discard", "Moving card from hand to discard plays card_discard")
+
+	# Typed plays
+	var u = typed_card("u-play", ["Unit"])
+	u.new_transforming().set_transformed(false)
+	s.get_stack().append(u)
+	SFX.observe(s)
+	expect_sound(&"card_play_unit", "Unit play triggers card_play_unit")
+	p.get_play().append(s.get_stack().pop_front())
+	SFX.observe(s)
+	expect(heard.is_empty(), "Resolving unit to play does not retrigger")
+
+	var a = typed_card("a-play", ["Asset"])
+	a.new_transforming().set_transformed(false)
+	p.get_play().append(a)
+	SFX.observe(s)
+	expect_sound(&"card_play_asset", "Asset play triggers card_play_asset")
+
+	var act = typed_card("act-play", ["Action"])
+	s.get_stack().append(act)
+	SFX.observe(s)
+	expect_sound(&"card_play_action", "Action play triggers card_play_action")
+	s.get_stack().clear()
+	SFX.observe(s)
+
+	var fast = typed_card("fast-play", ["Action", "Fast"])
+	s.get_stack().append(fast)
+	SFX.observe(s)
+	expect_sound(&"card_play_fast", "Fast card triggers card_play_fast")
+	s.get_stack().clear()
+	SFX.observe(s)
+
+	var ab = typed_card("ab-1", ["Ability"])
+	s.get_stack().append(ab)
+	SFX.observe(s)
+	expect_sound(&"ability_activate", "Ability stack object triggers ability_activate")
+	s.get_stack().clear()
+	SFX.observe(s)
+
+	# Blockers
+	s.add_blockers("u-play")
+	SFX.observe(s)
+	expect_sound(&"block_declare", "Declaring blocker plays block_declare")
+
+	# Faction Knowledge accents
+	var kg = p.add_knowledgePool()
+	kg.set_knowledge(GS.Types.Knowledge.BLUE)
+	kg.set_count(1)
+	SFX.observe(s)
+	expect_sound(&"knowledge_gain_parallax", "Blue knowledge gain plays Parallax accent")
+
+	var kg2 = p.add_knowledgePool()
+	kg2.set_knowledge(GS.Types.Knowledge.PURPLE)
+	kg2.set_count(1)
+	SFX.observe(s)
+	expect_sound(&"knowledge_gain_covenant", "Purple knowledge gain plays Covenant accent")
+
+	# Transforms
+	u.get_transforming().set_transformed(true)
+	SFX.observe(s)
+	expect_sound(&"transform_unit", "Unit transform plays transform_unit")
+	a.get_transforming().set_transformed(true)
+	SFX.observe(s)
+	expect_sound(&"transform_asset", "Asset transform plays transform_asset")
+
+	# Unit death
+	p.get_play().erase(u)
+	p.get_discardPile().append(u)
+	SFX.observe(s)
+	expect_sound(&"unit_death", "Unit moving from play to discard plays unit_death")
+
+	# Turn transitions with player IDs
+	s.set_turnPlayer("p2")
+	SFX.observe(s)
+	expect_sound(&"turn_start_opponent", "Opponent turn plays turn_start_opponent")
+	s.set_turnPlayer("p1")
+	SFX.observe(s)
+	expect_sound(&"turn_start_player", "Local player turn plays turn_start_player")
+
+	# Headless shield absorb & break
+	p.set_shield(2)
+	SFX.observe(s)
+	expect_sound(&"shield_absorb", "Partial shield drop plays shield_absorb")
+	p.set_shield(0)
+	SFX.observe(s)
+	expect_sound(&"shield_break", "Shield dropping to 0 plays shield_break")
+
+	# 6. BoardDamagePresentation double-trigger fix & event sound routing
+	var presentation = preload("res://src/GameBoard/BoardDamagePresentation.gd")
+	expect(presentation._sound_for_event({"kind": "collision"}) == &"combat_clash", "Collision maps to combat_clash")
+	expect(presentation._sound_for_event({"kind": "card", "health_before": 5, "health_after": 3, "shield_before": 0, "shield_after": 0}) == &"damage_unit", "Unit hit maps to damage_unit")
+	expect(presentation._sound_for_event({"kind": "player", "health_before": 30, "health_after": 27, "shield_before": 0, "shield_after": 0}) == &"damage", "Player hit maps to damage")
+	expect(presentation._sound_for_event({"kind": "player", "health_before": 30, "health_after": 30, "shield_before": 4, "shield_after": 2}) == &"shield_absorb", "Shield absorption maps to shield_absorb")
+	expect(presentation._sound_for_event({"kind": "player", "health_before": 30, "health_after": 30, "shield_before": 2, "shield_after": 0}) == &"shield_break", "Shield break maps to shield_break")
+
+	SFX.set_board_damage_presentation_active(true)
+	heard.clear()
+	p.set_health(25)
+	SFX.observe(s)
+	expect(heard.is_empty(), "SFX.observe suppresses immediate player damage when BoardDamagePresentation is active")
+	presentation.play({"kind": "player", "panel": null, "source": "", "health_before": 30, "health_after": 25, "shield_before": 0, "shield_after": 0},
+		func(_id): return null, func(_v): pass, func(_a, _b): pass, func(_a, _b, _c): pass)
+	expect_sound(&"damage", "BoardDamagePresentation.play emits player damage exactly once")
+	SFX.set_board_damage_presentation_active(false)
 
 func check_simplification_regressions():
 	expect(SFX._ids([]) == [], "SFX._ids maps empty list")

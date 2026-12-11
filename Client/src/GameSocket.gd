@@ -173,6 +173,7 @@ func decode_proto_message(data):
 		GS.popup_cards = lr.get_cards()
 		GS.popup_message = lr.get_messageP()
 		GS.popup_discard_pile = true
+		SFX.play(&"card_reveal")
 		update_game_state.emit(lr.get_game())
 		if GS.is_spectating_ai_match:
 			_reveal_count += 1
@@ -188,7 +189,7 @@ func decode_proto_message(data):
 		_game_ended = true
 		GS.is_waiting = true
 		update_game_state.emit(lr.get_game())
-		SFX.finish_match(lr.get_game().get_id(), lr.get_win())
+		SFX.finish_match(lr.get_game().get_id(), lr.get_win(), lr.get_reason())
 		game_ended.emit(lr.get_win())
 
 	# These schema features have no complete decision UI in this client yet.
@@ -197,6 +198,7 @@ func decode_proto_message(data):
 		var order_request = message.get_orderCards()
 		if order_request.get_forecast():
 			GS.gameState = order_request.get_game()
+			SFX.play(&"card_reveal")
 			update_game_state.emit(order_request.get_game())
 			_show_forecast_decision(order_request)
 		else:
