@@ -20,7 +20,7 @@
 | `OMEN-LORE-006` | P2 | Approved / Queued (**Phase 2** right after `BALANCE-002`) | `LORE-004`, `LORE-005` (done) | [LORE-006](goals/OMEN-LORE-006.md) |
 | `OMEN-SET-001` | P2 | Approved / Queued (**Phase 2**: `1B`/`2A`/`3A`/`4A` right after `LORE-006`) | `SERVER-001` (done) | [SET-001](goals/OMEN-SET-001.md) |
 | `OMEN-PROTO-003` | P2 | In Progress (**Phase 2**: delta sync impl) | `EVENT-001`, `PROTO-002`, `REVEAL-001` (done) | [PROTO-003](goals/OMEN-PROTO-003.md) |
-| `OMEN-WEB-002` | P2 | Phase 1 Done / Awaiting Design Sign-Off (`D1`–`D4`) | `RULES-001`, `ART-GUIDE-001`, `LORE-002` (done) | [WEB-002](goals/OMEN-WEB-002.md) |
+| `OMEN-WEB-002` | P2 | In Progress (**Phase 2**: Dark Low Fantasy site rewrite + `WEB-001`) | `RULES-001`, `ART-GUIDE-001`, `LORE-002` (done) | [WEB-002](goals/OMEN-WEB-002.md) |
 | `OMEN-ENGINE-003` | P2 | Approved / Queued (**Phase 2**: `D1`–`D6` after `SET-001`) | `EVENT-001`, `ENGINE-002` (done) | [ENGINE-003](goals/OMEN-ENGINE-003.md) |
 | `OMEN-QA-004` | P2 | Approved / Queued (**Phase 2**: 5 trade-offs approved, after `ENGINE-003`) | `EVENT-001` (done) | [QA-004](goals/OMEN-QA-004.md) |
 | `OMEN-ART-003` | P2 | Planned (**Wave 7**: regen old art after `LORE-006`/`SET-001`) | `ART-002`, `ART-GUIDE-001` (done), `LORE-006`, `SET-001` | [ART-003](goals/OMEN-ART-003.md) |
