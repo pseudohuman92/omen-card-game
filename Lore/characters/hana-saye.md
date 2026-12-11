@@ -2,19 +2,19 @@
 
 **STATUS: CANON — author-approved 2026-12-07.** Biography, psychology, everyday behaviour, private vulnerabilities, secrets, relationships and dialogue style are established character canon. Illustrative dialogue is a voice reference, not an utterance already spoken. Future arcs remain hypothetical.
 
-**Canon source:** [Aegis Directorate faction bible](https://github.com/pseudohuman92/omen-card-game/blob/main/Lore/factions/aegis-directorate.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
+**Canon source:** [Aegis Directorate faction bible](../factions/aegis-directorate.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
 
 ## Function
 
-**Faction:** Aegis Directorate. **Established role:** Internal Assurance inspector advocating public review of indefinite restrictions.
+**Faction:** Aegis Directorate. **Established role:** Internal Assurance compliance inspector advocating independent public review of indefinite restrictions.
 
 ## Biography and formative pressures
 
-Entered institutional oversight believing careful audits could protect the public from abuse; learned that audit access itself can be politically controlled.
+Entered institutional oversight believing careful audits could protect residents from private-security abuse; learned that audit access itself can be controlled by executive charter.
 
 ## Psychology and motivations
 
-**Conscious goal:** Make emergency restrictions reviewable, appealable and proportionate. **Underlying need:** Recognise when reform requires open opposition rather than another confidential memorandum. **Defensive pattern:** Under stress, the character tends to overuse the very principle that makes them valuable to their faction.
+**Conscious goal:** Make emergency restrictions reviewable, appealable and proportionate. **Underlying need:** Recognise when reform requires open opposition rather than another confidential memorandum. **Defensive pattern:** Under stress, she doubles down on procedural documentation—filing tighter addenda and narrower findings—when the moment calls for breaking ranks.
 
 ## Surface and everyday behaviour
 
@@ -30,7 +30,7 @@ Elian respects her competence but fears destabilisation; Oren could become a key
 
 ## Dialogue voice
 
-**Voice guidance:** Patient interviewer, unflinching with superiors, records the exact wording of orders. **Illustrative original line (not a canonical quotation):** “If the order is justified, it can survive being examined.”
+**Voice guidance:** Asks quiet, sequential follow-up questions in neutral compliance phrasing, quoting a speaker's own directives back verbatim without raising her tone. **Illustrative original line (not a canonical quotation):** “If the order is justified, it can survive being examined.”
 
 ## Potential future story arc
 
@@ -38,7 +38,7 @@ She uncovers an unjustified restriction and must decide whether to release evide
 
 ## Story pressure
 
-The Unsealing forces Hana Saye to decide whether their faction's defining virtue still justifies the cost it imposes on others. The arc is a possible future development, not an event that has occurred.
+The Unsealing tests whether Hana Saye can still reform the Directorate's compliance apparatus from inside—or whether loyalty to procedure makes her complicit in its silence. The arc is a possible future development, not an event that has occurred.
 
 ## Continuity
 

@@ -2,7 +2,7 @@
 
 **STATUS: CANON — author-approved 2026-12-07.** The biography, psychology, everyday behaviour, private vulnerabilities, secrets, relationship dynamics and dialogue style in this dossier are established character canon. Illustrative dialogue is a voice reference, not a line already spoken in the story. Future decisions and proposed story arcs remain hypothetical, not completed events.
 
-**Canon source:** [Primordial Strain faction bible](https://github.com/pseudohuman92/omen-card-game/blob/main/Lore/factions/primordial-strain.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
+**Canon source:** [Primordial Strain faction bible](../factions/primordial-strain.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
 
 ## Function
 
@@ -14,7 +14,7 @@ Built medical competence in improvised clinics where ordinary triage assumptions
 
 ## Psychology and motivations
 
-**Conscious goal:** Keep the Nests alive without turning patients into resources. **Underlying need:** Accept that a competent adult may choose a dangerous transformation she would refuse herself. **Defensive pattern:** Under stress, the character tends to overuse the very principle that makes them valuable to their faction.
+**Conscious goal:** Keep the Nests alive without turning patients into resources. **Underlying need:** Accept that a competent adult may choose a dangerous transformation she would refuse herself. **Defensive pattern:** Under stress, she becomes fiercely paternalistic, guarding patients so tightly against outside coercion that she begins overriding their own risk tolerance.
 
 ## Surface and everyday behaviour
 
@@ -26,11 +26,11 @@ Maintains private notes on a failed intervention she fears could be repeated by 
 
 ## Relationships
 
-Sable Korr disputes her restraint; Tomas Reed is a trusted Tracker whose autonomy she sometimes underestimates. Nadi Rahal may share her patient-rights aims, without a canon meeting.
+Sable Korr disputes her restraint; Tomas Reed is a trusted Tracker whose autonomy she sometimes underestimates. Nadi Rahal may share her patient-rights aims and Dr. Corin Hale could align on clinical consent, without any canon meeting.
 
 ## Dialogue voice
 
-**Voice guidance:** Dry humour, economical movements, hands always checking supplies; explains risk without promising a cure. **Illustrative original line (not a canonical quotation):** “Surviving is not the same as consenting.”
+**Voice guidance:** Unhurried, unsentimental triage cadence—short practical sentences leavened with gallows humour, always naming side effects before benefits. **Illustrative original line (not a canonical quotation):** “Surviving is not the same as consenting.”
 
 ## Potential future story arc
 
@@ -38,7 +38,7 @@ When a treatment might save a child at a severe cost, she must protect consent e
 
 ## Story pressure
 
-The Unsealing forces Edda Vale to decide whether their faction's defining virtue still justifies the cost it imposes on others. The arc is a potential future development, not an event that has occurred.
+The Unsealing tests whether Edda Vale's fierce protection of bodily autonomy can coexist with the right of desperate adults to choose irreversible risk. The arc is a potential future development, not an event that has occurred.
 
 ## Continuity
 

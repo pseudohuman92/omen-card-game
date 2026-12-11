@@ -2,7 +2,7 @@
 
 **STATUS: CANON — author-approved 2026-12-07.** The biography, psychology, everyday behaviour, private vulnerabilities, secrets, relationship dynamics and dialogue style in this dossier are established character canon. Illustrative dialogue is a voice reference, not a line already spoken in the story. Future decisions and proposed story arcs remain hypothetical, not completed events.
 
-**Canon source:** [Parallax Institute faction bible](https://github.com/pseudohuman92/omen-card-game/blob/main/Lore/factions/parallax.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
+**Canon source:** [Parallax Institute faction bible](../factions/parallax.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
 
 ## Function
 
@@ -14,7 +14,7 @@ Learned archival discipline from cases in which the most convenient version of a
 
 ## Psychology and motivations
 
-**Conscious goal:** Make contradictions available before any faction can monopolise them. **Underlying need:** Understand that the right to publish is constrained by the rights of those described. **Defensive pattern:** Under stress, the character tends to overuse the very principle that makes them valuable to their faction.
+**Conscious goal:** Make contradictions available before any faction can monopolise them. **Underlying need:** Understand that the right to publish is constrained by the rights of those described. **Defensive pattern:** Under stress, he treats disclosure as an absolute duty, prioritising the completeness of the public record over the immediate safety of named witnesses.
 
 ## Surface and everyday behaviour
 
@@ -26,11 +26,11 @@ Has prepared a conditional release of sensitive records but has not decided whic
 
 ## Relationships
 
-Mara respects his methods but fears his timing; Nadi challenges his assumption that testimony is public property. Hana Saye offers a possible cross-faction counterpart, not an existing alliance.
+Mara respects his methods but fears his timing; Nadi challenges his assumption that testimony is public property. Hana Saye offers a possible cross-faction counterpart, and Nera Quill could intersect with his work over conflicting archives, neither being an existing alliance.
 
 ## Dialogue voice
 
-**Voice guidance:** Patient, exacting, quietly defiant; records source and chain of custody even in personal correspondence. **Illustrative original line (not a canonical quotation):** “A contradiction is not an error until we know which account is wrong.”
+**Voice guidance:** Unhurried, dry and exact—cites dates, version numbers and provenance naturally, turning disagreements back to what the record actually states. **Illustrative original line (not a canonical quotation):** “A contradiction is not an error until we know which account is wrong.”
 
 ## Potential future story arc
 
@@ -38,7 +38,7 @@ An archive leak saves lives while exposing a vulnerable patient; he must build a
 
 ## Story pressure
 
-The Unsealing forces Ilya Sorn to decide whether their faction's defining virtue still justifies the cost it imposes on others. The arc is a potential future development, not an event that has occurred.
+The Unsealing tests whether Ilya Sorn can distinguish principled transparency from reckless exposure when real people live inside his files. The arc is a potential future development, not an event that has occurred.
 
 ## Continuity
 

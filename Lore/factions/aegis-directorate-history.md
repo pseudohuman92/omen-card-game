@@ -4,32 +4,32 @@
 
 ## Description
 
-The Aegis Directorate measures legitimacy in continuity: electricity remains on, checkpoints remain staffed, shelters open and the walls hold. Its fortified districts provide genuine refuge from anomalous threats, but access comes with registration, monitoring and restrictions on movement. In Aegis territory, safety is both a public service and an instrument of obedience.
+The Aegis Directorate is a private, transnational security, containment and defense consortium that measures legitimacy in continuity: electricity remains on, checkpoints remain staffed, shelters open and the walls hold. Its contracted fortified enclaves provide genuine refuge from anomalous threats, but access comes with registration, monitoring and restrictions on movement. Inside Aegis-contracted zones, safety is both a contracted service and an instrument of compliance.
 
 ## History
 
-**Origins:** emergency security and civil-infrastructure authorities began coordinating after a succession of unexplained urban incidents. **Growth:** temporary measures became permanent as the Directorate standardised equipment, automated surveillance and absorbed local protection systems. **Present:** ancient structures beneath defended districts threaten its claim that every hazard can be catalogued and contained.
+**Origins:** private security contractors, hazard-containment firms and civil-infrastructure operators formed a transnational consortium after a succession of unexplained urban incidents. **Growth:** temporary municipal defense contracts became permanent as the Directorate standardised equipment, automated perimeter surveillance, built industrial R&D facilities and absorbed local protection grids. **Present:** ancient structures beneath defended enclaves threaten its claim that every hazard can be catalogued and contained.
 
 ## Organisation
 
-**Civic Protection Bureaus** manage shelters and rationing; **Containment Command** controls anomalous incidents; **Systems Directorate** maintains drones and barriers; and **Internal Assurance** audits compliance. Their competing mandates create bureaucratic fault lines.
+**Civic Protection Bureaus** manage contracted shelters, emergency logistics and utility continuity; **Containment Command** enforces private perimeters and anomalous-incident response; **Systems Directorate** runs industrial R&D, drones and barrier grids; and **Internal Assurance** audits contractual and operational compliance. Their competing mandates create institutional fault lines.
 
 ## Internal conflicts
 
-Humanitarian officers argue that protection without rights becomes captivity; security hardliners insist that one breach can kill thousands. Engineers want transparent failure reports, while political overseers suppress data to maintain public confidence. Field commanders must decide whether orders remain legitimate when the system issuing them is compromised.
+Humanitarian officers argue that contracted protection without rights becomes private captivity; security hardliners insist that one breach can kill thousands. Engineers want transparent failure reports, while executive overseers suppress data to preserve client and public confidence. Field commanders must decide whether directives remain legitimate when the system issuing them is compromised.
 
 ## Relationships
 
-**Ash:** direct insurgent adversary; both compete for civilian trust. **Parallax:** indispensable research partner and dangerous independent knowledge-holder. **Strain:** subject of quarantine and medical triage, often denied personhood by policy. **Covenant:** officially criminalised, yet potentially useful for recovering lost operatives or information.
+**Ash:** direct insurgent adversary; both compete for civilian trust. **Parallax:** indispensable research partner and dangerous independent knowledge-holder. **Strain:** subject of contracted quarantine and medical triage, often denied full autonomy by policy. **Covenant:** officially blacklisted under Directorate compliance charters, yet potentially useful for discreetly recovering lost operatives or information.
 
 ## Narrative hooks
 
-A checkpoint officer is ordered to deny entry to a child whose anomaly poses no demonstrated threat. A shield network starts protecting a location absent from official maps. An internal auditor discovers that the oldest containment protocols predate the Directorate by centuries.
+A checkpoint officer is ordered to deny entry to a child whose anomaly poses no demonstrated threat. A shield network starts protecting a location absent from official schematics. An internal auditor discovers that the oldest containment protocols predate the Directorate by centuries.
 
 ## Story pressure
 
-Aegis must confront whether its institutions exist to protect people or whether people have become expendable components of its security system.
+Aegis must confront whether its consortium exists to protect people or whether people have become expendable components of its security contracts.
 
 ## Continuity
 
-Preserve standardised advanced equipment, surveillance, disciplined order and authoritarian protection. Civic Protection Bureaus, Containment Command, Systems Directorate and Internal Assurance are canonical institutional units. No exact founding date or universally legitimate leadership claim is established.
+Preserve standardised advanced equipment, surveillance, disciplined order and corporate-paramilitary containment. Civic Protection Bureaus, Containment Command, Systems Directorate and Internal Assurance are canonical institutional units. Aegis is a private/transnational organization, not a sovereign nation-state; no exact founding date or universally legitimate mandate is established.

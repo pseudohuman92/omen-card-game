@@ -118,17 +118,17 @@ Earlier guidelines relied too heavily on a shared "dark concrete + single colour
 ---
 
 ### 4.5 Aegis — The Aegis Directorate (Yellow)
-**Theme:** Order, engineered security, authoritarian protection, institutional continuity (*"Continuity is care"*).
+**Theme:** Order, engineered security, corporate-paramilitary containment, institutional continuity (*"Continuity is care"*).
 
 - **Silhouette & Shape Language:** **Monolithic, chamfered, modular, and strictly symmetrical** silhouettes. Broad locked-shoulder armour profiles, **45°/60° beveled edges**, repeating **hexagonal** shield and wall geometry, crisp standardized helmets/visors, upright riot-shield formations, and heavy architectural lintels.
-- **Architectural & Environmental Motifs:** Fortified residential bastions (*Bastion Nine*), brutalist concrete checkpoints, integrated transit/surveillance hubs, automated assembly lines, clean floodlit containment gates, tiered command bridges, radar/shield pylons.
+- **Architectural & Environmental Motifs:** Contracted fortified residential enclaves (*Bastion Nine*), private brutalist concrete checkpoints, industrial R&D and barrier-manufacturing plants, integrated transit/surveillance hubs, automated assembly lines, clean floodlit containment gates, tiered operations bridges, radar/shield pylons.
 - **Lighting Temperature, Contrast & Atmosphere:** **High-contrast architectural floodlighting**—cool neutral **3800–4800K** stadium/security floodlights across poured concrete, sharply contrasted with **3000K pure industrial amber-gold** barrier projections, visor strips, and status beacons. **Crisp, scrubbed, smoke-free air** (or clean rain-streaked night) with hard-edged cast shadows and clean volumetric light cones.
 - **Surface & Material Vocabulary:** Poured brutalist concrete (clean, unrusted), bead-blasted dark graphite/titanium alloys, matte ceramic composite armour plates, tinted ballistic polycarbonate riot shields, knurled machined steel, recessed amber LED strips, crisp stencilled unit numbers.
-- **Camera, Framing & Composition:** **Monumental, locked-off authoritarian control.** Use **strict one-point perspective**, **bilateral symmetry**, perfectly vertical architectural lines (zero Dutch tilt), low imposing angles, and repeating rhythmic formations of identical units or pylons.
-- **Signature Color-Accent Ratios:** **75%** cool neutral graphite, poured concrete, and brushed gunmetal (explicitly free of Ash's warm rust/soot); **15%** matte titanium and dark machined bronze; **10%** high-chroma **industrial amber / hazard gold** (shifted toward yellow-gold, never orange-red) for shields, visors, and command insignia.
+- **Camera, Framing & Composition:** **Monumental, locked-off institutional control.** Use **strict one-point perspective**, **bilateral symmetry**, perfectly vertical architectural lines (zero Dutch tilt), low imposing angles, and repeating rhythmic formations of identical units or pylons.
+- **Signature Color-Accent Ratios:** **75%** cool neutral graphite, poured concrete, and brushed gunmetal (explicitly free of Ash's warm rust/soot); **15%** matte titanium and dark machined bronze; **10%** high-chroma **industrial amber / hazard gold** (shifted toward yellow-gold, never orange-red) for shields, visors, and consortium insignia.
 - **Symbols & Restrained Anomalies:** Hexagons, interlocking shields, precision gears, symmetrical geometric wings, clean chevron-barriers, restrained hard-edged amber forcefields and grid-like containment fields.
 - **Do / Never Do:**
-  - **DO:** Make every uniform, drone, and wall look standardized, maintained, manufactured, and engineered; let Aegis look genuinely protective *and* intimidatingly controlling.
+  - **DO:** Make every uniform, drone, and wall look standardized, maintained, manufactured, and engineered; let Aegis look genuinely protective *and* intimidatingly controlling as a private security consortium.
   - **NEVER DO:** Never let Aegis drift into warm orange fire/rust (that belongs to Ash), never use chaotic handheld tilts, and never depict ornate medieval gold/paladin filigree.
 
 ---

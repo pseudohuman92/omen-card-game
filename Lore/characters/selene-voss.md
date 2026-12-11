@@ -2,7 +2,7 @@
 
 **STATUS: CANON — author-approved 2026-12-07.** Biography, psychology, everyday behaviour, private vulnerabilities, secrets, relationships and dialogue style are established character canon. Illustrative dialogue is a voice reference, not an utterance already spoken. Future arcs remain hypothetical.
 
-**Canon source:** [Hollow Covenant faction bible](https://github.com/pseudohuman92/omen-card-game/blob/main/Lore/factions/hollow-covenant.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
+**Canon source:** [Hollow Covenant faction bible](../factions/hollow-covenant.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
 
 ## Function
 
@@ -14,7 +14,7 @@ Rose through circles where a reliable witness could protect vulnerable people fr
 
 ## Psychology and motivations
 
-**Conscious goal:** Preserve the credibility of sworn obligations. **Underlying need:** Admit that an agreement can be procedurally exact and morally invalid. **Defensive pattern:** Under stress, the character tends to overuse the very principle that makes them valuable to their faction.
+**Conscious goal:** Preserve the credibility of sworn obligations. **Underlying need:** Admit that an agreement can be procedurally exact and morally invalid. **Defensive pattern:** Under stress, she retreats into strict literalism—treating the exact wording of an agreement as an unbreakable shield against having to judge its cruelty.
 
 ## Surface and everyday behaviour
 
@@ -26,11 +26,11 @@ Keeps a private record of an agreement she upheld despite believing its benefici
 
 ## Relationships
 
-Corin Hale is a reformist adversary within the Covenant; Nera Quill is a junior Keeper whose discovery may test Selene's doctrine.
+Corin Hale is a reformist adversary within the Covenant; Nera Quill is a junior Keeper whose discovery may test Selene's doctrine. Sable Korr is a possible cross-faction counterpart over whether survival can override consent, without any established meeting.
 
 ## Dialogue voice
 
-**Voice guidance:** Measured, ceremonious, listens without interruption; rarely promises anything casually. **Illustrative original line (not a canonical quotation):** “Say exactly what you are asking me to witness.”
+**Voice guidance:** Slow, formal and sparing with contractions—speaks as if every sentence might later be read aloud before a concordance, weighing verbs with legalistic precision. **Illustrative original line (not a canonical quotation):** “Say exactly what you are asking me to witness.”
 
 ## Potential future story arc
 
@@ -38,7 +38,7 @@ A contract's literal fulfilment harms its intended beneficiary; Selene must deci
 
 ## Story pressure
 
-The Unsealing forces Selene Voss to decide whether their faction's defining virtue still justifies the cost it imposes on others. The arc is a possible future development, not an event that has occurred.
+The Unsealing forces Selene Voss to confront whether preserving the letter of a sworn obligation is worth destroying the person it was meant to protect. The arc is a possible future development, not an event that has occurred.
 
 ## Continuity
 

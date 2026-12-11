@@ -2,7 +2,7 @@
 
 **STATUS: CANON — author-approved 2026-12-07.** Biography, psychology, everyday behaviour, private vulnerabilities, secrets, relationships and dialogue style are established character canon. Illustrative dialogue is a voice reference, not an utterance already spoken. Future arcs remain hypothetical.
 
-**Canon source:** [Ash Front faction bible](https://github.com/pseudohuman92/omen-card-game/blob/main/Lore/factions/ash-front.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
+**Canon source:** [Ash Front faction bible](../factions/ash-front.md). **Setting:** contemporary Omen during the canonical Unsealing; the supernatural explanation remains unresolved.
 
 ## Function
 
@@ -14,7 +14,7 @@ Kept power and water running through shortages and sabotage, becoming politicall
 
 ## Psychology and motivations
 
-**Conscious goal:** Protect civilian services from both occupation and revolutionary grandstanding. **Underlying need:** Accept that technical expertise confers responsibility for political choices. **Defensive pattern:** Under stress, the character tends to overuse the very principle that makes them valuable to their faction.
+**Conscious goal:** Protect civilian services from both occupation and revolutionary grandstanding. **Underlying need:** Accept that technical expertise confers responsibility for political choices. **Defensive pattern:** Under stress, she retreats into strict technical neutrality—framing every dispute as load capacity and wiring limits to avoid claiming political authority.
 
 ## Surface and everyday behaviour
 
@@ -30,7 +30,7 @@ Rhea relies on her practical judgment; Jax resents her ability to block destruct
 
 ## Dialogue voice
 
-**Voice guidance:** Plain-spoken, precise about practical limits, impatient with heroic rhetoric; carries annotated repair schedules. **Illustrative original line (not a canonical quotation):** “A slogan cannot keep a ventilator running.”
+**Voice guidance:** Dry, grounded and matter-of-fact—speaks in amperage, water pressure and hours of fuel, deflating grand rhetoric with one blunt material fact. **Illustrative original line (not a canonical quotation):** “A slogan cannot keep a ventilator running.”
 
 ## Potential future story arc
 
@@ -38,7 +38,7 @@ A district must choose between sustaining a clinic and powering an uncertain con
 
 ## Story pressure
 
-The Unsealing forces Mina Sol to decide whether their faction's defining virtue still justifies the cost it imposes on others. The arc is a possible future development, not an event that has occurred.
+The Unsealing tests whether Mina Sol can protect essential services without becoming the silent arbiter of which neighbours keep the lights on. The arc is a possible future development, not an event that has occurred.
 
 ## Continuity
 
