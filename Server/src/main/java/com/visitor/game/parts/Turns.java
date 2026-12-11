@@ -90,20 +90,40 @@ public class Turns extends Actions {
         return true;
     }
 
+    private void evaluatePreRefreshTurnStartTransforms() {
+        com.visitor.game.Player current = getPlayer(turnPlayer);
+        if (current == null) return;
+        for (com.visitor.card.Card card : new com.visitor.helpers.Arraylist<>(current.playArea)) {
+            if (ended) return;
+            if (card.zone == Zone.Play && turnPlayer.equals(card.controller)) {
+                card.onPreRefreshTurnStart(turnCount);
+            }
+        }
+        if (ended) return;
+        processPendingTransformsAtCheckpoint();
+    }
+
     private void newTurn() {
         clearTurnHistory();
         boolean drawThisTurn = turnCount > 0;
         if (drawThisTurn) turnPlayer = this.getOpponentId(turnPlayer);
         activePlayer = turnPlayer;
         passCount = 0;
-        // Refresh precedes the normal draw, including on a turn that ends by deck exhaustion.
+        turnCount++;
+        // Rule 403.1 Step 1: Evaluate turn-start Asset Transforms before resource/Shield refresh
+        // so a newly transformed The Iron Citadel triggers in Step 5 of this same turn.
+        evaluatePreRefreshTurnStartTransforms();
+        if (ended) return;
+        // Rule 403.1 Step 2: Refresh precedes the normal draw, including on a turn that ends by deck exhaustion.
         getPlayer(turnPlayer).newTurn();
+        // Rule 403.1 Step 3: Debt repayment
         if (!repayDebtAtTurnStart(turnPlayer) || ended) return;
+        // Rule 403.1 Step 4: Normal turn draw (opening turn excluded)
         if (drawThisTurn) {
             draw(turnPlayer, 1);
             if (ended) return;
         }
-        turnCount++;
+        // Rule 403.1 Step 5: Other start-of-turn abilities
         processBeginEvents();
         if (ended) return;
         changePhase();

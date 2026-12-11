@@ -442,8 +442,8 @@ public class TransformDestinationFactoriesTest {
                     fixture.game, fixture.player.getId()), fixture.player);
             java.lang.reflect.Field field = Base.class.getDeclaredField("turnCount");
             field.setAccessible(true);
-            site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
-            site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+            site.onPreRefreshTurnStart(fixture.game.currentGlobalTurn());
+            site.onPreRefreshTurnStart(fixture.game.currentGlobalTurn());
             assertEquals(0, site.getTransformProgress().total());
             field.setInt(fixture.game, 1);
             site.triggeringForTransform().checkEvent(Event.damage(site,
@@ -453,17 +453,18 @@ public class TransformDestinationFactoriesTest {
             assertEquals(0, site.getTransformProgress().total());
             site.triggeringForTransform().checkEvent(Event.damage(site,
                     fixture.player.getId(), new com.visitor.card.containers.Damage(1)));
-            site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+            site.onPreRefreshTurnStart(fixture.game.currentGlobalTurn());
             assertEquals(0, site.getTransformProgress().total());
             assertEquals(0, fixture.game.pendingTransformCount());
             for (int turn = 2; turn <= 4; turn++) {
                 field.setInt(fixture.game, turn);
-                site.triggeringForTransform().checkEvent(Event.turnStart(fixture.opponent.getId()));
                 site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+                assertEquals("Ordinary Turn_Start event must not credit Citadel interval", turn - 2, site.getTransformProgress().total());
+                site.onPreRefreshTurnStart(fixture.game.currentGlobalTurn());
                 assertEquals(turn - 1, site.getTransformProgress().total());
             }
             assertEquals(1, fixture.game.pendingTransformCount());
-            site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+            site.onPreRefreshTurnStart(fixture.game.currentGlobalTurn());
             assertEquals(3, site.getTransformProgress().total());
             assertEquals(1, fixture.game.pendingTransformCount());
         }
@@ -514,20 +515,20 @@ public class TransformDestinationFactoriesTest {
             site.enterPlay();
             java.lang.reflect.Field turnField = Base.class.getDeclaredField("turnCount");
             turnField.setAccessible(true);
-            site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+            site.onPreRefreshTurnStart(fixture.game.currentGlobalTurn());
             fixture.game.addShield(fixture.player.getId(), 2, false);
             int health = fixture.player.damagable.getHealth();
             fixture.game.dealDamage(attacker.getId(), fixture.player.getId(), 2);
             fixture.game.processEvents();
             assertEquals(health, fixture.player.damagable.getHealth());
             turnField.setInt(fixture.game, 1);
-            site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+            site.onPreRefreshTurnStart(fixture.game.currentGlobalTurn());
             assertEquals(1, site.getTransformProgress().total());
             fixture.game.dealDamage(attacker.getId(), fixture.player.getId(), 1);
             fixture.game.processEvents();
             assertEquals(health - 1, fixture.player.damagable.getHealth());
             turnField.setInt(fixture.game, 2);
-            site.triggeringForTransform().checkEvent(Event.turnStart(fixture.player.getId()));
+            site.onPreRefreshTurnStart(fixture.game.currentGlobalTurn());
             assertEquals(1, site.getTransformProgress().total());
             assertEquals(0, fixture.game.pendingTransformCount());
         }

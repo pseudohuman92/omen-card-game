@@ -80,13 +80,6 @@ public class Playable {
         return this;
     }
 
-    public Playable setResearch(int count) {
-        if (count < 1 || !card.isStudiable())
-            throw new IllegalArgumentException("Research requires a studiable card and a positive value");
-        card.addKeyword(Card.Keyword.Research, count, false);
-        return this;
-    }
-
     public Playable setSlow() {
         playTimingCondition = () -> game.canPlaySlow(card.controller);
         return this;
@@ -127,11 +120,9 @@ public class Playable {
      * Called by client to check if you can play this card in current game state.
      */
     public final boolean canPlay(boolean withResources) {
-        // Research must reach zero. A normal study blocks play for this turn,
-        // whereas spending a Research point does not.
+        // A normal study blocks play for this turn.
         boolean result = (!withResources || (playResourceCondition.get() && playTimingCondition.get())) &&
-                card.zone == Hand && card.getKeywordValue(Card.Keyword.Research) == 0 &&
-                (!card.isStudiedThisTurn() || card.wasStudiedWithResearchThisTurn());
+                card.zone == Hand && !card.isStudiedThisTurn();
         for (Supplier<Boolean> additionalCondition : playAdditionalConditions) {
             result = result && additionalCondition.get();
         }

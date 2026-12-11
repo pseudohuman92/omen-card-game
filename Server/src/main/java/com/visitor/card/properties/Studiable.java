@@ -13,8 +13,7 @@ import java.util.function.Supplier;
 
 /**
  * Owns study eligibility and results for a card in hand. A normal study grants
- * energy capacity and knowledge once per game; Research spends one keyword point
- * instead and may be repeated while points remain.
+ * energy capacity and knowledge once per game.
  */
 public class Studiable {
 
@@ -24,7 +23,6 @@ public class Studiable {
     private final boolean purging;
     private boolean studied;
     private boolean studiedThisGame;
-    private boolean researchedThisTurn;
 
     private final Arraylist<Supplier<Boolean>> studyConditions;
     private final Arraylist<TriConsumer<Player, Boolean, CounterMap<Types.Knowledge>>> studyEffects;
@@ -36,7 +34,6 @@ public class Studiable {
         this.purging = purging;
         this.studied = false;
         this.studiedThisGame = false;
-        this.researchedThisTurn = false;
         studyEffects = new Arraylist<>(additionalStudy);
         studyConditions = new Arraylist<>(() -> this.game.canStudy(this.card.controller) && this.card.zone == Base.Zone.Hand);
 
@@ -47,15 +44,9 @@ public class Studiable {
             }
             studied = true;
             studiedThisGame = true;
-            if (card.getKeywordValue(Card.Keyword.Research) > 0) {
-                // Research keeps the card in hand and grants no energy or knowledge.
-                researchedThisTurn = true;
-                card.removeKeyword(Card.Keyword.Research, 1);
-            } else {
-                player.addEnergy(1, false);
-                player.addMaxEnergy(1);
-                player.addKnowledge(knowledge, true);
-            }
+            player.addEnergy(1, false);
+            player.addMaxEnergy(1);
+            player.addKnowledge(knowledge, true);
             if (regular) {
                 player.removeStudy(1);
             }
@@ -71,17 +62,14 @@ public class Studiable {
     }
 
     public final boolean canStudy() {
-        // The normal once-per-game limit does not prevent repeated Research studies.
-        boolean hasResearch = card.getKeywordValue(Card.Keyword.Research) > 0;
-        boolean b = hasResearch || !studiedThisGame;
+        boolean b = !studiedThisGame;
         for (Supplier<Boolean> s : studyConditions)
             b = b && s.get();
         return b;
     }
 
     /**
-     * Apply all registered study effects in order. The default effect grants resources
-     * only when Research is exhausted; regular studies consume an available study.
+     * Apply all registered study effects in order. Regular studies consume an available study.
      */
     public final void study(Player player, boolean regular, CounterMap<Types.Knowledge> knowledge) {
         studied = true;
@@ -92,7 +80,6 @@ public class Studiable {
     public final void clear(){
         // A zone reset does not erase the once-per-game normal-study history.
         studied = false;
-        researchedThisTurn = false;
     }
 
 
@@ -105,12 +92,7 @@ public class Studiable {
         return studied;
     }
 
-    public boolean wasResearchedThisTurn() {
-        return researchedThisTurn;
-    }
-
     public void endTurn() {
         studied = false;
-        researchedThisTurn = false;
     }
 }

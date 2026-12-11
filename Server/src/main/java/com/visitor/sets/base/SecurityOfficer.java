@@ -30,6 +30,7 @@ public final class SecurityOfficer extends Unit {
                 "Retaliate: Whenever this unit survives combat as a blocker, Mobilize 1.\nTransform: This unit survives combat as a blocker on two different turns or its shields have absorbed a total of at least 3 damage. Transform into Aegis Marshal.",
                 1, 3, 1, owner);
         addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
+        addIntrinsicKeyword(Keyword.Retaliate, false);
         subtypes.add(Human);
         subtypes.add(Guardian);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Shield_Damage_Absorbed,

@@ -22,6 +22,7 @@ public final class AegisMarshal extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Guardian);
         addIntrinsicKeyword(Keyword.Reach, false);
+        addIntrinsicKeyword(Keyword.Retaliate, false);
         triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Blocker_Combat_Survived,
                 event -> zone == Base.Zone.Play && event.data.get(0) == this,
                 event -> game.mobilize(controller, getId(), 2)));

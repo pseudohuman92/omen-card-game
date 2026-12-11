@@ -233,7 +233,8 @@ public class NewCardsIntegrationTest {
     @Test public void experimentalBreakthroughMatchesApprovedDrawAndNoRetiredResearch() {
         ExperimentalBreakthrough card=new ExperimentalBreakthrough(f.game,f.player.getId());
         assertEquals("Gain {B}. Draw a card.\n{B}{B}{B}{B}{B} - Draw an additional card.",card.text);
-        assertEquals(0,card.getKeywordValue(Keyword.Research));
+        assertTrue(card.toCardMessage().getNumberedKeywordsList().stream()
+                .noneMatch(kw -> "Research".equals(kw.getName())));
     }
 
     @Test public void lethalTrampleAgainstPlayerDoesNotSpillToCardController() throws Exception {
@@ -305,7 +306,8 @@ public class NewCardsIntegrationTest {
         // and grants {B} on entry below 4 Blue.
         fund(new CounterMap<>(BLUE, 1));
         ExperimentalDrone drone = f.hand(new ExperimentalDrone(f.game, f.player.getId()), f.player);
-        assertEquals(0, drone.getKeywordValue(Card.Keyword.Research));
+        assertTrue(drone.toCardMessage().getNumberedKeywordsList().stream()
+                .noneMatch(kw -> "Research".equals(kw.getName())));
         assertTrue(drone.canPlay(true));
         int deckBefore = f.player.deck.size();
         f.game.playCard(f.player.getId(), drone.getId(), new Arraylist<>());

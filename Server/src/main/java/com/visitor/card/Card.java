@@ -111,10 +111,9 @@ public abstract class Card implements Targetable {
         else
             this.knowledge = new CounterMap<>();
         this.text = text;
-		if (text.contains("Graft:")) intrinsicKeywords.add(Keyword.Graft);
-		if (text.contains("Harvest:")) intrinsicKeywords.add(Keyword.Harvest);
-		if (com.visitor.game.TransformCatalog.destinationFor("base." + getClass().getSimpleName()) != null)
-			intrinsicKeywords.add(Keyword.Transform);
+        if (text.contains("Harvest:")) intrinsicKeywords.add(Keyword.Harvest);
+        if (com.visitor.game.TransformCatalog.destinationFor("base." + getClass().getSimpleName()) != null)
+            intrinsicKeywords.add(Keyword.Transform);
         this.controller = controller;
         this.depleted = false;
     }
@@ -193,6 +192,13 @@ public abstract class Card implements Targetable {
         return true;
     }
 
+    /**
+     * Evaluate pre-refresh start-of-turn Transform conditions (Rule 403.1 Step 1).
+     * Runs before resource/Shield refresh so a newly transformed card can trigger
+     * in the same turn's ordinary start-of-turn phase.
+     */
+    public void onPreRefreshTurnStart(int turn) {}
+
     public void newTurn() {
         // Suppression consumes one counter instead of readying at the normal refresh.
         if (hasCounters("suppression", 1)) removeCounters("suppression", 1);
@@ -210,7 +216,7 @@ public abstract class Card implements Targetable {
 
     /**
      * Clear transient state when this battlefield instance ends or the match is cancelled.
-     * Persistent keyword values, including remaining Research, survive this reset.
+     * Persistent keyword values survive this reset.
      */
     public void clear() {
         depleted = false;
@@ -314,17 +320,6 @@ public abstract class Card implements Targetable {
             if (zone == Base.Zone.Play && dead.hasType(CardType.Unit)
                     && !dead.getId().equals(getId()) && dead.controller.equals(controller)) effect.accept(dead);
         }));
-    }
-
-    protected final void graft(int attack, int health) {
-        triggering.addEventChecker(EventChecker.selfDeathChecker(game, this, () -> {
-            if (game.getAllFrom(controller, Base.Zone.Play, this::anotherFriendlyUnit).isEmpty()) return;
-            UUID chosen = game.selectFromZone(controller, Base.Zone.Play, this::anotherFriendlyUnit,
-                    1, 1, "Choose a friendly unit for Graft.").get(0);
-            Card recipient = game.getCard(chosen);
-            if (recipient != null && recipient.zone == Base.Zone.Play && anotherFriendlyUnit(recipient))
-                recipient.addAttackAndHealth(attack, health, false);
-        }).createAbility("Graft"));
     }
 
     protected final boolean anotherFriendlyUnit(Targetable target) {
@@ -616,11 +611,6 @@ public abstract class Card implements Targetable {
 
     public void removeKeyword(Keyword keyword, int count) {
         if (count <= 0) return;
-        if (keyword == Keyword.Research) {
-            int current = numberedKeywords.getOrDefault(keyword, 0);
-            numberedKeywords.put(keyword, Math.max(0, current - count));
-            return;
-        }
         if (!keyword.isNumbered()) {
             if (!turnlyKeywords.remove(keyword)) keywords.remove(keyword);
             return;
@@ -699,7 +689,7 @@ public abstract class Card implements Targetable {
     public CounterMap<Keyword> getCombatKeywords() {
         CounterMap<Keyword> result = new CounterMap<>();
         getKeywords().forEach((keyword, count) -> {
-            if (keyword != Keyword.Research && keyword != Keyword.Graft && keyword != Keyword.Harvest && keyword != Keyword.Transform)
+            if (keyword != Keyword.Harvest && keyword != Keyword.Transform)
                 result.put(keyword, count);
         });
         return result;
@@ -761,10 +751,6 @@ public abstract class Card implements Targetable {
 
     public final boolean isStudiedThisTurn() {
         return studiable != null && studiable.isStudied();
-    }
-
-    public final boolean wasStudiedWithResearchThisTurn() {
-        return studiable != null && studiable.wasResearchedThisTurn();
     }
 
     public final boolean isAttacking() {
@@ -1076,16 +1062,16 @@ public abstract class Card implements Targetable {
     }
 
     private String getClientDescription() {
-        return text.replaceFirst("(?i)^\\s*Research\\s+\\d+\\.?\\s*", "").stripLeading();
+        return text;
     }
 
     public enum Keyword {
         Deadly, Defender, FirstStrike, Trample, Evasive, Vigilance, Lifelink, Reach,
-        Drain, Unblockable, Blitz, Decay, Regenerate, Research, Killer, Adapt, Graft, Harvest, Forecast, Transform, Debt, Insight, Mobilize, Command;
+        Drain, Unblockable, Blitz, Decay, Regenerate, Killer, Adapt, Harvest, Forecast, Transform, Debt, Insight, Mobilize, Command, Retaliate;
 
         /** These abilities are printed with a value (for example, "Adapt 2"). */
         public boolean isNumbered() {
-            return this == Regenerate || this == Research || this == Adapt || this == Forecast || this == Debt || this == Mobilize;
+            return this == Regenerate || this == Adapt || this == Forecast || this == Debt || this == Mobilize;
         }
     }
 

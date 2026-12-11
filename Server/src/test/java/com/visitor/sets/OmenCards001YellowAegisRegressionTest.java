@@ -100,18 +100,17 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
         g.changePhase(); // Interval 2 -> 2/3.
         assertEquals(2, site.getTransformProgress().total());
 
-        f.setPhase(Types.Phase.END, b.getId(), b.getId());
-        g.changePhase(); // Interval 3 -> 3/3 -> Transforms into TheIronCitadel at BEGIN -> MAIN_BEFORE checkpoint!
-        Card transformed = g.getCard(site.getId());
-        assertTrue("Expected TheIronCitadel after 3 complete undamaged intervals", transformed instanceof TheIronCitadel);
-
-        // Next turn start: TheIronCitadel grants +3{S} and Mobilize 2 readies allies whose 1 suppression counter cleared at refresh!
+        // Interval 3 -> 3/3: Transforms before refresh (Step 1), suppression clears at refresh (Step 2),
+        // and TheIronCitadel triggers in Step 5 of THIS SAME TURN (+3{S} and Mobilize 2 readying allies).
         MulticolorEffects.suppress(g, ally1.getId(), 1);
         MulticolorEffects.suppress(g, ally2.getId(), 1);
         int shieldBefore = a.damagable.getShield();
         f.setPhase(Types.Phase.END, b.getId(), b.getId());
         g.changePhase();
-        assertEquals(shieldBefore + 3, a.damagable.getShield());
+        Card transformed = g.getCard(site.getId());
+        assertTrue("Expected TheIronCitadel after 3 complete undamaged intervals", transformed instanceof TheIronCitadel);
+        assertEquals("TheIronCitadel must trigger in the same turn's start-of-turn phase",
+                shieldBefore + 3, a.damagable.getShield());
         assertFalse(ally1.isDepleted());
         assertFalse(ally2.isDepleted());
     }
@@ -440,6 +439,8 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
         Stormtrooper depletedAlly = board(new Stormtrooper(g, a.getId()), a);
         depletedAlly.deplete();
         assertTrue(officer.text.contains("Retaliate:"));
+        assertTrue(officer.hasKeyword(Card.Keyword.Retaliate));
+        assertTrue(officer.toCardMessage().getAbilityKeywordsList().contains("Retaliate"));
         board(new CommandCenter(g, a.getId()), a);
 
         f.setPhase(Types.Phase.ATTACK, a.getId(), a.getId());

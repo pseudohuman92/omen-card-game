@@ -32,13 +32,11 @@ public final class CitadelConstructionSite extends Asset {
                     return zone == Base.Zone.Play && targetId.equals(controller) && damage.amount > 0;
                 },
                 (source, targetId, damage) -> controllerDamagedDuringInterval = true));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_Start,
-                event -> {
-                    checkControllerContinuity();
-                    return zone == Base.Zone.Play && event.playersTurnStart(controller)
-                            && !getTransformProgress().isTransformed();
-                },
-                event -> evaluateControllerTurnStart(game.currentGlobalTurn())));
+    }
+
+    @Override
+    public void onPreRefreshTurnStart(int turn) {
+        evaluateControllerTurnStart(turn);
     }
 
     private void checkControllerContinuity() {

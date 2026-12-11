@@ -176,11 +176,9 @@ public class OmenCards001CatalogueRegressionTest extends OmenCards001TestSupport
 
             Map<String, Integer> expectedKeywords = new HashMap<>();
             for (Map.Entry<String, JsonElement> kw : spec.getAsJsonObject("keywords").entrySet()) {
-                if (enumKeywordNames.contains(kw.getKey())) {
-                    expectedKeywords.put(kw.getKey(), kw.getValue().getAsInt());
-                } else if ("Retaliate".equals(kw.getKey())) {
-                    assertTrue(id + " printed Retaliate label", card.text.contains("Retaliate:"));
-                }
+                assertTrue(id + " keyword declared in Card.Keyword: " + kw.getKey(),
+                        enumKeywordNames.contains(kw.getKey()));
+                expectedKeywords.put(kw.getKey(), kw.getValue().getAsInt());
             }
             Map<String, Integer> actualKeywords = new HashMap<>();
             card.getKeywords().forEach((k, v) -> actualKeywords.put(k.name(), v));

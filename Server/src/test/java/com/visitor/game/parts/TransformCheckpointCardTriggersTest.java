@@ -106,7 +106,7 @@ public class TransformCheckpointCardTriggersTest {
             field.setAccessible(true);
             for (int turn = 0; turn <= 3; turn++) {
                 field.setInt(f.game, turn);
-                site.triggeringForTransform().checkEvent(com.visitor.game.Event.turnStart(f.player.getId()));
+                site.onPreRefreshTurnStart(f.game.currentGlobalTurn());
             }
             assertEquals(1, f.game.pendingTransformCount());
             f.game.changePhase();

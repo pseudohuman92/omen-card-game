@@ -130,15 +130,7 @@ public class ClientActions extends Turns {
         require(knowledge != null && card.isStudiable() && (!regular || card.canStudy()),
                 "Card cannot be studied now");
         if (regular) {
-            if (card.getKeywordValue(Card.Keyword.Research) > 0) {
-                // Research grants no knowledge; accept an offered symbol from older clients.
-                if (!knowledge.isEmpty()) {
-                    require(knowledge.size() == 1, "Choose at most one offered knowledge");
-                    Types.Knowledge selected = knowledge.keySet().iterator().next();
-                    require(selected != null && card.knowledge.getOrDefault(selected, 0) > 0
-                            && Integer.valueOf(1).equals(knowledge.get(selected)), "Invalid study knowledge");
-                }
-            } else if (card.knowledge.isEmpty()) {
+            if (card.knowledge.isEmpty()) {
                 require(knowledge.isEmpty(), "This card does not offer a knowledge choice");
             } else {
                 require(knowledge.size() == 1, "Choose one knowledge offered by the card");
