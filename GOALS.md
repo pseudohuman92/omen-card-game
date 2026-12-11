@@ -4,7 +4,7 @@
 
 ## Redesigned Max-Batch Wave Plan (Mode B, `Model: "pro"`, `--max-parallel 8`)
 
-- **Wave 4A (6-way parallel — Event Core + All Foundations & Mobile Export):** `OMEN-EVENT-001` (P1 critical path) ‖ `OMEN-ART-GUIDE-001` (distinct faction visual identities) ‖ `OMEN-BALANCE-001` (card pool mechanics/cohesion/balance) ‖ `OMEN-LORE-001` (lore & flavor audit) ‖ `OMEN-AUDIO-001` (SFX design) ‖ `OMEN-MOBILE-EXPORT-001` (Android/iOS presets).
+- **Wave 4A (In Progress — 4/6 merged):** `OMEN-AUDIO-001` (`bddad20`), `OMEN-BALANCE-001` (`4d04dbd`), `OMEN-LORE-001` (`bf4078b`), `OMEN-MOBILE-EXPORT-001` (`799fb42`) done; `OMEN-ART-GUIDE-001` (`719dea3`, tonal sign-off); `OMEN-EVENT-001` (5/7 done, migrating 134 cards).
 - **Wave 4B (6-way parallel — Replay, Visual Assets, Mechanics & Modern Website):** `OMEN-ENGINE-002` (P1 replay) ‖ `OMEN-CLIENT-UI-KIT-001` (UI asset kit) ‖ `OMEN-ART-004` (Essence cost icons) ‖ `OMEN-ART-003` (regenerate old card art) ‖ `OMEN-WEB-002` (modern webpage + folded `WEB-001`) ‖ `OMEN-MECHANICS-001` (5 candidate mechanics/faction).
 - **Wave 5A (Serialized Cross-Stack & Proto):** `OMEN-SET-001` (multicolored → Set 2; rulings first) → `OMEN-PROTO-002` (P1 5 legacy prompts) → `OMEN-REVEAL-001` (P1 revealed-card visibility) → `OMEN-PROTO-003` (P2 delta sync).
 - **Wave 5B (Client UI Overhaul, Observability & Engine DSL):** `OMEN-CLIENT-UI-001` (UI overhaul + post-draft `DeckBuilder`, consuming `UI-KIT-001` + `ART-004`) ‖ `OMEN-SERVER-OBS-001` (logs, `/health`, shutdown) → `OMEN-ENGINE-003` (rules refactor & card DSL).
@@ -15,12 +15,8 @@
 
 | Goal ID | Priority | Status | Dependencies | Tracker |
 | :--- | :--- | :--- | :--- | :--- |
-| `OMEN-EVENT-001` | P1 | **Active** (**Wave 4A**: staged event engine; critical path) | `QA-001`, `PROTO-001`, `ENGINE-004` (done) | [EVENT-001](goals/OMEN-EVENT-001.md) |
-| `OMEN-ART-GUIDE-001` | P2 | Planned (**Wave 4A**: distinct faction visual/art guidelines) | None | [ART-GUIDE-001](goals/OMEN-ART-GUIDE-001.md) |
-| `OMEN-BALANCE-001` | P2 | Planned (**Wave 4A**: card pool mechanics, cohesion & balance) | None | [BALANCE-001](goals/OMEN-BALANCE-001.md) |
-| `OMEN-LORE-001` | P2 | Planned (**Wave 4A**: game lore & flavor audit) | None | [LORE-001](goals/OMEN-LORE-001.md) |
-| `OMEN-AUDIO-001` | P2 | Planned (**Wave 4A**: design-only SFX spec) | None | [AUDIO-001](goals/OMEN-AUDIO-001.md) |
-| `OMEN-MOBILE-EXPORT-001` | P3 | Planned (**Wave 4A**: Android/iOS presets & packaging) | `CLIENT-HYGIENE-001` (done) | [MOBILE-001](goals/OMEN-MOBILE-EXPORT-001.md) |
+| `OMEN-EVENT-001` | P1 | **Active** (**Wave 4A**: 5/7 done `96a413c`; 134-card migration + legacy retirement) | `QA-001`, `PROTO-001`, `ENGINE-004` (done) | [EVENT-001](goals/OMEN-EVENT-001.md) |
+| `OMEN-ART-GUIDE-001` | P2 | **Active** (**Wave 4A**: revised `719dea3`; awaiting 3 tonal sign-offs) | None | [ART-GUIDE-001](goals/OMEN-ART-GUIDE-001.md) |
 | `OMEN-ENGINE-002` | P1 | Planned (**Wave 4B**: deterministic replay) | `ENGINE-001` (done), `EVENT-001` | [ENGINE-002](goals/OMEN-ENGINE-002.md) |
 | `OMEN-CLIENT-UI-KIT-001` | P2 | Planned (**Wave 4B**: design & create client UI asset kit) | `CLIENT-HYGIENE-001` (done), `ART-GUIDE-001` | [UI-KIT-001](goals/OMEN-CLIENT-UI-KIT-001.md) |
 | `OMEN-ART-004` | P2 | Planned (**Wave 4B**: replacement Essence cost number icons) | `CLIENT-HYGIENE-001` (done), `ART-GUIDE-001` | [ART-004](goals/OMEN-ART-004.md) |
@@ -45,6 +41,7 @@
 | `OMEN-NET-001` | P2 | Planned (blocked by `SEC-001`) | `SEC-001`, `QA-001` | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-REPLAY-RECOVERY-001` | — | Future / Deferred | Separate from `EVENT-001` | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-WEB-001` | P2 | Closed (folded into `OMEN-WEB-002`) | — | [WEB-002](goals/OMEN-WEB-002.md) |
+| `OMEN-AUDIO-001`, `BALANCE-001`, `LORE-001`, `MOBILE-EXPORT-001` | — | Complete (Wave 4A: `bddad20`, `4d04dbd`, `bf4078b`, `799fb42`) | — | `goals/*.md` |
 | `OMEN-SERVER-001`, `CLIENT-HYGIENE-001`, `TUTORIAL-001` | — | Complete (Wave 3B: `68af7ce`, `b0fcc69`, `44315c5`) | — | `goals/*.md` |
 | `OMEN-ART-002`, `CI-001`, `ENGINE-004` | — | Complete (Wave 3A: `88cac35`, `572d51c`, `1390a34`) | — | `goals/*.md` |
 | `OMEN-DOCS-001`, `QA-003`, `QA-002`, `AUDIT-001`, `RULES-001`, `DOCS-002` | — | Complete (Wave 2; `ART-001` closed → `WEB-002`/`CI-001`) | — | `goals/*.md` |
