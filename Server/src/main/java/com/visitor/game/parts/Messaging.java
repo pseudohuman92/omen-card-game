@@ -90,7 +90,7 @@ public class Messaging extends Connections {
         }
     }
 
-    private void send(UUID playerId, ServerGameMessages.ServerGameMessage.Builder builder) {
+    protected final void send(UUID playerId, ServerGameMessages.ServerGameMessage.Builder builder) {
         ServerGameMessages.ServerGameMessage message=builder.build();
         if(bufferedOutboundMessages!=null) {
             if(!isMatchThread())throw new IllegalStateException("Match owner required");
