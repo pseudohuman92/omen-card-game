@@ -17,25 +17,24 @@
 | Goal ID | Priority | Status | Dependencies | Tracker |
 | :--- | :--- | :--- | :--- | :--- |
 | `OMEN-SET-001` | P2 | In Progress (**Wave 7B**: `1B`/`2A`/`3A`/`4A` Set 2 migration) | `SERVER-001`, `LORE-006` (done) | [SET-001](goals/OMEN-SET-001.md) |
-| `OMEN-DB-001` | P2 | In Progress (**Wave 7B**: `D1`–`D4` DynamoDB persistence) | `ENGINE-002`, `SERVER-OBS-001`, `SEC-001` (done) | [DB-001](goals/OMEN-DB-001.md) |
+| `OMEN-NET-001` | P2 | In Progress (**Wave 7B**: bounded queues & load resilience) | `QA-001`, `SEC-001`, `DB-001` (done) | [NET-001](goals/OMEN-NET-001.md) |
 | `OMEN-ENGINE-003` | P2 | Approved / Queued (**Wave 8A**: `D1`–`D6` after `SET-001`) | `EVENT-001`, `ENGINE-002` (done) | [ENGINE-003](goals/OMEN-ENGINE-003.md) |
 | `OMEN-QA-004` | P2 | Approved / Queued (**Wave 8B**: 5 trade-offs approved, after `ENGINE-003`) | `EVENT-001` (done) | [QA-004](goals/OMEN-QA-004.md) |
-| `OMEN-NET-001` | P2 | Planned (**Wave 8B**: resilience & bounded queues) | `QA-001`, `SEC-001` (done) | [HISTORY](GOALS_HISTORY.md) |
-| `OMEN-RANK-001` | P2 | Approved / Queued (**Wave 9A**: `RANK-1A` MMR & ladder) | `SEC-001` (done), `DB-001` | [RANK-001](goals/OMEN-RANK-001.md) |
-| `OMEN-RUNS-001` | P2 | Approved / Queued (**Wave 9A**: `RUN-1B` 7W/3L runs) | `SEC-001` (done), `DB-001`, `RANK-001` | [RUNS-001](goals/OMEN-RUNS-001.md) |
-| `OMEN-BO3-001` | P2 | Approved / Queued (**Wave 9A**: `1A`/loser-first/`3A`/`4A` Bo3) | `SEC-001` (done), `DB-001`, `RANK-001`, `RUNS-001` | [BO3-001](goals/OMEN-BO3-001.md) |
+| `OMEN-RANK-001` | P2 | Approved / Queued (**Wave 9A**: `RANK-1A` MMR & ladder) | `SEC-001`, `DB-001` (done) | [RANK-001](goals/OMEN-RANK-001.md) |
+| `OMEN-RUNS-001` | P2 | Approved / Queued (**Wave 9A**: `RUN-1B` 7W/3L runs) | `SEC-001`, `DB-001` (done), `RANK-001` | [RUNS-001](goals/OMEN-RUNS-001.md) |
+| `OMEN-BO3-001` | P2 | Approved / Queued (**Wave 9A**: `1A`/loser-first/`3A`/`4A` Bo3) | `SEC-001`, `DB-001` (done), `RANK-001`, `RUNS-001` | [BO3-001](goals/OMEN-BO3-001.md) |
 | `OMEN-ART-003` | P2 | Planned (**Wave 8A**: regen old art after `SET-001`) | `ART-002`, `ART-GUIDE-001`, `LORE-006` (done), `SET-001` | [ART-003](goals/OMEN-ART-003.md) |
 | `OMEN-CLIENT-UX-001` | P2 | Planned (**Wave 8A**: settings, Action Log, deck I/O) | `CLIENT-UI-001`, `PROTO-003`, `CLIENT-ANIM-001` (done) | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
 | `OMEN-SOCIAL-001` | P3 | Planned (**Wave 9B**: private lobbies & spectator) | `PROTO-002`, `REVEAL-001` (done) | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
 | `OMEN-EMOTES-001` | P3 | Planned (**Wave 9B**: in-match sticker emotes & mute) | `CLIENT-UI-001`, `CLIENT-ANIM-001`, `SEC-001` (done) | [EMOTES-001](goals/OMEN-EMOTES-001.md) |
-| `OMEN-CARD-VARIANTS-001` | P3 | Planned (**Wave 9B**: alternate art & card foiling) | `CLIENT-ANIM-001`, `LORE-006` (done), `SET-001`, `DB-001` | [VARIANTS-001](goals/OMEN-CARD-VARIANTS-001.md) |
+| `OMEN-CARD-VARIANTS-001` | P3 | Planned (**Wave 9B**: alternate art & card foiling) | `CLIENT-ANIM-001`, `LORE-006`, `DB-001` (done), `SET-001` | [VARIANTS-001](goals/OMEN-CARD-VARIANTS-001.md) |
 | `OMEN-THEMES-001` | P3 | Planned (**Wave 8B**: client visual customization & themes) | `CLIENT-UI-001`, `CLIENT-ANIM-001` (done), `CLIENT-UX-001` | [THEMES-001](goals/OMEN-THEMES-001.md) |
-| `OMEN-STORE-001` | P3 | Approved / Queued (**Wave 9B**: `STORE-1A` cosmetics store) | `SEC-001` (done), `DB-001`, `EMOTES-001`, `CARD-VARIANTS-001`, `THEMES-001` | [STORE-001](goals/OMEN-STORE-001.md) |
+| `OMEN-STORE-001` | P3 | Approved / Queued (**Wave 9B**: `STORE-1A` cosmetics store) | `SEC-001`, `DB-001` (done), `EMOTES-001`, `CARD-VARIANTS-001`, `THEMES-001` | [STORE-001](goals/OMEN-STORE-001.md) |
 | `OMEN-INFRA-001` | P3 | Planned (**Wave 9B**: Java/Jetty/Maven/Proto) | `QA-001`, `PROTO-001` (done) | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-CLIENT-TOUCH-001` | P2 | Verified (Automated) / Pending Device Check | `MOBILE-EXPORT-001` (done) | [TOUCH-001](goals/OMEN-CLIENT-TOUCH-001.md) |
 | `OMEN-REPLAY-RECOVERY-001` | — | Deferred | — | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-WEB-001`, `LORE-003`, `CARDS-002` | — | Closed (folded → `WEB-002`, `LORE-002`, `BALANCE-002`) | — | `goals/*.md` |
-| `OMEN-SEC-001`, `CLIENT-ANIM-001`, `LORE-006`, `PROTO-003`, `BALANCE-002`, `WEB-002`, `AUDIO-002`, `TUTORIAL-002`, `AI-001`, `AI-002`, `CLIENT-UI-001`, `SERVER-OBS-001` | — | Complete (Wave 6–7A: `e1f9131`, `dd3a1e7`, `0ca06ed`, `ef840de`, `d487e6e`, `153b682`, `d837118`, `cedbae1`, `df026d7`, `c6da24a`, `aed4f5b`, `b6d5350`) | — | `goals/*.md` |
+| `OMEN-DB-001`, `SEC-001`, `CLIENT-ANIM-001`, `LORE-006`, `PROTO-003`, `BALANCE-002`, `WEB-002`, `AUDIO-002`, `TUTORIAL-002`, `AI-001`, `AI-002`, `CLIENT-UI-001`, `SERVER-OBS-001` | — | Complete (Wave 6–7B: `87fe771`, `e1f9131`, `dd3a1e7`, `0ca06ed`, `ef840de`, `d487e6e`, `153b682`, `d837118`, `cedbae1`, `df026d7`, `c6da24a`, `aed4f5b`, `b6d5350`) | — | `goals/*.md` |
 | `OMEN-PROTO-002`, `COLOR-PIE-001`, `MECHANICS-002`, `LORE-004`, `REVEAL-001`, `LORE-005` | — | Complete (Wave 5: `3e1bac5`, `7642542`, `adbe121`, `f480ed0`, `fbeb327`, `43846b2`) | — | `goals/*.md` |
 | `OMEN-ENGINE-002`, `CLIENT-UI-KIT-001`, `ART-004`, `LORE-002`, `MECHANICS-001` | — | Complete (Wave 4B: `ed1b81f`, `2765b0d`, `ce01266`, `9a33f24`, `14d6a5b`) | — | `goals/*.md` |
 | `OMEN-EVENT-001`, `ART-GUIDE-001`, `MOBILE-EXPORT-001`, `LORE-001`, `BALANCE-001`, `AUDIO-001` | — | Complete (Wave 4A: `0695f69`, `b5a59eb`, `799fb42`, `bf4078b`, `4d04dbd`, `bddad20`) | — | `goals/*.md` |
