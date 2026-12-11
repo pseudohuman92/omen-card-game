@@ -1,7 +1,7 @@
 # Goal: OMEN-BALANCE-001 — Card Pool Mechanics, Cohesion & Balance Analysis
 
 - **Goal ID:** `OMEN-BALANCE-001`
-- **Status:** `Planned` (analysis-only; registered by user 2026-12-10; P2)
+- **Status:** `Completed` (analysis-only deliverable ready for merge & user review; 2026-12-11)
 - **Priority:** `P2`
 - **Branch:** `work/omen-balance-001`
 - **Dependencies:** None (`Guides/omen_cards.json`, `Guides/OMEN_Rules_Reference.md`, `Guides/design_ideas.md`, `Guides/multicolor_design_ideas.md` authoritative)
@@ -22,8 +22,14 @@ Conduct a comprehensive, data-driven analysis of the entire OMEN card pool (`Gui
 
 ## Acceptance Criteria
 
-- [ ] Compute objective card-pool distribution metrics directly from `Guides/omen_cards.json` (counts by faction/hybrid/colorless, type/subtype, Essence cost curve, Knowledge depth, keyword frequency, stat baselines, generated-only/Transform chains).
-- [ ] Audit mechanical integrity & rules cohesion: flag single-card/dead-end mechanics, under-supported keywords, color-pie/wording anomalies, and high-complexity or interaction-risk cards.
-- [ ] Evaluate faction & dual-faction archetype cohesion against `Guides/design_ideas.md` and `Guides/multicolor_design_ideas.md` (enabler/payoff ratios, identity clarity, mono-faction and pair gaps in both Constructed and Draft).
-- [ ] Identify concrete balance outliers (over-rate/under-rate stat curves, oppressive removal/lock/alternate-win patterns, strictly dominated cards, curve bottlenecks) with card-by-card evidence.
-- [ ] Deliver `Guides/docs/CARD_POOL_ANALYSIS.md` with prioritized, actionable balance/cohesion proposals for explicit user review before any card-data changes, and pass `python3 -B -W error -m unittest discover -s Scripts -v`.
+- [x] Compute objective card-pool distribution metrics directly from `Guides/omen_cards.json` (counts by faction/hybrid/colorless, type/subtype, Essence cost curve, Knowledge depth, keyword frequency, stat baselines, generated-only/Transform chains).
+- [x] Audit mechanical integrity & rules cohesion: flag single-card/dead-end mechanics, under-supported keywords, color-pie/wording anomalies, and high-complexity or interaction-risk cards.
+- [x] Evaluate faction & dual-faction archetype cohesion against `Guides/design_ideas.md` and `Guides/multicolor_design_ideas.md` (enabler/payoff ratios, identity clarity, mono-faction and pair gaps in both Constructed and Draft).
+- [x] Identify concrete balance outliers (over-rate/under-rate stat curves, oppressive removal/lock/alternate-win patterns, strictly dominated cards, curve bottlenecks) with card-by-card evidence.
+- [x] Deliver `Guides/docs/CARD_POOL_ANALYSIS.md` with prioritized, actionable balance/cohesion proposals for explicit user review before any card-data changes, and pass `python3 -B -W error -m unittest discover -s Scripts -v`.
+
+## Verification Record (2026-12-11)
+
+- **Analytics:** Executed read-only Python analytics over `Guides/omen_cards.json` (257 cards: 226 main-deckable, 31 generated-only) — 0 color-pie violations (Red Trample: 0, Yellow Vigilance: 0, Yellow Cancel: 0, Research/Graft: 0), 26/26 valid Transform chains, 36/36 symmetric Tomes.
+- **Test Command:** `python3 -B -W error -m unittest discover -s Scripts -v` → **59/59 passed** (`Ran 59 tests in 4.328s — OK`).
+- **Deliverable:** `Guides/docs/CARD_POOL_ANALYSIS.md` (analysis-only; zero card-data, server, client, or website mutations).
