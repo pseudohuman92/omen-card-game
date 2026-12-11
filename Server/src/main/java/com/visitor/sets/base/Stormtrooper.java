@@ -22,7 +22,7 @@ import static com.visitor.protocol.Types.Knowledge.RED;
 public class Stormtrooper extends Unit {
 
     public Stormtrooper(Game game, UUID owner) {
-        super(game, "Stormtrooper",
+        super(game, "Cinder Militant",
                 1, new CounterMap(RED, 1), "When this unit dies, deal 1 damage to your opponent.",
                 1, 1,
                 owner, Blitz);

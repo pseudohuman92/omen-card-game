@@ -19,7 +19,7 @@ public class CrimsonWarmonger extends Unit {
     public CrimsonWarmonger(Game game, UUID owner) {
         super(game, "Crimson Warmonger", 6, new CounterMap<>(RED, 3).add(PURPLE, 2),
                 "Whenever another allied unit dies, deal 1 damage to your opponent.\nWhen this unit dies, " +
-                        "create 2 Stormtroopers.", 5, 5, owner, Blitz);
+                        "create 2 Cinder Militants.", 5, 5, owner, Blitz);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Warmonger);
         addObserver(TypedObserver.on(this, TypedFacts.CardDied.class, e -> Predicates.isAllyUnit(controller).test(game.getCard(e.cardId()))

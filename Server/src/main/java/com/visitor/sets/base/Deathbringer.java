@@ -9,7 +9,7 @@ import static com.visitor.protocol.Types.Knowledge.PURPLE;
 /** Generated-only Transform destination; excluded from ordinary card collections. */
 public final class Deathbringer extends Unit {
     public Deathbringer(Game game, UUID owner) {
-        super(game, "Deathbringer", 1, new CounterMap<>(PURPLE, 1), "", 2, 2, owner);
+        super(game, "Sworn Executioner", 1, new CounterMap<>(PURPLE, 1), "", 2, 2, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Assassin);
         addIntrinsicKeyword(Keyword.Deadly, false);

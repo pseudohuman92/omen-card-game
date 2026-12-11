@@ -125,6 +125,7 @@ SERVER_IMPACT = {
     "Server/src/main/java/com/visitor/game/TransformFormDefinition.java": TRANSFORM_TESTS,
     "Server/src/main/java/com/visitor/game/TransformProgress.java": TRANSFORM_TESTS,
     "Server/src/main/java/com/visitor/game/Transforming.java": TRANSFORM_TESTS,
+    "Server/src/main/java/com/visitor/card/CardFlavorCatalog.java": ("com.visitor.sets.OmenLore006RegressionTest",),
 }
 
 # Non-set main files that legitimately reference concrete card classes by name.
@@ -132,6 +133,7 @@ ALLOWED_NON_SET_CARD_REFS = {
     "TransformCatalog.java": TRANSFORM_TESTS,
     "Deck.java": DECK_TESTS,
     "AiPlayer.java": AI_TESTS,
+    "CardFlavorCatalog.java": ("com.visitor.sets.OmenLore006RegressionTest",),
 }
 
 

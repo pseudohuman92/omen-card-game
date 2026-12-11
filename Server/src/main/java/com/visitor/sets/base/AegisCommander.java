@@ -17,7 +17,7 @@ import static com.visitor.protocol.Types.Knowledge.*;
 public final class AegisCommander extends Unit {
 
     public AegisCommander(Game game, UUID owner) {
-        super(game, "Aegis Commander", 5, new CounterMap<>(YELLOW, 3), "Command 2: Other allied units gain +1{A}/+1{H}.\nTransform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis High Commander.", 3, 5, 2, owner);
+        super(game, "Aegis Commander", 5, new CounterMap<>(YELLOW, 3), "Command 2: Other allied units gain +1{A}/+1{H}.\nTransform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis Sector Director.", 3, 5, 2, owner);
         addIntrinsicKeyword(Command, false);
         addIntrinsicKeyword(Transform, false);
         addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller)

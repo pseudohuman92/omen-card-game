@@ -13,7 +13,7 @@ import static com.visitor.protocol.Types.Knowledge.PURPLE;
 
 public class Contagion extends Ritual {
     public Contagion(Game game, UUID owner) {
-        super(game, "Mass Extinction", 4,
+        super(game, "Final Foreclosure", 4,
                 new CounterMap<>(PURPLE, 2),
                 "Destroy all units. Lose 1{H} for each enemy unit destroyed this way.",
                 owner);

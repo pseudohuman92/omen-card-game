@@ -13,7 +13,7 @@ import static com.visitor.protocol.Types.Knowledge.YELLOW;
 /** Generated-only Transform destination. */
 public final class AegisHighCommander extends Unit {
     public AegisHighCommander(Game game, UUID owner) {
-        super(game, "Aegis High Commander", 5, new CounterMap<>(YELLOW, 3), "Command 2: Other allied units gain +1{A}/+1{H}.\nCommand 3: Other allied units gain +1{A}/+1{H}.", 4, 6, 3, owner);
+        super(game, "Aegis Sector Director", 5, new CounterMap<>(YELLOW, 3), "Command 2: Other allied units gain +1{A}/+1{H}.\nCommand 3: Other allied units gain +1{A}/+1{H}.", 4, 6, 3, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Commander);
         addIntrinsicKeyword(Keyword.Command, false);

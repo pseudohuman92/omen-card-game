@@ -14,7 +14,7 @@ import static com.visitor.protocol.Types.Knowledge.RED;
 /** Generated-only concrete destination for HitTeam. */
 public final class VeteranHitTeam extends Unit {
     public VeteranHitTeam(Game game, UUID owner) {
-        super(game, "Veteran Hit Team", 2, new CounterMap<>(RED, 1), "Whenever this unit attacks, deal 2 damage to your opponent.", 3, 3, owner);
+        super(game, "Veteran Breach Cell", 2, new CounterMap<>(RED, 1), "Whenever this unit attacks, deal 2 damage to your opponent.", 3, 3, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Operative);
         addIntrinsicKeyword(Keyword.FirstStrike, false);

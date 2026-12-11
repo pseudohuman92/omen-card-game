@@ -16,9 +16,9 @@ public class Barracks extends Asset {
     private int declaredTwoPlusAttackersTurn = Integer.MIN_VALUE;
 
     public Barracks(Game game, UUID owner) {
-        super(game, "Barracks",
+        super(game, "Strike Cell Safehouse",
                 3, new CounterMap<>(RED, 1),
-                "At the end of your turn, if you declared an attack with at least two allied units this turn, create a Stormtrooper.",
+                "At the end of your turn, if you declared an attack with at least two allied units this turn, create a Cinder Militant.",
                 owner);
         addObserver(TypedObserver.lifecycle(this, TypedFacts.AttackersDeclared.class, event -> zone == Base.Zone.Play && !event.attackerIds().isEmpty(), event -> {
                     @SuppressWarnings("unchecked")

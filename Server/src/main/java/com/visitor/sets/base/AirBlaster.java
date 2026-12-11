@@ -28,7 +28,7 @@ public class AirBlaster extends Unit {
                 2, 2, 2,
                 owner);
         subtypes.add(CardSubtype.Machine);
-        subtypes.add(CardSubtype.Artillerist);
+        subtypes.add(CardSubtype.Guardian);
         addIntrinsicPrintedKeyword(Keyword.Mobilize, 1);
     }
 }

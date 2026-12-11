@@ -200,9 +200,9 @@ public class DeterministicMatchReplayTest {
 
             // Advance a couple of turns with studies and passes.
             Card study1 = game.getPlayer(first).hand.stream()
-                    .filter(c -> "Stormtrooper".equals(c.name))
+                    .filter(c -> "Cinder Militant".equals(c.name))
                     .findFirst().orElse(game.getPlayer(first).hand.get(0));
-            Types.Knowledge studyColor = "Stormtrooper".equals(study1.name) ? RED : Types.Knowledge.YELLOW;
+            Types.Knowledge studyColor = "Cinder Militant".equals(study1.name) ? RED : Types.Knowledge.YELLOW;
             dispatchAndRecord(game, first, studyMsg(study1.getId(), studyColor));
             advanceToNextTurn(game, first, second);
             game.close();

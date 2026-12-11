@@ -22,7 +22,7 @@ import static com.visitor.protocol.Types.Knowledge.YELLOW;
 public class OptimalPrimo extends Unit {
 
     public OptimalPrimo(Game game, UUID owner) {
-        super(game, "Aegis Prime",
+        super(game, "Directorate Apex Rig",
                 6, new CounterMap(YELLOW, 4),
                 "Command 3: This unit gains +2{A}/+2{H}.\nCommand 5: Other allied units gain +1{A}/+1{H}.",
                 5, 5, 4,

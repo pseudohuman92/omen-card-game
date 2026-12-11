@@ -43,6 +43,7 @@ public abstract class Card implements Targetable {
     private UUID id;
     public String name;
     public String text;
+    public String flavorText;
     public Arraylist<CardType> types;
     public Arraylist<CardSubtype> subtypes;
     public CounterMap<Knowledge> knowledge;
@@ -169,6 +170,7 @@ public abstract class Card implements Targetable {
         else
             this.knowledge = new CounterMap<>();
         this.text = text;
+        this.flavorText = CardFlavorCatalog.forCard(this);
         if (text.contains("Harvest:")) intrinsicKeywords.add(Keyword.Harvest);
         if (com.visitor.game.TransformCatalog.destinationFor("base." + getClass().getSimpleName()) != null)
             intrinsicKeywords.add(Keyword.Transform);
@@ -1095,6 +1097,7 @@ public abstract class Card implements Targetable {
                 .setController(controller.toString())
                 .setDepleted(depleted)
                 .setDescription(getClientDescription())
+                .setFlavorText(flavorText != null ? flavorText : "")
                 .addAllTypes(types.transformToStringList())
                 .addAllSubtypes(subtypes.transformToStringList())
                 .addAllAttachments(attachments.transformToStringList())

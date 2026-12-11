@@ -242,6 +242,7 @@ static func run(ctx):
 		var nk = preview_kw_card.add_numberedKeywords()
 		nk.set_name(pair[0])
 		nk.set_value(pair[1])
+	preview_kw_card.set_flavor_text("Tested under 6500K annex glass until the margin of error broke.")
 	GS.show_card_preview(preview_kw_card, false, false)
 	await ctx.get_tree().process_frame
 	var tooltip_panel: Node = GS.bigger_popup.find_child("KeywordTooltips", true, false)
@@ -252,9 +253,38 @@ static func run(ctx):
 			tooltip_icon_count += 1
 			if not ((node as TextureRect).texture is Texture2D):
 				tooltip_textures_ok = false
+	var lore_panel: Node = GS.bigger_popup.find_child("LorePanel", true, false)
+	var flavor_label: Label = GS.bigger_popup.find_child("FlavorTextLabel", true, false) as Label
 	ctx.expect(tooltip_textures_ok and tooltip_icon_count == 8,
 		"CardPreview renders loaded icon textures for all 8 legacy and newer keyword tooltips")
+	ctx.expect(lore_panel != null and flavor_label != null and flavor_label.text == "Tested under 6500K annex glass until the margin of error broke.",
+		"CardPreview renders dedicated LorePanel and FlavorTextLabel alongside keyword tooltips")
 	GS.close_bigger_popup()
+
+	# Flavor-only card (no keywords) still displays side panel with LorePanel cleanly.
+	var flavor_only_card = ctx.sample_card()
+	flavor_only_card.set_id("preview-flavor-only")
+	flavor_only_card.set_flavor_text("Signed in duplicate, stamped in dried crimson wax.")
+	GS.show_card_preview(flavor_only_card, false, false)
+	await ctx.get_tree().process_frame
+	var flavor_only_lore: Label = GS.bigger_popup.find_child("FlavorTextLabel", true, false) as Label
+	ctx.expect(GS.bigger_popup.find_child("KeywordTooltips", true, false) != null
+		and flavor_only_lore != null
+		and flavor_only_lore.text == "Signed in duplicate, stamped in dried crimson wax.",
+		"CardPreview renders LorePanel even when a card has no keyword tooltips")
+	GS.close_bigger_popup()
+
+	# Card with empty flavor_text and no keywords hides side panel gracefully.
+	var empty_preview_card = ctx.sample_card()
+	empty_preview_card.set_id("preview-empty")
+	empty_preview_card.set_flavor_text("")
+	GS.show_card_preview(empty_preview_card, false, false)
+	await ctx.get_tree().process_frame
+	ctx.expect(GS.bigger_popup.find_child("KeywordTooltips", true, false) == null
+		and GS.bigger_popup.find_child("LorePanel", true, false) == null,
+		"CardPreview hides side panel and LorePanel gracefully when flavor_text and keywords are empty")
+	GS.close_bigger_popup()
+
 	var related_helper = preload("res://src/Cards/RelatedCardPreview.gd")
 	var related_model = related_helper.to_card({
 		"id": "base.AegisCommander",
@@ -265,7 +295,8 @@ static func run(ctx):
 		"knowledgeRequirements": {"YELLOW": 2},
 		"printedStats": {"attack": 2, "health": 4, "shield": 1},
 		"keywords": {"Command": 1, "Retaliate": 1, "Harvest": 1, "Transform": 1, "Mobilize": 2, "Debt": 1},
-		"text": ""
+		"text": "",
+		"flavorText": "Continuity is care."
 	})
 	var related_numbered := []
 	for nk in related_model.get_numberedKeywords():
@@ -277,6 +308,8 @@ static func run(ctx):
 		and related_model.get_abilityKeywords().has("Harvest")
 		and related_model.get_abilityKeywords().has("Transform"),
 		"RelatedCardPreview classifies only numbered keywords as numberedKeywords")
+	ctx.expect(related_model.get_flavor_text() == "Continuity is care.",
+		"RelatedCardPreview.to_card populates CardP.flavor_text from catalogue flavorText")
 	var printed_card = ctx.sample_card()
 	printed_card.set_name("Sentry")
 	ctx.expect(CS.stat_color(printed_card, "attack", 2).g > CS.stat_color(printed_card, "attack", 2).r

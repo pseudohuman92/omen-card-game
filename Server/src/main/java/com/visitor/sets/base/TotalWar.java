@@ -15,7 +15,7 @@ import static com.visitor.protocol.Types.Knowledge.RED;
 /** Counts individual allied attackers and allied deaths only on its controller's turn. */
 public final class TotalWar extends Asset {
     public TotalWar(Game game, UUID owner) {
-        super(game, "Total War", 4, new CounterMap<>(RED, 3),
+        super(game, "Total Insurrection", 4, new CounterMap<>(RED, 3),
                 "Whenever an allied unit attacks, give this Asset an assault counter.\n" +
                 "Whenever an allied unit dies during your turn, deal 1 damage to your opponent.\n" +
                 "At the end of your turn, if this Asset has at least 15 assault counters, you win the game.", owner);

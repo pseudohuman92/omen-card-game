@@ -33,7 +33,7 @@ public class BlitzRobbers extends Unit {
                 owner, Blitz);
         addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
         subtypes.add(CardSubtype.Human);
-        subtypes.add(CardSubtype.Robber);
+        subtypes.add(CardSubtype.Raider);
         playable.setFast();
         addObserver(TypedObserver.lifecycle(this, com.visitor.game.events.TypedFacts.CardEnteredPlay.class,
                 fact -> fact.cardId().equals(getId()), fact -> firstHitTriggered = false));
