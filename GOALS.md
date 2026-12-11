@@ -16,8 +16,8 @@
 
 | Goal ID | Priority | Status | Dependencies | Tracker |
 | :--- | :--- | :--- | :--- | :--- |
-| `OMEN-BALANCE-002` | P1 | Phase 1 Done / Awaiting Diff Sign-Off | `BALANCE-001`, `EVENT-001`, `COLOR-PIE-001` (done) | [BALANCE-002](goals/OMEN-BALANCE-002.md) |
-| `OMEN-LORE-006` | P2 | Phase 1 Done / Awaiting Sign-Off (3 lore/flavor choices) | `LORE-004`, `LORE-005` (done) | [LORE-006](goals/OMEN-LORE-006.md) |
+| `OMEN-BALANCE-002` | P1 | In Progress (**Phase 2**: balance + 15 new cards + art + folded `CARDS-002`) | `BALANCE-001`, `EVENT-001`, `COLOR-PIE-001` (done) | [BALANCE-002](goals/OMEN-BALANCE-002.md) |
+| `OMEN-LORE-006` | P2 | Approved / Queued (**Phase 2** right after `BALANCE-002`) | `LORE-004`, `LORE-005` (done) | [LORE-006](goals/OMEN-LORE-006.md) |
 | `OMEN-SET-001` | P2 | Phase 1 Done / Awaiting Sign-Off (4 Set 2 decisions) | `SERVER-001` (done) | [SET-001](goals/OMEN-SET-001.md) |
 | `OMEN-PROTO-003` | P2 | Phase 1 Done / Awaiting Sign-Off (5 delta choices) | `EVENT-001`, `PROTO-002`, `REVEAL-001` (done) | [PROTO-003](goals/OMEN-PROTO-003.md) |
 | `OMEN-WEB-002` | P2 | Phase 1 Done / Awaiting Design Sign-Off (`D1`–`D4`) | `RULES-001`, `ART-GUIDE-001`, `LORE-002` (done) | [WEB-002](goals/OMEN-WEB-002.md) |

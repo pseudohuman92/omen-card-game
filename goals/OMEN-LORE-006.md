@@ -1,7 +1,7 @@
 # Goal: OMEN-LORE-006 — Lore-Accurate Card Renames, Subtypes & Right-Click Modal Flavor Text
 
 - **Goal ID:** `OMEN-LORE-006`
-- **Status:** `Planned` (registered by user 2026-12-10; P2)
+- **Status:** `Approved / Queued (Phase 2 starts immediately after OMEN-BALANCE-002 merges)` (user approved all 3 recommendations 2026-12-11: additive `CardP.flavor_text` + JSON, dedicated right-hand `CardPreview` Lore block, full core batch of 24 renames + 11 subtypes + flavor texts for all 272 cards)
 - **Priority:** `P2`
 - **Branch:** `work/omen-lore-006`
 - **Dependencies:** `OMEN-LORE-005`, `OMEN-LORE-004`
