@@ -40,6 +40,8 @@ public class Draft {
     int roundPickCount;
     int roundsCompleted;
     boolean started;
+    private boolean closed;
+    private volatile long lastActivityMillis;
     private final DraftAi draftAi;
     private final UUID aiPlayerId;
 
@@ -60,6 +62,8 @@ public class Draft {
         possiblePicks = new Hashmap<>();
         responses = new Hashmap<>();
         started = false;
+        closed = false;
+        lastActivityMillis = System.currentTimeMillis();
         picksReceived = 0;
         roundPickCount = 0;
         roundsCompleted = 0;
@@ -82,6 +86,7 @@ public class Draft {
 
     public void startDraft() {
         started = true;
+        touch();
         startDraftRound();
     }
 
@@ -221,6 +226,11 @@ public class Draft {
      * To deal with client connections
      */
     public synchronized void addConnection(UUID playerId, DraftEndpoint connection) {
+        if (closed) {
+            if (connection != null) connection.close();
+            return;
+        }
+        touch();
         connections.putIn(playerId, connection);
         if (!started && (connections.keySet().size() > 1
                 || (aiPlayerId != null && connections.containsKey(getOpponentId(aiPlayerId))))) {
@@ -228,8 +238,55 @@ public class Draft {
         }
     }
 
-    public void removeConnection(UUID playerId, DraftEndpoint connection) {
+    public synchronized void removeConnection(UUID playerId, DraftEndpoint connection) {
         connections.remove(playerId, connection);
+    }
+
+    public void touch() {
+        lastActivityMillis = System.currentTimeMillis();
+    }
+
+    public void touch(long nowMillis) {
+        lastActivityMillis = nowMillis;
+    }
+
+    public long getLastActivityMillis() {
+        return lastActivityMillis;
+    }
+
+    public synchronized boolean isClosed() {
+        return closed;
+    }
+
+    public boolean hasHumanPlayer(String username) {
+        if (username == null) return false;
+        for (Player p : players.values()) {
+            if ((aiPlayerId == null || !aiPlayerId.equals(p.getId())) && username.equals(p.username)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    public List<String> getHumanPlayerNames() {
+        List<String> names = new java.util.ArrayList<>();
+        for (Player p : players.values()) {
+            if (aiPlayerId == null || !aiPlayerId.equals(p.getId())) {
+                names.add(p.username);
+            }
+        }
+        return names;
+    }
+
+    /** Releases connections, buffered state, and the dummy match executor for deterministic eviction. */
+    public synchronized void close() {
+        if (closed) return;
+        closed = true;
+        connections.clear();
+        possiblePicks.clear();
+        lastMessages.clear();
+        responses.clear();
+        game.close();
     }
 
     public void setLastMessage(UUID playerId, ServerGameMessages.ServerGameMessage lastMessage) {
@@ -265,6 +322,7 @@ public class Draft {
 
     /** Validate a built deck against this player's drafted pool. */
     public String[] buildDecklist(String playerName, String[] selection) {
+        touch();
         String[] pool = getDecklist(playerName);
         if (selection == null) throw new IllegalArgumentException("Draft deck selection is missing");
         Map<String, Integer> available = new HashMap<>();
@@ -335,7 +393,8 @@ public class Draft {
     }
 
     public synchronized void draftPick(UUID playerId, UUID cardId) {
-        if (!started || roundsCompleted >= TOTAL_ROUNDS || cardId == null) return;
+        if (closed || !started || roundsCompleted >= TOTAL_ROUNDS || cardId == null) return;
+        touch();
         Arraylist<Card> candidates = possiblePicks.get(playerId);
         ArrayBlockingQueue<Object> response = responses.get(playerId);
         if (candidates == null || response == null) return;

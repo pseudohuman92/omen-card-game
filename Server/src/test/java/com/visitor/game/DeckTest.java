@@ -231,4 +231,126 @@ public class DeckTest {
         }
     }
 
+    private static String[] legal45CardRedDeck() {
+        return new String[]{
+                "3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
+                "3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
+                "3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
+                "3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
+                "3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.Prefire"
+        };
+    }
+
+    @Test public void constructedValidatorAccepts45CardMinimumAndUnboundedLargerDecks() {
+        String[] fortyFive = legal45CardRedDeck();
+        Deck.validateConstructedDecklist(fortyFive);
+
+        String[] sixty = Arrays.copyOf(fortyFive, 20);
+        sixty[15] = "3;base.AmmoFactory";
+        sixty[16] = "3;base.NuclearBlast";
+        sixty[17] = "3;base.WarEconomy";
+        sixty[18] = "3;base.ChainReaction";
+        sixty[19] = "3;base.TotalWar";
+        Deck.validateConstructedDecklist(sixty);
+    }
+
+    @Test public void constructedValidatorRejectsUnder45CardsAndEmptyOrNullDeck() {
+        assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(null));
+        assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(new String[0]));
+
+        String[] fortyFour = legal45CardRedDeck();
+        fortyFour[0] = "2;base.TacticalBriefing";
+        assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(fortyFour));
+    }
+
+    @Test public void constructedValidatorRejectsExcessCopiesIncludingSplitAndAliasedEntries() {
+        String[] fourInOneLine = legal45CardRedDeck();
+        fourInOneLine[4] = "4;base.Stormtrooper";
+        assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(fourInOneLine));
+
+        String[] splitEntries = Arrays.copyOf(legal45CardRedDeck(), 16);
+        splitEntries[4] = "2;base.Stormtrooper";
+        splitEntries[15] = "2;base.Stormtrooper";
+        assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(splitEntries));
+
+        // base.ShockRaiders is the display-name alias for base.BlitzRobbers.
+        String[] aliasedOverflow = Arrays.copyOf(legal45CardRedDeck(), 16);
+        aliasedOverflow[1] = "2;base.BlitzRobbers";
+        aliasedOverflow[15] = "2;base.ShockRaiders";
+        assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(aliasedOverflow));
+    }
+
+    @Test public void constructedValidatorRejectsUnknownGeneratedOnlyAndTokenCards() {
+        String[] unknownCard = legal45CardRedDeck();
+        unknownCard[0] = "3;base.NonExistentCard";
+        assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(unknownCard));
+
+        String[] generatedInfra = legal45CardRedDeck();
+        generatedInfra[0] = "3;base.PredictionTerminal";
+        assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(generatedInfra));
+
+        String[] transformDest = legal45CardRedDeck();
+        transformDest[0] = "3;base.ApexPredator";
+        assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(transformDest));
+
+        String[] tokenCard = legal45CardRedDeck();
+        tokenCard[0] = "3;token.UnitToken";
+        assertThrows(IllegalArgumentException.class, () -> Deck.validateConstructedDecklist(tokenCard));
+        assertTrue(Deck.isGeneratedOnly("token.UnitToken"));
+        assertTrue(Deck.isGeneratedOnly("UnitToken"));
+    }
+
+    @Test public void allBundledStarterDecksRepresentFiveFactionsAndPassConstructedValidation() throws Exception {
+        java.nio.file.Path decksDir = java.nio.file.Paths.get("..", "Client", "decks").toAbsolutePath().normalize();
+        assertTrue("Expected Client/decks directory at " + decksDir, java.nio.file.Files.isDirectory(decksDir));
+
+        java.util.List<java.nio.file.Path> deckFiles;
+        try (java.util.stream.Stream<java.nio.file.Path> stream = java.nio.file.Files.list(decksDir)) {
+            deckFiles = stream
+                    .filter(p -> p.getFileName().toString().endsWith(".deck"))
+                    .sorted()
+                    .toList();
+        }
+        java.util.List<String> expectedNames = Arrays.asList(
+                "Blue Deck.deck", "Green Deck.deck", "Purple Deck.deck", "Red Deck.deck", "Yellow Deck.deck");
+        assertEquals("Client/decks must contain exactly the 5 mono-faction starter decks",
+                expectedNames, deckFiles.stream().map(p -> p.getFileName().toString()).toList());
+
+        java.nio.file.Path cardsJson = java.nio.file.Paths.get("..", "Guides", "omen_cards.json").toAbsolutePath().normalize();
+        String jsonText = java.nio.file.Files.readString(cardsJson);
+
+        java.util.Map<String, com.visitor.protocol.Types.Knowledge> expectedFaction = java.util.Map.of(
+                "Blue Deck.deck", com.visitor.protocol.Types.Knowledge.BLUE,
+                "Green Deck.deck", com.visitor.protocol.Types.Knowledge.GREEN,
+                "Purple Deck.deck", com.visitor.protocol.Types.Knowledge.PURPLE,
+                "Red Deck.deck", com.visitor.protocol.Types.Knowledge.RED,
+                "Yellow Deck.deck", com.visitor.protocol.Types.Knowledge.YELLOW
+        );
+
+        for (java.nio.file.Path deckFile : deckFiles) {
+            String filename = deckFile.getFileName().toString();
+            java.util.List<String> lines = java.nio.file.Files.readAllLines(deckFile).stream()
+                    .map(String::trim)
+                    .filter(l -> !l.isEmpty())
+                    .toList();
+            assertTrue(filename + " must have a deck name header and card entries", lines.size() > 1);
+            String[] entries = lines.subList(1, lines.size()).toArray(new String[0]);
+
+            Deck.validateConstructedDecklist(entries);
+            Deck loaded = new Deck(game, owner, entries);
+            assertTrue(filename + " must have at least 45 cards", loaded.size() >= Deck.CONSTRUCTED_MIN_CARDS);
+
+            com.visitor.protocol.Types.Knowledge expectedColor = expectedFaction.get(filename);
+            com.visitor.helpers.CounterMap<com.visitor.protocol.Types.Knowledge> colors = loaded.getDeckColors();
+            assertEquals(filename + " must be strictly mono-faction (" + expectedColor + ")",
+                    java.util.Set.of(expectedColor), colors.keySet());
+
+            for (String entry : entries) {
+                String cardId = entry.split(";", 2)[1];
+                assertTrue(filename + " card " + cardId + " must exist in Guides/omen_cards.json",
+                        jsonText.contains("\"id\": \"" + cardId + "\""));
+            }
+        }
+    }
+
 }

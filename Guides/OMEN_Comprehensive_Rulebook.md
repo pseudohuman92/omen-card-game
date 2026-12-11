@@ -611,7 +611,7 @@ OMEN uses a unified typed event pipeline: **Propose Attempt -> Apply Replacement
 ### 1302. Constructed Format
 - **1302.1.** Players build decks from the deck-buildable card collection (`226` legal cards).
 - **1302.2.** **Copy Limit:** The Deck Builder enforces a maximum of **3 copies** of any single card in a Constructed deck.
-- **1302.3.** **Server Deck Loading:** The match server validates that every entry in a submitted Constructed decklist names a known, non-generated-only card with a positive count. *(Note: No separate server-side minimum or maximum Constructed deck-size cap is currently enforced in the rules engine beyond positive decklist counts and the 3-copy Deck Builder limit.)*
+- **1302.3.** **Server Deck Loading & Queue Validation (Approved Ruling 2026-12-10):** Before enqueueing a player for `Bo1Constructed` or starting an `AiGame` (`AI_BO1_CONSTRUCTED`, including any non-empty `aiDecklist`), the match server validates that the submitted Constructed decklist contains **at least 45 cards** (with **no maximum**), at most **3 copies** of any single canonical card, only valid deck-buildable `base.*` card IDs, and **no generated-only or token cards**. Illegal Constructed decklists are rejected cleanly with `IllegalArgumentException` (closing the offending profile request with `VIOLATED_POLICY`) before match pairing without disrupting other queued players.
 
 ### 1303. Two-Player Draft Format
 - **1303.1.** **Draft Pool:** Draft offers are drawn uniformly without within-pack duplicates from the deck-buildable `base` card pool (all 31 generated-only cards are excluded).
