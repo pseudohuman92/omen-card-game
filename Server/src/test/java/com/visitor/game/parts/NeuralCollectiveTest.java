@@ -1,7 +1,8 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.card.Card;
-import com.visitor.game.Event;
 import com.visitor.helpers.CounterMap;
 import com.visitor.sets.base.NeuralCollective;
 import com.visitor.sets.base.Stormtrooper;
@@ -17,15 +18,15 @@ public class NeuralCollectiveTest {
             collective.enterPlay();
             assertEquals(3, collective.getCost());
             assertEquals(2, collective.getAttack());
-            Card insight = new Stormtrooper(f.game, f.player.getId());
+            Card insight = f.hand(new Stormtrooper(f.game, f.player.getId()), f.player);
             insight.addKeyword(Card.Keyword.Insight, false);
-            f.game.addEvent(Event.playCard(insight), true);
+            f.game.publishFact(TestFacts.playCard(insight), true);
             assertEquals(3, collective.getAttack());
-            f.game.addEvent(Event.playCard(new Stormtrooper(f.game, f.player.getId())), true);
+            f.game.publishFact(TestFacts.playCard(f.hand(new Stormtrooper(f.game, f.player.getId()), f.player)), true);
             assertEquals(3, collective.getAttack());
-            Card opponent = new Stormtrooper(f.game, f.opponent.getId());
+            Card opponent = f.hand(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             opponent.addKeyword(Card.Keyword.Insight, false);
-            f.game.addEvent(Event.playCard(opponent), true);
+            f.game.publishFact(TestFacts.playCard(opponent), true);
             assertEquals(3, collective.getAttack());
         }
     }

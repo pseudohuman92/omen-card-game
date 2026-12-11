@@ -129,7 +129,7 @@ public class DebtCardBatchTest {
 
             int opponentHealth = f.opponent.damagable.getHealth();
             game.destroy(cultist.getId());
-            game.processEvents();
+            game.flushFacts();
             assertEquals(opponentHealth - 3, f.opponent.damagable.getHealth());
         }
     }

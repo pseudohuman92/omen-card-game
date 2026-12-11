@@ -1,13 +1,14 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import static com.visitor.card.Card.CardSubtype.*;
 import static com.visitor.card.Card.Keyword.*;
 import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.sets.MulticolorEffects.*;
 
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import java.util.UUID;
@@ -27,13 +28,8 @@ public final class RiotMutant extends Unit {
         Blitz);
     subtypes.add(Mutant);
     subtypes.add(Raider);
-    triggering.addEventChecker(
-        EventChecker.of(
-            game,
-            this,
-            Event.EventType.Enter_Play,
-            event -> zone == Base.Zone.Play && event.data.get(0) == this,
-            event -> {
+    addObserver(
+        TypedObserver.lifecycle(this, TypedFacts.CardEnteredPlay.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> {
               if (game.hasAttackedThisTurn(controller)) addAttackAndHealth(1, 1, false);
             }));
   }

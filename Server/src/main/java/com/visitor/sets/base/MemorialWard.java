@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import java.util.UUID;
@@ -21,19 +22,14 @@ public final class MemorialWard extends Asset {
                 cost(PURPLE, 1, YELLOW, 1),
                 "Whenever an allied unit dies, heal 1{H} from target allied unit.",
                 owner);
-        triggering.addEventChecker(
-                EventChecker.of(
-                        game,
-                        this,
-                        Event.EventType.Death,
-                        event -> {
-                            Card dead = (Card) event.data.get(0);
+        addObserver(
+                TypedObserver.on(this, TypedFacts.CardDied.class, event -> {
+                            Card dead = game.getCard(event.cardId());
                             return zone == Base.Zone.Play
                                     && dead != null
                                     && dead.hasType(CardType.Unit)
                                     && controller.equals(dead.controller);
-                        },
-                        event -> {
+                        }, event -> {
                             Card unit = chooseAlly(game, this, false, "Choose an allied unit to heal 1.");
                             if (unit != null) unit.heal(1);
                         }));

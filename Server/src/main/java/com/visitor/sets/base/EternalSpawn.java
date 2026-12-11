@@ -5,10 +5,11 @@
  */
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.properties.Damagable;
 import com.visitor.card.types.Unit;
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 
@@ -28,7 +29,7 @@ public class EternalSpawn extends Unit {
                 owner, Card.Keyword.Decay);
         subtypes.add(CardSubtype.Undead);
         subtypes.add(CardSubtype.Spawn);
-        triggering.addEventChecker(EventChecker.selfDeathChecker(game, this, () -> {
+        addObserver(TypedObserver.onSelfDeath(this, () -> {
             game.forecast(controller, 1);
             game.draw(controller, new EternalSpawn(game, controller));
         }));

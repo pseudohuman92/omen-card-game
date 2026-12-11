@@ -1,8 +1,6 @@
 package com.visitor.sets.base;
 
 import com.visitor.card.types.Unit;
-import com.visitor.card.containers.EventChecker;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 import java.util.UUID;

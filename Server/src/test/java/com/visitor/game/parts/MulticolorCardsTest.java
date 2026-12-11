@@ -1,5 +1,7 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+
 import static com.visitor.card.Card.Keyword.*;
 import static com.visitor.game.parts.Base.Zone.*;
 import static com.visitor.protocol.Types.Knowledge.*;
@@ -8,7 +10,6 @@ import static org.junit.Assert.*;
 import com.visitor.card.Card;
 import com.visitor.card.containers.Damage;
 import com.visitor.card.properties.Targetable;
-import com.visitor.game.Event;
 import com.visitor.game.Player;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;
@@ -137,7 +138,7 @@ public class MulticolorCardsTest {
 
   private void gain(Types.Knowledge color) {
     f.game.addKnowledge(f.player.getId(), new CounterMap<>(color, 1));
-    f.game.processEvents();
+    f.game.flushFacts();
   }
 
   private void knowledge(
@@ -157,12 +158,12 @@ public class MulticolorCardsTest {
     } catch (ReflectiveOperationException error) {
       throw new AssertionError("Unable to advance fixture turn", error);
     }
-    f.game.addEvent(Event.turnStart(f.player.getId()), true);
+    f.game.publishFact(TestFacts.turnStart(f.player.getId()), true);
   }
 
   private void hit(Card source, Card target, int amount) {
     f.game.dealDamage(source.getId(), target.getId(), new Damage(amount, true, false));
-    f.game.processEvents();
+    f.game.flushFacts();
   }
 
   private void attack(Card... attackers) {
@@ -172,12 +173,12 @@ public class MulticolorCardsTest {
       f.game.recordUnitAttack(f.player.getId());
       list.add(attacker);
     }
-    f.game.addEvent(Event.attack(list), true);
+    f.game.publishFact(TestFacts.attack(list), true);
   }
 
   private void attackDamage(Card attacker, int amount) {
     f.game.dealDamage(attacker.getId(), f.opponent.getId(), new Damage(amount, false, true));
-    f.game.processEvents();
+    f.game.flushFacts();
   }
 
   @Test
@@ -322,7 +323,7 @@ public class MulticolorCardsTest {
     int beforeDeck = f.player.deck.size();
     int beforeHealth = f.player.damagable.getHealth();
     f.game.destroy(first.getId());
-    f.game.processEvents();
+    f.game.flushFacts();
     assertEquals(7, f.game.getKnowledgeCount(f.player.getId(), BLUE));
     assertEquals(2, grafter.getAttack()); // Corpse Assimilator grows via activated purge, not death trigger.
     assertEquals(beforeDeck - 1, f.player.deck.size());
@@ -330,12 +331,12 @@ public class MulticolorCardsTest {
     assertTrue(reclaimer.zone == Play);
     UnitToken second = board(unit(f.player), f.player);
     f.game.destroy(second.getId());
-    f.game.processEvents();
+    f.game.flushFacts();
     assertEquals(2, grafter.getAttack());
     assertEquals(beforeDeck - 1, f.player.deck.size());
     newTurn();
     f.game.destroy(board(unit(f.player), f.player).getId());
-    f.game.processEvents();
+    f.game.flushFacts();
     assertEquals(2, grafter.getAttack());
     assertEquals(beforeDeck - 2, f.player.deck.size());
     UnitToken survivor = board(unit(f.player), f.player);
@@ -343,10 +344,10 @@ public class MulticolorCardsTest {
     FuneralSentinel sentinel = board(new FuneralSentinel(f.game, f.player.getId()), f.player);
     int beforeShield = reclaimer.getShield();
     f.game.destroy(fallen.getId());
-    f.game.processEvents();
+    f.game.flushFacts();
     assertEquals(Discard_Pile, fallen.zone);
     f.game.destroy(sentinel.getId());
-    f.game.processEvents();
+    f.game.flushFacts();
     assertEquals(Discard_Pile, sentinel.zone);
     assertEquals(beforeShield + 6, reclaimer.getShield());
     assertEquals(Play, survivor.zone);
@@ -411,7 +412,7 @@ public class MulticolorCardsTest {
     assertEquals(6, mutated.getAttack());
     attackDamage(mutated, 1);
     assertEquals(6, mutated.getAttack());
-    f.game.addEvent(Event.turnEnd(f.player.getId()), true);
+    f.game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
     f.player.endTurn();
     f.opponent.endTurn();
     assertEquals(4, mutated.getAttack());
@@ -502,7 +503,7 @@ public class MulticolorCardsTest {
     assertEquals(Play, enemy.zone);
     assertEquals(before, f.player.deck.size());
     f.game.destroy(enemy.getId());
-    f.game.processEvents();
+    f.game.flushFacts();
     assertEquals(before, f.player.deck.size()); // A later death does not count.
 
     f.player.knowledgePool.put(GREEN, 2);
@@ -515,7 +516,7 @@ public class MulticolorCardsTest {
     assertEquals(3, ally.getAttack());
     assertEquals(before, f.player.deck.size());
     f.game.destroy(enemy.getId());
-    f.game.processEvents();
+    f.game.flushFacts();
     assertEquals(3, ally.getAttack());
   }
 
@@ -535,16 +536,16 @@ public class MulticolorCardsTest {
   public void firstDeathTriggerResetsOnZoneChangeAndDoesNotFireOutsidePlay() {
     MnemonicReclaimer reclaimer = board(new MnemonicReclaimer(f.game, f.player.getId()), f.player);
     f.game.destroy(board(unit(f.player), f.player).getId());
-    f.game.processEvents();
+    f.game.flushFacts();
     assertEquals(7, f.game.getKnowledgeCount(f.player.getId(), BLUE));
     reclaimer.returnToHand();
     f.game.destroy(board(unit(f.player), f.player).getId());
-    f.game.processEvents();
+    f.game.flushFacts();
     assertEquals(7, f.game.getKnowledgeCount(f.player.getId(), BLUE));
     reclaimer.moveToZone(Play);
     reclaimer.enterPlay();
     f.game.destroy(board(unit(f.player), f.player).getId());
-    f.game.processEvents();
+    f.game.flushFacts();
     assertEquals(8, f.game.getKnowledgeCount(f.player.getId(), BLUE));
   }
 
@@ -580,7 +581,7 @@ public class MulticolorCardsTest {
     assertEquals(1, enemy.getHealth());
     assertEquals(before - 1, f.player.deck.size());
     f.game.destroy(enemy.getId());
-    f.game.processEvents();
+    f.game.flushFacts();
     knowledge(RED, 1, YELLOW, 1);
     enemy = board(unit(f.opponent), f.opponent);
     before = f.player.deck.size();
@@ -588,7 +589,7 @@ public class MulticolorCardsTest {
     assertEquals(1, enemy.getHealth());
     assertEquals(before, f.player.deck.size());
     f.game.destroy(enemy.getId());
-    f.game.processEvents();
+    f.game.flushFacts();
 
     knowledge(BLUE, 2, RED, 2);
     enemy = board(unit(f.opponent), f.opponent);

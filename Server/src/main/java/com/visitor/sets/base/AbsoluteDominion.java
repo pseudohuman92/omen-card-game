@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -18,16 +19,10 @@ public final class AbsoluteDominion extends Asset {
                 "Command 5: At the end of your turn, give this Asset a dominion counter.\n" +
                 "At the end of your turn, if this Asset has at least 5 dominion counters, you win the game.", owner);
         addIntrinsicKeyword(Card.Keyword.Command, false);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_Start,
-                event -> zone == Base.Zone.Play && event.playersTurnStart(controller) && readyAllies() >= 3,
-                event -> game.mobilize(controller, getId(), 1)));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
-                event -> zone == Base.Zone.Play && event.playersTurnEnd(controller) && readyAllies() >= 5,
-                event -> addCounters("dominion", 1)));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
-                event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-                        && hasCounters("dominion", 5),
-                event -> claimBattlefieldVictory(() ->
+        addObserver(TypedObserver.on(this, TypedFacts.TurnStarted.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller) && readyAllies() >= 3, event -> game.mobilize(controller, getId(), 1)));
+        addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller) && readyAllies() >= 5, event -> addCounters("dominion", 1)));
+        addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller)
+                        && hasCounters("dominion", 5), event -> claimBattlefieldVictory(() ->
                         zone == Base.Zone.Play && hasCounters("dominion", 5))));
     }
 

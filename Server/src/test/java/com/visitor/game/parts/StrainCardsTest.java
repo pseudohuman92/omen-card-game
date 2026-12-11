@@ -1,9 +1,10 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.card.Card;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.containers.Damage;
-import com.visitor.game.Event;
 import com.visitor.game.IllegalGameActionException;
 import com.visitor.game.Player;
 import com.visitor.helpers.Arraylist;
@@ -85,21 +86,21 @@ public class StrainCardsTest {
     @Test public void adaptOnlyAfterSurvivingDamageAndOnceEachTurn() {
         PatientZero patient = board(new PatientZero(f.game, f.player.getId()), f.player);
         patient.receiveDamage(new Damage(1, true, false), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(2, patient.getAttack());
         assertEquals(3, patient.damagable.getMaxHealth());
         patient.receiveDamage(new Damage(1, true, false), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(2, patient.getAttack());
-        f.game.addEvent(Event.turnStart(f.opponent.getId()), true);
+        f.game.publishFact(TestFacts.turnStart(f.opponent.getId()), true);
         patient.heal(2);
         patient.receiveDamage(new Damage(1, true, false), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(3, patient.getAttack());
 
         PatientZero lethal = board(new PatientZero(f.game, f.player.getId()), f.player);
         lethal.receiveDamage(new Damage(2, true, false), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(Discard_Pile, lethal.zone);
         assertEquals(1, lethal.getAttack());
     }
@@ -124,18 +125,18 @@ public class StrainCardsTest {
         for (int i = 0; i < 3; i++) {
             PatientZero victim = board(new PatientZero(f.game, f.player.getId()), f.player);
             f.game.destroy(victim.getId());
-            f.game.processEvents();
+            f.game.flushFacts();
         }
         assertEquals(4, feeder.getAttack());
         assertEquals(6, colossus.getAttack());
         PatientZero enemy = board(new PatientZero(f.game, f.opponent.getId()), f.opponent);
         f.game.destroy(enemy.getId());
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(4, feeder.getAttack());
-        f.game.addEvent(Event.turnStart(f.opponent.getId()), true);
+        f.game.publishFact(TestFacts.turnStart(f.opponent.getId()), true);
         PatientZero newVictim = board(new PatientZero(f.game, f.player.getId()), f.player);
         f.game.destroy(newVictim.getId());
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(7, colossus.getAttack());
     }
 
@@ -185,10 +186,10 @@ public class StrainCardsTest {
     @Test public void pitbornOnlyGrowsFromCombatAndAlphaHealsAfterACombatKill() {
         PitbornBruiser bruiser = board(new PitbornBruiser(f.game, f.player.getId()), f.player);
         bruiser.receiveDamage(new Damage(1, true, false), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(2, bruiser.getAttack());
         bruiser.receiveDamage(new Damage(1, false, true), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(3, bruiser.getAttack());
 
         AlphaPredator alpha = board(new AlphaPredator(f.game, f.player.getId()), f.player);
@@ -205,7 +206,7 @@ public class StrainCardsTest {
         fund(1);
         PitbornBruiser target = board(new PitbornBruiser(f.game, f.player.getId()), f.player);
         target.receiveDamage(new Damage(1, true, false), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         AcceleratedMutation spell = f.hand(new AcceleratedMutation(f.game, f.player.getId()), f.player);
         f.game.playCard(f.player.getId(), spell.getId(),
                 new Arraylist<>(select(spell.toCardMessage().getPlayable().getPlayTargets(0), target.getId())));
@@ -220,15 +221,15 @@ public class StrainCardsTest {
         PitbornBruiser recipient = board(new PitbornBruiser(f.game, f.player.getId()), f.player);
         DiscardedSpecimen specimen = board(new DiscardedSpecimen(f.game, f.player.getId()), f.player);
         specimen.receiveDamage(new Damage(1, true, false), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(3, specimen.getAttack()); // Adapt on surviving damage (Graft retired).
 
         FleshHarvester harvester = board(new FleshHarvester(f.game, f.player.getId()), f.player);
         recipient.receiveDamage(new Damage(1, true, false), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         PatientZero victim = board(new PatientZero(f.game, f.player.getId()), f.player);
         f.game.destroy(victim.getId());
-        f.game.processEvents();
+        f.game.flushFacts();
         f.game.pass(f.player.getId());
         f.game.pass(f.opponent.getId());
         assertEquals(3, recipient.getAttack());
@@ -253,7 +254,7 @@ public class StrainCardsTest {
         fund(4);
         PitbornBruiser recipient = board(new PitbornBruiser(f.game, f.player.getId()), f.player);
         recipient.receiveDamage(new Damage(2, true, false), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         TissueTransplant spell = f.hand(new TissueTransplant(f.game, f.player.getId()), f.player);
         Types.Targeting targetGroup = spell.toCardMessage().getPlayable().getPlayTargets(0);
         f.game.playCard(f.player.getId(), spell.getId(),
@@ -269,14 +270,14 @@ public class StrainCardsTest {
     @Test public void regenerateAtOwnEndStepAndChimeraSelfDamageAdapts() {
         RapidRegenerator regenerator = board(new RapidRegenerator(f.game, f.player.getId()), f.player);
         regenerator.receiveDamage(new Damage(2, true, false), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         UnstableChimera chimera = board(new UnstableChimera(f.game, f.player.getId()), f.player);
         int before = regenerator.getHealth();
-        f.game.addEvent(Event.turnEnd(f.opponent.getId()), true);
+        f.game.publishFact(TestFacts.turnEnd(f.opponent.getId()), true);
         assertEquals(before, regenerator.getHealth());
         assertEquals(5, chimera.getAttack());
-        f.game.addEvent(Event.turnEnd(f.player.getId()), true);
-        f.game.processEvents();
+        f.game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
+        f.game.flushFacts();
         assertEquals(regenerator.damagable.getMaxHealth(), regenerator.getHealth());
         assertEquals(7, chimera.getAttack());
     }
@@ -287,11 +288,11 @@ public class StrainCardsTest {
         PatientZero second = board(new PatientZero(f.game, f.player.getId()), f.player);
         // Non-combat damage does not trigger Mutation Inducer (only PatientZero's own Adapt).
         first.receiveDamage(new Damage(1, true, false), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(2, first.getAttack());
         // Combat damage triggers Mutation Inducer (+1/+1) in addition to PatientZero's own Adapt (+1/+1).
         second.receiveDamage(new Damage(1, false, true), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(3, second.getAttack());
     }
 
@@ -299,7 +300,7 @@ public class StrainCardsTest {
         for (int i = 0; i < 5; i++) {
             PatientZero victim = board(new PatientZero(f.game, f.player.getId()), f.player);
             f.game.destroy(victim.getId());
-            f.game.processEvents();
+            f.game.flushFacts();
         }
         ThePrimeOrganism prime = board(new ThePrimeOrganism(f.game, f.player.getId()), f.player);
         assertEquals(9, prime.getAttack());

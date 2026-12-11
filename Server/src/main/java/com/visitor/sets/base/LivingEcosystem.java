@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -17,13 +18,10 @@ public final class LivingEcosystem extends Asset {
         super(game, "Living Ecosystem", 4, new CounterMap<>(GREEN, 3),
                 "Whenever an allied unit dies, give target allied unit +1{A}/+1{H}.\n" +
                 "{G}{G}{G}{G}{G} - Allied units with at least 6{A} have Trample.", owner);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Death,
-                event -> zone == Base.Zone.Play && event.data.get(0) instanceof Card
-                        && ((Card) event.data.get(0)).hasType(Card.CardType.Unit)
-                        && controller.equals(((Card) event.data.get(0)).controller)
+        addObserver(TypedObserver.on(this, TypedFacts.CardDied.class, event -> zone == Base.Zone.Play && event.wasUnit()
+                        && controller.equals(event.before().controllerId())
                         && !game.getAllFrom(controller, Base.Zone.Play,
-                                target -> Predicates.isAllyUnit(controller).test(target)).isEmpty(),
-                event -> {
+                                target -> Predicates.isAllyUnit(controller).test(target)).isEmpty(), event -> {
                     UUID selected = game.selectFromZone(controller, Base.Zone.Play,
                             Predicates.isAllyUnit(controller), 1, 1,
                             "Choose an allied unit to gain +1/+1.").get(0);

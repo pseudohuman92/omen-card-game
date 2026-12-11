@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -22,9 +23,7 @@ public final class ShieldTechnician extends Unit {
         subtypes.add(Human);
         subtypes.add(Engineer);
         addIntrinsicKeyword(Transform, false);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
-                event -> zone == Base.Zone.Play && event.data.get(0) == this,
-                event -> {
+        addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> {
                     if (game.getAllFrom(controller, Base.Zone.Play, this::anotherFriendlyUnit).isEmpty()) return;
                     UUID chosen = game.selectFromZone(controller, Base.Zone.Play, this::anotherFriendlyUnit,
                             1, 1, "Choose another allied unit to gain Shield 1.").get(0);

@@ -1,8 +1,9 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.card.Card;
 import com.visitor.card.Card.Keyword;
-import com.visitor.game.Event;
 import com.visitor.game.IllegalGameActionException;
 import com.visitor.game.Player;
 import com.visitor.helpers.Arraylist;
@@ -423,20 +424,20 @@ public class NewCardsIntegrationTest {
         int opposingHealth = f.opponent.damagable.getHealth();
         int ownHealth = f.player.damagable.getHealth();
         f.game.payAdditionalCosts(() -> f.game.destroy(runner.getId()));
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(opposingHealth - 3, f.opponent.damagable.getHealth());
         assertEquals(ownHealth + 1, f.player.damagable.getHealth());
         Bloodrunner replacement = null;
         for (Card card : f.player.playArea) if (card instanceof Bloodrunner) replacement = (Bloodrunner) card;
         assertNotNull(replacement);
         f.game.destroy(replacement.getId());
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(opposingHealth - 5, f.opponent.damagable.getHealth());
         assertEquals(0, f.player.playArea.stream().filter(card -> card instanceof Bloodrunner).count());
-        f.game.addEvent(Event.turnStart(f.player.getId()), true);
+        f.game.publishFact(TestFacts.turnStart(f.player.getId()), true);
         Bloodrunner next = board(new Bloodrunner(f.game, f.player.getId()), f.player);
         f.game.destroy(next.getId());
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(1, f.player.playArea.stream().filter(card -> card instanceof Bloodrunner).count());
         assertSame(bloodworks, f.player.playArea.get(0));
     }
@@ -446,7 +447,7 @@ public class NewCardsIntegrationTest {
         Stormtrooper troop = board(new Stormtrooper(f.game, f.player.getId()), f.player);
         troop.addCombatAbility(Keyword.Blitz, true);
         f.game.destroy(troop.getId());
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(1, f.player.playArea.stream().filter(card -> "Bat".equals(card.name)).count());
     }
 
@@ -474,7 +475,7 @@ public class NewCardsIntegrationTest {
         fund(new CounterMap<>(RED, 1).add(PURPLE, 2));
         DeploymentTruck truck = board(new DeploymentTruck(f.game, f.player.getId()), f.player);
         f.game.destroy(truck.getId());
-        f.game.processEvents();
+        f.game.flushFacts();
         int troopsBefore = f.player.playArea.size();
         ViolentResurrection resurrection = f.hand(new ViolentResurrection(f.game, f.player.getId()), f.player);
         f.game.playCard(f.player.getId(), resurrection.getId(),
@@ -489,7 +490,7 @@ public class NewCardsIntegrationTest {
         assertTrue(copy.hasCombatAbility(Keyword.Decay));
         assertEquals(troopsBefore + 1, f.player.playArea.size());
         f.game.destroy(copy.getId());
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(troopsBefore + 2, f.player.playArea.size());
     }
 
@@ -574,7 +575,7 @@ public class NewCardsIntegrationTest {
         QuantumReactor reactor = board(new QuantumReactor(f.game, f.player.getId()), f.player);
         f.player.addKnowledge(new CounterMap<>(BLUE, 2));
         int beforeTurn = f.player.getEnergy();
-        f.game.addEvent(Event.turnStart(f.player.getId()), true);
+        f.game.publishFact(TestFacts.turnStart(f.player.getId()), true);
         assertEquals(beforeTurn + 2, f.player.getEnergy()); // Up to {2} for each {B}{B}{B}.
         ExperimentalDrone drone = f.hand(new ExperimentalDrone(f.game, f.player.getId()), f.player);
         int deckBefore = f.player.deck.size();

@@ -1,8 +1,12 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.card.Card;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
 import com.visitor.card.types.Cantrip;
 import com.visitor.card.types.Unit;
@@ -127,15 +131,15 @@ public class EffectOrderingTest {
             card.enterPlay();
         }
         for (Card card : Arrays.asList(firstCard,secondCard,lastCard))
-            game.addToDeregister(card);
-        IllegalStateException actual=assertThrows(IllegalStateException.class,game::processEvents);
+            game.deferDeregisterObserverCard(card);
+        IllegalStateException actual=assertThrows(IllegalStateException.class,game::flushFacts);
         assertSame(first,actual);
         assertEquals(1,actual.getSuppressed().length);
         assertSame(second,actual.getSuppressed()[0]);
         assertEquals(1,completed[0]);
-        assertTrue(game.toDeregister.isEmpty());
+        assertTrue(game.liveEventCoordinator().pendingDeregisterView().isEmpty());
         for (Card card : Arrays.asList(firstCard,secondCard,lastCard))
-            assertFalse(game.triggeringCards.get(owner).contains(card));
+            assertFalse(game.liveEventCoordinator().observerBucketsView().get(owner).contains(card));
     }
 
     @Test public void deferredCleanupContinuesAfterErrorAndPreservesErrorType() {
@@ -159,12 +163,12 @@ public class EffectOrderingTest {
         f.play(succeeding,f.player);
         failing.enterPlay();
         succeeding.enterPlay();
-        game.addToDeregister(failing);
-        game.addToDeregister(succeeding);
-        assertSame(error,assertThrows(AssertionError.class,game::processEvents));
+        game.deferDeregisterObserverCard(failing);
+        game.deferDeregisterObserverCard(succeeding);
+        assertSame(error,assertThrows(AssertionError.class,game::flushFacts));
         assertEquals(1,cleaned[0]);
-        assertTrue(game.toDeregister.isEmpty());
-        assertFalse(game.triggeringCards.get(owner).contains(succeeding));
+        assertTrue(game.liveEventCoordinator().pendingDeregisterView().isEmpty());
+        assertFalse(game.liveEventCoordinator().observerBucketsView().get(owner).contains(succeeding));
     }
 
     @Test public void dispatchFailureRemainsPrimaryWhenDeferredCleanupAlsoFails() {
@@ -173,8 +177,8 @@ public class EffectOrderingTest {
         IllegalStateException primary=new IllegalStateException("dispatch");
         IllegalStateException secondary=new IllegalStateException("cleanup");
         Card watcher=new Asset(game,"Dual failure",0,null,"",owner) {{
-            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
-                game.addToDeregister(this);
+            addObserver(TypedObserver.onPlayCard(this, c -> true, c -> {
+                game.deferDeregisterObserverCard(this);
                 throw primary;
             }));
         }
@@ -186,27 +190,25 @@ public class EffectOrderingTest {
         f.play(watcher,f.player);
         watcher.enterPlay();
         IllegalStateException actual=assertThrows(IllegalStateException.class,
-                () -> game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true));
+                () -> game.publishFact(TestFacts.playCard(new TraceSpell(game,owner,trace)),true));
         assertSame(primary,actual);
         assertEquals(1,actual.getSuppressed().length);
         assertSame(secondary,actual.getSuppressed()[0]);
-        assertTrue(game.toDeregister.isEmpty());
+        assertTrue(game.liveEventCoordinator().pendingDeregisterView().isEmpty());
     }
 
     @Test public void turnEndFailureStillExpiresTemporaryCheckers() {
         Game game=f.game;
         UUID owner=f.player.getId();
         Card watcher=new Asset(game,"Turn-end cleanup",0,null,"",owner) {{
-            triggering.addEventChecker(EventChecker.of(game,this,
-                    com.visitor.game.Event.EventType.Turn_End,c -> true,
-                    c -> { throw new IllegalStateException("fixture"); }));
+            addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, c -> true, c -> { throw new IllegalStateException("fixture"); }));
         }};
         f.play(watcher,f.player);
         watcher.enterPlay();
-        watcher.watchUntilTurnEnd(EventChecker.playChecker(game,watcher,c -> true,c -> trace.add("temporary")));
+        watcher.watchUntilTurnEnd(TypedObserver.onPlayCard(watcher, c -> true, c -> trace.add("temporary")));
         assertThrows(IllegalStateException.class,
-                () -> watcher.checkEvent(com.visitor.game.Event.turnEnd(owner)));
-        watcher.checkEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)));
+                () -> watcher.dispatchFact(TestFacts.turnEnd(owner)));
+        watcher.dispatchFact(TestFacts.playCard(new TraceSpell(game,owner,trace)));
         assertTrue(trace.isEmpty());
     }
 
@@ -215,20 +217,20 @@ public class EffectOrderingTest {
         UUID owner=f.player.getId();
         Card watcher=new Asset(game,"Temporary registration",0,null,"",owner) {{
             final boolean[] registered={false};
-            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
+            addObserver(TypedObserver.onPlayCard(this, c -> true, c -> {
                 trace.add("permanent");
                 if (!registered[0]) {
                     registered[0]=true;
-                    triggering.addEventCheckerUntilTurnEnd(
-                            EventChecker.playChecker(game,this,x -> true,x -> trace.add("temporary")));
+                    watchUntilTurnEnd(
+                            TypedObserver.onPlayCard(this, x -> true, x -> trace.add("temporary")));
                 }
             }));
         }};
         f.play(watcher,f.player);
         watcher.enterPlay();
-        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        game.publishFact(TestFacts.playCard(new TraceSpell(game,owner,trace)),true);
         assertEquals(Arrays.asList("permanent"),trace);
-        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        game.publishFact(TestFacts.playCard(new TraceSpell(game,owner,trace)),true);
         assertEquals(Arrays.asList("permanent","permanent","temporary"),trace);
     }
 
@@ -237,19 +239,19 @@ public class EffectOrderingTest {
         UUID owner=f.player.getId();
         Card watcher=new Asset(game,"Growing checker",0,null,"",owner) {{
             final boolean[] registered={false};
-            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
+            addObserver(TypedObserver.onPlayCard(this, c -> true, c -> {
                 trace.add("original");
                 if (!registered[0]) {
                     registered[0]=true;
-                    triggering.addEventChecker(EventChecker.playChecker(game,this,x -> true,x -> trace.add("new")));
+                    addObserver(TypedObserver.onPlayCard(this, x -> true, x -> trace.add("new")));
                 }
             }));
         }};
         f.play(watcher,f.player);
         watcher.enterPlay();
-        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        game.publishFact(TestFacts.playCard(new TraceSpell(game,owner,trace)),true);
         assertEquals(Arrays.asList("original"),trace);
-        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        game.publishFact(TestFacts.playCard(new TraceSpell(game,owner,trace)),true);
         assertEquals(Arrays.asList("original","original","new"),trace);
     }
 
@@ -273,14 +275,14 @@ public class EffectOrderingTest {
         f.play(succeeding,f.player);
         failing.enterPlay();
         succeeding.enterPlay();
-        game.addToDeregister(failing);
-        game.addToDeregister(succeeding);
-        assertThrows(IllegalStateException.class,game::processEvents);
+        game.deferDeregisterObserverCard(failing);
+        game.deferDeregisterObserverCard(succeeding);
+        assertThrows(IllegalStateException.class,game::flushFacts);
         assertEquals(1,cleaned[0]);
-        assertTrue(game.toDeregister.isEmpty());
-        assertFalse(game.triggeringCards.get(owner).contains(failing));
-        assertFalse(game.triggeringCards.get(owner).contains(succeeding));
-        game.processEvents();
+        assertTrue(game.liveEventCoordinator().pendingDeregisterView().isEmpty());
+        assertFalse(game.liveEventCoordinator().observerBucketsView().get(owner).contains(failing));
+        assertFalse(game.liveEventCoordinator().observerBucketsView().get(owner).contains(succeeding));
+        game.flushFacts();
         assertEquals(1,cleaned[0]);
     }
 
@@ -289,25 +291,25 @@ public class EffectOrderingTest {
         UUID owner=f.player.getId();
         final boolean[] first={true};
         Card watcher=new Asset(game,"Queue order",0,null,"",owner) {{
-            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
-                trace.add(c.name);
+            addObserver(TypedObserver.onPlayCard(this, c -> true, c -> {
+                trace.add(game.getCard(c.cardId()).name);
                 if (first[0]) {
                     first[0]=false;
-                    game.addEvent(com.visitor.game.Event.playCard(
-                            new TraceSpell(game,owner,trace)),false);
+                    game.publishFact(TestFacts.playCard(
+                            f.hand(new TraceSpell(game,owner,trace),f.player)),false);
                     throw new IllegalStateException("fixture");
                 }
             }));
         }};
         f.play(watcher,f.player);
         watcher.enterPlay();
-        Card firstCard=new Cantrip(game,"first",0,null,"",owner) {};
-        Card secondCard=new Cantrip(game,"second",0,null,"",owner) {};
-        game.addEvent(com.visitor.game.Event.playCard(firstCard),false);
-        game.addEvent(com.visitor.game.Event.playCard(secondCard),false);
-        assertThrows(IllegalStateException.class,game::processEvents);
-        assertEquals(2,game.eventQueue.size());
-        game.processEvents();
+        Card firstCard=f.hand(new Cantrip(game,"first",0,null,"",owner) {},f.player);
+        Card secondCard=f.hand(new Cantrip(game,"second",0,null,"",owner) {},f.player);
+        game.publishFact(TestFacts.playCard(firstCard),false);
+        game.publishFact(TestFacts.playCard(secondCard),false);
+        assertThrows(IllegalStateException.class,game::flushFacts);
+        assertEquals(2,game.liveEventCoordinator().pendingFactCount());
+        game.flushFacts();
         assertEquals(Arrays.asList("first","second","Trace spell"),trace);
     }
 
@@ -316,7 +318,7 @@ public class EffectOrderingTest {
         UUID owner=f.player.getId();
         final boolean[] failFirst={true};
         Card watcher=new Asset(game,"Fail once",0,null,"",owner) {{
-            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
+            addObserver(TypedObserver.onPlayCard(this, c -> true, c -> {
                 if (failFirst[0]) {
                     failFirst[0]=false;
                     throw new IllegalStateException("fixture");
@@ -326,26 +328,26 @@ public class EffectOrderingTest {
         }};
         f.play(watcher,f.player);
         watcher.enterPlay();
-        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),false);
-        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),false);
-        assertThrows(IllegalStateException.class,game::processEvents);
-        assertEquals(1,game.eventQueue.size());
-        game.processEvents();
+        game.publishFact(TestFacts.playCard(new TraceSpell(game,owner,trace)),false);
+        game.publishFact(TestFacts.playCard(new TraceSpell(game,owner,trace)),false);
+        assertThrows(IllegalStateException.class,game::flushFacts);
+        assertEquals(1,game.liveEventCoordinator().pendingFactCount());
+        game.flushFacts();
         assertEquals(Arrays.asList("processed"),trace);
-        assertTrue(game.eventQueue.isEmpty());
+        assertTrue(game.liveEventCoordinator().pendingFactsView().isEmpty());
     }
 
     @Test public void nullEventIsRejectedWithoutDisruptingQueuedEvents() {
         Game game=f.game;
         UUID owner=f.player.getId();
         asset(owner,false,"valid");
-        game.addEvent(null,false);
-        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),false);
-        game.addEvent(null,true);
+        game.publishFact(null,false);
+        game.publishFact(TestFacts.playCard(new TraceSpell(game,owner,trace)),false);
+        game.publishFact(null,true);
         assertTrue(trace.isEmpty());
-        game.processEvents();
+        game.flushFacts();
         assertEquals(Arrays.asList("valid"),trace);
-        assertTrue(game.eventQueue.isEmpty());
+        assertTrue(game.liveEventCoordinator().pendingFactsView().isEmpty());
     }
 
     @Test public void deferredDeregistrationIsIdempotentWithinEventBatch() {
@@ -360,13 +362,13 @@ public class EffectOrderingTest {
         };
         f.play(card,f.player);
         card.enterPlay();
-        game.addToDeregister(card);
-        game.addToDeregister(card);
-        game.addToDeregister(null);
-        game.processEvents();
+        game.deferDeregisterObserverCard(card);
+        game.deferDeregisterObserverCard(card);
+        game.deferDeregisterObserverCard(null);
+        game.flushFacts();
         assertEquals(1,cleanupCount[0]);
-        assertFalse(game.triggeringCards.get(owner).contains(card));
-        game.processEvents();
+        assertFalse(game.liveEventCoordinator().observerBucketsView().get(owner).contains(card));
+        game.flushFacts();
         assertEquals(1,cleanupCount[0]);
     }
 
@@ -374,19 +376,19 @@ public class EffectOrderingTest {
         Game game=f.game;
         UUID owner=f.player.getId(), opponent=f.opponent.getId();
         Card moved=new Asset(game,"Moving trigger",0,null,"",owner) {{
-            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
+            addObserver(TypedObserver.onPlayCard(this, c -> true, c -> {
                 trace.add("moved");
                 controller=opponent;
-                game.addTriggeringCard(opponent,this);
+                game.registerObserverCard(opponent,this);
             }));
         }};
         f.play(moved,f.player);
         moved.enterPlay();
         asset(opponent,false,"opponent");
-        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        game.publishFact(TestFacts.playCard(new TraceSpell(game,owner,trace)),true);
         assertEquals(Arrays.asList("moved","opponent"),trace);
         trace.clear();
-        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        game.publishFact(TestFacts.playCard(new TraceSpell(game,owner,trace)),true);
         assertEquals(Arrays.asList("opponent","moved"),trace);
     }
 
@@ -397,11 +399,11 @@ public class EffectOrderingTest {
         asset(owner,false,"remaining");
         asset(opponent,false,"existing");
         moved.controller=opponent;
-        game.addTriggeringCard(opponent,moved);
-        game.addTriggeringCard(opponent,moved);
-        assertFalse(game.triggeringCards.get(owner).contains(moved));
-        assertTrue(game.triggeringCards.get(opponent).contains(moved));
-        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        game.registerObserverCard(opponent,moved);
+        game.registerObserverCard(opponent,moved);
+        assertFalse(game.liveEventCoordinator().observerBucketsView().get(owner).contains(moved));
+        assertTrue(game.liveEventCoordinator().observerBucketsView().get(opponent).contains(moved));
+        game.publishFact(TestFacts.playCard(new TraceSpell(game,owner,trace)),true);
         assertEquals(Arrays.asList("remaining","existing","moved"),trace);
     }
 
@@ -409,12 +411,12 @@ public class EffectOrderingTest {
         Game game=f.game;
         UUID owner=f.player.getId();
         Card card=asset(owner,false,"once");
-        game.addTriggeringCard(owner,card);
-        game.addTriggeringCard(owner,card);
-        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        game.registerObserverCard(owner,card);
+        game.registerObserverCard(owner,card);
+        game.publishFact(TestFacts.playCard(new TraceSpell(game,owner,trace)),true);
         assertEquals(Arrays.asList("once"),trace);
-        game.removeTriggeringCard(card);
-        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        game.unregisterObserverCard(card);
+        game.publishFact(TestFacts.playCard(new TraceSpell(game,owner,trace)),true);
         assertEquals(Arrays.asList("once"),trace);
     }
 
@@ -535,16 +537,16 @@ public class EffectOrderingTest {
         Game game=f.game;
         UUID owner=f.player.getId();
         Card card=new Asset(game,"Terminal checkers",0,null,"",owner) {{
-            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
+            addObserver(TypedObserver.onPlayCard(this, c -> true, c -> {
                 trace.add("terminal");
                 game.close();
             }));
-            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> trace.add("permanent")));
-            triggering.addEventCheckerUntilTurnEnd(EventChecker.playChecker(game,this,c -> true,c -> trace.add("temporary")));
+            addObserver(TypedObserver.onPlayCard(this, c -> true, c -> trace.add("permanent")));
         }};
         f.play(card,f.player);
+        card.watchUntilTurnEnd(TypedObserver.onPlayCard(card, c -> true, c -> trace.add("temporary")));
         card.enterPlay();
-        game.addEvent(com.visitor.game.Event.playCard(new TraceSpell(game,owner,trace)),true);
+        game.publishFact(TestFacts.playCard(new TraceSpell(game,owner,trace)),true);
         assertEquals(Arrays.asList("terminal"),trace);
         assertTrue(game.isEnded());
     }
@@ -554,7 +556,7 @@ public class EffectOrderingTest {
         game.close();
         String before=f.snapshot();
         game.changePhase();
-        game.addEvent(com.visitor.game.Event.turnStart(f.player.getId()),true);
+        game.publishFact(TestFacts.turnStart(f.player.getId()),true);
         assertEquals(before,f.snapshot());
     }
 
@@ -562,7 +564,7 @@ public class EffectOrderingTest {
         Game game=f.game;
         UUID owner=f.player.getId();
         Card first=new Asset(game,"Terminal trigger",0,null,"",owner) {{
-            triggering.addEventChecker(EventChecker.playChecker(game,this,c -> true,c -> {
+            addObserver(TypedObserver.onPlayCard(this, c -> true, c -> {
                 trace.add("terminal");
                 game.close();
             }));
@@ -572,7 +574,7 @@ public class EffectOrderingTest {
         asset(owner,false,"later");
         asset(f.opponent.getId(),false,"opponent");
         Card spell=new TraceSpell(game,owner,trace);
-        game.addEvent(com.visitor.game.Event.playCard(spell),true);
+        game.publishFact(TestFacts.playCard(spell),true);
         assertEquals(Arrays.asList("terminal"),trace);
         assertTrue(game.isEnded());
         Types.Phase phase=game.phase;
@@ -684,9 +686,9 @@ public class EffectOrderingTest {
         TraceAsset(Game game,UUID owner,List<String> trace,boolean queued,String... labels) {
             super(game,"Trigger",0,null,"",owner);
             for (String label : labels) {
-                EventChecker checker=EventChecker.playChecker(game,this,c -> true,c -> trace.add(label));
-                if (queued) checker.createAbility(label);
-                triggering.addEventChecker(checker);
+                TypedObserver<?> checker=TypedObserver.onPlayCard(this, c -> true, c -> trace.add(label));
+                if (queued) checker.asStackAbility(label);
+                addObserver(checker);
             }
         }
     }

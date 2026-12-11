@@ -1,11 +1,12 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.Card.Keyword;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -34,17 +35,12 @@ public final class AltarofAscension extends Asset {
                     game.gainHealth(controller, 2);
                     game.forecast(controller, 1);
                 }, false).setDepleting().setSlow());
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Sacrifice,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+        addObserver(TypedObserver.on(this, TypedFacts.CardSacrificed.class, event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
                         && game.isControllerTurn(controller)
-                        && event.data.get(0) instanceof Card
-                        && ((Card) event.data.get(0)).hasType(CardType.Unit)
-                        && ((Card) event.data.get(0)).controller.equals(controller),
-                event -> recordQualifiedTurn(game.currentGlobalTurn())));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
-                event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-                        && !getTransformProgress().isTransformed(),
-                event -> evaluateTurnEndTransform(controller)));
+                        && event.wasUnit()
+                        && event.before().controllerId().equals(controller), event -> recordQualifiedTurn(game.currentGlobalTurn())));
+        addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller)
+                        && !getTransformProgress().isTransformed(), event -> evaluateTurnEndTransform(controller)));
     }
 
     private void checkControllerContinuity() {

@@ -1,11 +1,12 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import static com.visitor.card.Card.CardSubtype.*;
 import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.sets.MulticolorEffects.*;
 
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.types.Unit;
 import com.visitor.game.parts.Base;
@@ -27,11 +28,8 @@ public final class FuneralSentinel extends Unit {
         owner);
     subtypes.add(Human);
     subtypes.add(Sentinel);
-    triggering.addEventChecker(
-        EventChecker.selfDeathChecker(
-            game,
-            this,
-            () -> {
+    addObserver(
+        TypedObserver.onSelfDeath(this, () -> {
               Predicate<Targetable> valid =
                   target ->
                       target instanceof Card

@@ -1,10 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.types.Asset;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.card.containers.EventChecker;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -17,10 +17,10 @@ public final class TheIronCitadel extends Asset {
     public TheIronCitadel(Game game, UUID owner) {
         super(game, "The Iron Citadel", 2, new CounterMap<>(YELLOW, 2), "At the start of your turn, gain 3{S} until end of turn. Mobilize 2.\nCommand 3: Other allied units gain +1{A}/+1{H}.\n{2}, {Use}: Suppress target enemy unit twice.", owner);
         addIntrinsicKeyword(Keyword.Command, false);
-        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, true, () -> {
+        addObserver(TypedObserver.onTurnStart(this, game, true, () -> {
             game.addShield(controller, 3, true);
             game.mobilize(controller, getId(), 2);
-        }));
+        }).asLifecycle());
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 2, "{2}, {Use}: Suppress target enemy unit twice.")
                 .addTargeting(Base.Zone.Both_Play,
                         target -> Predicates.isEnemyUnit(controller).test(target),

@@ -5,7 +5,8 @@
  */
 package com.visitor.sets.base;
 
-import com.visitor.card.containers.EventChecker;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.properties.Damagable;
 import com.visitor.card.types.Unit;
 import com.visitor.card.Card;
@@ -30,7 +31,7 @@ public class ZombieAmalgam extends Unit {
         subtypes.add(CardSubtype.Undead);
         subtypes.add(CardSubtype.Zombie);
         subtypes.add(CardSubtype.Amalgam);
-        triggering.addEventChecker(EventChecker.selfDeathChecker(game, this, ()->
+        addObserver(TypedObserver.onSelfDeath(this, ()->
         {
             UnitToken.Zombie_2_2(game, controller).resolve();
             UnitToken.Zombie_2_2(game, controller).resolve();

@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -23,20 +24,18 @@ public final class ThePrimeOrganism extends Unit {
         subtypes.add(Chimera);
         addIntrinsicKeyword(Keyword.Harvest, false);
         addIntrinsicKeyword(Keyword.Transform, false);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
-                e -> zone == Base.Zone.Play && ((Card) e.data.get(0)).getId().equals(getId()),
-                e -> {
+        addObserver(TypedObserver.lifecycle(this, TypedFacts.CardEnteredPlay.class, e -> zone == Base.Zone.Play && e.cardId().equals(getId()), e -> {
                     int bonus = Math.min(3, game.getUnitDeathsThisTurn(controller));
                     if (bonus > 0) addAttackAndHealth(bonus, bonus, false);
                     requestTransformIfQualified();
                 }));
         harvest(dead -> addAttackAndHealth(1, 1, false));
-        for (Event.EventType eventType : new Event.EventType[]{
-                Event.EventType.Enter_Play, Event.EventType.Permanent_Attack_Gained,
-                Event.EventType.Death, Event.EventType.Mobilized, Event.EventType.Turn_End}) {
-            triggering.addEventChecker(EventChecker.of(game, this, eventType,
-                    event -> canRequestTransform(),
-                    event -> requestTransformIfQualified()));
+        for (Class<? extends com.visitor.game.events.EventFact> factType : java.util.Arrays.asList(
+                TypedFacts.CardEnteredPlay.class, TypedFacts.PermanentAttackGained.class,
+                TypedFacts.CardDied.class, TypedFacts.CardMobilized.class, TypedFacts.TurnEnded.class)) {
+            addObserver(TypedObserver.lifecycle(this, factType,
+                    fact -> canRequestTransform(),
+                    fact -> requestTransformIfQualified()));
         }
     }
 

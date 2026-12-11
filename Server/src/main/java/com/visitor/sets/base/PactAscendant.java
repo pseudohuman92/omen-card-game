@@ -1,10 +1,11 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.types.Unit;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.card.containers.EventChecker;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -19,9 +20,7 @@ public final class PactAscendant extends Unit {
         subtypes.add(CardSubtype.Demon);
         subtypes.add(CardSubtype.Occultist);
         addIntrinsicKeyword(Keyword.Drain, false);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Debt_Incurred,
-                event -> zone == Base.Zone.Play && controller.equals(event.data.get(0)),
-                event -> {
+        addObserver(TypedObserver.on(this, TypedFacts.DebtIncurred.class, event -> zone == Base.Zone.Play && controller.equals(event.playerId()), event -> {
                     game.forecast(controller, 2);
                     game.gainHealth(controller, 2);
                 }));

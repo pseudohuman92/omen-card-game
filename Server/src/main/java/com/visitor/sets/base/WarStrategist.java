@@ -1,10 +1,11 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.types.Unit;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -19,16 +20,12 @@ public final class WarStrategist extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Strategist);
 
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
-                event -> zone == Base.Zone.Play && event.data.get(0) == this,
-                event -> game.getAllFrom(controller, Base.Zone.Play, Predicates.isAllyUnit(controller)).forEach(c -> {
+        addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> game.getAllFrom(controller, Base.Zone.Play, Predicates.isAllyUnit(controller)).forEach(c -> {
                     game.addAttackAndHealth(c.getId(), 1, 0, true);
                     game.addCombatAbility(c.getId(), Keyword.Blitz, true);
                 })));
-        triggering.addEventChecker(EventChecker.attackChecker(game, this,
-                attackers -> zone == Base.Zone.Play
-                        && attackers.stream().filter(c -> controller.equals(c.controller)).count() >= 3,
-                attackers -> attackers.stream().filter(c -> controller.equals(c.controller)
-                        && c.zone == Base.Zone.Play).forEach(c -> c.addAttackAndHealth(1, 0, true))));
+        addObserver(TypedObserver.onAttack(this, fact -> { com.visitor.helpers.Arraylist<Card> attackers = game.getAllCardsById(new com.visitor.helpers.Arraylist<>(fact.attackerIds())); return zone == Base.Zone.Play
+                        && attackers.stream().filter(c -> controller.equals(c.controller)).count() >= 3; }, fact -> { com.visitor.helpers.Arraylist<Card> attackers = game.getAllCardsById(new com.visitor.helpers.Arraylist<>(fact.attackerIds())); attackers.stream().filter(c -> controller.equals(c.controller)
+                        && c.zone == Base.Zone.Play).forEach(c -> c.addAttackAndHealth(1, 0, true)); }));
     }
 }

@@ -1,11 +1,12 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import static com.visitor.card.Card.CardSubtype.*;
 import static com.visitor.card.Card.Keyword.*;
 import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.sets.MulticolorEffects.*;
 
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -27,12 +28,7 @@ public final class TacticalDataRunner extends Unit {
         Blitz);
     subtypes.add(Human);
     subtypes.add(Scout);
-    triggering.addEventChecker(
-        EventChecker.dealCombatDamageChecker(
-            game,
-            this,
-            (source, target, damage) ->
-                zone == Base.Zone.Play && game.isPlayer(target) && damage.amount > 0,
-            (source, target, damage) -> game.addKnowledge(controller, new CounterMap<>(BLUE, 1))));
+    addObserver(
+        TypedObserver.onDealCombatDamage(this, fact -> zone == Base.Zone.Play && game.isPlayer(fact.targetId()) && fact.actualAmount() > 0, fact -> game.addKnowledge(controller, new CounterMap<>(BLUE, 1))));
   }
 }

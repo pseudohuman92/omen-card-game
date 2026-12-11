@@ -1,8 +1,11 @@
 package com.visitor.sets.base;
 
+import com.visitor.card.Card;
+
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
-import com.visitor.card.containers.EventChecker;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 import java.util.UUID;
@@ -15,16 +18,11 @@ public final class SoulPainter extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Necromancer);
 
-        triggering.addEventChecker(EventChecker.deathChecker(game, this, dead -> {
-            if (dead.hasType(CardType.Unit)) {
+        addObserver(TypedObserver.on(this, TypedFacts.CardDied.class, fact -> true, fact -> { Card dead = game.getCard(fact.cardId()); if (dead == null) return; if (dead.hasType(CardType.Unit)) {
                 game.loseHealth(game.getOpponentId(controller), 1);
                 game.gainHealth(controller, 1);
-            }
-        }));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Sacrifice,
-                event -> event.data.get(0) instanceof com.visitor.card.Card
-                        && ((com.visitor.card.Card) event.data.get(0)).hasType(CardType.Unit)
-                        && ((com.visitor.card.Card) event.data.get(0)).controller.equals(controller),
-                event -> game.forecast(controller, 1)));
+            } }));
+        addObserver(TypedObserver.on(this, TypedFacts.CardSacrificed.class, event -> event.wasUnit()
+                        && event.before().controllerId().equals(controller), event -> game.forecast(controller, 1)));
     }
 }

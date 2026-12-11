@@ -3,8 +3,6 @@ package com.visitor.sets.base;
 import com.visitor.card.Card;
 import com.visitor.card.types.Unit;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.card.containers.EventChecker;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;

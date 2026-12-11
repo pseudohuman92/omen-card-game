@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -26,20 +27,16 @@ public class RealityArchitect extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Architect);
         MulticolorEffects.installInsight(game, this, playable, INSIGHT_CAP);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Play_Card,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
-                        && ((Card) event.data.get(0)).controller.equals(controller)
-                        && !((Card) event.data.get(0)).getId().equals(getId())
-                        && ((Card) event.data.get(0)).hasKeyword(Keyword.Insight),
-                event -> {
+        addObserver(TypedObserver.on(this, TypedFacts.CardPlayed.class, event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                        && event.controllerId().equals(controller)
+                        && !event.cardId().equals(getId())
+                        && game.getCard(event.cardId()).hasKeyword(Keyword.Insight), event -> {
                     getTransformProgress().creditEvent(1);
                     if (getTransformProgress().reached(3))
                         game.enqueuePendingTransform(new PendingTransform(this,
                                 "base.RealityArchitect", "base.RealityShaper"));
                 }));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Enter_Play,
-                event -> zone == Base.Zone.Play && event.data.get(0) == this,
-                event -> {
+        addObserver(TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> {
                     boolean fiveBlueBefore = game.getKnowledgeCount(controller, BLUE) >= 5;
                     game.addKnowledge(controller, new CounterMap<>(BLUE, 1), getId());
                     if (fiveBlueBefore)

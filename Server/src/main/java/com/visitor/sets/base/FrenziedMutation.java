@@ -1,11 +1,12 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import static com.visitor.card.Card.Keyword.*;
 import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.sets.MulticolorEffects.*;
 
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Cantrip;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -32,15 +33,10 @@ public final class FrenziedMutation extends Cantrip {
             unit.addKeyword(Blitz, true);
             final boolean[] grew = {false};
             unit.watchUntilTurnEnd(
-                EventChecker.dealCombatDamageChecker(
-                    game,
-                    unit,
-                    (source, hit, damage) ->
-                        !grew[0]
-                            && damage.amount > 0
-                            && game.isPlayer(hit)
-                            && unit.zone == Base.Zone.Play,
-                    (source, hit, damage) -> {
+                TypedObserver.onDealCombatDamage(unit, fact -> !grew[0]
+                            && fact.actualAmount() > 0
+                            && game.isPlayer(fact.targetId())
+                            && unit.zone == Base.Zone.Play, fact -> {
                       grew[0] = true;
                       unit.addAttackAndHealth(1, 1, false);
                     }));

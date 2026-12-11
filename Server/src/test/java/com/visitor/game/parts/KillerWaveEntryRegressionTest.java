@@ -1,7 +1,8 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.sets.base.Stormtrooper;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -15,10 +16,8 @@ public class KillerWaveEntryRegressionTest {
             attacker.addKeyword(Card.Keyword.FirstStrike, false);
             defender.addAttackAndHealth(0, 3, false);
             Stormtrooper observer = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            observer.triggeringForTransform().addEventChecker(EventChecker.damageChecker(f.game, observer,
-                    (source, target, damage) -> source == attacker && target.equals(defender.getId())
-                            && damage.combat && damage.amount > 0,
-                    (source, target, damage) -> {
+            observer.addObserver(TypedObserver.onDamage(observer, fact -> f.game.getCard(fact.sourceCardId()) == attacker && fact.targetId().equals(defender.getId())
+                            && fact.combat() && fact.actualAmount() > 0, fact -> {
                         attacker.moveToZone(Base.Zone.Hand);
                         f.game.possessTo(f.player.getId(), attacker.getId(), Base.Zone.Play);
                     }));
@@ -36,10 +35,8 @@ public class KillerWaveEntryRegressionTest {
             defender.addKeyword(Card.Keyword.FirstStrike, false);
             attacker.addAttackAndHealth(0, 3, false);
             Stormtrooper observer = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            observer.triggeringForTransform().addEventChecker(EventChecker.damageChecker(f.game, observer,
-                    (source, target, damage) -> source == defender && target.equals(attacker.getId())
-                            && damage.combat && damage.amount > 0,
-                    (source, target, damage) -> {
+            observer.addObserver(TypedObserver.onDamage(observer, fact -> f.game.getCard(fact.sourceCardId()) == defender && fact.targetId().equals(attacker.getId())
+                            && fact.combat() && fact.actualAmount() > 0, fact -> {
                         defender.moveToZone(Base.Zone.Hand);
                         f.game.possessTo(f.opponent.getId(), defender.getId(), Base.Zone.Play);
                     }));

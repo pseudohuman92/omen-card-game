@@ -1,11 +1,12 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.properties.Damagable;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -28,9 +29,8 @@ public class Ressurrector extends Unit {
                 owner, Card.Keyword.Deadly);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Necromancer);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Death,
-                event -> {
-                    Card dead = (Card) event.data.get(0);
+        addObserver(TypedObserver.on(this, TypedFacts.CardDied.class, event -> {
+                    Card dead = game.getCard(event.cardId());
                     if (dead == null) return false;
                     String exitKey = dead.getId() + "#" + dead.getBattlefieldGeneration();
                     return (zone == Base.Zone.Play || dead == this)
@@ -38,8 +38,7 @@ public class Ressurrector extends Unit {
                             && controller.equals(dead.controller)
                             && !dead.hasSubtype(CardSubtype.Zombie)
                             && !observedZeroHealthExitKeys.contains(exitKey);
-                },
-                event -> UnitToken.Zombie_2_2(game, controller).resolve()));
+                }, event -> UnitToken.Zombie_2_2(game, controller).resolve()));
     }
 
     @Override

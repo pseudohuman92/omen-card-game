@@ -1,8 +1,10 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+import com.visitor.game.events.TypedFacts;
+
 import com.visitor.card.Card;
 import com.visitor.card.containers.Damage;
-import com.visitor.game.Event;
 import com.visitor.sets.base.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -15,10 +17,9 @@ public class ChainReactionAttributionTest {
             assertEquals(4, chain.getCost());
             ExplosiveShot source = f.hand(new ExplosiveShot(f.game, f.player.getId()), f.player);
             Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
-            Event kill = Event.actionUnitKilled(source, enemy);
-            assertEquals(Event.EventType.Action_Unit_Killed, kill.type);
-            assertSame(source, kill.data.get(0));
-            assertSame(enemy, kill.data.get(1));
+            TypedFacts.ActionUnitKilled kill = TestFacts.actionUnitKilled(source, enemy);
+            assertEquals(source.getId(), kill.sourceCardId());
+            assertEquals(enemy.getId(), kill.targetCardId());
             assertEquals(0, new Damage(0).amount);
         }
     }

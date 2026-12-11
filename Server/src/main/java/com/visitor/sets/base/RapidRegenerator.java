@@ -1,8 +1,9 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
-import com.visitor.card.containers.EventChecker;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.helpers.CounterMap;
@@ -21,11 +22,9 @@ public final class RapidRegenerator extends Unit {
         subtypes.add(CardSubtype.Regenerator);
         regenerate(2);
         adapt(1);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Health_Healed,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
-                        && event.data.get(0) == this && (Integer) event.data.get(1) > 0,
-                event -> {
-                    getTransformProgress().creditEvent((Integer) event.data.get(1));
+        addObserver(TypedObserver.on(this, TypedFacts.HealthHealed.class, event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                        && event.cardId().equals(getId()) && event.amount() > 0, event -> {
+                    getTransformProgress().creditEvent(event.amount());
                     if (getTransformProgress().reached(6))
                         game.enqueuePendingTransform(new PendingTransform(this,
                                 "base.RapidRegenerator", "base.ImmortalMutant"));

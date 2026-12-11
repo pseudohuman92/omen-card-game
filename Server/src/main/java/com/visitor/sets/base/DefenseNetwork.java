@@ -1,10 +1,12 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.types.*;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.containers.*;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.*;
@@ -19,9 +21,7 @@ public final class DefenseNetwork extends Asset {
     public DefenseNetwork(Game game, UUID owner) {
         super(game, "Defense Network", 3, new CounterMap<>(YELLOW, 2),
                 "At the end of your turn, Mobilize 1.\n{Y}{Y}{Y}{Y} - Mobilize 2 instead.", owner);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
-                event -> zone == Base.Zone.Play && event.playersTurnEnd(controller),
-                event -> game.mobilize(controller, getId(),
+        addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller), event -> game.mobilize(controller, getId(),
                         game.getKnowledgeCount(controller, YELLOW) >= 4 ? 2 : 1)));
     }
 }

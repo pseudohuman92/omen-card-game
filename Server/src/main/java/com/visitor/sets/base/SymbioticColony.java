@@ -1,7 +1,9 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -14,12 +16,9 @@ public final class SymbioticColony extends Asset {
     public SymbioticColony(Game game, UUID owner) {
         super(game, "Symbiotic Colony", 2, new CounterMap<>(GREEN, 2),
                 "Whenever an allied unit survives damage, heal 1{H} from another target allied unit.", owner);
-        triggering.addEventChecker(EventChecker.of(game, this, com.visitor.game.Event.EventType.Health_Damage_Survived,
-                event -> {
-                    if (zone != Base.Zone.Play || !(event.data.get(0) instanceof Card)
-                            || !(event.data.get(1) instanceof Integer)
-                            || (Integer) event.data.get(1) <= 0) return false;
-                    Card damaged = (Card) event.data.get(0);
+        addObserver(TypedObserver.on(this, TypedFacts.HealthDamageSurvived.class, event -> {
+                    if (zone != Base.Zone.Play || event.amount() <= 0) return false;
+                    Card damaged = game.getCard(event.cardId());
                     return damaged.zone == Base.Zone.Play
                             && damaged.hasType(Card.CardType.Unit)
                             && controller.equals(damaged.controller)
@@ -29,7 +28,7 @@ public final class SymbioticColony extends Asset {
                                     && controller.equals(((Card)c).controller)
                                     && !c.getId().equals(damaged.getId())).isEmpty();
                 }, event -> {
-                    Card damaged = (Card) event.data.get(0);
+                    Card damaged = game.getCard(event.cardId());
                     java.util.UUID selected = game.selectFromZone(controller, Base.Zone.Play,
                             c -> c instanceof Card && ((Card)c).hasType(Card.CardType.Unit)
                                     && controller.equals(((Card)c).controller)

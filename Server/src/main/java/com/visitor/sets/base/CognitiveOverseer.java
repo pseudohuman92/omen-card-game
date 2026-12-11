@@ -1,8 +1,9 @@
 package com.visitor.sets.base;
 
-import com.visitor.card.containers.EventChecker;
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -18,15 +19,13 @@ public class CognitiveOverseer extends Unit {
                 "The first time each turn you gain {B}, draw a card.\n" +
                 "6{B} - Draw 2 cards instead.",
                 3, 5, owner);
-        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this, triggering);
+        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Overseer);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Knowledge_Gained,
-                e -> zone == Base.Zone.Play
-                        && controller.equals(e.data.get(0))
+        addObserver(TypedObserver.lifecycle(this, TypedFacts.KnowledgeGained.class, e -> zone == Base.Zone.Play
+                        && controller.equals(e.playerId())
                         && e.getGainedKnowledge(BLUE) > 0
-                        && com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this),
-                e -> {
+                        && com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this), e -> {
                     com.visitor.sets.MulticolorEffects.claimOncePerTurn(game, this);
                     game.draw(controller, game.getKnowledgeCount(controller, BLUE) >= 6 ? 2 : 1);
                 }));

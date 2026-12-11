@@ -1,11 +1,12 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import static com.visitor.card.Card.CardSubtype.*;
 import static com.visitor.card.Card.Keyword.*;
 import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.sets.MulticolorEffects.*;
 
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -26,16 +27,11 @@ public final class RiotbornPredator extends Unit {
         Blitz);
     subtypes.add(Mutant);
     subtypes.add(Berserker);
-    triggering.addEventChecker(
-        EventChecker.dealCombatDamageChecker(
-            game,
-            this,
-            (c, tid, d) ->
-                zone == Base.Zone.Play
+    addObserver(
+        TypedObserver.onDealCombatDamage(this, fact -> zone == Base.Zone.Play
                     && getHealth() > 0
-                    && d.amount > 0
-                    && tid.equals(game.getOpponentId(controller)),
-            (c, tid, d) -> {
+                    && fact.actualAmount() > 0
+                    && fact.targetId().equals(game.getOpponentId(controller)), fact -> {
               if (zone == Base.Zone.Play && getHealth() > 0) addAttackAndHealth(1, 1, false);
             }));
   }

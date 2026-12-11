@@ -1,7 +1,8 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.sets.base.Stormtrooper;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -15,10 +16,8 @@ public class FirstStrikeWaveSnapshotRegressionTest {
             attacker.damagable.setAttacking(f.opponent.getId());
             f.game.attackers.add(attacker.getId());
             Stormtrooper observer = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            observer.triggeringForTransform().addEventChecker(EventChecker.damageChecker(f.game, observer,
-                    (source, target, damage) -> source == attacker && target.equals(f.opponent.getId())
-                            && damage.combat && damage.amount > 0,
-                    (source, target, damage) -> attacker.removeKeyword(Card.Keyword.FirstStrike)));
+            observer.addObserver(TypedObserver.onDamage(observer, fact -> f.game.getCard(fact.sourceCardId()) == attacker && fact.targetId().equals(f.opponent.getId())
+                            && fact.combat() && fact.actualAmount() > 0, fact -> attacker.removeKeyword(Card.Keyword.FirstStrike)));
             observer.enterPlay();
             int before = f.opponent.damagable.getHealth();
             f.game.dealCombatDamage();
@@ -38,10 +37,8 @@ public class FirstStrikeWaveSnapshotRegressionTest {
             ordinary.damagable.setAttacking(f.opponent.getId());
             f.game.attackers.add(ordinary.getId());
             Stormtrooper observer = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
-            observer.triggeringForTransform().addEventChecker(EventChecker.damageChecker(f.game, observer,
-                    (source, target, damage) -> source == first && target.equals(f.opponent.getId())
-                            && damage.combat && damage.amount > 0,
-                    (source, target, damage) -> ordinary.addKeyword(Card.Keyword.FirstStrike, false)));
+            observer.addObserver(TypedObserver.onDamage(observer, fact -> f.game.getCard(fact.sourceCardId()) == first && fact.targetId().equals(f.opponent.getId())
+                            && fact.combat() && fact.actualAmount() > 0, fact -> ordinary.addKeyword(Card.Keyword.FirstStrike, false)));
             observer.enterPlay();
             int before = f.opponent.damagable.getHealth();
             f.game.dealCombatDamage();

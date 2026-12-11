@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -18,16 +19,14 @@ public class Reanimator extends Asset {
                 2, new CounterMap<>(PURPLE, 2),
                 "Whenever an allied unit without the Bat subtype dies, create a Bat and lose 1{H}.",
                 owner);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Death,
-                event -> {
-                    Card c = (Card) event.data.get(0);
+        addObserver(TypedObserver.on(this, TypedFacts.CardDied.class, event -> {
+                    Card c = game.getCard(event.cardId());
                     return zone == Base.Zone.Play
                             && c != null
                             && c.hasType(CardType.Unit)
                             && controller.equals(c.controller)
                             && !c.hasSubtype(CardSubtype.Bat);
-                },
-                event -> {
+                }, event -> {
                     UnitToken.Bat_1_1(game, controller).resolve();
                     game.loseHealth(controller, 1);
                 }));

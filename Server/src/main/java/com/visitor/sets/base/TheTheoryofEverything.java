@@ -1,8 +1,9 @@
 package com.visitor.sets.base;
 
-import com.visitor.card.containers.EventChecker;
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -15,13 +16,9 @@ public final class TheTheoryofEverything extends Asset {
         super(game, "The Theory of Everything", 5, new CounterMap<>(BLUE, 4),
                 "At the start of your turn, Forecast 2.\n" +
                 "At the end of your turn, if you have at least 15{B}, you win the game.", owner);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_Start,
-                event -> zone == Base.Zone.Play && event.playersTurnStart(controller),
-                event -> game.forecast(controller, 2)));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
-                event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-                        && game.getKnowledgeCount(controller, BLUE) >= 15,
-                event -> claimBattlefieldVictory(() ->
+        addObserver(TypedObserver.on(this, TypedFacts.TurnStarted.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller), event -> game.forecast(controller, 2)));
+        addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller)
+                        && game.getKnowledgeCount(controller, BLUE) >= 15, event -> claimBattlefieldVictory(() ->
                         zone == Base.Zone.Play && game.getKnowledgeCount(controller, BLUE) >= 15)));
     }
 }

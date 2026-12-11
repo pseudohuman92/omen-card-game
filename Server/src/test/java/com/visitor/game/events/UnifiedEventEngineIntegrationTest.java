@@ -1,11 +1,13 @@
 package com.visitor.game.events;
 
+import com.visitor.game.events.TypedObserver;
+
+import com.visitor.game.events.TypedFacts;
+
 import com.visitor.card.Card;
 import com.visitor.card.containers.Damage;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.game.parts.GameTestFixture;
@@ -309,7 +311,7 @@ public class UnifiedEventEngineIntegrationTest {
         Unit victim = f.play(unit("Victim", 2, 2, 0, f.opponent.getId()), f.opponent);
         AtomicInteger legacyDeaths = new AtomicInteger();
         Asset watcher = f.play(new Asset(f.game, "DeathWatcher", 1, new CounterMap<>(), "", f.player.getId()) {
-            { triggering.addEventChecker(EventChecker.deathChecker(f.game, this, c -> legacyDeaths.incrementAndGet())); }
+            { addObserver(TypedObserver.onDeath(this, fact -> true, fact -> legacyDeaths.incrementAndGet())); }
         }, f.player);
         watcher.enterPlay();
 
@@ -324,7 +326,7 @@ public class UnifiedEventEngineIntegrationTest {
         long genBefore = victim.getBattlefieldGeneration();
         onMatchThread(() -> {
             f.game.destroy(victim.getId());
-            f.game.processEvents();
+            f.game.flushFacts();
         });
 
         assertEquals(None, victim.zone);
@@ -379,8 +381,7 @@ public class UnifiedEventEngineIntegrationTest {
         Unit target = f.play(unit("Target", 2, 4, 1, f.player.getId()), f.player);
         AtomicInteger damageTriggers = new AtomicInteger();
         Asset watcher = f.play(new Asset(f.game, "DamageWatcher", 1, new CounterMap<>(), "", f.player.getId()) {
-            { triggering.addEventChecker(EventChecker.damageChecker(f.game, this,
-                    (s, t, d) -> true, (s, t, d) -> damageTriggers.incrementAndGet())); }
+            { addObserver(TypedObserver.onDamage(this, fact -> true, fact -> damageTriggers.incrementAndGet())); }
         }, f.player);
         watcher.enterPlay();
 
@@ -391,7 +392,7 @@ public class UnifiedEventEngineIntegrationTest {
 
         onMatchThread(() -> {
             f.game.dealDamage(source.getId(), target.getId(), new Damage(3, true, false));
-            f.game.processEvents();
+            f.game.flushFacts();
         });
 
         assertEquals(4, target.getHealth());

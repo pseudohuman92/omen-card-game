@@ -1,12 +1,13 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import static com.visitor.card.Card.CardSubtype.*;
 import static com.visitor.protocol.Types.Knowledge.*;
 import static com.visitor.sets.MulticolorEffects.*;
 
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import java.util.UUID;
@@ -26,13 +27,8 @@ public final class CarrionMutator extends Unit {
         owner);
     subtypes.add(Mutant);
     subtypes.add(Scavenger);
-    triggering.addEventChecker(
-        EventChecker.of(
-            game,
-            this,
-            Event.EventType.Enter_Play,
-            event -> zone == Base.Zone.Play && event.data.get(0) == this,
-            event -> {
+    addObserver(
+        TypedObserver.on(this, TypedFacts.CardEnteredPlay.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> {
               if (purgeOptionalUnit(game, this, "You may purge a unit from your discard pile.")
                   && zone == Base.Zone.Play) {
                 addAttackAndHealth(1, 1, false);

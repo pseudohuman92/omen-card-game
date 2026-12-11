@@ -1,6 +1,11 @@
 package com.visitor.game;
 
 import com.visitor.card.Card;
+import com.visitor.game.events.EventCause;
+import com.visitor.game.events.EventFact;
+import com.visitor.game.events.EventId;
+import com.visitor.game.events.SourceSnapshot;
+import com.visitor.game.events.TypedFacts;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import java.util.function.Consumer;
@@ -11,7 +16,7 @@ public final class TransformCheckpointTransaction {
     private final Game game;
     private final Consumer<Card> replaceFormAndIntrinsicAbilities;
     private final Consumer<Card> reconcileAttachments;
-    private final Consumer<Event> eventEmitter;
+    private final Consumer<EventFact> eventEmitter;
     private final Runnable lethalCheck;
     private final Function<PendingTransform, TransformFormDefinition> formFactory;
 
@@ -19,13 +24,13 @@ public final class TransformCheckpointTransaction {
             Consumer<Card> replaceFormAndIntrinsicAbilities,
             Consumer<Card> reconcileAttachments) {
         this(game, replaceFormAndIntrinsicAbilities, reconcileAttachments,
-                event -> game.addEvent(event, true), game::checkLethalUnits);
+                fact -> game.publishFact(fact, true), game::checkLethalUnits);
     }
 
     TransformCheckpointTransaction(Game game,
             Consumer<Card> replaceFormAndIntrinsicAbilities,
             Consumer<Card> reconcileAttachments,
-            Consumer<Event> eventEmitter, Runnable lethalCheck) {
+            Consumer<EventFact> eventEmitter, Runnable lethalCheck) {
         if (game == null || replaceFormAndIntrinsicAbilities == null || reconcileAttachments == null
                 || eventEmitter == null || lethalCheck == null)
             throw new IllegalArgumentException("Incomplete Transform transaction dependencies");
@@ -50,10 +55,10 @@ public final class TransformCheckpointTransaction {
             throw new IllegalStateException("Invalid source-owned destination");
         return new TransformFormDefinition(destinationId, destination,
                 destination.activatableForTransform().snapshotIntrinsicAbilities(),
-                destination.triggeringForTransform().snapshotIntrinsicEventCheckers());
+                destination.snapshotIntrinsicObservers());
     }
 
-    /** Build destination-bound ability/checker instances against a distinct replacement form. */
+    /** Build destination-bound ability/observer instances against a distinct replacement form. */
     public TransformCheckpointTransaction(Game game,
             Function<PendingTransform, TransformFormDefinition> formFactory) {
         if (game == null || formFactory == null) throw new IllegalArgumentException("Missing Transform form factory");
@@ -61,7 +66,7 @@ public final class TransformCheckpointTransaction {
         this.formFactory = formFactory;
         this.replaceFormAndIntrinsicAbilities = card -> {};
         this.reconcileAttachments = Card::reconcileHostedAttachmentsAfterTransform;
-        this.eventEmitter = event -> game.addEvent(event, true);
+        this.eventEmitter = fact -> game.publishFact(fact, true);
         this.lethalCheck = game::checkLethalUnits;
     }
 
@@ -69,7 +74,7 @@ public final class TransformCheckpointTransaction {
     TransformCheckpointTransaction(Game game,
             Function<PendingTransform, TransformFormDefinition> formFactory,
             Consumer<Card> reconcileAttachments,
-            Consumer<Event> eventEmitter, Runnable lethalCheck) {
+            Consumer<EventFact> eventEmitter, Runnable lethalCheck) {
         if (game == null || formFactory == null || reconcileAttachments == null
                 || eventEmitter == null || lethalCheck == null)
             throw new IllegalArgumentException("Incomplete Transform transaction dependencies");
@@ -83,9 +88,9 @@ public final class TransformCheckpointTransaction {
 
     /**
      * Form and intrinsic handlers are replaced first, legal attachments reconciled
-     * second, then one Transform event is emitted, and lethal state is checked last.
+     * second, then one Transform fact is emitted, and lethal state is checked last.
      * Collaborators must perform their stage atomically and must not change card identity
-     * or leave Play. The progress marker is committed immediately before event emission.
+     * or leave Play. The progress marker is committed immediately before fact emission.
      */
     public void execute(PendingTransform request) {
         if (request == null) throw new IllegalArgumentException("Missing pending Transform");
@@ -116,7 +121,12 @@ public final class TransformCheckpointTransaction {
         }
         source.getTransformProgress().markTransformedFrom(request.sourceId());
         source.getTransforming().setDestinationForm(replacement, request.destinationId());
-        eventEmitter.accept(Event.transform(replacement, request.sourceId(), request.destinationId()));
+        SourceSnapshot snap = new SourceSnapshot(replacement.getId(), replacement.controller,
+                replacement.zone.name(), replacement.getBattlefieldGeneration());
+        eventEmitter.accept(new TypedFacts.CardTransformed(
+                EventId.fresh(), new EventCause(EventCause.Kind.RULE, replacement.getId(), null),
+                game.liveEventCoordinator().nextFactSequence(),
+                replacement.getId(), snap, request.sourceId(), request.destinationId()));
         lethalCheck.run();
     }
 

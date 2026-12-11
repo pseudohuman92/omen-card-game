@@ -4,7 +4,6 @@ import com.visitor.card.Card;
 import com.visitor.card.properties.Playable;
 import com.visitor.card.properties.Studiable;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.helpers.Arraylist;
 import com.visitor.helpers.CounterMap;

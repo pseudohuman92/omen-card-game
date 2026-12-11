@@ -1,6 +1,5 @@
 package com.visitor.game.events;
 
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base.Zone;
 import com.visitor.protocol.ServerGameMessages.ServerGameMessage;
 import com.visitor.protocol.Types.Knowledge;
@@ -154,7 +153,6 @@ public final class StagedGamePlan implements EventAbilities.RulesView {
         public final List<ResourceOp> resourceOps;
         public final List<EventFact> facts;
         public final List<EventAbilities.CapturedTrigger> capturedTriggers;
-        public final List<Event> legacyEvents;
         public final List<OutboundMessage> outboundMessages;
         public final List<String> recorderEntries;
         public final List<TerminalClaim> terminalClaims;
@@ -162,14 +160,13 @@ public final class StagedGamePlan implements EventAbilities.RulesView {
         private CommitLog(List<ZoneMoveOp> zoneMoves, StagedDamagePlan.Result damageResult,
                 List<ResourceOp> resourceOps, List<EventFact> facts,
                 List<EventAbilities.CapturedTrigger> capturedTriggers,
-                List<Event> legacyEvents, List<OutboundMessage> outboundMessages,
+                List<OutboundMessage> outboundMessages,
                 List<String> recorderEntries, List<TerminalClaim> terminalClaims) {
             this.zoneMoves = Collections.unmodifiableList(new ArrayList<>(zoneMoves));
             this.damageResult = damageResult;
             this.resourceOps = Collections.unmodifiableList(new ArrayList<>(resourceOps));
             this.facts = Collections.unmodifiableList(new ArrayList<>(facts));
             this.capturedTriggers = Collections.unmodifiableList(new ArrayList<>(capturedTriggers));
-            this.legacyEvents = Collections.unmodifiableList(new ArrayList<>(legacyEvents));
             this.outboundMessages = Collections.unmodifiableList(new ArrayList<>(outboundMessages));
             this.recorderEntries = Collections.unmodifiableList(new ArrayList<>(recorderEntries));
             this.terminalClaims = Collections.unmodifiableList(new ArrayList<>(terminalClaims));
@@ -186,7 +183,6 @@ public final class StagedGamePlan implements EventAbilities.RulesView {
     private final List<ResourceOp> resourceOps = new ArrayList<>();
     private final List<EventFact> facts = new ArrayList<>();
     private final List<EventAbilities.CapturedTrigger> capturedTriggers = new ArrayList<>();
-    private final List<Event> legacyEvents = new ArrayList<>();
     private final List<OutboundMessage> outboundMessages = new ArrayList<>();
     private final List<String> recorderEntries = new ArrayList<>();
     private final List<TerminalClaim> terminalClaims = new ArrayList<>();
@@ -431,11 +427,6 @@ public final class StagedGamePlan implements EventAbilities.RulesView {
         capturedTriggers.add(Objects.requireNonNull(trigger, "trigger"));
     }
 
-    public void bufferLegacyEvent(Event event) {
-        requireOpen();
-        legacyEvents.add(Objects.requireNonNull(event, "event"));
-    }
-
     public void bufferOutboundMessage(UUID playerId, ServerGameMessage message) {
         requireOpen();
         outboundMessages.add(new OutboundMessage(playerId, message));
@@ -488,6 +479,6 @@ public final class StagedGamePlan implements EventAbilities.RulesView {
             }
         }
         return new CommitLog(zoneMoves, damageResult, resourceOps, orderedFacts,
-                capturedTriggers, legacyEvents, outboundMessages, recorderEntries, terminalClaims);
+                capturedTriggers, outboundMessages, recorderEntries, terminalClaims);
     }
 }

@@ -1,5 +1,7 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
 import com.visitor.helpers.CounterMap;
 import static com.visitor.protocol.Types.Knowledge.GREEN;
@@ -7,7 +9,6 @@ import com.visitor.game.parts.Game;
 import java.util.UUID;
 import static com.visitor.card.Card.CardSubtype.*;
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.game.parts.Base;
 
 public final class MutationCatalyst extends Unit {
@@ -16,12 +17,11 @@ public final class MutationCatalyst extends Unit {
                 "Whenever another allied unit survives combat damage, give it +1{A}/+1{H}.", 2, 4, owner);
         subtypes.add(Human);
         subtypes.add(Scientist);
-        triggering.addEventChecker(EventChecker.damageChecker(game, this,
-                (source, target, damage) -> {
-                    Card recipient = game.getCard(target);
-                    return zone == Base.Zone.Play && damage.combat && damage.amount > 0
+        addObserver(TypedObserver.onDamage(this, fact -> {
+                    Card recipient = game.getCard(fact.targetId());
+                    return zone == Base.Zone.Play && fact.combat() && fact.actualAmount() > 0
                             && recipient != null && recipient.zone == Base.Zone.Play
                             && recipient.getHealth() > 0 && anotherFriendlyUnit(recipient);
-                }, (source, target, damage) -> game.addAttackAndHealth(target, 1, 1, false)));
+                }, fact -> game.addAttackAndHealth(fact.targetId(), 1, 1, false)));
     }
 }

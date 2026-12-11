@@ -1,7 +1,8 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.containers.ActivatedAbility;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -16,7 +17,6 @@ public final class PredictiveDrone extends Unit {
         subtypes.add(CardSubtype.Researcher);
         addIntrinsicKeyword(Keyword.Evasive, false);
         addIntrinsicPrintedKeyword(Keyword.Forecast, 2);
-        triggering.addEventChecker(EventChecker.startOfTurnChecker(game, this, true,
-                () -> game.forecast(controller, 1)));
+        addObserver(TypedObserver.onTurnStart(this, game, true, () -> game.forecast(controller, 1)));
     }
 }

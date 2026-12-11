@@ -1,5 +1,7 @@
 package com.visitor.sets;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.sets.base.*;
 
 import com.google.gson.JsonArray;
@@ -12,7 +14,6 @@ import com.visitor.card.properties.Playable;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.types.Spell;
 import com.visitor.game.Draft;
-import com.visitor.game.Event;
 import com.visitor.game.IllegalGameActionException;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.Player;
@@ -203,21 +204,21 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         // 1) Lethal-damage allied non-Zombie death (health <= 0) must NOT create a Zombie.
         Stormtrooper burned = board(new Stormtrooper(g, a.getId()), a);
         g.dealDamage(burned.getId(), burned.getId(), 1);
-        g.processEvents();
+        g.flushFacts();
         assertEquals(Discard_Pile, burned.zone);
         assertEquals(1, a.playArea.size());
 
         // 2) Enemy non-Zombie unit destroyed above 0{H} must NOT create a Zombie.
         Stormtrooper enemy = board(new Stormtrooper(g, b.getId()), b);
         g.destroy(enemy.getId());
-        g.processEvents();
+        g.flushFacts();
         assertEquals(1, a.playArea.size());
 
         // 3) Allied Zombie Amalgam destroyed above 0{H}: ZombieAmalgam's own death trigger creates 2 Zombies
         //    (playArea = Ressurrector + 2 Zombies = 3, NOT 4), proving Mortuary Reanimator did NOT trigger!
         ZombieAmalgam amalgam = board(new ZombieAmalgam(g, a.getId()), a);
         g.destroy(amalgam.getId());
-        g.processEvents();
+        g.flushFacts();
         assertEquals(Discard_Pile, amalgam.zone);
         assertEquals(3, a.playArea.size());
 
@@ -226,13 +227,13 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         Card spawnedZombie2 = a.playArea.get(2);
         g.destroy(spawnedZombie1.getId());
         g.destroy(spawnedZombie2.getId());
-        g.processEvents();
+        g.flushFacts();
         assertEquals(1, a.playArea.size());
 
         // 5) Allied non-Zombie unit destroyed/sacrificed above 0{H} DOES create a 2/2 Zombie!
         Stormtrooper validSacrifice = board(new Stormtrooper(g, a.getId()), a);
         g.destroy(validSacrifice.getId());
-        g.processEvents();
+        g.flushFacts();
         assertEquals(2, a.playArea.size());
         Card spawned = a.playArea.get(1);
         assertEquals("Zombie", spawned.name);
@@ -249,11 +250,11 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         Stormtrooper second = board(new Stormtrooper(g, a.getId()), a);
 
         g.destroy(first.getId());
-        g.processEvents();
+        g.flushFacts();
         assertEquals(3, a.playArea.size()); // Ressurrector + second + Zombie #1.
 
         g.destroy(second.getId());
-        g.processEvents();
+        g.flushFacts();
         assertEquals("Uncapped Whenever trigger spawns Zombie #2 on second eligible death", 3, a.playArea.size());
         assertEquals("Zombie", a.playArea.get(1).name);
         assertEquals("Zombie", a.playArea.get(2).name);
@@ -332,7 +333,7 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         Stormtrooper corpse3 = discard(new Stormtrooper(g, a.getId()), a);
 
         g.destroy(fodder1.getId());
-        g.processEvents();
+        g.flushFacts();
         assertEquals(1, archivist.getTransformProgress().total());
 
         if (corpse2.zone != Discard_Pile) discard(corpse2, a);
@@ -356,7 +357,7 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         Stormtrooper extraCorpse = discard(new Stormtrooper(g, a.getId()), a);
         Stormtrooper sameTurnDeath = board(new Stormtrooper(g, a.getId()), a);
         g.destroy(sameTurnDeath.getId());
-        g.processEvents();
+        g.flushFacts();
         assertEquals("KeeperoftheDead inherits same-turn once-per-turn usage across Transform",
                 Discard_Pile, extraCorpse.zone);
         assertEquals(Discard_Pile, sameTurnDeath.zone);
@@ -364,7 +365,7 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         advanceGlobalTurnAndStart(a);
         Stormtrooper nextTurnDeath = board(new Stormtrooper(g, a.getId()), a);
         g.destroy(nextTurnDeath.getId());
-        g.processEvents();
+        g.flushFacts();
         assertEquals(Hand, extraCorpse.zone);
     }
 
@@ -384,11 +385,11 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         a.deck.add(filler);
 
         int healthBeforeTome = a.damagable.getHealth();
-        g.addEvent(Event.turnStart(a.getId()), true);
+        g.publishFact(TestFacts.turnStart(a.getId()), true);
         assertEquals(Hand, tome.zone);
         assertEquals("Drawing a Tome with Blood Price must lose 0 Health", healthBeforeTome, a.damagable.getHealth());
 
-        g.addEvent(Event.turnStart(a.getId()), true);
+        g.publishFact(TestFacts.turnStart(a.getId()), true);
         assertEquals(Hand, threeCost.zone);
         assertEquals("Drawing a {3}-cost unit loses 3 Health", healthBeforeTome - 3, a.damagable.getHealth());
     }
@@ -417,7 +418,7 @@ public class OmenCards001CombatAndGraveyardRegressionTest extends OmenCards001Te
         int deckBefore = a.deck.size();
         g.playCard(a.getId(), insight.getId(), selections(selectGroup(insightTarget, doomedAlly.getId())));
         g.destroy(doomedAlly.getId());
-        g.processEvents();
+        g.flushFacts();
         assertEquals(Discard_Pile, doomedAlly.zone);
         resolveTop();
         assertEquals("Untargeted draw still resolves under partial target invalidation",

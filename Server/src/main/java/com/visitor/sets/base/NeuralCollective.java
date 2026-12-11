@@ -1,7 +1,8 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -18,10 +19,8 @@ public final class NeuralCollective extends Unit {
                 2, 3, 0, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Researcher);
-        triggering.addEventChecker(EventChecker.playChecker(game, this,
-                card -> zone == Base.Zone.Play && controller.equals(card.controller)
-                        && card.hasKeyword(Card.Keyword.Insight),
-                card -> addAttackAndHealth(1, 0, false)));
+        addObserver(TypedObserver.onPlayCard(this, fact -> { Card card = game.getCard(fact.cardId()); return card != null && (zone == Base.Zone.Play && controller.equals(card.controller)
+                        && card.hasKeyword(Card.Keyword.Insight)); }, fact -> { Card card = game.getCard(fact.cardId()); if (card != null) addAttackAndHealth(1, 0, false); }));
     }
 
     @Override public int getContinuousAttackBonusFor(Card target) {

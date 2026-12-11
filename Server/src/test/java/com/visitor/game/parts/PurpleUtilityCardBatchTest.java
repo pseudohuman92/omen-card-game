@@ -1,7 +1,8 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.card.Card;
-import com.visitor.game.Event;
 import com.visitor.sets.base.*;
 import org.junit.Test;
 import static org.junit.Assert.*;
@@ -28,11 +29,11 @@ public class PurpleUtilityCardBatchTest {
             Stormtrooper allied = f.play(new Stormtrooper(f.game, f.player.getId()), f.player);
             Stormtrooper enemy = f.play(new Stormtrooper(f.game, f.opponent.getId()), f.opponent);
             int before = f.player.getEnergy();
-            f.game.addEvent(Event.sacrifice(enemy), true);
+            f.game.publishFact(TestFacts.sacrifice(enemy), true);
             assertEquals(before, f.player.getEnergy());
-            f.game.addEvent(Event.sacrifice(allied), true);
+            f.game.publishFact(TestFacts.sacrifice(allied), true);
             assertEquals(before + 1, f.player.getEnergy());
-            f.game.addEvent(Event.sacrifice(allied), true);
+            f.game.publishFact(TestFacts.sacrifice(allied), true);
             assertEquals(before + 2, f.player.getEnergy());
             assertEquals(0, f.opponent.getEnergy());
         }

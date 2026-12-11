@@ -1,11 +1,12 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.Card.Keyword;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -31,28 +32,21 @@ public final class EvolutionaryIncubator extends Asset {
                 .addTargeting(Both_Play, target -> Predicates.isAllyUnit(controller).test(target), 1, 1,
                         "Choose an allied unit.", id -> game.dealDamage(getId(), id, 1), false)
                 .setDepleting().setSlow());
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Health_Damage_Survived,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+        addObserver(TypedObserver.on(this, TypedFacts.HealthDamageSurvived.class, event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
                         && game.isControllerTurn(controller)
-                        && event.data.get(0) instanceof Card
-                        && ((Card) event.data.get(0)).zone == Base.Zone.Play
-                        && ((Card) event.data.get(0)).hasType(CardType.Unit)
-                        && controller.equals(((Card) event.data.get(0)).controller)
-                        && (Integer) event.data.get(1) > 0,
-                event -> recordQualifiedTurn(game.currentGlobalTurn())));
-        triggering.addEventChecker(EventChecker.damageChecker(game, this,
-                (source, targetId, damage) -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                        && game.getCard(event.cardId()).zone == Base.Zone.Play
+                        && game.getCard(event.cardId()).hasType(CardType.Unit)
+                        && controller.equals(event.controllerId())
+                        && event.amount() > 0, event -> recordQualifiedTurn(game.currentGlobalTurn())));
+        addObserver(TypedObserver.onDamage(this, fact -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
                         && game.isControllerTurn(controller)
-                        && damage.amount > 0 && game.getCard(targetId) != null
-                        && game.getCard(targetId).zone == Base.Zone.Play
-                        && game.getCard(targetId).hasType(CardType.Unit)
-                        && game.getCard(targetId).controller.equals(controller)
-                        && game.getCard(targetId).getHealth() > 0,
-                (source, targetId, damage) -> recordQualifiedTurn(game.currentGlobalTurn())));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
-                event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-                        && !getTransformProgress().isTransformed(),
-                event -> evaluateTurnEndTransform(controller)));
+                        && fact.actualAmount() > 0 && game.getCard(fact.targetId()) != null
+                        && game.getCard(fact.targetId()).zone == Base.Zone.Play
+                        && game.getCard(fact.targetId()).hasType(CardType.Unit)
+                        && game.getCard(fact.targetId()).controller.equals(controller)
+                        && game.getCard(fact.targetId()).getHealth() > 0, fact -> recordQualifiedTurn(game.currentGlobalTurn())));
+        addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller)
+                        && !getTransformProgress().isTransformed(), event -> evaluateTurnEndTransform(controller)));
     }
 
     private void checkControllerContinuity() {

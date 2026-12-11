@@ -5,9 +5,12 @@
  */
 package com.visitor.sets.base;
 
+import com.visitor.card.Card;
+
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
-import com.visitor.card.containers.EventChecker;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -32,23 +35,18 @@ public class Necropainter extends Unit {
         addIntrinsicKeyword(com.visitor.card.Card.Keyword.Transform, false);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Necromancer);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Sacrifice,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
-                        && ((com.visitor.card.Card) event.data.get(0)).controller.equals(controller)
-                        && ((com.visitor.card.Card) event.data.get(0)).hasType(CardType.Unit),
-                event -> {
+        addObserver(TypedObserver.on(this, TypedFacts.CardSacrificed.class, event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                        && event.before().controllerId().equals(controller)
+                        && event.wasUnit(), event -> {
                     getTransformProgress().creditEvent(1);
                     if (getTransformProgress().reached(3))
                         game.enqueuePendingTransform(new PendingTransform(this,
                                 "base.Necropainter", "base.SoulPainter"));
                 }));
-        triggering.addEventChecker(EventChecker.deathChecker(game, this, c ->
-        {
-            if (Predicates.isUnit(c)) {
+        addObserver(TypedObserver.on(this, TypedFacts.CardDied.class, fact -> true, fact -> { Card c = game.getCard(fact.cardId()); if (c == null) return; if (Predicates.isUnit(c)) {
                 game.loseHealth(game.getOpponentId(controller), 1);
                 game.gainHealth(controller, 1);
-            }
-        }));
+            } }));
     }
 
     @Override public com.visitor.card.Card createTransformDestination() {

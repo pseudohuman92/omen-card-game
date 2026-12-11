@@ -1,5 +1,8 @@
 package com.visitor.game;
 
+import com.visitor.game.events.TestFacts;
+import com.visitor.game.events.TypedFacts;
+
 import com.visitor.card.Card;
 import com.visitor.sets.base.Stormtrooper;
 import org.junit.Test;
@@ -10,14 +13,13 @@ public class TransformEventMappingTest {
     @Test public void transformEventAcceptsOnlyApprovedSourceDestinationLink() {
         Card card = new Stormtrooper(new com.visitor.game.parts.Game(), UUID.randomUUID());
         UUID id = card.getId();
-        Event event = Event.transform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
-        assertSame(card, event.getTransformedCard());
-        assertEquals(id, event.getTransformedCard().getId());
-        assertEquals("base.ExperimentalDrone", event.getTransformSourceId());
-        assertEquals("base.PredictiveDrone", event.getTransformDestinationId());
+        TypedFacts.CardTransformed event = TestFacts.transform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
+        assertEquals(id, event.cardId());
+        assertEquals("base.ExperimentalDrone", event.sourceDefinitionId());
+        assertEquals("base.PredictiveDrone", event.destinationDefinitionId());
         assertThrows(IllegalArgumentException.class, () ->
-                Event.transform(card, "base.ExperimentalDrone", "base.NeuralAscendant"));
+                TestFacts.transform(card, "base.ExperimentalDrone", "base.NeuralAscendant"));
         assertThrows(IllegalArgumentException.class, () ->
-                Event.transform(card, "base.Stormtrooper", "base.PredictiveDrone"));
+                TestFacts.transform(card, "base.Stormtrooper", "base.PredictiveDrone"));
     }
 }

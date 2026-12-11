@@ -181,7 +181,13 @@ public class Player implements Targetable {
             if (count > 0) knowledgePool.add(color, count);
         });
         if (knowledge.values().stream().anyMatch(count -> count > 0))
-            game.addEvent(Event.knowledgeGained(id, knowledge, fromStudy, sourceId));
+            game.publishFact(new com.visitor.game.events.TypedFacts.KnowledgeGained(
+                    com.visitor.game.events.EventId.fresh(),
+                    new com.visitor.game.events.EventCause(
+                            fromStudy ? com.visitor.game.events.EventCause.Kind.COST : com.visitor.game.events.EventCause.Kind.ACTION,
+                            sourceId, null),
+                    game.liveEventCoordinator().nextFactSequence(),
+                    id, knowledge, fromStudy, sourceId));
     }
 
     public boolean hasFreePlayCredit() { return freePlayCredits > 0; }

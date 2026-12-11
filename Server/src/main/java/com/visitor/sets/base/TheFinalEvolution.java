@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -16,16 +17,11 @@ public final class TheFinalEvolution extends Asset {
         super(game, "The Final Evolution", 4, new CounterMap<>(GREEN, 3),
                 "Whenever an allied unit Transforms, give it +1{A}/+1{H}.\n" +
                 "At the end of your turn, if you control at least three transformed units, each with at least 7{A} and 7{H}, you win the game.", owner);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Transform,
-                event -> zone == Base.Zone.Play && event.getTransformedCard() != null
-                        && event.getTransformedCard().zone == Base.Zone.Play
-                        && event.getTransformedCard().hasType(Card.CardType.Unit)
-                        && controller.equals(event.getTransformedCard().controller),
-                event -> event.getTransformedCard().addAttackAndHealth(1, 1, false)));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
-                event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-                        && qualifyingTransformedUnits() >= 3,
-                event -> claimBattlefieldVictory(() ->
+        addObserver(TypedObserver.lifecycle(this, TypedFacts.CardTransformed.class, event -> zone == Base.Zone.Play && game.getCard(event.cardId()).zone == Base.Zone.Play
+                        && game.getCard(event.cardId()).hasType(Card.CardType.Unit)
+                        && controller.equals(event.before().controllerId()), event -> game.getCard(event.cardId()).addAttackAndHealth(1, 1, false)));
+        addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller)
+                        && qualifyingTransformedUnits() >= 3, event -> claimBattlefieldVictory(() ->
                         zone == Base.Zone.Play && qualifyingTransformedUnits() >= 3)));
     }
 

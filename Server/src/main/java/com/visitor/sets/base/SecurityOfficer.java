@@ -1,10 +1,12 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.types.*;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.containers.*;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -33,16 +35,12 @@ public final class SecurityOfficer extends Unit {
         addIntrinsicKeyword(Keyword.Retaliate, false);
         subtypes.add(Human);
         subtypes.add(Guardian);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Shield_Damage_Absorbed,
-                event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
-                        && event.data.get(0) == this && (Integer) event.data.get(1) > 0,
-                event -> {
-                    shieldAbsorbed += (Integer) event.data.get(1);
+        addObserver(TypedObserver.on(this, TypedFacts.ShieldDamageAbsorbed.class, event -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                        && event.cardId().equals(getId()) && event.amount() > 0, event -> {
+                    shieldAbsorbed += event.amount();
                     requestTransformIfQualified();
                 }));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Blocker_Combat_Survived,
-                event -> zone == Base.Zone.Play && event.data.get(0) == this,
-                event -> {
+        addObserver(TypedObserver.on(this, TypedFacts.BlockerCombatSurvived.class, event -> zone == Base.Zone.Play && event.cardId().equals(getId()), event -> {
                     game.mobilize(controller, getId(), 1);
                     if (zone == Base.Zone.Play && !getTransformProgress().isTransformed()) {
                         getTransformProgress().creditQualifiedTurn(game.currentGlobalTurn(), true);

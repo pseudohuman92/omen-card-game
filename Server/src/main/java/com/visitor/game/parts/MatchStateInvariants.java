@@ -37,9 +37,7 @@ public final class MatchStateInvariants {
         require(game.id != null, "Match ID is null");
         require(game.players != null, "Players map is null");
         require(game.stack != null, "Stack container is null");
-        require(game.triggeringCards != null, "Triggering cards map is null");
-        require(game.toDeregister != null, "Deferred deregistration list is null");
-        require(game.eventQueue != null, "Event queue is null");
+        require(game.liveEventCoordinator != null, "LiveEventCoordinator is null");
         require(game.attackers != null, "Attackers list is null");
         require(game.blockers != null, "Blockers list is null");
         require(game.history != null, "History list is null");
@@ -55,8 +53,9 @@ public final class MatchStateInvariants {
                     "Pre-setup match has combat participants");
             require(game.passCount == 0 && game.turnCount == 0,
                     "Pre-setup match has non-zero pass or turn count");
-            require(game.triggeringCards.isEmpty() && game.toDeregister.isEmpty(),
-                    "Pre-setup match has registered triggers");
+            require(game.liveEventCoordinator.observerBucketsView().isEmpty()
+                    && game.liveEventCoordinator.pendingDeregisterView().isEmpty(),
+                    "Pre-setup match has registered observers");
             return;
         }
 
@@ -110,29 +109,30 @@ public final class MatchStateInvariants {
             }
         }
 
-        // Trigger registry invariants.
-        for (UUID regController : game.triggeringCards.keySet()) {
+        // Unified observer registry invariants.
+        Map<UUID, java.util.List<Card>> buckets = game.liveEventCoordinator.observerBucketsView();
+        for (UUID regController : buckets.keySet()) {
             require(regController != null && game.players.containsKey(regController),
-                    "Trigger registry contains unknown controller key");
+                    "Observer registry contains unknown controller key");
         }
-        Set<UUID> registeredTriggerCardIds = new HashSet<>();
+        Set<UUID> registeredObserverCardIds = new HashSet<>();
         for (UUID playerId : game.players.keySet()) {
-            Arraylist<Card> registered = game.triggeringCards.get(playerId);
-            require(registered != null, "Missing triggeringCards bucket for player " + playerId);
+            java.util.List<Card> registered = buckets.get(playerId);
+            require(registered != null, "Missing observer bucket for player " + playerId);
             Set<Card> bucketInstances = Collections.newSetFromMap(new IdentityHashMap<>());
-            for (Card triggerCard : registered) {
-                require(triggerCard != null && triggerCard.getId() != null,
-                        "Null card or UUID in triggeringCards");
-                require(bucketInstances.add(triggerCard),
-                        "Duplicate card instance in single player's triggeringCards");
-                require(registeredTriggerCardIds.add(triggerCard.getId()),
-                        "Card UUID registered in triggeringCards multiple times or across controllers");
+            for (Card observerCard : registered) {
+                require(observerCard != null && observerCard.getId() != null,
+                        "Null card or UUID in observer registry");
+                require(bucketInstances.add(observerCard),
+                        "Duplicate card instance in single player's observer bucket");
+                require(registeredObserverCardIds.add(observerCard.getId()),
+                        "Card UUID registered in observer buckets multiple times or across controllers");
             }
         }
         Set<Card> deregisterInstances = Collections.newSetFromMap(new IdentityHashMap<>());
-        for (Card dereg : game.toDeregister) {
-            require(dereg != null, "Null card in toDeregister");
-            require(deregisterInstances.add(dereg), "Duplicate card instance in toDeregister");
+        for (Card dereg : game.liveEventCoordinator.pendingDeregisterView()) {
+            require(dereg != null, "Null card in pendingDeregister");
+            require(deregisterInstances.add(dereg), "Duplicate card instance in pendingDeregister");
         }
 
         // Card identity, zone, controller, counter, stat, and attachment invariants.

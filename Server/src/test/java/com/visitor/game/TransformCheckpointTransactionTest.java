@@ -1,6 +1,8 @@
 package com.visitor.game;
 
 import com.visitor.card.Card;
+import com.visitor.game.events.EventFact;
+import com.visitor.game.events.TypedFacts;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.sets.base.Stormtrooper;
@@ -21,9 +23,10 @@ public class TransformCheckpointTransactionTest {
         TransformCheckpointTransaction transaction = new TransformCheckpointTransaction(game,
                 live -> { assertNotSame(card, live); assertEquals(card.getId(), live.getId()); replacement[0] = live; order.add("form-and-intrinsic"); },
                 live -> { assertSame(replacement[0], live); order.add("attachments"); },
-                event -> {
-                    assertEquals(Event.EventType.Transform, event.type);
-                    assertSame(replacement[0], event.getTransformedCard());
+                fact -> {
+                    assertTrue(fact instanceof TypedFacts.CardTransformed);
+                    TypedFacts.CardTransformed tf = (TypedFacts.CardTransformed) fact;
+                    assertEquals(replacement[0].getId(), tf.cardId());
                     assertEquals("base.PredictiveDrone", replacement[0].getTransformProgress().transformedDestination());
                     order.add("transform-event");
                 }, () -> order.add("lethal"));
@@ -43,7 +46,7 @@ public class TransformCheckpointTransactionTest {
         TransformCheckpointTransaction transaction = new TransformCheckpointTransaction(game,
                 (java.util.function.Consumer<Card>) live -> fail("Must not replace form"),
                 (java.util.function.Consumer<Card>) live -> fail("Must not reconcile attachments"),
-                (java.util.function.Consumer<Event>) event -> fail("Must not emit Transform"),
+                (java.util.function.Consumer<EventFact>) fact -> fail("Must not emit Transform"),
                 (Runnable) () -> fail("Must not run lethal checkpoint"));
         assertThrows(IllegalStateException.class, () -> transaction.execute(request));
         assertFalse(card.getTransformProgress().isTransformed());
@@ -57,7 +60,7 @@ public class TransformCheckpointTransactionTest {
         TransformCheckpointTransaction transaction = new TransformCheckpointTransaction(game,
                 (java.util.function.Consumer<Card>) live -> { live.zone = Base.Zone.Hand; },
                 (java.util.function.Consumer<Card>) live -> fail("Attachment stage must not run"),
-                (java.util.function.Consumer<Event>) event -> fail("Event must not emit"),
+                (java.util.function.Consumer<EventFact>) fact -> fail("Event must not emit"),
                 (Runnable) () -> fail("Lethal check must not run"));
         assertThrows(IllegalStateException.class, () -> transaction.execute(request));
         assertFalse(card.getTransformProgress().isTransformed());

@@ -1,5 +1,7 @@
 package com.visitor.sets;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.sets.base.*;
 
 import com.google.gson.JsonArray;
@@ -12,7 +14,6 @@ import com.visitor.card.properties.Playable;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.types.Spell;
 import com.visitor.game.Draft;
-import com.visitor.game.Event;
 import com.visitor.game.IllegalGameActionException;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.Player;
@@ -154,7 +155,7 @@ abstract class OmenCards001TestSupport {
     protected <T extends Card> T board(T card, Player owner) {
         f.play(card, owner);
         card.enterPlay();
-        g.processEvents();
+        g.flushFacts();
         return card;
     }
 
@@ -199,7 +200,7 @@ abstract class OmenCards001TestSupport {
         Field turnCount = Base.class.getDeclaredField("turnCount");
         turnCount.setAccessible(true);
         turnCount.setInt(g, g.currentGlobalTurn() + 1);
-        g.addEvent(Event.turnStart(turnOwner.getId()), true);
+        g.publishFact(TestFacts.turnStart(turnOwner.getId()), true);
     }
 
     @SuppressWarnings("unchecked")

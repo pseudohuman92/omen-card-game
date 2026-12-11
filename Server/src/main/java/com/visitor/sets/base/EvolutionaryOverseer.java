@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -16,24 +17,18 @@ public final class EvolutionaryOverseer extends Unit {
         super(game, "Evolutionary Overseer", 3, new CounterMap<>(GREEN, 2),
                 "Whenever another allied unit gains permanent Attack, heal 1{H} from it.\n" +
                 "The first time each turn another allied unit Transforms, draw a card.", 2, 4, 0, owner);
-        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this, triggering);
+        com.visitor.sets.MulticolorEffects.registerOncePerTurnReset(game, this);
         subtypes.add(CardSubtype.Mutant);
         subtypes.add(CardSubtype.Scientist);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Permanent_Attack_Gained,
-                event -> zone == Base.Zone.Play && event.data.get(0) instanceof Card
-                        && event.data.get(0) != this
-                        && ((Card) event.data.get(0)).zone == Base.Zone.Play
-                        && ((Card) event.data.get(0)).hasType(Card.CardType.Unit)
-                        && controller.equals(((Card) event.data.get(0)).controller),
-                event -> ((Card) event.data.get(0)).heal(1)));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Transform,
-                event -> zone == Base.Zone.Play && com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this)
-                        && event.getTransformedCard() != null
-                        && event.getTransformedCard() != this
-                        && event.getTransformedCard().zone == Base.Zone.Play
-                        && event.getTransformedCard().hasType(Card.CardType.Unit)
-                        && controller.equals(event.getTransformedCard().controller),
-                event -> {
+        addObserver(TypedObserver.lifecycle(this, TypedFacts.PermanentAttackGained.class, event -> zone == Base.Zone.Play && !event.targetCardId().equals(getId())
+                        && game.getCard(event.targetCardId()).zone == Base.Zone.Play
+                        && game.getCard(event.targetCardId()).hasType(Card.CardType.Unit)
+                        && controller.equals(event.targetControllerId()), event -> game.getCard(event.targetCardId()).heal(1)));
+        addObserver(TypedObserver.lifecycle(this, TypedFacts.CardTransformed.class, event -> zone == Base.Zone.Play && com.visitor.sets.MulticolorEffects.canClaimOncePerTurn(game, this)
+                        && !event.cardId().equals(getId())
+                        && game.getCard(event.cardId()).zone == Base.Zone.Play
+                        && game.getCard(event.cardId()).hasType(Card.CardType.Unit)
+                        && controller.equals(event.before().controllerId()), event -> {
                     com.visitor.sets.MulticolorEffects.claimOncePerTurn(game, this);
                     game.draw(controller, 1);
                 }));

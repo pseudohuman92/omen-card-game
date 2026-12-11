@@ -1,10 +1,10 @@
 package com.visitor.sets;
 
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.properties.Targetable;
-import com.visitor.card.properties.Triggering;
-import com.visitor.game.Event;
+import com.visitor.game.events.EventFact;
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.Arraylist;
@@ -41,6 +41,12 @@ public final class MulticolorEffects {
         && !dead.getId().equals(source.getId());
   }
 
+  public static boolean alliedDeath(Card source, TypedFacts.CardDied fact) {
+    return fact.wasUnit()
+        && fact.before().controllerId().equals(source.controller)
+        && !fact.cardId().equals(source.getId());
+  }
+
   public static boolean survivingUnit(Game game, UUID target, int dealtDamage, UUID controller) {
     Card unit = game.getCard(target);
     return dealtDamage > 0
@@ -51,30 +57,28 @@ public final class MulticolorEffects {
         && unit.getHealth() > 0;
   }
 
-  public static void oncePerTurn(
+  public static <F extends EventFact> void oncePerTurn(
       Game game,
       Card source,
-      Triggering triggering,
-      Event.EventType type,
-      Predicate<Event> condition,
-      Consumer<Event> effect) {
+      Class<F> factType,
+      Predicate<F> condition,
+      Consumer<F> effect) {
     // Global-turn limit; a fresh battlefield entry resets this source's trigger window.
     final int[] lastTriggeredTurn = {Integer.MIN_VALUE};
-    triggering.addEventChecker(
-        EventChecker.of(game, source, Event.EventType.Enter_Play,
-            event -> event.data.get(0) == source,
-            event -> lastTriggeredTurn[0] = Integer.MIN_VALUE));
-    triggering.addEventChecker(
-        EventChecker.of(
-            game,
+    source.addObserver(
+        TypedObserver.lifecycle(source, TypedFacts.CardEnteredPlay.class,
+            fact -> fact.cardId().equals(source.getId()),
+            fact -> lastTriggeredTurn[0] = Integer.MIN_VALUE));
+    source.addObserver(
+        TypedObserver.on(
             source,
-            type,
-            event -> source.zone == Base.Zone.Play
+            factType,
+            fact -> source.zone == Base.Zone.Play
                 && lastTriggeredTurn[0] != game.currentGlobalTurn()
-                && condition.test(event),
-            event -> {
+                && condition.test(fact),
+            fact -> {
               lastTriggeredTurn[0] = game.currentGlobalTurn();
-              effect.accept(event);
+              effect.accept(fact);
             }));
   }
 
@@ -90,10 +94,12 @@ public final class MulticolorEffects {
   }
 
   public static Card chooseOtherAttacker(
-      Game game, UUID controller, UUID excludedId, Arraylist<Card> attackers, String message) {
+      Game game, UUID controller, UUID excludedId, java.util.List<UUID> attackerIds, String message) {
     Arraylist<Targetable> choices = new Arraylist<>();
-    for (Card attacker : attackers) {
-      if (!attacker.getId().equals(excludedId)
+    for (UUID attackerId : attackerIds) {
+      Card attacker = game.getCard(attackerId);
+      if (attacker != null
+          && !attacker.getId().equals(excludedId)
           && attacker.controller.equals(controller)
           && attacker.zone == Base.Zone.Play
           && attacker.isAttacking()) choices.add(attacker);
@@ -151,15 +157,14 @@ public final class MulticolorEffects {
     if (byCard != null) byCard.remove(oncePerTurnKey(source));
   }
 
-  public static void registerOncePerTurnReset(Game game, Card source, Triggering triggering) {
-    if (game == null || source == null || triggering == null) return;
-    triggering.addEventChecker(
-        EventChecker.of(
-            game,
+  public static void registerOncePerTurnReset(Game game, Card source) {
+    if (game == null || source == null) return;
+    source.addObserver(
+        TypedObserver.lifecycle(
             source,
-            Event.EventType.Turn_Start,
-            event -> true,
-            event -> resetOncePerTurn(game, source)));
+            TypedFacts.TurnStarted.class,
+            fact -> true,
+            fact -> resetOncePerTurn(game, source)));
   }
 
   public static void suppress(Game game, UUID targetId) {

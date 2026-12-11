@@ -1,10 +1,11 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.types.Unit;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.card.containers.EventChecker;
-import com.visitor.game.Event;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -29,13 +30,10 @@ public final class TheUnhallowed extends Unit {
                         id -> game.destroy(id), true)
                 .addAbility("Draw a card.", () -> game.draw(controller, 1), false)
                 .setDepleting().setSlow());
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Sacrifice,
-                event -> zone == Base.Zone.Play
-                        && event.data.get(0) instanceof Card
-                        && ((Card) event.data.get(0)).hasType(CardType.Unit)
-                        && ((Card) event.data.get(0)).controller.equals(controller)
-                        && !((Card) event.data.get(0)).getId().equals(getId()),
-                event -> {
+        addObserver(TypedObserver.on(this, TypedFacts.CardSacrificed.class, event -> zone == Base.Zone.Play
+                        && event.wasUnit()
+                        && event.before().controllerId().equals(controller)
+                        && !event.cardId().equals(getId()), event -> {
                     game.loseHealth(game.getOpponentId(controller), 2);
                     game.gainHealth(controller, 2);
                 }));

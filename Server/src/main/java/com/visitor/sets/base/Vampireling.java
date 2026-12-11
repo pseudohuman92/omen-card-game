@@ -5,10 +5,11 @@
  */
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.properties.Damagable;
 import com.visitor.card.types.Unit;
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 import com.visitor.sets.token.UnitToken;
@@ -29,7 +30,7 @@ public class Vampireling extends Unit {
                 owner, Card.Keyword.Drain, Card.Keyword.Evasive);
         subtypes.add(CardSubtype.Vampire);
         subtypes.add(CardSubtype.Spawn);
-        triggering.addEventChecker(EventChecker.selfDeathChecker(game, this, () -> {
+        addObserver(TypedObserver.onSelfDeath(this, () -> {
                 UnitToken.Bat_1_1(game, controller).resolve();
         }));
     }

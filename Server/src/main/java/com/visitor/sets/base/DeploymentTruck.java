@@ -5,8 +5,9 @@
  */
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
 
@@ -27,7 +28,7 @@ public class DeploymentTruck extends Unit {
                 owner, Blitz);
         subtypes.add(CardSubtype.Machine);
         subtypes.add(CardSubtype.Transport);
-        triggering.addEventChecker(EventChecker.selfDeathChecker(game, this, () -> {
+        addObserver(TypedObserver.onSelfDeath(this, () -> {
             for (int i = 0; i < 2; i++) {
                 new Stormtrooper(game, controller).resolve();
             }

@@ -1,11 +1,12 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 import com.visitor.card.Card.Keyword;
 import com.visitor.card.containers.ActivatedAbility;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Asset;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -27,16 +28,12 @@ public final class WeaponsDevelopmentFacility extends Asset {
         addIntrinsicKeyword(Keyword.Transform, false);
         activatable.addActivatedAbility(new ActivatedAbility(game, this, 1, "{1}, {Use}: Deal 1 damage to your opponent.",
                 () -> game.dealDamage(getId(), game.getOpponentId(controller), 1)).setDepleting().setSlow());
-        triggering.addEventChecker(EventChecker.damageChecker(game, this,
-                (source, targetId, damage) -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
-                        && game.isControllerTurn(controller) && source != null
-                        && source.controller.equals(controller)
-                        && targetId.equals(game.getOpponentId(controller)) && damage.amount > 0,
-                (source, targetId, damage) -> recordQualifiedTurn(game.currentGlobalTurn())));
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
-                event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-                        && !getTransformProgress().isTransformed(),
-                event -> evaluateTurnEndTransform(controller)));
+        addObserver(TypedObserver.onDamage(this, fact -> zone == Base.Zone.Play && !getTransformProgress().isTransformed()
+                        && game.isControllerTurn(controller) && game.getCard(fact.sourceCardId()) != null
+                        && fact.sourceControllerId().equals(controller)
+                        && fact.targetId().equals(game.getOpponentId(controller)) && fact.actualAmount() > 0, fact -> recordQualifiedTurn(game.currentGlobalTurn())));
+        addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller)
+                        && !getTransformProgress().isTransformed(), event -> evaluateTurnEndTransform(controller)));
     }
 
     private void checkControllerContinuity() {

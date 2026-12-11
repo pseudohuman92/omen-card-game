@@ -1,8 +1,9 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
 
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -18,7 +19,6 @@ public class Bloodrunner extends Unit {
         super(game, "Bloodrunner", 1, new CounterMap<>(RED, 1).add(PURPLE, 1), "When this unit dies, deal 1 damage to your opponent.", 2, 1, owner, Blitz);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Raider);
-        triggering.addEventChecker(EventChecker.selfDeathChecker(game, this,
-                () -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
+        addObserver(TypedObserver.onSelfDeath(this, () -> game.dealDamage(getId(), game.getOpponentId(controller), 1)));
     }
 }

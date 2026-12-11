@@ -1,7 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.card.Card;
+
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.types.Unit;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.containers.ActivatedAbility;
 import com.visitor.game.parts.Game;
 import com.visitor.helpers.CounterMap;
@@ -15,9 +18,7 @@ public final class VeteranHitTeam extends Unit {
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Operative);
         addIntrinsicKeyword(Keyword.FirstStrike, false);
-        triggering.addEventChecker(EventChecker.attackChecker(game, this,
-                attackers -> zone == com.visitor.game.parts.Base.Zone.Play
-                        && attackers.stream().anyMatch(attacker -> attacker.getId().equals(getId())),
-                attackers -> game.dealDamage(getId(), game.getOpponentId(controller), 2)));
+        addObserver(TypedObserver.onAttack(this, fact -> { com.visitor.helpers.Arraylist<Card> attackers = game.getAllCardsById(new com.visitor.helpers.Arraylist<>(fact.attackerIds())); return zone == com.visitor.game.parts.Base.Zone.Play
+                        && attackers.stream().anyMatch(attacker -> attacker.getId().equals(getId())); }, fact -> game.dealDamage(getId(), game.getOpponentId(controller), 2)));
     }
 }

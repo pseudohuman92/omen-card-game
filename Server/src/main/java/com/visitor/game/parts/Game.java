@@ -23,12 +23,6 @@ public class Game extends ClientActions {
     // This in-memory set is not persisted and does not authorize legacy gameplay.
     private final java.util.Set<com.visitor.game.events.EventId> committedStagedCardAttemptIds =
             new java.util.HashSet<>();
-    private final com.visitor.game.events.LiveEventCoordinator liveEventCoordinator =
-            new com.visitor.game.events.LiveEventCoordinator();
-
-    public com.visitor.game.events.LiveEventCoordinator liveEventCoordinator() {
-        return liveEventCoordinator;
-    }
 
     public boolean hasActiveLiveReplacements() {
         return liveEventCoordinator.hasActiveReplacements();
@@ -175,7 +169,7 @@ public class Game extends ClientActions {
                 throw new IllegalStateException("Staged resource player missing: " + op.playerId);
         }
 
-        beginBufferedEventPublication();
+        beginBufferedFactPublication();
         beginBufferedOutboundMessages();
         boolean committed = false;
         try {
@@ -198,14 +192,27 @@ public class Game extends ClientActions {
                 }
             }
 
-            // 2. Apply zone moves (single departure cleanup, controller rebinds, death/sacrifice events).
+            // 2. Apply zone moves (single departure cleanup, controller rebinds, death/sacrifice facts).
             for (com.visitor.game.events.StagedGamePlan.ZoneMoveOp op : log.zoneMoves) {
                 Card card = getCard(op.cardId);
                 if (card == null) continue;
-                if (op.sacrifice) addEvent(com.visitor.game.Event.sacrifice(card));
+                com.visitor.game.events.SourceSnapshot preExit = op.preMoveSnapshot;
+                if (op.sacrifice) {
+                    publishFact(new com.visitor.game.events.TypedFacts.CardSacrificed(
+                            com.visitor.game.events.EventId.fresh(), op.cause,
+                            liveEventCoordinator.nextFactSequence(), card.getId(), preExit,
+                            card.hasType(Card.CardType.Unit)));
+                }
                 if (op.death) {
                     if (card.hasType(Card.CardType.Unit)) recordUnitDeath(op.fromController);
-                    addEvent(com.visitor.game.Event.death(card, op.combatKillerId));
+                    java.util.EnumSet<Card.Keyword> keywordsAtDeath = java.util.EnumSet.noneOf(Card.Keyword.class);
+                    card.getCombatKeywords().keySet().forEach(keywordsAtDeath::add);
+                    java.util.EnumSet<Card.CardType> typesAtDeath = java.util.EnumSet.noneOf(Card.CardType.class);
+                    typesAtDeath.addAll(card.types);
+                    publishFact(new com.visitor.game.events.TypedFacts.CardDied(
+                            com.visitor.game.events.EventId.fresh(), op.cause,
+                            liveEventCoordinator.nextFactSequence(), card.getId(), preExit,
+                            op.combatKillerId, keywordsAtDeath, typesAtDeath));
                 }
                 if (op.leftPlay) card.leavePlay();
                 extractCard(op.cardId);
@@ -219,8 +226,8 @@ public class Game extends ClientActions {
                 }
                 if (op.controllerChangedInPlay) {
                     clearCombatParticipationOnControlChange(card);
-                    if (triggeringCards.values().stream().anyMatch(cards -> cards.contains(card)))
-                        addTriggeringCard(op.toController, card);
+                    if (liveEventCoordinator.isCardRegistered(card))
+                        registerObserverCard(op.toController, card);
                     rebindLiveReplacementController(card.getId(), card.getBattlefieldGeneration(), op.toController);
                     rebindTypedDrawTriggerController(card.getId(), card.getBattlefieldGeneration(), op.toController);
                 }
@@ -257,23 +264,22 @@ public class Game extends ClientActions {
                 }
             }
 
-            // 4. Record committed facts, buffer triggers, legacy events, and outbound messages.
+            // 4. Record committed facts, buffer triggers, and outbound messages.
             liveEventCoordinator.recordCommittedFacts(log.facts);
             if (!log.capturedTriggers.isEmpty()) {
                 pendingTypedDrawTriggers.addAll(log.capturedTriggers);
             }
-            for (com.visitor.game.Event e : log.legacyEvents) addEvent(e, false);
             for (com.visitor.game.events.StagedGamePlan.OutboundMessage msg : log.outboundMessages) {
                 send(msg.playerId, msg.message.toBuilder());
             }
             committed = true;
         } finally {
             if (!committed) {
-                abortBufferedEventPublication();
+                abortBufferedFactPublication();
                 abortBufferedOutboundMessages();
             }
         }
-        commitBufferedEventPublication();
+        commitBufferedFactPublication();
         commitBufferedOutboundMessages();
 
         // 5. Settle terminal claims after buffers have flushed.
@@ -429,9 +435,23 @@ public class Game extends ClientActions {
                 if (dest == Zone.Discard_Pile) {
                     PreparedDeath prepared = isMatchThread()
                             ? prepareDeathObservation(live.getId(), combatKillerId) : null;
-                    if (sacrifice) addEvent(com.visitor.game.Event.sacrifice(live));
+                    java.util.EnumSet<Card.Keyword> keywordsAtDeath = java.util.EnumSet.noneOf(Card.Keyword.class);
+                    live.getCombatKeywords().keySet().forEach(keywordsAtDeath::add);
+                    java.util.EnumSet<Card.CardType> typesAtDeath = java.util.EnumSet.noneOf(Card.CardType.class);
+                    typesAtDeath.addAll(live.types);
+                    if (sacrifice) {
+                        publishFact(new com.visitor.game.events.TypedFacts.CardSacrificed(
+                                com.visitor.game.events.EventId.fresh(), move.cause(),
+                                liveEventCoordinator.nextFactSequence(), live.getId(), preExit,
+                                live.hasType(Card.CardType.Unit)));
+                    }
                     if (live.hasType(Card.CardType.Unit)) recordUnitDeath(live.controller);
-                    addEvent(com.visitor.game.Event.death(live, combatKillerId));
+                    com.visitor.game.events.TypedFacts.CardDied diedFact =
+                            new com.visitor.game.events.TypedFacts.CardDied(
+                                    com.visitor.game.events.EventId.fresh(), move.cause(),
+                                    liveEventCoordinator.nextFactSequence(),
+                                    live.getId(), preExit, combatKillerId, keywordsAtDeath, typesAtDeath);
+                    publishFact(diedFact);
                     live.destroy();
                     if (prepared != null) publishDeathObservation(prepared);
                     liveEventCoordinator.recordCommittedFact(new com.visitor.game.events.TypedFacts.CardMoved(
@@ -440,15 +460,15 @@ public class Game extends ClientActions {
                     liveEventCoordinator.recordCommittedFact(new com.visitor.game.events.TypedFacts.CardDied(
                             com.visitor.game.events.EventId.fresh(), move.cause(),
                             liveEventCoordinator.committedFacts().size(),
-                            live.getId(), preExit, combatKillerId));
+                            live.getId(), preExit, combatKillerId, keywordsAtDeath, typesAtDeath));
                 } else if (dest == Zone.None) {
-                    // Redirected to Purge/Exile: leaves play once, NO CardDied, NO Event.death.
+                    // Redirected to Purge/Exile: leaves play once, NO CardDied.
                     purge(live.getId());
                     liveEventCoordinator.recordCommittedFact(new com.visitor.game.events.TypedFacts.CardMoved(
                             move.id(), move.cause(), liveEventCoordinator.committedFacts().size(),
                             live.getId(), Zone.Play.name(), Zone.None.name(), preExit));
                 } else {
-                    // Redirected to Hand/Deck: leaves play once, NO CardDied, NO Event.death.
+                    // Redirected to Hand/Deck: leaves play once, NO CardDied.
                     live.moveToZone(dest);
                     liveEventCoordinator.recordCommittedFact(new com.visitor.game.events.TypedFacts.CardMoved(
                             move.id(), move.cause(), liveEventCoordinator.committedFacts().size(),
@@ -896,7 +916,7 @@ public class Game extends ClientActions {
     public void executeExpandedDrawWithBufferedEffects(
             com.visitor.game.events.TypedAttempts.DrawOne root,
             com.visitor.game.events.ReplacementChildContinuation.Evaluator evaluator,
-            java.util.List<com.visitor.game.Event> events,
+            java.util.List<com.visitor.game.events.EventFact> events,
             java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         java.util.Objects.requireNonNull(root,"root");
@@ -1003,7 +1023,7 @@ public class Game extends ClientActions {
     @Override
     protected void afterStackItemResolved() {
         if(!isMatchThread() || isEnded() || hasSuspendedParentOperation()
-                || hasActiveRecordedActionTransaction() || isDispatchingLegacyEvents())
+                || hasActiveRecordedActionTransaction() || isDispatchingFacts())
             return;
         if(!pendingTypedDrawTriggers.isEmpty())
             placePendingTypedDrawTriggersAtCheckpoint();
@@ -1022,7 +1042,7 @@ public class Game extends ClientActions {
             // must finish before any committed typed capture is placed.
             if(enclosingActionDepth==0 && !isEnded() && !hasSuspendedParentOperation()
                     && !hasActiveRecordedActionTransaction()
-                    && !isDispatchingLegacyEvents()
+                    && !isDispatchingFacts()
                     && !pendingTypedDrawTriggers.isEmpty())
                 placePendingTypedDrawTriggersAtCheckpoint();
         });
@@ -1044,7 +1064,7 @@ public class Game extends ClientActions {
     public void placeCompletedTriggersAtCheckpoint() {
         if(!isMatchThread())throw new IllegalStateException("Match owner required");
         if(enclosingActionDepth<=1 && !isEnded() && !hasSuspendedParentOperation()
-                && !hasActiveRecordedActionTransaction() && !isDispatchingLegacyEvents()
+                && !hasActiveRecordedActionTransaction() && !isDispatchingFacts()
                 && !pendingTypedDrawTriggers.isEmpty())
             placePendingTypedDrawTriggersAtCheckpoint();
     }
@@ -1067,7 +1087,7 @@ public class Game extends ClientActions {
             com.visitor.game.events.OptionalReplacementPreferences preferences,
             com.visitor.game.events.EventAbilities.RulesView view) {
         if(!isMatchThread() || isEnded() || hasSuspendedParentOperation()
-                || hasActiveRecordedActionTransaction() || isDispatchingLegacyEvents())
+                || hasActiveRecordedActionTransaction() || isDispatchingFacts())
             throw new IllegalStateException("Active unsuspended match owner required");
         requireApprovedOptionalText(bindings);
         java.util.Objects.requireNonNull(targetIds,"targets");
@@ -1262,7 +1282,7 @@ public class Game extends ClientActions {
             com.visitor.game.events.OptionalReplacementPreferences preferences,
             com.visitor.game.events.EventAbilities.RulesView view) {
         if(!isMatchThread() || isEnded() || hasSuspendedParentOperation()
-                || hasActiveRecordedActionTransaction() || isDispatchingLegacyEvents())
+                || hasActiveRecordedActionTransaction() || isDispatchingFacts())
             throw new IllegalStateException("Active unsuspended match owner required");
         requireApprovedOptionalText(bindings);
         java.util.Objects.requireNonNull(ids,"ids");
@@ -1875,7 +1895,7 @@ public class Game extends ClientActions {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         if(hasActiveRecordedActionTransaction())
             throw new IllegalStateException("Typed trigger placement during staged transaction");
-        if(isDispatchingLegacyEvents())
+        if(isDispatchingFacts())
             throw new IllegalStateException("Typed trigger placement during nested legacy dispatch");
         // Keep committed captures immutable until the enclosing placement boundary.
         // Registration order is stable within each controller's group; occurrence
@@ -1990,33 +2010,33 @@ public class Game extends ClientActions {
      * transcript. No callback is executed during staging; failed validation
      * aborts the event outbox and cannot expose queued legacy events.
      */
-    public void transferDeckCardsWithBufferedEvents(UUID playerId, java.util.List<UUID> ids,
-            java.util.List<com.visitor.game.Event> events, boolean processAtCommit) {
+    public void transferDeckCardsWithBufferedFacts(UUID playerId, java.util.List<UUID> ids,
+            java.util.List<com.visitor.game.events.EventFact> events, boolean processAtCommit) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         java.util.Objects.requireNonNull(events,"events");
-        java.util.List<com.visitor.game.Event> copied=new java.util.ArrayList<>(events);
+        java.util.List<com.visitor.game.events.EventFact> copied=new java.util.ArrayList<>(events);
         if(copied.contains(null))throw new IllegalArgumentException("Null event");
-        beginBufferedEventPublication();
+        beginBufferedFactPublication();
         try {
             beginRecordedActionTransaction();
         } catch(RuntimeException | Error failure) {
-            abortBufferedEventPublication();
+            abortBufferedFactPublication();
             throw failure;
         }
         boolean transferred=false;
         try {
             for(int i=0;i<copied.size();i++)
-                addEvent(copied.get(i),processAtCommit && i==copied.size()-1);
+                publishFact(copied.get(i),processAtCommit && i==copied.size()-1);
             transferDeckCardsAtomically(playerId,ids);
             transferred=true;
         } finally {
             if(!transferred) {
                 abortRecordedActionTransaction();
-                abortBufferedEventPublication();
+                abortBufferedFactPublication();
             }
         }
         // Legacy dispatch runs only after the authoritative transfer committed.
-        commitBufferedEventPublication();
+        commitBufferedFactPublication();
         commitRecordedActionTransaction();
     }
 
@@ -2027,12 +2047,12 @@ public class Game extends ClientActions {
      * authoritative batch and event-queue publication succeed.
      */
     public void transferDeckCardsWithBufferedEffects(UUID playerId, java.util.List<UUID> ids,
-            java.util.List<com.visitor.game.Event> events,
+            java.util.List<com.visitor.game.events.EventFact> events,
             java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         java.util.Objects.requireNonNull(events,"events");
         java.util.Objects.requireNonNull(messages,"messages");
-        java.util.List<com.visitor.game.Event> eventCopy=new java.util.ArrayList<>(events);
+        java.util.List<com.visitor.game.events.EventFact> eventCopy=new java.util.ArrayList<>(events);
         java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messageCopy=
                 new java.util.LinkedHashMap<>(messages);
         if(eventCopy.contains(null) || messageCopy.containsKey(null) || messageCopy.containsValue(null))
@@ -2040,7 +2060,7 @@ public class Game extends ClientActions {
         // Reject unknown recipients before authoritative zone/fact publication.
         for(UUID recipient:messageCopy.keySet())
             if(!players.containsKey(recipient))throw new IllegalArgumentException("Unknown message recipient");
-        beginBufferedEventPublication();
+        beginBufferedFactPublication();
         try {
             beginBufferedOutboundMessages();
             try {
@@ -2050,25 +2070,25 @@ public class Game extends ClientActions {
                 throw failure;
             }
         } catch(RuntimeException | Error failure) {
-            abortBufferedEventPublication();
+            abortBufferedFactPublication();
             throw failure;
         }
         boolean committed=false;
         try {
-            for(com.visitor.game.Event event:eventCopy)addEvent(event,false);
+            for(com.visitor.game.events.EventFact event:eventCopy)publishFact(event,false);
             transferDeckCardsAtomically(playerId,ids);
             committed=true;
         } finally {
             if(!committed) {
                 abortRecordedActionTransaction();
-                abortBufferedEventPublication();
+                abortBufferedFactPublication();
                 abortBufferedOutboundMessages();
             }
         }
         // No callback is executed during the live transfer. The event queue is
         // published first; no legacy dispatch is requested by this restricted
         // boundary. Outbound messages are released after event publication.
-        commitBufferedEventPublication();
+        commitBufferedFactPublication();
         commitRecordedActionTransaction();
         for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
                 messageCopy.entrySet()) {
@@ -2589,31 +2609,31 @@ public class Game extends ClientActions {
      * one restricted authoritative publication. No callbacks are invoked
      * before the live container transaction succeeds.
      */
-    public void transferInactiveCardsWithBufferedEvents(UUID playerId,java.util.List<UUID> ids,
-            Zone from,Zone to,java.util.List<com.visitor.game.Event> events) {
+    public void transferInactiveCardsWithBufferedFacts(UUID playerId,java.util.List<UUID> ids,
+            Zone from,Zone to,java.util.List<com.visitor.game.events.EventFact> events) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         java.util.Objects.requireNonNull(events,"events");
-        java.util.List<com.visitor.game.Event> copied=new java.util.ArrayList<>(events);
+        java.util.List<com.visitor.game.events.EventFact> copied=new java.util.ArrayList<>(events);
         if(copied.contains(null))throw new IllegalArgumentException("Null event");
-        beginBufferedEventPublication();
+        beginBufferedFactPublication();
         try {
             beginRecordedActionTransaction();
         } catch(RuntimeException | Error failure) {
-            abortBufferedEventPublication();
+            abortBufferedFactPublication();
             throw failure;
         }
         boolean committed=false;
         try {
-            for(com.visitor.game.Event event:copied)addEvent(event,false);
+            for(com.visitor.game.events.EventFact event:copied)publishFact(event,false);
             transferInactiveCardsAtomically(playerId,ids,from,to);
             committed=true;
         } finally {
             if(!committed) {
                 abortRecordedActionTransaction();
-                abortBufferedEventPublication();
+                abortBufferedFactPublication();
             }
         }
-        commitBufferedEventPublication();
+        commitBufferedFactPublication();
         commitRecordedActionTransaction();
     }
 
@@ -2623,12 +2643,12 @@ public class Game extends ClientActions {
      * occur before the actual container transaction commits.
      */
     public void transferInactiveCardsWithBufferedEffects(UUID playerId,java.util.List<UUID> ids,
-            Zone from,Zone to,java.util.List<com.visitor.game.Event> events,
+            Zone from,Zone to,java.util.List<com.visitor.game.events.EventFact> events,
             java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         java.util.Objects.requireNonNull(events,"events");
         java.util.Objects.requireNonNull(messages,"messages");
-        java.util.List<com.visitor.game.Event> eventCopy=new java.util.ArrayList<>(events);
+        java.util.List<com.visitor.game.events.EventFact> eventCopy=new java.util.ArrayList<>(events);
         java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messageCopy=
                 new java.util.LinkedHashMap<>(messages);
         if(eventCopy.contains(null) || messageCopy.containsKey(null) || messageCopy.containsValue(null))
@@ -2636,7 +2656,7 @@ public class Game extends ClientActions {
         // Reject unknown recipients before authoritative zone/fact publication.
         for(UUID recipient:messageCopy.keySet())
             if(!players.containsKey(recipient))throw new IllegalArgumentException("Unknown message recipient");
-        beginBufferedEventPublication();
+        beginBufferedFactPublication();
         try {
             beginBufferedOutboundMessages();
             try {
@@ -2646,22 +2666,22 @@ public class Game extends ClientActions {
                 throw failure;
             }
         } catch(RuntimeException | Error failure) {
-            abortBufferedEventPublication();
+            abortBufferedFactPublication();
             throw failure;
         }
         boolean transferred=false;
         try {
-            for(com.visitor.game.Event event:eventCopy)addEvent(event,false);
+            for(com.visitor.game.events.EventFact event:eventCopy)publishFact(event,false);
             transferInactiveCardsAtomically(playerId,ids,from,to);
             transferred=true;
         } finally {
             if(!transferred) {
                 abortRecordedActionTransaction();
-                abortBufferedEventPublication();
+                abortBufferedFactPublication();
                 abortBufferedOutboundMessages();
             }
         }
-        commitBufferedEventPublication();
+        commitBufferedFactPublication();
         commitRecordedActionTransaction();
         for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
                 messageCopy.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
@@ -2865,7 +2885,7 @@ public class Game extends ClientActions {
         int priorDamageFactCount=committedNonlethalDamageFacts.size();
         long priorDamageSequence=committedNonlethalDamageSequence;
         java.util.Map<UUID,Integer> healthHistoryBefore=snapshotPlayerHealthLossHistory();
-        beginBufferedEventPublication();
+        beginBufferedFactPublication();
         try {
             beginBufferedOutboundMessages();
             try {
@@ -2875,7 +2895,7 @@ public class Game extends ClientActions {
                 throw failure;
             }
         } catch(RuntimeException | Error failure) {
-            abortBufferedEventPublication();
+            abortBufferedFactPublication();
             throw failure;
         }
         boolean success=false;
@@ -2937,11 +2957,11 @@ public class Game extends ClientActions {
                 for(int i=0;i<cards.size();i++)
                     cards.get(i).damagable.restoreTransformCombatSnapshot(snapshots.get(i));
                 abortRecordedActionTransaction();
-                abortBufferedEventPublication();
+                abortBufferedFactPublication();
                 abortBufferedOutboundMessages();
             }
         }
-        commitBufferedEventPublication();
+        commitBufferedFactPublication();
         commitRecordedActionTransaction();
         for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
                 messageCopy.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
@@ -2994,7 +3014,7 @@ public class Game extends ClientActions {
         com.visitor.card.properties.Damagable.TransformCombatSnapshot playerBefore=
                 defendingPlayer.damagable.transformCombatSnapshot();
         java.util.Map<UUID,Integer> historyBefore=snapshotPlayerHealthLossHistory();
-        beginBufferedEventPublication();
+        beginBufferedFactPublication();
         try {
             beginBufferedOutboundMessages();
             try {
@@ -3004,7 +3024,7 @@ public class Game extends ClientActions {
                 throw failure;
             }
         } catch(RuntimeException | Error failure) {
-            abortBufferedEventPublication();
+            abortBufferedFactPublication();
             throw failure;
         }
         boolean success=false;
@@ -3021,11 +3041,11 @@ public class Game extends ClientActions {
                 defendingPlayer.damagable.restoreTransformCombatSnapshot(playerBefore);
                 restorePlayerHealthLossHistory(historyBefore);
                 abortRecordedActionTransaction();
-                abortBufferedEventPublication();
+                abortBufferedFactPublication();
                 abortBufferedOutboundMessages();
             }
         }
-        commitBufferedEventPublication();
+        commitBufferedFactPublication();
         commitRecordedActionTransaction();
         for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
                 messageCopy.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
@@ -3199,19 +3219,19 @@ public class Game extends ClientActions {
      */
     public void transferInactiveCardsAcrossPlayersWithBufferedEffects(
             java.util.List<OrderedInactiveZoneBatch> orderedBatches,Zone from,Zone to,
-            java.util.List<com.visitor.game.Event> events,
+            java.util.List<com.visitor.game.events.EventFact> events,
             java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messages) {
         if(!isMatchThread() || isEnded())throw new IllegalStateException("Active match owner required");
         java.util.Objects.requireNonNull(events,"events");
         java.util.Objects.requireNonNull(messages,"messages");
-        java.util.List<com.visitor.game.Event> eventCopy=new java.util.ArrayList<>(events);
+        java.util.List<com.visitor.game.events.EventFact> eventCopy=new java.util.ArrayList<>(events);
         java.util.Map<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> messageCopy=
                 new java.util.LinkedHashMap<>(messages);
         if(eventCopy.contains(null) || messageCopy.containsKey(null) || messageCopy.containsValue(null))
             throw new IllegalArgumentException("Invalid buffered effect");
         for(UUID recipient:messageCopy.keySet())
             if(!players.containsKey(recipient))throw new IllegalArgumentException("Unknown message recipient");
-        beginBufferedEventPublication();
+        beginBufferedFactPublication();
         try {
             beginBufferedOutboundMessages();
             try {
@@ -3221,22 +3241,22 @@ public class Game extends ClientActions {
                 throw failure;
             }
         } catch(RuntimeException | Error failure) {
-            abortBufferedEventPublication();
+            abortBufferedFactPublication();
             throw failure;
         }
         boolean committed=false;
         try {
-            for(com.visitor.game.Event event:eventCopy)addEvent(event,false);
+            for(com.visitor.game.events.EventFact event:eventCopy)publishFact(event,false);
             transferInactiveCardsAcrossPlayersAtomically(orderedBatches,from,to);
             committed=true;
         } finally {
             if(!committed) {
                 abortRecordedActionTransaction();
-                abortBufferedEventPublication();
+                abortBufferedFactPublication();
                 abortBufferedOutboundMessages();
             }
         }
-        commitBufferedEventPublication();
+        commitBufferedFactPublication();
         commitRecordedActionTransaction();
         for(java.util.Map.Entry<UUID,com.visitor.protocol.ServerGameMessages.ServerGameMessage> entry:
                 messageCopy.entrySet())bufferCommittedOutboundMessage(entry.getKey(),entry.getValue());
@@ -3363,7 +3383,7 @@ public class Game extends ClientActions {
             if (stack.get(i) == oldCard) stack.set(i, newCard);
         }
         if (currentlyResolving == oldCard) currentlyResolving = newCard;
-        replaceTriggeringCard(oldCard, newCard);
+        replaceActiveObserverCard(oldCard, newCard);
         resetLiveReplacementPreferences(oldCard.getId());
     }
 
@@ -3399,8 +3419,8 @@ public class Game extends ClientActions {
     private void initializePlayers(com.visitor.game.Player p1,com.visitor.game.Player p2) {
         if(!isMatchThread() || isEnded())
             throw new IllegalStateException("Active match owner required for setup");
-        triggeringCards.put(p1.getId(), new Arraylist<>());
-        triggeringCards.put(p2.getId(), new Arraylist<>());
+        liveEventCoordinator.initializePlayerBucket(p1.getId());
+        liveEventCoordinator.initializePlayerBucket(p2.getId());
 
         players.put(p1.getId(), p1);
         players.put(p2.getId(), p2);

@@ -1,9 +1,10 @@
 package com.visitor.game.parts;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.card.Card;
 import com.visitor.card.containers.Damage;
 import com.visitor.card.properties.Targetable;
-import com.visitor.game.Event;
 import com.visitor.game.IllegalGameActionException;
 import com.visitor.game.Player;
 import com.visitor.helpers.Arraylist;
@@ -331,7 +332,7 @@ public class NewFactionCardsTest {
         fund(GREEN, 3);
         AegisCommander ally = board(new AegisCommander(f.game, f.player.getId()), f.player);
         ally.receiveDamage(new Damage(3), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(4, ally.getHealth());
         play(new ApexPredation(f.game, f.player.getId()), ids(ally), ids());
         assertEquals(5, ally.getHealth());
@@ -392,15 +393,15 @@ public class NewFactionCardsTest {
         board(new RegenerativeChamber(f.game, f.player.getId()), f.player);
         SecurityOfficer ally = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
         ally.receiveDamage(new Damage(1), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(1, ally.getAttack());
         ally.receiveDamage(new Damage(2), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(2, ally.getAttack());
         assertEquals(2, ally.getHealth()); // 3 - 2 + 1 healed; {G}{G}{G} gives +1{A}/+0{H}.
         board(new EvolutionaryCrucible(f.game, f.player.getId()), f.player);
         int deck = f.player.deck.size();
-        f.game.addEvent(Event.turnEnd(f.player.getId()), true);
+        f.game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
         assertEquals(deck - 1, f.player.deck.size());
     }
 
@@ -409,15 +410,15 @@ public class NewFactionCardsTest {
         board(new RegenerativeChamber(f.game, f.player.getId()), f.player);
         PatientZero ally = board(new PatientZero(f.game, f.player.getId()), f.player);
         ally.receiveDamage(new Damage(1), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(2, ally.getAttack()); // Adapt, but no Chamber stat bonus at two Green.
         assertEquals(3, ally.getHealth());
         ally.receiveDamage(new Damage(1), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(2, ally.getAttack());
-        f.game.addEvent(Event.turnStart(f.opponent.getId()), true);
+        f.game.publishFact(TestFacts.turnStart(f.opponent.getId()), true);
         ally.receiveDamage(new Damage(1), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(3, ally.getAttack());
         assertEquals(4, ally.getHealth());
     }
@@ -428,7 +429,7 @@ public class NewFactionCardsTest {
         Stormtrooper second = board(new Stormtrooper(f.game, f.player.getId()), f.player);
         f.game.destroy(first.getId());
         f.game.destroy(second.getId());
-        f.game.processEvents();
+        f.game.flushFacts();
         int health = f.player.damagable.getHealth();
         play(new GraveRetrieval(f.game, f.player.getId()), ids(first), ids(second));
         assertEquals(Hand, first.zone);
@@ -450,18 +451,18 @@ public class NewFactionCardsTest {
         SecurityOfficer first = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
         runWithForecast(() -> {
             f.game.destroy(first.getId());
-            f.game.processEvents();
+            f.game.flushFacts();
         });
         assertEquals(Hand, first.zone);
         Stormtrooper second = board(new Stormtrooper(f.game, f.player.getId()), f.player);
         f.game.destroy(second.getId());
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(Discard_Pile, second.zone);
-        f.game.addEvent(Event.turnStart(f.opponent.getId()), true);
+        f.game.publishFact(TestFacts.turnStart(f.opponent.getId()), true);
         Stormtrooper third = board(new Stormtrooper(f.game, f.player.getId()), f.player);
         runWithForecast(() -> {
             f.game.destroy(third.getId());
-            f.game.processEvents();
+            f.game.flushFacts();
         });
         assertEquals(Hand, second.zone);
         assertEquals(Discard_Pile, third.zone);
@@ -528,12 +529,12 @@ public class NewFactionCardsTest {
         board(new CommandCenter(f.game, f.player.getId()), f.player);
         int deck = f.player.deck.size();
         ally.receiveDamage(new Damage(1), null);
-        f.game.processEvents();
+        f.game.flushFacts();
         assertEquals(deck, f.player.deck.size());
-        f.game.addEvent(Event.blockerCombatSurvived(ally), true);
+        f.game.publishFact(TestFacts.blockerCombatSurvived(ally), true);
         assertEquals(deck - 1, f.player.deck.size()); // First blocker combat survival draws 1.
         deck = f.player.deck.size();
-        f.game.addEvent(Event.blockerCombatSurvived(ally), true);
+        f.game.publishFact(TestFacts.blockerCombatSurvived(ally), true);
         assertEquals(deck, f.player.deck.size()); // Once per turn.
         ally.addShield(1, false);
         play(new EmergencyResupply(f.game, f.player.getId()));
@@ -541,7 +542,7 @@ public class NewFactionCardsTest {
 
         board(new DefenseNetwork(f.game, f.player.getId()), f.player);
         ally.deplete();
-        f.game.addEvent(Event.turnEnd(f.player.getId()), true);
+        f.game.publishFact(TestFacts.turnEnd(f.player.getId()), true);
         assertFalse(ally.isDepleted()); // Defense Network Mobilize 1 at end of turn readies ally.
         SecurityOfficer other = board(new SecurityOfficer(f.game, f.player.getId()), f.player);
         int shieldBeforeTechnician = ally.getShield();

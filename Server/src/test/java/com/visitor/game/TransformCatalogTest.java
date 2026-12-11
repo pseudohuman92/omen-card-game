@@ -1,5 +1,7 @@
 package com.visitor.game;
 
+import com.visitor.game.events.TestFacts;
+
 import org.junit.Test;
 import java.util.HashSet;
 import java.util.Map;
@@ -25,31 +27,26 @@ public class TransformCatalogTest {
         com.visitor.sets.base.Stormtrooper card = new com.visitor.sets.base.Stormtrooper(
                 new com.visitor.game.parts.Game(), java.util.UUID.randomUUID());
         java.util.UUID id = card.getId();
-        Event event = Event.transform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
-        assertEquals(Event.EventType.Transform, event.type);
-        assertSame(card, event.getTransformedCard());
-        assertEquals(id, event.getTransformedCard().getId());
-        assertEquals("base.ExperimentalDrone", event.getTransformSourceId());
-        assertEquals("base.PredictiveDrone", event.getTransformDestinationId());
-        assertEquals(3, event.data.size());
-        assertSame(card, event.data.get(0));
-        assertEquals("base.ExperimentalDrone", event.data.get(1));
-        assertEquals("base.PredictiveDrone", event.data.get(2));
+        com.visitor.game.events.TypedFacts.CardTransformed event = TestFacts.transform(card, "base.ExperimentalDrone", "base.PredictiveDrone");
+        assertEquals(id, event.cardId());
+        assertEquals(id, event.before().cardId());
+        assertEquals("base.ExperimentalDrone", event.sourceDefinitionId());
+        assertEquals("base.PredictiveDrone", event.destinationDefinitionId());
     }
 
     @Test public void transformEventRejectsInvalidFormIdentifiers() {
         com.visitor.sets.base.Stormtrooper card = new com.visitor.sets.base.Stormtrooper(
                 new com.visitor.game.parts.Game(), java.util.UUID.randomUUID());
-        assertThrows(IllegalArgumentException.class, () -> Event.transform(card, "Stormtrooper", "base.PredictiveDrone"));
-        assertThrows(IllegalArgumentException.class, () -> Event.transform(card, "base.ExperimentalDrone", "base.ExperimentalDrone"));
-        assertThrows(IllegalArgumentException.class, () -> Event.transform(card, "base.ExperimentalDrone", null));
+        assertThrows(IllegalArgumentException.class, () -> TestFacts.transform(card, "Stormtrooper", "base.PredictiveDrone"));
+        assertThrows(IllegalArgumentException.class, () -> TestFacts.transform(card, "base.ExperimentalDrone", "base.ExperimentalDrone"));
+        assertThrows(IllegalArgumentException.class, () -> TestFacts.transform(card, "base.ExperimentalDrone", null));
     }
 
     @Test public void transformApiDoesNotExposeLegacyThreeCardReplacement() {
-        for (java.lang.reflect.Method method : Event.class.getDeclaredMethods()) {
-            if (!method.getName().equals("transform")) continue;
-            assertArrayEquals(new Class<?>[]{com.visitor.card.Card.class, String.class, String.class},
-                    method.getParameterTypes());
+        for (java.lang.reflect.Constructor<?> ctor : com.visitor.game.events.TypedFacts.CardTransformed.class.getDeclaredConstructors()) {
+            for (Class<?> param : ctor.getParameterTypes()) {
+                assertNotEquals(com.visitor.card.Card.class, param);
+            }
         }
     }
 

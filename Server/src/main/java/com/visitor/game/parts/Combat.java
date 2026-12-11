@@ -55,9 +55,10 @@ public class Combat extends Stack {
         // Attack triggers can move or replace either participant before damage.
         long attackerEntry = attacker.getBattlefieldGeneration();
         long defenderEntry = defender.getBattlefieldGeneration();
-        Arraylist<Card> acceptedAttackers = new Arraylist<>();
-        acceptedAttackers.add(attacker);
-        addEvent(com.visitor.game.Event.attack(acceptedAttackers), true);
+        publishFact(new com.visitor.game.events.TypedFacts.AttackersDeclared(
+                com.visitor.game.events.EventId.fresh(),
+                new com.visitor.game.events.EventCause(com.visitor.game.events.EventCause.Kind.COMBAT, attackerId, null),
+                liveEventCoordinator.nextFactSequence(), java.util.Collections.singletonList(attackerId)), true);
         attacker = getCard(attackerId);
         defender = getCard(defenderId);
         if (isEnded() || attacker == null || defender == null
@@ -72,7 +73,7 @@ public class Combat extends Stack {
         if (defenderFirst) dealDamage(defenderId, attackerId, new Damage(defender.getAttack(), false, true));
         defender.maybeDieFromAttack();
         attacker.maybeDieFromBlock();
-        processEvents();
+        flushFacts();
         // First-wave events may bounce, reenter or Transform either participant.
         // Never direct deferred combat damage at a different battlefield entry.
         Card currentAttacker = getCard(attackerId);
@@ -87,7 +88,7 @@ public class Combat extends Stack {
             if (!defenderFirst) dealDamage(defenderId, attackerId, new Damage(currentDefender.getAttack(), false, true));
             currentDefender.maybeDieFromAttack();
             currentAttacker.maybeDieFromBlock();
-            processEvents();
+            flushFacts();
         }
         if (currentAttacker != null && currentAttacker.damagable != null)
             currentAttacker.damagable.clearCombatTargetData();
@@ -183,7 +184,7 @@ public class Combat extends Stack {
         allAttackers.forEach(Card::maybeDieFromBlock);
         allBlockers.forEach(Card::maybeDieFromAttack);
 
-        processEvents();
+        flushFacts();
         if (ended) return;
 
         ArrayList<Card> normalAttackers = new Arraylist<>(getAllCardsById(attackers));
@@ -200,7 +201,7 @@ public class Combat extends Stack {
         survivingAttackers.forEach(Card::maybeDieFromBlock);
         survivingBlockers.forEach(Card::maybeDieFromAttack);
 
-        processEvents();
+        flushFacts();
     }
 
     void unsetAttackers() {

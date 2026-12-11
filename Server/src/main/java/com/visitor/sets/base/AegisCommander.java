@@ -1,9 +1,10 @@
 package com.visitor.sets.base;
 
+import com.visitor.game.events.TypedFacts;
+import com.visitor.game.events.TypedObserver;
+
 import com.visitor.card.Card;
-import com.visitor.card.containers.EventChecker;
 import com.visitor.card.types.Unit;
-import com.visitor.game.Event;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.parts.Base;
 import com.visitor.game.parts.Game;
@@ -19,10 +20,8 @@ public final class AegisCommander extends Unit {
         super(game, "Aegis Commander", 5, new CounterMap<>(YELLOW, 3), "Command 2: Other allied units gain +1{A}/+1{H}.\nTransform: At the end of your turn, you control at least four other ready allied units. Transform into Aegis High Commander.", 3, 5, 2, owner);
         addIntrinsicKeyword(Command, false);
         addIntrinsicKeyword(Transform, false);
-        triggering.addEventChecker(EventChecker.of(game, this, Event.EventType.Turn_End,
-                event -> zone == Base.Zone.Play && event.playersTurnEnd(controller)
-                        && !getTransformProgress().isTransformed() && hasFourOtherReadyAllies(),
-                event -> game.enqueuePendingTransform(new PendingTransform(this,
+        addObserver(TypedObserver.on(this, TypedFacts.TurnEnded.class, event -> zone == Base.Zone.Play && event.isPlayersTurn(controller)
+                        && !getTransformProgress().isTransformed() && hasFourOtherReadyAllies(), event -> game.enqueuePendingTransform(new PendingTransform(this,
                         "base.AegisCommander", "base.AegisHighCommander"))));
         subtypes.add(Human);
         subtypes.add(Commander);

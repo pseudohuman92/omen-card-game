@@ -1,5 +1,7 @@
 package com.visitor.sets;
 
+import com.visitor.game.events.TestFacts;
+
 import com.visitor.sets.base.*;
 
 import com.google.gson.JsonArray;
@@ -12,7 +14,6 @@ import com.visitor.card.properties.Playable;
 import com.visitor.card.properties.Targetable;
 import com.visitor.card.types.Spell;
 import com.visitor.game.Draft;
-import com.visitor.game.Event;
 import com.visitor.game.IllegalGameActionException;
 import com.visitor.game.PendingTransform;
 import com.visitor.game.Player;
@@ -132,7 +133,7 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
         assertEquals(2, site.getTransformProgress().total());
 
         g.dealDamage(enemy.getId(), a.getId(), 1);
-        g.processEvents();
+        g.flushFacts();
         f.setPhase(Types.Phase.END, b.getId(), b.getId());
         g.changePhase();
         assertEquals("Banked 2 intervals preserved, damaged 3rd interval discarded", 2, site.getTransformProgress().total());
@@ -140,7 +141,7 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
 
         g.addShield(a.getId(), 2, true);
         g.dealDamage(enemy.getId(), a.getId(), 1);
-        g.processEvents();
+        g.flushFacts();
         f.setPhase(Types.Phase.END, b.getId(), b.getId());
         g.changePhase();
         assertTrue("Fully Shield-absorbed hit causes 0 Health damage and completes 3/3 Transform",
@@ -158,12 +159,12 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
         SecurityOfficer fourth = board(new SecurityOfficer(g, a.getId()), a);
         fourth.deplete();
 
-        g.addEvent(Event.turnEnd(a.getId()), true);
+        g.publishFact(TestFacts.turnEnd(a.getId()), true);
         assertFalse("DefenseNetwork Mobilize 1 readied the 4th ally", fourth.isDepleted());
         assertEquals(0, g.pendingTransformCount());
         assertTrue(g.getCard(commander.getId()) instanceof AegisCommander);
 
-        g.addEvent(Event.turnEnd(a.getId()), true);
+        g.publishFact(TestFacts.turnEnd(a.getId()), true);
         assertEquals(1, g.pendingTransformCount());
         g.changePhase();
         assertEquals(0, g.pendingTransformCount());
@@ -208,14 +209,14 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
         assertEquals(2, wounded.getHealth());
 
         wounded.receiveDamage(new Damage(1), null);
-        g.processEvents();
+        g.flushFacts();
         assertEquals(Play, wounded.zone);
         assertEquals(1, wounded.getHealth());
 
         int opponentHealthBefore = b.damagable.getHealth();
         helper.deplete();
         g.checkLethalUnits();
-        g.processEvents();
+        g.flushFacts();
         assertEquals(Discard_Pile, wounded.zone);
         assertEquals("Collateral aura-loss death must not trigger TheBloodworks Sacrifice damage",
                 opponentHealthBefore, b.damagable.getHealth());
@@ -251,7 +252,7 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
 
         // At end of Player B's turn, Barracks saw 2 declared attackers this turn -> creates a Stormtrooper!
         int bUnitsBeforeEnd = b.playArea.size();
-        g.addEvent(Event.turnEnd(b.getId()), true);
+        g.publishFact(TestFacts.turnEnd(b.getId()), true);
         assertEquals("Barracks spawns a Stormtrooper at Turn_End after 2+ attackers",
                 bUnitsBeforeEnd + 1, b.playArea.size());
     }
@@ -265,13 +266,13 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
         specimen.addAttackAndHealth(1, 0, true); // Printed 2 + 1 turnly + 1 InsurgentCommander aura = 4 total, 2 non-temp.
         assertEquals(4, specimen.getAttack());
         assertEquals(2, specimen.damagable.getNonTemporaryAttack());
-        g.addEvent(Event.turnEnd(a.getId()), true);
+        g.publishFact(TestFacts.turnEnd(a.getId()), true);
         assertEquals("Temporary and aura Attack bonuses must not transform DiscardedSpecimen",
                 0, g.pendingTransformCount());
 
         specimen.addAttackAndHealth(2, 0, false); // Printed 2 + 2 permanent = 4 non-temporary -> transforms!
         assertEquals(4, specimen.damagable.getNonTemporaryAttack());
-        g.addEvent(Event.turnEnd(a.getId()), true);
+        g.publishFact(TestFacts.turnEnd(a.getId()), true);
         assertEquals(1, g.pendingTransformCount());
         g.changePhase();
         assertTrue(g.getCard(specimen.getId()) instanceof RecoveredAberration);
@@ -290,8 +291,8 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
                 incubator.deplete();
             }
             golem.receiveDamage(new Damage(1), null);
-            g.processEvents();
-            g.addEvent(Event.turnEnd(a.getId()), true);
+            g.flushFacts();
+            g.publishFact(TestFacts.turnEnd(a.getId()), true);
         }
         assertEquals(1, g.pendingTransformCount());
         f.setPhase(Types.Phase.MAIN_BEFORE, a.getId(), a.getId());
@@ -313,16 +314,16 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
         // Turn 1: Forecast + Turn_End banks 1/3.
         turnCount.setInt(g, 1);
         g.forecast(a.getId(), 1);
-        g.processEvents();
+        g.flushFacts();
         assertEquals(1, engine.getTransformProgress().total());
-        g.addEvent(Event.turnEnd(a.getId()), true);
+        g.publishFact(TestFacts.turnEnd(a.getId()), true);
         assertFalse("Banked turn 1 cannot be discarded", engine.discardUnbankedCurrentTurn());
         assertEquals(1, engine.getTransformProgress().total());
 
         // Turn 2: Forecast mid-turn (total 2), then leaving Play mid-turn discards unbanked turn 2 while preserving banked turn 1!
         turnCount.setInt(g, 2);
         g.forecast(a.getId(), 1);
-        g.processEvents();
+        g.flushFacts();
         assertEquals(2, engine.getTransformProgress().total());
         engine.moveToZone(Hand);
         assertEquals("Leaving Play mid-turn discards unbanked turn 2 while preserving banked turn 1",
@@ -343,7 +344,7 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
 
         // Self-shield on ShieldTechnician itself must NOT count toward "to other allied units".
         MulticolorEffects.grantShield(g, a.getId(), tech.getId(), 3, true);
-        g.processEvents();
+        g.flushFacts();
         assertEquals(1, tech.getTransformProgress().total());
 
         // ProtectiveField at 1{Y} grants temporary 1{S} until end of turn -> counts for +1 (2/5)!
@@ -458,7 +459,7 @@ public class OmenCards001YellowAegisRegressionTest extends OmenCards001TestSuppo
         g.changePhase();
         g.selectBlockers(a.getId(), new Types.BlockerAssignment[]{assignBlock(officer, attacker)});
         g.changePhase();
-        g.processEvents();
+        g.flushFacts();
 
         assertEquals(Play, officer.zone);
         assertEquals(2, officer.getHealth());
