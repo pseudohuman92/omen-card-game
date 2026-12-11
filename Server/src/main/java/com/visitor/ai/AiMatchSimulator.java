@@ -98,15 +98,34 @@ public final class AiMatchSimulator {
 
     private AiMatchSimulator() {}
 
-    /** Run a single deterministic seeded AI-vs-AI match and return its structured result. */
+    /** Run a single deterministic seeded AI-vs-AI match using the default improved strategy for both seats. */
     public static MatchSimulationResult runMatch(
             SimulationDeck firstDeck,
             SimulationDeck secondDeck,
             long seed,
             SimulationConfig config) {
+        return runMatch(firstDeck, secondDeck, seed, config,
+                AiStrategy.StrategyProfile.IMPROVED, AiStrategy.StrategyProfile.IMPROVED);
+    }
+
+    /**
+     * Run a single deterministic seeded AI-vs-AI match with explicit per-seat strategy profiles
+     * (enabling paired-seed {@code IMPROVED} vs {@code BASELINE} benchmarking).
+     */
+    public static MatchSimulationResult runMatch(
+            SimulationDeck firstDeck,
+            SimulationDeck secondDeck,
+            long seed,
+            SimulationConfig config,
+            AiStrategy.StrategyProfile firstProfile,
+            AiStrategy.StrategyProfile secondProfile) {
         Objects.requireNonNull(firstDeck, "firstDeck");
         Objects.requireNonNull(secondDeck, "secondDeck");
         Objects.requireNonNull(config, "config");
+        AiStrategy.StrategyProfile p1Profile = firstProfile == null
+                ? AiStrategy.StrategyProfile.IMPROVED : firstProfile;
+        AiStrategy.StrategyProfile p2Profile = secondProfile == null
+                ? AiStrategy.StrategyProfile.IMPROVED : secondProfile;
 
         long startNanos = System.nanoTime();
         Map<String, Integer> cardPlayCounts = new LinkedHashMap<>();
@@ -173,7 +192,9 @@ public final class AiMatchSimulator {
                                     .setAbilityId(pendingOpt.abilityId().toString())
                                     .setAbilityText(pendingOpt.approvedText() == null ? "" : pendingOpt.approvedText()))
                             .build();
-                    ClientGameMessage optReply = AiStrategy.respond(optMsg, pendingOpt.controllerId());
+                    AiStrategy.StrategyProfile optProfile = pendingOpt.controllerId().equals(first.getId())
+                            ? p1Profile : p2Profile;
+                    ClientGameMessage optReply = AiStrategy.respond(optMsg, pendingOpt.controllerId(), optProfile);
                     if (optReply == null || !optReply.hasOptionalReplacementChoiceResponse()) {
                         outcome = MatchSimulationResult.Outcome.ILLEGAL_ACTION;
                         failureReason = "AI failed to answer optional replacement decision " + pendingOpt.decisionId();
@@ -215,7 +236,8 @@ public final class AiMatchSimulator {
                                 .setGame(actorState))
                         .build();
 
-                ClientGameMessage decision = AiStrategy.respond(updateMsg, actor);
+                AiStrategy.StrategyProfile actorProfile = actor.equals(first.getId()) ? p1Profile : p2Profile;
+                ClientGameMessage decision = AiStrategy.respond(updateMsg, actor, actorProfile);
                 if (decision == null) {
                     decision = ClientGameMessage.newBuilder()
                             .setPass(ClientGameMessages.Pass.newBuilder())
@@ -263,7 +285,9 @@ public final class AiMatchSimulator {
                                 + ") during interactive prompt " + prompt.message.getPayloadCase();
                         break;
                     }
-                    ClientGameMessage reply = AiStrategy.respond(prompt.message, prompt.targetId);
+                    AiStrategy.StrategyProfile promptProfile = prompt.targetId.equals(first.getId())
+                            ? p1Profile : p2Profile;
+                    ClientGameMessage reply = AiStrategy.respond(prompt.message, prompt.targetId, promptProfile);
                     if (reply == null) {
                         outcome = MatchSimulationResult.Outcome.ILLEGAL_ACTION;
                         failureReason = "AI returned null for mandatory prompt "
