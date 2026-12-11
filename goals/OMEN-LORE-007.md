@@ -1,0 +1,34 @@
+# Goal: OMEN-LORE-007 — Lore Coherence, Set 2 Narrative Arc, In-World Vignettes & In-Client Codex
+
+- **Goal ID:** `OMEN-LORE-007`
+- **Status:** `Approved / Queued (Wave 11A)` (Lore gate approved by user 2026-12-11: rename `base.ResearchLaboratory` display name `"Predictive Research Lab"` → `"Predictive Telemetry Lab"`, reconcile `Lore/glossary.md` to exact catalog subtypes & consolidate cleanly where appropriate, canonize Set 2 *Borderlands Escalation* arc, historical legends, and 5–10 in-world vignettes)
+- **Priority:** `P2`
+- **Branch:** `work/omen-lore-007`
+- **Dependencies:** `OMEN-LORE-006` (done), `OMEN-SET-001` (done)
+- **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
+- **Declared Write Prefixes:**
+  - `Lore/`
+  - `Guides/omen_cards.json`
+  - `Server/src/main/java/com/visitor/sets/base/ResearchLaboratory.java`
+  - `Server/src/test/java/com/visitor/`
+  - `Card Art/base/`
+  - `Client/src/Codex/`
+  - `Client/src/MainMenu/`
+  - `Client/src/Cards/`
+  - `Client/assets/lore/`
+  - `Client/tests/`
+  - `Scripts/test_lore_coherence.py`
+  - `goals/OMEN-LORE-007.md`
+- **Conflicts With (Serialize):** Any goal editing `Guides/omen_cards.json` or `Client/src/MainMenu/`.
+
+## Scope & Standing Invariants
+
+1. **Canon Hygiene & Subtype Sync:** Reconcile `Lore/glossary.md` & `Lore/README.md` (`+Bat, +Gunner, +Insurgent, +Sapper, +Zombie`; `-Berserker, -Enforcer, -Recruiter, -Robber`) and add `Scripts/test_lore_coherence.py` guarding 100% subtype parity against `Guides/omen_cards.json`; rename `base.ResearchLaboratory` display name from `"Predictive Research Lab"` → `"Predictive Telemetry Lab"` (keeping stable ID `base.ResearchLaboratory`, matching PNG filename & catalog parity cleanly).
+2. **Set 2 Narrative Arc & In-World Vignettes (`Lore/`):** Author the Set 1 → Set 2 *Borderlands Escalation* chapter in `Lore/conflict.md` & `Lore/timeline/incidents-and-chronology.md`, add historical founder legends beyond the 15 living characters, and write 5–10 evocative in-world short vignettes / found documents (`Lore/vignettes/`).
+3. **In-Client Lore Codex (`Client/src/Codex/`):** Build a Dark Low Fantasy in-client Lore Codex linked from `MainMenu` and `CardPreview` character tags, letting players browse Factions, 10 Borderlands, 15 Character Dossiers, Timeline, and Vignettes inside Godot (`xvfb-run -a` verified).
+
+## Acceptance Criteria
+
+- [ ] `Lore/glossary.md` matches `Guides/omen_cards.json` subtypes 100% (`Scripts/test_lore_coherence.py` passes); `base.ResearchLaboratory` cleanly renamed to `"Predictive Telemetry Lab"` across JSON, Java, Card Art, and tests (`artwork_audit.py --strict` passes).
+- [ ] Set 2 *Borderlands Escalation* arc, historical legends, and 5–10 in-world vignettes published in `Lore/` with zero legacy-terminology regressions.
+- [ ] In-Client Lore Codex browses Factions, Borderlands, Characters, Timeline, and Vignettes cleanly with CardPreview cross-links (`xvfb-run -a` verified) and full local suites pass.
