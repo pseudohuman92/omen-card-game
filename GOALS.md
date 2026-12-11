@@ -15,10 +15,9 @@
 
 | Goal ID | Priority | Status | Dependencies | Tracker |
 | :--- | :--- | :--- | :--- | :--- |
-| `OMEN-EVENT-001` | P1 | **Active** (Wave 4A; serialize after `ENGINE-004`) | `QA-001`, `PROTO-001` (done) | [EVENT-001](goals/OMEN-EVENT-001.md) |
-| `OMEN-ENGINE-004` | P1 | Planned (**Wave 3A**: Citadel, Retaliate, dead hooks) | None | [ENGINE-004](goals/OMEN-ENGINE-004.md) |
-| `OMEN-CI-001` | P1 | Planned (**Wave 3A**: retire `runner-reports` CI & scripts) | None | [CI-001](goals/OMEN-CI-001.md) |
-| `OMEN-ART-002` | P2 | Planned (**Wave 3A**: inspect & regen `Card Art/`) | `ART-QA-002` (done) | [ART-002](goals/OMEN-ART-002.md) |
+| `OMEN-EVENT-001` | P1 | **Active** (Wave 4A; `ENGINE-004` done) | `QA-001`, `PROTO-001`, `ENGINE-004` (done) | [EVENT-001](goals/OMEN-EVENT-001.md) |
+| `OMEN-CI-001` | P1 | **Active** (**Wave 3A**: audit done `ff7d92e`; awaiting workflow sign-off) | None | [CI-001](goals/OMEN-CI-001.md) |
+| `OMEN-ART-002` | P2 | **Active** (**Wave 3A**: 257-PNG audit done `0f62062`; awaiting triage sign-off) | `ART-QA-002` (done) | [ART-002](goals/OMEN-ART-002.md) |
 | `OMEN-SERVER-001` | P1 | Planned (**Wave 3B**: deck legality, draft leak, starters) | None | [SERVER-001](goals/OMEN-SERVER-001.md) |
 | `OMEN-CLIENT-HYGIENE-001` | P2 | Planned (**Wave 3B**: `.tmp`/bloat/nameplate; deploy trigger) | None | [HYGIENE-001](goals/OMEN-CLIENT-HYGIENE-001.md) |
 | `OMEN-TUTORIAL-001` | P2 | Planned (**Wave 3B**: design-only tutorial spec) | `PROTO-001` (done) | [TUTORIAL-001](goals/OMEN-TUTORIAL-001.md) |
@@ -41,6 +40,7 @@
 | `OMEN-SEC-001` | P1 | Deferred by user | Explicit resumption + auth design | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-NET-001` | P2 | Planned (blocked by `SEC-001`) | `SEC-001`, `QA-001` | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-REPLAY-RECOVERY-001` | — | Future / Deferred | Separate from `EVENT-001` | [HISTORY](GOALS_HISTORY.md) |
+| `OMEN-ENGINE-004` | P1 | Complete (`1390a34`; Citadel turn-start, Retaliate, dead hooks; 1292 Srv, 120 Int, 66 Py) | None | [ENGINE-004](goals/OMEN-ENGINE-004.md) |
 | `OMEN-DOCS-001` | P1 | Complete (`0ab6025`; 184 links, 14 aliases, 0 deletions) | `DOCS-002` | [DOCS-001](goals/OMEN-DOCS-001.md) |
 | `OMEN-QA-003` | P1 | Complete (`bb1477e`; 6 fixes, 1287 Srv, 11 Cli, 120 Int) | `QA-002`, `ENGINE-001`, `CLIENT-004` | [QA-003](goals/OMEN-QA-003.md) |
 | `OMEN-QA-002` | P1 | Complete (`64d33ef`; 1284 Srv, 11 Cli, 120 Int, 66 Py) | `QA-001`, `INFRA-PARALLEL-AGENTS` | [QA-002](goals/OMEN-QA-002.md) |
