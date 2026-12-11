@@ -215,6 +215,7 @@ message Player {
     repeated KnowledgeGroup deckColors = 14;
     int32 freePlayCredits = 15;
     int32 studiesLeft = 16;
+    int32 debt = 17;
 }
 
 message GameStateP {
@@ -227,6 +228,150 @@ message GameStateP {
     repeated CardP stack = 7;
     Player player = 8;
     Player opponent = 9;
+    uint64 revision = 10;
+}
+
+enum DeltaSide {
+    DELTA_SIDE_UNSPECIFIED = 0;
+    DELTA_SIDE_SELF = 1;
+    DELTA_SIDE_OPPONENT = 2;
+}
+
+enum DeltaZone {
+    DELTA_ZONE_UNSPECIFIED = 0;
+    DELTA_ZONE_HAND = 1;
+    DELTA_ZONE_PLAY = 2;
+    DELTA_ZONE_DISCARD_PILE = 3;
+    DELTA_ZONE_STACK = 4;
+}
+
+message Int32ValueP {
+    int32 value = 1;
+}
+
+message BoolValueP {
+    bool value = 1;
+}
+
+message StringValueP {
+    string value = 1;
+}
+
+message StringListP {
+    repeated string values = 1;
+}
+
+message CounterListP {
+    repeated CounterGroup values = 1;
+}
+
+message KeywordListP {
+    repeated KeywordP values = 1;
+}
+
+message KnowledgeListP {
+    repeated KnowledgeGroup entries = 1;
+}
+
+message MatchHeaderDelta {
+    Phase phase = 1;
+    string turnPlayer = 2;
+    string activePlayer = 3;
+}
+
+message CombatRosterDelta {
+    repeated string attackers = 1;
+    repeated string blockers = 2;
+}
+
+message PlayerDelta {
+    DeltaSide side = 1;
+    Int32ValueP deckSize = 2;
+    Int32ValueP energy = 3;
+    Int32ValueP maxEnergy = 4;
+    Int32ValueP shield = 5;
+    Int32ValueP handSize = 6;
+    Int32ValueP health = 7;
+    Int32ValueP time = 8;
+    Int32ValueP freePlayCredits = 9;
+    Int32ValueP studiesLeft = 10;
+    Int32ValueP debt = 11;
+    KnowledgeListP knowledgePool = 12;
+    KnowledgeListP deckColors = 13;
+}
+
+message CardPatchOp {
+    string cardId = 1;
+    DeltaSide side = 2;
+    DeltaZone zone = 3;
+    BoolValueP depleted = 4;
+    BoolValueP marked = 5;
+    StringValueP zoneName = 6;
+    StringValueP controller = 7;
+    CounterListP counters = 8;
+    StringListP targets = 9;
+    StringListP attachments = 10;
+    StringListP abilityKeywords = 11;
+    KeywordListP numberedKeywords = 12;
+    PlayableP playable = 13;
+    BoolValueP clearPlayable = 14;
+    StudiableP studiable = 15;
+    BoolValueP clearStudiable = 16;
+    ActivatableP activatable = 17;
+    BoolValueP clearActivatable = 18;
+    DamagableP damagable = 19;
+    BoolValueP clearDamagable = 20;
+    TransformingP transforming = 21;
+    BoolValueP clearTransforming = 22;
+}
+
+message CardUpsertOp {
+    DeltaSide side = 1;
+    DeltaZone zone = 2;
+    int32 index = 3;
+    CardP card = 4;
+}
+
+message CardMoveOp {
+    string cardId = 1;
+    DeltaSide fromSide = 2;
+    DeltaZone fromZone = 3;
+    DeltaSide toSide = 4;
+    DeltaZone toZone = 5;
+    int32 toIndex = 6;
+    CardPatchOp patch = 7;
+}
+
+message CardRemoveOp {
+    DeltaSide side = 1;
+    DeltaZone zone = 2;
+    string cardId = 3;
+}
+
+message ZoneReorderOp {
+    DeltaSide side = 1;
+    DeltaZone zone = 2;
+    repeated string cardIds = 3;
+}
+
+message StateDeltaOp {
+    oneof op {
+        MatchHeaderDelta header = 1;
+        CombatRosterDelta combatRoster = 2;
+        PlayerDelta player = 3;
+        CardUpsertOp cardUpsert = 4;
+        CardMoveOp cardMove = 5;
+        CardRemoveOp cardRemove = 6;
+        CardPatchOp cardPatch = 7;
+        ZoneReorderOp zoneReorder = 8;
+    }
+}
+
+message GameStateDeltaP {
+    string gameId = 1;
+    uint64 baseRevision = 2;
+    uint64 newRevision = 3;
+    repeated StateDeltaOp ops = 4;
 }
 
 message DraftState {
@@ -235,4 +380,3 @@ message DraftState {
     bool completed = 3;
     string playerId = 4;
 }
-

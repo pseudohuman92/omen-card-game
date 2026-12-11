@@ -37,7 +37,7 @@ public class GameServerLegalityTest {
         final CountDownLatch update=new CountDownLatch(1),prompt=new CountDownLatch(1);
         @Override public void send(ServerGameMessage.Builder builder,UUID target) {
             ServerGameMessage message=builder.build(); messages.add(message);
-            if (message.hasUpdateGameStateP()) update.countDown();
+            if (message.hasUpdateGameStateP() || message.hasApplyGameStateDeltaP()) update.countDown();
             if (message.hasSelectXValue()) prompt.countDown();
         }
         @Override public void close() {}
@@ -60,7 +60,8 @@ public class GameServerLegalityTest {
         server.playCard(f.game.getId(),f.player.getId(),card.getId(),new Arraylist<>()).join();
         assertEquals(before,f.snapshot()); assertTrue(f.player.clock.isActive());
         assertEquals(1,a.messages.size()); assertTrue(b.messages.isEmpty());
-        assertFalse(a.messages.get(0).getUpdateGameStateP().getGame().getPlayer().getHand(0)
+        assertTrue(a.messages.get(0).hasUpdateGameStateP() || a.messages.get(0).hasApplyGameStateDeltaP());
+        assertFalse(f.game.getLastMessage(f.player.getId()).getUpdateGameStateP().getGame().getPlayer().getHand(0)
                 .getPlayable().getCanPlay());
     }
     @Test public void legalActionsContinueAfterARejectedCommand() {

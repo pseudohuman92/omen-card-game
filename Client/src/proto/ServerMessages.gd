@@ -2845,6 +2845,11 @@ class Player:
 		service.field = __studiesLeft
 		data[__studiesLeft.tag] = service
 
+		__debt = PBField.new("debt", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 17, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __debt
+		data[__debt.tag] = service
+
 	var data = {}
 
 	var __id: PBField
@@ -3001,6 +3006,15 @@ class Player:
 	func set_studiesLeft(value : int) -> void:
 		__studiesLeft.value = value
 
+	var __debt: PBField
+	func get_debt() -> int:
+		return __debt.value
+	func clear_debt() -> void:
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__debt.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_debt(value : int) -> void:
+		__debt.value = value
+
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
 
@@ -3076,6 +3090,11 @@ class GameStateP:
 		service.field = __opponent
 		service.func_ref = Callable(self, "new_opponent")
 		data[__opponent.tag] = service
+
+		__revision = PBField.new("revision", PB_DATA_TYPE.UINT64, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.UINT64])
+		service = PBServiceField.new()
+		service.field = __revision
+		data[__revision.tag] = service
 
 	var data = {}
 
@@ -3163,6 +3182,1790 @@ class GameStateP:
 	func new_opponent() -> Player:
 		__opponent.value = Player.new()
 		return __opponent.value
+
+	var __revision: PBField
+	func get_revision() -> int:
+		return __revision.value
+	func clear_revision() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__revision.value = DEFAULT_VALUES_3[PB_DATA_TYPE.UINT64]
+	func set_revision(value : int) -> void:
+		__revision.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+enum DeltaSide {
+	DELTA_SIDE_UNSPECIFIED = 0,
+	DELTA_SIDE_SELF = 1,
+	DELTA_SIDE_OPPONENT = 2
+}
+
+enum DeltaZone {
+	DELTA_ZONE_UNSPECIFIED = 0,
+	DELTA_ZONE_HAND = 1,
+	DELTA_ZONE_PLAY = 2,
+	DELTA_ZONE_DISCARD_PILE = 3,
+	DELTA_ZONE_STACK = 4
+}
+
+class Int32ValueP:
+	func _init():
+		var service
+
+		__value = PBField.new("value", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __value
+		data[__value.tag] = service
+
+	var data = {}
+
+	var __value: PBField
+	func get_value() -> int:
+		return __value.value
+	func clear_value() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__value.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_value(value : int) -> void:
+		__value.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class BoolValueP:
+	func _init():
+		var service
+
+		__value = PBField.new("value", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __value
+		data[__value.tag] = service
+
+	var data = {}
+
+	var __value: PBField
+	func get_value() -> bool:
+		return __value.value
+	func clear_value() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__value.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_value(value : bool) -> void:
+		__value.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class StringValueP:
+	func _init():
+		var service
+
+		__value = PBField.new("value", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __value
+		data[__value.tag] = service
+
+	var data = {}
+
+	var __value: PBField
+	func get_value() -> String:
+		return __value.value
+	func clear_value() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__value.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_value(value : String) -> void:
+		__value.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class StringListP:
+	func _init():
+		var service
+
+		var __values_default: Array[String] = []
+		__values = PBField.new("values", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 1, true, __values_default)
+		service = PBServiceField.new()
+		service.field = __values
+		data[__values.tag] = service
+
+	var data = {}
+
+	var __values: PBField
+	func get_values() -> Array[String]:
+		return __values.value
+	func clear_values() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__values.value = []
+	func add_values(value : String) -> void:
+		__values.value.append(value)
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class CounterListP:
+	func _init():
+		var service
+
+		var __values_default: Array[CounterGroup] = []
+		__values = PBField.new("values", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 1, true, __values_default)
+		service = PBServiceField.new()
+		service.field = __values
+		service.func_ref = Callable(self, "add_values")
+		data[__values.tag] = service
+
+	var data = {}
+
+	var __values: PBField
+	func get_values() -> Array[CounterGroup]:
+		return __values.value
+	func clear_values() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__values.value = []
+	func add_values() -> CounterGroup:
+		var element = CounterGroup.new()
+		__values.value.append(element)
+		return element
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class KeywordListP:
+	func _init():
+		var service
+
+		var __values_default: Array[KeywordP] = []
+		__values = PBField.new("values", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 1, true, __values_default)
+		service = PBServiceField.new()
+		service.field = __values
+		service.func_ref = Callable(self, "add_values")
+		data[__values.tag] = service
+
+	var data = {}
+
+	var __values: PBField
+	func get_values() -> Array[KeywordP]:
+		return __values.value
+	func clear_values() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__values.value = []
+	func add_values() -> KeywordP:
+		var element = KeywordP.new()
+		__values.value.append(element)
+		return element
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class KnowledgeListP:
+	func _init():
+		var service
+
+		var __entries_default: Array[KnowledgeGroup] = []
+		__entries = PBField.new("entries", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 1, true, __entries_default)
+		service = PBServiceField.new()
+		service.field = __entries
+		service.func_ref = Callable(self, "add_entries")
+		data[__entries.tag] = service
+
+	var data = {}
+
+	var __entries: PBField
+	func get_entries() -> Array[KnowledgeGroup]:
+		return __entries.value
+	func clear_entries() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__entries.value = []
+	func add_entries() -> KnowledgeGroup:
+		var element = KnowledgeGroup.new()
+		__entries.value.append(element)
+		return element
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class MatchHeaderDelta:
+	func _init():
+		var service
+
+		__phase = PBField.new("phase", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __phase
+		data[__phase.tag] = service
+
+		__turnPlayer = PBField.new("turnPlayer", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __turnPlayer
+		data[__turnPlayer.tag] = service
+
+		__activePlayer = PBField.new("activePlayer", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __activePlayer
+		data[__activePlayer.tag] = service
+
+	var data = {}
+
+	var __phase: PBField
+	func get_phase():
+		return __phase.value
+	func clear_phase() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__phase.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_phase(value) -> void:
+		__phase.value = value
+
+	var __turnPlayer: PBField
+	func get_turnPlayer() -> String:
+		return __turnPlayer.value
+	func clear_turnPlayer() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__turnPlayer.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_turnPlayer(value : String) -> void:
+		__turnPlayer.value = value
+
+	var __activePlayer: PBField
+	func get_activePlayer() -> String:
+		return __activePlayer.value
+	func clear_activePlayer() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__activePlayer.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_activePlayer(value : String) -> void:
+		__activePlayer.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class CombatRosterDelta:
+	func _init():
+		var service
+
+		var __attackers_default: Array[String] = []
+		__attackers = PBField.new("attackers", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 1, true, __attackers_default)
+		service = PBServiceField.new()
+		service.field = __attackers
+		data[__attackers.tag] = service
+
+		var __blockers_default: Array[String] = []
+		__blockers = PBField.new("blockers", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 2, true, __blockers_default)
+		service = PBServiceField.new()
+		service.field = __blockers
+		data[__blockers.tag] = service
+
+	var data = {}
+
+	var __attackers: PBField
+	func get_attackers() -> Array[String]:
+		return __attackers.value
+	func clear_attackers() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__attackers.value = []
+	func add_attackers(value : String) -> void:
+		__attackers.value.append(value)
+
+	var __blockers: PBField
+	func get_blockers() -> Array[String]:
+		return __blockers.value
+	func clear_blockers() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__blockers.value = []
+	func add_blockers(value : String) -> void:
+		__blockers.value.append(value)
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class PlayerDelta:
+	func _init():
+		var service
+
+		__side = PBField.new("side", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __side
+		data[__side.tag] = service
+
+		__deckSize = PBField.new("deckSize", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __deckSize
+		service.func_ref = Callable(self, "new_deckSize")
+		data[__deckSize.tag] = service
+
+		__energy = PBField.new("energy", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __energy
+		service.func_ref = Callable(self, "new_energy")
+		data[__energy.tag] = service
+
+		__maxEnergy = PBField.new("maxEnergy", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __maxEnergy
+		service.func_ref = Callable(self, "new_maxEnergy")
+		data[__maxEnergy.tag] = service
+
+		__shield = PBField.new("shield", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __shield
+		service.func_ref = Callable(self, "new_shield")
+		data[__shield.tag] = service
+
+		__handSize = PBField.new("handSize", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __handSize
+		service.func_ref = Callable(self, "new_handSize")
+		data[__handSize.tag] = service
+
+		__health = PBField.new("health", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __health
+		service.func_ref = Callable(self, "new_health")
+		data[__health.tag] = service
+
+		__time = PBField.new("time", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __time
+		service.func_ref = Callable(self, "new_time")
+		data[__time.tag] = service
+
+		__freePlayCredits = PBField.new("freePlayCredits", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __freePlayCredits
+		service.func_ref = Callable(self, "new_freePlayCredits")
+		data[__freePlayCredits.tag] = service
+
+		__studiesLeft = PBField.new("studiesLeft", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __studiesLeft
+		service.func_ref = Callable(self, "new_studiesLeft")
+		data[__studiesLeft.tag] = service
+
+		__debt = PBField.new("debt", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 11, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __debt
+		service.func_ref = Callable(self, "new_debt")
+		data[__debt.tag] = service
+
+		__knowledgePool = PBField.new("knowledgePool", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 12, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __knowledgePool
+		service.func_ref = Callable(self, "new_knowledgePool")
+		data[__knowledgePool.tag] = service
+
+		__deckColors = PBField.new("deckColors", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 13, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __deckColors
+		service.func_ref = Callable(self, "new_deckColors")
+		data[__deckColors.tag] = service
+
+	var data = {}
+
+	var __side: PBField
+	func get_side():
+		return __side.value
+	func clear_side() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__side.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_side(value) -> void:
+		__side.value = value
+
+	var __deckSize: PBField
+	func get_deckSize() -> Int32ValueP:
+		return __deckSize.value
+	func clear_deckSize() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__deckSize.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_deckSize() -> Int32ValueP:
+		__deckSize.value = Int32ValueP.new()
+		return __deckSize.value
+
+	var __energy: PBField
+	func get_energy() -> Int32ValueP:
+		return __energy.value
+	func clear_energy() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__energy.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_energy() -> Int32ValueP:
+		__energy.value = Int32ValueP.new()
+		return __energy.value
+
+	var __maxEnergy: PBField
+	func get_maxEnergy() -> Int32ValueP:
+		return __maxEnergy.value
+	func clear_maxEnergy() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__maxEnergy.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_maxEnergy() -> Int32ValueP:
+		__maxEnergy.value = Int32ValueP.new()
+		return __maxEnergy.value
+
+	var __shield: PBField
+	func get_shield() -> Int32ValueP:
+		return __shield.value
+	func clear_shield() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__shield.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_shield() -> Int32ValueP:
+		__shield.value = Int32ValueP.new()
+		return __shield.value
+
+	var __handSize: PBField
+	func get_handSize() -> Int32ValueP:
+		return __handSize.value
+	func clear_handSize() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__handSize.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_handSize() -> Int32ValueP:
+		__handSize.value = Int32ValueP.new()
+		return __handSize.value
+
+	var __health: PBField
+	func get_health() -> Int32ValueP:
+		return __health.value
+	func clear_health() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__health.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_health() -> Int32ValueP:
+		__health.value = Int32ValueP.new()
+		return __health.value
+
+	var __time: PBField
+	func get_time() -> Int32ValueP:
+		return __time.value
+	func clear_time() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__time.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_time() -> Int32ValueP:
+		__time.value = Int32ValueP.new()
+		return __time.value
+
+	var __freePlayCredits: PBField
+	func get_freePlayCredits() -> Int32ValueP:
+		return __freePlayCredits.value
+	func clear_freePlayCredits() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__freePlayCredits.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_freePlayCredits() -> Int32ValueP:
+		__freePlayCredits.value = Int32ValueP.new()
+		return __freePlayCredits.value
+
+	var __studiesLeft: PBField
+	func get_studiesLeft() -> Int32ValueP:
+		return __studiesLeft.value
+	func clear_studiesLeft() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__studiesLeft.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_studiesLeft() -> Int32ValueP:
+		__studiesLeft.value = Int32ValueP.new()
+		return __studiesLeft.value
+
+	var __debt: PBField
+	func get_debt() -> Int32ValueP:
+		return __debt.value
+	func clear_debt() -> void:
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__debt.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_debt() -> Int32ValueP:
+		__debt.value = Int32ValueP.new()
+		return __debt.value
+
+	var __knowledgePool: PBField
+	func get_knowledgePool() -> KnowledgeListP:
+		return __knowledgePool.value
+	func clear_knowledgePool() -> void:
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__knowledgePool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_knowledgePool() -> KnowledgeListP:
+		__knowledgePool.value = KnowledgeListP.new()
+		return __knowledgePool.value
+
+	var __deckColors: PBField
+	func get_deckColors() -> KnowledgeListP:
+		return __deckColors.value
+	func clear_deckColors() -> void:
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__deckColors.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_deckColors() -> KnowledgeListP:
+		__deckColors.value = KnowledgeListP.new()
+		return __deckColors.value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class CardPatchOp:
+	func _init():
+		var service
+
+		__cardId = PBField.new("cardId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __cardId
+		data[__cardId.tag] = service
+
+		__side = PBField.new("side", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __side
+		data[__side.tag] = service
+
+		__zone = PBField.new("zone", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __zone
+		data[__zone.tag] = service
+
+		__depleted = PBField.new("depleted", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __depleted
+		service.func_ref = Callable(self, "new_depleted")
+		data[__depleted.tag] = service
+
+		__marked = PBField.new("marked", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __marked
+		service.func_ref = Callable(self, "new_marked")
+		data[__marked.tag] = service
+
+		__zoneName = PBField.new("zoneName", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __zoneName
+		service.func_ref = Callable(self, "new_zoneName")
+		data[__zoneName.tag] = service
+
+		__controller = PBField.new("controller", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __controller
+		service.func_ref = Callable(self, "new_controller")
+		data[__controller.tag] = service
+
+		__counters = PBField.new("counters", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __counters
+		service.func_ref = Callable(self, "new_counters")
+		data[__counters.tag] = service
+
+		__targets = PBField.new("targets", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __targets
+		service.func_ref = Callable(self, "new_targets")
+		data[__targets.tag] = service
+
+		__attachments = PBField.new("attachments", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __attachments
+		service.func_ref = Callable(self, "new_attachments")
+		data[__attachments.tag] = service
+
+		__abilityKeywords = PBField.new("abilityKeywords", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 11, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __abilityKeywords
+		service.func_ref = Callable(self, "new_abilityKeywords")
+		data[__abilityKeywords.tag] = service
+
+		__numberedKeywords = PBField.new("numberedKeywords", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 12, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __numberedKeywords
+		service.func_ref = Callable(self, "new_numberedKeywords")
+		data[__numberedKeywords.tag] = service
+
+		__playable = PBField.new("playable", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 13, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __playable
+		service.func_ref = Callable(self, "new_playable")
+		data[__playable.tag] = service
+
+		__clearPlayable = PBField.new("clearPlayable", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 14, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __clearPlayable
+		service.func_ref = Callable(self, "new_clearPlayable")
+		data[__clearPlayable.tag] = service
+
+		__studiable = PBField.new("studiable", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 15, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __studiable
+		service.func_ref = Callable(self, "new_studiable")
+		data[__studiable.tag] = service
+
+		__clearStudiable = PBField.new("clearStudiable", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 16, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __clearStudiable
+		service.func_ref = Callable(self, "new_clearStudiable")
+		data[__clearStudiable.tag] = service
+
+		__activatable = PBField.new("activatable", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 17, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __activatable
+		service.func_ref = Callable(self, "new_activatable")
+		data[__activatable.tag] = service
+
+		__clearActivatable = PBField.new("clearActivatable", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 18, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __clearActivatable
+		service.func_ref = Callable(self, "new_clearActivatable")
+		data[__clearActivatable.tag] = service
+
+		__damagable = PBField.new("damagable", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 19, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __damagable
+		service.func_ref = Callable(self, "new_damagable")
+		data[__damagable.tag] = service
+
+		__clearDamagable = PBField.new("clearDamagable", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 20, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __clearDamagable
+		service.func_ref = Callable(self, "new_clearDamagable")
+		data[__clearDamagable.tag] = service
+
+		__transforming = PBField.new("transforming", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 21, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __transforming
+		service.func_ref = Callable(self, "new_transforming")
+		data[__transforming.tag] = service
+
+		__clearTransforming = PBField.new("clearTransforming", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 22, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __clearTransforming
+		service.func_ref = Callable(self, "new_clearTransforming")
+		data[__clearTransforming.tag] = service
+
+	var data = {}
+
+	var __cardId: PBField
+	func get_cardId() -> String:
+		return __cardId.value
+	func clear_cardId() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__cardId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_cardId(value : String) -> void:
+		__cardId.value = value
+
+	var __side: PBField
+	func get_side():
+		return __side.value
+	func clear_side() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__side.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_side(value) -> void:
+		__side.value = value
+
+	var __zone: PBField
+	func get_zone():
+		return __zone.value
+	func clear_zone() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__zone.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_zone(value) -> void:
+		__zone.value = value
+
+	var __depleted: PBField
+	func get_depleted() -> BoolValueP:
+		return __depleted.value
+	func clear_depleted() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__depleted.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_depleted() -> BoolValueP:
+		__depleted.value = BoolValueP.new()
+		return __depleted.value
+
+	var __marked: PBField
+	func get_marked() -> BoolValueP:
+		return __marked.value
+	func clear_marked() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__marked.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_marked() -> BoolValueP:
+		__marked.value = BoolValueP.new()
+		return __marked.value
+
+	var __zoneName: PBField
+	func get_zoneName() -> StringValueP:
+		return __zoneName.value
+	func clear_zoneName() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__zoneName.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_zoneName() -> StringValueP:
+		__zoneName.value = StringValueP.new()
+		return __zoneName.value
+
+	var __controller: PBField
+	func get_controller() -> StringValueP:
+		return __controller.value
+	func clear_controller() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__controller.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_controller() -> StringValueP:
+		__controller.value = StringValueP.new()
+		return __controller.value
+
+	var __counters: PBField
+	func get_counters() -> CounterListP:
+		return __counters.value
+	func clear_counters() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__counters.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_counters() -> CounterListP:
+		__counters.value = CounterListP.new()
+		return __counters.value
+
+	var __targets: PBField
+	func get_targets() -> StringListP:
+		return __targets.value
+	func clear_targets() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__targets.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_targets() -> StringListP:
+		__targets.value = StringListP.new()
+		return __targets.value
+
+	var __attachments: PBField
+	func get_attachments() -> StringListP:
+		return __attachments.value
+	func clear_attachments() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__attachments.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_attachments() -> StringListP:
+		__attachments.value = StringListP.new()
+		return __attachments.value
+
+	var __abilityKeywords: PBField
+	func get_abilityKeywords() -> StringListP:
+		return __abilityKeywords.value
+	func clear_abilityKeywords() -> void:
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__abilityKeywords.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_abilityKeywords() -> StringListP:
+		__abilityKeywords.value = StringListP.new()
+		return __abilityKeywords.value
+
+	var __numberedKeywords: PBField
+	func get_numberedKeywords() -> KeywordListP:
+		return __numberedKeywords.value
+	func clear_numberedKeywords() -> void:
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__numberedKeywords.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_numberedKeywords() -> KeywordListP:
+		__numberedKeywords.value = KeywordListP.new()
+		return __numberedKeywords.value
+
+	var __playable: PBField
+	func get_playable() -> PlayableP:
+		return __playable.value
+	func clear_playable() -> void:
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__playable.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_playable() -> PlayableP:
+		__playable.value = PlayableP.new()
+		return __playable.value
+
+	var __clearPlayable: PBField
+	func get_clearPlayable() -> BoolValueP:
+		return __clearPlayable.value
+	func clear_clearPlayable() -> void:
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__clearPlayable.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_clearPlayable() -> BoolValueP:
+		__clearPlayable.value = BoolValueP.new()
+		return __clearPlayable.value
+
+	var __studiable: PBField
+	func get_studiable() -> StudiableP:
+		return __studiable.value
+	func clear_studiable() -> void:
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__studiable.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_studiable() -> StudiableP:
+		__studiable.value = StudiableP.new()
+		return __studiable.value
+
+	var __clearStudiable: PBField
+	func get_clearStudiable() -> BoolValueP:
+		return __clearStudiable.value
+	func clear_clearStudiable() -> void:
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__clearStudiable.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_clearStudiable() -> BoolValueP:
+		__clearStudiable.value = BoolValueP.new()
+		return __clearStudiable.value
+
+	var __activatable: PBField
+	func get_activatable() -> ActivatableP:
+		return __activatable.value
+	func clear_activatable() -> void:
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__activatable.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_activatable() -> ActivatableP:
+		__activatable.value = ActivatableP.new()
+		return __activatable.value
+
+	var __clearActivatable: PBField
+	func get_clearActivatable() -> BoolValueP:
+		return __clearActivatable.value
+	func clear_clearActivatable() -> void:
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__clearActivatable.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_clearActivatable() -> BoolValueP:
+		__clearActivatable.value = BoolValueP.new()
+		return __clearActivatable.value
+
+	var __damagable: PBField
+	func get_damagable() -> DamagableP:
+		return __damagable.value
+	func clear_damagable() -> void:
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__damagable.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_damagable() -> DamagableP:
+		__damagable.value = DamagableP.new()
+		return __damagable.value
+
+	var __clearDamagable: PBField
+	func get_clearDamagable() -> BoolValueP:
+		return __clearDamagable.value
+	func clear_clearDamagable() -> void:
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__clearDamagable.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_clearDamagable() -> BoolValueP:
+		__clearDamagable.value = BoolValueP.new()
+		return __clearDamagable.value
+
+	var __transforming: PBField
+	func get_transforming() -> TransformingP:
+		return __transforming.value
+	func clear_transforming() -> void:
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__transforming.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_transforming() -> TransformingP:
+		__transforming.value = TransformingP.new()
+		return __transforming.value
+
+	var __clearTransforming: PBField
+	func get_clearTransforming() -> BoolValueP:
+		return __clearTransforming.value
+	func clear_clearTransforming() -> void:
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__clearTransforming.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_clearTransforming() -> BoolValueP:
+		__clearTransforming.value = BoolValueP.new()
+		return __clearTransforming.value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class CardUpsertOp:
+	func _init():
+		var service
+
+		__side = PBField.new("side", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __side
+		data[__side.tag] = service
+
+		__zone = PBField.new("zone", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __zone
+		data[__zone.tag] = service
+
+		__index = PBField.new("index", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __index
+		data[__index.tag] = service
+
+		__card = PBField.new("card", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __card
+		service.func_ref = Callable(self, "new_card")
+		data[__card.tag] = service
+
+	var data = {}
+
+	var __side: PBField
+	func get_side():
+		return __side.value
+	func clear_side() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__side.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_side(value) -> void:
+		__side.value = value
+
+	var __zone: PBField
+	func get_zone():
+		return __zone.value
+	func clear_zone() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__zone.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_zone(value) -> void:
+		__zone.value = value
+
+	var __index: PBField
+	func get_index() -> int:
+		return __index.value
+	func clear_index() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__index.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_index(value : int) -> void:
+		__index.value = value
+
+	var __card: PBField
+	func get_card() -> CardP:
+		return __card.value
+	func clear_card() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__card.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_card() -> CardP:
+		__card.value = CardP.new()
+		return __card.value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class CardMoveOp:
+	func _init():
+		var service
+
+		__cardId = PBField.new("cardId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __cardId
+		data[__cardId.tag] = service
+
+		__fromSide = PBField.new("fromSide", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __fromSide
+		data[__fromSide.tag] = service
+
+		__fromZone = PBField.new("fromZone", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __fromZone
+		data[__fromZone.tag] = service
+
+		__toSide = PBField.new("toSide", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __toSide
+		data[__toSide.tag] = service
+
+		__toZone = PBField.new("toZone", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __toZone
+		data[__toZone.tag] = service
+
+		__toIndex = PBField.new("toIndex", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __toIndex
+		data[__toIndex.tag] = service
+
+		__patch = PBField.new("patch", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __patch
+		service.func_ref = Callable(self, "new_patch")
+		data[__patch.tag] = service
+
+	var data = {}
+
+	var __cardId: PBField
+	func get_cardId() -> String:
+		return __cardId.value
+	func clear_cardId() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__cardId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_cardId(value : String) -> void:
+		__cardId.value = value
+
+	var __fromSide: PBField
+	func get_fromSide():
+		return __fromSide.value
+	func clear_fromSide() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__fromSide.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_fromSide(value) -> void:
+		__fromSide.value = value
+
+	var __fromZone: PBField
+	func get_fromZone():
+		return __fromZone.value
+	func clear_fromZone() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__fromZone.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_fromZone(value) -> void:
+		__fromZone.value = value
+
+	var __toSide: PBField
+	func get_toSide():
+		return __toSide.value
+	func clear_toSide() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__toSide.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_toSide(value) -> void:
+		__toSide.value = value
+
+	var __toZone: PBField
+	func get_toZone():
+		return __toZone.value
+	func clear_toZone() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__toZone.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_toZone(value) -> void:
+		__toZone.value = value
+
+	var __toIndex: PBField
+	func get_toIndex() -> int:
+		return __toIndex.value
+	func clear_toIndex() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__toIndex.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_toIndex(value : int) -> void:
+		__toIndex.value = value
+
+	var __patch: PBField
+	func get_patch() -> CardPatchOp:
+		return __patch.value
+	func clear_patch() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__patch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_patch() -> CardPatchOp:
+		__patch.value = CardPatchOp.new()
+		return __patch.value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class CardRemoveOp:
+	func _init():
+		var service
+
+		__side = PBField.new("side", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __side
+		data[__side.tag] = service
+
+		__zone = PBField.new("zone", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __zone
+		data[__zone.tag] = service
+
+		__cardId = PBField.new("cardId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __cardId
+		data[__cardId.tag] = service
+
+	var data = {}
+
+	var __side: PBField
+	func get_side():
+		return __side.value
+	func clear_side() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__side.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_side(value) -> void:
+		__side.value = value
+
+	var __zone: PBField
+	func get_zone():
+		return __zone.value
+	func clear_zone() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__zone.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_zone(value) -> void:
+		__zone.value = value
+
+	var __cardId: PBField
+	func get_cardId() -> String:
+		return __cardId.value
+	func clear_cardId() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__cardId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_cardId(value : String) -> void:
+		__cardId.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class ZoneReorderOp:
+	func _init():
+		var service
+
+		__side = PBField.new("side", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __side
+		data[__side.tag] = service
+
+		__zone = PBField.new("zone", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __zone
+		data[__zone.tag] = service
+
+		var __cardIds_default: Array[String] = []
+		__cardIds = PBField.new("cardIds", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 3, true, __cardIds_default)
+		service = PBServiceField.new()
+		service.field = __cardIds
+		data[__cardIds.tag] = service
+
+	var data = {}
+
+	var __side: PBField
+	func get_side():
+		return __side.value
+	func clear_side() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__side.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_side(value) -> void:
+		__side.value = value
+
+	var __zone: PBField
+	func get_zone():
+		return __zone.value
+	func clear_zone() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__zone.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_zone(value) -> void:
+		__zone.value = value
+
+	var __cardIds: PBField
+	func get_cardIds() -> Array[String]:
+		return __cardIds.value
+	func clear_cardIds() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__cardIds.value = []
+	func add_cardIds(value : String) -> void:
+		__cardIds.value.append(value)
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class StateDeltaOp:
+	func _init():
+		var service
+
+		__header = PBField.new("header", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __header
+		service.func_ref = Callable(self, "new_header")
+		data[__header.tag] = service
+
+		__combatRoster = PBField.new("combatRoster", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __combatRoster
+		service.func_ref = Callable(self, "new_combatRoster")
+		data[__combatRoster.tag] = service
+
+		__player = PBField.new("player", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __player
+		service.func_ref = Callable(self, "new_player")
+		data[__player.tag] = service
+
+		__cardUpsert = PBField.new("cardUpsert", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __cardUpsert
+		service.func_ref = Callable(self, "new_cardUpsert")
+		data[__cardUpsert.tag] = service
+
+		__cardMove = PBField.new("cardMove", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __cardMove
+		service.func_ref = Callable(self, "new_cardMove")
+		data[__cardMove.tag] = service
+
+		__cardRemove = PBField.new("cardRemove", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __cardRemove
+		service.func_ref = Callable(self, "new_cardRemove")
+		data[__cardRemove.tag] = service
+
+		__cardPatch = PBField.new("cardPatch", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __cardPatch
+		service.func_ref = Callable(self, "new_cardPatch")
+		data[__cardPatch.tag] = service
+
+		__zoneReorder = PBField.new("zoneReorder", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __zoneReorder
+		service.func_ref = Callable(self, "new_zoneReorder")
+		data[__zoneReorder.tag] = service
+
+	var data = {}
+
+	var __header: PBField
+	func has_header() -> bool:
+		return data[1].state == PB_SERVICE_STATE.FILLED
+	func get_header() -> MatchHeaderDelta:
+		return __header.value
+	func clear_header() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__header.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_header() -> MatchHeaderDelta:
+		data[1].state = PB_SERVICE_STATE.FILLED
+		__combatRoster.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__player.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__cardUpsert.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__cardMove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__cardRemove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardPatch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__zoneReorder.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__header.value = MatchHeaderDelta.new()
+		return __header.value
+
+	var __combatRoster: PBField
+	func has_combatRoster() -> bool:
+		return data[2].state == PB_SERVICE_STATE.FILLED
+	func get_combatRoster() -> CombatRosterDelta:
+		return __combatRoster.value
+	func clear_combatRoster() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__combatRoster.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_combatRoster() -> CombatRosterDelta:
+		__header.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		data[2].state = PB_SERVICE_STATE.FILLED
+		__player.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__cardUpsert.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__cardMove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__cardRemove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardPatch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__zoneReorder.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__combatRoster.value = CombatRosterDelta.new()
+		return __combatRoster.value
+
+	var __player: PBField
+	func has_player() -> bool:
+		return data[3].state == PB_SERVICE_STATE.FILLED
+	func get_player() -> PlayerDelta:
+		return __player.value
+	func clear_player() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__player.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_player() -> PlayerDelta:
+		__header.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__combatRoster.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		data[3].state = PB_SERVICE_STATE.FILLED
+		__cardUpsert.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__cardMove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__cardRemove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardPatch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__zoneReorder.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__player.value = PlayerDelta.new()
+		return __player.value
+
+	var __cardUpsert: PBField
+	func has_cardUpsert() -> bool:
+		return data[4].state == PB_SERVICE_STATE.FILLED
+	func get_cardUpsert() -> CardUpsertOp:
+		return __cardUpsert.value
+	func clear_cardUpsert() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__cardUpsert.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_cardUpsert() -> CardUpsertOp:
+		__header.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__combatRoster.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__player.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		data[4].state = PB_SERVICE_STATE.FILLED
+		__cardMove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__cardRemove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardPatch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__zoneReorder.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__cardUpsert.value = CardUpsertOp.new()
+		return __cardUpsert.value
+
+	var __cardMove: PBField
+	func has_cardMove() -> bool:
+		return data[5].state == PB_SERVICE_STATE.FILLED
+	func get_cardMove() -> CardMoveOp:
+		return __cardMove.value
+	func clear_cardMove() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__cardMove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_cardMove() -> CardMoveOp:
+		__header.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__combatRoster.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__player.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__cardUpsert.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		data[5].state = PB_SERVICE_STATE.FILLED
+		__cardRemove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardPatch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__zoneReorder.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__cardMove.value = CardMoveOp.new()
+		return __cardMove.value
+
+	var __cardRemove: PBField
+	func has_cardRemove() -> bool:
+		return data[6].state == PB_SERVICE_STATE.FILLED
+	func get_cardRemove() -> CardRemoveOp:
+		return __cardRemove.value
+	func clear_cardRemove() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardRemove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_cardRemove() -> CardRemoveOp:
+		__header.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__combatRoster.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__player.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__cardUpsert.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__cardMove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		data[6].state = PB_SERVICE_STATE.FILLED
+		__cardPatch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__zoneReorder.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__cardRemove.value = CardRemoveOp.new()
+		return __cardRemove.value
+
+	var __cardPatch: PBField
+	func has_cardPatch() -> bool:
+		return data[7].state == PB_SERVICE_STATE.FILLED
+	func get_cardPatch() -> CardPatchOp:
+		return __cardPatch.value
+	func clear_cardPatch() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__cardPatch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_cardPatch() -> CardPatchOp:
+		__header.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__combatRoster.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__player.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__cardUpsert.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__cardMove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__cardRemove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		data[7].state = PB_SERVICE_STATE.FILLED
+		__zoneReorder.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__cardPatch.value = CardPatchOp.new()
+		return __cardPatch.value
+
+	var __zoneReorder: PBField
+	func has_zoneReorder() -> bool:
+		return data[8].state == PB_SERVICE_STATE.FILLED
+	func get_zoneReorder() -> ZoneReorderOp:
+		return __zoneReorder.value
+	func clear_zoneReorder() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__zoneReorder.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_zoneReorder() -> ZoneReorderOp:
+		__header.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__combatRoster.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__player.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__cardUpsert.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__cardMove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__cardRemove.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardPatch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		data[8].state = PB_SERVICE_STATE.FILLED
+		__zoneReorder.value = ZoneReorderOp.new()
+		return __zoneReorder.value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class GameStateDeltaP:
+	func _init():
+		var service
+
+		__gameId = PBField.new("gameId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __gameId
+		data[__gameId.tag] = service
+
+		__baseRevision = PBField.new("baseRevision", PB_DATA_TYPE.UINT64, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.UINT64])
+		service = PBServiceField.new()
+		service.field = __baseRevision
+		data[__baseRevision.tag] = service
+
+		__newRevision = PBField.new("newRevision", PB_DATA_TYPE.UINT64, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.UINT64])
+		service = PBServiceField.new()
+		service.field = __newRevision
+		data[__newRevision.tag] = service
+
+		var __ops_default: Array[StateDeltaOp] = []
+		__ops = PBField.new("ops", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 4, true, __ops_default)
+		service = PBServiceField.new()
+		service.field = __ops
+		service.func_ref = Callable(self, "add_ops")
+		data[__ops.tag] = service
+
+	var data = {}
+
+	var __gameId: PBField
+	func get_gameId() -> String:
+		return __gameId.value
+	func clear_gameId() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__gameId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_gameId(value : String) -> void:
+		__gameId.value = value
+
+	var __baseRevision: PBField
+	func get_baseRevision() -> int:
+		return __baseRevision.value
+	func clear_baseRevision() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__baseRevision.value = DEFAULT_VALUES_3[PB_DATA_TYPE.UINT64]
+	func set_baseRevision(value : int) -> void:
+		__baseRevision.value = value
+
+	var __newRevision: PBField
+	func get_newRevision() -> int:
+		return __newRevision.value
+	func clear_newRevision() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__newRevision.value = DEFAULT_VALUES_3[PB_DATA_TYPE.UINT64]
+	func set_newRevision(value : int) -> void:
+		__newRevision.value = value
+
+	var __ops: PBField
+	func get_ops() -> Array[StateDeltaOp]:
+		return __ops.value
+	func clear_ops() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__ops.value = []
+	func add_ops() -> StateDeltaOp:
+		var element = StateDeltaOp.new()
+		__ops.value.append(element)
+		return element
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

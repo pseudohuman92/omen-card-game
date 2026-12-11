@@ -711,6 +711,7 @@ func initialize_game_state(new_state):
 
 func initialize_game_socket():
 	var gameSocket = GameSocket.new()
+	gameSocket.sync_baseline_from_state(GS.gameState)
 	gameSocket.connect("update_game_state", update_game_state)
 	gameSocket.connect("game_ended", show_game_result)
 	GS.gameSocket = gameSocket

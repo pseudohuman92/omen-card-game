@@ -380,6 +380,7 @@ public class Player implements Targetable {
                 .setTime(clock.getTimeLeft())
                 .setFreePlayCredits(freePlayCredits)
                 .setStudiesLeft(numOfStudiesLeft)
+                .setDebt(game != null ? game.getDebtDue(id) : 0)
                 .addAllPlay(playArea.transform(c -> c.toCardMessage().build()))
                 .addAllDiscardPile(discardPile.transform(c -> c.toCardMessage().build()));
 

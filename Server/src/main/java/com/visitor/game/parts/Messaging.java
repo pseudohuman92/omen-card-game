@@ -37,6 +37,74 @@ public class Messaging extends Connections {
     // Explicit match-owner-only outward message buffer. This does not stage
     // live Game mutations or recorder snapshots; callers must commit those
     // independently before releasing messages.
+    // Per-viewer revision & last published snapshot baseline (match-thread owned).
+    private static final class ViewerSyncState {
+        long revision = 0L;
+        Types.GameStateP lastPublishedSnapshot = null;
+    }
+
+    private final java.util.Map<UUID, ViewerSyncState> viewerSyncStates = new java.util.HashMap<>();
+    private final java.util.Set<UUID> fullSnapshotOnlyPlayers = new java.util.HashSet<>();
+    private volatile Boolean deltaSyncEnabledOverride = null;
+
+    public static boolean isDeltaSyncEnabledGlobally() {
+        return Boolean.parseBoolean(System.getProperty("visitor.proto.deltaEnabled", "true"));
+    }
+
+    public boolean isDeltaSyncEnabled() {
+        Boolean override = deltaSyncEnabledOverride;
+        return override != null ? override : isDeltaSyncEnabledGlobally();
+    }
+
+    public void setDeltaSyncEnabled(Boolean enabled) {
+        this.deltaSyncEnabledOverride = enabled;
+    }
+
+    public void setFullSnapshotOnlyPlayer(UUID playerId) {
+        if (playerId != null) {
+            fullSnapshotOnlyPlayers.add(playerId);
+        }
+    }
+
+    private boolean isDeltaSyncEnabledFor(UUID playerId) {
+        if (!isDeltaSyncEnabled() || playerId == null || fullSnapshotOnlyPlayers.contains(playerId)) {
+            return false;
+        }
+        Player p = getPlayer(playerId);
+        return p != null && !(p instanceof com.visitor.game.AiPlayer);
+    }
+
+    private ViewerSyncState syncState(UUID playerId) {
+        return viewerSyncStates.computeIfAbsent(playerId, k -> new ViewerSyncState());
+    }
+
+    public long getViewerRevision(UUID playerId) {
+        ViewerSyncState state = viewerSyncStates.get(playerId);
+        return state != null ? state.revision : 0L;
+    }
+
+    protected Types.GameStateP.Builder nextSnapshotForPrompt(UUID playerId, boolean noAction) {
+        ViewerSyncState state = syncState(playerId);
+        long nextRev = state.revision + 1L;
+        return toGameState(playerId, noAction).setRevision(nextRev);
+    }
+
+    private static Types.GameStateP extractEmbeddedGameState(ServerGameMessages.ServerGameMessage message) {
+        if (message == null) return null;
+        switch (message.getPayloadCase()) {
+            case UPDATEGAMESTATEP: return message.getUpdateGameStateP().getGame();
+            case SELECTFROM: return message.getSelectFrom().getGame();
+            case ORDERCARDS: return message.getOrderCards().getGame();
+            case REVEALCARDS: return message.getRevealCards().getGame();
+            case ASSIGNDAMAGE: return message.getAssignDamage().getGame();
+            case SELECTXVALUE: return message.getSelectXValue().getGame();
+            case SELECTKNOWLEDGE: return message.getSelectKnowledge().getGame();
+            case OPTIONALREPLACEMENTCHOICE: return message.getOptionalReplacementChoice().getGame();
+            case GAMEEND: return message.getGameEnd().getGame();
+            default: return null;
+        }
+    }
+
     private java.util.ArrayList<java.util.Map.Entry<UUID,ServerGameMessages.ServerGameMessage>>
             bufferedOutboundMessages;
 
@@ -50,6 +118,11 @@ public class Messaging extends Connections {
         if(!isMatchThread() || bufferedOutboundMessages==null)
             throw new IllegalStateException("No match-owned outbound buffer");
         bufferedOutboundMessages=null;
+        // Clear cached baselines so the next update falls back cleanly to a full snapshot
+        // while keeping revisions strictly monotonic.
+        for (ViewerSyncState state : viewerSyncStates.values()) {
+            state.lastPublishedSnapshot = null;
+        }
     }
 
     /** Queue an already-built immutable message without network delivery. */
@@ -81,7 +154,17 @@ public class Messaging extends Connections {
 
     private void deliverBuiltMessage(UUID playerId,ServerGameMessages.ServerGameMessage message) {
         try {
-            setLastMessage(playerId,message);
+            Types.GameStateP embedded = extractEmbeddedGameState(message);
+            if (embedded != null && embedded.getRevision() > 0L) {
+                ViewerSyncState state = syncState(playerId);
+                if (embedded.getRevision() >= state.revision) {
+                    state.revision = embedded.getRevision();
+                    state.lastPublishedSnapshot = embedded;
+                }
+            }
+            if (!message.hasApplyGameStateDeltaP()) {
+                setLastMessage(playerId,message);
+            }
             GameEndpointInterface endpoint=connections.get(playerId);
             if(endpoint!=null)endpoint.send(message.toBuilder(),playerId);
         } catch(IOException | EncodeException ex) {
@@ -110,7 +193,7 @@ public class Messaging extends Connections {
         String eventSummary=optionalEventSummary(pending.proposedAttempt());
         send(pending.controllerId(),ServerGameMessages.ServerGameMessage.newBuilder()
                 .setOptionalReplacementChoice(ServerGameMessages.OptionalReplacementChoice.newBuilder()
-                        .setGame(toGameState(pending.controllerId(),true))
+                        .setGame(nextSnapshotForPrompt(pending.controllerId(),true))
                         .setDecisionId(pending.decisionId().toString())
                         .setAbilityId(pending.abilityId().toString())
                         .setSourceCardId(pending.sourceAtIssue().cardId().toString())
@@ -225,7 +308,7 @@ public class Messaging extends Connections {
                 .setTargets(t)
                 .setMessageType(type)
                 .setMessageP(message != null ? message : "")
-                .setGame(toGameState(playerId, true));
+                .setGame(nextSnapshotForPrompt(playerId, true));
         if (type == LIST) {
             Set<String> hidden = hiddenCardIds(playerId);
             for (Targetable candidate : candidates) {
@@ -250,7 +333,7 @@ public class Messaging extends Connections {
         Arraylist<Card> inspected = deck.getFromTop(count);
         if (inspected.isEmpty()) return;
         ServerGameMessages.OrderCards.Builder prompt = ServerGameMessages.OrderCards.newBuilder()
-                .setGame(toGameState(playerId, true))
+                .setGame(nextSnapshotForPrompt(playerId, true))
                 .setMessageP("Forecast: order cards kept on top and cards moved to bottom.")
                 .setForecast(true);
         Set<String> hidden = hiddenCardIds(playerId);
@@ -285,7 +368,7 @@ public class Messaging extends Connections {
         }
         for (UUID playerId : players.keySet()) {
             ServerGameMessages.RevealCards.Builder reveal = ServerGameMessages.RevealCards.newBuilder()
-                    .setGame(toGameState(playerId, true))
+                    .setGame(nextSnapshotForPrompt(playerId, true))
                     .setMessageP(message);
             Set<String> hidden = hiddenCardIds(playerId);
             for (Card card : cards) {
@@ -304,7 +387,7 @@ public class Messaging extends Connections {
                 .addAllPossibleTargets(possibleTargets.transformToStringList())
                 .setTotalDamage(damage)
                 .setTrample(trample)
-                .setGame(toGameState(playerId, true));
+                .setGame(nextSnapshotForPrompt(playerId, true));
         Types.DamageAssignment[] selected = (Types.DamageAssignment[]) ask(playerId,
                 ServerGameMessages.ServerGameMessage.newBuilder().setAssignDamage(b));
         return new Arraylist<>(selected);
@@ -363,7 +446,7 @@ public class Messaging extends Connections {
         }
         ServerGameMessages.SelectXValue.Builder b = ServerGameMessages.SelectXValue.newBuilder()
                 .setMaxXValue(maxX)
-                .setGame(toGameState(playerId, true));
+                .setGame(nextSnapshotForPrompt(playerId, true));
         return (int) ask(playerId, ServerGameMessages.ServerGameMessage.newBuilder().setSelectXValue(b));
     }
 
@@ -374,7 +457,7 @@ public class Messaging extends Connections {
         }
         ServerGameMessages.SelectKnowledge.Builder b = ServerGameMessages.SelectKnowledge.newBuilder()
                 .addAllKnowledgeList(knowledgeSet)
-                .setGame(toGameState(playerId, true));
+                .setGame(nextSnapshotForPrompt(playerId, true));
         return new CounterMap<>((Types.Knowledge) ask(playerId,
                 ServerGameMessages.ServerGameMessage.newBuilder().setSelectKnowledge(b)), 1);
     }
@@ -415,12 +498,12 @@ public class Messaging extends Connections {
         ServerGameMessages.ServerGameMessage winnerView=
                 ServerGameMessages.ServerGameMessage.newBuilder()
                         .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
-                                .setGame(toGameState(playerId,true)).setWin(win)
+                                .setGame(nextSnapshotForPrompt(playerId,true)).setWin(win)
                                 .setReason(effectiveReason)).build();
         ServerGameMessages.ServerGameMessage opponentView=
                 ServerGameMessages.ServerGameMessage.newBuilder()
                         .setGameEnd(ServerGameMessages.GameEnd.newBuilder()
-                                .setGame(toGameState(opponentId,true)).setWin(!win)
+                                .setGame(nextSnapshotForPrompt(opponentId,true)).setWin(!win)
                                 .setReason(effectiveReason)).build();
         // Terminal settlement cancels unanswered replacement prompts without
         // inventing Apply/Decline outcomes or committing suspended draw children.
@@ -459,9 +542,65 @@ public class Messaging extends Connections {
         if (ended || !players.containsKey(playerId)) {
             return;
         }
-        send(playerId, ServerGameMessages.ServerGameMessage.newBuilder()
+        ViewerSyncState state = syncState(playerId);
+        long nextRevision = state.revision + 1L;
+        Types.GameStateP nextSnapshot = toGameState(playerId, false)
+                .setRevision(nextRevision)
+                .build();
+        ServerGameMessages.ServerGameMessage fullMsg = ServerGameMessages.ServerGameMessage.newBuilder()
                 .setUpdateGameStateP(ServerGameMessages.UpdateGameStateP.newBuilder()
-                        .setGame(toGameState(playerId, false))));
+                        .setGame(nextSnapshot))
+                .build();
+
+        if (isDeltaSyncEnabledFor(playerId)
+                && bufferedOutboundMessages == null
+                && state.lastPublishedSnapshot != null
+                && state.revision > 0L) {
+            Types.GameStateDeltaP delta = com.visitor.game.GameStateDeltaBuilder.buildDelta(
+                    state.lastPublishedSnapshot, nextSnapshot);
+            ServerGameMessages.ServerGameMessage deltaMsg = ServerGameMessages.ServerGameMessage.newBuilder()
+                    .setApplyGameStateDeltaP(ServerGameMessages.ApplyGameStateDeltaP.newBuilder()
+                            .setDelta(delta))
+                    .build();
+            int deltaBytes = deltaMsg.getSerializedSize();
+            int fullBytes = fullMsg.getSerializedSize();
+            if (deltaBytes < Math.ceil(fullBytes * com.visitor.game.GameStateDeltaBuilder.DEFAULT_FALLBACK_RATIO)) {
+                state.revision = nextRevision;
+                state.lastPublishedSnapshot = nextSnapshot;
+                // Keep reconnect baseline as the full snapshot, never a raw delta.
+                setLastMessage(playerId, fullMsg);
+                deliverBuiltMessage(playerId, deltaMsg);
+                return;
+            }
+        }
+
+        send(playerId, fullMsg.toBuilder());
+    }
+
+    /**
+     * Authoritative control-lane resync handler for {@code ClientGameMessage.RequestResync}.
+     * Always responds with either the active {@code pendingDecision} prompt (which embeds a full
+     * {@code GameStateP}) or a fresh full {@code UpdateGameStateP} at {@code revision + 1}.
+     */
+    public final void resyncPlayer(UUID playerId, long lastKnownRevision, String reason) {
+        if (ended || playerId == null || !players.containsKey(playerId)) {
+            return;
+        }
+        if (pendingDecision != null && !pendingDecision.answer.isDone()
+                && pendingDecision.getPlayerId().equals(playerId)) {
+            deliverBuiltMessage(playerId, pendingDecision.getRequest());
+            return;
+        }
+        ViewerSyncState state = syncState(playerId);
+        long nextRevision = state.revision + 1L;
+        Types.GameStateP nextSnapshot = toGameState(playerId, false)
+                .setRevision(nextRevision)
+                .build();
+        ServerGameMessages.ServerGameMessage fullMsg = ServerGameMessages.ServerGameMessage.newBuilder()
+                .setUpdateGameStateP(ServerGameMessages.UpdateGameStateP.newBuilder()
+                        .setGame(nextSnapshot))
+                .build();
+        deliverBuiltMessage(playerId, fullMsg);
     }
 
     /** Build the board from one player's perspective, including own hand and authorized revealed opponent-hand cards. */
@@ -535,6 +674,12 @@ public class Messaging extends Connections {
     }
 
     public Types.GameStateP.Builder toGameState(String username) {
-        return toGameState(getPlayerId(username), false);
+        UUID playerId = getPlayerId(username);
+        Types.GameStateP.Builder b = toGameState(playerId, false);
+        long rev = getViewerRevision(playerId);
+        if (rev > 0L) {
+            b.setRevision(rev);
+        }
+        return b;
     }
 }

@@ -3,6 +3,7 @@ extends Node
 class_name GameSocket
 
 const Transport = preload("res://src/GlobalScripts/SocketTransport.gd")
+const DeltaApplier = preload("res://src/GlobalScripts/GameStateDeltaApplier.gd")
 
 # Match endpoint adapter. UI actions become ClientGameMessage protobufs; incoming
 # ServerGameMessages update the snapshot or start a server-driven decision flow.
@@ -12,6 +13,9 @@ var _write_mode = WebSocketPeer.WRITE_MODE_BINARY
 var _polling = false
 var _game_ended = false
 var _reveal_count = 0
+var _last_revision: int = 0
+var _resync_in_flight: bool = false
+var _latest_state = null
 var _optional_choice_dialog: ConfirmationDialog
 var _forecast_dialog: ConfirmationDialog
 
@@ -20,6 +24,25 @@ signal game_ended(win)
 signal decision_requested(kind, request)
 signal connection_failed(reason)
 signal tutorial_state_updated(update)
+
+func sync_baseline_from_state(state) -> void:
+	if state == null:
+		return
+	_latest_state = state
+	if state.has_method("get_revision") and state.get_revision() > 0:
+		_last_revision = state.get_revision()
+	_resync_in_flight = false
+
+func request_resync(reason: String = "revision_gap"):
+	if _resync_in_flight:
+		return OK
+	_resync_in_flight = true
+	GS.is_waiting = true
+	var cm = GS.ClientGameMessages.ClientGameMessage.new()
+	var req = cm.new_requestResync()
+	req.set_lastKnownRevision(_last_revision)
+	req.set_reason(reason)
+	return send_message(cm)
 
 func play_card(id, use_free_play = null):
 	# Free-play credits require an explicit choice when the card can also be paid for.
@@ -160,7 +183,28 @@ func decode_proto_message(data):
 	GS.connection_error = ""
 	if message.has_updateGameStateP():
 		var lr = message.get_updateGameStateP()
+		sync_baseline_from_state(lr.get_game())
 		update_game_state.emit(lr.get_game())
+
+	elif message.has_applyGameStateDeltaP():
+		var delta = message.get_applyGameStateDeltaP().get_delta()
+		if delta == null:
+			request_resync("empty_delta")
+			return
+		if not GS.gameId.is_empty() and delta.get_gameId() != GS.gameId:
+			return
+		if _last_revision > 0 and delta.get_newRevision() <= _last_revision:
+			return
+		var base_state = _latest_state if _latest_state != null else GS.gameState
+		if base_state == null or _last_revision == 0 or delta.get_baseRevision() != _last_revision:
+			request_resync("revision_gap")
+			return
+		var next_state = DeltaApplier.apply(base_state, delta)
+		if next_state == null:
+			request_resync("apply_error")
+			return
+		sync_baseline_from_state(next_state)
+		update_game_state.emit(next_state)
 
 	elif message.has_tutorialStateUpdate():
 		tutorial_state_updated.emit(message.get_tutorialStateUpdate())
@@ -168,6 +212,7 @@ func decode_proto_message(data):
 	elif message.has_selectFrom():
 		# SelectionState owns the current target group and completion callback.
 		var lr = message.get_selectFrom()
+		sync_baseline_from_state(lr.get_game())
 		GS.gameState = lr.get_game()
 		GS.clear_popup()
 		SS.clear_selection_data()
@@ -180,6 +225,7 @@ func decode_proto_message(data):
 
 	elif message.has_revealCards():
 		var lr = message.get_revealCards()
+		sync_baseline_from_state(lr.get_game())
 		GS.gameState = lr.get_game()
 		GS.clear_popup()
 		GS.popup_cards = lr.get_cards()
@@ -198,6 +244,7 @@ func decode_proto_message(data):
 
 	elif message.has_gameEnd():
 		var lr = message.get_gameEnd()
+		sync_baseline_from_state(lr.get_game())
 		if GS.gameType != GS.Types.GameType.TUTORIAL:
 			_game_ended = true
 			GS.is_waiting = true
@@ -210,6 +257,7 @@ func decode_proto_message(data):
 	elif message.has_orderCards():
 		var order_request = message.get_orderCards()
 		if order_request.get_forecast():
+			sync_baseline_from_state(order_request.get_game())
 			GS.gameState = order_request.get_game()
 			SFX.play(&"card_reveal")
 			update_game_state.emit(order_request.get_game())
@@ -233,6 +281,7 @@ func _show_optional_replacement_choice(request):
 	if request.get_abilityText().strip_edges().is_empty() or request.get_eventSummary().strip_edges().is_empty():
 		_fail("Optional replacement choice is missing its description.")
 		return
+	sync_baseline_from_state(request.get_game())
 	GS.gameState = request.get_game()
 	GS.pending_decision = "optionalReplacementChoice"
 	GS.is_waiting = true
@@ -371,6 +420,7 @@ func request_decision(kind, request):
 	GS.is_waiting = true
 	GS.connection_error = "This client has no decision screen for %s. Return to the menu with Escape." % kind
 	if request.has_method("get_game"):
+		sync_baseline_from_state(request.get_game())
 		update_game_state.emit(request.get_game())
 	decision_requested.emit(kind, request)
 

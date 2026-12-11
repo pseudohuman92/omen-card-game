@@ -234,6 +234,113 @@ static func run(ctx):
 	board.update_game_state(equal_state)
 	ctx.expect(opponent_hand.get_child_count() == 2 and opponent_hand.get_child(0).find_child("InternalContainer").card == null,
 		"Clearing revealed opponent hand cards restores hidden card backs")
+
+	# OMEN-PROTO-003: Delta application preserves cloned snapshot immutability, Debt badge,
+	# zone moves/patches/reorders, and automatic RequestResync on revision gaps or apply errors.
+	var applier = preload("res://src/GlobalScripts/GameStateDeltaApplier.gd")
+	var base_rev_state = GS.Types.GameStateP.new()
+	base_rev_state.from_bytes(equal_state.to_bytes())
+	base_rev_state.set_id("delta-match-1")
+	base_rev_state.set_revision(1)
+	GS.gameId = "delta-match-1"
+	GS.gameState = base_rev_state
+	board.update_game_state(base_rev_state)
+
+	var delta_1_to_2 = GS.Types.GameStateDeltaP.new()
+	delta_1_to_2.set_gameId("delta-match-1")
+	delta_1_to_2.set_baseRevision(1)
+	delta_1_to_2.set_newRevision(2)
+	var op_header = delta_1_to_2.add_ops().new_header()
+	op_header.set_phase(GS.Types.Phase.ATTACK_PLAY)
+	op_header.set_turnPlayer("player")
+	op_header.set_activePlayer("opponent")
+	var op_player = delta_1_to_2.add_ops().new_player()
+	op_player.set_side(GS.Types.DeltaSide.DELTA_SIDE_SELF)
+	op_player.new_health().set_value(14)
+	op_player.new_debt().set_value(3)
+	var move_card_id = base_rev_state.get_player().get_hand()[0].get_id()
+	var op_move = delta_1_to_2.add_ops().new_cardMove()
+	op_move.set_cardId(move_card_id)
+	op_move.set_fromSide(GS.Types.DeltaSide.DELTA_SIDE_SELF)
+	op_move.set_fromZone(GS.Types.DeltaZone.DELTA_ZONE_HAND)
+	op_move.set_toSide(GS.Types.DeltaSide.DELTA_SIDE_UNSPECIFIED)
+	op_move.set_toZone(GS.Types.DeltaZone.DELTA_ZONE_STACK)
+	op_move.set_toIndex(-1)
+	var move_patch = op_move.new_patch()
+	move_patch.set_cardId(move_card_id)
+	move_patch.set_side(GS.Types.DeltaSide.DELTA_SIDE_UNSPECIFIED)
+	move_patch.set_zone(GS.Types.DeltaZone.DELTA_ZONE_STACK)
+	move_patch.new_zoneName().set_value("Stack")
+	move_patch.new_depleted().set_value(true)
+
+	var applied_state = applier.apply(base_rev_state, delta_1_to_2)
+	ctx.expect(applied_state != null, "GameStateDeltaApplier applies sequential delta cleanly")
+	ctx.expect(base_rev_state.get_revision() == 1 and base_rev_state.get_player().get_health() == 16 and base_rev_state.get_player().get_debt() == 0,
+		"GameStateDeltaApplier clones base snapshot without mutating previous state")
+	ctx.expect(applied_state.get_revision() == 2 and applied_state.get_phase() == GS.Types.Phase.ATTACK_PLAY,
+		"Delta updates revision and match header")
+	ctx.expect(applied_state.get_player().get_health() == 14 and applied_state.get_player().get_debt() == 3,
+		"Delta updates Player health and additive Player.debt")
+	ctx.expect(applied_state.get_stack().size() == 1 and applied_state.get_stack()[0].get_id() == move_card_id and applied_state.get_stack()[0].get_depleted(),
+		"Delta CardMoveOp moves card to Stack and applies simultaneous CardPatchOp")
+	board.update_game_state(applied_state)
+	var debt_panel = preload("res://src/GameBoard/InformationPanel.gd").new()
+	ctx.root.add_child(debt_panel)
+	debt_panel.update_player(applied_state.get_player())
+	ctx.expect(debt_panel._debt_badge.visible and debt_panel._debt_label.text == "DEBT 3",
+		"Delta Player.debt update lights up InformationPanel DebtBadge")
+	debt_panel.queue_free()
+
+	# GameSocket revision tracking, stale-duplicate drop, and automatic RequestResync on gap/error.
+	var sock = GameSocket.new()
+	var emitted_states: Array = []
+	sock.update_game_state.connect(func(st): emitted_states.append(st))
+	sock.sync_baseline_from_state(base_rev_state)
+	var env = GS.ServerGameMessages.ServerGameMessage.new()
+	env.new_applyGameStateDeltaP().new_delta().from_bytes(delta_1_to_2.to_bytes())
+	sock.decode_proto_message(env.to_bytes())
+	ctx.expect(emitted_states.size() == 1 and sock._last_revision == 2,
+		"GameSocket applies valid sequential ApplyGameStateDeltaP and advances _last_revision")
+
+	# Stale duplicate (rev 2 <= 2) is ignored.
+	sock.decode_proto_message(env.to_bytes())
+	ctx.expect(emitted_states.size() == 1 and not sock._resync_in_flight,
+		"GameSocket ignores stale duplicate delta without triggering resync")
+
+	# Revision gap (baseRevision 5 != 2) sets _resync_in_flight and requests resync without emitting.
+	var gap_env = GS.ServerGameMessages.ServerGameMessage.new()
+	var gap_delta = gap_env.new_applyGameStateDeltaP().new_delta()
+	gap_delta.set_gameId("delta-match-1")
+	gap_delta.set_baseRevision(5)
+	gap_delta.set_newRevision(6)
+	sock.decode_proto_message(gap_env.to_bytes())
+	ctx.expect(emitted_states.size() == 1 and sock._resync_in_flight and sock._last_revision == 2,
+		"GameSocket detects revision gap and triggers RequestResync without mutating state")
+
+	# Authoritative full UpdateGameStateP clears _resync_in_flight and restores baseline.
+	var resync_env = GS.ServerGameMessages.ServerGameMessage.new()
+	var resync_state = resync_env.new_updateGameStateP().new_game()
+	resync_state.from_bytes(applied_state.to_bytes())
+	resync_state.set_revision(7)
+	sock.decode_proto_message(resync_env.to_bytes())
+	ctx.expect(emitted_states.size() == 2 and not sock._resync_in_flight and sock._last_revision == 7,
+		"Full UpdateGameStateP clears _resync_in_flight and advances _last_revision")
+
+	# Missing cardId in CardRemoveOp returns null and triggers apply_error resync.
+	var bad_env = GS.ServerGameMessages.ServerGameMessage.new()
+	var bad_delta = bad_env.new_applyGameStateDeltaP().new_delta()
+	bad_delta.set_gameId("delta-match-1")
+	bad_delta.set_baseRevision(7)
+	bad_delta.set_newRevision(8)
+	var bad_rem = bad_delta.add_ops().new_cardRemove()
+	bad_rem.set_side(GS.Types.DeltaSide.DELTA_SIDE_SELF)
+	bad_rem.set_zone(GS.Types.DeltaZone.DELTA_ZONE_PLAY)
+	bad_rem.set_cardId("nonexistent-card-id")
+	sock.decode_proto_message(bad_env.to_bytes())
+	ctx.expect(emitted_states.size() == 2 and sock._resync_in_flight and sock._last_revision == 7,
+		"Delta apply invariant violation triggers RequestResync cleanly")
+	sock.free()
+
 	board.queue_free()
 	await ctx.get_tree().process_frame
 	await ctx.get_tree().process_frame
