@@ -29,6 +29,7 @@ import com.visitor.protocol.Types;
 import com.visitor.protocol.ClientGameMessages.ClientGameMessage;
 
 import javax.websocket.EncodeException;
+import javax.websocket.Session;
 import java.io.IOException;
 import java.nio.file.Path;
 import java.util.ArrayList;
@@ -45,7 +46,9 @@ import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.CancellationException;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ConcurrentMap;
+import java.util.concurrent.Executor;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
@@ -90,6 +93,7 @@ public class GameServer {
     private final PersistenceConfig persistenceConfig;
     private final PersistenceProvider persistenceProvider;
     private final AsyncMatchLogWriter asyncMatchLogWriter;
+    private final ThreadPoolExecutor outboundExecutor;
     private final SessionRegistry sessionRegistry;
     public ConcurrentMap<String, GeneralEndpoint> playerConnections;
     final ConcurrentMap<UUID, GeneralEndpoint> sessionConnections;
@@ -128,6 +132,7 @@ public class GameServer {
                 this.persistenceProvider.matchLogs(),
                 this.persistenceProvider.profiles(),
                 this.persistenceConfig.matchQueueCapacity);
+        this.outboundExecutor = OutboundFrameSender.createDispatcherPool("omen-outbound");
         this.sessionRegistry = new SessionRegistry(this.persistenceProvider.sessions());
         playerConnections = new ConcurrentHashMap<>();
         sessionConnections = new ConcurrentHashMap<>();
@@ -142,6 +147,14 @@ public class GameServer {
         Bo1ConstructedQueue = new Arraylist<>();
         P2DraftQueue = new Arraylist<>();
         P2DraftGameQueue = new Hashmap<>();
+    }
+
+    public Executor getOutboundExecutor() {
+        return outboundExecutor;
+    }
+
+    public OutboundFrameSender newOutboundSender(Session session, String contextLabel) {
+        return new OutboundFrameSender(session, outboundExecutor, contextLabel);
     }
 
     public SessionRegistry getSessionRegistry() {
@@ -335,6 +348,21 @@ public class GameServer {
 
         long remainingFlushNanos = Math.max(TimeUnit.MILLISECONDS.toNanos(100L), deadlineNanos - System.nanoTime());
         AsyncMatchLogWriter.FlushReport flushReport = asyncMatchLogWriter.shutdownAndFlush(remainingFlushNanos);
+        outboundExecutor.shutdown();
+        try {
+            long remainingOutboundNanos = Math.max(TimeUnit.MILLISECONDS.toNanos(50L), deadlineNanos - System.nanoTime());
+            if (!outboundExecutor.awaitTermination(remainingOutboundNanos, TimeUnit.NANOSECONDS)) {
+                outboundExecutor.shutdownNow();
+                if (!outboundExecutor.awaitTermination(250L, TimeUnit.MILLISECONDS)) {
+                    allExecutorsTerminated = false;
+                    LOG.warning("Outbound frame dispatcher pool did not terminate before deadline");
+                }
+            }
+        } catch (InterruptedException e) {
+            outboundExecutor.shutdownNow();
+            allExecutorsTerminated = false;
+            Thread.currentThread().interrupt();
+        }
         try {
             persistenceProvider.close();
         } catch (RuntimeException e) {
@@ -485,9 +513,15 @@ public class GameServer {
 
     private CompletableFuture<Void> observe(CompletableFuture<Void> future) {
         return future.whenComplete((ignored, failure) -> {
-            if (failure != null && !(failure instanceof CancellationException)
-                    && !(failure instanceof RejectedExecutionException)) {
-                LOG.log(SEVERE, "Match task failed", failure);
+            if (failure != null && !(failure instanceof CancellationException)) {
+                if (failure instanceof RejectedExecutionException) {
+                    String msg = failure.getMessage();
+                    if (msg != null && msg.contains("queue full")) {
+                        LOG.warning(() -> "MatchExecutor backpressure rejected task: " + msg);
+                    }
+                } else {
+                    LOG.log(SEVERE, "Match task failed", failure);
+                }
             }
         });
     }

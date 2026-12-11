@@ -35,6 +35,7 @@ public class AiVsAiEndpoint implements GameEndpointInterface {
     private static final int ACTION_DELAY_MS = Math.max(0, Integer.getInteger("visitor.ai.actionDelayMillis", 700));
 
     volatile Session session;
+    volatile OutboundFrameSender outboundSender;
     private volatile boolean authenticated;
     private volatile ScheduledFuture<?> authTimeoutFuture;
     private TokenBucketRateLimiter rateLimiter;
@@ -61,6 +62,8 @@ public class AiVsAiEndpoint implements GameEndpointInterface {
         session.getAsyncRemote().setBatchingAllowed(false);
         session.setMaxIdleTimeout(EndpointSecuritySupport.gameIdleTimeoutMillis());
         session.setMaxBinaryMessageBufferSize(EndpointSecuritySupport.MAX_GAME_FRAME_BYTES);
+        this.outboundSender = GeneralEndpoint.getGameServer().newOutboundSender(
+                session, "ai-vs-ai matchId=" + this.gameID);
         this.authTimeoutFuture = EndpointSecuritySupport.scheduleAuthTimeout(session, () -> this.authenticated);
     }
 
@@ -104,6 +107,12 @@ public class AiVsAiEndpoint implements GameEndpointInterface {
     public void onClose(Session session) {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
+        if (sender != null) {
+            sender.dispose();
+        }
+        this.session = null;
         if (authenticated && GeneralEndpoint.gameServer != null && gameID != null && playerId != null && aiId != null) {
             GeneralEndpoint.gameServer.removeGameConnection(gameID, playerId, this);
             GeneralEndpoint.gameServer.removeGameConnection(gameID, aiId, this);
@@ -156,8 +165,20 @@ public class AiVsAiEndpoint implements GameEndpointInterface {
     private void sendToSpectator(ServerGameMessage message) throws IOException {
         Session current = session;
         if (current != null && current.isOpen()) {
-            current.getBasicRemote().sendBinary(ByteBuffer.wrap(message.toByteArray()));
+            OutboundFrameSender sender = getOrCreateOutboundSender(current);
+            sender.enqueue(message.toByteArray());
         }
+    }
+
+    private OutboundFrameSender getOrCreateOutboundSender(Session current) {
+        OutboundFrameSender sender = this.outboundSender;
+        if (sender != null && sender.getSession() == current) {
+            return sender;
+        }
+        OutboundFrameSender created = GeneralEndpoint.getGameServer().newOutboundSender(
+                current, "ai-vs-ai matchId=" + this.gameID);
+        this.outboundSender = created;
+        return created;
     }
 
     @Override
@@ -182,6 +203,9 @@ public class AiVsAiEndpoint implements GameEndpointInterface {
     public void closeUnauthorized() {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
+        if (sender != null) sender.dispose();
         Session current = session;
         session = null;
         if (current == null) return;
@@ -192,6 +216,9 @@ public class AiVsAiEndpoint implements GameEndpointInterface {
     public void closeReplaced() {
         EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
         this.authTimeoutFuture = null;
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
+        if (sender != null) sender.dispose();
         Session current = session;
         session = null;
         if (current == null) return;
@@ -199,8 +226,14 @@ public class AiVsAiEndpoint implements GameEndpointInterface {
     }
 
     private void closeSession(CloseReason reason) {
+        OutboundFrameSender sender = this.outboundSender;
+        this.outboundSender = null;
         Session current = session;
         session = null;
+        if (sender != null) {
+            sender.closeWithReason(reason);
+            return;
+        }
         try {
             if (current != null && current.isOpen()) {
                 if (reason != null) current.close(reason);

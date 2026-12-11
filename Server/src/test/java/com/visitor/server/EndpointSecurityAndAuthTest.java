@@ -166,6 +166,13 @@ public class EndpointSecurityAndAuthTest {
         }
     }
 
+    private void waitForFrameCount(MockWsSession ws, int minCount) throws InterruptedException {
+        long deadline = System.currentTimeMillis() + 2_000L;
+        while (System.currentTimeMillis() < deadline && ws.sentFrames.size() < minCount) {
+            Thread.sleep(5);
+        }
+    }
+
     private LoginResponse authenticateProfile(GeneralEndpoint ep, MockWsSession ws, String token, String displayName) throws Exception {
         ep.onOpen(ws.proxy, displayName == null ? "guest" : displayName);
         ClientMessage auth = ClientMessage.newBuilder()
@@ -174,6 +181,7 @@ public class EndpointSecurityAndAuthTest {
                         .setDisplayName(displayName == null ? "" : displayName))
                 .build();
         ep.onMessage(ws.proxy, auth.toByteArray());
+        waitForFrameCount(ws, 1);
         List<ServerMessage> msgs = ws.serverMessages();
         assertFalse("Expected LoginResponse after Authenticate", msgs.isEmpty());
         ServerMessage first = msgs.get(0);
@@ -422,6 +430,7 @@ public class EndpointSecurityAndAuthTest {
         ownerProfile.onMessage(ownerWs.proxy, ClientMessage.newBuilder()
                 .setJoinQueue(JoinQueue.newBuilder().setGameType(GameType.AI_DRAFT))
                 .build().toByteArray());
+        waitForFrameCount(ownerWs, 2);
         ServerMessage newDraftMsg = ownerWs.serverMessages().get(1);
         assertTrue(newDraftMsg.hasNewDraft());
         String draftId = newDraftMsg.getNewDraft().getDraft().getId();
@@ -440,6 +449,7 @@ public class EndpointSecurityAndAuthTest {
         MockWsSession ownerDraftWs = new MockWsSession();
         ownerDraftEp.onOpen(ownerDraftWs.proxy, ownerPlayerId, draftId);
         ownerDraftEp.onMessage(ownerDraftWs.proxy, authGameBytes(ownerLogin.getSessionToken()));
+        waitForFrameCount(ownerDraftWs, 1);
         assertTrue(ownerDraftWs.open.get());
         assertFalse("Owner must receive initial draft offer", ownerDraftWs.sentFrames.isEmpty());
 
