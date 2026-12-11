@@ -6,16 +6,16 @@
 
 ## 1. Core World & Shared Visual Foundation
 
-OMEN takes place in a recognisably contemporary world of cities, corporations, laboratories, security forces, underground movements, and ordinary people. Its shared visual language is **contemporary realism filtered through dark fantasy, occult horror, industrial decay, and restrained science fiction**.
+OMEN takes place in a recognisably contemporary world of cities, corporations, laboratories, security forces, underground movements, and ordinary people—inhabited by **real supernatural phenomena blending occult, dark fantasy, and speculative science fiction** (demons and binding pacts, necromancy and vampiric bloodlines, alien/anomalous xenobiology, and advanced or orbital military-industrial hardware). Its shared visual language is **contemporary dark realism** that grounds every arcane, monstrous, and high-tech element in physical weight and consequence.
 
 All five factions inhabit the **same physical world**—they differ in *how they build, light, frame, wear, and survive inside it*:
 
-- **Grounded realism:** Realistic human anatomy, credible modern architecture, practical clothing, and physically believable props and machinery.
+- **Grounded realism:** Realistic human anatomy, credible modern architecture, practical clothing, and physically believable props, rituals, creatures, and machinery.
 - **Tactile materiality:** Weathered surfaces, scratches, stains, concrete, steel, worn leather, damaged plastics, and lived-in environmental storytelling.
 - **Painterly dark-realism finish:** Expressive painterly brushwork with grounded lighting physics, strong silhouettes, deep shadows, desaturated foundations (70–75% of frame), and controlled chromatic accents (10–15% of frame).
-- **Restrained anomalies:** Extraordinary phenomena must feel unsettling, physical, and suggestive—never generic high-fantasy spectacle or neon cyberpunk glow-spam.
+- **Grounded supernatural & speculative phenomena:** Supernatural, occult, fantasy, and sci-fi elements are canonically real in OMEN, and must feel unsettling, physical, and weighty—never cartoonish high-fantasy spectacle or neon cyberpunk glow-spam.
 - **Moral complexity:** Every faction offers humanity something valuable and demands something terrible in return. Avoid cartoon villains or immaculate heroes.
-- **No generic medieval fantasy default:** Avoid stock castles, wizard robes, glowing staffs, and medieval plate armour unless explicitly reinterpreted as modern urban artefacts.
+- **No generic medieval fantasy default:** Dark-fantasy, occult, and sci-fi subjects belong in OMEN when grounded in contemporary dark realism; avoid stock castles, generic wizard robes, glowing staffs, and medieval plate armour unless explicitly reinterpreted as modern urban or ceremonial artefacts.
 - **Art versus UI:** Card illustrations are delivered as standalone artwork without baked-in card frames, titles, rules text, watermarks, or UI chrome unless explicitly requested.
 
 ---
@@ -96,7 +96,7 @@ Earlier guidelines relied too heavily on a shared "dark concrete + single colour
 - **Signature Color-Accent Ratios:** **75%** obsidian black, soot, and corpse-grey; **15%** bruised plum, faded violet, and aged parchment/bone-white; **10%** deep amethyst-violet spectral wisps and dried blood-crimson wax/seal accents.
 - **Symbols & Restrained Anomalies:** Wax-sealed contracts, scales/ledgers, skulls, serpents, crescents, anatomical diagrams, violet-black smoke curling from ink or wounds, unnatural shadow lengthening, quiet unsettling reanimation.
 - **Do / Never Do:**
-  - **DO:** Use mundane contractual artefacts (receipts, hospital wristbands, duplicate ledgers, brass keys) alongside mortuary horror; keep anomalies whisper-quiet and intimate.
+  - **DO:** Pair everyday contractual artefacts (receipts, hospital wristbands, duplicate ledgers, brass keys) with genuine occult, necromantic, vampiric, or demonic-pact horror; keep supernatural manifestations eerie, tactile, and intimate.
   - **NEVER DO:** Never use bright neon magenta/purple laser beams, cartoon purple skulls, generic medieval necromancer robes with glowing staves, or loud explosive spell fireworks.
 
 ---
@@ -113,7 +113,7 @@ Earlier guidelines relied too heavily on a shared "dark concrete + single colour
 - **Symbols & Restrained Anomalies:** Stencilled chevrons, fractured stars/banners, crosshairs, ammunition silhouettes, weld-sparks, unstable incendiary mixtures, violent overcharged thermal discharges.
 - **Do / Never Do:**
   - **DO:** Show improvised, scavenged, mismatched gear with visible human wear, grease, and collective street energy; keep Red as an ignition accent against soot and rust.
-  - **NEVER DO:** Never depict immaculate futuristic supersoldiers, clean factory-new red armour, solid red monochromatic washes, or horned fantasy fire-demons. (Mechanical reminder: **Ash has no Trample**—avoid lumbering kaiju/juggernaut trampling compositions.)
+  - **NEVER DO:** Never depict immaculate futuristic supersoldiers, clean factory-new red armour, solid red monochromatic washes, or cartoonish high-fantasy fire-demons. (Mechanical reminder: **Ash has no Trample**—avoid lumbering kaiju/juggernaut trampling compositions.)
 
 ---
 
@@ -161,7 +161,7 @@ Dual-faction cards (57+ cards in the catalog) must read as a **coherent narrativ
 
 ## 6. Cross-Faction Consistency & Card-Type Visual Grammar
 
-1. **Contemporary first:** Even supernatural or speculative concepts must fit believable modern environments, technologies, and culture.
+1. **Contemporary dark-realism integration:** Supernatural, occult, dark-fantasy, and sci-fi elements—from demonic pacts, necromancy, and vampiric bloodlines to alien xenobiology and advanced or orbital defense hardware—are canonically real in OMEN, and must fit believably into modern environments, technologies, and culture.
 2. **Card-Type Composition Differentiation:**
    - **Units:** Clear focal character, creature, or machine occupying 45–65% of the frame, readable silhouette at thumbnail scale, grounded stance/action expressing printed stats and keywords.
    - **Actions:** Dynamic mid-event freeze-frame focused on the *verb* (hands, impact, discharge, surgical incision, detonation, ritual signature) rather than a static portrait.

@@ -4,8 +4,8 @@ This directory contains the author-approved narrative canon of Omen, as approved
 
 ## World
 
-- [Ancient Hidden Reality](ancient-hidden-reality.md) — established hidden reality, historical framework and intentional mysteries.
-- [The Unsealing](conflict.md) — approved overarching faction conflict and the canonical Meridian Discrepancy; supernatural explanations and future character arcs remain unresolved or provisional.
+- [Ancient Hidden Reality](ancient-hidden-reality.md) — established hidden reality blending real supernatural (occult, dark fantasy) and sci-fi elements within contemporary dark realism, plus historical framework and intentional origin mysteries.
+- [The Unsealing](conflict.md) — approved overarching faction conflict and the canonical Meridian Discrepancy; ultimate origins and future character arcs remain unresolved or provisional.
 
 ## Faction histories and identities
 
@@ -37,13 +37,15 @@ When the author approves a new narrative canon change, update the relevant files
 ## Canon interpretation
 
 - The five faction bibles and earlier approved histories are canonical. The bibles add named people, places, institutions, customs and defining historical incidents.
+- **Supernatural, occult, fantasy, and sci-fi canon (author ruling 2026-12-10):** Omen explicitly embraces **real supernatural phenomena blending occult, dark-fantasy, and sci-fi elements**—including demons and binding pacts, necromancy and vampiric bloodlines, alien or anomalous xenobiology, and advanced/orbital military-industrial hardware—filtered through Omen's contemporary dark-realism tone.
 - **The Aegis Directorate** is canonically a private, transnational security, containment and defense consortium operating contracted municipal defense grids, private checkpoints and industrial R&D facilities—not a sovereign nation-state or political regime.
-- Core game concepts (**Tomes**, **Knowledge**, and **Essence**) are grounded diegetically in [Ancient Hidden Reality](ancient-hidden-reality.md#diegetic-grounding-of-core-concepts) as practical institutional artefacts, persistent doctrinal clearance and finite operational capacity without establishing a confirmed universal magic system. Note also that Strain's canonical **Graftkeepers** and surgical *grafts* are narrative roles/practices distinct from the retired `Graft` card keyword.
-- In-world legends, uncertain ancient metaphysics and conflicting testimony remain uncertain **within the fiction**. Their existence as stories or claims does not establish their literal truth.
+- **Edda Vale & Oren Vale (author ruling 2026-12-10):** [Edda Vale](characters/edda-vale.md) (Primordial Strain) and [Oren Vale](characters/oren-vale.md) (Aegis Directorate) are canonically **estranged relatives** across rival factions.
+- Core game concepts (**Tomes**, **Knowledge**, and **Essence**) are grounded diegetically in [Ancient Hidden Reality](ancient-hidden-reality.md#diegetic-grounding-of-core-concepts), bridging institutional artefacts with genuine occult/arcane codices, persistent doctrinal or arcane fluency, and finite operational/anomalous capacity. Note also that Strain's canonical **Graftkeepers** and surgical *grafts* are narrative roles/practices distinct from the retired `Graft` card keyword.
+- In-world legends, competing origin theories and conflicting testimony remain uncertain **within the fiction**. Their existence as stories or claims does not establish a single unified origin.
 - Narrative hooks and future character arcs are story possibilities, not events that have already occurred.
-- The Unsealing and the occurrence of the Meridian Discrepancy are canonical. Disputed observations do not establish a supernatural mechanism; subsequent faction operations and outcomes are not automatically canon.
+- The Unsealing and the occurrence of the Meridian Discrepancy are canonical. Disputed observations do not establish a single proven origin; subsequent faction operations and outcomes are not automatically canon.
 - Existing [card definitions](../Guides/omen_cards.json), [rules](../Guides/OMEN_Rules_Reference.md) and [visual guidelines](../Guides/OMEN_Visual_Aesthetic_Guidelines.md) retain authority over their respective domains. Lore changes do not imply card-data or implementation changes.
 
 ## Provenance
 
-Source: Omen — Lore & Worldbuilding Novelist workspace, author approvals recorded 2026-12-07, updated 2026-12-10 for Aegis consortium framing and repository canon hygiene (`OMEN-LORE-002`).
+Source: Omen — Lore & Worldbuilding Novelist workspace, author approvals recorded 2026-12-07, updated 2026-12-10 for Aegis consortium framing, Edda/Oren Vale estranged-relatives canon, supernatural/occult/fantasy/sci-fi canon, and repository canon hygiene (`OMEN-LORE-002`).

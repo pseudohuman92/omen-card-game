@@ -14,7 +14,7 @@ No faction understands the whole phenomenon. Each possesses observations that ar
 
 **Existing canon:** the hidden reality predates modern institutions; exposure is accelerating rather than beginning with one world-changing catastrophe; the five factions contest sites, records and witnesses; apparent anomalies are local, costly and materially consequential; their underlying metaphysics remain unresolved. Parallax, Strain, Covenant, Ash and Aegis retain the histories, institutions and moral contradictions described in their approved faction bibles.
 
-**Newly approved canon:** *The Unsealing* names the overarching conflict over evidence, custody, consent, public safety and the authority to respond to the ancient hidden reality. The Meridian Discrepancy is an actual historical flashpoint, though its observations have no confirmed supernatural explanation. The historical phases below organise established background without asserting exact dates. The escalation ladder, potential alliances, later incidents and character-centred story threads are narrative frameworks, not events already established as having occurred.
+**Newly approved canon:** *The Unsealing* names the overarching conflict over evidence, custody, consent, public safety and the authority to respond to the ancient hidden reality. The Meridian Discrepancy is an actual historical flashpoint, though its underlying mechanism remains contested across occult, arcane and scientific frameworks. The historical phases below organise established background without asserting exact dates. The escalation ladder, potential alliances, later incidents and character-centred story threads are narrative frameworks, not events already established as having occurred.
 
 ## Historical progression
 
@@ -123,7 +123,7 @@ The ladder describes a **possible recurring pattern**, not a mandated sequence o
 - **Parallax + Covenant (`B/P`):** forensic comparison of incompatible accounts, without shared metaphysical beliefs.
 - **Parallax + Ash (`B/R`):** whistleblower leaks, extraction routes and shared opposition to closed containment; endangered when Ash sabotage destroys irreplaceable evidence or Parallax withholds warnings from exposed neighbourhoods.
 - **Strain + Covenant (`G/P`):** threshold restoration and tissue preservation for failing altered bodies; endangered when Covenant ledgers bind entire Nests or descendants to hereditary obligations.
-- **Strain + Aegis (`G/Y`):** contracted quarantine clinics and protective barrier corridors for vulnerable altered residents; endangered when medical triage hardens into indefinite detention or discriminatory exclusion.
+- **Strain + Aegis (`G/Y`):** contracted quarantine clinics and protective barrier corridors for vulnerable altered residents; endangered when medical triage hardens into indefinite detention or discriminatory exclusion—a divide made personal by estranged relatives **Edda Vale** (Strain) and **Oren Vale** (Aegis) standing on opposite sides of the containment line.
 - **Ash + Strain (`R/G`):** sanctuary and evacuation, endangered by attempts to recruit altered people as weapons.
 - **Ash + Aegis (`R/Y`):** local ceasefires to preserve utilities despite incompatible claims of authority and accountability.
 - **Covenant + Aegis (`P/Y`):** covert assistance creates compliance scandals when public blacklisting contradicts private dependence.
@@ -160,7 +160,7 @@ The decisive question is not **which faction is right about the ancient reality*
 - Do not confirm an ancient empire, deity, dimension, universal mechanism, prophecy or chosen protagonist.
 - Do not make all anomalies share one proven cause.
 - Do not invent precise dates, borders, proximity between canonical locations, shared infrastructure or global casualty counts without approval.
-- *The Unsealing* and the occurrence of the Meridian Discrepancy are **canon**. The event's disputed reports do not establish their supernatural explanation. Specific subsequent institutional actions, temporary alliances, evacuations, battles, outcomes and character arcs remain **provisional** until separately approved.
+- *The Unsealing* and the occurrence of the Meridian Discrepancy are **canon**. The event's disputed reports do not establish a single proven origin. Specific subsequent institutional actions, temporary alliances, evacuations, battles, outcomes and character arcs remain **provisional** until separately approved.
 - Distinguish historical incidents already canon in the faction bibles (such as the Glass Ward Review, Floodline Evacuation, Unclaimed Vigil, Blackout Assembly and Seventh Gate Closure) from newly proposed Unsealing events.
 - Preserve the difference between narrative lore and gameplay rules. This document does not create cards, mechanics or engine behavior.
 
