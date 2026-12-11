@@ -1,7 +1,7 @@
 # Goal: OMEN-MECHANICS-001 — Design 5 New Candidate Mechanics per Faction
 
 - **Goal ID:** `OMEN-MECHANICS-001`
-- **Status:** `Planned` (design-only; registered by user 2026-12-10; P2)
+- **Status:** `Ready for Merge` (design-only complete 2026-12-11; awaiting coordinator merge & user mechanic selection)
 - **Priority:** `P2`
 - **Branch:** `work/omen-mechanics-001`
 - **Dependencies:** `OMEN-BALANCE-001`, `OMEN-LORE-001` (informs mechanical gaps & thematic identity)
@@ -20,7 +20,18 @@ Design **25 new candidate mechanics (5 per faction)** across all five OMEN facti
 
 ## Acceptance Criteria
 
-- [ ] Audit existing faction mechanics, keywords, and color-pie boundaries across `Guides/design_ideas.md`, `Guides/multicolor_design_ideas.md`, `Guides/OMEN_Rules_Reference.md`, and `Guides/omen_cards.json` so every candidate fills a genuine gap rather than duplicating an existing mechanic.
-- [ ] Design **5 distinct candidate mechanics per faction (25 total)** — for each candidate specify: name, keyword/ability-word/trigger form, exact rules template (following `Guides/OMEN_Card_Text_Conventions.md`), flavor rationale, 2–3 illustrative example cards, cross-faction/hybrid synergy hooks, rules/engine complexity estimate, and primary balance/play-pattern risks.
-- [ ] Evaluate each faction's 5 candidates side-by-side (design space, draft vs. constructed appeal, board complexity, uniqueness) and recommend top 1–2 picks per faction for user selection.
-- [ ] Deliver `Guides/docs/FACTION_CANDIDATE_MECHANICS.md` and pass `python3 -B -W error -m unittest discover -s Scripts -v`.
+- [x] Audit existing faction mechanics, keywords, and color-pie boundaries across `Guides/design_ideas.md`, `Guides/multicolor_design_ideas.md`, `Guides/OMEN_Rules_Reference.md`, and `Guides/omen_cards.json` so every candidate fills a genuine gap rather than duplicating an existing mechanic.
+- [x] Design **5 distinct candidate mechanics per faction (25 total)** — for each candidate specify: name, keyword/ability-word/trigger form, exact rules template (following `Guides/OMEN_Card_Text_Conventions.md`), flavor rationale, 2–3 illustrative example cards, cross-faction/hybrid synergy hooks, rules/engine complexity estimate, and primary balance/play-pattern risks.
+- [x] Evaluate each faction's 5 candidates side-by-side (design space, draft vs. constructed appeal, board complexity, uniqueness) and recommend top 1–2 picks per faction for user selection.
+- [x] Deliver `Guides/docs/FACTION_CANDIDATE_MECHANICS.md` and pass `python3 -B -W error -m unittest discover -s Scripts -v`.
+
+## Deliverables & Local Verification (2026-12-11)
+
+- **Deliverable:** `Guides/docs/FACTION_CANDIDATE_MECHANICS.md` (25 candidates across all 5 factions, 75 illustrative example cards, 5 side-by-side comparison matrices, top-2 picks per faction).
+- **Recommended Top-2 Picks per Faction:**
+  - **Parallax (Blue):** `Extrapolate` (B1), `Displace N` (B2)
+  - **Primordial Strain (Green):** `Shelter N` (G1), `Molt N` (G2)
+  - **Hollow Covenant (Purple):** `Underwrite N` (P1), `Lien N` (P2)
+  - **Ash Front (Red):** `Shrapnel N` (R1), `Sabotage` (R2)
+  - **Aegis Directorate (Yellow):** `Overwatch N` (Y1), `Lockdown N` (Y2)
+- **Verification:** `python3 -B -W error -m unittest discover -s Scripts -v` → **77/77 tests PASS** (0 failures, 0 warnings).
