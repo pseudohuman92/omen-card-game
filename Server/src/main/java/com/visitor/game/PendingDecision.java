@@ -16,16 +16,46 @@ import java.util.concurrent.CompletableFuture;
  */
 public final class PendingDecision {
     private final UUID playerId;
+    private final String decisionId;
     private final ServerGameMessage request;
     public final CompletableFuture<Object> answer = new CompletableFuture<>();
 
     public PendingDecision(UUID playerId, ServerGameMessage request) {
         this.playerId = java.util.Objects.requireNonNull(playerId, "playerId");
         this.request = java.util.Objects.requireNonNull(request, "request");
+        this.decisionId = extractDecisionId(request);
+        if (!isValidUuid(this.decisionId)) {
+            throw new IllegalArgumentException("PendingDecision requires a valid UUID decisionId");
+        }
     }
 
     public UUID getPlayerId() {
         return playerId;
+    }
+
+    public String getDecisionId() {
+        return decisionId;
+    }
+
+    public ServerGameMessage getRequest() {
+        return request;
+    }
+
+    private static String extractDecisionId(ServerGameMessage request) {
+        switch (request.getPayloadCase()) {
+            case SELECTFROM:
+                return request.getSelectFrom().getDecisionId();
+            case SELECTXVALUE:
+                return request.getSelectXValue().getDecisionId();
+            case SELECTKNOWLEDGE:
+                return request.getSelectKnowledge().getDecisionId();
+            case ASSIGNDAMAGE:
+                return request.getAssignDamage().getDecisionId();
+            case ORDERCARDS:
+                return request.getOrderCards().getDecisionId();
+            default:
+                return "";
+        }
     }
 
     private static boolean isValidUuid(String value) {
@@ -42,10 +72,11 @@ public final class PendingDecision {
         if (message == null || !playerId.equals(sender) || answer.isDone()) {
             return false;
         }
-        // Validate against the sent request rather than trusting a client's copied legality flags.
+        // Validate against the sent request and exact decisionId rather than trusting a client's copied legality flags.
         switch (request.getPayloadCase()) {
             case SELECTFROM:
                 if (message.hasSelectFromResponse()
+                        && decisionId.equals(message.getSelectFromResponse().getDecisionId())
                         && message.getSelectFromResponse().getMessageType() == request.getSelectFrom().getMessageType()) {
                     Set<String> possible = new HashSet<>(request.getSelectFrom().getTargets().getPossibleTargetsList());
                     Set<String> selected = new HashSet<>(message.getSelectFromResponse().getSelectedList());
@@ -59,7 +90,8 @@ public final class PendingDecision {
                 }
                 break;
             case SELECTXVALUE:
-                if (message.hasSelectXValueResponse()) {
+                if (message.hasSelectXValueResponse()
+                        && decisionId.equals(message.getSelectXValueResponse().getDecisionId())) {
                     int value = message.getSelectXValueResponse().getSelectedXValue();
                     if (value >= 0 && value <= request.getSelectXValue().getMaxXValue()) {
                         return answer.complete(value);
@@ -67,7 +99,8 @@ public final class PendingDecision {
                 }
                 break;
             case SELECTKNOWLEDGE:
-                if (message.hasSelectKnowledgeResponse()) {
+                if (message.hasSelectKnowledgeResponse()
+                        && decisionId.equals(message.getSelectKnowledgeResponse().getDecisionId())) {
                     Types.Knowledge chosen = message.getSelectKnowledgeResponse().getSelectedKnowledge();
                     if (chosen != Types.Knowledge.NONE && chosen != Types.Knowledge.UNRECOGNIZED
                             && request.getSelectKnowledge().getKnowledgeListList().contains(chosen)) {
@@ -76,7 +109,8 @@ public final class PendingDecision {
                 }
                 break;
             case ASSIGNDAMAGE:
-                if (message.hasAssignDamageResponse()) {
+                if (message.hasAssignDamageResponse()
+                        && decisionId.equals(message.getAssignDamageResponse().getDecisionId())) {
                     Set<String> possible = new HashSet<>(request.getAssignDamage().getPossibleTargetsList());
                     Set<String> assigned = new HashSet<>();
                     long total = 0;
@@ -94,7 +128,8 @@ public final class PendingDecision {
                 }
                 break;
             case ORDERCARDS:
-                if (message.hasOrderCardsResponse()) {
+                if (message.hasOrderCardsResponse()
+                        && decisionId.equals(message.getOrderCardsResponse().getDecisionId())) {
                     Set<String> requested = new HashSet<>();
                     request.getOrderCards().getCardsToOrderList().forEach(card -> requested.add(card.getId()));
                     Set<String> ordered = new HashSet<>(message.getOrderCardsResponse().getOrderedCardsList());

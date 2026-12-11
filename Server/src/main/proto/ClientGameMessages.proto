@@ -46,16 +46,19 @@ message Concede {
 message OrderCardsResponse {
     repeated string orderedCards = 1;
     repeated string bottomCards = 2;
+    string decisionId = 3;
 }
 
 //This will be send as a response to SelectFromList message from server
 message SelectFromResponse {
     SelectFromType messageType = 1;
     repeated string selected = 2;
+    string decisionId = 3;
 }
 
 message SelectXValueResponse {
     int32 selectedXValue = 1;
+    string decisionId = 2;
 }
 
 message SelectAttackers {
@@ -68,14 +71,17 @@ message SelectBlockers {
 
 message AssignDamageResponse {
     repeated DamageAssignment damageAssignments = 1;
+    string decisionId = 2;
 }
 
 message SelectKnowledgeResponse {
     Knowledge selectedKnowledge = 1;
+    string decisionId = 2;
 }
 
 message PickCardResponse {
     string pickedCard = 1;
+    string decisionId = 2;
 }
 
 enum OptionalReplacementAnswer {

@@ -5,6 +5,7 @@ extends Node
 
 enum selection_type {PLAY, ACTIVATE, KNOWLEDGE, NONE}
 var select_from_type
+var selection_decision_id = ""
 var selection_candidates = []
 var selecting_card
 var selecting_for = selection_type.NONE
@@ -52,6 +53,7 @@ func unpack_selection(selection_options):
 
 func clear_selection_data():
 	select_from_type = null
+	selection_decision_id = ""
 	selection_candidates = []
 	selecting_card = null
 	selecting_for = selection_type.NONE

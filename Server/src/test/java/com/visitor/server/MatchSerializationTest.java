@@ -90,8 +90,17 @@ public class MatchSerializationTest {
         catch (InterruptedException e) { Thread.currentThread().interrupt(); throw new AssertionError(e); }
     }
     private ClientGameMessage answer(int value) {
+        ServerGameMessage last = game.getLastMessage(f.player.getId());
+        String decisionId = last != null && last.hasSelectXValue()
+                ? last.getSelectXValue().getDecisionId()
+                : UUID.randomUUID().toString();
+        return answer(decisionId, value);
+    }
+    private ClientGameMessage answer(String decisionId, int value) {
         return ClientGameMessage.newBuilder().setSelectXValueResponse(
-                ClientGameMessages.SelectXValueResponse.newBuilder().setSelectedXValue(value)).build();
+                ClientGameMessages.SelectXValueResponse.newBuilder()
+                        .setDecisionId(decisionId)
+                        .setSelectedXValue(value)).build();
     }
     private CompletableFuture<Void> prompt() throws Exception {
         AtomicReference<Card> spell = new AtomicReference<>();
@@ -133,6 +142,7 @@ public class MatchSerializationTest {
         assertFalse(a.messages.stream().anyMatch(ServerGameMessage::hasSelectFrom));
         done(server.handleGameMessage(game.getId(),f.opponent.getId(),ClientGameMessage.newBuilder()
                 .setSelectFromResponse(ClientGameMessages.SelectFromResponse.newBuilder()
+                        .setDecisionId(message.getSelectFrom().getDecisionId())
                         .setMessageType(com.visitor.protocol.Types.SelectFromType.LIST).addSelected(id)).build()));
         done(resolving);
         assertEquals(java.util.Collections.singletonList(offered.get().getId()),result.get());
@@ -176,62 +186,66 @@ public class MatchSerializationTest {
     }
 
     @Test public void zeroBoundNumericDecisionOnlyAcceptsZeroAfterInvalidReplies() {
+        String decisionId=UUID.randomUUID().toString();
         com.visitor.game.PendingDecision decision=new com.visitor.game.PendingDecision(f.player.getId(),
                 ServerGameMessage.newBuilder().setSelectXValue(
-                        ServerGameMessages.SelectXValue.newBuilder().setMaxXValue(0)).build());
-        assertFalse(decision.accept(f.opponent.getId(),answer(0)));
-        assertFalse(decision.accept(f.player.getId(),answer(-1)));
-        assertFalse(decision.accept(f.player.getId(),answer(1)));
+                        ServerGameMessages.SelectXValue.newBuilder().setDecisionId(decisionId).setMaxXValue(0)).build());
+        assertFalse(decision.accept(f.opponent.getId(),answer(decisionId,0)));
+        assertFalse(decision.accept(f.player.getId(),answer(decisionId,-1)));
+        assertFalse(decision.accept(f.player.getId(),answer(decisionId,1)));
         assertFalse(decision.accept(f.player.getId(),ClientGameMessage.getDefaultInstance()));
         assertFalse(decision.answer.isDone());
-        assertTrue(decision.accept(f.player.getId(),answer(0)));
+        assertTrue(decision.accept(f.player.getId(),answer(decisionId,0)));
         assertEquals(0,decision.answer.join());
-        assertFalse(decision.accept(f.player.getId(),answer(0)));
+        assertFalse(decision.accept(f.player.getId(),answer(decisionId,0)));
     }
 
     @Test public void numericDecisionRejectsWrongPayloadAndRemainsPending() {
+        String decisionId=UUID.randomUUID().toString();
         com.visitor.game.PendingDecision decision=new com.visitor.game.PendingDecision(f.player.getId(),
                 ServerGameMessage.newBuilder().setSelectXValue(
-                        ServerGameMessages.SelectXValue.newBuilder().setMaxXValue(2)).build());
+                        ServerGameMessages.SelectXValue.newBuilder().setDecisionId(decisionId).setMaxXValue(2)).build());
         assertFalse(decision.accept(f.player.getId(),ClientGameMessage.getDefaultInstance()));
-        assertFalse(decision.accept(f.opponent.getId(),answer(1)));
-        assertFalse(decision.accept(f.player.getId(),answer(-1)));
-        assertFalse(decision.accept(f.player.getId(),answer(3)));
+        assertFalse(decision.accept(f.opponent.getId(),answer(decisionId,1)));
+        assertFalse(decision.accept(f.player.getId(),answer(decisionId,-1)));
+        assertFalse(decision.accept(f.player.getId(),answer(decisionId,3)));
         assertFalse(decision.answer.isDone());
-        assertTrue(decision.accept(f.player.getId(),answer(0)));
+        assertTrue(decision.accept(f.player.getId(),answer(decisionId,0)));
         assertEquals(0,decision.answer.join());
-        assertFalse(decision.accept(f.player.getId(),answer(2)));
+        assertFalse(decision.accept(f.player.getId(),answer(decisionId,2)));
     }
 
     @Test public void seededPendingNumericDecisionRejectsInvalidAndForeignReplies() {
         java.util.Random random=new java.util.Random(909);
+        String decisionId=UUID.randomUUID().toString();
         com.visitor.game.PendingDecision decision=new com.visitor.game.PendingDecision(f.player.getId(),
                 ServerGameMessage.newBuilder().setSelectXValue(
-                        ServerGameMessages.SelectXValue.newBuilder().setMaxXValue(5)).build());
+                        ServerGameMessages.SelectXValue.newBuilder().setDecisionId(decisionId).setMaxXValue(5)).build());
         for (int step=0;step<100;step++) {
             int value=random.nextInt(17)-5;
             UUID sender=random.nextBoolean()?f.player.getId():f.opponent.getId();
             boolean valid=sender.equals(f.player.getId()) && value>=0 && value<=5;
             if (valid) continue;
-            assertFalse("invalid decision accepted at step "+step,decision.accept(sender,answer(value)));
+            assertFalse("invalid decision accepted at step "+step,decision.accept(sender,answer(decisionId,value)));
             assertFalse(decision.answer.isDone());
         }
-        assertTrue(decision.accept(f.player.getId(),answer(3)));
+        assertTrue(decision.accept(f.player.getId(),answer(decisionId,3)));
         assertEquals(3,decision.answer.join());
-        assertFalse(decision.accept(f.player.getId(),answer(4)));
+        assertFalse(decision.accept(f.player.getId(),answer(decisionId,4)));
         assertEquals(3,decision.answer.join());
     }
 
     @Test public void pendingNumericDecisionRejectsNullWrongTypeAndCancelledReplies() {
+        String decisionId=UUID.randomUUID().toString();
         com.visitor.game.PendingDecision decision=new com.visitor.game.PendingDecision(f.player.getId(),
                 ServerGameMessage.newBuilder().setSelectXValue(
-                        ServerGameMessages.SelectXValue.newBuilder().setMaxXValue(3)).build());
+                        ServerGameMessages.SelectXValue.newBuilder().setDecisionId(decisionId).setMaxXValue(3)).build());
         assertFalse(decision.accept(f.player.getId(),null));
         assertFalse(decision.accept(f.player.getId(),ClientGameMessage.getDefaultInstance()));
-        assertFalse(decision.accept(f.player.getId(),answer(-1)));
+        assertFalse(decision.accept(f.player.getId(),answer(decisionId,-1)));
         assertFalse(decision.answer.isDone());
         assertTrue(decision.answer.cancel(false));
-        assertFalse(decision.accept(f.player.getId(),answer(1)));
+        assertFalse(decision.accept(f.player.getId(),answer(decisionId,1)));
     }
 
     @Test public void snapshotsAndNumericPromptHideOpponentHand() throws Exception {
@@ -416,7 +430,7 @@ public class MatchSerializationTest {
         UUID player = UUID.randomUUID();
         DraftEndpoint endpoint = new DraftEndpoint();
         server.addDraftConnection(missing, player, endpoint);
-        server.draftPick(missing, player, UUID.randomUUID());
+        server.draftPick(missing, player, UUID.randomUUID(), UUID.randomUUID());
         assertNull(server.getDraftLastMessage(missing, player));
         server.removeDraftConnection(missing, player, endpoint);
         assertFalse(server.drafts.containsKey(missing));

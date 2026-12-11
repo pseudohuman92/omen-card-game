@@ -616,10 +616,10 @@ public class GameServer {
         if (draft != null) draft.removeConnection(playerId, connection);
     }
 
-    public void draftPick(UUID draftID, UUID playerId, UUID cardId) {
+    public void draftPick(UUID draftID, UUID playerId, UUID cardId, UUID decisionId) {
         System.out.println("Start Draft Pick");
         Draft draft = drafts.get(draftID);
-        if (draft != null) draft.draftPick(playerId, cardId);
+        if (draft != null) draft.draftPick(playerId, cardId, decisionId);
         System.out.println("End Draft Pick");
     }
 

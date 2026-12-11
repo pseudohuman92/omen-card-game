@@ -1008,6 +1008,11 @@ class OrderCardsResponse:
 		service.field = __bottomCards
 		data[__bottomCards.tag] = service
 
+		__decisionId = PBField.new("decisionId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __decisionId
+		data[__decisionId.tag] = service
+
 	var data = {}
 
 	var __orderedCards: PBField
@@ -1027,6 +1032,15 @@ class OrderCardsResponse:
 		__bottomCards.value = []
 	func add_bottomCards(value : String) -> void:
 		__bottomCards.value.append(value)
+
+	var __decisionId: PBField
+	func get_decisionId() -> String:
+		return __decisionId.value
+	func clear_decisionId() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__decisionId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_decisionId(value : String) -> void:
+		__decisionId.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -1064,6 +1078,11 @@ class SelectFromResponse:
 		service.field = __selected
 		data[__selected.tag] = service
 
+		__decisionId = PBField.new("decisionId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __decisionId
+		data[__decisionId.tag] = service
+
 	var data = {}
 
 	var __messageType: PBField
@@ -1083,6 +1102,15 @@ class SelectFromResponse:
 		__selected.value = []
 	func add_selected(value : String) -> void:
 		__selected.value.append(value)
+
+	var __decisionId: PBField
+	func get_decisionId() -> String:
+		return __decisionId.value
+	func clear_decisionId() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__decisionId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_decisionId(value : String) -> void:
+		__decisionId.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -1114,6 +1142,11 @@ class SelectXValueResponse:
 		service.field = __selectedXValue
 		data[__selectedXValue.tag] = service
 
+		__decisionId = PBField.new("decisionId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __decisionId
+		data[__decisionId.tag] = service
+
 	var data = {}
 
 	var __selectedXValue: PBField
@@ -1124,6 +1157,15 @@ class SelectXValueResponse:
 		__selectedXValue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
 	func set_selectedXValue(value : int) -> void:
 		__selectedXValue.value = value
+
+	var __decisionId: PBField
+	func get_decisionId() -> String:
+		return __decisionId.value
+	func clear_decisionId() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__decisionId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_decisionId(value : String) -> void:
+		__decisionId.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -1247,6 +1289,11 @@ class AssignDamageResponse:
 		service.func_ref = Callable(self, "add_damageAssignments")
 		data[__damageAssignments.tag] = service
 
+		__decisionId = PBField.new("decisionId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __decisionId
+		data[__decisionId.tag] = service
+
 	var data = {}
 
 	var __damageAssignments: PBField
@@ -1259,6 +1306,15 @@ class AssignDamageResponse:
 		var element = DamageAssignment.new()
 		__damageAssignments.value.append(element)
 		return element
+
+	var __decisionId: PBField
+	func get_decisionId() -> String:
+		return __decisionId.value
+	func clear_decisionId() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__decisionId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_decisionId(value : String) -> void:
+		__decisionId.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -1290,6 +1346,11 @@ class SelectKnowledgeResponse:
 		service.field = __selectedKnowledge
 		data[__selectedKnowledge.tag] = service
 
+		__decisionId = PBField.new("decisionId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __decisionId
+		data[__decisionId.tag] = service
+
 	var data = {}
 
 	var __selectedKnowledge: PBField
@@ -1300,6 +1361,15 @@ class SelectKnowledgeResponse:
 		__selectedKnowledge.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
 	func set_selectedKnowledge(value) -> void:
 		__selectedKnowledge.value = value
+
+	var __decisionId: PBField
+	func get_decisionId() -> String:
+		return __decisionId.value
+	func clear_decisionId() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__decisionId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_decisionId(value : String) -> void:
+		__decisionId.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -1331,6 +1401,11 @@ class PickCardResponse:
 		service.field = __pickedCard
 		data[__pickedCard.tag] = service
 
+		__decisionId = PBField.new("decisionId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __decisionId
+		data[__decisionId.tag] = service
+
 	var data = {}
 
 	var __pickedCard: PBField
@@ -1341,6 +1416,15 @@ class PickCardResponse:
 		__pickedCard.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
 	func set_pickedCard(value : String) -> void:
 		__pickedCard.value = value
+
+	var __decisionId: PBField
+	func get_decisionId() -> String:
+		return __decisionId.value
+	func clear_decisionId() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__decisionId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_decisionId(value : String) -> void:
+		__decisionId.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

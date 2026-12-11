@@ -117,7 +117,8 @@ public class GameServerDraftQueueTest {
             assertNotNull("Expected offer for pick " + pick, humanSocket.latest);
             assertTrue("Expected PickCard offer", humanSocket.latest.hasPickCard());
             UUID candidateId = UUID.fromString(humanSocket.latest.getPickCard().getCandidates(0).getId());
-            server.draftPick(draft.getId(), humanId, candidateId);
+            UUID decisionId = UUID.fromString(humanSocket.latest.getPickCard().getDecisionId());
+            server.draftPick(draft.getId(), humanId, candidateId, decisionId);
         }
         assertTrue("AI draft must be completed after 40 picks", draft.isCompleted());
     }
@@ -128,9 +129,11 @@ public class GameServerDraftQueueTest {
         server.addDraftConnection(draft.getId(), secondId, secondSocket);
         for (int pick = 0; pick < Draft.TOTAL_ROUNDS * 2; pick++) {
             UUID c1 = UUID.fromString(firstSocket.latest.getPickCard().getCandidates(0).getId());
+            UUID d1 = UUID.fromString(firstSocket.latest.getPickCard().getDecisionId());
             UUID c2 = UUID.fromString(secondSocket.latest.getPickCard().getCandidates(0).getId());
-            server.draftPick(draft.getId(), firstId, c1);
-            server.draftPick(draft.getId(), secondId, c2);
+            UUID d2 = UUID.fromString(secondSocket.latest.getPickCard().getDecisionId());
+            server.draftPick(draft.getId(), firstId, c1, d1);
+            server.draftPick(draft.getId(), secondId, c2, d2);
         }
         assertTrue("P2 draft must be completed after 40 picks", draft.isCompleted());
     }

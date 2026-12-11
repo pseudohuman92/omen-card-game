@@ -624,7 +624,7 @@ public class EngineGlobalInvariantsTest {
 
             AtomicInteger chosen = new AtomicInteger(-1);
             CompletableFuture<Void> promptTask = f.game.executeAction(() -> chosen.set(f.game.selectX(f.player.getId(), 4)));
-            waitForPrompt(f.game, f.player.getId(), ServerGameMessage::hasSelectXValue);
+            ServerGameMessage prompt = waitForPrompt(f.game, f.player.getId(), ServerGameMessage::hasSelectXValue);
 
             String before = f.snapshot();
             Card handCard = f.player.hand.get(0);
@@ -649,6 +649,7 @@ public class EngineGlobalInvariantsTest {
             assertTrue(f.game.acceptResponse(f.player.getId(),
                     ClientGameMessages.ClientGameMessage.newBuilder()
                             .setSelectXValueResponse(ClientGameMessages.SelectXValueResponse.newBuilder()
+                                    .setDecisionId(prompt.getSelectXValue().getDecisionId())
                                     .setSelectedXValue(3))
                             .build()));
             promptTask.get(3, TimeUnit.SECONDS);
@@ -736,31 +737,38 @@ public class EngineGlobalInvariantsTest {
         UUID chooser = UUID.randomUUID();
         UUID validTarget = UUID.randomUUID();
 
+        String knowledgeDecisionId = UUID.randomUUID().toString();
         PendingDecision knowledgeDecision = new PendingDecision(chooser,
                 ServerGameMessage.newBuilder()
                         .setSelectKnowledge(ServerGameMessages.SelectKnowledge.newBuilder()
+                                .setDecisionId(knowledgeDecisionId)
                                 .addKnowledgeList(GREEN)
                                 .addKnowledgeList(Knowledge.NONE))
                         .build());
         assertFalse(knowledgeDecision.accept(chooser,
                 ClientGameMessages.ClientGameMessage.newBuilder()
                         .setSelectKnowledgeResponse(ClientGameMessages.SelectKnowledgeResponse.newBuilder()
+                                .setDecisionId(knowledgeDecisionId)
                                 .setSelectedKnowledge(Knowledge.NONE))
                         .build()));
         assertFalse(knowledgeDecision.accept(chooser,
                 ClientGameMessages.ClientGameMessage.newBuilder()
                         .setSelectKnowledgeResponse(ClientGameMessages.SelectKnowledgeResponse.newBuilder()
+                                .setDecisionId(knowledgeDecisionId)
                                 .setSelectedKnowledgeValue(999))
                         .build()));
         assertTrue(knowledgeDecision.accept(chooser,
                 ClientGameMessages.ClientGameMessage.newBuilder()
                         .setSelectKnowledgeResponse(ClientGameMessages.SelectKnowledgeResponse.newBuilder()
+                                .setDecisionId(knowledgeDecisionId)
                                 .setSelectedKnowledge(GREEN))
                         .build()));
 
+        String selectDecisionId = UUID.randomUUID().toString();
         PendingDecision selectDecision = new PendingDecision(chooser,
                 ServerGameMessage.newBuilder()
                         .setSelectFrom(ServerGameMessages.SelectFrom.newBuilder()
+                                .setDecisionId(selectDecisionId)
                                 .setMessageType(Types.SelectFromType.LIST)
                                 .setTargets(Types.Targeting.newBuilder()
                                         .setMinTargets(1)
@@ -771,19 +779,23 @@ public class EngineGlobalInvariantsTest {
         assertFalse(selectDecision.accept(chooser,
                 ClientGameMessages.ClientGameMessage.newBuilder()
                         .setSelectFromResponse(ClientGameMessages.SelectFromResponse.newBuilder()
+                                .setDecisionId(selectDecisionId)
                                 .setMessageType(Types.SelectFromType.LIST)
                                 .addSelected("not-a-uuid"))
                         .build()));
         assertTrue(selectDecision.accept(chooser,
                 ClientGameMessages.ClientGameMessage.newBuilder()
                         .setSelectFromResponse(ClientGameMessages.SelectFromResponse.newBuilder()
+                                .setDecisionId(selectDecisionId)
                                 .setMessageType(Types.SelectFromType.LIST)
                                 .addSelected(validTarget.toString()))
                         .build()));
 
+        String assignDecisionId = UUID.randomUUID().toString();
         PendingDecision assignDecision = new PendingDecision(chooser,
                 ServerGameMessage.newBuilder()
                         .setAssignDamage(ServerGameMessages.AssignDamage.newBuilder()
+                                .setDecisionId(assignDecisionId)
                                 .setTotalDamage(2)
                                 .addPossibleTargets("bad-uuid")
                                 .addPossibleTargets(validTarget.toString()))
@@ -791,6 +803,7 @@ public class EngineGlobalInvariantsTest {
         assertFalse(assignDecision.accept(chooser,
                 ClientGameMessages.ClientGameMessage.newBuilder()
                         .setAssignDamageResponse(ClientGameMessages.AssignDamageResponse.newBuilder()
+                                .setDecisionId(assignDecisionId)
                                 .addDamageAssignments(Types.DamageAssignment.newBuilder()
                                         .setTargetId("bad-uuid")
                                         .setDamage(2)))
@@ -798,6 +811,7 @@ public class EngineGlobalInvariantsTest {
         assertTrue(assignDecision.accept(chooser,
                 ClientGameMessages.ClientGameMessage.newBuilder()
                         .setAssignDamageResponse(ClientGameMessages.AssignDamageResponse.newBuilder()
+                                .setDecisionId(assignDecisionId)
                                 .addDamageAssignments(Types.DamageAssignment.newBuilder()
                                         .setTargetId(validTarget.toString())
                                         .setDamage(2)))
@@ -859,6 +873,7 @@ public class EngineGlobalInvariantsTest {
             assertTrue(f.game.acceptResponse(f.player.getId(),
                     ClientGameMessages.ClientGameMessage.newBuilder()
                             .setOrderCardsResponse(ClientGameMessages.OrderCardsResponse.newBuilder()
+                                    .setDecisionId(prompt.getOrderCards().getDecisionId())
                                     .addOrderedCards(deckTargetingSpell.getId().toString()))
                             .build()));
             forecastTask.get(3, TimeUnit.SECONDS);

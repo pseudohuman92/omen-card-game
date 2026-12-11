@@ -73,10 +73,13 @@ public class CardCatalogTest {
                 assertEquals(pick%2==0 ? 3 : 2,a.latest.getPickCard().getCandidatesCount());
                 UUID aCard=UUID.fromString(a.latest.getPickCard().getCandidates(0).getId());
                 UUID bCard=UUID.fromString(b.latest.getPickCard().getCandidates(0).getId());
-                draft.draftPick(first,UUID.randomUUID());
-                draft.draftPick(first,aCard);
-                draft.draftPick(first,aCard);
-                draft.draftPick(second,bCard);
+                UUID aDecision=UUID.fromString(a.latest.getPickCard().getDecisionId());
+                UUID bDecision=UUID.fromString(b.latest.getPickCard().getDecisionId());
+                draft.draftPick(first,UUID.randomUUID(),aDecision);
+                draft.draftPick(first,aCard,UUID.randomUUID());
+                draft.draftPick(first,aCard,aDecision);
+                draft.draftPick(first,aCard,aDecision);
+                draft.draftPick(second,bCard,bDecision);
             }
             assertTrue(a.latest.getPickCard().getDraft().getCompleted());
             assertTrue(b.latest.getPickCard().getDraft().getCompleted());

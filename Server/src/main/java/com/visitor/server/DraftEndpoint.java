@@ -96,7 +96,16 @@ public class DraftEndpoint {
 
     private void processMessage(ClientGameMessage message) {
         if (message.getPayloadCase() == PICKCARDRESPONSE) {
-            gameServer.draftPick(draftID, playerId, fromString(message.getPickCardResponse().getPickedCard()));
+            String pickedCardRaw = message.getPickCardResponse().getPickedCard();
+            String decisionIdRaw = message.getPickCardResponse().getDecisionId();
+            if (pickedCardRaw.isEmpty() || decisionIdRaw.isEmpty()) {
+                return;
+            }
+            try {
+                gameServer.draftPick(draftID, playerId, fromString(pickedCardRaw), fromString(decisionIdRaw));
+            } catch (IllegalArgumentException ignored) {
+                // Reject malformed card or decision UUIDs cleanly.
+            }
         } else {
             out.println("Unexpected message from " + playerId + ": " + message);
         }

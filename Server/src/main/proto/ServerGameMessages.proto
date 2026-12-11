@@ -23,6 +23,7 @@ message OrderCards {
     repeated CardP cardsToOrder = 2;
     string messageP = 3;
     bool forecast = 4; // Private top/bottom partition.
+    string decisionId = 5;
 }
 
 message SelectFrom {
@@ -31,6 +32,7 @@ message SelectFrom {
     Targeting targets = 3;
     string messageP = 4;
     repeated CardP candidates = 5;
+    string decisionId = 6;
 }
 
 message RevealCards {
@@ -43,6 +45,7 @@ message SelectXValue {
     GameStateP game = 1;
     int32 maxXValue = 2;
     string messageP = 3;
+    string decisionId = 4;
 }
 
 message AssignDamage {
@@ -51,11 +54,13 @@ message AssignDamage {
     repeated string possibleTargets = 3;
     int32 totalDamage = 4;
     bool trample = 5;
+    string decisionId = 6;
 }
 
 message SelectKnowledge {
     GameStateP game = 1;
     repeated Knowledge knowledgeList = 2;
+    string decisionId = 3;
 }
 
 // One suspended, match-owned optional replacement. IDs must be echoed in the reply.
@@ -74,6 +79,7 @@ message PickCard {
     DraftState draft = 1;
     repeated CardP candidates = 2;
     string messageP = 3;
+    string decisionId = 4;
 }
 
 //TODO: Add draft state update message so you can instantly show that they picked the card.

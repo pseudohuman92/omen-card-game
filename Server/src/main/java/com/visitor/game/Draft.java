@@ -35,6 +35,7 @@ public class Draft {
     Hashmap<UUID, Player> players;
     Hashmap<UUID, ServerGameMessages.ServerGameMessage> lastMessages;
     Hashmap<UUID, Arraylist<Card>> possiblePicks;
+    Hashmap<UUID, UUID> pendingPickDecisionIds;
     UUID id;
     int picksReceived;
     int roundPickCount;
@@ -60,6 +61,7 @@ public class Draft {
         connections = new Hashmap<>();
         lastMessages = new Hashmap<>();
         possiblePicks = new Hashmap<>();
+        pendingPickDecisionIds = new Hashmap<>();
         responses = new Hashmap<>();
         started = false;
         closed = false;
@@ -190,18 +192,23 @@ public class Draft {
     }
 
     private void pick(UUID playerId, Arraylist<Card> cards) {
+        UUID decisionId = randomUUID();
+        pendingPickDecisionIds.put(playerId, decisionId);
         if (playerId.equals(aiPlayerId)) {
             Card choice = draftAi.choose(cards, players.get(playerId).deck, roundsCompleted);
-            draftPick(playerId, choice.getId());
+            draftPick(playerId, choice.getId(), decisionId);
             return;
         }
         ServerGameMessages.PickCard.Builder builder = ServerGameMessages.PickCard.newBuilder()
                 .addAllCandidates(cards.transform(c -> c.toCardMessage().build()))
-                .setMessageP("Pick a card to draft.").setDraft(toDraftState(playerId, false));
+                .setMessageP("Pick a card to draft.")
+                .setDraft(toDraftState(playerId, false))
+                .setDecisionId(decisionId.toString());
         send(playerId, ServerGameMessages.ServerGameMessage.newBuilder().setPickCard(builder));
     }
 
     private void sendCompleted(UUID playerId) {
+        pendingPickDecisionIds.remove(playerId);
         ServerGameMessages.PickCard.Builder builder = ServerGameMessages.PickCard.newBuilder()
                 .setMessageP("Draft Completed.").setDraft(toDraftState(playerId, true));
         send(playerId, ServerGameMessages.ServerGameMessage.newBuilder().setPickCard(builder));
@@ -284,6 +291,7 @@ public class Draft {
         closed = true;
         connections.clear();
         possiblePicks.clear();
+        pendingPickDecisionIds.clear();
         lastMessages.clear();
         responses.clear();
         game.close();
@@ -392,14 +400,17 @@ public class Draft {
         return null;
     }
 
-    public synchronized void draftPick(UUID playerId, UUID cardId) {
-        if (closed || !started || roundsCompleted >= TOTAL_ROUNDS || cardId == null) return;
+    public synchronized void draftPick(UUID playerId, UUID cardId, UUID decisionId) {
+        if (closed || !started || roundsCompleted >= TOTAL_ROUNDS || cardId == null || decisionId == null) return;
         touch();
+        UUID expectedDecisionId = pendingPickDecisionIds.get(playerId);
+        if (expectedDecisionId == null || !expectedDecisionId.equals(decisionId)) return;
         Arraylist<Card> candidates = possiblePicks.get(playerId);
         ArrayBlockingQueue<Object> response = responses.get(playerId);
         if (candidates == null || response == null) return;
         boolean offered = candidates.stream().anyMatch(card -> card.getId().equals(cardId));
         if (!offered || !response.offer(cardId)) return;
+        pendingPickDecisionIds.remove(playerId);
         picksReceived++;
         if (picksReceived == 2) {
             picksReceived = 0;
