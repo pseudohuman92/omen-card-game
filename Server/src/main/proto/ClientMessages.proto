@@ -72,6 +72,21 @@ message SetCardVariantPreference {
 message GetCardVariants {
 }
 
+message GetStoreCatalog {
+}
+
+message PurchaseCosmetic {
+    string itemId = 1;
+    string idempotencyKey = 2;
+    string providerId = 3;
+    string externalReceipt = 4;
+}
+
+message EquipCosmetic {
+    string itemId = 1;
+    string targetCardId = 2;
+}
+
 message ClientMessage {
     oneof payload {
         JoinQueue                       joinQueue = 1;
@@ -87,5 +102,9 @@ message ClientMessage {
         UpdateDraftRunDeck              updateDraftRunDeck = 11;
         SetCardVariantPreference        setCardVariantPreference = 12;
         GetCardVariants                 getCardVariants = 13;
+        GetStoreCatalog                 getStoreCatalog = 14;
+        PurchaseCosmetic                purchaseCosmetic = 15;
+        EquipCosmetic                   equipCosmetic = 16;
     }
 }
+

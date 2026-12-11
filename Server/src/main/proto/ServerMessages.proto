@@ -16,6 +16,10 @@ message LoginResponse {
     repeated RunStateP activeRuns = 8;
     repeated CardVariantPreferenceP selectedCardVariants = 9;
     repeated string ownedCardVariants = 10;
+    int32 cosmeticCurrencyBalance = 11;
+    repeated string ownedCosmetics = 12;
+    string equippedThemeId = 13;
+    string equippedCardBackId = 14;
 }
     
 message NewGame {
@@ -56,6 +60,38 @@ message CardVariantsResponse {
     bool rejected = 5;
 }
 
+message StoreCatalogResponse {
+    string currencyName = 1;
+    int32 currencyBalance = 2;
+    repeated StoreItemP items = 3;
+    repeated string ownedItemIds = 4;
+    string equippedThemeId = 5;
+    string equippedCardBackId = 6;
+    string equippedEmoteId = 7;
+    repeated StorePurchaseReceiptP recentReceipts = 8;
+}
+
+message PurchaseResult {
+    PurchaseStatusP status = 1;
+    string errorMessage = 2;
+    StoreItemP item = 3;
+    StorePurchaseReceiptP receipt = 4;
+    int32 currencyBalance = 5;
+    repeated string ownedItemIds = 6;
+    bool idempotentReplay = 7;
+}
+
+message EquipCosmeticResponse {
+    bool success = 1;
+    string errorMessage = 2;
+    string itemId = 3;
+    CosmeticCategoryP category = 4;
+    string equippedThemeId = 5;
+    string equippedCardBackId = 6;
+    string equippedEmoteId = 7;
+    CardVariantPreferenceP updatedCardVariant = 8;
+}
+
 message ServerMessage {
     oneof payload {
         LoginResponse           loginResponse = 1;
@@ -65,5 +101,9 @@ message ServerMessage {
         RunStateUpdate          runStateUpdate = 5;
         ActiveRunsResponse      activeRunsResponse = 6;
         CardVariantsResponse    cardVariantsResponse = 7;
+        StoreCatalogResponse    storeCatalogResponse = 8;
+        PurchaseResult          purchaseResult = 9;
+        EquipCosmeticResponse   equipCosmeticResponse = 10;
     }
 }
+

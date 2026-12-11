@@ -156,6 +156,94 @@ public final class InMemoryPersistenceProvider implements PersistenceProvider {
                 return base.withOwnedCardVariant(ownershipKey, updatedAtEpochMs);
             });
         }
+
+        @Override
+        public PlayerProfileRecord creditCosmeticCurrency(UUID playerId, int amount, long updatedAtEpochMs) {
+            if (playerId == null) return null;
+            int positive = Math.max(0, amount);
+            return profiles.compute(playerId, (id, existing) -> {
+                PlayerProfileRecord base = existing != null
+                        ? existing
+                        : PlayerProfileRecord.newProfile(id, "", updatedAtEpochMs);
+                return positive == 0 ? base : base.withCosmeticCurrencyDelta(positive, updatedAtEpochMs);
+            });
+        }
+
+        @Override
+        public CosmeticPurchaseCommit commitCosmeticPurchase(UUID playerId,
+                                                             String itemId,
+                                                             String idempotencyKey,
+                                                             String providerId,
+                                                             int shardsToDebit,
+                                                             java.util.Set<String> grantedCosmeticKeys,
+                                                             java.util.Set<String> grantedCardVariantKeys,
+                                                             long nowEpochMs) {
+            if (playerId == null || itemId == null || itemId.isBlank()
+                    || idempotencyKey == null || idempotencyKey.isBlank()) {
+                throw new IllegalArgumentException("playerId, itemId, and idempotencyKey are required");
+            }
+            String cleanItemId = itemId.trim();
+            String cleanKey = idempotencyKey.trim();
+            int cleanDebit = Math.max(0, shardsToDebit);
+            final CosmeticPurchaseCommit[] resultHolder = new CosmeticPurchaseCommit[1];
+            profiles.compute(playerId, (id, existing) -> {
+                PlayerProfileRecord base = existing != null
+                        ? existing
+                        : PlayerProfileRecord.newProfile(id, "", nowEpochMs);
+                Optional<StoreTransactionRecord> existingTx = base.findTransactionByIdempotencyKey(cleanKey);
+                if (existingTx.isPresent()) {
+                    StoreTransactionRecord tx = existingTx.get();
+                    if (cleanItemId.equals(tx.itemId)) {
+                        resultHolder[0] = new CosmeticPurchaseCommit(
+                                CosmeticPurchaseCommit.Outcome.IDEMPOTENT_REPLAY, base, tx);
+                    } else {
+                        resultHolder[0] = new CosmeticPurchaseCommit(
+                                CosmeticPurchaseCommit.Outcome.IDEMPOTENCY_CONFLICT, base, tx);
+                    }
+                    return base;
+                }
+                if (base.ownedCosmetics.contains(cleanItemId)) {
+                    resultHolder[0] = new CosmeticPurchaseCommit(
+                            CosmeticPurchaseCommit.Outcome.ALREADY_OWNED, base, null);
+                    return base;
+                }
+                if (cleanDebit > 0 && base.cosmeticCurrencyBalance < cleanDebit) {
+                    resultHolder[0] = new CosmeticPurchaseCommit(
+                            CosmeticPurchaseCommit.Outcome.INSUFFICIENT_BALANCE, base, null);
+                    return base;
+                }
+                int balanceAfter = base.cosmeticCurrencyBalance - cleanDebit;
+                String txId = "tx_" + UUID.randomUUID().toString().replace("-", "");
+                StoreTransactionRecord tx = new StoreTransactionRecord(
+                        txId, cleanKey, cleanItemId, providerId, cleanDebit, balanceAfter, nowEpochMs);
+                java.util.Set<String> allCosmetics = new java.util.LinkedHashSet<>();
+                allCosmetics.add(cleanItemId);
+                if (grantedCosmeticKeys != null) {
+                    allCosmetics.addAll(grantedCosmeticKeys);
+                }
+                PlayerProfileRecord updated = base.withCosmeticPurchase(
+                        cleanDebit, allCosmetics, grantedCardVariantKeys, tx, nowEpochMs);
+                resultHolder[0] = new CosmeticPurchaseCommit(
+                        CosmeticPurchaseCommit.Outcome.COMMITTED, updated, tx);
+                return updated;
+            });
+            return resultHolder[0];
+        }
+
+        @Override
+        public PlayerProfileRecord updateEquippedCosmetics(UUID playerId,
+                                                           String equippedThemeId,
+                                                           String equippedCardBackId,
+                                                           String equippedEmoteId,
+                                                           long updatedAtEpochMs) {
+            if (playerId == null) return null;
+            return profiles.compute(playerId, (id, existing) -> {
+                PlayerProfileRecord base = existing != null
+                        ? existing
+                        : PlayerProfileRecord.newProfile(id, "", updatedAtEpochMs);
+                return base.withEquippedCosmetics(equippedThemeId, equippedCardBackId, equippedEmoteId, updatedAtEpochMs);
+            });
+        }
     }
 
     public static final class InMemoryDeckRepository implements DeckRepository {

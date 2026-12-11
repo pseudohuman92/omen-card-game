@@ -1,9 +1,10 @@
 package com.visitor.persistence;
 
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
 
-/** Repository abstraction for persistent player profiles and match/tutorial counters. */
+/** Repository abstraction for persistent player profiles, match/tutorial counters, and cosmetic store state. */
 public interface ProfileRepository {
     Optional<PlayerProfileRecord> findById(UUID playerId);
 
@@ -18,4 +19,22 @@ public interface ProfileRepository {
     void updateCardVariantPreference(UUID playerId, String canonicalCardId, String encodedSpec, long updatedAtEpochMs);
 
     void grantCardVariantOwnership(UUID playerId, String ownershipKey, long updatedAtEpochMs);
+
+    PlayerProfileRecord creditCosmeticCurrency(UUID playerId, int amount, long updatedAtEpochMs);
+
+    CosmeticPurchaseCommit commitCosmeticPurchase(UUID playerId,
+                                                  String itemId,
+                                                  String idempotencyKey,
+                                                  String providerId,
+                                                  int shardsToDebit,
+                                                  Set<String> grantedCosmeticKeys,
+                                                  Set<String> grantedCardVariantKeys,
+                                                  long nowEpochMs);
+
+    PlayerProfileRecord updateEquippedCosmetics(UUID playerId,
+                                                String equippedThemeId,
+                                                String equippedCardBackId,
+                                                String equippedEmoteId,
+                                                long updatedAtEpochMs);
 }
+

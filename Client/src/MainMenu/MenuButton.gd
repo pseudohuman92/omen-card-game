@@ -46,6 +46,8 @@ func _on_pressed():
 			GS.draft_pool_cards.clear()
 			preload("res://src/Runs/RunStateStore.gd").clear_draft_run_edit()
 			get_tree().change_scene_to_file("res://src/DeckBuilder/DeckBuilder.tscn")
+		"CosmeticsStore":
+			get_tree().change_scene_to_file("res://src/Store/Store.tscn")
 		"TournamentRuns":
 			get_tree().change_scene_to_file("res://src/Runs/TournamentRuns.tscn")
 		"LearnToPlay":

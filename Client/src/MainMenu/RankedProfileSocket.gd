@@ -3,9 +3,13 @@ extends "res://src/ServerSocket.gd"
 const RankBadgePanel = preload("res://src/MainMenu/RankBadgePanel.gd")
 const RunStateStore = preload("res://src/Runs/RunStateStore.gd")
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
+const StoreState = preload("res://src/Store/StoreState.gd")
 
 signal active_runs_received(active_runs, recent_completed)
 signal run_state_updated(run_dict, rejected, error_message)
+signal store_catalog_received(catalog_dict)
+signal purchase_result_received(result_dict)
+signal equip_cosmetic_received(equip_dict)
 
 func joinQueue(type):
 	var pending_run_id := RunStateStore.consume_pending_run_match_id()
@@ -36,6 +40,29 @@ func joinQueue(type):
 func get_active_runs():
 	var cm = GS.ClientMessages.ClientMessage.new()
 	cm.new_getActiveRuns()
+	return send_message(cm)
+
+func get_store_catalog():
+	var cm = GS.ClientMessages.ClientMessage.new()
+	cm.new_getStoreCatalog()
+	return send_message(cm)
+
+func purchase_cosmetic(item_id: String, idempotency_key: String, provider_id: String = "omen_shards", external_receipt: String = ""):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_purchaseCosmetic()
+	req.set_itemId(item_id)
+	req.set_idempotencyKey(idempotency_key)
+	req.set_providerId(provider_id)
+	if not external_receipt.is_empty():
+		req.set_externalReceipt(external_receipt)
+	return send_message(cm)
+
+func equip_cosmetic(item_id: String, target_card_id: String = ""):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_equipCosmetic()
+	req.set_itemId(item_id)
+	if not target_card_id.is_empty():
+		req.set_targetCardId(target_card_id)
 	return send_message(cm)
 
 func start_constructed_run(decklist: Array, sideboard: Array = [], best_of_three: bool = false):
@@ -89,6 +116,7 @@ func decode_proto_message(data):
 			var lr = probe.get_loginResponse()
 			RankBadgePanel.store_from_login_response(lr)
 			RunStateStore.store_from_login_response(lr)
+			StoreState.store_from_login_response(lr)
 		elif probe.has_newGame():
 			var ng = probe.get_newGame()
 			if ng.get_series() != null:
@@ -105,4 +133,20 @@ func decode_proto_message(data):
 			var parsed := RunStateStore.store_from_run_state_update(probe.get_runStateUpdate())
 			run_state_updated.emit(parsed["run"], parsed["rejected"], parsed["error"])
 			return
+		elif probe.has_storeCatalogResponse():
+			GS.is_waiting = false
+			var catalog := StoreState.store_from_catalog_response(probe.get_storeCatalogResponse())
+			store_catalog_received.emit(catalog)
+			return
+		elif probe.has_purchaseResult():
+			GS.is_waiting = false
+			var result := StoreState.apply_purchase_result(probe.get_purchaseResult())
+			purchase_result_received.emit(result)
+			return
+		elif probe.has_equipCosmeticResponse():
+			GS.is_waiting = false
+			var equip := StoreState.apply_equip_response(probe.get_equipCosmeticResponse())
+			equip_cosmetic_received.emit(equip)
+			return
 	return super.decode_proto_message(data)
+

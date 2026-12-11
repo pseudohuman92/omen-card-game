@@ -1,15 +1,22 @@
 package com.visitor.persistence;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
 
 /** Immutable domain record for a persistent player profile. */
 public final class PlayerProfileRecord {
+    public static final String DEFAULT_THEME_ID = "obsidian_amber";
+    public static final String DEFAULT_CARD_BACK_ID = "theme_matched";
+    public static final String DEFAULT_EMOTE_ID = "emote_salute";
+
     public final UUID playerId;
     public final String displayName;
     public final long createdAtEpochMs;
@@ -23,6 +30,12 @@ public final class PlayerProfileRecord {
     public final PlayerRankRecord draftRank;
     public final Set<String> ownedCardVariants;
     public final Map<String, String> selectedCardVariants;
+    public final int cosmeticCurrencyBalance;
+    public final Set<String> ownedCosmetics;
+    public final String equippedThemeId;
+    public final String equippedCardBackId;
+    public final String equippedEmoteId;
+    public final List<StoreTransactionRecord> storeTransactions;
 
     public PlayerProfileRecord(UUID playerId,
                                String displayName,
@@ -37,7 +50,10 @@ public final class PlayerProfileRecord {
                 matchesPlayed, matchesWon, matchesLost,
                 tutorialCompletedChapters, tutorialComplete,
                 PlayerRankRecord.initial(), PlayerRankRecord.initial(),
-                Collections.emptySet(), Collections.emptyMap());
+                Collections.emptySet(), Collections.emptyMap(),
+                0, Collections.emptySet(),
+                DEFAULT_THEME_ID, DEFAULT_CARD_BACK_ID, DEFAULT_EMOTE_ID,
+                Collections.emptyList());
     }
 
     public PlayerProfileRecord(UUID playerId,
@@ -55,7 +71,10 @@ public final class PlayerProfileRecord {
                 matchesPlayed, matchesWon, matchesLost,
                 tutorialCompletedChapters, tutorialComplete,
                 constructedRank, draftRank,
-                Collections.emptySet(), Collections.emptyMap());
+                Collections.emptySet(), Collections.emptyMap(),
+                0, Collections.emptySet(),
+                DEFAULT_THEME_ID, DEFAULT_CARD_BACK_ID, DEFAULT_EMOTE_ID,
+                Collections.emptyList());
     }
 
     public PlayerProfileRecord(UUID playerId,
@@ -71,6 +90,35 @@ public final class PlayerProfileRecord {
                                PlayerRankRecord draftRank,
                                Set<String> ownedCardVariants,
                                Map<String, String> selectedCardVariants) {
+        this(playerId, displayName, createdAtEpochMs, updatedAtEpochMs,
+                matchesPlayed, matchesWon, matchesLost,
+                tutorialCompletedChapters, tutorialComplete,
+                constructedRank, draftRank,
+                ownedCardVariants, selectedCardVariants,
+                0, Collections.emptySet(),
+                DEFAULT_THEME_ID, DEFAULT_CARD_BACK_ID, DEFAULT_EMOTE_ID,
+                Collections.emptyList());
+    }
+
+    public PlayerProfileRecord(UUID playerId,
+                               String displayName,
+                               long createdAtEpochMs,
+                               long updatedAtEpochMs,
+                               int matchesPlayed,
+                               int matchesWon,
+                               int matchesLost,
+                               Set<String> tutorialCompletedChapters,
+                               boolean tutorialComplete,
+                               PlayerRankRecord constructedRank,
+                               PlayerRankRecord draftRank,
+                               Set<String> ownedCardVariants,
+                               Map<String, String> selectedCardVariants,
+                               int cosmeticCurrencyBalance,
+                               Set<String> ownedCosmetics,
+                               String equippedThemeId,
+                               String equippedCardBackId,
+                               String equippedEmoteId,
+                               List<StoreTransactionRecord> storeTransactions) {
         this.playerId = Objects.requireNonNull(playerId, "playerId");
         this.displayName = displayName == null ? "" : displayName;
         this.createdAtEpochMs = createdAtEpochMs;
@@ -90,13 +138,66 @@ public final class PlayerProfileRecord {
         this.selectedCardVariants = selectedCardVariants == null || selectedCardVariants.isEmpty()
                 ? Collections.emptyMap()
                 : Collections.unmodifiableMap(new LinkedHashMap<>(selectedCardVariants));
+        this.cosmeticCurrencyBalance = Math.max(0, cosmeticCurrencyBalance);
+        this.ownedCosmetics = ownedCosmetics == null || ownedCosmetics.isEmpty()
+                ? Collections.emptySet()
+                : Collections.unmodifiableSet(new LinkedHashSet<>(ownedCosmetics));
+        this.equippedThemeId = (equippedThemeId == null || equippedThemeId.isBlank())
+                ? DEFAULT_THEME_ID : equippedThemeId.trim();
+        this.equippedCardBackId = (equippedCardBackId == null || equippedCardBackId.isBlank())
+                ? DEFAULT_CARD_BACK_ID : equippedCardBackId.trim();
+        this.equippedEmoteId = (equippedEmoteId == null || equippedEmoteId.isBlank())
+                ? DEFAULT_EMOTE_ID : equippedEmoteId.trim();
+        if (storeTransactions == null || storeTransactions.isEmpty()) {
+            this.storeTransactions = Collections.emptyList();
+        } else {
+            List<StoreTransactionRecord> bounded = new ArrayList<>();
+            for (StoreTransactionRecord tx : storeTransactions) {
+                if (tx != null) {
+                    bounded.add(tx);
+                    if (bounded.size() >= StoreTransactionRecord.MAX_PERSISTED_TRANSACTIONS) {
+                        break;
+                    }
+                }
+            }
+            this.storeTransactions = Collections.unmodifiableList(bounded);
+        }
     }
 
     public static PlayerProfileRecord newProfile(UUID playerId, String displayName, long nowEpochMs) {
         return new PlayerProfileRecord(playerId, displayName, nowEpochMs, nowEpochMs,
                 0, 0, 0, Collections.emptySet(), false,
                 PlayerRankRecord.initial(), PlayerRankRecord.initial(),
-                Collections.emptySet(), Collections.emptyMap());
+                Collections.emptySet(), Collections.emptyMap(),
+                0, Collections.emptySet(),
+                DEFAULT_THEME_ID, DEFAULT_CARD_BACK_ID, DEFAULT_EMOTE_ID,
+                Collections.emptyList());
+    }
+
+    public Optional<StoreTransactionRecord> findTransactionByIdempotencyKey(String idempotencyKey) {
+        if (idempotencyKey == null || idempotencyKey.isBlank()) {
+            return Optional.empty();
+        }
+        String trimmed = idempotencyKey.trim();
+        for (StoreTransactionRecord tx : storeTransactions) {
+            if (trimmed.equals(tx.idempotencyKey)) {
+                return Optional.of(tx);
+            }
+        }
+        return Optional.empty();
+    }
+
+    public Set<String> allEntitlementKeys() {
+        if (ownedCardVariants.isEmpty()) {
+            return ownedCosmetics;
+        }
+        if (ownedCosmetics.isEmpty()) {
+            return ownedCardVariants;
+        }
+        Set<String> merged = new LinkedHashSet<>(ownedCardVariants.size() + ownedCosmetics.size());
+        merged.addAll(ownedCardVariants);
+        merged.addAll(ownedCosmetics);
+        return Collections.unmodifiableSet(merged);
     }
 
     public PlayerProfileRecord withMatchOutcome(boolean won, long completedAtEpochMs) {
@@ -113,7 +214,13 @@ public final class PlayerProfileRecord {
                 constructedRank,
                 draftRank,
                 ownedCardVariants,
-                selectedCardVariants);
+                selectedCardVariants,
+                cosmeticCurrencyBalance,
+                ownedCosmetics,
+                equippedThemeId,
+                equippedCardBackId,
+                equippedEmoteId,
+                storeTransactions);
     }
 
     public PlayerProfileRecord withTutorialChapterCompleted(String scenarioId,
@@ -136,7 +243,13 @@ public final class PlayerProfileRecord {
                 constructedRank,
                 draftRank,
                 ownedCardVariants,
-                selectedCardVariants);
+                selectedCardVariants,
+                cosmeticCurrencyBalance,
+                ownedCosmetics,
+                equippedThemeId,
+                equippedCardBackId,
+                equippedEmoteId,
+                storeTransactions);
     }
 
     public PlayerProfileRecord withConstructedRank(PlayerRankRecord updatedRank, long nowEpochMs) {
@@ -153,7 +266,13 @@ public final class PlayerProfileRecord {
                 updatedRank == null ? constructedRank : updatedRank,
                 draftRank,
                 ownedCardVariants,
-                selectedCardVariants);
+                selectedCardVariants,
+                cosmeticCurrencyBalance,
+                ownedCosmetics,
+                equippedThemeId,
+                equippedCardBackId,
+                equippedEmoteId,
+                storeTransactions);
     }
 
     public PlayerProfileRecord withDraftRank(PlayerRankRecord updatedRank, long nowEpochMs) {
@@ -170,7 +289,13 @@ public final class PlayerProfileRecord {
                 constructedRank,
                 updatedRank == null ? draftRank : updatedRank,
                 ownedCardVariants,
-                selectedCardVariants);
+                selectedCardVariants,
+                cosmeticCurrencyBalance,
+                ownedCosmetics,
+                equippedThemeId,
+                equippedCardBackId,
+                equippedEmoteId,
+                storeTransactions);
     }
 
     public PlayerProfileRecord withCardVariantPreference(String canonicalCardId,
@@ -197,7 +322,13 @@ public final class PlayerProfileRecord {
                 constructedRank,
                 draftRank,
                 ownedCardVariants,
-                updated);
+                updated,
+                cosmeticCurrencyBalance,
+                ownedCosmetics,
+                equippedThemeId,
+                equippedCardBackId,
+                equippedEmoteId,
+                storeTransactions);
     }
 
     public PlayerProfileRecord withOwnedCardVariant(String ownershipKey, long nowEpochMs) {
@@ -218,6 +349,118 @@ public final class PlayerProfileRecord {
                 constructedRank,
                 draftRank,
                 updated,
-                selectedCardVariants);
+                selectedCardVariants,
+                cosmeticCurrencyBalance,
+                ownedCosmetics,
+                equippedThemeId,
+                equippedCardBackId,
+                equippedEmoteId,
+                storeTransactions);
+    }
+
+    public PlayerProfileRecord withCosmeticCurrencyDelta(int delta, long nowEpochMs) {
+        long next = (long) cosmeticCurrencyBalance + delta;
+        int clamped = next < 0L ? 0 : (next > Integer.MAX_VALUE ? Integer.MAX_VALUE : (int) next);
+        return new PlayerProfileRecord(
+                playerId,
+                displayName,
+                createdAtEpochMs,
+                Math.max(updatedAtEpochMs, nowEpochMs),
+                matchesPlayed,
+                matchesWon,
+                matchesLost,
+                tutorialCompletedChapters,
+                tutorialComplete,
+                constructedRank,
+                draftRank,
+                ownedCardVariants,
+                selectedCardVariants,
+                clamped,
+                ownedCosmetics,
+                equippedThemeId,
+                equippedCardBackId,
+                equippedEmoteId,
+                storeTransactions);
+    }
+
+    public PlayerProfileRecord withCosmeticPurchase(int shardsCharged,
+                                                    Set<String> grantedCosmeticKeys,
+                                                    Set<String> grantedCardVariantKeys,
+                                                    StoreTransactionRecord tx,
+                                                    long nowEpochMs) {
+        int nextBalance = Math.max(0, cosmeticCurrencyBalance - Math.max(0, shardsCharged));
+        Set<String> updatedCosmetics = new LinkedHashSet<>(ownedCosmetics);
+        if (grantedCosmeticKeys != null) {
+            for (String key : grantedCosmeticKeys) {
+                if (key != null && !key.isBlank()) {
+                    updatedCosmetics.add(key.trim());
+                }
+            }
+        }
+        Set<String> updatedVariants = new LinkedHashSet<>(ownedCardVariants);
+        if (grantedCardVariantKeys != null) {
+            for (String key : grantedCardVariantKeys) {
+                if (key != null && !key.isBlank()) {
+                    updatedVariants.add(key.trim());
+                }
+            }
+        }
+        List<StoreTransactionRecord> updatedTx = new ArrayList<>();
+        if (tx != null) {
+            updatedTx.add(tx);
+        }
+        for (StoreTransactionRecord existing : storeTransactions) {
+            if (updatedTx.size() >= StoreTransactionRecord.MAX_PERSISTED_TRANSACTIONS) {
+                break;
+            }
+            updatedTx.add(existing);
+        }
+        return new PlayerProfileRecord(
+                playerId,
+                displayName,
+                createdAtEpochMs,
+                Math.max(updatedAtEpochMs, nowEpochMs),
+                matchesPlayed,
+                matchesWon,
+                matchesLost,
+                tutorialCompletedChapters,
+                tutorialComplete,
+                constructedRank,
+                draftRank,
+                updatedVariants,
+                selectedCardVariants,
+                nextBalance,
+                updatedCosmetics,
+                equippedThemeId,
+                equippedCardBackId,
+                equippedEmoteId,
+                updatedTx);
+    }
+
+    public PlayerProfileRecord withEquippedCosmetics(String nextThemeId,
+                                                     String nextCardBackId,
+                                                     String nextEmoteId,
+                                                     long nowEpochMs) {
+        return new PlayerProfileRecord(
+                playerId,
+                displayName,
+                createdAtEpochMs,
+                Math.max(updatedAtEpochMs, nowEpochMs),
+                matchesPlayed,
+                matchesWon,
+                matchesLost,
+                tutorialCompletedChapters,
+                tutorialComplete,
+                constructedRank,
+                draftRank,
+                ownedCardVariants,
+                selectedCardVariants,
+                cosmeticCurrencyBalance,
+                ownedCosmetics,
+                (nextThemeId == null || nextThemeId.isBlank()) ? equippedThemeId : nextThemeId.trim(),
+                (nextCardBackId == null || nextCardBackId.isBlank()) ? equippedCardBackId : nextCardBackId.trim(),
+                (nextEmoteId == null || nextEmoteId.isBlank()) ? equippedEmoteId : nextEmoteId.trim(),
+                storeTransactions);
     }
 }
+

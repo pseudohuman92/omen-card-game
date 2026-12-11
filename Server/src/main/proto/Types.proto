@@ -516,3 +516,55 @@ message SideboardStateP {
     string errorMessage = 19;
     bool rejected = 20;
 }
+
+enum CosmeticCategoryP {
+    COSMETIC_CATEGORY_UNSPECIFIED = 0;
+    COSMETIC_CATEGORY_CARD_VARIANT = 1;
+    COSMETIC_CATEGORY_FOIL_STYLE = 2;
+    COSMETIC_CATEGORY_THEME = 3;
+    COSMETIC_CATEGORY_CARD_BACK = 4;
+    COSMETIC_CATEGORY_EMOTE = 5;
+}
+
+enum PurchaseStatusP {
+    PURCHASE_STATUS_UNSPECIFIED = 0;
+    PURCHASE_STATUS_SUCCEEDED = 1;
+    PURCHASE_STATUS_IDEMPOTENT_REPLAY = 2;
+    PURCHASE_STATUS_INSUFFICIENT_BALANCE = 3;
+    PURCHASE_STATUS_ALREADY_OWNED = 4;
+    PURCHASE_STATUS_ITEM_NOT_FOUND = 5;
+    PURCHASE_STATUS_INVALID_PROVIDER = 6;
+    PURCHASE_STATUS_RECEIPT_INVALID = 7;
+    PURCHASE_STATUS_IDEMPOTENCY_CONFLICT = 8;
+    PURCHASE_STATUS_REJECTED = 9;
+}
+
+message StoreItemP {
+    string itemId = 1;
+    CosmeticCategoryP category = 2;
+    string displayName = 3;
+    string description = 4;
+    string faction = 5;
+    int32 shardPrice = 6;
+    bool featured = 7;
+    bool starterFree = 8;
+    bool owned = 9;
+    bool equipped = 10;
+    string entitlementKey = 11;
+    string targetId = 12;
+    string variantId = 13;
+    FoilStyle foilStyle = 14;
+    string previewAsset = 15;
+    string accentHex = 16;
+}
+
+message StorePurchaseReceiptP {
+    string transactionId = 1;
+    string idempotencyKey = 2;
+    string itemId = 3;
+    string providerId = 4;
+    int32 shardsCharged = 5;
+    int32 balanceAfter = 6;
+    int64 purchasedAtEpochMs = 7;
+}
+

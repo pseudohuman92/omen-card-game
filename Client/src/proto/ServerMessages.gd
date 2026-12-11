@@ -744,6 +744,27 @@ class LoginResponse:
 		service.field = __ownedCardVariants
 		data[__ownedCardVariants.tag] = service
 
+		__cosmeticCurrencyBalance = PBField.new("cosmeticCurrencyBalance", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 11, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __cosmeticCurrencyBalance
+		data[__cosmeticCurrencyBalance.tag] = service
+
+		var __ownedCosmetics_default: Array[String] = []
+		__ownedCosmetics = PBField.new("ownedCosmetics", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 12, true, __ownedCosmetics_default)
+		service = PBServiceField.new()
+		service.field = __ownedCosmetics
+		data[__ownedCosmetics.tag] = service
+
+		__equippedThemeId = PBField.new("equippedThemeId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 13, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __equippedThemeId
+		data[__equippedThemeId.tag] = service
+
+		__equippedCardBackId = PBField.new("equippedCardBackId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 14, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __equippedCardBackId
+		data[__equippedCardBackId.tag] = service
+
 	var data = {}
 
 	var __gameId: PBField
@@ -841,6 +862,42 @@ class LoginResponse:
 		__ownedCardVariants.value = []
 	func add_ownedCardVariants(value : String) -> void:
 		__ownedCardVariants.value.append(value)
+
+	var __cosmeticCurrencyBalance: PBField
+	func get_cosmeticCurrencyBalance() -> int:
+		return __cosmeticCurrencyBalance.value
+	func clear_cosmeticCurrencyBalance() -> void:
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__cosmeticCurrencyBalance.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_cosmeticCurrencyBalance(value : int) -> void:
+		__cosmeticCurrencyBalance.value = value
+
+	var __ownedCosmetics: PBField
+	func get_ownedCosmetics() -> Array[String]:
+		return __ownedCosmetics.value
+	func clear_ownedCosmetics() -> void:
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__ownedCosmetics.value = []
+	func add_ownedCosmetics(value : String) -> void:
+		__ownedCosmetics.value.append(value)
+
+	var __equippedThemeId: PBField
+	func get_equippedThemeId() -> String:
+		return __equippedThemeId.value
+	func clear_equippedThemeId() -> void:
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__equippedThemeId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_equippedThemeId(value : String) -> void:
+		__equippedThemeId.value = value
+
+	var __equippedCardBackId: PBField
+	func get_equippedCardBackId() -> String:
+		return __equippedCardBackId.value
+	func clear_equippedCardBackId() -> void:
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__equippedCardBackId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_equippedCardBackId(value : String) -> void:
+		__equippedCardBackId.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -1342,6 +1399,425 @@ class CardVariantsResponse:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+class StoreCatalogResponse:
+	func _init():
+		var service
+
+		__currencyName = PBField.new("currencyName", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __currencyName
+		data[__currencyName.tag] = service
+
+		__currencyBalance = PBField.new("currencyBalance", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __currencyBalance
+		data[__currencyBalance.tag] = service
+
+		var __items_default: Array[StoreItemP] = []
+		__items = PBField.new("items", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 3, true, __items_default)
+		service = PBServiceField.new()
+		service.field = __items
+		service.func_ref = Callable(self, "add_items")
+		data[__items.tag] = service
+
+		var __ownedItemIds_default: Array[String] = []
+		__ownedItemIds = PBField.new("ownedItemIds", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 4, true, __ownedItemIds_default)
+		service = PBServiceField.new()
+		service.field = __ownedItemIds
+		data[__ownedItemIds.tag] = service
+
+		__equippedThemeId = PBField.new("equippedThemeId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __equippedThemeId
+		data[__equippedThemeId.tag] = service
+
+		__equippedCardBackId = PBField.new("equippedCardBackId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __equippedCardBackId
+		data[__equippedCardBackId.tag] = service
+
+		__equippedEmoteId = PBField.new("equippedEmoteId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __equippedEmoteId
+		data[__equippedEmoteId.tag] = service
+
+		var __recentReceipts_default: Array[StorePurchaseReceiptP] = []
+		__recentReceipts = PBField.new("recentReceipts", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 8, true, __recentReceipts_default)
+		service = PBServiceField.new()
+		service.field = __recentReceipts
+		service.func_ref = Callable(self, "add_recentReceipts")
+		data[__recentReceipts.tag] = service
+
+	var data = {}
+
+	var __currencyName: PBField
+	func get_currencyName() -> String:
+		return __currencyName.value
+	func clear_currencyName() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__currencyName.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_currencyName(value : String) -> void:
+		__currencyName.value = value
+
+	var __currencyBalance: PBField
+	func get_currencyBalance() -> int:
+		return __currencyBalance.value
+	func clear_currencyBalance() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__currencyBalance.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_currencyBalance(value : int) -> void:
+		__currencyBalance.value = value
+
+	var __items: PBField
+	func get_items() -> Array[StoreItemP]:
+		return __items.value
+	func clear_items() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__items.value = []
+	func add_items() -> StoreItemP:
+		var element = StoreItemP.new()
+		__items.value.append(element)
+		return element
+
+	var __ownedItemIds: PBField
+	func get_ownedItemIds() -> Array[String]:
+		return __ownedItemIds.value
+	func clear_ownedItemIds() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__ownedItemIds.value = []
+	func add_ownedItemIds(value : String) -> void:
+		__ownedItemIds.value.append(value)
+
+	var __equippedThemeId: PBField
+	func get_equippedThemeId() -> String:
+		return __equippedThemeId.value
+	func clear_equippedThemeId() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__equippedThemeId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_equippedThemeId(value : String) -> void:
+		__equippedThemeId.value = value
+
+	var __equippedCardBackId: PBField
+	func get_equippedCardBackId() -> String:
+		return __equippedCardBackId.value
+	func clear_equippedCardBackId() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__equippedCardBackId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_equippedCardBackId(value : String) -> void:
+		__equippedCardBackId.value = value
+
+	var __equippedEmoteId: PBField
+	func get_equippedEmoteId() -> String:
+		return __equippedEmoteId.value
+	func clear_equippedEmoteId() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__equippedEmoteId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_equippedEmoteId(value : String) -> void:
+		__equippedEmoteId.value = value
+
+	var __recentReceipts: PBField
+	func get_recentReceipts() -> Array[StorePurchaseReceiptP]:
+		return __recentReceipts.value
+	func clear_recentReceipts() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__recentReceipts.value = []
+	func add_recentReceipts() -> StorePurchaseReceiptP:
+		var element = StorePurchaseReceiptP.new()
+		__recentReceipts.value.append(element)
+		return element
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class PurchaseResult:
+	func _init():
+		var service
+
+		__status = PBField.new("status", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __status
+		data[__status.tag] = service
+
+		__errorMessage = PBField.new("errorMessage", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __errorMessage
+		data[__errorMessage.tag] = service
+
+		__item = PBField.new("item", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __item
+		service.func_ref = Callable(self, "new_item")
+		data[__item.tag] = service
+
+		__receipt = PBField.new("receipt", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __receipt
+		service.func_ref = Callable(self, "new_receipt")
+		data[__receipt.tag] = service
+
+		__currencyBalance = PBField.new("currencyBalance", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __currencyBalance
+		data[__currencyBalance.tag] = service
+
+		var __ownedItemIds_default: Array[String] = []
+		__ownedItemIds = PBField.new("ownedItemIds", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 6, true, __ownedItemIds_default)
+		service = PBServiceField.new()
+		service.field = __ownedItemIds
+		data[__ownedItemIds.tag] = service
+
+		__idempotentReplay = PBField.new("idempotentReplay", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __idempotentReplay
+		data[__idempotentReplay.tag] = service
+
+	var data = {}
+
+	var __status: PBField
+	func get_status():
+		return __status.value
+	func clear_status() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__status.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_status(value) -> void:
+		__status.value = value
+
+	var __errorMessage: PBField
+	func get_errorMessage() -> String:
+		return __errorMessage.value
+	func clear_errorMessage() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__errorMessage.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_errorMessage(value : String) -> void:
+		__errorMessage.value = value
+
+	var __item: PBField
+	func get_item() -> StoreItemP:
+		return __item.value
+	func clear_item() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__item.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_item() -> StoreItemP:
+		__item.value = StoreItemP.new()
+		return __item.value
+
+	var __receipt: PBField
+	func get_receipt() -> StorePurchaseReceiptP:
+		return __receipt.value
+	func clear_receipt() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__receipt.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_receipt() -> StorePurchaseReceiptP:
+		__receipt.value = StorePurchaseReceiptP.new()
+		return __receipt.value
+
+	var __currencyBalance: PBField
+	func get_currencyBalance() -> int:
+		return __currencyBalance.value
+	func clear_currencyBalance() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__currencyBalance.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_currencyBalance(value : int) -> void:
+		__currencyBalance.value = value
+
+	var __ownedItemIds: PBField
+	func get_ownedItemIds() -> Array[String]:
+		return __ownedItemIds.value
+	func clear_ownedItemIds() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__ownedItemIds.value = []
+	func add_ownedItemIds(value : String) -> void:
+		__ownedItemIds.value.append(value)
+
+	var __idempotentReplay: PBField
+	func get_idempotentReplay() -> bool:
+		return __idempotentReplay.value
+	func clear_idempotentReplay() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__idempotentReplay.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_idempotentReplay(value : bool) -> void:
+		__idempotentReplay.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class EquipCosmeticResponse:
+	func _init():
+		var service
+
+		__success = PBField.new("success", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __success
+		data[__success.tag] = service
+
+		__errorMessage = PBField.new("errorMessage", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __errorMessage
+		data[__errorMessage.tag] = service
+
+		__itemId = PBField.new("itemId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __itemId
+		data[__itemId.tag] = service
+
+		__category = PBField.new("category", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __category
+		data[__category.tag] = service
+
+		__equippedThemeId = PBField.new("equippedThemeId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __equippedThemeId
+		data[__equippedThemeId.tag] = service
+
+		__equippedCardBackId = PBField.new("equippedCardBackId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __equippedCardBackId
+		data[__equippedCardBackId.tag] = service
+
+		__equippedEmoteId = PBField.new("equippedEmoteId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __equippedEmoteId
+		data[__equippedEmoteId.tag] = service
+
+		__updatedCardVariant = PBField.new("updatedCardVariant", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __updatedCardVariant
+		service.func_ref = Callable(self, "new_updatedCardVariant")
+		data[__updatedCardVariant.tag] = service
+
+	var data = {}
+
+	var __success: PBField
+	func get_success() -> bool:
+		return __success.value
+	func clear_success() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__success.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_success(value : bool) -> void:
+		__success.value = value
+
+	var __errorMessage: PBField
+	func get_errorMessage() -> String:
+		return __errorMessage.value
+	func clear_errorMessage() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__errorMessage.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_errorMessage(value : String) -> void:
+		__errorMessage.value = value
+
+	var __itemId: PBField
+	func get_itemId() -> String:
+		return __itemId.value
+	func clear_itemId() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__itemId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_itemId(value : String) -> void:
+		__itemId.value = value
+
+	var __category: PBField
+	func get_category():
+		return __category.value
+	func clear_category() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__category.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_category(value) -> void:
+		__category.value = value
+
+	var __equippedThemeId: PBField
+	func get_equippedThemeId() -> String:
+		return __equippedThemeId.value
+	func clear_equippedThemeId() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__equippedThemeId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_equippedThemeId(value : String) -> void:
+		__equippedThemeId.value = value
+
+	var __equippedCardBackId: PBField
+	func get_equippedCardBackId() -> String:
+		return __equippedCardBackId.value
+	func clear_equippedCardBackId() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__equippedCardBackId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_equippedCardBackId(value : String) -> void:
+		__equippedCardBackId.value = value
+
+	var __equippedEmoteId: PBField
+	func get_equippedEmoteId() -> String:
+		return __equippedEmoteId.value
+	func clear_equippedEmoteId() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__equippedEmoteId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_equippedEmoteId(value : String) -> void:
+		__equippedEmoteId.value = value
+
+	var __updatedCardVariant: PBField
+	func get_updatedCardVariant() -> CardVariantPreferenceP:
+		return __updatedCardVariant.value
+	func clear_updatedCardVariant() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__updatedCardVariant.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_updatedCardVariant() -> CardVariantPreferenceP:
+		__updatedCardVariant.value = CardVariantPreferenceP.new()
+		return __updatedCardVariant.value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 class ServerMessage:
 	func _init():
 		var service
@@ -1388,6 +1864,24 @@ class ServerMessage:
 		service.func_ref = Callable(self, "new_cardVariantsResponse")
 		data[__cardVariantsResponse.tag] = service
 
+		__storeCatalogResponse = PBField.new("storeCatalogResponse", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __storeCatalogResponse
+		service.func_ref = Callable(self, "new_storeCatalogResponse")
+		data[__storeCatalogResponse.tag] = service
+
+		__purchaseResult = PBField.new("purchaseResult", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __purchaseResult
+		service.func_ref = Callable(self, "new_purchaseResult")
+		data[__purchaseResult.tag] = service
+
+		__equipCosmeticResponse = PBField.new("equipCosmeticResponse", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __equipCosmeticResponse
+		service.func_ref = Callable(self, "new_equipCosmeticResponse")
+		data[__equipCosmeticResponse.tag] = service
+
 	var data = {}
 
 	var __loginResponse: PBField
@@ -1412,6 +1906,12 @@ class ServerMessage:
 		data[6].state = PB_SERVICE_STATE.UNFILLED
 		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__loginResponse.value = LoginResponse.new()
 		return __loginResponse.value
 
@@ -1437,6 +1937,12 @@ class ServerMessage:
 		data[6].state = PB_SERVICE_STATE.UNFILLED
 		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__newGame.value = NewGame.new()
 		return __newGame.value
 
@@ -1462,6 +1968,12 @@ class ServerMessage:
 		data[6].state = PB_SERVICE_STATE.UNFILLED
 		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__newDraft.value = NewDraft.new()
 		return __newDraft.value
 
@@ -1487,6 +1999,12 @@ class ServerMessage:
 		data[6].state = PB_SERVICE_STATE.UNFILLED
 		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__getCollectionResponse.value = GetCollectionResponse.new()
 		return __getCollectionResponse.value
 
@@ -1512,6 +2030,12 @@ class ServerMessage:
 		data[6].state = PB_SERVICE_STATE.UNFILLED
 		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__runStateUpdate.value = RunStateUpdate.new()
 		return __runStateUpdate.value
 
@@ -1537,6 +2061,12 @@ class ServerMessage:
 		data[6].state = PB_SERVICE_STATE.FILLED
 		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__activeRunsResponse.value = ActiveRunsResponse.new()
 		return __activeRunsResponse.value
 
@@ -1562,8 +2092,107 @@ class ServerMessage:
 		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[6].state = PB_SERVICE_STATE.UNFILLED
 		data[7].state = PB_SERVICE_STATE.FILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
 		__cardVariantsResponse.value = CardVariantsResponse.new()
 		return __cardVariantsResponse.value
+
+	var __storeCatalogResponse: PBField
+	func has_storeCatalogResponse() -> bool:
+		return data[8].state == PB_SERVICE_STATE.FILLED
+	func get_storeCatalogResponse() -> StoreCatalogResponse:
+		return __storeCatalogResponse.value
+	func clear_storeCatalogResponse() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_storeCatalogResponse() -> StoreCatalogResponse:
+		__loginResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__newGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__newDraft.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollectionResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__runStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		data[8].state = PB_SERVICE_STATE.FILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = StoreCatalogResponse.new()
+		return __storeCatalogResponse.value
+
+	var __purchaseResult: PBField
+	func has_purchaseResult() -> bool:
+		return data[9].state == PB_SERVICE_STATE.FILLED
+	func get_purchaseResult() -> PurchaseResult:
+		return __purchaseResult.value
+	func clear_purchaseResult() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_purchaseResult() -> PurchaseResult:
+		__loginResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__newGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__newDraft.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollectionResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__runStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		data[9].state = PB_SERVICE_STATE.FILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = PurchaseResult.new()
+		return __purchaseResult.value
+
+	var __equipCosmeticResponse: PBField
+	func has_equipCosmeticResponse() -> bool:
+		return data[10].state == PB_SERVICE_STATE.FILLED
+	func get_equipCosmeticResponse() -> EquipCosmeticResponse:
+		return __equipCosmeticResponse.value
+	func clear_equipCosmeticResponse() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_equipCosmeticResponse() -> EquipCosmeticResponse:
+		__loginResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__newGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__newDraft.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollectionResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__runStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		data[10].state = PB_SERVICE_STATE.FILLED
+		__equipCosmeticResponse.value = EquipCosmeticResponse.new()
+		return __equipCosmeticResponse.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -6912,6 +7541,404 @@ class SideboardStateP:
 		__rejected.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
 	func set_rejected(value : bool) -> void:
 		__rejected.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+enum CosmeticCategoryP {
+	COSMETIC_CATEGORY_UNSPECIFIED = 0,
+	COSMETIC_CATEGORY_CARD_VARIANT = 1,
+	COSMETIC_CATEGORY_FOIL_STYLE = 2,
+	COSMETIC_CATEGORY_THEME = 3,
+	COSMETIC_CATEGORY_CARD_BACK = 4,
+	COSMETIC_CATEGORY_EMOTE = 5
+}
+
+enum PurchaseStatusP {
+	PURCHASE_STATUS_UNSPECIFIED = 0,
+	PURCHASE_STATUS_SUCCEEDED = 1,
+	PURCHASE_STATUS_IDEMPOTENT_REPLAY = 2,
+	PURCHASE_STATUS_INSUFFICIENT_BALANCE = 3,
+	PURCHASE_STATUS_ALREADY_OWNED = 4,
+	PURCHASE_STATUS_ITEM_NOT_FOUND = 5,
+	PURCHASE_STATUS_INVALID_PROVIDER = 6,
+	PURCHASE_STATUS_RECEIPT_INVALID = 7,
+	PURCHASE_STATUS_IDEMPOTENCY_CONFLICT = 8,
+	PURCHASE_STATUS_REJECTED = 9
+}
+
+class StoreItemP:
+	func _init():
+		var service
+
+		__itemId = PBField.new("itemId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __itemId
+		data[__itemId.tag] = service
+
+		__category = PBField.new("category", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __category
+		data[__category.tag] = service
+
+		__displayName = PBField.new("displayName", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __displayName
+		data[__displayName.tag] = service
+
+		__description = PBField.new("description", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __description
+		data[__description.tag] = service
+
+		__faction = PBField.new("faction", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __faction
+		data[__faction.tag] = service
+
+		__shardPrice = PBField.new("shardPrice", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __shardPrice
+		data[__shardPrice.tag] = service
+
+		__featured = PBField.new("featured", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __featured
+		data[__featured.tag] = service
+
+		__starterFree = PBField.new("starterFree", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __starterFree
+		data[__starterFree.tag] = service
+
+		__owned = PBField.new("owned", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __owned
+		data[__owned.tag] = service
+
+		__equipped = PBField.new("equipped", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __equipped
+		data[__equipped.tag] = service
+
+		__entitlementKey = PBField.new("entitlementKey", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 11, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __entitlementKey
+		data[__entitlementKey.tag] = service
+
+		__targetId = PBField.new("targetId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 12, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __targetId
+		data[__targetId.tag] = service
+
+		__variantId = PBField.new("variantId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 13, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __variantId
+		data[__variantId.tag] = service
+
+		__foilStyle = PBField.new("foilStyle", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 14, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __foilStyle
+		data[__foilStyle.tag] = service
+
+		__previewAsset = PBField.new("previewAsset", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 15, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __previewAsset
+		data[__previewAsset.tag] = service
+
+		__accentHex = PBField.new("accentHex", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 16, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __accentHex
+		data[__accentHex.tag] = service
+
+	var data = {}
+
+	var __itemId: PBField
+	func get_itemId() -> String:
+		return __itemId.value
+	func clear_itemId() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__itemId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_itemId(value : String) -> void:
+		__itemId.value = value
+
+	var __category: PBField
+	func get_category():
+		return __category.value
+	func clear_category() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__category.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_category(value) -> void:
+		__category.value = value
+
+	var __displayName: PBField
+	func get_displayName() -> String:
+		return __displayName.value
+	func clear_displayName() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__displayName.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_displayName(value : String) -> void:
+		__displayName.value = value
+
+	var __description: PBField
+	func get_description() -> String:
+		return __description.value
+	func clear_description() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__description.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_description(value : String) -> void:
+		__description.value = value
+
+	var __faction: PBField
+	func get_faction() -> String:
+		return __faction.value
+	func clear_faction() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__faction.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_faction(value : String) -> void:
+		__faction.value = value
+
+	var __shardPrice: PBField
+	func get_shardPrice() -> int:
+		return __shardPrice.value
+	func clear_shardPrice() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__shardPrice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_shardPrice(value : int) -> void:
+		__shardPrice.value = value
+
+	var __featured: PBField
+	func get_featured() -> bool:
+		return __featured.value
+	func clear_featured() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__featured.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_featured(value : bool) -> void:
+		__featured.value = value
+
+	var __starterFree: PBField
+	func get_starterFree() -> bool:
+		return __starterFree.value
+	func clear_starterFree() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__starterFree.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_starterFree(value : bool) -> void:
+		__starterFree.value = value
+
+	var __owned: PBField
+	func get_owned() -> bool:
+		return __owned.value
+	func clear_owned() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__owned.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_owned(value : bool) -> void:
+		__owned.value = value
+
+	var __equipped: PBField
+	func get_equipped() -> bool:
+		return __equipped.value
+	func clear_equipped() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__equipped.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_equipped(value : bool) -> void:
+		__equipped.value = value
+
+	var __entitlementKey: PBField
+	func get_entitlementKey() -> String:
+		return __entitlementKey.value
+	func clear_entitlementKey() -> void:
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__entitlementKey.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_entitlementKey(value : String) -> void:
+		__entitlementKey.value = value
+
+	var __targetId: PBField
+	func get_targetId() -> String:
+		return __targetId.value
+	func clear_targetId() -> void:
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__targetId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_targetId(value : String) -> void:
+		__targetId.value = value
+
+	var __variantId: PBField
+	func get_variantId() -> String:
+		return __variantId.value
+	func clear_variantId() -> void:
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__variantId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_variantId(value : String) -> void:
+		__variantId.value = value
+
+	var __foilStyle: PBField
+	func get_foilStyle():
+		return __foilStyle.value
+	func clear_foilStyle() -> void:
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__foilStyle.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_foilStyle(value) -> void:
+		__foilStyle.value = value
+
+	var __previewAsset: PBField
+	func get_previewAsset() -> String:
+		return __previewAsset.value
+	func clear_previewAsset() -> void:
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__previewAsset.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_previewAsset(value : String) -> void:
+		__previewAsset.value = value
+
+	var __accentHex: PBField
+	func get_accentHex() -> String:
+		return __accentHex.value
+	func clear_accentHex() -> void:
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__accentHex.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_accentHex(value : String) -> void:
+		__accentHex.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class StorePurchaseReceiptP:
+	func _init():
+		var service
+
+		__transactionId = PBField.new("transactionId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __transactionId
+		data[__transactionId.tag] = service
+
+		__idempotencyKey = PBField.new("idempotencyKey", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __idempotencyKey
+		data[__idempotencyKey.tag] = service
+
+		__itemId = PBField.new("itemId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __itemId
+		data[__itemId.tag] = service
+
+		__providerId = PBField.new("providerId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __providerId
+		data[__providerId.tag] = service
+
+		__shardsCharged = PBField.new("shardsCharged", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __shardsCharged
+		data[__shardsCharged.tag] = service
+
+		__balanceAfter = PBField.new("balanceAfter", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __balanceAfter
+		data[__balanceAfter.tag] = service
+
+		__purchasedAtEpochMs = PBField.new("purchasedAtEpochMs", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __purchasedAtEpochMs
+		data[__purchasedAtEpochMs.tag] = service
+
+	var data = {}
+
+	var __transactionId: PBField
+	func get_transactionId() -> String:
+		return __transactionId.value
+	func clear_transactionId() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__transactionId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_transactionId(value : String) -> void:
+		__transactionId.value = value
+
+	var __idempotencyKey: PBField
+	func get_idempotencyKey() -> String:
+		return __idempotencyKey.value
+	func clear_idempotencyKey() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__idempotencyKey.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_idempotencyKey(value : String) -> void:
+		__idempotencyKey.value = value
+
+	var __itemId: PBField
+	func get_itemId() -> String:
+		return __itemId.value
+	func clear_itemId() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__itemId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_itemId(value : String) -> void:
+		__itemId.value = value
+
+	var __providerId: PBField
+	func get_providerId() -> String:
+		return __providerId.value
+	func clear_providerId() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__providerId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_providerId(value : String) -> void:
+		__providerId.value = value
+
+	var __shardsCharged: PBField
+	func get_shardsCharged() -> int:
+		return __shardsCharged.value
+	func clear_shardsCharged() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__shardsCharged.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_shardsCharged(value : int) -> void:
+		__shardsCharged.value = value
+
+	var __balanceAfter: PBField
+	func get_balanceAfter() -> int:
+		return __balanceAfter.value
+	func clear_balanceAfter() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__balanceAfter.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_balanceAfter(value : int) -> void:
+		__balanceAfter.value = value
+
+	var __purchasedAtEpochMs: PBField
+	func get_purchasedAtEpochMs() -> int:
+		return __purchasedAtEpochMs.value
+	func clear_purchasedAtEpochMs() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__purchasedAtEpochMs.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_purchasedAtEpochMs(value : int) -> void:
+		__purchasedAtEpochMs.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

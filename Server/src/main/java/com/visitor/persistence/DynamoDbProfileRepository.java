@@ -7,14 +7,17 @@ import software.amazon.awssdk.services.dynamodb.model.GetItemResponse;
 import software.amazon.awssdk.services.dynamodb.model.PutItemRequest;
 import software.amazon.awssdk.services.dynamodb.model.UpdateItemRequest;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.LinkedHashSet;
+import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
 import java.util.UUID;
+import java.util.concurrent.ConcurrentHashMap;
 
 /**
  * DynamoDB implementation of {@link ProfileRepository} backed by table {@code <prefix>profiles}
@@ -23,10 +26,15 @@ import java.util.UUID;
 public final class DynamoDbProfileRepository implements ProfileRepository {
     private final DynamoDbClient client;
     private final String tableName;
+    private final ConcurrentHashMap<UUID, Object> playerLocks = new ConcurrentHashMap<>();
 
     public DynamoDbProfileRepository(DynamoDbClient client, String tableName) {
         this.client = Objects.requireNonNull(client, "client");
         this.tableName = Objects.requireNonNull(tableName, "tableName");
+    }
+
+    private Object lockFor(UUID playerId) {
+        return playerLocks.computeIfAbsent(playerId, k -> new Object());
     }
 
     @Override
@@ -56,13 +64,13 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
         item.put("tutorialComplete", AttributeValue.fromBool(profile.tutorialComplete));
         if (!profile.tutorialCompletedChapters.isEmpty()) {
             item.put("tutorialCompletedChapters",
-                    AttributeValue.fromSs(new java.util.ArrayList<>(profile.tutorialCompletedChapters)));
+                    AttributeValue.fromSs(new ArrayList<>(profile.tutorialCompletedChapters)));
         }
         putRankAttributes(item, "constructed", profile.constructedRank);
         putRankAttributes(item, "draft", profile.draftRank);
         if (!profile.ownedCardVariants.isEmpty()) {
             item.put("ownedCardVariants",
-                    AttributeValue.fromSs(new java.util.ArrayList<>(profile.ownedCardVariants)));
+                    AttributeValue.fromSs(new ArrayList<>(profile.ownedCardVariants)));
         }
         if (!profile.selectedCardVariants.isEmpty()) {
             Map<String, AttributeValue> variantMap = new HashMap<>(profile.selectedCardVariants.size());
@@ -75,6 +83,28 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
             if (!variantMap.isEmpty()) {
                 item.put("selectedCardVariants", AttributeValue.fromM(variantMap));
             }
+        }
+        item.put("cosmeticCurrencyBalance", AttributeValue.fromN(Integer.toString(profile.cosmeticCurrencyBalance)));
+        if (!profile.ownedCosmetics.isEmpty()) {
+            item.put("ownedCosmetics", AttributeValue.fromSs(new ArrayList<>(profile.ownedCosmetics)));
+        }
+        item.put("equippedThemeId", AttributeValue.fromS(profile.equippedThemeId));
+        item.put("equippedCardBackId", AttributeValue.fromS(profile.equippedCardBackId));
+        item.put("equippedEmoteId", AttributeValue.fromS(profile.equippedEmoteId));
+        if (!profile.storeTransactions.isEmpty()) {
+            List<AttributeValue> txList = new ArrayList<>(profile.storeTransactions.size());
+            for (StoreTransactionRecord tx : profile.storeTransactions) {
+                Map<String, AttributeValue> txMap = new HashMap<>();
+                txMap.put("transactionId", AttributeValue.fromS(tx.transactionId));
+                txMap.put("idempotencyKey", AttributeValue.fromS(tx.idempotencyKey));
+                txMap.put("itemId", AttributeValue.fromS(tx.itemId));
+                txMap.put("providerId", AttributeValue.fromS(tx.providerId));
+                txMap.put("shardsCharged", AttributeValue.fromN(Integer.toString(tx.shardsCharged)));
+                txMap.put("balanceAfter", AttributeValue.fromN(Integer.toString(tx.balanceAfter)));
+                txMap.put("purchasedAtEpochMs", AttributeValue.fromN(Long.toString(tx.purchasedAtEpochMs)));
+                txList.add(AttributeValue.fromM(txMap));
+            }
+            item.put("storeTransactions", AttributeValue.fromL(txList));
         }
         client.putItem(PutItemRequest.builder()
                 .tableName(tableName)
@@ -162,17 +192,102 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
     public void updateCardVariantPreference(UUID playerId, String canonicalCardId,
                                             String encodedSpec, long updatedAtEpochMs) {
         if (playerId == null || canonicalCardId == null || canonicalCardId.isBlank()) return;
-        PlayerProfileRecord base = findById(playerId)
-                .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, "", updatedAtEpochMs));
-        upsert(base.withCardVariantPreference(canonicalCardId, encodedSpec, updatedAtEpochMs));
+        synchronized (lockFor(playerId)) {
+            PlayerProfileRecord base = findById(playerId)
+                    .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, "", updatedAtEpochMs));
+            upsert(base.withCardVariantPreference(canonicalCardId, encodedSpec, updatedAtEpochMs));
+        }
     }
 
     @Override
     public void grantCardVariantOwnership(UUID playerId, String ownershipKey, long updatedAtEpochMs) {
         if (playerId == null || ownershipKey == null || ownershipKey.isBlank()) return;
-        PlayerProfileRecord base = findById(playerId)
-                .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, "", updatedAtEpochMs));
-        upsert(base.withOwnedCardVariant(ownershipKey, updatedAtEpochMs));
+        synchronized (lockFor(playerId)) {
+            PlayerProfileRecord base = findById(playerId)
+                    .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, "", updatedAtEpochMs));
+            upsert(base.withOwnedCardVariant(ownershipKey, updatedAtEpochMs));
+        }
+    }
+
+    @Override
+    public PlayerProfileRecord creditCosmeticCurrency(UUID playerId, int amount, long updatedAtEpochMs) {
+        if (playerId == null) return null;
+        int positive = Math.max(0, amount);
+        synchronized (lockFor(playerId)) {
+            PlayerProfileRecord base = findById(playerId)
+                    .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, "", updatedAtEpochMs));
+            if (positive == 0) {
+                return base;
+            }
+            return upsert(base.withCosmeticCurrencyDelta(positive, updatedAtEpochMs));
+        }
+    }
+
+    @Override
+    public CosmeticPurchaseCommit commitCosmeticPurchase(UUID playerId,
+                                                         String itemId,
+                                                         String idempotencyKey,
+                                                         String providerId,
+                                                         int shardsToDebit,
+                                                         Set<String> grantedCosmeticKeys,
+                                                         Set<String> grantedCardVariantKeys,
+                                                         long nowEpochMs) {
+        if (playerId == null || itemId == null || itemId.isBlank()
+                || idempotencyKey == null || idempotencyKey.isBlank()) {
+            throw new IllegalArgumentException("playerId, itemId, and idempotencyKey are required");
+        }
+        String cleanItemId = itemId.trim();
+        String cleanKey = idempotencyKey.trim();
+        int cleanDebit = Math.max(0, shardsToDebit);
+        synchronized (lockFor(playerId)) {
+            PlayerProfileRecord base = findById(playerId)
+                    .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, "", nowEpochMs));
+            Optional<StoreTransactionRecord> existingTx = base.findTransactionByIdempotencyKey(cleanKey);
+            if (existingTx.isPresent()) {
+                StoreTransactionRecord tx = existingTx.get();
+                if (cleanItemId.equals(tx.itemId)) {
+                    return new CosmeticPurchaseCommit(
+                            CosmeticPurchaseCommit.Outcome.IDEMPOTENT_REPLAY, base, tx);
+                }
+                return new CosmeticPurchaseCommit(
+                        CosmeticPurchaseCommit.Outcome.IDEMPOTENCY_CONFLICT, base, tx);
+            }
+            if (base.ownedCosmetics.contains(cleanItemId)) {
+                return new CosmeticPurchaseCommit(
+                        CosmeticPurchaseCommit.Outcome.ALREADY_OWNED, base, null);
+            }
+            if (cleanDebit > 0 && base.cosmeticCurrencyBalance < cleanDebit) {
+                return new CosmeticPurchaseCommit(
+                        CosmeticPurchaseCommit.Outcome.INSUFFICIENT_BALANCE, base, null);
+            }
+            int balanceAfter = base.cosmeticCurrencyBalance - cleanDebit;
+            String txId = "tx_" + UUID.randomUUID().toString().replace("-", "");
+            StoreTransactionRecord tx = new StoreTransactionRecord(
+                    txId, cleanKey, cleanItemId, providerId, cleanDebit, balanceAfter, nowEpochMs);
+            Set<String> allCosmetics = new LinkedHashSet<>();
+            allCosmetics.add(cleanItemId);
+            if (grantedCosmeticKeys != null) {
+                allCosmetics.addAll(grantedCosmeticKeys);
+            }
+            PlayerProfileRecord updated = upsert(base.withCosmeticPurchase(
+                    cleanDebit, allCosmetics, grantedCardVariantKeys, tx, nowEpochMs));
+            return new CosmeticPurchaseCommit(CosmeticPurchaseCommit.Outcome.COMMITTED, updated, tx);
+        }
+    }
+
+    @Override
+    public PlayerProfileRecord updateEquippedCosmetics(UUID playerId,
+                                                       String equippedThemeId,
+                                                       String equippedCardBackId,
+                                                       String equippedEmoteId,
+                                                       long updatedAtEpochMs) {
+        if (playerId == null) return null;
+        synchronized (lockFor(playerId)) {
+            PlayerProfileRecord base = findById(playerId)
+                    .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, "", updatedAtEpochMs));
+            return upsert(base.withEquippedCosmetics(
+                    equippedThemeId, equippedCardBackId, equippedEmoteId, updatedAtEpochMs));
+        }
     }
 
     private static void putRankAttributes(Map<String, AttributeValue> item, String prefix, PlayerRankRecord rank) {
@@ -228,10 +343,45 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
                 }
             }
         }
+        int cosmeticBalance = (int) parseLong(item.get("cosmeticCurrencyBalance"), 0L);
+        Set<String> ownedCosmetics = new LinkedHashSet<>();
+        if (item.containsKey("ownedCosmetics") && item.get("ownedCosmetics").hasSs()) {
+            ownedCosmetics.addAll(item.get("ownedCosmetics").ss());
+        }
+        String equippedTheme = parseString(item.get("equippedThemeId"), PlayerProfileRecord.DEFAULT_THEME_ID);
+        String equippedCardBack = parseString(item.get("equippedCardBackId"), PlayerProfileRecord.DEFAULT_CARD_BACK_ID);
+        String equippedEmote = parseString(item.get("equippedEmoteId"), PlayerProfileRecord.DEFAULT_EMOTE_ID);
+        List<StoreTransactionRecord> storeTxs = new ArrayList<>();
+        if (item.containsKey("storeTransactions") && item.get("storeTransactions").hasL()) {
+            for (AttributeValue entry : item.get("storeTransactions").l()) {
+                if (entry != null && entry.hasM()) {
+                    Map<String, AttributeValue> m = entry.m();
+                    String txId = parseString(m.get("transactionId"), "");
+                    String idemp = parseString(m.get("idempotencyKey"), "");
+                    String itemId = parseString(m.get("itemId"), "");
+                    if (!txId.isEmpty() && !idemp.isEmpty() && !itemId.isEmpty()) {
+                        storeTxs.add(new StoreTransactionRecord(
+                                txId,
+                                idemp,
+                                itemId,
+                                parseString(m.get("providerId"), ""),
+                                (int) parseLong(m.get("shardsCharged"), 0L),
+                                (int) parseLong(m.get("balanceAfter"), 0L),
+                                parseLong(m.get("purchasedAtEpochMs"), 0L)));
+                    }
+                }
+            }
+        }
         return new PlayerProfileRecord(
                 playerId, displayName, createdAt, updatedAt,
                 played, won, lost, chapters, tutorialComplete,
-                constructed, draft, ownedVariants, selectedVariants);
+                constructed, draft, ownedVariants, selectedVariants,
+                cosmeticBalance, ownedCosmetics, equippedTheme, equippedCardBack, equippedEmote, storeTxs);
+    }
+
+    private static String parseString(AttributeValue val, String fallback) {
+        if (val == null || val.s() == null || val.s().isBlank()) return fallback;
+        return val.s();
     }
 
     private static long parseLong(AttributeValue val, long fallback) {
@@ -243,3 +393,4 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
         }
     }
 }
+

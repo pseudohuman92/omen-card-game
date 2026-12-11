@@ -165,6 +165,7 @@ public class GameServer {
     private final RunMatchmakingQueue constructedBo3RunMatchmaker;
     private final RunMatchmakingQueue draftBo3RunMatchmaker;
     private final EmoteRateLimiter emoteRateLimiter;
+    private final com.visitor.store.CosmeticStoreService cosmeticStoreService;
     private final ScheduledExecutorService matchmakingSweepExecutor;
     private final ScheduledExecutorService bo3TimerExecutor;
     private final ConcurrentMap<UUID, MatchRankSettlement> matchRankSettlements = new ConcurrentHashMap<>();
@@ -219,6 +220,8 @@ public class GameServer {
         this.constructedBo3RunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.CONSTRUCTED, () -> this.clockMillis.getAsLong());
         this.draftBo3RunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.DRAFT, () -> this.clockMillis.getAsLong());
         this.emoteRateLimiter = new EmoteRateLimiter(() -> this.clockMillis.getAsLong());
+        this.cosmeticStoreService = new com.visitor.store.CosmeticStoreService(
+                this.persistenceProvider.profiles(), () -> this.clockMillis.getAsLong());
         this.bo3TimerExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "omen-bo3-sideboard-timer");
             t.setDaemon(true);
@@ -246,6 +249,10 @@ public class GameServer {
 
     public EmoteRateLimiter getEmoteRateLimiter() {
         return emoteRateLimiter;
+    }
+
+    public com.visitor.store.CosmeticStoreService getCosmeticStoreService() {
+        return cosmeticStoreService;
     }
 
     public void setSideboardDurationMillis(long durationMillis) {
@@ -842,12 +849,27 @@ public class GameServer {
      * Validate and relay an in-match emote without ever throwing/disconnecting on invalid IDs,
      * non-participants, ended games, or rate-limit rejections.
      */
+    private boolean canSeatUseEmote(UUID matchOrSeriesId, UUID seatId, String emoteId) {
+        if (!EmoteRegistry.isValidFormat(emoteId)) {
+            return false;
+        }
+        if (EmoteRegistry.canUse(emoteId, null)) {
+            return true;
+        }
+        UUID ownerSessionId = seatId;
+        GameMetadata meta = matchOrSeriesId == null ? null : gameMetadata.get(matchOrSeriesId);
+        if (meta != null && meta.seatOwners.containsKey(seatId)) {
+            ownerSessionId = meta.seatOwners.get(seatId);
+        }
+        return cosmeticStoreService.canUseEmote(ownerSessionId, emoteId);
+    }
+
     private CompletableFuture<Void> handleSendEmote(UUID gameID, UUID sender, ClientGameMessages.SendEmote request) {
         if (gameID == null || sender == null || request == null) {
             return CompletableFuture.completedFuture(null);
         }
         String emoteId = request.getEmoteId();
-        if (!EmoteRegistry.canUse(emoteId, null)) {
+        if (!canSeatUseEmote(gameID, sender, emoteId)) {
             LOG.fine(() -> "Ignored unknown/unauthorized emote matchId=" + gameID + " playerId=" + sender);
             return CompletableFuture.completedFuture(null);
         }
@@ -874,7 +896,7 @@ public class GameServer {
             return;
         }
         String emoteId = request.getEmoteId();
-        if (!EmoteRegistry.canUse(emoteId, null)) {
+        if (!canSeatUseEmote(series.seriesId, sender, emoteId)) {
             return;
         }
         EmoteRateLimiter.Decision decision = emoteRateLimiter.tryAcquire(series.seriesId, sender);
@@ -1000,7 +1022,11 @@ public class GameServer {
             LOG.log(Level.WARNING, "Failed to load active tournament runs sessionId=" + record.sessionId, ex);
         }
         List<Types.CardVariantPreferenceP> variantPrefs = toVariantPreferenceProtos(profile);
-        Set<String> ownedVariants = profile != null ? profile.ownedCardVariants : Collections.emptySet();
+        Set<String> ownedVariants = profile != null ? profile.allEntitlementKeys() : Collections.emptySet();
+        int shardBalance = profile != null ? profile.cosmeticCurrencyBalance : 0;
+        List<String> ownedCosmetics = cosmeticStoreService.computeOwnedItemIds(profile);
+        String equippedTheme = profile != null ? profile.equippedThemeId : PlayerProfileRecord.DEFAULT_THEME_ID;
+        String equippedCardBack = profile != null ? profile.equippedCardBackId : PlayerProfileRecord.DEFAULT_CARD_BACK_ID;
         try {
             connection.send(ServerMessage.newBuilder().setLoginResponse(LoginResponse.newBuilder()
                     .setGameId(ownedGameId != null ? ownedGameId.toString() : "")
@@ -1012,7 +1038,11 @@ public class GameServer {
                     .setDraftRank(RatingCalculator.toProto(draftRank))
                     .addAllActiveRuns(activeRunProtos)
                     .addAllSelectedCardVariants(variantPrefs)
-                    .addAllOwnedCardVariants(ownedVariants)));
+                    .addAllOwnedCardVariants(ownedVariants)
+                    .setCosmeticCurrencyBalance(shardBalance)
+                    .addAllOwnedCosmetics(ownedCosmetics)
+                    .setEquippedThemeId(equippedTheme)
+                    .setEquippedCardBackId(equippedCardBack)));
         } catch (IOException | EncodeException ex) {
             LOG.log(SEVERE, "Failed to send login response sessionId=" + record.sessionId, ex);
         }
@@ -1022,6 +1052,7 @@ public class GameServer {
         if (profile == null || profile.selectedCardVariants.isEmpty()) {
             return Collections.emptyList();
         }
+        Set<String> entitlements = profile.allEntitlementKeys();
         List<Types.CardVariantPreferenceP> out = new ArrayList<>(profile.selectedCardVariants.size());
         for (Map.Entry<String, String> entry : profile.selectedCardVariants.entrySet()) {
             String canonical = com.visitor.card.CardVariantRegistry.resolveCanonicalId(entry.getKey());
@@ -1030,7 +1061,7 @@ public class GameServer {
             com.visitor.card.CardVariantRegistry.CardVariantSpec normalized =
                     com.visitor.card.CardVariantRegistry.normalizeForCard(
                             canonical, decoded.artVariantId, decoded.foilStyle,
-                            profile.playerId, profile.ownedCardVariants);
+                            profile.playerId, entitlements);
             if (!normalized.isStandard()) {
                 out.add(normalized.toPreferenceProto(canonical));
             }
@@ -1047,6 +1078,7 @@ public class GameServer {
             if (profile == null || profile.selectedCardVariants.isEmpty()) {
                 return Collections.emptyMap();
             }
+            Set<String> entitlements = profile.allEntitlementKeys();
             Map<String, com.visitor.card.CardVariantRegistry.CardVariantSpec> resolved = new LinkedHashMap<>();
             for (Map.Entry<String, String> entry : profile.selectedCardVariants.entrySet()) {
                 String canonical = com.visitor.card.CardVariantRegistry.resolveCanonicalId(entry.getKey());
@@ -1055,7 +1087,7 @@ public class GameServer {
                 com.visitor.card.CardVariantRegistry.CardVariantSpec normalized =
                         com.visitor.card.CardVariantRegistry.normalizeForCard(
                                 canonical, decoded.artVariantId, decoded.foilStyle,
-                                sessionId, profile.ownedCardVariants);
+                                sessionId, entitlements);
                 if (!normalized.isStandard()) {
                     resolved.put(canonical, normalized);
                 }
@@ -1101,7 +1133,7 @@ public class GameServer {
         }
         long now = clockMillis.getAsLong();
         PlayerProfileRecord profile = persistenceProvider.profiles().findById(sessionId).orElse(null);
-        Set<String> owned = profile != null ? profile.ownedCardVariants : Collections.emptySet();
+        Set<String> owned = profile != null ? profile.allEntitlementKeys() : Collections.emptySet();
         int limit = Math.min(preferences.size(), 128);
         for (int i = 0; i < limit; i++) {
             Types.CardVariantPreferenceP pref = preferences.get(i);
@@ -1134,11 +1166,12 @@ public class GameServer {
             rejected = true;
             errorMessage = "Unknown card identifier.";
         } else {
+            Set<String> entitlements = profile.allEntitlementKeys();
             boolean ownedOk = com.visitor.card.CardVariantRegistry.isSelectionOwned(
-                    canonical, rawArtVariantId, rawFoilStyle, sessionId, profile.ownedCardVariants);
+                    canonical, rawArtVariantId, rawFoilStyle, sessionId, entitlements);
             com.visitor.card.CardVariantRegistry.CardVariantSpec normalized =
                     com.visitor.card.CardVariantRegistry.normalizeForCard(
-                            canonical, rawArtVariantId, rawFoilStyle, sessionId, profile.ownedCardVariants);
+                            canonical, rawArtVariantId, rawFoilStyle, sessionId, entitlements);
             persistenceProvider.profiles().updateCardVariantPreference(
                     sessionId, canonical, normalized.encodeStorageValue(), now);
             if (!ownedOk) {
@@ -1165,13 +1198,60 @@ public class GameServer {
                                           String errorMessage) {
         ServerMessages.CardVariantsResponse.Builder resp = ServerMessages.CardVariantsResponse.newBuilder()
                 .addAllSelectedVariants(toVariantPreferenceProtos(profile))
-                .addAllOwnedVariants(profile != null ? profile.ownedCardVariants : Collections.emptySet())
+                .addAllOwnedVariants(profile != null ? profile.allEntitlementKeys() : Collections.emptySet())
                 .addAllAvailableVariants(com.visitor.card.CardVariantRegistry.toCatalogProtos())
                 .setRejected(rejected)
                 .setErrorMessage(errorMessage == null ? "" : errorMessage);
         sendProfileMessageSafely(sessionId, username,
                 ServerMessage.newBuilder().setCardVariantsResponse(resp),
                 "card variants update");
+    }
+
+    public synchronized ServerMessages.StoreCatalogResponse sendStoreCatalog(UUID sessionId, String username) {
+        if (sessionId == null) {
+            return null;
+        }
+        ServerMessages.StoreCatalogResponse response = cosmeticStoreService.buildCatalogResponse(sessionId);
+        sendProfileMessageSafely(sessionId, username,
+                ServerMessage.newBuilder().setStoreCatalogResponse(response),
+                "store catalog response");
+        return response;
+    }
+
+    public synchronized ServerMessages.PurchaseResult purchaseCosmetic(
+            UUID sessionId,
+            String username,
+            com.visitor.protocol.ClientMessages.PurchaseCosmetic req) {
+        if (sessionId == null || req == null) {
+            return null;
+        }
+        ServerMessages.PurchaseResult result = cosmeticStoreService.purchase(
+                sessionId,
+                req.getItemId(),
+                req.getIdempotencyKey(),
+                req.getProviderId(),
+                req.getExternalReceipt());
+        sendProfileMessageSafely(sessionId, username,
+                ServerMessage.newBuilder().setPurchaseResult(result),
+                "store purchase result");
+        return result;
+    }
+
+    public synchronized ServerMessages.EquipCosmeticResponse equipCosmetic(
+            UUID sessionId,
+            String username,
+            com.visitor.protocol.ClientMessages.EquipCosmetic req) {
+        if (sessionId == null || req == null) {
+            return null;
+        }
+        ServerMessages.EquipCosmeticResponse response = cosmeticStoreService.equip(
+                sessionId,
+                req.getItemId(),
+                req.getTargetCardId());
+        sendProfileMessageSafely(sessionId, username,
+                ServerMessage.newBuilder().setEquipCosmeticResponse(response),
+                "equip cosmetic response");
+        return response;
     }
 
     synchronized void removeAuthenticatedConnection(UUID sessionId, GeneralEndpoint connection) {
@@ -2566,6 +2646,9 @@ public class GameServer {
         try {
             persistenceProvider.profiles().updateRank(winnerSessionId, ladderName, outcome.winner.newRank, now);
             persistenceProvider.profiles().updateRank(loserSessionId, ladderName, outcome.loser.newRank, now);
+            if (outcome.winner.protoUpdate.getPromoted()) {
+                cosmeticStoreService.awardRankPromotionShards(winnerSessionId, outcome.winner.protoUpdate);
+            }
         } catch (RuntimeException ex) {
             LOG.log(Level.WARNING, "Failed to persist PvP rank updates ladder=" + ladderName, ex);
         }
@@ -2661,6 +2744,16 @@ public class GameServer {
             settleRunMatch(matchId, meta, winnerSeatId);
         }
         matchRunSettlements.remove(matchId);
+        if (meta != null && !humanOutcomes.isEmpty()) {
+            for (Map.Entry<UUID, Boolean> outcomeEntry : humanOutcomes.entrySet()) {
+                try {
+                    cosmeticStoreService.awardMatchShards(
+                            outcomeEntry.getKey(), meta.gameType, Boolean.TRUE.equals(outcomeEntry.getValue()));
+                } catch (RuntimeException ex) {
+                    LOG.log(Level.WARNING, "Failed to award match cosmetic shards matchId=" + matchId, ex);
+                }
+            }
+        }
         Map<String, MatchRankDeltaRecord> rankDeltas = settlement != null
                 ? settlement.deltasByPlayerId
                 : Collections.emptyMap();
@@ -3017,6 +3110,13 @@ public class GameServer {
         TournamentRunRecord resigned = persistenceProvider.runs()
                 .resignRun(sessionId, runId, clockMillis.getAsLong())
                 .orElse(run);
+        if (!resigned.isActive()) {
+            try {
+                cosmeticStoreService.awardTournamentRunCompletionShards(sessionId, resigned);
+            } catch (RuntimeException ex) {
+                LOG.log(Level.WARNING, "Failed to award run resign cosmetic shards runId=" + runId, ex);
+            }
+        }
         LOG.info(() -> "Resigned tournament run runId=" + runId + " record=" + resigned.wins + "W-" + resigned.losses + "L");
         sendRunUpdate(sessionId, username, resigned);
         return resigned;
@@ -3145,6 +3245,13 @@ public class GameServer {
                         .recordMatchOutcome(ownerSessionId, runId, matchId, won, now)
                         .orElse(null);
                 if (updated != null) {
+                    if (!updated.isActive()) {
+                        try {
+                            cosmeticStoreService.awardTournamentRunCompletionShards(ownerSessionId, updated);
+                        } catch (RuntimeException ex) {
+                            LOG.log(Level.WARNING, "Failed to award run completion cosmetic shards runId=" + runId, ex);
+                        }
+                    }
                     Types.RunStateP proto = TournamentRunValidator.toProto(updated, false, false);
                     updatesBySeat.put(seatId, proto);
                     sendProfileMessageSafely(ownerSessionId, null,

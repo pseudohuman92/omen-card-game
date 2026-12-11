@@ -6,6 +6,7 @@ const OptionsPanelBuilder = preload("res://src/GlobalScripts/OptionsPanelBuilder
 const RankBadgePanel = preload("res://src/MainMenu/RankBadgePanel.gd")
 const RunStateStore = preload("res://src/Runs/RunStateStore.gd")
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
+const StoreState = preload("res://src/Store/StoreState.gd")
 const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation.tres")
 
 # The artwork worker is an autoload, so it survives menu navigation.
@@ -21,17 +22,21 @@ const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation
 @onready var sfx_value: Label = $MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/SfxRow/SfxValue
 @onready var options_dimmer: ColorRect = $MenuOptionsOverlay/Dimmer
 @onready var tournament_runs_button: Button = $VBoxContainer/TournamentRuns
+@onready var cosmetics_store_button: Button = $VBoxContainer/CosmeticsStore
 @onready var play_multi_button: Button = $VBoxContainer/PlayMulti
 @onready var play_ai_button: Button = $VBoxContainer/PlayAI
 var _anim_speed_option: OptionButton
 var _options_refs: Dictionary = {}
 var rank_badge_panel: PanelContainer
+var shard_balance_badge: PanelContainer
+var shard_balance_label: Label
 var format_toggle_row: HBoxContainer
 var bo1_format_button: Button
 var bo3_format_button: Button
 
 func _ready() -> void:
 	super._ready()
+	StoreState.ensure_store_themes_registered()
 	if is_instance_valid(art_retry):
 		art_retry.custom_minimum_size = Vector2(maxf(art_retry.custom_minimum_size.x, 120.0), maxf(art_retry.custom_minimum_size.y, 46.0))
 	if is_instance_valid(options_dimmer):
@@ -40,8 +45,10 @@ func _ready() -> void:
 		options_panel.custom_minimum_size.x = maxf(options_panel.custom_minimum_size.x, 600.0)
 	_build_options_controls()
 	_build_rank_badge_panel()
+	_build_shard_balance_badge()
 	_build_format_toggle()
 	refresh_active_runs_badge()
+	refresh_store_balance_badge()
 	O.apply_current_theme(self)
 	if not O.settings_changed.is_connected(_sync_sfx_slider):
 		O.settings_changed.connect(_sync_sfx_slider)
@@ -131,10 +138,68 @@ func _build_rank_badge_panel() -> void:
 	rank_badge_panel.offset_bottom = 160.0
 	add_child(rank_badge_panel)
 
+func _build_shard_balance_badge() -> void:
+	shard_balance_badge = PanelContainer.new()
+	shard_balance_badge.name = "MainMenuShardBadge"
+	shard_balance_badge.layout_mode = 1
+	shard_balance_badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+	shard_balance_badge.offset_left = -384.0
+	shard_balance_badge.offset_top = 24.0
+	shard_balance_badge.offset_right = -174.0
+	shard_balance_badge.offset_bottom = 72.0
+	shard_balance_badge.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	var sb := StyleBoxFlat.new()
+	sb.bg_color = Color("#16191D")
+	sb.border_color = Color("#C8A24B")
+	sb.set_border_width_all(1)
+	sb.set_corner_radius_all(5)
+	sb.content_margin_left = 14
+	sb.content_margin_right = 14
+	sb.content_margin_top = 6
+	sb.content_margin_bottom = 6
+	shard_balance_badge.add_theme_stylebox_override("panel", sb)
+	shard_balance_badge.gui_input.connect(func(ev: InputEvent):
+		if ev is InputEventMouseButton and ev.pressed and ev.button_index == MOUSE_BUTTON_LEFT:
+			SFX.play(&"ui_confirm")
+			get_tree().change_scene_to_file("res://src/Store/Store.tscn")
+	)
+
+	var hbox := HBoxContainer.new()
+	hbox.alignment = BoxContainer.ALIGNMENT_CENTER
+	hbox.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hbox.add_theme_constant_override("separation", 8)
+	shard_balance_badge.add_child(hbox)
+
+	var gem := ColorRect.new()
+	gem.custom_minimum_size = Vector2(10, 10)
+	gem.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	gem.color = Color("#E6BC5A")
+	gem.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	hbox.add_child(gem)
+
+	shard_balance_label = Label.new()
+	shard_balance_label.name = "MainMenuShardLabel"
+	shard_balance_label.text = "0 SHARDS"
+	shard_balance_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	shard_balance_label.add_theme_font_override("font", NAV_FONT)
+	shard_balance_label.add_theme_font_size_override("font_size", 17)
+	shard_balance_label.add_theme_color_override("font_color", Color("#F3DFA8"))
+	shard_balance_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	hbox.add_child(shard_balance_label)
+	add_child(shard_balance_badge)
+
+func refresh_store_balance_badge() -> void:
+	var bal := StoreState.get_balance()
+	if is_instance_valid(shard_balance_label):
+		shard_balance_label.text = "%d SHARDS" % bal
+	if is_instance_valid(cosmetics_store_button):
+		cosmetics_store_button.text = "COSMETICS STORE"
+
 func refresh_rank_badges() -> void:
 	if is_instance_valid(rank_badge_panel):
 		rank_badge_panel.refresh_from_state()
 	refresh_active_runs_badge()
+	refresh_store_balance_badge()
 
 func apply_rank_summary(constructed: Dictionary, draft: Dictionary) -> void:
 	RankBadgePanel.store_summary(constructed, draft)
@@ -162,6 +227,11 @@ func _apply_safe_area() -> void:
 		options_button.offset_bottom = 72.0 + float(safe["top"])
 		options_button.offset_right = -(24.0 + float(safe["right"]))
 		options_button.offset_left = -(162.0 + float(safe["right"]))
+	if is_instance_valid(shard_balance_badge):
+		shard_balance_badge.offset_top = 24.0 + float(safe["top"])
+		shard_balance_badge.offset_bottom = 72.0 + float(safe["top"])
+		shard_balance_badge.offset_right = -(174.0 + float(safe["right"]))
+		shard_balance_badge.offset_left = -(384.0 + float(safe["right"]))
 	if is_instance_valid(rank_badge_panel):
 		rank_badge_panel.offset_left = 24.0 + float(safe["left"])
 		rank_badge_panel.offset_top = 24.0 + float(safe["top"])

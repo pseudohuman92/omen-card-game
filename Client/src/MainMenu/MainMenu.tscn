@@ -186,6 +186,14 @@ theme_override_font_sizes/font_size = 21
 text = "DECK BUILDER"
 script = ExtResource("1_ctsd2")
 
+[node name="CosmeticsStore" type="Button" parent="VBoxContainer"]
+custom_minimum_size = Vector2(420, 54)
+layout_mode = 2
+theme_override_fonts/font = ExtResource("5_nav_font")
+theme_override_font_sizes/font_size = 21
+text = "COSMETICS STORE"
+script = ExtResource("1_ctsd2")
+
 [node name="LearnToPlay" type="Button" parent="VBoxContainer" unique_id=1601309397]
 custom_minimum_size = Vector2(420, 54)
 layout_mode = 2
@@ -347,6 +355,7 @@ access = 1
 
 [connection signal="pressed" from="OptionsButton" to="." method="_on_options_pressed"]
 [connection signal="pressed" from="VBoxContainer/DeckBuilder" to="VBoxContainer/DeckBuilder" method="_on_pressed"]
+[connection signal="pressed" from="VBoxContainer/CosmeticsStore" to="VBoxContainer/CosmeticsStore" method="_on_pressed"]
 [connection signal="pressed" from="VBoxContainer/LearnToPlay" to="VBoxContainer/LearnToPlay" method="_on_pressed"]
 [connection signal="pressed" from="VBoxContainer/PlayDraft" to="VBoxContainer/PlayDraft" method="_on_pressed"]
 [connection signal="pressed" from="VBoxContainer/PlayDraftAI" to="VBoxContainer/PlayDraftAI" method="_on_pressed"]

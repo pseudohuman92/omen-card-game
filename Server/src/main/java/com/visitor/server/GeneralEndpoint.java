@@ -313,6 +313,15 @@ public class GeneralEndpoint {
             case GETCARDVARIANTS:
                 gameServer.sendCardVariants(sessionId, playerName);
                 break;
+            case GETSTORECATALOG:
+                gameServer.sendStoreCatalog(sessionId, playerName);
+                break;
+            case PURCHASECOSMETIC:
+                gameServer.purchaseCosmetic(sessionId, playerName, cm.getPurchaseCosmetic());
+                break;
+            case EQUIPCOSMETIC:
+                gameServer.equipCosmetic(sessionId, playerName, cm.getEquipCosmetic());
+                break;
             default:
                 LOG.warning(() -> "Unexpected profile message sessionId=" + sessionId
                         + " payload=" + cm.getPayloadCase());
@@ -320,3 +329,4 @@ public class GeneralEndpoint {
         }
     }
 }
+

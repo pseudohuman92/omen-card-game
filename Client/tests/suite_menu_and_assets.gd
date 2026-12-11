@@ -352,3 +352,5 @@ static func run(ctx):
 	O.set_card_back_accent_id(prev_card_back_id, false)
 	await ctx.get_tree().process_frame
 	await load("res://tests/suite_tournament_runs.gd").run(ctx)
+	await load("res://tests/suite_store.gd").run(ctx)
+

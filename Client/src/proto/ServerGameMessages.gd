@@ -8227,4 +8227,402 @@ class SideboardStateP:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+enum CosmeticCategoryP {
+	COSMETIC_CATEGORY_UNSPECIFIED = 0,
+	COSMETIC_CATEGORY_CARD_VARIANT = 1,
+	COSMETIC_CATEGORY_FOIL_STYLE = 2,
+	COSMETIC_CATEGORY_THEME = 3,
+	COSMETIC_CATEGORY_CARD_BACK = 4,
+	COSMETIC_CATEGORY_EMOTE = 5
+}
+
+enum PurchaseStatusP {
+	PURCHASE_STATUS_UNSPECIFIED = 0,
+	PURCHASE_STATUS_SUCCEEDED = 1,
+	PURCHASE_STATUS_IDEMPOTENT_REPLAY = 2,
+	PURCHASE_STATUS_INSUFFICIENT_BALANCE = 3,
+	PURCHASE_STATUS_ALREADY_OWNED = 4,
+	PURCHASE_STATUS_ITEM_NOT_FOUND = 5,
+	PURCHASE_STATUS_INVALID_PROVIDER = 6,
+	PURCHASE_STATUS_RECEIPT_INVALID = 7,
+	PURCHASE_STATUS_IDEMPOTENCY_CONFLICT = 8,
+	PURCHASE_STATUS_REJECTED = 9
+}
+
+class StoreItemP:
+	func _init():
+		var service
+
+		__itemId = PBField.new("itemId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __itemId
+		data[__itemId.tag] = service
+
+		__category = PBField.new("category", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __category
+		data[__category.tag] = service
+
+		__displayName = PBField.new("displayName", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __displayName
+		data[__displayName.tag] = service
+
+		__description = PBField.new("description", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __description
+		data[__description.tag] = service
+
+		__faction = PBField.new("faction", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __faction
+		data[__faction.tag] = service
+
+		__shardPrice = PBField.new("shardPrice", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __shardPrice
+		data[__shardPrice.tag] = service
+
+		__featured = PBField.new("featured", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __featured
+		data[__featured.tag] = service
+
+		__starterFree = PBField.new("starterFree", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 8, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __starterFree
+		data[__starterFree.tag] = service
+
+		__owned = PBField.new("owned", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 9, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __owned
+		data[__owned.tag] = service
+
+		__equipped = PBField.new("equipped", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 10, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __equipped
+		data[__equipped.tag] = service
+
+		__entitlementKey = PBField.new("entitlementKey", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 11, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __entitlementKey
+		data[__entitlementKey.tag] = service
+
+		__targetId = PBField.new("targetId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 12, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __targetId
+		data[__targetId.tag] = service
+
+		__variantId = PBField.new("variantId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 13, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __variantId
+		data[__variantId.tag] = service
+
+		__foilStyle = PBField.new("foilStyle", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 14, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __foilStyle
+		data[__foilStyle.tag] = service
+
+		__previewAsset = PBField.new("previewAsset", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 15, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __previewAsset
+		data[__previewAsset.tag] = service
+
+		__accentHex = PBField.new("accentHex", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 16, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __accentHex
+		data[__accentHex.tag] = service
+
+	var data = {}
+
+	var __itemId: PBField
+	func get_itemId() -> String:
+		return __itemId.value
+	func clear_itemId() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__itemId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_itemId(value : String) -> void:
+		__itemId.value = value
+
+	var __category: PBField
+	func get_category():
+		return __category.value
+	func clear_category() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__category.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_category(value) -> void:
+		__category.value = value
+
+	var __displayName: PBField
+	func get_displayName() -> String:
+		return __displayName.value
+	func clear_displayName() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__displayName.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_displayName(value : String) -> void:
+		__displayName.value = value
+
+	var __description: PBField
+	func get_description() -> String:
+		return __description.value
+	func clear_description() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__description.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_description(value : String) -> void:
+		__description.value = value
+
+	var __faction: PBField
+	func get_faction() -> String:
+		return __faction.value
+	func clear_faction() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__faction.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_faction(value : String) -> void:
+		__faction.value = value
+
+	var __shardPrice: PBField
+	func get_shardPrice() -> int:
+		return __shardPrice.value
+	func clear_shardPrice() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__shardPrice.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_shardPrice(value : int) -> void:
+		__shardPrice.value = value
+
+	var __featured: PBField
+	func get_featured() -> bool:
+		return __featured.value
+	func clear_featured() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__featured.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_featured(value : bool) -> void:
+		__featured.value = value
+
+	var __starterFree: PBField
+	func get_starterFree() -> bool:
+		return __starterFree.value
+	func clear_starterFree() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__starterFree.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_starterFree(value : bool) -> void:
+		__starterFree.value = value
+
+	var __owned: PBField
+	func get_owned() -> bool:
+		return __owned.value
+	func clear_owned() -> void:
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__owned.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_owned(value : bool) -> void:
+		__owned.value = value
+
+	var __equipped: PBField
+	func get_equipped() -> bool:
+		return __equipped.value
+	func clear_equipped() -> void:
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__equipped.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_equipped(value : bool) -> void:
+		__equipped.value = value
+
+	var __entitlementKey: PBField
+	func get_entitlementKey() -> String:
+		return __entitlementKey.value
+	func clear_entitlementKey() -> void:
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__entitlementKey.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_entitlementKey(value : String) -> void:
+		__entitlementKey.value = value
+
+	var __targetId: PBField
+	func get_targetId() -> String:
+		return __targetId.value
+	func clear_targetId() -> void:
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__targetId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_targetId(value : String) -> void:
+		__targetId.value = value
+
+	var __variantId: PBField
+	func get_variantId() -> String:
+		return __variantId.value
+	func clear_variantId() -> void:
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__variantId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_variantId(value : String) -> void:
+		__variantId.value = value
+
+	var __foilStyle: PBField
+	func get_foilStyle():
+		return __foilStyle.value
+	func clear_foilStyle() -> void:
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__foilStyle.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_foilStyle(value) -> void:
+		__foilStyle.value = value
+
+	var __previewAsset: PBField
+	func get_previewAsset() -> String:
+		return __previewAsset.value
+	func clear_previewAsset() -> void:
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__previewAsset.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_previewAsset(value : String) -> void:
+		__previewAsset.value = value
+
+	var __accentHex: PBField
+	func get_accentHex() -> String:
+		return __accentHex.value
+	func clear_accentHex() -> void:
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__accentHex.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_accentHex(value : String) -> void:
+		__accentHex.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class StorePurchaseReceiptP:
+	func _init():
+		var service
+
+		__transactionId = PBField.new("transactionId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __transactionId
+		data[__transactionId.tag] = service
+
+		__idempotencyKey = PBField.new("idempotencyKey", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __idempotencyKey
+		data[__idempotencyKey.tag] = service
+
+		__itemId = PBField.new("itemId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __itemId
+		data[__itemId.tag] = service
+
+		__providerId = PBField.new("providerId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __providerId
+		data[__providerId.tag] = service
+
+		__shardsCharged = PBField.new("shardsCharged", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __shardsCharged
+		data[__shardsCharged.tag] = service
+
+		__balanceAfter = PBField.new("balanceAfter", PB_DATA_TYPE.INT32, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT32])
+		service = PBServiceField.new()
+		service.field = __balanceAfter
+		data[__balanceAfter.tag] = service
+
+		__purchasedAtEpochMs = PBField.new("purchasedAtEpochMs", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 7, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __purchasedAtEpochMs
+		data[__purchasedAtEpochMs.tag] = service
+
+	var data = {}
+
+	var __transactionId: PBField
+	func get_transactionId() -> String:
+		return __transactionId.value
+	func clear_transactionId() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__transactionId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_transactionId(value : String) -> void:
+		__transactionId.value = value
+
+	var __idempotencyKey: PBField
+	func get_idempotencyKey() -> String:
+		return __idempotencyKey.value
+	func clear_idempotencyKey() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__idempotencyKey.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_idempotencyKey(value : String) -> void:
+		__idempotencyKey.value = value
+
+	var __itemId: PBField
+	func get_itemId() -> String:
+		return __itemId.value
+	func clear_itemId() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__itemId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_itemId(value : String) -> void:
+		__itemId.value = value
+
+	var __providerId: PBField
+	func get_providerId() -> String:
+		return __providerId.value
+	func clear_providerId() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__providerId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_providerId(value : String) -> void:
+		__providerId.value = value
+
+	var __shardsCharged: PBField
+	func get_shardsCharged() -> int:
+		return __shardsCharged.value
+	func clear_shardsCharged() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__shardsCharged.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_shardsCharged(value : int) -> void:
+		__shardsCharged.value = value
+
+	var __balanceAfter: PBField
+	func get_balanceAfter() -> int:
+		return __balanceAfter.value
+	func clear_balanceAfter() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__balanceAfter.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
+	func set_balanceAfter(value : int) -> void:
+		__balanceAfter.value = value
+
+	var __purchasedAtEpochMs: PBField
+	func get_purchasedAtEpochMs() -> int:
+		return __purchasedAtEpochMs.value
+	func clear_purchasedAtEpochMs() -> void:
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__purchasedAtEpochMs.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_purchasedAtEpochMs(value : int) -> void:
+		__purchasedAtEpochMs.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 ################ USER DATA END #################
