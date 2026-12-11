@@ -7,6 +7,7 @@ extends Node2D
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const DeckClipboard = preload("res://src/DeckBuilder/DeckClipboard.gd")
+const RunStateStore = preload("res://src/Runs/RunStateStore.gd")
 const MODAL_PANEL_STYLE = preload("res://assets/ui/kit/styles/ui_panel_modal.tres")
 const MAIN_THEME = preload("res://src/Themes/MainTheme.tres")
 const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres")
@@ -16,6 +17,8 @@ const MAX_DECK_SIZE := 40
 
 var _base_panel_margins := Vector4(20.0, 20.0, 20.0, 20.0)
 var _draft_mode := false
+var _run_edit_mode := false
+var _editing_run_id := ""
 var _pool: Dictionary = {}
 var _selected: Dictionary = {}
 var _cards_by_key: Dictionary = {}
@@ -24,6 +27,7 @@ var _submitted := false
 
 var deck_list: VBoxContainer
 var submit_button: Button
+var start_draft_run_button: Button
 var deck_count_label: Label
 var error_label: Label
 var page_status_label: Label
@@ -47,6 +51,9 @@ const SET_FILTER_OPTIONS := [
 func is_draft_mode() -> bool:
 	return _draft_mode
 
+func is_run_edit_mode() -> bool:
+	return _run_edit_mode
+
 func _ready():
 	_setup_mobile_layout()
 	get_viewport().size_changed.connect(_apply_safe_area)
@@ -58,7 +65,10 @@ func _ready():
 	set_filter_button = find_child("SetFilter", true, false) as OptionButton
 	_setup_set_filter()
 	_setup_clipboard_controls()
+	_setup_draft_run_controls()
+	_editing_run_id = RunStateStore.get_editing_run_id()
 	_draft_mode = not GS.draft_pool_decklist.is_empty()
+	_run_edit_mode = _draft_mode and not _editing_run_id.is_empty()
 	_configure_mode_ui()
 	if _draft_mode:
 		_init_draft_mode()
@@ -339,18 +349,41 @@ func import_deck_from_text(raw_text: String) -> Dictionary:
 	SFX.play(&"ui_confirm")
 	return result
 
+func _setup_draft_run_controls() -> void:
+	var buttons_box := find_child("Buttons", true, false) as VBoxContainer
+	if not is_instance_valid(buttons_box) or buttons_box.get_node_or_null("StartDraftRun") != null:
+		return
+	start_draft_run_button = Button.new()
+	start_draft_run_button.name = "StartDraftRun"
+	start_draft_run_button.text = "ENTER 7-WIN DRAFT RUN"
+	start_draft_run_button.visible = false
+	start_draft_run_button.custom_minimum_size = Vector2(0, 48)
+	start_draft_run_button.theme_type_variation = &"PrimaryButton"
+	start_draft_run_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	start_draft_run_button.pressed.connect(_on_start_draft_run_pressed)
+	buttons_box.add_child(start_draft_run_button)
+	if is_instance_valid(submit_button):
+		buttons_box.move_child(start_draft_run_button, submit_button.get_index() + 1)
+
 func _configure_mode_ui() -> void:
 	var deck_name_edit := find_child("DeckName", true, false) as Control
-	var draft_header := find_child("DraftHeader", true, false) as Control
+	var draft_header := find_child("DraftHeader", true, false) as Label
 	var save_btn := find_child("Save", true, false) as Control
 	var load_btn := find_child("Load", true, false) as Control
 	var new_btn := find_child("New", true, false) as Control
+	var back_btn := find_child("Back", true, false) as Button
 	if is_instance_valid(deck_name_edit):
 		deck_name_edit.visible = not _draft_mode
 	if is_instance_valid(draft_header):
 		draft_header.visible = _draft_mode
+		draft_header.text = "EDIT DRAFT RUN DECK" if _run_edit_mode else "DRAFT DECK"
 	if is_instance_valid(submit_button):
 		submit_button.visible = _draft_mode
+		submit_button.text = "SAVE RUN DECK" if _run_edit_mode else "PLAY DRAFT DECK"
+	if is_instance_valid(start_draft_run_button):
+		start_draft_run_button.visible = _draft_mode and not _run_edit_mode
+	if is_instance_valid(back_btn):
+		back_btn.text = "Back to Run" if _run_edit_mode else "Main Menu"
 	if is_instance_valid(save_btn):
 		save_btn.visible = not _draft_mode
 	if is_instance_valid(load_btn):
@@ -379,15 +412,21 @@ func _init_draft_mode() -> void:
 			continue
 		var quantity := int(parts[0])
 		_pool[parts[1]] = quantity
-		_selected[parts[1]] = quantity
+		_selected[parts[1]] = 0 if _run_edit_mode else quantity
+	if _run_edit_mode:
+		var active_map := RunStateStore.parse_deck_map(RunStateStore.get_editing_run_active_deck())
+		for key in _pool.keys():
+			_selected[key] = clampi(int(active_map.get(key, 0)), 0, int(_pool[key]))
 	for card in GS.draft_pool_cards:
 		var key := _card_key(card)
 		if _pool.has(key) and not _cards_by_key.has(key):
 			_cards_by_key[key] = card
-	if GS.draft_id.is_empty() or _pool.is_empty():
+	if (GS.draft_id.is_empty() and not _run_edit_mode) or _pool.is_empty():
 		_set_draft_error("No completed draft is available.")
 		if is_instance_valid(submit_button):
 			submit_button.disabled = true
+		if is_instance_valid(start_draft_run_button):
+			start_draft_run_button.disabled = true
 		return
 	_sync_draft_collection()
 	_render_draft_deck()
@@ -524,6 +563,8 @@ func update_deck_count() -> void:
 		deck_count_label.add_theme_color_override("font_color", Color("#C8A24B") if valid else Color("#E07870"))
 		if is_instance_valid(submit_button):
 			submit_button.disabled = _submitted or not valid
+		if is_instance_valid(start_draft_run_button):
+			start_draft_run_button.disabled = _submitted or not valid
 		if not valid:
 			_set_draft_error("Select between %d and %d cards." % [MIN_DECK_SIZE, MAX_DECK_SIZE])
 		else:
@@ -536,6 +577,14 @@ func update_page_status(current_page: int, max_page: int) -> void:
 	if is_instance_valid(page_status_label):
 		page_status_label.text = "Page %d / %d" % [current_page + 1, max_page + 1]
 
+func _build_selected_draft_lines() -> Array:
+	var lines: Array = []
+	for key in _sorted_pool_keys():
+		var qty := int(_selected.get(key, 0))
+		if qty > 0:
+			lines.append("%d;%s" % [qty, key])
+	return lines
+
 func _on_submit_draft_pressed() -> void:
 	if not _draft_mode or _submitted:
 		return
@@ -543,17 +592,37 @@ func _on_submit_draft_pressed() -> void:
 	if total < MIN_DECK_SIZE or total > MAX_DECK_SIZE:
 		_set_draft_error("Select between %d and %d cards." % [MIN_DECK_SIZE, MAX_DECK_SIZE])
 		return
-	var lines: Array = []
-	for key in _sorted_pool_keys():
-		var qty := int(_selected.get(key, 0))
-		if qty > 0:
-			lines.append("%d;%s" % [qty, key])
+	var lines := _build_selected_draft_lines()
 	_submitted = true
+	if _run_edit_mode:
+		RunStateStore.set_pending_run_deck_update(_editing_run_id, lines)
+		RunStateStore.clear_draft_run_edit()
+		RunStateStore.set_preferred_tab("draft")
+		GS.draft_pool_decklist.clear()
+		GS.draft_pool_cards.clear()
+		get_tree().change_scene_to_file("res://src/Runs/TournamentRuns.tscn")
+		return
 	GS.game_decklist = lines
 	GS.queue_type = GS.Types.GameType.AI_DRAFT_GAME if GS.draft_is_ai else GS.Types.GameType.P2_DRAFT_GAME
 	GS.draft_pool_decklist.clear()
 	GS.draft_pool_cards.clear()
 	get_tree().change_scene_to_file("res://src/GameBoard/GameBoard.tscn")
+
+func _on_start_draft_run_pressed() -> void:
+	if not _draft_mode or _run_edit_mode or _submitted:
+		return
+	var total := _deck_size()
+	if total < MIN_DECK_SIZE or total > MAX_DECK_SIZE:
+		_set_draft_error("Select between %d and %d cards." % [MIN_DECK_SIZE, MAX_DECK_SIZE])
+		return
+	var lines := _build_selected_draft_lines()
+	_submitted = true
+	RunStateStore.set_pending_start_draft_run(GS.draft_id, lines)
+	RunStateStore.set_draft_for_tournament_run(false)
+	RunStateStore.set_preferred_tab("draft")
+	GS.draft_pool_decklist.clear()
+	GS.draft_pool_cards.clear()
+	get_tree().change_scene_to_file("res://src/Runs/TournamentRuns.tscn")
 
 func _setup_mobile_layout():
 	var main_container := find_child("MainContainer", true, false) as PanelContainer

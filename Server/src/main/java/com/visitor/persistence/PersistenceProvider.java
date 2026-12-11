@@ -14,6 +14,8 @@ public interface PersistenceProvider extends AutoCloseable {
 
     SessionRepository sessions();
 
+    TournamentRunRepository runs();
+
     ReplayBlobStore replayBlobStore();
 
     /**

@@ -221,6 +221,77 @@ public class GeneralEndpoint {
                         + " payload=" + cm.getPayloadCase());
                 EndpointSecuritySupport.closePolicyViolation(this.session, "Unsupported legacy profile message");
                 break;
+            case STARTRUN: {
+                com.visitor.protocol.ClientMessages.StartRun req = cm.getStartRun();
+                try {
+                    if (req.getDecklistCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
+                        throw new IllegalArgumentException("Decklist exceeds maximum allowed entry count");
+                    }
+                    String[] deckArr = req.getDecklistList().toArray(new String[req.getDecklistCount()]);
+                    if (req.getFormat() == com.visitor.protocol.Types.RunFormat.RUN_FORMAT_DRAFT) {
+                        UUID draftUuid = req.getDraftId().isEmpty() ? null : UUID.fromString(req.getDraftId());
+                        gameServer.startDraftRun(sessionId, playerName, draftUuid, deckArr);
+                    } else if (req.getFormat() == com.visitor.protocol.Types.RunFormat.RUN_FORMAT_CONSTRUCTED) {
+                        gameServer.startConstructedRun(sessionId, playerName, deckArr);
+                    } else {
+                        gameServer.sendRunError(sessionId, playerName, null, "Unsupported tournament run format.");
+                    }
+                } catch (IllegalArgumentException e) {
+                    LOG.warning(() -> "Rejected STARTRUN sessionId=" + sessionId + " reason="
+                            + EndpointSecuritySupport.sanitizeForLog(e.getMessage()));
+                    EndpointSecuritySupport.closePolicyViolation(this.session,
+                            e.getMessage() == null ? "Invalid start run request" : e.getMessage());
+                }
+                break;
+            }
+            case QUEUERUNMATCH: {
+                String rawRunId = cm.getQueueRunMatch().getRunId();
+                try {
+                    UUID runUuid = UUID.fromString(rawRunId);
+                    gameServer.queueRunMatch(sessionId, playerName, runUuid);
+                } catch (IllegalArgumentException e) {
+                    EndpointSecuritySupport.closePolicyViolation(this.session, "Invalid runId");
+                }
+                break;
+            }
+            case CANCELRUNQUEUE: {
+                String rawRunId = cm.getCancelRunQueue().getRunId();
+                try {
+                    UUID runUuid = UUID.fromString(rawRunId);
+                    gameServer.cancelRunQueue(sessionId, playerName, runUuid);
+                } catch (IllegalArgumentException e) {
+                    EndpointSecuritySupport.closePolicyViolation(this.session, "Invalid runId");
+                }
+                break;
+            }
+            case RESIGNRUN: {
+                String rawRunId = cm.getResignRun().getRunId();
+                try {
+                    UUID runUuid = UUID.fromString(rawRunId);
+                    gameServer.resignRun(sessionId, playerName, runUuid);
+                } catch (IllegalArgumentException e) {
+                    EndpointSecuritySupport.closePolicyViolation(this.session, "Invalid runId");
+                }
+                break;
+            }
+            case GETACTIVERUNS:
+                gameServer.sendActiveRuns(sessionId, playerName);
+                break;
+            case UPDATEDRAFTRUNDECK: {
+                com.visitor.protocol.ClientMessages.UpdateDraftRunDeck req = cm.getUpdateDraftRunDeck();
+                try {
+                    if (req.getDecklistCount() > EndpointSecuritySupport.MAX_DECKLIST_ENTRIES) {
+                        throw new IllegalArgumentException("Decklist exceeds maximum allowed entry count");
+                    }
+                    UUID runUuid = UUID.fromString(req.getRunId());
+                    String[] deckArr = req.getDecklistList().toArray(new String[req.getDecklistCount()]);
+                    gameServer.updateDraftRunDeck(sessionId, playerName, runUuid, deckArr);
+                } catch (IllegalArgumentException e) {
+                    EndpointSecuritySupport.closePolicyViolation(this.session,
+                            e.getMessage() == null ? "Invalid draft run deck update" : e.getMessage());
+                }
+                break;
+            }
             default:
                 LOG.warning(() -> "Unexpected profile message sessionId=" + sessionId
                         + " payload=" + cm.getPayloadCase());

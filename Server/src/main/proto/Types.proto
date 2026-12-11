@@ -412,3 +412,35 @@ message RankUpdateP {
     bool provisional = 11;
 }
 
+enum RunFormat {
+    RUN_FORMAT_UNSPECIFIED = 0;
+    RUN_FORMAT_CONSTRUCTED = 1;
+    RUN_FORMAT_DRAFT = 2;
+}
+
+enum RunStatus {
+    RUN_STATUS_UNSPECIFIED = 0;
+    RUN_STATUS_ACTIVE = 1;
+    RUN_STATUS_COMPLETED_TROPHY = 2;
+    RUN_STATUS_ELIMINATED = 3;
+    RUN_STATUS_RESIGNED = 4;
+}
+
+message RunStateP {
+    string runId = 1;
+    string playerId = 2;
+    RunFormat format = 3;
+    RunStatus status = 4;
+    int32 wins = 5;
+    int32 losses = 6;
+    repeated string activeDeck = 7;
+    repeated string draftPool = 8;
+    repeated string matchIds = 9;
+    bool deckLocked = 10;
+    bool inQueue = 11;
+    bool inMatch = 12;
+    int64 createdAtEpochMs = 13;
+    int64 updatedAtEpochMs = 14;
+    int64 completedAtEpochMs = 15;
+    string sourceDraftId = 16;
+}

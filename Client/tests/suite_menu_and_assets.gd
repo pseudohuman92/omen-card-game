@@ -351,3 +351,4 @@ static func run(ctx):
 	O.set_board_backdrop_id(prev_backdrop_id, false)
 	O.set_card_back_accent_id(prev_card_back_id, false)
 	await ctx.get_tree().process_frame
+	await load("res://tests/suite_tournament_runs.gd").run(ctx)

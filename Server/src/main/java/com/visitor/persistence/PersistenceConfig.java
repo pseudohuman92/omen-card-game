@@ -110,6 +110,10 @@ public final class PersistenceConfig {
         return tablePrefix + "sessions";
     }
 
+    public String runsTable() {
+        return tablePrefix + "runs";
+    }
+
     /** True only when an explicit endpoint override targets loopback (for local DynamoDB testing). */
     public boolean isLoopbackEndpoint() {
         if (endpointOverride == null || endpointOverride.getHost() == null) {

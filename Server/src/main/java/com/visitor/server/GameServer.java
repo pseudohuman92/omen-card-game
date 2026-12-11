@@ -20,6 +20,7 @@ import com.visitor.persistence.PersistenceFactory;
 import com.visitor.persistence.PersistenceProvider;
 import com.visitor.persistence.PlayerProfileRecord;
 import com.visitor.persistence.PlayerRankRecord;
+import com.visitor.persistence.TournamentRunRecord;
 import com.visitor.protocol.ClientGameMessages.TutorialControl;
 import com.visitor.protocol.ServerGameMessages.ServerGameMessage;
 import com.visitor.protocol.ServerGameMessages.TutorialStateUpdate;
@@ -83,15 +84,28 @@ public class GameServer {
         public final Types.GameType gameType;
         public final java.util.Map<UUID, UUID> seatOwners;
         public final UUID spectatorOwnerSessionId;
+        public final java.util.Map<UUID, UUID> seatRunIds;
         public final long startedAtEpochMs;
 
         GameMetadata(Types.GameType gameType, java.util.Map<UUID, UUID> seatOwners, UUID spectatorOwnerSessionId) {
+            this(gameType, seatOwners, spectatorOwnerSessionId, Collections.emptyMap());
+        }
+
+        GameMetadata(Types.GameType gameType, java.util.Map<UUID, UUID> seatOwners,
+                     UUID spectatorOwnerSessionId, java.util.Map<UUID, UUID> seatRunIds) {
             this.gameType = gameType;
             this.seatOwners = seatOwners == null
                     ? Collections.emptyMap()
                     : Collections.unmodifiableMap(new java.util.HashMap<>(seatOwners));
             this.spectatorOwnerSessionId = spectatorOwnerSessionId;
+            this.seatRunIds = seatRunIds == null || seatRunIds.isEmpty()
+                    ? Collections.emptyMap()
+                    : Collections.unmodifiableMap(new java.util.HashMap<>(seatRunIds));
             this.startedAtEpochMs = System.currentTimeMillis();
+        }
+
+        public boolean isRunMatch() {
+            return !seatRunIds.isEmpty();
         }
     }
 
@@ -103,6 +117,14 @@ public class GameServer {
                             Map<String, MatchRankDeltaRecord> deltasByPlayerId) {
             this.updatesBySeatId = updatesBySeatId;
             this.deltasByPlayerId = deltasByPlayerId;
+        }
+    }
+
+    private static final class MatchRunSettlement {
+        final Map<UUID, Types.RunStateP> updatesBySeatId;
+
+        MatchRunSettlement(Map<UUID, Types.RunStateP> updatesBySeatId) {
+            this.updatesBySeatId = updatesBySeatId;
         }
     }
 
@@ -127,8 +149,12 @@ public class GameServer {
     private volatile LongSupplier clockMillis = System::currentTimeMillis;
     private final RankedMatchmakingQueue constructedMatchmaker;
     private final RankedMatchmakingQueue draftMatchmaker;
+    private final RunMatchmakingQueue constructedRunMatchmaker;
+    private final RunMatchmakingQueue draftRunMatchmaker;
     private final ScheduledExecutorService matchmakingSweepExecutor;
     private final ConcurrentMap<UUID, MatchRankSettlement> matchRankSettlements = new ConcurrentHashMap<>();
+    private final ConcurrentMap<UUID, MatchRunSettlement> matchRunSettlements = new ConcurrentHashMap<>();
+    private final Set<String> claimedDraftSeats = ConcurrentHashMap.newKeySet();
     private volatile long draftTtlMillis = DEFAULT_DRAFT_TTL_MILLIS;
     private volatile long tutorialTtlMillis = DEFAULT_TUTORIAL_TTL_MILLIS;
     private final long startedAtEpochMs;
@@ -170,6 +196,8 @@ public class GameServer {
         P2DraftGameQueue = new Hashmap<>();
         this.constructedMatchmaker = new RankedMatchmakingQueue(Bo1ConstructedQueue, () -> this.clockMillis.getAsLong());
         this.draftMatchmaker = new RankedMatchmakingQueue(P2DraftQueue, () -> this.clockMillis.getAsLong());
+        this.constructedRunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.CONSTRUCTED, () -> this.clockMillis.getAsLong());
+        this.draftRunMatchmaker = new RunMatchmakingQueue(TournamentRunRecord.Format.DRAFT, () -> this.clockMillis.getAsLong());
         this.matchmakingSweepExecutor = Executors.newSingleThreadScheduledExecutor(r -> {
             Thread t = new Thread(r, "omen-matchmaking-sweep");
             t.setDaemon(true);
@@ -188,6 +216,14 @@ public class GameServer {
 
     public void setClockMillis(LongSupplier clockMillis) {
         this.clockMillis = clockMillis == null ? System::currentTimeMillis : clockMillis;
+    }
+
+    public RunMatchmakingQueue getConstructedRunMatchmaker() {
+        return constructedRunMatchmaker;
+    }
+
+    public RunMatchmakingQueue getDraftRunMatchmaker() {
+        return draftRunMatchmaker;
     }
 
     public Executor getOutboundExecutor() {
@@ -312,6 +348,10 @@ public class GameServer {
         synchronized (this) {
             matchmakingSweepExecutor.shutdownNow();
             matchRankSettlements.clear();
+            matchRunSettlements.clear();
+            constructedRunMatchmaker.clear();
+            draftRunMatchmaker.clear();
+            claimedDraftSeats.clear();
             Bo1ConstructedQueue.clear();
             P2DraftQueue.clear();
             P2DraftGameQueue.clear();
@@ -528,6 +568,8 @@ public class GameServer {
         if (draftId == null) return false;
         P2DraftGameQueue.remove(draftId);
         draftSeatOwners.remove(draftId);
+        String prefix = draftId.toString() + ":";
+        claimedDraftSeats.removeIf(k -> k.startsWith(prefix));
         Draft removed = drafts.remove(draftId);
         if (removed != null) {
             removed.close();
@@ -781,6 +823,14 @@ public class GameServer {
         }
         PlayerRankRecord constructedRank = profile != null ? profile.constructedRank : PlayerRankRecord.initial();
         PlayerRankRecord draftRank = profile != null ? profile.draftRank : PlayerRankRecord.initial();
+        List<Types.RunStateP> activeRunProtos = new ArrayList<>();
+        try {
+            for (TournamentRunRecord run : persistenceProvider.runs().listActiveByPlayer(record.sessionId)) {
+                activeRunProtos.add(toProtoRun(run));
+            }
+        } catch (RuntimeException ex) {
+            LOG.log(Level.WARNING, "Failed to load active tournament runs sessionId=" + record.sessionId, ex);
+        }
         try {
             connection.send(ServerMessage.newBuilder().setLoginResponse(LoginResponse.newBuilder()
                     .setGameId(ownedGameId != null ? ownedGameId.toString() : "")
@@ -789,7 +839,8 @@ public class GameServer {
                     .setSessionId(record.sessionId.toString())
                     .setDisplayName(record.displayName)
                     .setConstructedRank(RatingCalculator.toProto(constructedRank))
-                    .setDraftRank(RatingCalculator.toProto(draftRank))));
+                    .setDraftRank(RatingCalculator.toProto(draftRank))
+                    .addAllActiveRuns(activeRunProtos)));
         } catch (IOException | EncodeException ex) {
             LOG.log(SEVERE, "Failed to send login response sessionId=" + record.sessionId, ex);
         }
@@ -800,6 +851,8 @@ public class GameServer {
             return;
         }
         sessionConnections.remove(sessionId, connection);
+        constructedRunMatchmaker.removeBySession(sessionId);
+        draftRunMatchmaker.removeBySession(sessionId);
         for (int i = 0; i < Bo1ConstructedQueue.size(); i++) {
             QueuePlayer p = Bo1ConstructedQueue.get(i);
             if (sessionId.equals(p.sessionId)) {
@@ -1165,6 +1218,16 @@ public class GameServer {
             startP2Draft(pair.first, pair.second);
             started++;
         }
+        for (RunMatchmakingQueue.MatchedRunPair pair : constructedRunMatchmaker.matchWaitingRuns()) {
+            if (startRunMatch(pair.first, pair.second)) {
+                started++;
+            }
+        }
+        for (RunMatchmakingQueue.MatchedRunPair pair : draftRunMatchmaker.matchWaitingRuns()) {
+            if (startRunMatch(pair.first, pair.second)) {
+                started++;
+            }
+        }
         return started;
     }
 
@@ -1385,7 +1448,7 @@ public class GameServer {
             return;
         }
         GameMetadata meta = gameMetadata.get(gameID);
-        if (meta == null || !isRankedPvpGameType(meta.gameType)) {
+        if (meta == null) {
             return;
         }
         boolean targetWon = builder.getGameEnd().getWin();
@@ -1393,13 +1456,23 @@ public class GameServer {
         if (winnerSeatId == null) {
             return;
         }
-        MatchRankSettlement settlement = settlePvpMatchRank(gameID, meta, winnerSeatId);
-        if (settlement == null) {
-            return;
+        if (isRankedPvpGameType(meta.gameType)) {
+            MatchRankSettlement settlement = settlePvpMatchRank(gameID, meta, winnerSeatId);
+            if (settlement != null) {
+                Types.RankUpdateP update = settlement.updatesBySeatId.get(targetSeatId);
+                if (update != null) {
+                    builder.getGameEndBuilder().setRankUpdate(update);
+                }
+            }
         }
-        Types.RankUpdateP update = settlement.updatesBySeatId.get(targetSeatId);
-        if (update != null) {
-            builder.getGameEndBuilder().setRankUpdate(update);
+        if (meta.isRunMatch()) {
+            MatchRunSettlement runSettlement = settleRunMatch(gameID, meta, winnerSeatId);
+            if (runSettlement != null) {
+                Types.RunStateP runUpdate = runSettlement.updatesBySeatId.get(targetSeatId);
+                if (runUpdate != null) {
+                    builder.getGameEndBuilder().setRunUpdate(runUpdate);
+                }
+            }
         }
     }
 
@@ -1510,10 +1583,12 @@ public class GameServer {
                             participantNames, replayFile);
                 } else {
                     matchRankSettlements.remove(gameID);
+                    matchRunSettlements.remove(gameID);
                 }
             }));
         } else {
             matchRankSettlements.remove(gameID);
+            matchRunSettlements.remove(gameID);
         }
     }
 
@@ -1549,6 +1624,10 @@ public class GameServer {
         }
         MatchRankSettlement settlement = settlePvpMatchRank(matchId, meta, winnerSeatId);
         matchRankSettlements.remove(matchId);
+        if (meta != null && meta.isRunMatch()) {
+            settleRunMatch(matchId, meta, winnerSeatId);
+        }
+        matchRunSettlements.remove(matchId);
         Map<String, MatchRankDeltaRecord> rankDeltas = settlement != null
                 ? settlement.deltasByPlayerId
                 : Collections.emptyMap();
@@ -1569,6 +1648,426 @@ public class GameServer {
         long replayExpiresAt = persistenceConfig.computeReplayExpiryEpochSec(endedAt);
         asyncMatchLogWriter.enqueue(new AsyncMatchLogWriter.PendingMatchWrite(
                 summary, replayFile, null, replayExpiresAt, humanOutcomes));
+    }
+
+    // ── 7-Win / 3-Loss Tournament Runs Lifecycle (OMEN-RUNS-001 / RUN-1B) ────
+
+    private boolean isRunQueued(UUID runId) {
+        return runId != null
+                && (constructedRunMatchmaker.containsRun(runId) || draftRunMatchmaker.containsRun(runId));
+    }
+
+    private boolean isRunInActiveMatch(UUID runId) {
+        if (runId == null) return false;
+        for (Map.Entry<UUID, GameMetadata> entry : gameMetadata.entrySet()) {
+            GameMetadata meta = entry.getValue();
+            if (meta == null || !meta.seatRunIds.containsValue(runId)) {
+                continue;
+            }
+            Game game = games.get(entry.getKey());
+            if (game != null && !game.isEnded()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean hasActivePvpMatch(UUID sessionId) {
+        if (sessionId == null) return false;
+        for (Map.Entry<UUID, GameMetadata> entry : gameMetadata.entrySet()) {
+            GameMetadata meta = entry.getValue();
+            if (meta == null || !meta.seatOwners.containsValue(sessionId)) {
+                continue;
+            }
+            Game game = games.get(entry.getKey());
+            if (game == null || game.isEnded()) {
+                continue;
+            }
+            if (meta.gameType == Types.GameType.BO1_CONSTRUCTED
+                    || meta.gameType == Types.GameType.P2_DRAFT_GAME) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private Types.RunStateP toProtoRun(TournamentRunRecord run) {
+        if (run == null) {
+            return Types.RunStateP.getDefaultInstance();
+        }
+        return TournamentRunValidator.toProto(run, isRunQueued(run.runId), isRunInActiveMatch(run.runId));
+    }
+
+    private void sendRunUpdate(UUID sessionId, String username, TournamentRunRecord run) {
+        ServerMessages.RunStateUpdate.Builder upd = ServerMessages.RunStateUpdate.newBuilder()
+                .setRejected(false);
+        if (run != null) {
+            upd.setRun(toProtoRun(run));
+        }
+        sendProfileMessageSafely(sessionId, username,
+                ServerMessage.newBuilder().setRunStateUpdate(upd),
+                "run state update");
+    }
+
+    void sendRunError(UUID sessionId, String username, TournamentRunRecord currentRun, String errorMessage) {
+        ServerMessages.RunStateUpdate.Builder upd = ServerMessages.RunStateUpdate.newBuilder()
+                .setRejected(true)
+                .setErrorMessage(errorMessage == null ? "Tournament run request rejected." : errorMessage);
+        if (currentRun != null) {
+            upd.setRun(toProtoRun(currentRun));
+        }
+        sendProfileMessageSafely(sessionId, username,
+                ServerMessage.newBuilder().setRunStateUpdate(upd),
+                "run rejection");
+    }
+
+    public synchronized TournamentRunRecord startConstructedRun(UUID sessionId, String username, String[] decklist) {
+        if (isShuttingDown() || sessionId == null) {
+            return null;
+        }
+        TournamentRunRecord existing = persistenceProvider.runs()
+                .findActiveByPlayerAndFormat(sessionId, TournamentRunRecord.Format.CONSTRUCTED)
+                .orElse(null);
+        if (existing != null) {
+            sendRunError(sessionId, username, existing, "You already have an active Constructed run.");
+            return null;
+        }
+        List<String> normalizedDeck;
+        try {
+            normalizedDeck = TournamentRunValidator.validateAndNormalizeConstructedDeck(decklist);
+        } catch (IllegalArgumentException ex) {
+            sendRunError(sessionId, username, null, ex.getMessage());
+            return null;
+        }
+        long now = clockMillis.getAsLong();
+        TournamentRunRecord created = TournamentRunRecord.newConstructedRun(
+                UUID.randomUUID(), sessionId, normalizedDeck, now);
+        persistenceProvider.runs().save(created);
+        LOG.info(() -> "Started Constructed tournament run runId=" + created.runId + " sessionId=" + sessionId);
+        sendRunUpdate(sessionId, username, created);
+        return created;
+    }
+
+    public synchronized TournamentRunRecord startDraftRun(UUID sessionId, String username, UUID draftId, String[] decklist) {
+        if (isShuttingDown() || sessionId == null) {
+            return null;
+        }
+        TournamentRunRecord existing = persistenceProvider.runs()
+                .findActiveByPlayerAndFormat(sessionId, TournamentRunRecord.Format.DRAFT)
+                .orElse(null);
+        if (existing != null) {
+            sendRunError(sessionId, username, existing, "You already have an active Draft run.");
+            return null;
+        }
+        if (draftId == null) {
+            sendRunError(sessionId, username, null, "A completed draft is required to start a Draft run.");
+            return null;
+        }
+        Draft draft = drafts.get(draftId);
+        if (draft == null || !draft.isCompleted() || !sessionOwnsDraft(sessionId, draftId)) {
+            sendRunError(sessionId, username, null, "Completed draft not found or not owned by this session.");
+            return null;
+        }
+        String claimKey = draftId.toString() + ":" + sessionId.toString();
+        if (claimedDraftSeats.contains(claimKey)) {
+            sendRunError(sessionId, username, null, "This completed draft has already been entered into a run.");
+            return null;
+        }
+        List<String> rawPool = resolveDraftPoolForSession(draft, draftId, sessionId, username);
+        List<String> normalizedPool;
+        List<String> normalizedDeck;
+        try {
+            normalizedPool = TournamentRunValidator.validateAndNormalizeDraftPool(rawPool);
+            normalizedDeck = TournamentRunValidator.validateAndNormalizeDraftDeck(
+                    normalizedPool, decklist == null ? Collections.emptyList() : Arrays.asList(decklist));
+        } catch (IllegalArgumentException ex) {
+            sendRunError(sessionId, username, null, ex.getMessage());
+            return null;
+        }
+
+        long now = clockMillis.getAsLong();
+        TournamentRunRecord created = TournamentRunRecord.newDraftRun(
+                UUID.randomUUID(), sessionId, draftId, normalizedPool, normalizedDeck, now);
+        persistenceProvider.runs().save(created);
+        claimedDraftSeats.add(claimKey);
+
+        if (draft.isAiDraft() || allHumanDraftSeatsClaimed(draftId)) {
+            evictDraft(draftId);
+        }
+        LOG.info(() -> "Started Draft tournament run runId=" + created.runId
+                + " draftId=" + draftId + " sessionId=" + sessionId);
+        sendRunUpdate(sessionId, username, created);
+        return created;
+    }
+
+    private List<String> resolveDraftPoolForSession(Draft draft, UUID draftId, UUID sessionId, String username) {
+        Map<UUID, UUID> owners = draftSeatOwners.get(draftId);
+        if (owners != null) {
+            for (Map.Entry<UUID, UUID> entry : owners.entrySet()) {
+                if (sessionId.equals(entry.getValue())) {
+                    return draft.toDraftState(entry.getKey(), true).getDecklistList();
+                }
+            }
+        }
+        if (username != null && draft.hasHumanPlayer(username)) {
+            return Arrays.asList(draft.getDecklist(username));
+        }
+        return Collections.emptyList();
+    }
+
+    private boolean allHumanDraftSeatsClaimed(UUID draftId) {
+        Map<UUID, UUID> owners = draftSeatOwners.get(draftId);
+        if (owners == null || owners.isEmpty()) {
+            return true;
+        }
+        for (UUID ownerSession : owners.values()) {
+            if (ownerSession != null && !claimedDraftSeats.contains(draftId.toString() + ":" + ownerSession.toString())) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    public synchronized TournamentRunRecord updateDraftRunDeck(UUID sessionId, String username, UUID runId, String[] decklist) {
+        if (isShuttingDown() || sessionId == null || runId == null) {
+            return null;
+        }
+        TournamentRunRecord run = persistenceProvider.runs().findById(sessionId, runId).orElse(null);
+        if (run == null) {
+            sendRunError(sessionId, username, null, "Tournament run not found.");
+            return null;
+        }
+        if (run.format != TournamentRunRecord.Format.DRAFT) {
+            sendRunError(sessionId, username, run, "Constructed run decks are locked and cannot be edited.");
+            return null;
+        }
+        if (!run.isActive()) {
+            sendRunError(sessionId, username, run, "Cannot edit deck of a completed or resigned run.");
+            return null;
+        }
+        if (isRunQueued(runId) || isRunInActiveMatch(runId)) {
+            sendRunError(sessionId, username, run, "Cannot edit deck while queued or in an active match.");
+            return null;
+        }
+        List<String> normalizedDeck;
+        try {
+            normalizedDeck = TournamentRunValidator.validateAndNormalizeDraftDeck(
+                    run.draftPool, decklist == null ? Collections.emptyList() : Arrays.asList(decklist));
+        } catch (IllegalArgumentException ex) {
+            sendRunError(sessionId, username, run, ex.getMessage());
+            return null;
+        }
+        TournamentRunRecord updated = persistenceProvider.runs()
+                .updateActiveDraftDeck(sessionId, runId, normalizedDeck, clockMillis.getAsLong())
+                .orElse(run);
+        LOG.info(() -> "Updated Draft run active deck runId=" + runId + " sessionId=" + sessionId);
+        sendRunUpdate(sessionId, username, updated);
+        return updated;
+    }
+
+    public synchronized boolean queueRunMatch(UUID sessionId, String username, UUID runId) {
+        if (isShuttingDown() || sessionId == null || runId == null) {
+            return false;
+        }
+        TournamentRunRecord run = persistenceProvider.runs().findById(sessionId, runId).orElse(null);
+        if (run == null) {
+            sendRunError(sessionId, username, null, "Tournament run not found.");
+            return false;
+        }
+        if (!run.isActive()) {
+            sendRunError(sessionId, username, run, "Cannot queue a completed or resigned run.");
+            return false;
+        }
+        if (hasActivePvpMatch(sessionId) || isRunInActiveMatch(runId)) {
+            sendRunError(sessionId, username, run, "Session already has an active PvP match.");
+            return false;
+        }
+        if (isRunQueued(runId)) {
+            sendRunUpdate(sessionId, username, run);
+            return true;
+        }
+        if (constructedRunMatchmaker.containsSession(sessionId) || draftRunMatchmaker.containsSession(sessionId)) {
+            sendRunError(sessionId, username, run, "Session is already queued for another tournament run match.");
+            return false;
+        }
+        RunMatchmakingQueue queue = run.format == TournamentRunRecord.Format.DRAFT
+                ? draftRunMatchmaker
+                : constructedRunMatchmaker;
+        RunMatchmakingQueue.RunQueueEntry entry = new RunMatchmakingQueue.RunQueueEntry(
+                sessionId,
+                username,
+                run.runId,
+                run.format,
+                run.wins,
+                run.losses,
+                run.activeDeck.toArray(new String[0]),
+                clockMillis.getAsLong());
+        RunMatchmakingQueue.MatchedRunPair matched = queue.enqueueAndTryMatch(entry);
+        if (matched == null) {
+            LOG.info(() -> "Queued tournament run match runId=" + runId + " format=" + run.format
+                    + " record=" + run.wins + "W-" + run.losses + "L sessionId=" + sessionId);
+            sendRunUpdate(sessionId, username, run);
+            return true;
+        }
+        return startRunMatch(matched.first, matched.second);
+    }
+
+    public synchronized boolean cancelRunQueue(UUID sessionId, String username, UUID runId) {
+        if (sessionId == null || runId == null) {
+            return false;
+        }
+        TournamentRunRecord run = persistenceProvider.runs().findById(sessionId, runId).orElse(null);
+        if (run == null) {
+            return false;
+        }
+        boolean removed = constructedRunMatchmaker.removeByRun(runId)
+                || draftRunMatchmaker.removeByRun(runId);
+        sendRunUpdate(sessionId, username, run);
+        return removed;
+    }
+
+    public synchronized TournamentRunRecord resignRun(UUID sessionId, String username, UUID runId) {
+        if (isShuttingDown() || sessionId == null || runId == null) {
+            return null;
+        }
+        TournamentRunRecord run = persistenceProvider.runs().findById(sessionId, runId).orElse(null);
+        if (run == null) {
+            sendRunError(sessionId, username, null, "Tournament run not found.");
+            return null;
+        }
+        if (!run.isActive()) {
+            sendRunError(sessionId, username, run, "Tournament run is already completed.");
+            return null;
+        }
+        if (isRunInActiveMatch(runId)) {
+            sendRunError(sessionId, username, run, "Finish or concede your active match before resigning the run.");
+            return null;
+        }
+        constructedRunMatchmaker.removeByRun(runId);
+        draftRunMatchmaker.removeByRun(runId);
+        TournamentRunRecord resigned = persistenceProvider.runs()
+                .resignRun(sessionId, runId, clockMillis.getAsLong())
+                .orElse(run);
+        LOG.info(() -> "Resigned tournament run runId=" + runId + " record=" + resigned.wins + "W-" + resigned.losses + "L");
+        sendRunUpdate(sessionId, username, resigned);
+        return resigned;
+    }
+
+    public synchronized void sendActiveRuns(UUID sessionId, String username) {
+        if (sessionId == null) {
+            return;
+        }
+        List<TournamentRunRecord> all = persistenceProvider.runs().listByPlayer(sessionId);
+        ServerMessages.ActiveRunsResponse.Builder resp = ServerMessages.ActiveRunsResponse.newBuilder();
+        int completedAdded = 0;
+        for (TournamentRunRecord run : all) {
+            if (run.isActive()) {
+                resp.addActiveRuns(toProtoRun(run));
+            } else if (completedAdded < 10) {
+                resp.addRecentCompletedRuns(toProtoRun(run));
+                completedAdded++;
+            }
+        }
+        sendProfileMessageSafely(sessionId, username,
+                ServerMessage.newBuilder().setActiveRunsResponse(resp),
+                "active runs query");
+    }
+
+    private boolean startRunMatch(RunMatchmakingQueue.RunQueueEntry first, RunMatchmakingQueue.RunQueueEntry second) {
+        if (first == null || second == null || first.format != second.format || first.isSamePlayerOrRun(second)) {
+            return false;
+        }
+        TournamentRunRecord run1 = persistenceProvider.runs().findById(first.sessionId, first.runId).orElse(null);
+        TournamentRunRecord run2 = persistenceProvider.runs().findById(second.sessionId, second.runId).orElse(null);
+        if (run1 == null || !run1.isActive() || run2 == null || !run2.isActive()) {
+            return false;
+        }
+        String[] deck1 = run1.activeDeck.toArray(new String[0]);
+        String[] deck2 = run2.activeDeck.toArray(new String[0]);
+        Types.GameType gameType = first.format == TournamentRunRecord.Format.DRAFT
+                ? Types.GameType.P2_DRAFT_GAME
+                : Types.GameType.BO1_CONSTRUCTED;
+        Types.RunFormat protoFormat = TournamentRunValidator.toProtoFormat(first.format);
+
+        Game game = newRecordedGame();
+        LOG.info(() -> "Starting Tournament Run match matchId=" + game.getId()
+                + " format=" + first.format
+                + " run1=" + first.runId + "(" + run1.wins + "-" + run1.losses + ")"
+                + " run2=" + second.runId + "(" + run2.wins + "-" + run2.losses + ")");
+        game.addToHistory("Game Type: Tournament Run (" + first.format + ")");
+        game.addToHistory(first.username + ":\n" + Arrays.toString(deck1));
+        game.addToHistory(second.username + ":\n" + Arrays.toString(deck2));
+        Player p1 = new Player(game, first.username, deck1);
+        Player p2 = new Player(game, second.username, deck2);
+        game.addPlayers(p1, p2);
+
+        Map<UUID, UUID> owners = new LinkedHashMap<>();
+        owners.put(p1.getId(), first.sessionId);
+        owners.put(p2.getId(), second.sessionId);
+
+        Map<UUID, UUID> runIds = new LinkedHashMap<>();
+        runIds.put(p1.getId(), first.runId);
+        runIds.put(p2.getId(), second.runId);
+
+        registerGame(game, new GameMetadata(gameType, owners, null, runIds), () -> {
+            sendProfileMessageSafely(first.sessionId, first.username,
+                    ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                            .setGameType(gameType)
+                            .setRunId(first.runId.toString())
+                            .setRunFormat(protoFormat)
+                            .setGame(game.toGameState(p1.getId(), false))),
+                    "tournament run match " + game.getId());
+            sendProfileMessageSafely(second.sessionId, second.username,
+                    ServerMessage.newBuilder().setNewGame(NewGame.newBuilder()
+                            .setGameType(gameType)
+                            .setRunId(second.runId.toString())
+                            .setRunFormat(protoFormat)
+                            .setGame(game.toGameState(p2.getId(), false))),
+                    "tournament run match " + game.getId());
+        });
+        return true;
+    }
+
+    private MatchRunSettlement settleRunMatch(UUID gameID, GameMetadata meta, UUID winnerSeatId) {
+        if (gameID == null || meta == null || winnerSeatId == null || !meta.isRunMatch()) {
+            return null;
+        }
+        return matchRunSettlements.computeIfAbsent(gameID, id -> computeAndPersistRunSettlement(gameID, meta, winnerSeatId));
+    }
+
+    private MatchRunSettlement computeAndPersistRunSettlement(UUID matchId, GameMetadata meta, UUID winnerSeatId) {
+        if (meta.seatOwners.size() != 2 || meta.seatRunIds.size() != 2) {
+            return null;
+        }
+        long now = clockMillis.getAsLong();
+        Map<UUID, Types.RunStateP> updatesBySeat = new LinkedHashMap<>();
+        for (Map.Entry<UUID, UUID> seatRun : meta.seatRunIds.entrySet()) {
+            UUID seatId = seatRun.getKey();
+            UUID runId = seatRun.getValue();
+            UUID ownerSessionId = meta.seatOwners.get(seatId);
+            if (ownerSessionId == null || runId == null) {
+                continue;
+            }
+            boolean won = seatId.equals(winnerSeatId);
+            try {
+                TournamentRunRecord updated = persistenceProvider.runs()
+                        .recordMatchOutcome(ownerSessionId, runId, matchId, won, now)
+                        .orElse(null);
+                if (updated != null) {
+                    Types.RunStateP proto = TournamentRunValidator.toProto(updated, false, false);
+                    updatesBySeat.put(seatId, proto);
+                    sendProfileMessageSafely(ownerSessionId, null,
+                            ServerMessage.newBuilder().setRunStateUpdate(
+                                    ServerMessages.RunStateUpdate.newBuilder()
+                                            .setRun(proto)
+                                            .setRejected(false)),
+                            "run match settlement " + matchId);
+                }
+            } catch (RuntimeException ex) {
+                LOG.log(Level.WARNING, "Failed to persist Tournament Run outcome matchId=" + matchId + " runId=" + runId, ex);
+            }
+        }
+        return new MatchRunSettlement(Collections.unmodifiableMap(updatesBySeat));
     }
 
     // ── Server-Backed Interactive Tutorial Lifecycle ─────────────────────────

@@ -27,6 +27,7 @@ message GameEnd {
     bool win = 2;
     GameEndReason reason = 3;
     RankUpdateP rankUpdate = 4;
+    RunStateP runUpdate = 5;
 }
 
 //This will be send when a player needs order a list of cards

@@ -35,9 +35,12 @@ static func run(ctx):
 	for i in range(12):
 		screen._change_quantity("base.Card%d" % i, -1)
 	ctx.expect(screen._deck_size() == 28 and screen.submit_button.disabled, "Draft builder disables play below 30 cards")
+	ctx.expect(is_instance_valid(screen.start_draft_run_button) and screen.start_draft_run_button.visible and screen.start_draft_run_button.disabled,
+		"Post-draft StartDraftRun button is visible and disabled below 30 cards")
 	screen._change_quantity("base.Card0", 1)
 	screen._change_quantity("base.Card1", 1)
-	ctx.expect(screen._deck_size() == 30 and not screen.submit_button.disabled, "Draft builder enables play at 30 cards")
+	ctx.expect(screen._deck_size() == 30 and not screen.submit_button.disabled and not screen.start_draft_run_button.disabled,
+		"Draft builder enables both single-match play and 7-Win Draft Run entry at 30 cards")
 	ctx.expect(original_row.name_label.text_overrun_behavior == TextServer.OVERRUN_TRIM_ELLIPSIS,
 		"Draft deck row labels trim long card names with ellipsis")
 	var renamed_draft_card = ctx.sample_card(GS.Types, "2")

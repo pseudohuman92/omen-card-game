@@ -53,7 +53,9 @@ func _ready() -> void:
 	GS.game_decklist = []
 	GS.draft_id = ""
 	GS.is_waiting = true
-	if _ai_draft:
+	if preload("res://src/Runs/RunStateStore.gd").is_draft_for_tournament_run():
+		status_label.text = "Preparing 7-Win Draft Run (%s)" % ("vs AI" if _ai_draft else "PvP Pod")
+	elif _ai_draft:
 		status_label.text = "Preparing AI draft"
 	progress_label.text = "20 rounds, two picks per round"
 	TouchInput.attach_touch_scroll(deck_scroll)

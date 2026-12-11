@@ -11,9 +11,16 @@ func _on_pressed():
 			GS.deck_name = "New Deck"
 			GS.decklist_changed = true
 		"Back":
+			var RunStateStore = preload("res://src/Runs/RunStateStore.gd")
+			var was_editing_run := not RunStateStore.get_editing_run_id().is_empty()
+			RunStateStore.clear_draft_run_edit()
 			GS.draft_pool_decklist.clear()
 			GS.draft_pool_cards.clear()
-			get_tree().change_scene_to_file("res://src/MainMenu/MainMenu.tscn")
+			if was_editing_run:
+				RunStateStore.set_preferred_tab("draft")
+				get_tree().change_scene_to_file("res://src/Runs/TournamentRuns.tscn")
+			else:
+				get_tree().change_scene_to_file("res://src/MainMenu/MainMenu.tscn")
 
 func save():
 	var deck_name = GS.deck_name.strip_edges().replace("\n", " ").replace("\r", " ")

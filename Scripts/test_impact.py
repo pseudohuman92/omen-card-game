@@ -27,6 +27,7 @@ CLIENT_IMPACT = (
     ("Client/src/Draft/", ("draft_builder", "socket_transport", "touch_controls")),
     ("Client/src/DeckBuilder/", ("deck_collection", "draft_builder", "touch_controls")),
     ("Client/src/MainMenu/", ("menu_and_assets", "touch_controls")),
+    ("Client/src/Runs/", ("menu_and_assets", "draft_builder", "touch_controls")),
     ("Client/tests/sound_effects.", ("sound_effects",)),
     ("Client/tests/tutorial_flow.", ("tutorial_flow",)),
 )
@@ -46,6 +47,7 @@ ISOLATED_CLIENT_TESTS = {
 }
 CLIENT_EXACT = {
     **ISOLATED_CLIENT_TESTS,
+    "Client/tests/suite_tournament_runs.gd": ("menu_and_assets",),
     "Client/src/GlobalScripts/SoundEffects.gd": ("sound_effects", "regression", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls"),
     "Client/src/GameSocket.gd": ("regression", "socket_transport", "touch_controls"),
     "Client/src/ServerSocket.gd": ("socket_transport",),

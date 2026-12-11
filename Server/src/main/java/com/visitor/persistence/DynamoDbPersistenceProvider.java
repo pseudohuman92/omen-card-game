@@ -33,6 +33,7 @@ public final class DynamoDbPersistenceProvider implements PersistenceProvider {
     private final DynamoDbReplayBlobStore replayBlobStore;
     private final DynamoDbMatchLogRepository matchLogRepository;
     private final DynamoDbSessionRepository sessionRepository;
+    private final DynamoDbTournamentRunRepository tournamentRunRepository;
 
     private final Object healthLock = new Object();
     private volatile long lastHealthCheckEpochMs = Long.MIN_VALUE;
@@ -52,6 +53,7 @@ public final class DynamoDbPersistenceProvider implements PersistenceProvider {
         this.matchLogRepository = new DynamoDbMatchLogRepository(
                 client, config.matchesTable(), this.replayBlobStore, this.clockMillis);
         this.sessionRepository = new DynamoDbSessionRepository(client, config.sessionsTable(), this.clockMillis);
+        this.tournamentRunRepository = new DynamoDbTournamentRunRepository(client, config.runsTable());
     }
 
     public static DynamoDbPersistenceProvider create(PersistenceConfig config) {
@@ -97,6 +99,11 @@ public final class DynamoDbPersistenceProvider implements PersistenceProvider {
     @Override
     public SessionRepository sessions() {
         return sessionRepository;
+    }
+
+    @Override
+    public TournamentRunRepository runs() {
+        return tournamentRunRepository;
     }
 
     @Override

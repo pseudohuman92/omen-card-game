@@ -23,6 +23,7 @@ public final class InMemoryPersistenceProvider implements PersistenceProvider {
     private final InMemoryReplayBlobStore replayBlobStore;
     private final InMemoryMatchLogRepository matchLogRepository;
     private final InMemorySessionRepository sessionRepository;
+    private final InMemoryTournamentRunRepository tournamentRunRepository;
 
     public InMemoryPersistenceProvider() {
         this(System::currentTimeMillis);
@@ -35,6 +36,7 @@ public final class InMemoryPersistenceProvider implements PersistenceProvider {
         this.replayBlobStore = new InMemoryReplayBlobStore(this.clockMillis);
         this.matchLogRepository = new InMemoryMatchLogRepository(this.replayBlobStore, this.clockMillis);
         this.sessionRepository = new InMemorySessionRepository(this.clockMillis);
+        this.tournamentRunRepository = new InMemoryTournamentRunRepository();
     }
 
     @Override
@@ -60,6 +62,11 @@ public final class InMemoryPersistenceProvider implements PersistenceProvider {
     @Override
     public SessionRepository sessions() {
         return sessionRepository;
+    }
+
+    @Override
+    public TournamentRunRepository runs() {
+        return tournamentRunRepository;
     }
 
     @Override
@@ -316,6 +323,95 @@ public final class InMemoryPersistenceProvider implements PersistenceProvider {
             if (sha256HexToken != null) {
                 sessions.remove(sha256HexToken);
             }
+        }
+    }
+
+    public static final class InMemoryTournamentRunRepository implements TournamentRunRepository {
+        private final ConcurrentMap<UUID, ConcurrentMap<UUID, TournamentRunRecord>> byPlayer = new ConcurrentHashMap<>();
+
+        @Override
+        public TournamentRunRecord save(TournamentRunRecord run) {
+            byPlayer.computeIfAbsent(run.playerId, k -> new ConcurrentHashMap<>()).put(run.runId, run);
+            return run;
+        }
+
+        @Override
+        public Optional<TournamentRunRecord> findById(UUID playerId, UUID runId) {
+            if (playerId == null || runId == null) return Optional.empty();
+            Map<UUID, TournamentRunRecord> map = byPlayer.get(playerId);
+            return map == null ? Optional.empty() : Optional.ofNullable(map.get(runId));
+        }
+
+        @Override
+        public List<TournamentRunRecord> listByPlayer(UUID playerId) {
+            if (playerId == null) return Collections.emptyList();
+            Map<UUID, TournamentRunRecord> map = byPlayer.get(playerId);
+            if (map == null || map.isEmpty()) return Collections.emptyList();
+            List<TournamentRunRecord> result = new ArrayList<>(map.values());
+            result.sort(Comparator.comparingLong((TournamentRunRecord r) -> r.updatedAtEpochMs).reversed()
+                    .thenComparing(r -> r.runId.toString()));
+            return Collections.unmodifiableList(result);
+        }
+
+        @Override
+        public List<TournamentRunRecord> listActiveByPlayer(UUID playerId) {
+            List<TournamentRunRecord> all = listByPlayer(playerId);
+            if (all.isEmpty()) return Collections.emptyList();
+            List<TournamentRunRecord> active = new ArrayList<>();
+            for (TournamentRunRecord run : all) {
+                if (run.isActive()) {
+                    active.add(run);
+                }
+            }
+            return Collections.unmodifiableList(active);
+        }
+
+        @Override
+        public Optional<TournamentRunRecord> findActiveByPlayerAndFormat(UUID playerId, TournamentRunRecord.Format format) {
+            if (playerId == null || format == null) return Optional.empty();
+            for (TournamentRunRecord run : listActiveByPlayer(playerId)) {
+                if (run.format == format) {
+                    return Optional.of(run);
+                }
+            }
+            return Optional.empty();
+        }
+
+        @Override
+        public Optional<TournamentRunRecord> recordMatchOutcome(UUID playerId,
+                                                                UUID runId,
+                                                                UUID matchId,
+                                                                boolean won,
+                                                                long completedAtEpochMs) {
+            if (playerId == null || runId == null || matchId == null) return Optional.empty();
+            ConcurrentMap<UUID, TournamentRunRecord> map = byPlayer.get(playerId);
+            if (map == null) return Optional.empty();
+            TournamentRunRecord updated = map.computeIfPresent(runId,
+                    (id, existing) -> existing.withMatchResult(matchId, won, completedAtEpochMs));
+            return Optional.ofNullable(updated);
+        }
+
+        @Override
+        public Optional<TournamentRunRecord> updateActiveDraftDeck(UUID playerId,
+                                                                   UUID runId,
+                                                                   List<String> normalizedActiveDeck,
+                                                                   long updatedAtEpochMs) {
+            if (playerId == null || runId == null) return Optional.empty();
+            ConcurrentMap<UUID, TournamentRunRecord> map = byPlayer.get(playerId);
+            if (map == null) return Optional.empty();
+            TournamentRunRecord updated = map.computeIfPresent(runId,
+                    (id, existing) -> existing.withUpdatedDraftDeck(normalizedActiveDeck, updatedAtEpochMs));
+            return Optional.ofNullable(updated);
+        }
+
+        @Override
+        public Optional<TournamentRunRecord> resignRun(UUID playerId, UUID runId, long resignedAtEpochMs) {
+            if (playerId == null || runId == null) return Optional.empty();
+            ConcurrentMap<UUID, TournamentRunRecord> map = byPlayer.get(playerId);
+            if (map == null) return Optional.empty();
+            TournamentRunRecord updated = map.computeIfPresent(runId,
+                    (id, existing) -> existing.withResigned(resignedAtEpochMs));
+            return Optional.ofNullable(updated);
         }
     }
 }

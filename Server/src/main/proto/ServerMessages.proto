@@ -13,12 +13,15 @@ message LoginResponse {
     string displayName = 5;
     RankInfoP constructedRank = 6;
     RankInfoP draftRank = 7;
+    repeated RunStateP activeRuns = 8;
 }
     
 message NewGame {
     GameType gameType = 1;
     string aiId = 2;
     GameStateP game = 3;
+    string runId = 4;
+    RunFormat runFormat = 5;
 }
 
 message NewDraft {
@@ -29,11 +32,24 @@ message GetCollectionResponse{
     repeated CardP cards = 1;
 }
 
+message RunStateUpdate {
+    RunStateP run = 1;
+    string errorMessage = 2;
+    bool rejected = 3;
+}
+
+message ActiveRunsResponse {
+    repeated RunStateP activeRuns = 1;
+    repeated RunStateP recentCompletedRuns = 2;
+}
+
 message ServerMessage {
     oneof payload {
         LoginResponse           loginResponse = 1;
         NewGame                 newGame = 2;
         NewDraft                newDraft = 3;
         GetCollectionResponse   getCollectionResponse = 4;
+        RunStateUpdate          runStateUpdate = 5;
+        ActiveRunsResponse      activeRunsResponse = 6;
     }
 }

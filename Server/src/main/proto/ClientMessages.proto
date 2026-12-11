@@ -31,6 +31,32 @@ message Authenticate {
     string displayName = 2;
 }
 
+message StartRun {
+    RunFormat format = 1;
+    repeated string decklist = 2;
+    string draftId = 3;
+}
+
+message QueueRunMatch {
+    string runId = 1;
+}
+
+message CancelRunQueue {
+    string runId = 1;
+}
+
+message ResignRun {
+    string runId = 1;
+}
+
+message GetActiveRuns {
+}
+
+message UpdateDraftRunDeck {
+    string runId = 1;
+    repeated string decklist = 2;
+}
+
 message ClientMessage {
     oneof payload {
         JoinQueue                       joinQueue = 1;
@@ -38,5 +64,11 @@ message ClientMessage {
         LoadGame                        loadGame = 3; // DEPRECATED (SEC-15)
         GetCollection                   getCollection = 4;
         Authenticate                    authenticate = 5;
+        StartRun                        startRun = 6;
+        QueueRunMatch                   queueRunMatch = 7;
+        CancelRunQueue                  cancelRunQueue = 8;
+        ResignRun                       resignRun = 9;
+        GetActiveRuns                   getActiveRuns = 10;
+        UpdateDraftRunDeck              updateDraftRunDeck = 11;
     }
 }

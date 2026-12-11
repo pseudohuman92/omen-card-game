@@ -4,6 +4,7 @@ const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const OptionsPanelBuilder = preload("res://src/GlobalScripts/OptionsPanelBuilder.gd")
 const RankBadgePanel = preload("res://src/MainMenu/RankBadgePanel.gd")
+const RunStateStore = preload("res://src/Runs/RunStateStore.gd")
 
 # The artwork worker is an autoload, so it survives menu navigation.
 @onready var art_container: MarginContainer = $ArtDownloadStatus
@@ -17,6 +18,7 @@ const RankBadgePanel = preload("res://src/MainMenu/RankBadgePanel.gd")
 @onready var sfx_slider: HSlider = $MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/SfxRow/SfxVolume
 @onready var sfx_value: Label = $MenuOptionsOverlay/CenterContainer/OptionsPanel/Margin/VBox/SfxRow/SfxValue
 @onready var options_dimmer: ColorRect = $MenuOptionsOverlay/Dimmer
+@onready var tournament_runs_button: Button = $VBoxContainer/TournamentRuns
 var _anim_speed_option: OptionButton
 var _options_refs: Dictionary = {}
 var rank_badge_panel: PanelContainer
@@ -31,6 +33,7 @@ func _ready() -> void:
 		options_panel.custom_minimum_size.x = maxf(options_panel.custom_minimum_size.x, 600.0)
 	_build_options_controls()
 	_build_rank_badge_panel()
+	refresh_active_runs_badge()
 	O.apply_current_theme(self)
 	if not O.settings_changed.is_connected(_sync_sfx_slider):
 		O.settings_changed.connect(_sync_sfx_slider)
@@ -42,6 +45,17 @@ func _ready() -> void:
 	_refresh_art_status()
 	if not ArtDownload.has_started:
 		ArtDownload.start()
+
+func refresh_active_runs_badge() -> void:
+	if not is_instance_valid(tournament_runs_button):
+		return
+	var active := RunStateStore.get_active_runs()
+	if active.is_empty():
+		tournament_runs_button.text = "TOURNAMENT RUNS"
+	else:
+		var top: Dictionary = active[0]
+		var fmt_tag := "DRAFT" if str(top.get("format", "")) == "draft" else "CONSTRUCTED"
+		tournament_runs_button.text = "TOURNAMENT RUNS  ·  %s %dW–%dL" % [fmt_tag, int(top.get("wins", 0)), int(top.get("losses", 0))]
 
 func _build_rank_badge_panel() -> void:
 	rank_badge_panel = RankBadgePanel.new()
@@ -56,6 +70,7 @@ func _build_rank_badge_panel() -> void:
 func refresh_rank_badges() -> void:
 	if is_instance_valid(rank_badge_panel):
 		rank_badge_panel.refresh_from_state()
+	refresh_active_runs_badge()
 
 func apply_rank_summary(constructed: Dictionary, draft: Dictionary) -> void:
 	RankBadgePanel.store_summary(constructed, draft)

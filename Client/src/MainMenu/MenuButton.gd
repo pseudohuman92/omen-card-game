@@ -35,25 +35,33 @@ func _on_pressed():
 		"DeckBuilder":
 			GS.draft_pool_decklist.clear()
 			GS.draft_pool_cards.clear()
+			preload("res://src/Runs/RunStateStore.gd").clear_draft_run_edit()
 			get_tree().change_scene_to_file("res://src/DeckBuilder/DeckBuilder.tscn")
+		"TournamentRuns":
+			get_tree().change_scene_to_file("res://src/Runs/TournamentRuns.tscn")
 		"LearnToPlay":
 			GS.queue_type = GS.Types.GameType.TUTORIAL
 			get_tree().change_scene_to_file("res://src/Tutorial/Tutorial.tscn")
 		"PlayDraft":
+			preload("res://src/Runs/RunStateStore.gd").set_draft_for_tournament_run(false)
 			GS.queue_type = GS.Types.GameType.P2_DRAFT
 			get_tree().change_scene_to_file("res://src/Draft/Draft.tscn")
 		"PlayDraftAI":
+			preload("res://src/Runs/RunStateStore.gd").set_draft_for_tournament_run(false)
 			GS.queue_type = GS.Types.GameType.AI_DRAFT
 			get_tree().change_scene_to_file("res://src/Draft/Draft.tscn")
 		"PlayMulti":
+			preload("res://src/Runs/RunStateStore.gd").set_pending_run_match_id("")
 			GS.queue_type = GS.Types.GameType.BO1_CONSTRUCTED
 			GS.awaiting_ai_decklist = false
 			_show_deck_dialog()
 		"PlayAI":
+			preload("res://src/Runs/RunStateStore.gd").set_pending_run_match_id("")
 			GS.queue_type = GS.Types.GameType.AI_BO1_CONSTRUCTED
 			GS.awaiting_ai_decklist = false
 			_show_deck_dialog()
 		"PlayAIVsAI":
+			preload("res://src/Runs/RunStateStore.gd").set_pending_run_match_id("")
 			GS.queue_type = GS.Types.GameType.AI_VS_AI
 			GS.awaiting_ai_decklist = false
 			_show_deck_dialog()

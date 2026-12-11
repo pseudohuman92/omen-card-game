@@ -966,6 +966,7 @@ func _run() -> void:
 	GS.game_decklist = pvp_decklist
 	await _natural_pvp()
 	await _draft_smoke()
+	await _tournament_run_smoke(pvp_decklist)
 	_finish()
 
 func _send_raw_profile_auth(peer: WebSocketPeer, display_name: String) -> void:
@@ -1632,3 +1633,219 @@ func _draft_smoke():
 		return profile.get_ready_state() == WebSocketPeer.STATE_CLOSED
 		, 5.0)
 	_expect(profile_closed, "Draft profile completes transport closure", "draft_profile_closed")
+
+func _tournament_run_smoke(decklist: Array) -> void:
+	var peers = [WebSocketPeer.new(), WebSocketPeer.new()]
+	var uids = ["", ""]
+	var ctx_run = {
+		"auth_sent": [false, false],
+		"tokens": ["", ""],
+		"login": [false, false],
+		"runs": [null, null],
+		"rejected_edit": false,
+		"active_count": -1,
+		"games": [null, null],
+		"game_run_ids": ["", ""],
+		"resigned": false,
+		"error": false,
+	}
+	var ok_conn := true
+	for j in range(2):
+		uids[j] = "omen-integration-run-" + str(Time.get_ticks_usec()) + "-" + str(j)
+		if peers[j].connect_to_url(GS.get_server_base() + "/profiles/" + uids[j].uri_encode()) != OK:
+			ok_conn = false
+	_expect(ok_conn, "Two Tournament Run profile sockets connect", "run_profiles_connect")
+
+	var poll_profiles = func():
+		for j in range(2):
+			peers[j].poll()
+			if peers[j].get_ready_state() == WebSocketPeer.STATE_OPEN and not ctx_run["auth_sent"][j]:
+				ctx_run["auth_sent"][j] = true
+				_send_raw_profile_auth(peers[j], uids[j])
+			if peers[j].get_ready_state() == WebSocketPeer.STATE_CLOSED and not ctx_run["resigned"]:
+				ctx_run["error"] = true
+			while peers[j].get_available_packet_count() > 0:
+				var msg := GS.ServerMessages.ServerMessage.new()
+				if msg.from_bytes(peers[j].get_packet()) != GS.ServerMessages.PB_ERR.NO_ERRORS:
+					ctx_run["error"] = true
+				elif msg.has_loginResponse():
+					ctx_run["tokens"][j] = msg.get_loginResponse().get_sessionToken()
+					ctx_run["login"][j] = true
+				elif msg.has_runStateUpdate():
+					var upd = msg.get_runStateUpdate()
+					if upd.get_rejected():
+						if j == 0:
+							ctx_run["rejected_edit"] = true
+					elif upd.get_run() != null and not upd.get_run().get_runId().is_empty():
+						ctx_run["runs"][j] = upd.get_run()
+						if j == 1 and upd.get_run().get_status() == GS.ServerMessages.RunStatus.RUN_STATUS_RESIGNED:
+							ctx_run["resigned"] = true
+				elif msg.has_activeRunsResponse():
+					if j == 0:
+						ctx_run["active_count"] = msg.get_activeRunsResponse().get_activeRuns().size()
+				elif msg.has_newGame():
+					ctx_run["games"][j] = msg.get_newGame().get_game()
+					ctx_run["game_run_ids"][j] = msg.get_newGame().get_runId()
+
+	var logged = await _wait_until(func():
+		poll_profiles.call()
+		return ctx_run["error"] or (ctx_run["login"][0] and ctx_run["login"][1])
+		, 10.0)
+	_expect(logged and not ctx_run["error"], "Both Tournament Run profiles authenticate", "run_profiles_login")
+	if not logged or ctx_run["error"]:
+		for p in peers: p.close()
+		return
+
+	# 1. Start Constructed Runs for both players
+	for j in range(2):
+		var cm := GS.ClientMessages.ClientMessage.new()
+		var sr = cm.new_startRun()
+		sr.set_format(GS.ClientMessages.RunFormat.RUN_FORMAT_CONSTRUCTED)
+		for line in decklist:
+			sr.add_decklist(line)
+		peers[j].send(cm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+	var runs_started = await _wait_until(func():
+		poll_profiles.call()
+		return ctx_run["error"] or (ctx_run["runs"][0] != null and ctx_run["runs"][1] != null)
+		, 10.0)
+	_expect(runs_started and not ctx_run["error"] and ctx_run["runs"][0].get_deckLocked() and ctx_run["runs"][1].get_deckLocked(),
+		"Both Constructed Tournament Runs start locked at 0W-0L", "run_start_constructed")
+	if not runs_started or ctx_run["error"]:
+		for p in peers: p.close()
+		return
+	var run0_id: String = ctx_run["runs"][0].get_runId()
+	var run1_id: String = ctx_run["runs"][1].get_runId()
+
+	# 2. Constructed deck tampering attempt rejected over wire
+	var edit_cm := GS.ClientMessages.ClientMessage.new()
+	var er = edit_cm.new_updateDraftRunDeck()
+	er.set_runId(run0_id)
+	for line in decklist:
+		er.add_decklist(line)
+	peers[0].send(edit_cm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+	var edit_rejected = await _wait_until(func():
+		poll_profiles.call()
+		return ctx_run["rejected_edit"] or ctx_run["error"]
+		, 5.0)
+	_expect(edit_rejected and ctx_run["rejected_edit"] and not ctx_run["error"],
+		"Server rejects deck edit attempt on locked Constructed Run", "run_constructed_lock_wire")
+
+	# 3. GetActiveRuns returns player 0's active run
+	var get_cm := GS.ClientMessages.ClientMessage.new()
+	get_cm.new_getActiveRuns()
+	peers[0].send(get_cm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+	var got_active = await _wait_until(func():
+		poll_profiles.call()
+		return ctx_run["active_count"] >= 0 or ctx_run["error"]
+		, 5.0)
+	_expect(got_active and ctx_run["active_count"] == 1 and not ctx_run["error"],
+		"GetActiveRuns reports active Tournament Run", "run_get_active")
+
+	# 4. Queue both players into a record-based Run match (0W-0L vs 0W-0L)
+	for j in range(2):
+		var qcm := GS.ClientMessages.ClientMessage.new()
+		qcm.new_queueRunMatch().set_runId(run0_id if j == 0 else run1_id)
+		peers[j].send(qcm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+	var paired = await _wait_until(func():
+		poll_profiles.call()
+		return ctx_run["error"] or (ctx_run["games"][0] != null and ctx_run["games"][1] != null)
+		, 15.0)
+	_expect(paired and not ctx_run["error"] and ctx_run["game_run_ids"][0] == run0_id and ctx_run["game_run_ids"][1] == run1_id,
+		"Record-based run matchmaking pairs both 0W-0L Constructed Runs into one match", "run_matchmaking_pair")
+	if paired and not ctx_run["error"]:
+		var g0 = ctx_run["games"][0]
+		var g1 = ctx_run["games"][1]
+		var m_peers = [WebSocketPeer.new(), WebSocketPeer.new()]
+		var urls = [
+			GS.get_server_base() + "/games/" + g0.get_player().get_id() + "/" + g0.get_id(),
+			GS.get_server_base() + "/games/" + g1.get_player().get_id() + "/" + g1.get_id(),
+		]
+		for j in range(2):
+			m_peers[j].connect_to_url(urls[j])
+		var live = {"auth": [false, false], "snap": [false, false], "ends": [0, 0], "run_updates": [null, null], "error": false}
+		var poll_matches = func():
+			poll_profiles.call()
+			for j in range(2):
+				m_peers[j].poll()
+				if m_peers[j].get_ready_state() == WebSocketPeer.STATE_OPEN and not live["auth"][j]:
+					live["auth"][j] = true
+					_send_raw_game_auth(m_peers[j], ctx_run["tokens"][j])
+				while m_peers[j].get_available_packet_count() > 0:
+					var gm := GS.ServerGameMessages.ServerGameMessage.new()
+					if gm.from_bytes(m_peers[j].get_packet()) != GS.ServerGameMessages.PB_ERR.NO_ERRORS:
+						live["error"] = true
+					elif gm.has_updateGameStateP() or gm.has_applyGameStateDeltaP():
+						live["snap"][j] = true
+					elif gm.has_gameEnd():
+						live["ends"][j] += 1
+						live["run_updates"][j] = gm.get_gameEnd().get_runUpdate()
+		var snapped = await _wait_until(func():
+			poll_matches.call()
+			return live["error"] or (live["snap"][0] and live["snap"][1])
+			, 10.0)
+		_expect(snapped and not live["error"], "Both Tournament Run match sockets receive authoritative snapshots", "run_match_snapshots")
+		var concede := GS.ClientGameMessages.ClientGameMessage.new()
+		concede.new_concede()
+		m_peers[0].send(concede.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+		var settled = await _wait_until(func():
+			poll_matches.call()
+			return live["error"] or (live["ends"][0] > 0 and live["ends"][1] > 0)
+			, 10.0)
+		_expect(settled and not live["error"]
+			and live["run_updates"][0] != null and live["run_updates"][0].get_wins() == 0 and live["run_updates"][0].get_losses() == 1
+			and live["run_updates"][1] != null and live["run_updates"][1].get_wins() == 1 and live["run_updates"][1].get_losses() == 0,
+			"Tournament Run match settles atomically to 0W-1L / 1W-0L in GameEnd.runUpdate", "run_match_settlement")
+		for mp in m_peers:
+			mp.close()
+
+	# 5. Reconnect Player 1 using persisted sessionToken -> LoginResponse.activeRuns resumes 1W-0L run
+	var p1_token: String = ctx_run["tokens"][1]
+	peers[1].close()
+	await _wait_until(func():
+		peers[1].poll()
+		return peers[1].get_ready_state() == WebSocketPeer.STATE_CLOSED
+		, 5.0)
+	var reconn := WebSocketPeer.new()
+	reconn.connect_to_url(GS.get_server_base() + "/profiles/" + uids[1].uri_encode())
+	var resume = {"auth_sent": false, "resumed_wins": -1, "resigned": false, "error": false}
+	var poll_reconn = func():
+		reconn.poll()
+		if reconn.get_ready_state() == WebSocketPeer.STATE_OPEN and not resume["auth_sent"]:
+			resume["auth_sent"] = true
+			var acm := GS.ClientMessages.ClientMessage.new()
+			var auth = acm.new_authenticate()
+			auth.set_sessionToken(p1_token)
+			auth.set_displayName(uids[1])
+			reconn.send(acm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+		while reconn.get_available_packet_count() > 0:
+			var rmsg := GS.ServerMessages.ServerMessage.new()
+			if rmsg.from_bytes(reconn.get_packet()) != GS.ServerMessages.PB_ERR.NO_ERRORS:
+				resume["error"] = true
+			elif rmsg.has_loginResponse():
+				for ar in rmsg.get_loginResponse().get_activeRuns():
+					if ar.get_runId() == run1_id:
+						resume["resumed_wins"] = ar.get_wins()
+			elif rmsg.has_runStateUpdate():
+				if rmsg.get_runStateUpdate().get_run() != null and rmsg.get_runStateUpdate().get_run().get_status() == GS.ServerMessages.RunStatus.RUN_STATUS_RESIGNED:
+					resume["resigned"] = true
+	var resumed_ok = await _wait_until(func():
+		poll_reconn.call()
+		return resume["resumed_wins"] >= 0 or resume["error"]
+		, 10.0)
+	_expect(resumed_ok and resume["resumed_wins"] == 1 and not resume["error"],
+		"Reconnect with sessionToken resumes persisted 1W-0L Tournament Run in LoginResponse", "run_reconnect_resume")
+
+	# 6. Resign Player 1's run over live wire
+	var rcm := GS.ClientMessages.ClientMessage.new()
+	rcm.new_resignRun().set_runId(run1_id)
+	reconn.send(rcm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)
+	var resigned_ok = await _wait_until(func():
+		poll_reconn.call()
+		return resume["resigned"] or resume["error"]
+		, 10.0)
+	_expect(resigned_ok and resume["resigned"] and not resume["error"],
+		"ResignRun transitions live Tournament Run to RUN_STATUS_RESIGNED", "run_resign_wire")
+
+	reconn.close()
+	peers[0].close()
+
