@@ -4,6 +4,7 @@ extends Control
 func _ready():
 	O.screen_size = get_viewport_rect().size
 	set_size(O.screen_size)
+	O.apply_current_theme(self)
 
 func _handle_back_action() -> void:
 	if is_instance_valid(GS.bigger_popup) and GS.bigger_popup.visible:

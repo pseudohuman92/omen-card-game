@@ -26,8 +26,9 @@ func _ready() -> void:
 	if is_instance_valid(options_dimmer):
 		options_dimmer.gui_input.connect(_on_options_dimmer_input)
 	if is_instance_valid(options_panel):
-		options_panel.custom_minimum_size.x = maxf(options_panel.custom_minimum_size.x, 560.0)
+		options_panel.custom_minimum_size.x = maxf(options_panel.custom_minimum_size.x, 600.0)
 	_build_options_controls()
+	O.apply_current_theme(self)
 	if not O.settings_changed.is_connected(_sync_sfx_slider):
 		O.settings_changed.connect(_sync_sfx_slider)
 	_sync_sfx_slider()
