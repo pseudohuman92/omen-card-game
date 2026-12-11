@@ -28,6 +28,9 @@
 | `OMEN-ART-003` | P2 | Planned (**Wave 7**: regen old art after `LORE-006`/`SET-001`) | `ART-002`, `ART-GUIDE-001` (done), `LORE-006`, `SET-001` | [ART-003](goals/OMEN-ART-003.md) |
 | `OMEN-CLIENT-UX-001` | P2 | Planned (**Wave 7**: settings, Action Log, deck I/O) | `CLIENT-UI-001`, `PROTO-003` (done) | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
 | `OMEN-SOCIAL-001` | P3 | Planned (**Wave 7**: private lobbies & spectator) | `PROTO-002`, `REVEAL-001` (done) | [AUDIT-001](goals/OMEN-AUDIT-001.md) |
+| `OMEN-EMOTES-001` | P3 | Planned (**Wave 7**: in-match sticker emotes & mute) | `CLIENT-UI-001` (done), `CLIENT-ANIM-001`, `SEC-001` | [EMOTES-001](goals/OMEN-EMOTES-001.md) |
+| `OMEN-CARD-VARIANTS-001` | P3 | Planned (**Wave 7**: alternate art & card foiling) | `CLIENT-ANIM-001`, `LORE-006`, `SET-001`, `DB-001` | [VARIANTS-001](goals/OMEN-CARD-VARIANTS-001.md) |
+| `OMEN-THEMES-001` | P3 | Planned (**Wave 7**: client visual customization & themes) | `CLIENT-UI-001` (done), `CLIENT-ANIM-001`, `CLIENT-UX-001` | [THEMES-001](goals/OMEN-THEMES-001.md) |
 | `OMEN-INFRA-001` | P3 | Planned (**Wave 7**: Java/Jetty/Maven/Proto) | `QA-001`, `PROTO-001` (done) | [HISTORY](GOALS_HISTORY.md) |
 | `OMEN-CLIENT-TOUCH-001` | P2 | Verified (Automated) / Pending Device Check | `MOBILE-EXPORT-001` (done) | [TOUCH-001](goals/OMEN-CLIENT-TOUCH-001.md) |
 | `OMEN-REPLAY-RECOVERY-001` | — | Deferred | — | [HISTORY](GOALS_HISTORY.md) |
