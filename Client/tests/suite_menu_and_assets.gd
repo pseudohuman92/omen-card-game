@@ -337,6 +337,116 @@ static func run(ctx):
 	GS.gameState = prev_game_state
 	GS.is_spectating_ai_match = prev_spectating
 
+	# OMEN-UI-ASSETS-001: Full PNG / 9-Patch StyleBoxTexture adoption across themes, kit presets & programmatic modals
+	var new_kit_presets: Array[String] = [
+		"ui_pill_dark.tres", "ui_pill_accent.tres", "ui_badge_compact.tres",
+		"ui_panel_popup.tres", "ui_panel_highlight.tres", "ui_panel_scrim.tres",
+		"ui_slider_track.tres", "ui_slider_fill.tres", "ui_progress_fill.tres",
+	]
+	var all_new_presets_valid := true
+	for preset_name in new_kit_presets:
+		var sb := load("res://assets/ui/kit/styles/" + preset_name) as StyleBoxTexture
+		if sb == null or sb.texture == null or sb.texture_margin_left <= 0.0 or sb.texture_margin_top <= 0.0:
+			all_new_presets_valid = false
+			break
+	ctx.expect(all_new_presets_valid,
+		"All 9 new OMEN-UI-ASSETS-001 9-patch StyleBoxTexture presets load with valid textures and margins")
+
+	var legacy_focus := load("res://assets/ui/styles/button_focus.tres") as StyleBoxTexture
+	var legacy_panel := load("res://assets/ui/styles/panel_standard.tres") as StyleBoxTexture
+	var legacy_tooltip := load("res://assets/ui/styles/panel_tooltip.tres") as StyleBoxTexture
+	ctx.expect(legacy_focus != null and legacy_focus.texture != null
+		and legacy_panel != null and "assets/ui/kit/" in legacy_panel.texture.resource_path
+		and legacy_tooltip != null and "assets/ui/kit/" in legacy_tooltip.texture.resource_path,
+		"Legacy Client/assets/ui/styles/*.tres presets wrap crisp kit PNG StyleBoxTextures")
+
+	var all_themes_textured := true
+	for tid in ThemeManager.THEME_ORDER:
+		var th: Theme = ThemeManager.get_theme(tid)
+		var checks: Array = [
+			th.get_stylebox("panel", "Panel"),
+			th.get_stylebox("panel", "ModalPanel"),
+			th.get_stylebox("normal", "Button"),
+			th.get_stylebox("normal", "PrimaryButton"),
+			th.get_stylebox("normal", "LineEdit"),
+			th.get_stylebox("tab_selected", "TabBar"),
+			th.get_stylebox("slider", "HSlider"),
+			th.get_stylebox("grabber_area", "HSlider"),
+			th.get_stylebox("fill", "ProgressBar"),
+			th.get_stylebox("panel", "PopupMenu"),
+			th.get_stylebox("panel", "ConfirmationDialog"),
+			th.get_stylebox("panel", "StatusPillPanel"),
+		]
+		for sb_item in checks:
+			if not (sb_item is StyleBoxTexture) or (sb_item as StyleBoxTexture).texture == null:
+				all_themes_textured = false
+				break
+		if not all_themes_textured:
+			break
+	ctx.expect(all_themes_textured,
+		"All 7 ThemeManager themes render core panels, buttons, tabs, fields, sliders, progress bars, popups, and dialogs via PNG StyleBoxTexture")
+
+	var shard_badge := sync_menu.find_child("MainMenuShardBadge", true, false) as PanelContainer
+	var reconnect_b := sync_menu.find_child("ReconnectBanner", true, false) as PanelContainer
+	ctx.expect(is_instance_valid(shard_badge) and shard_badge.get_theme_stylebox("panel") is StyleBoxTexture
+		and is_instance_valid(reconnect_b) and reconnect_b.get_theme_stylebox("panel") is StyleBoxTexture,
+		"MainMenu shard badge and reconnect banner use PNG StyleBoxTexture presets")
+
+	var acct_panel := preload("res://src/MainMenu/AccountPanel.gd").new()
+	ctx.add_child(acct_panel)
+	await ctx.get_tree().process_frame
+	var acct_card := acct_panel.find_child("AccountCard", true, false) as PanelContainer
+	ctx.expect(is_instance_valid(acct_card) and acct_card.get_theme_stylebox("panel") is StyleBoxTexture,
+		"AccountPanel modal card uses PNG StyleBoxTexture preset")
+	acct_panel.queue_free()
+
+	var lobby_panel := preload("res://src/MainMenu/PrivateLobbyPanel.gd").new()
+	ctx.add_child(lobby_panel)
+	await ctx.get_tree().process_frame
+	lobby_panel.show_status_banner("Lobby status test", false)
+	var wait_box := lobby_panel.find_child("WaitingRoomBox", true, false) as PanelContainer
+	var lobby_status := lobby_panel.find_child("PrivateLobbyStatusBanner", true, false) as PanelContainer
+	ctx.expect(is_instance_valid(wait_box) and wait_box.get_theme_stylebox("panel") is StyleBoxTexture
+		and (not is_instance_valid(lobby_status) or lobby_status.get_theme_stylebox("panel") is StyleBoxTexture),
+		"PrivateLobbyPanel waiting room and status banner use PNG StyleBoxTexture presets")
+	lobby_panel.queue_free()
+
+	var log_drawer := preload("res://src/GameBoard/ActionLogDrawer.gd").new()
+	ctx.add_child(log_drawer)
+	await ctx.get_tree().process_frame
+	ctx.expect(log_drawer.get_theme_stylebox("panel") is StyleBoxTexture,
+		"ActionLogDrawer shell uses PNG StyleBoxTexture preset")
+	log_drawer.queue_free()
+
+	var emote_ov := preload("res://src/GameBoard/EmoteOverlay.gd").new()
+	ctx.add_child(emote_ov)
+	await ctx.get_tree().process_frame
+	var emote_tray := emote_ov.find_child("EmoteTrayPanel", true, false) as PanelContainer
+	ctx.expect(is_instance_valid(emote_tray) and emote_tray.get_theme_stylebox("panel") is StyleBoxTexture,
+		"EmoteOverlay tray uses PNG StyleBoxTexture preset")
+	emote_ov.queue_free()
+
+	var variant_modal := preload("res://src/DeckBuilder/CardVariantPickerModal.gd").new()
+	ctx.add_child(variant_modal)
+	await ctx.get_tree().process_frame
+	O.set_theme_id("covenant_amethyst", false)
+	ctx.expect(variant_modal.overlay_root.theme == ThemeManager.get_theme("covenant_amethyst")
+		and variant_modal.modal_panel.get_theme_stylebox("panel") is StyleBoxTexture,
+		"CardVariantPickerModal syncs live with ThemeManager and renders PNG StyleBoxTexture modal")
+	variant_modal.queue_free()
+
+	var confirm_dlg := ConfirmationDialog.new()
+	ctx.get_tree().root.add_child(confirm_dlg)
+	O.set_theme_id("ash_iron", false)
+	ctx.expect(confirm_dlg.theme == ThemeManager.get_theme("ash_iron")
+		and confirm_dlg.theme.get_stylebox("panel", "ConfirmationDialog") is StyleBoxTexture,
+		"ThemeManager.apply_to_tree skins root-attached ConfirmationDialog windows with PNG StyleBoxTexture")
+	confirm_dlg.queue_free()
+
+	var opt_preview := sync_menu._options_refs.get("preview_card") as PanelContainer
+	ctx.expect(is_instance_valid(opt_preview) and opt_preview.get_theme_stylebox("panel") is StyleBoxTexture,
+		"OptionsPanelBuilder appearance preview card uses PNG StyleBoxTexture preset")
+
 	sync_menu.queue_free()
 	sync_board.queue_free()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(cfg_path))

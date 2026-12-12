@@ -50,17 +50,30 @@ func _ready() -> void:
 	_build_ui()
 	if is_instance_valid(O) and O.has_signal("settings_changed") and not O.settings_changed.is_connected(_update_reduced_motion_notice):
 		O.settings_changed.connect(_update_reduced_motion_notice)
+	if is_instance_valid(O) and O.has_signal("theme_changed") and not O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.connect(_on_theme_changed)
+	_on_theme_changed()
 
 func _exit_tree() -> void:
 	if is_instance_valid(O) and O.has_signal("settings_changed") and O.settings_changed.is_connected(_update_reduced_motion_notice):
 		O.settings_changed.disconnect(_update_reduced_motion_notice)
+	if is_instance_valid(O) and O.has_signal("theme_changed") and O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.disconnect(_on_theme_changed)
+
+func _on_theme_changed(_theme_id: String = "") -> void:
+	if not is_instance_valid(overlay_root) or not is_instance_valid(O):
+		return
+	var active_theme: Theme = O.get_active_theme()
+	overlay_root.theme = active_theme
+	if is_instance_valid(modal_panel) and active_theme.has_stylebox("panel", "ModalPanel"):
+		modal_panel.add_theme_stylebox_override("panel", active_theme.get_stylebox("panel", "ModalPanel"))
 
 func _build_ui() -> void:
 	overlay_root = Control.new()
 	overlay_root.name = "CardVariantPickerOverlay"
 	overlay_root.visible = false
 	overlay_root.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	overlay_root.theme = MAIN_THEME
+	overlay_root.theme = O.get_active_theme() if is_instance_valid(O) else MAIN_THEME
 	add_child(overlay_root)
 
 	dimmer = ColorRect.new()

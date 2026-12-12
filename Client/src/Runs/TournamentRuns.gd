@@ -869,17 +869,11 @@ func _build_completion_modal() -> void:
 	completion_close_button.pressed.connect(func(): completion_overlay.hide())
 	btn_row.add_child(completion_close_button)
 
-func _make_pill_style(bg: Color, border: Color, border_width: int = 2) -> StyleBoxFlat:
-	var st := StyleBoxFlat.new()
-	st.bg_color = bg
-	st.border_color = border
-	st.set_border_width_all(border_width)
-	st.set_corner_radius_all(4)
-	st.content_margin_left = 14.0
-	st.content_margin_right = 14.0
-	st.content_margin_top = 6.0
-	st.content_margin_bottom = 6.0
-	return st
+func _make_pill_style(bg: Color, border: Color, _border_width: int = 2) -> StyleBoxTexture:
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	var tint := Color.WHITE.lerp(border, 0.28)
+	tint.a = bg.a
+	return tm.make_textured_pill(tint, 14.0, 6.0)
 
 func _apply_safe_area() -> void:
 	if not is_instance_valid(outer_margin):
@@ -1239,19 +1233,11 @@ func _add_deck_card_row(line: String, muted: bool) -> void:
 
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size = Vector2(0, 38)
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color("#0F1316") if muted else Color("#151A1E")
-	st.border_color = Color(accent.r, accent.g, accent.b, 0.45 if muted else 0.9)
-	st.border_width_left = 4
-	st.border_width_top = 1
-	st.border_width_right = 1
-	st.border_width_bottom = 1
-	st.set_corner_radius_all(3)
-	st.content_margin_left = 10.0
-	st.content_margin_right = 10.0
-	st.content_margin_top = 5.0
-	st.content_margin_bottom = 5.0
-	panel.add_theme_stylebox_override("panel", st)
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	var tint := Color.WHITE.lerp(accent, 0.16 if muted else 0.28)
+	if muted:
+		tint = tint.darkened(0.18)
+	panel.add_theme_stylebox_override("panel", tm.make_textured_pill(tint, 10.0, 5.0))
 	deck_list_vbox.add_child(panel)
 
 	var row := HBoxContainer.new()

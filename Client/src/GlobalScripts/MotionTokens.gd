@@ -381,21 +381,13 @@ static func spawn_turn_banner(board: Node, title: String, subtitle: String, acce
 	panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	panel.size = Vector2(banner_w, banner_h)
 	panel.position = target_pos
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.068, 0.078, 0.92)
-	style.border_color = accent
-	style.border_width_top = 2
-	style.border_width_bottom = 2
-	style.border_width_left = 4
-	style.border_width_right = 4
-	style.set_corner_radius_all(4)
-	style.shadow_color = Color(0.0, 0.0, 0.0, 0.65)
-	style.shadow_size = 10
-	style.content_margin_left = 20.0
-	style.content_margin_right = 20.0
-	style.content_margin_top = 6.0
-	style.content_margin_bottom = 6.0
-	panel.add_theme_stylebox_override("panel", style)
+	var banner_style := (load("res://assets/ui/kit/styles/ui_badge_turn_active.tres") as StyleBoxTexture).duplicate() as StyleBoxTexture
+	banner_style.modulate_color = Color.WHITE.lerp(accent, 0.35)
+	banner_style.content_margin_left = 20.0
+	banner_style.content_margin_right = 20.0
+	banner_style.content_margin_top = 6.0
+	banner_style.content_margin_bottom = 6.0
+	panel.add_theme_stylebox_override("panel", banner_style)
 	layer.add_child(panel)
 
 	var box := VBoxContainer.new()

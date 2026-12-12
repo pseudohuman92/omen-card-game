@@ -647,11 +647,8 @@ func set_card_property_icons(card_view, card):
 		badge.position = Vector2(0.0, visible_count * icon_step)
 		badge.size = Vector2.ONE * icon_size
 		badge.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var style = StyleBoxFlat.new()
-		style.bg_color = Color("#1C2022")
-		style.border_color = Color("#6C7375")
-		style.set_border_width_all(1)
-		badge.add_theme_stylebox_override("panel", style)
+		var tm := preload("res://src/Themes/ThemeManager.gd")
+		badge.add_theme_stylebox_override("panel", tm.make_textured_panel("badge_compact", Color.WHITE, 2.0, 2.0))
 		var count = Label.new()
 		count.text = "+" + str(overflow)
 		count.set_anchors_preset(Control.PRESET_FULL_RECT)

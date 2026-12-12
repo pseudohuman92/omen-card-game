@@ -278,3 +278,21 @@ All 4 design decisions were approved by the user and executed in Phase 2:
 2. **Hybrid Generation Split (Track 1 Procedural Chrome + Track 2 `generate_image` Icons/Badges):** **Approved & Implemented.** All 46 nine-slice chrome PNGs + 46 companion `.tres` presets under `Client/assets/ui/kit/styles/` were rendered deterministically at 2× supersampling with LANCZOS downscale; all 23 tactile HUD badges (`128×128`) and `1:1` UI icons (`256×256` + `64×64`) were extracted from the 2 composite sheets with anti-aliased dark-fringe de-matting and zero white halo.
 3. **Backward-Compatible `InformationPanel.gd` Paths:** **Approved & Implemented.** `kit/surfaces/panels/ui_panel_standard.png` (`256×256`, `ui_panel_standard.tres` updated to `24/24/24/24` / `20/20/20/20`) and `kit/icons/png_64/ui_icon_{health,energy,study}_64.png` (`64×64` strict `1:1`) were replaced in-place.
 4. **Asset Scope (69 Unique Assets / 87 PNGs + 46 `.tres` Styles):** **Approved & Delivered.** 17 buttons, 9 surfaces, 4 tabs, 6 scrollbars, 12 badges/banners/faction bars, 3 dividers, and 18 `1:1` icons (`256×256` & `64×64`), all verified with 0 `transparent_padding`, 0 `non_square_icon`, 0 `empty_alpha`, and 0 `decode_failed`.
+
+---
+
+## 7. Phase 3 Full Asset-Based UI Skinning (`OMEN-UI-ASSETS-001`, 2026-12-11)
+
+Eliminated programmatic `StyleBoxFlat` UI rectangles across `MainTheme.tres`, `ThemeManager.gd`, and all client screens/modals/HUD overlays:
+
+### 7.1 Nine New 9-Patch PNG Kit Assets (`Client/assets/ui/kit/`)
+Added 9 supersampled 2× brushed-steel chamfered 9-patch PNGs + 9 companion `StyleBoxTexture` `.tres` presets under `Client/assets/ui/kit/styles/` (bringing the kit to **78 unique assets / 96 PNGs + 55 `.tres` styles**):
+- **HUD Pills & Compact Badges:** `badges/ui_pill_dark.png` (`160×44`, `14/12/14/12`), `badges/ui_pill_accent.png` (`160×44`, `14/12/14/12`, tint-ready), `badges/ui_badge_compact.png` (`96×40`, `10/8/10/8`).
+- **Popup, Highlight & Scrim Surfaces:** `surfaces/panels/ui_panel_popup.png` (`192×192`, `16/16/16/16`), `surfaces/panels/ui_panel_highlight.png` (`192×192`, `16/16/16/16`, tint-ready), `surfaces/panels/ui_panel_scrim.png` (`128×128`, `8/8/8/8`).
+- **Sliders & Progress Bars:** `scrollbars/ui_slider_track.png` (`128×16`, `8/4/8/4`), `scrollbars/ui_slider_fill.png` (`128×16`, `8/4/8/4`), `scrollbars/ui_progress_fill.png` (`128×24`, `8/6/8/6`).
+
+### 7.2 Legacy `Client/assets/ui/styles/` & `ThemeManager` Integration
+- **Legacy `Client/assets/ui/styles/*.tres` (21 files):** Re-targeted from irregular `library/` textures (and `button_focus.tres` `StyleBoxFlat`) to crisp `Client/assets/ui/kit/` 9-patch PNGs.
+- **`MainTheme.tres` & `ThemeManager.gd`:** Replaced all remaining `StyleBoxFlat` subresources (`HSlider`, `ProgressBar`, `PopupMenu`, `PrimaryButton` in faction themes, and `high_contrast` controls) with `modulate_color`-tinted PNG `StyleBoxTexture` presets across all 7 themes while preserving WCAG AA/AAA contrast. Added `ThemeManager.make_textured_panel`, `make_textured_pill`, `make_textured_button`, and `tint_panel_override`, plus `Window` (`ConfirmationDialog`/`AcceptDialog`) theming in `ThemeManager.apply_to_tree`.
+- **Migrated Screens & Programmatic Modals:** `MainMenu`, `AccountPanel`, `PrivateLobbyPanel`, `Store`, `TournamentRuns`, `OptionsPanelBuilder`, `MotionTokens`, `DeckBuilderCollectionCard`, `CardVariantPickerModal` (wired to live `O.theme_changed`), `Draft`, `GameBoard`, `ActionLogDrawer`, `BoardPhasePresentation`, `EmoteOverlay`, `ForecastModal`, `InformationPanel`, `Popup`, `SideboardOverlay`, and `CardScript` keyword overflow badge.
+

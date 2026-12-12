@@ -197,16 +197,8 @@ func _build_zone_box(zone_name: String, heading_text: String, accent: Color) -> 
 	var panel := PanelContainer.new()
 	panel.name = zone_name
 	panel.custom_minimum_size = Vector2(820, 296)
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.06, 0.075, 0.09, 0.94)
-	style.border_color = accent
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(6)
-	style.content_margin_left = 14.0
-	style.content_margin_right = 14.0
-	style.content_margin_top = 10.0
-	style.content_margin_bottom = 12.0
-	panel.add_theme_stylebox_override("panel", style)
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	panel.add_theme_stylebox_override("panel", tm.make_textured_panel("card_slot", Color.WHITE.lerp(accent, 0.22), 14.0, 10.0))
 
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 8)
@@ -312,12 +304,9 @@ func _build_card_slot(card_obj, index: int, total: int, zone: String) -> Control
 	order_badge.position = Vector2(CARD_DISPLAY_SIZE.x - 36.0, 4.0)
 	order_badge.size = Vector2(32.0, 24.0)
 	order_badge.z_index = 10
-	var b_style := StyleBoxFlat.new()
-	b_style.bg_color = Color("#12171BE8")
-	b_style.border_color = Color("#C8A24B") if zone == "top" else Color("#68A8C8")
-	b_style.set_border_width_all(1)
-	b_style.set_corner_radius_all(4)
-	order_badge.add_theme_stylebox_override("panel", b_style)
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	var b_tint := Color(1.12, 0.98, 0.72, 0.96) if zone == "top" else Color(0.76, 0.98, 1.12, 0.96)
+	order_badge.add_theme_stylebox_override("panel", tm.make_textured_panel("badge_compact", b_tint, 4.0, 2.0))
 	var b_lbl := Label.new()
 	b_lbl.text = "#%d" % (index + 1)
 	b_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

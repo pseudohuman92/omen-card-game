@@ -97,18 +97,8 @@ func _build_debt_badge(lower_y: float) -> void:
 	_debt_badge.size = Vector2(120.0, 26.0)
 	_debt_badge.custom_minimum_size = Vector2(116.0, 26.0)
 	_debt_badge.z_index = 4
-	var pill := StyleBoxFlat.new()
-	pill.bg_color = Color("#A82236")
-	pill.border_color = Color("#FF8899")
-	pill.set_border_width_all(2)
-	pill.set_corner_radius_all(5)
-	pill.shadow_color = Color(0.65, 0.08, 0.16, 0.65)
-	pill.shadow_size = 5
-	pill.content_margin_left = 8.0
-	pill.content_margin_right = 8.0
-	pill.content_margin_top = 2.0
-	pill.content_margin_bottom = 2.0
-	_debt_badge.add_theme_stylebox_override("panel", pill)
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	_debt_badge.add_theme_stylebox_override("panel", tm.make_textured_pill(Color(0.86, 0.24, 0.34, 0.96), 8.0, 2.0, true))
 	var row := HBoxContainer.new()
 	row.add_theme_constant_override("separation", 5)
 	row.alignment = BoxContainer.ALIGNMENT_CENTER

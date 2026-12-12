@@ -1,0 +1,17 @@
+[gd_resource type="StyleBoxTexture" load_steps=2 format=3]
+
+[ext_resource type="Texture2D" path="res://assets/ui/kit/scrollbars/ui_progress_fill.png" id="1"]
+
+[resource]
+texture = ExtResource("1")
+texture_margin_left = 8.0
+texture_margin_top = 6.0
+texture_margin_right = 8.0
+texture_margin_bottom = 6.0
+axis_stretch_horizontal = 0
+axis_stretch_vertical = 0
+content_margin_left = 0.0
+content_margin_top = 0.0
+content_margin_right = 0.0
+content_margin_bottom = 0.0
+modulate_color = Color(0.7843, 0.6353, 0.2941, 1.0000)

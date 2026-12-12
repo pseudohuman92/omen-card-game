@@ -44,52 +44,23 @@
 [ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_scroll_grabber_h_normal.tres" id="43_scroll_grab_h"]
 [ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_divider_h.tres" id="44_divider_h"]
 [ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_divider_v.tres" id="45_divider_v"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_slider_track.tres" id="46_slider_track"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_slider_fill.tres" id="47_slider_fill"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_progress_fill.tres" id="48_progress_fill"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_panel_popup.tres" id="49_panel_popup"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_panel_highlight.tres" id="50_panel_highlight"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_pill_dark.tres" id="51_pill_dark"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_pill_accent.tres" id="52_pill_accent"]
+[ext_resource type="StyleBox" path="res://assets/ui/kit/styles/ui_badge_compact.tres" id="53_badge_compact"]
 
 [sub_resource type="StyleBoxEmpty" id="StyleBoxEmpty_rich_text"]
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_progress_fill"]
-bg_color = Color(0.784314, 0.635294, 0.294118, 1)
-corner_radius_top_left = 2
-corner_radius_top_right = 2
-corner_radius_bottom_right = 2
-corner_radius_bottom_left = 2
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_track"]
-bg_color = Color(0.062745, 0.078431, 0.090196, 1)
-border_width_left = 1
-border_width_top = 1
-border_width_right = 1
-border_width_bottom = 1
-border_color = Color(0.239216, 0.27451, 0.301961, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-content_margin_top = 4.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_fill"]
-bg_color = Color(0.784314, 0.635294, 0.294118, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-content_margin_top = 4.0
-content_margin_bottom = 4.0
-
-[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_slider_fill_hl"]
-bg_color = Color(0.858824, 0.721569, 0.384314, 1)
-corner_radius_top_left = 3
-corner_radius_top_right = 3
-corner_radius_bottom_right = 3
-corner_radius_bottom_left = 3
-content_margin_top = 4.0
-content_margin_bottom = 4.0
 
 [resource]
 default_font = ExtResource("13_body")
 default_font_size = 16
 AcceptDialog/styles/panel = ExtResource("32_panel_modal")
+AccentPillPanel/base_type = &"PanelContainer"
+AccentPillPanel/styles/panel = ExtResource("52_pill_accent")
 AlertModalPanel/base_type = &"PanelContainer"
 AlertModalPanel/styles/panel = ExtResource("33_panel_alert")
 Button/colors/font_color = Color(0.909804, 0.901961, 0.878431, 1)
@@ -106,6 +77,8 @@ Button/styles/normal = ExtResource("1_sec_normal")
 Button/styles/pressed = ExtResource("3_sec_pressed")
 CardSlotPanel/base_type = &"PanelContainer"
 CardSlotPanel/styles/panel = ExtResource("31_panel_card_slot")
+CompactBadgePanel/base_type = &"PanelContainer"
+CompactBadgePanel/styles/panel = ExtResource("53_badge_compact")
 ConfirmationDialog/styles/panel = ExtResource("32_panel_modal")
 DangerButton/base_type = &"Button"
 DangerButton/colors/font_color = Color(0.952941, 0.929412, 0.913725, 1)
@@ -130,9 +103,9 @@ HScrollBar/styles/grabber_highlight = ExtResource("43_scroll_grab_h")
 HScrollBar/styles/grabber_pressed = ExtResource("43_scroll_grab_h")
 HScrollBar/styles/scroll = ExtResource("42_scroll_track_h")
 HSeparator/styles/separator = ExtResource("44_divider_h")
-HSlider/styles/grabber_area = SubResource("StyleBoxFlat_slider_fill")
-HSlider/styles/grabber_area_highlight = SubResource("StyleBoxFlat_slider_fill_hl")
-HSlider/styles/slider = SubResource("StyleBoxFlat_slider_track")
+HSlider/styles/grabber_area = ExtResource("47_slider_fill")
+HSlider/styles/grabber_area_highlight = ExtResource("47_slider_fill")
+HSlider/styles/slider = ExtResource("46_slider_track")
 InsetPanel/base_type = &"PanelContainer"
 InsetPanel/styles/panel = ExtResource("30_panel_inset")
 Label/colors/font_color = Color(0.909804, 0.901961, 0.878431, 1)
@@ -154,6 +127,8 @@ ModalPanel/base_type = &"PanelContainer"
 ModalPanel/styles/panel = ExtResource("32_panel_modal")
 Panel/styles/panel = ExtResource("8_panel")
 PanelContainer/styles/panel = ExtResource("8_panel")
+PopupMenu/styles/hover = ExtResource("50_panel_highlight")
+PopupMenu/styles/panel = ExtResource("49_panel_popup")
 PrimaryButton/base_type = &"Button"
 PrimaryButton/colors/font_color = Color(0.968627, 0.94902, 0.901961, 1)
 PrimaryButton/colors/font_hover_color = Color(1, 0.980392, 0.933333, 1)
@@ -163,7 +138,7 @@ PrimaryButton/styles/hover = ExtResource("18_pri_hover")
 PrimaryButton/styles/normal = ExtResource("17_pri_normal")
 PrimaryButton/styles/pressed = ExtResource("19_pri_pressed")
 ProgressBar/styles/background = ExtResource("30_panel_inset")
-ProgressBar/styles/fill = SubResource("StyleBoxFlat_progress_fill")
+ProgressBar/styles/fill = ExtResource("48_progress_fill")
 RichTextLabel/colors/default_color = Color(0.909804, 0.901961, 0.878431, 1)
 RichTextLabel/colors/font_selected_color = Color(0.909804, 0.901961, 0.878431, 1)
 RichTextLabel/font_sizes/normal_font_size = 16
@@ -172,6 +147,8 @@ RichTextLabel/fonts/bold_italics_font = ExtResource("16_body_bold_italic")
 RichTextLabel/fonts/italics_font = ExtResource("15_body_italic")
 RichTextLabel/fonts/normal_font = ExtResource("13_body")
 RichTextLabel/styles/normal = SubResource("StyleBoxEmpty_rich_text")
+StatusPillPanel/base_type = &"PanelContainer"
+StatusPillPanel/styles/panel = ExtResource("51_pill_dark")
 TabBar/colors/font_disabled_color = Color(0.45098, 0.478431, 0.490196, 1)
 TabBar/colors/font_hovered_color = Color(0.968627, 0.956863, 0.92549, 1)
 TabBar/colors/font_selected_color = Color(0.968627, 0.94902, 0.901961, 1)

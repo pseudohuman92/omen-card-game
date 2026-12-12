@@ -37,17 +37,12 @@ static func update(state, indicator, steps, chips, labels):
 	indicator.set_meta("_omen_phase_index", current_index)
 	var step: Dictionary = steps[current_index] if current_index >= 0 and current_index < steps.size() else {"phase": state.get_phase(), "label": "PHASE", "name": "Phase"}
 	var palette := _phase_accent(int(step.get("phase", 0)))
+	var tm := preload("res://src/Themes/ThemeManager.gd")
 	if chips.size() == 1 and labels.size() == 1:
 		var chip: Control = chips[0]
 		var label: Label = labels[0]
-		var chip_style := StyleBoxFlat.new()
-		chip_style.bg_color = palette["bg"]
-		chip_style.border_color = palette["border"]
-		chip_style.set_border_width_all(2)
-		chip_style.set_corner_radius_all(4)
-		chip_style.shadow_color = palette["glow"]
-		chip_style.shadow_size = 5
-		chip.add_theme_stylebox_override("panel", chip_style)
+		var chip_tint: Color = Color.WHITE.lerp(palette["border"], 0.34)
+		chip.add_theme_stylebox_override("panel", tm.make_textured_pill(chip_tint, 10.0, 4.0))
 		chip.tooltip_text = str(step.get("name", ""))
 		label.text = str(step.get("label", ""))
 		label.add_theme_color_override("font_color", palette["text"])
@@ -78,25 +73,15 @@ static func update(state, indicator, steps, chips, labels):
 				tw.tween_property(label, "modulate:a", 1.0, d).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_OUT)
 		return
 	for index in range(chips.size()):
-		var chip_style = StyleBoxFlat.new()
-		chip_style.set_border_width_all(1)
-		chip_style.set_corner_radius_all(3)
-		var label_color = Color("#87939C")
+		var label_color := Color("#87939C")
+		var tint := Color(0.86, 0.88, 0.90, 1.0)
 		if index == current_index:
-			chip_style.bg_color = palette["bg"]
-			chip_style.border_color = palette["border"]
-			chip_style.set_border_width_all(2)
-			chip_style.shadow_color = palette["glow"]
-			chip_style.shadow_size = 5
+			tint = Color.WHITE.lerp(palette["border"], 0.36)
 			label_color = palette["text"]
 		elif index < current_index:
-			chip_style.bg_color = Color("#24201B")
-			chip_style.border_color = Color("#6B5836")
+			tint = Color(0.96, 0.90, 0.78, 1.0)
 			label_color = Color("#C7B89B")
-		else:
-			chip_style.bg_color = Color("#161A1D")
-			chip_style.border_color = Color("#3D464D")
-		chips[index].add_theme_stylebox_override("panel", chip_style)
+		chips[index].add_theme_stylebox_override("panel", tm.make_textured_pill(tint, 8.0, 3.0))
 		labels[index].add_theme_color_override("font_color", label_color)
 
 

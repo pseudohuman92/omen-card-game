@@ -63,13 +63,8 @@ func _on_theme_changed(_theme_id: String = "") -> void:
 	O.apply_current_theme(self)
 	var pal := O.get_active_palette()
 	if is_instance_valid(_tray_panel):
-		var st := _tray_panel.get_theme_stylebox("panel") as StyleBoxFlat
-		if st != null:
-			var dup := st.duplicate() as StyleBoxFlat
-			var bg: Color = pal.get("surface_bg", Color(0.055, 0.068, 0.080))
-			dup.bg_color = Color(bg.r, bg.g, bg.b, 0.95)
-			dup.border_color = pal.get("accent", Color("#9D8247"))
-			_tray_panel.add_theme_stylebox_override("panel", dup)
+		var tm := preload("res://src/Themes/ThemeManager.gd")
+		tm.tint_panel_override(_tray_panel, pal.get("surface_tint", Color.WHITE), "popup")
 	var title := find_child("TrayTitle", true, false) as Label
 	if is_instance_valid(title):
 		title.add_theme_color_override("font_color", pal.get("accent", Color("#E2BE6A")))
@@ -86,19 +81,8 @@ func _build_tray() -> void:
 	_tray_panel.custom_minimum_size = TRAY_SIZE
 	_tray_panel.size = TRAY_SIZE
 
-	var shell := StyleBoxFlat.new()
-	shell.bg_color = Color(0.055, 0.068, 0.080, 0.95)
-	shell.border_color = Color("#9D8247")
-	shell.set_border_width_all(1)
-	shell.set_corner_radius_all(7)
-	shell.shadow_color = Color(0.0, 0.0, 0.0, 0.72)
-	shell.shadow_size = 14
-	shell.shadow_offset = Vector2(0, 5)
-	shell.content_margin_left = 12
-	shell.content_margin_right = 12
-	shell.content_margin_top = 10
-	shell.content_margin_bottom = 10
-	_tray_panel.add_theme_stylebox_override("panel", shell)
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	_tray_panel.add_theme_stylebox_override("panel", tm.make_textured_panel("popup", Color.WHITE, 12.0, 10.0))
 	add_child(_tray_panel)
 
 	var vbox := VBoxContainer.new()
@@ -229,21 +213,17 @@ func _build_tray() -> void:
 		grid.add_child(tile)
 		_tile_buttons[emote_id] = tile
 
-func _tile_style(bg: Color, border: Color, border_width: int) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = bg
-	style.border_color = border
-	style.set_border_width_all(border_width)
-	style.set_corner_radius_all(5)
-	return style
+func _tile_style(bg: Color, border: Color, _border_width: int) -> StyleBoxTexture:
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	var tint := Color.WHITE.lerp(border, 0.28)
+	tint.a = bg.a
+	return tm.make_textured_panel("inset", tint, 6.0, 6.0)
 
-func _pill_style(bg: Color, border: Color, border_width: int) -> StyleBoxFlat:
-	var style := _tile_style(bg, border, border_width)
-	style.content_margin_left = 8
-	style.content_margin_right = 8
-	style.content_margin_top = 4
-	style.content_margin_bottom = 4
-	return style
+func _pill_style(bg: Color, border: Color, _border_width: int) -> StyleBoxTexture:
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	var tint := Color.WHITE.lerp(border, 0.28)
+	tint.a = bg.a
+	return tm.make_textured_pill(tint, 8.0, 4.0)
 
 func _build_popup(popup_name: String, is_local: bool) -> PanelContainer:
 	var panel := PanelContainer.new()
@@ -294,20 +274,9 @@ func _build_popup(popup_name: String, is_local: bool) -> PanelContainer:
 
 	return panel
 
-func _popup_style(accent: Color) -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.055, 0.068, 0.080, 0.96)
-	style.border_color = accent
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(10)
-	style.shadow_color = Color(0.0, 0.0, 0.0, 0.78)
-	style.shadow_size = 16
-	style.shadow_offset = Vector2(0, 6)
-	style.content_margin_left = 10
-	style.content_margin_right = 10
-	style.content_margin_top = 7
-	style.content_margin_bottom = 8
-	return style
+func _popup_style(accent: Color) -> StyleBoxTexture:
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	return tm.make_textured_panel("popup", Color.WHITE.lerp(accent, 0.24), 10.0, 8.0)
 
 func _build_opponent_muted_badge() -> void:
 	_opponent_muted_badge = Button.new()

@@ -162,16 +162,8 @@ func show_status_banner(message: String, is_error: bool = false) -> void:
 	if message.strip_edges().is_empty():
 		_status_banner.visible = false
 		return
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#1B1012") if is_error else Color("#0F171D")
-	style.border_color = Color("#D65A5A") if is_error else Color("#52B8D8")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(5)
-	style.content_margin_left = 14
-	style.content_margin_right = 14
-	style.content_margin_top = 10
-	style.content_margin_bottom = 10
-	_status_banner.add_theme_stylebox_override("panel", style)
+	var tint := Color(1.18, 0.72, 0.72, 1.0) if is_error else Color(0.76, 0.96, 1.12, 1.0)
+	_status_banner.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("popup", tint, 14.0, 10.0))
 	_status_label.text = message
 	_status_label.add_theme_color_override("font_color", Color("#F5B7B7") if is_error else Color("#CFE9F4"))
 	_status_banner.visible = true
@@ -487,16 +479,7 @@ func _build_create_section() -> VBoxContainer:
 	_waiting_room_box = PanelContainer.new()
 	_waiting_room_box.name = "WaitingRoomBox"
 	_waiting_room_box.visible = false
-	var wait_style := StyleBoxFlat.new()
-	wait_style.bg_color = Color("#111519")
-	wait_style.border_color = Color("#C8A24B")
-	wait_style.set_border_width_all(2)
-	wait_style.set_corner_radius_all(6)
-	wait_style.content_margin_left = 24
-	wait_style.content_margin_right = 24
-	wait_style.content_margin_top = 22
-	wait_style.content_margin_bottom = 22
-	_waiting_room_box.add_theme_stylebox_override("panel", wait_style)
+	_waiting_room_box.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("elevated", Color.WHITE, 24.0, 22.0))
 	sec.add_child(_waiting_room_box)
 
 	var wait_vbox := VBoxContainer.new()

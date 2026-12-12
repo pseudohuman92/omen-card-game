@@ -26,19 +26,8 @@ var _entry_count: int = 0
 func _init() -> void:
 	name = "ActionLogDrawer"
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	var shell := StyleBoxFlat.new()
-	shell.bg_color = Color(0.055, 0.068, 0.078, 0.92)
-	shell.border_color = Color("#72685B")
-	shell.set_border_width_all(1)
-	shell.set_corner_radius_all(6)
-	shell.shadow_color = Color(0, 0, 0, 0.65)
-	shell.shadow_size = 10
-	shell.shadow_offset = Vector2(0, 4)
-	shell.content_margin_left = 10
-	shell.content_margin_right = 10
-	shell.content_margin_top = 8
-	shell.content_margin_bottom = 8
-	add_theme_stylebox_override("panel", shell)
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	add_theme_stylebox_override("panel", tm.make_textured_panel("elevated", Color.WHITE, 10.0, 8.0))
 
 	var root_vbox := VBoxContainer.new()
 	root_vbox.name = "DrawerVBox"
@@ -115,13 +104,8 @@ func _exit_tree() -> void:
 func _on_theme_changed(_theme_id: String = "") -> void:
 	O.apply_current_theme(self)
 	var pal := O.get_active_palette()
-	var sb := get_theme_stylebox("panel") as StyleBoxFlat
-	if sb != null:
-		var dup := sb.duplicate() as StyleBoxFlat
-		var bg: Color = pal.get("surface_bg", Color(0.055, 0.068, 0.078))
-		dup.bg_color = Color(bg.r, bg.g, bg.b, 0.94)
-		dup.border_color = pal.get("border", Color("#72685B"))
-		add_theme_stylebox_override("panel", dup)
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	tm.tint_panel_override(self, pal.get("surface_tint", Color.WHITE), "elevated")
 	var title := find_child("Title", true, false) as Label
 	if is_instance_valid(title):
 		title.add_theme_color_override("font_color", pal.get("accent", Color("#C8A24B")))
@@ -137,6 +121,7 @@ func append_entries(items: Array[Dictionary]) -> void:
 	if items.is_empty():
 		return
 	_empty_label.visible = false
+	var tm := preload("res://src/Themes/ThemeManager.gd")
 	for item in items:
 		var lbl := Label.new()
 		var cat := str(item.get("category", "system"))
@@ -147,14 +132,7 @@ func append_entries(items: Array[Dictionary]) -> void:
 		lbl.add_theme_font_size_override("font_size", 15 if cat == "turn" else 16)
 		lbl.add_theme_color_override("font_color", CATEGORY_COLORS.get(cat, Color("#EAE4D6")))
 		if cat == "turn":
-			var bg := StyleBoxFlat.new()
-			bg.bg_color = Color(0.22, 0.18, 0.10, 0.45)
-			bg.set_corner_radius_all(3)
-			bg.content_margin_left = 6
-			bg.content_margin_right = 6
-			bg.content_margin_top = 2
-			bg.content_margin_bottom = 2
-			lbl.add_theme_stylebox_override("normal", bg)
+			lbl.add_theme_stylebox_override("normal", tm.make_textured_panel("badge_compact", Color(1.12, 0.96, 0.68, 0.85), 6.0, 2.0))
 		_entries_box.add_child(lbl)
 		_entry_count += 1
 	while _entries_box.get_child_count() > 201:

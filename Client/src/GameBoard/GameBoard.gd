@@ -220,12 +220,8 @@ func _apply_reference_board_composition():
 		_selection_message_panel.name = "SelectionMessageArea"
 		_selection_message_panel.custom_minimum_size = Vector2.ZERO
 		_selection_message_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var message_style := StyleBoxFlat.new()
-		message_style.bg_color = Color("#111416ee")
-		message_style.border_color = Color("#68d8e6")
-		message_style.set_border_width_all(1)
-		message_style.set_corner_radius_all(4)
-		_selection_message_panel.add_theme_stylebox_override("panel", message_style)
+		var tm := preload("res://src/Themes/ThemeManager.gd")
+		_selection_message_panel.add_theme_stylebox_override("panel", tm.make_textured_panel("popup", Color(0.84, 1.02, 1.08, 0.96), 10.0, 6.0))
 		_selection_text.get_parent().remove_child(_selection_text)
 		_selection_message_panel.add_child(_selection_text)
 		_selection_text.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
@@ -500,12 +496,8 @@ func _setup_board_area_overlay() -> void:
 		var outline := Panel.new()
 		outline.name = area[0].replace(" ", "") + "Outline"
 		outline.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var outline_style := StyleBoxFlat.new()
-		outline_style.bg_color = Color(0.02, 0.04, 0.05, 0.08)
-		outline_style.border_color = Color("#68d8e6")
-		outline_style.set_border_width_all(2)
-		outline_style.set_corner_radius_all(4)
-		outline.add_theme_stylebox_override("panel", outline_style)
+		var tm := preload("res://src/Themes/ThemeManager.gd")
+		outline.add_theme_stylebox_override("panel", tm.make_textured_panel("card_slot", Color(0.55, 0.92, 1.0, 0.55), 2.0, 2.0))
 		_board_area_overlay.add_child(outline)
 		var label := Label.new()
 		label.text = area[0]
@@ -524,17 +516,9 @@ func _setup_board_area_overlay() -> void:
 	if _board_area_labels_enabled:
 		call_deferred("_update_board_area_overlay")
 
-func _board_area_label_style() -> StyleBoxFlat:
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#081013")
-	style.border_color = Color("#68d8e6")
-	style.set_border_width_all(1)
-	style.set_corner_radius_all(3)
-	style.content_margin_left = 5
-	style.content_margin_right = 5
-	style.content_margin_top = 1
-	style.content_margin_bottom = 1
-	return style
+func _board_area_label_style() -> StyleBoxTexture:
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	return tm.make_textured_panel("badge_compact", Color(0.75, 0.96, 1.06, 0.95), 5.0, 1.0)
 
 func _update_board_area_overlay() -> void:
 	if not _board_area_labels_enabled or not is_instance_valid(_board_area_overlay):
@@ -584,15 +568,8 @@ func _create_phase_indicator():
 	_phase_indicator.custom_minimum_size = Vector2(180, 48)
 	_phase_indicator.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_phase_indicator.z_index = 0
-	var shell := StyleBoxFlat.new()
-	shell.bg_color = Color("#111416")
-	shell.border_color = Color("#72685B")
-	shell.set_border_width_all(1)
-	shell.set_corner_radius_all(5)
-	shell.shadow_color = Color(0, 0, 0, 0.65)
-	shell.shadow_size = 8
-	shell.shadow_offset = Vector2(0, 3)
-	_phase_indicator.add_theme_stylebox_override("panel", shell)
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	_phase_indicator.add_theme_stylebox_override("panel", tm.make_textured_panel("popup", Color.WHITE, 4.0, 4.0))
 	_phase_backdrop.add_child(_phase_indicator)
 	var margins := MarginContainer.new()
 	margins.add_theme_constant_override("margin_left", 5)
@@ -738,12 +715,9 @@ func _create_tutorial_submit_button():
 	submit.custom_minimum_size = Vector2(240, 56)
 	submit.size = submit.custom_minimum_size
 	submit.theme = O.get_active_theme()
+	submit.theme_type_variation = &"PrimaryButton"
 	submit.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
 	submit.add_theme_font_size_override("font_size", 22)
-	submit.add_theme_stylebox_override("normal", preload("res://assets/ui/styles/button_primary_default.tres"))
-	submit.add_theme_stylebox_override("hover", preload("res://assets/ui/styles/button_primary_hover.tres"))
-	submit.add_theme_stylebox_override("pressed", preload("res://assets/ui/styles/button_primary_pressed.tres"))
-	submit.add_theme_stylebox_override("disabled", preload("res://assets/ui/styles/button_primary_disabled.tres"))
 	submit.text = "SUBMIT"
 	submit.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	submit.visible = false
@@ -788,19 +762,8 @@ func _create_bo3_series_ui() -> void:
 		_series_pill.name = "Bo3SeriesPill"
 		_series_pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
 		_series_pill.visible = false
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color("#111416")
-		style.border_color = Color("#C8A24B")
-		style.set_border_width_all(1)
-		style.set_corner_radius_all(5)
-		style.shadow_color = Color(0, 0, 0, 0.65)
-		style.shadow_size = 8
-		style.shadow_offset = Vector2(0, 3)
-		style.content_margin_left = 10.0
-		style.content_margin_right = 10.0
-		style.content_margin_top = 4.0
-		style.content_margin_bottom = 4.0
-		_series_pill.add_theme_stylebox_override("panel", style)
+		var tm := preload("res://src/Themes/ThemeManager.gd")
+		_series_pill.add_theme_stylebox_override("panel", tm.make_textured_pill(Color(1.08, 0.98, 0.78, 1.0), 10.0, 4.0))
 		_series_pill_label = Label.new()
 		_series_pill_label.name = "Bo3SeriesPillLabel"
 		_series_pill_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
@@ -907,23 +870,12 @@ func _on_forfeit_series_requested() -> void:
 func _create_spectator_hud_ui() -> void:
 	if not is_instance_valid(_board_hud_root):
 		return
+	var tm := preload("res://src/Themes/ThemeManager.gd")
 	if not is_instance_valid(_spectator_hud_pill):
 		_spectator_hud_pill = PanelContainer.new()
 		_spectator_hud_pill.name = "SpectatorHudPill"
 		_spectator_hud_pill.visible = false
-		var style := StyleBoxFlat.new()
-		style.bg_color = Color("#0E151AD9")
-		style.border_color = Color("#52B8D8")
-		style.set_border_width_all(1)
-		style.set_corner_radius_all(5)
-		style.shadow_color = Color(0, 0, 0, 0.65)
-		style.shadow_size = 8
-		style.shadow_offset = Vector2(0, 3)
-		style.content_margin_left = 12.0
-		style.content_margin_right = 10.0
-		style.content_margin_top = 4.0
-		style.content_margin_bottom = 4.0
-		_spectator_hud_pill.add_theme_stylebox_override("panel", style)
+		_spectator_hud_pill.add_theme_stylebox_override("panel", tm.make_textured_pill(Color(0.76, 0.96, 1.12, 0.94), 12.0, 4.0))
 
 		var row := HBoxContainer.new()
 		row.name = "SpectatorHudRow"
@@ -968,16 +920,7 @@ func _create_spectator_hud_ui() -> void:
 		_spectator_sideboard_banner.name = "SpectatorSideboardBanner"
 		_spectator_sideboard_banner.visible = false
 		_spectator_sideboard_banner.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		var sb_style := StyleBoxFlat.new()
-		sb_style.bg_color = Color("#11161AE8")
-		sb_style.border_color = Color("#C8A24B")
-		sb_style.set_border_width_all(1)
-		sb_style.set_corner_radius_all(6)
-		sb_style.content_margin_left = 18.0
-		sb_style.content_margin_right = 18.0
-		sb_style.content_margin_top = 12.0
-		sb_style.content_margin_bottom = 12.0
-		_spectator_sideboard_banner.add_theme_stylebox_override("panel", sb_style)
+		_spectator_sideboard_banner.add_theme_stylebox_override("panel", tm.make_textured_panel("popup", Color(1.06, 0.98, 0.82, 0.96), 18.0, 12.0))
 
 		_spectator_sideboard_label = Label.new()
 		_spectator_sideboard_label.name = "SpectatorSideboardLabel"
@@ -1692,16 +1635,8 @@ func _ensure_opponent_disconnect_banner() -> void:
 	_opponent_disconnect_banner.offset_right = 260.0
 	_opponent_disconnect_banner.offset_top = 18.0
 	_opponent_disconnect_banner.offset_bottom = 64.0
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0.11, 0.08, 0.08, 0.92)
-	sb.border_color = Color("#E07870")
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(6)
-	sb.content_margin_left = 16
-	sb.content_margin_right = 16
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
-	_opponent_disconnect_banner.add_theme_stylebox_override("panel", sb)
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	_opponent_disconnect_banner.add_theme_stylebox_override("panel", tm.make_textured_panel("popup", Color(1.18, 0.72, 0.68, 0.96), 16.0, 8.0))
 	_opponent_disconnect_label = Label.new()
 	_opponent_disconnect_label.name = "OpponentDisconnectLabel"
 	_opponent_disconnect_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER

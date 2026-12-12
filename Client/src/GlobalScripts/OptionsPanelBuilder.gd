@@ -481,16 +481,8 @@ static func _sync_appearance_preview(refs: Dictionary) -> void:
 
 	var preview_card := refs.get("preview_card") as PanelContainer
 	if is_instance_valid(preview_card):
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = pal["surface_inset"]
-		sb.border_color = pal["accent"]
-		sb.set_border_width_all(2)
-		sb.set_corner_radius_all(4)
-		sb.content_margin_left = 12.0
-		sb.content_margin_right = 12.0
-		sb.content_margin_top = 8.0
-		sb.content_margin_bottom = 8.0
-		preview_card.add_theme_stylebox_override("panel", sb)
+		var surf_tint: Color = pal.get("surface_tint", Color.WHITE)
+		preview_card.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("inset", surf_tint, 12.0, 8.0))
 
 	var sub_lbl := refs.get("preview_subtitle") as Label
 	if is_instance_valid(sub_lbl):
@@ -523,21 +515,14 @@ static func _sync_appearance_preview(refs: Dictionary) -> void:
 			continue
 		var p := ThemeManager.get_palette(str(tid))
 		var is_active := str(tid) == O.theme_id
-		var sb_n := StyleBoxFlat.new()
-		sb_n.bg_color = p["surface_elevated"] if is_active else p["surface_bg"]
-		sb_n.border_color = p["accent"] if is_active else p["border"]
-		sb_n.set_border_width_all(3 if is_active else 1)
-		sb_n.set_corner_radius_all(4)
-		sb_n.content_margin_left = 8.0
-		sb_n.content_margin_right = 8.0
-		sb_n.content_margin_top = 6.0
-		sb_n.content_margin_bottom = 6.0
-		var sb_h := sb_n.duplicate() as StyleBoxFlat
-		sb_h.border_color = p["accent_hover"]
-		sb_h.set_border_width_all(2)
+		var tint: Color = p.get("primary_btn_tint", p["accent"]) if is_active else p.get("secondary_btn_tint", p.get("surface_tint", Color.WHITE))
+		var variant := "primary" if is_active else "secondary"
+		var sb_n := ThemeManager.make_textured_button(variant, "normal", tint, 8.0, 6.0)
+		var sb_h := ThemeManager.make_textured_button(variant, "hover", tint.lightened(0.12), 8.0, 6.0)
+		var sb_p := ThemeManager.make_textured_button(variant, "pressed", tint.darkened(0.10), 8.0, 6.0)
 		btn.add_theme_stylebox_override("normal", sb_n)
 		btn.add_theme_stylebox_override("hover", sb_h)
-		btn.add_theme_stylebox_override("pressed", sb_h)
+		btn.add_theme_stylebox_override("pressed", sb_p)
 		btn.add_theme_color_override("font_color", p["text_primary"])
 		btn.add_theme_color_override("font_hover_color", Color.WHITE)
 

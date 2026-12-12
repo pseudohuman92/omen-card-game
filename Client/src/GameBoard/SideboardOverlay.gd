@@ -269,16 +269,10 @@ func _build_ui() -> void:
 
 func _make_pill(bg: Color, border: Color) -> PanelContainer:
 	var p := PanelContainer.new()
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = border
-	s.set_border_width_all(1)
-	s.set_corner_radius_all(4)
-	s.content_margin_left = 12.0
-	s.content_margin_right = 12.0
-	s.content_margin_top = 4.0
-	s.content_margin_bottom = 4.0
-	p.add_theme_stylebox_override("panel", s)
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	var tint := Color.WHITE.lerp(border, 0.28)
+	tint.a = bg.a
+	p.add_theme_stylebox_override("panel", tm.make_textured_pill(tint, 12.0, 4.0))
 	return p
 
 func _build_zone_column(panel_name: String, heading: String, is_main: bool) -> Dictionary:
@@ -373,9 +367,9 @@ func _refresh_all() -> void:
 		starter_badge_label.text = ("YOU PLAY FIRST IN GAME %d" if you_first else "OPPONENT PLAYS FIRST IN GAME %d") % next_game
 		starter_badge_label.add_theme_color_override("font_color", Color("#F3EFE6") if you_first else Color("#AEB4B2"))
 	if is_instance_valid(starter_badge_panel):
-		var style := starter_badge_panel.get_theme_stylebox("panel") as StyleBoxFlat
-		if style != null:
-			style.border_color = Color("#C8A24B") if you_first else Color("#535D64")
+		var tm := preload("res://src/Themes/ThemeManager.gd")
+		var tint := Color(1.12, 0.98, 0.72, 1.0) if you_first else Color(0.86, 0.88, 0.90, 1.0)
+		tm.tint_panel_override(starter_badge_panel, tint, "pill_dark")
 	if is_instance_valid(opponent_status_label):
 		opponent_status_label.text = "Opponent: Ready ✓" if opp_ready else "Opponent: Sideboarding..."
 		opponent_status_label.add_theme_color_override("font_color", Color("#6CC896") if opp_ready else Color("#AEB4B2"))
@@ -418,19 +412,8 @@ func _make_card_row(card_key: String, qty: int, is_main: bool) -> PanelContainer
 	var meta := Bo3StateStore.resolve_card_meta(card_key)
 	var accent: Color = FACTION_ACCENTS.get(str(meta.get("color", "C")), FACTION_ACCENTS["C"])
 	var row := PanelContainer.new()
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#14191D")
-	style.border_color = accent
-	style.border_width_left = 4
-	style.border_width_top = 1
-	style.border_width_right = 1
-	style.border_width_bottom = 1
-	style.set_corner_radius_all(3)
-	style.content_margin_left = 10.0
-	style.content_margin_right = 8.0
-	style.content_margin_top = 5.0
-	style.content_margin_bottom = 5.0
-	row.add_theme_stylebox_override("panel", style)
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	row.add_theme_stylebox_override("panel", tm.make_textured_pill(Color.WHITE.lerp(accent, 0.24), 10.0, 5.0))
 
 	var hbox := HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 8)

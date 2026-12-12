@@ -151,12 +151,8 @@ func _apply_live_theme_accents() -> void:
 	var pal := O.get_active_palette()
 	var bal_badge := find_child("ShardBalanceBadge", true, false) as PanelContainer
 	if is_instance_valid(bal_badge):
-		var st := bal_badge.get_theme_stylebox("panel") as StyleBoxFlat
-		if st != null:
-			var dup := st.duplicate() as StyleBoxFlat
-			dup.bg_color = pal.get("surface_elevated", Color("#181B20"))
-			dup.border_color = pal.get("accent", Color("#C8A24B"))
-			bal_badge.add_theme_stylebox_override("panel", dup)
+		var tint: Color = pal.get("surface_tint", Color.WHITE).lerp(pal.get("accent", Color("#C8A24B")), 0.14)
+		ThemeManager.tint_panel_override(bal_badge, tint, "pill_dark")
 	var title_lbl := find_child("StoreTitleLabel", true, false) as Label
 	if is_instance_valid(title_lbl):
 		title_lbl.add_theme_color_override("font_color", pal.get("text_primary", Color("#F0E6CE")))
@@ -256,16 +252,7 @@ func _build_ui() -> void:
 	var balance_panel := PanelContainer.new()
 	balance_panel.name = "ShardBalanceBadge"
 	balance_panel.custom_minimum_size = Vector2(248, 52)
-	var bal_style := StyleBoxFlat.new()
-	bal_style.bg_color = Color("#181B20")
-	bal_style.border_color = Color("#C8A24B")
-	bal_style.set_border_width_all(2)
-	bal_style.set_corner_radius_all(6)
-	bal_style.content_margin_left = 18
-	bal_style.content_margin_right = 18
-	bal_style.content_margin_top = 8
-	bal_style.content_margin_bottom = 8
-	balance_panel.add_theme_stylebox_override("panel", bal_style)
+	balance_panel.add_theme_stylebox_override("panel", ThemeManager.make_textured_pill(Color.WHITE, 18.0, 8.0))
 	header.add_child(balance_panel)
 
 	var bal_row := HBoxContainer.new()
@@ -421,16 +408,7 @@ func _build_ui() -> void:
 	stage_panel.custom_minimum_size = Vector2(0, 412)
 	stage_panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	stage_panel.size_flags_vertical = Control.SIZE_EXPAND_FILL
-	var stage_style := StyleBoxFlat.new()
-	stage_style.bg_color = Color("#0D1014")
-	stage_style.border_color = Color("#3D454D")
-	stage_style.set_border_width_all(1)
-	stage_style.set_corner_radius_all(6)
-	stage_style.content_margin_left = 12
-	stage_style.content_margin_right = 12
-	stage_style.content_margin_top = 12
-	stage_style.content_margin_bottom = 12
-	stage_panel.add_theme_stylebox_override("panel", stage_style)
+	stage_panel.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("inset", Color.WHITE, 12.0, 12.0))
 	insp_vbox.add_child(stage_panel)
 
 	var stage_inner := VBoxContainer.new()
@@ -475,16 +453,7 @@ func _build_ui() -> void:
 	feedback_panel = PanelContainer.new()
 	feedback_panel.name = "FeedbackBanner"
 	feedback_panel.visible = false
-	var fb_style := StyleBoxFlat.new()
-	fb_style.bg_color = Color("#1B2420")
-	fb_style.border_color = Color("#5CA880")
-	fb_style.set_border_width_all(1)
-	fb_style.set_corner_radius_all(4)
-	fb_style.content_margin_left = 12
-	fb_style.content_margin_right = 12
-	fb_style.content_margin_top = 8
-	fb_style.content_margin_bottom = 8
-	feedback_panel.add_theme_stylebox_override("panel", fb_style)
+	feedback_panel.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("popup", Color(0.78, 1.08, 0.90, 1.0), 12.0, 8.0))
 	insp_vbox.add_child(feedback_panel)
 
 	feedback_label = Label.new()
@@ -567,16 +536,7 @@ func _build_confirm_modal() -> void:
 	vbox.add_child(confirm_item_label)
 
 	var summary_box := PanelContainer.new()
-	var sum_style := StyleBoxFlat.new()
-	sum_style.bg_color = Color("#101419")
-	sum_style.border_color = Color("#4D565F")
-	sum_style.set_border_width_all(1)
-	sum_style.set_corner_radius_all(4)
-	sum_style.content_margin_left = 18
-	sum_style.content_margin_right = 18
-	sum_style.content_margin_top = 14
-	sum_style.content_margin_bottom = 14
-	summary_box.add_theme_stylebox_override("panel", sum_style)
+	summary_box.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("inset", Color.WHITE, 18.0, 14.0))
 	vbox.add_child(summary_box)
 
 	var sum_v := VBoxContainer.new()
@@ -801,16 +761,7 @@ func _build_tile_thumbnail(item: Dictionary, accent: Color) -> PanelContainer:
 	box.custom_minimum_size = Vector2(0, 108)
 	box.clip_contents = true
 	box.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	var st := StyleBoxFlat.new()
-	st.bg_color = Color("#0D1014")
-	st.border_color = Color(accent.r, accent.g, accent.b, 0.35)
-	st.set_border_width_all(1)
-	st.set_corner_radius_all(4)
-	st.content_margin_left = 4
-	st.content_margin_right = 4
-	st.content_margin_top = 4
-	st.content_margin_bottom = 4
-	box.add_theme_stylebox_override("panel", st)
+	box.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("inset", Color.WHITE.lerp(accent, 0.14), 4.0, 4.0))
 
 	var cat := str(item.get("category", ""))
 	if cat == StoreState.CAT_CARD_VARIANT or cat == StoreState.CAT_FOIL_STYLE:
@@ -868,15 +819,9 @@ func _refresh_tile_highlights() -> void:
 			continue
 		var selected: bool = (str(iid) == _selected_item_id)
 		var accent: Color = tile.get_meta("accent_color", Color("#C8A24B"))
-		var sb := StyleBoxFlat.new()
-		sb.bg_color = Color("#1F252C") if selected else Color("#15191E")
-		sb.border_color = accent if selected else Color("#343C44")
-		sb.set_border_width_all(2 if selected else 1)
-		sb.set_corner_radius_all(6)
-		sb.content_margin_left = 10
-		sb.content_margin_right = 10
-		sb.content_margin_top = 8
-		sb.content_margin_bottom = 10
+		var kind := "elevated" if selected else "standard"
+		var tint := Color.WHITE.lerp(accent, 0.26) if selected else Color(0.92, 0.94, 0.96, 1.0)
+		var sb := ThemeManager.make_textured_panel(kind, tint, 10.0, 9.0)
 		tile.add_theme_stylebox_override("panel", sb)
 
 func _refresh_inspector() -> void:
@@ -952,16 +897,7 @@ func _rebuild_preview_stage(item: Dictionary) -> void:
 		var wcag := "WCAG AAA" if ratio >= 7.0 else "WCAG AA"
 		var mock := PanelContainer.new()
 		mock.custom_minimum_size = Vector2(440, 320)
-		var msb := StyleBoxFlat.new()
-		msb.bg_color = pal["surface_bg"]
-		msb.border_color = pal["accent"]
-		msb.set_border_width_all(2)
-		msb.set_corner_radius_all(8)
-		msb.content_margin_left = 20
-		msb.content_margin_right = 20
-		msb.content_margin_top = 18
-		msb.content_margin_bottom = 18
-		mock.add_theme_stylebox_override("panel", msb)
+		mock.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("standard", pal.get("surface_tint", Color.WHITE), 20.0, 18.0))
 		preview_stage_host.add_child(mock)
 
 		var mv := VBoxContainer.new()
@@ -983,16 +919,7 @@ func _rebuild_preview_stage(item: Dictionary) -> void:
 		mv.add_child(msub)
 
 		var elev := PanelContainer.new()
-		var esb := StyleBoxFlat.new()
-		esb.bg_color = pal["surface_elevated"]
-		esb.border_color = pal["border"]
-		esb.set_border_width_all(1)
-		esb.set_corner_radius_all(5)
-		esb.content_margin_left = 14
-		esb.content_margin_right = 14
-		esb.content_margin_top = 12
-		esb.content_margin_bottom = 12
-		elev.add_theme_stylebox_override("panel", esb)
+		elev.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("elevated", pal.get("surface_tint", Color.WHITE), 14.0, 12.0))
 		mv.add_child(elev)
 
 		var swatches := HBoxContainer.new()
@@ -1022,14 +949,7 @@ func _rebuild_preview_stage(item: Dictionary) -> void:
 			swatches.add_child(col_v)
 
 		var cta_mock := PanelContainer.new()
-		var csb := StyleBoxFlat.new()
-		csb.bg_color = (pal["surface_elevated"] as Color).lerp(pal["accent"], 0.18)
-		csb.border_color = pal["accent"]
-		csb.set_border_width_all(2)
-		csb.set_corner_radius_all(4)
-		csb.content_margin_top = 10
-		csb.content_margin_bottom = 10
-		cta_mock.add_theme_stylebox_override("panel", csb)
+		cta_mock.add_theme_stylebox_override("panel", ThemeManager.make_textured_button("primary", "normal", pal.get("primary_btn_tint", pal["accent"]), 14.0, 10.0))
 		mv.add_child(cta_mock)
 
 		var cta_lbl := Label.new()
@@ -1047,16 +967,7 @@ func _rebuild_preview_stage(item: Dictionary) -> void:
 		var spec := ThemeManager.get_card_back_spec(O.theme_id, cid)
 		var frame := PanelContainer.new()
 		frame.custom_minimum_size = Vector2(246, 344)
-		var fsb := StyleBoxFlat.new()
-		fsb.bg_color = Color("#11151A")
-		fsb.border_color = spec.get("border", accent)
-		fsb.set_border_width_all(3)
-		fsb.set_corner_radius_all(10)
-		fsb.content_margin_left = 8
-		fsb.content_margin_right = 8
-		fsb.content_margin_top = 8
-		fsb.content_margin_bottom = 8
-		frame.add_theme_stylebox_override("panel", fsb)
+		frame.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("card_slot", Color.WHITE.lerp(spec.get("border", accent), 0.28), 8.0, 8.0))
 		preview_stage_host.add_child(frame)
 
 		var tr := TextureRect.new()
@@ -1072,16 +983,7 @@ func _rebuild_preview_stage(item: Dictionary) -> void:
 	elif cat == StoreState.CAT_EMOTE:
 		var med := PanelContainer.new()
 		med.custom_minimum_size = Vector2(280, 280)
-		var msb := StyleBoxFlat.new()
-		msb.bg_color = Color("#171C22")
-		msb.border_color = accent
-		msb.set_border_width_all(4)
-		msb.set_corner_radius_all(140)
-		msb.content_margin_left = 34
-		msb.content_margin_right = 34
-		msb.content_margin_top = 34
-		msb.content_margin_bottom = 34
-		med.add_theme_stylebox_override("panel", msb)
+		med.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("popup", Color.WHITE.lerp(accent, 0.26), 34.0, 34.0))
 		preview_stage_host.add_child(med)
 
 		var tr := TextureRect.new()
@@ -1285,16 +1187,8 @@ func _show_feedback(message: String, is_error: bool) -> void:
 		return
 	feedback_label.text = message
 	feedback_panel.visible = not message.is_empty()
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#2C1616") if is_error else Color("#162820")
-	sb.border_color = Color("#DF6450") if is_error else Color("#6BB87A")
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(4)
-	sb.content_margin_left = 12
-	sb.content_margin_right = 12
-	sb.content_margin_top = 8
-	sb.content_margin_bottom = 8
-	feedback_panel.add_theme_stylebox_override("panel", sb)
+	var tint := Color(1.18, 0.72, 0.68, 1.0) if is_error else Color(0.76, 1.12, 0.88, 1.0)
+	feedback_panel.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("popup", tint, 12.0, 8.0))
 	feedback_label.add_theme_color_override("font_color", Color("#FFD8D0") if is_error else Color("#DFF5E8"))
 
 func _clear_feedback() -> void:

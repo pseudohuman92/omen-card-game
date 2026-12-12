@@ -394,18 +394,9 @@ func _add_pick_row(card_key: String, display_name: String, quantity: int) -> voi
 	var color_code := _draft_color_key(card_key.get_slice(".", 1))
 	var panel := PanelContainer.new()
 	panel.custom_minimum_size.y = 36
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color("#121619")
-	style.border_color = FACTION_ACCENTS.get(color_code, Color("#636E77"))
-	style.border_width_left = 3
-	style.border_width_top = 1
-	style.border_width_right = 1
-	style.border_width_bottom = 1
-	style.set_corner_radius_all(3)
-	style.content_margin_left = 8.0
-	style.content_margin_right = 8.0
-	style.content_margin_top = 4.0
-	style.content_margin_bottom = 4.0
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	var accent: Color = FACTION_ACCENTS.get(color_code, Color("#636E77"))
+	var style: StyleBoxTexture = tm.make_textured_pill(Color.WHITE.lerp(accent, 0.22), 8.0, 4.0)
 	panel.add_theme_stylebox_override("panel", style)
 	deck_list.add_child(panel)
 	var row := HBoxContainer.new()

@@ -10,6 +10,7 @@ const StoreState = preload("res://src/Store/StoreState.gd")
 const PrivateLobbyPanel = preload("res://src/MainMenu/PrivateLobbyPanel.gd")
 const AccountStateStore = preload("res://src/MainMenu/AccountStateStore.gd")
 const AccountPanel = preload("res://src/MainMenu/AccountPanel.gd")
+const ThemeManager = preload("res://src/Themes/ThemeManager.gd")
 const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation.tres")
 
 # The artwork worker is an autoload, so it survives menu navigation.
@@ -123,16 +124,7 @@ func _build_reconnect_banner() -> void:
 	reconnect_banner = PanelContainer.new()
 	reconnect_banner.name = "ReconnectBanner"
 	reconnect_banner.visible = false
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#1A1F26")
-	sb.border_color = Color("#E6BC5A")
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(6)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	sb.content_margin_top = 10
-	sb.content_margin_bottom = 10
-	reconnect_banner.add_theme_stylebox_override("panel", sb)
+	reconnect_banner.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("popup", Color(1.06, 0.98, 0.84, 1.0), 14.0, 10.0))
 	var hbox := HBoxContainer.new()
 	hbox.add_theme_constant_override("separation", 10)
 	reconnect_banner.add_child(hbox)
@@ -274,16 +266,7 @@ func _build_shard_balance_badge() -> void:
 	shard_balance_badge.offset_right = -174.0
 	shard_balance_badge.offset_bottom = 72.0
 	shard_balance_badge.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#16191D")
-	sb.border_color = Color("#C8A24B")
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(5)
-	sb.content_margin_left = 14
-	sb.content_margin_right = 14
-	sb.content_margin_top = 6
-	sb.content_margin_bottom = 6
-	shard_balance_badge.add_theme_stylebox_override("panel", sb)
+	shard_balance_badge.add_theme_stylebox_override("panel", ThemeManager.make_textured_pill(Color.WHITE, 14.0, 6.0))
 	shard_balance_badge.gui_input.connect(func(ev: InputEvent):
 		TouchInput.record_pointer_event(ev)
 		if TouchInput.is_emulated_mouse(ev):
@@ -382,12 +365,8 @@ func _apply_safe_area() -> void:
 func _on_theme_changed(_theme_id: String = "") -> void:
 	if is_instance_valid(shard_balance_badge):
 		var pal := O.get_active_palette()
-		var st := shard_balance_badge.get_theme_stylebox("panel") as StyleBoxFlat
-		if st != null:
-			var dup := st.duplicate() as StyleBoxFlat
-			dup.bg_color = pal.get("surface_elevated", Color("#16191D"))
-			dup.border_color = pal.get("accent", Color("#C8A24B"))
-			shard_balance_badge.add_theme_stylebox_override("panel", dup)
+		var tint: Color = pal.get("surface_tint", Color.WHITE).lerp(pal.get("accent", Color("#C8A24B")), 0.14)
+		ThemeManager.tint_panel_override(shard_balance_badge, tint, "pill_dark")
 
 func _exit_tree() -> void:
 	if O.settings_changed.is_connected(_sync_sfx_slider):

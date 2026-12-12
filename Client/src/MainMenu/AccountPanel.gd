@@ -4,6 +4,7 @@ extends Control
 
 const AccountStateStore = preload("res://src/MainMenu/AccountStateStore.gd")
 const RankedProfileSocket = preload("res://src/MainMenu/RankedProfileSocket.gd")
+const ThemeManager = preload("res://src/Themes/ThemeManager.gd")
 const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation.tres")
 
 signal account_changed()
@@ -70,16 +71,8 @@ func _build_ui() -> void:
 	_panel = PanelContainer.new()
 	_panel.name = "AccountCard"
 	_panel.custom_minimum_size = Vector2(560, 0)
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color("#13161B")
-	sb.border_color = Color("#C8A24B")
-	sb.set_border_width_all(1)
-	sb.set_corner_radius_all(8)
-	sb.content_margin_left = 28
-	sb.content_margin_right = 28
-	sb.content_margin_top = 24
-	sb.content_margin_bottom = 24
-	_panel.add_theme_stylebox_override("panel", sb)
+	var surf_tint: Color = O.get_active_palette().get("surface_tint", Color.WHITE) if is_instance_valid(O) else Color.WHITE
+	_panel.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("modal", surf_tint, 28.0, 24.0))
 	center.add_child(_panel)
 
 	var vbox := VBoxContainer.new()

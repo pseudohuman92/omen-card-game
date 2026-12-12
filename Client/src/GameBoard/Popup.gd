@@ -16,13 +16,8 @@ var _touch_start := Vector2.ZERO
 
 func _ready():
 	theme = O.get_active_theme()
-	var backdrop := StyleBoxFlat.new()
-	backdrop.bg_color = Color(0.02, 0.025, 0.03, 0.86)
-	backdrop.content_margin_left = 12.0
-	backdrop.content_margin_right = 12.0
-	backdrop.content_margin_top = 12.0
-	backdrop.content_margin_bottom = 12.0
-	add_theme_stylebox_override("panel", backdrop)
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	add_theme_stylebox_override("panel", tm.make_textured_panel("scrim", Color.WHITE, 12.0, 12.0))
 	var card_area := find_child("CardArea", true, false) as Control
 	var overlay := Control.new()
 	overlay.name = "PopupOverlay"

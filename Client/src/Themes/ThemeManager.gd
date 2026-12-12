@@ -438,27 +438,94 @@ static func get_theme(theme_id: String) -> Theme:
 static func clear_cache() -> void:
 	_theme_cache.clear()
 
-static func _make_flat_box(bg: Color, border: Color, border_w: int = 2, radius: int = 4,
-		pad_x: float = 14.0, pad_y: float = 10.0) -> StyleBoxFlat:
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = bg
-	sb.border_color = border
-	sb.set_border_width_all(border_w)
-	sb.set_corner_radius_all(radius)
-	sb.content_margin_left = pad_x
-	sb.content_margin_right = pad_x
-	sb.content_margin_top = pad_y
-	sb.content_margin_bottom = pad_y
-	return sb
+static var _kit_style_cache: Dictionary = {}
+
+const KIT_PANEL_PATHS := {
+	"standard": "res://assets/ui/kit/styles/ui_panel_standard.tres",
+	"elevated": "res://assets/ui/kit/styles/ui_panel_elevated.tres",
+	"inset": "res://assets/ui/kit/styles/ui_panel_inset.tres",
+	"modal": "res://assets/ui/kit/styles/ui_panel_modal.tres",
+	"alert": "res://assets/ui/kit/styles/ui_panel_dialog_alert.tres",
+	"card_slot": "res://assets/ui/kit/styles/ui_panel_card_slot.tres",
+	"tooltip": "res://assets/ui/kit/styles/ui_panel_tooltip.tres",
+	"popup": "res://assets/ui/kit/styles/ui_panel_popup.tres",
+	"highlight": "res://assets/ui/kit/styles/ui_panel_highlight.tres",
+	"scrim": "res://assets/ui/kit/styles/ui_panel_scrim.tres",
+	"pill_dark": "res://assets/ui/kit/styles/ui_pill_dark.tres",
+	"pill_accent": "res://assets/ui/kit/styles/ui_pill_accent.tres",
+	"badge_compact": "res://assets/ui/kit/styles/ui_badge_compact.tres",
+	"turn_active": "res://assets/ui/kit/styles/ui_badge_turn_active.tres",
+	"turn_opponent": "res://assets/ui/kit/styles/ui_badge_turn_opponent.tres",
+	"slider_track": "res://assets/ui/kit/styles/ui_slider_track.tres",
+	"slider_fill": "res://assets/ui/kit/styles/ui_slider_fill.tres",
+	"progress_fill": "res://assets/ui/kit/styles/ui_progress_fill.tres",
+}
+
+static func _load_kit_style(path: String) -> StyleBoxTexture:
+	if _kit_style_cache.has(path) and _kit_style_cache[path] is StyleBoxTexture:
+		return _kit_style_cache[path] as StyleBoxTexture
+	var loaded := load(path) as StyleBoxTexture
+	if loaded != null:
+		_kit_style_cache[path] = loaded
+	return loaded
+
+static func make_textured_panel(kind: String = "standard", tint: Color = Color.WHITE,
+		pad_x: float = -1.0, pad_y: float = -1.0) -> StyleBoxTexture:
+	var path: String = KIT_PANEL_PATHS.get(kind, KIT_PANEL_PATHS["standard"])
+	var src := _load_kit_style(path)
+	if src == null:
+		return StyleBoxTexture.new()
+	var dup := src.duplicate() as StyleBoxTexture
+	dup.modulate_color = tint
+	if pad_x >= 0.0:
+		dup.content_margin_left = pad_x
+		dup.content_margin_right = pad_x
+	if pad_y >= 0.0:
+		dup.content_margin_top = pad_y
+		dup.content_margin_bottom = pad_y
+	return dup
+
+static func make_textured_pill(tint: Color = Color.WHITE,
+		pad_x: float = 10.0, pad_y: float = 4.0, accent: bool = false) -> StyleBoxTexture:
+	return make_textured_panel("pill_accent" if accent else "pill_dark", tint, pad_x, pad_y)
+
+static func make_textured_button(variant: String = "secondary", state: String = "normal",
+		tint: Color = Color.WHITE, pad_x: float = -1.0, pad_y: float = -1.0) -> StyleBoxTexture:
+	var v := variant if variant in ["primary", "secondary", "danger", "ghost"] else "secondary"
+	var s := state if state in ["normal", "hover", "pressed", "disabled"] else "normal"
+	var path := "res://assets/ui/kit/styles/ui_btn_%s_%s.tres" % [v, s]
+	var src := _load_kit_style(path)
+	if src == null:
+		return StyleBoxTexture.new()
+	var dup := src.duplicate() as StyleBoxTexture
+	dup.modulate_color = tint
+	if pad_x >= 0.0:
+		dup.content_margin_left = pad_x
+		dup.content_margin_right = pad_x
+	if pad_y >= 0.0:
+		dup.content_margin_top = pad_y
+		dup.content_margin_bottom = pad_y
+	return dup
+
+static func tint_panel_override(ctrl: Control, tint: Color, fallback_kind: String = "standard") -> void:
+	if not is_instance_valid(ctrl):
+		return
+	var sb := ctrl.get_theme_stylebox("panel")
+	if sb is StyleBoxTexture:
+		var dup := sb.duplicate() as StyleBoxTexture
+		dup.modulate_color = tint
+		ctrl.add_theme_stylebox_override("panel", dup)
+	else:
+		ctrl.add_theme_stylebox_override("panel", make_textured_panel(fallback_kind, tint))
 
 static func _tint_stylebox(src: StyleBox, tint: Color) -> StyleBox:
 	if src == null:
 		return null
 	var dup := src.duplicate() as StyleBox
 	if dup is StyleBoxTexture:
-		dup.modulate_color = tint
+		(dup as StyleBoxTexture).modulate_color = tint
 	elif dup is StyleBoxFlat:
-		dup.bg_color = dup.bg_color * tint
+		(dup as StyleBoxFlat).bg_color = (dup as StyleBoxFlat).bg_color * tint
 	return dup
 
 static func _build_theme(theme_id: String) -> Theme:
@@ -473,10 +540,6 @@ static func _build_theme(theme_id: String) -> Theme:
 	var use_hc := bool(pal.get("use_flat_high_contrast", false))
 	var accent: Color = pal["accent"]
 	var accent_hover: Color = pal["accent_hover"]
-	var border: Color = pal["border"]
-	var surface_bg: Color = pal["surface_bg"]
-	var surface_elevated: Color = pal["surface_elevated"]
-	var surface_inset: Color = pal["surface_inset"]
 	var text_primary: Color = pal["text_primary"]
 	var text_secondary: Color = pal["text_secondary"]
 	var text_disabled: Color = pal["text_disabled"]
@@ -525,143 +588,81 @@ static func _build_theme(theme_id: String) -> Theme:
 	t.set_color("font_hover_color", "PopupMenu", Color.WHITE)
 	t.set_color("font_disabled_color", "PopupMenu", text_disabled)
 
-	# Slider & ProgressBar flat styleboxes.
-	var slider_track := _make_flat_box(surface_inset, border, 2 if use_hc else 1, 3, 0.0, 4.0)
-	var slider_fill := _make_flat_box(accent, accent if use_hc else border, 1 if use_hc else 0, 3, 0.0, 4.0)
-	var slider_fill_hl := _make_flat_box(accent_hover, Color.WHITE if use_hc else accent, 1 if use_hc else 0, 3, 0.0, 4.0)
-	t.set_stylebox("slider", "HSlider", slider_track)
-	t.set_stylebox("grabber_area", "HSlider", slider_fill)
-	t.set_stylebox("grabber_area_highlight", "HSlider", slider_fill_hl)
+	# Textured Dark Low Fantasy & High-Contrast tinting across all 7 themes.
+	var surf_tint: Color = Color(0.58, 0.62, 0.68, 1.0) if use_hc else pal["surface_tint"]
+	var pri_tint: Color = accent.lerp(Color.WHITE, 0.18) if use_hc else pal["primary_btn_tint"]
+	var sec_tint: Color = Color(0.72, 0.78, 0.86, 1.0) if use_hc else pal["secondary_btn_tint"]
+	var pri_hover := pri_tint.lightened(0.14)
+	var pri_press := pri_tint.darkened(0.14)
+	var sec_hover := sec_tint.lightened(0.14)
+	var sec_press := sec_tint.darkened(0.14)
 
-	var prog_fill := _make_flat_box(accent, accent, 0, 2, 0.0, 0.0)
-	t.set_stylebox("fill", "ProgressBar", prog_fill)
+	# Slider & ProgressBar PNG 9-patch textures tinted with theme accent.
+	t.set_stylebox("slider", "HSlider", make_textured_panel("slider_track", surf_tint, 0.0, 4.0))
+	t.set_stylebox("grabber_area", "HSlider", make_textured_panel("slider_fill", accent, 0.0, 4.0))
+	t.set_stylebox("grabber_area_highlight", "HSlider", make_textured_panel("slider_fill", accent_hover, 0.0, 4.0))
+	t.set_stylebox("fill", "ProgressBar", make_textured_panel("progress_fill", accent, 0.0, 0.0))
 
-	# PopupMenu panel & hover highlight (for OptionButton dropdowns).
-	t.set_stylebox("panel", "PopupMenu", _make_flat_box(surface_elevated, border, 2 if use_hc else 1, 4, 6.0, 6.0))
-	t.set_stylebox("hover", "PopupMenu", _make_flat_box(Color(accent.r, accent.g, accent.b, 0.28), accent, 1, 3, 6.0, 4.0))
+	# PopupMenu PNG 9-patch textures (for OptionButton dropdowns & context menus).
+	t.set_stylebox("panel", "PopupMenu", make_textured_panel("popup", surf_tint, 6.0, 6.0))
+	t.set_stylebox("hover", "PopupMenu", make_textured_panel("highlight", Color(accent.r, accent.g, accent.b, 0.45), 6.0, 4.0))
 
-	if use_hc:
-		# WCAG AAA High-Contrast crisp flat surfaces & 2px high-visibility borders.
-		var panel_std := _make_flat_box(surface_bg, border, 2, 4, 20.0, 20.0)
-		var panel_elev := _make_flat_box(surface_elevated, border, 2, 4, 20.0, 20.0)
-		var panel_modal := _make_flat_box(surface_bg, accent, 3, 6, 24.0, 24.0)
-		var panel_inset := _make_flat_box(surface_inset, border, 2, 3, 12.0, 10.0)
-		var panel_tooltip := _make_flat_box(surface_inset, accent, 2, 4, 12.0, 8.0)
+	for panel_type in ["Panel", "PanelContainer", "ElevatedPanel", "InsetPanel", "ModalPanel",
+			"AlertModalPanel", "CardSlotPanel", "TooltipPanel", "AcceptDialog", "ConfirmationDialog",
+			"TabContainer", "StatusPillPanel", "CompactBadgePanel"]:
+		if base.has_stylebox("panel", panel_type):
+			t.set_stylebox("panel", panel_type, _tint_stylebox(base.get_stylebox("panel", panel_type), surf_tint))
 
-		t.set_stylebox("panel", "Panel", panel_std)
-		t.set_stylebox("panel", "PanelContainer", panel_std)
-		t.set_stylebox("panel", "ElevatedPanel", panel_elev)
-		t.set_stylebox("panel", "ModalPanel", panel_modal)
-		t.set_stylebox("panel", "AcceptDialog", panel_modal)
-		t.set_stylebox("panel", "ConfirmationDialog", panel_modal)
-		t.set_stylebox("panel", "InsetPanel", panel_inset)
-		t.set_stylebox("panel", "TooltipPanel", panel_tooltip)
-		t.set_stylebox("background", "ProgressBar", panel_inset)
+	if base.has_stylebox("panel", "AccentPillPanel"):
+		t.set_stylebox("panel", "AccentPillPanel", _tint_stylebox(base.get_stylebox("panel", "AccentPillPanel"), accent))
 
-		var btn_sec_n := _make_flat_box(Color("#12171d"), border, 2, 4, 16.0, 10.0)
-		var btn_sec_h := _make_flat_box(Color("#1d2530"), accent, 2, 4, 16.0, 10.0)
-		var btn_sec_p := _make_flat_box(Color("#090c10"), accent_hover, 2, 4, 16.0, 10.0)
-		var btn_sec_d := _make_flat_box(Color("#0b0e12"), text_disabled, 1, 4, 16.0, 10.0)
-		var focus_ring := _make_flat_box(Color(0, 0, 0, 0), accent, 3, 4, 0.0, 0.0)
+	if base.has_stylebox("background", "ProgressBar"):
+		t.set_stylebox("background", "ProgressBar", _tint_stylebox(base.get_stylebox("background", "ProgressBar"), surf_tint))
 
-		for btn_type in ["Button", "OptionButton"]:
-			t.set_stylebox("normal", btn_type, btn_sec_n)
-			t.set_stylebox("hover", btn_type, btn_sec_h)
-			t.set_stylebox("pressed", btn_type, btn_sec_p)
-			t.set_stylebox("disabled", btn_type, btn_sec_d)
-			t.set_stylebox("focus", btn_type, focus_ring)
+	for btn_type in ["Button", "OptionButton"]:
+		if base.has_stylebox("normal", "Button"):
+			t.set_stylebox("normal", btn_type, _tint_stylebox(base.get_stylebox("normal", "Button"), sec_tint))
+		if base.has_stylebox("hover", "Button"):
+			t.set_stylebox("hover", btn_type, _tint_stylebox(base.get_stylebox("hover", "Button"), sec_hover))
+		if base.has_stylebox("pressed", "Button"):
+			t.set_stylebox("pressed", btn_type, _tint_stylebox(base.get_stylebox("pressed", "Button"), sec_press))
+		if base.has_stylebox("disabled", "Button"):
+			t.set_stylebox("disabled", btn_type, _tint_stylebox(base.get_stylebox("disabled", "Button"), sec_tint.darkened(0.28)))
+		if base.has_stylebox("focus", "Button"):
+			t.set_stylebox("focus", btn_type, _tint_stylebox(base.get_stylebox("focus", "Button"), accent))
 
-		var btn_pri_n := _make_flat_box(Color("#1a1708"), accent, 2, 4, 18.0, 10.0)
-		var btn_pri_h := _make_flat_box(Color("#2d270d"), accent_hover, 3, 4, 18.0, 10.0)
-		var btn_pri_p := _make_flat_box(Color("#121006"), Color.WHITE, 3, 4, 18.0, 10.0)
-		t.set_stylebox("normal", "PrimaryButton", btn_pri_n)
-		t.set_stylebox("hover", "PrimaryButton", btn_pri_h)
-		t.set_stylebox("pressed", "PrimaryButton", btn_pri_p)
-		t.set_stylebox("disabled", "PrimaryButton", btn_sec_d)
-		t.set_stylebox("focus", "PrimaryButton", focus_ring)
+	# PrimaryButton uses the PNG 9-patch primary button textures modulated cleanly by theme palette.
+	if base.has_stylebox("normal", "PrimaryButton"):
+		t.set_stylebox("normal", "PrimaryButton", _tint_stylebox(base.get_stylebox("normal", "PrimaryButton"), pri_tint))
+	if base.has_stylebox("hover", "PrimaryButton"):
+		t.set_stylebox("hover", "PrimaryButton", _tint_stylebox(base.get_stylebox("hover", "PrimaryButton"), pri_hover))
+	if base.has_stylebox("pressed", "PrimaryButton"):
+		t.set_stylebox("pressed", "PrimaryButton", _tint_stylebox(base.get_stylebox("pressed", "PrimaryButton"), pri_press))
+	if base.has_stylebox("disabled", "PrimaryButton"):
+		t.set_stylebox("disabled", "PrimaryButton", _tint_stylebox(base.get_stylebox("disabled", "PrimaryButton"), surf_tint.darkened(0.25)))
+	if base.has_stylebox("focus", "PrimaryButton"):
+		t.set_stylebox("focus", "PrimaryButton", _tint_stylebox(base.get_stylebox("focus", "PrimaryButton"), accent_hover))
 
-		var btn_gho_n := _make_flat_box(Color("#0c1014"), text_secondary, 2, 4, 14.0, 8.0)
-		t.set_stylebox("normal", "GhostButton", btn_gho_n)
-		t.set_stylebox("hover", "GhostButton", btn_sec_h)
-		t.set_stylebox("pressed", "GhostButton", btn_sec_p)
-		t.set_stylebox("disabled", "GhostButton", btn_sec_d)
-		t.set_stylebox("focus", "GhostButton", focus_ring)
+	for edit_type in ["LineEdit", "TextEdit"]:
+		if base.has_stylebox("normal", edit_type):
+			t.set_stylebox("normal", edit_type, _tint_stylebox(base.get_stylebox("normal", edit_type), surf_tint))
+		if base.has_stylebox("read_only", edit_type):
+			t.set_stylebox("read_only", edit_type, _tint_stylebox(base.get_stylebox("read_only", edit_type), surf_tint))
+		if base.has_stylebox("focus", edit_type):
+			t.set_stylebox("focus", edit_type, _tint_stylebox(base.get_stylebox("focus", edit_type), accent))
 
-		var field_n := _make_flat_box(surface_inset, border, 2, 3, 12.0, 8.0)
-		var field_f := _make_flat_box(surface_inset, accent, 2, 3, 12.0, 8.0)
-		for edit_type in ["LineEdit", "TextEdit"]:
-			t.set_stylebox("normal", edit_type, field_n)
-			t.set_stylebox("read_only", edit_type, field_n)
-			t.set_stylebox("focus", edit_type, field_f)
+	for tab_type in ["TabBar", "TabContainer"]:
+		if base.has_stylebox("tab_selected", tab_type):
+			t.set_stylebox("tab_selected", tab_type, _tint_stylebox(base.get_stylebox("tab_selected", tab_type), pri_tint))
+		if base.has_stylebox("tab_hovered", tab_type):
+			t.set_stylebox("tab_hovered", tab_type, _tint_stylebox(base.get_stylebox("tab_hovered", tab_type), sec_hover))
+		if base.has_stylebox("tab_unselected", tab_type):
+			t.set_stylebox("tab_unselected", tab_type, _tint_stylebox(base.get_stylebox("tab_unselected", tab_type), surf_tint))
 
-		var tab_sel := _make_flat_box(surface_elevated, accent, 2, 3, 14.0, 8.0)
-		var tab_uns := _make_flat_box(surface_inset, border, 1, 3, 14.0, 8.0)
-		for tab_type in ["TabBar", "TabContainer"]:
-			t.set_stylebox("tab_selected", tab_type, tab_sel)
-			t.set_stylebox("tab_hovered", tab_type, btn_sec_h)
-			t.set_stylebox("tab_unselected", tab_type, tab_uns)
-			t.set_stylebox("tab_disabled", tab_type, btn_sec_d)
-		t.set_stylebox("panel", "TabContainer", panel_std)
-	else:
-		# Textured Dark Low Fantasy faction themes: modulate UI kit textures cleanly.
-		var surf_tint: Color = pal["surface_tint"]
-		var pri_tint: Color = pal["primary_btn_tint"]
-		var sec_tint: Color = pal["secondary_btn_tint"]
-		var pri_hover := pri_tint.lightened(0.10)
-		var pri_press := pri_tint.darkened(0.12)
-		var sec_hover := sec_tint.lightened(0.10)
-		var sec_press := sec_tint.darkened(0.12)
-
-		for panel_type in ["Panel", "PanelContainer", "ElevatedPanel", "InsetPanel", "ModalPanel",
-				"AlertModalPanel", "CardSlotPanel", "TooltipPanel", "AcceptDialog", "ConfirmationDialog", "TabContainer"]:
-			if base.has_stylebox("panel", panel_type):
-				t.set_stylebox("panel", panel_type, _tint_stylebox(base.get_stylebox("panel", panel_type), surf_tint))
-
-		if base.has_stylebox("background", "ProgressBar"):
-			t.set_stylebox("background", "ProgressBar", _tint_stylebox(base.get_stylebox("background", "ProgressBar"), surf_tint))
-
-		for btn_type in ["Button", "OptionButton"]:
-			if base.has_stylebox("normal", "Button"):
-				t.set_stylebox("normal", btn_type, _tint_stylebox(base.get_stylebox("normal", "Button"), sec_tint))
-			if base.has_stylebox("hover", "Button"):
-				t.set_stylebox("hover", btn_type, _tint_stylebox(base.get_stylebox("hover", "Button"), sec_hover))
-			if base.has_stylebox("pressed", "Button"):
-				t.set_stylebox("pressed", btn_type, _tint_stylebox(base.get_stylebox("pressed", "Button"), sec_press))
-			if base.has_stylebox("disabled", "Button"):
-				t.set_stylebox("disabled", btn_type, _tint_stylebox(base.get_stylebox("disabled", "Button"), sec_tint.darkened(0.25)))
-			if base.has_stylebox("focus", "Button"):
-				t.set_stylebox("focus", btn_type, _tint_stylebox(base.get_stylebox("focus", "Button"), accent))
-
-		var pri_bg := surface_elevated.lerp(accent, 0.14)
-		var pri_bg_h := surface_elevated.lerp(accent, 0.24)
-		var pri_bg_p := surface_bg.lerp(accent, 0.10)
-		var pri_bg_d := surface_inset
-		t.set_stylebox("normal", "PrimaryButton", _make_flat_box(pri_bg, accent, 2, 4, 18.0, 10.0))
-		t.set_stylebox("hover", "PrimaryButton", _make_flat_box(pri_bg_h, accent_hover, 2, 4, 18.0, 10.0))
-		t.set_stylebox("pressed", "PrimaryButton", _make_flat_box(pri_bg_p, accent, 2, 4, 18.0, 10.0))
-		t.set_stylebox("disabled", "PrimaryButton", _make_flat_box(pri_bg_d, border, 1, 4, 18.0, 10.0))
-		t.set_stylebox("focus", "PrimaryButton", _make_flat_box(Color(0, 0, 0, 0), accent_hover, 2, 4, 0.0, 0.0))
-
-		for edit_type in ["LineEdit", "TextEdit"]:
-			if base.has_stylebox("normal", edit_type):
-				t.set_stylebox("normal", edit_type, _tint_stylebox(base.get_stylebox("normal", edit_type), surf_tint))
-			if base.has_stylebox("read_only", edit_type):
-				t.set_stylebox("read_only", edit_type, _tint_stylebox(base.get_stylebox("read_only", edit_type), surf_tint))
-			if base.has_stylebox("focus", edit_type):
-				t.set_stylebox("focus", edit_type, _tint_stylebox(base.get_stylebox("focus", edit_type), accent))
-
-		for tab_type in ["TabBar", "TabContainer"]:
-			if base.has_stylebox("tab_selected", tab_type):
-				t.set_stylebox("tab_selected", tab_type, _tint_stylebox(base.get_stylebox("tab_selected", tab_type), pri_tint))
-			if base.has_stylebox("tab_hovered", tab_type):
-				t.set_stylebox("tab_hovered", tab_type, _tint_stylebox(base.get_stylebox("tab_hovered", tab_type), sec_hover))
-			if base.has_stylebox("tab_unselected", tab_type):
-				t.set_stylebox("tab_unselected", tab_type, _tint_stylebox(base.get_stylebox("tab_unselected", tab_type), surf_tint))
-
-		if base.has_stylebox("separator", "HSeparator"):
-			t.set_stylebox("separator", "HSeparator", _tint_stylebox(base.get_stylebox("separator", "HSeparator"), accent))
-		if base.has_stylebox("separator", "VSeparator"):
-			t.set_stylebox("separator", "VSeparator", _tint_stylebox(base.get_stylebox("separator", "VSeparator"), accent))
+	if base.has_stylebox("separator", "HSeparator"):
+		t.set_stylebox("separator", "HSeparator", _tint_stylebox(base.get_stylebox("separator", "HSeparator"), accent))
+	if base.has_stylebox("separator", "VSeparator"):
+		t.set_stylebox("separator", "VSeparator", _tint_stylebox(base.get_stylebox("separator", "VSeparator"), accent))
 
 	return t
 
@@ -670,9 +671,12 @@ static func _build_theme(theme_id: String) -> Theme:
 static func apply_to_tree(tree: SceneTree, theme_id: String, backdrop_id: String, card_back_id: String) -> void:
 	if tree == null or tree.root == null:
 		return
+	var active_theme := get_theme(sanitize_theme_id(theme_id))
 	for child in tree.root.get_children():
 		if child is Control or child is Node2D:
 			apply_to_node(child, theme_id, backdrop_id, card_back_id)
+		elif child is Window:
+			(child as Window).theme = active_theme
 
 static func apply_to_node(root: Node, theme_id: String, backdrop_id: String, card_back_id: String) -> void:
 	if not is_instance_valid(root):
@@ -725,26 +729,18 @@ static func apply_to_node(root: Node, theme_id: String, backdrop_id: String, car
 		if active_theme.has_stylebox("panel", "ModalPanel"):
 			options_panel.add_theme_stylebox_override("panel", active_theme.get_stylebox("panel", "ModalPanel"))
 
-	# Update GameBoard deck card-back accent tint & selection message border.
+	# Update GameBoard deck card-back accent tint & selection message / action log panels.
 	for deck_name in ["PlayerDeck", "OpponentDeck"]:
 		var deck_panel := root.find_child(deck_name, true, false) as Control
 		if is_instance_valid(deck_panel):
 			deck_panel.self_modulate = card_back["modulate"]
 
+	var surf_tint: Color = pal.get("surface_tint", Color.WHITE)
 	var sel_msg := root.find_child("SelectionMessageArea", true, false) as PanelContainer
 	if is_instance_valid(sel_msg):
-		var sb := sel_msg.get_theme_stylebox("panel")
-		if sb is StyleBoxFlat:
-			var dup := sb.duplicate() as StyleBoxFlat
-			dup.bg_color = Color(pal["surface_bg"].r, pal["surface_bg"].g, pal["surface_bg"].b, 0.94)
-			dup.border_color = pal["accent"]
-			sel_msg.add_theme_stylebox_override("panel", dup)
+		tint_panel_override(sel_msg, surf_tint.lerp(pal["accent"], 0.16), "popup")
 
 	var action_log_panel := root.find_child("BoardActionLogPanel", true, false) as PanelContainer
 	if is_instance_valid(action_log_panel):
-		var sb2 := action_log_panel.get_theme_stylebox("panel")
-		if sb2 is StyleBoxFlat:
-			var dup2 := sb2.duplicate() as StyleBoxFlat
-			dup2.bg_color = Color(pal["surface_bg"].r, pal["surface_bg"].g, pal["surface_bg"].b, 0.94)
-			dup2.border_color = pal["border"]
-			action_log_panel.add_theme_stylebox_override("panel", dup2)
+		tint_panel_override(action_log_panel, surf_tint, "elevated")
+
