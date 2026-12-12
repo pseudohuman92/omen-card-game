@@ -1219,8 +1219,8 @@ public abstract class Card implements Targetable {
                 .setFoilStyle(getFoilStyle())
                 .setTextless(isTextless())
                 .setParallaxEnabled(isParallaxEnabled())
-                .addAllTypes(types.transformToStringList())
-                .addAllSubtypes(subtypes.transformToStringList())
+                .addAllTypes(getWireTypes())
+                .addAllSubtypes(getWireSubtypes())
                 .addAllAttachments(attachments.transformToStringList())
                 .addAllTargets(getAllTargets().transformToStringList());
 
@@ -1339,6 +1339,42 @@ public abstract class Card implements Targetable {
 
     private String getClientDescription() {
         return text;
+    }
+
+    /**
+     * Canonical wire-facing card types: emits {@code Fast} supertype when playable at Fast speed
+     * and maps internal {@link CardType#Spell} to canonical {@code Action}.
+     */
+    public java.util.List<String> getWireTypes() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        if (playable != null && playable.isFast()) {
+            out.add("Fast");
+        }
+        for (CardType t : types) {
+            String name = (t == CardType.Spell) ? "Action" : t.name();
+            if (!out.contains(name)) {
+                out.add(name);
+            }
+        }
+        return out;
+    }
+
+    /**
+     * Canonical wire-facing card subtypes: omits retired internal {@link CardSubtype#Cantrip}
+     * and {@link CardSubtype#Ritual} markers.
+     */
+    public java.util.List<String> getWireSubtypes() {
+        java.util.List<String> out = new java.util.ArrayList<>();
+        for (CardSubtype st : subtypes) {
+            if (st == CardSubtype.Cantrip || st == CardSubtype.Ritual) {
+                continue;
+            }
+            String name = st.name();
+            if (!out.contains(name)) {
+                out.add(name);
+            }
+        }
+        return out;
     }
 
     public enum Keyword {

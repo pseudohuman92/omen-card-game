@@ -394,6 +394,7 @@ func connect_to_server():
 	if url == null or str(url).is_empty():
 		_fail("This game type has no configured match endpoint.")
 		return ERR_INVALID_PARAMETER
+	Transport.configure_keepalive(_client)
 	var error = _client.connect_to_url(url)
 	_polling = error == OK
 	if error != OK:

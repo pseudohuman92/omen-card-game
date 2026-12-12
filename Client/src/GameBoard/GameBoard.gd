@@ -424,7 +424,7 @@ func _setup_deck_and_void_badges() -> void:
 			vpill.add_theme_stylebox_override("panel", tm.make_textured_pill(Color(0.86, 0.80, 0.98, 0.96), 8.0, 2.0))
 			var vlbl := Label.new()
 			vlbl.name = prefix + "VoidBadgeLabel"
-			vlbl.text = "VOID 0"
+			vlbl.text = "DISCARD 0"
 			vlbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 			vlbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 			vlbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -439,7 +439,7 @@ func _setup_deck_and_void_badges() -> void:
 
 func _update_deck_and_void_badges(player, prefix: String) -> void:
 	var deck_size: int = int(player.get_deckSize()) if player != null else 0
-	var void_size: int = player.get_discardPile().size() if player != null else 0
+	var discard_size: int = player.get_discardPile().size() if player != null else 0
 	var purged_size: int = get_purged_cards(prefix == "Opponent").size()
 	var deck_lbl := _deck_count_badges.get(prefix) as Label
 	if is_instance_valid(deck_lbl):
@@ -452,7 +452,7 @@ func _update_deck_and_void_badges(player, prefix: String) -> void:
 			back_tex.modulate = Color(base_mod.r, base_mod.g, base_mod.b, 0.28 if deck_size <= 0 else 1.0)
 	var void_lbl := _void_count_badges.get(prefix) as Label
 	if is_instance_valid(void_lbl):
-		void_lbl.text = ("VOID %d · P%d" % [void_size, purged_size]) if purged_size > 0 else ("VOID %d" % void_size)
+		void_lbl.text = ("DISCARD %d · P%d" % [discard_size, purged_size]) if purged_size > 0 else ("DISCARD %d" % discard_size)
 
 func get_purged_cards(is_opponent: bool) -> Array:
 	return _action_log.get_purged_cards(is_opponent)

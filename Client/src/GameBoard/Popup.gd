@@ -116,11 +116,11 @@ func _build_zone_toolbar(parent: Node, insert_idx: int) -> void:
 
 	_void_tab_button = Button.new()
 	_void_tab_button.name = "PopupVoidTabButton"
-	_void_tab_button.text = "VOID (0)"
-	_void_tab_button.custom_minimum_size = Vector2(124.0, 44.0)
+	_void_tab_button.text = "DISCARD (0)"
+	_void_tab_button.custom_minimum_size = Vector2(138.0, 44.0)
 	_void_tab_button.add_theme_font_override("font", nav_font)
 	_void_tab_button.add_theme_font_size_override("font_size", 16)
-	_void_tab_button.pressed.connect(_on_zone_tab_pressed.bind("void"))
+	_void_tab_button.pressed.connect(_on_zone_tab_pressed.bind("discard"))
 	_zone_toolbar.add_child(_void_tab_button)
 
 	_purged_tab_button = Button.new()
@@ -175,11 +175,11 @@ func _build_empty_label(card_area: Control, scroll: Control) -> void:
 	if is_instance_valid(scroll):
 		card_area.move_child(_empty_label, scroll.get_index() + 1)
 
-func open_zone_viewer(owner: String, tab: String = "void") -> void:
+func open_zone_viewer(owner: String, tab: String = "discard") -> void:
 	GS.popup_discard_pile = true
 	GS.ability_selection_popup = false
 	GS.popup_zone_owner = owner
-	GS.popup_zone_tab = tab
+	GS.popup_zone_tab = "purged" if tab == "purged" else "discard"
 	_zone_viewer_forced_open = true
 	_sync_zone_tab_cards()
 	popup_setup = false
@@ -197,10 +197,11 @@ func _on_sort_selected(index: int) -> void:
 	set_sort_mode(index)
 
 func _on_zone_tab_pressed(tab: String) -> void:
-	if GS.popup_zone_tab == tab:
+	var normalized_tab := "purged" if tab == "purged" else "discard"
+	if GS.popup_zone_tab == normalized_tab:
 		return
 	SFX.play(&"ui_confirm")
-	GS.popup_zone_tab = tab
+	GS.popup_zone_tab = normalized_tab
 	_zone_viewer_forced_open = true
 	_sync_zone_tab_cards()
 	_rebuild_popup_cards()
@@ -210,14 +211,14 @@ func _sync_zone_tab_cards() -> void:
 		return
 	var is_opp := GS.popup_zone_owner == "opponent"
 	var owner_label := "Opponent's" if is_opp else "Player's"
-	var void_cards: Array = GS.gameState.get_opponent().get_discardPile() if is_opp else GS.gameState.get_player().get_discardPile()
+	var discard_cards: Array = GS.gameState.get_opponent().get_discardPile() if is_opp else GS.gameState.get_player().get_discardPile()
 	var purged_cards: Array = GS.popup_purged_cards
 	if GS.popup_zone_tab == "purged":
 		GS.popup_message = "%s Purged (%d)" % [owner_label, purged_cards.size()]
 		GS.popup_cards = purged_cards.duplicate()
 	else:
-		GS.popup_message = "%s Void (%d)" % [owner_label, void_cards.size()]
-		GS.popup_cards = void_cards.duplicate()
+		GS.popup_message = "%s Discard (%d)" % [owner_label, discard_cards.size()]
+		GS.popup_cards = discard_cards.duplicate()
 
 func _sorted_cards(raw_cards: Array) -> Array:
 	if raw_cards.size() <= 1 or _sort_mode == 0 or GS.ability_selection_popup:
@@ -255,9 +256,9 @@ func _update_zone_toolbar() -> void:
 		_purged_tab_button.visible = has_owner
 	if has_owner:
 		var is_opp := GS.popup_zone_owner == "opponent"
-		var void_count: int = (GS.gameState.get_opponent().get_discardPile() if is_opp else GS.gameState.get_player().get_discardPile()).size()
+		var discard_count: int = (GS.gameState.get_opponent().get_discardPile() if is_opp else GS.gameState.get_player().get_discardPile()).size()
 		var purged_count: int = GS.popup_purged_cards.size()
-		_void_tab_button.text = "VOID (%d)" % void_count
+		_void_tab_button.text = "DISCARD (%d)" % discard_count
 		_purged_tab_button.text = "PURGED (%d)" % purged_count
 		_void_tab_button.theme_type_variation = &"PrimaryButton" if GS.popup_zone_tab != "purged" else &"GhostButton"
 		_purged_tab_button.theme_type_variation = &"PrimaryButton" if GS.popup_zone_tab == "purged" else &"GhostButton"
@@ -282,7 +283,7 @@ func _rebuild_popup_cards() -> void:
 		var is_empty: bool = GS.popup_cards.is_empty()
 		_empty_label.visible = is_empty
 		if is_empty:
-			_empty_label.text = "No purged cards yet." if GS.popup_zone_tab == "purged" else "Void is empty."
+			_empty_label.text = "No purged cards yet." if GS.popup_zone_tab == "purged" else "Discard is empty."
 		if is_instance_valid(scroll):
 			scroll.visible = not is_empty
 	_update_zone_toolbar()

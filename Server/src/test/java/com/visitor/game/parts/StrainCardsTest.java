@@ -79,7 +79,7 @@ public class StrainCardsTest {
                 assertTrue(card.subtypes.isEmpty() || card.hasSubtype(Card.CardSubtype.Ritual));
             }
             assertEquals(card.text, card.toCardMessage().getDescription());
-            assertEquals(card.subtypes.size(), card.toCardMessage().getSubtypesCount());
+            assertEquals(card.getWireSubtypes().size(), card.toCardMessage().getSubtypesCount());
         }
     }
 

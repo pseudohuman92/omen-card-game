@@ -30,13 +30,23 @@ public final class EndpointSecuritySupport {
     /** Custom WebSocket close code when an authenticated reconnect supersedes a prior socket. */
     public static final int CLOSE_CODE_REPLACED = 4001;
 
+    /** Default periodic WebSocket Ping keepalive interval (20s, below nginx/ALB 60s idle timeouts). */
+    public static final long DEFAULT_KEEPALIVE_INTERVAL_MILLIS = 20_000L;
+
     private static final long DEFAULT_AUTH_TIMEOUT_MILLIS = 5_000L;
-    private static final long DEFAULT_PROFILE_IDLE_TIMEOUT_MILLIS = 10L * 60L * 1000L;
-    private static final long DEFAULT_GAME_IDLE_TIMEOUT_MILLIS = 25L * 60L * 1000L;
+    private static final long DEFAULT_PROFILE_IDLE_TIMEOUT_MILLIS = 60L * 60L * 1000L;
+    private static final long DEFAULT_GAME_IDLE_TIMEOUT_MILLIS = 60L * 60L * 1000L;
 
     private static final ScheduledExecutorService AUTH_TIMEOUT_SCHEDULER =
             Executors.newSingleThreadScheduledExecutor(r -> {
                 Thread t = new Thread(r, "omen-auth-timeout");
+                t.setDaemon(true);
+                return t;
+            });
+
+    private static final ScheduledExecutorService KEEPALIVE_SCHEDULER =
+            Executors.newSingleThreadScheduledExecutor(r -> {
+                Thread t = new Thread(r, "omen-ws-keepalive");
                 t.setDaemon(true);
                 return t;
             });
@@ -54,6 +64,33 @@ public final class EndpointSecuritySupport {
 
     public static long gameIdleTimeoutMillis() {
         return Math.max(1_000L, Long.getLong("omen.gameIdleTimeoutMillis", DEFAULT_GAME_IDLE_TIMEOUT_MILLIS));
+    }
+
+    /**
+     * Periodic server-side WebSocket Ping interval in milliseconds ({@code 0} disables keepalive).
+     * Configurable via {@code -Domen.keepaliveIntervalMillis} or {@code OMEN_KEEPALIVE_INTERVAL_MILLIS}.
+     */
+    public static long keepaliveIntervalMillis() {
+        String raw = System.getProperty("omen.keepaliveIntervalMillis");
+        if (raw == null || raw.trim().isEmpty()) {
+            raw = System.getenv("OMEN_KEEPALIVE_INTERVAL_MILLIS");
+        }
+        if (raw != null && !raw.trim().isEmpty()) {
+            try {
+                long parsed = Long.parseLong(raw.trim());
+                if (parsed <= 0L) {
+                    return 0L;
+                }
+                return Math.max(25L, parsed);
+            } catch (NumberFormatException ignored) {
+                // Fall back to default.
+            }
+        }
+        return DEFAULT_KEEPALIVE_INTERVAL_MILLIS;
+    }
+
+    public static ScheduledExecutorService keepaliveScheduler() {
+        return KEEPALIVE_SCHEDULER;
     }
 
     public static ScheduledFuture<?> scheduleAuthTimeout(Session session, BooleanSupplier isAuthenticated) {

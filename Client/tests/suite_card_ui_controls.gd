@@ -336,14 +336,31 @@ static func run(ctx):
 	spell_view.setup(spell_card)
 	var spell_art := spell_view.find_child("Artwork") as TextureRect
 	var spell_img := spell_art.texture.get_image() if spell_art != null and spell_art.texture != null else null
+	var type_lbl := spell_view.find_child("TypeLineLabel", true, false) as Label
 	ctx.expect(spell_img != null and spell_img.get_pixel(0, 0) == Color.BLACK and bool(spell_art.get_meta("missing_art_fallback", false)) and spell_view.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Action/"),
 		"Missing art renders clean solid black background and legacy Spell maps to Action nameplate")
+	ctx.expect(type_lbl != null and type_lbl.text == "Action",
+		"Legacy Ritual+Spell formats to canonical Action type line (never Ritual Spell)")
 	spell_card.get_subtypes().clear()
 	spell_card.add_subtypes("Cantrip")
 	spell_view.setup(spell_card)
 	var cantrip_img := spell_art.texture.get_image() if spell_art != null and spell_art.texture != null else null
 	ctx.expect(cantrip_img != null and cantrip_img.get_pixel(0, 0) == Color.BLACK and spell_view.find_child("Nameplate").texture.resource_path.contains("/Nameplates/Action/"),
 		"Action subtypes without art render solid black background and Action nameplate")
+	ctx.expect(type_lbl != null and type_lbl.text == "Fast Action",
+		"Legacy Cantrip+Spell formats to canonical Fast Action type line (never Cantrip Spell)")
+	spell_card.get_types().clear()
+	spell_card.get_subtypes().clear()
+	spell_card.add_types("Fast")
+	spell_card.add_types("Unit")
+	spell_card.add_subtypes("Raider")
+	spell_view.setup(spell_card)
+	ctx.expect(type_lbl != null and type_lbl.text == "Fast Raider Unit",
+		"Fast Unit formats with Fast supertype ahead of subtype and Unit")
+	spell_card.get_types().clear()
+	spell_card.get_subtypes().clear()
+	spell_card.add_types("Action")
+	spell_view.setup(spell_card)
 	ctx.add_child(spell_view)
 	ctx.expect(not spell_view.find_child("Stats", true, false).visible,
 		"Non-Unit cards hide their combat icon and stat fields")

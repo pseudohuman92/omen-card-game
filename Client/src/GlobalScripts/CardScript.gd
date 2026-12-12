@@ -815,10 +815,36 @@ func _card_text_with_keywords(card) -> String:
 
 
 func _format_card_type_line(card) -> String:
+	var is_fast := false
+	var subtypes := PackedStringArray()
+	var types := PackedStringArray()
+	for raw_st in card.get_subtypes():
+		var st := str(raw_st).strip_edges()
+		if st.is_empty() or st == "Ritual":
+			continue
+		if st == "Cantrip" or st == "Fast":
+			is_fast = true
+			continue
+		if not subtypes.has(st):
+			subtypes.append(st)
+	for raw_t in card.get_types():
+		var t := str(raw_t).strip_edges()
+		if t.is_empty():
+			continue
+		if t == "Fast":
+			is_fast = true
+			continue
+		if t == "Spell":
+			t = "Action"
+		if not types.has(t):
+			types.append(t)
 	var parts := PackedStringArray()
-	for group in [card.get_subtypes(), card.get_types()]:
-		if not group.is_empty():
-			parts.append(" ".join(group))
+	if is_fast:
+		parts.append("Fast")
+	for st in subtypes:
+		parts.append(st)
+	for t in types:
+		parts.append(t)
 	return " ".join(parts)
 
 

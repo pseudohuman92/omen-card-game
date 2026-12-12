@@ -127,7 +127,7 @@ var popup_message = ""
 var ability_selection_popup = false
 var popup_discard_pile = false
 var popup_zone_owner: String = ""
-var popup_zone_tab: String = "void"
+var popup_zone_tab: String = "discard"
 var popup_purged_cards: Array = []
 
 var arrow_targets = []
@@ -169,7 +169,7 @@ func clear_popup():
 	ability_selection_popup = false
 	popup_discard_pile = false
 	popup_zone_owner = ""
-	popup_zone_tab = "void"
+	popup_zone_tab = "discard"
 	popup_purged_cards = []
 
 func _can_act_with(card) -> bool:
