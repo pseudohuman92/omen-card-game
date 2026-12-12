@@ -55,3 +55,13 @@
   - Authored `Scripts/compose_soundtrack.py`, `Scripts/test_soundtrack_audit.py` (`5/5` PASS), and `Guides/docs/SOUNDTRACK_GUIDE.md`.
   - Verified: `python` `120/120` PASS, Client `11/11` PASS, `client_asset_audit.py` PASS.
 - **Wave 12C Active:** `OMEN-NET-TERMINOLOGY-001` (`Model: "pro"`) spawned from `origin/main` and dispatched.
+
+## 2026-12-12 — User Approved OMEN-BALANCE-003 Suggestions → Queued OMEN-BALANCE-004 (W12D ∥ AUTH-UI-001)
+- User explicitly approved implementing all `OMEN-BALANCE-003` recommendations (`Guides/docs/SET2_BALANCE_REPORT.md` §6).
+- Created `goals/OMEN-BALANCE-004.md` (P1) and scheduled it in **Wave 12D in parallel with `OMEN-AUTH-UI-001`** (100% write-disjoint) right after active `OMEN-NET-TERMINOLOGY-001` finishes editing `Guides/omen_cards.json` and `Server/.../sets/`.
+
+## 2026-12-12 — User Approved `FACTION-6-GATE` & Covenant Re-Anchoring
+- **Explicit User Ruling:** *"Implement Faction 6. Make Vampires faction 6 and make Covenant operate with angelic/infernal/old gods instead."*
+- **Scheduled:**
+  - `OMEN-FACTION-006` (Phase 2A, P1 — **Wave 12E ∥ `OMEN-HISTORY-001`**, 100% write-disjoint): integrate **The Pale Court** (`{T}` Moonstone Teal, owns Vampires) & re-anchor **Covenant (`{P}`)** to Angelic/Infernal/Old Gods across `Lore/` and `Guides/`.
+  - `OMEN-FACTION-006-ENGINE` (Phase 2B, P1 — **Wave 13B**): full playable engine/proto/Client implementation (`{T}` Knowledge, `Veil N`, `Nocturne`, 14 Pale Court cards + art, borders/icons, DeckBuilder filter & starter deck).

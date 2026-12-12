@@ -1,7 +1,7 @@
 # Goal: OMEN-FACTION-006 — Sixth Faction Design: Fantasy/Supernatural Races, Lore, Example Art & Mechanical Identity
 
 - **Goal ID:** `OMEN-FACTION-006`
-- **Status:** `Pending User Approval (FACTION-6-GATE)` (Phase 1 proposal + 6 visually inspected example artworks complete; paused at `FACTION-6-GATE` before mutating canon `Lore/`/`Guides/`)
+- **Status:** `In Progress (Wave 12C — Phase 2A Canon Lore & Aesthetic Integration, parallel with NET-TERMINOLOGY-001)` — User approved `FACTION-6-GATE` (2026-12-12): **The Pale Court** (`{T}` Moonstone Teal, owns Vampires) & re-anchor **Covenant (`{P}`)** to Angelic/Infernal/Old Gods.
 - **Priority:** `P2`
 - **Branch:** `work/omen-faction-006`
 - **Dependencies:** `OMEN-ART-005` (done), `OMEN-MODES-001`

@@ -5,12 +5,14 @@
 ## Max-Parallelism Wave Roadmap (2026-12-12 — P1 Front-Loaded, Zero Write Overlap)
 
 - **Waves 0–11 + W12A/B Done:** 73+ goals merged on `main`, incl. `MODES-001` (`cc1e090`), `ALT-ART-STYLES-001` (`744d815`), `BALANCE-003` (`062df48`), `CLIENT-POLISH-002` (`9b0505a`), `AUDIO-003` (`1834520`), and `FACTION-006` Ph.1 (`458db06`, `FACTION-6-GATE`).
-- **Wave 12 — Core Playability, Live Stability & Account Entry (P1):**
+- **Wave 12 — Core Playability, Live Stability, Balance Patch & Account Entry (P1):**
   - **W12C (Active NOW):** `NET-TERMINOLOGY-001` (P1, keepalive + `Void`→`Discard` + `Cantrip/Ritual`)
-  - **W12D → W12E (P1 Serialized Proto/Server):** `AUTH-UI-001` → `HISTORY-001`
-- **Wave 13 — Cosmetics, Lore, Retention, Social & Puzzles (P2):**
+  - **W12D (2× Parallel):** `AUTH-UI-001` (P1, Login Screen + Guest) **∥** `BALANCE-004` (P1, approved `BALANCE-003` card buffs/nerfs, Draft collation & AI tuning — 100% disjoint!)
+  - **W12E (2× Parallel):** `HISTORY-001` (P1, Cloud decks, stats & replays) **∥** `FACTION-006` (P1 Ph.2A, Pale Court + Covenant Angelic/Infernal/Old-God canon `Lore/`/`Guides/` — 100% disjoint!)
+- **Wave 13 — Faction 6 Engine, Cosmetics, Lore, Retention, Social & Puzzles:**
   - **W13A (2× Parallel):** `BOOSTER-OPENING-001` (Store/DeckBuilder/proto) **∥** `LORE-007` (Lore/Codex/MainMenu — 100% disjoint!)
-  - **W13B → W13E:** `PROGRESSION-001` → `BATTLE-PASS-001` → `SOCIAL-002` → `PUZZLES-001`
+  - **W13B:** `FACTION-006-ENGINE` (P1, Playable Pale Court `{T}` engine, `Veil N`/`Nocturne`, 14 cards, art & Client)
+  - **W13C → W13F:** `PROGRESSION-001` → `BATTLE-PASS-001` → `SOCIAL-002` → `PUZZLES-001`
 - **Wave 14 — Polish, Packaging & Online Toolchain (P2/P3):**
   - **W14A (2× Parallel):** `A11Y-001` (100% Client) **∥** `INFRA-002` (100% Server — online Jetty 12/Java 21/JUnit 5)
   - **W14B → W14C:** `I18N-001` → `CLIENT-PACKAGING-001` (final release gate)
@@ -20,12 +22,14 @@
 | Goal ID | Pri | Wave / Status | Dependencies | Tracker |
 | :--- | :-: | :--- | :--- | :--- |
 | `OMEN-NET-TERMINOLOGY-001` | P1 | **W12C Active** — Idle WebSocket keepalive, `Void`→`Discard` rename (Rules/JSON/Server/Client) & eliminate `'Cantrip/Ritual Spell'` | `MODES-001`, `CLIENT-POLISH-002` (done) | [NET-TERM-001](goals/OMEN-NET-TERMINOLOGY-001.md) |
-| `OMEN-FACTION-006` | P2 | **Pending User Approval (`FACTION-6-GATE`)** — Phase 1 proposal (**The Pale Court**, `{T}` Moonstone Teal) + 6 concept arts merged (`458db06`); awaiting Lore/Rules approval before canon integration | `ART-005`, `MODES-001` (done) | [FACTION-006](goals/OMEN-FACTION-006.md) |
-| `OMEN-AUTH-UI-001` | P1 | **W12D** — Dedicated Login Screen (Email/Password, Google/Discord/GitHub/itch.io seam & Play as Guest) | `OPS-001`, `UI-ASSETS-001` (done), `NET-TERMINOLOGY-001` | [AUTH-UI-001](goals/OMEN-AUTH-UI-001.md) |
-| `OMEN-HISTORY-001` | P1 | **W12E** — Cloud decks (in Deck Select), profile stats, match history & replay viewer | `DB-001`, `BO3-001`, `DECK-UX-001` (done), `AUTH-UI-001` | [HISTORY-001](goals/OMEN-HISTORY-001.md) |
+| `OMEN-AUTH-UI-001` | P1 | **W12D (∥ BALANCE-004)** — Dedicated Login Screen (Email/Password, Google/Discord/GitHub/itch.io seam & Play as Guest) | `OPS-001`, `UI-ASSETS-001` (done), `NET-TERMINOLOGY-001` | [AUTH-UI-001](goals/OMEN-AUTH-UI-001.md) |
+| `OMEN-BALANCE-004` | P1 | **W12D (∥ AUTH-UI-001)** — Apply approved `BALANCE-003` Set 2 hybrid buffs, Blue soft nerf, Draft pair-normalized collation & AI heuristic tuning | `BALANCE-003` (done), `NET-TERMINOLOGY-001` | [BALANCE-004](goals/OMEN-BALANCE-004.md) |
+| `OMEN-HISTORY-001` | P1 | **W12E (∥ FACTION-006)** — Cloud decks (in Deck Select), profile stats, match history & replay viewer | `DB-001`, `BO3-001`, `DECK-UX-001` (done), `AUTH-UI-001` | [HISTORY-001](goals/OMEN-HISTORY-001.md) |
+| `OMEN-FACTION-006` | P1 | **W12E (∥ HISTORY-001)** — Ph.2A canon `Lore/`/`Guides/`: **The Pale Court** (`{T}`, owns Vampires) & re-anchor **Covenant** to Angelic/Infernal/Old Gods | `NET-TERMINOLOGY-001` | [FACTION-006](goals/OMEN-FACTION-006.md) |
 | `OMEN-BOOSTER-OPENING-001` | P2 | **W13A (∥ LORE-007)** — Set-specific zero-duplicate cosmetic boosters, tear anim, proportional refund & `"Apply to All Eligible Cards"` | `STORE-001`, `TEXTLESS-001`, `UI-ASSETS-001` (done), `HISTORY-001` | [BOOSTER-001](goals/OMEN-BOOSTER-OPENING-001.md) |
-| `OMEN-LORE-007` | P2 | **W13A (∥ BOOSTER-001)** — Glossary, Set 2 narrative arc, vignettes & in-client Codex | `LORE-006`, `SET-001` (done), `NET-TERMINOLOGY-001` | [LORE-007](goals/OMEN-LORE-007.md) |
-| `OMEN-PROGRESSION-001` | P2 | **W13B** — Daily quests, achievements, ranked leaderboards & monthly seasons | `RANK-001`, `RUNS-001`, `STORE-001` (done), `BOOSTER-OPENING-001` | [PROGRESSION-001](goals/OMEN-PROGRESSION-001.md) |
+| `OMEN-LORE-007` | P2 | **W13A (∥ BOOSTER-001)** — Glossary, Set 2 narrative arc, vignettes & in-client Codex (incl. Pale Court & Covenant canon) | `LORE-006`, `SET-001` (done), `FACTION-006` | [LORE-007](goals/OMEN-LORE-007.md) |
+| `OMEN-FACTION-006-ENGINE` | P1 | **W13B** — Playable **The Pale Court** (`{T}`): engine `Veil N`/`Nocturne`, 14 cards + art, proto, Client borders/icons & starter deck | `FACTION-006`, `HISTORY-001` | [FACTION-006-ENG](goals/OMEN-FACTION-006-ENGINE.md) |
+| `OMEN-PROGRESSION-001` | P2 | **W13C** — Daily quests, achievements, ranked leaderboards & monthly seasons | `RANK-001`, `RUNS-001`, `STORE-001` (done), `BOOSTER-OPENING-001` | [PROGRESSION-001](goals/OMEN-PROGRESSION-001.md) |
 | `OMEN-BATTLE-PASS-001` | P2 | **W13C** — Seasonal cosmetics-only Battle Pass (Free/Premium, XP, Cosmetic Wildcards, boosters & variants) | `BOOSTER-OPENING-001`, `PROGRESSION-001` | [BATTLE-PASS-001](goals/OMEN-BATTLE-PASS-001.md) |
 | `OMEN-SOCIAL-002` | P2 | **W13D** — Friends list, live presence, direct challenge & friend spectate | `SOCIAL-001`, `OPS-001` (done), `BATTLE-PASS-001` | [SOCIAL-002](goals/OMEN-SOCIAL-002.md) |
 | `OMEN-PUZZLES-001` | P2 | **W13E** — 12–15 Set 1+2 tactical puzzles, deterministic server proofs & hints | `TUTORIAL-002`, `SET-001` (done), `SOCIAL-002` | [PUZZLES-001](goals/OMEN-PUZZLES-001.md) |
