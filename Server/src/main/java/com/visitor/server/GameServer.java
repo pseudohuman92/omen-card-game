@@ -399,7 +399,11 @@ public class GameServer {
     }
 
     public OutboundFrameSender newOutboundSender(Session session, String contextLabel) {
-        return new OutboundFrameSender(session, outboundExecutor, contextLabel);
+        OutboundFrameSender sender = new OutboundFrameSender(session, outboundExecutor, contextLabel);
+        sender.startKeepalive(
+                EndpointSecuritySupport.keepaliveScheduler(),
+                EndpointSecuritySupport.keepaliveIntervalMillis());
+        return sender;
     }
 
     public SessionRegistry getSessionRegistry() {

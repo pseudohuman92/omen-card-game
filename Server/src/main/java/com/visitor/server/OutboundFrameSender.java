@@ -9,6 +9,8 @@ import java.util.Objects;
 import java.util.concurrent.Executor;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.RejectedExecutionException;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.ScheduledFuture;
 import java.util.concurrent.ThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicInteger;
@@ -20,8 +22,9 @@ import java.util.logging.Logger;
  * Bounded per-session FIFO outbound WebSocket frame sender.
  *
  * <p>Callers (including {@link com.visitor.game.MatchExecutor}) invoke {@link #enqueue(byte[])}
- * in non-blocking O(1) time. Actual {@code Session.getBasicRemote().sendBinary(...)} writes are
- * serialized one-at-a-time per session on a shared bounded daemon dispatcher pool, guaranteeing:
+ * in non-blocking O(1) time. Actual {@code Session.getBasicRemote().sendBinary(...)} and keepalive
+ * {@code sendPing(...)} writes are serialized one-at-a-time per session on a shared bounded daemon
+ * dispatcher pool, guaranteeing:
  * <ul>
  *   <li>Strict FIFO outbound frame ordering per WebSocket connection.</li>
  *   <li>Slow-client isolation: a stalled consumer never blocks {@code MatchExecutor} or delays
@@ -36,16 +39,19 @@ public final class OutboundFrameSender {
 
     public static final int DEFAULT_QUEUE_CAPACITY = 128;
     public static final long DEFAULT_MAX_QUEUED_BYTES = 4L * 1024L * 1024L;
+    private static final byte[] PING_PAYLOAD = new byte[]{'o', 'm', 'e', 'n'};
 
     private static final AtomicInteger POOL_THREAD_SEQ = new AtomicInteger(1);
 
     private static final class QueuedFrame {
         final byte[] payload;
         final Runnable onSent;
+        final boolean ping;
 
-        QueuedFrame(byte[] payload, Runnable onSent) {
+        QueuedFrame(byte[] payload, Runnable onSent, boolean ping) {
             this.payload = payload;
             this.onSent = onSent;
+            this.ping = ping;
         }
     }
 
@@ -60,9 +66,12 @@ public final class OutboundFrameSender {
     private long queuedBytes = 0L;
     private boolean draining = false;
     private boolean closed = false;
+    private boolean pingQueued = false;
+    private volatile ScheduledFuture<?> keepaliveFuture;
 
     private final AtomicLong enqueuedFrames = new AtomicLong(0L);
     private final AtomicLong sentFrames = new AtomicLong(0L);
+    private final AtomicLong sentPings = new AtomicLong(0L);
     private final AtomicLong overflowDisconnects = new AtomicLong(0L);
     private final AtomicLong sendFailures = new AtomicLong(0L);
 
@@ -186,6 +195,15 @@ public final class OutboundFrameSender {
         return sentFrames.get();
     }
 
+    public long getSentPingCount() {
+        return sentPings.get();
+    }
+
+    public boolean isKeepaliveActive() {
+        ScheduledFuture<?> f = keepaliveFuture;
+        return f != null && !f.isCancelled() && !f.isDone();
+    }
+
     public long getOverflowDisconnectCount() {
         return overflowDisconnects.get();
     }
@@ -198,6 +216,79 @@ public final class OutboundFrameSender {
         synchronized (lock) {
             return closed;
         }
+    }
+
+    /**
+     * Starts periodic WebSocket Ping keepalive frames on this sender's serialized drain queue.
+     * Passing {@code intervalMillis <= 0} or a {@code null} scheduler disables keepalive.
+     */
+    public void startKeepalive(ScheduledExecutorService scheduler, long intervalMillis) {
+        ScheduledFuture<?> previous = keepaliveFuture;
+        keepaliveFuture = null;
+        if (previous != null) {
+            previous.cancel(false);
+        }
+        if (scheduler == null || intervalMillis <= 0L) {
+            return;
+        }
+        synchronized (lock) {
+            if (closed || !session.isOpen()) {
+                return;
+            }
+        }
+        try {
+            ScheduledFuture<?> future = scheduler.scheduleWithFixedDelay(
+                    this::onKeepaliveTick,
+                    intervalMillis,
+                    intervalMillis,
+                    TimeUnit.MILLISECONDS);
+            keepaliveFuture = future;
+            if (isClosed() || !session.isOpen()) {
+                future.cancel(false);
+                if (keepaliveFuture == future) {
+                    keepaliveFuture = null;
+                }
+            }
+        } catch (RejectedExecutionException ignored) {
+            // Scheduler shutting down.
+        }
+    }
+
+    private void onKeepaliveTick() {
+        if (isClosed() || !session.isOpen()) {
+            ScheduledFuture<?> f = keepaliveFuture;
+            keepaliveFuture = null;
+            if (f != null) {
+                f.cancel(false);
+            }
+            return;
+        }
+        enqueuePing();
+    }
+
+    /** Enqueues a coalesced WebSocket Ping control frame on the serialized per-session drain loop. */
+    public boolean enqueuePing() {
+        boolean scheduleDrain = false;
+        synchronized (lock) {
+            if (closed || !session.isOpen() || pingQueued) {
+                return false;
+            }
+            pingQueued = true;
+            queue.addLast(new QueuedFrame(PING_PAYLOAD, null, true));
+            if (!draining) {
+                draining = true;
+                scheduleDrain = true;
+            }
+        }
+        if (scheduleDrain) {
+            try {
+                dispatcher.execute(this::drainLoop);
+            } catch (RejectedExecutionException e) {
+                dispose();
+                return false;
+            }
+        }
+        return true;
     }
 
     /** Non-blocking O(1) enqueue safe to call from {@code MatchExecutor}. */
@@ -220,9 +311,10 @@ public final class OutboundFrameSender {
                 closed = true;
                 queue.clear();
                 queuedBytes = 0L;
+                pingQueued = false;
                 overflowed = true;
             } else {
-                queue.addLast(new QueuedFrame(payload, onSent));
+                queue.addLast(new QueuedFrame(payload, onSent, false));
                 queuedBytes += payload.length;
                 enqueuedFrames.incrementAndGet();
                 if (!draining) {
@@ -236,6 +328,7 @@ public final class OutboundFrameSender {
             overflowDisconnects.incrementAndGet();
             LOG.warning(() -> "Outbound queue overflow; disconnecting slow consumer (" + contextLabel
                     + ", maxFrames=" + maxFrames + ", maxBytes=" + maxBytes + ")");
+            cancelKeepalive();
             EndpointSecuritySupport.closeWithReason(
                     session,
                     CloseReason.CloseCodes.TRY_AGAIN_LATER,
@@ -265,6 +358,7 @@ public final class OutboundFrameSender {
                 if (closed) {
                     queue.clear();
                     queuedBytes = 0L;
+                    pingQueued = false;
                     draining = false;
                     return;
                 }
@@ -273,7 +367,11 @@ public final class OutboundFrameSender {
                     draining = false;
                     return;
                 }
-                queuedBytes -= frame.payload.length;
+                if (frame.ping) {
+                    pingQueued = false;
+                } else {
+                    queuedBytes -= frame.payload.length;
+                }
             }
 
             if (!session.isOpen()) {
@@ -282,10 +380,25 @@ public final class OutboundFrameSender {
             }
 
             try {
-                session.getBasicRemote().sendBinary(ByteBuffer.wrap(frame.payload));
-                sentFrames.incrementAndGet();
-                if (frame.onSent != null) {
-                    frame.onSent.run();
+                if (frame.ping) {
+                    session.getBasicRemote().sendPing(ByteBuffer.wrap(frame.payload));
+                    sentPings.incrementAndGet();
+                } else {
+                    session.getBasicRemote().sendBinary(ByteBuffer.wrap(frame.payload));
+                    sentFrames.incrementAndGet();
+                    if (frame.onSent != null) {
+                        frame.onSent.run();
+                    }
+                }
+            } catch (UnsupportedOperationException e) {
+                if (frame.ping) {
+                    // Minimal test stub RemoteEndpoint without sendPing support: disable keepalive cleanly.
+                    cancelKeepalive();
+                } else {
+                    sendFailures.incrementAndGet();
+                    LOG.log(Level.FINE, "Outbound WebSocket send failed (" + contextLabel + "); closing session", e);
+                    closeWithReason(CloseReason.CloseCodes.TRY_AGAIN_LATER, "Outbound send failed");
+                    return;
                 }
             } catch (IOException | RuntimeException e) {
                 sendFailures.incrementAndGet();
@@ -296,12 +409,22 @@ public final class OutboundFrameSender {
         }
     }
 
-    /** Marks the sender closed and drops any unsent frames without closing the underlying socket. */
+    private void cancelKeepalive() {
+        ScheduledFuture<?> f = keepaliveFuture;
+        keepaliveFuture = null;
+        if (f != null) {
+            f.cancel(false);
+        }
+    }
+
+    /** Marks the sender closed, cancels keepalive, and drops any unsent frames without closing the underlying socket. */
     public void dispose() {
+        cancelKeepalive();
         synchronized (lock) {
             closed = true;
             queue.clear();
             queuedBytes = 0L;
+            pingQueued = false;
         }
     }
 

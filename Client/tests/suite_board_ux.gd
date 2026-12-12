@@ -189,13 +189,13 @@ static func run(ctx) -> void:
 	var void_badge := board._find_board_node("PlayerVoidBadgeLabel") as Label
 	ctx.expect(is_instance_valid(deck_badge) and deck_badge.text == "DECK 29",
 		"Persistent PlayerDeckBadge displays remaining deck count")
-	ctx.expect(is_instance_valid(void_badge) and void_badge.text == "VOID 3 · P1",
-		"Persistent PlayerVoidBadge displays Void count and Purged count")
+	ctx.expect(is_instance_valid(void_badge) and void_badge.text == "DISCARD 3 · P1",
+		"Persistent PlayerVoidBadge displays Discard count and Purged count")
 	ctx.expect(board.get_purged_cards(false).size() == 1,
 		"BoardActionLog tracks publicly purged cards for the Purged zone viewer")
 
 	var discard_click = board._find_board_node("PlayerDiscardClick")
-	discard_click._open_discard_pile("void")
+	discard_click._open_discard_pile("discard")
 	await ctx.get_tree().process_frame
 	await ctx.get_tree().process_frame
 	var popup = board._find_board_node("Popup")
@@ -203,9 +203,11 @@ static func run(ctx) -> void:
 	var void_tab := popup.find_child("PopupVoidTabButton", true, false) as Button
 	var purged_tab := popup.find_child("PopupPurgedTabButton", true, false) as Button
 	ctx.expect(popup.visible and is_instance_valid(count_lbl) and count_lbl.text == "3 CARDS",
-		"Clicking Void opens Popup zone viewer with accurate card count badge")
-	ctx.expect(is_instance_valid(void_tab) and void_tab.text == "VOID (3)" and is_instance_valid(purged_tab) and purged_tab.text == "PURGED (1)",
-		"Void/Purged popup toolbar exposes Void and Purged tabs with live counts")
+		"Clicking Discard opens Popup zone viewer with accurate card count badge")
+	ctx.expect(GS.popup_message == "Player's Discard (3)" and not GS.popup_message.contains("Void"),
+		"Discard zone viewer header uses Discard terminology instead of Void")
+	ctx.expect(is_instance_valid(void_tab) and void_tab.text == "DISCARD (3)" and is_instance_valid(purged_tab) and purged_tab.text == "PURGED (1)",
+		"Discard/Purged popup toolbar exposes Discard and Purged tabs with live counts")
 
 	# Sort by Cost (1 -> 2 -> 4).
 	popup.set_sort_mode(1)
@@ -217,7 +219,7 @@ static func run(ctx) -> void:
 		if internal and internal.card:
 			sorted_names.append(str(internal.card.get_name()))
 	ctx.expect(sorted_names == ["Ash Initiate", "Bastion Wall", "Zephyr Scout"],
-		"Popup sort control sorts Void cards cleanly by cost")
+		"Popup sort control sorts Discard cards cleanly by cost")
 
 	# Switch to Purged tab.
 	popup._on_zone_tab_pressed("purged")

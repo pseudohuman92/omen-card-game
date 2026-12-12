@@ -35,6 +35,7 @@ func connect_to_server():
 	if url.is_empty():
 		_fail("This match mode has no configured WebSocket endpoint.")
 		return ERR_INVALID_PARAMETER
+	Transport.configure_keepalive(_client)
 	var error = _client.connect_to_url(url)
 	_polling = error == OK
 	if error != OK:

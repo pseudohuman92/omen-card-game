@@ -1,6 +1,8 @@
 extends RefCounted
 ## Isolated loopback socket transport, profile/draft endpoint, and URL guard checks.
 
+const SocketTransport = preload("res://src/GlobalScripts/SocketTransport.gd")
+
 static func run(ctx):
 	O.smart_pass = false
 	GS.playerId = "player"
@@ -351,13 +353,27 @@ static func _check_unparented_decision_dialogs(ctx):
 		GS.is_spectating_ai_match = prev_ai_spec
 		GS.clear_popup()
 
-		# 5. Closing socket cleans up any open decision dialog.
+		# 5. Closing socket cleans up any open decision dialog and resets keepalive.
+		ctx.expect(client._client.heartbeat_interval == SocketTransport.DEFAULT_HEARTBEAT_INTERVAL_SEC,
+			"Connected RankedGameSocket configures periodic WebSocket heartbeat keepalive")
 		client.decode_proto_message(fc2_msg.to_bytes())
 		ctx.expect(is_instance_valid(client._forecast_dialog), "Forecast dialog opens before close cleanup check")
 		client.close()
 		ctx.expect(client._forecast_dialog == null, "GameSocket.close() clears and frees open Forecast dialog")
+		ctx.expect(client._client.heartbeat_interval == 0.0,
+			"Closing socket clears WebSocket heartbeat_interval cleanly")
 	else:
 		client.close()
+	# Verify SocketTransport.configure_keepalive and begin_close primitives directly.
+	var probe_peer := WebSocketPeer.new()
+	ctx.expect(SocketTransport.DEFAULT_HEARTBEAT_INTERVAL_SEC >= 10.0 and SocketTransport.DEFAULT_HEARTBEAT_INTERVAL_SEC <= 30.0,
+		"SocketTransport default heartbeat interval stays below reverse-proxy 60s idle timeouts")
+	SocketTransport.configure_keepalive(probe_peer)
+	ctx.expect(probe_peer.heartbeat_interval == SocketTransport.DEFAULT_HEARTBEAT_INTERVAL_SEC,
+		"SocketTransport.configure_keepalive applies default heartbeat interval")
+	SocketTransport.begin_close(probe_peer, "test close")
+	ctx.expect(probe_peer.heartbeat_interval == 0.0,
+		"SocketTransport.begin_close disables heartbeat interval on shutdown")
 	await ctx.get_tree().process_frame
 	client.free()
 	if remote != null:

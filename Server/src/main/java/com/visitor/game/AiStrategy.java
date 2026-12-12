@@ -2064,8 +2064,8 @@ public final class AiStrategy {
     }
 
     private static boolean isFastCard(Types.CardP card) {
-        return card.getSubtypesList().contains("Cantrip")
-                || card.getTypesList().contains("Fast")
+        return card.getTypesList().contains("Fast")
+                || card.getSubtypesList().contains("Fast")
                 || lower(card.getDescription()).contains("fast");
     }
 
