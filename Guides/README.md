@@ -53,6 +53,7 @@ This directory holds OMEN's authoritative card database, gameplay rulebook, engi
 - [`CARD_POOL_ANALYSIS.md`](docs/CARD_POOL_ANALYSIS.md) — Quantitative card-pool mechanics, cohesion, and balance analysis (`OMEN-BALANCE-001`).
 - [`BALANCE_PASS_DIFF_PROPOSAL.md`](docs/BALANCE_PASS_DIFF_PROPOSAL.md) — Exact card diff proposal, `Shrapnel`/`Displace`/`Lien`/`Lockdown`/`Impulse`, and `§13.14` Shield rulings implemented in `OMEN-BALANCE-002`.
 - [`SET2_MULTICOLOR_MIGRATION_PLAN.md`](docs/SET2_MULTICOLOR_MIGRATION_PLAN.md) — Set 2 (`set2.*`) 67-card multicolor & dual-color Tome partitioning plan (`OMEN-SET-001`).
+- [`SET2_BALANCE_REPORT.md`](docs/SET2_BALANCE_REPORT.md) — Post-Set-2 272-card metagame, Constructed Bo1/Bo3, Draft, and 6-Pack Sealed deterministic AI simulation & static efficiency balance audit (`OMEN-BALANCE-003`).
 - [`FACTION_CANDIDATE_MECHANICS.md`](docs/FACTION_CANDIDATE_MECHANICS.md) — Round-1 catalogue of 25 faction candidate mechanic proposals (`OMEN-MECHANICS-001`).
 - [`FACTION_CANDIDATE_MECHANICS_ROUND2.md`](docs/FACTION_CANDIDATE_MECHANICS_ROUND2.md) — Round-2 catalogue of 20 faction candidate mechanic proposals (`OMEN-MECHANICS-002`).
 
