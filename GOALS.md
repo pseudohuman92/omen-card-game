@@ -4,14 +4,13 @@
 
 ## Max-Parallelism Wave Roadmap (2026-12-12 — P1 Front-Loaded, Zero Write Overlap)
 
-- **Waves 0–11 + W12A (Complete):** 70+ goals merged on `main`, incl. Wave 12A (`MODES-001` `cc1e090`, `ALT-ART-STYLES-001` `744d815`).
-- **Wave 12 — Core Playability, Live Polish, Concepts & Auth:**
-  - **W12B (3× Active NOW):** `CLIENT-POLISH-002` (P1, 15 pure-Client visual fixes) **∥** `BALANCE-003` (P2, Server AI sim) **∥** `FACTION-006` (P2, 6th faction proposal + art, `FACTION-6-GATE`)
+- **Waves 0–11 + W12A/B Done:** 71+ goals merged on `main`, incl. `MODES-001` (`cc1e090`), `ALT-ART-STYLES-001` (`744d815`), `BALANCE-003` (`062df48`), and `FACTION-006` Ph.1 (`458db06`, `FACTION-6-GATE`).
+- **Wave 12 — Core Playability, Live Polish, Soundtrack & Account Entry:**
+  - **W12B (2× Active NOW):** `CLIENT-POLISH-002` (P1, 15 pure-Client visual fixes) **∥** `AUDIO-003` (P2, Original Dark Low Fantasy Soundtrack — 100% disjoint!)
   - **W12C → W12E (P1 Serialized Proto/Server):** `NET-TERMINOLOGY-001` → `AUTH-UI-001` → `HISTORY-001`
-- **Wave 13 — Cosmetics, Lore, Soundtrack, Retention, Social & Puzzles (P2):**
+- **Wave 13 — Cosmetics, Lore, Retention, Social & Puzzles (P2):**
   - **W13A (2× Parallel):** `BOOSTER-OPENING-001` (Store/DeckBuilder/proto) **∥** `LORE-007` (Lore/Codex/MainMenu — 100% disjoint!)
-  - **W13B (2× Parallel):** `PROGRESSION-001` (Quests/Leaderboards/Seasons) **∥** `AUDIO-003` (Original Dark Low Fantasy Soundtrack — 100% disjoint!)
-  - **W13C → W13E:** `BATTLE-PASS-001` → `SOCIAL-002` → `PUZZLES-001`
+  - **W13B → W13E:** `PROGRESSION-001` → `BATTLE-PASS-001` → `SOCIAL-002` → `PUZZLES-001`
 - **Wave 14 — Polish, Packaging & Online Toolchain (P2/P3):**
   - **W14A (2× Parallel):** `A11Y-001` (100% Client) **∥** `INFRA-002` (100% Server — online Jetty 12/Java 21/JUnit 5)
   - **W14B → W14C:** `I18N-001` → `CLIENT-PACKAGING-001` (final release gate)
@@ -20,16 +19,15 @@
 
 | Goal ID | Pri | Wave / Status | Dependencies | Tracker |
 | :--- | :-: | :--- | :--- | :--- |
-| `OMEN-CLIENT-POLISH-002` | P1 | **W12B Active (∥ BALANCE, FACTION-6)** — 15 pure-Client fixes: Deck back, Knowledge/inline-faction/Keyword/Attack icons, neutral Essence frame, text-box bg, flush outer borders, pop-out parallax, left Studied, keyword dedup, autopass, depleted tilt, playable glow, no `'Knowledge'` label | `ART-005`, `VISUAL-QA-001`, `MODES-001` (done) | [POLISH-002](goals/OMEN-CLIENT-POLISH-002.md) |
-| `OMEN-BALANCE-003` | P2 | **W12B Active (∥ POLISH, FACTION-6)** — 272-card/Draft/Bo3 balance sim audit (escalates card edits) | `MODES-001` (done) | [BALANCE-003](goals/OMEN-BALANCE-003.md) |
+| `OMEN-CLIENT-POLISH-002` | P1 | **W12B Active (∥ AUDIO-003)** — 15 pure-Client fixes: Deck back, Knowledge/inline-faction/Keyword/Attack icons, neutral Essence frame, text-box bg, flush outer borders, pop-out parallax, left Studied, keyword dedup, autopass, depleted tilt, playable glow, no `'Knowledge'` label | `ART-005`, `VISUAL-QA-001`, `MODES-001` (done) | [POLISH-002](goals/OMEN-CLIENT-POLISH-002.md) |
+| `OMEN-AUDIO-003` | P2 | **W12B Active (∥ POLISH-002)** — Original Dark Low Fantasy soundtrack (8 looping `.ogg` themes + 2 stingers, mastered & audited) | `AUDIO-002`, `COHERENCE-001` (done) | [AUDIO-003](goals/OMEN-AUDIO-003.md) |
 | `OMEN-FACTION-006` | P2 | **Pending User Approval (`FACTION-6-GATE`)** — Phase 1 proposal (**The Pale Court**, `{T}` Moonstone Teal) + 6 concept arts merged (`458db06`); awaiting Lore/Rules approval before canon integration | `ART-005`, `MODES-001` (done) | [FACTION-006](goals/OMEN-FACTION-006.md) |
 | `OMEN-NET-TERMINOLOGY-001` | P1 | **W12C** — Idle WebSocket keepalive, `Void`→`Discard` rename (Rules/JSON/Server/Client) & eliminate `'Cantrip/Ritual Spell'` | `MODES-001`, `CLIENT-POLISH-002` | [NET-TERM-001](goals/OMEN-NET-TERMINOLOGY-001.md) |
 | `OMEN-AUTH-UI-001` | P1 | **W12D** — Dedicated Login Screen (Email/Password, Google/Discord/GitHub/itch.io seam & Play as Guest) | `OPS-001`, `UI-ASSETS-001` (done), `NET-TERMINOLOGY-001` | [AUTH-UI-001](goals/OMEN-AUTH-UI-001.md) |
 | `OMEN-HISTORY-001` | P1 | **W12E** — Cloud decks (in Deck Select), profile stats, match history & replay viewer | `DB-001`, `BO3-001`, `DECK-UX-001` (done), `AUTH-UI-001` | [HISTORY-001](goals/OMEN-HISTORY-001.md) |
 | `OMEN-BOOSTER-OPENING-001` | P2 | **W13A (∥ LORE-007)** — Set-specific zero-duplicate cosmetic boosters, tear anim, proportional refund & `"Apply to All Eligible Cards"` | `STORE-001`, `TEXTLESS-001`, `UI-ASSETS-001` (done), `HISTORY-001` | [BOOSTER-001](goals/OMEN-BOOSTER-OPENING-001.md) |
 | `OMEN-LORE-007` | P2 | **W13A (∥ BOOSTER-001)** — Glossary, Set 2 narrative arc, vignettes & in-client Codex | `LORE-006`, `SET-001` (done), `NET-TERMINOLOGY-001` | [LORE-007](goals/OMEN-LORE-007.md) |
-| `OMEN-PROGRESSION-001` | P2 | **W13B (∥ AUDIO-003)** — Daily quests, achievements, ranked leaderboards & monthly seasons | `RANK-001`, `RUNS-001`, `STORE-001` (done), `BOOSTER-OPENING-001` | [PROGRESSION-001](goals/OMEN-PROGRESSION-001.md) |
-| `OMEN-AUDIO-003` | P2 | **W13B (∥ PROGRESSION-001)** — Original Dark Low Fantasy soundtrack (8 looping `.ogg` themes + 2 stingers, mastered & audited) | `AUDIO-002`, `COHERENCE-001` (done) | [AUDIO-003](goals/OMEN-AUDIO-003.md) |
+| `OMEN-PROGRESSION-001` | P2 | **W13B** — Daily quests, achievements, ranked leaderboards & monthly seasons | `RANK-001`, `RUNS-001`, `STORE-001` (done), `BOOSTER-OPENING-001` | [PROGRESSION-001](goals/OMEN-PROGRESSION-001.md) |
 | `OMEN-BATTLE-PASS-001` | P2 | **W13C** — Seasonal cosmetics-only Battle Pass (Free/Premium, XP, Cosmetic Wildcards, boosters & variants) | `BOOSTER-OPENING-001`, `PROGRESSION-001` | [BATTLE-PASS-001](goals/OMEN-BATTLE-PASS-001.md) |
 | `OMEN-SOCIAL-002` | P2 | **W13D** — Friends list, live presence, direct challenge & friend spectate | `SOCIAL-001`, `OPS-001` (done), `BATTLE-PASS-001` | [SOCIAL-002](goals/OMEN-SOCIAL-002.md) |
 | `OMEN-PUZZLES-001` | P2 | **W13E** — 12–15 Set 1+2 tactical puzzles, deterministic server proofs & hints | `TUTORIAL-002`, `SET-001` (done), `SOCIAL-002` | [PUZZLES-001](goals/OMEN-PUZZLES-001.md) |

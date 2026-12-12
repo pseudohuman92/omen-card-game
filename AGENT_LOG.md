@@ -32,3 +32,13 @@
   4. **Signature Mechanics:** (A, rec) **`Veil N` + `Nocturne` + Primary `Vigilance`** vs (B) replace `Nocturne` with `Kinship N` tribal keyword.
   5. **`Veil N` Timing:** (A, rec) Static targeting-cost surcharge at cast/activation vs (B) MTG Ward-style stack trigger.
 - **Still Running in Wave 12B:** `OMEN-CLIENT-POLISH-002` (P1) and `OMEN-BALANCE-003` (P2) — continuing autonomously on all unblocked goals while awaiting your `FACTION-6-GATE` rulings!
+
+## 2026-12-12 — OMEN-BALANCE-003 Merged (`062df48fcb0f`) & OMEN-AUDIO-003 Launched (∥ POLISH-002)
+- **Merged `OMEN-BALANCE-003` (`062df48fcb0f`):**
+  - Published `Guides/docs/SET2_BALANCE_REPORT.md`, `Scripts/card_balance_audit.py` + `Scripts/test_card_balance_audit.py`, and deterministic 176-game seeded AI simulation harness (`Set2BalanceSimulationTest` — Bo1 105g, Bo3 15 series / 35g, Draft 20m, Sealed 16m; 0 failures, 0 card mutations, 0 color-pie violations).
+  - Verified: `server` `1,651/1,651`, `python` `115/115` PASS.
+- **ESCALATION — Card Balance Recommendations Awaiting Explicit User Approval (`Guides/docs/SET2_BALANCE_REPORT.md` §6; zero cards mutated):**
+  1. Buff underperforming Set 2 Purple & B/Y hybrids (`set2.MnemonicReclaimer` 3→2 pips & 2/4 or 3/3; `set2.AshenReclaimer` 3/4→4/4 or 2 pips; `set2.MemorialWard` -1 Essence or +1 Shield; `set2.DefensiveCalculation` & `set2.PredictiveShielding` -1 pip or Forecast 1).
+  2. Watchlist / soft nerf Blue disruption (`base.NeuralShutdown` or `base.SignalInterruption` +1`{B}`) if human play confirms Blue's 85.7% AI Bo1 WR.
+  3. Structural: rebalance Draft collation (Purple/Red has 14 hybrids vs 7 for other pairs → 35% Draft share) and expand Set 2 keyword diversity (3 vs 19 in Set 1).
+- **Promoted & Launched `OMEN-AUDIO-003` (Original Dark Low Fantasy Soundtrack, `Model: "pro"`):** 100% write-disjoint from still-running `OMEN-CLIENT-POLISH-002` (maintaining 2× parallel execution).
