@@ -72,6 +72,7 @@ CLIENT_EXACT = {
     "Client/tests/suite_bo3_sideboard.gd": ("deck_collection",),
     "Client/tests/suite_card_variants.gd": ("deck_collection",),
     "Client/tests/suite_deck_ux.gd": ("deck_collection",),
+    "Client/tests/suite_board_ux.gd": ("card_ui_controls",),
     "Client/tests/suite_emotes.gd": ("card_ui_controls",),
     "Client/tests/suite_visual_fixes.gd": ("card_ui_controls",),
     "Client/src/Cards/ParallaxController.gd": ("deck_collection", "card_ui_controls", "touch_controls"),
