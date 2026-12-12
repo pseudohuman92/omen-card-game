@@ -117,3 +117,9 @@
   - Post-patch telemetry (`Guides/docs/SET2_BALANCE_REPORT.md` §7): Bo1 P1 `55.2% -> 50.5%`, Mono/Hybrid gap `17.1pp -> 8.6pp`, `Parallax Control` `85.7% -> 78.6%`, `Covenant-Strain` `35.7% -> 50.0%`, `PredictiveShielding` Draft pick `14.3% -> 81.8%` (`70.0%` WR), Sealed P1 `62.5% -> 56.3%`.
   - Verified: `server` `1,660/1,660`, `python` `120/120`, `integration:full` `146/146`, `card_balance_audit.py --strict` PASS.
 - **Active Now:** `OMEN-HISTORY-001` (`Model: "pro"`). Next immediately on receipt: `OMEN-PALE-COURT-SHIFT-001`.
+
+## 2026-12-12 — OMEN-HISTORY-001 Merged (`a805ebf3f25a`) & OMEN-PALE-COURT-SHIFT-001 Launched (Wave 12F)
+- **Merged `OMEN-HISTORY-001` (`a805ebf3f25a`):**
+  - Per-game Bo3 replay persistence (`Bo3Series` unique `matchId` per game, `AsyncMatchLogWriter` orphan cleanup, bounded `completedBo3Series`), `PlayerProfileRecord` W/L + 5-faction stats + Run trophies across InMemory & DynamoDB, additive proto (`ListDecks`, `SaveDeck`, `DeleteDeck`, `GetPlayerProfile`, `GetMatchHistory`, `GetMatchReplay`), `CloudDeckStore` + `DeckBuilder` + `DeckSelectOverlay` sync, Dark Low Fantasy `ProfileHistoryScreen.tscn` & interactive read-only `ReplayViewer.tscn`.
+  - Verified: `protocol` PASS, `server` `1,665/1,665`, Client `11/11` (incl. `suite_history_replay.gd`), `python` `120/120`, `integration:full` (`--port 0`) `146/146`, `xvfb-run -a` visual check PASS.
+- **Launched Wave 12F (`OMEN-PALE-COURT-SHIFT-001`, P1, `Model: "pro"`):** Executing all 6 user-approved `PALE-COURT-PDF-GATE` rulings (Aegis → Sunset-Gold Pale Court `{Y}`, `Ward`, `Rouse N`, `Conclave N`, unified non-numeric `Seal`, 65-card `{Y}` rename matrix, Covenant Angelic/Infernal/Old-God re-anchor + `Censer Wisp`).

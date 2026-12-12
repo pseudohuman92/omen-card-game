@@ -4,10 +4,8 @@
 
 ## Max-Parallelism Wave Roadmap (2026-12-12 — P1 Front-Loaded, Zero Write Overlap)
 
-- **Waves 0–11 + W12A–D Done:** 77+ goals merged on `main`, incl. `MODES-001`, `ALT-ART-STYLES-001`, `BALANCE-003`, `CLIENT-POLISH-002`, `AUDIO-003`, `NET-TERMINOLOGY-001`, `FACTION-006` Concept PDF, `AUTH-UI-001`, and `BALANCE-004` (`d05d558`).
-- **Wave 12 — History & Pale Court Shift (P1):**
-  - **W12E (Active NOW):** `HISTORY-001` (P1, Cloud decks, profile stats, match history & replay viewer)
-  - **W12F (Approved Next):** `PALE-COURT-SHIFT-001` (P1 — **Aegis → Sunset-Gold Pale Court `{Y}`** [`Ward`, `Rouse N`, `Conclave N`, unified non-numeric `Seal`, 65 renames] & **Covenant → Angelic/Infernal/Old Gods** [`Censer Wisp`])
+- **Waves 0–11 + W12A–E Done:** 78+ goals merged on `main`, incl. `MODES-001`, `ALT-ART-STYLES-001`, `BALANCE-003`, `CLIENT-POLISH-002`, `AUDIO-003`, `NET-TERMINOLOGY-001`, `FACTION-006` Concept PDF, `AUTH-UI-001`, `BALANCE-004`, and `HISTORY-001` (`a805ebf`).
+- **Wave 12F — Pale Court Shift (P1 Active NOW):** `PALE-COURT-SHIFT-001` (**Aegis → Sunset-Gold Pale Court `{Y}`** [`Ward`, `Rouse N`, `Conclave N`, unified non-numeric `Seal`, 65 renames] & **Covenant → Angelic/Infernal/Old Gods** [`Censer Wisp`])
 - **Wave 13 — Cosmetics, Lore, Retention, Social & Puzzles (P2):**
   - **W13A (2× Parallel):** `BOOSTER-OPENING-001` (Store/DeckBuilder/proto) **∥** `LORE-007` (Lore/Codex/MainMenu — 100% disjoint!)
   - **W13B → W13E:** `PROGRESSION-001` → `BATTLE-PASS-001` → `SOCIAL-002` → `PUZZLES-001`
@@ -19,8 +17,7 @@
 
 | Goal ID | Pri | Wave / Status | Dependencies | Tracker |
 | :--- | :-: | :--- | :--- | :--- |
-| `OMEN-HISTORY-001` | P1 | **W12E Active** — Cloud decks (in Deck Select), profile stats, match history & replay viewer | `DB-001`, `BO3-001`, `DECK-UX-001`, `AUTH-UI-001` (done) | [HISTORY-001](goals/OMEN-HISTORY-001.md) |
-| `OMEN-PALE-COURT-SHIFT-001` | P1 | **W12F Approved Next** — Execute **Aegis → Sunset-Gold Pale Court `{Y}`** (`Ward`, `Rouse N`, `Conclave N`, unified non-numeric `Seal`, 65 renames) & **Covenant → Angelic/Infernal/Old Gods** (`Censer Wisp`) | `FACTION-006`, `BALANCE-004` (done), `HISTORY-001` | [PALE-SHIFT](goals/OMEN-PALE-COURT-SHIFT-001.md) |
+| `OMEN-PALE-COURT-SHIFT-001` | P1 | **W12F Active** — Execute **Aegis → Sunset-Gold Pale Court `{Y}`** (`Ward`, `Rouse N`, `Conclave N`, unified non-numeric `Seal`, 65 renames) & **Covenant → Angelic/Infernal/Old Gods** (`Censer Wisp`) | `FACTION-006`, `BALANCE-004`, `HISTORY-001` (done) | [PALE-SHIFT](goals/OMEN-PALE-COURT-SHIFT-001.md) |
 | `OMEN-BOOSTER-OPENING-001` | P2 | **W13A (∥ LORE-007)** — Set-specific zero-duplicate cosmetic boosters, tear anim, proportional refund & `"Apply to All Eligible Cards"` | `STORE-001`, `TEXTLESS-001`, `UI-ASSETS-001` (done), `HISTORY-001` | [BOOSTER-001](goals/OMEN-BOOSTER-OPENING-001.md) |
 | `OMEN-LORE-007` | P2 | **W13A (∥ BOOSTER-001)** — Glossary, Set 2 narrative arc, vignettes & in-client Codex | `LORE-006`, `SET-001` (done), `NET-TERMINOLOGY-001` | [LORE-007](goals/OMEN-LORE-007.md) |
 | `OMEN-PROGRESSION-001` | P2 | **W13B** — Daily quests, achievements, ranked leaderboards & monthly seasons | `RANK-001`, `RUNS-001`, `STORE-001` (done), `BOOSTER-OPENING-001` | [PROGRESSION-001](goals/OMEN-PROGRESSION-001.md) |
