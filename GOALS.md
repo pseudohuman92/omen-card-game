@@ -4,10 +4,9 @@
 
 ## Max-Parallelism Wave Roadmap (2026-12-12 — P1 Front-Loaded, Zero Write Overlap)
 
-- **Waves 0–11 (Complete):** 68+ goals merged on `main`, incl. Wave 10 (`OPS-001` `1cdb425`) and Wave 11 (`UI-ASSETS-001`..`VISUAL-QA-001` `da23b09`).
+- **Waves 0–11 + W12A (Complete):** 70+ goals merged on `main`, incl. Wave 12A (`MODES-001` `cc1e090`, `ALT-ART-STYLES-001` `744d815`).
 - **Wave 12 — Core Playability, Live Polish, Concepts & Auth:**
-  - **W12A (2× Active NOW):** `MODES-001` (P1) **∥** `ALT-ART-STYLES-001` (P2, 2 style/cosmetics PDFs — 100% disjoint!)
-  - **W12B (3× Parallel):** `CLIENT-POLISH-002` (P1, 15 pure-Client visual fixes) **∥** `BALANCE-003` (P2, Server AI sim) **∥** `FACTION-006` (P2, 6th faction proposal + art, `FACTION-6-GATE`)
+  - **W12B (3× Active NOW):** `CLIENT-POLISH-002` (P1, 15 pure-Client visual fixes) **∥** `BALANCE-003` (P2, Server AI sim) **∥** `FACTION-006` (P2, 6th faction proposal + art, `FACTION-6-GATE`)
   - **W12C → W12E (P1 Serialized Proto/Server):** `NET-TERMINOLOGY-001` → `AUTH-UI-001` → `HISTORY-001`
 - **Wave 13 — Cosmetics, Lore, Soundtrack, Retention, Social & Puzzles (P2):**
   - **W13A (2× Parallel):** `BOOSTER-OPENING-001` (Store/DeckBuilder/proto) **∥** `LORE-007` (Lore/Codex/MainMenu — 100% disjoint!)
@@ -21,11 +20,9 @@
 
 | Goal ID | Pri | Wave / Status | Dependencies | Tracker |
 | :--- | :-: | :--- | :--- | :--- |
-| `OMEN-MODES-001` | P1 | **W12A Active (∥ ALT-ART)** — Expanded default, 6×10 Sealed, `CancelQueue`, Bo3/Set 2 AI & activated/triggered stack rule audit | `SET-001`, `BO3-001`, `RUNS-001`, `VISUAL-QA-001` (done) | [MODES-001](goals/OMEN-MODES-001.md) |
-| `OMEN-ALT-ART-STYLES-001` | P2 | **W12A Active (∥ MODES-001)** — 16–18 distinct alt-art styles PDF + purchasable cosmetics catalog PDF (with generated examples) | `ART-005`, `TEXTLESS-001` (done) | [ALT-ART-001](goals/OMEN-ALT-ART-STYLES-001.md) |
-| `OMEN-CLIENT-POLISH-002` | P1 | **W12B (∥ BALANCE, FACTION-6)** — 15 pure-Client fixes: Deck back, Knowledge/inline-faction/Keyword/Attack icons, neutral Essence frame, text-box bg, flush outer borders, pop-out parallax, left Studied, keyword dedup, autopass, depleted tilt, playable glow, no `'Knowledge'` label | `ART-005`, `VISUAL-QA-001` (done), `MODES-001` | [POLISH-002](goals/OMEN-CLIENT-POLISH-002.md) |
-| `OMEN-BALANCE-003` | P2 | **W12B (∥ POLISH, FACTION-6)** — 272-card/Draft/Bo3 balance sim audit (escalates card edits) | `MODES-001` | [BALANCE-003](goals/OMEN-BALANCE-003.md) |
-| `OMEN-FACTION-006` | P2 | **W12B (∥ POLISH, BALANCE; Design Gate)** — 6th faction (fantasy/supernatural races): lore, example art & mechanical identity (`FACTION-6-GATE`) | `ART-005` (done), `MODES-001` | [FACTION-006](goals/OMEN-FACTION-006.md) |
+| `OMEN-CLIENT-POLISH-002` | P1 | **W12B Active (∥ BALANCE, FACTION-6)** — 15 pure-Client fixes: Deck back, Knowledge/inline-faction/Keyword/Attack icons, neutral Essence frame, text-box bg, flush outer borders, pop-out parallax, left Studied, keyword dedup, autopass, depleted tilt, playable glow, no `'Knowledge'` label | `ART-005`, `VISUAL-QA-001`, `MODES-001` (done) | [POLISH-002](goals/OMEN-CLIENT-POLISH-002.md) |
+| `OMEN-BALANCE-003` | P2 | **W12B Active (∥ POLISH, FACTION-6)** — 272-card/Draft/Bo3 balance sim audit (escalates card edits) | `MODES-001` (done) | [BALANCE-003](goals/OMEN-BALANCE-003.md) |
+| `OMEN-FACTION-006` | P2 | **W12B Active (∥ POLISH, BALANCE; Design Gate)** — 6th faction (fantasy/supernatural races): lore, example art & mechanical identity (`FACTION-6-GATE`) | `ART-005`, `MODES-001` (done) | [FACTION-006](goals/OMEN-FACTION-006.md) |
 | `OMEN-NET-TERMINOLOGY-001` | P1 | **W12C** — Idle WebSocket keepalive, `Void`→`Discard` rename (Rules/JSON/Server/Client) & eliminate `'Cantrip/Ritual Spell'` | `MODES-001`, `CLIENT-POLISH-002` | [NET-TERM-001](goals/OMEN-NET-TERMINOLOGY-001.md) |
 | `OMEN-AUTH-UI-001` | P1 | **W12D** — Dedicated Login Screen (Email/Password, Google/Discord/GitHub/itch.io seam & Play as Guest) | `OPS-001`, `UI-ASSETS-001` (done), `NET-TERMINOLOGY-001` | [AUTH-UI-001](goals/OMEN-AUTH-UI-001.md) |
 | `OMEN-HISTORY-001` | P1 | **W12E** — Cloud decks (in Deck Select), profile stats, match history & replay viewer | `DB-001`, `BO3-001`, `DECK-UX-001` (done), `AUTH-UI-001` | [HISTORY-001](goals/OMEN-HISTORY-001.md) |
