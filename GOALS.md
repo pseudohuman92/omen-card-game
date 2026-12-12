@@ -27,7 +27,7 @@
 | `OMEN-HISTORY-001` | P1 | **W12B** — cloud decks, profile stats, match history & replay viewer | `DB-001`, `BO3-001` (done), `COHERENCE-001`, `MODES-001` | [HISTORY-001](goals/OMEN-HISTORY-001.md) |
 | `OMEN-LORE-007` | P2 | **W12C (∥ BALANCE-003)** — glossary, Telemetry Lab, Set 2 arc & Codex | `LORE-006`, `SET-001` (done), `HISTORY-001` | [LORE-007](goals/OMEN-LORE-007.md) |
 | `OMEN-BALANCE-003` | P2 | **W12C (∥ LORE-007)** — 272-card/Draft/Bo3 balance sim audit | `MODES-001` | [BALANCE-003](goals/OMEN-BALANCE-003.md) |
-| `OMEN-CLIENT-UX-002` | P1 | **W13A** — deck selector, analytics, search, Void viewer, post-game & example decks | `COHERENCE-001`, `UI-ASSETS-001`, `BO3-001`, `RUNS-001` | [UX-002](goals/OMEN-CLIENT-UX-002.md) |
+| `OMEN-CLIENT-UX-002` | P1 | **W13A** — deck selector, play-area `x N` stacking, analytics, search, Void, post-game & decks | `COHERENCE-001`, `UI-ASSETS-001`, `BO3-001`, `RUNS-001` | [UX-002](goals/OMEN-CLIENT-UX-002.md) |
 | `OMEN-PROGRESSION-001` | P2 | **W13B** — quests, achievements, leaderboards & monthly seasons | `RANK-001`, `RUNS-001`, `STORE-001` (done), `HISTORY-001`, `UX-002` | [PROGRESSION-001](goals/OMEN-PROGRESSION-001.md) |
 | `OMEN-SOCIAL-002` | P2 | **W13C** — friends list, live presence, direct challenge & friend spectate | `SOCIAL-001` (done), `OPS-001`, `UI-ASSETS-001` | [SOCIAL-002](goals/OMEN-SOCIAL-002.md) |
 | `OMEN-PUZZLES-001` | P2 | **W13D** — 12–15 Set 1+2 tactical puzzles & hints | `TUTORIAL-002`, `SET-001` (done), `UI-ASSETS-001` | [PUZZLES-001](goals/OMEN-PUZZLES-001.md) |
