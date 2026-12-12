@@ -8,7 +8,7 @@
 - **Wave 10 — Live Playability & Ops (5/5 Complete):** `WEB-003`, `DOCS-003`, `COHERENCE-001`, `VISUAL-FIXES-001`, `OPS-001` (`1cdb425`) done!
 - **Wave 11 — Craft, Card Parity, Art, Core UX & Visual Audit (8/8 Complete):** `UI-ASSETS-001`, `ENGINE-005`, `ART-005`, `TEXTLESS-001`, `DECK-UX-001`, `QA-005`, `BOARD-UX-001`, `VISUAL-QA-001` (`da23b09`) done!
 - **Wave 12 — Modes, Cloud History, Lore, Balance, Faction 6 & Alt-Art PDF:** **Active:** `MODES-001` → `HISTORY-001` → `LORE-007` ∥ `BALANCE-003` → `FACTION-006` (design gate) → `ALT-ART-STYLES-001`.
-- **Wave 13 — Progression, Boosters, Battle Pass, Social & Puzzles:** `PROGRESSION-001` → `BOOSTER-OPENING-001` → `BATTLE-PASS-001` → `SOCIAL-002` → `PUZZLES-001`.
+- **Wave 13 — Auth, Progression, Boosters, Battle Pass, Social & Puzzles:** `AUTH-UI-001` → `PROGRESSION-001` → `BOOSTER-OPENING-001` → `BATTLE-PASS-001` → `SOCIAL-002` → `PUZZLES-001`.
 - **Wave 14 — Accessibility, Localization, Release Gate & Online Toolchain:** `A11Y-001` → `I18N-001` → `CLIENT-PACKAGING-001` (exports, >25 MB trim, final visual sweep) → `INFRA-002` (Jetty 12/Jakarta, Java 21, Protobuf plugin, JUnit 5).
 
 ## Goal Register (Ordered by Execution Wave)
@@ -21,11 +21,12 @@
 | `OMEN-BALANCE-003` | P2 | **W12C (∥ LORE-007)** — 272-card/Draft/Bo3 balance sim audit | `MODES-001`, `ENGINE-005` | [BALANCE-003](goals/OMEN-BALANCE-003.md) |
 | `OMEN-FACTION-006` | P2 | **W12D (Design Gate)** — 6th faction (fantasy/supernatural races): lore, example art & mechanical identity | `LORE-007`, `BALANCE-003` | [FACTION-006](goals/OMEN-FACTION-006.md) |
 | `OMEN-ALT-ART-STYLES-001` | P2 | **W12D** — 16–18 distinct alt-art styles PDF + purchasable cosmetics catalog PDF (with examples) | `ART-005`, `TEXTLESS-001` (done), `LORE-007` | [ALT-ART-001](goals/OMEN-ALT-ART-STYLES-001.md) |
-| `OMEN-PROGRESSION-001` | P2 | **W13A** — quests, achievements, leaderboards & monthly seasons | `RANK-001`, `RUNS-001`, `STORE-001` (done), `HISTORY-001`, `BOARD-UX-001` | [PROGRESSION-001](goals/OMEN-PROGRESSION-001.md) |
-| `OMEN-BOOSTER-OPENING-001` | P2 | **W13B** — set-specific cosmetic booster screen, tear anim & 5 unowned alt-art/foil reveals | `STORE-001`, `TEXTLESS-001`, `UI-ASSETS-001` (done), `PROGRESSION-001` | [BOOSTER-001](goals/OMEN-BOOSTER-OPENING-001.md) |
-| `OMEN-BATTLE-PASS-001` | P2 | **W13C** — seasonal cosmetics-only Battle Pass (Free/Premium, XP, wildcards, boosters & variants) | `PROGRESSION-001`, `BOOSTER-OPENING-001` | [BATTLE-PASS-001](goals/OMEN-BATTLE-PASS-001.md) |
-| `OMEN-SOCIAL-002` | P2 | **W13D** — friends list, live presence, direct challenge & friend spectate | `SOCIAL-001` (done), `OPS-001`, `UI-ASSETS-001` | [SOCIAL-002](goals/OMEN-SOCIAL-002.md) |
-| `OMEN-PUZZLES-001` | P2 | **W13E** — 12–15 Set 1+2 tactical puzzles & hints | `TUTORIAL-002`, `SET-001` (done), `UI-ASSETS-001` | [PUZZLES-001](goals/OMEN-PUZZLES-001.md) |
+| `OMEN-AUTH-UI-001` | P1 | **W13A** — dedicated Login Screen (Email/Password, Google/Discord/GitHub/itch.io seam & Play as Guest) | `OPS-001`, `UI-ASSETS-001` (done), `HISTORY-001` | [AUTH-UI-001](goals/OMEN-AUTH-UI-001.md) |
+| `OMEN-PROGRESSION-001` | P2 | **W13B** — quests, achievements, leaderboards & monthly seasons | `RANK-001`, `RUNS-001`, `STORE-001` (done), `HISTORY-001`, `BOARD-UX-001` | [PROGRESSION-001](goals/OMEN-PROGRESSION-001.md) |
+| `OMEN-BOOSTER-OPENING-001` | P2 | **W13C** — set-specific cosmetic booster screen, tear anim & 5 unowned alt-art/foil reveals | `STORE-001`, `TEXTLESS-001`, `UI-ASSETS-001` (done), `PROGRESSION-001` | [BOOSTER-001](goals/OMEN-BOOSTER-OPENING-001.md) |
+| `OMEN-BATTLE-PASS-001` | P2 | **W13D** — seasonal cosmetics-only Battle Pass (Free/Premium, XP, wildcards, boosters & variants) | `PROGRESSION-001`, `BOOSTER-OPENING-001` | [BATTLE-PASS-001](goals/OMEN-BATTLE-PASS-001.md) |
+| `OMEN-SOCIAL-002` | P2 | **W13E** — friends list, live presence, direct challenge & friend spectate | `SOCIAL-001` (done), `OPS-001`, `UI-ASSETS-001` | [SOCIAL-002](goals/OMEN-SOCIAL-002.md) |
+| `OMEN-PUZZLES-001` | P2 | **W13F** — 12–15 Set 1+2 tactical puzzles & hints | `TUTORIAL-002`, `SET-001` (done), `UI-ASSETS-001` | [PUZZLES-001](goals/OMEN-PUZZLES-001.md) |
 | `OMEN-A11Y-001` | P2 | **W14A** — text scale, glyphs, keyboard/gamepad & adaptive audio | `UI-ASSETS-001`, `DECK-UX-001`, `BOARD-UX-001` | [A11Y-001](goals/OMEN-A11Y-001.md) |
 | `OMEN-I18N-001` | P3 | **W14B** — `tr()` localization & pseudo-locale QA | `DECK-UX-001`, `BOARD-UX-001`, `A11Y-001` | [I18N-001](goals/OMEN-I18N-001.md) |
 | `OMEN-CLIENT-PACKAGING-001` | P2 | **W14C Release Gate** — export presets, Web/itch.io, >25 MB trim & final visual sweep | `ART-005`, `VISUAL-QA-001`, `DECK-UX-001`, `BOARD-UX-001`, `A11Y-001`, `I18N-001` | [PACKAGING-001](goals/OMEN-CLIENT-PACKAGING-001.md) |
