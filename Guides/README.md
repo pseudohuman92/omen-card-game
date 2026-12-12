@@ -64,6 +64,7 @@ This directory holds OMEN's authoritative card database, gameplay rulebook, engi
 - [`COSMETICS_STORE_DESIGN.md`](docs/COSMETICS_STORE_DESIGN.md) — Strictly cosmetics-only storefront, Omen Shards currency policy, atomic idempotent ledger, and pluggable checkout receipt seam (`OMEN-STORE-001`, `STORE-1A`).
 - [`CLIENT_ANIMATIONS_PLAN.md`](docs/CLIENT_ANIMATIONS_PLAN.md) — Client motion audit, Dark Low Fantasy card/combat animations, and motion settings (`OMEN-CLIENT-ANIM-001`).
 - [`CLIENT_SOUND_EFFECTS_DESIGN.md`](docs/CLIENT_SOUND_EFFECTS_DESIGN.md) — Client sound-effect taxonomy, mixing, and playback architecture (`OMEN-AUDIO-001` / `OMEN-AUDIO-002`).
+- [`SOUNDTRACK_GUIDE.md`](docs/SOUNDTRACK_GUIDE.md) — Original 10-track Dark Low Fantasy soundtrack specification, musical metadata (keys, BPM, loop points, instrumentation), mastering standards, and scene/adaptive audio mapping (`OMEN-AUDIO-003`).
 - [`INTERACTIVE_TUTORIAL_DESIGN.md`](docs/INTERACTIVE_TUTORIAL_DESIGN.md) — Server-backed interactive tutorial flow and lesson architecture (`OMEN-TUTORIAL-001` / `OMEN-TUTORIAL-002`).
 - [`CLIENT_VISUAL_VALIDATION_REPORT.md`](docs/CLIENT_VISUAL_VALIDATION_REPORT.md) — End-to-end 22-screen `xvfb-run -a` visual audit, defect remediations, and automated perceptual-diff gate (`OMEN-VISUAL-QA-001`).
 
