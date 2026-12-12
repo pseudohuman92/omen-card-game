@@ -18,7 +18,7 @@
 | `OMEN-CLIENT-VISUAL-FIXES-001` | P1 | **W10B Active** — 20 Client fixes (studied, hand reorder, hover, SquareCard/focal crop, depleted, tokens, art hash, Forecast, phase/msg, dmg/Debt, DeckBuilder/larger coll/top filters, Draft, borders, Web text) | `COHERENCE-001` (done) | [VISUAL-FIXES-001](goals/OMEN-CLIENT-VISUAL-FIXES-001.md) |
 | `OMEN-OPS-001` | P1 | **W10C** — 90s/60s reconnect grace, 45→15s Draft timer, accounts | `SEC-001`, `BO3-001`, `RUNS-001` (done) | [OPS-001](goals/OMEN-OPS-001.md) |
 | `OMEN-UI-ASSETS-001` | P1 | **W11A (∥ ENGINE-005)** — PNG/9-patch asset-based buttons, menus & modals | `UI-KIT-001`, `THEMES-001` (done), `CLIENT-VISUAL-FIXES-001`, `OPS-001` | [UI-ASSETS-001](goals/OMEN-UI-ASSETS-001.md) |
-| `OMEN-ENGINE-005` | P3 | **W11A (∥ UI-ASSETS-001)** — Set 2/Set 1 DSL migration & legacy cleanup | `ENGINE-003`, `INFRA-001` (done), `OPS-001` | [ENGINE-005](goals/OMEN-ENGINE-005.md) |
+| `OMEN-ENGINE-005` | P2 | **W11A (∥ UI-ASSETS-001)** — card DB/impl & class-name parity audit, DSL migration & cleanup | `ENGINE-003`, `INFRA-001` (done), `OPS-001` | [ENGINE-005](goals/OMEN-ENGINE-005.md) |
 | `OMEN-ART-005` | P1 | **W11B** — UI/cosmetic art pack, cleanup & 74→`750×1050` (272/272) | `ART-003`, `VARIANTS-001`, `STORE-001` (done), `UI-ASSETS-001` | [ART-005](goals/OMEN-ART-005.md) |
 | `OMEN-TEXTLESS-VARIANTS-001` | P2 | **W11B** — full-art textless & 3D parallax card cosmetic variants | `VARIANTS-001`, `STORE-001` (done), `ART-005` | [TEXTLESS-001](goals/OMEN-TEXTLESS-VARIANTS-001.md) |
 | `OMEN-VISUAL-QA-001` | P1 | **W11C (∥ QA-005)** — full client screenshot audit, defect fixes & visual diff gate | `CLIENT-VISUAL-FIXES-001`, `UI-ASSETS-001`, `ART-005`, `TEXTLESS-001` | [VISUAL-QA-001](goals/OMEN-VISUAL-QA-001.md) |
