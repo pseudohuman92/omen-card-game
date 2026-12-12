@@ -1,7 +1,7 @@
 # Goal: OMEN-VISUAL-QA-001 — Comprehensive Client Visual Validation Check (Full-Screen Screenshot Capture & Analysis)
 
 - **Goal ID:** `OMEN-VISUAL-QA-001`
-- **Status:** `Approved / Queued (Wave 11D — Parallel with QA-005)` (requested & approved by user 2026-12-11)
+- **Status:** `Done (Ready for Merge)` (verified locally 2026-12-12)
 - **Priority:** `P1`
 - **Branch:** `work/omen-visual-qa-001`
 - **Dependencies:** `OMEN-COHERENCE-001` (done), `OMEN-CLIENT-VISUAL-FIXES-001`, `OMEN-UI-ASSETS-001`, `OMEN-ART-005`, `OMEN-TEXTLESS-VARIANTS-001`, `OMEN-DECK-UX-001`, `OMEN-BOARD-UX-001`
@@ -32,7 +32,15 @@ Build and execute a **comprehensive end-to-end client visual validation check** 
 
 ## Acceptance Criteria
 
-- [ ] Deterministic `xvfb-run -a` suite (`Client/tests/comprehensive_visual_audit.tscn`) captures every major client screen, modal, decision dialog, card variant, theme, and viewport (`1920×1080`, `1280×720`, mobile) with zero GDScript errors and clean exit.
-- [ ] Every captured screenshot is visually analyzed via `view_file`, all discovered UI/layout/contrast/asset defects are fixed in `Client/src/` and re-verified, and findings are published in `Guides/docs/CLIENT_VISUAL_VALIDATION_REPORT.md` (indexed in `Guides/README.md`).
-- [ ] `run_quiet_tests.py visual` executes deterministic `xvfb-run -a` perceptual diff checks cleanly and orphaned `todo_screenshots.gd` is retired.
-- [ ] Full local verification passes (`Client/` headless suites, `Scripts/client_asset_audit.py`, `Scripts/artwork_audit.py --strict`, Python tests).
+- [x] Deterministic `xvfb-run -a` suite (`Client/tests/comprehensive_visual_audit.tscn`) captures every major client screen, modal, decision dialog, card variant, theme, and viewport (`1920×1080`, `1280×720`, mobile) with zero GDScript errors and clean exit.
+- [x] Every captured screenshot is visually analyzed via `view_file`, all discovered UI/layout/contrast/asset defects are fixed in `Client/src/` and re-verified, and findings are published in `Guides/docs/CLIENT_VISUAL_VALIDATION_REPORT.md` (indexed in `Guides/README.md`).
+- [x] `run_quiet_tests.py visual` executes deterministic `xvfb-run -a` perceptual diff checks cleanly and orphaned `todo_screenshots.gd` is retired.
+- [x] Full local verification passes (`Client/` headless suites, `Scripts/client_asset_audit.py`, `Scripts/artwork_audit.py --strict`, Python tests).
+
+## Local Verification (2026-12-12)
+
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py visual --out-dir /tmp/omen-visual-audit --golden-dir /tmp/omen-visual-golden` → **PASS** (`mode=golden-diff`, `shots=22`, `failed=0`, `missing=0`, `extra=0`)
+- `python3 .agents/scripts/goal_ctl.py verify OMEN-VISUAL-QA-001 --cwd /tmp/omen-wt/omen-visual-qa-001` → **PASS** (`python`: 107 tests, 0 failures; all 11 Godot headless client suites PASS)
+- `python3 Scripts/client_asset_audit.py` → **PASS** (exit 0)
+- `python3 Scripts/artwork_audit.py --strict` → **PASS** (exit 0)
+

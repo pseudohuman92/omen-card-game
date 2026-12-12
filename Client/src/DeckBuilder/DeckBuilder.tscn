@@ -440,6 +440,7 @@ horizontal_alignment = 1
 autowrap_mode = 3
 
 [node name="DecklistScroll" type="ScrollContainer" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer"]
+custom_minimum_size = Vector2(0, 170)
 layout_mode = 2
 size_flags_horizontal = 3
 size_flags_vertical = 3
@@ -458,10 +459,10 @@ layout_mode = 2
 
 [node name="Buttons" type="VBoxContainer" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer"]
 layout_mode = 2
-theme_override_constants/separation = 8
+theme_override_constants/separation = 5
 
 [node name="Search" type="LineEdit" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 placeholder_text = "Search cards or text..."
 clear_button_enabled = true
@@ -469,32 +470,32 @@ alignment = 1
 script = ExtResource("9_bivu5")
 
 [node name="SetFilter" type="OptionButton" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
-custom_minimum_size = Vector2(0, 40)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 alignment = 1
 
 [node name="SubmitDeck" type="Button" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
 visible = false
-custom_minimum_size = Vector2(0, 48)
+custom_minimum_size = Vector2(0, 42)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "PLAY DRAFT DECK"
 
 [node name="Save" type="Button" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 theme_type_variation = &"PrimaryButton"
 text = "Save Deck"
 script = ExtResource("6_w0hd3")
 
 [node name="Load" type="Button" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
-custom_minimum_size = Vector2(0, 46)
+custom_minimum_size = Vector2(0, 38)
 layout_mode = 2
 text = "Load Deck"
 script = ExtResource("6_w0hd3")
 
 [node name="New" type="Button" parent="MainContainer/HBoxContainer/SidebarPanel/SidebarMargin/VBoxContainer/Buttons"]
-custom_minimum_size = Vector2(0, 44)
+custom_minimum_size = Vector2(0, 36)
 layout_mode = 2
 theme_type_variation = &"GhostButton"
 text = "New Deck"

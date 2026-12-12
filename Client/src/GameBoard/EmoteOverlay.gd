@@ -547,7 +547,7 @@ func _reapply_cached_layout() -> void:
 		_local_popup.size = POPUP_SIZE
 		_local_popup.pivot_offset = POPUP_SIZE * 0.5
 		# If tray is open simultaneously, shift local popup cleanly to the left of the tray.
-		var local_x := (tray_x - pop_w - 12.0) if is_tray_open() else (front_x - pop_w - 14.0)
+		var local_x := (tray_x - pop_w - 20.0) if is_tray_open() else (front_x - pop_w - 14.0)
 		local_x = maxf(safe_left + 12.0, local_x)
 		var local_y := clampf(player_info_y + front_height * front_scale - pop_h, safe_top + 12.0, maxf(safe_top + 12.0, max_tray_bottom - pop_h))
 		_local_popup.position = Vector2(local_x, local_y)
