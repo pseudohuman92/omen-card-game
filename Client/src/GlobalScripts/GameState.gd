@@ -126,6 +126,9 @@ var popup_cards = []
 var popup_message = ""
 var ability_selection_popup = false
 var popup_discard_pile = false
+var popup_zone_owner: String = ""
+var popup_zone_tab: String = "void"
+var popup_purged_cards: Array = []
 
 var arrow_targets = []
 var block_arrow_targets = {}
@@ -165,6 +168,9 @@ func clear_popup():
 	popup_message = ""
 	ability_selection_popup = false
 	popup_discard_pile = false
+	popup_zone_owner = ""
+	popup_zone_tab = "void"
+	popup_purged_cards = []
 
 func _can_act_with(card) -> bool:
 	return card.get_canStudy() or card.get_canPlay() or card.get_canActivate()

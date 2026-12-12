@@ -5,22 +5,30 @@ const TouchInput = preload("res://src/Cards/TouchInput.gd")
 var _touch_index := -1
 var _touch_start := Vector2.ZERO
 
-func _open_discard_pile() -> void:
+func _open_discard_pile(initial_tab: String = "void") -> void:
 	if not GS.gameState:
 		return
 	var board = find_parent("GameBoard")
+	var is_opponent := name.contains("Opponent")
 	if is_instance_valid(board) and bool(board.get("tutorial_mode")):
-		board.call("notify_tutorial_action", "target_click", "player_discard" if name.contains("Player") else "opponent_discard")
+		board.call("notify_tutorial_action", "target_click", "opponent_discard" if is_opponent else "player_discard")
 		return
+	var purged: Array = []
+	if is_instance_valid(board) and board.has_method("get_purged_cards"):
+		purged = board.call("get_purged_cards", is_opponent)
+	var void_cards: Array = GS.gameState.get_opponent().get_discardPile() if is_opponent else GS.gameState.get_player().get_discardPile()
 	GS.popup_discard_pile = true
-	if name.contains("Player"):
-		GS.ability_selection_popup = false
-		GS.popup_message = "Player's Discard Pile"
-		GS.popup_cards = GS.gameState.get_player().get_discardPile()
-	elif name.contains("Opponent"):
-		GS.ability_selection_popup = false
-		GS.popup_message = "Opponent's Discard Pile"
-		GS.popup_cards = GS.gameState.get_opponent().get_discardPile()
+	GS.ability_selection_popup = false
+	GS.popup_zone_owner = "opponent" if is_opponent else "player"
+	GS.popup_zone_tab = initial_tab if (initial_tab == "purged" or not void_cards.is_empty() or purged.is_empty()) else "purged"
+	GS.popup_purged_cards = purged
+	var owner_label := "Opponent's" if is_opponent else "Player's"
+	GS.popup_message = "%s Void (%d)" % [owner_label, void_cards.size()] if GS.popup_zone_tab == "void" else "%s Purged (%d)" % [owner_label, purged.size()]
+	GS.popup_cards = void_cards.duplicate() if GS.popup_zone_tab == "void" else purged.duplicate()
+	if GS.popup_cards.is_empty() and is_instance_valid(board):
+		var popup := board.find_child("Popup", true, false)
+		if is_instance_valid(popup) and popup.has_method("open_zone_viewer"):
+			popup.call("open_zone_viewer", GS.popup_zone_owner, GS.popup_zone_tab)
 
 func _on_gui_input(event):
 	TouchInput.record_pointer_event(event)

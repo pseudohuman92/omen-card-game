@@ -675,6 +675,32 @@ static func _make_toggle_row(prefix: String, label_text: String, font_size: int,
 	check.name = prefix + "Check"
 	check.custom_minimum_size = Vector2(64.0, TouchInput.MIN_TOUCH_TARGET_SIZE)
 	check.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	check.toggled.connect(on_toggled)
+	check.toggled.connect(func(enabled: bool):
+		if TouchInput.consume_suppressed_press(check):
+			return
+		on_toggled.call(enabled)
+	)
+	var touch_state := {"index": -1, "start": Vector2.ZERO}
+	check.gui_input.connect(func(event: InputEvent):
+		TouchInput.record_pointer_event(event)
+		if TouchInput.is_emulated_mouse(event):
+			return
+		if event is InputEventScreenTouch:
+			if event.pressed:
+				if int(touch_state["index"]) == -1:
+					touch_state["index"] = event.index
+					touch_state["start"] = event.position
+			elif event.index == int(touch_state["index"]):
+				var start_pos: Vector2 = touch_state["start"]
+				touch_state["index"] = -1
+				if not TouchInput.is_touch_canceled(event) \
+						and start_pos.distance_to(event.position) < TouchInput.DRAG_THRESHOLD \
+						and Rect2(Vector2.ZERO, check.size).grow(12.0).has_point(event.position):
+					var next_val := not check.button_pressed
+					check.set_pressed_no_signal(next_val)
+					TouchInput.suppress_press(check)
+					on_toggled.call(next_val)
+					check.accept_event()
+	)
 	row.add_child(check)
 	return {"row": row, "check": check}

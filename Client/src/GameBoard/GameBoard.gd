@@ -60,10 +60,17 @@ const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
 const SocialStateStore = preload("res://src/MainMenu/SocialStateStore.gd")
 const MATCH_LOADING_TIMEOUT_MS := 20000
-@export_range(0.0, 2.0, 0.01) var card_move_duration := 0.20
+@export_range(0.0, 2.0, 0.01) var card_move_duration := MotionTokens.CARD_MOVE
 var _card_movement
 var _battle_left_spacer: Control
 var _options_button: Button
+var _auto_pass_button: Button
+var _auto_pass_touch_index := -1
+var _auto_pass_touch_start := Vector2.ZERO
+var _auto_pass_token := 0
+var _deck_count_badges := {}
+var _void_count_badges := {}
+var _post_game_refs := {}
 var _action_log = preload("res://src/GameBoard/BoardActionLog.gd").new()
 var _action_log_button: Button
 var _action_log_drawer: PanelContainer
@@ -116,6 +123,8 @@ func _ready():
 	_apply_deck_card_backs()
 	if not O.theme_changed.is_connected(_on_board_theme_changed):
 		O.theme_changed.connect(_on_board_theme_changed)
+	if not O.settings_changed.is_connected(_on_board_settings_changed):
+		O.settings_changed.connect(_on_board_settings_changed)
 	SFX.reset_match()
 	SFX.set_board_damage_presentation_active(true)
 	if tutorial_mode:
@@ -298,7 +307,9 @@ func _apply_reference_board_composition():
 	old_display_area.queue_free()
 	_prepare_information_panels()
 	_setup_deck_count_hover()
+	_setup_deck_and_void_badges()
 	_create_options_button()
+	_create_auto_pass_button()
 	_create_action_log_ui()
 	_setup_touch_scroll_containers()
 	_setup_loading_panel_touch()
@@ -331,6 +342,140 @@ func _apply_reference_board_composition():
 	_action_buttons.minimum_size_changed.connect(_layout_board_hud)
 	_layout_board_hud()
 	O.apply_current_theme(self)
+
+func _create_auto_pass_button() -> void:
+	if not is_instance_valid(_action_buttons) or is_instance_valid(_auto_pass_button):
+		return
+	var btn := Button.new()
+	btn.name = "AutoPassButton"
+	btn.toggle_mode = true
+	btn.custom_minimum_size = Vector2(108.0, 46.0)
+	btn.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+	btn.theme = O.get_active_theme()
+	btn.add_theme_font_override("font", preload("res://assets/fonts/BarlowCondensed-SemiBold-Tracked.tres"))
+	btn.add_theme_font_size_override("font_size", 16)
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	btn.tooltip_text = "Toggle Auto-Pass when you have no legal actions"
+	btn.toggled.connect(_on_auto_pass_toggled)
+	btn.gui_input.connect(_on_auto_pass_gui_input)
+	_action_buttons.add_child(btn)
+	_action_buttons.move_child(btn, 0)
+	_auto_pass_button = btn
+	_sync_auto_pass_button()
+
+func _sync_auto_pass_button() -> void:
+	if not is_instance_valid(_auto_pass_button):
+		return
+	var spectating: bool = bool(GS.is_spectating_ai_match) or SocialStateStore.is_spectating() or tutorial_mode
+	_auto_pass_button.visible = not spectating
+	_auto_pass_button.set_pressed_no_signal(O.smart_pass)
+	_auto_pass_button.text = "AUTO: ON" if O.smart_pass else "AUTO: OFF"
+	_auto_pass_button.theme_type_variation = &"PrimaryButton" if O.smart_pass else &"GhostButton"
+
+func _on_auto_pass_toggled(pressed: bool) -> void:
+	if TouchInput.consume_suppressed_press(_auto_pass_button):
+		return
+	O.set_smart_pass(pressed)
+	SFX.play(&"ui_confirm" if pressed else &"ui_cancel")
+
+func _on_auto_pass_gui_input(event: InputEvent) -> void:
+	TouchInput.record_pointer_event(event)
+	if TouchInput.is_emulated_mouse(event):
+		return
+	if event is InputEventScreenTouch and is_instance_valid(_auto_pass_button):
+		if event.pressed:
+			if _auto_pass_touch_index == -1:
+				_auto_pass_touch_index = event.index
+				_auto_pass_touch_start = event.position
+		elif event.index == _auto_pass_touch_index:
+			var start_pos := _auto_pass_touch_start
+			_auto_pass_touch_index = -1
+			if not TouchInput.is_touch_canceled(event) \
+					and start_pos.distance_to(event.position) < TouchInput.DRAG_THRESHOLD \
+					and Rect2(Vector2.ZERO, _auto_pass_button.size).grow(12.0).has_point(event.position):
+				var next_val := not O.smart_pass
+				_auto_pass_button.set_pressed_no_signal(next_val)
+				TouchInput.suppress_press(_auto_pass_button)
+				O.set_smart_pass(next_val)
+				SFX.play(&"ui_confirm" if next_val else &"ui_cancel")
+				_auto_pass_button.accept_event()
+
+func _on_board_settings_changed() -> void:
+	_sync_auto_pass_button()
+	if not O.smart_pass:
+		_auto_pass_token += 1
+		auto_pass_pending = false
+	elif GS.gameState != null and should_smart_pass(GS.gameState):
+		check_smart_pass_deferred(GS.gameState, _state_revision)
+
+func _setup_deck_and_void_badges() -> void:
+	var tm := preload("res://src/Themes/ThemeManager.gd")
+	var badge_font: Font = preload("res://assets/fonts/BarlowCondensed-SemiBold.ttf")
+	for prefix in ["Opponent", "Player"]:
+		var deck := _find_board_node(prefix + "Deck") as Control
+		if is_instance_valid(deck) and deck.get_node_or_null(prefix + "DeckBadge") == null:
+			var pill := PanelContainer.new()
+			pill.name = prefix + "DeckBadge"
+			pill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			pill.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+			pill.offset_left = 10.0
+			pill.offset_right = -10.0
+			pill.offset_top = -54.0
+			pill.offset_bottom = -8.0
+			pill.add_theme_stylebox_override("panel", tm.make_textured_pill(Color(0.95, 0.90, 0.78, 0.96), 8.0, 2.0))
+			var lbl := Label.new()
+			lbl.name = prefix + "DeckBadgeLabel"
+			lbl.text = "DECK 0"
+			lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			lbl.add_theme_font_override("font", badge_font)
+			lbl.add_theme_font_size_override("font_size", 28)
+			lbl.add_theme_color_override("font_color", Color("#F3DFA8"))
+			lbl.add_theme_color_override("font_outline_color", Color("#080A0C"))
+			lbl.add_theme_constant_override("outline_size", 5)
+			pill.add_child(lbl)
+			deck.add_child(pill)
+			_deck_count_badges[prefix] = lbl
+		var discard_click := _find_board_node(prefix + "DiscardClick") as Control
+		if is_instance_valid(discard_click) and discard_click.get_node_or_null(prefix + "VoidBadge") == null:
+			var vpill := PanelContainer.new()
+			vpill.name = prefix + "VoidBadge"
+			vpill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			vpill.set_anchors_preset(Control.PRESET_BOTTOM_WIDE)
+			vpill.offset_left = 10.0
+			vpill.offset_right = -10.0
+			vpill.offset_top = -54.0
+			vpill.offset_bottom = -8.0
+			vpill.add_theme_stylebox_override("panel", tm.make_textured_pill(Color(0.86, 0.80, 0.98, 0.96), 8.0, 2.0))
+			var vlbl := Label.new()
+			vlbl.name = prefix + "VoidBadgeLabel"
+			vlbl.text = "VOID 0"
+			vlbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+			vlbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+			vlbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
+			vlbl.add_theme_font_override("font", badge_font)
+			vlbl.add_theme_font_size_override("font_size", 26)
+			vlbl.add_theme_color_override("font_color", Color("#EAE4F5"))
+			vlbl.add_theme_color_override("font_outline_color", Color("#080A0C"))
+			vlbl.add_theme_constant_override("outline_size", 5)
+			vpill.add_child(vlbl)
+			discard_click.add_child(vpill)
+			_void_count_badges[prefix] = vlbl
+
+func _update_deck_and_void_badges(player, prefix: String) -> void:
+	var deck_size: int = int(player.get_deckSize()) if player != null else 0
+	var void_size: int = player.get_discardPile().size() if player != null else 0
+	var purged_size: int = get_purged_cards(prefix == "Opponent").size()
+	var deck_lbl := _deck_count_badges.get(prefix) as Label
+	if is_instance_valid(deck_lbl):
+		deck_lbl.text = "DECK %d" % deck_size
+	var void_lbl := _void_count_badges.get(prefix) as Label
+	if is_instance_valid(void_lbl):
+		void_lbl.text = ("VOID %d · P%d" % [void_size, purged_size]) if purged_size > 0 else ("VOID %d" % void_size)
+
+func get_purged_cards(is_opponent: bool) -> Array:
+	return _action_log.get_purged_cards(is_opponent)
 
 func _create_options_button():
 	if not is_instance_valid(_board_hud_root) or is_instance_valid(_options_button):
@@ -1107,6 +1252,8 @@ func _update_emote_button_cooldown_label() -> void:
 func _layout_board_hud():
 	if not is_instance_valid(_board_hud_root):
 		return
+	var win := get_window()
+	var phys_size := Vector2(win.size) if DisplayServer.get_name() != "headless" and win != null and win.size.x > 0 and win.size.y > 0 else Vector2.ZERO
 	preload("res://src/GameBoard/BoardHudLayout.gd").apply(get_viewport_rect().size, {
 		"layout_board_hud": _layout_board_hud,
 		"phase_backdrop": _phase_backdrop,
@@ -1136,7 +1283,9 @@ func _layout_board_hud():
 		"opponent_deck_area": _opponent_deck_area,
 		"player_deck_area": _player_deck_area,
 		"player_hand": _player_hand
-	}, O.card_height, TouchInput.get_safe_insets(get_viewport()))
+	}, O.card_height, TouchInput.get_safe_insets(get_viewport()), phys_size)
+	if not _post_game_refs.is_empty():
+		preload("res://src/GameBoard/PostGameSummary.gd").layout(self, _post_game_refs)
 	if _board_area_labels_enabled:
 		call_deferred("_update_board_area_overlay")
 
@@ -1167,6 +1316,7 @@ func initialize_game_state(new_state):
 	else:
 		_find_board_node("LoadingPanel").hide()
 		_find_board_node("AiVsAiResult").hide()
+	_sync_auto_pass_button()
 	_sync_emote_controls_state()
 	_refresh_series_pill()
 	_refresh_spectator_hud()
@@ -1205,10 +1355,10 @@ func show_game_result(won):
 	if state == null:
 		return
 	var is_spec: bool = bool(GS.is_spectating_ai_match) or SocialStateStore.is_spectating()
-	_find_board_node("AiVsAiResultText").text = preload("res://src/GameBoard/BoardResultText.gd").format_result(state, won, is_spec)
-	_find_board_node("AiVsAiResult").set_visible(true)
-	_append_action_log_system_event("system", "Match ended: %s" % ("Victory!" if won else "Defeat."))
 	var run_update: Dictionary = preload("res://src/Runs/RunStateStore.gd").get_last_run_update()
+	var summary: Dictionary = _action_log.get_match_summary()
+	_post_game_refs = preload("res://src/GameBoard/PostGameSummary.gd").populate(self, state, won, is_spec, summary, run_update)
+	_append_action_log_system_event("system", "Match ended: %s" % ("Victory!" if won else "Defeat."))
 	if not run_update.is_empty():
 		_append_action_log_system_event("system", "Tournament Run updated: %dW–%dL (%s)." % [
 			int(run_update.get("wins", 0)),
@@ -1216,6 +1366,34 @@ func show_game_result(won):
 			str(run_update.get("status", "ACTIVE")),
 		])
 	_update_rank_delta_overlay()
+	if not _post_game_refs.is_empty():
+		preload("res://src/GameBoard/PostGameSummary.gd").layout(self, _post_game_refs)
+
+func _on_post_game_rematch() -> void:
+	GS.close_connections()
+	SocialStateStore.clear_spectator_session()
+	if is_inside_tree():
+		get_tree().change_scene_to_file("res://src/GameBoard/GameBoard.tscn")
+
+func _on_post_game_play_next() -> void:
+	var is_spec: bool = bool(GS.is_spectating_ai_match) or SocialStateStore.is_spectating()
+	if is_spec:
+		leave_spectate_mode()
+		return
+	var run_update: Dictionary = preload("res://src/Runs/RunStateStore.gd").get_last_run_update()
+	if not run_update.is_empty():
+		GS.close_connections()
+		if is_inside_tree():
+			get_tree().change_scene_to_file("res://src/Runs/TournamentRuns.tscn")
+		return
+	_on_post_game_rematch()
+
+func _on_post_game_return_to_menu() -> void:
+	GS.close_connections()
+	SocialStateStore.clear_spectator_session()
+	GS.is_spectating_ai_match = false
+	if is_inside_tree():
+		get_tree().change_scene_to_file("res://src/MainMenu/MainMenu.tscn")
 
 func _is_ranked_pvp_match() -> bool:
 	if tutorial_mode or GS.is_spectating_ai_match or SocialStateStore.is_spectating() or SocialStateStore.is_private_match():
@@ -1243,58 +1421,58 @@ func _update_rank_delta_overlay() -> void:
 		return
 	if bool(rank_update.get("promoted", false)):
 		SFX.play(&"rank_promotion")
-	var result_layer = _find_board_node("AiVsAiResultLayer")
-	if not is_instance_valid(result_layer):
+	var host_parent: Node = _post_game_refs.get("rank_slot", null)
+	if not is_instance_valid(host_parent):
+		host_parent = _find_board_node("AiVsAiResultLayer")
+	if not is_instance_valid(host_parent):
 		return
-	var panel := result_layer.get_node_or_null("RankDeltaPanel") as PanelContainer
+	var panel := _find_board_node("RankDeltaPanel") as PanelContainer
 	if not is_instance_valid(panel):
 		panel = PanelContainer.new()
 		panel.name = "RankDeltaPanel"
 		panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		panel.set_anchors_preset(Control.PRESET_CENTER)
-		panel.offset_left = -420.0
-		panel.offset_top = 124.0
-		panel.offset_right = 420.0
-		panel.offset_bottom = 268.0
-		panel.add_theme_stylebox_override("panel", preload("res://assets/ui/kit/styles/ui_panel_elevated.tres"))
+		panel.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+		panel.add_theme_stylebox_override("panel", preload("res://assets/ui/kit/styles/ui_panel_inset.tres"))
 		var margin := MarginContainer.new()
 		margin.name = "Margin"
-		margin.add_theme_constant_override("margin_left", 24)
-		margin.add_theme_constant_override("margin_right", 24)
-		margin.add_theme_constant_override("margin_top", 14)
-		margin.add_theme_constant_override("margin_bottom", 14)
+		margin.add_theme_constant_override("margin_left", 20)
+		margin.add_theme_constant_override("margin_right", 20)
+		margin.add_theme_constant_override("margin_top", 10)
+		margin.add_theme_constant_override("margin_bottom", 10)
 		panel.add_child(margin)
 		var vbox := VBoxContainer.new()
 		vbox.name = "VBox"
 		vbox.alignment = BoxContainer.ALIGNMENT_CENTER
-		vbox.add_theme_constant_override("separation", 6)
+		vbox.add_theme_constant_override("separation", 4)
 		margin.add_child(vbox)
 		var nav_font: Font = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation.tres")
 		var ladder_lbl := Label.new()
 		ladder_lbl.name = "LadderLabel"
 		ladder_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		ladder_lbl.add_theme_font_override("font", nav_font)
-		ladder_lbl.add_theme_font_size_override("font_size", 18)
+		ladder_lbl.add_theme_font_size_override("font_size", 16)
 		ladder_lbl.add_theme_color_override("font_color", Color(0.84, 0.72, 0.48, 1.0))
 		vbox.add_child(ladder_lbl)
 		var tier_lbl := Label.new()
 		tier_lbl.name = "TierLabel"
 		tier_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		tier_lbl.add_theme_font_override("font", nav_font)
-		tier_lbl.add_theme_font_size_override("font_size", 30)
+		tier_lbl.add_theme_font_size_override("font_size", 28)
 		vbox.add_child(tier_lbl)
 		var rating_lbl := Label.new()
 		rating_lbl.name = "RatingLine"
 		rating_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		rating_lbl.add_theme_font_size_override("font_size", 22)
+		rating_lbl.add_theme_font_size_override("font_size", 20)
 		vbox.add_child(rating_lbl)
 		var notice_lbl := Label.new()
 		notice_lbl.name = "NoticeLabel"
 		notice_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 		notice_lbl.add_theme_font_override("font", nav_font)
-		notice_lbl.add_theme_font_size_override("font_size", 20)
+		notice_lbl.add_theme_font_size_override("font_size", 18)
 		vbox.add_child(notice_lbl)
-		result_layer.add_child(panel)
+		host_parent.add_child(panel)
+	elif panel.get_parent() != host_parent:
+		panel.reparent(host_parent, false)
 	var vbox_node: Node = panel.get_node("Margin/VBox")
 	var l_lbl := vbox_node.get_node("LadderLabel") as Label
 	var t_lbl := vbox_node.get_node("TierLabel") as Label
@@ -1383,6 +1561,8 @@ func _apply_game_state_visual(new_state, skip_collisions: bool) -> void:
 	_animate_zone_changes(origins, previous_state, new_state, stack_top_rect, prev_deck_size)
 	_animate_damage(new_state, previous_state, skip_collisions)
 	_record_action_log(previous_state, new_state)
+	_update_deck_and_void_badges(new_state.get_player(), "Player")
+	_update_deck_and_void_badges(new_state.get_opponent(), "Opponent")
 	_presented_state = new_state
 
 	_sync_local_block_selections()
@@ -1397,8 +1577,11 @@ func _apply_game_state_visual(new_state, skip_collisions: bool) -> void:
 	else:
 		_sync_arrows(GS.block_arrow_targets.values(), true)
 
-	if O.smart_pass and not tutorial_mode and not GS.is_spectating_ai_match and not SocialStateStore.is_spectating():
+	if should_smart_pass(new_state):
 		check_smart_pass_deferred(new_state, _state_revision)
+	else:
+		_auto_pass_token += 1
+		auto_pass_pending = false
 
 func _animate_damage(state, previous_state = null, skip_collisions: bool = false) -> void:
 	_damage_values = preload("res://src/GameBoard/BoardDamagePresentation.gd").schedule(self, state, previous_state, _damage_values, _information_panels, _play_damage_event, skip_collisions)
@@ -1440,11 +1623,31 @@ func _find_card_view(card_id: String) -> Control:
 			continue
 		for view in zone.get_children():
 			var internal := view.find_child("InternalContainer", true, false)
-			if internal and internal.card and internal.card.get_id() == card_id:
+			var stack_ids: Array = view.get_meta("stack_card_ids", []) if view.has_meta("stack_card_ids") else []
+			var matches: bool = (internal and internal.card and internal.card.get_id() == card_id) or stack_ids.has(card_id)
+			if matches:
 				if is_instance_valid(_card_movement) and _card_movement.motions.has(card_id):
 					return _card_movement.motions[card_id].ghost
 				return view
 	return null
+
+func refresh_play_area_stacking() -> void:
+	var state = GS.gameState
+	if state == null:
+		return
+	var board_zones = preload("res://src/GameBoard/BoardZones.gd")
+	var player = state.get_player()
+	if player != null:
+		var pz := board_zones.partition_play(player.get_play())
+		_sync_zone("PlayerUnitArea", pz.units, true)
+		_sync_zone("PlayerAssetArea", pz.assets, true)
+	var opponent = state.get_opponent()
+	if opponent != null:
+		var oz := board_zones.partition_play(opponent.get_play())
+		_sync_zone("OpponentUnitArea", oz.units, true)
+		_sync_zone("OpponentAssetArea", oz.assets, true)
+	_sync_local_block_selections()
+	_refresh_hover_arrows()
 
 func _animate_card_collision(attacker_id: String, blocker_id: String) -> void:
 	preload("res://src/GameBoard/BoardDamagePresentation.gd").collision(attacker_id, blocker_id, _find_card_view, _flash_damage, _animate_card_impact_at)
@@ -1559,12 +1762,30 @@ func _refresh_hover_arrows():
 func _sync_arrows(targets, block):
 	preload("res://src/GameBoard/BoardArrowPresentation.gd").reconcile(self, targets, block, block_arrows if block else arrows, draw_arrow)
 
+func should_smart_pass(state) -> bool:
+	if state == null or not O.smart_pass or tutorial_mode \
+			or GS.is_spectating_ai_match or SocialStateStore.is_spectating():
+		return false
+	if GS.is_waiting or not GS.pending_decision.is_empty() or not GS.popup_cards.is_empty():
+		return false
+	if state.get_activePlayer() != GS.playerId:
+		return false
+	if state.get_phase() == GS.Types.Phase.ATTACK and not GS.can_attack():
+		return true
+	if state.get_phase() == GS.Types.Phase.BLOCK and not GS.can_block():
+		return true
+	return GS.has_initiative() and not GS.has_action() and not SS.is_selecting()
+
 func check_smart_pass_deferred(new_state, revision):
+	_auto_pass_token += 1
+	var token := _auto_pass_token
 	auto_pass_pending = true
 	await get_tree().create_timer(0.85).timeout
 	if not is_inside_tree():
 		return
-	if revision != _state_revision:
+	if revision != _state_revision or token != _auto_pass_token:
+		if token == _auto_pass_token:
+			auto_pass_pending = false
 		return
 	auto_pass_pending = false
 	if O.smart_pass and not GS.is_spectating_ai_match and not SocialStateStore.is_spectating() \
@@ -1572,7 +1793,7 @@ func check_smart_pass_deferred(new_state, revision):
 		check_smart_pass(new_state)
 
 func check_smart_pass(new_state):
-	if GS.is_spectating_ai_match or SocialStateStore.is_spectating():
+	if GS.is_spectating_ai_match or SocialStateStore.is_spectating() or not is_instance_valid(GS.gameSocket):
 		return
 	if not GS.is_waiting and new_state.get_activePlayer() == GS.playerId:
 		if new_state.get_phase() == GS.Types.Phase.ATTACK and not GS.can_attack():
@@ -1609,7 +1830,11 @@ func update_arrow(arrow):
 	var start_id = arrow.get_meta("start_id")
 	var end_id = arrow.get_meta("end_id")
 	var source = find_child(start_id, true, false)
+	if not is_instance_valid(source):
+		source = _find_card_view(str(start_id))
 	var target = find_child(end_id, true, false)
+	if not is_instance_valid(target):
+		target = _find_card_view(str(end_id))
 	if not is_instance_valid(source) or not is_instance_valid(target):
 		arrow.visible = false
 		return
@@ -1747,6 +1972,8 @@ func _format_clock(time_msec: int) -> String:
 func _exit_tree():
 	if O.theme_changed.is_connected(_on_board_theme_changed):
 		O.theme_changed.disconnect(_on_board_theme_changed)
+	if O.settings_changed.is_connected(_on_board_settings_changed):
+		O.settings_changed.disconnect(_on_board_settings_changed)
 	_state_revision += 1
 	SFX.set_board_damage_presentation_active(false)
 	SocialStateStore.clear_spectator_session()

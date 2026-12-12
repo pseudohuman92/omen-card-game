@@ -97,6 +97,8 @@ func run():
 			"touch_controls":
 				await check_touch_controls()
 				expect(_touch_checks_completed, "Touch controls regression sequence completed")
+			"board_ux":
+				await check_board_ux()
 			_:
 				get_tree().quit(1)
 				return
@@ -511,4 +513,8 @@ func check_draft_builder():
 
 func check_touch_controls():
 	await load("res://tests/suite_touch_controls.gd").run(self)
+	await load("res://tests/suite_board_ux.gd").run(self)
+
+func check_board_ux():
+	await load("res://tests/suite_board_ux.gd").run(self)
 

@@ -3,16 +3,17 @@ class_name MotionTokens
 ## Unified Dark Low Fantasy motion timing tokens, speed scaling, and procedural
 ## CanvasItem/Polygon2D VFX builders (OMEN-CLIENT-ANIM-001, D1-D4 Option A).
 
-const SNAPPY := 0.12
-const STANDARD := 0.20
-const DRAMATIC := 0.32
-const IMPACT_IN := 0.11
-const IMPACT_OUT := 0.17
-const DAMAGE_STAGGER := 0.34
-const DRAW_STAGGER := 0.045
-const BANNER_IN := 0.16
-const BANNER_HOLD := 0.42
-const BANNER_OUT := 0.16
+const SNAPPY := 0.16
+const STANDARD := 0.34
+const CARD_MOVE := 0.42
+const DRAMATIC := 0.46
+const IMPACT_IN := 0.18
+const IMPACT_OUT := 0.26
+const DAMAGE_STAGGER := 0.46
+const DRAW_STAGGER := 0.085
+const BANNER_IN := 0.20
+const BANNER_HOLD := 0.52
+const BANNER_OUT := 0.20
 
 const SPEED_NORMAL := 0
 const SPEED_FAST := 1

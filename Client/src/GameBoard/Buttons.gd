@@ -4,6 +4,32 @@ extends Button
 # and selection state; presses route to either the game socket or SelectionState.
 
 const SocialStateStore = preload("res://src/MainMenu/SocialStateStore.gd")
+const TouchInput = preload("res://src/Cards/TouchInput.gd")
+
+var _touch_index := -1
+var _touch_start := Vector2.ZERO
+
+func _gui_input(event: InputEvent) -> void:
+	TouchInput.record_pointer_event(event)
+	if TouchInput.is_emulated_mouse(event):
+		return
+	if event is InputEventScreenTouch:
+		if disabled or not visible:
+			_touch_index = -1
+			return
+		if event.pressed:
+			if _touch_index == -1:
+				_touch_index = event.index
+				_touch_start = event.position
+		elif event.index == _touch_index:
+			var start_pos := _touch_start
+			_touch_index = -1
+			if not TouchInput.is_touch_canceled(event) \
+					and start_pos.distance_to(event.position) < TouchInput.DRAG_THRESHOLD \
+					and Rect2(Vector2.ZERO, size).grow(12.0).has_point(event.position):
+				TouchInput.suppress_press(self)
+				_on_pressed()
+				accept_event()
 
 func _process(_delta):
 	if GS.is_spectating_ai_match or SocialStateStore.is_spectating():
@@ -33,9 +59,12 @@ func _process(_delta):
 func _on_pressed():
 	# Submit completes an ordinary target group or a combat declaration, depending
 	# on the current server phase.
+	if TouchInput.consume_suppressed_press(self):
+		return
 	if disabled or GS.is_spectating_ai_match or SocialStateStore.is_spectating():
 		return
 	SFX.play(&"ui_cancel" if name == "Cancel" else &"ui_confirm")
+	var board = find_parent("GameBoard")
 	match name:
 		"Keep":
 			GS.gameSocket.keep()
@@ -58,9 +87,13 @@ func _on_pressed():
 		"Cancel":
 			SS.clear_selection_data()
 			GS.clear_popup()
+			if is_instance_valid(board) and board.has_method("refresh_play_area_stacking"):
+				board.call_deferred("refresh_play_area_stacking")
 		"All Attack":
 			SS.selected_single = []
 			for c in GS.gameState.get_player().get_play():
 				if c.get_canAttack():
 					SS.selected_single.append(c.get_id())
+			if is_instance_valid(board) and board.has_method("refresh_play_area_stacking"):
+				board.call_deferred("refresh_play_area_stacking")
 

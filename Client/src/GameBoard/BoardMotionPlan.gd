@@ -10,12 +10,19 @@ static func destinations(zone_names: Array, find_zone: Callable) -> Dictionary:
 			var internal = view.find_child("InternalContainer", true, false)
 			var data = internal.card if internal != null else null
 			if data and not data.get_id().is_empty():
-				result[data.get_id()] = {
+				var transformed: bool = data.has_method("get_transformed") and bool(data.call("get_transformed"))
+				var entry := {
 					"zone": zone_name,
 					"view": view,
 					"data": data,
-					"transformed": data.has_method("get_transformed") and bool(data.call("get_transformed")),
+					"transformed": transformed,
 				}
+				var stack_ids: Array = view.get_meta("stack_card_ids", []) if view.has_meta("stack_card_ids") else []
+				if stack_ids.size() > 1:
+					for sid in stack_ids:
+						result[str(sid)] = entry
+				else:
+					result[data.get_id()] = entry
 	return result
 
 ## Capture origins before reconciliation, including the current in-flight rectangle.
@@ -27,12 +34,19 @@ static func origins(zone_names: Array, find_zone: Callable, movement, fallback_r
 			var data = internal.card if internal != null else null
 			if data and not data.get_id().is_empty():
 				var rect = movement.current_rect(data.get_id(), view) if is_instance_valid(movement) else fallback_rect.call(view)
-				result[data.get_id()] = {
+				var transformed: bool = data.has_method("get_transformed") and bool(data.call("get_transformed"))
+				var entry := {
 					"zone": zone_name,
 					"rect": rect,
 					"data": data,
-					"transformed": data.has_method("get_transformed") and bool(data.call("get_transformed")),
+					"transformed": transformed,
 				}
+				var stack_ids: Array = view.get_meta("stack_card_ids", []) if view.has_meta("stack_card_ids") else []
+				if stack_ids.size() > 1:
+					for sid in stack_ids:
+						result[str(sid)] = entry
+				else:
+					result[data.get_id()] = entry
 	return result
 
 static func _ensure_movement(board: Node, movement):

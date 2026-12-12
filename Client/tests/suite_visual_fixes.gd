@@ -326,9 +326,9 @@ static func run(ctx):
 	ctx.root.add_child(runs_view)
 	await ctx.get_tree().process_frame
 	runs_view.show_completion_modal({"format": "constructed", "status": "COMPLETED_TROPHY", "wins": 7, "losses": 1, "matches_played": 8})
-	var trophy_ok := is_instance_valid(runs_view.completion_crest_rect) and runs_view.completion_crest_rect.texture != null and runs_view.completion_crest_rect.texture.resource_path.ends_with("run_trophy_crest.png")
+	var trophy_ok: bool = is_instance_valid(runs_view.completion_crest_rect) and runs_view.completion_crest_rect.texture != null and runs_view.completion_crest_rect.texture.resource_path.ends_with("run_trophy_crest.png")
 	runs_view.show_completion_modal({"format": "draft", "status": "ELIMINATED", "wins": 2, "losses": 3, "matches_played": 5})
-	var elim_ok := is_instance_valid(runs_view.completion_crest_rect) and runs_view.completion_crest_rect.texture != null and runs_view.completion_crest_rect.texture.resource_path.ends_with("run_eliminated_crest.png")
+	var elim_ok: bool = is_instance_valid(runs_view.completion_crest_rect) and runs_view.completion_crest_rect.texture != null and runs_view.completion_crest_rect.texture.resource_path.ends_with("run_eliminated_crest.png")
 	ctx.expect(trophy_ok and elim_ok, "OMEN-ART-005: TournamentRuns completion modal displays Trophy and Eliminated crests")
 	runs_view.queue_free()
 

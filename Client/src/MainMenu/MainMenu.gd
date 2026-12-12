@@ -12,6 +12,7 @@ const AccountStateStore = preload("res://src/MainMenu/AccountStateStore.gd")
 const AccountPanel = preload("res://src/MainMenu/AccountPanel.gd")
 const DeckSelectOverlay = preload("res://src/DeckSelect/DeckSelectOverlay.gd")
 const ThemeManager = preload("res://src/Themes/ThemeManager.gd")
+const TutorialProgress = preload("res://src/Tutorial/TutorialProgress.gd")
 const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation.tres")
 
 # The artwork worker is an autoload, so it survives menu navigation.
@@ -31,11 +32,14 @@ const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation
 @onready var cosmetics_store_button: Button = $VBoxContainer/CosmeticsStore
 @onready var play_multi_button: Button = $VBoxContainer/PlayMulti
 @onready var play_ai_button: Button = $VBoxContainer/PlayAI
+@onready var learn_to_play_button: Button = $VBoxContainer/LearnToPlay
 var _anim_speed_option: OptionButton
 var _options_refs: Dictionary = {}
 var rank_badge_panel: PanelContainer
 var shard_balance_badge: PanelContainer
 var shard_balance_label: Label
+var tutorial_badge_panel: PanelContainer
+var tutorial_badge_label: Label
 var account_button: Button
 var account_panel: Control
 var reconnect_banner: PanelContainer
@@ -58,6 +62,7 @@ func _ready() -> void:
 	_build_options_controls()
 	_build_rank_badge_panel()
 	_build_shard_balance_badge()
+	_build_tutorial_completion_badge()
 	_build_account_controls()
 	_build_format_toggle()
 	_build_reconnect_banner()
@@ -65,6 +70,7 @@ func _ready() -> void:
 	_build_deck_select_overlay()
 	refresh_active_runs_badge()
 	refresh_store_balance_badge()
+	refresh_tutorial_badge()
 	refresh_account_badge()
 	refresh_reconnect_banner()
 	O.apply_current_theme(self)
@@ -81,6 +87,67 @@ func _ready() -> void:
 	_refresh_art_status()
 	if not ArtDownload.has_started:
 		ArtDownload.start()
+	call_deferred("_consume_post_tutorial_action")
+
+func _build_tutorial_completion_badge() -> void:
+	if not is_instance_valid(learn_to_play_button) or is_instance_valid(tutorial_badge_panel):
+		return
+	tutorial_badge_panel = PanelContainer.new()
+	tutorial_badge_panel.name = "TutorialCompletionBadge"
+	tutorial_badge_panel.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tutorial_badge_panel.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
+	tutorial_badge_panel.offset_left = -128.0
+	tutorial_badge_panel.offset_right = -10.0
+	tutorial_badge_panel.offset_top = -15.0
+	tutorial_badge_panel.offset_bottom = 15.0
+	tutorial_badge_panel.add_theme_stylebox_override("panel", ThemeManager.make_textured_pill(Color(0.95, 0.90, 0.78, 0.98), 8.0, 2.0))
+	tutorial_badge_label = Label.new()
+	tutorial_badge_label.name = "TutorialBadgeLabel"
+	tutorial_badge_label.text = "START HERE"
+	tutorial_badge_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	tutorial_badge_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	tutorial_badge_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	tutorial_badge_label.add_theme_font_override("font", NAV_FONT)
+	tutorial_badge_label.add_theme_font_size_override("font_size", 13)
+	tutorial_badge_label.add_theme_color_override("font_color", Color("#F3DFA8"))
+	tutorial_badge_panel.add_child(tutorial_badge_label)
+	learn_to_play_button.add_child(tutorial_badge_panel)
+
+func refresh_tutorial_badge(config_path: String = TutorialProgress.DEFAULT_PATH) -> void:
+	_build_tutorial_completion_badge()
+	if not is_instance_valid(tutorial_badge_panel) or not is_instance_valid(tutorial_badge_label):
+		return
+	var progress := TutorialProgress.new(config_path)
+	var completed_count: int = progress.get_completed_chapters().size()
+	var total_chapters: int = TutorialProgress.CHAPTERS.size()
+	if progress.is_tutorial_completed():
+		tutorial_badge_label.text = "COMPLETE ✓"
+		tutorial_badge_label.add_theme_color_override("font_color", Color("#8EE4A2"))
+		tutorial_badge_panel.add_theme_stylebox_override("panel", ThemeManager.make_textured_pill(Color(0.72, 1.08, 0.84, 0.98), 8.0, 2.0))
+		if is_instance_valid(learn_to_play_button):
+			learn_to_play_button.tooltip_text = "Tutorial completed (%d/%d chapters) — click to replay any chapter." % [maxi(completed_count, total_chapters), total_chapters]
+	elif completed_count > 0:
+		tutorial_badge_label.text = "%d / %d DONE" % [completed_count, total_chapters]
+		tutorial_badge_label.add_theme_color_override("font_color", Color("#F3DFA8"))
+		tutorial_badge_panel.add_theme_stylebox_override("panel", ThemeManager.make_textured_pill(Color(1.06, 0.96, 0.72, 0.98), 8.0, 2.0))
+		if is_instance_valid(learn_to_play_button):
+			learn_to_play_button.tooltip_text = "Tutorial in progress (%d/%d chapters completed)." % [completed_count, total_chapters]
+	else:
+		tutorial_badge_label.text = "START HERE"
+		tutorial_badge_label.add_theme_color_override("font_color", Color("#F3DFA8"))
+		tutorial_badge_panel.add_theme_stylebox_override("panel", ThemeManager.make_textured_pill(Color(1.04, 0.92, 0.68, 0.98), 8.0, 2.0))
+		if is_instance_valid(learn_to_play_button):
+			learn_to_play_button.tooltip_text = "Interactive 7-chapter OMEN tutorial."
+
+func _consume_post_tutorial_action() -> void:
+	if not GS.has_meta("post_tutorial_action"):
+		return
+	var action := str(GS.get_meta("post_tutorial_action", ""))
+	GS.remove_meta("post_tutorial_action")
+	if action == "play_ai" and is_instance_valid(play_ai_button):
+		play_ai_button.pressed.emit()
+	elif action == "try_ranked" and is_instance_valid(play_multi_button):
+		play_multi_button.pressed.emit()
 
 func _build_account_controls() -> void:
 	if not is_instance_valid(account_button):
