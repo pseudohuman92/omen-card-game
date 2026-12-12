@@ -26,9 +26,10 @@
 1. **Canon Hygiene & Subtype Sync:** Reconcile `Lore/glossary.md` & `Lore/README.md` (`+Bat, +Gunner, +Insurgent, +Sapper, +Zombie`; `-Berserker, -Enforcer, -Recruiter, -Robber`) and add `Scripts/test_lore_coherence.py` guarding 100% subtype parity against `Guides/omen_cards.json`; rename `base.ResearchLaboratory` display name from `"Predictive Research Lab"` → `"Predictive Telemetry Lab"` (keeping stable ID `base.ResearchLaboratory`, matching PNG filename & catalog parity cleanly).
 2. **Set 2 Narrative Arc & In-World Vignettes (`Lore/`):** Author the Set 1 → Set 2 *Borderlands Escalation* chapter in `Lore/conflict.md` & `Lore/timeline/incidents-and-chronology.md`, add historical founder legends beyond the 15 living characters, and write 5–10 evocative in-world short vignettes / found documents (`Lore/vignettes/`).
 3. **In-Client Lore Codex (`Client/src/Codex/`):** Build a Dark Low Fantasy in-client Lore Codex linked from `MainMenu` and `CardPreview` character tags, letting players browse Factions, 10 Borderlands, 15 Character Dossiers, Timeline, and Vignettes inside Godot (`xvfb-run -a` verified).
+4. **Hand Card Studied Icon Placement (`Client/src/Cards/`):** Move the Studied icon on cards in hand (`Card.tscn` / `CardScript.gd`) to the **left corner** so it stays clearly visible when hand cards fan/overlap without colliding with the Essence cost or right-side elements, verified via Godot headless tests and `xvfb-run -a` screenshot inspection.
 
 ## Acceptance Criteria
 
 - [ ] `Lore/glossary.md` matches `Guides/omen_cards.json` subtypes 100% (`Scripts/test_lore_coherence.py` passes); `base.ResearchLaboratory` cleanly renamed to `"Predictive Telemetry Lab"` across JSON, Java, Card Art, and tests (`artwork_audit.py --strict` passes).
 - [ ] Set 2 *Borderlands Escalation* arc, historical legends, and 5–10 in-world vignettes published in `Lore/` with zero legacy-terminology regressions.
-- [ ] In-Client Lore Codex browses Factions, Borderlands, Characters, Timeline, and Vignettes cleanly with CardPreview cross-links (`xvfb-run -a` verified) and full local suites pass.
+- [ ] In-Client Lore Codex browses Factions, Borderlands, Characters, Timeline, and Vignettes cleanly with CardPreview cross-links; Studied icon on hand cards is positioned in the left corner without overlap (`xvfb-run -a` verified) and full local suites pass.
