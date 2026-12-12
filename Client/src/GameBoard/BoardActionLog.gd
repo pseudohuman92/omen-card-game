@@ -9,12 +9,53 @@ var entries: Array[Dictionary] = []
 var turn_number: int = 0
 var _last_turn_player: String = ""
 var _initialized: bool = false
+var player_cards_played: int = 0
+var opponent_cards_played: int = 0
+var player_damage_dealt: int = 0
+var opponent_damage_dealt: int = 0
+var player_purged_cards: Array = []
+var opponent_purged_cards: Array = []
+var _purged_ids: Dictionary = {}
 
 func reset() -> void:
 	entries.clear()
 	turn_number = 0
 	_last_turn_player = ""
 	_initialized = false
+	player_cards_played = 0
+	opponent_cards_played = 0
+	player_damage_dealt = 0
+	opponent_damage_dealt = 0
+	player_purged_cards.clear()
+	opponent_purged_cards.clear()
+	_purged_ids.clear()
+
+func get_match_summary() -> Dictionary:
+	return {
+		"turns": maxi(1, turn_number),
+		"player_cards_played": player_cards_played,
+		"opponent_cards_played": opponent_cards_played,
+		"player_damage_dealt": player_damage_dealt,
+		"opponent_damage_dealt": opponent_damage_dealt,
+		"player_purged_count": player_purged_cards.size(),
+		"opponent_purged_count": opponent_purged_cards.size(),
+	}
+
+func get_purged_cards(is_opponent: bool) -> Array:
+	return opponent_purged_cards.duplicate() if is_opponent else player_purged_cards.duplicate()
+
+func _record_purged_card(card, player, opponent) -> void:
+	if card == null or not card.has_method("get_id"):
+		return
+	var cid := str(card.get_id())
+	if cid.is_empty() or _purged_ids.has(cid):
+		return
+	_purged_ids[cid] = true
+	var ctrl := str(card.get_controller()) if card.has_method("get_controller") else ""
+	if opponent != null and ctrl == str(opponent.get_id()):
+		opponent_purged_cards.append(card)
+	else:
+		player_purged_cards.append(card)
 
 func record_snapshot(previous_state, new_state) -> Array[Dictionary]:
 	var added: Array[Dictionary] = []
@@ -65,7 +106,13 @@ func record_snapshot(previous_state, new_state) -> Array[Dictionary]:
 			var card = next_stack_map[card_id]
 			var actor := _card_actor(card, player, opponent)
 			var cname := _public_card_name(card)
-			var verb := "activated" if _is_ability_card(card) else "played"
+			var is_ability := _is_ability_card(card)
+			var verb := "activated" if is_ability else "played"
+			if not is_ability:
+				if str(card.get_controller()) == str(player.get_id()):
+					player_cards_played += 1
+				else:
+					opponent_cards_played += 1
 			added.append(_push("play", "%s %s %s." % [actor, verb, cname]))
 
 	# 3b. Cards leaving the Stack (resolved).
@@ -86,6 +133,10 @@ func record_snapshot(previous_state, new_state) -> Array[Dictionary]:
 			var card = next_play_map[card_id]
 			var actor := _card_actor(card, player, opponent)
 			var cname := _public_card_name(card)
+			if str(card.get_controller()) == str(player.get_id()):
+				player_cards_played += 1
+			else:
+				opponent_cards_played += 1
 			added.append(_push("play", "%s played %s." % [actor, cname]))
 
 	# 4. Transforms (same public card ID in Play whose name or primary type changed).
@@ -129,6 +180,12 @@ func record_snapshot(previous_state, new_state) -> Array[Dictionary]:
 					added.append(_push("combat", "%s triggered Shrapnel %d." % [_public_card_name(blocked_atk), shrapnel_val]))
 
 	# 5. Life, Shield, Debt (Lien), Suppression (Lockdown) & unit combat damage deltas.
+	var p_hp_loss: int = maxi(0, int(prev_player.get_health()) - int(player.get_health()))
+	var p_sh_loss: int = maxi(0, int(prev_player.get_shield()) - int(player.get_shield()))
+	var o_hp_loss: int = maxi(0, int(prev_opponent.get_health()) - int(opponent.get_health()))
+	var o_sh_loss: int = maxi(0, int(prev_opponent.get_shield()) - int(opponent.get_shield()))
+	opponent_damage_dealt += p_hp_loss + p_sh_loss
+	player_damage_dealt += o_hp_loss + o_sh_loss
 	_record_player_vital_deltas(prev_player, player, "You", "Your", added)
 	var opp_name := _opponent_label(opponent)
 	_record_player_vital_deltas(prev_opponent, opponent, opp_name, opp_name + "'s", added)
@@ -186,6 +243,7 @@ func record_snapshot(previous_state, new_state) -> Array[Dictionary]:
 		elif str(prev_card.get_controller()) == str(opponent.get_id()) and opp_hand_grew:
 			added.append(_push("discard", "%s returned to %s's hand." % [cname, opp_name]))
 		else:
+			_record_purged_card(prev_card, player, opponent)
 			added.append(_push("discard", "%s was purged." % cname))
 
 	# Cards that left Discard without entering Play or Stack (purged from discard).
@@ -197,6 +255,7 @@ func record_snapshot(previous_state, new_state) -> Array[Dictionary]:
 		if next_own_hand_ids.has(card_id):
 			added.append(_push("discard", "%s returned to your hand from discard." % cname))
 		else:
+			_record_purged_card(prev_card, player, opponent)
 			added.append(_push("discard", "%s was purged from discard." % cname))
 
 	return added

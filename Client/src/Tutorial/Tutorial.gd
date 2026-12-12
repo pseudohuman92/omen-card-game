@@ -80,6 +80,9 @@ var _offline_overlay: Control
 var _offline_dimmer: ColorRect
 var _offline_panel: PanelContainer
 var _offline_reason_label: Label
+var _completion_overlay: Control
+var _completion_dimmer: ColorRect
+var _completion_panel: PanelContainer
 
 var _bound_game_socket: Node = null
 var _bound_profile_socket: Node = null
@@ -113,7 +116,7 @@ func _exit_tree() -> void:
 func _on_theme_changed(_theme_id: String = "") -> void:
 	O.apply_current_theme(self)
 	var active_theme := O.get_active_theme()
-	for ctrl in [_coach_panel, _chapter_overlay, _offline_overlay]:
+	for ctrl in [_coach_panel, _chapter_overlay, _offline_overlay, _completion_overlay]:
 		if is_instance_valid(ctrl):
 			ctrl.theme = active_theme
 
@@ -126,7 +129,8 @@ func _process(_delta: float) -> void:
 		var popup: Control = _game_board.find_child("Popup", true, false) as Control
 		var modal_open: bool = options_open or (is_instance_valid(popup) and popup.visible)
 		var overlay_open: bool = (is_instance_valid(_chapter_overlay) and _chapter_overlay.visible) \
-			or (is_instance_valid(_offline_overlay) and _offline_overlay.visible)
+			or (is_instance_valid(_offline_overlay) and _offline_overlay.visible) \
+			or (is_instance_valid(_completion_overlay) and _completion_overlay.visible)
 		_coach_panel.visible = not modal_open and not overlay_open
 		_arrow_overlay.visible = _coach_panel.visible and not (_is_narrow_viewport() and _mobile_collapsed)
 	_refresh_target_and_arrow()
@@ -173,6 +177,7 @@ func _build_interface() -> void:
 
 	_build_chapter_selector()
 	_build_offline_prompt()
+	_build_completion_modal()
 
 
 func _build_coach_panel(parent: VBoxContainer) -> void:
@@ -469,6 +474,101 @@ func apply_tutorial_update(update) -> void:
 	_rebuild_chapter_buttons()
 	call_deferred("_layout_responsive_coach")
 	_refresh_target_and_arrow()
+	if bool(update.get_tutorialComplete()):
+		_open_completion_modal()
+
+
+func _build_completion_modal() -> void:
+	_completion_overlay = Control.new()
+	_completion_overlay.name = "TutorialCompletionOverlay"
+	_completion_overlay.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_completion_overlay.visible = false
+	_tutorial_layer.add_child(_completion_overlay)
+
+	_completion_dimmer = ColorRect.new()
+	_completion_dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_completion_dimmer.color = Color(0.015, 0.018, 0.022, 0.80)
+	_completion_dimmer.mouse_filter = Control.MOUSE_FILTER_STOP
+	_completion_overlay.add_child(_completion_dimmer)
+
+	var center := CenterContainer.new()
+	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_completion_overlay.add_child(center)
+
+	_completion_panel = _make_panel(preload("res://assets/ui/kit/styles/ui_panel_modal.tres"))
+	_completion_panel.name = "TutorialCompletionPanel"
+	_completion_panel.custom_minimum_size = Vector2(540, 340)
+	center.add_child(_completion_panel)
+
+	var margin := MarginContainer.new()
+	margin.add_theme_constant_override("margin_left", 28)
+	margin.add_theme_constant_override("margin_top", 24)
+	margin.add_theme_constant_override("margin_right", 28)
+	margin.add_theme_constant_override("margin_bottom", 24)
+	_completion_panel.add_child(margin)
+
+	var vbox := VBoxContainer.new()
+	vbox.add_theme_constant_override("separation", 14)
+	margin.add_child(vbox)
+
+	var title := _make_label("TUTORIAL COMPLETE", 30, TITLE_FONT, BRASS)
+	title.name = "TutorialCompletionTitle"
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	vbox.add_child(title)
+
+	var subtitle := _make_label("You have mastered OMEN's core rules. Choose your next step:", 16, BODY_FONT, PAPER)
+	subtitle.name = "TutorialCompletionSubtitle"
+	subtitle.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	subtitle.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	vbox.add_child(subtitle)
+
+	var play_ai_btn := _make_button("PLAY VS AI", true)
+	play_ai_btn.name = "OnboardingPlayAiButton"
+	play_ai_btn.custom_minimum_size = Vector2(0, 50)
+	play_ai_btn.pressed.connect(_on_onboarding_play_ai)
+	vbox.add_child(play_ai_btn)
+
+	var deck_btn := _make_button("OPEN DECK BUILDER", false)
+	deck_btn.name = "OnboardingDeckBuilderButton"
+	deck_btn.custom_minimum_size = Vector2(0, 48)
+	deck_btn.pressed.connect(_on_onboarding_deck_builder)
+	vbox.add_child(deck_btn)
+
+	var ranked_btn := _make_button("TRY RANKED", false)
+	ranked_btn.name = "OnboardingTryRankedButton"
+	ranked_btn.custom_minimum_size = Vector2(0, 48)
+	ranked_btn.pressed.connect(_on_onboarding_try_ranked)
+	vbox.add_child(ranked_btn)
+
+	var menu_btn := _make_button("RETURN TO MENU", false)
+	menu_btn.name = "OnboardingMenuButton"
+	menu_btn.custom_minimum_size = Vector2(0, 44)
+	menu_btn.pressed.connect(_return_to_menu)
+	vbox.add_child(menu_btn)
+
+
+func _open_completion_modal() -> void:
+	if is_instance_valid(_completion_overlay) and not _completion_overlay.visible:
+		_completion_overlay.show()
+		MotionTokens.animate_modal_open(self, _completion_dimmer, _completion_panel, 0.20)
+
+
+func _on_onboarding_play_ai() -> void:
+	SFX.play(&"ui_confirm")
+	GS.set_meta("post_tutorial_action", "play_ai")
+	_return_to_menu()
+
+
+func _on_onboarding_deck_builder() -> void:
+	SFX.play(&"ui_confirm")
+	GS.close_connections()
+	get_tree().change_scene_to_file("res://src/DeckBuilder/DeckBuilder.tscn")
+
+
+func _on_onboarding_try_ranked() -> void:
+	SFX.play(&"ui_confirm")
+	GS.set_meta("post_tutorial_action", "try_ranked")
+	_return_to_menu()
 
 
 func _send_control(action: int, target_scenario_id: String = "") -> void:

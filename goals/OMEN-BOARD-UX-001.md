@@ -1,7 +1,7 @@
 # Goal: OMEN-BOARD-UX-001 — Play-Area `x N` Card Stacking, Void Viewer, Post-Game Summary & Onboarding
 
 - **Goal ID:** `OMEN-BOARD-UX-001`
-- **Status:** `Approved / Queued (Wave 11C — Core Board UX, after DECK-UX-001)` (split from `OMEN-CLIENT-UX-002` & promoted ahead of `OMEN-VISUAL-QA-001`, 2026-12-11)
+- **Status:** `Verified Locally — Ready for Merge` (2026-12-12)
 - **Priority:** `P1`
 - **Branch:** `work/omen-board-ux-001`
 - **Dependencies:** `OMEN-COHERENCE-001` (done), `OMEN-UI-ASSETS-001`, `OMEN-DECK-UX-001`
@@ -29,7 +29,13 @@ Elevate core in-match playability, post-match flow, and onboarding using the `OM
 
 ## Acceptance Criteria
 
-- [ ] Identical cards in the play area collapse cleanly into a single `SquareCard` with a legible `x N` badge, split automatically on any state divergence, and preserve all targeting/activation/combat interactions (verified via headless tests and `xvfb-run -a` screenshots).
-- [ ] Interactive Post-Game Summary modal and clickable Void/Purged zone viewer pass headless & `xvfb-run -a` desktop/mobile inspection.
-- [ ] Default card movement animation speed is slowed down for readable pacing (with Reduced Motion preserved), Autopass toggles & functions reliably on mobile/touch input, and the player hand renders noticeably larger and touch-friendly on mobile viewports (verified via headless tests and mobile `xvfb-run -a` captures).
-- [ ] Tutorial completion badge & onboarding CTA pass full local verification (Client headless suites, `xvfb-run -a` captures, and Python suites).
+- [x] Identical cards in the play area collapse cleanly into a single `SquareCard` with a legible `x N` badge, split automatically on any state divergence, and preserve all targeting/activation/combat interactions (verified via headless tests and `xvfb-run -a` screenshots).
+- [x] Interactive Post-Game Summary modal and clickable Void/Purged zone viewer pass headless & `xvfb-run -a` desktop/mobile inspection.
+- [x] Default card movement animation speed is slowed down for readable pacing (with Reduced Motion preserved), Autopass toggles & functions reliably on mobile/touch input, and the player hand renders noticeably larger and touch-friendly on mobile viewports (verified via headless tests and mobile `xvfb-run -a` captures).
+- [x] Tutorial completion badge & onboarding CTA pass full local verification (Client headless suites, `xvfb-run -a` captures, and Python suites).
+
+## Verification Log (2026-12-12)
+
+- `timeout 45s godot --headless --path Client res://tests/regression.tscn -- board_ux` — PASS (`34` checks, `0` failures).
+- `python3 .agents/scripts/goal_ctl.py verify OMEN-BOARD-UX-001 --cwd /tmp/omen-wt/omen-board-ux-001` — PASS across all 11 Client headless suites (`regression`, `menu_and_assets`, `deck_collection`, `socket_transport`, `sound_effects`, `tutorial_flow`, `incremental_updates`, `zone_movement`, `card_ui_controls` [179/179], `draft_builder`, `touch_controls` [99/99 incl. `suite_board_ux`]) + `integration:full` (`146/146`, `0` failures).
+- `timeout 45s xvfb-run -a godot --rendering-driver opengl3 --path Client --windowed --resolution 1920x1080 res://tests/board_ux_visual_check.tscn` — PASS (`OMEN_BOARD_UX_VISUAL_OK`); all 5 desktop (`1920x1080`) & mobile (`960x540`) PNG captures visually inspected (`x 3` / `x 2` stacking badges, Void/Purged viewer with sort/count toolbar, Post-Game Summary modal with stats/rank/run delta & buttons, larger mobile PlayerHand, and MainMenu `COMPLETE ✓` Tutorial badge).

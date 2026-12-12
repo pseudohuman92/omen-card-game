@@ -29,11 +29,26 @@ static func refresh_references(zone: Node, cards: Array, reverse_order: bool) ->
 	for i in range(ordered.size()):
 		zone.get_child(i).find_child("InternalContainer", true, false).card = ordered[i]
 
+const PlayAreaStacking = preload("res://src/GameBoard/PlayAreaStacking.gd")
+
 ## Reconcile one zone, returning newly created views or null for an unchanged zone.
 static func reconcile(zone, node_name, cards, square, setup, cache):
 	var ordered_cards: Array = cards
 	if node_name == "PlayerHand" and setup and is_instance_valid(zone) and zone.has_method("apply_custom_order"):
 		ordered_cards = zone.apply_custom_order(cards)
+	if PlayAreaStacking.is_stackable_zone(str(node_name)) and square and setup:
+		var ctx := PlayAreaStacking.build_selection_context()
+		var stack_sig := PlayAreaStacking.signature(ordered_cards, ctx)
+		if cache.get(node_name) == stack_sig and zone.get_child_count() == stack_sig.size():
+			var groups := PlayAreaStacking.group_cards(ordered_cards, ctx)
+			var reps: Array = []
+			for g in groups:
+				reps.append(g["representative"])
+			refresh_references(zone, reps, false)
+			return null
+		var created_stacked = zone.sync_cards(ordered_cards, square, setup)
+		cache[node_name] = stack_sig
+		return created_stacked
 	var values = signature(ordered_cards, setup)
 	if cache.get(node_name) == values and zone.get_child_count() == ordered_cards.size():
 		if setup:

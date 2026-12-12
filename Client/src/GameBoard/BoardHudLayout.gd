@@ -1,13 +1,47 @@
 extends RefCounted
 ## Viewport-relative HUD geometry; scene ownership remains with GameBoard.
 
-static func apply(viewport_size: Vector2, controls: Dictionary, card_height: float, safe_insets: Dictionary = {}):
+const MOBILE_WIDTH_BREAKPOINT := 1024.0
+const MOBILE_HEIGHT_BREAKPOINT := 600.0
+
+static func is_compact_mobile_viewport(viewport_size: Vector2, physical_size: Vector2 = Vector2.ZERO) -> bool:
+	var eff_w := minf(viewport_size.x, physical_size.x) if physical_size.x > 1.0 else viewport_size.x
+	var eff_h := minf(viewport_size.y, physical_size.y) if physical_size.y > 1.0 else viewport_size.y
+	return eff_w < MOBILE_WIDTH_BREAKPOINT or eff_h < MOBILE_HEIGHT_BREAKPOINT
+
+static func compute_player_hand_metrics(viewport_size: Vector2, base_card_height: float, aspect_ratio: float = 2.5 / 3.5, physical_size: Vector2 = Vector2.ZERO) -> Dictionary:
+	var base_h := maxf(64.0, viewport_size.y * base_card_height)
+	var base_w := base_h * aspect_ratio
+	if not is_compact_mobile_viewport(viewport_size, physical_size):
+		return {
+			"compact": false,
+			"card_size": Vector2(base_w, base_h),
+			"visible_hand_height": base_h * 0.5,
+			"scale_factor": 1.0,
+		}
+	# Scale up local player hand on compact/mobile viewports so cards and touch
+	# hitboxes stay comfortably readable and tappable without obstructing play.
+	var mobile_card_h := clampf(viewport_size.y * 0.30, 138.0, 324.0)
+	mobile_card_h = maxf(mobile_card_h, base_h * 1.42)
+	var mobile_card_w := mobile_card_h * aspect_ratio
+	var visible_h := clampf(mobile_card_h * 0.62, 86.0, viewport_size.y * 0.24)
+	return {
+		"compact": true,
+		"card_size": Vector2(mobile_card_w, mobile_card_h),
+		"visible_hand_height": visible_h,
+		"scale_factor": mobile_card_h / maxf(1.0, base_h),
+	}
+
+static func apply(viewport_size: Vector2, controls: Dictionary, card_height: float, safe_insets: Dictionary = {}, physical_size: Vector2 = Vector2.ZERO):
 	controls.phase_backdrop.size = viewport_size
 	var safe_left := float(safe_insets.get("left", 0.0))
 	var safe_top := float(safe_insets.get("top", 0.0))
 	var safe_right := float(safe_insets.get("right", 0.0))
 	var safe_bottom := float(safe_insets.get("bottom", 0.0))
 	var has_safe := safe_left > 0.0 or safe_top > 0.0 or safe_right > 0.0 or safe_bottom > 0.0
+	var compact_mobile := is_compact_mobile_viewport(viewport_size, physical_size)
+	var hand_metrics := compute_player_hand_metrics(viewport_size, card_height, 2.5 / 3.5, physical_size)
+	var player_hand_height: float = float(hand_metrics["visible_hand_height"])
 
 	var front_width = 372.0
 	var front_height = 120.0
@@ -18,11 +52,11 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 	var deck_height = deck_size.y * deck_scale
 	var deck_x = viewport_size.x - safe_right - deck_width - 32.0
 	var front_x = viewport_size.x - safe_right - front_width * front_scale - 8.0
-	var hand_edge_height = viewport_size.y * card_height * 0.5
+	var opp_hand_edge_height = viewport_size.y * card_height * 0.5
 	if is_instance_valid(controls.opponent_layout_row):
-		controls.opponent_layout_row.custom_minimum_size.y = hand_edge_height + safe_top
+		controls.opponent_layout_row.custom_minimum_size.y = opp_hand_edge_height + safe_top
 	if is_instance_valid(controls.player_layout_row):
-		controls.player_layout_row.custom_minimum_size.y = hand_edge_height + safe_bottom
+		controls.player_layout_row.custom_minimum_size.y = player_hand_height + safe_bottom
 	if controls.has("battle_left_spacer") and is_instance_valid(controls.battle_left_spacer):
 		controls.battle_left_spacer.custom_minimum_size.x = safe_left
 	if is_instance_valid(controls.battle_right_spacer):
@@ -44,9 +78,12 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 				Vector2(front_x, opponent_deck_y + 4.0 + (46.0 + 6.0) * front_scale),
 				Vector2(options_width, 46.0), front_scale)
 	var action_height = 48.0
-	var action_y = player_info_y - (action_height + 8.0) * front_scale
+	var action_scale = maxf(front_scale, 44.0 / action_height) if compact_mobile else front_scale
+	var action_w = maxf(front_width * front_scale / action_scale, 232.0) if compact_mobile else front_width
+	var action_x = viewport_size.x - safe_right - action_w * action_scale - 8.0 if compact_mobile else front_x
+	var action_y = player_info_y - (action_height + 8.0) * action_scale
 	place(controls.action_buttons,
-		Vector2(front_x, action_y), Vector2(front_width, action_height), front_scale)
+		Vector2(action_x, action_y), Vector2(action_w, action_height), action_scale)
 	var phase_y = safe_top + (viewport_size.y - safe_top - safe_bottom - 48.0) * 0.5
 	var phase_x = safe_left + 16.0
 	var phase_width = 180.0
@@ -63,7 +100,7 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 	if is_instance_valid(controls.selection_message_panel):
 		var msg_width: float = minf(340.0, maxf(200.0, float(front_x) - safe_left - 32.0))
 		var msg_y: float = float(phase_y) + 56.0
-		var max_msg_h: float = maxf(36.0, viewport_size.y - safe_bottom - float(hand_edge_height) - msg_y - 12.0)
+		var max_msg_h: float = maxf(36.0, viewport_size.y - safe_bottom - float(player_hand_height) - msg_y - 12.0)
 		controls.selection_message_panel.set_meta("_omen_max_width", msg_width)
 		controls.selection_message_panel.set_meta("_omen_max_height", max_msg_h)
 		var sel_label: Node = controls.selection_message_panel.find_child("SelectionText", true, false)
@@ -77,7 +114,7 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 		var info_column_width = front_width * front_scale
 		var stack_x = front_x + (info_column_width - stack_width) * 0.5
 		var stack_y = opponent_info_y + (front_height + 8.0) * front_scale
-		var stack_bottom = action_y - 8.0 * front_scale
+		var stack_bottom = action_y - 8.0 * action_scale
 		place(controls.stack_container,
 			Vector2(stack_x, stack_y), Vector2(stack_width, maxf(0.0, stack_bottom - stack_y)))
 	var opponent_hand_width = minf(viewport_size.x * 0.76, maxf(0.0, front_x - safe_left - 8.0)) if has_safe else viewport_size.x * 0.76
@@ -92,9 +129,9 @@ static func apply(viewport_size: Vector2, controls: Dictionary, card_height: flo
 		Vector2(deck_x, opponent_deck_y), deck_size, deck_scale)
 	place(controls.player_deck_area,
 		Vector2(deck_x, player_deck_y), deck_size, deck_scale)
-	var hand_width = minf(viewport_size.x * 0.76, maxf(0.0, front_x - safe_left - 8.0)) if has_safe else viewport_size.x * 0.76
-	# Intentional half-height resting hand; do not treat partial card visibility as clipping defect.
-	var hand_height = viewport_size.y * card_height * 0.5
+	var hand_width = minf(viewport_size.x * 0.76, maxf(0.0, front_x - safe_left - 8.0)) if (has_safe or compact_mobile) else viewport_size.x * 0.76
+	# Desktop preserves approved half-height resting hand; compact/mobile scales up for touch readability.
+	var hand_height = player_hand_height
 	place(controls.player_hand,
 		Vector2(safe_left, viewport_size.y - safe_bottom - hand_height),
 		Vector2(hand_width, hand_height))

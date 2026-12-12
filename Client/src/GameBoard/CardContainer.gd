@@ -13,7 +13,10 @@ func populate(cards, square=false, setup=true):
 		clear()
 		sync_cards(cards, square, setup)
 
+const PlayAreaStacking = preload("res://src/GameBoard/PlayAreaStacking.gd")
+
 # Reconcile one zone by stable card ID. Hidden cards have positional identities.
+# Battlefield zones collapse identical cards into one SquareCard with an `x N` badge.
 # Return only newly created views so their signals can be connected once.
 func sync_cards(cards, square=false, setup=true):
 	var created = []
@@ -24,27 +27,49 @@ func sync_cards(cards, square=false, setup=true):
 	var ordered = cards.duplicate()
 	if name == "Stack":
 		ordered.reverse()
+	var is_battlefield := PlayAreaStacking.is_stackable_zone(name)
+	var render_entries: Array = []
+	if is_battlefield and square and setup:
+		var ctx := PlayAreaStacking.build_selection_context()
+		var groups := PlayAreaStacking.group_cards(ordered, ctx)
+		for g in groups:
+			var rep = g["representative"]
+			render_entries.append({
+				"key": "card:" + str(rep.get_id()),
+				"data": rep,
+				"count": int(g["count"]),
+				"ids": g["ids"],
+			})
+	else:
+		var hidden_index := 0
+		for i in range(ordered.size()):
+			var data = ordered[i]
+			var id = str(data.get_id()) if setup and data else ""
+			var key: String = ("card:" + id) if not id.is_empty() else ("position:" + str(hidden_index))
+			if id.is_empty():
+				hidden_index += 1
+			render_entries.append({
+				"key": key,
+				"data": data,
+				"count": 1,
+				"ids": [id] if not id.is_empty() else [],
+			})
 	var keys = []
-	var hidden_index := 0
-	for i in range(ordered.size()):
-		var data = ordered[i]
-		var id = str(data.get_id()) if setup and data else ""
-		if not id.is_empty():
-			keys.append("card:" + id)
-		else:
-			keys.append("position:" + str(hidden_index))
-			hidden_index += 1
+	for entry in render_entries:
+		keys.append(entry["key"])
 	for key in _views.keys():
 		if key not in keys:
 			_remove_view(key)
-	var is_battlefield := name.ends_with("UnitArea") or name.ends_with("AssetArea")
 	var battlefield_size: float = O.screen_size.y * O.square_card_height
 	if is_battlefield:
 		var min_sep := maxi(38, ceili(battlefield_size * 0.26))
 		add_theme_constant_override("separation", min_sep)
-	for i in range(ordered.size()):
-		var key = keys[i]
-		var data = ordered[i]
+	for i in range(render_entries.size()):
+		var entry: Dictionary = render_entries[i]
+		var key = entry["key"]
+		var data = entry["data"]
+		var stack_count: int = int(entry["count"])
+		var stack_ids: Array = entry["ids"]
 		var bytes = data.to_bytes() if setup and data else PackedByteArray()
 		var view = _views.get(key)
 		if not is_instance_valid(view):
@@ -79,6 +104,7 @@ func sync_cards(cards, square=false, setup=true):
 			view.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 			view.pivot_offset = view.custom_minimum_size * 0.5
 			view.rotation = deg_to_rad(15.0) if data and data.get_depleted() else 0.0
+			PlayAreaStacking.apply_stack_badge(view, stack_count, stack_ids)
 		if get_child(i) != view:
 			move_child(view, i)
 	return created

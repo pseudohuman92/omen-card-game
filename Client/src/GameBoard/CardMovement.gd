@@ -4,7 +4,7 @@ extends CanvasLayer
 
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 
-var duration := 0.20
+var duration := MotionTokens.CARD_MOVE
 var motions = {}
 
 func is_settled() -> bool:

@@ -386,6 +386,8 @@ func _handle_primary_activate() -> bool:
 		if not zone.is_empty():
 			board.call("notify_tutorial_action", "card_click", {"card_id": card.get_id() if card else "", "zone": zone})
 			return true
+	if acted and is_instance_valid(board) and board.has_method("refresh_play_area_stacking"):
+		board.call_deferred("refresh_play_area_stacking")
 	return acted
 
 func _assign_block_target(blocker: Card, attacker: Card) -> void:
@@ -399,6 +401,9 @@ func _assign_block_target(blocker: Card, attacker: Card) -> void:
 	print(GS.block_arrow_targets)
 	remove_target_arrows.emit(true)
 	draw_target_arrows.emit(true)
+	var board = find_parent("GameBoard")
+	if is_instance_valid(board) and board.has_method("refresh_play_area_stacking"):
+		board.call_deferred("refresh_play_area_stacking")
 
 func _on_gui_input(event):
 	TouchInput.record_pointer_event(event)

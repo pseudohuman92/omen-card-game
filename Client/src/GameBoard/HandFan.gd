@@ -127,8 +127,32 @@ func _get_minimum_size() -> Vector2:
 	var spacing = card_size.x * (1.0 - overlap_ratio)
 	return Vector2(card_size.x + spacing * (count - 1), card_size.y + arc_height)
 
+const BoardHudLayout = preload("res://src/GameBoard/BoardHudLayout.gd")
+
+func _physical_window_size() -> Vector2:
+	if DisplayServer.get_name() == "headless":
+		return Vector2.ZERO
+	var win := get_window()
+	if win != null and win.size.x > 0 and win.size.y > 0:
+		return Vector2(win.size)
+	return Vector2.ZERO
+
 func _card_dimensions() -> Vector2:
+	if is_player_hand() and is_inside_tree():
+		var vp := get_viewport_rect().size
+		var phys := _physical_window_size()
+		if vp.x > 1.0 and vp.y > 1.0 and BoardHudLayout.is_compact_mobile_viewport(vp, phys):
+			var metrics := BoardHudLayout.compute_player_hand_metrics(vp, O.card_height, O.card_aspect_ratio, phys)
+			return metrics["card_size"]
 	return _first_card_dimensions(Vector2(150.0, 210.0))
+
+func _effective_overlap_ratio() -> float:
+	if is_player_hand() and is_inside_tree():
+		var vp := get_viewport_rect().size
+		var phys := _physical_window_size()
+		if vp.x > 1.0 and vp.y > 1.0 and BoardHudLayout.is_compact_mobile_viewport(vp, phys):
+			return minf(overlap_ratio, 0.24)
+	return overlap_ratio
 
 func _reflow_duration() -> float:
 	if MotionTokens.is_reduced_motion():
@@ -146,7 +170,8 @@ func _layout_fan():
 	if count == 0:
 		return
 	var card_size = _card_dimensions()
-	var spacing = card_size.x * (1.0 - overlap_ratio)
+	var eff_overlap = _effective_overlap_ratio()
+	var spacing = card_size.x * (1.0 - eff_overlap)
 	if count > 1 and size.x >= card_size.x:
 		spacing = minf(spacing, (size.x - card_size.x) / (count - 1))
 	var fan_width = card_size.x + spacing * (count - 1)
@@ -154,8 +179,12 @@ func _layout_fan():
 	var spread = maxf(1.0, (count - 1) * 0.5)
 	var center_pivot = is_equal_approx(fposmod(card_rotation_offset_degrees, 360.0), 180.0)
 	var reflow_d := _reflow_duration()
+	var is_compact_player := is_player_hand() and is_inside_tree() \
+		and BoardHudLayout.is_compact_mobile_viewport(get_viewport_rect().size, _physical_window_size())
 	for index in range(count):
 		var card = cards[index] as Control
+		if is_compact_player:
+			card.custom_minimum_size = card_size
 		card.size = card_size
 		var internal = card.find_child("InternalContainer", true, false)
 		var revealed_opponent_card: bool = center_pivot and fan_direction < 0.0 and internal != null and internal.card != null

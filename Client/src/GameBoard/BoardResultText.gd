@@ -9,17 +9,17 @@ static func format_result(state, won: bool, spectator: bool) -> String:
 		if SocialStateStore.is_spectating():
 			if Bo3StateStore.has_active_series():
 				var s := Bo3StateStore.get_series_state()
-				return "MATCH COMPLETE  (Bo3 · %d–%d)\n%s WINS\nClick Leave Spectate or press Escape." % [
+				return "MATCH COMPLETE  (Bo3 · %d–%d)\n%s WINS" % [
 					int(s.get("player_wins", 0)), int(s.get("opponent_wins", 0)), winner.to_upper()]
-			return "MATCH COMPLETE\n%s WINS\nClick Leave Spectate or press Escape." % winner.to_upper()
-		return "AI VS AI MATCH COMPLETE\n%s WINS\nPress Escape for options." % winner.to_upper()
+			return "MATCH COMPLETE\n%s WINS" % winner.to_upper()
+		return "AI VS AI MATCH COMPLETE\n%s WINS" % winner.to_upper()
 	if Bo3StateStore.has_active_series():
 		var s := Bo3StateStore.get_series_state()
 		var pw := int(s.get("player_wins", 0))
 		var ow := int(s.get("opponent_wins", 0))
 		var title := "MATCH VICTORY" if won else "MATCH DEFEAT"
-		return "%s  (Bo3 · %d–%d)\nPress Escape for options." % [title, pw, ow]
-	return ("VICTORY" if won else "DEFEAT") + "\nPress Escape for options."
+		return "%s  (Bo3 · %d–%d)" % [title, pw, ow]
+	return "VICTORY" if won else "DEFEAT"
 
 static func format_rank_delta(rank_update: Dictionary) -> Dictionary:
 	if rank_update.is_empty():
