@@ -76,7 +76,7 @@ static func run(ctx) -> void:
 
 	mock_prof.create_private_lobby(
 		GS.Types.PrivateLobbyFormat.PRIVATE_LOBBY_CONSTRUCTED, true, true,
-		["3;base.Stormtrooper"], ["3;base.Shockwave"])
+		["3;base.CinderMilitant"], ["3;base.Shockwave"])
 	ctx.expect(mock_prof.sent_payloads.size() == 1, "RankedProfileSocket encodes CreatePrivateLobby")
 	var decoded_create = GS.ClientMessages.ClientMessage.new()
 	ctx.expect(decoded_create.from_bytes(mock_prof.sent_payloads[0]) == GS.ClientMessages.PB_ERR.NO_ERRORS
@@ -85,7 +85,7 @@ static func run(ctx) -> void:
 		and decoded_create.get_createPrivateLobby().get_allow_spectators(),
 		"CreatePrivateLobby survives GDScript protobuf round-trip")
 
-	mock_prof.join_private_lobby("K7M4PX", ["3;base.Stormtrooper"], [])
+	mock_prof.join_private_lobby("K7M4PX", ["3;base.CinderMilitant"], [])
 	var decoded_join = GS.ClientMessages.ClientMessage.new()
 	ctx.expect(decoded_join.from_bytes(mock_prof.sent_payloads[1]) == GS.ClientMessages.PB_ERR.NO_ERRORS
 		and decoded_join.has_joinPrivateLobby()

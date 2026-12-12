@@ -8,28 +8,28 @@ func _ready() -> void:
 
 func _constructed_deck() -> Array[String]:
 	return [
-		"3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-		"3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-		"3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-		"3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
-		"3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.Prefire",
+		"3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+		"3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+		"3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+		"3;base.FieldTactician", "3;base.StrikeCellSafehouse", "3;base.TroopCarrier",
+		"3;base.ScorchedEarth", "3;base.InsurgentCommander", "3;base.IncendiaryDoctrine",
 	]
 
 func _draft_pool() -> Array[String]:
 	return [
-		"3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-		"3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-		"3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-		"3;base.TacticalGenius", "2;base.Barracks", "2;base.DeploymentTruck",
-		"2;base.FlameSweep", "2;base.InsurgentCommander", "2;base.Prefire",
+		"3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+		"3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+		"3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+		"3;base.FieldTactician", "2;base.StrikeCellSafehouse", "2;base.TroopCarrier",
+		"2;base.ScorchedEarth", "2;base.InsurgentCommander", "2;base.IncendiaryDoctrine",
 	]
 
 func _draft_active() -> Array[String]:
 	return [
-		"3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-		"3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-		"3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-		"3;base.TacticalGenius", "2;base.Barracks", "2;base.DeploymentTruck",
+		"3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+		"3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+		"3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+		"3;base.FieldTactician", "2;base.StrikeCellSafehouse", "2;base.TroopCarrier",
 	]
 
 func _run_capture() -> void:

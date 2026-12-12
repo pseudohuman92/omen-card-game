@@ -123,21 +123,21 @@ func _run() -> void:
 	GS.aiId = ""
 	var pvp_decklist := [
 		"3;base.TacticalBriefing",
-		"3;base.BlitzRobbers",
+		"3;base.ShockRaiders",
 		"3;base.ExplosiveShot",
 		"3;base.PuncturingRounds",
-		"3;base.Stormtrooper",
-		"3;base.FireAtWill",
-		"3;base.FlameStrike",
-		"3;base.HitTeam",
+		"3;base.CinderMilitant",
+		"3;base.BarricadeVolley",
+		"3;base.IncendiaryStrike",
+		"3;base.BreachCell",
 		"3;base.RecklessMercenary",
-		"3;base.TacticalGenius",
-		"3;base.Barracks",
-		"3;base.DeploymentTruck",
-		"3;base.FlameSweep",
+		"3;base.FieldTactician",
+		"3;base.StrikeCellSafehouse",
+		"3;base.TroopCarrier",
+		"3;base.ScorchedEarth",
 		"3;base.InsurgentCommander",
-		"3;base.Prefire",
-		"3;base.AmmoFactory"
+		"3;base.IncendiaryDoctrine",
+		"3;base.SalvageOrdnanceShop"
 	]
 	GS.game_decklist = pvp_decklist
 	GS.ai_decklist = []
@@ -1857,15 +1857,15 @@ func _bo3_sideboard_smoke() -> void:
 	# 48+12 asymmetric sideboard swap -> SeriesNextGame (Game 2 on same socket, loser starts, 43-card library) ->
 	# Game 2 concede -> final GameEnd(seriesComplete=true).
 	var main_45 := [
-		"3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-		"3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-		"3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-		"3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
-		"3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.Prefire",
+		"3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+		"3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+		"3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+		"3;base.FieldTactician", "3;base.StrikeCellSafehouse", "3;base.TroopCarrier",
+		"3;base.ScorchedEarth", "3;base.InsurgentCommander", "3;base.IncendiaryDoctrine",
 	]
 	var sb_15 := [
-		"3;base.AmmoFactory", "3;base.NuclearBlast", "3;base.AirBlaster",
-		"3;base.Banish", "3;base.Disassemble",
+		"3;base.SalvageOrdnanceShop", "3;base.AlchemicalCataclysm", "3;base.GuardianDrone",
+		"3;base.Interdiction", "3;base.ForcedWithdrawal",
 	]
 	var uid := "omen-integration-bo3-" + str(Time.get_ticks_usec())
 	var prof := WebSocketPeer.new()
@@ -2000,14 +2000,14 @@ func _bo3_sideboard_smoke() -> void:
 		"Game 1 end transitions to live SideboardUpdate on the same open socket with BO3-2 loser-first & AI ready",
 		"bo3_live_sideboard_update")
 	if got_sb and sb != null:
-		# Submit 48-card asymmetric swap (board IN 3;base.AmmoFactory) + Ready=true
+		# Submit 48-card asymmetric swap (board IN 3;base.SalvageOrdnanceShop) + Ready=true
 		var sub_cm := GS.ClientGameMessages.ClientGameMessage.new()
 		var sub := sub_cm.new_submitSideboard()
 		for line in main_45:
 			sub.add_mainDeck(line)
-		sub.add_mainDeck("3;base.AmmoFactory")
+		sub.add_mainDeck("3;base.SalvageOrdnanceShop")
 		for line in sb_15:
-			if line != "3;base.AmmoFactory":
+			if line != "3;base.SalvageOrdnanceShop":
 				sub.add_sideboard(line)
 		sub.set_ready(true)
 		mp.send(sub_cm.to_bytes(), WebSocketPeer.WRITE_MODE_BINARY)

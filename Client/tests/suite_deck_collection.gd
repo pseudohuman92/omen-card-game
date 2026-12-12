@@ -52,12 +52,12 @@ static func run(ctx):
 	deck_button.free()
 
 	# Renamed cards and lowercase-word titles save as canonical catalog IDs and load from both forms.
-	ctx.expect(CS.canonical_card_key_from_parts("base", "Anatomy of the Dead") == "base.DarkPhonebook",
-		"Renamed display name resolves to canonical catalog ID (Anatomy of the Dead -> base.DarkPhonebook)")
-	ctx.expect(CS.canonical_card_key_from_parts("base", "Shock Raiders") == "base.BlitzRobbers",
-		"Renamed display name resolves to canonical catalog ID (Shock Raiders -> base.BlitzRobbers)")
-	ctx.expect(CS.canonical_card_key_from_parts("base", "Burn the Barricades") == "base.BorrowedVictory",
-		"Renamed title resolves to canonical catalog ID (Burn the Barricades -> base.BorrowedVictory)")
+	ctx.expect(CS.canonical_card_key_from_parts("base", "Anatomy of the Dead") == "base.AnatomyoftheDead",
+		"Renamed display name resolves to canonical catalog ID (Anatomy of the Dead -> base.AnatomyoftheDead)")
+	ctx.expect(CS.canonical_card_key_from_parts("base", "Shock Raiders") == "base.ShockRaiders",
+		"Renamed display name resolves to canonical catalog ID (Shock Raiders -> base.ShockRaiders)")
+	ctx.expect(CS.canonical_card_key_from_parts("base", "Burn the Barricades") == "base.BurntheBarricades",
+		"Renamed title resolves to canonical catalog ID (Burn the Barricades -> base.BurntheBarricades)")
 	var renamed_card = ctx.sample_card(GS.Types, "2")
 	renamed_card.set_set("base")
 	renamed_card.set_name("Shock Raiders")
@@ -67,7 +67,7 @@ static func run(ctx):
 	GS.deck_name = "regression-renamed"
 	renamed_button.save()
 	var renamed_parsed = CS.read_deck_file("user://regression-renamed.deck")
-	ctx.expect(not renamed_parsed.has("error") and renamed_parsed.lines == ["2;base.BlitzRobbers"],
+	ctx.expect(not renamed_parsed.has("error") and renamed_parsed.lines == ["2;base.ShockRaiders"],
 		"DeckBuilder saves canonical IDs for renamed cards")
 	GS.decklist = []
 	renamed_button._on_file_dialog_file_selected("user://regression-renamed.deck")
@@ -138,7 +138,7 @@ static func run(ctx):
 	var DeckClipboard = preload("res://src/DeckBuilder/DeckClipboard.gd")
 	var clip_collection := [renamed_card, set1_card, set2_card]
 	var exported_text := DeckClipboard.format_deck_export("Ash Tempo", [renamed_card, renamed_card, set2_card])
-	ctx.expect(exported_text.contains("# Ash Tempo") and exported_text.contains("2;base.BlitzRobbers") and exported_text.contains("1;set2.CrimsonWarmonger"),
+	ctx.expect(exported_text.contains("# Ash Tempo") and exported_text.contains("2;base.ShockRaiders") and exported_text.contains("1;set2.CrimsonWarmonger"),
 		"DeckClipboard.format_deck_export emits deck name header and canonical set.CardId lines")
 	var roundtrip := DeckClipboard.parse_deck_text(exported_text, clip_collection)
 	ctx.expect(roundtrip.ok and roundtrip.name == "Ash Tempo" and roundtrip.cards.size() == 3,
@@ -151,7 +151,7 @@ static func run(ctx):
 		"DeckClipboard imports mixed human-readable names, qtyx syntax, and legacy base.* -> set2.* aliases")
 
 	# Copy-limit enforcement across canonical + display-name duplicates.
-	var over_limit := DeckClipboard.parse_deck_text("2;base.BlitzRobbers\n2 Shock Raiders\n", clip_collection)
+	var over_limit := DeckClipboard.parse_deck_text("2;base.ShockRaiders\n2 Shock Raiders\n", clip_collection)
 	ctx.expect(not over_limit.ok and not over_limit.errors.is_empty() and str(over_limit.errors[0]).contains("3-copy limit"),
 		"DeckClipboard rejects >3 copies across canonical ID and human-readable alias lines")
 

@@ -41,14 +41,14 @@ static func run(ctx):
 	var prev_game_state = GS.gameState
 	var prev_game_decklist = GS.game_decklist.duplicate()
 
-	var c_storm = _make_card(ctx, "base", "Stormtrooper", "2")
-	var c_flame = _make_card(ctx, "base", "Flame Strike", "3")
-	var c_ammo = _make_card(ctx, "base", "Ammo Factory", "4")
-	var c_sweep = _make_card(ctx, "base", "Flame Sweep", "4")
-	var c_prefire = _make_card(ctx, "base", "Prefire", "1")
-	var c_barracks = _make_card(ctx, "base", "Barracks", "3")
-	var c_hit = _make_card(ctx, "base", "Hit Team", "3")
-	var c_truck = _make_card(ctx, "base", "Deployment Truck", "4")
+	var c_storm = _make_card(ctx, "base", "Cinder Militant", "2")
+	var c_flame = _make_card(ctx, "base", "Incendiary Strike", "3")
+	var c_ammo = _make_card(ctx, "base", "Salvage Ordnance Shop", "4")
+	var c_sweep = _make_card(ctx, "base", "Scorched Earth", "4")
+	var c_prefire = _make_card(ctx, "base", "Incendiary Doctrine", "1")
+	var c_barracks = _make_card(ctx, "base", "Strike Cell Safehouse", "3")
+	var c_hit = _make_card(ctx, "base", "Breach Cell", "3")
+	var c_truck = _make_card(ctx, "base", "Troop Carrier", "4")
 	var sample_coll = [c_storm, c_flame, c_ammo, c_sweep, c_prefire, c_barracks, c_hit, c_truck]
 
 	# 1. DeckSideboardFile backward compatibility & BO3-1A validation
@@ -60,7 +60,7 @@ static func run(ctx):
 	var bo1_raw := FileAccess.get_file_as_string(bo1_path)
 	ctx.expect(not bo1_raw.contains("# Sideboard"), "Empty sideboard omits # Sideboard header for Bo1 compatibility")
 	var r_bo1 := DeckSideboardFile.read_deck_file(bo1_path)
-	ctx.expect(not r_bo1.has("error") and r_bo1.lines == ["2;base.Stormtrooper"] and r_bo1.sideboard_lines.is_empty(),
+	ctx.expect(not r_bo1.has("error") and r_bo1.lines == ["2;base.CinderMilitant"] and r_bo1.sideboard_lines.is_empty(),
 		"DeckSideboardFile reads legacy Bo1 .deck with empty sideboard")
 
 	var w_bo3 := DeckSideboardFile.write_deck_file(bo3_path, "Ash Bo3", [c_storm, c_storm, c_flame], [c_storm, c_ammo, c_ammo])
@@ -70,23 +70,23 @@ static func run(ctx):
 		"DeckSideboardFile round-trips Main Deck and Sideboard entries accurately")
 
 	# Reject >3 combined copies across Main + Sideboard (BO3-1A)
-	ctx.write_deck(bad_path, "TooManyCopies\n2;base.Stormtrooper\n# Sideboard\n2;base.Stormtrooper\n")
+	ctx.write_deck(bad_path, "TooManyCopies\n2;base.CinderMilitant\n# Sideboard\n2;base.CinderMilitant\n")
 	var r_bad_copies := DeckSideboardFile.read_deck_file(bad_path)
 	ctx.expect(r_bad_copies.has("error"), "DeckSideboardFile rejects >3 combined copies across Main + Sideboard (BO3-1A)")
 
 	# Reject >15 sideboard cards
-	ctx.write_deck(bad_path, "HugeSB\n3;base.Stormtrooper\n# Sideboard\n3;base.AmmoFactory\n3;base.FlameSweep\n3;base.Prefire\n3;base.Barracks\n3;base.HitTeam\n1;base.DeploymentTruck\n")
+	ctx.write_deck(bad_path, "HugeSB\n3;base.CinderMilitant\n# Sideboard\n3;base.SalvageOrdnanceShop\n3;base.ScorchedEarth\n3;base.IncendiaryDoctrine\n3;base.StrikeCellSafehouse\n3;base.BreachCell\n1;base.TroopCarrier\n")
 	var r_bad_sb := DeckSideboardFile.read_deck_file(bad_path)
 	ctx.expect(r_bad_sb.has("error"), "DeckSideboardFile rejects sideboards exceeding 15 cards")
 
 	# 2. DeckClipboard # Sideboard export/import & BO3-1A enforcement
 	var clip_exp := DeckClipboard.format_deck_export("Clip Bo3", [c_storm, c_storm], [c_storm, c_ammo])
-	ctx.expect(clip_exp.contains("# Sideboard") and clip_exp.contains("1;base.AmmoFactory"),
+	ctx.expect(clip_exp.contains("# Sideboard") and clip_exp.contains("1;base.SalvageOrdnanceShop"),
 		"DeckClipboard exports # Sideboard section when sideboard is non-empty")
 	var clip_imp := DeckClipboard.parse_deck_text(clip_exp, sample_coll)
 	ctx.expect(clip_imp.ok and clip_imp.cards.size() == 2 and clip_imp.sideboard_cards.size() == 2,
 		"DeckClipboard round-trips Main + Sideboard cleanly")
-	var clip_bad := DeckClipboard.parse_deck_text("# Over\n3;base.Stormtrooper\n# Sideboard\n1;base.Stormtrooper\n", sample_coll)
+	var clip_bad := DeckClipboard.parse_deck_text("# Over\n3;base.CinderMilitant\n# Sideboard\n1;base.CinderMilitant\n", sample_coll)
 	ctx.expect(not clip_bad.ok and not clip_bad.errors.is_empty(),
 		"DeckClipboard rejects >3 combined copies across Main + Sideboard (BO3-1A)")
 
@@ -158,15 +158,15 @@ static func run(ctx):
 
 	# 5. RankedProfileSocket Bo3 JoinQueue serialization & NewGame.series decoding
 	var cap_profile := CaptureProfileSocket.new()
-	GS.game_decklist = ["3;base.Stormtrooper", "3;base.FlameStrike"]
-	Bo3StateStore.set_game_sideboard(["2;base.AmmoFactory"])
+	GS.game_decklist = ["3;base.CinderMilitant", "3;base.IncendiaryStrike"]
+	Bo3StateStore.set_game_sideboard(["2;base.SalvageOrdnanceShop"])
 	cap_profile.joinQueue(GS.Types.GameType.BO3_CONSTRUCTED)
 	ctx.expect(cap_profile.sent.size() == 1, "RankedProfileSocket sends BO3_CONSTRUCTED JoinQueue")
 	var decoded_jq := GS.ClientMessages.ClientMessage.new()
 	ctx.expect(decoded_jq.from_bytes(cap_profile.sent[0]) == GS.ClientMessages.PB_ERR.NO_ERRORS
 		and decoded_jq.has_joinQueue()
 		and decoded_jq.get_joinQueue().get_gameType() == GS.Types.GameType.BO3_CONSTRUCTED
-		and decoded_jq.get_joinQueue().get_sideboard() == ["2;base.AmmoFactory"],
+		and decoded_jq.get_joinQueue().get_sideboard() == ["2;base.SalvageOrdnanceShop"],
 		"Bo3 JoinQueue protobuf encodes gameType and sideboard entries")
 
 	var ng_msg := GS.ServerMessages.ServerMessage.new()
@@ -237,13 +237,13 @@ static func run(ctx):
 	sb_st.set_playerWins(1)
 	sb_st.set_opponentWins(0)
 	var main_45 := [
-		"3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-		"3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-		"3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-		"3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
-		"3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.Prefire",
+		"3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+		"3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+		"3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+		"3;base.FieldTactician", "3;base.StrikeCellSafehouse", "3;base.TroopCarrier",
+		"3;base.ScorchedEarth", "3;base.InsurgentCommander", "3;base.IncendiaryDoctrine",
 	]
-	var sb_6 := ["3;base.AmmoFactory", "3;base.NuclearBlast"]
+	var sb_6 := ["3;base.SalvageOrdnanceShop", "3;base.AlchemicalCataclysm"]
 	for m in main_45:
 		sb_st.add_currentMainDeck(m)
 		sb_st.add_registeredMainDeck(m)
@@ -268,13 +268,13 @@ static func run(ctx):
 		"SideboardOverlay loads 45-card Main and 6-card Sideboard as legal")
 
 	# Asymmetric swap: bring 2 AmmoFactory in -> 47 main + 4 SB (legal!)
-	ctx.expect(overlay.move_to_main("base.AmmoFactory", 2),
+	ctx.expect(overlay.move_to_main("base.SalvageOrdnanceShop", 2),
 		"SideboardOverlay moves cards Sideboard -> Main")
 	ctx.expect(overlay.get_main_count() == 47 and overlay.get_sideboard_count() == 4 and overlay.is_current_selection_legal(),
 		"Asymmetric swap (47 main + 4 SB) remains legal under BO3-3A")
 
 	# Move 3 cards out of main -> 44 main (illegal -> Ready disabled!)
-	ctx.expect(overlay.move_to_sideboard("base.Stormtrooper", 3),
+	ctx.expect(overlay.move_to_sideboard("base.CinderMilitant", 3),
 		"SideboardOverlay moves cards Main -> Sideboard")
 	ctx.expect(overlay.get_main_count() == 44 and not overlay.is_current_selection_legal() and overlay.ready_button.disabled,
 		"SideboardOverlay disables READY / LOCK IN when Constructed Main < 45")
@@ -311,9 +311,9 @@ static func run(ctx):
 		"SeriesNextGame hides SideboardOverlay and updates series pill to Game 2 (1–0)")
 
 	# Final GameEnd (seriesComplete=true) reverts client decks, marks match victory, and renders Bo3 score
-	Bo3StateStore.set_registered_decks(["3;base.Stormtrooper"], ["2;base.AmmoFactory"])
-	GS.game_decklist = ["1;base.Stormtrooper"]
-	Bo3StateStore.set_game_sideboard(["3;base.AmmoFactory"])
+	Bo3StateStore.set_registered_decks(["3;base.CinderMilitant"], ["2;base.SalvageOrdnanceShop"])
+	GS.game_decklist = ["1;base.CinderMilitant"]
+	Bo3StateStore.set_game_sideboard(["3;base.SalvageOrdnanceShop"])
 	var fin_msg := GS.ServerGameMessages.ServerGameMessage.new()
 	var fin_ge := fin_msg.new_gameEnd()
 	fin_ge.set_win(true)
@@ -331,7 +331,7 @@ static func run(ctx):
 	fin_ser.set_seriesWin(true)
 	cap_game.decode_proto_message(fin_msg.to_bytes())
 	ctx.expect(cap_game._game_ended, "Final Bo3 GameEnd marks match socket ended")
-	ctx.expect(GS.game_decklist == ["3;base.Stormtrooper"] and Bo3StateStore.get_game_sideboard() == ["2;base.AmmoFactory"],
+	ctx.expect(GS.game_decklist == ["3;base.CinderMilitant"] and Bo3StateStore.get_game_sideboard() == ["2;base.SalvageOrdnanceShop"],
 		"Final Bo3 GameEnd auto-reverts client deck & sideboard to registered originals")
 	var result_str := BoardResultText.format_result(fin_game, true, false)
 	ctx.expect("MATCH VICTORY" in result_str and "2–0" in result_str,

@@ -229,14 +229,14 @@ static func run(ctx) -> void:
 	var f := FileAccess.open(sb_deck_path, FileAccess.WRITE)
 	f.store_string("Coherence Bo3 Deck\n")
 	for cid in [
-		"base.TacticalBriefing", "base.BlitzRobbers", "base.ExplosiveShot",
-		"base.PuncturingRounds", "base.Stormtrooper", "base.FireAtWill",
-		"base.FlameStrike", "base.HitTeam", "base.TacticalGenius",
-		"base.Barracks", "base.DeploymentTruck", "base.FlameSweep",
-		"base.InsurgentCommander", "base.Prefire", "base.AmmoFactory",
+		"base.TacticalBriefing", "base.ShockRaiders", "base.ExplosiveShot",
+		"base.PuncturingRounds", "base.CinderMilitant", "base.BarricadeVolley",
+		"base.IncendiaryStrike", "base.BreachCell", "base.FieldTactician",
+		"base.StrikeCellSafehouse", "base.TroopCarrier", "base.ScorchedEarth",
+		"base.InsurgentCommander", "base.IncendiaryDoctrine", "base.SalvageOrdnanceShop",
 	]:
 		f.store_string("3;%s\n" % cid)
-	f.store_string("# Sideboard\n2;base.NuclearBlast\n1;base.WarEconomy\n")
+	f.store_string("# Sideboard\n2;base.AlchemicalCataclysm\n1;base.WarEconomy\n")
 	f.close()
 	runs._on_deck_file_selected(sb_deck_path)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(sb_deck_path))
@@ -253,8 +253,8 @@ static func run(ctx) -> void:
 		"wins": 2,
 		"losses": 1,
 		"best_of_three": true,
-		"active_deck": ["45;base.Stormtrooper"],
-		"sideboard": ["2;base.FlameStrike", "1;base.ExplosiveShot"],
+		"active_deck": ["45;base.CinderMilitant"],
+		"sideboard": ["2;base.IncendiaryStrike", "1;base.ExplosiveShot"],
 		"draft_pool": [],
 		"match_ids": ["m1", "m2", "m3"],
 		"deck_locked": true,

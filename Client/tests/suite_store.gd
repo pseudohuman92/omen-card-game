@@ -55,12 +55,12 @@ static func run(ctx) -> void:
 	var cm_eq = GS.ClientMessages.ClientMessage.new()
 	var eq_req = cm_eq.new_equipCosmetic()
 	eq_req.set_itemId("foil_etched_gold")
-	eq_req.set_targetCardId("base.OptimalPrimo")
+	eq_req.set_targetCardId("base.DirectorateApexRig")
 	var cm_eq_dec = GS.ClientMessages.ClientMessage.new()
 	ctx.expect(cm_eq_dec.from_bytes(cm_eq.to_bytes()) == GS.ClientMessages.PB_ERR.NO_ERRORS
 		and cm_eq_dec.has_equipCosmetic()
 		and cm_eq_dec.get_equipCosmetic().get_itemId() == "foil_etched_gold"
-		and cm_eq_dec.get_equipCosmetic().get_targetCardId() == "base.OptimalPrimo",
+		and cm_eq_dec.get_equipCosmetic().get_targetCardId() == "base.DirectorateApexRig",
 		"EquipCosmetic protobuf request round-trips cleanly in GDScript")
 
 	# 3. RankedProfileSocket decodes LoginResponse store fields, StoreCatalogResponse, PurchaseResult, EquipCosmeticResponse.
@@ -244,7 +244,7 @@ static func run(ctx) -> void:
 	store._on_confirm_primary_pressed()
 	await ctx.get_tree().process_frame
 	ctx.expect(not store.confirm_overlay.visible
-		and CardVariantCatalog.get_preference("base.OptimalPrimo")["art_variant_id"] == "alt_01"
+		and CardVariantCatalog.get_preference("base.DirectorateApexRig")["art_variant_id"] == "alt_01"
 		and store.primary_action_button.text == "EQUIPPED",
 		"Instant equip applies acquired alt_01 variant immediately and marks store item EQUIPPED")
 

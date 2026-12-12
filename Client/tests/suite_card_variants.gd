@@ -42,9 +42,9 @@ static func run(ctx) -> void:
 	var flagship_pairs := [
 		["base.OracleofSingularity", "base", "Oracle of Singularity"],
 		["base.ApexPredator", "base", "Apex Predator"],
-		["base.PactAscendant", "base", "Exalted Pactkeeper"],
-		["base.NuclearBlast", "base", "Alchemical Cataclysm"],
-		["base.OptimalPrimo", "base", "Directorate Apex Rig"],
+		["base.ExaltedPactkeeper", "base", "Exalted Pactkeeper"],
+		["base.AlchemicalCataclysm", "base", "Alchemical Cataclysm"],
+		["base.DirectorateApexRig", "base", "Directorate Apex Rig"],
 	]
 	for pair in flagship_pairs:
 		var cid: String = pair[0]
@@ -209,7 +209,7 @@ static func run(ctx) -> void:
 
 	# Reload from disk to verify persistence round-trip.
 	CardVariantCatalog._loaded = false
-	var reloaded_pref := CardVariantCatalog.get_preference("base.OptimalPrimo")
+	var reloaded_pref := CardVariantCatalog.get_preference("base.DirectorateApexRig")
 	ctx.expect(str(reloaded_pref["art_variant_id"]) == "alt_01"
 		and int(reloaded_pref["foil_style"]) == CardVariantCatalog.FOIL_ETCHED_GOLD,
 		"Card variant preference persists across reload via user://card_variants.cfg")
@@ -235,14 +235,14 @@ static func run(ctx) -> void:
 	ctx.expect(write_res.ok, "DeckSideboardFile writes mixed standard/alt/foil Main + Sideboard deck")
 	var read_res := DeckSideboardFile.read_deck_file(var_deck_path)
 	ctx.expect(not read_res.has("error")
-		and read_res.lines.has("1;base.NuclearBlast")
-		and read_res.lines.has("1;base.NuclearBlast|art=alt_01,foil=VOID_FOIL")
-		and read_res.sideboard_lines == ["1;base.NuclearBlast|foil=PRISM_SHEEN"],
+		and read_res.lines.has("1;base.AlchemicalCataclysm")
+		and read_res.lines.has("1;base.AlchemicalCataclysm|art=alt_01,foil=VOID_FOIL")
+		and read_res.sideboard_lines == ["1;base.AlchemicalCataclysm|foil=PRISM_SHEEN"],
 		"DeckSideboardFile round-trips mixed cosmetic specs and keeps legacy plain format for standard cards")
 
 	# Exceeding 3 combined copies across mixed variants must be rejected!
 	var bad_var_path := "user://variants_overcap_%d.deck" % Time.get_ticks_usec()
-	ctx.write_deck(bad_var_path, "TooManyVariants\n2;base.NuclearBlast|art=alt_01\n# Sideboard\n2;base.NuclearBlast|foil=ETCHED_GOLD\n")
+	ctx.write_deck(bad_var_path, "TooManyVariants\n2;base.AlchemicalCataclysm|art=alt_01\n# Sideboard\n2;base.AlchemicalCataclysm|foil=ETCHED_GOLD\n")
 	ctx.expect(DeckSideboardFile.read_deck_file(bad_var_path).has("error"),
 		"DeckSideboardFile rejects >3 combined copies across mixed alt-art and foil entries (BO3-1A)")
 
@@ -252,7 +252,7 @@ static func run(ctx) -> void:
 	ctx.expect(clip_parsed.ok and clip_parsed.cards.size() == 2 and clip_parsed.sideboard_cards.size() == 1
 		and CardVariantCatalog.get_card_art_variant_id(clip_parsed.cards[0]) != CardVariantCatalog.get_card_art_variant_id(clip_parsed.cards[1]),
 		"DeckClipboard round-trips mixed standard and alt-art/foil copies accurately")
-	var clip_over := DeckClipboard.parse_deck_text("2;base.NuclearBlast|art=alt_01\n2;base.NuclearBlast|foil=VOID_FOIL\n", [cat_std])
+	var clip_over := DeckClipboard.parse_deck_text("2;base.AlchemicalCataclysm|art=alt_01\n2;base.AlchemicalCataclysm|foil=VOID_FOIL\n", [cat_std])
 	ctx.expect(not clip_over.ok, "DeckClipboard rejects >3 total copies across different cosmetic variants")
 
 	# 7. GameStateDeltaApplier preserves art_variant_id and foil_style through delta upsert/move.

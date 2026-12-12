@@ -5,19 +5,19 @@ const CREATED = {
     "base.ExplosiveShot"
   ],
   "Strike Cell Safehouse": [
-    "base.Stormtrooper"
+    "base.CinderMilitant"
   ],
   "Crimson Warmonger": [
-    "base.Stormtrooper"
+    "base.CinderMilitant"
   ],
   "Troop Carrier": [
-    "base.Stormtrooper"
+    "base.CinderMilitant"
   ],
   "Dropship": [
     "base.Sentry"
   ],
   "Deathless Spawn": [
-    "base.EternalSpawn"
+    "base.DeathlessSpawn"
   ],
   "Reanimation Chamber": [
     "token.Bat"
@@ -59,7 +59,7 @@ const CREATED = {
     "base.ExperimentalBreakthrough"
   ],
   "Encyclopedia of Mutations": [
-    "base.ExperimentalSerum"
+    "base.MutagenicSerum"
   ],
   "The Forbidden Testament": [
     "base.InfernalContract"
@@ -77,7 +77,7 @@ const CREATED = {
     "set2.ForbiddenAutopsy"
   ],
   "Ballistic Theory": [
-    "set2.CombustionFormula"
+    "set2.PrecisionDetonation"
   ],
   "Predictive Defense": [
     "set2.DefensiveCalculation"
@@ -92,7 +92,7 @@ const CREATED = {
     "set2.ReinforcedTissue"
   ],
   "Rites of Ruin": [
-    "set2.LastCredit"
+    "set2.DesperateBargain"
   ],
   "Funeral Rites": [
     "set2.FallenGuardian"

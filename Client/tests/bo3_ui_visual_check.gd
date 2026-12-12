@@ -58,17 +58,17 @@ func _sample_card(set_code: String, card_name: String, cost: String, color_enum:
 
 func _constructed_main() -> Array[String]:
 	return [
-		"3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-		"3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-		"3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-		"3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
-		"3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.Prefire",
+		"3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+		"3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+		"3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+		"3;base.FieldTactician", "3;base.StrikeCellSafehouse", "3;base.TroopCarrier",
+		"3;base.ScorchedEarth", "3;base.InsurgentCommander", "3;base.IncendiaryDoctrine",
 	]
 
 func _constructed_sb() -> Array[String]:
 	return [
-		"3;base.AmmoFactory", "3;base.NuclearBlast", "3;base.AirBlaster",
-		"3;base.Banish", "3;base.Disassemble",
+		"3;base.SalvageOrdnanceShop", "3;base.AlchemicalCataclysm", "3;base.GuardianDrone",
+		"3;base.Interdiction", "3;base.ForcedWithdrawal",
 	]
 
 func _run_capture() -> void:
@@ -197,7 +197,7 @@ func _run_capture() -> void:
 
 	# 5. Between-Game Draft Bo3 Sideboarding Overlay (Game 3, 1–1, 30–40 bounds)
 	var draft_main := _constructed_main().slice(0, 11) # 33 cards
-	var draft_sb := ["3;base.DeploymentTruck", "2;base.FlameSweep", "2;base.Prefire"] # 7 cards
+	var draft_sb := ["3;base.TroopCarrier", "2;base.ScorchedEarth", "2;base.IncendiaryDoctrine"] # 7 cards
 	board._on_sideboard_updated({
 		"series_id": "vis-bo3-draft",
 		"next_game_number": 3,

@@ -9,11 +9,11 @@ const RankedProfileSocket = preload("res://src/MainMenu/RankedProfileSocket.gd")
 
 static func _sample_constructed_deck() -> Array[String]:
 	return [
-		"3;base.TacticalBriefing", "3;base.BlitzRobbers", "3;base.ExplosiveShot",
-		"3;base.PuncturingRounds", "3;base.Stormtrooper", "3;base.FireAtWill",
-		"3;base.FlameStrike", "3;base.HitTeam", "3;base.RecklessMercenary",
-		"3;base.TacticalGenius", "3;base.Barracks", "3;base.DeploymentTruck",
-		"3;base.FlameSweep", "3;base.InsurgentCommander", "3;base.Prefire",
+		"3;base.TacticalBriefing", "3;base.ShockRaiders", "3;base.ExplosiveShot",
+		"3;base.PuncturingRounds", "3;base.CinderMilitant", "3;base.BarricadeVolley",
+		"3;base.IncendiaryStrike", "3;base.BreachCell", "3;base.RecklessMercenary",
+		"3;base.FieldTactician", "3;base.StrikeCellSafehouse", "3;base.TroopCarrier",
+		"3;base.ScorchedEarth", "3;base.InsurgentCommander", "3;base.IncendiaryDoctrine",
 	]
 
 static func _sample_draft_pool_40() -> Array[String]:
@@ -108,11 +108,11 @@ static func run(ctx) -> void:
 	var cm_start = GS.ClientMessages.ClientMessage.new()
 	var sr = cm_start.new_startRun()
 	sr.set_format(GS.ClientMessages.RunFormat.RUN_FORMAT_CONSTRUCTED)
-	sr.add_decklist("3;base.Stormtrooper")
+	sr.add_decklist("3;base.CinderMilitant")
 	var cm_decoded = GS.ClientMessages.ClientMessage.new()
 	ctx.expect(cm_decoded.from_bytes(cm_start.to_bytes()) == GS.ClientMessages.PB_ERR.NO_ERRORS
 		and cm_decoded.has_startRun()
-		and cm_decoded.get_startRun().get_decklist() == ["3;base.Stormtrooper"],
+		and cm_decoded.get_startRun().get_decklist() == ["3;base.CinderMilitant"],
 		"StartRun protobuf request round-trips cleanly in GDScript")
 
 	var cm_edit = GS.ClientMessages.ClientMessage.new()

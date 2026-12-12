@@ -26,7 +26,7 @@ const TAB_THEMES := "themes"
 const TAB_EMOTES := "emotes"
 
 const CARD_PREVIEW_METADATA: Dictionary = {
-	"base.OptimalPrimo": {
+	"base.DirectorateApexRig": {
 		"name": "Directorate Apex Rig",
 		"cost": "6",
 		"color": GS.Types.Knowledge.YELLOW,
@@ -42,7 +42,7 @@ const CARD_PREVIEW_METADATA: Dictionary = {
 		"type": "Unit",
 		"desc": "Forecast 3.\nWhen you play a Blue card, draw a card.",
 	},
-	"base.NuclearBlast": {
+	"base.AlchemicalCataclysm": {
 		"name": "Alchemical Cataclysm",
 		"cost": "7",
 		"color": GS.Types.Knowledge.RED,
@@ -58,7 +58,7 @@ const CARD_PREVIEW_METADATA: Dictionary = {
 		"type": "Unit",
 		"desc": "Adapt 2, Trample.\nAt end of turn, heal 2.",
 	},
-	"base.PactAscendant": {
+	"base.ExaltedPactkeeper": {
 		"name": "Exalted Pactkeeper",
 		"cost": "5",
 		"color": GS.Types.Knowledge.PURPLE,
@@ -865,7 +865,7 @@ func _rebuild_preview_stage(item: Dictionary) -> void:
 	var accent := Color(str(item.get("accent_hex", "#C8A24B")))
 
 	if cat == StoreState.CAT_CARD_VARIANT or cat == StoreState.CAT_FOIL_STYLE:
-		var target_card := str(item.get("target_id", "base.OptimalPrimo"))
+		var target_card := str(item.get("target_id", "base.DirectorateApexRig"))
 		var art_id := str(item.get("variant_id", ""))
 		var foil := int(item.get("foil_style", CardVariantCatalog.FOIL_STANDARD))
 		var card_proto = _build_preview_card_proto(target_card, art_id, foil)
@@ -996,7 +996,7 @@ func _rebuild_preview_stage(item: Dictionary) -> void:
 		preview_caption_label.text = "IN-MATCH STICKER EMOTE  ·  MUTE-RESPECTING & RATE-LIMITED"
 
 func _build_preview_card_proto(canonical_id: String, art_id: String, foil_style: int):
-	var meta: Dictionary = CARD_PREVIEW_METADATA.get(canonical_id, CARD_PREVIEW_METADATA["base.OptimalPrimo"])
+	var meta: Dictionary = CARD_PREVIEW_METADATA.get(canonical_id, CARD_PREVIEW_METADATA["base.DirectorateApexRig"])
 	var c = GS.ServerMessages.CardP.new()
 	c.set_id("store-preview-" + canonical_id)
 	c.set_set("base")

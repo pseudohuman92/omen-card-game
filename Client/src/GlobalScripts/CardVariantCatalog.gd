@@ -81,7 +81,7 @@ const FLAGSHIP_ART_VARIANTS: Dictionary = {
 			"unlock_sku": "sku_art_base_apexpredator_alt_01",
 		}
 	],
-	"base.PactAscendant": [
+	"base.ExaltedPactkeeper": [
 		{
 			"art_variant_id": "alt_01",
 			"card_name": "Exalted Pactkeeper",
@@ -90,7 +90,7 @@ const FLAGSHIP_ART_VARIANTS: Dictionary = {
 			"unlock_sku": "sku_art_base_pactascendant_alt_01",
 		}
 	],
-	"base.NuclearBlast": [
+	"base.AlchemicalCataclysm": [
 		{
 			"art_variant_id": "alt_01",
 			"card_name": "Alchemical Cataclysm",
@@ -99,7 +99,7 @@ const FLAGSHIP_ART_VARIANTS: Dictionary = {
 			"unlock_sku": "sku_art_base_nuclearblast_alt_01",
 		}
 	],
-	"base.OptimalPrimo": [
+	"base.DirectorateApexRig": [
 		{
 			"art_variant_id": "alt_01",
 			"card_name": "Directorate Apex Rig",
@@ -113,7 +113,7 @@ const FLAGSHIP_ART_VARIANTS: Dictionary = {
 const TRANSFORM_VARIANT_LINKS: Dictionary = {
 	"base.ProbabilityEngine": "base.OracleofSingularity",
 	"base.AlphaPredator": "base.ApexPredator",
-	"base.PactKeeper": "base.PactAscendant",
+	"base.PactKeeper": "base.ExaltedPactkeeper",
 }
 
 static var _settings_path_override := ""

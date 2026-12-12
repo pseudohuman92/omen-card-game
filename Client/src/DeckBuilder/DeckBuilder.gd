@@ -401,7 +401,7 @@ func _setup_clipboard_controls() -> void:
 		import_text_edit = TextEdit.new()
 		import_text_edit.name = "ImportTextEdit"
 		import_text_edit.custom_minimum_size = Vector2(560, 260)
-		import_text_edit.placeholder_text = "# My Ash Deck\n3;base.BlitzRobbers\n# Sideboard\n2;base.FlameSweep"
+		import_text_edit.placeholder_text = "# My Ash Deck\n3;base.ShockRaiders\n# Sideboard\n2;base.ScorchedEarth"
 		import_text_edit.add_theme_font_override("font", BODY_FONT)
 		import_text_edit.add_theme_font_size_override("font_size", 17)
 		vbox.add_child(import_text_edit)

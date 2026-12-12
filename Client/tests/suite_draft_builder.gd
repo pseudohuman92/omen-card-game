@@ -46,7 +46,7 @@ static func run(ctx):
 	var renamed_draft_card = ctx.sample_card(GS.Types, "2")
 	renamed_draft_card.set_set("base")
 	renamed_draft_card.set_name("Shock Raiders")
-	ctx.expect(screen._card_key(renamed_draft_card) == "base.BlitzRobbers",
+	ctx.expect(screen._card_key(renamed_draft_card) == "base.ShockRaiders",
 		"DeckBuilder draft mode maps renamed draft cards to canonical server pool keys")
 	await preload("res://tests/VisualEvidence.gd").capture(ctx.get_tree(), "draft")
 	GS.draft_pool_decklist.clear()
