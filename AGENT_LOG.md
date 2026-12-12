@@ -103,3 +103,9 @@
   - `GATE-5`: Approved 65-card `{Y}` 1:1 rename matrix.
   - `GATE-6`: Approved Covenant Angelic/Infernal/Old-God re-anchor (`base.Bat` → **`Censer Wisp`**).
 - **Scheduled:** `OMEN-PALE-COURT-SHIFT-001` promoted to **Wave 12E (Next immediately after Wave 12D `AUTH-UI-001` ∥ `BALANCE-004`)**.
+
+## 2026-12-12 — OMEN-AUTH-UI-001 Merged (`a805aad189eb`) & OMEN-HISTORY-001 Launched (∥ BALANCE-004)
+- **Merged `OMEN-AUTH-UI-001` (`a805aad189eb`):**
+  - Dedicated Dark Low Fantasy `LoginScreen` (`Client/src/Auth/LoginScreen.{tscn,gd}`), Email/Password (*Sign In* / *Create Account*, show/hide, inline validation, *Remember Me*), federated buttons (*Google*, *Discord*, *GitHub*, *itch.io*), prominent *"Play as Guest"*, auto-resume (`"Signing in..."`), clean Sign-Out back to `LoginScreen`, Server `OAuthProviderRegistry` + `OfflineMockOAuthProvider` + additive proto (`GetAuthProviders`, `AuthenticateOAuth`), and `Guides/docs/AUTH_LOGIN_DESIGN.md`.
+  - Verified: `protocol` PASS, `server` `1,661/1,661`, Client `11/11` (incl. `suite_auth_login.gd`), `python` `120/120`, `integration:full` `146/146`, `xvfb-run -a` `4/4` screenshots inspected.
+- **Launched `OMEN-HISTORY-001` (`Model: "pro"`, ∥ active `OMEN-BALANCE-004`):** Cloud decks in `DeckSelect`, player profile stats, match history & Replay Viewer.

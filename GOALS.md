@@ -4,11 +4,10 @@
 
 ## Max-Parallelism Wave Roadmap (2026-12-12 — P1 Front-Loaded, Zero Write Overlap)
 
-- **Waves 0–11 + W12A–C Done:** 75+ goals merged on `main`, incl. `MODES-001` (`cc1e090`), `ALT-ART-STYLES-001` (`744d815`), `BALANCE-003` (`062df48`), `CLIENT-POLISH-002` (`9b0505a`), `AUDIO-003` (`1834520`), `NET-TERMINOLOGY-001` (`0d37fcf`), and `FACTION-006` Concept PDF (`80ca3a0`).
-- **Wave 12 — Core Playability, Balance, Auth, Pale Court Shift & History (P1):**
-  - **W12D (2× Active NOW):** `AUTH-UI-001` (P1, Login Screen + Guest) **∥** `BALANCE-004` (P1, approved `BALANCE-003` buffs/nerfs, Draft collation & AI)
-  - **W12E (Approved Next):** `PALE-COURT-SHIFT-001` (P1 — **Aegis → Sunset-Gold Pale Court `{Y}`** [`Ward`, `Rouse N`, `Conclave N`, unified non-numeric `Seal`, 65 renames] & **Covenant → Angelic/Infernal/Old Gods** [`Censer Wisp`])
-  - **W12F:** `HISTORY-001` (P1, Cloud decks, stats & replays)
+- **Waves 0–11 + W12A–D Done:** 76+ goals merged on `main`, incl. `MODES-001`, `ALT-ART-STYLES-001`, `BALANCE-003`, `CLIENT-POLISH-002`, `AUDIO-003`, `NET-TERMINOLOGY-001`, `FACTION-006` Concept PDF, and `AUTH-UI-001` (`a805aad`).
+- **Wave 12 — Core Playability, Balance, History & Pale Court Shift (P1):**
+  - **W12D/E (2× Active NOW):** `BALANCE-004` (P1, approved `BALANCE-003` buffs/nerfs, Draft collation & AI) **∥** `HISTORY-001` (P1, Cloud decks, profile stats, match history & replay viewer — 100% disjoint!)
+  - **W12F (Approved Next):** `PALE-COURT-SHIFT-001` (P1 — **Aegis → Sunset-Gold Pale Court `{Y}`** [`Ward`, `Rouse N`, `Conclave N`, unified non-numeric `Seal`, 65 renames] & **Covenant → Angelic/Infernal/Old Gods** [`Censer Wisp`])
 - **Wave 13 — Cosmetics, Lore, Retention, Social & Puzzles (P2):**
   - **W13A (2× Parallel):** `BOOSTER-OPENING-001` (Store/DeckBuilder/proto) **∥** `LORE-007` (Lore/Codex/MainMenu — 100% disjoint!)
   - **W13B → W13E:** `PROGRESSION-001` → `BATTLE-PASS-001` → `SOCIAL-002` → `PUZZLES-001`
@@ -20,10 +19,9 @@
 
 | Goal ID | Pri | Wave / Status | Dependencies | Tracker |
 | :--- | :-: | :--- | :--- | :--- |
-| `OMEN-AUTH-UI-001` | P1 | **W12D Active (∥ BALANCE-4)** — Dedicated Login Screen (Email/Password, Google/Discord/GitHub/itch.io seam & Play as Guest) | `OPS-001`, `UI-ASSETS-001`, `NET-TERMINOLOGY-001` (done) | [AUTH-UI-001](goals/OMEN-AUTH-UI-001.md) |
-| `OMEN-BALANCE-004` | P1 | **W12D Active (∥ AUTH)** — Apply approved `BALANCE-003` Set 2 hybrid buffs, Blue soft nerf, Draft pair-normalized collation & AI heuristic tuning | `BALANCE-003`, `NET-TERMINOLOGY-001` (done) | [BALANCE-004](goals/OMEN-BALANCE-004.md) |
-| `OMEN-PALE-COURT-SHIFT-001` | P1 | **W12E Approved Next** — Execute **Aegis → Sunset-Gold Pale Court `{Y}`** (`Ward`, `Rouse N`, `Conclave N`, unified non-numeric `Seal`, 65 renames) & **Covenant → Angelic/Infernal/Old Gods** (`Censer Wisp`) | `FACTION-006` (done `80ca3a0`), `BALANCE-004`, `AUTH-UI-001` | [PALE-SHIFT](goals/OMEN-PALE-COURT-SHIFT-001.md) |
-| `OMEN-HISTORY-001` | P1 | **W12F** — Cloud decks (in Deck Select), profile stats, match history & replay viewer | `DB-001`, `BO3-001`, `DECK-UX-001` (done), `PALE-COURT-SHIFT-001` | [HISTORY-001](goals/OMEN-HISTORY-001.md) |
+| `OMEN-BALANCE-004` | P1 | **W12D Active (∥ HISTORY-001)** — Apply approved `BALANCE-003` Set 2 hybrid buffs, Blue soft nerf, Draft pair-normalized collation & AI heuristic tuning | `BALANCE-003`, `NET-TERMINOLOGY-001` (done) | [BALANCE-004](goals/OMEN-BALANCE-004.md) |
+| `OMEN-HISTORY-001` | P1 | **W12E Active (∥ BALANCE-004)** — Cloud decks (in Deck Select), profile stats, match history & replay viewer | `DB-001`, `BO3-001`, `DECK-UX-001`, `AUTH-UI-001` (done) | [HISTORY-001](goals/OMEN-HISTORY-001.md) |
+| `OMEN-PALE-COURT-SHIFT-001` | P1 | **W12F Approved Next** — Execute **Aegis → Sunset-Gold Pale Court `{Y}`** (`Ward`, `Rouse N`, `Conclave N`, unified non-numeric `Seal`, 65 renames) & **Covenant → Angelic/Infernal/Old Gods** (`Censer Wisp`) | `FACTION-006` (done `80ca3a0`), `BALANCE-004`, `HISTORY-001` | [PALE-SHIFT](goals/OMEN-PALE-COURT-SHIFT-001.md) |
 | `OMEN-BOOSTER-OPENING-001` | P2 | **W13A (∥ LORE-007)** — Set-specific zero-duplicate cosmetic boosters, tear anim, proportional refund & `"Apply to All Eligible Cards"` | `STORE-001`, `TEXTLESS-001`, `UI-ASSETS-001` (done), `HISTORY-001` | [BOOSTER-001](goals/OMEN-BOOSTER-OPENING-001.md) |
 | `OMEN-LORE-007` | P2 | **W13A (∥ BOOSTER-001)** — Glossary, Set 2 narrative arc, vignettes & in-client Codex | `LORE-006`, `SET-001` (done), `NET-TERMINOLOGY-001` | [LORE-007](goals/OMEN-LORE-007.md) |
 | `OMEN-PROGRESSION-001` | P2 | **W13B** — Daily quests, achievements, ranked leaderboards & monthly seasons | `RANK-001`, `RUNS-001`, `STORE-001` (done), `BOOSTER-OPENING-001` | [PROGRESSION-001](goals/OMEN-PROGRESSION-001.md) |
