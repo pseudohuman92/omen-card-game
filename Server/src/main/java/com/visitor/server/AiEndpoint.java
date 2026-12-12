@@ -145,7 +145,8 @@ public class AiEndpoint implements GameEndpointInterface {
                 sender.enqueue(message.toByteArray(), isTerminal ? () -> trace("OMEN_AI_TERMINAL_SEND_COMPLETE") : null);
             } else if (message.hasGameEnd()) trace("OMEN_AI_TERMINAL_SESSION_UNAVAILABLE");
         } else if (aiId != null && aiId.equals(targetId)) {
-            ClientGameMessage response = AiPlayer.getResponse(message, aiId);
+            com.visitor.game.AiStrategy.StrategyProfile profile = gameServer.getAiStrategyProfile(gameID);
+            ClientGameMessage response = AiPlayer.getResponse(message, aiId, profile);
             if (response != null) CompletableFuture.delayedExecutor(ACTION_DELAY_MS, TimeUnit.MILLISECONDS)
                     .execute(() -> gameServer.handleGameMessage(gameID, aiId, response));
         }

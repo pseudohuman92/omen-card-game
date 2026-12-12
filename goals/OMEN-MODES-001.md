@@ -37,8 +37,18 @@ Unlock Set 2 at runtime, ship 6-Pack Sealed, add universal queue cancellation, u
 
 ## Acceptance Criteria
 
-- [ ] Runtime `EXPANDED_ALL` (default) vs `SET1_STANDARD` format selector validated server-side across all queues, DeckBuilder, Draft, and AI.
-- [ ] 6-Pack Sealed (60-card pool → 30–40 deck + pool sideboard) and universal `CancelQueue` work end-to-end; rules recorded in `OMEN_Rules_Reference.md`.
-- [ ] AI supports difficulty tiers, 15 mono + Set 2 hybrid decks, new-keyword scoring, real Bo3 sideboarding, and AI Gauntlet Run practice.
-- [ ] `Guides/OMEN_Rules_Reference.md` explicitly states that activated abilities use the stack and triggered abilities do not use the stack and resolve immediately; Server implementation audited, any violations fixed, and JUnit regressions verify both behaviors.
-- [ ] Full Server, Protocol, Client, Integration (`--port 0`), and `xvfb-run -a` visual checks pass.
+- [x] Runtime `EXPANDED_ALL` (default) vs `SET1_STANDARD` format selector validated server-side across all queues, DeckBuilder, Draft, and AI.
+- [x] 6-Pack Sealed (60-card pool → 30–40 deck + pool sideboard) and universal `CancelQueue` work end-to-end; rules recorded in `OMEN_Rules_Reference.md`.
+- [x] AI supports difficulty tiers, 15 mono + Set 2 hybrid decks, new-keyword scoring, real Bo3 sideboarding, and AI Gauntlet Run practice.
+- [x] `Guides/OMEN_Rules_Reference.md` explicitly states that activated abilities use the stack and triggered abilities do not use the stack and resolve immediately; Server implementation audited, any violations fixed, and JUnit regressions verify both behaviors.
+- [x] Full Server, Protocol, Client, Integration (`--port 0`), and `xvfb-run -a` visual checks pass.
+
+## Local Verification (2026-12-12)
+
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py server` → `PASS | tests=1647 | failures=0 | errors=0 | skipped=0` (includes `OmenModes001Test` [12/12], `ActivatedVsTriggeredStackRuleTest` [2/2], `AiSimulationHarnessTest` [5/5], `StrainCardsTest` [14/14])
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python` → `PASS | tests=107 | failures=0 | errors=0`
+- `python3 Scripts/protocol_schema.py --check` + protocol tests → `PASS | schema_rc=0 | tests=4 | failures=0 | errors=0`
+- `goal_ctl.py verify OMEN-MODES-001` Client suites → `PASS` across all 11/11 suites (`regression`, `menu_and_assets` incl. `suite_modes_001.gd`, `deck_collection`, `socket_transport`, `sound_effects`, `tutorial_flow`, `incremental_updates`, `zone_movement`, `card_ui_controls`, `draft_builder`, `touch_controls`)
+- `python3 Scripts/run_backend_integration.py --root . --report /tmp/modes001_int.json --port 0 --scenario full` → `PASS | checks=146 | failures=0`
+- `xvfb-run -a` 1920×1080 captures visually inspected: MainMenu Format/AI Difficulty/6-Pack Sealed panel, DeckBuilder 60-card Sealed mode, TournamentRuns AI Gauntlet & 6-Pack Sealed tabs.
+

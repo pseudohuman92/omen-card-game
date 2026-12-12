@@ -508,6 +508,10 @@ public final class DraftAi {
                 if (details.hasTransforming()) score += 1.8;
             }
         }
+        // Set 2 dual-color hybrid payoff bonus (stronger rate on gold cards)
+        if (colors(card).size() == 2) {
+            score += 0.85;
+        }
         if (isRemoval(details)) score += 2.2;
         if (isCardAdvantage(details)) score += 1.6;
         return score;
@@ -531,6 +535,18 @@ public final class DraftAi {
         if (all.contains("Transform") || details.hasTransforming()) bonus += 1.5;
         if (all.contains("Vigilance")) bonus += 1.0;
         if (all.contains("Blitz")) bonus += 0.9;
+        // Set 2 / Balance-pass interaction keywords
+        if (all.contains("Shrapnel")) bonus += 1.45;
+        for (Types.KeywordP kw : details.getNumberedKeywordsList()) {
+            String kname = kw.getName();
+            if ("Shrapnel".equalsIgnoreCase(kname)) bonus += 1.1 + kw.getValue() * 0.45;
+            else if ("Mobilize".equalsIgnoreCase(kname)) bonus += 0.9 + kw.getValue() * 0.4;
+            else if ("Command".equalsIgnoreCase(kname)) bonus += 0.8 + kw.getValue() * 0.35;
+        }
+        String text = details.getDescription() == null ? "" : details.getDescription().toLowerCase(Locale.ROOT);
+        if (text.contains("lien")) bonus += 1.25;
+        if (text.contains("lockdown")) bonus += 1.35;
+        if (text.contains("displace")) bonus += 1.50;
         return bonus;
     }
 
@@ -539,13 +555,14 @@ public final class DraftAi {
         return text.contains("destroy") || text.contains("kill") || text.contains("banish")
                 || text.contains("exile") || text.contains("deal damage") || text.contains("deals damage")
                 || text.contains("damage to") || text.contains("return to hand")
+                || text.contains("displace") || text.contains("lockdown")
                 || details.getAbilityKeywordsList().contains("Killer");
     }
 
     private static boolean isCardAdvantage(Types.CardP details) {
         String text = details.getDescription() == null ? "" : details.getDescription().toLowerCase(Locale.ROOT);
         return text.contains("draw") || text.contains("search your deck")
-                || text.contains("forecast") || text.contains("insight");
+                || text.contains("forecast") || text.contains("insight") || text.contains("lien");
     }
 
     private static int curveBucket(int cost) {
@@ -602,5 +619,51 @@ public final class DraftAi {
         } catch (NumberFormatException ignored) {
             return 0;
         }
+    }
+
+    /**
+     * Builds a focused 30-card Sealed deck from a 60-card canonical Sealed pool
+     * ({@code "qty;set.CardName"} entries) using {@link DraftAi} color/curve valuation.
+     */
+    public static String[] buildSealedDeck(List<String> poolEntries) {
+        if (poolEntries == null || poolEntries.isEmpty()) {
+            return new String[0];
+        }
+        com.visitor.game.parts.Game dummy = new com.visitor.game.parts.Game();
+        Player p1 = new Player(dummy, "SealedBuilder", new String[0]);
+        Player p2 = new Player(dummy, "SealedOpponent", new String[0]);
+        dummy.addPlayers(p1, p2);
+        dummy.stopActiveClock();
+        p1.clock.interrupt();
+        p2.clock.interrupt();
+        UUID owner = p1.getId();
+        List<Card> poolCards = new ArrayList<>();
+        for (String line : poolEntries) {
+            if (line == null || line.isBlank()) continue;
+            String[] parts = line.split(";", -1);
+            if (parts.length != 2) continue;
+            int qty = Integer.parseInt(parts[0].trim());
+            String cardId = parts[1].trim();
+            for (int i = 0; i < qty; i++) {
+                Card c = com.visitor.helpers.HelperFunctions.createCard(dummy, owner, cardId);
+                if (c != null) {
+                    poolCards.add(c);
+                }
+            }
+        }
+        DraftAi builder = new DraftAi(StrategyProfile.IMPROVED);
+        List<Card> built = builder.buildDeck(poolCards);
+        Map<String, Integer> counts = new TreeMap<>();
+        for (Card c : built) {
+            String pkg = c.getClass().getPackageName();
+            String setCode = pkg.substring(pkg.lastIndexOf('.') + 1);
+            counts.merge(setCode + "." + c.getClass().getSimpleName(), 1, Integer::sum);
+        }
+        String[] out = new String[counts.size()];
+        int idx = 0;
+        for (Map.Entry<String, Integer> e : counts.entrySet()) {
+            out[idx++] = e.getValue() + ";" + e.getKey();
+        }
+        return out;
     }
 }

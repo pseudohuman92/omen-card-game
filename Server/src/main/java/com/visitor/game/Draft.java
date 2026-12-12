@@ -73,6 +73,7 @@ public class Draft {
     private final java.util.concurrent.ExecutorService pickExecutor;
     private final java.util.concurrent.ScheduledExecutorService pickTimerExecutor;
     private final List<String> draftPool;
+    private final Types.CardFormat cardFormat;
     private final MatchRng draftRng;
     private volatile java.util.function.LongSupplier clockMillis = System::currentTimeMillis;
     private volatile long fixedPickTimeoutMillisOverride = -1L;
@@ -85,11 +86,20 @@ public class Draft {
     public static final int FINAL_PICK_TIMEOUT_SECONDS = 15;
 
     public Draft(String playerName1, String playerName2) {
-        this(playerName1, playerName2, false, HelperFunctions.getDefaultLegalSets(), MatchRng.randomSeed());
+        this(playerName1, playerName2, false, Types.CardFormat.CARD_FORMAT_EXPANDED_ALL, MatchRng.randomSeed());
     }
 
     public Draft(String playerName1, String playerName2, boolean secondPlayerIsAi) {
-        this(playerName1, playerName2, secondPlayerIsAi, HelperFunctions.getDefaultLegalSets(), MatchRng.randomSeed());
+        this(playerName1, playerName2, secondPlayerIsAi, Types.CardFormat.CARD_FORMAT_EXPANDED_ALL, MatchRng.randomSeed());
+    }
+
+    public Draft(String playerName1, String playerName2, boolean secondPlayerIsAi, Types.CardFormat cardFormat) {
+        this(playerName1, playerName2, secondPlayerIsAi, cardFormat, MatchRng.randomSeed());
+    }
+
+    public Draft(String playerName1, String playerName2, boolean secondPlayerIsAi,
+                 Types.CardFormat cardFormat, long rngSeed) {
+        this(playerName1, playerName2, secondPlayerIsAi, CardFormatRules.legalSetsFor(cardFormat), rngSeed);
     }
 
     public Draft(String playerName1, String playerName2, boolean secondPlayerIsAi, java.util.Collection<String> legalSets) {
@@ -101,6 +111,9 @@ public class Draft {
         this.draftRng = new MatchRng(rngSeed);
         id = randomUUID();
         draftPool = poolForSets(legalSets);
+        this.cardFormat = (legalSets != null && legalSets.contains(HelperFunctions.SET2_CODE))
+                ? Types.CardFormat.CARD_FORMAT_EXPANDED_ALL
+                : Types.CardFormat.CARD_FORMAT_SET1_STANDARD;
         players = new java.util.LinkedHashMap<>();
         connections = new java.util.LinkedHashMap<>();
         lastMessages = new java.util.LinkedHashMap<>();
@@ -567,6 +580,10 @@ public class Draft {
         return null;
     }
 
+    public Types.CardFormat getCardFormat() {
+        return cardFormat;
+    }
+
     public Types.DraftState.Builder toDraftState(UUID playerId, boolean completed) {
         Types.DraftState.Builder b =
                 Types.DraftState.newBuilder()
@@ -575,7 +592,8 @@ public class Draft {
                         .addAllDecklist(players.get(playerId).deck.toDeckList())
                         .setCompleted(completed)
                         .setRoundNumber(Math.min(TOTAL_ROUNDS, roundsCompleted + 1))
-                        .setPickInRound(roundPickCount + 1);
+                        .setPickInRound(roundPickCount + 1)
+                        .setCardFormat(cardFormat);
         if (!completed) {
             Long deadline = pickDeadlineEpochMs.get(playerId);
             Integer timeoutSec = pickTimeoutSeconds.get(playerId);

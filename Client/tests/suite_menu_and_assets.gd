@@ -467,4 +467,5 @@ static func run(ctx):
 	await load("res://tests/suite_social_lobby.gd").run(ctx)
 	await load("res://tests/suite_store.gd").run(ctx)
 	await load("res://tests/suite_coherence.gd").run(ctx)
+	await load("res://tests/suite_modes_001.gd").run(ctx)
 

@@ -20,7 +20,13 @@ const MAX_LOSSES := 3
 static var _catalogue_by_id: Dictionary = {}
 
 static func format_key_from_enum(format_enum: int) -> String:
-	return "draft" if format_enum == GS.Types.RunFormat.RUN_FORMAT_DRAFT else "constructed"
+	if format_enum == GS.Types.RunFormat.RUN_FORMAT_DRAFT:
+		return "draft"
+	if format_enum == GS.Types.RunFormat.RUN_FORMAT_SEALED:
+		return "sealed"
+	if format_enum == GS.Types.RunFormat.RUN_FORMAT_AI_GAUNTLET:
+		return "gauntlet"
+	return "constructed"
 
 static func status_key_from_enum(status_enum: int) -> String:
 	match status_enum:
@@ -38,11 +44,11 @@ static func status_key_from_enum(status_enum: int) -> String:
 static func run_proto_to_dict(run_proto) -> Dictionary:
 	if run_proto == null:
 		return {}
-	var run_id := str(run_proto.get_runId())
+	var run_id: String = str(run_proto.get_runId())
 	if run_id.is_empty():
 		return {}
-	var format_enum := int(run_proto.get_format())
-	var status_enum := int(run_proto.get_status())
+	var format_enum: int = int(run_proto.get_format())
+	var status_enum: int = int(run_proto.get_status())
 	var active_deck: Array[String] = []
 	for line in run_proto.get_activeDeck():
 		active_deck.append(str(line))
@@ -56,7 +62,10 @@ static func run_proto_to_dict(run_proto) -> Dictionary:
 	if run_proto.has_method("get_sideboard"):
 		for line in run_proto.get_sideboard():
 			sideboard.append(str(line))
-	var best_of_three := bool(run_proto.get_bestOfThree()) if run_proto.has_method("get_bestOfThree") else false
+	var best_of_three: bool = bool(run_proto.get_bestOfThree()) if run_proto.has_method("get_bestOfThree") else false
+	var card_format_enum: int = int(run_proto.get_cardFormat()) if run_proto.has_method("get_cardFormat") else 1
+	var ai_diff_enum: int = int(run_proto.get_aiDifficulty()) if run_proto.has_method("get_aiDifficulty") else 2
+	var vs_ai: bool = bool(run_proto.get_vsAi()) if run_proto.has_method("get_vsAi") else false
 	return {
 		"run_id": run_id,
 		"player_id": str(run_proto.get_playerId()),
@@ -69,6 +78,9 @@ static func run_proto_to_dict(run_proto) -> Dictionary:
 		"active_deck": active_deck,
 		"sideboard": sideboard,
 		"best_of_three": best_of_three,
+		"card_format_enum": card_format_enum,
+		"ai_difficulty_enum": ai_diff_enum,
+		"vs_ai": vs_ai,
 		"draft_pool": draft_pool,
 		"match_ids": match_ids,
 		"deck_locked": bool(run_proto.get_deckLocked()),

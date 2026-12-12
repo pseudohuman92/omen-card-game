@@ -27,6 +27,11 @@ public final class Bo3SideboardValidator {
     public static final int DRAFT_MAX_MAIN = 40;
     public static final int DRAFT_MAX_SIDEBOARD = DRAFT_POOL_SIZE - DRAFT_MIN_MAIN;
 
+    public static final int SEALED_POOL_SIZE = SealedPoolGenerator.SEALED_POOL_SIZE;
+    public static final int SEALED_MIN_MAIN = SealedPoolGenerator.SEALED_MIN_DECK_SIZE;
+    public static final int SEALED_MAX_MAIN = SealedPoolGenerator.SEALED_MAX_DECK_SIZE;
+    public static final int SEALED_MAX_SIDEBOARD = SealedPoolGenerator.SEALED_MAX_SIDEBOARD_SIZE;
+
     private Bo3SideboardValidator() {
     }
 
@@ -76,7 +81,14 @@ public final class Bo3SideboardValidator {
      * Validates a Constructed registered Main Deck + optional 0–15 card Sideboard ({@code BO3-1A}).
      */
     public static ValidatedDeckConfig validateConstructedRegistration(String[] mainDeck, String[] sideboard) {
-        return validateConstructedRegistration(mainDeck, sideboard, HelperFunctions.getDefaultLegalSets());
+        return validateConstructedRegistration(mainDeck, sideboard,
+                CardFormatRules.legalSetsFor(com.visitor.protocol.Types.CardFormat.CARD_FORMAT_EXPANDED_ALL));
+    }
+
+    public static ValidatedDeckConfig validateConstructedRegistration(String[] mainDeck,
+                                                                      String[] sideboard,
+                                                                      com.visitor.protocol.Types.CardFormat format) {
+        return validateConstructedRegistration(mainDeck, sideboard, CardFormatRules.legalSetsFor(format));
     }
 
     public static ValidatedDeckConfig validateConstructedRegistration(String[] mainDeck,
@@ -102,30 +114,53 @@ public final class Bo3SideboardValidator {
     public static ValidatedDeckConfig validateDraftRegistration(Collection<String> rawDraftPool,
                                                                 Collection<String> mainDeckSelection,
                                                                 Collection<String> explicitSideboard) {
-        if (rawDraftPool == null || rawDraftPool.isEmpty()) {
-            throw new IllegalArgumentException("Completed draft pool is missing");
+        return validateLimitedRegistration(rawDraftPool, mainDeckSelection, explicitSideboard,
+                DRAFT_POOL_SIZE, DRAFT_MIN_MAIN, DRAFT_MAX_MAIN, "Draft");
+    }
+
+    /**
+     * Validates a 6-Pack Sealed registered Main Deck (30–40 cards) against a 60-card Sealed pool ({@code OMEN-MODES-001}).
+     * Remaining cards (20–30) form the sideboard automatically or must match {@code explicitSideboard}.
+     */
+    public static ValidatedDeckConfig validateSealedRegistration(Collection<String> rawSealedPool,
+                                                                 Collection<String> mainDeckSelection,
+                                                                 Collection<String> explicitSideboard) {
+        return validateLimitedRegistration(rawSealedPool, mainDeckSelection, explicitSideboard,
+                SEALED_POOL_SIZE, SEALED_MIN_MAIN, SEALED_MAX_MAIN, "Sealed");
+    }
+
+    private static ValidatedDeckConfig validateLimitedRegistration(Collection<String> rawPool,
+                                                                   Collection<String> mainDeckSelection,
+                                                                   Collection<String> explicitSideboard,
+                                                                   int expectedPoolSize,
+                                                                   int minMain,
+                                                                   int maxMain,
+                                                                   String label) {
+        if (rawPool == null || rawPool.isEmpty()) {
+            throw new IllegalArgumentException(label + " pool is missing");
         }
-        Map<String, Integer> poolCounts = parseCanonicalCounts(rawDraftPool, "draft pool");
+        Map<String, Integer> poolCounts = parseCanonicalCounts(rawPool, label.toLowerCase(Locale.ROOT) + " pool");
         int poolTotal = sumCounts(poolCounts);
-        if (poolTotal != DRAFT_POOL_SIZE) {
-            throw new IllegalArgumentException("Drafted pool must contain exactly "
-                    + DRAFT_POOL_SIZE + " cards (got " + poolTotal + ")");
+        if (poolTotal != expectedPoolSize) {
+            throw new IllegalArgumentException(label + " pool must contain exactly "
+                    + expectedPoolSize + " cards (got " + poolTotal + ")");
         }
         if (mainDeckSelection == null || mainDeckSelection.isEmpty()) {
-            throw new IllegalArgumentException("Draft deck must contain "
-                    + DRAFT_MIN_MAIN + " to " + DRAFT_MAX_MAIN + " cards");
+            throw new IllegalArgumentException(label + " deck must contain "
+                    + minMain + " to " + maxMain + " cards");
         }
-        Map<String, Integer> mainCounts = parseCanonicalCounts(mainDeckSelection, "draft main deck");
+        Map<String, Integer> mainCounts = parseCanonicalCounts(mainDeckSelection, label.toLowerCase(Locale.ROOT) + " main deck");
         int mainTotal = sumCounts(mainCounts);
-        if (mainTotal < DRAFT_MIN_MAIN || mainTotal > DRAFT_MAX_MAIN) {
-            throw new IllegalArgumentException("Draft deck must contain "
-                    + DRAFT_MIN_MAIN + " to " + DRAFT_MAX_MAIN + " cards (got " + mainTotal + ")");
+        if (mainTotal < minMain || mainTotal > maxMain) {
+            throw new IllegalArgumentException(label + " deck must contain "
+                    + minMain + " to " + maxMain + " cards (got " + mainTotal + ")");
         }
         Map<String, Integer> derivedSideboard = subtractMultiset(poolCounts, mainCounts);
         if (explicitSideboard != null && !explicitSideboard.isEmpty()) {
-            Map<String, Integer> submittedSb = parseCanonicalCounts(explicitSideboard, "draft sideboard");
+            Map<String, Integer> submittedSb = parseCanonicalCounts(explicitSideboard, label.toLowerCase(Locale.ROOT) + " sideboard");
             if (!unionCounts(mainCounts, submittedSb).equals(poolCounts)) {
-                throw new IllegalArgumentException("Draft main deck and sideboard must equal the exact 40-card drafted pool");
+                throw new IllegalArgumentException(label + " main deck and sideboard must equal the exact "
+                        + expectedPoolSize + "-card pool");
             }
             derivedSideboard = submittedSb;
         }
@@ -137,7 +172,7 @@ public final class Bo3SideboardValidator {
                 sumCounts(derivedSideboard));
     }
 
-    /** Derives the canonical Draft Bo3 sideboard entries ({@code draftPool - activeDeck}). */
+    /** Derives the canonical Limited (Draft or Sealed) Bo3 sideboard entries ({@code pool - activeDeck}). */
     public static List<String> deriveDraftSideboard(Collection<String> rawDraftPool,
                                                     Collection<String> activeDeck) {
         if (rawDraftPool == null || rawDraftPool.isEmpty()) {
@@ -151,7 +186,7 @@ public final class Bo3SideboardValidator {
     }
 
     /**
-     * Validates a between-game sideboard submission ({@code BO3-3A} for Constructed, {@code BO3-4A} for Draft)
+     * Validates a between-game sideboard submission ({@code BO3-3A} for Constructed, {@code BO3-4A} for Draft/Sealed)
      * strictly against the immutable {@code registeredPool} multiset.
      *
      * <p>Asymmetric swaps are permitted provided the post-sideboard Main Deck and Sideboard obey size
@@ -176,13 +211,15 @@ public final class Bo3SideboardValidator {
         int sbTotal = sumCounts(sbCounts);
 
         if (isDraft) {
+            int poolTotal = sumCounts(registeredPool);
+            int maxLimitedSideboard = Math.max(DRAFT_MAX_SIDEBOARD, poolTotal - DRAFT_MIN_MAIN);
             if (mainTotal < DRAFT_MIN_MAIN || mainTotal > DRAFT_MAX_MAIN) {
-                throw new IllegalArgumentException("Draft main deck must contain "
+                throw new IllegalArgumentException("Limited main deck must contain "
                         + DRAFT_MIN_MAIN + " to " + DRAFT_MAX_MAIN + " cards (got " + mainTotal + ")");
             }
-            if (sbTotal > DRAFT_MAX_SIDEBOARD) {
-                throw new IllegalArgumentException("Draft sideboard may contain at most "
-                        + DRAFT_MAX_SIDEBOARD + " cards (got " + sbTotal + ")");
+            if (sbTotal > maxLimitedSideboard) {
+                throw new IllegalArgumentException("Limited sideboard may contain at most "
+                        + maxLimitedSideboard + " cards (got " + sbTotal + ")");
             }
         } else {
             if (mainTotal < CONSTRUCTED_MIN_MAIN) {

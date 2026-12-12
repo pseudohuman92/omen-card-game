@@ -312,7 +312,9 @@ func _setup_set_filter() -> void:
 	set_filter_button.clear()
 	for option in SET_FILTER_OPTIONS:
 		set_filter_button.add_item(option.label)
-	set_filter_button.select(0)
+	var fmt_store = preload("res://src/MainMenu/FormatModeStore.gd")
+	var default_idx: int = 1 if fmt_store.get_card_format() == fmt_store.FORMAT_SET1_STANDARD else 0
+	set_filter_button.select(default_idx)
 	if not set_filter_button.item_selected.is_connected(_on_set_filter_selected):
 		set_filter_button.item_selected.connect(_on_set_filter_selected)
 
@@ -906,16 +908,28 @@ func _configure_mode_ui() -> void:
 		deck_name_edit.visible = not _draft_mode
 	if is_instance_valid(zone_tabs_row):
 		zone_tabs_row.visible = not _draft_mode
+	var fmt_store = preload("res://src/MainMenu/FormatModeStore.gd")
+	var is_sealed_pool: bool = _draft_mode and (fmt_store.is_sealed_mode() or _pool_total_cards() >= 60)
 	if is_instance_valid(draft_header):
 		draft_header.visible = _draft_mode
-		draft_header.text = "EDIT DRAFT RUN DECK" if _run_edit_mode else "DRAFT DECK"
+		if is_sealed_pool:
+			draft_header.text = "SEALED RUN DECK (60-CARD POOL)" if _run_edit_mode else "6-PACK SEALED DECK (60-CARD POOL)"
+		else:
+			draft_header.text = "EDIT DRAFT RUN DECK" if _run_edit_mode else "DRAFT DECK"
 	if is_instance_valid(submit_button):
 		submit_button.visible = _draft_mode
-		submit_button.text = "SAVE RUN DECK" if _run_edit_mode else "PLAY DRAFT DECK"
+		if _run_edit_mode:
+			submit_button.text = "SAVE SEALED DECK" if is_sealed_pool else "SAVE RUN DECK"
+		else:
+			submit_button.text = "PLAY SEALED DECK" if is_sealed_pool else "PLAY DRAFT DECK"
 	if is_instance_valid(play_draft_bo3_button):
 		play_draft_bo3_button.visible = _draft_mode and not _run_edit_mode
+		if is_sealed_pool:
+			play_draft_bo3_button.text = "PLAY SEALED Bo3"
 	if is_instance_valid(start_draft_run_button):
 		start_draft_run_button.visible = _draft_mode and not _run_edit_mode
+		if is_sealed_pool:
+			start_draft_run_button.text = "START 7W/3L SEALED RUN"
 	if is_instance_valid(back_btn):
 		back_btn.text = "Back to Run" if _run_edit_mode else "Main Menu"
 	if is_instance_valid(save_btn):
@@ -936,19 +950,36 @@ func _configure_mode_ui() -> void:
 		error_label.visible = false
 		error_label.text = ""
 
+func _pool_total_cards() -> int:
+	var total: int = 0
+	for line in GS.draft_pool_decklist:
+		var parts: PackedStringArray = str(line).split(";", false, 1)
+		if parts.size() == 2:
+			total += maxi(0, int(parts[0]))
+	return total
+
 func _init_draft_mode() -> void:
 	GS.close_connections()
 	_pool.clear()
 	_selected.clear()
 	_cards_by_key.clear()
 	_deck_rows.clear()
+	var is_sealed_pool: bool = _pool_total_cards() >= 60
+	var auto_selected_count: int = 0
 	for line in GS.draft_pool_decklist:
 		var parts := str(line).split(";", false, 1)
 		if parts.size() != 2 or int(parts[0]) <= 0:
 			continue
 		var quantity := int(parts[0])
 		_pool[parts[1]] = quantity
-		_selected[parts[1]] = 0 if _run_edit_mode else quantity
+		if _run_edit_mode:
+			_selected[parts[1]] = 0
+		elif is_sealed_pool:
+			var take: int = mini(quantity, maxi(0, 35 - auto_selected_count))
+			_selected[parts[1]] = take
+			auto_selected_count += take
+		else:
+			_selected[parts[1]] = quantity
 	if _run_edit_mode:
 		var active_map := RunStateStore.parse_deck_map(RunStateStore.get_editing_run_active_deck())
 		for key in _pool.keys():

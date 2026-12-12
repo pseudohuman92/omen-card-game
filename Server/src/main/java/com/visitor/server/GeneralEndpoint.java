@@ -241,13 +241,17 @@ public class GeneralEndpoint {
                     if (jqm.getVariantPreferencesCount() > 0 && sessionId != null) {
                         gameServer.applyBatchVariantPreferences(sessionId, jqm.getVariantPreferencesList());
                     }
+                    String sealedPoolId = jqm.getSealedPoolId();
                     gameServer.joinQueue(sessionId, playerName, jqm.getGameType(),
                             jqm.getDecklistList().toArray(new String[jqm.getDecklistCount()]),
                             jqm.getSideboardList().toArray(new String[jqm.getSideboardCount()]),
                             jqm.getAiDecklistList().toArray(new String[jqm.getAiDecklistCount()]),
                             jqm.getAiSideboardList().toArray(new String[jqm.getAiSideboardCount()]),
                             draftId.isEmpty() ? null : UUID.fromString(draftId),
-                            jqm.getTutorialScenarioId());
+                            jqm.getTutorialScenarioId(),
+                            jqm.getCardFormat(),
+                            jqm.getAiDifficulty(),
+                            sealedPoolId.isEmpty() ? null : UUID.fromString(sealedPoolId));
                 } catch (IllegalArgumentException e) {
                     LOG.warning(() -> "Rejected JOINQUEUE sessionId=" + sessionId + " reason="
                             + EndpointSecuritySupport.sanitizeForLog(e.getMessage()));
@@ -255,6 +259,21 @@ public class GeneralEndpoint {
                             e.getMessage() == null ? "Invalid queue request" : e.getMessage());
                 }
                 break;
+            case CANCELQUEUE: {
+                com.visitor.protocol.ClientMessages.CancelQueue req = cm.getCancelQueue();
+                ServerMessages.CancelQueueResponse resp = gameServer.cancelQueue(sessionId, playerName, req.getGameType());
+                try {
+                    send(ServerMessage.newBuilder().setCancelQueueResponse(resp));
+                } catch (IOException | EncodeException e) {
+                    LOG.log(Level.WARNING, "Could not send cancel queue response sessionId=" + sessionId, e);
+                }
+                break;
+            }
+            case OPENSEALEDPOOL: {
+                com.visitor.protocol.ClientMessages.OpenSealedPool req = cm.getOpenSealedPool();
+                gameServer.openSealedPool(sessionId, playerName, req.getCardFormat());
+                break;
+            }
             case GETCOLLECTION:
                 LOG.fine(() -> "Collection requested sessionId=" + sessionId);
                 ServerMessages.GetCollectionResponse.Builder c = gameServer.buildCollectionResponse(sessionId);
@@ -285,11 +304,19 @@ public class GeneralEndpoint {
                     String[] deckArr = req.getDecklistList().toArray(new String[req.getDecklistCount()]);
                     String[] sbArr = req.getSideboardList().toArray(new String[req.getSideboardCount()]);
                     boolean bo3 = req.getBestOfThree();
+                    com.visitor.protocol.Types.CardFormat cardFormat = req.getCardFormat();
+                    com.visitor.protocol.Types.AiDifficulty aiDifficulty = req.getAiDifficulty();
+                    boolean vsAi = req.getVsAi();
                     if (req.getFormat() == com.visitor.protocol.Types.RunFormat.RUN_FORMAT_DRAFT) {
                         UUID draftUuid = req.getDraftId().isEmpty() ? null : UUID.fromString(req.getDraftId());
-                        gameServer.startDraftRun(sessionId, playerName, draftUuid, deckArr, bo3);
+                        gameServer.startDraftRun(sessionId, playerName, draftUuid, deckArr, bo3, cardFormat, aiDifficulty, vsAi);
                     } else if (req.getFormat() == com.visitor.protocol.Types.RunFormat.RUN_FORMAT_CONSTRUCTED) {
-                        gameServer.startConstructedRun(sessionId, playerName, deckArr, sbArr, bo3);
+                        gameServer.startConstructedRun(sessionId, playerName, deckArr, sbArr, bo3, cardFormat, aiDifficulty, vsAi);
+                    } else if (req.getFormat() == com.visitor.protocol.Types.RunFormat.RUN_FORMAT_SEALED) {
+                        UUID poolUuid = req.getSealedPoolId().isEmpty() ? null : UUID.fromString(req.getSealedPoolId());
+                        gameServer.startSealedRun(sessionId, playerName, poolUuid, deckArr, bo3, cardFormat, aiDifficulty, vsAi);
+                    } else if (req.getFormat() == com.visitor.protocol.Types.RunFormat.RUN_FORMAT_AI_GAUNTLET) {
+                        gameServer.startConstructedRun(sessionId, playerName, deckArr, sbArr, bo3, cardFormat, aiDifficulty, true);
                     } else {
                         gameServer.sendRunError(sessionId, playerName, null, "Unsupported tournament run format.");
                     }

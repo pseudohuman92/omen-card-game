@@ -718,7 +718,24 @@ enum GameType {
 	BO3_CONSTRUCTED = 9,
 	AI_BO3_CONSTRUCTED = 10,
 	P2_BO3_DRAFT_GAME = 11,
-	AI_BO3_DRAFT_GAME = 12
+	AI_BO3_DRAFT_GAME = 12,
+	SEALED_BO1 = 13,
+	SEALED_BO3 = 14,
+	AI_SEALED_BO1 = 15,
+	AI_SEALED_BO3 = 16
+}
+
+enum CardFormat {
+	CARD_FORMAT_UNSPECIFIED = 0,
+	CARD_FORMAT_EXPANDED_ALL = 1,
+	CARD_FORMAT_SET1_STANDARD = 2
+}
+
+enum AiDifficulty {
+	AI_DIFFICULTY_UNSPECIFIED = 0,
+	AI_DIFFICULTY_NOVICE = 1,
+	AI_DIFFICULTY_STANDARD = 2,
+	AI_DIFFICULTY_TACTICAL = 3
 }
 
 class Table:
@@ -4974,6 +4991,11 @@ class DraftState:
 		service.field = __pick_in_round
 		data[__pick_in_round.tag] = service
 
+		__cardFormat = PBField.new("cardFormat", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 11, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __cardFormat
+		data[__cardFormat.tag] = service
+
 	var data = {}
 
 	var __id: PBField
@@ -5065,6 +5087,15 @@ class DraftState:
 		__pick_in_round.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT32]
 	func set_pick_in_round(value : int) -> void:
 		__pick_in_round.value = value
+
+	var __cardFormat: PBField
+	func get_cardFormat():
+		return __cardFormat.value
+	func clear_cardFormat() -> void:
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__cardFormat.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_cardFormat(value) -> void:
+		__cardFormat.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -5402,7 +5433,9 @@ class RankUpdateP:
 enum RunFormat {
 	RUN_FORMAT_UNSPECIFIED = 0,
 	RUN_FORMAT_CONSTRUCTED = 1,
-	RUN_FORMAT_DRAFT = 2
+	RUN_FORMAT_DRAFT = 2,
+	RUN_FORMAT_SEALED = 3,
+	RUN_FORMAT_AI_GAUNTLET = 4
 }
 
 enum RunStatus {
@@ -5510,6 +5543,21 @@ class RunStateP:
 		service = PBServiceField.new()
 		service.field = __bestOfThree
 		data[__bestOfThree.tag] = service
+
+		__cardFormat = PBField.new("cardFormat", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 19, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __cardFormat
+		data[__cardFormat.tag] = service
+
+		__aiDifficulty = PBField.new("aiDifficulty", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 20, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __aiDifficulty
+		data[__aiDifficulty.tag] = service
+
+		__vsAi = PBField.new("vsAi", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 21, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __vsAi
+		data[__vsAi.tag] = service
 
 	var data = {}
 
@@ -5674,6 +5722,131 @@ class RunStateP:
 		__bestOfThree.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
 	func set_bestOfThree(value : bool) -> void:
 		__bestOfThree.value = value
+
+	var __cardFormat: PBField
+	func get_cardFormat():
+		return __cardFormat.value
+	func clear_cardFormat() -> void:
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__cardFormat.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_cardFormat(value) -> void:
+		__cardFormat.value = value
+
+	var __aiDifficulty: PBField
+	func get_aiDifficulty():
+		return __aiDifficulty.value
+	func clear_aiDifficulty() -> void:
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__aiDifficulty.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_aiDifficulty(value) -> void:
+		__aiDifficulty.value = value
+
+	var __vsAi: PBField
+	func get_vsAi() -> bool:
+		return __vsAi.value
+	func clear_vsAi() -> void:
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__vsAi.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_vsAi(value : bool) -> void:
+		__vsAi.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class SealedPoolP:
+	func _init():
+		var service
+
+		__poolId = PBField.new("poolId", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __poolId
+		data[__poolId.tag] = service
+
+		__cardFormat = PBField.new("cardFormat", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __cardFormat
+		data[__cardFormat.tag] = service
+
+		var __poolCards_default: Array[String] = []
+		__poolCards = PBField.new("poolCards", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 3, true, __poolCards_default)
+		service = PBServiceField.new()
+		service.field = __poolCards
+		data[__poolCards.tag] = service
+
+		__seed = PBField.new("seed", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __seed
+		data[__seed.tag] = service
+
+		__createdAtEpochMs = PBField.new("createdAtEpochMs", PB_DATA_TYPE.INT64, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.INT64])
+		service = PBServiceField.new()
+		service.field = __createdAtEpochMs
+		data[__createdAtEpochMs.tag] = service
+
+	var data = {}
+
+	var __poolId: PBField
+	func get_poolId() -> String:
+		return __poolId.value
+	func clear_poolId() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__poolId.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_poolId(value : String) -> void:
+		__poolId.value = value
+
+	var __cardFormat: PBField
+	func get_cardFormat():
+		return __cardFormat.value
+	func clear_cardFormat() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__cardFormat.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_cardFormat(value) -> void:
+		__cardFormat.value = value
+
+	var __poolCards: PBField
+	func get_poolCards() -> Array[String]:
+		return __poolCards.value
+	func clear_poolCards() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__poolCards.value = []
+	func add_poolCards(value : String) -> void:
+		__poolCards.value.append(value)
+
+	var __seed: PBField
+	func get_seed() -> int:
+		return __seed.value
+	func clear_seed() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__seed.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_seed(value : int) -> void:
+		__seed.value = value
+
+	var __createdAtEpochMs: PBField
+	func get_createdAtEpochMs() -> int:
+		return __createdAtEpochMs.value
+	func clear_createdAtEpochMs() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__createdAtEpochMs.value = DEFAULT_VALUES_3[PB_DATA_TYPE.INT64]
+	func set_createdAtEpochMs(value : int) -> void:
+		__createdAtEpochMs.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -6688,6 +6861,11 @@ class PrivateLobbyStateP:
 		service.field = __is_host
 		data[__is_host.tag] = service
 
+		__card_format = PBField.new("card_format", PB_DATA_TYPE.ENUM, PB_RULE.OPTIONAL, 13, true, DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM])
+		service = PBServiceField.new()
+		service.field = __card_format
+		data[__card_format.tag] = service
+
 	var data = {}
 
 	var __room_code: PBField
@@ -6797,6 +6975,15 @@ class PrivateLobbyStateP:
 		__is_host.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
 	func set_is_host(value : bool) -> void:
 		__is_host.value = value
+
+	var __card_format: PBField
+	func get_card_format():
+		return __card_format.value
+	func clear_card_format() -> void:
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__card_format.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
+	func set_card_format(value) -> void:
+		__card_format.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

@@ -26,14 +26,17 @@ import java.util.regex.Pattern;
 public final class AiStrategy {
     /** Selectable strategy profile for live play and paired-seed benchmarking. */
     public enum StrategyProfile {
-        /** Original pre-OMEN-AI-002 heuristic baseline (preserved for paired benchmarks). */
+        /** Original pre-OMEN-AI-002 heuristic baseline (Novice tier). */
         BASELINE,
-        /** Upgraded OMEN-aware tactical strategy (default). */
-        IMPROVED
+        /** Upgraded OMEN-aware strategy (Standard tier, default). */
+        IMPROVED,
+        /** High-precision tactical strategy (Tactical tier: sharper lethal, threat, and Set 2 keyword evaluation). */
+        TACTICAL
     }
 
     private static final double BASELINE_ACTION_THRESHOLD = 0.35;
     private static final double IMPROVED_ACTION_THRESHOLD = 0.25;
+    private static final double TACTICAL_ACTION_THRESHOLD = 0.15;
     private static final Pattern NUMBER = Pattern.compile("\\b(\\d+)\\b");
 
     private AiStrategy() {}
@@ -44,14 +47,14 @@ public final class AiStrategy {
         return respond(message, aiId, StrategyProfile.IMPROVED);
     }
 
-    /** Pluggable entry point supporting paired-seed comparisons between strategy profiles. */
+    /** Pluggable entry point supporting Novice (BASELINE), Standard (IMPROVED), and Tactical tiers. */
     public static ClientGameMessages.ClientGameMessage respond(
             ServerGameMessages.ServerGameMessage message, UUID aiId, StrategyProfile profile) {
         StrategyProfile effective = profile == null ? StrategyProfile.IMPROVED : profile;
         if (effective == StrategyProfile.BASELINE) {
             return BaselinePolicy.respond(message, aiId);
         }
-        return ImprovedPolicy.respond(message, aiId);
+        return ImprovedPolicy.respond(message, aiId, effective == StrategyProfile.TACTICAL);
     }
 
     // =========================================================================
@@ -61,10 +64,10 @@ public final class AiStrategy {
     private static final class ImprovedPolicy {
 
         static ClientGameMessages.ClientGameMessage respond(
-                ServerGameMessages.ServerGameMessage message, UUID aiId) {
+                ServerGameMessages.ServerGameMessage message, UUID aiId, boolean tactical) {
             switch (message.getPayloadCase()) {
                 case UPDATEGAMESTATEP:
-                    return respondToState(message.getUpdateGameStateP().getGame(), aiId);
+                    return respondToState(message.getUpdateGameStateP().getGame(), aiId, tactical);
                 case SELECTFROM:
                     return selectFrom(message.getSelectFrom());
                 case ASSIGNDAMAGE:
@@ -100,7 +103,8 @@ public final class AiStrategy {
                     .build();
         }
 
-        private static ClientGameMessages.ClientGameMessage respondToState(Types.GameStateP state, UUID aiId) {
+        private static ClientGameMessages.ClientGameMessage respondToState(
+                Types.GameStateP state, UUID aiId, boolean tactical) {
             String id = aiId.toString();
             if (!state.getActivePlayer().equals(id)) return null;
             if (state.getStackCount() > 0) return respondOnStack(state, id);
@@ -121,8 +125,9 @@ public final class AiStrategy {
             Candidate study = chooseBestStudy(state, id);
             if (study != null) return study.message;
 
+            double threshold = tactical ? TACTICAL_ACTION_THRESHOLD : IMPROVED_ACTION_THRESHOLD;
             Candidate best = bestAction(state, id);
-            if (best != null && best.score >= IMPROVED_ACTION_THRESHOLD) return best.message;
+            if (best != null && best.score >= threshold) return best.message;
             return message().setPass(ClientGameMessages.Pass.newBuilder()).build();
         }
 
@@ -1257,6 +1262,24 @@ public final class AiStrategy {
                     options.add(option.getKnowledge());
                 }
             }
+            if (options.isEmpty() && studiedCard.getTypesList().contains("Tome")) {
+                String desc = studiedCard.getDescription();
+                String lowerDesc = desc == null ? "" : desc.toLowerCase(Locale.ROOT);
+                if (desc != null && (lowerDesc.contains(" or ") || lowerDesc.contains("any "))) {
+                    if (desc.contains("{P}")) options.add(Types.Knowledge.PURPLE);
+                    if (desc.contains("{G}")) options.add(Types.Knowledge.GREEN);
+                    if (desc.contains("{R}")) options.add(Types.Knowledge.RED);
+                    if (desc.contains("{B}")) options.add(Types.Knowledge.BLUE);
+                    if (desc.contains("{Y}")) options.add(Types.Knowledge.YELLOW);
+                    if (options.isEmpty() && lowerDesc.contains("any ")) {
+                        options.add(Types.Knowledge.PURPLE);
+                        options.add(Types.Knowledge.GREEN);
+                        options.add(Types.Knowledge.RED);
+                        options.add(Types.Knowledge.BLUE);
+                        options.add(Types.Knowledge.YELLOW);
+                    }
+                }
+            }
             if (options.isEmpty()) return Types.Knowledge.NONE;
             return bestKnowledge(options, state, studiedCard.getId());
         }
@@ -1910,6 +1933,14 @@ public final class AiStrategy {
             value += 1.4;
             if (hasKeyword(card, "Transform") || card.hasTransforming()) value += 1.4;
         }
+        // Dual-color Set 2 hybrid cards carry slightly higher intrinsic payoff value
+        int distinctColors = 0;
+        for (Types.KnowledgeGroup kg : knowledgeCost(card)) {
+            if (kg.getKnowledge() != Types.Knowledge.NONE && kg.getCount() > 0) distinctColors++;
+        }
+        if (distinctColors >= 2) {
+            value += 0.75;
+        }
         return value;
     }
 
@@ -1921,6 +1952,7 @@ public final class AiStrategy {
             if (hasKeyword(card, "Deadly")) value += 0.9;
             if (hasKeyword(card, "Command")) value += 1.4;
             if (hasKeyword(card, "Transform") || card.hasTransforming()) value += 1.3;
+            if (hasKeyword(card, "Shrapnel")) value += 1.1;
         }
         return value;
     }
@@ -1939,17 +1971,24 @@ public final class AiStrategy {
         if (hasKeyword(card, "Killer")) value += 1.5;
         if (hasKeyword(card, "Command")) value += 1.4;
         if (hasKeyword(card, "Transform") || card.hasTransforming()) value += 1.1;
+        if (hasKeyword(card, "Shrapnel")) value += 1.35;
+        for (Types.KeywordP kw : card.getNumberedKeywordsList()) {
+            if ("Shrapnel".equalsIgnoreCase(kw.getName())) {
+                value += 0.95 + kw.getValue() * 0.45;
+            }
+        }
         return value;
     }
 
-    static double effectScore(String text) {
+    public static double effectScore(String text) {
         String value = lower(text);
         double score = 0.0;
         if (containsAny(value, "draw", "look at the top", "search your deck", "forecast", "insight")) score += 3.1;
         if (containsAny(value, "destroy", "kill", "banish", "exile", "remove from play")) score += 3.4;
         if (containsAny(value, "counter", "cancel", "negate")) score += 3.2;
-        if (containsAny(value, "deal damage", "deals damage", "damage to")) score += 2.6;
-        if (containsAny(value, "return to hand", "put on top of", "discard")) score += 2.1;
+        if (containsAny(value, "deal damage", "deals damage", "damage to", "shrapnel")) score += 2.6;
+        if (containsAny(value, "return to hand", "put on top of", "discard", "displace")) score += 2.3;
+        if (containsAny(value, "lockdown", "lien")) score += 2.2;
         if (containsAny(value, "summon", "create a", "put a unit", "mobilize")) score += 2.8;
         if (containsAny(value, "gain essence", "add essence", "max essence",
                 "gain energy", "add energy", "max energy")) score += 2.1;

@@ -234,15 +234,20 @@ public class ConcurrencyAndLeakSoakTest {
                     // Exercise full Bo3 state transitions (Game 1 -> Sideboard -> Game 2 -> Revert) on first 10 cycles.
                     // In AI_BO3_CONSTRUCTED, whichever seat is AI is automatically ready once sideboarding begins.
                     Bo3Series.SeatState humanSeat = series.seat1.ai ? series.seat2 : series.seat1;
+                    Bo3Series.SeatState aiSeat = series.seat1.ai ? series.seat1 : series.seat2;
                     UUID winner = (cycle % 2 == 0) ? series.seat1.seatId : series.seat2.seatId;
                     UUID loser = winner.equals(series.seat1.seatId) ? series.seat2.seatId : series.seat1.seatId;
                     assertFalse(series.recordGameOutcome(winner));
                     assertEquals(loser, series.getNextStartingPlayerId());
                     assertEquals(Types.SeriesPhase.SERIES_PHASE_SIDEBOARDING, series.getPhase());
+                    assertFalse("AI seat waits for real sideboarding before ready", aiSeat.isReady());
+                    Bo3Series.SubmissionResult aiSub = series.submitSideboard(
+                            aiSeat.seatId, aiSeat.registeredMainDeck, aiSeat.registeredSideboard, true);
+                    assertTrue("AI sideboard submit must succeed: " + aiSub.errorMessage, aiSub.accepted);
                     Bo3Series.SubmissionResult sub = series.submitSideboard(
                             humanSeat.seatId, humanSeat.registeredMainDeck, humanSeat.registeredSideboard, true);
                     assertTrue("Human sideboard submit must succeed: " + sub.errorMessage, sub.accepted);
-                    assertTrue("AI seat is auto-ready so bothReady must be true", sub.bothReady);
+                    assertTrue("Both AI and human submitted sideboards so bothReady must be true", sub.bothReady);
                     assertEquals(2, series.beginNextGame());
                     assertEquals(Types.SeriesPhase.SERIES_PHASE_PLAYING, series.getPhase());
                 }

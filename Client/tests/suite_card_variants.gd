@@ -11,7 +11,7 @@ const DeckClipboard = preload("res://src/DeckBuilder/DeckClipboard.gd")
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const RelatedCardPreview = preload("res://src/Cards/RelatedCardPreview.gd")
 
-static func _make_proto(set_code: String, card_name: String, cost: String, color_enum: int, atk: int, hp: int, card_type: String = "Unit"):
+static func _make_proto(set_code: String, card_name: String, cost: String, color_enum: int, atk: int, hp: int, card_type: String = "Unit", art_variant_id: String = "", foil_style: int = 0):
 	var c = GS.Types.CardP.new()
 	c.set_id("var-" + card_name.to_snake_case())
 	c.set_set(set_code)
@@ -27,6 +27,10 @@ static func _make_proto(set_code: String, card_name: String, cost: String, color
 		combat.set_attack(atk)
 		combat.set_health(hp)
 		combat.set_shield(1)
+	if not art_variant_id.is_empty():
+		c.set_art_variant_id(art_variant_id)
+	if foil_style != 0:
+		c.set_foil_style(foil_style)
 	return c
 
 static func run(ctx) -> void:

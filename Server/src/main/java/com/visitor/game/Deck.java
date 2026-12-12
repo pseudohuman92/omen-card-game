@@ -141,7 +141,11 @@ public class Deck extends Arraylist<Card> {
      * @throws IllegalArgumentException if any rule is violated
      */
     public static void validateConstructedDecklist(String[] decklist) {
-        validateConstructedDecklist(decklist, HelperFunctions.getDefaultLegalSets());
+        validateConstructedDecklist(decklist, CardFormatRules.legalSetsFor(Types.CardFormat.CARD_FORMAT_EXPANDED_ALL));
+    }
+
+    public static void validateConstructedDecklist(String[] decklist, Types.CardFormat format) {
+        validateConstructedDecklist(decklist, CardFormatRules.legalSetsFor(format));
     }
 
     /**
@@ -162,7 +166,14 @@ public class Deck extends Arraylist<Card> {
      * @throws IllegalArgumentException if any rule is violated
      */
     public static void validateConstructedDeckWithSideboard(String[] mainDeck, String[] sideboard) {
-        validateConstructedDeckWithSideboard(mainDeck, sideboard, HelperFunctions.getDefaultLegalSets());
+        validateConstructedDeckWithSideboard(mainDeck, sideboard,
+                CardFormatRules.legalSetsFor(Types.CardFormat.CARD_FORMAT_EXPANDED_ALL));
+    }
+
+    public static void validateConstructedDeckWithSideboard(String[] mainDeck,
+                                                            String[] sideboard,
+                                                            Types.CardFormat format) {
+        validateConstructedDeckWithSideboard(mainDeck, sideboard, CardFormatRules.legalSetsFor(format));
     }
 
     public static void validateConstructedDeckWithSideboard(String[] mainDeck,

@@ -47,6 +47,7 @@ This directory holds OMEN's authoritative card database, gameplay rulebook, engi
 - [`RANKED_MATCHMAKING_DESIGN.md`](docs/RANKED_MATCHMAKING_DESIGN.md) — Seven-tier Dark Low Fantasy ladder (`RANK-1A`), RD-driven Elo formula, and expanding-window matchmaking (`OMEN-RANK-001`).
 - [`TOURNAMENT_RUNS_DESIGN.md`](docs/TOURNAMENT_RUNS_DESIGN.md) — 7-Win / 3-Loss Constructed & Draft Tournament Runs (`RUN-1B`), pool provenance, and record-based matchmaking (`OMEN-RUNS-001`).
 - [`BO3_SIDEBOARD_DESIGN.md`](docs/BO3_SIDEBOARD_DESIGN.md) — Best-of-3 match variants and 15-card sideboarding (`BO3-1A`, `BO3-2`, `BO3-3A`, `BO3-4A`; `OMEN-BO3-001`).
+- [`SEALED_AND_FORMATS_DESIGN.md`](docs/SEALED_AND_FORMATS_DESIGN.md) — Runtime Set 1/Set 2 format selection, 6-Pack Sealed, universal `CancelQueue`, upgraded AI & Gauntlet, and activated-vs-triggered stack ruling (`OMEN-MODES-001`).
 
 ### Card Pool, Balance, Mechanics & Set 2
 - [`CARD_POOL_ANALYSIS.md`](docs/CARD_POOL_ANALYSIS.md) — Quantitative card-pool mechanics, cohesion, and balance analysis (`OMEN-BALANCE-001`).
