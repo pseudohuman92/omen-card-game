@@ -1,10 +1,10 @@
 # Goal: OMEN-VISUAL-QA-001 — Comprehensive Client Visual Validation Check (Full-Screen Screenshot Capture & Analysis)
 
 - **Goal ID:** `OMEN-VISUAL-QA-001`
-- **Status:** `Approved / Queued (Wave 11C)` (requested & approved by user 2026-12-11)
+- **Status:** `Approved / Queued (Wave 11D — Parallel with QA-005)` (requested & approved by user 2026-12-11)
 - **Priority:** `P1`
 - **Branch:** `work/omen-visual-qa-001`
-- **Dependencies:** `OMEN-COHERENCE-001`, `OMEN-CLIENT-VISUAL-FIXES-001`, `OMEN-UI-ASSETS-001`, `OMEN-ART-005`, `OMEN-TEXTLESS-VARIANTS-001`
+- **Dependencies:** `OMEN-COHERENCE-001` (done), `OMEN-CLIENT-VISUAL-FIXES-001`, `OMEN-UI-ASSETS-001`, `OMEN-ART-005`, `OMEN-TEXTLESS-VARIANTS-001`, `OMEN-DECK-UX-001`, `OMEN-BOARD-UX-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Client/tests/`

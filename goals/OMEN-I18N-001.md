@@ -4,7 +4,7 @@
 - **Status:** `Approved / Queued (Wave 14B)` (approved by user 2026-12-11)
 - **Priority:** `P3`
 - **Branch:** `work/omen-i18n-001`
-- **Dependencies:** `OMEN-CLIENT-UX-002`, `OMEN-A11Y-001`
+- **Dependencies:** `OMEN-DECK-UX-001`, `OMEN-BOARD-UX-001`, `OMEN-A11Y-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Client/assets/localization/`

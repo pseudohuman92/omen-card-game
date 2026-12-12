@@ -1,10 +1,10 @@
 # Goal: OMEN-PROGRESSION-001 — Daily Quests, Achievements, Ranked Leaderboards & Seasonal Rollover
 
 - **Goal ID:** `OMEN-PROGRESSION-001`
-- **Status:** `Approved / Queued (Wave 13B)` (product/rules gate approved by user 2026-12-11: monthly Ranked seasons with soft-MMR compression, archived past-season peaks, and non-P2W cosmetic-currency quests/achievements/season rewards feeding `OMEN-STORE-001`)
+- **Status:** `Approved / Queued (Wave 13A)` (product/rules gate approved by user 2026-12-11: monthly Ranked seasons with soft-MMR compression, archived past-season peaks, and non-P2W cosmetic-currency quests/achievements/season rewards feeding `OMEN-STORE-001`)
 - **Priority:** `P2`
 - **Branch:** `work/omen-progression-001`
-- **Dependencies:** `OMEN-RANK-001` (done), `OMEN-RUNS-001` (done), `OMEN-STORE-001` (done), `OMEN-HISTORY-001`, `OMEN-CLIENT-UX-002`
+- **Dependencies:** `OMEN-RANK-001` (done), `OMEN-RUNS-001` (done), `OMEN-STORE-001` (done), `OMEN-HISTORY-001`, `OMEN-BOARD-UX-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Guides/docs/PROGRESSION_AND_SEASONS_DESIGN.md`

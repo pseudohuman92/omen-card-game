@@ -4,7 +4,7 @@
 - **Status:** `Approved / Queued (Wave 14A)` (approved by user 2026-12-11)
 - **Priority:** `P2`
 - **Branch:** `work/omen-a11y-001`
-- **Dependencies:** `OMEN-COHERENCE-001`, `OMEN-UI-ASSETS-001`, `OMEN-CLIENT-UX-002`
+- **Dependencies:** `OMEN-COHERENCE-001` (done), `OMEN-UI-ASSETS-001`, `OMEN-DECK-UX-001`, `OMEN-BOARD-UX-001`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Client/project.godot`

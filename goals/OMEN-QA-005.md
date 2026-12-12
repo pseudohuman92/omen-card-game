@@ -1,10 +1,10 @@
 # Goal: OMEN-QA-005 — Server 272-Card Legal-Action Rules Fuzzer, Concurrency Soak & Test-Impact Accuracy
 
 - **Goal ID:** `OMEN-QA-005`
-- **Status:** `Approved / Queued (Wave 11C — Parallel with VISUAL-QA-001)` (approved by user 2026-12-11)
+- **Status:** `Approved / Queued (Wave 11D — Parallel with VISUAL-QA-001)` (approved by user 2026-12-11)
 - **Priority:** `P2`
 - **Branch:** `work/omen-qa-005`
-- **Dependencies:** `OMEN-OPS-001`, `OMEN-COHERENCE-001`
+- **Dependencies:** `OMEN-OPS-001`, `OMEN-COHERENCE-001` (done), `OMEN-ENGINE-005`
 - **Recommended Quota Track:** `Orchestrator (Pro)` / `Claude Opus 5.5`
 - **Declared Write Prefixes:**
   - `Scripts/test_impact.py`

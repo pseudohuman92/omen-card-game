@@ -14,6 +14,7 @@
   - `Server/src/test/java/com/visitor/`
   - `Client/src/proto/`
   - `Client/src/DeckBuilder/`
+  - `Client/src/DeckSelect/`
   - `Client/src/Profile/`
   - `Client/src/Replay/`
   - `Client/src/MainMenu/`
@@ -26,7 +27,7 @@
 
 Activate dormant `OMEN-DB-001` repositories (`DeckRepository`, `MatchLogRepository`, `PlayerProfileRecord` W/L counters) end-to-end:
 1. **Per-Game Bo3 Replay Persistence:** Assign unique `matchId` per game inside `Bo3Series` linked by `seriesId`, calling `enqueueCompletedMatchLog` on every Bo3 game (zero lost Game 1/2 replays, zero orphan `.jsonl` files) and bounding `completedBo3Series`.
-2. **Cloud Deck Sync:** Additive proto (`ListDecks`, `SaveDeck`, `DeleteDeck`) exposing `DeckRepository` (including 15-card Bo3 sideboards & card variants) inside `DeckBuilder` with seamless offline fallback.
+2. **Cloud Deck Sync:** Additive proto (`ListDecks`, `SaveDeck`, `DeleteDeck`) exposing `DeckRepository` (including 15-card Bo3 sideboards & card variants) inside `DeckBuilder` and `DeckSelect` (`OMEN-DECK-UX-001`) with seamless offline fallback.
 3. **Player Profile, Match History & Interactive Replay Viewer:** Additive proto (`GetPlayerProfile`, `GetMatchHistory`, `GetMatchReplay`) + Dark Low Fantasy `Client/src/Profile/` (W/L stats, faction winrates, Run trophies, recent matches) and read-only `Client/src/Replay/` viewer (step-forward, turn jump, play/pause speed, fog-of-war perspective toggle).
 
 ## Acceptance Criteria
