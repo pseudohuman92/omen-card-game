@@ -63,6 +63,7 @@ This directory holds OMEN's authoritative card database, gameplay rulebook, engi
 - [`CLIENT_ANIMATIONS_PLAN.md`](docs/CLIENT_ANIMATIONS_PLAN.md) — Client motion audit, Dark Low Fantasy card/combat animations, and motion settings (`OMEN-CLIENT-ANIM-001`).
 - [`CLIENT_SOUND_EFFECTS_DESIGN.md`](docs/CLIENT_SOUND_EFFECTS_DESIGN.md) — Client sound-effect taxonomy, mixing, and playback architecture (`OMEN-AUDIO-001` / `OMEN-AUDIO-002`).
 - [`INTERACTIVE_TUTORIAL_DESIGN.md`](docs/INTERACTIVE_TUTORIAL_DESIGN.md) — Server-backed interactive tutorial flow and lesson architecture (`OMEN-TUTORIAL-001` / `OMEN-TUTORIAL-002`).
+- [`CLIENT_VISUAL_VALIDATION_REPORT.md`](docs/CLIENT_VISUAL_VALIDATION_REPORT.md) — End-to-end 22-screen `xvfb-run -a` visual audit, defect remediations, and automated perceptual-diff gate (`OMEN-VISUAL-QA-001`).
 
 ### Lore & Artwork Audits
 - [`LORE_AND_FLAVOR_ANALYSIS.md`](docs/LORE_AND_FLAVOR_ANALYSIS.md) — Card flavor and narrative alignment audit (`OMEN-LORE-001`).

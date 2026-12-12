@@ -110,6 +110,7 @@ def parse_godot_output(text: str) -> dict:
 
 def stage_client_assets_zero_copy(root: Path) -> None:
     """Stage Guides/omen_cards.json and read-only Card Art symlinks into Client/assets."""
+    root = root.resolve()
     client_dir = root / "Client"
     card_data_dst = client_dir / "assets" / "card-data" / "omen_cards.json"
     card_data_src = root / "Guides" / "omen_cards.json"
@@ -119,11 +120,14 @@ def stage_client_assets_zero_copy(root: Path) -> None:
 
     images_dst = client_dir / "assets" / "card-images"
     images_dst.mkdir(parents=True, exist_ok=True)
-    for sub in ("base", "set2", "variants", "placeholders"):
-        src_dir = root / "Card Art" / sub
+    for sub in ("base", "set2", "token", "variants", "placeholders"):
+        src_dir = (root / "Card Art" / sub).resolve()
         dst_link = images_dst / sub
-        if src_dir.is_dir() and not dst_link.exists() and not dst_link.is_symlink():
-            os.symlink(src_dir, dst_link, target_is_directory=True)
+        if src_dir.is_dir():
+            if dst_link.is_symlink() and not dst_link.exists():
+                dst_link.unlink()
+            if not dst_link.exists() and not dst_link.is_symlink():
+                os.symlink(src_dir, dst_link, target_is_directory=True)
 
 
 def run_and_capture(cmd: list[str], cwd: Path, log_path: Path, env: dict[str, str] | None = None) -> tuple[int, str, float]:
@@ -291,6 +295,112 @@ def cmd_integration(args: argparse.Namespace) -> int:
     return rc
 
 
+def cmd_visual(args: argparse.Namespace) -> int:
+    root = Path(args.root).resolve()
+    client_dir = root / "Client"
+    stage_client_assets_zero_copy(root)
+    log_path = Path(args.log_file) if args.log_file else default_log_path("visual")
+
+    if args.import_first or not (client_dir / ".godot").exists():
+        imp_rc, imp_out, _ = run_and_capture(
+            ["timeout", "120s", "godot", "--headless", "--editor", "--path", ".", "--import", "--quit"],
+            client_dir,
+            log_path.with_suffix(".import.log"),
+        )
+        if imp_rc != 0:
+            print(f"FAIL | suite=visual-import | rc={imp_rc} | log={log_path.with_suffix('.import.log')}")
+            print("\n".join(imp_out.splitlines()[-40:]))
+            return imp_rc
+
+    out_dir = Path(args.out_dir).resolve() if args.out_dir else (Path(tempfile.gettempdir()) / "omen-visual-audit")
+    out_dir.mkdir(parents=True, exist_ok=True)
+    for old_png in out_dir.glob("*.png"):
+        old_png.unlink()
+
+    env = os.environ.copy()
+    env["OMEN_VISUAL_AUDIT_DIR"] = str(out_dir)
+    cmd = [
+        "timeout",
+        "120s",
+        "xvfb-run",
+        "-a",
+        "godot",
+        "--rendering-driver",
+        "opengl3",
+        "--path",
+        ".",
+        "res://tests/comprehensive_visual_audit.tscn",
+    ]
+    rc, out, elapsed = run_and_capture(cmd, client_dir, log_path, env=env)
+    parsed = parse_godot_output(out)
+    script_errors = [
+        ln for ln in out.splitlines()
+        if any(tok in ln for tok in ("SCRIPT ERROR", "Parse Error", "FAIL:"))
+    ]
+    captured_pngs = sorted(p for p in out_dir.glob("*.png") if p.is_file())
+
+    if rc != 0 or script_errors or "COMPREHENSIVE_VISUAL_AUDIT_OK" not in out or not captured_pngs:
+        print(
+            f"FAIL | suite=visual | rc={rc} | shots={len(captured_pngs)} | errors={len(script_errors)} "
+            f"| elapsed={elapsed:.1f}s | log={log_path}"
+        )
+        diag = script_errors[:30] or parsed["diagnostics"][:30] or out.splitlines()[-40:]
+        print("\n".join(diag))
+        return rc if rc != 0 else 1
+
+    scripts_dir = str(root / "Scripts")
+    if scripts_dir not in sys.path:
+        sys.path.insert(0, scripts_dir)
+    import visual_compare
+
+    golden_dir = Path(args.golden_dir).resolve() if args.golden_dir else (root / "Client" / "tests" / "golden")
+    if args.update_golden:
+        res = visual_compare.update_golden(golden_dir, out_dir)
+        print(
+            f"PASS | suite=visual | mode=update-golden | shots={res['count']} | removed={len(res['removed'])} "
+            f"| golden={golden_dir} | elapsed={elapsed:.1f}s | log={log_path}"
+        )
+        return 0
+
+    if golden_dir.is_dir() and any(golden_dir.glob("*.png")):
+        diff_dir = Path(args.diff_dir).resolve() if args.diff_dir else (Path(tempfile.gettempdir()) / "omen-visual-diffs")
+        rep = visual_compare.compare(
+            golden_dir,
+            out_dir,
+            threshold=args.threshold,
+            max_changed=args.max_changed,
+            diff_dir=diff_dir,
+        )
+        failed_cps = [c for c in rep["checkpoints"] if c["status"] != "passed"]
+        status = "PASS" if rep["passed"] else "FAIL"
+        print(
+            f"{status} | suite=visual | mode=golden-diff | shots={len(captured_pngs)} "
+            f"| failed={len(failed_cps)} | missing={len(rep['missing'])} | extra={len(rep['extra'])} "
+            f"| elapsed={elapsed:.1f}s | log={log_path}"
+        )
+        if not rep["passed"]:
+            for cp in failed_cps[:15]:
+                print(
+                    f"  DIFF {cp['checkpoint']}: status={cp['status']} "
+                    f"changed={cp.get('changed_fraction', 0.0):.4f} diff={cp.get('diff_image', '-')}"
+                )
+            if rep["missing"]:
+                print(f"  MISSING: {', '.join(rep['missing'][:10])}")
+            if rep["extra"]:
+                print(f"  EXTRA: {', '.join(rep['extra'][:10])}")
+            return 1
+        return 0
+
+    # No golden baseline directory present: validate PNG integrity via self-compare (0 diff).
+    rep = visual_compare.compare(out_dir, out_dir, threshold=0, max_changed=0.0)
+    status = "PASS" if rep["passed"] else "FAIL"
+    print(
+        f"{status} | suite=visual | mode=capture-verify | shots={len(captured_pngs)} "
+        f"| out={out_dir} | elapsed={elapsed:.1f}s | log={log_path}"
+    )
+    return 0 if rep["passed"] else 1
+
+
 def cmd_generic(args: argparse.Namespace) -> int:
     command = args.command
     if command and command[0] == "--":
@@ -340,6 +450,17 @@ def build_parser() -> argparse.ArgumentParser:
     pi.add_argument("--scenario", choices=("full", "draft", "ai", "pvp"), default="full")
     pi.add_argument("--log-file", default=None)
 
+    pv = sub.add_parser("visual", help="Run xvfb-run -a comprehensive visual audit and perceptual diff gate.")
+    pv.add_argument("--root", default=".")
+    pv.add_argument("--out-dir", default=None, help="Output directory for captured PNGs.")
+    pv.add_argument("--golden-dir", default=None, help="Golden baseline PNG directory (optional).")
+    pv.add_argument("--diff-dir", default=None, help="Output directory for diff PNGs on failure.")
+    pv.add_argument("--threshold", type=int, default=12)
+    pv.add_argument("--max-changed", type=float, default=0.01)
+    pv.add_argument("--update-golden", action="store_true")
+    pv.add_argument("--import-first", action="store_true")
+    pv.add_argument("--log-file", default=None)
+
     pg = sub.add_parser("cmd", help="Run any command quietly, printing full tail only on failure.")
     pg.add_argument("--cwd", default=".")
     pg.add_argument("--log-file", default=None)
@@ -355,6 +476,7 @@ def main(argv: list[str] | None = None) -> int:
         "protocol": cmd_protocol,
         "client": cmd_client,
         "integration": cmd_integration,
+        "visual": cmd_visual,
         "cmd": cmd_generic,
     }
     return dispatch[args.mode](args)

@@ -286,13 +286,13 @@ func _build_card_slot(card_obj, index: int, total: int, zone: String) -> Control
 
 	var view = GS.CardScene.instantiate()
 	view.name = "ForecastCardView"
+	view.custom_minimum_size = CARD_DISPLAY_SIZE
 	card_wrap.add_child(view)
 	view.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
-	view.setup(card_obj, false)
-	var base_w: float = maxf(1.0, view.size.x)
-	var fit_scale: float = CARD_DISPLAY_SIZE.x / base_w
+	view.size = CARD_DISPLAY_SIZE
 	view.position = Vector2.ZERO
-	view.scale = Vector2.ONE * fit_scale
+	view.scale = Vector2.ONE
+	view.setup(card_obj, false)
 	var internal = view.find_child("InternalContainer", true, false)
 	if internal != null:
 		internal.display = true

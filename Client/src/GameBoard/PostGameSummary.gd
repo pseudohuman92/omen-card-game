@@ -56,7 +56,7 @@ static func ensure_modal(board: Node) -> Dictionary:
 	margin.add_child(root_vbox)
 
 	# Outcome header (reuses AiVsAiResultText for compatibility).
-	result_text.custom_minimum_size = Vector2(0.0, 64.0)
+	result_text.custom_minimum_size = Vector2(540.0, 56.0)
 	result_text.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	result_text.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	result_text.add_theme_font_override("font", TITLE_FONT)
@@ -126,6 +126,7 @@ static func ensure_modal(board: Node) -> Dictionary:
 	run_panel.add_theme_stylebox_override("panel", INSET_STYLE)
 	var run_label := Label.new()
 	run_label.name = "PostGameRunLabel"
+	run_label.custom_minimum_size = Vector2(540.0, 28.0)
 	run_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	run_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	run_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
@@ -223,11 +224,13 @@ static func layout(board: Node, refs: Dictionary) -> void:
 	var usable_w := maxf(320.0, vp.x - float(safe["left"]) - float(safe["right"]) - 32.0)
 	var usable_h := maxf(260.0, vp.y - float(safe["top"]) - float(safe["bottom"]) - 32.0)
 	var target_w := minf(usable_w, 720.0)
+	panel.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+	panel.grow_horizontal = Control.GROW_DIRECTION_END
+	panel.grow_vertical = Control.GROW_DIRECTION_END
 	panel.custom_minimum_size = Vector2(target_w, 0.0)
-	panel.reset_size()
-	var desired_h := maxf(300.0, panel.get_combined_minimum_size().y + 12.0)
+	panel.size = Vector2(target_w, 0.0)
+	var desired_h := clampf(panel.get_combined_minimum_size().y + 12.0, 320.0, minf(usable_h, 600.0))
 	var target_h := minf(usable_h, desired_h)
-	panel.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	panel.size = Vector2(target_w, target_h)
 	panel.position = Vector2(
 		float(safe["left"]) + (vp.x - float(safe["left"]) - float(safe["right"]) - target_w) * 0.5,

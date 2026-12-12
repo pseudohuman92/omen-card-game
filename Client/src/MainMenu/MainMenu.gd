@@ -413,15 +413,23 @@ func _apply_safe_area() -> void:
 			omen_logo.offset_top = 48.0 + float(safe["top"])
 			omen_logo.offset_bottom = 204.0 + float(safe["top"])
 	if is_instance_valid(options_button):
+		options_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 		options_button.offset_top = (16.0 if compact else 24.0) + float(safe["top"])
 		options_button.offset_bottom = (64.0 if compact else 72.0) + float(safe["top"])
 		options_button.offset_right = -(24.0 + float(safe["right"]))
 		options_button.offset_left = -(162.0 + float(safe["right"]))
 	if is_instance_valid(shard_balance_badge):
+		shard_balance_badge.set_anchors_preset(Control.PRESET_TOP_RIGHT)
 		shard_balance_badge.offset_top = (16.0 if compact else 24.0) + float(safe["top"])
 		shard_balance_badge.offset_bottom = (64.0 if compact else 72.0) + float(safe["top"])
 		shard_balance_badge.offset_right = -(174.0 + float(safe["right"]))
 		shard_balance_badge.offset_left = -(392.0 + float(safe["right"]))
+	if is_instance_valid(account_button):
+		account_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		account_button.offset_top = (16.0 if compact else 24.0) + float(safe["top"])
+		account_button.offset_bottom = (64.0 if compact else 72.0) + float(safe["top"])
+		account_button.offset_right = -(404.0 + float(safe["right"]))
+		account_button.offset_left = -(572.0 + float(safe["right"]))
 	if is_instance_valid(rank_badge_panel):
 		rank_badge_panel.offset_left = 24.0 + float(safe["left"])
 		rank_badge_panel.offset_top = (16.0 if compact else 24.0) + float(safe["top"])

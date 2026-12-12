@@ -49,8 +49,7 @@ func _discard_column_count(count: int, card_size: Vector2) -> int:
 	var available_width = maxf(1.0, get_viewport_rect().size.x - VIEWPORT_SIDE_MARGIN * 2.0)
 	var columns_that_fit = maxi(1, int(floor((available_width + DISCARD_COLUMN_GAP)
 		/ (card_size.x + DISCARD_COLUMN_GAP))))
-	var columns_for_row_limit = ceili(float(count) / MAX_DISCARD_ROWS_PER_COLUMN)
-	return mini(count, mini(columns_that_fit, columns_for_row_limit))
+	return mini(count, columns_that_fit)
 
 func _layout_cards():
 	var cards = get_children()
