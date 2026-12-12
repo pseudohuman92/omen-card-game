@@ -20,7 +20,7 @@
 
 ## Scope & Standing Invariants
 
-Resolve all 12 pure-Client live-playtest visual, iconography, border, shader, and HUD polish items in one cohesive P1 vertical slice:
+Resolve all 14 pure-Client live-playtest visual, iconography, border, shader, and HUD polish items in one cohesive P1 vertical slice:
 
 1. **Display Card Back for Battlefield Deck Pile (`Client/src/GameBoard/`):**
    - Render the player's/opponent's active **OMEN card back** visually on the battlefield Deck pile (with remaining card count cleanly overlaid).
@@ -48,9 +48,11 @@ Resolve all 12 pure-Client live-playtest visual, iconography, border, shader, an
     - Eliminate the recessed, distorted look of the current 3D parallax shader. Rework `card_parallax.gdshader` and `ParallaxController.gd` so the card's focal/foreground subject **pops forward toward the viewer** (positive outward foreground layer parallax + crisp depth separation shadow behind the foreground subject + subtle specular rim light + clean overscan/UV clamping with zero edge warping or perspective distortion), keeping WebGL2 compatibility and Reduced-Motion fallback intact, verified visually via `xvfb-run -a` screenshots at neutral and tilted angles.
 13. **Stretch Faction Card Border Assets to Act as True Outer Borders (`Client/src/Cards/` & `Client/assets/card-components/Borders/`):**
     - Fix faction/hybrid card border rendering across `Card`, `CollectionCard`, `SquareCard`, and `CardPreview` so the border PNGs (`TextureRect` / `NinePatchRect` anchors, `stretch_mode`, and transparent outer margin cropping if needed) stretch flush to the **outer perimeter of the card frame** instead of sitting inset inside the card artwork. Verify across portrait (`Card`, `CollectionCard`, `CardPreview`) and square (`SquareCard`) layouts via `xvfb-run -a` screenshots.
+14. **Regenerate Card Text Box Background for Dark Low Fantasy Aesthetic Fit (`Client/assets/card-components/` & `Client/src/Cards/`):**
+    - Regenerate the card rules-text box background texture (`generate_image`, preserving canvas dimensions & high text readability contrast) into a cohesive Dark Low Fantasy obsidian/parchment-etched panel with fine weathered metallic trim that harmonizes with the ornate neutral Essence frame and stretched faction borders across `Card`, `CollectionCard`, and `CardPreview`.
 
 ## Acceptance Criteria
 
-- [ ] Enlarged Knowledge icons, newly generated high-contrast distinct Keyword icons, high-visibility Attack icon, ornate neutral Essence cost frame, flush-stretched outer faction card borders, and reworked pop-out 3D Parallax shader pass `Scripts/client_asset_audit.py` and look crisp and undistorted in `xvfb-run -a` screenshots.
+- [ ] Enlarged Knowledge icons, newly generated high-contrast distinct Keyword icons, high-visibility Attack icon, ornate neutral Essence cost frame, regenerated Dark Low Fantasy card text background, flush-stretched outer faction card borders, and reworked pop-out 3D Parallax shader pass `Scripts/client_asset_audit.py` and look crisp and undistorted in `xvfb-run -a` screenshots.
 - [ ] Active OMEN card back on battlefield Deck pile, left-corner Studied icon, redundant in-text keyword suppression, removed `'Auto:On'` button (always-on autopass), slight non-overlapping depleted card rotation, high-visibility playable card border glow, and removed `'Knowledge'` text on player info displays all pass headless regressions and `xvfb-run -a` inspection.
 - [ ] Full local verification passes (Client `11/11` headless suites, `run_quiet_tests.py visual`, `client_asset_audit.py`, and Python suites).
