@@ -34,6 +34,7 @@ python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python
 | [`native-art-tools-requirements.txt`](native-art-tools-requirements.txt) | Pinned Pillow version requirement for `artwork_audit.py`, `client_asset_audit.py`, and `visual_compare.py` |
 | [`build_alt_art_styles_pdf.py`](build_alt_art_styles_pdf.py) | Reproducible 150-DPI Dark Low Fantasy PDF lookbook builder generating `Guides/docs/OMEN_Alternate_Card_Art_Styles.pdf` from `Card Art/concepts/alt_art_styles/` (`OMEN-ALT-ART-STYLES-001`) |
 | [`build_cosmetics_catalog_pdf.py`](build_cosmetics_catalog_pdf.py) | Reproducible 150-DPI Dark Low Fantasy PDF catalog builder generating `Guides/docs/OMEN_Purchasable_Cosmetics_Catalog.pdf` from `Card Art/concepts/cosmetics_catalog/` (`OMEN-ALT-ART-STYLES-001`) |
+| [`build_pale_court_concept_pdf.py`](build_pale_court_concept_pdf.py) | Reproducible 150-DPI Dark Low Fantasy Concept PDF builder generating `Guides/docs/OMEN_Pale_Court_Shift_Concept.pdf` from `Card Art/concepts/pale_court_shift/` (`OMEN-FACTION-006`, `PALE-COURT-PDF-GATE`) |
 | [`compose_soundtrack.py`](compose_soundtrack.py) | Reproducible Dark Low Fantasy DSP synthesizer and loudness-normalizing mastering pipeline rendering all 8 looping themes + 2 outcome stingers to `Client/assets/music/*.ogg` (`OMEN-AUDIO-003`) |
 
 ### Test Selection & Live Backend Integration
