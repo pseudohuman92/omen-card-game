@@ -51,6 +51,118 @@ public class Draft {
         return java.util.Collections.unmodifiableList(pool);
     }
 
+    private static final java.util.concurrent.ConcurrentHashMap<List<String>, double[]> NORMALIZED_WEIGHT_CACHE =
+            new java.util.concurrent.ConcurrentHashMap<>();
+
+    /**
+     * Computes deterministic per-card collation weights for {@code pool} so every 2-color hybrid
+     * pair present in the pool has identical total pair weight (equal to the smallest hybrid pair
+     * size, e.g. 7 in Set 1+2 so Purple/Red's 14 hybrids each weigh 0.5). Mono-color, colorless,
+     * and 3+/5-color cards retain weight {@code 1.0}.
+     */
+    public static double[] normalizedPoolWeights(List<String> pool) {
+        List<String> key = List.copyOf(pool);
+        return NORMALIZED_WEIGHT_CACHE.computeIfAbsent(key, Draft::computeNormalizedPoolWeights);
+    }
+
+    private static double[] computeNormalizedPoolWeights(List<String> pool) {
+        double[] weights = new double[pool.size()];
+        java.util.Arrays.fill(weights, 1.0);
+        if (pool.isEmpty()) return weights;
+
+        Game dummy = new Game(0L);
+        try {
+            Player owner = new Player(dummy, "CollationProbe", new String[0]);
+            Player other = new Player(dummy, "CollationProbe2", new String[0]);
+            dummy.addPlayers(owner, other);
+            dummy.stopActiveClock();
+            owner.clock.interrupt();
+            other.clock.interrupt();
+
+            @SuppressWarnings("unchecked")
+            java.util.Set<Types.Knowledge>[] cardPairs = new java.util.Set[pool.size()];
+            Map<java.util.Set<Types.Knowledge>, Integer> pairCounts = new HashMap<>();
+
+            for (int i = 0; i < pool.size(); i++) {
+                Card c = HelperFunctions.createCard(dummy, owner.getId(), pool.get(i));
+                if (c == null) continue;
+                java.util.EnumSet<Types.Knowledge> colors = java.util.EnumSet.noneOf(Types.Knowledge.class);
+                for (Map.Entry<Types.Knowledge, Integer> e : c.knowledge.entrySet()) {
+                    if (e.getKey() != Types.Knowledge.NONE && e.getValue() != null && e.getValue() > 0) {
+                        colors.add(e.getKey());
+                    }
+                }
+                if (colors.isEmpty() && c.types.contains(Card.CardType.Tome) && c.text != null) {
+                    if (c.text.contains("{B}")) colors.add(Types.Knowledge.BLUE);
+                    if (c.text.contains("{G}")) colors.add(Types.Knowledge.GREEN);
+                    if (c.text.contains("{P}")) colors.add(Types.Knowledge.PURPLE);
+                    if (c.text.contains("{R}")) colors.add(Types.Knowledge.RED);
+                    if (c.text.contains("{Y}")) colors.add(Types.Knowledge.YELLOW);
+                }
+                if (colors.size() == 2) {
+                    cardPairs[i] = colors;
+                    pairCounts.merge(colors, 1, Integer::sum);
+                }
+            }
+
+            int minPairCount = Integer.MAX_VALUE;
+            for (int cnt : pairCounts.values()) {
+                if (cnt > 0 && cnt < minPairCount) {
+                    minPairCount = cnt;
+                }
+            }
+            if (minPairCount < Integer.MAX_VALUE) {
+                for (int i = 0; i < pool.size(); i++) {
+                    if (cardPairs[i] != null) {
+                        int pairCount = pairCounts.get(cardPairs[i]);
+                        weights[i] = (double) minPairCount / pairCount;
+                    }
+                }
+            }
+        } finally {
+            dummy.close();
+        }
+        return weights;
+    }
+
+    /**
+     * Samples {@code count} distinct qualified card class names from {@code pool} without
+     * replacement using pair-normalized hybrid collation weights.
+     */
+    public static List<String> sampleNormalizedPack(
+            List<String> pool, int count, java.util.function.DoubleSupplier nextDouble) {
+        if (count < 0 || count > pool.size()) {
+            throw new IllegalArgumentException("Draft pack size exceeds available unique legal cards: " + count);
+        }
+        double[] weights = normalizedPoolWeights(pool);
+        boolean[] used = new boolean[pool.size()];
+        double remainingWeight = 0.0;
+        for (double w : weights) {
+            remainingWeight += w;
+        }
+        List<String> picked = new java.util.ArrayList<>(count);
+        for (int k = 0; k < count; k++) {
+            double r = nextDouble.getAsDouble() * remainingWeight;
+            double acc = 0.0;
+            int chosen = -1;
+            int lastUnused = -1;
+            for (int i = 0; i < pool.size(); i++) {
+                if (used[i]) continue;
+                lastUnused = i;
+                acc += weights[i];
+                if (acc >= r) {
+                    chosen = i;
+                    break;
+                }
+            }
+            if (chosen < 0) chosen = lastUnused;
+            used[chosen] = true;
+            remainingWeight = Math.max(0.0, remainingWeight - weights[chosen]);
+            picked.add(pool.get(chosen));
+        }
+        return picked;
+    }
+
     public transient java.util.Map<UUID, DraftEndpoint> connections;
     public transient java.util.Map<UUID, ArrayBlockingQueue<Object>> responses;
     java.util.Map<UUID, Player> players;
@@ -212,21 +324,13 @@ public class Draft {
         if (count < 0 || count > draftPool.size())
             throw new IllegalArgumentException("Draft pack size exceeds available unique legal cards: " + count);
         Arraylist<Card> cards = new Arraylist<>();
-        Arraylist<Integer> indexes = new Arraylist<>();
         LOG.finer(() -> "Draft pack selection draftId=" + id + " playerId=" + playerId + " poolSize=" + draftPool.size());
-        while (indexes.size() < count) {
-            int rand;
-            do {
-                rand = draftRng.nextInt(draftPool.size());
-            } while (indexes.contains(rand));
-            indexes.add(rand);
+        List<String> chosenClasses = sampleNormalizedPack(draftPool, count, draftRng::nextDouble);
+        for (String cls : chosenClasses) {
+            cards.add(HelperFunctions.createCard(game, playerId, cls));
         }
 
-        for (int i : indexes) {
-            cards.add(HelperFunctions.createCard(game, playerId, draftPool.get(i)));
-        }
-
-        LOG.finer(() -> "Generated draft pack draftId=" + id + " playerId=" + playerId + " indexes=" + indexes + " cards=" + cards);
+        LOG.finer(() -> "Generated draft pack draftId=" + id + " playerId=" + playerId + " classes=" + chosenClasses + " cards=" + cards);
         return cards;
     }
 

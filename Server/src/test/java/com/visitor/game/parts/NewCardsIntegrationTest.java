@@ -226,7 +226,7 @@ public class NewCardsIntegrationTest {
                 {"Bloodrunner", 1, 2, 1, Card.CardType.Unit, 1, 1, 0},
                 {"GravefrontSummoner", 2, 2, 2, Card.CardType.Unit, 1, 2, 0},
                 {"BloodfireDemolitionist", 3, 3, 2, Card.CardType.Unit, 2, 1, 0},
-                {"AshenReclaimer", 4, 3, 4, Card.CardType.Unit, 2, 1, 0},
+                {"AshenReclaimer", 4, 4, 4, Card.CardType.Unit, 1, 1, 0},
                 {"CrimsonWarmonger", 6, 5, 5, Card.CardType.Unit, 3, 2, 0},
                 {"BloodAmmunition", 1, 0, 0, Card.CardType.Spell, 1, 1, 0},
                 {"ViolentResurrection", 2, 0, 0, Card.CardType.Spell, 1, 2, 0},
@@ -593,10 +593,10 @@ public class NewCardsIntegrationTest {
         assertEquals(health - 1, f.opponent.damagable.getHealth()); // Bloodworks sacrifice trigger.
         resolve();
         assertEquals(health - 3, f.opponent.damagable.getHealth());
-        assertEquals(4, reclaimer.getAttack());
+        assertEquals(5, reclaimer.getAttack());
         assertFalse(reclaimer.hasCombatAbility(Keyword.Trample)); // Ash has no Trample on Red cards.
         f.player.endTurn();
-        assertEquals(3, reclaimer.getAttack());
+        assertEquals(4, reclaimer.getAttack());
     }
 
     @Test public void blueStudyAndEnergyCardsResolveWithTheirPrintedAmounts() {

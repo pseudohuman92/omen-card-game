@@ -280,7 +280,7 @@ public class OmenBalance002RegressionTest extends OmenCards001TestSupport {
 
         SignalInterruption si = new SignalInterruption(g, a.getId());
         assertEquals(1, si.getKeywordValue(Insight));
-        giveKnowledge(a.getId(), BLUE, 3);
+        giveKnowledge(a.getId(), BLUE, 4);
         assertEquals(1, si.getCost());
         a.addEnergy(3, false);
         putInHand(a.getId(), si);

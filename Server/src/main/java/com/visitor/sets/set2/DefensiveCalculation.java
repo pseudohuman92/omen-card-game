@@ -18,7 +18,7 @@ public final class DefensiveCalculation extends Cantrip {
         "Defensive Calculation",
         2,
         KnowledgeCost.of(BLUE, 1, YELLOW, 1),
-        "Give target allied unit 2{S} until end of turn. Draw a card.\n"
+        "Give target allied unit 2{S} until end of turn. Forecast 1. Draw a card.\n"
             + "{B}{B}{Y}{Y} - Give it 3{S} instead.",
         owner);
     Targets.addEffect(this, Targets.allyUnit("Choose an allied unit."), id -> {
@@ -29,6 +29,9 @@ public final class DefensiveCalculation extends Cantrip {
         MulticolorEffects.grantShield(game, controller, unit.getId(), upgraded ? 3 : 2, true);
       }
     });
-    playable.addResolveEffect(() -> game.draw(controller, 1));
+    playable.addResolveEffect(() -> {
+      game.forecast(controller, 1);
+      game.draw(controller, 1);
+    });
   }
 }

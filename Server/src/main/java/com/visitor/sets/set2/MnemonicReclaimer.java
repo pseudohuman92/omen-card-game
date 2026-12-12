@@ -17,10 +17,10 @@ public final class MnemonicReclaimer extends Unit {
         game,
         "Mnemonic Reclaimer",
         3,
-        KnowledgeCost.of(BLUE, 1, PURPLE, 2),
+        KnowledgeCost.of(BLUE, 1, PURPLE, 1),
         "The first time each turn another allied unit dies, gain {B}.",
         2,
-        3,
+        4,
         0,
         owner);
     subtypes.add(Human);

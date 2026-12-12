@@ -205,3 +205,39 @@ python3 Scripts/card_balance_audit.py --sim-json /tmp/omen-set2-balance-sim.json
 7. **Rebalance Draft Pool Weighting / Future Set 2 Expansion:** `Purple/Red` currently has **14** hybrid cards vs **7** for the other 9 pairs, causing `Purple/Red` to appear in **35%** of all Draft decks. Either expand the other 9 pairs in a future mini-set or apply pair-normalized collation in Draft pack generation.
 8. **Increase Set 2 Keyword Diversity:** Only 3 structured keywords (`Blitz`, `Forecast`, `Debt`) appear in Set 2 vs 19 in Set 1. Future Set 2/Set 3 cards should incorporate `Shrapnel`, `Displace`, `Lien`, `Lockdown`, and `Impulse` to strengthen faction-pair identity.
 9. **AI Heuristic Follow-up (Non-Card):** Improve `DraftAi` valuation of `base.InsurgentCommander` (100% pick / 20% WR trap) and `AiStrategy` self-sacrifice sequencing so Purple's simulated win rate better reflects optimal human play.
+
+---
+
+## 7. Post-Patch Delta (`OMEN-BALANCE-004`, Approved & Applied)
+
+All user-approved adjustments from §6 were applied cleanly with 100% `Guides/omen_cards.json` ↔ Java catalog parity (`CardCatalogMetadataParityTest` PASS, `Scripts/card_balance_audit.py --markdown --strict` PASS, **0 color-pie violations**):
+- **Set 2 Hybrid Buffs:** `set2.MnemonicReclaimer` (`{B}{P}{P}` 2/3 → `{B}{P}` 2/4), `set2.AshenReclaimer` (`{P}{R}{R}` 3/4 → `{P}{R}` 4/4), `set2.MemorialWard` (Essence `3` → `2`), `set2.DefensiveCalculation` (`{B}{Y}` + `Forecast 1` before draw), `set2.PredictiveShielding` (`{B}{Y}` + `When this Asset enters play, Forecast 1.`).
+- **Blue Disruption Soft Nerf:** `base.NeuralShutdown` (`{B}` → `{B}{B}`), `base.SignalInterruption` (`{B}{B}` → `{B}{B}{B}`).
+- **Draft Collation & AI Tuning:** `Draft.sampleNormalizedPack` normalizes all 10 dual-color hybrid pairs to equal total pair weight (`7.0` each; Purple/Red's 14 hybrids weigh `0.5` each); `DraftAi` penalizes inefficient 4+ cost bodies and narrow Blitz lords and excludes face-only pings from unit removal; `AiStrategy` defers pre-combat ready-attacker sacrifices, refuses to sacrifice high-value bombs into minor outlets, fixes enemy threat scoring on sacrifice+removal spells (`base.ASoulforaSoul`), and fixes `NaturalSelection` pairwise targeting when `Playable` emits a 0-target resolve effect.
+
+### 7.1 Format Headline Delta (Seed `20261212`, `0` Failures Across `175` Total Games)
+
+| Metric | Pre-Patch (`OMEN-BALANCE-003`) | Post-Patch (`OMEN-BALANCE-004`) | Delta |
+| --- | ---: | ---: | ---: |
+| **Constructed Bo1 Going-First Win %** | 55.2% (58–47) | **50.5%** (53–52) | **-4.7 pp** |
+| **Constructed Bo1 Mono vs. Hybrid Avg WR** | 61.4% vs. 44.3% (17.1 pp gap) | **55.7% vs. 47.1%** (**8.6 pp gap**) | **-8.5 pp gap** |
+| **Constructed Bo1 Avg / P90 Turns** | 14.24 / 22 | **13.76 / 21** | -0.48 turns |
+| **Constructed Bo3 Swaps / Flips** | 149 swaps / 2 flips (35 games) | **143 swaps / 1 flip** (34 games) | 0 legality errors |
+| **Draft Purple/Red Share (20 Decks)** | **35.0%** (7/20) | **15.0%** (3/20) | **-20.0 pp** |
+| **Draft Distinct Color Pairs Drafted** | 8 / 10 (max 35%) | **9 / 10** (max 15%) | Balanced spread |
+| **Sealed Going-First Win % (16 Games)** | 62.5% (10–6) | **56.3%** (9–7) | **-6.2 pp** |
+| **Color-Pie Guardrail Violations** | 0 | **0** | Clean |
+
+### 7.2 Targeted Archetype & Draft Card Deltas (Seed `20261212`)
+
+| Target | Pre-Patch | Post-Patch | Delta |
+| --- | --- | --- | --- |
+| **Parallax Control** (Mono-Blue Bo1) | 85.7% (12–2) | **78.6%** (11–3) | **-7.1 pp** |
+| **Covenant-Strain Recursion** (G/P Bo1 / Bo3) | 35.7% (5–9) / 0–2 | **50.0%** (7–7) / **1–1** | **+14.3 pp** / +1 Bo3 |
+| **Covenant-Ash Sacrifice** (P/R Bo1) | 28.6% (4–10) | **35.7%** (5–9) | **+7.1 pp** |
+| **Parallax-Covenant Tempo** (B/P Bo1) | 14.3% (2–12) | **21.4%** (3–11) | **+7.1 pp** |
+| `set2.PredictiveShielding` (Draft Pick / Main / WR) | 14.3% (1/7) / 0 / — | **81.8%** (9/11) / **6** / **70.0%** (7–3) | **+67.5 pp pick** |
+| `set2.MemorialWard` (Draft Pick Rate) | 0.0% | **83.3%** (5/6) | **+83.3 pp pick** |
+| `base.ASoulforaSoul` (Draft WR) | 12.5% (1–7) | **33.3%** (2–4) | **+20.8 pp** |
+| `base.InsurgentCommander` (Draft WR) | 20.0% (2–8) | **50.0%** (4–4) | **+30.0 pp** |
+

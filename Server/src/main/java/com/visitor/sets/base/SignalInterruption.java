@@ -17,7 +17,7 @@ public final class SignalInterruption extends Cantrip {
     private static final int INSIGHT_CAP = 1;
 
     public SignalInterruption(Game game, UUID owner) {
-        super(game, "Signal Interruption", 2, new CounterMap<>(BLUE, 2),
+        super(game, "Signal Interruption", 2, new CounterMap<>(BLUE, 3),
                 "Cancel target Action or Asset unless its controller pays {2}.\n" +
                 "{B}{B}{B}{B} - Cancel it unless its controller pays {4} instead.", owner);
         MulticolorEffects.installInsight(game, this, playable, INSIGHT_CAP);

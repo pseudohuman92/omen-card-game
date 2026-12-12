@@ -12,8 +12,8 @@ import java.util.UUID;
 
 public class AshenReclaimer extends Unit {
     public AshenReclaimer(Game game, UUID owner) {
-        super(game, "Ashen Reclaimer", 4, KnowledgeCost.of(RED, 2, PURPLE, 1),
-                "Whenever another allied unit dies, this unit gains +1{A}/+0{H} until end of turn.", 3, 4, owner);
+        super(game, "Ashen Reclaimer", 4, KnowledgeCost.of(RED, 1, PURPLE, 1),
+                "Whenever another allied unit dies, this unit gains +1{A}/+0{H} until end of turn.", 4, 4, owner);
         subtypes.add(CardSubtype.Human);
         subtypes.add(CardSubtype.Reclaimer);
         TriggerDsl.onDeathInPlay(this,

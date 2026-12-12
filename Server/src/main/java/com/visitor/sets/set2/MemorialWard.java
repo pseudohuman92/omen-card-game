@@ -15,7 +15,7 @@ public final class MemorialWard extends Asset {
         super(
                 game,
                 "Memorial Ward",
-                3,
+                2,
                 KnowledgeCost.of(PURPLE, 1, YELLOW, 1),
                 "Whenever an allied unit dies, heal 1{H} from target allied unit.",
                 owner);
