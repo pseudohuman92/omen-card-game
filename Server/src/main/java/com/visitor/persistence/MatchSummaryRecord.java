@@ -23,6 +23,9 @@ public final class MatchSummaryRecord {
     public final String replayPointer;
     public final long expiresAtEpochSec;
     public final Map<String, MatchRankDeltaRecord> rankDeltas;
+    public final UUID seriesId;
+    public final int gameNumber;
+    public final Map<String, List<String>> participantFactions;
 
     public MatchSummaryRecord(UUID matchId,
                               String gameType,
@@ -38,7 +41,8 @@ public final class MatchSummaryRecord {
                               long expiresAtEpochSec) {
         this(matchId, gameType, matchSeed, startedAtEpochMs, endedAtEpochMs,
                 turnCount, winnerPlayerId, endReason, participantPlayerIds,
-                participantNames, replayPointer, expiresAtEpochSec, Collections.emptyMap());
+                participantNames, replayPointer, expiresAtEpochSec, Collections.emptyMap(),
+                null, 0, Collections.emptyMap());
     }
 
     public MatchSummaryRecord(UUID matchId,
@@ -54,6 +58,28 @@ public final class MatchSummaryRecord {
                               String replayPointer,
                               long expiresAtEpochSec,
                               Map<String, MatchRankDeltaRecord> rankDeltas) {
+        this(matchId, gameType, matchSeed, startedAtEpochMs, endedAtEpochMs,
+                turnCount, winnerPlayerId, endReason, participantPlayerIds,
+                participantNames, replayPointer, expiresAtEpochSec, rankDeltas,
+                null, 0, Collections.emptyMap());
+    }
+
+    public MatchSummaryRecord(UUID matchId,
+                              String gameType,
+                              long matchSeed,
+                              long startedAtEpochMs,
+                              long endedAtEpochMs,
+                              int turnCount,
+                              UUID winnerPlayerId,
+                              String endReason,
+                              List<UUID> participantPlayerIds,
+                              Map<String, String> participantNames,
+                              String replayPointer,
+                              long expiresAtEpochSec,
+                              Map<String, MatchRankDeltaRecord> rankDeltas,
+                              UUID seriesId,
+                              int gameNumber,
+                              Map<String, List<String>> participantFactions) {
         this.matchId = Objects.requireNonNull(matchId, "matchId");
         this.gameType = gameType == null ? "UNKNOWN" : gameType;
         this.matchSeed = matchSeed;
@@ -73,6 +99,21 @@ public final class MatchSummaryRecord {
         this.rankDeltas = rankDeltas == null || rankDeltas.isEmpty()
                 ? Collections.emptyMap()
                 : Collections.unmodifiableMap(new LinkedHashMap<>(rankDeltas));
+        this.seriesId = seriesId;
+        this.gameNumber = Math.max(0, gameNumber);
+        if (participantFactions == null || participantFactions.isEmpty()) {
+            this.participantFactions = Collections.emptyMap();
+        } else {
+            Map<String, List<String>> copy = new LinkedHashMap<>();
+            for (Map.Entry<String, List<String>> entry : participantFactions.entrySet()) {
+                if (entry.getKey() != null && entry.getValue() != null && !entry.getValue().isEmpty()) {
+                    copy.put(entry.getKey(), Collections.unmodifiableList(new ArrayList<>(entry.getValue())));
+                }
+            }
+            this.participantFactions = copy.isEmpty()
+                    ? Collections.emptyMap()
+                    : Collections.unmodifiableMap(copy);
+        }
     }
 
     public MatchSummaryRecord withReplayPointer(String newReplayPointer) {
@@ -89,6 +130,9 @@ public final class MatchSummaryRecord {
                 participantNames,
                 newReplayPointer,
                 expiresAtEpochSec,
-                rankDeltas);
+                rankDeltas,
+                seriesId,
+                gameNumber,
+                participantFactions);
     }
 }

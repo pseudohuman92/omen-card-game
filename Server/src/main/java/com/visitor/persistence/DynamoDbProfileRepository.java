@@ -119,6 +119,23 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
             }
             item.put("linkedOAuthAccounts", AttributeValue.fromM(oauthMap));
         }
+        if (!profile.factionWins.isEmpty()) {
+            Map<String, AttributeValue> fwMap = new HashMap<>();
+            for (Map.Entry<String, Integer> entry : profile.factionWins.entrySet()) {
+                fwMap.put(entry.getKey(), AttributeValue.fromN(Integer.toString(entry.getValue())));
+            }
+            item.put("factionWins", AttributeValue.fromM(fwMap));
+        }
+        if (!profile.factionLosses.isEmpty()) {
+            Map<String, AttributeValue> flMap = new HashMap<>();
+            for (Map.Entry<String, Integer> entry : profile.factionLosses.entrySet()) {
+                flMap.put(entry.getKey(), AttributeValue.fromN(Integer.toString(entry.getValue())));
+            }
+            item.put("factionLosses", AttributeValue.fromM(flMap));
+        }
+        if (profile.runTrophies > 0) {
+            item.put("runTrophies", AttributeValue.fromN(Integer.toString(profile.runTrophies)));
+        }
         client.putItem(PutItemRequest.builder()
                 .tableName(tableName)
                 .item(item)
@@ -142,6 +159,30 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
                         + "SET updatedAtEpochMs = :now, createdAtEpochMs = if_not_exists(createdAtEpochMs, :now)")
                 .expressionAttributeValues(values)
                 .build());
+    }
+
+    @Override
+    public void recordMatchOutcome(UUID playerId, boolean won, java.util.Collection<String> factionsPlayed, long completedAtEpochMs) {
+        if (playerId == null) return;
+        if (factionsPlayed == null || factionsPlayed.isEmpty()) {
+            recordMatchOutcome(playerId, won, completedAtEpochMs);
+            return;
+        }
+        synchronized (lockFor(playerId)) {
+            PlayerProfileRecord current = findById(playerId)
+                    .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, "", completedAtEpochMs));
+            upsert(current.withMatchOutcome(won, factionsPlayed, completedAtEpochMs));
+        }
+    }
+
+    @Override
+    public void recordRunTrophy(UUID playerId, long completedAtEpochMs) {
+        if (playerId == null) return;
+        synchronized (lockFor(playerId)) {
+            PlayerProfileRecord current = findById(playerId)
+                    .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, "", completedAtEpochMs));
+            upsert(current.withRunTrophy(completedAtEpochMs));
+        }
     }
 
     @Override
@@ -397,12 +438,34 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
                 }
             }
         }
+        Map<String, Integer> factionWins = new java.util.LinkedHashMap<>();
+        AttributeValue fwAttr = item.get("factionWins");
+        if (fwAttr != null && fwAttr.hasM()) {
+            for (Map.Entry<String, AttributeValue> entry : fwAttr.m().entrySet()) {
+                int v = (int) parseLong(entry.getValue(), 0L);
+                if (!entry.getKey().isBlank() && v > 0) {
+                    factionWins.put(entry.getKey().trim().toUpperCase(java.util.Locale.ROOT), v);
+                }
+            }
+        }
+        Map<String, Integer> factionLosses = new java.util.LinkedHashMap<>();
+        AttributeValue flAttr = item.get("factionLosses");
+        if (flAttr != null && flAttr.hasM()) {
+            for (Map.Entry<String, AttributeValue> entry : flAttr.m().entrySet()) {
+                int v = (int) parseLong(entry.getValue(), 0L);
+                if (!entry.getKey().isBlank() && v > 0) {
+                    factionLosses.put(entry.getKey().trim().toUpperCase(java.util.Locale.ROOT), v);
+                }
+            }
+        }
+        int runTrophies = (int) parseLong(item.get("runTrophies"), 0L);
         return new PlayerProfileRecord(
                 playerId, displayName, createdAt, updatedAt,
                 played, won, lost, chapters, tutorialComplete,
                 constructed, draft, ownedVariants, selectedVariants,
                 cosmeticBalance, ownedCosmetics, equippedTheme, equippedCardBack, equippedEmote, storeTxs,
-                email, passwordHash, linkedOAuth);
+                email, passwordHash, linkedOAuth,
+                factionWins, factionLosses, runTrophies);
     }
 
     @Override

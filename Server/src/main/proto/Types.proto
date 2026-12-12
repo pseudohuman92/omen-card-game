@@ -655,3 +655,47 @@ message PrivateLobbyStateP {
     CardFormat card_format = 13;
 }
 
+message SavedDeckP {
+    string deck_id = 1;
+    string name = 2;
+    repeated string main_deck = 3;
+    repeated string sideboard = 4;
+    repeated CardVariantPreferenceP variant_preferences = 5;
+    int64 created_at_epoch_ms = 6;
+    int64 updated_at_epoch_ms = 7;
+}
+
+message FactionStatP {
+    string faction_code = 1;
+    int32 wins = 2;
+    int32 losses = 3;
+}
+
+message MatchSummaryP {
+    string match_id = 1;
+    string game_type = 2;
+    int64 started_at_epoch_ms = 3;
+    int64 ended_at_epoch_ms = 4;
+    int32 turn_count = 5;
+    string winner_player_id = 6;
+    bool player_won = 7;
+    string opponent_name = 8;
+    string end_reason = 9;
+    bool has_replay = 10;
+    string series_id = 11;
+    int32 game_number = 12;
+    repeated string player_factions = 13;
+    repeated string opponent_factions = 14;
+    int32 rank_delta = 15;
+    string new_rank_tier = 16;
+}
+
+message ReplayFrameP {
+    int64 sequence = 1;
+    int32 turn_number = 2;
+    string active_player_id = 3;
+    string phase_label = 4;
+    string action_summary = 5;
+    GameStateP state = 6;
+}
+

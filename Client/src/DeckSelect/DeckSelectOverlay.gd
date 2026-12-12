@@ -672,11 +672,11 @@ func _make_deck_card(deck: Dictionary) -> PanelContainer:
 		exp_btn.pressed.connect(func(): _on_export_pressed(deck))
 		actions.add_child(exp_btn)
 
-		if src == "local":
+		if src == "local" or src == "cloud":
 			var del_btn := Button.new()
 			del_btn.name = "DeleteButton"
 			del_btn.text = "DEL"
-			del_btn.tooltip_text = "Delete Saved Deck"
+			del_btn.tooltip_text = "Delete Cloud Deck" if src == "cloud" else "Delete Saved Deck"
 			del_btn.theme_type_variation = &"GhostButton"
 			del_btn.custom_minimum_size = Vector2(50, 44)
 			del_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
@@ -709,6 +709,17 @@ func _on_export_pressed(deck: Dictionary) -> void:
 	], false)
 
 func _on_delete_pressed(deck: Dictionary) -> void:
+	if str(deck.get("source", "")) == "cloud":
+		var deck_id := str(deck.get("id", "")).strip_edges()
+		var CloudDeckStore = load("res://src/DeckSelect/CloudDeckStore.gd")
+		if CloudDeckStore != null:
+			CloudDeckStore.remove_entry(deck_id)
+		if GS.socket != null and GS.socket.has_method("delete_deck") and not deck_id.is_empty():
+			GS.socket.delete_deck(deck_id)
+		SFX.play(&"ui_confirm")
+		_set_feedback("Deleted cloud deck '%s'." % str(deck.get("name", "Deck")), false)
+		refresh_decks()
+		return
 	var res := DeckCatalog.delete_deck(deck)
 	if bool(res.get("ok", false)):
 		SFX.play(&"ui_confirm")

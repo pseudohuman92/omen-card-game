@@ -41,6 +41,7 @@ var shard_balance_label: Label
 var tutorial_badge_panel: PanelContainer
 var tutorial_badge_label: Label
 var account_button: Button
+var profile_button: Button
 var account_panel: Control
 var reconnect_banner: PanelContainer
 var reconnect_label: Label
@@ -165,6 +166,22 @@ func _build_account_controls() -> void:
 		account_button.add_theme_font_size_override("font_size", 17)
 		account_button.pressed.connect(open_account_panel)
 		add_child(account_button)
+	if not is_instance_valid(profile_button):
+		profile_button = Button.new()
+		profile_button.name = "MainMenuProfileButton"
+		profile_button.text = "PROFILE"
+		profile_button.tooltip_text = "Player Profile, Faction Stats, Match History & Replays"
+		profile_button.theme_type_variation = &"GhostButton"
+		profile_button.layout_mode = 1
+		profile_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		profile_button.offset_left = -734.0
+		profile_button.offset_top = 24.0
+		profile_button.offset_right = -584.0
+		profile_button.offset_bottom = 72.0
+		profile_button.add_theme_font_override("font", NAV_FONT)
+		profile_button.add_theme_font_size_override("font_size", 17)
+		profile_button.pressed.connect(open_profile_history)
+		add_child(profile_button)
 	if not is_instance_valid(account_panel):
 		account_panel = AccountPanel.new()
 		account_panel.account_changed.connect(refresh_account_badge)
@@ -173,6 +190,11 @@ func _build_account_controls() -> void:
 		add_child(account_panel)
 
 var navigate_to_login_on_logout: bool = true
+
+func open_profile_history() -> void:
+	SFX.play(&"ui_confirm")
+	if is_inside_tree() and get_tree() != null:
+		get_tree().change_scene_to_file("res://src/Profile/ProfileHistoryScreen.tscn")
 
 func _on_account_signed_out() -> void:
 	refresh_account_badge()
@@ -604,6 +626,12 @@ func _apply_safe_area() -> void:
 		account_button.offset_bottom = (64.0 if compact else 72.0) + float(safe["top"])
 		account_button.offset_right = -(404.0 + float(safe["right"]))
 		account_button.offset_left = -(572.0 + float(safe["right"]))
+	if is_instance_valid(profile_button):
+		profile_button.set_anchors_preset(Control.PRESET_TOP_RIGHT)
+		profile_button.offset_top = (16.0 if compact else 24.0) + float(safe["top"])
+		profile_button.offset_bottom = (64.0 if compact else 72.0) + float(safe["top"])
+		profile_button.offset_right = -(584.0 + float(safe["right"]))
+		profile_button.offset_left = -(734.0 + float(safe["right"]))
 	if is_instance_valid(rank_badge_panel):
 		rank_badge_panel.offset_left = 24.0 + float(safe["left"])
 		rank_badge_panel.offset_top = (16.0 if compact else 24.0) + float(safe["top"])

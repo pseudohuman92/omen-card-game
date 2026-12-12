@@ -39,6 +39,9 @@ public final class PlayerProfileRecord {
     public final String email;
     public final String passwordHash;
     public final Map<String, String> linkedOAuthAccounts;
+    public final Map<String, Integer> factionWins;
+    public final Map<String, Integer> factionLosses;
+    public final int runTrophies;
 
     public PlayerProfileRecord(UUID playerId,
                                String displayName,
@@ -185,6 +188,42 @@ public final class PlayerProfileRecord {
                                String email,
                                String passwordHash,
                                Map<String, String> linkedOAuthAccounts) {
+        this(playerId, displayName, createdAtEpochMs, updatedAtEpochMs,
+                matchesPlayed, matchesWon, matchesLost,
+                tutorialCompletedChapters, tutorialComplete,
+                constructedRank, draftRank,
+                ownedCardVariants, selectedCardVariants,
+                cosmeticCurrencyBalance, ownedCosmetics,
+                equippedThemeId, equippedCardBackId, equippedEmoteId,
+                storeTransactions, email, passwordHash, linkedOAuthAccounts,
+                Collections.emptyMap(), Collections.emptyMap(), 0);
+    }
+
+    public PlayerProfileRecord(UUID playerId,
+                               String displayName,
+                               long createdAtEpochMs,
+                               long updatedAtEpochMs,
+                               int matchesPlayed,
+                               int matchesWon,
+                               int matchesLost,
+                               Set<String> tutorialCompletedChapters,
+                               boolean tutorialComplete,
+                               PlayerRankRecord constructedRank,
+                               PlayerRankRecord draftRank,
+                               Set<String> ownedCardVariants,
+                               Map<String, String> selectedCardVariants,
+                               int cosmeticCurrencyBalance,
+                               Set<String> ownedCosmetics,
+                               String equippedThemeId,
+                               String equippedCardBackId,
+                               String equippedEmoteId,
+                               List<StoreTransactionRecord> storeTransactions,
+                               String email,
+                               String passwordHash,
+                               Map<String, String> linkedOAuthAccounts,
+                               Map<String, Integer> factionWins,
+                               Map<String, Integer> factionLosses,
+                               int runTrophies) {
         this.playerId = Objects.requireNonNull(playerId, "playerId");
         this.displayName = displayName == null ? "" : displayName;
         this.createdAtEpochMs = createdAtEpochMs;
@@ -246,6 +285,22 @@ public final class PlayerProfileRecord {
                     ? Collections.emptyMap()
                     : Collections.unmodifiableMap(normalized);
         }
+        this.factionWins = normalizeFactionCounts(factionWins);
+        this.factionLosses = normalizeFactionCounts(factionLosses);
+        this.runTrophies = Math.max(0, runTrophies);
+    }
+
+    private static Map<String, Integer> normalizeFactionCounts(Map<String, Integer> source) {
+        if (source == null || source.isEmpty()) {
+            return Collections.emptyMap();
+        }
+        Map<String, Integer> normalized = new LinkedHashMap<>();
+        for (Map.Entry<String, Integer> entry : source.entrySet()) {
+            if (entry.getKey() != null && !entry.getKey().isBlank() && entry.getValue() != null && entry.getValue() > 0) {
+                normalized.put(entry.getKey().trim().toUpperCase(java.util.Locale.ROOT), entry.getValue());
+            }
+        }
+        return normalized.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(normalized);
     }
 
     public boolean isRegistered() {
@@ -297,13 +352,56 @@ public final class PlayerProfileRecord {
     }
 
     public PlayerProfileRecord withMatchOutcome(boolean won, long completedAtEpochMs) {
+        return withMatchOutcome(won, Collections.emptyList(), completedAtEpochMs);
+    }
+
+    public PlayerProfileRecord withMatchOutcome(boolean won,
+                                                java.util.Collection<String> factionsPlayed,
+                                                long completedAtEpochMs) {
+        Map<String, Integer> nextWins = factionWins;
+        Map<String, Integer> nextLosses = factionLosses;
+        if (factionsPlayed != null && !factionsPlayed.isEmpty()) {
+            Set<String> uniqueFactions = new LinkedHashSet<>();
+            for (String f : factionsPlayed) {
+                if (f != null && !f.isBlank()) {
+                    uniqueFactions.add(f.trim().toUpperCase(java.util.Locale.ROOT));
+                }
+            }
+            if (!uniqueFactions.isEmpty()) {
+                if (won) {
+                    Map<String, Integer> updated = new LinkedHashMap<>(factionWins);
+                    for (String f : uniqueFactions) {
+                        updated.put(f, updated.getOrDefault(f, 0) + 1);
+                    }
+                    nextWins = updated;
+                } else {
+                    Map<String, Integer> updated = new LinkedHashMap<>(factionLosses);
+                    for (String f : uniqueFactions) {
+                        updated.put(f, updated.getOrDefault(f, 0) + 1);
+                    }
+                    nextLosses = updated;
+                }
+            }
+        }
         return new PlayerProfileRecord(
                 playerId, displayName, createdAtEpochMs, Math.max(updatedAtEpochMs, completedAtEpochMs),
                 matchesPlayed + 1, matchesWon + (won ? 1 : 0), matchesLost + (won ? 0 : 1),
                 tutorialCompletedChapters, tutorialComplete, constructedRank, draftRank,
                 ownedCardVariants, selectedCardVariants, cosmeticCurrencyBalance, ownedCosmetics,
                 equippedThemeId, equippedCardBackId, equippedEmoteId, storeTransactions,
-                email, passwordHash, linkedOAuthAccounts);
+                email, passwordHash, linkedOAuthAccounts,
+                nextWins, nextLosses, runTrophies);
+    }
+
+    public PlayerProfileRecord withRunTrophy(long completedAtEpochMs) {
+        return new PlayerProfileRecord(
+                playerId, displayName, createdAtEpochMs, Math.max(updatedAtEpochMs, completedAtEpochMs),
+                matchesPlayed, matchesWon, matchesLost,
+                tutorialCompletedChapters, tutorialComplete, constructedRank, draftRank,
+                ownedCardVariants, selectedCardVariants, cosmeticCurrencyBalance, ownedCosmetics,
+                equippedThemeId, equippedCardBackId, equippedEmoteId, storeTransactions,
+                email, passwordHash, linkedOAuthAccounts,
+                factionWins, factionLosses, runTrophies + 1);
     }
 
     public PlayerProfileRecord withTutorialChapterCompleted(String scenarioId,
@@ -319,7 +417,8 @@ public final class PlayerProfileRecord {
                 updated, this.tutorialComplete || complete, constructedRank, draftRank,
                 ownedCardVariants, selectedCardVariants, cosmeticCurrencyBalance, ownedCosmetics,
                 equippedThemeId, equippedCardBackId, equippedEmoteId, storeTransactions,
-                email, passwordHash, linkedOAuthAccounts);
+                email, passwordHash, linkedOAuthAccounts,
+                factionWins, factionLosses, runTrophies);
     }
 
     public PlayerProfileRecord withConstructedRank(PlayerRankRecord updatedRank, long nowEpochMs) {
@@ -330,7 +429,8 @@ public final class PlayerProfileRecord {
                 updatedRank == null ? constructedRank : updatedRank, draftRank,
                 ownedCardVariants, selectedCardVariants, cosmeticCurrencyBalance, ownedCosmetics,
                 equippedThemeId, equippedCardBackId, equippedEmoteId, storeTransactions,
-                email, passwordHash, linkedOAuthAccounts);
+                email, passwordHash, linkedOAuthAccounts,
+                factionWins, factionLosses, runTrophies);
     }
 
     public PlayerProfileRecord withDraftRank(PlayerRankRecord updatedRank, long nowEpochMs) {
@@ -341,7 +441,8 @@ public final class PlayerProfileRecord {
                 constructedRank, updatedRank == null ? draftRank : updatedRank,
                 ownedCardVariants, selectedCardVariants, cosmeticCurrencyBalance, ownedCosmetics,
                 equippedThemeId, equippedCardBackId, equippedEmoteId, storeTransactions,
-                email, passwordHash, linkedOAuthAccounts);
+                email, passwordHash, linkedOAuthAccounts,
+                factionWins, factionLosses, runTrophies);
     }
 
     public PlayerProfileRecord withCardVariantPreference(String canonicalCardId,
@@ -361,7 +462,8 @@ public final class PlayerProfileRecord {
                 tutorialCompletedChapters, tutorialComplete, constructedRank, draftRank,
                 ownedCardVariants, updated, cosmeticCurrencyBalance, ownedCosmetics,
                 equippedThemeId, equippedCardBackId, equippedEmoteId, storeTransactions,
-                email, passwordHash, linkedOAuthAccounts);
+                email, passwordHash, linkedOAuthAccounts,
+                factionWins, factionLosses, runTrophies);
     }
 
     public PlayerProfileRecord withOwnedCardVariant(String ownershipKey, long nowEpochMs) {
@@ -375,7 +477,8 @@ public final class PlayerProfileRecord {
                 tutorialCompletedChapters, tutorialComplete, constructedRank, draftRank,
                 updated, selectedCardVariants, cosmeticCurrencyBalance, ownedCosmetics,
                 equippedThemeId, equippedCardBackId, equippedEmoteId, storeTransactions,
-                email, passwordHash, linkedOAuthAccounts);
+                email, passwordHash, linkedOAuthAccounts,
+                factionWins, factionLosses, runTrophies);
     }
 
     public PlayerProfileRecord withCosmeticCurrencyDelta(int delta, long nowEpochMs) {
@@ -387,7 +490,8 @@ public final class PlayerProfileRecord {
                 tutorialCompletedChapters, tutorialComplete, constructedRank, draftRank,
                 ownedCardVariants, selectedCardVariants, clamped, ownedCosmetics,
                 equippedThemeId, equippedCardBackId, equippedEmoteId, storeTransactions,
-                email, passwordHash, linkedOAuthAccounts);
+                email, passwordHash, linkedOAuthAccounts,
+                factionWins, factionLosses, runTrophies);
     }
 
     public PlayerProfileRecord withCosmeticPurchase(int shardsCharged,
@@ -428,7 +532,8 @@ public final class PlayerProfileRecord {
                 tutorialCompletedChapters, tutorialComplete, constructedRank, draftRank,
                 updatedVariants, selectedCardVariants, nextBalance, updatedCosmetics,
                 equippedThemeId, equippedCardBackId, equippedEmoteId, updatedTx,
-                email, passwordHash, linkedOAuthAccounts);
+                email, passwordHash, linkedOAuthAccounts,
+                factionWins, factionLosses, runTrophies);
     }
 
     public PlayerProfileRecord withEquippedCosmetics(String nextThemeId,
@@ -443,7 +548,8 @@ public final class PlayerProfileRecord {
                 (nextThemeId == null || nextThemeId.isBlank()) ? equippedThemeId : nextThemeId.trim(),
                 (nextCardBackId == null || nextCardBackId.isBlank()) ? equippedCardBackId : nextCardBackId.trim(),
                 (nextEmoteId == null || nextEmoteId.isBlank()) ? equippedEmoteId : nextEmoteId.trim(),
-                storeTransactions, email, passwordHash, linkedOAuthAccounts);
+                storeTransactions, email, passwordHash, linkedOAuthAccounts,
+                factionWins, factionLosses, runTrophies);
     }
 
     public PlayerProfileRecord withRegisteredCredentials(String normalizedEmail,
@@ -458,7 +564,8 @@ public final class PlayerProfileRecord {
                 tutorialCompletedChapters, tutorialComplete, constructedRank, draftRank,
                 ownedCardVariants, selectedCardVariants, cosmeticCurrencyBalance, ownedCosmetics,
                 equippedThemeId, equippedCardBackId, equippedEmoteId, storeTransactions,
-                normalizedEmail, nextPasswordHash, linkedOAuthAccounts);
+                normalizedEmail, nextPasswordHash, linkedOAuthAccounts,
+                factionWins, factionLosses, runTrophies);
     }
 
     public PlayerProfileRecord withDisplayName(String nextDisplayName, long nowEpochMs) {
@@ -470,7 +577,8 @@ public final class PlayerProfileRecord {
                 tutorialCompletedChapters, tutorialComplete, constructedRank, draftRank,
                 ownedCardVariants, selectedCardVariants, cosmeticCurrencyBalance, ownedCosmetics,
                 equippedThemeId, equippedCardBackId, equippedEmoteId, storeTransactions,
-                email, passwordHash, linkedOAuthAccounts);
+                email, passwordHash, linkedOAuthAccounts,
+                factionWins, factionLosses, runTrophies);
     }
 
     public PlayerProfileRecord withLinkedOAuth(String providerId,
@@ -495,7 +603,8 @@ public final class PlayerProfileRecord {
                 tutorialCompletedChapters, tutorialComplete, constructedRank, draftRank,
                 ownedCardVariants, selectedCardVariants, cosmeticCurrencyBalance, ownedCosmetics,
                 equippedThemeId, equippedCardBackId, equippedEmoteId, storeTransactions,
-                effectiveEmail, passwordHash, updatedLinks);
+                effectiveEmail, passwordHash, updatedLinks,
+                factionWins, factionLosses, runTrophies);
     }
 }
 

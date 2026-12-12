@@ -201,12 +201,28 @@ public final class InMemoryPersistenceProvider implements PersistenceProvider {
 
         @Override
         public void recordMatchOutcome(UUID playerId, boolean won, long completedAtEpochMs) {
+            recordMatchOutcome(playerId, won, Collections.emptyList(), completedAtEpochMs);
+        }
+
+        @Override
+        public void recordMatchOutcome(UUID playerId, boolean won, java.util.Collection<String> factionsPlayed, long completedAtEpochMs) {
             if (playerId == null) return;
             profiles.compute(playerId, (id, existing) -> {
                 PlayerProfileRecord base = existing != null
                         ? existing
                         : PlayerProfileRecord.newProfile(id, "", completedAtEpochMs);
-                return base.withMatchOutcome(won, completedAtEpochMs);
+                return base.withMatchOutcome(won, factionsPlayed, completedAtEpochMs);
+            });
+        }
+
+        @Override
+        public void recordRunTrophy(UUID playerId, long completedAtEpochMs) {
+            if (playerId == null) return;
+            profiles.compute(playerId, (id, existing) -> {
+                PlayerProfileRecord base = existing != null
+                        ? existing
+                        : PlayerProfileRecord.newProfile(id, "", completedAtEpochMs);
+                return base.withRunTrophy(completedAtEpochMs);
             });
         }
 

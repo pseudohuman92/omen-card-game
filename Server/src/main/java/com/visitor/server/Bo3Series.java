@@ -111,6 +111,9 @@ public final class Bo3Series {
 
     private Types.SeriesPhase phase = Types.SeriesPhase.SERIES_PHASE_PLAYING;
     private int currentGameNumber = 1;
+    private UUID currentGameMatchId;
+    private long currentGameStartedAtEpochMs;
+    private final List<UUID> gameMatchIds = new java.util.ArrayList<>();
     private UUID nextStartingPlayerId;
     private UUID seriesWinnerSeatId;
     private long sideboardDeadlineEpochMs;
@@ -133,6 +136,9 @@ public final class Bo3Series {
         this.seat2 = Objects.requireNonNull(seat2, "seat2");
         this.isAiSeries = seat1.ai || seat2.ai;
         this.startedAtEpochMs = startedAtEpochMs;
+        this.currentGameMatchId = UUID.randomUUID();
+        this.currentGameStartedAtEpochMs = startedAtEpochMs;
+        this.gameMatchIds.add(this.currentGameMatchId);
     }
 
     public static boolean isBo3GameType(Types.GameType type) {
@@ -205,6 +211,18 @@ public final class Bo3Series {
 
     public synchronized int getCurrentGameNumber() {
         return currentGameNumber;
+    }
+
+    public synchronized UUID getCurrentGameMatchId() {
+        return currentGameMatchId;
+    }
+
+    public synchronized long getCurrentGameStartedAtEpochMs() {
+        return currentGameStartedAtEpochMs;
+    }
+
+    public synchronized List<UUID> getGameMatchIds() {
+        return Collections.unmodifiableList(new java.util.ArrayList<>(gameMatchIds));
     }
 
     public synchronized UUID getNextStartingPlayerId() {
@@ -474,8 +492,16 @@ public final class Bo3Series {
 
     /** Transitions from {@code SERIES_PHASE_SIDEBOARDING} into the next live game. */
     public synchronized int beginNextGame() {
+        return beginNextGame(System.currentTimeMillis());
+    }
+
+    /** Transitions from {@code SERIES_PHASE_SIDEBOARDING} into the next live game with explicit clock timestamp. */
+    public synchronized int beginNextGame(long nowEpochMs) {
         cancelSideboardTimer();
         this.currentGameNumber++;
+        this.currentGameMatchId = UUID.randomUUID();
+        this.currentGameStartedAtEpochMs = nowEpochMs;
+        this.gameMatchIds.add(this.currentGameMatchId);
         this.phase = Types.SeriesPhase.SERIES_PHASE_PLAYING;
         this.sideboardDeadlineEpochMs = 0L;
         seat1.ready = false;

@@ -512,6 +512,62 @@ public class GeneralEndpoint {
                 }
                 break;
             }
+            case LISTDECKS: {
+                ServerMessages.ListDecksResponse resp = gameServer.listCloudDecks(sessionId);
+                try {
+                    send(ServerMessage.newBuilder().setListDecksResponse(resp));
+                } catch (IOException | EncodeException e) {
+                    LOG.log(Level.WARNING, "Could not send list decks response sessionId=" + sessionId, e);
+                }
+                break;
+            }
+            case SAVEDECK: {
+                ServerMessages.SaveDeckResponse resp = gameServer.saveCloudDeck(sessionId, cm.getSaveDeck());
+                try {
+                    send(ServerMessage.newBuilder().setSaveDeckResponse(resp));
+                } catch (IOException | EncodeException e) {
+                    LOG.log(Level.WARNING, "Could not send save deck response sessionId=" + sessionId, e);
+                }
+                break;
+            }
+            case DELETEDECK: {
+                ServerMessages.DeleteDeckResponse resp = gameServer.deleteCloudDeck(sessionId, cm.getDeleteDeck());
+                try {
+                    send(ServerMessage.newBuilder().setDeleteDeckResponse(resp));
+                } catch (IOException | EncodeException e) {
+                    LOG.log(Level.WARNING, "Could not send delete deck response sessionId=" + sessionId, e);
+                }
+                break;
+            }
+            case GETPLAYERPROFILE: {
+                ServerMessages.PlayerProfileResponse resp = gameServer.getPlayerProfile(sessionId, playerName);
+                try {
+                    send(ServerMessage.newBuilder().setPlayerProfileResponse(resp));
+                } catch (IOException | EncodeException e) {
+                    LOG.log(Level.WARNING, "Could not send player profile response sessionId=" + sessionId, e);
+                }
+                break;
+            }
+            case GETMATCHHISTORY: {
+                ServerMessages.MatchHistoryResponse resp = gameServer.getMatchHistory(
+                        sessionId, cm.getGetMatchHistory().getLimit());
+                try {
+                    send(ServerMessage.newBuilder().setMatchHistoryResponse(resp));
+                } catch (IOException | EncodeException e) {
+                    LOG.log(Level.WARNING, "Could not send match history response sessionId=" + sessionId, e);
+                }
+                break;
+            }
+            case GETMATCHREPLAY: {
+                ServerMessages.MatchReplayResponse resp = gameServer.getMatchReplay(
+                        sessionId, cm.getGetMatchReplay());
+                try {
+                    send(ServerMessage.newBuilder().setMatchReplayResponse(resp));
+                } catch (IOException | EncodeException e) {
+                    LOG.log(Level.WARNING, "Could not send match replay response sessionId=" + sessionId, e);
+                }
+                break;
+            }
             default:
                 LOG.warning(() -> "Unexpected profile message sessionId=" + sessionId
                         + " payload=" + cm.getPayloadCase());

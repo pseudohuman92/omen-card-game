@@ -34,12 +34,25 @@ public final class AsyncMatchLogWriter {
         public final byte[] rawReplayBytes;
         public final long replayExpiresAtEpochSec;
         public final Map<UUID, Boolean> humanOutcomes;
+        public final Map<UUID, java.util.List<String>> humanFactions;
+        public final boolean deleteReplayFileAfterPersist;
 
         public PendingMatchWrite(MatchSummaryRecord summary,
                                  Path replayFile,
                                  byte[] rawReplayBytes,
                                  long replayExpiresAtEpochSec,
                                  Map<UUID, Boolean> humanOutcomes) {
+            this(summary, replayFile, rawReplayBytes, replayExpiresAtEpochSec,
+                    humanOutcomes, Collections.emptyMap(), false);
+        }
+
+        public PendingMatchWrite(MatchSummaryRecord summary,
+                                 Path replayFile,
+                                 byte[] rawReplayBytes,
+                                 long replayExpiresAtEpochSec,
+                                 Map<UUID, Boolean> humanOutcomes,
+                                 Map<UUID, java.util.List<String>> humanFactions,
+                                 boolean deleteReplayFileAfterPersist) {
             this.summary = Objects.requireNonNull(summary, "summary");
             this.replayFile = replayFile;
             this.rawReplayBytes = rawReplayBytes;
@@ -47,6 +60,18 @@ public final class AsyncMatchLogWriter {
             this.humanOutcomes = humanOutcomes == null || humanOutcomes.isEmpty()
                     ? Collections.emptyMap()
                     : Collections.unmodifiableMap(new LinkedHashMap<>(humanOutcomes));
+            if (humanFactions == null || humanFactions.isEmpty()) {
+                this.humanFactions = Collections.emptyMap();
+            } else {
+                Map<UUID, java.util.List<String>> copy = new LinkedHashMap<>();
+                for (Map.Entry<UUID, java.util.List<String>> e : humanFactions.entrySet()) {
+                    if (e.getKey() != null && e.getValue() != null && !e.getValue().isEmpty()) {
+                        copy.put(e.getKey(), Collections.unmodifiableList(new java.util.ArrayList<>(e.getValue())));
+                    }
+                }
+                this.humanFactions = copy.isEmpty() ? Collections.emptyMap() : Collections.unmodifiableMap(copy);
+            }
+            this.deleteReplayFileAfterPersist = deleteReplayFileAfterPersist;
         }
     }
 
@@ -201,8 +226,17 @@ public final class AsyncMatchLogWriter {
             matchLogRepository.saveMatchSummary(summaryToSave);
             for (Map.Entry<UUID, Boolean> outcome : item.humanOutcomes.entrySet()) {
                 if (outcome.getKey() != null && outcome.getValue() != null) {
+                    java.util.List<String> factions = item.humanFactions.getOrDefault(
+                            outcome.getKey(), Collections.emptyList());
                     profileRepository.recordMatchOutcome(
-                            outcome.getKey(), outcome.getValue(), item.summary.endedAtEpochMs);
+                            outcome.getKey(), outcome.getValue(), factions, item.summary.endedAtEpochMs);
+                }
+            }
+            if (item.deleteReplayFileAfterPersist && item.replayFile != null) {
+                try {
+                    Files.deleteIfExists(item.replayFile);
+                } catch (IOException deleteEx) {
+                    LOG.log(Level.FINE, "Could not delete persisted replay file " + item.replayFile, deleteEx);
                 }
             }
             flushedCount.incrementAndGet();

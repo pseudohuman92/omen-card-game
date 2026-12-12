@@ -597,6 +597,10 @@ public class Base implements AutoCloseable {
         return ended;
     }
 
+    public java.util.Collection<Player> getPlayersSnapshot() {
+        return players == null ? java.util.Collections.emptyList() : new java.util.ArrayList<>(players.values());
+    }
+
     protected Object awaitDecision(PendingDecision decision) {
         return executor.await(decision.answer);
     }

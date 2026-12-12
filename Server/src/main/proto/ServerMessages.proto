@@ -168,6 +168,62 @@ message AuthProvidersResponse {
     bool email_password_enabled = 3;
 }
 
+message ListDecksResponse {
+    repeated SavedDeckP decks = 1;
+    string error_message = 2;
+}
+
+message SaveDeckResponse {
+    bool success = 1;
+    string error_message = 2;
+    SavedDeckP deck = 3;
+}
+
+message DeleteDeckResponse {
+    bool success = 1;
+    string deck_id = 2;
+    string error_message = 3;
+}
+
+message PlayerProfileResponse {
+    string player_id = 1;
+    string display_name = 2;
+    int32 matches_played = 3;
+    int32 matches_won = 4;
+    int32 matches_lost = 5;
+    RankInfoP constructed_rank = 6;
+    RankInfoP draft_rank = 7;
+    repeated FactionStatP faction_stats = 8;
+    int32 run_trophies = 9;
+    int32 total_runs_completed = 10;
+    int32 cosmetic_currency_balance = 11;
+    bool tutorial_complete = 12;
+    bool is_registered = 13;
+    int64 created_at_epoch_ms = 14;
+    repeated MatchSummaryP recent_matches = 15;
+}
+
+message MatchHistoryResponse {
+    repeated MatchSummaryP matches = 1;
+    string error_message = 2;
+}
+
+message MatchReplayResponse {
+    bool success = 1;
+    string error_message = 2;
+    string match_id = 3;
+    MatchSummaryP summary = 4;
+    string player1_id = 5;
+    string player1_name = 6;
+    string player2_id = 7;
+    string player2_name = 8;
+    string winner_id = 9;
+    int32 total_turns = 10;
+    int32 total_frames = 11;
+    int32 frame_offset = 12;
+    repeated ReplayFrameP frames = 13;
+}
+
 message ServerMessage {
     oneof payload {
         LoginResponse           loginResponse = 1;
@@ -187,6 +243,12 @@ message ServerMessage {
         CancelQueueResponse     cancelQueueResponse = 15;
         SealedPoolResponse      sealedPoolResponse = 16;
         AuthProvidersResponse   authProvidersResponse = 17;
+        ListDecksResponse       listDecksResponse = 18;
+        SaveDeckResponse        saveDeckResponse = 19;
+        DeleteDeckResponse      deleteDeckResponse = 20;
+        PlayerProfileResponse   playerProfileResponse = 21;
+        MatchHistoryResponse    matchHistoryResponse = 22;
+        MatchReplayResponse     matchReplayResponse = 23;
     }
 }
 
