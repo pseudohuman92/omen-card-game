@@ -7,7 +7,7 @@
 - **Waves 0–11 (Complete):** 68+ goals merged on `main`, incl. Wave 10 (`OPS-001` `1cdb425`) and Wave 11 (`UI-ASSETS-001`..`VISUAL-QA-001` `da23b09`).
 - **Wave 12 — Core Playability, Live Polish, Stability & Account Entry (All P1 Front-Loaded!):**
   - **W12A (Active):** `MODES-001`
-  - **W12B (3-Way Parallel!):** `CLIENT-POLISH-002` (14 pure-Client visual/icon/border/text-bg/parallax fixes) **∥** `BALANCE-003` (Server AI sim) **∥** `ALT-ART-STYLES-001` (2 style/cosmetics PDFs)
+  - **W12B (3-Way Parallel!):** `CLIENT-POLISH-002` (15 pure-Client visual/icon/border/text-bg/parallax fixes) **∥** `BALANCE-003` (Server AI sim) **∥** `ALT-ART-STYLES-001` (2 style/cosmetics PDFs)
   - **W12C → W12E:** `NET-TERMINOLOGY-001` (keepalive + `Void`→`Discard` + `Cantrip/Ritual`) → `AUTH-UI-001` (Login Screen + Guest) → `HISTORY-001` (Cloud decks, stats & replays)
 - **Wave 13 — Cosmetics Economy, Retention, Social & Puzzles (P2):** `BOOSTER-OPENING-001` → `PROGRESSION-001` → `BATTLE-PASS-001` → `SOCIAL-002` → `PUZZLES-001`.
 - **Wave 14 — Worldbuilding & Expansion Concepts (P2, Lore/Design Gates):** `LORE-007` → `FACTION-006` (`FACTION-6-GATE`).
@@ -18,7 +18,7 @@
 | Goal ID | Pri | Wave / Status | Dependencies | Tracker |
 | :--- | :-: | :--- | :--- | :--- |
 | `OMEN-MODES-001` | P1 | **W12A Active** — Expanded default, 6×10 Sealed, `CancelQueue`, Bo3/Set 2 AI & activated/triggered stack rule audit | `SET-001`, `BO3-001`, `RUNS-001`, `VISUAL-QA-001` (done) | [MODES-001](goals/OMEN-MODES-001.md) |
-| `OMEN-CLIENT-POLISH-002` | P1 | **W12B (∥ BALANCE, ALT-ART)** — 14 pure-Client fixes: Deck back, Knowledge/Keyword/Attack icons, neutral Essence frame, regenerated text-box bg, flush outer borders, pop-out parallax, left Studied, keyword dedup, autopass, depleted tilt, playable glow, no `'Knowledge'` label | `ART-005`, `VISUAL-QA-001` (done), `MODES-001` | [POLISH-002](goals/OMEN-CLIENT-POLISH-002.md) |
+| `OMEN-CLIENT-POLISH-002` | P1 | **W12B (∥ BALANCE, ALT-ART)** — 15 pure-Client fixes: Deck back, Knowledge/inline-faction/Keyword/Attack icons, neutral Essence frame, text-box bg, flush outer borders, pop-out parallax, left Studied, keyword dedup, autopass, depleted tilt, playable glow, no `'Knowledge'` label | `ART-005`, `VISUAL-QA-001` (done), `MODES-001` | [POLISH-002](goals/OMEN-CLIENT-POLISH-002.md) |
 | `OMEN-BALANCE-003` | P2 | **W12B (∥ POLISH, ALT-ART)** — 272-card/Draft/Bo3 balance sim audit (escalates card edits) | `MODES-001` | [BALANCE-003](goals/OMEN-BALANCE-003.md) |
 | `OMEN-ALT-ART-STYLES-001` | P2 | **W12B (∥ POLISH, BALANCE)** — 16–18 distinct alt-art styles PDF + purchasable cosmetics catalog PDF | `ART-005`, `TEXTLESS-001` (done) | [ALT-ART-001](goals/OMEN-ALT-ART-STYLES-001.md) |
 | `OMEN-NET-TERMINOLOGY-001` | P1 | **W12C** — Idle WebSocket keepalive, `Void`→`Discard` rename (Rules/JSON/Server/Client) & eliminate `'Cantrip/Ritual Spell'` | `MODES-001`, `CLIENT-POLISH-002` | [NET-TERM-001](goals/OMEN-NET-TERMINOLOGY-001.md) |
