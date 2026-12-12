@@ -112,13 +112,24 @@ public class Deck extends Arraylist<Card> {
     public static boolean isGeneratedOnly(String name) {
         if (name == null) return false;
         String trimmed = name.trim();
+        if (trimmed.isEmpty()) return false;
         String lower = trimmed.toLowerCase(java.util.Locale.ROOT);
         if (lower.startsWith("token.") || lower.equals("unittoken") || lower.endsWith(".unittoken")) {
             return true;
         }
-        String id = trimmed.startsWith("base.") ? trimmed.substring("base.".length()) : trimmed;
-        return GENERATED_INFRASTRUCTURE.contains(id)
-                || TransformCatalog.isTransformDestination("base." + id);
+        int dot = trimmed.indexOf('.');
+        String bareId = dot >= 0 ? trimmed.substring(dot + 1) : trimmed;
+        if (GENERATED_INFRASTRUCTURE.contains(bareId)) {
+            return true;
+        }
+        if (TransformCatalog.isTransformDestination(trimmed)) {
+            return true;
+        }
+        String resolved = HelperFunctions.resolveCardName(trimmed);
+        if (TransformCatalog.isTransformDestination(resolved)) {
+            return true;
+        }
+        return TransformCatalog.isTransformDestinationClass(bareId);
     }
 
     /**

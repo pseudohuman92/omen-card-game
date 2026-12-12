@@ -8,6 +8,8 @@ const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const RunStateStore = preload("res://src/Runs/RunStateStore.gd")
 const RankedProfileSocket = preload("res://src/MainMenu/RankedProfileSocket.gd")
+const DeckSideboardFile = preload("res://src/DeckBuilder/DeckSideboardFile.gd")
+const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
 
 const PANEL_ELEVATED: StyleBox = preload("res://assets/ui/kit/styles/ui_panel_elevated.tres")
 const PANEL_STANDARD: StyleBox = preload("res://assets/ui/kit/styles/ui_panel_standard.tres")
@@ -48,6 +50,7 @@ const COLOR_BORDER_MUTED := Color("#3E474C")
 @export var auto_connect := true
 
 var _selected_format := "constructed"
+var _selected_bo3 := false
 var _socket = null
 var _displayed_run: Dictionary = {}
 
@@ -56,6 +59,9 @@ var outer_margin: MarginContainer
 var back_button: Button
 var constructed_tab: Button
 var draft_tab: Button
+var series_toggle_row: HBoxContainer
+var series_bo1_button: Button
+var series_bo3_button: Button
 var format_title_label: Label
 var status_badge_panel: PanelContainer
 var status_badge_label: Label
@@ -114,15 +120,40 @@ func _ready() -> void:
 		_selected_format = preferred
 	elif not RunStateStore.get_active_run_for_format("draft").is_empty() and RunStateStore.get_active_run_for_format("constructed").is_empty():
 		_selected_format = "draft"
+	_selected_bo3 = Bo3StateStore.is_bo3_selected()
 
 	_build_ui()
-	O.apply_current_theme(self)
+	if not O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.connect(_on_theme_changed)
+	_on_theme_changed()
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_refresh_view()
 
 	if auto_connect:
 		_connect_profile()
+
+func set_series_bo3(enabled: bool) -> void:
+	_selected_bo3 = enabled
+	Bo3StateStore.set_match_format("bo3" if enabled else "bo1")
+	_refresh_series_toggle()
+
+func is_bo3_selected() -> bool:
+	return _selected_bo3
+
+func _on_theme_changed(_theme_id: String = "") -> void:
+	O.apply_current_theme(self)
+	var active_theme := O.get_active_theme()
+	for pnl_name in ["RunOverviewPanel", "DeckListPanel"]:
+		var pnl := find_child(pnl_name, true, false) as PanelContainer
+		if is_instance_valid(pnl) and active_theme.has_stylebox("panel", "ElevatedPanel"):
+			pnl.add_theme_stylebox_override("panel", active_theme.get_stylebox("panel", "ElevatedPanel"))
+	for inset_name in ["PipTrackerCard", "LockBadgePanel"]:
+		var ip := find_child(inset_name, true, false) as PanelContainer
+		if is_instance_valid(ip) and active_theme.has_stylebox("panel", "InsetPanel"):
+			ip.add_theme_stylebox_override("panel", active_theme.get_stylebox("panel", "InsetPanel"))
+	if is_instance_valid(format_title_label):
+		_refresh_view()
 
 func _build_ui() -> void:
 	outer_margin = MarginContainer.new()
@@ -425,6 +456,39 @@ func _build_ui() -> void:
 	actions_vbox.name = "ActionsBox"
 	actions_vbox.add_theme_constant_override("separation", 12)
 	left_vbox.add_child(actions_vbox)
+
+	series_toggle_row = HBoxContainer.new()
+	series_toggle_row.name = "RunSeriesFormatToggle"
+	series_toggle_row.add_theme_constant_override("separation", 8)
+	actions_vbox.add_child(series_toggle_row)
+
+	series_bo1_button = Button.new()
+	series_bo1_button.name = "RunFormatBo1Button"
+	series_bo1_button.text = "BEST OF 1"
+	series_bo1_button.custom_minimum_size = Vector2(0, 44)
+	series_bo1_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	series_bo1_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	series_bo1_button.add_theme_font_override("font", NAV_FONT)
+	series_bo1_button.add_theme_font_size_override("font_size", 17)
+	series_bo1_button.pressed.connect(func():
+		SFX.play(&"ui_confirm")
+		set_series_bo3(false)
+	)
+	series_toggle_row.add_child(series_bo1_button)
+
+	series_bo3_button = Button.new()
+	series_bo3_button.name = "RunFormatBo3Button"
+	series_bo3_button.text = "BEST OF 3 · SIDEBOARD"
+	series_bo3_button.custom_minimum_size = Vector2(0, 44)
+	series_bo3_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	series_bo3_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	series_bo3_button.add_theme_font_override("font", NAV_FONT)
+	series_bo3_button.add_theme_font_size_override("font_size", 17)
+	series_bo3_button.pressed.connect(func():
+		SFX.play(&"ui_confirm")
+		set_series_bo3(true)
+	)
+	series_toggle_row.add_child(series_bo3_button)
 
 	play_match_button = Button.new()
 	play_match_button.name = "PlayMatchButton"
@@ -841,6 +905,8 @@ func _process(delta: float) -> void:
 		_socket._process(delta)
 
 func _exit_tree() -> void:
+	if O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.disconnect(_on_theme_changed)
 	if is_instance_valid(_socket) and GS.socket == _socket:
 		GS.close_connections()
 	_socket = null
@@ -851,8 +917,9 @@ func _on_login_response() -> void:
 	var pending_start := RunStateStore.consume_pending_start_draft_run()
 	if not pending_start.is_empty():
 		_selected_format = "draft"
+		var start_bo3 := bool(pending_start.get("best_of_three", _selected_bo3))
 		_set_feedback("Submitting drafted 40-card pool & active deck...", false)
-		_socket.start_draft_run(str(pending_start.get("draft_id", "")), pending_start.get("decklist", []))
+		_socket.start_draft_run(str(pending_start.get("draft_id", "")), pending_start.get("decklist", []), start_bo3)
 		return
 	var pending_edit := RunStateStore.consume_pending_run_deck_update()
 	if not pending_edit.is_empty():
@@ -909,14 +976,25 @@ func _set_feedback(msg: String, is_error: bool) -> void:
 	feedback_label.visible = not msg.is_empty()
 	feedback_label.add_theme_color_override("font_color", COLOR_CRIMSON if is_error else COLOR_GOLD_BRIGHT)
 
+func _refresh_series_toggle() -> void:
+	if is_instance_valid(series_bo1_button):
+		series_bo1_button.theme_type_variation = &"GhostButton" if _selected_bo3 else &"PrimaryButton"
+	if is_instance_valid(series_bo3_button):
+		series_bo3_button.theme_type_variation = &"PrimaryButton" if _selected_bo3 else &"GhostButton"
+	if is_instance_valid(start_constructed_button):
+		start_constructed_button.text = "SELECT DECK & START CONSTRUCTED RUN (Bo3)" if _selected_bo3 else "SELECT DECK & START CONSTRUCTED RUN"
+
 func _refresh_view() -> void:
 	_update_tabs()
+	_refresh_series_toggle()
 	var active_run := RunStateStore.get_active_run_for_format(_selected_format)
 	var recent_run := RunStateStore.get_recent_completed_for_format(_selected_format)
 	_displayed_run = active_run
 
 	var is_draft := _selected_format == "draft"
-	format_title_label.text = "DRAFT TOURNAMENT RUN" if is_draft else "CONSTRUCTED TOURNAMENT RUN"
+	var run_bo3 := bool(active_run.get("best_of_three", false)) if not active_run.is_empty() else false
+	var base_title := "DRAFT TOURNAMENT RUN" if is_draft else "CONSTRUCTED TOURNAMENT RUN"
+	format_title_label.text = (base_title + "  ·  Bo3") if run_bo3 else base_title
 
 	if active_run.is_empty():
 		_render_empty_state(is_draft, recent_run)
@@ -930,18 +1008,22 @@ func _update_tabs() -> void:
 	draft_tab.text = "DRAFT" if d_run.is_empty() else "DRAFT  ·  %dW–%dL" % [int(d_run["wins"]), int(d_run["losses"])]
 
 	var c_active := _selected_format == "constructed"
+	var pal := O.get_active_palette()
+	var accent_txt: Color = pal.get("accent_hover", COLOR_GOLD_BRIGHT)
+	var muted_txt: Color = pal.get("text_secondary", COLOR_TEXT_MUTED)
 	constructed_tab.add_theme_stylebox_override("normal", TAB_ACTIVE if c_active else TAB_INACTIVE)
 	constructed_tab.add_theme_stylebox_override("hover", TAB_ACTIVE if c_active else TAB_INACTIVE)
-	constructed_tab.add_theme_color_override("font_color", COLOR_GOLD_BRIGHT if c_active else COLOR_TEXT_MUTED)
+	constructed_tab.add_theme_color_override("font_color", accent_txt if c_active else muted_txt)
 
 	draft_tab.add_theme_stylebox_override("normal", TAB_ACTIVE if not c_active else TAB_INACTIVE)
 	draft_tab.add_theme_stylebox_override("hover", TAB_ACTIVE if not c_active else TAB_INACTIVE)
-	draft_tab.add_theme_color_override("font_color", COLOR_GOLD_BRIGHT if not c_active else COLOR_TEXT_MUTED)
+	draft_tab.add_theme_color_override("font_color", accent_txt if not c_active else muted_txt)
 
 func _render_empty_state(is_draft: bool, recent_run: Dictionary) -> void:
+	var pal := O.get_active_palette()
 	status_badge_label.text = "NO ACTIVE RUN"
-	status_badge_label.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
-	status_badge_panel.add_theme_stylebox_override("panel", _make_pill_style(Color("#15191D"), COLOR_BORDER_MUTED))
+	status_badge_label.add_theme_color_override("font_color", pal.get("text_secondary", COLOR_TEXT_MUTED))
+	status_badge_panel.add_theme_stylebox_override("panel", _make_pill_style(pal.get("surface_inset", Color("#15191D")), pal.get("border", COLOR_BORDER_MUTED)))
 
 	_render_pips(0, 0)
 	record_summary_label.text = "Enter a 7-Win / 3-Loss gauntlet. Match against players with similar records."
@@ -949,12 +1031,14 @@ func _render_empty_state(is_draft: bool, recent_run: Dictionary) -> void:
 	if is_draft:
 		lock_badge_label.text = "RUN-1B DRAFT POOL RULES  ·  EDITABLE BETWEEN MATCHES"
 		lock_badge_label.add_theme_color_override("font_color", COLOR_EMERALD)
-		lock_hint_label.text = "Draft a 40-card pool, build a 30–40 card deck, and adjust freely from your pool between matches."
+		lock_hint_label.text = "Draft a 40-card pool, build a 30–40 card deck, and adjust freely from your pool between matches (Bo3 uses unused pool as sideboard)."
 	else:
 		lock_badge_label.text = "CONSTRUCTED LOCK RULES  ·  DECK LOCKS ON ENTRY"
-		lock_badge_label.add_theme_color_override("font_color", COLOR_GOLD)
-		lock_hint_label.text = "Submit any legal Constructed deck (≥45 cards, ≤3 copies per card). Deck stays locked until 7 wins, 3 losses, or resign."
+		lock_badge_label.add_theme_color_override("font_color", pal.get("accent", COLOR_GOLD))
+		lock_hint_label.text = "Submit any legal Constructed deck (≥45 cards, ≤3 combined copies + optional 15-card # Sideboard for Bo3). Locks until 7W, 3L, or resign."
 
+	if is_instance_valid(series_toggle_row):
+		series_toggle_row.visible = true
 	play_match_button.visible = false
 	edit_deck_button.visible = false
 	resign_button.visible = false
@@ -968,22 +1052,24 @@ func _render_empty_state(is_draft: bool, recent_run: Dictionary) -> void:
 
 func _render_active_run(run: Dictionary, recent_run: Dictionary) -> void:
 	var is_draft := str(run.get("format", "")) == "draft"
+	var is_bo3 := bool(run.get("best_of_three", false))
 	var wins := int(run.get("wins", 0))
 	var losses := int(run.get("losses", 0))
 	var in_queue := bool(run.get("in_queue", false))
 	var in_match := bool(run.get("in_match", false))
 	var match_count: int = (run.get("match_ids", []) as Array).size()
+	var pal := O.get_active_palette()
 
 	if in_match:
-		status_badge_label.text = "IN MATCH"
+		status_badge_label.text = "IN MATCH (Bo3)" if is_bo3 else "IN MATCH"
 		status_badge_label.add_theme_color_override("font_color", COLOR_GOLD_BRIGHT)
-		status_badge_panel.add_theme_stylebox_override("panel", _make_pill_style(Color("#2A2212"), COLOR_GOLD_BRIGHT))
+		status_badge_panel.add_theme_stylebox_override("panel", _make_pill_style(Color("#2A2212"), pal.get("accent_hover", COLOR_GOLD_BRIGHT)))
 	elif in_queue:
-		status_badge_label.text = "SEARCHING"
+		status_badge_label.text = "SEARCHING (Bo3)" if is_bo3 else "SEARCHING"
 		status_badge_label.add_theme_color_override("font_color", COLOR_GOLD_BRIGHT)
-		status_badge_panel.add_theme_stylebox_override("panel", _make_pill_style(Color("#252014"), COLOR_GOLD))
+		status_badge_panel.add_theme_stylebox_override("panel", _make_pill_style(Color("#252014"), pal.get("accent", COLOR_GOLD)))
 	else:
-		status_badge_label.text = "ACTIVE RUN"
+		status_badge_label.text = "ACTIVE Bo3 RUN" if is_bo3 else "ACTIVE RUN"
 		status_badge_label.add_theme_color_override("font_color", COLOR_EMERALD)
 		status_badge_panel.add_theme_stylebox_override("panel", _make_pill_style(Color("#13241C"), COLOR_EMERALD))
 
@@ -1001,9 +1087,11 @@ func _render_active_run(run: Dictionary, recent_run: Dictionary) -> void:
 		lock_hint_label.text = "RUN-1B: You may adjust your 30–40 card active deck strictly from this run's 40-card drafted pool whenever not queued or in-match."
 	else:
 		lock_badge_label.text = "DECK LOCKED FOR ENTIRE RUN"
-		lock_badge_label.add_theme_color_override("font_color", COLOR_GOLD)
+		lock_badge_label.add_theme_color_override("font_color", pal.get("accent", COLOR_GOLD))
 		lock_hint_label.text = "Constructed decks cannot be modified once locked into a Tournament Run."
 
+	if is_instance_valid(series_toggle_row):
+		series_toggle_row.visible = false
 	play_match_button.visible = true
 	play_match_button.disabled = in_match
 	if in_match:
@@ -1011,7 +1099,7 @@ func _render_active_run(run: Dictionary, recent_run: Dictionary) -> void:
 	elif in_queue:
 		play_match_button.text = "CANCEL QUEUE  (SEARCHING...)"
 	else:
-		play_match_button.text = "PLAY NEXT MATCH  (%dW–%dL)" % [wins, losses]
+		play_match_button.text = "PLAY NEXT %sMATCH  (%dW–%dL)" % ["Bo3 " if is_bo3 else "", wins, losses]
 
 	edit_deck_button.visible = is_draft
 	edit_deck_button.disabled = in_queue or in_match or bool(run.get("deck_locked", false))
@@ -1030,6 +1118,9 @@ func _render_active_run(run: Dictionary, recent_run: Dictionary) -> void:
 func _render_pips(wins: int, losses: int) -> void:
 	win_counter_label.text = "%d / %d WINS" % [wins, RunStateStore.MAX_WINS]
 	loss_counter_label.text = "%d / %d LOSSES" % [losses, RunStateStore.MAX_LOSSES]
+	var pal := O.get_active_palette()
+	var inset_bg: Color = pal.get("surface_inset", COLOR_SLATE_INSET)
+	var muted_border: Color = pal.get("border", COLOR_BORDER_MUTED)
 
 	for i in range(win_pip_panels.size()):
 		var earned := i < wins
@@ -1038,12 +1129,12 @@ func _render_pips(wins: int, losses: int) -> void:
 		var lbl := win_pip_labels[i]
 		if earned:
 			var bg := Color("#543D14") if is_trophy else Color("#3E2E13")
-			var border := COLOR_GOLD_BRIGHT if is_trophy else COLOR_GOLD
+			var border: Color = pal.get("accent_hover", COLOR_GOLD_BRIGHT) if is_trophy else pal.get("accent", COLOR_GOLD)
 			pip.add_theme_stylebox_override("panel", _make_pill_style(bg, border, 3 if is_trophy else 2))
 			lbl.add_theme_color_override("font_color", COLOR_GOLD_BRIGHT)
 		else:
-			var border := Color("#6E5931") if is_trophy else COLOR_BORDER_MUTED
-			pip.add_theme_stylebox_override("panel", _make_pill_style(COLOR_SLATE_INSET, border, 2 if is_trophy else 1))
+			var border := Color("#6E5931") if is_trophy else muted_border
+			pip.add_theme_stylebox_override("panel", _make_pill_style(inset_bg, border, 2 if is_trophy else 1))
 			lbl.add_theme_color_override("font_color", Color("#76684C") if is_trophy else Color("#586166"))
 
 	for i in range(loss_pip_panels.size()):
@@ -1055,7 +1146,7 @@ func _render_pips(wins: int, losses: int) -> void:
 			lbl.text = "DEFEAT %d" % (i + 1)
 			lbl.add_theme_color_override("font_color", Color("#F5C8C4"))
 		else:
-			pip.add_theme_stylebox_override("panel", _make_pill_style(COLOR_SLATE_INSET, COLOR_BORDER_MUTED, 1))
+			pip.add_theme_stylebox_override("panel", _make_pill_style(inset_bg, muted_border, 1))
 			lbl.text = "STRIKE %d" % (i + 1)
 			lbl.add_theme_color_override("font_color", Color("#5A6368"))
 
@@ -1085,14 +1176,16 @@ func _render_deck_panel(run: Dictionary, is_draft: bool) -> void:
 
 	var active_lines: Array = run.get("active_deck", [])
 	var pool_lines: Array = run.get("draft_pool", [])
+	var sideboard_lines: Array = run.get("sideboard", [])
 	var active_count := RunStateStore.count_deck_cards(active_lines)
 	if is_draft:
 		var pool_count := RunStateStore.count_deck_cards(pool_lines)
 		deck_header_label.text = "ACTIVE DRAFT DECK"
 		deck_meta_label.text = "%d ACTIVE  /  %d POOL" % [active_count, pool_count]
 	else:
+		var sb_count := RunStateStore.count_deck_cards(sideboard_lines)
 		deck_header_label.text = "LOCKED DECKLIST"
-		deck_meta_label.text = "%d CARDS  ·  LOCKED" % active_count
+		deck_meta_label.text = ("%d CARDS + %d SB  ·  LOCKED" % [active_count, sb_count]) if sb_count > 0 else ("%d CARDS  ·  LOCKED" % active_count)
 
 	for line in active_lines:
 		_add_deck_card_row(str(line), false)
@@ -1116,6 +1209,23 @@ func _render_deck_panel(run: Dictionary, is_draft: bool) -> void:
 
 			for line in unused:
 				_add_deck_card_row(str(line), true)
+	elif not is_draft and not sideboard_lines.is_empty():
+		var sb_total := RunStateStore.count_deck_cards(sideboard_lines)
+		var sb_sep := HSeparator.new()
+		sb_sep.custom_minimum_size = Vector2(0, 10)
+		sb_sep.add_theme_stylebox_override("separator", DIVIDER_ORNATE)
+		deck_list_vbox.add_child(sb_sep)
+
+		var sb_hdr := Label.new()
+		sb_hdr.name = "SideboardHeader"
+		sb_hdr.text = "LOCKED SIDEBOARD  (%d CARDS)" % sb_total
+		sb_hdr.add_theme_font_override("font", TRACKED_FONT)
+		sb_hdr.add_theme_font_size_override("font_size", 15)
+		sb_hdr.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
+		deck_list_vbox.add_child(sb_hdr)
+
+		for line in sideboard_lines:
+			_add_deck_card_row(str(line), true)
 
 func _add_deck_card_row(line: String, muted: bool) -> void:
 	var parts := line.split(";", false, 1)
@@ -1170,8 +1280,8 @@ func _add_deck_card_row(line: String, muted: bool) -> void:
 		var cost_lbl := Label.new()
 		cost_lbl.text = cost_str
 		cost_lbl.add_theme_font_override("font", TRACKED_FONT)
-		cost_lbl.add_theme_font_size_override("font_size", 15)
-		cost_lbl.add_theme_color_override("font_color", accent)
+		cost_lbl.add_theme_font_size_override("font_size", 17)
+		cost_lbl.add_theme_color_override("font_color", Color("#F3DFA8") if not muted else accent)
 		row.add_child(cost_lbl)
 
 ## Opens the Trophy / Elimination / Resigned completion summary modal.
@@ -1197,12 +1307,14 @@ func show_completion_modal(run: Dictionary) -> void:
 			completion_title_label.text = "TROPHY CLAIMED"
 			completion_title_label.add_theme_color_override("font_color", COLOR_GOLD_BRIGHT)
 			completion_detail_label.text = "Seven victories secured across %d matches. The run concludes in triumph." % maxi(wins + losses, match_count)
+			SFX.play(&"tournament_trophy")
 		"ELIMINATED":
 			completion_emblem_label.text = "III STRIKES  ·  ELIMINATION"
 			completion_emblem_label.add_theme_color_override("font_color", COLOR_CRIMSON)
 			completion_title_label.text = "RUN ELIMINATED"
 			completion_title_label.add_theme_color_override("font_color", COLOR_CRIMSON)
 			completion_detail_label.text = "Third defeat suffered after %d matches. Review your list and enter anew." % maxi(wins + losses, match_count)
+			SFX.play(&"defeat")
 		_:
 			completion_emblem_label.text = "VOLUNTARY WITHDRAWAL"
 			completion_emblem_label.add_theme_color_override("font_color", COLOR_TEXT_MUTED)
@@ -1271,10 +1383,22 @@ func _on_play_match_pressed() -> void:
 		if is_instance_valid(_socket):
 			_socket.cancel_run_queue(run_id)
 		return
+	var is_draft := _selected_format == "draft"
+	var is_bo3 := bool(_displayed_run.get("best_of_three", false))
 	RunStateStore.set_pending_run_match_id(run_id)
 	RunStateStore.set_preferred_tab(_selected_format)
-	GS.queue_type = GS.Types.GameType.P2_DRAFT_GAME if _selected_format == "draft" else GS.Types.GameType.BO1_CONSTRUCTED
-	GS.game_decklist = _displayed_run.get("active_deck", []).duplicate()
+	if is_draft:
+		GS.queue_type = GS.Types.GameType.P2_BO3_DRAFT_GAME if is_bo3 else GS.Types.GameType.P2_DRAFT_GAME
+	else:
+		GS.queue_type = GS.Types.GameType.BO3_CONSTRUCTED if is_bo3 else GS.Types.GameType.BO1_CONSTRUCTED
+	var active_lines: Array = _displayed_run.get("active_deck", []).duplicate()
+	GS.game_decklist = active_lines
+	if is_bo3:
+		var sb_lines: Array = RunStateStore.unused_pool_lines(_displayed_run.get("draft_pool", []), active_lines) if is_draft else _displayed_run.get("sideboard", []).duplicate()
+		Bo3StateStore.set_game_sideboard(sb_lines)
+		Bo3StateStore.set_registered_decks(active_lines, sb_lines)
+	else:
+		Bo3StateStore.set_game_sideboard([])
 	get_tree().change_scene_to_file("res://src/GameBoard/GameBoard.tscn")
 
 func _on_edit_deck_pressed() -> void:
@@ -1319,28 +1443,35 @@ func _on_start_constructed_pressed() -> void:
 			if filename.get_extension().to_lower() == "deck":
 				has_saved_deck = true
 				break
-		if not has_saved_deck:
-			_set_feedback("No saved .deck files found in user://. Build and save a 45+ card deck in Deck Builder first.", true)
-			return
-		deck_file_dialog.access = FileDialog.ACCESS_USERDATA
-		deck_file_dialog.current_dir = "user://"
+		if has_saved_deck:
+			deck_file_dialog.access = FileDialog.ACCESS_USERDATA
+			deck_file_dialog.current_dir = "user://"
+		else:
+			# Desktop parity: expose bundled starter decks in Client/decks/ when user:// has no saved decks.
+			deck_file_dialog.access = FileDialog.ACCESS_RESOURCES
+			deck_file_dialog.current_dir = "res://decks"
 	deck_file_dialog.clear_filters()
 	deck_file_dialog.add_filter("*.deck", "OMEN decks")
 	deck_file_dialog.show()
 
 func _on_deck_file_selected(path: String) -> void:
-	var result = CS.read_deck_file(path)
+	var result = DeckSideboardFile.read_deck_file(path)
 	if result.has("error"):
 		_set_feedback(str(result.error), true)
 		return
 	var lines: Array = result.get("lines", [])
+	var sideboard_lines: Array = result.get("sideboard_lines", [])
 	var total := RunStateStore.count_deck_cards(lines)
 	if total < 45:
 		_set_feedback("Constructed Runs require at least 45 cards (selected deck has %d)." % total, true)
 		return
+	var sb_total := RunStateStore.count_deck_cards(sideboard_lines)
+	if sb_total > Bo3StateStore.CONSTRUCTED_MAX_SIDEBOARD:
+		_set_feedback("Constructed sideboard may contain at most %d cards (selected deck has %d)." % [Bo3StateStore.CONSTRUCTED_MAX_SIDEBOARD, sb_total], true)
+		return
 	if is_instance_valid(_socket):
-		_set_feedback("Locking Constructed deck & starting run...", false)
-		_socket.start_constructed_run(lines)
+		_set_feedback("Locking Constructed deck & starting %srun..." % ("Bo3 " if _selected_bo3 else ""), false)
+		_socket.start_constructed_run(lines, sideboard_lines, _selected_bo3)
 
 func _on_open_deck_builder_pressed() -> void:
 	SFX.play(&"ui_confirm")

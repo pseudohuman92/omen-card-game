@@ -597,4 +597,88 @@ public class CosmeticStoreTest {
             server.shutdown(1000L);
         }
     }
+
+    @Test
+    public void guestSessionReceives999999DefaultStartingShardsAndCanBuyAndEquipItems() {
+        String prevProp = System.getProperty(CosmeticStoreService.PROP_GUEST_STARTING_SHARDS);
+        System.clearProperty(CosmeticStoreService.PROP_GUEST_STARTING_SHARDS);
+        InMemoryPersistenceProvider provider = new InMemoryPersistenceProvider(clock::get);
+        GameServer server = new GameServer(clock.get(), null, provider);
+        try {
+            SessionRegistry.IssuedSession issued = server.getSessionRegistry().createGuestSession("Archivist");
+            UUID sid = issued.record.sessionId;
+
+            PlayerProfileRecord ensured = server.ensureGuestProfile(sid, "Archivist");
+            assertNotNull(ensured);
+            assertEquals(CosmeticStoreService.DEFAULT_GUEST_STARTING_SHARDS, ensured.cosmeticCurrencyBalance);
+            assertEquals(999_999, ensured.cosmeticCurrencyBalance);
+
+            ServerMessages.StoreCatalogResponse cat = server.sendStoreCatalog(sid, "Archivist");
+            assertEquals(999_999, cat.getCurrencyBalance());
+
+            ServerMessages.PurchaseResult buyArt = server.purchaseCosmetic(sid, "Archivist",
+                    ClientMessages.PurchaseCosmetic.newBuilder()
+                            .setItemId("art_rig_alt_01")
+                            .setIdempotencyKey("guest-999k-art-1")
+                            .setProviderId(CurrencyPurchaseProvider.PROVIDER_ID)
+                            .build());
+            assertEquals(Types.PurchaseStatusP.PURCHASE_STATUS_SUCCEEDED, buyArt.getStatus());
+            assertEquals(999_999 - 450, buyArt.getCurrencyBalance());
+
+            ServerMessages.PurchaseResult buyTheme = server.purchaseCosmetic(sid, "Archivist",
+                    ClientMessages.PurchaseCosmetic.newBuilder()
+                            .setItemId("theme_gilded_ledger")
+                            .setIdempotencyKey("guest-999k-theme-1")
+                            .setProviderId(CurrencyPurchaseProvider.PROVIDER_ID)
+                            .build());
+            assertEquals(Types.PurchaseStatusP.PURCHASE_STATUS_SUCCEEDED, buyTheme.getStatus());
+            assertEquals(999_999 - 450 - 350, buyTheme.getCurrencyBalance());
+
+            ServerMessages.EquipCosmeticResponse equipTheme = server.equipCosmetic(sid, "Archivist",
+                    ClientMessages.EquipCosmetic.newBuilder()
+                            .setItemId("theme_gilded_ledger")
+                            .build());
+            assertTrue(equipTheme.getSuccess());
+            assertEquals("gilded_ledger", equipTheme.getEquippedThemeId());
+        } finally {
+            server.shutdown(1000L);
+            if (prevProp != null) {
+                System.setProperty(CosmeticStoreService.PROP_GUEST_STARTING_SHARDS, prevProp);
+            } else {
+                System.clearProperty(CosmeticStoreService.PROP_GUEST_STARTING_SHARDS);
+            }
+        }
+    }
+
+    @Test
+    public void guestStartingShardsHonorsSystemPropertyOverrideAndNonNegativeClamping() {
+        assertEquals(999_999, CosmeticStoreService.parseGuestStartingShards(null, null));
+        assertEquals(12_345, CosmeticStoreService.parseGuestStartingShards("12345", "500"));
+        assertEquals(500, CosmeticStoreService.parseGuestStartingShards(" ", "500"));
+        assertEquals(0, CosmeticStoreService.parseGuestStartingShards("-250", null));
+        assertEquals(Integer.MAX_VALUE, CosmeticStoreService.parseGuestStartingShards("999999999999", null));
+        assertEquals(999_999, CosmeticStoreService.parseGuestStartingShards("not-a-number", null));
+
+        String prevProp = System.getProperty(CosmeticStoreService.PROP_GUEST_STARTING_SHARDS);
+        InMemoryPersistenceProvider provider = new InMemoryPersistenceProvider(clock::get);
+        GameServer server = new GameServer(clock.get(), null, provider);
+        try {
+            System.setProperty(CosmeticStoreService.PROP_GUEST_STARTING_SHARDS, "2500");
+            SessionRegistry.IssuedSession guest1 = server.getSessionRegistry().createGuestSession("CustomBalance");
+            PlayerProfileRecord p1 = server.ensureGuestProfile(guest1.record.sessionId, "CustomBalance");
+            assertEquals(2500, p1.cosmeticCurrencyBalance);
+
+            System.setProperty(CosmeticStoreService.PROP_GUEST_STARTING_SHARDS, "-99");
+            SessionRegistry.IssuedSession guest2 = server.getSessionRegistry().createGuestSession("ZeroClamped");
+            PlayerProfileRecord p2 = server.ensureGuestProfile(guest2.record.sessionId, "ZeroClamped");
+            assertEquals(0, p2.cosmeticCurrencyBalance);
+        } finally {
+            server.shutdown(1000L);
+            if (prevProp != null) {
+                System.setProperty(CosmeticStoreService.PROP_GUEST_STARTING_SHARDS, prevProp);
+            } else {
+                System.clearProperty(CosmeticStoreService.PROP_GUEST_STARTING_SHARDS);
+            }
+        }
+    }
 }

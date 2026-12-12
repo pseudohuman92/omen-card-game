@@ -671,16 +671,16 @@ public class Messaging extends ZoneAndLegality {
     //// Prompters
     public Arraylist<UUID> selectFromZone(UUID playerId, Game.Zone zone, Predicate<Targetable> validTarget,
                                           int minCount, int maxCount, String message) {
-        Arraylist<UUID> canSelect = new Arraylist<>(getZone(playerId, zone).parallelStream()
+        Arraylist<UUID> canSelect = new Arraylist<>(getZone(playerId, zone).stream()
                 .filter(validTarget).map(Targetable::getId).collect(Collectors.toList()));
         return selectFrom(playerId, getZoneLabel(zone), ((Arraylist<Targetable>)getZone(playerId, zone)), canSelect, new Arraylist<>(), minCount, maxCount, message);
     }
 
     public Arraylist<UUID> selectFromZoneWithPlayers(UUID playerId, Game.Zone zone, Predicate<Targetable> validTarget,
                  Predicate<com.visitor.game.Player> validPlayer, int minCount, int maxCount, String message) {
-        Arraylist<UUID> canSelect = new Arraylist<>(getZone(playerId, zone).parallelStream()
+        Arraylist<UUID> canSelect = new Arraylist<>(getZone(playerId, zone).stream()
                 .filter(validTarget).map(Targetable::getId).collect(Collectors.toList()));
-        Arraylist<UUID> canSelectPlayers = new Arraylist<>(players.values().parallelStream()
+        Arraylist<UUID> canSelectPlayers = new Arraylist<>(players.values().stream()
                 .filter(validPlayer).map(Player::getId).collect(Collectors.toList()));
         return selectFrom(playerId, getZoneLabel(zone), ((Arraylist<Targetable>)getZone(playerId, zone)), canSelect, canSelectPlayers, minCount, maxCount, message);
     }
@@ -689,13 +689,13 @@ public class Messaging extends ZoneAndLegality {
         if (message == null || message.isEmpty()) {
             message = "Select between " + minCount + " and " + maxCount;
         }
-        Arraylist<UUID> canSelect = new Arraylist<>(candidates.parallelStream()
+        Arraylist<UUID> canSelect = new Arraylist<>(candidates.stream()
                 .filter(validTarget).map(Targetable::getId).collect(Collectors.toList()));
         return selectFrom(playerId, LIST, candidates, canSelect, new Arraylist<>(), minCount, maxCount, message);
     }
 
     public Arraylist<UUID> selectPlayers(UUID playerId, Predicate<com.visitor.game.Player> validPlayer, int minCount, int maxCount) {
-        Arraylist<UUID> canSelectPlayers = new Arraylist<>(players.values().parallelStream()
+        Arraylist<UUID> canSelectPlayers = new Arraylist<>(players.values().stream()
                 .filter(validPlayer).map(Player::getId).collect(Collectors.toList()));
         String message = "Select between " + minCount + " and " + maxCount + " players.";
         return selectFrom(playerId, getZoneLabel(Game.Zone.Play), new Arraylist<>(), new Arraylist<>(), canSelectPlayers, minCount, maxCount, message);

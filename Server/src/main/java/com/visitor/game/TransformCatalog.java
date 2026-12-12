@@ -54,6 +54,27 @@ public final class TransformCatalog {
     }
 
     public static boolean isTransformDestination(String id) {
-        return DESTINATIONS.containsValue(id);
+        return id != null && DESTINATIONS.containsValue(id);
+    }
+
+    /** Set-agnostic check matching either a set-qualified ID or bare class name against all Transform destinations. */
+    public static boolean isTransformDestinationClass(String classNameOrId) {
+        if (classNameOrId == null || classNameOrId.isBlank()) {
+            return false;
+        }
+        String trimmed = classNameOrId.trim();
+        if (DESTINATIONS.containsValue(trimmed)) {
+            return true;
+        }
+        int dot = trimmed.indexOf('.');
+        String bare = dot >= 0 ? trimmed.substring(dot + 1) : trimmed;
+        for (String dest : DESTINATIONS.values()) {
+            int destDot = dest.indexOf('.');
+            String destBare = destDot >= 0 ? dest.substring(destDot + 1) : dest;
+            if (destBare.equals(bare)) {
+                return true;
+            }
+        }
+        return false;
     }
 }

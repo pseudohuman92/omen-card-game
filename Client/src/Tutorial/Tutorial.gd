@@ -17,6 +17,7 @@ const BODY_FONT = preload("res://assets/fonts/Barlow-Regular.ttf")
 const ARROW_OVERLAY = preload("res://src/Tutorial/TutorialArrowOverlay.gd")
 const GAME_BOARD_SCENE = preload("res://src/GameBoard/GameBoard.tscn")
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
+const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
 const TutorialProgressScript = preload("res://src/Tutorial/TutorialProgress.gd")
 
 const PANEL_STYLE = preload("res://assets/ui/kit/styles/ui_panel_elevated.tres")
@@ -72,8 +73,12 @@ var _chapters_button: Button
 var _skip_button: Button
 
 var _chapter_overlay: Control
+var _chapter_dimmer: ColorRect
+var _chapter_panel: PanelContainer
 var _chapter_list_box: VBoxContainer
 var _offline_overlay: Control
+var _offline_dimmer: ColorRect
+var _offline_panel: PanelContainer
 var _offline_reason_label: Label
 
 var _bound_game_socket: Node = null
@@ -86,19 +91,31 @@ var _control_log: Array = []
 
 
 func _ready() -> void:
-	theme = MAIN_THEME
+	theme = O.get_active_theme()
 	_progress = TutorialProgressScript.new(progress_config_path)
 	if GS.tutorial_scenario_id.is_empty():
 		GS.tutorial_scenario_id = _progress.get_last_scenario_id()
 	GS.queue_type = GS.Types.GameType.TUTORIAL
 	_build_interface()
+	if not O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.connect(_on_theme_changed)
+	_on_theme_changed()
 	get_viewport().size_changed.connect(_layout_responsive_coach)
 	call_deferred("_layout_responsive_coach")
 
 
 func _exit_tree() -> void:
+	if O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.disconnect(_on_theme_changed)
 	_clear_highlight()
 	_unbind_sockets()
+
+func _on_theme_changed(_theme_id: String = "") -> void:
+	O.apply_current_theme(self)
+	var active_theme := O.get_active_theme()
+	for ctrl in [_coach_panel, _chapter_overlay, _offline_overlay]:
+		if is_instance_valid(ctrl):
+			ctrl.theme = active_theme
 
 
 func _process(_delta: float) -> void:
@@ -270,22 +287,22 @@ func _build_chapter_selector() -> void:
 	_chapter_overlay.visible = false
 	_tutorial_layer.add_child(_chapter_overlay)
 
-	var dimmer := ColorRect.new()
-	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dimmer.color = Color(0.05, 0.06, 0.08, 0.72)
-	_chapter_overlay.add_child(dimmer)
+	_chapter_dimmer = ColorRect.new()
+	_chapter_dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_chapter_dimmer.color = Color(0.05, 0.06, 0.08, 0.72)
+	_chapter_overlay.add_child(_chapter_dimmer)
 
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_chapter_overlay.add_child(center)
 
-	var panel := _make_panel(PANEL_STYLE)
-	panel.custom_minimum_size = Vector2(540, 0)
-	center.add_child(panel)
+	_chapter_panel = _make_panel(PANEL_STYLE)
+	_chapter_panel.custom_minimum_size = Vector2(540, 0)
+	center.add_child(_chapter_panel)
 
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 8)
-	panel.add_child(vbox)
+	_chapter_panel.add_child(vbox)
 
 	var header := HBoxContainer.new()
 	vbox.add_child(header)
@@ -293,7 +310,7 @@ func _build_chapter_selector() -> void:
 	title.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	header.add_child(title)
 	var close_btn := _make_button("CLOSE", false)
-	close_btn.custom_minimum_size = Vector2(90, 38)
+	close_btn.custom_minimum_size = Vector2(90, 44)
 	close_btn.pressed.connect(func(): _chapter_overlay.hide())
 	header.add_child(close_btn)
 
@@ -328,22 +345,22 @@ func _build_offline_prompt() -> void:
 	_offline_overlay.visible = false
 	_tutorial_layer.add_child(_offline_overlay)
 
-	var dimmer := ColorRect.new()
-	dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	dimmer.color = Color(0.05, 0.06, 0.08, 0.80)
-	_offline_overlay.add_child(dimmer)
+	_offline_dimmer = ColorRect.new()
+	_offline_dimmer.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	_offline_dimmer.color = Color(0.05, 0.06, 0.08, 0.80)
+	_offline_overlay.add_child(_offline_dimmer)
 
 	var center := CenterContainer.new()
 	center.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	_offline_overlay.add_child(center)
 
-	var panel := _make_panel(PANEL_STYLE)
-	panel.custom_minimum_size = Vector2(480, 0)
-	center.add_child(panel)
+	_offline_panel = _make_panel(PANEL_STYLE)
+	_offline_panel.custom_minimum_size = Vector2(480, 0)
+	center.add_child(_offline_panel)
 
 	var vbox := VBoxContainer.new()
 	vbox.add_theme_constant_override("separation", 10)
-	panel.add_child(vbox)
+	_offline_panel.add_child(vbox)
 
 	vbox.add_child(_make_label("TUTORIAL SERVER UNAVAILABLE", 24, TITLE_FONT, CORAL))
 	_offline_reason_label = _make_label(
@@ -494,6 +511,7 @@ func _open_chapter_selector() -> void:
 	_rebuild_chapter_buttons()
 	if is_instance_valid(_chapter_overlay):
 		_chapter_overlay.show()
+		MotionTokens.animate_modal_open(self, _chapter_dimmer, _chapter_panel, 0.16)
 
 
 func _on_connection_failed(reason: String) -> void:
@@ -501,6 +519,7 @@ func _on_connection_failed(reason: String) -> void:
 		_offline_reason_label.text = "Could not connect to the OMEN tutorial server (%s).\n\nThe tutorial requires an authoritative server connection so rules and card text are always accurate." % reason
 	if is_instance_valid(_offline_overlay):
 		_offline_overlay.show()
+		MotionTokens.animate_modal_open(self, _offline_dimmer, _offline_panel, 0.16)
 
 
 func _retry_connection() -> void:

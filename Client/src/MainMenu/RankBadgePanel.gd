@@ -31,7 +31,24 @@ func _init() -> void:
 	_build_ui()
 
 func _ready() -> void:
+	if not O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.connect(_on_theme_changed)
+	_on_theme_changed()
 	refresh_from_state()
+
+func _exit_tree() -> void:
+	if O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.disconnect(_on_theme_changed)
+
+func _on_theme_changed(_theme_id: String = "") -> void:
+	O.apply_current_theme(self)
+	var active_theme := O.get_active_theme()
+	if active_theme.has_stylebox("panel", "ElevatedPanel"):
+		add_theme_stylebox_override("panel", active_theme.get_stylebox("panel", "ElevatedPanel"))
+	var pal := O.get_active_palette()
+	var hdr := find_child("RankHeader", true, false) as Label
+	if is_instance_valid(hdr):
+		hdr.add_theme_color_override("font_color", pal.get("accent", Color(0.84, 0.72, 0.48, 1.0)))
 
 func _build_ui() -> void:
 	var margin := MarginContainer.new()

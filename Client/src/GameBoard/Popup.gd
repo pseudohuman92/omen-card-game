@@ -15,7 +15,7 @@ var _touch_index := -1
 var _touch_start := Vector2.ZERO
 
 func _ready():
-	theme = MAIN_THEME
+	theme = O.get_active_theme()
 	var backdrop := StyleBoxFlat.new()
 	backdrop.bg_color = Color(0.02, 0.025, 0.03, 0.86)
 	backdrop.content_margin_left = 12.0
@@ -32,7 +32,7 @@ func _ready():
 	_dialog = PanelContainer.new()
 	_dialog.name = "DiscardDialog"
 	_dialog.mouse_filter = Control.MOUSE_FILTER_STOP
-	_dialog.theme = MAIN_THEME
+	_dialog.theme = O.get_active_theme()
 	_dialog.add_theme_stylebox_override("panel", MODAL_STYLE)
 	overlay.add_child(_dialog)
 	var inner_margin := MarginContainer.new()
@@ -89,10 +89,25 @@ func _ready():
 		_close_button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 		_close_button.pressed.connect(_dismiss_on_backdrop)
 		header_row.add_child(_close_button)
+	if not O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.connect(_on_theme_changed)
+	_on_theme_changed()
 	_layout_dialog()
 	get_viewport().size_changed.connect(_layout_dialog)
 	set_size(get_viewport_rect().size)
 	hide()
+
+func _exit_tree():
+	if O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.disconnect(_on_theme_changed)
+
+func _on_theme_changed(_theme_id: String = "") -> void:
+	O.apply_current_theme(self)
+	var active_theme := O.get_active_theme()
+	if is_instance_valid(_dialog):
+		_dialog.theme = active_theme
+		if active_theme.has_stylebox("panel", "ModalPanel"):
+			_dialog.add_theme_stylebox_override("panel", active_theme.get_stylebox("panel", "ModalPanel"))
 
 func _layout_dialog():
 	if not is_instance_valid(_dialog):

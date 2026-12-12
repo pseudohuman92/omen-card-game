@@ -97,6 +97,9 @@ func _ready():
 	_draft_mode = not GS.draft_pool_decklist.is_empty()
 	_run_edit_mode = _draft_mode and not _editing_run_id.is_empty()
 	_configure_mode_ui()
+	if not O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.connect(_on_theme_changed)
+	_on_theme_changed()
 	if _draft_mode:
 		_init_draft_mode()
 		return
@@ -112,6 +115,14 @@ func _ready():
 	else:
 		GS.socket.get_collection()
 	update_deck_count()
+
+func _on_theme_changed(_theme_id: String = "") -> void:
+	O.apply_current_theme(self)
+	var active_theme := O.get_active_theme()
+	if is_instance_valid(import_overlay):
+		import_overlay.theme = active_theme
+	if is_instance_valid(import_panel) and active_theme.has_stylebox("panel", "ModalPanel"):
+		import_panel.add_theme_stylebox_override("panel", active_theme.get_stylebox("panel", "ModalPanel"))
 
 func _setup_zone_tabs() -> void:
 	var deck_scroll := find_child("DecklistScroll", true, false) as Control
@@ -938,7 +949,7 @@ func _on_start_draft_run_pressed() -> void:
 		return
 	var lines := _build_selected_draft_lines()
 	_submitted = true
-	RunStateStore.set_pending_start_draft_run(GS.draft_id, lines)
+	RunStateStore.set_pending_start_draft_run(GS.draft_id, lines, Bo3StateStore.is_bo3_selected())
 	RunStateStore.set_draft_for_tournament_run(false)
 	RunStateStore.set_preferred_tab("draft")
 	GS.draft_pool_decklist.clear()
@@ -996,4 +1007,6 @@ func request_collection():
 	GS.socket.get_collection()
 
 func _exit_tree():
+	if O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.disconnect(_on_theme_changed)
 	GS.close_connections()

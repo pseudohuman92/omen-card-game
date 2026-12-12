@@ -143,8 +143,8 @@ func _scale_card_icons(scale_factor: float) -> void:
 			icon.custom_minimum_size = Vector2.ONE * roundf(30.0 * scale_factor)
 
 func _fit_header_cost_to_nameplate() -> void:
-	# The artwork is fitted by width. Reserve exactly that height for the
-	# essence symbol and title so the nameplate starts at the top of the card.
+	# The artwork is fitted by width. Reserve a generously legible header height
+	# for the essence medallion and nameplate so costs read crisply at 1080p and 720p.
 	var plate = find_child("Nameplate", true, false) as TextureRect
 	var slot = find_child("NameSlot", true, false) as Control
 	var cost = find_child("CostBG", true, false) as TextureRect
@@ -162,11 +162,16 @@ func _fit_header_cost_to_nameplate() -> void:
 	var knowledge_width = knowledge_stack.custom_minimum_size.x if knowledge_stack and knowledge_stack.visible else 0.0
 	var header_width = header.size.x if header.size.x > 0.0 else size.x
 	var free_width = maxf(1.0, header_width - header.get_theme_constant("separation"))
-	var height = maxf(1.0, minf(
+	var natural_height = maxf(1.0, minf(
 		(free_width - knowledge_width) / plate_aspect,
 		free_width / (plate_aspect + cost_aspect)))
+	var card_scale = clampf(size.x / BASE_CARD_WIDTH, MIN_FONT_SCALE, MAX_FONT_SCALE)
+	var min_badge_height = roundf(38.0 * card_scale)
+	var max_badge_height = maxf(natural_height, floorf(free_width * 0.27))
+	var height = clampf(maxf(natural_height, min_badge_height), 1.0, max_badge_height)
 	slot.custom_minimum_size.y = height
-	cost.custom_minimum_size = Vector2(height * cost_aspect, height)
+	cost.custom_minimum_size = Vector2(height * maxf(1.0, cost_aspect), height)
+	CS.update_essence_badge_typography(cost)
 
 func _update_ability_style_margins(style: StyleBoxTexture, vertical_ratio: float) -> void:
 	var horizontal_margin = roundf(_ability_panel.size.x * PANEL_HORIZONTAL_MARGIN_RATIO)
@@ -255,6 +260,8 @@ func _scale_descendant_text(node: Node, scale_factor: float):
 		_scale_descendant_text(child, scale_factor)
 
 func _scale_label(label: Label, scale_factor: float):
+	if label.get_meta("essence_cost_badge_label", false):
+		return
 	if label.label_settings:
 		if not label.has_meta(LABEL_BASE_SIZE_META):
 			var settings = label.label_settings.duplicate() as LabelSettings

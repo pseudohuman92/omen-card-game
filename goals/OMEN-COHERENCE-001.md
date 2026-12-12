@@ -1,7 +1,7 @@
 # Goal: OMEN-COHERENCE-001 — Cross-Feature Parity, Bugfixes & Theme/Touch/Audio Sync
 
 - **Goal ID:** `OMEN-COHERENCE-001`
-- **Status:** `Approved / Queued (Wave 10A)` (approved by user 2026-12-11)
+- **Status:** `Verified (Ready for Merge)` (verified locally 2026-12-12)
 - **Priority:** `P1`
 - **Branch:** `work/omen-coherence-001`
 - **Dependencies:** `OMEN-EMOTES-001` (done), `OMEN-CARD-VARIANTS-001`
@@ -40,10 +40,22 @@ Close every verified cross-feature coherence defect discovered across Waves 7–
 
 ## Acceptance Criteria
 
-- [ ] `DeckBuilder` filters cleanly by `Action`/`Fast`/`Unit`/`Asset`/`Tome` with pagination reset; `TournamentRuns` supports Bo3 + `# Sideboard` decks + Draft Run `draftPool - activeDeck` sideboard.
-- [ ] `Shrapnel` icon & tooltip wired (`client_asset_audit.py` has `missing_keyword_icons: []`).
-- [ ] All Wave 8–9 screens respond live to `ThemeManager`, Reduced Motion, 720p/safe-area clamping, touch scrolling, and desktop starter-deck access (`xvfb-run -a` verified).
-- [ ] Essence cost badges across `Card`, `CollectionCard`, `SquareCard`, `DecklistCard`, and `CardPreview` are noticeably larger, crisp, and effortlessly legible (`xvfb-run -a` inspected at `1920×1080` and `1280×720`).
-- [ ] New guest sessions start with `999,999` Omen Shards (configurable via `OMEN_GUEST_STARTING_SHARDS`) so guests can purchase and equip any Cosmetics Store item; unit & integration tests cover both the `999,999` guest default and explicit insufficient-balance rejection.
-- [ ] `omen_dead_signal.ogg` loops cleanly on `BUS_MUSIC`; `ui_hover` & Rank/Run/Bo3/Shrapnel SFX cues play cleanly.
-- [ ] Zero `parallelStream()` calls remain in `Server/src/main/java/`; `Deck.isGeneratedOnly` set-agnostic; `BoardActionLog` covers Bo3/Runs/new keywords; full local verification passes.
+- [x] `DeckBuilder` filters cleanly by `Action`/`Fast`/`Unit`/`Asset`/`Tome` with pagination reset; `TournamentRuns` supports Bo3 + `# Sideboard` decks + Draft Run `draftPool - activeDeck` sideboard.
+- [x] `Shrapnel` icon & tooltip wired (`client_asset_audit.py` has `missing_keyword_icons: []`).
+- [x] All Wave 8–9 screens respond live to `ThemeManager`, Reduced Motion, 720p/safe-area clamping, touch scrolling, and desktop starter-deck access (`xvfb-run -a` verified).
+- [x] Essence cost badges across `Card`, `CollectionCard`, `SquareCard`, `DecklistCard`, and `CardPreview` are noticeably larger, crisp, and effortlessly legible (`xvfb-run -a` inspected at `1920×1080` and `1280×720`).
+- [x] New guest sessions start with `999,999` Omen Shards (configurable via `OMEN_GUEST_STARTING_SHARDS`) so guests can purchase and equip any Cosmetics Store item; unit & integration tests cover both the `999,999` guest default and explicit insufficient-balance rejection.
+- [x] `omen_dead_signal.ogg` loops cleanly on `BUS_MUSIC`; `ui_hover` & Rank/Run/Bo3/Shrapnel SFX cues play cleanly.
+- [x] Zero `parallelStream()` calls remain in `Server/src/main/java/`; `Deck.isGeneratedOnly` set-agnostic; `BoardActionLog` covers Bo3/Runs/new keywords; full local verification passes.
+
+## Local Verification Log (2026-12-12)
+
+- `python3 .agents/scripts/goal_ctl.py verify OMEN-COHERENCE-001 --cwd /tmp/omen-wt/omen-coherence-001` → **PASS** (`VERIFY_COMPLETE | goal=OMEN-COHERENCE-001 | status=PASS`):
+  - `server`: `1611` tests, `0` failures, `0` errors, `0` skipped
+  - `client:regression`, `menu_and_assets` (incl. `suite_coherence.gd`, `248/248`), `deck_collection` (`132/132`), `socket_transport`, `sound_effects` (`219/219`), `tutorial_flow`, `incremental_updates`, `zone_movement`, `card_ui_controls` (`135/135`), `draft_builder`, `touch_controls`: all **PASS**
+  - `integration:full`: `146` checks, `0` failures
+- `godot --headless --path Client res://tests/regression.tscn -- menu_and_assets && godot --headless --path Client res://tests/regression.tscn` → `248/248` & `61/61` **PASS** (post ActionLog Debt/Suppression/Run-update polish)
+- `python3 Scripts/client_asset_audit.py` → `"missing_keyword_icons": []`, `"missing_type_icons": []`
+- `OMEN_VISUAL_OUT_DIR=/tmp/omen-coherence-visuals xvfb-run -a godot --path Client --rendering-driver opengl3 res://tests/coherence_visual_check.tscn` → `OMEN_COHERENCE_VISUAL_OK`; visually inspected `cards_1920x1080.png`, `cards_1280x720.png`, `preview_shrapnel_1920x1080.png`, `mainmenu_1280x720.png`, `deckbuilder_1280x720.png`, `store_1280x720.png`, and `runs_1280x720.png`
+- `rg -n "parallelStream" Server/src/main/java/` → `0` matches
+- **Deployment Trigger Touched:** `Client/assets/card-components/Icons/Keywords/shrapnel.png` (static WebGL/client asset)

@@ -85,10 +85,20 @@ func _ready() -> void:
 	_reload_available_decks()
 	_refresh_tab_visibility()
 	_refresh_create_controls()
-	O.apply_current_theme(self)
+	if not O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.connect(_on_theme_changed)
+	_on_theme_changed()
 
 func _exit_tree() -> void:
+	if O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.disconnect(_on_theme_changed)
 	_dispose_socket()
+
+func _on_theme_changed(_theme_id: String = "") -> void:
+	O.apply_current_theme(self)
+	var active_theme := O.get_active_theme()
+	if is_instance_valid(_modal_panel) and active_theme.has_stylebox("panel", "ModalPanel"):
+		_modal_panel.add_theme_stylebox_override("panel", active_theme.get_stylebox("panel", "ModalPanel"))
 
 func _process(delta: float) -> void:
 	if is_instance_valid(_profile_socket) and _profile_socket.has_method("_process"):

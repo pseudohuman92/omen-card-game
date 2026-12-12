@@ -1015,4 +1015,93 @@ public class Bo3SeriesAndSideboardTest {
         assertTrue(loadedRun.bestOfThree);
         assertEquals(Arrays.asList(legal15SideboardDisjoint()), loadedRun.sideboard);
     }
+
+    @Test
+    public void draftRunBo3MatchLaunchesWithDerivedDraftPoolMinusActiveDeckSideboard() {
+        RecordingProfileEndpoint epA = new RecordingProfileEndpoint();
+        RecordingProfileEndpoint epB = new RecordingProfileEndpoint();
+        SessionRegistry.IssuedSession alice = register("DraftAlice", epA);
+        SessionRegistry.IssuedSession bob = register("DraftBob", epB);
+
+        Draft draftA = completeAiDraft(alice);
+        Draft draftB = completeAiDraft(bob);
+
+        List<String> poolA = Arrays.asList(draftA.getDecklist(alice.record.displayName));
+        List<String> poolB = Arrays.asList(draftB.getDecklist(bob.record.displayName));
+        List<String> mainA = expandAndTrimDeck(poolA, 32);
+        List<String> mainB = expandAndTrimDeck(poolB, 32);
+        List<String> expectedSbA = Bo3SideboardValidator.deriveDraftSideboard(poolA, mainA);
+        List<String> expectedSbB = Bo3SideboardValidator.deriveDraftSideboard(poolB, mainB);
+        assertEquals("Derived Draft sideboard must contain the 8 unused pool cards",
+                8, countEntryCards(expectedSbA));
+        assertEquals("Derived Draft sideboard must contain the 8 unused pool cards",
+                8, countEntryCards(expectedSbB));
+
+        TournamentRunRecord runA = server.startDraftRun(
+                alice.record.sessionId, alice.record.displayName,
+                draftA.getId(), mainA.toArray(new String[0]), true);
+        TournamentRunRecord runB = server.startDraftRun(
+                bob.record.sessionId, bob.record.displayName,
+                draftB.getId(), mainB.toArray(new String[0]), true);
+        assertNotNull(runA);
+        assertNotNull(runB);
+        assertTrue(runA.bestOfThree);
+        assertTrue(runB.bestOfThree);
+
+        assertTrue(server.queueRunMatch(alice.record.sessionId, alice.record.displayName, runA.runId));
+        assertTrue(server.queueRunMatch(bob.record.sessionId, bob.record.displayName, runB.runId));
+
+        waitUntil(() -> epA.lastNewGame() != null && epB.lastNewGame() != null, 3000L, "Draft Run Bo3 match launched");
+        UUID seriesId = UUID.fromString(epA.lastNewGame().getNewGame().getGame().getId());
+        Bo3Series series = server.getBo3Series(seriesId);
+        assertNotNull("Draft Run Bo3 must create an active Bo3Series", series);
+        assertTrue(series.isDraft);
+
+        UUID seatA = UUID.fromString(epA.lastNewGame().getNewGame().getGame().getPlayer().getId());
+        UUID seatB = UUID.fromString(epB.lastNewGame().getNewGame().getGame().getPlayer().getId());
+        RecordingBo3Endpoint gA = new RecordingBo3Endpoint();
+        RecordingBo3Endpoint gB = new RecordingBo3Endpoint();
+        server.addAuthenticatedGameConnection(seriesId, seatA, alice.record.sessionId, gA).join();
+        server.addAuthenticatedGameConnection(seriesId, seatB, bob.record.sessionId, gB).join();
+
+        // Concede Game 1 to open Sideboarding and verify both players received their exact 8-card unused pool sideboard.
+        server.handleGameMessage(seriesId, seatB, concedeMsg()).join();
+        waitUntil(series::isSideboarding, 3000L, "Draft Run Bo3 entered sideboarding");
+
+        Types.SideboardStateP sbA = gA.sideboardUpdates().get(gA.sideboardUpdates().size() - 1).getSideboardUpdate().getState();
+        Types.SideboardStateP sbB = gB.sideboardUpdates().get(gB.sideboardUpdates().size() - 1).getSideboardUpdate().getState();
+        assertEquals("Seat A registered sideboard must contain all 8 unused draft pool cards",
+                expectedSbA, sbA.getRegisteredSideboardList());
+        assertEquals("Seat B registered sideboard must contain all 8 unused draft pool cards",
+                expectedSbB, sbB.getRegisteredSideboardList());
+    }
+
+    private static int countEntryCards(List<String> entries) {
+        int total = 0;
+        for (String entry : entries) {
+            total += Integer.parseInt(entry.split(";", 2)[0].trim());
+        }
+        return total;
+    }
+
+    private static List<String> expandAndTrimDeck(List<String> poolEntries, int targetCount) {
+        List<String> individual = new ArrayList<>();
+        for (String entry : poolEntries) {
+            String[] parts = entry.split(";", 2);
+            int qty = Integer.parseInt(parts[0].trim());
+            String cardId = parts[1].trim();
+            for (int i = 0; i < qty; i++) {
+                individual.add(cardId);
+            }
+        }
+        Map<String, Integer> counts = new java.util.LinkedHashMap<>();
+        for (int i = 0; i < Math.min(targetCount, individual.size()); i++) {
+            counts.merge(individual.get(i), 1, Integer::sum);
+        }
+        List<String> result = new ArrayList<>();
+        for (Map.Entry<String, Integer> e : counts.entrySet()) {
+            result.add(e.getValue() + ";" + e.getKey());
+        }
+        return result;
+    }
 }

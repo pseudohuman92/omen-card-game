@@ -5,6 +5,8 @@ extends Control
 ## legality status, Reset to Registered, Ready / Lock In, and Forfeit Match.
 
 const Bo3StateStore = preload("res://src/MainMenu/Bo3StateStore.gd")
+const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
+const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const MODAL_PANEL_STYLE = preload("res://assets/ui/kit/styles/ui_panel_modal.tres")
 const INSET_PANEL_STYLE = preload("res://assets/ui/kit/styles/ui_panel_inset.tres")
 const MAIN_THEME = preload("res://src/Themes/MainTheme.tres")
@@ -54,9 +56,44 @@ var forfeit_button: Button
 func _ready() -> void:
 	name = "SideboardOverlay"
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
-	theme = MAIN_THEME
+	theme = O.get_active_theme()
 	visible = false
 	_build_ui()
+	if not O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.connect(_on_theme_changed)
+	if get_viewport() != null and not get_viewport().size_changed.is_connected(_fit_modal_to_viewport):
+		get_viewport().size_changed.connect(_fit_modal_to_viewport)
+	_on_theme_changed()
+	_fit_modal_to_viewport()
+
+func _exit_tree() -> void:
+	if O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.disconnect(_on_theme_changed)
+	if get_viewport() != null and get_viewport().size_changed.is_connected(_fit_modal_to_viewport):
+		get_viewport().size_changed.disconnect(_fit_modal_to_viewport)
+
+func _on_theme_changed(_theme_id: String = "") -> void:
+	O.apply_current_theme(self)
+	var active_theme := O.get_active_theme()
+	var pal := O.get_active_palette()
+	if is_instance_valid(modal_panel) and active_theme.has_stylebox("panel", "ModalPanel"):
+		modal_panel.add_theme_stylebox_override("panel", active_theme.get_stylebox("panel", "ModalPanel"))
+	if is_instance_valid(dimmer):
+		var veil: Color = pal.get("veil_color", Color(0.016, 0.020, 0.026, 0.88))
+		dimmer.color = Color(veil.r, veil.g, veil.b, maxf(0.84, veil.a))
+	for col_name in ["MainDeckColumn", "SideboardColumn"]:
+		var col := find_child(col_name, true, false) as PanelContainer
+		if is_instance_valid(col) and active_theme.has_stylebox("panel", "InsetPanel"):
+			col.add_theme_stylebox_override("panel", active_theme.get_stylebox("panel", "InsetPanel"))
+
+func _fit_modal_to_viewport() -> void:
+	if not is_instance_valid(modal_panel) or get_viewport() == null:
+		return
+	var vp := get_viewport().get_visible_rect().size
+	var safe := TouchInput.get_safe_insets(get_viewport())
+	var max_w := maxf(540.0, vp.x - float(safe["left"]) - float(safe["right"]) - 48.0)
+	var max_h := maxf(460.0, vp.y - float(safe["top"]) - float(safe["bottom"]) - 36.0)
+	modal_panel.custom_minimum_size = Vector2(minf(1180.0, max_w), minf(760.0, max_h))
 
 func _build_ui() -> void:
 	dimmer = ColorRect.new()
@@ -285,6 +322,7 @@ func _build_zone_column(panel_name: String, heading: String, is_main: bool) -> D
 	scroll.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	scroll.horizontal_scroll_mode = ScrollContainer.SCROLL_MODE_DISABLED
 	vbox.add_child(scroll)
+	TouchInput.attach_touch_scroll(scroll)
 
 	var list := VBoxContainer.new()
 	list.size_flags_horizontal = Control.SIZE_EXPAND_FILL
@@ -296,6 +334,7 @@ func _build_zone_column(panel_name: String, heading: String, is_main: bool) -> D
 func apply_sideboard_state(sb_dict: Dictionary) -> void:
 	if sb_dict.is_empty():
 		return
+	var was_visible := visible
 	var is_new_phase := _state.is_empty() \
 		or str(_state.get("series_id", "")) != str(sb_dict.get("series_id", "")) \
 		or int(_state.get("next_game_number", 0)) != int(sb_dict.get("next_game_number", 0))
@@ -310,8 +349,11 @@ func apply_sideboard_state(sb_dict: Dictionary) -> void:
 	_locked = bool(_state.get("player_ready", false))
 	_initial_remaining_sec = maxi(0, int(_state.get("remaining_seconds", 120)))
 	_received_msec = int(_state.get("received_msec", Time.get_ticks_msec()))
+	_fit_modal_to_viewport()
 	visible = true
 	_refresh_all()
+	if not was_visible or is_new_phase:
+		MotionTokens.animate_modal_open(self, dimmer, modal_panel, 0.18)
 
 func _refresh_all() -> void:
 	var next_game := maxi(2, int(_state.get("next_game_number", 2)))
@@ -396,11 +438,11 @@ func _make_card_row(card_key: String, qty: int, is_main: bool) -> PanelContainer
 
 	var cost_lbl := Label.new()
 	cost_lbl.text = str(meta.get("cost", ""))
-	cost_lbl.custom_minimum_size = Vector2(24, 0)
+	cost_lbl.custom_minimum_size = Vector2(28, 0)
 	cost_lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	cost_lbl.add_theme_font_override("font", NAV_FONT)
-	cost_lbl.add_theme_font_size_override("font_size", 16)
-	cost_lbl.add_theme_color_override("font_color", Color("#C8A24B"))
+	cost_lbl.add_theme_font_size_override("font_size", 18)
+	cost_lbl.add_theme_color_override("font_color", Color("#F3DFA8"))
 	hbox.add_child(cost_lbl)
 
 	var name_lbl := Label.new()
@@ -425,7 +467,7 @@ func _make_card_row(card_key: String, qty: int, is_main: bool) -> PanelContainer
 	var move_btn := Button.new()
 	move_btn.text = "→ SB" if is_main else "← MAIN"
 	move_btn.theme_type_variation = &"GhostButton"
-	move_btn.custom_minimum_size = Vector2(76, 36)
+	move_btn.custom_minimum_size = Vector2(82, 44)
 	move_btn.disabled = _locked
 	move_btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
 	move_btn.add_theme_font_size_override("font_size", 14)

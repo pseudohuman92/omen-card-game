@@ -59,10 +59,16 @@ func _ready() -> void:
 		status_label.text = "Preparing AI draft"
 	progress_label.text = "20 rounds, two picks per round"
 	TouchInput.attach_touch_scroll(deck_scroll)
+	O.apply_current_theme(self)
+	if not O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.connect(_on_theme_changed)
 	_apply_safe_area()
 	get_viewport().size_changed.connect(_apply_safe_area)
 	_render_decklist([])
 	_connect_profile()
+
+func _on_theme_changed(_theme_id: String = "") -> void:
+	O.apply_current_theme(self)
 
 func _apply_safe_area() -> void:
 	if not is_instance_valid(margins_container):
@@ -414,6 +420,8 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		_on_back_pressed()
 
 func _exit_tree() -> void:
+	if O.theme_changed.is_connected(_on_theme_changed):
+		O.theme_changed.disconnect(_on_theme_changed)
 	_clear_candidate_touch()
 	if is_instance_valid(_touch_ring):
 		_touch_ring.queue_free()

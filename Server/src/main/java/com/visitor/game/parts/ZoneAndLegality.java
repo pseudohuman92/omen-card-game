@@ -312,7 +312,7 @@ public class ZoneAndLegality extends Base {
     }
 
     private Arraylist<Card> extractAllCopiesFrom(UUID playerId, String cardName, Game.Zone zone) {
-        Arraylist<Card> cards = new Arraylist<>(((Arraylist<Card>) getZone(playerId, zone)).parallelStream()
+        Arraylist<Card> cards = new Arraylist<>(((Arraylist<Card>) getZone(playerId, zone)).stream()
                 .filter(c -> c.name.equals(cardName)).collect(Collectors.toList()));
         getZone(playerId, zone).removeAll(cards);
         cards.forEach(c -> c.zone = Zone.None);
@@ -511,14 +511,14 @@ public class ZoneAndLegality extends Base {
     // ── Consolidated from Checkers ──
 
     public boolean hasIn(UUID playerId, Zone zone, Predicate<Targetable> validTarget, int count) {
-        return getZone(playerId, zone).parallelStream().filter(validTarget).count() >= count;
+        return getZone(playerId, zone).stream().filter(validTarget).count() >= count;
     }
 
     public boolean hasInWithPlayers(UUID playerId, Zone zone, Predicate<Targetable> validTarget, int count) {
         Arraylist<Targetable> a = new Arraylist<>();
         a.addAll(getZone(playerId, zone));
         a.addAll(getAllPlayers(validTarget));
-        return a.parallelStream().filter(validTarget).count() >= count;
+        return a.stream().filter(validTarget).count() >= count;
     }
 
     public boolean isIn(UUID playerId, Zone zone, UUID cardID) {
@@ -596,7 +596,7 @@ public class ZoneAndLegality extends Base {
     }
 
     public boolean controlsUnownedCard(UUID playerId, Zone zone) {
-        return getZone(playerId, zone).parallelStream().anyMatch(c -> controlledByOpponent(c.getId()));
+        return getZone(playerId, zone).stream().anyMatch(c -> controlledByOpponent(c.getId()));
     }
 
     // ── Consolidated from HigherOrder ──

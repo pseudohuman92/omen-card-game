@@ -35,6 +35,27 @@ const CUE_CONFIG: Dictionary = {
 		],
 		"bus": BUS_UI, "poly": 1, "cooldown_ms": 200, "pitch": 1.02, "vol_db": 0.5,
 	},
+	&"ui_hover": {
+		"streams": [
+			preload("res://assets/audio/ui_confirm_01.wav"),
+			preload("res://assets/audio/ui_confirm_02.wav"),
+		],
+		"bus": BUS_UI, "poly": 2, "cooldown_ms": 80, "pitch": 1.03, "vol_db": 0.4, "base_db": -6.0,
+	},
+	&"emote_ping": {
+		"streams": [
+			preload("res://assets/audio/card_reveal_01.wav"),
+			preload("res://assets/audio/card_reveal_02.wav"),
+		],
+		"bus": BUS_UI, "poly": 2, "cooldown_ms": 150, "pitch": 1.04, "vol_db": 0.5, "base_db": -2.0,
+	},
+	&"bo3_sideboard": {
+		"streams": [
+			preload("res://assets/audio/ability_activate_01.wav"),
+			preload("res://assets/audio/ability_activate_02.wav"),
+		],
+		"bus": BUS_UI, "poly": 2, "cooldown_ms": 200, "pitch": 1.02, "vol_db": 0.5,
+	},
 	# Category 3 — Card Lifecycle
 	&"card_draw": {
 		"streams": [
@@ -165,6 +186,13 @@ const CUE_CONFIG: Dictionary = {
 		],
 		"bus": BUS_GAMEPLAY, "poly": 3, "cooldown_ms": 90, "pitch": 1.05, "vol_db": 1.0,
 	},
+	&"shrapnel_blast": {
+		"streams": [
+			preload("res://assets/audio/combat_clash_01.wav"),
+			preload("res://assets/audio/damage_01.wav"),
+		],
+		"bus": BUS_GAMEPLAY, "poly": 3, "cooldown_ms": 120, "pitch": 1.08, "vol_db": 1.0,
+	},
 	&"combat_clash": {
 		"streams": [
 			preload("res://assets/audio/combat_clash_01.wav"),
@@ -229,6 +257,17 @@ const CUE_CONFIG: Dictionary = {
 		"streams": [preload("res://assets/audio/alt_victory_generic.ogg")],
 		"bus": BUS_STINGERS, "poly": 1, "cooldown_ms": 1000, "pitch": 1.0, "vol_db": 0.0,
 	},
+	&"rank_promotion": {
+		"streams": [
+			preload("res://assets/audio/transform_asset_01.ogg"),
+			preload("res://assets/audio/transform_asset_02.ogg"),
+		],
+		"bus": BUS_STINGERS, "poly": 1, "cooldown_ms": 600, "pitch": 1.01, "vol_db": 0.2,
+	},
+	&"tournament_trophy": {
+		"streams": [preload("res://assets/audio/alt_victory_generic.ogg")],
+		"bus": BUS_STINGERS, "poly": 1, "cooldown_ms": 1000, "pitch": 1.0, "vol_db": 0.0,
+	},
 	# Category 8 — Turn Transitions
 	&"turn_start_player": {
 		"streams": [preload("res://assets/audio/turn_start_player.wav")],
@@ -253,10 +292,15 @@ const CUE_CONFIG: Dictionary = {
 	},
 }
 
+const MUSIC_TRACK_PATH := "res://assets/music/omen_dead_signal.ogg"
+const MUSIC_TRACK_STREAM: AudioStream = preload("res://assets/music/omen_dead_signal.ogg")
+
 # Backwards-compatible public catalog dictionary (keys -> primary stream/randomizer).
 var SOUNDS: Dictionary = {}
 
 var _players: Dictionary = {}
+var _music_player: AudioStreamPlayer = null
+var _music_released := false
 var _previous: Dictionary = {}
 var _finished_game := ""
 var _last_played_msec: Dictionary = {}
@@ -275,8 +319,40 @@ func _ready():
 		player.stream = stream
 		player.bus = cfg.get("bus", BUS_SFX)
 		player.max_polyphony = int(cfg.get("poly", 3))
+		player.volume_db = float(cfg.get("base_db", 0.0))
 		add_child(player)
 		_players[effect] = player
+	_setup_music_player()
+	if DisplayServer.get_name() != "headless":
+		start_music()
+
+func _setup_music_player() -> void:
+	if is_instance_valid(_music_player):
+		return
+	_music_player = AudioStreamPlayer.new()
+	_music_player.name = "BackgroundMusicPlayer"
+	_music_player.bus = BUS_MUSIC
+	_music_player.stream = MUSIC_TRACK_STREAM
+	if _music_player.stream is AudioStreamOggVorbis:
+		(_music_player.stream as AudioStreamOggVorbis).loop = true
+	add_child(_music_player)
+
+func start_music() -> void:
+	if _music_released:
+		return
+	_setup_music_player()
+	if is_instance_valid(_music_player) and _music_player.stream != null and not _music_player.playing:
+		_music_player.play()
+
+func stop_music() -> void:
+	if is_instance_valid(_music_player):
+		_music_player.stop()
+
+func is_music_playing() -> bool:
+	return is_instance_valid(_music_player) and _music_player.playing
+
+func get_music_player() -> AudioStreamPlayer:
+	return _music_player
 
 func _ensure_bus_layout() -> void:
 	# Default layout comes from Client/default_bus_layout.tres; add defensive fallback
@@ -376,12 +452,16 @@ func _duck_gameplay_for_stinger() -> void:
 
 # Application/test shutdown only; match reset intentionally keeps menu audio alive.
 func release_playback() -> void:
+	_music_released = true
 	if is_instance_valid(_duck_tween):
 		_duck_tween.kill()
 		_duck_tween = null
 	var gameplay_idx := AudioServer.get_bus_index(BUS_GAMEPLAY)
 	if gameplay_idx >= 0:
 		AudioServer.set_bus_volume_db(gameplay_idx, GAMEPLAY_BASE_DB)
+	if is_instance_valid(_music_player):
+		_music_player.stop()
+		_music_player.stream = null
 	for player in _players.values():
 		player.stop()
 		player.stream = null
@@ -440,8 +520,11 @@ func observe(state) -> void:
 			play(_knowledge_cue(gained_knowledge))
 		if _has_new_ids(current.attackers, _previous.attackers):
 			play(&"attack")
-		if _has_new_ids(current.blockers, _previous.blockers):
+		var new_blockers := _new_ids(current.blockers, _previous.blockers)
+		if not new_blockers.is_empty():
 			play(&"block_declare")
+			if _detect_shrapnel_trigger(new_blockers, current.blocker_targets, current.shrapnel_values):
+				play(&"shrapnel_blast")
 		if _detect_unit_death(current.all_discards, _previous.play_types):
 			play(&"unit_death")
 		var transform_cue := _detect_transform(current.transformed, _previous.transformed, current.play_types)
@@ -453,6 +536,13 @@ func observe(state) -> void:
 		if current.turn != _previous.turn:
 			play(_turn_cue(current.turn, current.player_id, current.opponent_id))
 	_previous = current
+
+func _detect_shrapnel_trigger(new_blockers: Array, blocker_targets: Dictionary, shrapnel_values: Dictionary) -> bool:
+	for blk_id in new_blockers:
+		var target_atk: String = str(blocker_targets.get(blk_id, ""))
+		if not target_atk.is_empty() and int(shrapnel_values.get(target_atk, 0)) > 0:
+			return true
+	return false
 
 func _observe_headless_damage_and_shield(current: Dictionary, previous: Dictionary) -> void:
 	var player_hp_drop: bool = current.health < previous.health
@@ -567,11 +657,22 @@ func _snapshot(state) -> Dictionary:
 		table_types[card.get_id()] = card.get_types().duplicate()
 	var play_types := {}
 	var transformed := {}
+	var shrapnel_values := {}
+	var blocker_targets := {}
 	for card in player.get_play() + opponent.get_play():
-		play_types[card.get_id()] = card.get_types().duplicate()
+		var cid := str(card.get_id())
+		play_types[cid] = card.get_types().duplicate()
 		var tf = card.get_transforming()
 		if tf != null:
-			transformed[card.get_id()] = bool(tf.get_transformed())
+			transformed[cid] = bool(tf.get_transformed())
+		for nk in card.get_numberedKeywords():
+			if str(nk.get_name()) == "Shrapnel" and int(nk.get_value()) > 0:
+				shrapnel_values[cid] = int(nk.get_value())
+		var combat = card.get_combat()
+		if combat != null:
+			var blk_atk := str(combat.get_blockedAttacker())
+			if not blk_atk.is_empty():
+				blocker_targets[cid] = blk_atk
 	var player_discard := _ids(player.get_discardPile())
 	var opponent_discard := _ids(opponent.get_discardPile())
 	# Copy scalars and IDs: protobuf objects can be mutated in place.
@@ -585,6 +686,8 @@ func _snapshot(state) -> Dictionary:
 		"table_types": table_types,
 		"play_types": play_types,
 		"transformed": transformed,
+		"shrapnel_values": shrapnel_values,
+		"blocker_targets": blocker_targets,
 		"player_discard": player_discard,
 		"all_discards": player_discard + opponent_discard,
 		"study": player.get_maxEnergy(),
