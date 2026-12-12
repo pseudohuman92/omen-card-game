@@ -260,6 +260,7 @@ public abstract class Card implements Targetable {
         if (source == null || source == this || source.game != game)
             throw new IllegalArgumentException("Invalid Transform source instance");
         id = source.id;
+        battlefieldGeneration = source.battlefieldGeneration;
         controller = source.controller;
         zone = source.zone;
         depleted = source.depleted;
@@ -507,6 +508,7 @@ public abstract class Card implements Targetable {
         // Expire typed draw observers for the departing incarnation before advancing it.
         // Already captured facts retain their immutable last-known source snapshots.
         if (!game.isEnded()) {
+            game.cancelPendingTransform(getId());
             game.retireTypedDrawTriggersOnCardExit(getId(), battlefieldGeneration);
             game.unregisterLiveReplacementsForSource(getId(), battlefieldGeneration);
         }

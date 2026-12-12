@@ -62,9 +62,9 @@ public final class TurnManager {
                 break;
             case BLOCK_PLAY:
                 game.dealCombatDamage();
+                if (game.ended) return;
                 game.unsetAttackers();
                 game.unsetBlockers();
-                if (game.ended) return;
                 game.phase = MAIN_AFTER;
                 break;
             case MAIN_AFTER:

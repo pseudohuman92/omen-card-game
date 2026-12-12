@@ -544,6 +544,16 @@ public class Base implements AutoCloseable {
         transformCheckpointExecutor = executor;
     }
 
+    /** Cancel a queued Transform request when its source card leaves Play before the checkpoint. */
+    public boolean cancelPendingTransform(UUID cardId) {
+        if (cardId == null) return false;
+        if (processingTransformCheckpoint && pendingTransforms.peek() != null
+                && cardId.equals(pendingTransforms.peek().cardId())) {
+            return false;
+        }
+        return pendingTransforms.remove(cardId);
+    }
+
     public int pendingTransformCount() { return pendingTransforms.size(); }
 
     /** Process queued form changes before the phase machine exposes another player action. */
@@ -555,6 +565,11 @@ public class Base implements AutoCloseable {
         processingTransformCheckpoint = true;
         try {
             while (!pendingTransforms.isEmpty()) {
+                PendingTransform head = pendingTransforms.peek();
+                if (head != null && head.card().zone != Zone.Play) {
+                    pendingTransforms.remove(head.cardId());
+                    continue;
+                }
                 if (!pendingTransforms.processNextAtCheckpoint(transformCheckpointExecutor)) break;
             }
             return pendingTransforms.isEmpty();
