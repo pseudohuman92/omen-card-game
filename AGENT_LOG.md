@@ -93,3 +93,13 @@
   - Verified: `artwork_audit.py --strict` PASS, `python` `120/120` PASS.
 - **ESCALATION (`PALE-COURT-PDF-GATE`):** Please review `Guides/docs/OMEN_Pale_Court_Shift_Concept.pdf` (and `GATE-1`–`GATE-6` in `Guides/docs/PALE_COURT_SHIFT_CONCEPT.md`) and reply to approve `OMEN-PALE-COURT-SHIFT-001`.
 - **Still Running Autonomously (Wave 12D, 2× Parallel `Model: "pro"`):** `OMEN-AUTH-UI-001` ∥ `OMEN-BALANCE-004`.
+
+## 2026-12-12 — User Approved `PALE-COURT-PDF-GATE` (`GATE-1`–`GATE-6` Locked!)
+- **Locked Rulings:**
+  - `GATE-1`: Approved Sunset-Gold `{Y}` palette, crest, and 5 Pale Court lineages.
+  - `GATE-2`: `2a-B` (`Shield` → **`Ward`**) + `2b-B` (`Mobilize N` → **`Rouse N`**).
+  - `GATE-3`: `3B` (`Command N` → **`Conclave N`**).
+  - `GATE-4`: Merge `Suppress` & `Lockdown N` into a single **non-numeric** keyword **`Seal`**.
+  - `GATE-5`: Approved 65-card `{Y}` 1:1 rename matrix.
+  - `GATE-6`: Approved Covenant Angelic/Infernal/Old-God re-anchor (`base.Bat` → **`Censer Wisp`**).
+- **Scheduled:** `OMEN-PALE-COURT-SHIFT-001` promoted to **Wave 12E (Next immediately after Wave 12D `AUTH-UI-001` ∥ `BALANCE-004`)**.
