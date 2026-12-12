@@ -8,10 +8,15 @@
 - **Recommended Quota Track:** `Orchestrator (Pro)`
 - **Declared Write Prefixes:**
   - `Client/src/Cards/`
+  - `Client/src/DeckBuilder/`
+  - `Client/src/Draft/`
   - `Client/src/GameBoard/`
   - `Client/src/GlobalScripts/`
   - `Client/src/Startup/`
+  - `Client/src/Themes/`
   - `Client/src/GameSocket.gd`
+  - `Client/project.godot`
+  - `Client/export_presets.cfg`
   - `Client/tests/`
   - `Server/src/main/java/com/visitor/card/`
   - `Server/src/main/java/com/visitor/game/`
@@ -19,11 +24,11 @@
   - `Guides/omen_cards.json`
   - `Scripts/artwork_audit.py`
   - `goals/OMEN-CLIENT-VISUAL-FIXES-001.md`
-- **Conflicts With (Serialize):** Any goal editing `Client/src/`, `Server/src/main/java/com/visitor/{card,game}/`, or `Guides/omen_cards.json`.
+- **Conflicts With (Serialize):** Any goal editing `Client/src/`, `Client/project.godot`, `Server/src/main/java/com/visitor/{card,game}/`, or `Guides/omen_cards.json`.
 
 ## Scope & Standing Invariants
 
-Resolve all 13 live-playtest Client visual, layout, animation, and art-caching defects in one cohesive vertical slice, verified via headless Godot tests, Server JUnit tests (where snapshot/state fidelity is needed), and `xvfb-run -a` screenshots inspected locally via `view_file`:
+Resolve all 17 live-playtest Client visual, layout, DeckBuilder/Draft, Web text rendering, animation, and art-caching defects in one cohesive vertical slice, verified via headless Godot tests, Server JUnit tests (where snapshot/state fidelity is needed), and `xvfb-run -a` screenshots inspected locally via `view_file`:
 
 1. **Persistent Studied Icon Across Turn Changes:** Keep the studied icon visible on cards that have already been studied across turn boundaries so it clearly indicates the card cannot be studied again (verify both Server snapshot projection of studied state and Client `CardScript.gd`/`Card.gd` badge rendering).
 2. **Player Hand Reordering:** Add smooth client-side hand reordering capability for the local player (drag-to-reorder within the hand container while preserving drag-to-play / drag-to-study / click-to-target behavior and preserving custom hand order across non-destructive board refreshes).
@@ -38,10 +43,15 @@ Resolve all 13 live-playtest Client visual, layout, animation, and art-caching d
 11. **Restrict Damage Movement Animation to Combat & Killer Damage Only:** Ensure card lunge/collision damage movement animations (`BoardDamagePresentation.gd` / `GameBoard.gd`) trigger **only** for combat damage and `Killer` damage — never when a card's non-combat / non-Killer ability or Action deals damage.
 12. **Increase Debt Visibility on Player Information Panel:** Make the `Debt` counter on the player/opponent information panel markedly more prominent and unmistakable (clear icon/badge, larger high-contrast typography, accent highlight when `Debt > 0`).
 13. **Per-Hit Minus Health Damage Popups:** Fix floating minus-health damage indicators when a player takes multiple hits so each hit displays its **individual damage amount** rather than repeating the cumulative total damage on every hit.
+14. **Remove `+` and `-` Buttons from DeckBuilder Deck Cards:** Remove the `+` and `-` buttons from cards in the deck list in `DeckBuilder` (`DecklistCard` / deck panel) so deck entries stay clean and uncluttered (preserving click/right-click removal and adding copies from the collection grid cleanly).
+15. **Dim Pressed Filter Buttons on Right Side of DeckBuilder:** Change pressed/toggled filter buttons on the right side of `DeckBuilder` (`FilterButtons.gd`) to visually **dim** (lower opacity/darker modulation) instead of drawing a border around them.
+16. **Draft Collection Shows Only Cards Not Yet in Deck:** In Draft deckbuilding (`Draft.gd` / Draft collection view), display only the remaining drafted pool cards that are **not** currently in the active deck (subtracting already-added copies so adding a copy removes it from the remaining pool view and removing a copy returns it cleanly).
+17. **Fix Web Client Text Rendering Quality:** Audit and fix blurry/jagged/poorly-hinted text rendering in Godot's WebGL2 / Web export (`Client/project.godot`, `Client/export_presets.cfg`, `Client/src/Themes/MainTheme.tres`, font `.import` settings: enable proper MSDF / `font_oversampling` / `subpixel_positioning` / `hidpi` / `canvas_items` stretch & crisp font hinting compatible with Godot 4.7.2 WebGL2 Compatibility renderer) so UI labels, card names, and rules text render crisply in browser/itch.io builds.
 
 ## Acceptance Criteria
 
 - [ ] Studied icon persists across turn changes; hand reordering works smoothly without breaking play/study/targeting; hover preview never shows underlying card Essence costs; `SquareCard` renders accurately on first frame in play; depleted rotated cards never overlap adjacent cards.
 - [ ] Tokens render their actual card art; `CardArtDownloader.gd` detects stale cached art by content hash/manifest and re-downloads updated art cleanly.
 - [ ] Arena-style visual Forecast modal (with real card views + Top/Bottom ordering), single-cell animated left-side Phase display, shrink-to-fit left Message label, prominent `Debt` indicator, Combat/Killer-only damage movement animation, and per-hit individual player damage popups all work cleanly and respect Reduced Motion.
-- [ ] All 13 fixes are covered by automated Godot headless tests (plus Server JUnit tests where applicable) and verified via `xvfb-run -a` screenshots inspected locally via `view_file`; full local verification passes (`mvn -B -o test`, Client headless suites, `Scripts/client_asset_audit.py`, `Scripts/artwork_audit.py --strict`, Python tests).
+- [ ] DeckBuilder deck cards have no `+`/`-` buttons; pressed right-side filter buttons dim instead of showing a border; Draft collection shows only remaining cards not in the deck; Web client font/HiDPI/MSDF rendering settings are fixed and verified.
+- [ ] All 17 fixes are covered by automated Godot headless tests (plus Server JUnit tests where applicable) and verified via `xvfb-run -a` screenshots inspected locally via `view_file`; full local verification passes (`mvn -B -o test`, Client headless suites, `Scripts/client_asset_audit.py`, `Scripts/artwork_audit.py --strict`, Python tests).

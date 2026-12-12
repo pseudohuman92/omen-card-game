@@ -5,7 +5,7 @@
 ## Restructured Wave Roadmap (Mode B, `Model: "pro"`, Impl Auto-Approved / Lore & Rules Escalated)
 
 - **Waves 0–9B (Complete):** 55+ goals merged on `main`, incl. Wave 8 (`ART-003` 139/139), Wave 9A (`RANK-001`, `RUNS-001`, `BO3-001`), and Wave 9B (`EMOTES-001`, `CARD-VARIANTS-001`, `STORE-001`, `SOCIAL-001`, `INFRA-001` `b610a80`).
-- **Wave 10 — Live Playability & Resilience (2/5 Complete):** `WEB-003` & `DOCS-003` done; active: `COHERENCE-001` → `CLIENT-VISUAL-FIXES-001` (13 gameplay visual/UX fixes) → `OPS-001` (90s/60s reconnect grace, 45→15s Draft timer, accounts).
+- **Wave 10 — Live Playability & Resilience (2/5 Complete):** `WEB-003` & `DOCS-003` done; active: `COHERENCE-001` → `CLIENT-VISUAL-FIXES-001` (17 gameplay/DeckBuilder/Draft/Web-text fixes) → `OPS-001` (90s/60s reconnect grace, 45→15s Draft timer, accounts).
 - **Wave 11 — Visual Craft, Asset-Based UI, Art & Full Screenshot Audit:** **11A:** `UI-ASSETS-001` (PNG 9-patch UI) ∥ `ENGINE-005` (Server DSL) → **11B:** `ART-005` (UI/cosmetic art + 272×`750×1050`) → `TEXTLESS-VARIANTS-001` → **11C:** `VISUAL-QA-001` (full client screenshot audit + `run_quiet_tests.py visual`) ∥ `QA-005` (Server fuzzer/soak).
 - **Wave 12 — Modes, History, Lore & Balance:** `MODES-001` (Expanded default, 6×10 Sealed, AI) → `HISTORY-001` (cloud decks/stats/replays) → `LORE-007` (Codex/Set 2 arc) ∥ `BALANCE-003` (272-card sim audit; card edits escalate).
 - **Wave 13 — UX Depth, Progression & Puzzles:** `CLIENT-UX-002` (analytics/search/Void/post-game) → `PROGRESSION-001` (quests/achievements/seasons) → `PUZZLES-001` (12–15 tactical puzzles).
@@ -16,7 +16,7 @@
 | Goal ID | Pri | Wave / Status | Dependencies | Tracker |
 | :--- | :-: | :--- | :--- | :--- |
 | `OMEN-COHERENCE-001` | P1 | **W10A Active** — parity, readable Essence costs, `999,999` guest shards, `Shrapnel`, audio | `EMOTES-001`, `CARD-VARIANTS-001` (done) | [COHERENCE-001](goals/OMEN-COHERENCE-001.md) |
-| `OMEN-CLIENT-VISUAL-FIXES-001` | P1 | **W10B Next** — 13 Client visual fixes (studied, hand reorder, hover, SquareCard, depleted, tokens, art hash, Arena Forecast, phase/msg, dmg anim/popups, Debt) | `COHERENCE-001` | [VISUAL-FIXES-001](goals/OMEN-CLIENT-VISUAL-FIXES-001.md) |
+| `OMEN-CLIENT-VISUAL-FIXES-001` | P1 | **W10B Next** — 17 Client visual fixes (studied, hand reorder, hover, SquareCard, depleted, tokens, art hash, Arena Forecast, phase/msg, dmg/Debt, DeckBuilder, Draft, Web text) | `COHERENCE-001` | [VISUAL-FIXES-001](goals/OMEN-CLIENT-VISUAL-FIXES-001.md) |
 | `OMEN-OPS-001` | P1 | **W10C** — 90s/60s reconnect grace, 45→15s Draft timer, accounts | `SEC-001`, `BO3-001`, `RUNS-001` (done) | [OPS-001](goals/OMEN-OPS-001.md) |
 | `OMEN-UI-ASSETS-001` | P1 | **W11A (∥ ENGINE-005)** — PNG/9-patch asset-based buttons, menus & modals | `UI-KIT-001`, `THEMES-001` (done), `CLIENT-VISUAL-FIXES-001`, `OPS-001` | [UI-ASSETS-001](goals/OMEN-UI-ASSETS-001.md) |
 | `OMEN-ENGINE-005` | P3 | **W11A (∥ UI-ASSETS-001)** — Set 2/Set 1 DSL migration & legacy cleanup | `ENGINE-003`, `INFRA-001` (done), `OPS-001` | [ENGINE-005](goals/OMEN-ENGINE-005.md) |
