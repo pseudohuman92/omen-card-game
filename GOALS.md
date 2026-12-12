@@ -4,9 +4,9 @@
 
 ## Max-Parallelism Wave Roadmap (2026-12-12 — P1 Front-Loaded, Zero Write Overlap)
 
-- **Waves 0–11 + W12A/B Done:** 72+ goals merged on `main`, incl. `MODES-001` (`cc1e090`), `ALT-ART-STYLES-001` (`744d815`), `BALANCE-003` (`062df48`), `CLIENT-POLISH-002` (`9b0505a`), and `FACTION-006` Ph.1 (`458db06`, `FACTION-6-GATE`).
-- **Wave 12 — Core Playability, Live Stability, Soundtrack & Account Entry:**
-  - **W12C (2× Active NOW):** `NET-TERMINOLOGY-001` (P1, keepalive + `Void`→`Discard` + `Cantrip/Ritual`) **∥** `AUDIO-003` (P2, Original Dark Low Fantasy Soundtrack — 100% disjoint!)
+- **Waves 0–11 + W12A/B Done:** 73+ goals merged on `main`, incl. `MODES-001` (`cc1e090`), `ALT-ART-STYLES-001` (`744d815`), `BALANCE-003` (`062df48`), `CLIENT-POLISH-002` (`9b0505a`), `AUDIO-003` (`1834520`), and `FACTION-006` Ph.1 (`458db06`, `FACTION-6-GATE`).
+- **Wave 12 — Core Playability, Live Stability & Account Entry (P1):**
+  - **W12C (Active NOW):** `NET-TERMINOLOGY-001` (P1, keepalive + `Void`→`Discard` + `Cantrip/Ritual`)
   - **W12D → W12E (P1 Serialized Proto/Server):** `AUTH-UI-001` → `HISTORY-001`
 - **Wave 13 — Cosmetics, Lore, Retention, Social & Puzzles (P2):**
   - **W13A (2× Parallel):** `BOOSTER-OPENING-001` (Store/DeckBuilder/proto) **∥** `LORE-007` (Lore/Codex/MainMenu — 100% disjoint!)
@@ -19,8 +19,7 @@
 
 | Goal ID | Pri | Wave / Status | Dependencies | Tracker |
 | :--- | :-: | :--- | :--- | :--- |
-| `OMEN-NET-TERMINOLOGY-001` | P1 | **W12C Active (∥ AUDIO-003)** — Idle WebSocket keepalive, `Void`→`Discard` rename (Rules/JSON/Server/Client) & eliminate `'Cantrip/Ritual Spell'` | `MODES-001`, `CLIENT-POLISH-002` (done) | [NET-TERM-001](goals/OMEN-NET-TERMINOLOGY-001.md) |
-| `OMEN-AUDIO-003` | P2 | **W12C Active (∥ NET-TERM-001)** — Original Dark Low Fantasy soundtrack (8 looping `.ogg` themes + 2 stingers, mastered & audited) | `AUDIO-002`, `COHERENCE-001` (done) | [AUDIO-003](goals/OMEN-AUDIO-003.md) |
+| `OMEN-NET-TERMINOLOGY-001` | P1 | **W12C Active** — Idle WebSocket keepalive, `Void`→`Discard` rename (Rules/JSON/Server/Client) & eliminate `'Cantrip/Ritual Spell'` | `MODES-001`, `CLIENT-POLISH-002` (done) | [NET-TERM-001](goals/OMEN-NET-TERMINOLOGY-001.md) |
 | `OMEN-FACTION-006` | P2 | **Pending User Approval (`FACTION-6-GATE`)** — Phase 1 proposal (**The Pale Court**, `{T}` Moonstone Teal) + 6 concept arts merged (`458db06`); awaiting Lore/Rules approval before canon integration | `ART-005`, `MODES-001` (done) | [FACTION-006](goals/OMEN-FACTION-006.md) |
 | `OMEN-AUTH-UI-001` | P1 | **W12D** — Dedicated Login Screen (Email/Password, Google/Discord/GitHub/itch.io seam & Play as Guest) | `OPS-001`, `UI-ASSETS-001` (done), `NET-TERMINOLOGY-001` | [AUTH-UI-001](goals/OMEN-AUTH-UI-001.md) |
 | `OMEN-HISTORY-001` | P1 | **W12E** — Cloud decks (in Deck Select), profile stats, match history & replay viewer | `DB-001`, `BO3-001`, `DECK-UX-001` (done), `AUTH-UI-001` | [HISTORY-001](goals/OMEN-HISTORY-001.md) |

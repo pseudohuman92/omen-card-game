@@ -48,3 +48,10 @@
   - All 15 live-playtest Client visual/UX fixes complete: 27x `128×128` high-contrast distinct Keyword medallions, `256×256` Attack sword, `264×264` ornate neutral Essence medallion, `1774×887` obsidian/bronze card text backgrounds, trimmed flush outer Borders (all 16), uniform `256×256` inline faction & combat icons, battlefield Deck pile active OMEN card back, enlarged Knowledge pips (`36px`), left-corner Hand Studied badge, word-boundary in-text keyword suppression, removed `AutoPassButton`/`SmartPassRow` (always-on autopass), 15° non-overlapping depleted tilt, luminous 6px electric cyan-white playable card glow, removed redundant `'KNOWLEDGE'` HUD text, and reworked pop-out 3D Parallax shader.
   - Verified: `client_asset_audit.py` PASS (`395` assets, `0` issues), `client --suite all` PASS `11/11` (incl. 15 new regressions), `python` `115/115` PASS, `xvfb-run -a` 18 screenshots inspected via `view_file`.
 - **Launched Wave 12C (`OMEN-NET-TERMINOLOGY-001`, P1, `Model: "pro"`):** WebSocket idle keepalive across all endpoints/sockets, `Void` → `Discard` rename (Rules/JSON/Server/Client), and eliminate `'Cantrip Spell'`/`'Ritual Spell'` discrepancies — running in parallel with active `OMEN-AUDIO-003`.
+
+## 2026-12-12 — OMEN-AUDIO-003 Merged (`1834520aef4f`) & Wave 12C Active (`OMEN-NET-TERMINOLOGY-001`)
+- **Merged `OMEN-AUDIO-003` (`1834520aef4f`):**
+  - Composed, mastered, and imported all 8 seamless looping `.ogg` themes (`omen_dead_signal`, `omen_ledger_archive`, `omen_ash_and_iron`, `omen_mycelium_veil`, `omen_parallax_horizon`, `omen_final_reckoning`, `omen_the_conclave`, `omen_sanctum_codex`) + 2 non-looping 8.5s stingers (`omen_victory_fanfare`, `omen_defeat_dirge`) in `Client/assets/music/` (`5.76 MB` total, `-15.0` to `-17.0 LUFS`, `0.000000` seam delta, 0 clipping).
+  - Authored `Scripts/compose_soundtrack.py`, `Scripts/test_soundtrack_audit.py` (`5/5` PASS), and `Guides/docs/SOUNDTRACK_GUIDE.md`.
+  - Verified: `python` `120/120` PASS, Client `11/11` PASS, `client_asset_audit.py` PASS.
+- **Wave 12C Active:** `OMEN-NET-TERMINOLOGY-001` (`Model: "pro"`) spawned from `origin/main` and dispatched.
