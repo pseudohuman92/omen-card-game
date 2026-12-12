@@ -58,5 +58,20 @@ public interface ProfileRepository {
                 .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, displayName, updatedAtEpochMs));
         return upsert(existing.withDisplayName(displayName, updatedAtEpochMs));
     }
+
+    default Optional<PlayerProfileRecord> findByOAuthProvider(String providerId, String providerSubjectId) {
+        return Optional.empty();
+    }
+
+    default PlayerProfileRecord linkOAuthAccount(UUID playerId,
+                                                 String providerId,
+                                                 String providerSubjectId,
+                                                 String displayName,
+                                                 String optionalEmail,
+                                                 long updatedAtEpochMs) {
+        PlayerProfileRecord existing = findById(playerId)
+                .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, displayName, updatedAtEpochMs));
+        return upsert(existing.withLinkedOAuth(providerId, providerSubjectId, displayName, optionalEmail, updatedAtEpochMs));
+    }
 }
 

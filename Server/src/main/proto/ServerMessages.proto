@@ -25,6 +25,7 @@ message LoginResponse {
     string series_id = 17;
     bool is_registered = 18;
     string account_email = 19;
+    repeated string linked_providers = 20;
 }
     
 message NewGame {
@@ -137,6 +138,7 @@ message AccountResponse {
     bool is_registered = 5;
     string session_token = 6;
     string session_id = 7;
+    repeated string linked_providers = 8;
 }
 
 message CancelQueueResponse {
@@ -149,6 +151,21 @@ message SealedPoolResponse {
     SealedPoolP pool = 1;
     string errorMessage = 2;
     bool rejected = 3;
+}
+
+message AuthProviderInfoP {
+    string provider_id = 1;
+    string display_name = 2;
+    bool enabled = 3;
+    string authorization_url = 4;
+    string state = 5;
+    string status_message = 6;
+}
+
+message AuthProvidersResponse {
+    repeated AuthProviderInfoP providers = 1;
+    bool guest_enabled = 2;
+    bool email_password_enabled = 3;
 }
 
 message ServerMessage {
@@ -169,6 +186,7 @@ message ServerMessage {
         AccountResponse         accountResponse = 14;
         CancelQueueResponse     cancelQueueResponse = 15;
         SealedPoolResponse      sealedPoolResponse = 16;
+        AuthProvidersResponse   authProvidersResponse = 17;
     }
 }
 

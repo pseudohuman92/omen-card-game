@@ -16,7 +16,7 @@ compatibility/default_parent_skeleton_in_mesh_instance_3d=true
 
 config/name="OMEN"
 config/version="0.1.0"
-run/main_scene="res://src/MainMenu/MainMenu.tscn"
+run/main_scene="res://src/Auth/LoginScreen.tscn"
 config/features=PackedStringArray("4.7", "Forward Plus")
 config/icon="res://assets/ui/omen_components/logo/game_icon.png"
 

@@ -243,6 +243,7 @@ public class GameServer {
     private final EmoteRateLimiter emoteRateLimiter;
     private final IpConnectionLimiter ipConnectionLimiter = new IpConnectionLimiter();
     private final QueueDodgeTracker queueDodgeTracker;
+    private final OAuthProviderRegistry oauthProviderRegistry;
     private final ConcurrentMap<String, java.util.Deque<Long>> failedAccountLogins = new ConcurrentHashMap<>();
     private final ConcurrentMap<UUID, ScheduledFuture<?>> draftReconnectGraceFutures = new ConcurrentHashMap<>();
     private final ConcurrentMap<String, ScheduledFuture<?>> pvpDisconnectGraceFutures = new ConcurrentHashMap<>();
@@ -282,6 +283,7 @@ public class GameServer {
                 this.persistenceConfig.matchQueueCapacity);
         this.outboundExecutor = OutboundFrameSender.createDispatcherPool("omen-outbound");
         this.sessionRegistry = new SessionRegistry(this.persistenceProvider.sessions());
+        this.oauthProviderRegistry = OAuthProviderRegistry.fromEnvironment(() -> this.clockMillis.getAsLong());
         playerConnections = new ConcurrentHashMap<>();
         sessionConnections = new ConcurrentHashMap<>();
         chatLog = new Arraylist<>();
@@ -1304,6 +1306,9 @@ public class GameServer {
                 ? profile.displayName : record.displayName;
         boolean isRegistered = profile != null && profile.isRegistered();
         String accountEmail = isRegistered ? profile.email : "";
+        java.util.Collection<String> linkedProviders = profile != null
+                ? profile.linkedOAuthAccounts.keySet()
+                : Collections.emptyList();
         try {
             connection.send(ServerMessage.newBuilder().setLoginResponse(LoginResponse.newBuilder()
                     .setGameId(ownedGameId != null ? ownedGameId.toString() : "")
@@ -1324,7 +1329,8 @@ public class GameServer {
                     .setAiId(ownedAiId)
                     .setSeriesId(ownedSeriesId)
                     .setIsRegistered(isRegistered)
-                    .setAccountEmail(accountEmail)));
+                    .setAccountEmail(accountEmail)
+                    .addAllLinkedProviders(linkedProviders)));
         } catch (IOException | EncodeException ex) {
             LOG.log(SEVERE, "Failed to send login response sessionId=" + record.sessionId, ex);
         }
@@ -1767,6 +1773,7 @@ public class GameServer {
                 .setEmail(updated.email)
                 .setIsRegistered(true)
                 .setSessionId(sessionId.toString())
+                .addAllLinkedProviders(updated.linkedOAuthAccounts.keySet())
                 .build();
         sendAccountResponse(connection, resp);
         return resp;
@@ -1803,6 +1810,7 @@ public class GameServer {
                 .setIsRegistered(true)
                 .setSessionToken(issued.rawToken)
                 .setSessionId(profile.playerId.toString())
+                .addAllLinkedProviders(profile.linkedOAuthAccounts.keySet())
                 .build();
         sendAccountResponse(connection, resp);
         return issued;
@@ -1831,9 +1839,121 @@ public class GameServer {
                 .setEmail(updated.email)
                 .setIsRegistered(updated.isRegistered())
                 .setSessionId(sessionId.toString())
+                .addAllLinkedProviders(updated.linkedOAuthAccounts.keySet())
                 .build();
         sendAccountResponse(connection, resp);
         return resp;
+    }
+
+    public OAuthProviderRegistry getOAuthProviderRegistry() {
+        return oauthProviderRegistry;
+    }
+
+    /** Sends the server-advertised authentication provider list (with fresh CSRF states for enabled providers). */
+    public ServerMessages.AuthProvidersResponse handleGetAuthProviders(GeneralEndpoint connection) {
+        ServerMessages.AuthProvidersResponse resp = oauthProviderRegistry.buildProvidersResponse();
+        if (connection != null) {
+            try {
+                connection.send(ServerMessage.newBuilder().setAuthProvidersResponse(resp));
+            } catch (IOException | EncodeException ex) {
+                LOG.log(Level.FINE, "Could not send AuthProvidersResponse", ex);
+            }
+        }
+        return resp;
+    }
+
+    /**
+     * Authenticates or links a federated OAuth provider after verifying the CSRF {@code state} token
+     * and exchanging the authorization code via {@link OAuthProviderRegistry}.
+     */
+    public synchronized SessionRegistry.IssuedSession authenticateOAuth(UUID currentSessionId,
+                                                                        String rawProviderId,
+                                                                        String authorizationCode,
+                                                                        String state,
+                                                                        String redirectUri,
+                                                                        String requestedDisplayName,
+                                                                        GeneralEndpoint connection) {
+        String providerId = OAuthProviderRegistry.normalizeProviderId(rawProviderId);
+        java.util.Optional<OAuthProviderRegistry.OAuthProvider> providerOpt = oauthProviderRegistry.getProvider(providerId);
+        if (providerOpt.isEmpty()) {
+            sendAccountError(connection, "Unsupported login provider.");
+            return null;
+        }
+        OAuthProviderRegistry.OAuthProvider provider = providerOpt.get();
+        if (!provider.isEnabled()) {
+            sendAccountError(connection, provider.statusMessage());
+            return null;
+        }
+        if (!oauthProviderRegistry.consumeAndValidateState(providerId, state)) {
+            sendAccountError(connection, "Invalid or expired OAuth state token. Please try signing in again.");
+            return null;
+        }
+        OAuthProviderRegistry.OAuthIdentity identity;
+        try {
+            identity = provider.exchangeCode(authorizationCode, redirectUri);
+        } catch (OAuthProviderRegistry.OAuthExchangeException ex) {
+            sendAccountError(connection, ex.getMessage());
+            return null;
+        } catch (RuntimeException ex) {
+            LOG.log(Level.WARNING, "OAuth exchange failed for provider=" + providerId, ex);
+            sendAccountError(connection, "Could not complete " + provider.displayName() + " sign-in.");
+            return null;
+        }
+
+        long now = clockMillis.getAsLong();
+        PlayerProfileRecord profile;
+        java.util.Optional<PlayerProfileRecord> existingByOAuth =
+                persistenceProvider.profiles().findByOAuthProvider(identity.providerId, identity.subjectId);
+        if (existingByOAuth.isPresent()) {
+            profile = existingByOAuth.get();
+        } else {
+            UUID targetPlayerId = null;
+            if (currentSessionId != null) {
+                // Link provider onto the currently authenticated guest or registered profile, preserving progress.
+                targetPlayerId = currentSessionId;
+            } else if (!identity.email.isEmpty()) {
+                java.util.Optional<PlayerProfileRecord> byEmail = persistenceProvider.profiles().findByEmail(identity.email);
+                if (byEmail.isPresent()) {
+                    targetPlayerId = byEmail.get().playerId;
+                }
+            }
+            if (targetPlayerId == null) {
+                targetPlayerId = UUID.randomUUID();
+            }
+            String preferredName = (requestedDisplayName != null && !requestedDisplayName.isBlank())
+                    ? requestedDisplayName
+                    : identity.displayName;
+            String sanitizedName = EndpointSecuritySupport.sanitizeDisplayName(preferredName, targetPlayerId);
+            try {
+                profile = persistenceProvider.profiles().linkOAuthAccount(
+                        targetPlayerId,
+                        identity.providerId,
+                        identity.subjectId,
+                        sanitizedName,
+                        identity.email,
+                        now);
+            } catch (IllegalStateException conflict) {
+                sendAccountError(connection, "That " + provider.displayName() + " account is already linked to another player.");
+                return null;
+            }
+        }
+
+        SessionRegistry.IssuedSession issued = sessionRegistry.createSessionForPlayer(
+                profile.playerId, profile.displayName);
+        if (connection != null) {
+            connection.updatePlayerName(profile.displayName);
+        }
+        ServerMessages.AccountResponse resp = ServerMessages.AccountResponse.newBuilder()
+                .setSuccess(true)
+                .setDisplayName(profile.displayName)
+                .setEmail(profile.email)
+                .setIsRegistered(true)
+                .setSessionToken(issued.rawToken)
+                .setSessionId(profile.playerId.toString())
+                .addAllLinkedProviders(profile.linkedOAuthAccounts.keySet())
+                .build();
+        sendAccountResponse(connection, resp);
+        return issued;
     }
 
     private boolean isAccountLoginThrottled(String normalizedEmail) {

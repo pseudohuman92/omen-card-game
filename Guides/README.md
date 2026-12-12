@@ -39,6 +39,7 @@ This directory holds OMEN's authoritative card database, gameplay rulebook, engi
 
 ### Security, Persistence, Networking & Wire Contract
 - [`SECURITY_AUTH_DESIGN.md`](docs/SECURITY_AUTH_DESIGN.md) — Opaque session tokens, protobuf WebSocket authentication, seat/mode binding, Origin checks, and DoS hardening (`OMEN-SEC-001`).
+- [`AUTH_LOGIN_DESIGN.md`](docs/AUTH_LOGIN_DESIGN.md) — Dedicated Dark Low Fantasy Login Screen, session auto-resume & sign-out, pluggable env-configured OAuth seam, CSRF `state` verification, and provider-to-`playerId` linking (`OMEN-AUTH-UI-001`).
 - [`DYNAMODB_PERSISTENCE_DESIGN.md`](docs/DYNAMODB_PERSISTENCE_DESIGN.md) — Pluggable AWS SDK v2 DynamoDB persistence (`D1`–`D4` Option A) and offline in-memory default (`OMEN-DB-001`).
 - [`DELTA_SYNC_WIRE_CONTRACT.md`](docs/DELTA_SYNC_WIRE_CONTRACT.md) — Delta / change-based server-to-client game state synchronization wire contract (`OMEN-PROTO-003`).
 - [`NETWORK_RESILIENCE_BENCHMARK.md`](docs/NETWORK_RESILIENCE_BENCHMARK.md) — Bounded `MatchExecutor` queues, FIFO `OutboundFrameSender`, slow-client isolation, and load baseline (`OMEN-NET-001`).

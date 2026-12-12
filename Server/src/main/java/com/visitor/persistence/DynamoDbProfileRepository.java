@@ -112,6 +112,13 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
         if (!profile.passwordHash.isEmpty()) {
             item.put("passwordHash", AttributeValue.fromS(profile.passwordHash));
         }
+        if (!profile.linkedOAuthAccounts.isEmpty()) {
+            Map<String, AttributeValue> oauthMap = new HashMap<>();
+            for (Map.Entry<String, String> entry : profile.linkedOAuthAccounts.entrySet()) {
+                oauthMap.put(entry.getKey(), AttributeValue.fromS(entry.getValue()));
+            }
+            item.put("linkedOAuthAccounts", AttributeValue.fromM(oauthMap));
+        }
         client.putItem(PutItemRequest.builder()
                 .tableName(tableName)
                 .item(item)
@@ -380,12 +387,22 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
         }
         String email = parseString(item.get("email"), "");
         String passwordHash = parseString(item.get("passwordHash"), "");
+        Map<String, String> linkedOAuth = new java.util.LinkedHashMap<>();
+        AttributeValue oauthAttr = item.get("linkedOAuthAccounts");
+        if (oauthAttr != null && oauthAttr.hasM()) {
+            for (Map.Entry<String, AttributeValue> entry : oauthAttr.m().entrySet()) {
+                String sub = parseString(entry.getValue(), "");
+                if (!entry.getKey().isBlank() && !sub.isEmpty()) {
+                    linkedOAuth.put(entry.getKey().trim().toLowerCase(java.util.Locale.ROOT), sub);
+                }
+            }
+        }
         return new PlayerProfileRecord(
                 playerId, displayName, createdAt, updatedAt,
                 played, won, lost, chapters, tutorialComplete,
                 constructed, draft, ownedVariants, selectedVariants,
                 cosmeticBalance, ownedCosmetics, equippedTheme, equippedCardBack, equippedEmote, storeTxs,
-                email, passwordHash);
+                email, passwordHash, linkedOAuth);
     }
 
     @Override
@@ -399,6 +416,29 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
                         .tableName(tableName)
                         .filterExpression("email = :email")
                         .expressionAttributeValues(Collections.singletonMap(":email", AttributeValue.fromS(key)))
+                        .limit(50)
+                        .build());
+        if (resp.hasItems() && !resp.items().isEmpty()) {
+            return Optional.of(fromItem(resp.items().get(0)));
+        }
+        return Optional.empty();
+    }
+
+    @Override
+    public Optional<PlayerProfileRecord> findByOAuthProvider(String providerId, String providerSubjectId) {
+        if (providerId == null || providerId.isBlank() || providerSubjectId == null || providerSubjectId.isBlank()) {
+            return Optional.empty();
+        }
+        String normProvider = providerId.trim().toLowerCase(java.util.Locale.ROOT);
+        String normSub = providerSubjectId.trim();
+        Map<String, String> attrNames = Collections.singletonMap("#prov", normProvider);
+        Map<String, AttributeValue> attrValues = Collections.singletonMap(":sub", AttributeValue.fromS(normSub));
+        software.amazon.awssdk.services.dynamodb.model.ScanResponse resp = client.scan(
+                software.amazon.awssdk.services.dynamodb.model.ScanRequest.builder()
+                        .tableName(tableName)
+                        .filterExpression("linkedOAuthAccounts.#prov = :sub")
+                        .expressionAttributeNames(attrNames)
+                        .expressionAttributeValues(attrValues)
                         .limit(50)
                         .build());
         if (resp.hasItems() && !resp.items().isEmpty()) {
@@ -422,6 +462,24 @@ public final class DynamoDbProfileRepository implements ProfileRepository {
             PlayerProfileRecord current = findById(playerId)
                     .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, displayName, updatedAtEpochMs));
             return upsert(current.withRegisteredCredentials(key, passwordHash, displayName, updatedAtEpochMs));
+        }
+    }
+
+    @Override
+    public PlayerProfileRecord linkOAuthAccount(UUID playerId,
+                                                String providerId,
+                                                String providerSubjectId,
+                                                String displayName,
+                                                String optionalEmail,
+                                                long updatedAtEpochMs) {
+        synchronized (lockFor(playerId)) {
+            Optional<PlayerProfileRecord> owner = findByOAuthProvider(providerId, providerSubjectId);
+            if (owner.isPresent() && !owner.get().playerId.equals(playerId)) {
+                throw new IllegalStateException("OAuth account is already linked to another player");
+            }
+            PlayerProfileRecord current = findById(playerId)
+                    .orElseGet(() -> PlayerProfileRecord.newProfile(playerId, displayName, updatedAtEpochMs));
+            return upsert(current.withLinkedOAuth(providerId, providerSubjectId, displayName, optionalEmail, updatedAtEpochMs));
         }
     }
 

@@ -2294,6 +2294,130 @@ class OpenSealedPool:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+class GetAuthProviders:
+	func _init():
+		var service
+
+	var data = {}
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class AuthenticateOAuth:
+	func _init():
+		var service
+
+		__provider_id = PBField.new("provider_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __provider_id
+		data[__provider_id.tag] = service
+
+		__authorization_code = PBField.new("authorization_code", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __authorization_code
+		data[__authorization_code.tag] = service
+
+		__state = PBField.new("state", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __state
+		data[__state.tag] = service
+
+		__redirect_uri = PBField.new("redirect_uri", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __redirect_uri
+		data[__redirect_uri.tag] = service
+
+		__display_name = PBField.new("display_name", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __display_name
+		data[__display_name.tag] = service
+
+	var data = {}
+
+	var __provider_id: PBField
+	func get_provider_id() -> String:
+		return __provider_id.value
+	func clear_provider_id() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__provider_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_provider_id(value : String) -> void:
+		__provider_id.value = value
+
+	var __authorization_code: PBField
+	func get_authorization_code() -> String:
+		return __authorization_code.value
+	func clear_authorization_code() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__authorization_code.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_authorization_code(value : String) -> void:
+		__authorization_code.value = value
+
+	var __state: PBField
+	func get_state() -> String:
+		return __state.value
+	func clear_state() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__state.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_state(value : String) -> void:
+		__state.value = value
+
+	var __redirect_uri: PBField
+	func get_redirect_uri() -> String:
+		return __redirect_uri.value
+	func clear_redirect_uri() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__redirect_uri.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_redirect_uri(value : String) -> void:
+		__redirect_uri.value = value
+
+	var __display_name: PBField
+	func get_display_name() -> String:
+		return __display_name.value
+	func clear_display_name() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__display_name.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_display_name(value : String) -> void:
+		__display_name.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 class ClientMessage:
 	func _init():
 		var service
@@ -2454,6 +2578,18 @@ class ClientMessage:
 		service.func_ref = Callable(self, "new_openSealedPool")
 		data[__openSealedPool.tag] = service
 
+		__getAuthProviders = PBField.new("getAuthProviders", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 27, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __getAuthProviders
+		service.func_ref = Callable(self, "new_getAuthProviders")
+		data[__getAuthProviders.tag] = service
+
+		__authenticateOAuth = PBField.new("authenticateOAuth", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 28, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __authenticateOAuth
+		service.func_ref = Callable(self, "new_authenticateOAuth")
+		data[__authenticateOAuth.tag] = service
+
 	var data = {}
 
 	var __joinQueue: PBField
@@ -2516,6 +2652,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__joinQueue.value = JoinQueue.new()
 		return __joinQueue.value
 
@@ -2579,6 +2719,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__registerGameConnection.value = RegisterGameConnection.new()
 		return __registerGameConnection.value
 
@@ -2642,6 +2786,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__loadGame.value = LoadGame.new()
 		return __loadGame.value
 
@@ -2705,6 +2853,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__getCollection.value = GetCollection.new()
 		return __getCollection.value
 
@@ -2768,6 +2920,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__authenticate.value = Authenticate.new()
 		return __authenticate.value
 
@@ -2831,6 +2987,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__startRun.value = StartRun.new()
 		return __startRun.value
 
@@ -2894,6 +3054,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__queueRunMatch.value = QueueRunMatch.new()
 		return __queueRunMatch.value
 
@@ -2957,6 +3121,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__cancelRunQueue.value = CancelRunQueue.new()
 		return __cancelRunQueue.value
 
@@ -3020,6 +3188,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__resignRun.value = ResignRun.new()
 		return __resignRun.value
 
@@ -3083,6 +3255,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__getActiveRuns.value = GetActiveRuns.new()
 		return __getActiveRuns.value
 
@@ -3146,6 +3322,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__updateDraftRunDeck.value = UpdateDraftRunDeck.new()
 		return __updateDraftRunDeck.value
 
@@ -3209,6 +3389,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__setCardVariantPreference.value = SetCardVariantPreference.new()
 		return __setCardVariantPreference.value
 
@@ -3272,6 +3456,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__getCardVariants.value = GetCardVariants.new()
 		return __getCardVariants.value
 
@@ -3335,6 +3523,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__getStoreCatalog.value = GetStoreCatalog.new()
 		return __getStoreCatalog.value
 
@@ -3398,6 +3590,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__purchaseCosmetic.value = PurchaseCosmetic.new()
 		return __purchaseCosmetic.value
 
@@ -3461,6 +3657,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmetic.value = EquipCosmetic.new()
 		return __equipCosmetic.value
 
@@ -3524,6 +3724,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__createPrivateLobby.value = CreatePrivateLobby.new()
 		return __createPrivateLobby.value
 
@@ -3587,6 +3791,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__joinPrivateLobby.value = JoinPrivateLobby.new()
 		return __joinPrivateLobby.value
 
@@ -3650,6 +3858,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__cancelPrivateLobby.value = CancelPrivateLobby.new()
 		return __cancelPrivateLobby.value
 
@@ -3713,6 +3925,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__joinSpectate.value = JoinSpectate.new()
 		return __joinSpectate.value
 
@@ -3776,6 +3992,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__logout.value = Logout.new()
 		return __logout.value
 
@@ -3839,6 +4059,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__upgradeAccount.value = UpgradeAccount.new()
 		return __upgradeAccount.value
 
@@ -3902,6 +4126,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__accountLogin.value = AccountLogin.new()
 		return __accountLogin.value
 
@@ -3965,6 +4193,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__updateDisplayName.value = UpdateDisplayName.new()
 		return __updateDisplayName.value
 
@@ -4028,6 +4260,10 @@ class ClientMessage:
 		data[25].state = PB_SERVICE_STATE.FILLED
 		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__cancelQueue.value = CancelQueue.new()
 		return __cancelQueue.value
 
@@ -4091,8 +4327,146 @@ class ClientMessage:
 		__cancelQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[25].state = PB_SERVICE_STATE.UNFILLED
 		data[26].state = PB_SERVICE_STATE.FILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
 		__openSealedPool.value = OpenSealedPool.new()
 		return __openSealedPool.value
+
+	var __getAuthProviders: PBField
+	func has_getAuthProviders() -> bool:
+		return data[27].state == PB_SERVICE_STATE.FILLED
+	func get_getAuthProviders() -> GetAuthProviders:
+		return __getAuthProviders.value
+	func clear_getAuthProviders() -> void:
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_getAuthProviders() -> GetAuthProviders:
+		__joinQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__registerGameConnection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__loadGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__startRun.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__queueRunMatch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__cancelRunQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__resignRun.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__getActiveRuns.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__updateDraftRunDeck.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__setCardVariantPreference.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__getCardVariants.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__getStoreCatalog.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__logout.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__upgradeAccount.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__accountLogin.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
+		__updateDisplayName.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[24].state = PB_SERVICE_STATE.UNFILLED
+		__cancelQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[25].state = PB_SERVICE_STATE.UNFILLED
+		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[26].state = PB_SERVICE_STATE.UNFILLED
+		data[27].state = PB_SERVICE_STATE.FILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[28].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = GetAuthProviders.new()
+		return __getAuthProviders.value
+
+	var __authenticateOAuth: PBField
+	func has_authenticateOAuth() -> bool:
+		return data[28].state == PB_SERVICE_STATE.FILLED
+	func get_authenticateOAuth() -> AuthenticateOAuth:
+		return __authenticateOAuth.value
+	func clear_authenticateOAuth() -> void:
+		data[28].state = PB_SERVICE_STATE.UNFILLED
+		__authenticateOAuth.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_authenticateOAuth() -> AuthenticateOAuth:
+		__joinQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__registerGameConnection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__loadGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollection.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__authenticate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__startRun.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__queueRunMatch.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__cancelRunQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__resignRun.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__getActiveRuns.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__updateDraftRunDeck.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__setCardVariantPreference.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__getCardVariants.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__getStoreCatalog.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmetic.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__createPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__joinPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__cancelPrivateLobby.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[19].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__logout.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[21].state = PB_SERVICE_STATE.UNFILLED
+		__upgradeAccount.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[22].state = PB_SERVICE_STATE.UNFILLED
+		__accountLogin.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[23].state = PB_SERVICE_STATE.UNFILLED
+		__updateDisplayName.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[24].state = PB_SERVICE_STATE.UNFILLED
+		__cancelQueue.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[25].state = PB_SERVICE_STATE.UNFILLED
+		__openSealedPool.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[26].state = PB_SERVICE_STATE.UNFILLED
+		__getAuthProviders.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[27].state = PB_SERVICE_STATE.UNFILLED
+		data[28].state = PB_SERVICE_STATE.FILLED
+		__authenticateOAuth.value = AuthenticateOAuth.new()
+		return __authenticateOAuth.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

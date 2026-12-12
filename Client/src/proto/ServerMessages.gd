@@ -790,6 +790,12 @@ class LoginResponse:
 		service.field = __account_email
 		data[__account_email.tag] = service
 
+		var __linked_providers_default: Array[String] = []
+		__linked_providers = PBField.new("linked_providers", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 20, true, __linked_providers_default)
+		service = PBServiceField.new()
+		service.field = __linked_providers
+		data[__linked_providers.tag] = service
+
 	var data = {}
 
 	var __gameId: PBField
@@ -968,6 +974,15 @@ class LoginResponse:
 		__account_email.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
 	func set_account_email(value : String) -> void:
 		__account_email.value = value
+
+	var __linked_providers: PBField
+	func get_linked_providers() -> Array[String]:
+		return __linked_providers.value
+	func clear_linked_providers() -> void:
+		data[20].state = PB_SERVICE_STATE.UNFILLED
+		__linked_providers.value = []
+	func add_linked_providers(value : String) -> void:
+		__linked_providers.value.append(value)
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -2336,6 +2351,12 @@ class AccountResponse:
 		service.field = __session_id
 		data[__session_id.tag] = service
 
+		var __linked_providers_default: Array[String] = []
+		__linked_providers = PBField.new("linked_providers", PB_DATA_TYPE.STRING, PB_RULE.REPEATED, 8, true, __linked_providers_default)
+		service = PBServiceField.new()
+		service.field = __linked_providers
+		data[__linked_providers.tag] = service
+
 	var data = {}
 
 	var __success: PBField
@@ -2400,6 +2421,15 @@ class AccountResponse:
 		__session_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
 	func set_session_id(value : String) -> void:
 		__session_id.value = value
+
+	var __linked_providers: PBField
+	func get_linked_providers() -> Array[String]:
+		return __linked_providers.value
+	func clear_linked_providers() -> void:
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__linked_providers.value = []
+	func add_linked_providers(value : String) -> void:
+		__linked_providers.value.append(value)
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -2562,6 +2592,190 @@ class SealedPoolResponse:
 			return PB_ERR.PARSE_INCOMPLETE
 		return result
 
+class AuthProviderInfoP:
+	func _init():
+		var service
+
+		__provider_id = PBField.new("provider_id", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 1, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __provider_id
+		data[__provider_id.tag] = service
+
+		__display_name = PBField.new("display_name", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __display_name
+		data[__display_name.tag] = service
+
+		__enabled = PBField.new("enabled", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __enabled
+		data[__enabled.tag] = service
+
+		__authorization_url = PBField.new("authorization_url", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __authorization_url
+		data[__authorization_url.tag] = service
+
+		__state = PBField.new("state", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __state
+		data[__state.tag] = service
+
+		__status_message = PBField.new("status_message", PB_DATA_TYPE.STRING, PB_RULE.OPTIONAL, 6, true, DEFAULT_VALUES_3[PB_DATA_TYPE.STRING])
+		service = PBServiceField.new()
+		service.field = __status_message
+		data[__status_message.tag] = service
+
+	var data = {}
+
+	var __provider_id: PBField
+	func get_provider_id() -> String:
+		return __provider_id.value
+	func clear_provider_id() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__provider_id.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_provider_id(value : String) -> void:
+		__provider_id.value = value
+
+	var __display_name: PBField
+	func get_display_name() -> String:
+		return __display_name.value
+	func clear_display_name() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__display_name.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_display_name(value : String) -> void:
+		__display_name.value = value
+
+	var __enabled: PBField
+	func get_enabled() -> bool:
+		return __enabled.value
+	func clear_enabled() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__enabled.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_enabled(value : bool) -> void:
+		__enabled.value = value
+
+	var __authorization_url: PBField
+	func get_authorization_url() -> String:
+		return __authorization_url.value
+	func clear_authorization_url() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__authorization_url.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_authorization_url(value : String) -> void:
+		__authorization_url.value = value
+
+	var __state: PBField
+	func get_state() -> String:
+		return __state.value
+	func clear_state() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__state.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_state(value : String) -> void:
+		__state.value = value
+
+	var __status_message: PBField
+	func get_status_message() -> String:
+		return __status_message.value
+	func clear_status_message() -> void:
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__status_message.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
+	func set_status_message(value : String) -> void:
+		__status_message.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
+class AuthProvidersResponse:
+	func _init():
+		var service
+
+		var __providers_default: Array[AuthProviderInfoP] = []
+		__providers = PBField.new("providers", PB_DATA_TYPE.MESSAGE, PB_RULE.REPEATED, 1, true, __providers_default)
+		service = PBServiceField.new()
+		service.field = __providers
+		service.func_ref = Callable(self, "add_providers")
+		data[__providers.tag] = service
+
+		__guest_enabled = PBField.new("guest_enabled", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 2, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __guest_enabled
+		data[__guest_enabled.tag] = service
+
+		__email_password_enabled = PBField.new("email_password_enabled", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 3, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __email_password_enabled
+		data[__email_password_enabled.tag] = service
+
+	var data = {}
+
+	var __providers: PBField
+	func get_providers() -> Array[AuthProviderInfoP]:
+		return __providers.value
+	func clear_providers() -> void:
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__providers.value = []
+	func add_providers() -> AuthProviderInfoP:
+		var element = AuthProviderInfoP.new()
+		__providers.value.append(element)
+		return element
+
+	var __guest_enabled: PBField
+	func get_guest_enabled() -> bool:
+		return __guest_enabled.value
+	func clear_guest_enabled() -> void:
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__guest_enabled.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_guest_enabled(value : bool) -> void:
+		__guest_enabled.value = value
+
+	var __email_password_enabled: PBField
+	func get_email_password_enabled() -> bool:
+		return __email_password_enabled.value
+	func clear_email_password_enabled() -> void:
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__email_password_enabled.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_email_password_enabled(value : bool) -> void:
+		__email_password_enabled.value = value
+
+	func _to_string() -> String:
+		return PBPacker.message_to_string(data)
+
+	func to_bytes() -> PackedByteArray:
+		return PBPacker.pack_message(data)
+
+	func from_bytes(bytes : PackedByteArray, offset : int = 0, limit : int = -1) -> int:
+		var cur_limit = bytes.size()
+		if limit != -1:
+			cur_limit = limit
+		var result = PBPacker.unpack_message(data, bytes, offset, cur_limit)
+		if result == cur_limit:
+			if PBPacker.check_required(data):
+				if limit == -1:
+					return PB_ERR.NO_ERRORS
+			else:
+				return PB_ERR.REQUIRED_FIELDS
+		elif limit == -1 && result > 0:
+			return PB_ERR.PARSE_INCOMPLETE
+		return result
+
 class ServerMessage:
 	func _init():
 		var service
@@ -2662,6 +2876,12 @@ class ServerMessage:
 		service.func_ref = Callable(self, "new_sealedPoolResponse")
 		data[__sealedPoolResponse.tag] = service
 
+		__authProvidersResponse = PBField.new("authProvidersResponse", PB_DATA_TYPE.MESSAGE, PB_RULE.OPTIONAL, 17, true, DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE])
+		service = PBServiceField.new()
+		service.field = __authProvidersResponse
+		service.func_ref = Callable(self, "new_authProvidersResponse")
+		data[__authProvidersResponse.tag] = service
+
 	var data = {}
 
 	var __loginResponse: PBField
@@ -2704,6 +2924,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__loginResponse.value = LoginResponse.new()
 		return __loginResponse.value
 
@@ -2747,6 +2969,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__newGame.value = NewGame.new()
 		return __newGame.value
 
@@ -2790,6 +3014,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__newDraft.value = NewDraft.new()
 		return __newDraft.value
 
@@ -2833,6 +3059,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__getCollectionResponse.value = GetCollectionResponse.new()
 		return __getCollectionResponse.value
 
@@ -2876,6 +3104,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__runStateUpdate.value = RunStateUpdate.new()
 		return __runStateUpdate.value
 
@@ -2919,6 +3149,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__activeRunsResponse.value = ActiveRunsResponse.new()
 		return __activeRunsResponse.value
 
@@ -2962,6 +3194,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__cardVariantsResponse.value = CardVariantsResponse.new()
 		return __cardVariantsResponse.value
 
@@ -3005,6 +3239,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__storeCatalogResponse.value = StoreCatalogResponse.new()
 		return __storeCatalogResponse.value
 
@@ -3048,6 +3284,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__purchaseResult.value = PurchaseResult.new()
 		return __purchaseResult.value
 
@@ -3091,6 +3329,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__equipCosmeticResponse.value = EquipCosmeticResponse.new()
 		return __equipCosmeticResponse.value
 
@@ -3134,6 +3374,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__privateLobbyUpdate.value = PrivateLobbyUpdate.new()
 		return __privateLobbyUpdate.value
 
@@ -3177,6 +3419,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__joinSpectateResponse.value = JoinSpectateResponse.new()
 		return __joinSpectateResponse.value
 
@@ -3220,6 +3464,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__logoutResponse.value = LogoutResponse.new()
 		return __logoutResponse.value
 
@@ -3263,6 +3509,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__accountResponse.value = AccountResponse.new()
 		return __accountResponse.value
 
@@ -3306,6 +3554,8 @@ class ServerMessage:
 		data[15].state = PB_SERVICE_STATE.FILLED
 		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[16].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__cancelQueueResponse.value = CancelQueueResponse.new()
 		return __cancelQueueResponse.value
 
@@ -3349,8 +3599,55 @@ class ServerMessage:
 		__cancelQueueResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
 		data[15].state = PB_SERVICE_STATE.UNFILLED
 		data[16].state = PB_SERVICE_STATE.FILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[17].state = PB_SERVICE_STATE.UNFILLED
 		__sealedPoolResponse.value = SealedPoolResponse.new()
 		return __sealedPoolResponse.value
+
+	var __authProvidersResponse: PBField
+	func has_authProvidersResponse() -> bool:
+		return data[17].state == PB_SERVICE_STATE.FILLED
+	func get_authProvidersResponse() -> AuthProvidersResponse:
+		return __authProvidersResponse.value
+	func clear_authProvidersResponse() -> void:
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__authProvidersResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+	func new_authProvidersResponse() -> AuthProvidersResponse:
+		__loginResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[1].state = PB_SERVICE_STATE.UNFILLED
+		__newGame.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[2].state = PB_SERVICE_STATE.UNFILLED
+		__newDraft.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[3].state = PB_SERVICE_STATE.UNFILLED
+		__getCollectionResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__runStateUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__activeRunsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[6].state = PB_SERVICE_STATE.UNFILLED
+		__cardVariantsResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[7].state = PB_SERVICE_STATE.UNFILLED
+		__storeCatalogResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[8].state = PB_SERVICE_STATE.UNFILLED
+		__purchaseResult.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[9].state = PB_SERVICE_STATE.UNFILLED
+		__equipCosmeticResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[10].state = PB_SERVICE_STATE.UNFILLED
+		__privateLobbyUpdate.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[11].state = PB_SERVICE_STATE.UNFILLED
+		__joinSpectateResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[12].state = PB_SERVICE_STATE.UNFILLED
+		__logoutResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[13].state = PB_SERVICE_STATE.UNFILLED
+		__accountResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[14].state = PB_SERVICE_STATE.UNFILLED
+		__cancelQueueResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[15].state = PB_SERVICE_STATE.UNFILLED
+		__sealedPoolResponse.value = DEFAULT_VALUES_3[PB_DATA_TYPE.MESSAGE]
+		data[16].state = PB_SERVICE_STATE.UNFILLED
+		data[17].state = PB_SERVICE_STATE.FILLED
+		__authProvidersResponse.value = AuthProvidersResponse.new()
+		return __authProvidersResponse.value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
