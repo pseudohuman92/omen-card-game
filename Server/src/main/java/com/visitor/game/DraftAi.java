@@ -497,9 +497,15 @@ public final class DraftAi {
 
         if (details.getTypesList().contains("Unit") && details.hasDamagable() && details.getDamagable().hasCombat()) {
             Types.Combat c = details.getDamagable().getCombat();
-            double statEfficiency = 1.6 + c.getAttack() * 1.10 + c.getHealth() * 0.75 + c.getShield() * 0.48
-                    - cost * 0.50;
-            score += Math.max(1.2, statEfficiency);
+            double totalStats = c.getAttack() + c.getHealth() + c.getShield() * 0.75;
+            double statEfficiency = 1.8 + c.getAttack() * 1.10 + c.getHealth() * 0.75 + c.getShield() * 0.50
+                    - cost * 0.72;
+            // Penalize inefficient high-cost bodies whose raw stat budget falls below 2.0 * cost
+            // (prevents 5-cost 3/5 traps from out-scoring efficient early/mid-curve units).
+            if (cost >= 4 && totalStats < cost * 2.0) {
+                statEfficiency -= (cost * 2.0 - totalStats) * 0.85;
+            }
+            score += Math.max(0.8, statEfficiency);
             score += keywordDraftBonus(details);
         } else {
             score -= cost * 0.35;
@@ -508,6 +514,11 @@ public final class DraftAi {
                 if (details.hasTransforming()) score += 1.8;
             }
         }
+        // Narrow tribal/keyword build-around lords (e.g. "allied units with Blitz" on a below-rate body)
+        // underperform in Limited unless supported by a dedicated pool.
+        if (isNarrowKeywordPayoff(details)) {
+            score -= 1.8;
+        }
         // Set 2 dual-color hybrid payoff bonus (stronger rate on gold cards)
         if (colors(card).size() == 2) {
             score += 0.85;
@@ -515,6 +526,13 @@ public final class DraftAi {
         if (isRemoval(details)) score += 2.2;
         if (isCardAdvantage(details)) score += 1.6;
         return score;
+    }
+
+    private static boolean isNarrowKeywordPayoff(Types.CardP details) {
+        String text = details.getDescription() == null ? "" : details.getDescription().toLowerCase(Locale.ROOT);
+        boolean blitzLord = (text.contains("unit with blitz") || text.contains("units with blitz"))
+                && !details.getAbilityKeywordsList().contains("Blitz");
+        return blitzLord;
     }
 
     private static double keywordDraftBonus(Types.CardP details) {
@@ -552,11 +570,21 @@ public final class DraftAi {
 
     private static boolean isRemoval(Types.CardP details) {
         String text = details.getDescription() == null ? "" : details.getDescription().toLowerCase(Locale.ROOT);
-        return text.contains("destroy") || text.contains("kill") || text.contains("banish")
-                || text.contains("exile") || text.contains("deal damage") || text.contains("deals damage")
-                || text.contains("damage to") || text.contains("return to hand")
+        boolean hardRemoval = text.contains("destroy") || text.contains("kill")
+                || text.contains("banish") || text.contains("exile")
+                || text.contains("return to hand") || text.contains("return target")
                 || text.contains("displace") || text.contains("lockdown")
                 || details.getAbilityKeywordsList().contains("Killer");
+        if (hardRemoval) return true;
+        // Only classify damage text as unit removal when it can actually hit units
+        // (not face-only pings like "deal 1 damage to your opponent").
+        boolean dealsUnitDamage = (text.contains("damage to target")
+                || text.contains("damage to any")
+                || text.contains("damage to each enemy")
+                || text.contains("damage to all")
+                || text.contains("damage to an enemy unit")
+                || text.contains("damage to a unit"));
+        return dealsUnitDamage;
     }
 
     private static boolean isCardAdvantage(Types.CardP details) {

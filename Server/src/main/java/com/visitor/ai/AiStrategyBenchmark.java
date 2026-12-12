@@ -525,8 +525,8 @@ public final class AiStrategyBenchmark {
                 Random rng = new Random(draftSeed);
 
                 for (int round = 0; round < Draft.TOTAL_ROUNDS; round++) {
-                    List<String> packAClasses = sampleDistinctClasses(rng, poolClasses, 3);
-                    List<String> packBClasses = sampleDistinctClasses(rng, poolClasses, 3);
+                    List<String> packAClasses = Draft.sampleNormalizedPack(poolClasses, 3, rng::nextDouble);
+                    List<String> packBClasses = Draft.sampleNormalizedPack(poolClasses, 3, rng::nextDouble);
                     for (String id : packAClasses) offered.merge(id, 1, Integer::sum);
                     for (String id : packBClasses) offered.merge(id, 1, Integer::sum);
 
@@ -596,6 +596,8 @@ public final class AiStrategyBenchmark {
                     matchesRun++;
                     totalTurns += res.turns;
                     if (res.isFailure()) {
+                        LOG.warning("[DRAFT-AUDIT-FAIL] d=" + d + " seat=" + seat + " seed=" + (draftSeed + 10 + seat)
+                                + " " + res.outcome + ": " + res.failureReason);
                         failures++;
                     } else if (res.outcome == MatchSimulationResult.Outcome.DRAW) {
                         draws++;

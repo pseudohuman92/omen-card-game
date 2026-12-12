@@ -397,12 +397,17 @@ public final class AiStrategy {
                 int playableCardCount) {
             String text = lower(card.getName() + " " + card.getDescription());
             int cost = cardCost(card);
-            boolean hostile = isHostileIntent(text) && !text.contains("sacrifice");
+            boolean isSacrifice = text.contains("sacrifice");
+            boolean hostile = isHostileIntent(text) && !isSacrifice;
             double tScore = targetsScore(targets, state, aiId, text);
 
             // Never cast a targeted hostile spell if its best available targets actively hurt us!
             if (hostile && !targets.isEmpty() && tScore < -0.5) {
                 return -10.0;
+            }
+            // Don't cast a self-sacrifice spell when sacrificing our best available unit is a net loss.
+            if (isSacrifice && !targets.isEmpty() && tScore < -1.0) {
+                return -6.0;
             }
 
             int ownUnits = countUnits(state.getPlayer().getPlayList());
@@ -465,7 +470,7 @@ public final class AiStrategy {
                 if (state.getAttackersCount() > 0) score += 3.8;
                 else score -= 3.5;
             } else if (isMainBefore && hasReadyAttackers) {
-                if (hostile && targetsIncludeEnemyBlocker(targets, state)) {
+                if ((hostile || isSacrifice) && targetsIncludeEnemyBlocker(targets, state)) {
                     score += 2.6; // Clear blockers before declaring attackers!
                 } else if (isFast && isPureCombatTrick(text)) {
                     score -= 3.5;
@@ -501,13 +506,24 @@ public final class AiStrategy {
                 return evaluateKillerActivation(source, targets, state, isMainBefore);
             }
 
-            boolean hostile = isHostileIntent(text) && !text.contains("sacrifice");
+            boolean isSacrifice = text.contains("sacrifice");
+            boolean hostile = isHostileIntent(text) && !isSacrifice;
             double tScore = targetsScore(targets, state, aiId, fullText);
             if (hostile && !targets.isEmpty() && tScore < -0.5) {
                 return -10.0; // Never fire a hostile activated ability at our own units!
             }
 
             double score = 1.8 + effectScore(text) + tScore;
+            if (isSacrifice) {
+                if (isMainBefore && sacrificesReadyAttacker(targets, state, aiId)) {
+                    // Attack with ready units first, then sacrifice them post-combat in MAIN_AFTER.
+                    score -= 4.2;
+                }
+                if (tScore < -1.0) {
+                    // Avoid sacrificing valuable non-fodder units into repeatable minor outlets.
+                    score -= 2.2;
+                }
+            }
             if (isMainBefore && canAttack(source) && hasCombat(source) && text.contains("deplete")) {
                 score -= combat(source).getAttack() * 0.35;
             }
@@ -1061,35 +1077,43 @@ public final class AiStrategy {
             Map<String, Types.CardP> cards = cardsById(state);
 
             // Handle pairwise "less attack" constraint (e.g. Natural Selection: ally + weaker enemy).
+            // Playable.getTargetingBuilder() also emits 0-target resolveEffects, so filter to required groups.
             String lowerSource = lower(sourceText);
-            if (groups.size() == 2 && lowerSource.contains("less attack")
-                    && groups.get(0).getMinTargets() == 1 && groups.get(1).getMinTargets() == 1) {
-                String bestFirst = null;
-                String bestSecond = null;
-                double bestPairScore = Double.NEGATIVE_INFINITY;
-                for (String t1 : groups.get(0).getPossibleTargetsList()) {
-                    Types.CardP c1 = cards.get(t1);
-                    if (c1 == null || !hasCombat(c1)) continue;
-                    for (String t2 : groups.get(1).getPossibleTargetsList()) {
-                        Types.CardP c2 = cards.get(t2);
-                        if (c2 == null || !hasCombat(c2)) continue;
-                        if (combat(c1).getAttack() > combat(c2).getAttack()) {
-                            double pairScore = threatValue(c2) + combat(c1).getAttack() * 0.2;
-                            if (pairScore > bestPairScore) {
-                                bestPairScore = pairScore;
-                                bestFirst = t1;
-                                bestSecond = t2;
+            if (lowerSource.contains("less attack")) {
+                List<Types.Targeting> req = new ArrayList<>();
+                for (Types.Targeting g : groups) {
+                    if (g.getMinTargets() == 1) req.add(g);
+                }
+                if (req.size() == 2) {
+                    Types.Targeting allyGroup = req.get(0);
+                    Types.Targeting enemyGroup = req.get(1);
+                    String bestFirst = null;
+                    String bestSecond = null;
+                    double bestPairScore = Double.NEGATIVE_INFINITY;
+                    for (String t1 : allyGroup.getPossibleTargetsList()) {
+                        Types.CardP c1 = cards.get(t1);
+                        if (c1 == null || !hasCombat(c1)) continue;
+                        for (String t2 : enemyGroup.getPossibleTargetsList()) {
+                            Types.CardP c2 = cards.get(t2);
+                            if (c2 == null || !hasCombat(c2)) continue;
+                            if (combat(c1).getAttack() > combat(c2).getAttack()) {
+                                double pairScore = threatValue(c2) + combat(c1).getAttack() * 0.2;
+                                if (pairScore > bestPairScore) {
+                                    bestPairScore = pairScore;
+                                    bestFirst = t1;
+                                    bestSecond = t2;
+                                }
                             }
                         }
                     }
+                    if (bestFirst != null && bestSecond != null) {
+                        result.add(Types.TargetSelection.newBuilder()
+                                .setId(allyGroup.getId()).addTargets(bestFirst).build());
+                        result.add(Types.TargetSelection.newBuilder()
+                                .setId(enemyGroup.getId()).addTargets(bestSecond).build());
+                    }
+                    return result;
                 }
-                if (bestFirst != null && bestSecond != null) {
-                    result.add(Types.TargetSelection.newBuilder()
-                            .setId(groups.get(0).getId()).addTargets(bestFirst).build());
-                    result.add(Types.TargetSelection.newBuilder()
-                            .setId(groups.get(1).getId()).addTargets(bestSecond).build());
-                }
-                return result;
             }
 
             for (Types.Targeting group : groups) {
@@ -1159,7 +1183,15 @@ public final class AiStrategy {
                     && (!combat(target).getAttackTarget().isEmpty()
                     || !combat(target).getBlockedAttacker().isEmpty());
 
-            if (sacrifice) return friendly ? Math.max(0.2, 6.0 - value) : -6.0;
+            if (sacrifice) {
+                if (friendly) {
+                    return sacrificeCandidateScore(target, state);
+                }
+                if (!hostile) {
+                    return -6.0;
+                }
+                // Fall through to hostile evaluation for sacrifice+removal spells (e.g. A Soul for a Soul).
+            }
             if (hostile) {
                 if (friendly) return -6.5 - value * 0.5;
                 int dmg = knownDamage(intent);
@@ -1189,6 +1221,55 @@ public final class AiStrategy {
                 return score;
             }
             return friendly ? value * 0.12 : value * 0.16;
+        }
+
+        private static double sacrificeCandidateScore(Types.CardP target, Types.GameStateP state) {
+            double value = cardValue(target);
+            double score = 3.2 - value * 0.85;
+            String desc = lower(target.getDescription());
+            if (desc.contains("when this unit dies") || hasKeyword(target, "Decay")) {
+                score += 2.6; // Death-trigger / Decay units are premier sacrifice fodder.
+            }
+            if (hasCombat(target)) {
+                Types.Combat c = combat(target);
+                if (c.getAttack() <= 1 && c.getHealth() <= 2) {
+                    score += 1.2; // Cheap chump/token body.
+                }
+                if (state.getPhase() == Types.Phase.MAIN_BEFORE
+                        && canAttack(target) && c.getAttack() >= 1) {
+                    score -= 2.4 + c.getAttack() * 0.35; // Attack first, sacrifice in MAIN_AFTER.
+                }
+            }
+            int deathPayoffs = 0;
+            for (Types.CardP permanent : state.getPlayer().getPlayList()) {
+                if (permanent.getId().equals(target.getId())) continue;
+                String pdesc = lower(permanent.getDescription());
+                if (containsAny(pdesc,
+                        "whenever another allied unit dies",
+                        "whenever an allied unit dies",
+                        "whenever you sacrifice",
+                        "whenever a unit dies",
+                        "soul counter")) {
+                    deathPayoffs++;
+                }
+            }
+            score += Math.min(2, deathPayoffs) * 1.35;
+            return score;
+        }
+
+        private static boolean sacrificesReadyAttacker(
+                List<Types.TargetSelection> targets, Types.GameStateP state, String aiId) {
+            Map<String, Types.CardP> cards = cardsById(state);
+            for (Types.TargetSelection sel : targets) {
+                for (String tid : sel.getTargetsList()) {
+                    Types.CardP c = cards.get(tid);
+                    if (c != null && aiId.equals(c.getController()) && hasCombat(c)
+                            && canAttack(c) && combat(c).getAttack() >= 1) {
+                        return true;
+                    }
+                }
+            }
+            return false;
         }
 
         private static ClientGameMessages.ClientGameMessage selectFrom(ServerGameMessages.SelectFrom request) {
@@ -1226,7 +1307,10 @@ public final class AiStrategy {
             }
             boolean friendly = state.getPlayer().getId().equals(card.getController());
             double value = friendly ? cardValue(card) : threatValue(card);
-            if (containsAny(intent, "discard", "sacrifice", "purge")) {
+            if (intent.contains("sacrifice")) {
+                return friendly ? sacrificeCandidateScore(card, state) : -6.0;
+            }
+            if (containsAny(intent, "discard", "purge")) {
                 return friendly ? 7.0 - value : -6.0;
             }
             if (containsAny(intent, "destroy", "damage", "kill", "remove", "banish", "exile")) {

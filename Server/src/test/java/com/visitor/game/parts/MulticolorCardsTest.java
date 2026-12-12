@@ -297,14 +297,14 @@ public class MulticolorCardsTest {
     int before = f.player.deck.size();
     play(new DefensiveCalculation(f.game, f.player.getId()), ids(ally));
     assertEquals(before - 1, f.player.deck.size());
-    assertEquals(6, ally.getShield());
+    assertEquals(8, ally.getShield()); // +3{S} from upgraded DefensiveCalculation + 2{S} from ContainmentTelemetryGrid on Forecast 1.
     before = f.player.deck.size();
     play(new ContingencyMatrix(f.game, f.player.getId()), ids(enemy));
     assertTrue(enemy.isDepleted());
     assertTrue(enemy.hasCounters("suppression", 1));
     assertEquals(before - 1, f.player.deck.size()); // {B}{B}{Y}{Y} draws 1 card.
     play(new ReinforcedTissue(f.game, f.player.getId()), ids(ally));
-    assertEquals(10, ally.getShield());
+    assertEquals(12, ally.getShield());
     assertEquals(4, ally.getAttack());
     f.player.endTurn();
     f.opponent.endTurn();

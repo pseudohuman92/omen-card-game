@@ -245,10 +245,10 @@
       "essenceCost": 4,
       "knowledgeRequirements": {
         "PURPLE": 1,
-        "RED": 2
+        "RED": 1
       },
       "printedStats": {
-        "attack": 3,
+        "attack": 4,
         "health": 4,
         "shield": 0
       },
@@ -2984,7 +2984,7 @@
       "subtypes": [],
       "essenceCost": 2,
       "knowledgeRequirements": {
-        "BLUE": 1
+        "BLUE": 2
       },
       "printedStats": null,
       "keywords": {},
@@ -3811,11 +3811,11 @@
       "essenceCost": 3,
       "knowledgeRequirements": {
         "BLUE": 1,
-        "PURPLE": 2
+        "PURPLE": 1
       },
       "printedStats": {
         "attack": 2,
-        "health": 3,
+        "health": 4,
         "shield": 0
       },
       "keywords": {},
@@ -3938,7 +3938,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Whenever you gain knowledge, give target allied unit 1{S} until end of turn.",
+      "text": "When this Asset enters play, Forecast 1.\nWhenever you gain knowledge, give target allied unit 1{S} until end of turn.",
       "designId": null,
       "supertypes": [],
       "flavorText": "Cyan trajectory lines flicker across the amber ward-grid, reinforcing the exact concrete panel three seconds before impact.",
@@ -3965,7 +3965,7 @@
       },
       "printedStats": null,
       "keywords": {},
-      "text": "Give target allied unit 2{S} until end of turn. Draw a card.\n{B}{B}{Y}{Y} - Give it 3{S} instead.",
+      "text": "Give target allied unit 2{S} until end of turn. Forecast 1. Draw a card.\n{B}{B}{Y}{Y} - Give it 3{S} instead.",
       "designId": null,
       "supertypes": [
         "Fast"
@@ -4208,7 +4208,7 @@
         "Asset"
       ],
       "subtypes": [],
-      "essenceCost": 3,
+      "essenceCost": 2,
       "knowledgeRequirements": {
         "PURPLE": 1,
         "YELLOW": 1
@@ -7858,7 +7858,7 @@
       "subtypes": [],
       "essenceCost": 2,
       "knowledgeRequirements": {
-        "BLUE": 2
+        "BLUE": 3
       },
       "printedStats": null,
       "keywords": {

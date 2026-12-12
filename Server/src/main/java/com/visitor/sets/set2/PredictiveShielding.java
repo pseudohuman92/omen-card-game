@@ -18,8 +18,10 @@ public final class PredictiveShielding extends Asset {
         "Predictive Shielding",
         3,
         KnowledgeCost.of(BLUE, 1, YELLOW, 1),
-        "Whenever you gain knowledge, give target allied unit 1{S} until end of turn.",
+        "When this Asset enters play, Forecast 1.\n"
+            + "Whenever you gain knowledge, give target allied unit 1{S} until end of turn.",
         owner);
+    TriggerDsl.onSelfEnterPlay(this, () -> game.forecast(controller, 1));
     TriggerDsl.onWhenInPlay(
         this, TypedFacts.KnowledgeGained.class,
         event -> controller.equals(event.playerId()),
