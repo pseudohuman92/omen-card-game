@@ -87,6 +87,15 @@ public final class InMemoryPersistenceProvider implements PersistenceProvider {
     public static final class InMemoryProfileRepository implements ProfileRepository {
         private final ConcurrentMap<UUID, PlayerProfileRecord> profiles = new ConcurrentHashMap<>();
         private final ConcurrentMap<String, UUID> emailToPlayerId = new ConcurrentHashMap<>();
+        private final ConcurrentMap<String, UUID> oauthKeyToPlayerId = new ConcurrentHashMap<>();
+
+        private static String oauthCompositeKey(String providerId, String subjectId) {
+            if (providerId == null || subjectId == null) return "";
+            String p = providerId.trim().toLowerCase(java.util.Locale.ROOT);
+            String s = subjectId.trim();
+            if (p.isEmpty() || s.isEmpty()) return "";
+            return p + ":" + s;
+        }
 
         @Override
         public Optional<PlayerProfileRecord> findById(UUID playerId) {
@@ -103,10 +112,26 @@ public final class InMemoryPersistenceProvider implements PersistenceProvider {
         }
 
         @Override
+        public Optional<PlayerProfileRecord> findByOAuthProvider(String providerId, String providerSubjectId) {
+            String key = oauthCompositeKey(providerId, providerSubjectId);
+            if (key.isEmpty()) {
+                return Optional.empty();
+            }
+            UUID playerId = oauthKeyToPlayerId.get(key);
+            return playerId == null ? Optional.empty() : findById(playerId);
+        }
+
+        @Override
         public PlayerProfileRecord upsert(PlayerProfileRecord profile) {
             profiles.put(profile.playerId, profile);
             if (!profile.email.isEmpty()) {
                 emailToPlayerId.put(profile.email, profile.playerId);
+            }
+            for (Map.Entry<String, String> entry : profile.linkedOAuthAccounts.entrySet()) {
+                String key = oauthCompositeKey(entry.getKey(), entry.getValue());
+                if (!key.isEmpty()) {
+                    oauthKeyToPlayerId.put(key, profile.playerId);
+                }
             }
             return profile;
         }
@@ -133,6 +158,33 @@ public final class InMemoryPersistenceProvider implements PersistenceProvider {
             PlayerProfileRecord updated = current.withRegisteredCredentials(key, passwordHash, displayName, updatedAtEpochMs);
             profiles.put(playerId, updated);
             emailToPlayerId.put(key, playerId);
+            return updated;
+        }
+
+        @Override
+        public synchronized PlayerProfileRecord linkOAuthAccount(UUID playerId,
+                                                                 String providerId,
+                                                                 String providerSubjectId,
+                                                                 String displayName,
+                                                                 String optionalEmail,
+                                                                 long updatedAtEpochMs) {
+            String key = oauthCompositeKey(providerId, providerSubjectId);
+            if (key.isEmpty()) {
+                throw new IllegalArgumentException("Provider ID and subject ID are required");
+            }
+            UUID existingOwner = oauthKeyToPlayerId.get(key);
+            if (existingOwner != null && !existingOwner.equals(playerId)) {
+                throw new IllegalStateException("OAuth account is already linked to another player");
+            }
+            PlayerProfileRecord current = profiles.getOrDefault(
+                    playerId, PlayerProfileRecord.newProfile(playerId, displayName, updatedAtEpochMs));
+            PlayerProfileRecord updated = current.withLinkedOAuth(
+                    providerId, providerSubjectId, displayName, optionalEmail, updatedAtEpochMs);
+            profiles.put(playerId, updated);
+            oauthKeyToPlayerId.put(key, playerId);
+            if (!updated.email.isEmpty() && !emailToPlayerId.containsKey(updated.email)) {
+                emailToPlayerId.put(updated.email, playerId);
+            }
             return updated;
         }
 

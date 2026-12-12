@@ -41,6 +41,7 @@ CLIENT_IMPACT = (
     ("Client/src/Draft/", ("draft_builder", "socket_transport", "touch_controls")),
     ("Client/src/DeckBuilder/", ("deck_collection", "draft_builder", "touch_controls")),
     ("Client/src/DeckSelect/", ("menu_and_assets", "deck_collection", "touch_controls")),
+    ("Client/src/Auth/", ("menu_and_assets", "touch_controls")),
     ("Client/src/MainMenu/", ("menu_and_assets", "touch_controls")),
     ("Client/src/Runs/", ("menu_and_assets", "draft_builder", "touch_controls")),
     ("Client/src/Store/", ("menu_and_assets",)),
@@ -70,6 +71,7 @@ CLIENT_EXACT = {
     "Client/tests/suite_store.gd": ("menu_and_assets",),
     "Client/tests/suite_coherence.gd": ("menu_and_assets",),
     "Client/tests/suite_modes_001.gd": ("menu_and_assets",),
+    "Client/tests/suite_auth_login.gd": ("menu_and_assets",),
     "Client/tests/suite_bo3_sideboard.gd": ("deck_collection",),
     "Client/tests/suite_card_variants.gd": ("deck_collection",),
     "Client/tests/suite_deck_ux.gd": ("deck_collection",),
@@ -178,6 +180,7 @@ RANKED_TESTS = (
 )
 OPS_SECURITY_TESTS = (
     "com.visitor.server.EndpointSecurityAndAuthTest",
+    "com.visitor.server.AuthLoginAndOAuthTest",
     "com.visitor.server.MultiplayerResilienceOpsTest",
     "com.visitor.server.ConcurrencyAndLeakSoakTest",
 )
@@ -193,6 +196,7 @@ DELTA_SYNC_TESTS = (
 )
 PERSISTENCE_TESTS = (
     "com.visitor.DynamoDbPersistenceTest",
+    "com.visitor.server.AuthLoginAndOAuthTest",
     "com.visitor.server.TournamentRunsTest",
     "com.visitor.store.CosmeticStoreTest",
     "com.visitor.server.RankedMatchmakingTest",
@@ -236,6 +240,8 @@ SERVER_IMPACT = {
     "Server/src/main/java/com/visitor/server/IpConnectionLimiter.java": OPS_SECURITY_TESTS,
     "Server/src/main/java/com/visitor/server/QueueDodgeTracker.java": OPS_SECURITY_TESTS,
     "Server/src/main/java/com/visitor/server/PasswordHasher.java": OPS_SECURITY_TESTS,
+    "Server/src/main/java/com/visitor/server/OAuthProviderRegistry.java": OPS_SECURITY_TESTS,
+    "Server/src/main/java/com/visitor/server/OfflineMockOAuthProvider.java": OPS_SECURITY_TESTS,
     "Server/src/main/java/com/visitor/server/TokenBucketRateLimiter.java": OPS_SECURITY_TESTS,
     "Server/src/main/java/com/visitor/server/SessionRegistry.java": OPS_SECURITY_TESTS,
     "Server/src/main/java/com/visitor/server/HealthHandler.java": OBSERVABILITY_TESTS,

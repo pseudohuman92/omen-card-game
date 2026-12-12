@@ -148,6 +148,17 @@ message OpenSealedPool {
     CardFormat cardFormat = 1;
 }
 
+message GetAuthProviders {
+}
+
+message AuthenticateOAuth {
+    string provider_id = 1;
+    string authorization_code = 2;
+    string state = 3;
+    string redirect_uri = 4;
+    string display_name = 5;
+}
+
 message ClientMessage {
     oneof payload {
         JoinQueue                       joinQueue = 1;
@@ -176,6 +187,8 @@ message ClientMessage {
         UpdateDisplayName               updateDisplayName = 24;
         CancelQueue                     cancelQueue = 25;
         OpenSealedPool                  openSealedPool = 26;
+        GetAuthProviders                getAuthProviders = 27;
+        AuthenticateOAuth               authenticateOAuth = 28;
     }
 }
 

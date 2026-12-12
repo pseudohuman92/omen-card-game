@@ -8,6 +8,7 @@ const ThemeManager = preload("res://src/Themes/ThemeManager.gd")
 const NAV_FONT = preload("res://assets/fonts/BarlowCondensed-SemiBold-Navigation.tres")
 
 signal account_changed()
+signal signed_out()
 
 var _socket
 var _panel: PanelContainer
@@ -177,9 +178,9 @@ func _build_ui() -> void:
 
 	_logout_btn = Button.new()
 	_logout_btn.name = "LogoutButton"
-	_logout_btn.text = "LOG OUT"
+	_logout_btn.text = "SIGN OUT / SWITCH ACCOUNT"
 	_logout_btn.theme_type_variation = &"GhostButton"
-	_logout_btn.custom_minimum_size = Vector2(140, 40)
+	_logout_btn.custom_minimum_size = Vector2(230, 40)
 	_logout_btn.pressed.connect(_on_logout)
 	logout_row.add_child(_logout_btn)
 
@@ -194,9 +195,15 @@ func _refresh_fields() -> void:
 	var dn: String = str(summary.get("display_name", ""))
 	if dn.is_empty():
 		dn = "Guest"
+	var linked: Array = summary.get("linked_providers", [])
+	var linked_suffix: String = ""
+	if not linked.is_empty():
+		linked_suffix = " · Linked: " + ", ".join(linked)
 	if bool(summary.get("is_registered", false)):
-		_status_label.text = "Signed in as %s (%s) · Registered" % [dn, str(summary.get("email", ""))]
-		_upgrade_btn.disabled = true
+		var email_str: String = str(summary.get("email", ""))
+		var id_part: String = " (%s)" % email_str if not email_str.is_empty() else ""
+		_status_label.text = "Signed in as %s%s · Registered%s" % [dn, id_part, linked_suffix]
+		_upgrade_btn.disabled = not email_str.is_empty()
 	else:
 		_status_label.text = "Signed in as %s · Guest Session (zero-friction)" % dn
 		_upgrade_btn.disabled = false
@@ -270,3 +277,4 @@ func _on_logout_response(resp: Dictionary) -> void:
 	_refresh_fields()
 	account_changed.emit()
 	_close_socket()
+	signed_out.emit()

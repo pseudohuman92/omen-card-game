@@ -22,6 +22,16 @@ signal account_response_received(account_dict)
 signal logout_received(logout_dict)
 signal queue_cancelled(cancelled, game_type, status_message)
 signal sealed_pool_opened(pool_dict, rejected, error_message)
+signal socket_opened()
+signal auth_providers_received(providers_list, guest_enabled, email_enabled)
+
+var auto_authenticate: bool = true
+
+func _send_authenticate() -> void:
+	if not auto_authenticate:
+		socket_opened.emit()
+		return
+	super._send_authenticate()
 
 func joinQueue(type):
 	var pending_run_id: String = RunStateStore.consume_pending_run_match_id()
@@ -230,6 +240,33 @@ func update_display_name(display_name: String):
 	req.set_display_name(display_name.strip_edges())
 	return send_message(cm)
 
+func get_auth_providers():
+	var cm = GS.ClientMessages.ClientMessage.new()
+	cm.new_getAuthProviders()
+	return send_message(cm)
+
+func authenticate_session(session_token: String = "", display_name: String = ""):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var auth = cm.new_authenticate()
+	if not session_token.is_empty():
+		auth.set_sessionToken(session_token)
+	if not display_name.is_empty():
+		auth.set_displayName(display_name.strip_edges())
+	return send_message(cm)
+
+func authenticate_oauth(provider_id: String, auth_code: String, state: String,
+		redirect_uri: String = "", display_name: String = ""):
+	var cm = GS.ClientMessages.ClientMessage.new()
+	var req = cm.new_authenticateOAuth()
+	req.set_provider_id(provider_id.strip_edges().to_lower())
+	req.set_authorization_code(auth_code.strip_edges())
+	req.set_state(state.strip_edges())
+	if not redirect_uri.is_empty():
+		req.set_redirect_uri(redirect_uri.strip_edges())
+	if not display_name.is_empty():
+		req.set_display_name(display_name.strip_edges())
+	return send_message(cm)
+
 func decode_proto_message(data):
 	var probe = GS.ServerMessages.ServerMessage.new()
 	if probe.from_bytes(data) == GS.ServerMessages.PB_ERR.NO_ERRORS:
@@ -352,6 +389,15 @@ func decode_proto_message(data):
 			if not rejected and sp.get_pool() != null:
 				pool_dict = FormatModeStore.store_sealed_pool_from_proto(sp.get_pool())
 			sealed_pool_opened.emit(pool_dict, rejected, err_msg)
+			return
+		elif probe.has_authProvidersResponse():
+			GS.is_waiting = false
+			var apr = probe.get_authProvidersResponse()
+			var providers: Array = AccountStateStore.store_auth_providers(apr)
+			auth_providers_received.emit(
+				providers,
+				bool(apr.get_guest_enabled()),
+				bool(apr.get_email_password_enabled()))
 			return
 	return super.decode_proto_message(data)
 

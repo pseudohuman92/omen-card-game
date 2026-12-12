@@ -42,6 +42,15 @@ Deliver a polished, Dark Low Fantasy **Login Screen** as the unified entry exper
 
 ## Acceptance Criteria
 
-- [ ] Dedicated Dark Low Fantasy `LoginScreen` offers Email/Password (*Sign In* / *Create Account*), common federated login buttons (*Google*, *Discord*, *GitHub*, *itch.io*), and a prominent *"Play as Guest"* button, with auto-resume for valid sessions and clean Sign-Out back to `LoginScreen`.
-- [ ] Server-authoritative pluggable `OAuthProviderRegistry` + additive proto (`GetAuthProviders`, `AuthenticateOAuth`) supports env-configured providers, CSRF `state` checks, `PlayerProfileRecord` linking, and zero hardcoded secrets (`Guides/docs/AUTH_LOGIN_DESIGN.md` indexed in `Guides/README.md`).
-- [ ] Full local verification passes (`protocol_schema.py --check`, Server JUnit, Client headless suites, `--port 0` integration, Python suites, and `xvfb-run -a` screenshots).
+- [x] Dedicated Dark Low Fantasy `LoginScreen` offers Email/Password (*Sign In* / *Create Account*), common federated login buttons (*Google*, *Discord*, *GitHub*, *itch.io*), and a prominent *"Play as Guest"* button, with auto-resume for valid sessions and clean Sign-Out back to `LoginScreen`.
+- [x] Server-authoritative pluggable `OAuthProviderRegistry` + additive proto (`GetAuthProviders`, `AuthenticateOAuth`) supports env-configured providers, CSRF `state` checks, `PlayerProfileRecord` linking, and zero hardcoded secrets (`Guides/docs/AUTH_LOGIN_DESIGN.md` indexed in `Guides/README.md`).
+- [x] Full local verification passes (`protocol_schema.py --check`, Server JUnit, Client headless suites, `--port 0` integration, Python suites, and `xvfb-run -a` screenshots).
+
+## Local Verification (2026-12-12)
+
+- `python3 Scripts/protocol_schema.py --check` → PASS (exit 0)
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py server` → PASS (`tests=1661, failures=0, errors=0, skipped=0`)
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py client --suite all` → PASS (`11/11` suites: `regression`, `menu_and_assets` incl. `suite_auth_login.gd`, `deck_collection`, `socket_transport`, `sound_effects`, `tutorial_flow`, `incremental_updates`, `zone_movement`, `card_ui_controls`, `draft_builder`, `touch_controls`)
+- `python3 .agents/skills/omen-verify/scripts/run_quiet_tests.py python` → PASS (`tests=120, failures=0, errors=0, skipped=1`)
+- `python3 Scripts/run_backend_integration.py --root . --report /tmp/auth_ui_int.json --port 0 --scenario full` → PASS (`checks=146, failures=0`)
+- `OMEN_LOGIN_SHOTS_DIR=/tmp/omen-login-screenshots xvfb-run -a -s "-screen 0 1920x1080x24" godot --path Client --rendering-driver opengl3 res://tests/login_ui_visual_check.tscn` → PASS (4/4 screenshots inspected via `view_file`: `login_01_desktop_1080p.png`, `login_02_desktop_720p_create.png`, `login_03_mobile_compact.png`, `login_04_auto_resume.png`)

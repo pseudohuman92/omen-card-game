@@ -92,6 +92,33 @@ public class GeneralEndpoint {
 
     private void handleAuthentication(Session currentSession, ClientMessage cm) {
         GameServer server = getGameServer();
+        if (cm.hasGetAuthProviders()) {
+            server.handleGetAuthProviders(this);
+            return;
+        }
+        if (cm.hasAuthenticateOAuth()) {
+            com.visitor.protocol.ClientMessages.AuthenticateOAuth req = cm.getAuthenticateOAuth();
+            SessionRegistry.IssuedSession issued = server.authenticateOAuth(
+                    null,
+                    req.getProviderId(),
+                    req.getAuthorizationCode(),
+                    req.getState(),
+                    req.getRedirectUri(),
+                    req.getDisplayName(),
+                    this);
+            if (issued == null) {
+                return;
+            }
+            this.sessionId = issued.record.sessionId;
+            this.tokenHashHex = issued.record.tokenHashHex;
+            this.playerName = issued.record.displayName;
+            this.authenticated = true;
+            EndpointSecuritySupport.cancelFuture(this.authTimeoutFuture);
+            this.authTimeoutFuture = null;
+            LOG.info(() -> "Profile authenticated via OAuth provider=" + req.getProviderId() + " sessionId=" + sessionId);
+            server.addAuthenticatedConnection(issued.record, issued.rawToken, this);
+            return;
+        }
         if (cm.hasAccountLogin()) {
             com.visitor.protocol.ClientMessages.AccountLogin req = cm.getAccountLogin();
             SessionRegistry.IssuedSession issued = server.authenticateRegisteredAccount(
@@ -458,6 +485,31 @@ public class GeneralEndpoint {
             case UPDATEDISPLAYNAME: {
                 com.visitor.protocol.ClientMessages.UpdateDisplayName req = cm.getUpdateDisplayName();
                 gameServer.updateDisplayName(sessionId, req.getDisplayName(), this);
+                break;
+            }
+            case GETAUTHPROVIDERS:
+                gameServer.handleGetAuthProviders(this);
+                break;
+            case AUTHENTICATEOAUTH: {
+                com.visitor.protocol.ClientMessages.AuthenticateOAuth req = cm.getAuthenticateOAuth();
+                SessionRegistry.IssuedSession issued = gameServer.authenticateOAuth(
+                        sessionId,
+                        req.getProviderId(),
+                        req.getAuthorizationCode(),
+                        req.getState(),
+                        req.getRedirectUri(),
+                        req.getDisplayName(),
+                        this);
+                if (issued != null) {
+                    UUID oldSessionId = this.sessionId;
+                    if (oldSessionId != null && !oldSessionId.equals(issued.record.sessionId)) {
+                        gameServer.removeAuthenticatedConnection(oldSessionId, this);
+                    }
+                    this.sessionId = issued.record.sessionId;
+                    this.tokenHashHex = issued.record.tokenHashHex;
+                    this.playerName = issued.record.displayName;
+                    gameServer.addAuthenticatedConnection(issued.record, issued.rawToken, this);
+                }
                 break;
             }
             default:

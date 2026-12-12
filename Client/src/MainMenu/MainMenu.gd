@@ -168,7 +168,16 @@ func _build_account_controls() -> void:
 	if not is_instance_valid(account_panel):
 		account_panel = AccountPanel.new()
 		account_panel.account_changed.connect(refresh_account_badge)
+		if account_panel.has_signal("signed_out"):
+			account_panel.signed_out.connect(_on_account_signed_out)
 		add_child(account_panel)
+
+var navigate_to_login_on_logout: bool = true
+
+func _on_account_signed_out() -> void:
+	refresh_account_badge()
+	if navigate_to_login_on_logout and is_inside_tree() and get_tree() != null:
+		get_tree().change_scene_to_file("res://src/Auth/LoginScreen.tscn")
 
 func open_account_panel() -> void:
 	_build_account_controls()
