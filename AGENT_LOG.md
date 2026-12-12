@@ -109,3 +109,11 @@
   - Dedicated Dark Low Fantasy `LoginScreen` (`Client/src/Auth/LoginScreen.{tscn,gd}`), Email/Password (*Sign In* / *Create Account*, show/hide, inline validation, *Remember Me*), federated buttons (*Google*, *Discord*, *GitHub*, *itch.io*), prominent *"Play as Guest"*, auto-resume (`"Signing in..."`), clean Sign-Out back to `LoginScreen`, Server `OAuthProviderRegistry` + `OfflineMockOAuthProvider` + additive proto (`GetAuthProviders`, `AuthenticateOAuth`), and `Guides/docs/AUTH_LOGIN_DESIGN.md`.
   - Verified: `protocol` PASS, `server` `1,661/1,661`, Client `11/11` (incl. `suite_auth_login.gd`), `python` `120/120`, `integration:full` `146/146`, `xvfb-run -a` `4/4` screenshots inspected.
 - **Launched `OMEN-HISTORY-001` (`Model: "pro"`, ∥ active `OMEN-BALANCE-004`):** Cloud decks in `DeckSelect`, player profile stats, match history & Replay Viewer.
+
+## 2026-12-12 — OMEN-BALANCE-004 Merged (`d05d558ab081`)
+- **Merged `OMEN-BALANCE-004` (`d05d558ab081`):**
+  - Synced all 7 approved card adjustments 1:1 across `Guides/omen_cards.json` & Java (`set2.MnemonicReclaimer` `{B}{P}` 2/4, `set2.AshenReclaimer` `{P}{R}` 4/4, `set2.MemorialWard` cost 2, `set2.DefensiveCalculation` & `set2.PredictiveShielding` `{B}{Y}` + `Forecast 1`, `base.NeuralShutdown` `{B}{B}`, `base.SignalInterruption` `{B}{B}{B}`); 0 color-pie violations.
+  - `Draft.sampleNormalizedPack` normalized all 10 hybrid pairs (`Purple/Red` Draft share `35.0% -> 15.0%`, 9/10 pairs drafted); tuned `DraftAi` & `AiStrategy` Purple sacrifice lines.
+  - Post-patch telemetry (`Guides/docs/SET2_BALANCE_REPORT.md` §7): Bo1 P1 `55.2% -> 50.5%`, Mono/Hybrid gap `17.1pp -> 8.6pp`, `Parallax Control` `85.7% -> 78.6%`, `Covenant-Strain` `35.7% -> 50.0%`, `PredictiveShielding` Draft pick `14.3% -> 81.8%` (`70.0%` WR), Sealed P1 `62.5% -> 56.3%`.
+  - Verified: `server` `1,660/1,660`, `python` `120/120`, `integration:full` `146/146`, `card_balance_audit.py --strict` PASS.
+- **Active Now:** `OMEN-HISTORY-001` (`Model: "pro"`). Next immediately on receipt: `OMEN-PALE-COURT-SHIFT-001`.
