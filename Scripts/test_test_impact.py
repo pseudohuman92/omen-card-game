@@ -338,5 +338,111 @@ class ImpactTests(unittest.TestCase):
         self.assertEqual(plan_proto["server_scope"], "full")
         self.assertEqual(plan_proto["integration"], "full")
 
+    def test_wave_8_to_11_client_subsystem_and_asset_mappings(self):
+        cases = {
+            "Client/tests/suite_bo3_sideboard.gd": ("deck_collection",),
+            "Client/tests/suite_social_lobby.gd": ("menu_and_assets",),
+            "Client/tests/suite_store.gd": ("menu_and_assets",),
+            "Client/tests/suite_coherence.gd": ("menu_and_assets",),
+            "Client/tests/suite_visual_fixes.gd": ("card_ui_controls",),
+            "Client/tests/OpsResilienceRegression.gd": ("menu_and_assets", "socket_transport"),
+            "Client/tests/OpsResilienceRegression.tscn": ("menu_and_assets", "socket_transport"),
+            "Client/src/Store/Store.gd": ("menu_and_assets",),
+            "Client/src/Store/StoreState.gd": ("menu_and_assets",),
+            "Client/src/Startup/CardArtDownloader.gd": ("menu_and_assets",),
+            "Client/src/DeckSelect/DeckSelectScreen.gd": ("menu_and_assets", "deck_collection", "touch_controls"),
+            "Client/src/Cards/ParallaxController.gd": ("deck_collection", "card_ui_controls", "touch_controls"),
+            "Client/src/MainMenu/Bo3StateStore.gd": ("menu_and_assets", "deck_collection", "touch_controls"),
+            "Client/src/MainMenu/RankedProfileSocket.gd": ("menu_and_assets", "socket_transport", "touch_controls"),
+            "Client/src/DeckBuilder/CardVariantPickerModal.gd": ("menu_and_assets", "deck_collection", "draft_builder", "touch_controls"),
+            "Client/src/GameBoard/RankedGameSocket.gd": ("regression", "menu_and_assets", "socket_transport", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls", "touch_controls"),
+            "Client/src/GameBoard/EmoteOverlay.gd": ("regression", "menu_and_assets", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls", "touch_controls"),
+            "Client/src/GameBoard/ActionLogDrawer.gd": ("regression", "menu_and_assets", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls", "touch_controls"),
+            "Client/assets/ui/emotes/emote_salute.png": ("menu_and_assets", "card_ui_controls"),
+            "Client/assets/ui/runs/run_banner.png": ("menu_and_assets",),
+            "Client/assets/ui/ranks/rank_gold.png": ("menu_and_assets",),
+            "Client/assets/ui/avatars/avatar_01.png": ("menu_and_assets", "card_ui_controls"),
+            "Client/assets/ui/kit/styles/panel_dark.tres": ("menu_and_assets", "deck_collection", "card_ui_controls"),
+            "Client/assets/ui/styles/panel_standard.tres": ("menu_and_assets", "deck_collection", "card_ui_controls"),
+            "Client/assets/ui/library/textures/parallax_1_transparent.png": ("menu_and_assets", "deck_collection", "card_ui_controls"),
+            "Client/assets/ui/omen_components/badge.png": ("menu_and_assets", "deck_collection", "card_ui_controls"),
+            "Client/assets/card-backs/omen_parallax_card_back.png": ("menu_and_assets", "deck_collection", "card_ui_controls"),
+            "Client/assets/card-components/Borders/Parallax.png": ("menu_and_assets", "deck_collection", "card_ui_controls"),
+            "Client/assets/shaders/card_parallax.gdshader": ("deck_collection", "card_ui_controls"),
+            "Client/assets/audio/knowledge_gain_parallax.wav": ("sound_effects",),
+            "Client/assets/music/menu_theme.ogg": ("sound_effects",),
+            "Client/assets/tutorial/screenshots/step1.png": ("tutorial_flow",),
+        }
+        for path, expected in cases.items():
+            with self.subTest(path=path):
+                self.assertEqual(client_selection([path]), expected)
+
+    def test_wave_8_to_11_server_subsystem_mappings_live_repo(self):
+        from test_impact import (
+            BO3_TESTS,
+            DELTA_SYNC_TESTS,
+            EMOTE_TESTS,
+            OBSERVABILITY_TESTS,
+            OPS_SECURITY_TESTS,
+            PERSISTENCE_TESTS,
+            RANKED_TESTS,
+            RUNS_TESTS,
+            SOCIAL_TESTS,
+            STORE_TESTS,
+            TUTORIAL_TESTS,
+        )
+        repo_root = str(Path(__file__).resolve().parent.parent)
+        cases = {
+            "Server/src/main/java/com/visitor/server/Bo3Series.java": BO3_TESTS,
+            "Server/src/main/java/com/visitor/game/Bo3SideboardValidator.java": BO3_TESTS,
+            "Server/src/main/java/com/visitor/server/RunMatchmakingQueue.java": RUNS_TESTS,
+            "Server/src/main/java/com/visitor/server/TournamentRunValidator.java": RUNS_TESTS,
+            "Server/src/main/java/com/visitor/game/EmoteRegistry.java": EMOTE_TESTS,
+            "Server/src/main/java/com/visitor/server/EmoteRateLimiter.java": EMOTE_TESTS,
+            "Server/src/main/java/com/visitor/store/CosmeticStoreService.java": STORE_TESTS,
+            "Server/src/main/java/com/visitor/store/CosmeticCatalog.java": STORE_TESTS,
+            "Server/src/main/java/com/visitor/server/PrivateLobbyManager.java": SOCIAL_TESTS,
+            "Server/src/main/java/com/visitor/server/SpectatorEndpoint.java": SOCIAL_TESTS,
+            "Server/src/main/java/com/visitor/server/RankedMatchmakingQueue.java": RANKED_TESTS,
+            "Server/src/main/java/com/visitor/server/RatingCalculator.java": RANKED_TESTS,
+            "Server/src/main/java/com/visitor/server/SessionRegistry.java": OPS_SECURITY_TESTS,
+            "Server/src/main/java/com/visitor/server/IpConnectionLimiter.java": OPS_SECURITY_TESTS,
+            "Server/src/main/java/com/visitor/server/QueueDodgeTracker.java": OPS_SECURITY_TESTS,
+            "Server/src/main/java/com/visitor/server/PasswordHasher.java": OPS_SECURITY_TESTS,
+            "Server/src/main/java/com/visitor/server/HealthHandler.java": OBSERVABILITY_TESTS,
+            "Server/src/main/java/com/visitor/server/ServerLogging.java": OBSERVABILITY_TESTS,
+            "Server/src/main/java/com/visitor/game/tutorial/TutorialSession.java": TUTORIAL_TESTS,
+            "Server/src/main/java/com/visitor/server/TutorialEndpoint.java": TUTORIAL_TESTS,
+            "Server/src/main/java/com/visitor/game/GameStateDeltaBuilder.java": DELTA_SYNC_TESTS,
+            "Server/src/main/java/com/visitor/persistence/InMemoryPersistenceProvider.java": PERSISTENCE_TESTS,
+            "Server/src/main/java/com/visitor/persistence/ReplayCodec.java": PERSISTENCE_TESTS,
+            "Server/src/main/java/com/visitor/card/CardVariantRegistry.java": ("com.visitor.card.CardVariantAndFoilTest",),
+        }
+        for path, expected in cases.items():
+            with self.subTest(path=path):
+                self.assertEqual(server_selection([path], repo_root), sorted(expected))
+
+        # Shared GameServer.java still conservatively falls back to full suite.
+        self.assertEqual(server_selection(["Server/src/main/java/com/visitor/server/GameServer.java"], repo_root), [])
+
+    def test_all_server_impact_entries_and_targets_exist_in_live_repo(self):
+        from test_impact import SERVER_IMPACT
+        repo_root = Path(__file__).resolve().parent.parent
+        for src_path, test_classes in SERVER_IMPACT.items():
+            with self.subTest(src_path=src_path):
+                self.assertTrue((repo_root / src_path).is_file(), f"Missing mapped source file: {src_path}")
+                for cls in test_classes:
+                    test_file = repo_root / "Server/src/test/java" / (cls.replace(".", "/") + ".java")
+                    self.assertTrue(test_file.is_file(), f"Missing mapped test file: {test_file} for {src_path}")
+
+    def test_all_client_suite_files_in_repo_have_explicit_mappings(self):
+        repo_root = Path(__file__).resolve().parent.parent
+        for suite_file in sorted((repo_root / "Client/tests").glob("suite_*.gd")):
+            rel = suite_file.relative_to(repo_root).as_posix()
+            with self.subTest(suite=rel):
+                selected = client_selection([rel])
+                self.assertNotEqual(selected, CLIENT, f"{rel} fell back to full CLIENT instead of targeted suite")
+                self.assertEqual(len(selected), 1, f"{rel} should map to 1 owning suite, got {selected}")
+
 if __name__ == "__main__":
     unittest.main()

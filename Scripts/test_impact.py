@@ -22,15 +22,32 @@ SET_CARD = re.compile(r"Server/src/main/java/com/visitor/sets/(?:base|set2|token
 # unclassified paths deliberately fall back to all suites.
 CLIENT_IMPACT = (
     ("Client/src/Tutorial/", ("tutorial_flow",)),
+    ("Client/assets/tutorial/", ("tutorial_flow",)),
     ("Client/assets/sound/", ("sound_effects",)),
+    ("Client/assets/audio/", ("sound_effects",)),
+    ("Client/assets/music/", ("sound_effects",)),
     ("Client/assets/shaders/", ("card_ui_controls", "deck_collection")),
+    ("Client/assets/ui/emotes/", ("menu_and_assets", "card_ui_controls")),
+    ("Client/assets/ui/runs/", ("menu_and_assets",)),
+    ("Client/assets/ui/ranks/", ("menu_and_assets",)),
+    ("Client/assets/ui/avatars/", ("menu_and_assets", "card_ui_controls")),
+    ("Client/assets/ui/kit/", ("menu_and_assets", "deck_collection", "card_ui_controls")),
+    ("Client/assets/ui/styles/", ("menu_and_assets", "deck_collection", "card_ui_controls")),
+    ("Client/assets/ui/library/", ("menu_and_assets", "deck_collection", "card_ui_controls")),
+    ("Client/assets/ui/omen_components/", ("menu_and_assets", "deck_collection", "card_ui_controls")),
+    ("Client/assets/card-backs/", ("menu_and_assets", "deck_collection", "card_ui_controls")),
+    ("Client/assets/card-components/", ("menu_and_assets", "deck_collection", "card_ui_controls")),
     ("Client/src/GameBoard/", ("regression", "incremental_updates", "zone_movement", "card_ui_controls", "tutorial_flow", "touch_controls")),
     ("Client/src/Draft/", ("draft_builder", "socket_transport", "touch_controls")),
     ("Client/src/DeckBuilder/", ("deck_collection", "draft_builder", "touch_controls")),
+    ("Client/src/DeckSelect/", ("menu_and_assets", "deck_collection", "touch_controls")),
     ("Client/src/MainMenu/", ("menu_and_assets", "touch_controls")),
     ("Client/src/Runs/", ("menu_and_assets", "draft_builder", "touch_controls")),
+    ("Client/src/Store/", ("menu_and_assets",)),
+    ("Client/src/Startup/", ("menu_and_assets",)),
     ("Client/tests/sound_effects.", ("sound_effects",)),
     ("Client/tests/tutorial_flow.", ("tutorial_flow",)),
+    ("Client/tests/OpsResilienceRegression.", ("menu_and_assets", "socket_transport")),
 )
 # Exact suite files are isolated; unknown test helpers remain shared.
 ISOLATED_CLIENT_TESTS = {
@@ -49,8 +66,20 @@ ISOLATED_CLIENT_TESTS = {
 CLIENT_EXACT = {
     **ISOLATED_CLIENT_TESTS,
     "Client/tests/suite_tournament_runs.gd": ("menu_and_assets",),
-    "Client/tests/suite_emotes.gd": ("card_ui_controls",),
+    "Client/tests/suite_social_lobby.gd": ("menu_and_assets",),
+    "Client/tests/suite_store.gd": ("menu_and_assets",),
+    "Client/tests/suite_coherence.gd": ("menu_and_assets",),
+    "Client/tests/suite_bo3_sideboard.gd": ("deck_collection",),
     "Client/tests/suite_card_variants.gd": ("deck_collection",),
+    "Client/tests/suite_emotes.gd": ("card_ui_controls",),
+    "Client/tests/suite_visual_fixes.gd": ("card_ui_controls",),
+    "Client/src/Cards/ParallaxController.gd": ("deck_collection", "card_ui_controls", "touch_controls"),
+    "Client/src/MainMenu/Bo3StateStore.gd": ("menu_and_assets", "deck_collection", "touch_controls"),
+    "Client/src/MainMenu/RankedProfileSocket.gd": ("menu_and_assets", "socket_transport", "touch_controls"),
+    "Client/src/DeckBuilder/CardVariantPickerModal.gd": ("menu_and_assets", "deck_collection", "draft_builder", "touch_controls"),
+    "Client/src/GameBoard/RankedGameSocket.gd": ("regression", "menu_and_assets", "socket_transport", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls", "touch_controls"),
+    "Client/src/GameBoard/EmoteOverlay.gd": ("regression", "menu_and_assets", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls", "touch_controls"),
+    "Client/src/GameBoard/ActionLogDrawer.gd": ("regression", "menu_and_assets", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls", "touch_controls"),
     "Client/src/GlobalScripts/SoundEffects.gd": ("sound_effects", "regression", "tutorial_flow", "incremental_updates", "zone_movement", "card_ui_controls"),
     "Client/src/GameSocket.gd": ("regression", "socket_transport", "touch_controls"),
     "Client/src/ServerSocket.gd": ("socket_transport",),
@@ -121,6 +150,51 @@ TRANSFORM_TESTS = (
     "com.visitor.sets.OmenCards001CombatAndGraveyardRegressionTest",
     "com.visitor.sets.OmenCards001YellowAegisRegressionTest",
 )
+BO3_TESTS = (
+    "com.visitor.server.Bo3SeriesAndSideboardTest",
+    "com.visitor.server.MultiplayerResilienceOpsTest",
+    "com.visitor.server.ConcurrencyAndLeakSoakTest",
+)
+RUNS_TESTS = (
+    "com.visitor.server.TournamentRunsTest",
+    "com.visitor.server.ConcurrencyAndLeakSoakTest",
+)
+EMOTE_TESTS = (
+    "com.visitor.server.EmoteRelayAndRateLimitTest",
+)
+STORE_TESTS = (
+    "com.visitor.store.CosmeticStoreTest",
+    "com.visitor.DynamoDbPersistenceTest",
+)
+SOCIAL_TESTS = (
+    "com.visitor.server.PrivateLobbyAndSpectatorTest",
+    "com.visitor.server.ConcurrencyAndLeakSoakTest",
+)
+RANKED_TESTS = (
+    "com.visitor.server.RankedMatchmakingTest",
+)
+OPS_SECURITY_TESTS = (
+    "com.visitor.server.EndpointSecurityAndAuthTest",
+    "com.visitor.server.MultiplayerResilienceOpsTest",
+    "com.visitor.server.ConcurrencyAndLeakSoakTest",
+)
+OBSERVABILITY_TESTS = (
+    "com.visitor.server.ServerObservabilityTest",
+    "com.visitor.server.MultiplayerResilienceOpsTest",
+)
+TUTORIAL_TESTS = (
+    "com.visitor.server.TutorialFlowTest",
+)
+DELTA_SYNC_TESTS = (
+    "com.visitor.server.DeltaSyncProtocolTest",
+)
+PERSISTENCE_TESTS = (
+    "com.visitor.DynamoDbPersistenceTest",
+    "com.visitor.server.TournamentRunsTest",
+    "com.visitor.store.CosmeticStoreTest",
+    "com.visitor.server.RankedMatchmakingTest",
+    "com.visitor.server.MultiplayerResilienceOpsTest",
+)
 SERVER_IMPACT = {
     "Server/src/main/java/com/visitor/game/DraftAi.java": DRAFT_TESTS,
     "Server/src/main/java/com/visitor/game/Draft.java": DRAFT_TESTS,
@@ -135,6 +209,70 @@ SERVER_IMPACT = {
     "Server/src/main/java/com/visitor/game/Transforming.java": TRANSFORM_TESTS,
     "Server/src/main/java/com/visitor/card/CardFlavorCatalog.java": ("com.visitor.sets.OmenLore006RegressionTest",),
     "Server/src/main/java/com/visitor/card/CardVariantRegistry.java": ("com.visitor.card.CardVariantAndFoilTest",),
+    "Server/src/main/java/com/visitor/game/Bo3SideboardValidator.java": BO3_TESTS,
+    "Server/src/main/java/com/visitor/server/Bo3Series.java": BO3_TESTS,
+    "Server/src/main/java/com/visitor/server/RunMatchmakingQueue.java": RUNS_TESTS,
+    "Server/src/main/java/com/visitor/server/TournamentRunValidator.java": RUNS_TESTS,
+    "Server/src/main/java/com/visitor/game/EmoteRegistry.java": EMOTE_TESTS,
+    "Server/src/main/java/com/visitor/server/EmoteRateLimiter.java": EMOTE_TESTS,
+    "Server/src/main/java/com/visitor/store/CosmeticCatalog.java": STORE_TESTS,
+    "Server/src/main/java/com/visitor/store/CosmeticCategory.java": STORE_TESTS,
+    "Server/src/main/java/com/visitor/store/CosmeticItem.java": STORE_TESTS,
+    "Server/src/main/java/com/visitor/store/CosmeticStoreService.java": STORE_TESTS,
+    "Server/src/main/java/com/visitor/store/CurrencyPurchaseProvider.java": STORE_TESTS,
+    "Server/src/main/java/com/visitor/store/CurrencyRewardPolicy.java": STORE_TESTS,
+    "Server/src/main/java/com/visitor/store/OfflineTestReceiptProvider.java": STORE_TESTS,
+    "Server/src/main/java/com/visitor/store/PurchaseProvider.java": STORE_TESTS,
+    "Server/src/main/java/com/visitor/store/ReceiptVerificationProvider.java": STORE_TESTS,
+    "Server/src/main/java/com/visitor/store/StoreEntitlementPolicy.java": STORE_TESTS,
+    "Server/src/main/java/com/visitor/server/PrivateLobbyManager.java": SOCIAL_TESTS,
+    "Server/src/main/java/com/visitor/server/SpectatorEndpoint.java": SOCIAL_TESTS,
+    "Server/src/main/java/com/visitor/server/RankedMatchmakingQueue.java": RANKED_TESTS,
+    "Server/src/main/java/com/visitor/server/RankTier.java": RANKED_TESTS,
+    "Server/src/main/java/com/visitor/server/RatingCalculator.java": RANKED_TESTS,
+    "Server/src/main/java/com/visitor/server/IpConnectionLimiter.java": OPS_SECURITY_TESTS,
+    "Server/src/main/java/com/visitor/server/QueueDodgeTracker.java": OPS_SECURITY_TESTS,
+    "Server/src/main/java/com/visitor/server/PasswordHasher.java": OPS_SECURITY_TESTS,
+    "Server/src/main/java/com/visitor/server/TokenBucketRateLimiter.java": OPS_SECURITY_TESTS,
+    "Server/src/main/java/com/visitor/server/SessionRegistry.java": OPS_SECURITY_TESTS,
+    "Server/src/main/java/com/visitor/server/HealthHandler.java": OBSERVABILITY_TESTS,
+    "Server/src/main/java/com/visitor/server/HealthServlet.java": OBSERVABILITY_TESTS,
+    "Server/src/main/java/com/visitor/server/ServerLogging.java": OBSERVABILITY_TESTS,
+    "Server/src/main/java/com/visitor/game/tutorial/ScriptedTutorialOpponent.java": TUTORIAL_TESTS,
+    "Server/src/main/java/com/visitor/game/tutorial/TutorialScenarioCatalog.java": TUTORIAL_TESTS,
+    "Server/src/main/java/com/visitor/game/tutorial/TutorialSession.java": TUTORIAL_TESTS,
+    "Server/src/main/java/com/visitor/game/tutorial/TutorialStepGuard.java": TUTORIAL_TESTS,
+    "Server/src/main/java/com/visitor/game/tutorial/TutorialStep.java": TUTORIAL_TESTS,
+    "Server/src/main/java/com/visitor/server/TutorialEndpoint.java": TUTORIAL_TESTS,
+    "Server/src/main/java/com/visitor/game/GameStateDeltaBuilder.java": DELTA_SYNC_TESTS,
+    "Server/src/main/java/com/visitor/persistence/AsyncMatchLogWriter.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/CosmeticPurchaseCommit.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/DeckRepository.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/DynamoDbDeckRepository.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/DynamoDbMatchLogRepository.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/DynamoDbPersistenceProvider.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/DynamoDbProfileRepository.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/DynamoDbReplayBlobStore.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/DynamoDbSessionRepository.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/DynamoDbTournamentRunRepository.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/InMemoryPersistenceProvider.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/MatchLogRepository.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/MatchRankDeltaRecord.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/MatchSummaryRecord.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/PersistenceConfig.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/PersistenceFactory.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/PersistenceProvider.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/PlayerProfileRecord.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/PlayerRankRecord.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/ProfileRepository.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/ReplayBlobStore.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/ReplayCodec.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/SavedDeckRecord.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/SessionRecord.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/SessionRepository.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/StoreTransactionRecord.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/TournamentRunRecord.java": PERSISTENCE_TESTS,
+    "Server/src/main/java/com/visitor/persistence/TournamentRunRepository.java": PERSISTENCE_TESTS,
 }
 
 # Non-set main files that legitimately reference concrete card classes by name.
