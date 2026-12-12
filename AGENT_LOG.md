@@ -19,3 +19,16 @@
   1. `OMEN-CLIENT-POLISH-002` (P1, 15 pure-Client visual/icon/border/text-bg/parallax fixes + parent-generated icons/frames)
   2. `OMEN-BALANCE-003` (P2, 272-card/Draft/Bo3 balance sim audit — escalates any card stat/text proposals before mutating cards)
   3. `OMEN-FACTION-006` (P2, 6th faction fantasy/supernatural races proposal + concept art — stops at `FACTION-6-GATE` before mutating canon `Lore/`/`Guides/`)
+
+## 2026-12-12 — OMEN-FACTION-006 Phase 1 Merged (`458db063b0a9`) — ESCALATION: `FACTION-6-GATE`
+- **Merged Phase 1 Proposal (zero canon `Lore/`/`Guides/`/`Server/`/`Client/` mutations):**
+  - `Guides/docs/FACTION_006_DESIGN_PROPOSAL.md` (**The Pale Court**, `{T}` Moonstone Teal — 5 grounded supernatural lineages: Twilight Fae, Dusk-Vampires, Moonlit Gargoyles, Lycan Pack-Stalkers, Bog-Dryads & Spirit-Weavers; 14 OMEN-templated sample cards; 5 new dual-color pairs `{B}{T}`, `{G}{T}`, `{P}{T}`, `{R}{T}`, `{T}{Y}`).
+  - 6 concept artworks in `Card Art/concepts/faction_006/` (`512×512` RGBA crest + five `750×1050` RGB lineage concepts).
+  - Verified: `artwork_audit.py --strict` PASS, `python` `107/107` PASS.
+- **Decisions Awaiting Explicit User Approval (`FACTION-6-GATE`):**
+  1. **Faction Name:** (A, rec) **The Pale Court** vs (B) The Veilward Kin vs (C) The Moonward Pact.
+  2. **Color & Symbol:** (A, rec) **Moonstone Teal `{T}`** (avoids `{S}` Shield collision) vs (B) Silver `{M}` vs (C) Pale `{W}`.
+  3. **Lineage Roster:** (A, rec) Keep all 5 lineages incl. Dusk-Vampires (Covenant Patron schism) vs (B) reserve Vampires for Purple/`{P}{T}` and swap to Wight-Knights.
+  4. **Signature Mechanics:** (A, rec) **`Veil N` + `Nocturne` + Primary `Vigilance`** vs (B) replace `Nocturne` with `Kinship N` tribal keyword.
+  5. **`Veil N` Timing:** (A, rec) Static targeting-cost surcharge at cast/activation vs (B) MTG Ward-style stack trigger.
+- **Still Running in Wave 12B:** `OMEN-CLIENT-POLISH-002` (P1) and `OMEN-BALANCE-003` (P2) — continuing autonomously on all unblocked goals while awaiting your `FACTION-6-GATE` rulings!
