@@ -181,6 +181,24 @@ public final class CosmeticStoreService {
                 }
                 return false;
             }
+            case CARD_FRAME: {
+                for (String encoded : profile.selectedCardVariants.values()) {
+                    CardVariantRegistry.CardVariantSpec spec = CardVariantRegistry.CardVariantSpec.decodeStorageValue(encoded);
+                    if (spec.textless == item.textless && item.textless) {
+                        return true;
+                    }
+                }
+                return false;
+            }
+            case PARALLAX: {
+                for (String encoded : profile.selectedCardVariants.values()) {
+                    CardVariantRegistry.CardVariantSpec spec = CardVariantRegistry.CardVariantSpec.decodeStorageValue(encoded);
+                    if (spec.parallaxEnabled == item.parallaxEnabled && item.parallaxEnabled) {
+                        return true;
+                    }
+                }
+                return false;
+            }
             default:
                 return false;
         }
@@ -445,7 +463,8 @@ public final class CosmeticStoreService {
                 CardVariantRegistry.CardVariantSpec existing =
                         CardVariantRegistry.CardVariantSpec.decodeStorageValue(existingEncoded);
                 CardVariantRegistry.CardVariantSpec next =
-                        new CardVariantRegistry.CardVariantSpec(item.variantId, existing.foilStyle);
+                        new CardVariantRegistry.CardVariantSpec(
+                                item.variantId, existing.foilStyle, existing.textless, existing.parallaxEnabled);
                 profileRepository.updateCardVariantPreference(playerId, canonicalCard, next.encodeStorageValue(), now);
                 resp.setEquippedThemeId(profile.equippedThemeId)
                         .setEquippedCardBackId(profile.equippedCardBackId)
@@ -470,7 +489,60 @@ public final class CosmeticStoreService {
                 CardVariantRegistry.CardVariantSpec existing =
                         CardVariantRegistry.CardVariantSpec.decodeStorageValue(existingEncoded);
                 CardVariantRegistry.CardVariantSpec next =
-                        new CardVariantRegistry.CardVariantSpec(existing.artVariantId, item.foilStyle);
+                        new CardVariantRegistry.CardVariantSpec(
+                                existing.artVariantId, item.foilStyle, existing.textless, existing.parallaxEnabled);
+                profileRepository.updateCardVariantPreference(playerId, canonicalCard, next.encodeStorageValue(), now);
+                resp.setEquippedThemeId(profile.equippedThemeId)
+                        .setEquippedCardBackId(profile.equippedCardBackId)
+                        .setEquippedEmoteId(profile.equippedEmoteId)
+                        .setUpdatedCardVariant(next.toPreferenceProto(canonicalCard));
+                break;
+            }
+            case CARD_FRAME: {
+                String targetCard = (rawTargetCardId == null || rawTargetCardId.isBlank())
+                        ? item.targetId
+                        : rawTargetCardId.trim();
+                String canonicalCard = CardVariantRegistry.resolveCanonicalId(targetCard);
+                if (canonicalCard.isBlank() || !canonicalCard.contains(".")) {
+                    return ServerMessages.EquipCosmeticResponse.newBuilder()
+                            .setSuccess(false)
+                            .setItemId(item.itemId)
+                            .setCategory(item.category.toProto())
+                            .setErrorMessage("Invalid target card for textless frame.")
+                            .build();
+                }
+                String existingEncoded = profile.selectedCardVariants.get(canonicalCard);
+                CardVariantRegistry.CardVariantSpec existing =
+                        CardVariantRegistry.CardVariantSpec.decodeStorageValue(existingEncoded);
+                CardVariantRegistry.CardVariantSpec next =
+                        new CardVariantRegistry.CardVariantSpec(
+                                existing.artVariantId, existing.foilStyle, item.textless, existing.parallaxEnabled);
+                profileRepository.updateCardVariantPreference(playerId, canonicalCard, next.encodeStorageValue(), now);
+                resp.setEquippedThemeId(profile.equippedThemeId)
+                        .setEquippedCardBackId(profile.equippedCardBackId)
+                        .setEquippedEmoteId(profile.equippedEmoteId)
+                        .setUpdatedCardVariant(next.toPreferenceProto(canonicalCard));
+                break;
+            }
+            case PARALLAX: {
+                String targetCard = (rawTargetCardId == null || rawTargetCardId.isBlank())
+                        ? item.targetId
+                        : rawTargetCardId.trim();
+                String canonicalCard = CardVariantRegistry.resolveCanonicalId(targetCard);
+                if (canonicalCard.isBlank() || !canonicalCard.contains(".")) {
+                    return ServerMessages.EquipCosmeticResponse.newBuilder()
+                            .setSuccess(false)
+                            .setItemId(item.itemId)
+                            .setCategory(item.category.toProto())
+                            .setErrorMessage("Invalid target card for 3D parallax upgrade.")
+                            .build();
+                }
+                String existingEncoded = profile.selectedCardVariants.get(canonicalCard);
+                CardVariantRegistry.CardVariantSpec existing =
+                        CardVariantRegistry.CardVariantSpec.decodeStorageValue(existingEncoded);
+                CardVariantRegistry.CardVariantSpec next =
+                        new CardVariantRegistry.CardVariantSpec(
+                                existing.artVariantId, existing.foilStyle, existing.textless, item.parallaxEnabled);
                 profileRepository.updateCardVariantPreference(playerId, canonicalCard, next.encodeStorageValue(), now);
                 resp.setEquippedThemeId(profile.equippedThemeId)
                         .setEquippedCardBackId(profile.equippedCardBackId)

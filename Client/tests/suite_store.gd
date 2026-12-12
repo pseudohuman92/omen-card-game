@@ -179,10 +179,10 @@ static func run(ctx) -> void:
 		"Store header displays formatted Omen Shards balance badge")
 	ctx.expect(store.tab_buttons.size() == 4,
 		"Store renders all 4 category tabs (Featured, Card Variants, Themes & Backs, Emotes)")
-	ctx.expect(store.get_items_for_tab("featured").size() == 8,
-		"Featured tab surfaces 8 curated strictly-cosmetic items across categories")
-	ctx.expect(store.get_items_for_tab("card_variants").size() == 9,
-		"Card Variants tab surfaces all 5 flagship alt arts and 4 foil styles")
+	ctx.expect(store.get_items_for_tab("featured").size() == 10,
+		"Featured tab surfaces 10 curated strictly-cosmetic items across categories")
+	ctx.expect(store.get_items_for_tab("card_variants").size() == 11,
+		"Card Variants tab surfaces all 5 flagship alt arts, 4 foil styles, Textless Frame, and 3D Parallax")
 	ctx.expect(store.get_items_for_tab("themes").size() == 10,
 		"Themes & Backs tab surfaces all 5 themes and 5 card backs")
 	ctx.expect(store.get_items_for_tab("emotes").size() == 6,
@@ -247,6 +247,32 @@ static func run(ctx) -> void:
 		and CardVariantCatalog.get_preference("base.DirectorateApexRig")["art_variant_id"] == "alt_01"
 		and store.primary_action_button.text == "EQUIPPED",
 		"Instant equip applies acquired alt_01 variant immediately and marks store item EQUIPPED")
+
+	# OMEN-TEXTLESS-VARIANTS-001: Textless Frame & 3D Parallax Depth previews + stacking equip in Store.
+	store.select_tab("card_variants")
+	store.select_item("frame_textless")
+	await ctx.get_tree().process_frame
+	ctx.expect("TEXTLESS" in store.preview_caption_label.text,
+		"Store Card Variants tab renders live Full-Art Textless Frame preview")
+	store.open_confirm_modal(store._find_item("frame_textless"))
+	store._on_confirm_primary_pressed()
+	await ctx.get_tree().process_frame
+	store._on_confirm_primary_pressed()
+	await ctx.get_tree().process_frame
+	var rig_pref := CardVariantCatalog.get_preference("base.DirectorateApexRig")
+	ctx.expect(str(rig_pref["art_variant_id"]) == "alt_01" and bool(rig_pref["textless"]),
+		"Equipping frame_textless stacks with existing alt_01 preference without clobbering it")
+
+	store.select_item("parallax_depth")
+	await ctx.get_tree().process_frame
+	ctx.expect("PARALLAX" in store.preview_caption_label.text,
+		"Store Card Variants tab renders live 3D Parallax Depth preview")
+	O.set_animation_speed(MotionTokens.SPEED_REDUCED, false)
+	store.select_item("parallax_depth")
+	await ctx.get_tree().process_frame
+	ctx.expect("REDUCED MOTION" in store.preview_caption_label.text,
+		"Store 3D Parallax preview reacts to Reduced Motion with static depth indicator")
+	O.set_animation_speed(MotionTokens.SPEED_NORMAL, false)
 
 	store.queue_free()
 	StoreState.clear_all()

@@ -352,7 +352,8 @@ public class GeneralEndpoint {
             case SETCARDVARIANTPREFERENCE: {
                 com.visitor.protocol.ClientMessages.SetCardVariantPreference req = cm.getSetCardVariantPreference();
                 gameServer.setCardVariantPreference(sessionId, playerName,
-                        req.getCardId(), req.getArtVariantId(), req.getFoilStyle());
+                        req.getCardId(), req.getArtVariantId(), req.getFoilStyle(),
+                        req.getTextless(), req.getParallaxEnabled());
                 break;
             }
             case GETCARDVARIANTS:

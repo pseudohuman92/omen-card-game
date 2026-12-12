@@ -70,9 +70,11 @@ func _resolve_entries_from_collection(entries: Array) -> Dictionary:
 			return {"error": "Card not found in your collection: " + entry.set + "." + entry.card}
 		var art_id := str(entry.get("art_variant_id", ""))
 		var foil_style := CardVariantCatalog.sanitize_foil_style(entry.get("foil_style", CardVariantCatalog.FOIL_STANDARD))
+		var textless := bool(entry.get("textless", false))
+		var parallax_enabled := bool(entry.get("parallax_enabled", false))
 		var resolved_card = match_card
-		if not art_id.is_empty() or foil_style != CardVariantCatalog.FOIL_STANDARD:
-			resolved_card = CardVariantCatalog.clone_card_with_cosmetics(match_card, art_id, foil_style)
+		if not art_id.is_empty() or foil_style != CardVariantCatalog.FOIL_STANDARD or textless or parallax_enabled:
+			resolved_card = CardVariantCatalog.clone_card_with_cosmetics(match_card, art_id, foil_style, textless, parallax_enabled)
 		for i in entry.count:
 			cards.append(resolved_card)
 	cards.sort_custom(CS.compare_cost_name_cardP)

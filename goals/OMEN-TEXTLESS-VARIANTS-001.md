@@ -46,7 +46,17 @@ Add **Textless Full-Art** and **3D Parallax Depth** card presentation as strictl
 
 ## Acceptance Criteria
 
-- [ ] Additive protobuf fields, `CardVariantRegistry`, `CosmeticCatalog` store unlocks, `OMEN-DB-001` persistence, delta sync, and Transform inheritance support both Textless and 3D Parallax card cosmetic upgrades cleanly (`protocol_schema.py --check` passes; 3-copy canonical cap enforced).
-- [ ] `Card`, `CollectionCard`, and `SquareCard` render Textless variants with rules-text hidden and full-bleed `5:7` art exposed (keeping Name/Cost/Knowledge/Stats/Keyword icons clear), while `CardPreview` always displays full authoritative rules text.
-- [ ] WebGL2-safe 3D Parallax shader/tilt effect renders smoothly across cards, previews, and Store with Reduced-Motion static fallback; `CardVariantPickerModal`, `Store`, `.deck`/Clipboard import-export, and the Options `"Always Show Rules Text"` override pass `xvfb-run -a` visual verification.
-- [ ] Full local verification passes (`mvn -B -o test`, `Client/` headless suites, `Scripts/run_backend_integration.py --port 0`, Python tests).
+- [x] Additive protobuf fields, `CardVariantRegistry`, `CosmeticCatalog` store unlocks, `OMEN-DB-001` persistence, delta sync, and Transform inheritance support both Textless and 3D Parallax card cosmetic upgrades cleanly (`protocol_schema.py --check` passes; 3-copy canonical cap enforced).
+- [x] `Card`, `CollectionCard`, and `SquareCard` render Textless variants with rules-text hidden and full-bleed `5:7` art exposed (keeping Name/Cost/Knowledge/Stats/Keyword icons clear), while `CardPreview` always displays full authoritative rules text.
+- [x] WebGL2-safe 3D Parallax shader/tilt effect renders smoothly across cards, previews, and Store with Reduced-Motion static fallback; `CardVariantPickerModal`, `Store`, `.deck`/Clipboard import-export, and the Options `"Always Show Rules Text"` override pass `xvfb-run -a` visual verification.
+- [x] Full local verification passes (`mvn -B -o test`, `Client/` headless suites, `Scripts/run_backend_integration.py --port 0`, Python tests).
+
+## Verification Log (2026-12-12)
+- `python3 Scripts/protocol_schema.py --check`: PASS (0 drift)
+- `python3 .agents/scripts/goal_ctl.py verify OMEN-TEXTLESS-VARIANTS-001 --cwd /tmp/omen-wt/omen-textless-variants-001`: PASS
+  - `protocol`: 4/4 tests, `schema_rc=0`
+  - `server`: 1623/1623 JUnit tests (0 failures, 0 errors, 0 skipped; incl. `CardVariantAndFoilTest` 12/12, `CosmeticStoreTest` 15/15)
+  - `client`: 11/11 headless suites PASS (incl. `deck_collection` / `suite_card_variants.gd` and `menu_and_assets` / `suite_store.gd`)
+  - `integration:full`: 146 checks, 0 failures
+- `OMEN_VARIANTS_SHOTS_DIR=/tmp/textless-shots xvfb-run -a godot --path Client --resolution 1920x1080 res://tests/card_variants_visual_check.tscn`: PASS — visually inspected `variants_textless_and_parallax_showcase.png` and `variants_deckbuilder_picker_modal.png` via `view_file` (Standard vs Full-Art Textless vs 3D Parallax+Prism vs Textless+Parallax+Etched Gold+Alt Art vs Inspector Preview always showing full rules text, plus `CardVariantPickerModal` Frame & Depth Upgrades toggles).
+

@@ -487,4 +487,106 @@ public class CardVariantAndFoilTest {
             server.shutdown(1000L);
         }
     }
+
+    @Test
+    public void textlessAndParallaxRoundTripDeckCodecPersistenceTransformDeltaAndThreeCopyCap() throws Exception {
+        // 1. Storage & deck codec round-trip for Textless + 3D Parallax stacked with Alt Art + Foil.
+        CardVariantRegistry.CardVariantSpec fullStack = new CardVariantRegistry.CardVariantSpec(
+                "alt_01", Types.FoilStyle.ETCHED_GOLD, true, true);
+        String encoded = fullStack.encodeStorageValue();
+        assertTrue(encoded.contains("art=alt_01"));
+        assertTrue(encoded.contains("foil=ETCHED_GOLD"));
+        assertTrue(encoded.contains("textless=1"));
+        assertTrue(encoded.contains("parallax=1"));
+        assertEquals(fullStack, CardVariantRegistry.CardVariantSpec.decodeStorageValue(encoded));
+
+        String deckEntry = fullStack.formatDeckEntry(2, "base.DirectorateApexRig");
+        assertEquals("2;base.DirectorateApexRig|art=alt_01,foil=ETCHED_GOLD,textless=1,parallax=1", deckEntry);
+        CardVariantRegistry.ParsedDeckCardToken parsed =
+                CardVariantRegistry.parseDeckCardToken(deckEntry.substring(2));
+        assertEquals("base.DirectorateApexRig", parsed.rawCardName);
+        assertEquals(fullStack, parsed.rawSpec);
+
+        // 2. Strict 3-copy canonical legality across Standard + Textless + Parallax + Foil copies.
+        String[] legalMixed = {
+                "1;base.DirectorateApexRig",
+                "1;base.DirectorateApexRig|textless=1",
+                "1;base.DirectorateApexRig|art=alt_01,foil=VOID_FOIL,textless=1,parallax=1"
+        };
+        Deck legalDeck = new Deck(game, p1.getId(), legalMixed);
+        assertEquals(3, legalDeck.size());
+        assertTrue(legalDeck.stream().anyMatch(c -> c.isTextless() && !c.isParallaxEnabled()));
+        assertTrue(legalDeck.stream().anyMatch(c -> c.isTextless() && c.isParallaxEnabled()
+                && c.getFoilStyle() == Types.FoilStyle.VOID_FOIL && "alt_01".equals(c.getArtVariantId())));
+        ArrayList<String> exported = legalDeck.toDeckList();
+        assertTrue(exported.contains("1;base.DirectorateApexRig"));
+        assertTrue(exported.contains("1;base.DirectorateApexRig|textless=1"));
+        assertTrue(exported.contains("1;base.DirectorateApexRig|art=alt_01,foil=VOID_FOIL,textless=1,parallax=1"));
+
+        // 4 combined copies across Standard + Textless + Parallax must be rejected by Deck.validateConstructedDecklist.
+        List<String> overCap = new ArrayList<>(Arrays.asList(legal45RedDeckWithVariants()));
+        overCap.set(0, "2;base.AlchemicalCataclysm|textless=1");
+        overCap.add("2;base.AlchemicalCataclysm|parallax=1");
+        assertThrows(IllegalArgumentException.class,
+                () -> Deck.validateConstructedDecklist(overCap.toArray(new String[0])));
+
+        // 3. Transform inheritance & freshCopy preserve textless and parallaxEnabled.
+        ProbabilityEngine engine = new ProbabilityEngine(game, p1.getId());
+        engine.setCosmeticVariant("", Types.FoilStyle.PRISM_SHEEN, true, true);
+        Card dest = engine.createTransformDestination();
+        dest.inheritTransformRuntimeStateFrom(engine);
+        assertTrue(dest.isTextless());
+        assertTrue(dest.isParallaxEnabled());
+        assertEquals(Types.FoilStyle.PRISM_SHEEN, dest.getFoilStyle());
+
+        Card copied = engine.freshCopy(p1.getId());
+        assertTrue(copied.isTextless());
+        assertTrue(copied.isParallaxEnabled());
+        assertEquals(Types.FoilStyle.PRISM_SHEEN, copied.getFoilStyle());
+
+        // 4. Delta sync equivalence when toggling textless & parallaxEnabled on a live card.
+        AlchemicalCataclysm cat = new AlchemicalCataclysm(game, p1.getId());
+        cat.setCosmeticVariant("alt_01", Types.FoilStyle.BRUSHED_METAL, false, false);
+        p1.hand.add(cat);
+        Types.GameStateP prev = game.toGameState(p1.getId(), false).setRevision(10L).build();
+        cat.setCosmeticVariant("alt_01", Types.FoilStyle.BRUSHED_METAL, true, true);
+        Types.GameStateP next = game.toGameState(p1.getId(), false).setRevision(11L).build();
+        Types.GameStateDeltaP delta = GameStateDeltaBuilder.buildDelta(prev, next);
+        Types.GameStateP applied = GameStateDeltaBuilder.applyDelta(prev, delta);
+        assertEquals(next, applied);
+        assertTrue(applied.getPlayer().getHand(0).getTextless());
+        assertTrue(applied.getPlayer().getHand(0).getParallaxEnabled());
+
+        // 5. GameServer persistence + collection decoration + protobuf wire round-trip.
+        InMemoryPersistenceProvider provider = new InMemoryPersistenceProvider();
+        GameServer server = new GameServer(20_000L, null, provider);
+        try {
+            SessionRegistry.IssuedSession issued = server.getSessionRegistry().createGuestSession("TextlessCollector");
+            UUID sid = issued.record.sessionId;
+            server.setCardVariantPreference(sid, "TextlessCollector",
+                    "base.DirectorateApexRig", "alt_01", Types.FoilStyle.ETCHED_GOLD, true, true);
+            ServerMessages.GetCollectionResponse coll = server.buildCollectionResponse(sid).build();
+            Types.CardP rig = coll.getCardsList().stream()
+                    .filter(c -> "Directorate Apex Rig".equals(c.getName()))
+                    .findFirst().orElseThrow(AssertionError::new);
+            assertEquals("alt_01", rig.getArtVariantId());
+            assertEquals(Types.FoilStyle.ETCHED_GOLD, rig.getFoilStyle());
+            assertTrue(rig.getTextless());
+            assertTrue(rig.getParallaxEnabled());
+
+            ClientMessages.ClientMessage wire = ClientMessages.ClientMessage.newBuilder()
+                    .setSetCardVariantPreference(ClientMessages.SetCardVariantPreference.newBuilder()
+                            .setCardId("base.AlchemicalCataclysm")
+                            .setArtVariantId("alt_01")
+                            .setFoilStyle(Types.FoilStyle.VOID_FOIL)
+                            .setTextless(true)
+                            .setParallaxEnabled(true))
+                    .build();
+            ClientMessages.ClientMessage decoded = ClientMessages.ClientMessage.parseFrom(wire.toByteArray());
+            assertTrue(decoded.getSetCardVariantPreference().getTextless());
+            assertTrue(decoded.getSetCardVariantPreference().getParallaxEnabled());
+        } finally {
+            server.shutdown(1000L);
+        }
+    }
 }

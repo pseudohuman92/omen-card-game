@@ -30,6 +30,8 @@ public final class CosmeticItem {
     public final Types.FoilStyle foilStyle;
     public final String previewAsset;
     public final String accentHex;
+    public final boolean textless;
+    public final boolean parallaxEnabled;
 
     public CosmeticItem(String itemId,
                         CosmeticCategory category,
@@ -46,6 +48,28 @@ public final class CosmeticItem {
                         Types.FoilStyle foilStyle,
                         String previewAsset,
                         String accentHex) {
+        this(itemId, category, displayName, description, faction, shardPrice, featured, starterFree,
+                entitlementKey, cardVariantOwnershipKeys, targetId, variantId, foilStyle,
+                previewAsset, accentHex, false, false);
+    }
+
+    public CosmeticItem(String itemId,
+                        CosmeticCategory category,
+                        String displayName,
+                        String description,
+                        String faction,
+                        int shardPrice,
+                        boolean featured,
+                        boolean starterFree,
+                        String entitlementKey,
+                        Set<String> cardVariantOwnershipKeys,
+                        String targetId,
+                        String variantId,
+                        Types.FoilStyle foilStyle,
+                        String previewAsset,
+                        String accentHex,
+                        boolean textless,
+                        boolean parallaxEnabled) {
         if (itemId == null || !SAFE_ITEM_ID.matcher(itemId).matches()) {
             throw new IllegalArgumentException("Invalid cosmetic itemId: " + itemId);
         }
@@ -78,6 +102,8 @@ public final class CosmeticItem {
                 ? Types.FoilStyle.STANDARD : foilStyle;
         this.previewAsset = previewAsset == null ? "" : previewAsset.trim();
         this.accentHex = (accentHex == null || accentHex.isBlank()) ? "#C8A24B" : accentHex.trim();
+        this.textless = textless;
+        this.parallaxEnabled = parallaxEnabled;
     }
 
     public Set<String> grantedCosmeticKeys() {
@@ -107,6 +133,8 @@ public final class CosmeticItem {
                 .setFoilStyle(foilStyle)
                 .setPreviewAsset(previewAsset)
                 .setAccentHex(accentHex)
+                .setTextless(textless)
+                .setParallaxEnabled(parallaxEnabled)
                 .build();
     }
 }

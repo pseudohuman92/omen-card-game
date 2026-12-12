@@ -173,10 +173,22 @@ enum FoilStyle {
     VOID_FOIL = 4;
 }
 
+enum CardFrameStyle {
+    CARD_FRAME_STANDARD = 0;
+    CARD_FRAME_TEXTLESS = 1;
+}
+
+enum ParallaxStyle {
+    PARALLAX_NONE = 0;
+    PARALLAX_DEPTH = 1;
+}
+
 message CardVariantPreferenceP {
     string cardId = 1;
     string art_variant_id = 2;
     FoilStyle foil_style = 3;
+    bool textless = 4;
+    bool parallax_enabled = 5;
 }
 
 message CardVariantCatalogEntryP {
@@ -224,6 +236,8 @@ message CardP {
     string flavor_text = 38;
     string art_variant_id = 39;
     FoilStyle foil_style = 40;
+    bool textless = 41;
+    bool parallax_enabled = 42;
 }
 
 message Player {
@@ -530,6 +544,8 @@ enum CosmeticCategoryP {
     COSMETIC_CATEGORY_THEME = 3;
     COSMETIC_CATEGORY_CARD_BACK = 4;
     COSMETIC_CATEGORY_EMOTE = 5;
+    COSMETIC_CATEGORY_CARD_FRAME = 6;
+    COSMETIC_CATEGORY_PARALLAX = 7;
 }
 
 enum PurchaseStatusP {
@@ -562,6 +578,8 @@ message StoreItemP {
     FoilStyle foilStyle = 14;
     string previewAsset = 15;
     string accentHex = 16;
+    bool textless = 17;
+    bool parallaxEnabled = 18;
 }
 
 message StorePurchaseReceiptP {

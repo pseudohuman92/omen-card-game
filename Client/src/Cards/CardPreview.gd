@@ -250,6 +250,7 @@ func _add_card(surface: Control, card_data, origin: Vector2, card_size: Vector2,
 	preview.position = origin
 	preview.size = card_size
 	preview.scale = Vector2.ONE * preview_scale
+	preview.set_meta("force_show_rules_text", true)
 	preview.setup(card_data, false)
 	preview.find_child("InternalContainer").display = true
 	_ignore_mouse(preview)

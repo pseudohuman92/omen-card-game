@@ -1284,6 +1284,7 @@ public class GameServer {
             com.visitor.card.CardVariantRegistry.CardVariantSpec normalized =
                     com.visitor.card.CardVariantRegistry.normalizeForCard(
                             canonical, decoded.artVariantId, decoded.foilStyle,
+                            decoded.textless, decoded.parallaxEnabled,
                             profile.playerId, entitlements);
             if (!normalized.isStandard()) {
                 out.add(normalized.toPreferenceProto(canonical));
@@ -1310,6 +1311,7 @@ public class GameServer {
                 com.visitor.card.CardVariantRegistry.CardVariantSpec normalized =
                         com.visitor.card.CardVariantRegistry.normalizeForCard(
                                 canonical, decoded.artVariantId, decoded.foilStyle,
+                                decoded.textless, decoded.parallaxEnabled,
                                 sessionId, entitlements);
                 if (!normalized.isStandard()) {
                     resolved.put(canonical, normalized);
@@ -1364,7 +1366,8 @@ public class GameServer {
             String canonical = com.visitor.card.CardVariantRegistry.resolveCanonicalId(pref.getCardId());
             com.visitor.card.CardVariantRegistry.CardVariantSpec normalized =
                     com.visitor.card.CardVariantRegistry.normalizeForCard(
-                            canonical, pref.getArtVariantId(), pref.getFoilStyle(), sessionId, owned);
+                            canonical, pref.getArtVariantId(), pref.getFoilStyle(),
+                            pref.getTextless(), pref.getParallaxEnabled(), sessionId, owned);
             persistenceProvider.profiles().updateCardVariantPreference(
                     sessionId, canonical, normalized.encodeStorageValue(), now);
         }
@@ -1398,6 +1401,16 @@ public class GameServer {
                                                       String rawCardId,
                                                       String rawArtVariantId,
                                                       Types.FoilStyle rawFoilStyle) {
+        setCardVariantPreference(sessionId, username, rawCardId, rawArtVariantId, rawFoilStyle, false, false);
+    }
+
+    public synchronized void setCardVariantPreference(UUID sessionId,
+                                                      String username,
+                                                      String rawCardId,
+                                                      String rawArtVariantId,
+                                                      Types.FoilStyle rawFoilStyle,
+                                                      boolean rawTextless,
+                                                      boolean rawParallaxEnabled) {
         if (sessionId == null) {
             return;
         }
@@ -1415,10 +1428,12 @@ public class GameServer {
         } else {
             Set<String> entitlements = profile.allEntitlementKeys();
             boolean ownedOk = com.visitor.card.CardVariantRegistry.isSelectionOwned(
-                    canonical, rawArtVariantId, rawFoilStyle, sessionId, entitlements);
+                    canonical, rawArtVariantId, rawFoilStyle, rawTextless, rawParallaxEnabled,
+                    sessionId, entitlements);
             com.visitor.card.CardVariantRegistry.CardVariantSpec normalized =
                     com.visitor.card.CardVariantRegistry.normalizeForCard(
-                            canonical, rawArtVariantId, rawFoilStyle, sessionId, entitlements);
+                            canonical, rawArtVariantId, rawFoilStyle, rawTextless, rawParallaxEnabled,
+                            sessionId, entitlements);
             persistenceProvider.profiles().updateCardVariantPreference(
                     sessionId, canonical, normalized.encodeStorageValue(), now);
             if (!ownedOk) {

@@ -3,7 +3,7 @@ extends CanvasLayer
 ## (OMEN-CARD-VARIANTS-001). Supports live card preview with WebGL-safe foil shaders,
 ## flagship Transform-destination switching, Reduced-Motion static preview, and persistence.
 
-signal variant_applied(card_id: String, art_variant_id: String, foil_style: int)
+signal variant_applied(card_id: String, art_variant_id: String, foil_style: int, textless: bool, parallax_enabled: bool)
 
 const CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
@@ -30,6 +30,9 @@ var art_buttons_box: VBoxContainer
 var art_note_label: Label
 var foil_buttons_grid: GridContainer
 var foil_desc_label: Label
+var textless_toggle_button: Button
+var parallax_toggle_button: Button
+var upgrade_desc_label: Label
 var reduced_motion_label: Label
 var apply_button: Button
 var reset_button: Button
@@ -41,6 +44,8 @@ var _showing_transform_form := false
 var _active_card_id := ""
 var _selected_art_variant_id := ""
 var _selected_foil_style: int = CardVariantCatalog.FOIL_STANDARD
+var _selected_textless: bool = false
+var _selected_parallax_enabled: bool = false
 var _art_buttons: Dictionary = {} # art_variant_id -> Button
 var _foil_buttons: Dictionary = {} # foil_style int -> Button
 
@@ -282,11 +287,70 @@ func _build_ui() -> void:
 	reduced_motion_label = Label.new()
 	reduced_motion_label.name = "ReducedMotionNotice"
 	reduced_motion_label.visible = false
-	reduced_motion_label.text = "Reduced Motion active: displaying static sheen & edge highlight."
+	reduced_motion_label.text = "Reduced Motion active: displaying static sheen & static depth highlight."
 	reduced_motion_label.add_theme_font_override("font", BODY_FONT)
 	reduced_motion_label.add_theme_font_size_override("font_size", 13)
 	reduced_motion_label.add_theme_color_override("font_color", Color("#98C4D8"))
 	foil_vbox.add_child(reduced_motion_label)
+
+	# Presentation Upgrades section (Full-Art Textless & 3D Parallax Depth)
+	var upgrade_section := PanelContainer.new()
+	upgrade_section.name = "PresentationUpgradesSection"
+	upgrade_section.add_theme_stylebox_override("panel", INSET_PANEL_STYLE)
+	right_col.add_child(upgrade_section)
+
+	var upgrade_margin := MarginContainer.new()
+	upgrade_margin.add_theme_constant_override("margin_left", 14)
+	upgrade_margin.add_theme_constant_override("margin_top", 10)
+	upgrade_margin.add_theme_constant_override("margin_right", 14)
+	upgrade_margin.add_theme_constant_override("margin_bottom", 10)
+	upgrade_section.add_child(upgrade_margin)
+
+	var upgrade_vbox := VBoxContainer.new()
+	upgrade_vbox.add_theme_constant_override("separation", 8)
+	upgrade_margin.add_child(upgrade_vbox)
+
+	var upgrade_heading := Label.new()
+	upgrade_heading.text = "FRAME & DEPTH UPGRADES"
+	upgrade_heading.add_theme_font_override("font", HEADING_FONT)
+	upgrade_heading.add_theme_font_size_override("font_size", 18)
+	upgrade_heading.add_theme_color_override("font_color", Color("#C8A24B"))
+	upgrade_vbox.add_child(upgrade_heading)
+
+	var upgrade_row := HBoxContainer.new()
+	upgrade_row.add_theme_constant_override("separation", 8)
+	upgrade_vbox.add_child(upgrade_row)
+
+	textless_toggle_button = Button.new()
+	textless_toggle_button.name = "TextlessToggleButton"
+	textless_toggle_button.text = "FULL-ART TEXTLESS: OFF"
+	textless_toggle_button.custom_minimum_size = Vector2(0, 44)
+	textless_toggle_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	textless_toggle_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	textless_toggle_button.add_theme_font_override("font", HEADING_FONT)
+	textless_toggle_button.add_theme_font_size_override("font_size", 16)
+	textless_toggle_button.pressed.connect(_toggle_textless)
+	upgrade_row.add_child(textless_toggle_button)
+
+	parallax_toggle_button = Button.new()
+	parallax_toggle_button.name = "ParallaxToggleButton"
+	parallax_toggle_button.text = "3D PARALLAX DEPTH: OFF"
+	parallax_toggle_button.custom_minimum_size = Vector2(0, 44)
+	parallax_toggle_button.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	parallax_toggle_button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	parallax_toggle_button.add_theme_font_override("font", HEADING_FONT)
+	parallax_toggle_button.add_theme_font_size_override("font_size", 16)
+	parallax_toggle_button.pressed.connect(_toggle_parallax)
+	upgrade_row.add_child(parallax_toggle_button)
+
+	upgrade_desc_label = Label.new()
+	upgrade_desc_label.name = "UpgradeDescriptionLabel"
+	upgrade_desc_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	upgrade_desc_label.text = "Stackable with any Alt Art & Foil. Inspecting a Textless card always reveals full rules text."
+	upgrade_desc_label.add_theme_font_override("font", BODY_FONT)
+	upgrade_desc_label.add_theme_font_size_override("font_size", 13)
+	upgrade_desc_label.add_theme_color_override("font_color", Color("#98A1A6"))
+	upgrade_vbox.add_child(upgrade_desc_label)
 
 	# Footer actions
 	var footer := HBoxContainer.new()
@@ -328,7 +392,9 @@ func open_for_card(card_proto, prefer_transform_form := false) -> void:
 	_source_card_proto = CardVariantCatalog.clone_card_with_cosmetics(
 		card_proto,
 		CardVariantCatalog.get_card_art_variant_id(card_proto),
-		CardVariantCatalog.get_card_foil_style(card_proto)
+		CardVariantCatalog.get_card_foil_style(card_proto),
+		CardVariantCatalog.get_card_textless(card_proto),
+		CardVariantCatalog.get_card_parallax_enabled(card_proto)
 	)
 	_transform_card_proto = _resolve_transform_destination_proto(_source_card_proto)
 	form_tabs_row.visible = _transform_card_proto != null
@@ -374,11 +440,17 @@ func _switch_form(show_transform: bool) -> void:
 	var saved_pref := CardVariantCatalog.get_preference(_active_card_id)
 	var current_art := CardVariantCatalog.get_card_art_variant_id(card)
 	var current_foil := CardVariantCatalog.get_card_foil_style(card)
-	if current_art.is_empty() and current_foil == CardVariantCatalog.FOIL_STANDARD:
+	var current_textless := CardVariantCatalog.get_card_textless(card)
+	var current_parallax := CardVariantCatalog.get_card_parallax_enabled(card)
+	if current_art.is_empty() and current_foil == CardVariantCatalog.FOIL_STANDARD and not current_textless and not current_parallax:
 		current_art = str(saved_pref["art_variant_id"])
 		current_foil = int(saved_pref["foil_style"])
+		current_textless = bool(saved_pref.get("textless", false))
+		current_parallax = bool(saved_pref.get("parallax_enabled", false))
 	_selected_art_variant_id = CardVariantCatalog.sanitize_art_variant_id(_active_card_id, current_art)
 	_selected_foil_style = CardVariantCatalog.sanitize_foil_style(current_foil)
+	_selected_textless = current_textless
+	_selected_parallax_enabled = current_parallax
 	title_label.text = card.get_name().to_upper()
 	subtitle_label.text = "%s  ·  Cosmetic only — shares canonical 3-copy deck limit" % _active_card_id
 	_rebuild_art_buttons()
@@ -414,7 +486,7 @@ func _rebuild_art_buttons() -> void:
 		_art_buttons[vid] = btn
 
 	if variants.is_empty():
-		art_note_label.text = "Standard artwork only for this card — all 5 foil treatments below are available."
+		art_note_label.text = "Standard artwork only for this card — all 5 foil treatments, Textless, and 3D Parallax below are available."
 	else:
 		art_note_label.text = "%d collector alternate art variant available (%s)." % [variants.size(), str(variants[0].get("art_variant_id", "alt_01"))]
 
@@ -425,6 +497,16 @@ func _select_art(art_variant_id: String) -> void:
 
 func _select_foil(foil_style: int) -> void:
 	_selected_foil_style = CardVariantCatalog.sanitize_foil_style(foil_style)
+	SFX.play(&"ui_confirm")
+	_refresh_selection_visuals()
+
+func _toggle_textless() -> void:
+	_selected_textless = not _selected_textless
+	SFX.play(&"ui_confirm")
+	_refresh_selection_visuals()
+
+func _toggle_parallax() -> void:
+	_selected_parallax_enabled = not _selected_parallax_enabled
 	SFX.play(&"ui_confirm")
 	_refresh_selection_visuals()
 
@@ -439,6 +521,14 @@ func _refresh_selection_visuals() -> void:
 			var selected: bool = (int(style_id) == _selected_foil_style)
 			fbtn.theme_type_variation = &"PrimaryButton" if selected else &"GhostButton"
 			fbtn.add_theme_color_override("font_color", Color("#F8F4EC") if selected else CardVariantCatalog.foil_accent(int(style_id)))
+	if is_instance_valid(textless_toggle_button):
+		textless_toggle_button.theme_type_variation = &"PrimaryButton" if _selected_textless else &"GhostButton"
+		textless_toggle_button.text = "✦ FULL-ART TEXTLESS: ON" if _selected_textless else "FULL-ART TEXTLESS: OFF"
+		textless_toggle_button.add_theme_color_override("font_color", Color("#F8F4EC") if _selected_textless else Color("#E6C15A"))
+	if is_instance_valid(parallax_toggle_button):
+		parallax_toggle_button.theme_type_variation = &"PrimaryButton" if _selected_parallax_enabled else &"GhostButton"
+		parallax_toggle_button.text = "✦ 3D PARALLAX DEPTH: ON" if _selected_parallax_enabled else "3D PARALLAX DEPTH: OFF"
+		parallax_toggle_button.add_theme_color_override("font_color", Color("#F8F4EC") if _selected_parallax_enabled else Color("#56D2F0"))
 	var info := CardVariantCatalog.foil_info(_selected_foil_style)
 	foil_desc_label.text = "%s — %s" % [str(info["label"]), str(info["description"])]
 	_rebuild_live_preview_card()
@@ -447,7 +537,8 @@ func _rebuild_live_preview_card() -> void:
 	var base_card = _active_proto()
 	if base_card == null:
 		return
-	var preview_proto = CardVariantCatalog.clone_card_with_cosmetics(base_card, _selected_art_variant_id, _selected_foil_style)
+	var preview_proto = CardVariantCatalog.clone_card_with_cosmetics(
+		base_card, _selected_art_variant_id, _selected_foil_style, _selected_textless, _selected_parallax_enabled)
 	if is_instance_valid(preview_card_node):
 		preview_card_node.queue_free()
 		preview_card_node = null
@@ -465,7 +556,13 @@ func _rebuild_live_preview_card() -> void:
 	preview_card_node = view
 	var badge := CardVariantCatalog.describe_cosmetic_badge(preview_proto)
 	preview_status_label.text = "✦  " + badge if not badge.is_empty() else "STANDARD PRESENTATION"
-	preview_status_label.add_theme_color_override("font_color", CardVariantCatalog.foil_accent(_selected_foil_style))
+	var accent := CardVariantCatalog.foil_accent(_selected_foil_style)
+	if _selected_foil_style == CardVariantCatalog.FOIL_STANDARD:
+		if _selected_parallax_enabled:
+			accent = Color("#56D2F0")
+		elif _selected_textless:
+			accent = Color("#E6C15A")
+	preview_status_label.add_theme_color_override("font_color", accent)
 
 func _update_reduced_motion_notice() -> void:
 	if is_instance_valid(reduced_motion_label):
@@ -474,17 +571,19 @@ func _update_reduced_motion_notice() -> void:
 func _on_apply_pressed() -> void:
 	if _active_card_id.is_empty():
 		return
-	CardVariantCatalog.set_preference(_active_card_id, _selected_art_variant_id, _selected_foil_style, true)
+	CardVariantCatalog.set_preference(_active_card_id, _selected_art_variant_id, _selected_foil_style, true, _selected_textless, _selected_parallax_enabled)
 	var active = _active_proto()
 	if active != null:
-		CardVariantCatalog.set_card_cosmetics(active, _selected_art_variant_id, _selected_foil_style)
+		CardVariantCatalog.set_card_cosmetics(active, _selected_art_variant_id, _selected_foil_style, _selected_textless, _selected_parallax_enabled)
 	SFX.play(&"ui_confirm")
-	variant_applied.emit(_active_card_id, _selected_art_variant_id, _selected_foil_style)
+	variant_applied.emit(_active_card_id, _selected_art_variant_id, _selected_foil_style, _selected_textless, _selected_parallax_enabled)
 	overlay_root.hide()
 
 func _on_reset_pressed() -> void:
 	_selected_art_variant_id = ""
 	_selected_foil_style = CardVariantCatalog.FOIL_STANDARD
+	_selected_textless = false
+	_selected_parallax_enabled = false
 	SFX.play(&"ui_cancel")
 	_refresh_selection_visuals()
 

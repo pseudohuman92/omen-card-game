@@ -99,6 +99,56 @@ public final class StoreEntitlementPolicy implements CardVariantRegistry.Entitle
         return foil.unlockedByDefault;
     }
 
+    @Override
+    public boolean ownsTextless(UUID playerId, Set<String> ownedKeys, String canonicalCardId) {
+        if (ownedKeys != null && !ownedKeys.isEmpty()) {
+            if (ownedKeys.contains(CardVariantRegistry.textlessOwnershipKey(canonicalCardId))
+                    || ownedKeys.contains(CardVariantRegistry.textlessOwnershipKey("*"))
+                    || hasDirectKeyMatch(ownedKeys, "", CardVariantRegistry.TEXTLESS_UNLOCK_SKU)) {
+                return true;
+            }
+        }
+        CosmeticItem storeItem = findStoreItemForSku(CardVariantRegistry.TEXTLESS_UNLOCK_SKU);
+        if (storeItem != null) {
+            if (storeItem.starterFree) {
+                return true;
+            }
+            if (ownedKeys != null && (ownedKeys.contains(storeItem.itemId)
+                    || (!storeItem.entitlementKey.isEmpty() && ownedKeys.contains(storeItem.entitlementKey)))) {
+                return true;
+            }
+            if (enforceCatalogLocksOnBuiltins) {
+                return false;
+            }
+        }
+        return true;
+    }
+
+    @Override
+    public boolean ownsParallax(UUID playerId, Set<String> ownedKeys, String canonicalCardId) {
+        if (ownedKeys != null && !ownedKeys.isEmpty()) {
+            if (ownedKeys.contains(CardVariantRegistry.parallaxOwnershipKey(canonicalCardId))
+                    || ownedKeys.contains(CardVariantRegistry.parallaxOwnershipKey("*"))
+                    || hasDirectKeyMatch(ownedKeys, "", CardVariantRegistry.PARALLAX_UNLOCK_SKU)) {
+                return true;
+            }
+        }
+        CosmeticItem storeItem = findStoreItemForSku(CardVariantRegistry.PARALLAX_UNLOCK_SKU);
+        if (storeItem != null) {
+            if (storeItem.starterFree) {
+                return true;
+            }
+            if (ownedKeys != null && (ownedKeys.contains(storeItem.itemId)
+                    || (!storeItem.entitlementKey.isEmpty() && ownedKeys.contains(storeItem.entitlementKey)))) {
+                return true;
+            }
+            if (enforceCatalogLocksOnBuiltins) {
+                return false;
+            }
+        }
+        return true;
+    }
+
     /** Convenience check against a full {@link PlayerProfileRecord} (merging card-variant & store entitlements). */
     public boolean isVariantOwned(UUID playerId,
                                   PlayerProfileRecord profile,
@@ -126,6 +176,16 @@ public final class StoreEntitlementPolicy implements CardVariantRegistry.Entitle
         CardVariantRegistry.FoilDefinition def = CardVariantRegistry.getFoilDefinition(foilStyle);
         Set<String> keys = profile == null ? java.util.Collections.emptySet() : profile.allEntitlementKeys();
         return ownsFoilStyle(playerId, keys, canonicalCardId, def);
+    }
+
+    public boolean isTextlessOwned(UUID playerId, PlayerProfileRecord profile, String canonicalCardId) {
+        Set<String> keys = profile == null ? java.util.Collections.emptySet() : profile.allEntitlementKeys();
+        return ownsTextless(playerId, keys, canonicalCardId);
+    }
+
+    public boolean isParallaxOwned(UUID playerId, PlayerProfileRecord profile, String canonicalCardId) {
+        Set<String> keys = profile == null ? java.util.Collections.emptySet() : profile.allEntitlementKeys();
+        return ownsParallax(playerId, keys, canonicalCardId);
     }
 
     private CosmeticItem findStoreItemForSku(String unlockSku) {

@@ -11,6 +11,7 @@ const PlayerAvatar = preload("res://src/GameBoard/PlayerAvatar.gd")
 var smart_pass: bool = true
 var smart_select: bool = true
 var action_log_visible_by_default: bool = false
+var always_show_rules_text_on_textless: bool = false
 var screen_size = Vector2(0, 0)
 var card_height = 3.5 / 17
 var card_aspect_ratio = 2.5 / 3.5
@@ -92,6 +93,12 @@ func set_smart_pass(enabled: bool, persist := true) -> void:
 
 func set_action_log_visible_by_default(enabled: bool, persist := true) -> void:
 	action_log_visible_by_default = enabled
+	if persist:
+		save_settings()
+	settings_changed.emit()
+
+func set_always_show_rules_text_on_textless(enabled: bool, persist := true) -> void:
+	always_show_rules_text_on_textless = enabled
 	if persist:
 		save_settings()
 	settings_changed.emit()
@@ -187,6 +194,7 @@ func save_settings(path: String = SETTINGS_PATH) -> int:
 	cfg.set_value("motion", "animation_speed", animation_speed)
 	cfg.set_value("ux", "smart_pass", smart_pass)
 	cfg.set_value("ux", "action_log_visible_by_default", action_log_visible_by_default)
+	cfg.set_value("ux", "always_show_rules_text_on_textless", always_show_rules_text_on_textless)
 	cfg.set_value("appearance", "theme_id", theme_id)
 	cfg.set_value("appearance", "board_backdrop_id", board_backdrop_id)
 	cfg.set_value("appearance", "card_back_accent_id", card_back_accent_id)
@@ -206,6 +214,7 @@ func load_settings(path: String = SETTINGS_PATH) -> int:
 		animation_speed = MotionTokens.SPEED_NORMAL
 		smart_pass = true
 		action_log_visible_by_default = false
+		always_show_rules_text_on_textless = false
 		theme_id = ThemeManager.DEFAULT_THEME_ID
 		board_backdrop_id = ThemeManager.DEFAULT_BACKDROP_ID
 		card_back_accent_id = ThemeManager.DEFAULT_CARD_BACK_ID
@@ -222,6 +231,7 @@ func load_settings(path: String = SETTINGS_PATH) -> int:
 	animation_speed = clampi(int(cfg.get_value("motion", "animation_speed", MotionTokens.SPEED_NORMAL)), MotionTokens.SPEED_NORMAL, MotionTokens.SPEED_REDUCED)
 	smart_pass = bool(cfg.get_value("ux", "smart_pass", true))
 	action_log_visible_by_default = bool(cfg.get_value("ux", "action_log_visible_by_default", false))
+	always_show_rules_text_on_textless = bool(cfg.get_value("ux", "always_show_rules_text_on_textless", false))
 	theme_id = ThemeManager.sanitize_theme_id(str(cfg.get_value("appearance", "theme_id", ThemeManager.DEFAULT_THEME_ID)))
 	board_backdrop_id = ThemeManager.sanitize_backdrop_id(str(cfg.get_value("appearance", "board_backdrop_id", ThemeManager.DEFAULT_BACKDROP_ID)))
 	card_back_accent_id = ThemeManager.sanitize_card_back_id(str(cfg.get_value("appearance", "card_back_accent_id", ThemeManager.DEFAULT_CARD_BACK_ID)))

@@ -222,6 +222,23 @@ static func build(sfx_row: HBoxContainer, sfx_slider: HSlider, sfx_value: Label,
 		refs["action_log_check"] = created_al.check
 	else:
 		refs["action_log_check"] = action_log_row.find_child("ActionLogCheck", true, false) as CheckButton
+	insert_idx = action_log_row.get_index() + 1
+
+	# UX / Accessibility toggle: Always Show Rules Text on Textless Cards.
+	var textless_rules_row := parent.get_node_or_null("TextlessRulesTextRow") as HBoxContainer
+	if textless_rules_row == null:
+		var created_tr := _make_toggle_row(
+			"TextlessRulesText", "ALWAYS SHOW RULES TEXT ON TEXTLESS CARDS", font_size,
+			func(enabled: bool):
+				O.set_always_show_rules_text_on_textless(enabled)
+				SFX.play(&"ui_confirm")
+		)
+		textless_rules_row = created_tr.row
+		parent.add_child(textless_rules_row)
+		parent.move_child(textless_rules_row, insert_idx)
+		refs["textless_rules_check"] = created_tr.check
+	else:
+		refs["textless_rules_check"] = textless_rules_row.find_child("TextlessRulesTextCheck", true, false) as CheckButton
 
 	# --- APPEARANCE / THEMES SECTION ---
 	_build_appearance_section(appearance_section, refs, font_size)
@@ -490,6 +507,9 @@ static func sync(refs: Dictionary) -> void:
 	var al_check := refs.get("action_log_check") as CheckButton
 	if is_instance_valid(al_check):
 		al_check.set_pressed_no_signal(O.action_log_visible_by_default)
+	var tr_check := refs.get("textless_rules_check") as CheckButton
+	if is_instance_valid(tr_check):
+		tr_check.set_pressed_no_signal(O.always_show_rules_text_on_textless)
 
 	# Sync Appearance controls & live swatch preview.
 	_select_option_by_metadata(refs.get("theme_option") as OptionButton, O.theme_id)

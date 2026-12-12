@@ -22,12 +22,20 @@ func _ready():
 	_hover_lift = preload("res://src/Cards/HoverLift.gd").new(visual)
 	visual.mouse_entered.connect(_on_mouse_entered)
 	visual.mouse_exited.connect(_on_mouse_exited)
+	if is_instance_valid(O) and O.has_signal("settings_changed") and not O.settings_changed.is_connected(_on_options_settings_changed):
+		O.settings_changed.connect(_on_options_settings_changed)
 
 func _exit_tree():
+	if is_instance_valid(O) and O.has_signal("settings_changed") and O.settings_changed.is_connected(_on_options_settings_changed):
+		O.settings_changed.disconnect(_on_options_settings_changed)
 	_reset_touch()
 	if is_instance_valid(_touch_ring):
 		_touch_ring.queue_free()
 		_touch_ring = null
+
+func _on_options_settings_changed() -> void:
+	if card != null:
+		CS.apply_textless_presentation(self, card)
 
 func _set_mouse_filter_pass_through(node):
 	if node is Control:

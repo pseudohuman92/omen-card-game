@@ -4671,6 +4671,16 @@ enum FoilStyle {
 	VOID_FOIL = 4
 }
 
+enum CardFrameStyle {
+	CARD_FRAME_STANDARD = 0,
+	CARD_FRAME_TEXTLESS = 1
+}
+
+enum ParallaxStyle {
+	PARALLAX_NONE = 0,
+	PARALLAX_DEPTH = 1
+}
+
 class CardVariantPreferenceP:
 	func _init():
 		var service
@@ -4689,6 +4699,16 @@ class CardVariantPreferenceP:
 		service = PBServiceField.new()
 		service.field = __foil_style
 		data[__foil_style.tag] = service
+
+		__textless = PBField.new("textless", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 4, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __textless
+		data[__textless.tag] = service
+
+		__parallax_enabled = PBField.new("parallax_enabled", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 5, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __parallax_enabled
+		data[__parallax_enabled.tag] = service
 
 	var data = {}
 
@@ -4718,6 +4738,24 @@ class CardVariantPreferenceP:
 		__foil_style.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
 	func set_foil_style(value) -> void:
 		__foil_style.value = value
+
+	var __textless: PBField
+	func get_textless() -> bool:
+		return __textless.value
+	func clear_textless() -> void:
+		data[4].state = PB_SERVICE_STATE.UNFILLED
+		__textless.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_textless(value : bool) -> void:
+		__textless.value = value
+
+	var __parallax_enabled: PBField
+	func get_parallax_enabled() -> bool:
+		return __parallax_enabled.value
+	func clear_parallax_enabled() -> void:
+		data[5].state = PB_SERVICE_STATE.UNFILLED
+		__parallax_enabled.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_parallax_enabled(value : bool) -> void:
+		__parallax_enabled.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -4968,6 +5006,16 @@ class CardP:
 		service.field = __foil_style
 		data[__foil_style.tag] = service
 
+		__textless = PBField.new("textless", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 41, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __textless
+		data[__textless.tag] = service
+
+		__parallax_enabled = PBField.new("parallax_enabled", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 42, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __parallax_enabled
+		data[__parallax_enabled.tag] = service
+
 	var data = {}
 
 	var __id: PBField
@@ -5205,6 +5253,24 @@ class CardP:
 		__foil_style.value = DEFAULT_VALUES_3[PB_DATA_TYPE.ENUM]
 	func set_foil_style(value) -> void:
 		__foil_style.value = value
+
+	var __textless: PBField
+	func get_textless() -> bool:
+		return __textless.value
+	func clear_textless() -> void:
+		data[41].state = PB_SERVICE_STATE.UNFILLED
+		__textless.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_textless(value : bool) -> void:
+		__textless.value = value
+
+	var __parallax_enabled: PBField
+	func get_parallax_enabled() -> bool:
+		return __parallax_enabled.value
+	func clear_parallax_enabled() -> void:
+		data[42].state = PB_SERVICE_STATE.UNFILLED
+		__parallax_enabled.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_parallax_enabled(value : bool) -> void:
+		__parallax_enabled.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)
@@ -8762,7 +8828,9 @@ enum CosmeticCategoryP {
 	COSMETIC_CATEGORY_FOIL_STYLE = 2,
 	COSMETIC_CATEGORY_THEME = 3,
 	COSMETIC_CATEGORY_CARD_BACK = 4,
-	COSMETIC_CATEGORY_EMOTE = 5
+	COSMETIC_CATEGORY_EMOTE = 5,
+	COSMETIC_CATEGORY_CARD_FRAME = 6,
+	COSMETIC_CATEGORY_PARALLAX = 7
 }
 
 enum PurchaseStatusP {
@@ -8861,6 +8929,16 @@ class StoreItemP:
 		service = PBServiceField.new()
 		service.field = __accentHex
 		data[__accentHex.tag] = service
+
+		__textless = PBField.new("textless", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 17, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __textless
+		data[__textless.tag] = service
+
+		__parallaxEnabled = PBField.new("parallaxEnabled", PB_DATA_TYPE.BOOL, PB_RULE.OPTIONAL, 18, true, DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL])
+		service = PBServiceField.new()
+		service.field = __parallaxEnabled
+		data[__parallaxEnabled.tag] = service
 
 	var data = {}
 
@@ -9007,6 +9085,24 @@ class StoreItemP:
 		__accentHex.value = DEFAULT_VALUES_3[PB_DATA_TYPE.STRING]
 	func set_accentHex(value : String) -> void:
 		__accentHex.value = value
+
+	var __textless: PBField
+	func get_textless() -> bool:
+		return __textless.value
+	func clear_textless() -> void:
+		data[17].state = PB_SERVICE_STATE.UNFILLED
+		__textless.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_textless(value : bool) -> void:
+		__textless.value = value
+
+	var __parallaxEnabled: PBField
+	func get_parallaxEnabled() -> bool:
+		return __parallaxEnabled.value
+	func clear_parallaxEnabled() -> void:
+		data[18].state = PB_SERVICE_STATE.UNFILLED
+		__parallaxEnabled.value = DEFAULT_VALUES_3[PB_DATA_TYPE.BOOL]
+	func set_parallaxEnabled(value : bool) -> void:
+		__parallaxEnabled.value = value
 
 	func _to_string() -> String:
 		return PBPacker.message_to_string(data)

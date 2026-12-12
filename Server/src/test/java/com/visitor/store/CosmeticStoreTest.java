@@ -86,9 +86,11 @@ public class CosmeticStoreTest {
     @Test
     public void defaultCatalogIsStrictlyCosmeticsOnlyWithDirectPricingAndAllCategories() {
         CosmeticCatalog catalog = CosmeticCatalog.defaultCatalog();
-        assertEquals(25, catalog.allItems().size());
+        assertEquals(27, catalog.allItems().size());
         assertEquals(5, catalog.itemsByCategory(CosmeticCategory.CARD_VARIANT).size());
         assertEquals(4, catalog.itemsByCategory(CosmeticCategory.FOIL_STYLE).size());
+        assertEquals(1, catalog.itemsByCategory(CosmeticCategory.CARD_FRAME).size());
+        assertEquals(1, catalog.itemsByCategory(CosmeticCategory.PARALLAX).size());
         assertEquals(5, catalog.itemsByCategory(CosmeticCategory.THEME).size());
         assertEquals(5, catalog.itemsByCategory(CosmeticCategory.CARD_BACK).size());
         assertEquals(6, catalog.itemsByCategory(CosmeticCategory.EMOTE).size());
@@ -558,7 +560,7 @@ public class CosmeticStoreTest {
             // Catalog + purchase + equip via GameServer profile API.
             ServerMessages.StoreCatalogResponse cat = server.sendStoreCatalog(sid, "Vesper");
             assertEquals(400, cat.getCurrencyBalance());
-            assertEquals(25, cat.getItemsCount());
+            assertEquals(27, cat.getItemsCount());
 
             ClientMessages.PurchaseCosmetic buyReq = ClientMessages.PurchaseCosmetic.newBuilder()
                     .setItemId("emote_gilded_salute")
@@ -591,7 +593,7 @@ public class CosmeticStoreTest {
                     .build();
             ServerMessages.ServerMessage decodedSm = ServerMessages.ServerMessage.parseFrom(sm.toByteArray());
             assertEquals(ServerMessages.ServerMessage.PayloadCase.STORECATALOGRESPONSE, decodedSm.getPayloadCase());
-            assertEquals(25, decodedSm.getStoreCatalogResponse().getItemsCount());
+            assertEquals(27, decodedSm.getStoreCatalogResponse().getItemsCount());
             assertEquals("Omen Shards", decodedSm.getStoreCatalogResponse().getCurrencyName());
         } finally {
             server.shutdown(1000L);
@@ -680,5 +682,70 @@ public class CosmeticStoreTest {
                 System.clearProperty(CosmeticStoreService.PROP_GUEST_STARTING_SHARDS);
             }
         }
+    }
+
+    @Test
+    public void textlessAndParallaxStoreItemsPurchaseEquipAndStrictEntitlementGating() {
+        UUID playerId = UUID.randomUUID();
+        CosmeticCatalog catalog = CosmeticCatalog.defaultCatalog();
+
+        CosmeticItem textlessItem = catalog.findById("frame_textless").orElseThrow(AssertionError::new);
+        CosmeticItem parallaxItem = catalog.findById("parallax_depth").orElseThrow(AssertionError::new);
+        assertEquals(CosmeticCategory.CARD_FRAME, textlessItem.category);
+        assertTrue(textlessItem.textless);
+        assertFalse(textlessItem.parallaxEnabled);
+        assertEquals(CosmeticCategory.PARALLAX, parallaxItem.category);
+        assertFalse(parallaxItem.textless);
+        assertTrue(parallaxItem.parallaxEnabled);
+
+        StoreEntitlementPolicy strict = StoreEntitlementPolicy.strictCatalogGating(catalog);
+        CardVariantRegistry.setEntitlementPolicy(strict);
+
+        PlayerProfileRecord emptyProfile = PlayerProfileRecord.newProfile(playerId, "Collector", 1000L);
+        assertFalse(strict.isTextlessOwned(playerId, emptyProfile, "base.DirectorateApexRig"));
+        assertFalse(strict.isParallaxOwned(playerId, emptyProfile, "base.DirectorateApexRig"));
+        assertFalse(CardVariantRegistry.isSelectionOwned(
+                "base.DirectorateApexRig", "", Types.FoilStyle.STANDARD, true, true,
+                playerId, emptyProfile.allEntitlementKeys()));
+
+        // Purchase alt art, foil, textless, and parallax, then stack-equip all 4 onto Directorate Apex Rig.
+        storeService.awardCurrency(playerId, 2000);
+        assertEquals(Types.PurchaseStatusP.PURCHASE_STATUS_SUCCEEDED,
+                storeService.purchase(playerId, "art_rig_alt_01", "tp-1", "", "").getStatus());
+        assertEquals(Types.PurchaseStatusP.PURCHASE_STATUS_SUCCEEDED,
+                storeService.purchase(playerId, "foil_etched_gold", "tp-2", "", "").getStatus());
+        assertEquals(Types.PurchaseStatusP.PURCHASE_STATUS_SUCCEEDED,
+                storeService.purchase(playerId, "frame_textless", "tp-3", "", "").getStatus());
+        assertEquals(Types.PurchaseStatusP.PURCHASE_STATUS_SUCCEEDED,
+                storeService.purchase(playerId, "parallax_depth", "tp-4", "", "").getStatus());
+
+        PlayerProfileRecord owned = persistence.profiles().findById(playerId).orElseThrow(AssertionError::new);
+        assertTrue(strict.isTextlessOwned(playerId, owned, "base.DirectorateApexRig"));
+        assertTrue(strict.isParallaxOwned(playerId, owned, "base.DirectorateApexRig"));
+        assertTrue(CardVariantRegistry.isSelectionOwned(
+                "base.DirectorateApexRig", "alt_01", Types.FoilStyle.ETCHED_GOLD, true, true,
+                playerId, owned.allEntitlementKeys()));
+
+        assertTrue(storeService.equip(playerId, "art_rig_alt_01", "").getSuccess());
+        assertTrue(storeService.equip(playerId, "foil_etched_gold", "base.DirectorateApexRig").getSuccess());
+        ServerMessages.EquipCosmeticResponse eqTextless =
+                storeService.equip(playerId, "frame_textless", "base.DirectorateApexRig");
+        assertTrue(eqTextless.getSuccess());
+        assertEquals("alt_01", eqTextless.getUpdatedCardVariant().getArtVariantId());
+        assertEquals(Types.FoilStyle.ETCHED_GOLD, eqTextless.getUpdatedCardVariant().getFoilStyle());
+        assertTrue(eqTextless.getUpdatedCardVariant().getTextless());
+        assertFalse(eqTextless.getUpdatedCardVariant().getParallaxEnabled());
+
+        ServerMessages.EquipCosmeticResponse eqParallax =
+                storeService.equip(playerId, "parallax_depth", "base.DirectorateApexRig");
+        assertTrue(eqParallax.getSuccess());
+        assertEquals("alt_01", eqParallax.getUpdatedCardVariant().getArtVariantId());
+        assertEquals(Types.FoilStyle.ETCHED_GOLD, eqParallax.getUpdatedCardVariant().getFoilStyle());
+        assertTrue(eqParallax.getUpdatedCardVariant().getTextless());
+        assertTrue(eqParallax.getUpdatedCardVariant().getParallaxEnabled());
+
+        ServerMessages.StoreCatalogResponse cat = storeService.buildCatalogResponse(playerId);
+        assertTrue(cat.getItemsList().stream().anyMatch(i -> i.getItemId().equals("frame_textless") && i.getOwned() && i.getEquipped() && i.getTextless()));
+        assertTrue(cat.getItemsList().stream().anyMatch(i -> i.getItemId().equals("parallax_depth") && i.getOwned() && i.getEquipped() && i.getParallaxEnabled()));
     }
 }

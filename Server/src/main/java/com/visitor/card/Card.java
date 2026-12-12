@@ -58,6 +58,8 @@ public abstract class Card implements Targetable {
     private Transforming transforming;
     private String artVariantId = "";
     private Types.FoilStyle foilStyle = Types.FoilStyle.STANDARD;
+    private boolean textless = false;
+    private boolean parallaxEnabled = false;
 
     /** Canonical set-qualified catalog identifier (e.g. {@code base.AlchemicalCataclysm}). */
     public final String getCanonicalCardId() {
@@ -74,24 +76,48 @@ public abstract class Card implements Targetable {
         return foilStyle == null ? Types.FoilStyle.STANDARD : foilStyle;
     }
 
+    public final boolean isTextless() {
+        return textless;
+    }
+
+    public final boolean isParallaxEnabled() {
+        return parallaxEnabled;
+    }
+
     /**
      * Apply a cosmetic art variant and foil treatment to this card instance.
      * Unknown or invalid values gracefully fall back to standard presentation.
      */
     public final void setCosmeticVariant(String rawArtVariantId, Types.FoilStyle rawFoilStyle) {
+        setCosmeticVariant(rawArtVariantId, rawFoilStyle, false, false);
+    }
+
+    /**
+     * Apply a cosmetic art variant, foil treatment, textless frame, and 3D parallax depth
+     * to this card instance. Unknown or invalid values gracefully fall back to standard presentation.
+     */
+    public final void setCosmeticVariant(String rawArtVariantId,
+                                         Types.FoilStyle rawFoilStyle,
+                                         boolean rawTextless,
+                                         boolean rawParallaxEnabled) {
         CardVariantRegistry.CardVariantSpec normalized = CardVariantRegistry.normalizeForCard(
-                getCanonicalCardId(), rawArtVariantId, rawFoilStyle, null, java.util.Collections.emptySet());
+                getCanonicalCardId(), rawArtVariantId, rawFoilStyle, rawTextless, rawParallaxEnabled,
+                null, java.util.Collections.emptySet());
         this.artVariantId = normalized.artVariantId;
         this.foilStyle = normalized.foilStyle;
+        this.textless = normalized.textless;
+        this.parallaxEnabled = normalized.parallaxEnabled;
     }
 
     public final void setCosmeticVariant(CardVariantRegistry.CardVariantSpec spec) {
         if (spec == null) {
             this.artVariantId = "";
             this.foilStyle = Types.FoilStyle.STANDARD;
+            this.textless = false;
+            this.parallaxEnabled = false;
             return;
         }
-        setCosmeticVariant(spec.artVariantId, spec.foilStyle);
+        setCosmeticVariant(spec.artVariantId, spec.foilStyle, spec.textless, spec.parallaxEnabled);
     }
 
     /** Progress and form references are shared by the source and replacement objects. */
@@ -265,7 +291,9 @@ public abstract class Card implements Targetable {
         String inheritedArt = !destPref.artVariantId.isEmpty() ? destPref.artVariantId : source.artVariantId;
         Types.FoilStyle inheritedFoil = destPref.foilStyle != Types.FoilStyle.STANDARD
                 ? destPref.foilStyle : source.foilStyle;
-        setCosmeticVariant(inheritedArt, inheritedFoil);
+        boolean inheritedTextless = destPref.textless || source.textless;
+        boolean inheritedParallax = destPref.parallaxEnabled || source.parallaxEnabled;
+        setCosmeticVariant(inheritedArt, inheritedFoil, inheritedTextless, inheritedParallax);
     }
 
     public void addCounters(String name, int count) {
@@ -1080,7 +1108,7 @@ public abstract class Card implements Targetable {
         if (!className.startsWith(prefix)) throw new IllegalStateException("Cannot copy " + className);
         Card copy = HelperFunctions.createCard(game, newController, className.substring(prefix.length()));
         if (copy == null) throw new IllegalStateException("Cannot copy " + className);
-        copy.setCosmeticVariant(artVariantId, foilStyle);
+        copy.setCosmeticVariant(artVariantId, foilStyle, textless, parallaxEnabled);
         if (transforming != null && transforming.progress().isTransformed()) {
             if (transforming.activeForm() != this)
                 throw new IllegalStateException("Only the active transformed form can be copied");
@@ -1187,6 +1215,8 @@ public abstract class Card implements Targetable {
                 .setFlavorText(flavorText != null ? flavorText : "")
                 .setArtVariantId(getArtVariantId())
                 .setFoilStyle(getFoilStyle())
+                .setTextless(isTextless())
+                .setParallaxEnabled(isParallaxEnabled())
                 .addAllTypes(types.transformToStringList())
                 .addAllSubtypes(subtypes.transformToStringList())
                 .addAllAttachments(attachments.transformToStringList())

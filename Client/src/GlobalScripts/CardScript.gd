@@ -86,6 +86,7 @@ const CARD_FRAME_OPENING_BY_NAME = {
 const DEFAULT_SQUARE_FOCAL_CROP := Rect2(0.0, 0.06, 1.0, 5.0 / 7.0)
 const CardVariantCatalog = preload("res://src/GlobalScripts/CardVariantCatalog.gd")
 const FoilOverlayController = preload("res://src/Cards/FoilOverlayController.gd")
+const ParallaxController = preload("res://src/Cards/ParallaxController.gd")
 var _downloaded_art_textures: Dictionary = {}
 var _variant_art_textures: Dictionary = {}
 var _printed_stats: Dictionary = {}
@@ -551,6 +552,63 @@ func set_card_foil(card_view, card) -> void:
 	var foil_rim := _ensure_foil_node(card_image, "FoilRim", true)
 	foil_rim.apply_foil(foil_style, true)
 
+func _ensure_parallax_controller(card_image: Control) -> Node:
+	var ctrl := card_image.get_node_or_null("ParallaxController")
+	if ctrl != null:
+		return ctrl
+	ctrl = Node.new()
+	ctrl.name = "ParallaxController"
+	ctrl.set_script(ParallaxController)
+	card_image.add_child(ctrl)
+	return ctrl
+
+func set_card_parallax(card_view, card) -> void:
+	if card_view == null:
+		return
+	var card_image := card_view.find_child("CardImage") as Control
+	if card_image == null:
+		return
+	var enabled: bool = card != null and CardVariantCatalog.get_card_parallax_enabled(card)
+	if not enabled:
+		var existing := card_image.get_node_or_null("ParallaxController")
+		if existing != null:
+			existing.apply_parallax(false)
+		return
+	var ctrl := _ensure_parallax_controller(card_image)
+	ctrl.apply_parallax(true)
+
+func is_textless_hiding_rules_text(card_view, card) -> bool:
+	if card_view == null or card == null:
+		return false
+	if not CardVariantCatalog.get_card_textless(card):
+		return false
+	if bool(card_view.get_meta("force_show_rules_text", false)):
+		return false
+	var parent: Node = card_view.get_parent()
+	if parent != null and bool(parent.get_meta("force_show_rules_text", false)):
+		return false
+	if is_instance_valid(O) and bool(O.always_show_rules_text_on_textless):
+		return false
+	return true
+
+func apply_textless_presentation(card_view, card) -> void:
+	if card_view == null or card == null:
+		return
+	var is_square: bool = _is_square_card_view(card_view)
+	var hide_for_textless: bool = is_textless_hiding_rules_text(card_view, card)
+	var show_rules_box: bool = (not is_square) and (not hide_for_textless)
+	var type_line = card_view.find_child("TypeLine")
+	if type_line != null:
+		type_line.visible = show_rules_box
+	var ability_panel = card_view.find_child("AbilityPanel")
+	if ability_panel != null:
+		ability_panel.set_visible(show_rules_box)
+	if show_rules_box:
+		var ability_node = card_view.find_child("Ability")
+		if ability_node != null and ability_node.has_method("set_text_custom"):
+			ability_node.set_text_custom(_card_text_with_keywords(card), card.get_name())
+	card_view.set_meta("textless_active", hide_for_textless)
+
 func set_nameplate(card_view, card):
 	var plate = card_view.find_child("Nameplate", true, false) as TextureRect
 	if plate == null:
@@ -760,6 +818,7 @@ func setup_card(n, card=null):
 	CS.set_card_frame(n, card)
 	CS.set_nameplate(n, card)
 	CS.set_card_foil(n, card)
+	CS.set_card_parallax(n, card)
 	if card:
 		n.card = card
 		n.find_child("Contents").show()
@@ -781,11 +840,9 @@ func setup_card(n, card=null):
 		_set_type_line_background(n, card)
 		n.find_child("CardImage").refresh_title()
 		n.find_child("DepletePanel").hide()
-		var ability_text = ""
 		var combat = card.get_combat()
 		if combat and card.get_types().has("Unit"):
 			n.find_child("Stats").set_visible(true)
-			var stats_text = ""
 			set_stat_label(n.find_child("Attack"), combat.get_attack(), card, "attack")
 			var printed_shield: int = int(_printed_stats.get(card.get_name(), {}).get("shield", 0))
 			var show_shield: bool = combat.get_shield() != 0 or printed_shield > 0
@@ -797,13 +854,7 @@ func setup_card(n, card=null):
 		else:
 			n.find_child("Stats").set_visible(false)
 		set_card_property_icons(n, card)
-		ability_text = _card_text_with_keywords(card)
-		if n.find_child("Ability"):
-			var is_square = n.get_parent() is AspectRatioContainer and n.get_parent().ratio > 0.95
-			n.find_child("TypeLine").visible = not is_square
-			n.find_child("AbilityPanel").set_visible(not is_square)
-			if not is_square:
-				n.find_child("Ability").set_text_custom(ability_text, card.get_name())
+		apply_textless_presentation(n, card)
 	else:
 		var art_node = n.find_child("Artwork")
 		CS.set_card_art(art_node, GS.get_card_back_texture(O.card_back_accent_id, O.theme_id))
@@ -812,6 +863,7 @@ func setup_card(n, card=null):
 		if is_instance_valid(art_node):
 			art_node.set_meta("resolved_art_variant_id", "")
 		n.find_child("Contents").set_visible(false)
+		n.set_meta("textless_active", false)
 		set_card_property_icons(n, null)
 
 var _canonical_id_by_name := {}
@@ -920,14 +972,18 @@ func read_deck_file(path):
 			return {"error": "Deck entries must contain one to three copies per card (line %d)." % line_number}
 		var valid_art := CardVariantCatalog.sanitize_art_variant_id(key, str(parsed_token["art_variant_id"]))
 		var valid_foil := CardVariantCatalog.sanitize_foil_style(parsed_token["foil_style"])
+		var valid_textless := bool(parsed_token.get("textless", false))
+		var valid_parallax := bool(parsed_token.get("parallax_enabled", false))
 		entries.append({
 			"count": count,
 			"set": set_name,
 			"card": card_name,
 			"art_variant_id": valid_art,
 			"foil_style": valid_foil,
+			"textless": valid_textless,
+			"parallax_enabled": valid_parallax,
 		})
-		lines.append(CardVariantCatalog.format_deck_entry(count, key, valid_art, valid_foil))
+		lines.append(CardVariantCatalog.format_deck_entry(count, key, valid_art, valid_foil, valid_textless, valid_parallax))
 	file.close()
 	return {"name": deck_name, "entries": entries, "lines": lines}
 

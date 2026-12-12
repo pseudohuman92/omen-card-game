@@ -274,7 +274,105 @@ static func run(ctx) -> void:
 		and next_state.get_player().get_hand()[0].get_foil_style() == GS.Types.FoilStyle.ETCHED_GOLD,
 		"GameStateDeltaApplier preserves art_variant_id and foil_style across state deltas")
 
+	# 8. OMEN-TEXTLESS-VARIANTS-001: Textless Full-Art, 3D Parallax Depth, CardPreview clarity & Options override.
+	var prev_always_text: bool = O.always_show_rules_text_on_textless
+	O.set_always_show_rules_text_on_textless(false, false)
+	var proto_tp = _make_proto("base", "Directorate Apex Rig", "6", GS.Types.Knowledge.YELLOW, 5, 7, "Unit", "alt_01", CardVariantCatalog.FOIL_ETCHED_GOLD)
+	CardVariantCatalog.set_card_cosmetics(proto_tp, "alt_01", CardVariantCatalog.FOIL_ETCHED_GOLD, true, true)
+	ctx.expect(CardVariantCatalog.get_card_textless(proto_tp) and CardVariantCatalog.get_card_parallax_enabled(proto_tp)
+		and "TEXTLESS" in CardVariantCatalog.describe_cosmetic_badge(proto_tp)
+		and "3D PARALLAX" in CardVariantCatalog.describe_cosmetic_badge(proto_tp),
+		"CardVariantCatalog sets/reads textless and parallax_enabled and formats combined badge")
+
+	var tp_card = GS.CardScene.instantiate()
+	ctx.add_child(tp_card)
+	tp_card.setup(proto_tp, false)
+	await ctx.get_tree().process_frame
+	var tp_ability_panel = tp_card.find_child("AbilityPanel", true, false)
+	var tp_type_line = tp_card.find_child("TypeLine", true, false)
+	var tp_name = tp_card.find_child("Name", true, false)
+	var tp_stats = tp_card.find_child("Stats", true, false)
+	var tp_art = tp_card.find_child("Artwork", true, false)
+	var tp_pctrl = tp_card.find_child("ParallaxController", true, false)
+	var tp_foil = tp_card.find_child("FoilOverlay", true, false)
+	ctx.expect(tp_ability_panel != null and not tp_ability_panel.visible
+		and tp_type_line != null and not tp_type_line.visible
+		and tp_name != null and tp_name.visible
+		and tp_stats != null and tp_stats.visible,
+		"Textless Card hides AbilityPanel and TypeLine while keeping Name, Cost, and Stats visible")
+	ctx.expect(tp_pctrl != null and tp_pctrl.parallax_enabled
+		and tp_art != null and tp_art.material is ShaderMaterial
+		and tp_foil != null and tp_foil.visible,
+		"3D Parallax shader attaches via ParallaxController onto Artwork and stacks with FoilOverlay")
+
+	# Reduced Motion clamps Parallax tilt to zero and sets reduced_motion=1.0.
+	O.set_animation_speed(MotionTokens.SPEED_REDUCED, false)
+	await ctx.get_tree().process_frame
+	ctx.expect(tp_pctrl.reduced_motion_active
+		and is_equal_approx(float((tp_art.material as ShaderMaterial).get_shader_parameter("reduced_motion")), 1.0)
+		and tp_pctrl.current_tilt == Vector2.ZERO,
+		"Reduced Motion puts ParallaxController into static depth fallback with zero tilt")
+	O.set_animation_speed(MotionTokens.SPEED_NORMAL, false)
+
+	# Options override ("Always Show Rules Text on Textless Cards") restores rules text live!
+	O.set_always_show_rules_text_on_textless(true, false)
+	await ctx.get_tree().process_frame
+	ctx.expect(tp_ability_panel.visible and tp_type_line.visible,
+		"Options Always Show Rules Text override live-restores AbilityPanel and TypeLine on Textless cards")
+	O.set_always_show_rules_text_on_textless(false, false)
+	await ctx.get_tree().process_frame
+	ctx.expect(not tp_ability_panel.visible and not tp_type_line.visible,
+		"Disabling Always Show Rules Text override restores Textless presentation live")
+
+	# CardPreview ALWAYS shows full rules text on Textless cards even when Options override is off!
+	var preview_layer = preload("res://src/Cards/CardPreview.gd").new()
+	ctx.add_child(preview_layer)
+	preview_layer.setup(proto_tp, false, false)
+	await ctx.get_tree().process_frame
+	var prev_ability_panel = preview_layer._preview_card.find_child("AbilityPanel", true, false)
+	var prev_type_line = preview_layer._preview_card.find_child("TypeLine", true, false)
+	ctx.expect(prev_ability_panel != null and prev_ability_panel.visible
+		and prev_type_line != null and prev_type_line.visible,
+		"CardPreview ALWAYS renders full rules text and TypeLine on Textless cards")
+	preview_layer.queue_free()
+	tp_card.queue_free()
+
+	# .deck + DeckClipboard round-trip for textless=1,parallax=1 & persistence reload.
+	var tp_deck_path := "user://textless_parallax_roundtrip_%d.deck" % Time.get_ticks_usec()
+	var tp_write := DeckSideboardFile.write_deck_file(tp_deck_path, "Textless Depth", [proto_tp], [])
+	ctx.expect(tp_write.ok, "DeckSideboardFile writes textless + parallax card entry")
+	var tp_read := DeckSideboardFile.read_deck_file(tp_deck_path)
+	ctx.expect(not tp_read.has("error")
+		and tp_read.lines == ["1;base.DirectorateApexRig|art=alt_01,foil=ETCHED_GOLD,textless=1,parallax=1"]
+		and bool(tp_read.entries[0]["textless"]) and bool(tp_read.entries[0]["parallax_enabled"]),
+		"DeckSideboardFile round-trips textless=1,parallax=1 accurately")
+	var tp_clip := DeckClipboard.format_deck_export("TP Clip", [proto_tp], [])
+	var tp_clip_parsed := DeckClipboard.parse_deck_text(tp_clip, [proto_tp])
+	ctx.expect(tp_clip_parsed.ok and tp_clip_parsed.cards.size() == 1
+		and CardVariantCatalog.get_card_textless(tp_clip_parsed.cards[0])
+		and CardVariantCatalog.get_card_parallax_enabled(tp_clip_parsed.cards[0]),
+		"DeckClipboard round-trips textless and parallax_enabled flags accurately")
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(tp_deck_path))
+
+	# GameStateDeltaApplier preserves textless & parallax_enabled.
+	var tp_delta = GS.ServerGameMessages.GameStateDeltaP.new()
+	tp_delta.set_gameId("game")
+	tp_delta.set_baseRevision(1)
+	tp_delta.set_newRevision(2)
+	var tp_op = tp_delta.add_ops()
+	var tp_up = tp_op.new_cardUpsert()
+	tp_up.set_side(GS.Types.DeltaSide.DELTA_SIDE_SELF)
+	tp_up.set_zone(GS.Types.DeltaZone.DELTA_ZONE_HAND)
+	tp_up.set_index(-1)
+	tp_up.new_card().from_bytes(proto_tp.to_bytes())
+	var tp_next = GameStateDeltaApplier.apply(base_state, tp_delta)
+	ctx.expect(tp_next != null and tp_next.get_player().get_hand().size() == 1
+		and tp_next.get_player().get_hand()[0].get_textless()
+		and tp_next.get_player().get_hand()[0].get_parallax_enabled(),
+		"GameStateDeltaApplier preserves textless and parallax_enabled across state deltas")
+
 	# Cleanup
+	O.set_always_show_rules_text_on_textless(prev_always_text, false)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(var_deck_path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(bad_var_path))
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_cfg))

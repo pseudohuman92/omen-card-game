@@ -631,7 +631,8 @@ func get_items_for_tab(tab_key: String) -> Array:
 				if bool(raw.get("featured", false)):
 					out.append(raw)
 			TAB_CARD_VARIANTS:
-				if cat == StoreState.CAT_CARD_VARIANT or cat == StoreState.CAT_FOIL_STYLE:
+				if cat == StoreState.CAT_CARD_VARIANT or cat == StoreState.CAT_FOIL_STYLE \
+						or cat == StoreState.CAT_CARD_FRAME or cat == StoreState.CAT_PARALLAX:
 					out.append(raw)
 			TAB_THEMES:
 				if cat == StoreState.CAT_THEME or cat == StoreState.CAT_CARD_BACK:
@@ -764,7 +765,8 @@ func _build_tile_thumbnail(item: Dictionary, accent: Color) -> PanelContainer:
 	box.add_theme_stylebox_override("panel", ThemeManager.make_textured_panel("inset", Color.WHITE.lerp(accent, 0.14), 4.0, 4.0))
 
 	var cat := str(item.get("category", ""))
-	if cat == StoreState.CAT_CARD_VARIANT or cat == StoreState.CAT_FOIL_STYLE:
+	if cat == StoreState.CAT_CARD_VARIANT or cat == StoreState.CAT_FOIL_STYLE \
+			or cat == StoreState.CAT_CARD_FRAME or cat == StoreState.CAT_PARALLAX:
 		var art_tex: Texture2D = CS.get_card_image("base", str(item.get("preview_asset", "")), str(item.get("variant_id", "")))
 		var tr := TextureRect.new()
 		tr.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -865,11 +867,14 @@ func _rebuild_preview_stage(item: Dictionary) -> void:
 	var cat := str(item.get("category", ""))
 	var accent := Color(str(item.get("accent_hex", "#C8A24B")))
 
-	if cat == StoreState.CAT_CARD_VARIANT or cat == StoreState.CAT_FOIL_STYLE:
+	if cat == StoreState.CAT_CARD_VARIANT or cat == StoreState.CAT_FOIL_STYLE \
+			or cat == StoreState.CAT_CARD_FRAME or cat == StoreState.CAT_PARALLAX:
 		var target_card := str(item.get("target_id", "base.DirectorateApexRig"))
 		var art_id := str(item.get("variant_id", ""))
 		var foil := int(item.get("foil_style", CardVariantCatalog.FOIL_STANDARD))
-		var card_proto = _build_preview_card_proto(target_card, art_id, foil)
+		var is_textless := bool(item.get("textless", cat == StoreState.CAT_CARD_FRAME))
+		var is_parallax := bool(item.get("parallax_enabled", cat == StoreState.CAT_PARALLAX))
+		var card_proto = _build_preview_card_proto(target_card, art_id, foil, is_textless, is_parallax)
 		var holder := Control.new()
 		holder.custom_minimum_size = Vector2(256, 358)
 		holder.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -885,7 +890,12 @@ func _rebuild_preview_stage(item: Dictionary) -> void:
 		var internal := cv.find_child("InternalContainer", true, false)
 		if internal != null:
 			internal.display = true
-		if foil != CardVariantCatalog.FOIL_STANDARD:
+		if is_parallax:
+			var rm_tag := "STATIC DEPTH SHEEN (REDUCED MOTION)" if MotionTokens.is_reduced_motion() else "LIVE 3D PARALLAX TILT"
+			preview_caption_label.text = "3D PARALLAX DEPTH  ·  %s" % rm_tag
+		elif is_textless:
+			preview_caption_label.text = "FULL-ART TEXTLESS FRAME  ·  INSPECT ALWAYS SHOWS RULES TEXT"
+		elif foil != CardVariantCatalog.FOIL_STANDARD:
 			var rm_tag := "STATIC CATCHLIGHT (REDUCED MOTION)" if MotionTokens.is_reduced_motion() else "LIVE WEBGL FOIL SHADER"
 			preview_caption_label.text = "%s  ·  %s" % [CardVariantCatalog.foil_label(foil).to_upper(), rm_tag]
 		else:
@@ -996,7 +1006,7 @@ func _rebuild_preview_stage(item: Dictionary) -> void:
 		med.add_child(tr)
 		preview_caption_label.text = "IN-MATCH STICKER EMOTE  ·  MUTE-RESPECTING & RATE-LIMITED"
 
-func _build_preview_card_proto(canonical_id: String, art_id: String, foil_style: int):
+func _build_preview_card_proto(canonical_id: String, art_id: String, foil_style: int, textless: bool = false, parallax_enabled: bool = false):
 	var meta: Dictionary = CARD_PREVIEW_METADATA.get(canonical_id, CARD_PREVIEW_METADATA["base.DirectorateApexRig"])
 	var c = GS.ServerMessages.CardP.new()
 	c.set_id("store-preview-" + canonical_id)
@@ -1005,6 +1015,10 @@ func _build_preview_card_proto(canonical_id: String, art_id: String, foil_style:
 	c.set_description(str(meta["desc"]))
 	c.set_art_variant_id(art_id)
 	c.set_foil_style(foil_style)
+	if c.has_method("set_textless"):
+		c.set_textless(textless)
+	if c.has_method("set_parallax_enabled"):
+		c.set_parallax_enabled(parallax_enabled)
 	c.new_playable().set_cost(str(meta["cost"]))
 	var kc = c.get_playable().add_knowledgeCost()
 	kc.set_knowledge(int(meta["color"]))
@@ -1166,7 +1180,8 @@ func equip_item(item: Dictionary) -> void:
 		return
 	var iid := str(item.get("item_id", ""))
 	if is_instance_valid(_socket) and auto_connect:
-		var target_card := str(item.get("target_id", "")) if str(item.get("category", "")) == StoreState.CAT_FOIL_STYLE else ""
+		var cat := str(item.get("category", ""))
+		var target_card := str(item.get("target_id", "")) if (cat == StoreState.CAT_FOIL_STYLE or cat == StoreState.CAT_CARD_FRAME or cat == StoreState.CAT_PARALLAX) else ""
 		var err = _socket.equip_cosmetic(iid, target_card)
 		if err != OK:
 			_show_feedback("Could not reach store service to equip cosmetic.", true)

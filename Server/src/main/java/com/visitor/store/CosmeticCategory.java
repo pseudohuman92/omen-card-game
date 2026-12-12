@@ -11,7 +11,9 @@ public enum CosmeticCategory {
     FOIL_STYLE(Types.CosmeticCategoryP.COSMETIC_CATEGORY_FOIL_STYLE),
     THEME(Types.CosmeticCategoryP.COSMETIC_CATEGORY_THEME),
     CARD_BACK(Types.CosmeticCategoryP.COSMETIC_CATEGORY_CARD_BACK),
-    EMOTE(Types.CosmeticCategoryP.COSMETIC_CATEGORY_EMOTE);
+    EMOTE(Types.CosmeticCategoryP.COSMETIC_CATEGORY_EMOTE),
+    CARD_FRAME(Types.CosmeticCategoryP.COSMETIC_CATEGORY_CARD_FRAME),
+    PARALLAX(Types.CosmeticCategoryP.COSMETIC_CATEGORY_PARALLAX);
 
     private final Types.CosmeticCategoryP protoValue;
 

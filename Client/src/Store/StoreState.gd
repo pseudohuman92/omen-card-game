@@ -35,6 +35,8 @@ static func format_shards_label(amount: int, currency_name: String = CURRENCY_DE
 
 const CAT_CARD_VARIANT := "card_variant"
 const CAT_FOIL_STYLE := "foil_style"
+const CAT_CARD_FRAME := "card_frame"
+const CAT_PARALLAX := "parallax"
 const CAT_THEME := "theme"
 const CAT_CARD_BACK := "card_back"
 const CAT_EMOTE := "emote"
@@ -192,6 +194,10 @@ static func category_key_from_enum(cat_enum: int) -> String:
 			return CAT_CARD_VARIANT
 		GS.Types.CosmeticCategoryP.COSMETIC_CATEGORY_FOIL_STYLE:
 			return CAT_FOIL_STYLE
+		GS.Types.CosmeticCategoryP.COSMETIC_CATEGORY_CARD_FRAME:
+			return CAT_CARD_FRAME
+		GS.Types.CosmeticCategoryP.COSMETIC_CATEGORY_PARALLAX:
+			return CAT_PARALLAX
 		GS.Types.CosmeticCategoryP.COSMETIC_CATEGORY_THEME:
 			return CAT_THEME
 		GS.Types.CosmeticCategoryP.COSMETIC_CATEGORY_CARD_BACK:
@@ -207,6 +213,10 @@ static func category_display_name(cat_key: String) -> String:
 			return "CARD ALT ART"
 		CAT_FOIL_STYLE:
 			return "FOIL FINISH"
+		CAT_CARD_FRAME:
+			return "TEXTLESS FRAME"
+		CAT_PARALLAX:
+			return "3D PARALLAX"
 		CAT_THEME:
 			return "UI THEME"
 		CAT_CARD_BACK:
@@ -261,6 +271,8 @@ static func item_proto_to_dict(proto) -> Dictionary:
 		"foil_style": int(proto.get_foilStyle()),
 		"preview_asset": str(proto.get_previewAsset()),
 		"accent_hex": str(proto.get_accentHex()),
+		"textless": bool(proto.get_textless()) if proto.has_method("get_textless") else false,
+		"parallax_enabled": bool(proto.get_parallaxEnabled()) if proto.has_method("get_parallaxEnabled") else false,
 	}
 
 static func receipt_proto_to_dict(proto) -> Dictionary:
@@ -505,14 +517,18 @@ static func apply_equip_response(resp_proto, persist_local := true) -> Dictionar
 			CAT_CARD_BACK:
 				if not eq_cb.is_empty():
 					O.set_card_back_accent_id(eq_cb, persist_local)
-			CAT_CARD_VARIANT, CAT_FOIL_STYLE:
+			CAT_CARD_VARIANT, CAT_FOIL_STYLE, CAT_CARD_FRAME, CAT_PARALLAX:
 				var pref = resp_proto.get_updatedCardVariant()
 				if pref != null and not str(pref.get_cardId()).is_empty():
+					var pref_textless: bool = bool(pref.get_textless()) if pref.has_method("get_textless") else false
+					var pref_parallax: bool = bool(pref.get_parallax_enabled()) if pref.has_method("get_parallax_enabled") else false
 					CardVariantCatalog.set_preference(
 						str(pref.get_cardId()),
 						str(pref.get_art_variant_id()),
 						int(pref.get_foil_style()),
-						persist_local)
+						persist_local,
+						pref_textless,
+						pref_parallax)
 
 		_refresh_equipped_flags_in_items(item_id, cat_key, eq_theme, eq_cb, eq_emote)
 
@@ -549,11 +565,19 @@ static func apply_local_equip(item: Dictionary, persist_local := true) -> void:
 		CAT_CARD_VARIANT:
 			if not target_id.is_empty():
 				var existing := CardVariantCatalog.get_preference(target_id)
-				CardVariantCatalog.set_preference(target_id, str(item.get("variant_id", "")), int(existing["foil_style"]), persist_local)
+				CardVariantCatalog.set_preference(target_id, str(item.get("variant_id", "")), int(existing["foil_style"]), persist_local, bool(existing.get("textless", false)), bool(existing.get("parallax_enabled", false)))
 		CAT_FOIL_STYLE:
 			if not target_id.is_empty():
 				var existing2 := CardVariantCatalog.get_preference(target_id)
-				CardVariantCatalog.set_preference(target_id, str(existing2["art_variant_id"]), int(item.get("foil_style", 0)), persist_local)
+				CardVariantCatalog.set_preference(target_id, str(existing2["art_variant_id"]), int(item.get("foil_style", 0)), persist_local, bool(existing2.get("textless", false)), bool(existing2.get("parallax_enabled", false)))
+		CAT_CARD_FRAME:
+			if not target_id.is_empty():
+				var existing3 := CardVariantCatalog.get_preference(target_id)
+				CardVariantCatalog.set_preference(target_id, str(existing3["art_variant_id"]), int(existing3["foil_style"]), persist_local, true, bool(existing3.get("parallax_enabled", false)))
+		CAT_PARALLAX:
+			if not target_id.is_empty():
+				var existing4 := CardVariantCatalog.get_preference(target_id)
+				CardVariantCatalog.set_preference(target_id, str(existing4["art_variant_id"]), int(existing4["foil_style"]), persist_local, bool(existing4.get("textless", false)), true)
 	_refresh_equipped_flags_in_items(
 		item_id, cat_key,
 		get_equipped_theme_id(),
@@ -743,6 +767,46 @@ static func build_offline_preview_catalog(initial_balance: int = DEFAULT_GUEST_S
 			"foil_style": CardVariantCatalog.FOIL_VOID_FOIL,
 			"preview_asset": "Exalted Pactkeeper",
 			"accent_hex": "#B884F2",
+		},
+		{
+			"item_id": "frame_textless",
+			"category": CAT_CARD_FRAME,
+			"display_name": "Full-Art Textless Frame",
+			"description": "Reveals unobstructed 5:7 card artwork in hand, collection, and play while keeping cost, pips, stats, and keyword icons crisp. Hovering or inspecting always shows full rules text.",
+			"faction": "AEGIS",
+			"shard_price": 350,
+			"featured": true,
+			"starter_free": false,
+			"owned": false,
+			"equipped": false,
+			"entitlement_key": "sku:sku_frame_textless",
+			"target_id": "base.DirectorateApexRig",
+			"variant_id": "",
+			"foil_style": CardVariantCatalog.FOIL_STANDARD,
+			"preview_asset": "Directorate Apex Rig",
+			"accent_hex": "#E6C15A",
+			"textless": true,
+			"parallax_enabled": false,
+		},
+		{
+			"item_id": "parallax_depth",
+			"category": CAT_PARALLAX,
+			"display_name": "3D Parallax Depth Upgrade",
+			"description": "Subtle perspective tilt, layered artwork parallax offset, and specular depth sheen stackable with any foil finish and textless frame. Respects Reduced Motion.",
+			"faction": "PARALLAX",
+			"shard_price": 450,
+			"featured": true,
+			"starter_free": false,
+			"owned": false,
+			"equipped": false,
+			"entitlement_key": "sku:sku_parallax_depth",
+			"target_id": "base.OracleofSingularity",
+			"variant_id": "",
+			"foil_style": CardVariantCatalog.FOIL_STANDARD,
+			"preview_asset": "Oracle of Singularity",
+			"accent_hex": "#56D2F0",
+			"textless": false,
+			"parallax_enabled": true,
 		},
 		{
 			"item_id": "theme_obsidian_amber",

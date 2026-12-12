@@ -24,16 +24,18 @@ static func _format_zone_lines(cards: Array) -> Array[String]:
 		var key := CS.canonical_card_key(card)
 		var art := CardVariantCatalog.sanitize_art_variant_id(key, CardVariantCatalog.get_card_art_variant_id(card))
 		var foil := CardVariantCatalog.get_card_foil_style(card)
-		var group_id := "%s|%s|%d" % [key, art, foil]
+		var textless := CardVariantCatalog.get_card_textless(card)
+		var parallax := CardVariantCatalog.get_card_parallax_enabled(card)
+		var group_id := "%s|%s|%d|%d|%d" % [key, art, foil, 1 if textless else 0, 1 if parallax else 0]
 		if not groups.has(group_id):
-			groups[group_id] = {"key": key, "art": art, "foil": foil, "count": 0}
+			groups[group_id] = {"key": key, "art": art, "foil": foil, "textless": textless, "parallax": parallax, "count": 0}
 		groups[group_id]["count"] = int(groups[group_id]["count"]) + 1
 	var gkeys := groups.keys()
 	gkeys.sort()
 	var out: Array[String] = []
 	for gid in gkeys:
 		var g: Dictionary = groups[gid]
-		out.append(CardVariantCatalog.format_deck_entry(int(g["count"]), str(g["key"]), str(g["art"]), int(g["foil"])))
+		out.append(CardVariantCatalog.format_deck_entry(int(g["count"]), str(g["key"]), str(g["art"]), int(g["foil"]), bool(g["textless"]), bool(g["parallax"])))
 	return out
 
 static func format_deck_export(deck_name: String, cards: Array, sideboard_cards: Array = []) -> String:
@@ -167,9 +169,11 @@ static func parse_deck_text(raw_text: String, collection: Array) -> Dictionary:
 
 		var valid_art := CardVariantCatalog.sanitize_art_variant_id(canonical_key, str(parsed_token["art_variant_id"]))
 		var valid_foil := CardVariantCatalog.sanitize_foil_style(parsed_token["foil_style"])
+		var valid_textless := bool(parsed_token.get("textless", false))
+		var valid_parallax := bool(parsed_token.get("parallax_enabled", false))
 		var card_for_deck = match_card
-		if not valid_art.is_empty() or valid_foil != CardVariantCatalog.FOIL_STANDARD:
-			card_for_deck = CardVariantCatalog.clone_card_with_cosmetics(match_card, valid_art, valid_foil)
+		if not valid_art.is_empty() or valid_foil != CardVariantCatalog.FOIL_STANDARD or valid_textless or valid_parallax:
+			card_for_deck = CardVariantCatalog.clone_card_with_cosmetics(match_card, valid_art, valid_foil, valid_textless, valid_parallax)
 
 		counts[lower_canonical] = next_total
 		var entry_dict := {
@@ -178,6 +182,8 @@ static func parse_deck_text(raw_text: String, collection: Array) -> Dictionary:
 			"name": match_card.get_name(),
 			"art_variant_id": valid_art,
 			"foil_style": valid_foil,
+			"textless": valid_textless,
+			"parallax_enabled": valid_parallax,
 		}
 		if in_sideboard:
 			parsed_sb_entries.append(entry_dict)

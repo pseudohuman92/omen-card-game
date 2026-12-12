@@ -198,7 +198,9 @@ func add_card_from_collection(card) -> bool:
 	var card_copy = CardVariantCatalog.clone_card_with_cosmetics(
 		card,
 		CardVariantCatalog.get_card_art_variant_id(card),
-		CardVariantCatalog.get_card_foil_style(card)
+		CardVariantCatalog.get_card_foil_style(card),
+		CardVariantCatalog.get_card_textless(card),
+		CardVariantCatalog.get_card_parallax_enabled(card)
 	)
 	if _active_zone == "sideboard":
 		var sb: Array = Bo3StateStore.get_editor_sideboard()
@@ -588,25 +590,25 @@ func open_variant_picker(card_proto, prefer_transform_form := false) -> void:
 		return
 	variant_picker_modal.open_for_card(card_proto, prefer_transform_form)
 
-func _on_variant_applied(card_id: String, art_variant_id: String, foil_style: int) -> void:
-	apply_card_variant_selection(card_id, art_variant_id, foil_style)
+func _on_variant_applied(card_id: String, art_variant_id: String, foil_style: int, textless: bool = false, parallax_enabled: bool = false) -> void:
+	apply_card_variant_selection(card_id, art_variant_id, foil_style, textless, parallax_enabled)
 
-func apply_card_variant_selection(card_id: String, art_variant_id: String, foil_style: int) -> void:
+func apply_card_variant_selection(card_id: String, art_variant_id: String, foil_style: int, textless: bool = false, parallax_enabled: bool = false) -> void:
 	var lower_id := card_id.to_lower()
-	CardVariantCatalog.set_preference(card_id, art_variant_id, foil_style, true)
+	CardVariantCatalog.set_preference(card_id, art_variant_id, foil_style, true, textless, parallax_enabled)
 	if is_instance_valid(GS.socket):
-		CardVariantCatalog.send_preference_to_server(GS.socket, card_id, art_variant_id, foil_style)
+		CardVariantCatalog.send_preference_to_server(GS.socket, card_id, art_variant_id, foil_style, textless, parallax_enabled)
 	for card in GS.collection:
 		if card != null and CS.canonical_card_key(card).to_lower() == lower_id:
-			CardVariantCatalog.set_card_cosmetics(card, art_variant_id, foil_style)
+			CardVariantCatalog.set_card_cosmetics(card, art_variant_id, foil_style, textless, parallax_enabled)
 	for card in GS.decklist:
 		if card != null and CS.canonical_card_key(card).to_lower() == lower_id:
-			CardVariantCatalog.set_card_cosmetics(card, art_variant_id, foil_style)
+			CardVariantCatalog.set_card_cosmetics(card, art_variant_id, foil_style, textless, parallax_enabled)
 	var sb: Array = Bo3StateStore.get_editor_sideboard()
 	var sb_changed := false
 	for card in sb:
 		if card != null and CS.canonical_card_key(card).to_lower() == lower_id:
-			CardVariantCatalog.set_card_cosmetics(card, art_variant_id, foil_style)
+			CardVariantCatalog.set_card_cosmetics(card, art_variant_id, foil_style, textless, parallax_enabled)
 			sb_changed = true
 	if sb_changed:
 		Bo3StateStore.set_editor_sideboard(sb)
@@ -617,6 +619,10 @@ func apply_card_variant_selection(card_id: String, art_variant_id: String, foil_
 	var label_parts: Array[String] = []
 	if not art_variant_id.is_empty():
 		label_parts.append("Alt Art")
+	if textless:
+		label_parts.append("Textless")
+	if parallax_enabled:
+		label_parts.append("3D Parallax")
 	if foil_style != CardVariantCatalog.FOIL_STANDARD:
 		label_parts.append(CardVariantCatalog.foil_label(foil_style))
 	var summary := " + ".join(label_parts) if not label_parts.is_empty() else "Standard"

@@ -87,3 +87,12 @@ Zero field tags reused; GDScript bindings regenerated via `python3 Scripts/proto
   - **Left Pane:** Scrollable 3-column catalog grid with visual thumbnails, accent trims, prices, `OWNED`, and `EQUIPPED` badges.
   - **Right Pane:** Live interactive preview stage (real `Card.tscn` + alt-art + WebGL foil shaders; miniature themed UI mock + WCAG contrast badge; live tinted card back; collector sticker emote medallion), status/error feedback banner, and primary Purchase/Equip CTA.
   - **Confirmation & Instant-Equip Modal:** Shows price, current balance, balance-after, and uses a stable per-confirmation `idempotencyKey`. Immediately upon purchase confirmation, offers a one-click **`EQUIP NOW`** action that applies the cosmetic live on the client and persists it to the server.
+
+---
+
+## 6. Full-Art Textless & 3D Parallax Depth Upgrades (`OMEN-TEXTLESS-VARIANTS-001`)
+
+- **Additive Categories & Catalog Items:** `COSMETIC_CATEGORY_CARD_FRAME` (`frame_textless`, 350 Shards, `sku_frame_textless`) and `COSMETIC_CATEGORY_PARALLAX` (`parallax_depth`, 450 Shards, `sku_parallax_depth`), both surfaced under the Store's **`CARD VARIANTS`** tab and `CardVariantPickerModal` with live previews.
+- **Stackability & Gameplay Neutrality:** Both upgrades stack cleanly with alternate art and all 4 WebGL2 foil shaders (`BRUSHED_METAL`, `PRISM_SHEEN`, `ETCHED_GOLD`, `VOID_FOIL`), inherit across `Transform` and `freshCopy`, round-trip in `.deck`/Clipboard exports (`textless=1,parallax=1`), and share the exact same 3-copy canonical card limit.
+- **Clarity & Accessibility Safeguards:** `CardPreview` always displays full authoritative rules text on Textless cards regardless of frame style, Options provides a local `"Always Show Rules Text on Textless Cards"` toggle (`default: false`), and `card_parallax.gdshader` falls back to a zero-motion static depth sheen when Reduced Motion is active.
+

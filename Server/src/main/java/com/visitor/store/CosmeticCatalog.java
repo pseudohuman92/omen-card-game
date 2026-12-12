@@ -296,6 +296,50 @@ public final class CosmeticCatalog {
                 "#B884F2"
         ));
 
+        // ── 2b. Full-Art Textless Frame & 3D Parallax Depth Upgrades (OMEN-TEXTLESS-VARIANTS-001) ──
+        list.add(new CosmeticItem(
+                "frame_textless",
+                CosmeticCategory.CARD_FRAME,
+                "Full-Art Textless Frame",
+                "Reveals unobstructed 5:7 card artwork in hand, collection, and play while keeping cost, pips, stats, and keyword icons crisp. Hovering or inspecting always shows full rules text.",
+                "AEGIS",
+                350,
+                true,
+                false,
+                "sku:" + CardVariantRegistry.TEXTLESS_UNLOCK_SKU,
+                keys("sku:" + CardVariantRegistry.TEXTLESS_UNLOCK_SKU,
+                        CardVariantRegistry.TEXTLESS_UNLOCK_SKU,
+                        CardVariantRegistry.textlessOwnershipKey("*")),
+                "base.DirectorateApexRig",
+                "",
+                Types.FoilStyle.STANDARD,
+                "Directorate Apex Rig",
+                "#E6C15A",
+                true,
+                false
+        ));
+        list.add(new CosmeticItem(
+                "parallax_depth",
+                CosmeticCategory.PARALLAX,
+                "3D Parallax Depth Upgrade",
+                "Subtle perspective tilt, layered artwork parallax offset, and specular depth sheen stackable with any foil finish and textless frame. Respects Reduced Motion.",
+                "PARALLAX",
+                450,
+                true,
+                false,
+                "sku:" + CardVariantRegistry.PARALLAX_UNLOCK_SKU,
+                keys("sku:" + CardVariantRegistry.PARALLAX_UNLOCK_SKU,
+                        CardVariantRegistry.PARALLAX_UNLOCK_SKU,
+                        CardVariantRegistry.parallaxOwnershipKey("*")),
+                "base.OracleofSingularity",
+                "",
+                Types.FoilStyle.STANDARD,
+                "Oracle of Singularity",
+                "#56D2F0",
+                false,
+                true
+        ));
+
         // ── 3. Client Themes (OMEN-THEMES-001 + Collector Store Themes) ──
         list.add(new CosmeticItem(
                 "theme_obsidian_amber",

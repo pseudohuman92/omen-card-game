@@ -84,21 +84,38 @@ public final class CardVariantRegistry {
         }
     }
 
-    /** Immutable normalized cosmetic selection (alternate art + foil treatment) for a card. */
+    public static final String TEXTLESS_UNLOCK_SKU = "sku_frame_textless";
+    public static final String PARALLAX_UNLOCK_SKU = "sku_parallax_depth";
+
+    /** Immutable normalized cosmetic selection (alternate art + foil + textless + 3D parallax) for a card. */
     public static final class CardVariantSpec {
-        public static final CardVariantSpec STANDARD = new CardVariantSpec("", Types.FoilStyle.STANDARD);
+        public static final CardVariantSpec STANDARD = new CardVariantSpec("", Types.FoilStyle.STANDARD, false, false);
 
         public final String artVariantId;
         public final Types.FoilStyle foilStyle;
+        public final boolean textless;
+        public final boolean parallaxEnabled;
 
         public CardVariantSpec(String artVariantId, Types.FoilStyle foilStyle) {
+            this(artVariantId, foilStyle, false, false);
+        }
+
+        public CardVariantSpec(String artVariantId,
+                               Types.FoilStyle foilStyle,
+                               boolean textless,
+                               boolean parallaxEnabled) {
             this.artVariantId = artVariantId == null ? "" : artVariantId.trim();
             this.foilStyle = (foilStyle == null || foilStyle == Types.FoilStyle.UNRECOGNIZED)
                     ? Types.FoilStyle.STANDARD : foilStyle;
+            this.textless = textless;
+            this.parallaxEnabled = parallaxEnabled;
         }
 
         public boolean isStandard() {
-            return artVariantId.isEmpty() && foilStyle == Types.FoilStyle.STANDARD;
+            return artVariantId.isEmpty()
+                    && foilStyle == Types.FoilStyle.STANDARD
+                    && !textless
+                    && !parallaxEnabled;
         }
 
         /** Compact storage format for {@code PlayerProfileRecord} and {@code SavedDeckRecord}. */
@@ -106,7 +123,30 @@ public final class CardVariantRegistry {
             if (isStandard()) {
                 return "";
             }
-            return artVariantId + "|" + foilStyle.name();
+            if (!textless && !parallaxEnabled) {
+                return artVariantId + "|" + foilStyle.name();
+            }
+            StringBuilder sb = new StringBuilder();
+            boolean wrote = false;
+            if (!artVariantId.isEmpty()) {
+                sb.append("art=").append(artVariantId);
+                wrote = true;
+            }
+            if (foilStyle != Types.FoilStyle.STANDARD) {
+                if (wrote) sb.append(',');
+                sb.append("foil=").append(foilStyle.name());
+                wrote = true;
+            }
+            if (textless) {
+                if (wrote) sb.append(',');
+                sb.append("textless=1");
+                wrote = true;
+            }
+            if (parallaxEnabled) {
+                if (wrote) sb.append(',');
+                sb.append("parallax=1");
+            }
+            return sb.toString();
         }
 
         public static CardVariantSpec decodeStorageValue(String raw) {
@@ -114,25 +154,25 @@ public final class CardVariantRegistry {
                 return STANDARD;
             }
             String trimmed = raw.trim();
-            if (trimmed.contains("art=") || trimmed.contains("foil=")) {
+            if (trimmed.contains("=")) {
                 return parseInlineSpec(trimmed);
             }
             int sep = trimmed.indexOf('|');
             if (sep < 0) {
                 Types.FoilStyle maybeFoil = parseFoilStyleOrNull(trimmed);
                 if (maybeFoil != null) {
-                    return new CardVariantSpec("", maybeFoil);
+                    return new CardVariantSpec("", maybeFoil, false, false);
                 }
-                return new CardVariantSpec(trimmed, Types.FoilStyle.STANDARD);
+                return new CardVariantSpec(trimmed, Types.FoilStyle.STANDARD, false, false);
             }
             String art = trimmed.substring(0, sep).trim();
             String foilRaw = trimmed.substring(sep + 1).trim();
-            return new CardVariantSpec(art, parseFoilStyle(foilRaw));
+            return new CardVariantSpec(art, parseFoilStyle(foilRaw), false, false);
         }
 
         /**
          * Formats a decklist entry while preserving legacy {@code "qty;set.CardId"} format
-         * whenever both art variant and foil style are standard.
+         * whenever all cosmetic fields are standard.
          */
         public String formatDeckEntry(int count, String canonicalCardId) {
             if (isStandard()) {
@@ -148,6 +188,16 @@ public final class CardVariantRegistry {
             if (foilStyle != Types.FoilStyle.STANDARD) {
                 if (wrote) sb.append(',');
                 sb.append("foil=").append(foilStyle.name());
+                wrote = true;
+            }
+            if (textless) {
+                if (wrote) sb.append(',');
+                sb.append("textless=1");
+                wrote = true;
+            }
+            if (parallaxEnabled) {
+                if (wrote) sb.append(',');
+                sb.append("parallax=1");
             }
             return sb.toString();
         }
@@ -157,6 +207,8 @@ public final class CardVariantRegistry {
                     .setCardId(canonicalCardId == null ? "" : canonicalCardId)
                     .setArtVariantId(artVariantId)
                     .setFoilStyle(foilStyle)
+                    .setTextless(textless)
+                    .setParallaxEnabled(parallaxEnabled)
                     .build();
         }
 
@@ -165,12 +217,15 @@ public final class CardVariantRegistry {
             if (this == o) return true;
             if (!(o instanceof CardVariantSpec)) return false;
             CardVariantSpec other = (CardVariantSpec) o;
-            return artVariantId.equals(other.artVariantId) && foilStyle == other.foilStyle;
+            return artVariantId.equals(other.artVariantId)
+                    && foilStyle == other.foilStyle
+                    && textless == other.textless
+                    && parallaxEnabled == other.parallaxEnabled;
         }
 
         @Override
         public int hashCode() {
-            return Objects.hash(artVariantId, foilStyle);
+            return Objects.hash(artVariantId, foilStyle, textless, parallaxEnabled);
         }
 
         @Override
@@ -195,6 +250,14 @@ public final class CardVariantRegistry {
         boolean ownsArtVariant(UUID playerId, Set<String> ownedKeys, ArtVariantDefinition variant);
 
         boolean ownsFoilStyle(UUID playerId, Set<String> ownedKeys, String canonicalCardId, FoilDefinition foil);
+
+        default boolean ownsTextless(UUID playerId, Set<String> ownedKeys, String canonicalCardId) {
+            return true;
+        }
+
+        default boolean ownsParallax(UUID playerId, Set<String> ownedKeys, String canonicalCardId) {
+            return true;
+        }
     }
 
     public static final EntitlementPolicy DEFAULT_ENTITLEMENT_POLICY = new EntitlementPolicy() {
@@ -217,6 +280,16 @@ public final class CardVariantRegistry {
                     || ownedKeys.contains(foilOwnershipKey("*", foil.style))
                     || (!foil.unlockSku.isEmpty() && (ownedKeys.contains(foil.unlockSku)
                     || ownedKeys.contains("sku:" + foil.unlockSku)));
+        }
+
+        @Override
+        public boolean ownsTextless(UUID playerId, Set<String> ownedKeys, String canonicalCardId) {
+            return true;
+        }
+
+        @Override
+        public boolean ownsParallax(UUID playerId, Set<String> ownedKeys, String canonicalCardId) {
+            return true;
         }
     };
 
@@ -287,6 +360,16 @@ public final class CardVariantRegistry {
     public static String foilOwnershipKey(String canonicalCardId, Types.FoilStyle style) {
         String id = "*".equals(canonicalCardId) ? "*" : resolveCanonicalId(canonicalCardId);
         return "foil:" + id + ":" + style.name();
+    }
+
+    public static String textlessOwnershipKey(String canonicalCardId) {
+        String id = "*".equals(canonicalCardId) ? "*" : resolveCanonicalId(canonicalCardId);
+        return "frame:" + id + ":TEXTLESS";
+    }
+
+    public static String parallaxOwnershipKey(String canonicalCardId) {
+        String id = "*".equals(canonicalCardId) ? "*" : resolveCanonicalId(canonicalCardId);
+        return "parallax:" + id + ":DEPTH";
     }
 
     public static void setEntitlementPolicy(EntitlementPolicy policy) {
@@ -392,6 +475,17 @@ public final class CardVariantRegistry {
                                                    Types.FoilStyle rawFoilStyle,
                                                    UUID playerId,
                                                    Set<String> ownedEntitlements) {
+        return normalizeForCard(canonicalCardId, rawArtVariantId, rawFoilStyle, false, false,
+                playerId, ownedEntitlements);
+    }
+
+    public static CardVariantSpec normalizeForCard(String canonicalCardId,
+                                                   String rawArtVariantId,
+                                                   Types.FoilStyle rawFoilStyle,
+                                                   boolean rawTextless,
+                                                   boolean rawParallaxEnabled,
+                                                   UUID playerId,
+                                                   Set<String> ownedEntitlements) {
         String resolvedCardId = resolveCanonicalId(canonicalCardId);
         String validArt = "";
         if (rawArtVariantId != null && !rawArtVariantId.isBlank()) {
@@ -405,22 +499,38 @@ public final class CardVariantRegistry {
         FoilDefinition foilDef = getFoilDefinition(candidateFoil);
         Types.FoilStyle validFoil = (foilDef != null && entitlementPolicy.ownsFoilStyle(playerId, ownedEntitlements, resolvedCardId, foilDef))
                 ? foilDef.style : Types.FoilStyle.STANDARD;
-        return (validArt.isEmpty() && validFoil == Types.FoilStyle.STANDARD)
+        boolean validTextless = rawTextless
+                && entitlementPolicy.ownsTextless(playerId, ownedEntitlements, resolvedCardId);
+        boolean validParallax = rawParallaxEnabled
+                && entitlementPolicy.ownsParallax(playerId, ownedEntitlements, resolvedCardId);
+        return (validArt.isEmpty() && validFoil == Types.FoilStyle.STANDARD && !validTextless && !validParallax)
                 ? CardVariantSpec.STANDARD
-                : new CardVariantSpec(validArt, validFoil);
+                : new CardVariantSpec(validArt, validFoil, validTextless, validParallax);
     }
 
     public static CardVariantSpec normalizeForCard(String canonicalCardId, CardVariantSpec rawSpec) {
         if (rawSpec == null || rawSpec.isStandard()) {
             return CardVariantSpec.STANDARD;
         }
-        return normalizeForCard(canonicalCardId, rawSpec.artVariantId, rawSpec.foilStyle, null, Collections.emptySet());
+        return normalizeForCard(canonicalCardId, rawSpec.artVariantId, rawSpec.foilStyle,
+                rawSpec.textless, rawSpec.parallaxEnabled, null, Collections.emptySet());
     }
 
     /** Checks whether a requested preference is owned (used for strict profile-update feedback). */
     public static boolean isSelectionOwned(String canonicalCardId,
                                            String rawArtVariantId,
                                            Types.FoilStyle rawFoilStyle,
+                                           UUID playerId,
+                                           Set<String> ownedEntitlements) {
+        return isSelectionOwned(canonicalCardId, rawArtVariantId, rawFoilStyle, false, false,
+                playerId, ownedEntitlements);
+    }
+
+    public static boolean isSelectionOwned(String canonicalCardId,
+                                           String rawArtVariantId,
+                                           Types.FoilStyle rawFoilStyle,
+                                           boolean rawTextless,
+                                           boolean rawParallaxEnabled,
                                            UUID playerId,
                                            Set<String> ownedEntitlements) {
         String resolvedCardId = resolveCanonicalId(canonicalCardId);
@@ -436,13 +546,19 @@ public final class CardVariantRegistry {
                 return false;
             }
         }
+        if (rawTextless && !entitlementPolicy.ownsTextless(playerId, ownedEntitlements, resolvedCardId)) {
+            return false;
+        }
+        if (rawParallaxEnabled && !entitlementPolicy.ownsParallax(playerId, ownedEntitlements, resolvedCardId)) {
+            return false;
+        }
         return true;
     }
 
     /**
      * Parses the card token portion of a deck entry (everything after {@code "qty;"}).
      * Supports plain {@code "base.AlchemicalCataclysm"} as well as optional cosmetic suffix
-     * {@code "base.AlchemicalCataclysm|art=alt_01,foil=ETCHED_GOLD"} or {@code "base.AlchemicalCataclysm|alt_01|ETCHED_GOLD"}.
+     * {@code "base.AlchemicalCataclysm|art=alt_01,foil=ETCHED_GOLD,textless=1,parallax=1"}.
      */
     public static ParsedDeckCardToken parseDeckCardToken(String rawToken) {
         if (rawToken == null) {
@@ -464,6 +580,8 @@ public final class CardVariantRegistry {
         String trimmed = specPart.trim();
         String art = "";
         Types.FoilStyle foil = Types.FoilStyle.STANDARD;
+        boolean textless = false;
+        boolean parallax = false;
         if (trimmed.contains("=")) {
             for (String part : trimmed.split("[,|]")) {
                 String p = part.trim();
@@ -475,6 +593,10 @@ public final class CardVariantRegistry {
                     art = v;
                 } else if ("foil".equals(k) || "foil_style".equals(k)) {
                     foil = parseFoilStyle(v);
+                } else if ("textless".equals(k) || "frame".equals(k) || "card_frame".equals(k)) {
+                    textless = parseCosmeticFlag(v, "textless", "card_frame_textless");
+                } else if ("parallax".equals(k) || "parallax_enabled".equals(k) || "depth".equals(k)) {
+                    parallax = parseCosmeticFlag(v, "depth", "parallax_depth");
                 }
             }
         } else {
@@ -491,7 +613,16 @@ public final class CardVariantRegistry {
                 foil = parseFoilStyle(segs[1].trim());
             }
         }
-        return new CardVariantSpec(art, foil);
+        return new CardVariantSpec(art, foil, textless, parallax);
+    }
+
+    private static boolean parseCosmeticFlag(String raw, String extraTrueA, String extraTrueB) {
+        if (raw == null || raw.isBlank()) {
+            return false;
+        }
+        String norm = raw.trim().toLowerCase(Locale.ROOT).replace('-', '_');
+        return "1".equals(norm) || "true".equals(norm) || "yes".equals(norm) || "on".equals(norm)
+                || extraTrueA.equals(norm) || extraTrueB.equals(norm);
     }
 
     public static Types.FoilStyle parseFoilStyle(String raw) {

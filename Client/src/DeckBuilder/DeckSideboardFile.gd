@@ -67,14 +67,18 @@ static func read_deck_file(path: String) -> Dictionary:
 			return {"error": "Deck + sideboard entries must contain 1 to %d combined copies per card (line %d)." % [MAX_COPIES_COMBINED, line_number]}
 		var valid_art := CardVariantCatalog.sanitize_art_variant_id(key, str(parsed_token["art_variant_id"]))
 		var valid_foil := CardVariantCatalog.sanitize_foil_style(parsed_token["foil_style"])
+		var valid_textless := bool(parsed_token.get("textless", false))
+		var valid_parallax := bool(parsed_token.get("parallax_enabled", false))
 		var entry := {
 			"count": count,
 			"set": set_name,
 			"card": card_name,
 			"art_variant_id": valid_art,
 			"foil_style": valid_foil,
+			"textless": valid_textless,
+			"parallax_enabled": valid_parallax,
 		}
-		var canonical_line := CardVariantCatalog.format_deck_entry(count, key, valid_art, valid_foil)
+		var canonical_line := CardVariantCatalog.format_deck_entry(count, key, valid_art, valid_foil, valid_textless, valid_parallax)
 		if in_sideboard:
 			sideboard_total += count
 			if sideboard_total > MAX_SIDEBOARD_CARDS:
@@ -103,10 +107,12 @@ static func _accumulate_variant_groups(cards: Array) -> Array:
 		var key := CS.canonical_card_key(card)
 		var art := CardVariantCatalog.sanitize_art_variant_id(key, CardVariantCatalog.get_card_art_variant_id(card))
 		var foil := CardVariantCatalog.get_card_foil_style(card)
-		var group_id := "%s|%s|%d" % [key, art, foil]
+		var textless := CardVariantCatalog.get_card_textless(card)
+		var parallax := CardVariantCatalog.get_card_parallax_enabled(card)
+		var group_id := "%s|%s|%d|%d|%d" % [key, art, foil, 1 if textless else 0, 1 if parallax else 0]
 		if not groups.has(group_id):
 			order.append(group_id)
-			groups[group_id] = {"key": key, "art": art, "foil": foil, "count": 0}
+			groups[group_id] = {"key": key, "art": art, "foil": foil, "textless": textless, "parallax": parallax, "count": 0}
 		groups[group_id]["count"] = int(groups[group_id]["count"]) + 1
 	var out: Array = []
 	for gid in order:
@@ -122,11 +128,11 @@ static func write_deck_file(path: String, deck_name: String, main_cards: Array, 
 		return {"ok": false, "error": "Could not save deck: " + error_string(FileAccess.get_open_error())}
 	file.store_line(clean_name)
 	for grp in _accumulate_variant_groups(main_cards):
-		file.store_line(CardVariantCatalog.format_deck_entry(int(grp["count"]), str(grp["key"]), str(grp["art"]), int(grp["foil"])))
+		file.store_line(CardVariantCatalog.format_deck_entry(int(grp["count"]), str(grp["key"]), str(grp["art"]), int(grp["foil"]), bool(grp["textless"]), bool(grp["parallax"])))
 	if not sideboard_cards.is_empty():
 		file.store_line("# Sideboard")
 		for grp in _accumulate_variant_groups(sideboard_cards):
-			file.store_line(CardVariantCatalog.format_deck_entry(int(grp["count"]), str(grp["key"]), str(grp["art"]), int(grp["foil"])))
+			file.store_line(CardVariantCatalog.format_deck_entry(int(grp["count"]), str(grp["key"]), str(grp["art"]), int(grp["foil"]), bool(grp["textless"]), bool(grp["parallax"])))
 	file.flush()
 	var err := file.get_error()
 	file.close()

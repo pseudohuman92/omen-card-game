@@ -234,6 +234,73 @@ func _run_captures() -> void:
 	await get_tree().create_timer(0.4).timeout
 	get_viewport().get_texture().get_image().save_png(out_dir.path_join("variants_board_live_match.png"))
 	board.queue_free()
+	await get_tree().process_frame
+
+	# ── Capture 4: OMEN-TEXTLESS-VARIANTS-001 Comparison (Standard vs Textless vs 3D Parallax+Foil vs CardPreview) ──
+	var tp_showcase := Control.new()
+	tp_showcase.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	var tp_bg := ColorRect.new()
+	tp_bg.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
+	tp_bg.color = Color("#0D1115")
+	tp_showcase.add_child(tp_bg)
+
+	var tp_hdr := Label.new()
+	tp_hdr.text = "OMEN TEXTLESS FULL-ART & 3D PARALLAX DEPTH — STANDARD vs TEXTLESS vs PARALLAX+FOIL vs INSPECTOR"
+	tp_hdr.position = Vector2(48, 24)
+	tp_hdr.add_theme_font_override("font", HEADING_FONT)
+	tp_hdr.add_theme_font_size_override("font_size", 30)
+	tp_hdr.add_theme_color_override("font_color", Color("#E8DFC8"))
+	tp_showcase.add_child(tp_hdr)
+
+	var c_std = _build_card("tp-1", "Directorate Apex Rig", "6", GS.Types.Knowledge.YELLOW, 5, 7, 2, "Unit", "Retaliate.\nCommand 2 — Allied units gain +1/+1.", "", CardVariantCatalog.FOIL_STANDARD)
+	var c_textless = _build_card("tp-2", "Directorate Apex Rig", "6", GS.Types.Knowledge.YELLOW, 5, 7, 2, "Unit", "Retaliate.\nCommand 2 — Allied units gain +1/+1.", "alt_01", CardVariantCatalog.FOIL_STANDARD)
+	CardVariantCatalog.set_card_cosmetics(c_textless, "alt_01", CardVariantCatalog.FOIL_STANDARD, true, false)
+	var c_parallax = _build_card("tp-3", "Oracle of Singularity", "8", GS.Types.Knowledge.BLUE, 5, 7, 0, "Unit", "Forecast 3.\nWhen you play a Blue card, draw a card.", "alt_01", CardVariantCatalog.FOIL_PRISM_SHEEN)
+	CardVariantCatalog.set_card_cosmetics(c_parallax, "alt_01", CardVariantCatalog.FOIL_PRISM_SHEEN, false, true)
+	var c_stacked = _build_card("tp-4", "Directorate Apex Rig", "6", GS.Types.Knowledge.YELLOW, 5, 7, 2, "Unit", "Retaliate.\nCommand 2 — Allied units gain +1/+1.", "alt_01", CardVariantCatalog.FOIL_ETCHED_GOLD)
+	CardVariantCatalog.set_card_cosmetics(c_stacked, "alt_01", CardVariantCatalog.FOIL_ETCHED_GOLD, true, true)
+	var c_inspector = _build_card("tp-5", "Directorate Apex Rig", "6", GS.Types.Knowledge.YELLOW, 5, 7, 2, "Unit", "Retaliate.\nCommand 2 — Allied units gain +1/+1.", "alt_01", CardVariantCatalog.FOIL_ETCHED_GOLD)
+	CardVariantCatalog.set_card_cosmetics(c_inspector, "alt_01", CardVariantCatalog.FOIL_ETCHED_GOLD, true, true)
+
+	var tp_cards := [c_std, c_textless, c_parallax, c_stacked, c_inspector]
+	var tp_labels := [
+		"1. STANDARD CARD\n(Full Rules Box)",
+		"2. FULL-ART TEXTLESS\n(Art Unobstructed, Stats Crisp)",
+		"3. 3D PARALLAX + PRISM\n(Tilted Depth Specular)",
+		"4. TEXTLESS + 3D PARALLAX\n+ ETCHED GOLD + ALT ART",
+		"5. INSPECTOR PREVIEW\n(ALWAYS Shows Rules Text)",
+	]
+	get_tree().root.add_child(tp_showcase)
+	for i in range(5):
+		var x := 48.0 + i * 370.0
+		var lbl := Label.new()
+		lbl.text = tp_labels[i]
+		lbl.position = Vector2(x, 82)
+		lbl.size = Vector2(340, 56)
+		lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		lbl.add_theme_font_override("font", HEADING_FONT)
+		lbl.add_theme_font_size_override("font_size", 19)
+		lbl.add_theme_color_override("font_color", Color("#E6C15A") if i >= 1 else Color("#CFD4D1"))
+		tp_showcase.add_child(lbl)
+
+		var cv = GS.CardScene.instantiate()
+		tp_showcase.add_child(cv)
+		if i == 4:
+			cv.set_meta("force_show_rules_text", true)
+		cv.setup(tp_cards[i], false)
+		cv.set_anchors_and_offsets_preset(Control.PRESET_TOP_LEFT)
+		cv.position = Vector2(x + 26, 150)
+		cv.custom_minimum_size = Vector2(288, 403)
+		cv.size = Vector2(288, 403)
+		cv.find_child("InternalContainer", true, false).display = true
+		var pctrl = cv.find_child("ParallaxController", true, false)
+		if pctrl != null and pctrl.parallax_enabled:
+			pctrl.set_static_tilt(Vector2(0.75, -0.45))
+
+	for _f in range(18):
+		await get_tree().process_frame
+	get_viewport().get_texture().get_image().save_png(out_dir.path_join("variants_textless_and_parallax_showcase.png"))
+	tp_showcase.queue_free()
 
 	CardVariantCatalog.set_settings_path_override("")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(temp_cfg))

@@ -413,7 +413,8 @@ public class Deck extends Arraylist<Card> {
             if (isGeneratedOnly(identifier))
                 throw new IllegalStateException("Generated-only card cannot be exported into a decklist: " + identifier);
             com.visitor.card.CardVariantRegistry.CardVariantSpec spec =
-                    new com.visitor.card.CardVariantRegistry.CardVariantSpec(c.getArtVariantId(), c.getFoilStyle());
+                    new com.visitor.card.CardVariantRegistry.CardVariantSpec(
+                            c.getArtVariantId(), c.getFoilStyle(), c.isTextless(), c.isParallaxEnabled());
             String entryKey = spec.isStandard()
                     ? identifier
                     : spec.formatDeckEntry(1, identifier).substring(2);

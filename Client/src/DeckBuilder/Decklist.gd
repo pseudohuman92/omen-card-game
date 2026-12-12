@@ -13,12 +13,16 @@ func populate(cards, zone_name: String = "main", builder = null):
 		var card = cards[i]
 		var card_art := CardVariantCatalog.get_card_art_variant_id(card)
 		var card_foil := CardVariantCatalog.get_card_foil_style(card)
+		var card_textless := CardVariantCatalog.get_card_textless(card)
+		var card_parallax := CardVariantCatalog.get_card_parallax_enabled(card)
 		var count = 0
 		while i < cards.size() \
 				and card.get_name() == cards[i].get_name() \
 				and card.get_set() == cards[i].get_set() \
 				and card_art == CardVariantCatalog.get_card_art_variant_id(cards[i]) \
-				and card_foil == CardVariantCatalog.get_card_foil_style(cards[i]):
+				and card_foil == CardVariantCatalog.get_card_foil_style(cards[i]) \
+				and card_textless == CardVariantCatalog.get_card_textless(cards[i]) \
+				and card_parallax == CardVariantCatalog.get_card_parallax_enabled(cards[i]):
 			i += 1
 			count += 1
 		var c = GS.DecklistCardScene.instantiate()

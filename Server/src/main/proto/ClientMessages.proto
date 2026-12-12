@@ -67,6 +67,8 @@ message SetCardVariantPreference {
     string cardId = 1;
     string art_variant_id = 2;
     FoilStyle foil_style = 3;
+    bool textless = 4;
+    bool parallax_enabled = 5;
 }
 
 message GetCardVariants {

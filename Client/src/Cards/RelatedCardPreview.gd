@@ -136,8 +136,11 @@ static func related(card, catalogue: Array) -> Array:
 		var src_foil: int = VariantCatalog.get_card_foil_style(card)
 		var dest_foil: int = VariantCatalog.get_card_foil_style(dest_card)
 		var dest_art: String = VariantCatalog.get_card_art_variant_id(dest_card)
-		if dest_foil == VariantCatalog.FOIL_STANDARD and src_foil != VariantCatalog.FOIL_STANDARD:
-			VariantCatalog.set_card_cosmetics(dest_card, dest_art, src_foil)
+		var eff_foil: int = dest_foil if dest_foil != VariantCatalog.FOIL_STANDARD else src_foil
+		var eff_textless: bool = VariantCatalog.get_card_textless(dest_card) or VariantCatalog.get_card_textless(card)
+		var eff_parallax: bool = VariantCatalog.get_card_parallax_enabled(dest_card) or VariantCatalog.get_card_parallax_enabled(card)
+		if eff_foil != dest_foil or eff_textless != VariantCatalog.get_card_textless(dest_card) or eff_parallax != VariantCatalog.get_card_parallax_enabled(dest_card):
+			VariantCatalog.set_card_cosmetics(dest_card, dest_art, eff_foil, eff_textless, eff_parallax)
 		result.append({"label":"TRANSFORMS INTO","card":dest_card})
 	for id in CREATED.get(card.get_name(), []):
 		var entry: Dictionary = by_id.get(id, TOKENS.get(id, {}))

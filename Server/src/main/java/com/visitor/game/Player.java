@@ -65,7 +65,9 @@ public class Player implements Targetable {
                 if (!pref.isStandard()) {
                     String art = c.getArtVariantId().isEmpty() ? pref.artVariantId : c.getArtVariantId();
                     Types.FoilStyle foil = c.getFoilStyle() == Types.FoilStyle.STANDARD ? pref.foilStyle : c.getFoilStyle();
-                    c.setCosmeticVariant(art, foil);
+                    boolean textless = c.isTextless() || pref.textless;
+                    boolean parallax = c.isParallaxEnabled() || pref.parallaxEnabled;
+                    c.setCosmeticVariant(art, foil, textless, parallax);
                 }
             }
         }
