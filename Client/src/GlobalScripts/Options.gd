@@ -85,8 +85,9 @@ func set_music_muted(muted: bool, persist := true) -> void:
 		save_settings()
 	settings_changed.emit()
 
-func set_smart_pass(enabled: bool, persist := true) -> void:
-	smart_pass = enabled
+func set_smart_pass(_enabled: bool, persist := true) -> void:
+	# Autopass is always enabled across desktop and mobile (OMEN-CLIENT-POLISH-002).
+	smart_pass = true
 	if persist:
 		save_settings()
 	settings_changed.emit()
@@ -229,7 +230,7 @@ func load_settings(path: String = SETTINGS_PATH) -> int:
 	music_volume = clampf(float(cfg.get_value("audio", "music_volume", 50.0)), 0.0, 100.0)
 	music_muted = bool(cfg.get_value("audio", "music_muted", false))
 	animation_speed = clampi(int(cfg.get_value("motion", "animation_speed", MotionTokens.SPEED_NORMAL)), MotionTokens.SPEED_NORMAL, MotionTokens.SPEED_REDUCED)
-	smart_pass = bool(cfg.get_value("ux", "smart_pass", true))
+	smart_pass = true
 	action_log_visible_by_default = bool(cfg.get_value("ux", "action_log_visible_by_default", false))
 	always_show_rules_text_on_textless = bool(cfg.get_value("ux", "always_show_rules_text_on_textless", false))
 	theme_id = ThemeManager.sanitize_theme_id(str(cfg.get_value("appearance", "theme_id", ThemeManager.DEFAULT_THEME_ID)))

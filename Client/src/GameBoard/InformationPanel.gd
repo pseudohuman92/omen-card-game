@@ -60,7 +60,6 @@ func configure(is_opponent: bool) -> void:
 	_add_icon("study", Vector2(294, main_y + 13), Vector2(24, 24), Color.WHITE)
 	_add_text("STUDY", Vector2(322, main_y + 5), Vector2(36, 14), 10, Color("#C8A24B"))
 	_studies_label = _add_text("1", Vector2(321, main_y + 17), Vector2(37, 30), 25)
-	_add_text("KNOWLEDGE", Vector2(17, lower_y + 3), Vector2(104, 13), 11, Color("#B8AAA0"))
 	_build_debt_badge(lower_y)
 	for index in range(CODES.size()):
 		var code: String = CODES[index]
@@ -72,11 +71,11 @@ func configure(is_opponent: bool) -> void:
 		icon.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		icon.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		icon.mouse_filter = Control.MOUSE_FILTER_IGNORE
-		icon.position = Vector2(x, lower_y + 19)
-		icon.size = Vector2(25, 25)
+		icon.position = Vector2(x, lower_y + 9)
+		icon.size = Vector2(28, 28)
 		add_child(icon)
 		_knowledge_icons[code] = icon
-		_knowledge_labels[code] = _add_text("0", Vector2(x + 31, lower_y + 18), Vector2(29, 27), 21, faction["color"])
+		_knowledge_labels[code] = _add_text("0", Vector2(x + 32, lower_y + 8), Vector2(29, 29), 23, faction["color"])
 		var hit_area := Control.new()
 		hit_area.name = code + "KnowledgeHitArea"
 		hit_area.position = Vector2(x - 3.0, lower_y + 1.0)
@@ -155,13 +154,13 @@ func _draw() -> void:
 		draw_line(Vector2(x, main_y + 6), Vector2(x, main_y + 46), Color("#3D464D"), 1)
 	for index in range(1, CODES.size()):
 		var x := 13.0 + 69.0 * index
-		draw_line(Vector2(x, lower_y + 18), Vector2(x, lower_y + 43), Color("#2E353B"), 1)
+		draw_line(Vector2(x, lower_y + 6), Vector2(x, lower_y + 39), Color("#2E353B"), 1)
 	if _choosing_knowledge:
 		for index in range(CODES.size()):
 			var code: String = CODES[index]
 			if _knowledge_choices.has(CS.to_knowledge_type(code)):
 				var x := 15.0 + 69.0 * index
-				var rect := Rect2(x, lower_y + 15, 65, 32)
+				var rect := Rect2(x, lower_y + 5, 65, 35)
 				draw_rect(rect, Color(0.784, 0.635, 0.294, 0.28))
 				draw_rect(rect, PLAYER_ACCENT, false, 2.0)
 

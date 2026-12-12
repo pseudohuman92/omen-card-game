@@ -62,14 +62,17 @@ static func run(ctx):
 	ctx.expect(absf(view.find_child("NameSlot").custom_minimum_size.y - cost.custom_minimum_size.y) <= 1.0 and cost.custom_minimum_size.y > 0, "Essence and nameplate reserve the same header height")
 	var cost_area = view.find_child("CostArea")
 	ctx.expect(cost_area.children.size() == 4, "Knowledge counts expand into individual icons")
+	var base_k_size: float = cost_area.KNOWLEDGE_ICON_SIZE
+	var overlap_ratio: float = cost_area.KNOWLEDGE_OVERLAP_RATIO
+	var knowledge_size: float = base_k_size * icon_scale
+	var knowledge_step: float = knowledge_size * (1.0 - overlap_ratio)
 	for i in range(4):
 		var icon = cost_area.children[i]
-		var knowledge_size = 28.0 * icon_scale
 		ctx.expect(icon.size.distance_to(Vector2.ONE * knowledge_size) <= 2.0
-			and icon.position.distance_to(Vector2(-icon_scale, i * knowledge_size * 0.5)) <= 2.0,
-			"Knowledge icons scale with the card and retain half overlap")
+			and icon.position.distance_to(Vector2(-icon_scale, i * knowledge_step)) <= 2.0,
+			"Knowledge icons scale with the card and retain enlarged overlapped layout")
 	ctx.expect(cost_area.get_node("KnowledgeStack").custom_minimum_size.distance_to(
-		Vector2(28.0 * icon_scale, 70.0 * icon_scale)) <= 2.0,
+		Vector2(knowledge_size, knowledge_size + 3.0 * knowledge_step)) <= 2.0,
 		"Knowledge stack reserves its scaled overlapped height")
 	ctx.expect(cost_area.alignment == BoxContainer.ALIGNMENT_BEGIN, "Knowledge stack is aligned at the top")
 
@@ -399,7 +402,7 @@ static func run(ctx):
 	for i in range(24):
 		await ctx.get_tree().process_frame
 	ctx.expect(text_label.get_content_height() <= text_label.size.y - 2.0, "Card text refits after the card shrinks")
-	ctx.expect(text_label.get_theme_color("default_color") == Color.BLACK, "Card text is black on parchment")
+	ctx.expect(text_label.get_theme_color("default_color").get_luminance() >= 0.75, "Card text is crisp ivory-white on dark obsidian panel")
 	text_label.set_text_custom("Deal 2 damage.", "Sample")
 	for i in range(16):
 		await ctx.get_tree().process_frame

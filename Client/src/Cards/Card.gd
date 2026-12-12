@@ -5,10 +5,10 @@ class_name Card
 # discard contexts; the owning zone controls card size and presentation.
 const TouchInput = preload("res://src/Cards/TouchInput.gd")
 const MotionTokens = preload("res://src/GlobalScripts/MotionTokens.gd")
-const BORDER_READY := Color("#D6AE58")
-const BORDER_ATTACK := Color("#D9554C")
-const BORDER_BLOCK := Color("#6BA8DC")
-const BORDER_SELECTED := Color("#F0DC82")
+const BORDER_READY := Color("#5CF6FF")
+const BORDER_ATTACK := Color("#FF5A4E")
+const BORDER_BLOCK := Color("#6BB8FF")
+const BORDER_SELECTED := Color("#FFE77A")
 const DROP_PLAY_IDLE := Color(0.84, 0.68, 0.35, 0.16)
 const DROP_PLAY_ACTIVE := Color(0.84, 0.68, 0.35, 0.34)
 const DROP_PLAY_BORDER := Color("#D6AE58")
@@ -179,12 +179,23 @@ func set_border_color(color):
 		if not CS.SHOW_CARD_BORDERS:
 			return
 		var current = get_theme_stylebox("panel")
-		if current is StyleBoxFlat and current.border_color == color:
+		var is_highlight: bool = color != Color.WHITE_SMOKE
+		if current is StyleBoxFlat and current.border_color == color \
+				and (current.shadow_size > 0) == is_highlight:
 			return
 		var border = current.duplicate()
 		border.set_border_color(color)
 		if border is StyleBoxFlat:
-			border.set_border_width_all(4 if color != Color.WHITE_SMOKE else 3)
+			border.set_border_width_all(6 if is_highlight else 2)
+			border.border_blend = false
+			if is_highlight:
+				border.shadow_color = Color(color.r, color.g, color.b, 0.78)
+				border.shadow_size = 10
+				border.shadow_offset = Vector2.ZERO
+			else:
+				border.shadow_color = Color(0.0, 0.0, 0.0, 0.0)
+				border.shadow_size = 0
+				border.shadow_offset = Vector2.ZERO
 		add_theme_stylebox_override("panel", border)
 
 func _get_drag_data(_at_position):
@@ -304,8 +315,8 @@ func _process(delta):
 		var target_border: Color = get_border_color()
 		if target_border == BORDER_READY and not MotionTokens.is_reduced_motion():
 			_glow_clock += delta
-			var pulse := 0.80 + 0.20 * (0.5 + 0.5 * sin(_glow_clock * (TAU / 1.8)))
-			target_border = Color(target_border.r, target_border.g, target_border.b, pulse)
+			var wave := 0.5 + 0.5 * sin(_glow_clock * (TAU / 1.5))
+			target_border = BORDER_READY.lerp(Color("#D6FFFF"), wave * 0.55)
 		else:
 			_glow_clock = 0.0
 		set_border_color(target_border)

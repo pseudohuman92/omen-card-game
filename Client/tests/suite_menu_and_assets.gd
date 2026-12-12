@@ -15,8 +15,8 @@ static func run(ctx):
 	ctx.expect(load(CS.text_icons["{Use}"]) is Texture2D, "Use action text icon imports as a texture")
 	for badge_path in [CS.DEPLOYING_ICON_PATH, CS.STUDIED_ICON_PATH, CS.KEYWORD_ICON_DIR + "cannot_play.png"]:
 		var badge_tex = load(badge_path)
-		ctx.expect(badge_tex is Texture2D and badge_tex.get_width() == 512 and badge_tex.get_height() == 512,
-			"Status badge icon %s imports as a 512x512 Texture2D" % badge_path.get_file())
+		ctx.expect(badge_tex is Texture2D and badge_tex.get_width() == 128 and badge_tex.get_height() == 128,
+			"Status badge icon %s imports as a 128x128 Texture2D" % badge_path.get_file())
 	var preview_script = preload("res://src/Cards/CardPreview.gd")
 	ctx.expect(CS.KEYWORD_ICON_ORDER.size() == 24
 		and CS.KEYWORD_ICON_ORDER.has("Shrapnel")
@@ -25,7 +25,7 @@ static func run(ctx):
 		"Keyword icon order covers the 24 approved keywords including Shrapnel and excludes retired Research and Graft")
 	for keyword_name in CS.KEYWORD_ICON_ORDER:
 		var kw_tex = load(CS.KEYWORD_ICON_DIR + keyword_name.to_snake_case() + ".png")
-		var expected_dim := 128 if keyword_name == "Shrapnel" else 512
+		var expected_dim := 128
 		ctx.expect(kw_tex is Texture2D and kw_tex.get_width() == expected_dim and kw_tex.get_height() == expected_dim,
 			"Keyword icon %s imports as a %dx%d square Texture2D" % [keyword_name, expected_dim, expected_dim])
 		ctx.expect(preview_script.DESCRIPTIONS.has(keyword_name) and not str(preview_script.DESCRIPTIONS[keyword_name]).is_empty(),
@@ -81,8 +81,8 @@ static func run(ctx):
 		"SFX volume and mute round-trip from settings.cfg")
 	ctx.expect(is_equal_approx(O.music_volume, 62.0) and not O.music_muted,
 		"Music volume and mute round-trip from settings.cfg")
-	ctx.expect(O.animation_speed == 1 and not O.smart_pass and O.action_log_visible_by_default,
-		"Animation speed and UX toggles round-trip from settings.cfg")
+	ctx.expect(O.animation_speed == 1 and O.smart_pass and O.action_log_visible_by_default,
+		"Animation speed and UX toggles round-trip from settings.cfg with smart_pass always enabled")
 	var sfx_bus := AudioServer.get_bus_index("SFX")
 	var music_bus := AudioServer.get_bus_index("Music")
 	ctx.expect(sfx_bus >= 0 and AudioServer.is_bus_mute(sfx_bus),
@@ -107,15 +107,15 @@ static func run(ctx):
 	var board_al := sync_board.find_child("ActionLogCheck", true, false) as CheckButton
 	ctx.expect(menu_master != null and board_master != null and menu_music != null and board_music != null,
 		"Both MainMenu and OptionsOverlay expose Master and Music volume sliders")
-	ctx.expect(menu_sp != null and board_sp != null and menu_al != null and board_al != null,
-		"Both MainMenu and OptionsOverlay expose SmartPass and ActionLog UX toggles")
+	ctx.expect(menu_sp == null and board_sp == null and menu_al != null and board_al != null,
+		"MainMenu and OptionsOverlay omit SmartPass toggle (always-on autopass) and expose ActionLog toggle")
 	O.set_master_volume(88.0, false)
-	O.set_smart_pass(true, false)
+	O.set_smart_pass(false, false)
 	O.set_action_log_visible_by_default(false, false)
 	ctx.expect(is_equal_approx(menu_master.value, 88.0) and is_equal_approx(board_master.value, 88.0),
 		"MainMenu and OptionsOverlay stay synchronized on Master volume updates")
-	ctx.expect(menu_sp.button_pressed and board_sp.button_pressed and not menu_al.button_pressed and not board_al.button_pressed,
-		"MainMenu and OptionsOverlay stay synchronized on UX toggle updates")
+	ctx.expect(O.smart_pass and not menu_al.button_pressed and not board_al.button_pressed,
+		"MainMenu and OptionsOverlay keep smart_pass always on and stay synchronized on ActionLog updates")
 	# OMEN-THEMES-001: 7 curated themes, WCAG contrast, live switching, UI sync, and persistence.
 	var ThemeManager = preload("res://src/Themes/ThemeManager.gd")
 	var prev_theme_id: String = O.theme_id

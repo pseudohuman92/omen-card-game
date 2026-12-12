@@ -116,7 +116,7 @@ func _process(delta: float) -> void:
 		if not hovered:
 			_clock += delta
 			var t := _clock + _phase_offset
-			target_tilt = Vector2(sin(t * 0.92) * 0.38, cos(t * 0.71) * 0.28)
-		var blend := clampf(delta * 8.5, 0.0, 1.0)
+			target_tilt = Vector2(sin(t * 0.85) * 0.34, cos(t * 0.65) * 0.24)
+		var blend := clampf(delta * 10.0, 0.0, 1.0)
 		current_tilt = current_tilt.lerp(target_tilt, blend)
 	mat.set_shader_parameter("tilt", current_tilt)

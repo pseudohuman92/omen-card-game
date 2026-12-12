@@ -48,7 +48,10 @@ func _ready():
 		_ability_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 		_ability_label.clip_contents = true
 		_ability_label.scroll_active = false
-		_ability_label.add_theme_color_override("default_color", Color.BLACK)
+		_ability_label.add_theme_color_override("default_color", Color("#F3EDE0"))
+		_ability_label.add_theme_color_override("font_shadow_color", Color(0.0, 0.0, 0.0, 0.86))
+		_ability_label.add_theme_constant_override("shadow_offset_x", 1)
+		_ability_label.add_theme_constant_override("shadow_offset_y", 1)
 		_ability_label.resized.connect(_queue_ability_fit)
 		if _ability_label.has_signal("content_changed"):
 			_ability_label.connect("content_changed", _queue_ability_fit)

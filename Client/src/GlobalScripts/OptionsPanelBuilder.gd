@@ -190,22 +190,11 @@ static func build(sfx_row: HBoxContainer, sfx_slider: HSlider, sfx_value: Label,
 		refs["anim_speed_option"] = anim_row.find_child("AnimSpeedOption", true, false) as OptionButton
 	insert_idx = anim_row.get_index() + 1
 
-	# UX toggle: Auto-Pass Empty Priority.
-	var smart_pass_row := parent.get_node_or_null("SmartPassRow") as HBoxContainer
-	if smart_pass_row == null:
-		var created_sp := _make_toggle_row(
-			"SmartPass", "AUTO-PASS EMPTY PRIORITY", font_size,
-			func(enabled: bool):
-				O.set_smart_pass(enabled)
-				SFX.play(&"ui_confirm")
-		)
-		smart_pass_row = created_sp.row
-		parent.add_child(smart_pass_row)
-		parent.move_child(smart_pass_row, insert_idx)
-		refs["smart_pass_check"] = created_sp.check
-	else:
-		refs["smart_pass_check"] = smart_pass_row.find_child("SmartPassCheck", true, false) as CheckButton
-	insert_idx = smart_pass_row.get_index() + 1
+	# Autopass is always enabled (OMEN-CLIENT-POLISH-002); remove any stale SmartPassRow.
+	var stale_smart_pass := parent.get_node_or_null("SmartPassRow")
+	if is_instance_valid(stale_smart_pass):
+		stale_smart_pass.queue_free()
+	refs["smart_pass_check"] = null
 
 	# UX toggle: Action Log Open by Default.
 	var action_log_row := parent.get_node_or_null("ActionLogRow") as HBoxContainer

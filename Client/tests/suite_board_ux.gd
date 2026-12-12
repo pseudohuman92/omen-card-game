@@ -228,22 +228,19 @@ static func run(ctx) -> void:
 	popup._zone_viewer_forced_open = false
 	await ctx.get_tree().process_frame
 
-	# --- 6. Mobile Autopass Fix ---
-	var auto_btn := board._find_board_node("AutoPassButton") as Button
-	ctx.expect(is_instance_valid(auto_btn) and auto_btn.visible and auto_btn.text == "AUTO: OFF",
-		"On-board AutoPassButton renders and reflects O.smart_pass == false")
-	# Simulate mobile touch tap + Godot emulated mouse click right after -> must toggle ONCE (false -> true).
-	_send_tap(auto_btn, auto_btn.size * 0.5, 1)
-	auto_btn.toggled.emit(false) # Simulated suppressed duplicate signal
-	ctx.expect(O.smart_pass == true and auto_btn.text == "AUTO: ON",
-		"Mobile touch tap on AutoPassButton toggles Autopass ON without double-toggle")
-	# Immediate smart-pass check: because player has no actions in s4, toggling ON schedules auto-pass.
+	# --- 6. Always-On Autopass & Removed AutoPassButton (OMEN-CLIENT-POLISH-002) ---
+	var auto_btn := board._find_board_node("AutoPassButton")
+	ctx.expect(auto_btn == null,
+		"AutoPassButton ('AUTO: ON') is removed from GameBoard")
+	O.set_smart_pass(false, false)
+	ctx.expect(O.smart_pass == true,
+		"Options.set_smart_pass enforces always-on autopass")
 	ctx.expect(board.auto_pass_pending == true,
-		"Enabling Autopass mid-turn with empty priority schedules deferred auto-pass immediately")
-	# Tap again to turn OFF -> must clear auto_pass_pending immediately so Pass is never stuck disabled.
-	_send_tap(auto_btn, auto_btn.size * 0.5, 2)
-	ctx.expect(O.smart_pass == false and auto_btn.text == "AUTO: OFF" and board.auto_pass_pending == false,
-		"Disabling Autopass via mobile touch tap immediately clears auto_pass_pending")
+		"Always-on autopass schedules deferred auto-pass when player has empty priority")
+	O.smart_pass = false
+	board._on_board_settings_changed()
+	ctx.expect(board.auto_pass_pending == false,
+		"Clearing smart_pass in test harness clears auto_pass_pending cleanly")
 
 	# --- 7. Larger Player Hand on Mobile ---
 	var desktop_metrics := BoardHudLayout.compute_player_hand_metrics(Vector2(1920, 1080), O.card_height, O.card_aspect_ratio)

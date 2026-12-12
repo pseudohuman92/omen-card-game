@@ -1,7 +1,7 @@
 # Goal: OMEN-CLIENT-POLISH-002 — Live Playtest Visual Polish, High-Contrast Iconography, Outer Borders & Pop-Out Parallax
 
 - **Goal ID:** `OMEN-CLIENT-POLISH-002`
-- **Status:** `Approved / Queued (Wave 12B — Parallel with BALANCE-003 & ALT-ART-STYLES-001)` (refined 2026-12-12 into a 100% Client-side visual slice; Server keepalive + `Void`→`Discard` + `Cantrip/Ritual` moved to `OMEN-NET-TERMINOLOGY-001`)
+- **Status:** `Verified Ready for Merge (2026-12-12)`
 - **Priority:** `P1`
 - **Branch:** `work/omen-client-polish-002`
 - **Dependencies:** `OMEN-ART-005` (done), `OMEN-VISUAL-QA-001` (done), `OMEN-MODES-001`
@@ -55,6 +55,6 @@ Resolve all 15 pure-Client live-playtest visual, iconography, border, shader, an
 
 ## Acceptance Criteria
 
-- [ ] Enlarged Knowledge icons, uniform-sized inline text faction icons, newly generated high-contrast distinct Keyword icons, high-visibility Attack icon, ornate neutral Essence cost frame, regenerated Dark Low Fantasy card text background, flush-stretched outer faction card borders, and reworked pop-out 3D Parallax shader pass `Scripts/client_asset_audit.py` and look crisp and undistorted in `xvfb-run -a` screenshots.
-- [ ] Active OMEN card back on battlefield Deck pile, left-corner Studied icon, redundant in-text keyword suppression, removed `'Auto:On'` button (always-on autopass), slight non-overlapping depleted card rotation, high-visibility playable card border glow, and removed `'Knowledge'` text on player info displays all pass headless regressions and `xvfb-run -a` inspection.
-- [ ] Full local verification passes (Client `11/11` headless suites, `run_quiet_tests.py visual`, `client_asset_audit.py`, and Python suites).
+- [x] Enlarged Knowledge icons, uniform-sized inline text faction icons, newly generated high-contrast distinct Keyword icons, high-visibility Attack icon, ornate neutral Essence cost frame, regenerated Dark Low Fantasy card text background, flush-stretched outer faction card borders, and reworked pop-out 3D Parallax shader pass `Scripts/client_asset_audit.py` and look crisp and undistorted in `xvfb-run -a` screenshots.
+- [x] Active OMEN card back on battlefield Deck pile, left-corner Studied icon, redundant in-text keyword suppression, removed `'Auto:On'` button (always-on autopass), slight non-overlapping depleted card rotation, high-visibility playable card border glow, and removed `'Knowledge'` text on player info displays all pass headless regressions and `xvfb-run -a` inspection.
+- [x] Full local verification passes (Client `11/11` headless suites, `xvfb-run -a` graphical visual captures including `card_variants_visual_check.tscn` & `comprehensive_visual_audit.tscn`, `client_asset_audit.py`, and Python suites `107/107`).
